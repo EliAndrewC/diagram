@@ -57,11 +57,11 @@ pub(super) const PROBE_LINES: &str = concat!(
 );
 
 // `make land`'s first pass alone (`L7R_LAND_FIRST_PASS`, 464 T67, as the snapshot's gated attempt asks it): each run's tasks kept in
-// the common directory's `first-passes`, and the `refuse` and `refuse-<task>` files' refusals said there as the landing's first pass
+// the common directory's `first-passes`, and the tree's `refuse.md` (494 T74), the `refuse` and `refuse-<task>` files' refusals said there as the landing's first pass
 // says them; else clean.
 pub(super) const FIRST_LINES: &str = concat!(
     "\t",
-    r#"@c=$$(git rev-parse --git-common-dir); echo "$(T)" >> "$$c/first-passes"; if [ -f "$$c/refuse" ]; then cat "$$c/refuse"; if [ -f "$$c/refuse-once" ]; then rm "$$c/refuse" "$$c/refuse-once"; fi; exit 1; fi; for t in $(T); do if [ -f "$$c/refuse-$$t" ]; then cat "$$c/refuse-$$t"; exit 1; fi; done; echo "land: the first pass is clean""#,
+    r#"@c=$$(git rev-parse --git-common-dir); echo "$(T)" >> "$$c/first-passes"; for f in specs/*/archive/refuse.md; do if [ -f "$$f" ]; then cat "$$f"; exit 1; fi; done; if [ -f "$$c/refuse" ]; then cat "$$c/refuse"; if [ -f "$$c/refuse-once" ]; then rm "$$c/refuse" "$$c/refuse-once"; fi; exit 1; fi; for t in $(T); do if [ -f "$$c/refuse-$$t" ]; then cat "$$c/refuse-$$t"; exit 1; fi; done; echo "land: the first pass is clean""#,
     "\n"
 );
 

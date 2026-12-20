@@ -1,7 +1,8 @@
 // A FIRST-PASS ROW ON FILES NO CHANGE HOLDS (feature 468 T11): a snapshot batch's first pass refused on rows naming no change of
 // the batch, where those rows name files - a path the candidate holds, or a feature's spec directory - ENDS THE BATCH, nothing
 // landed or ejected, with ONE `owed` line naming each file, its OWNER and the command, and the batch re-forms on `develop`'s next
-// snapshot ([`waits`]: no batch forms again on the snapshot it froze). A file's owner is the last commit of the candidate past
+// snapshot that passes the check ([`waits`]: no batch forms again on the snapshot it froze, nor on a later tip that refuses the
+// check still, [`answered`], 494 T74). A file's owner is the last commit of the candidate past
 // `origin/main` that wrote it and is none of the batch's own (its `batch` line's changes and review-only commits), so the
 // session's filing - else, under `specs/<feature>/`, that feature's spec. WHY the batch's are passed over (477 T50): lane-256's
 // a0bc8d71e1 (477 T36) wrote `specs/449-rust-codebase/noted.jsonl`, the last commit under the closing feature's directory, and
@@ -34,6 +35,7 @@
 // But a snapshot batch so stopped once `develop` has moved past its snapshot ends, to re-form on its tip ([`past`], 477 T511), a
 // re-formed one again and at a restart (477 T579).
 
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -59,7 +61,18 @@ pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let split = |c: char| c.is_whitespace() || "|()[],;`'\"".contains(c);
     let closing = text.contains(CLOSING);
-    for word in text.split(split) {
+    // each refusal by its own words, and by its failing lines' files alone where it names any (494 T74, `attribute`'s doc)
+    let said: Vec<(String, BTreeSet<String>)> = attribute::refusals(&text)
+        .into_iter()
+        .map(|r| {
+            let failing = attribute::failing_lines(&r);
+            (r, failing)
+        })
+        .collect();
+    let words = said
+        .iter()
+        .flat_map(|(r, failing)| r.split(split).map(move |w| (w, failing)));
+    for (word, failing) in words {
         let feature = word.split('/').next().unwrap_or_default();
         let named = closing
             && feature.starts_with(|c: char| c.is_ascii_digit())
@@ -75,6 +88,10 @@ pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
             .next()
             .unwrap_or_default()
             .trim_end_matches('.');
+        let at_fault = |f: &String| f.trim_start_matches('/') == p;
+        if !failing.is_empty() && !failing.iter().any(at_fault) {
+            continue;
+        }
         let spec = p
             .strip_prefix("specs/")
             .and_then(|r| r.split_once('/'))
@@ -312,6 +329,7 @@ fn refused(
     }
     let lines = log::read(l.common);
     let owners = by_owner(&files, &of_batch(&lines, id), reads.written);
+    let checks: Vec<String> = whole.iter().flat_map(|t| attribute::checks(t)).collect();
     let held = shared(&reds, reads.each, rows);
     let snapshot = frozen(&lines, id).filter(|_| !halving);
     let d = snapshot.clone().filter(|_| !files.is_empty());
@@ -353,7 +371,7 @@ fn refused(
     });
     l.append(
         EVENT,
-        &json!({"batch": id, "n": n, "frozen": d, "rows": rows, "files": files, "owners": owners, "attempt": at}),
+        &json!({"batch": id, "n": n, "frozen": d, "rows": rows, "files": files, "owners": owners, "checks": checks, "attempt": at}),
     )?;
     if again {
         return Ok(Attempt::Unowned(None));
@@ -445,6 +463,7 @@ pub(super) fn quiet_end(l: &Lane, id: &str, runs: usize) -> Result<(), String> {
     l.append("landed", &fields)
 }
 
+pub(super) mod answered;
 pub(super) mod develop;
 pub(super) mod past;
 

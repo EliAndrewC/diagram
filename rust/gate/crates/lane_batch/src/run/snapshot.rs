@@ -353,6 +353,11 @@ pub(super) fn step(
         asked.decline(super::MOVED);
         return Ok(false);
     }
+    // 494 T74: the check that ended the last batch on files no change holds, asked of this tip before a batch forms on it
+    if let Some(why) = super::unowned::answered::waits(l, lane, &d, &changes)? {
+        asked.decline(why);
+        return Ok(false);
+    }
     let shas: Vec<&str> = changes.iter().map(|h| h.commit.as_str()).collect();
     let mut entry = json!({"batch": id, "mode": MODE, "snapshot": d, "changes": shas});
     let review = review_only(l.common, &coordinator, &d);

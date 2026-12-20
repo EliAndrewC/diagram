@@ -67,9 +67,13 @@
 // holds that path; a suite's, by its own file - the
 // guard's script of that name anywhere, `tests/hooks/test-<stem>.sh` and its shards - and its guard's sources
 // (`<snake>*` in a directory of `l7r_base::guard_files::MODULE_DIRS`, the stem's dashes as underscores); a row's, by a path of the delta the row's text names, or by the tasks the row opens with (`T13, T14: ...`, the first
-// pass's own form for a task's refusal) - but where a change of the batch holds a file the row names as a failing line
+// pass's own form for a task's refusal) - but where one of the row's refusals ([`refusals`]) names a failing line
 // (`<path>:<line>`), by those files alone (477 T194: lane-328's push-checks row named `eject_revert.rs:622`, a line only 477 T187
-// wrote, and cited `docs/process/process-idents.md`, which 484 T28 only moved, and ejected both as r380 and r381, 2026-12-08).
+// wrote, and cited `docs/process/process-idents.md`, which 484 T28 only moved, and ejected both as r380 and r381, 2026-12-08),
+// whether or not a change holds one (494 T74): a push row is read by what its check SAID, never by the document its refusal cites
+// nor the place an owed notice names - lane-606 (2026-12-19) ejected 496 T11 for that same document, and the line at fault stood
+// in a file the session had filed. Of several changes holding such a file, the reader hands in the one that last wrote it alone
+// (`lane_batch/src/run/last_wrote.rs`).
 //
 // THE VERDICT ([`attribute`]): every red unit names exactly one change - those changes are placed, each with its units, and ejected
 // (`why` `red`); where every unit names a change and some unit several, the changes any unit names are the CANDIDATES (461 T78, D6
@@ -249,7 +253,15 @@ impl Red {
     pub fn row_naming(&self, change: &Change) -> bool {
         (matches!(&self.kind, Kind::Row(text) if !text.starts_with(HOLD))
             || matches!(self.kind, Kind::MdSize { .. }))
-            && touches(self, change, std::slice::from_ref(change))
+            && touches(self, change)
+    }
+
+    // Whether it is a first-pass row a failing line of which stands in `file` (494 T74).
+    #[must_use]
+    pub fn fails_in(&self, file: &str) -> bool {
+        matches!(&self.kind, Kind::Row(text) if refusals(text)
+            .iter()
+            .any(|r| places(&failing_lines(r), file)))
     }
 }
 
@@ -595,9 +607,8 @@ fn suite_of(job: &str) -> String {
     }
 }
 
-// Whether `red` names a change of `files` and `tasks` (the module's doc), `batch` the changes it is read over (a row's failing
-// lines, [`failing_lines`]).
-fn touches(red: &Red, change: &Change, batch: &[Change]) -> bool {
+// Whether `red` names a change of `files` and `tasks` (the module's doc).
+fn touches(red: &Red, change: &Change) -> bool {
     match &red.kind {
         Kind::Crates(dirs) => dirs.iter().any(|d| {
             let dir = format!("{d}/");
@@ -635,40 +646,20 @@ fn touches(red: &Red, change: &Change, batch: &[Change]) -> bool {
                     id.strip_prefix('T').is_some_and(digits)
                 })
                 && named.iter().any(|t| change.tasks.iter().any(|c| c == t));
-            let failing = failing_lines(row);
-            let held = |c: &Change| c.files.iter().any(|f| failing.contains(f));
-            let by_file = if batch.iter().any(held) {
-                held(change)
-            } else {
-                change.files.iter().any(|f| row.contains(f.as_str()))
+            let by_file = |refusal: &String| {
+                let failing = failing_lines(refusal);
+                change.files.iter().any(|f| {
+                    if failing.is_empty() {
+                        refusal.contains(f.as_str())
+                    } else {
+                        places(&failing, f)
+                    }
+                })
             };
-            by_task || by_file
+            by_task || refusals(row).iter().any(by_file)
         }
         Kind::Stamp => false,
     }
-}
-
-// The files of a row's failing lines (477 T194): each `<path>:<line>` of its text, a word of path characters holding a `/` with
-// a `:` and a digit after it - the place a check found wrong, beside the documents its message cites.
-fn failing_lines(row: &str) -> BTreeSet<String> {
-    let is_path = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | '/');
-    let mut out = BTreeSet::new();
-    let mut rest = row;
-    while let Some(at) = rest.find(|c: char| is_path(c)) {
-        let word_len = rest[at..]
-            .find(|c: char| !is_path(c))
-            .unwrap_or(rest.len() - at);
-        let (word, after) = rest[at..].split_at(word_len);
-        if word.contains('/')
-            && after
-                .strip_prefix(':')
-                .is_some_and(|a| a.starts_with(|c: char| c.is_ascii_digit()))
-        {
-            out.insert(word.to_owned());
-        }
-        rest = after;
-    }
-    out
 }
 
 // What a first pass's refusal names (461 T15's plan review, rounds 1 and 2).
@@ -817,7 +808,7 @@ fn entry_head(segment: &str) -> bool {
 // against a split of the growth among the changes).
 fn shared(red: &Red, changes: &[Change]) -> bool {
     matches!(red.kind, Kind::MdSize { .. })
-        && changes.iter().filter(|c| touches(red, c, changes)).count() > 1
+        && changes.iter().filter(|c| touches(red, c)).count() > 1
 }
 
 // The first pass's refusal among `reds` over `changes` (the [`Refusal`] cases): a row naming no change stops the batch, though
@@ -850,7 +841,7 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
             held.push(r.unit.clone());
             commands(text, &mut cmds);
         } else if text.starts_with(HOLD)
-            || !changes.iter().any(|c| touches(r, c, changes))
+            || !changes.iter().any(|c| touches(r, c))
             || shared(r, changes)
         {
             unnamed.push(r.unit.clone());
@@ -863,10 +854,8 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
     // snapshot batch holds it out, the rest landing past it (468 T176). 468 T164's ORDERING WAIT (a tick refused for an open arbiter
     // fix alone) went with 486 T20: a lane batch's landing asks no tick check (486 T07), so it writes no such row
     for (i, change) in changes.iter().enumerate() {
-        let naming: Vec<&(&Red, &String)> = rows
-            .iter()
-            .filter(|(r, _)| touches(r, change, changes))
-            .collect();
+        let naming: Vec<&(&Red, &String)> =
+            rows.iter().filter(|(r, _)| touches(r, change)).collect();
         if naming.is_empty() || !naming.iter().all(|(_, t)| filing(t)) {
             continue;
         }
@@ -890,7 +879,7 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
             .filter_map(|i| {
                 let texts: Vec<String> = rows
                     .iter()
-                    .filter(|(r, _)| touches(r, &changes[i], changes))
+                    .filter(|(r, _)| touches(r, &changes[i]))
                     .map(|(_, t)| (*t).clone())
                     .collect();
                 (!texts.is_empty()).then_some((i, texts))
@@ -906,7 +895,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     let mut several: BTreeSet<usize> = BTreeSet::new();
     // a failing test's file, or a path its message names (468 T48), a change holds stands for its crate's `test` red; one no change
     // holds is dropped, its crate's standing
-    let held = |r: &Red| changes.iter().any(|c| touches(r, c, changes));
+    let held = |r: &Red| changes.iter().any(|c| touches(r, c));
     let tests: Vec<&String> = reds
         .iter()
         .filter_map(|r| match &r.kind {
@@ -923,7 +912,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     };
     for red in reds.iter().filter(stands) {
         let names: Vec<usize> = (0..changes.len())
-            .filter(|&i| touches(red, &changes[i], changes))
+            .filter(|&i| touches(red, &changes[i]))
             .collect();
         if names.is_empty() {
             return Verdict::Unplaced;
@@ -951,6 +940,9 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
 mod cases;
 mod findings;
 pub mod preflight;
+mod words;
+use words::places;
+pub use words::{checks, failing_lines, refusals};
 
 #[cfg(test)]
 mod tests;

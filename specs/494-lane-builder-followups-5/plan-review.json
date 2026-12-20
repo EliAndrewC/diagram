@@ -2065,6 +2065,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T74 (lane-606 to lane-609, 2026-12-19: one bad filed line ended four batches and ejected a change that never touched it)": {
+   "sha256": "fbe1e102e8504b3ee3a020ac9f2d344a2af092413755d4cedf9453378d7eb2aa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T74 Approach (checklist part A)": {
+   "sha256": "94464c0130168ef80851f34882565166360dc1d378f044d0ad6310ee3e3d3bc1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6112,6 +6124,66 @@
      "summary": "The same log's other red, the held-slot case of test-l7r-gate.4.sh, is left to 494 T22's repair r660",
      "class": "within",
      "why": "Another task's fault, named with the repair that mended it; nothing known is left unfixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T74 (lane-606 to lane-609, 2026-12-19: one bad filed line ended four batches and ejected a change that never touched it)",
+    "### T74 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Problem lines first, owed notices after them, the closing summary last; the bound on lines kept stands",
+     "class": "within",
+     "why": "Part (1) of the task line. The bound can still shorten a refusal with many problem lines, but the notices no longer displace them."
+    },
+    {
+     "id": "D2",
+     "summary": "A refusal naming a failing line is read by that line's file alone, held by the batch or not; one naming no line is read by the paths in its own words; cited documents and owed notices blame nobody; 477 T194's fallback ends",
+     "class": "within",
+     "why": "Part (2): where the problem names a file, only that file's writer is blamed. Ending the fallback is what stops a bystander such as 496 T11 being ejected."
+    },
+    {
+     "id": "D3",
+     "summary": "Of several changes holding the file, the last writer alone is blamed; where a commit outside the batch wrote it last, no change is blamed and the batch ends naming the commit; judged by file, not by line",
+     "class": "within",
+     "why": "Part (2) says in terms that the change that last wrote the file is the one blamed. The by-file reading is the task line's own, and the plan states its consequence openly."
+    },
+    {
+     "id": "D4",
+     "summary": "After a batch ended on a check no change answers, each later tip of develop is asked that check once, by the first pass alone; refused, no batch forms and the step says why",
+     "class": "within",
+     "why": "Part (3): the batch waits until the named check passes on the tip of develop. The ask is in validation, so no builder or promotion is slowed."
+    },
+    {
+     "id": "D4-unreadable",
+     "summary": "A first pass that cannot be read, or a tip that does not merge clean, holds nothing: the batch forms",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from 'waits until the named check passes'. In both cases the check gives no answer on that tip, so the rule's condition cannot be evaluated. The wait exists to spare batches a known refusal; here none has been shown, and holding would stop validation on a different fault that the batch's own roads read and report. Both cases were weighed separately: an unreadable pass has no row to read, and an unclean merge has no tree to check."
+    },
+    {
+     "id": "D5",
+     "summary": "The wait ends early where the check's row on the new tip names a change of the set",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from 'waits until the named check passes'. Literal waiting would defeat the purpose: the red is then a waiting change's own, which by the plan's account only a batch can eject, so every other change would be held with nothing able to clear it. The exception reaches only a row that blames a change of the set under D2 and D3; a filed line alone still holds the batch."
+    },
+    {
+     "id": "D6",
+     "summary": "No check is added at the filing or at the promotion",
+     "class": "within",
+     "why": "The GM's words of 2026-12-19: it is not inherently a problem if things are not caught until validation, and builders and promotion are not to be slowed for it."
+    },
+    {
+     "id": "Approach",
+     "summary": "Checklist part A: goal, constraints, exits, and done measured on a real repository and by a flow test",
+     "class": "within",
+     "why": "Restates the three parts and tests them; it decides nothing further."
     }
    ]
   }

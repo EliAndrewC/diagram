@@ -31,17 +31,43 @@ fn a_row_naming_a_failing_line_names_the_change_holding_its_file_alone() {
     assert!(
         matches!(attribute(&read, &changes), Verdict::Placed(p) if p.len() == 1 && p[0].0 == 0)
     );
-    assert!(read[0].row_naming(&changes[0]) && read[0].row_naming(&changes[1]));
+    assert!(read[0].row_naming(&changes[0]) && !read[0].row_naming(&changes[1]));
 }
 
+// 494 T74, red first: the document a refusal cites is never the file at fault, so a failing line no change holds names no change.
 #[test]
-fn a_failing_line_no_change_holds_leaves_the_row_read_by_every_path_it_names() {
+fn a_failing_line_no_change_holds_names_no_change_whatever_its_message_cites() {
     let read = reds(&[], SPAN, &at("/lane"), LANE_328);
     let changes = [lane_328()[1].clone()];
+    assert!(matches!(refusal(&read, &changes), Refusal::Unnamed(rows) if rows.len() == 1));
+    assert_eq!(attribute(&read, &changes), Verdict::Unplaced);
+}
+
+// lane-606's push-checks row (2026-12-19, `l7r-lane/attempts/lane-606-1.log`), its one problem line cut away: 496 T11, which had
+// edited the document the refusal cites, was blamed and ejected. The place an owed notice names is no problem's either.
+const LANE_606: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  push-checks: sync-with-main: a process ident's directory is incomplete or its ident.json malformed, or a PROCESS: citation or a COVERED row names no ident (above) - feature 479 T05, docs/process/process-idents.md; each line above says the fix - it said: check-process-idents: owed: scripts/a.sh:2 cites OLD_RULE, retired | check-process-idents: 110 ident(s) | (+1 more line(s)) | check-process-idents: 1 problem(s)\nmake: *** [Makefile:864: land] Error 2\n";
+
+#[test]
+fn a_change_holding_only_what_a_refusal_cites_or_a_notice_names_is_not_blamed() {
+    let read = reds(&[], SPAN, &at("/lane"), LANE_606);
+    for file in ["docs/process/process-idents.md", "scripts/a.sh"] {
+        let changes = [change(&[file], &["496:T11"])];
+        assert!(matches!(refusal(&read, &changes), Refusal::Unnamed(_)));
+    }
+}
+
+// A check may open a failing line's path with a `/` (lane-50's): the change holding the file is named, not one holding a cited page.
+#[test]
+fn a_failing_line_s_rooted_path_names_the_change_holding_its_file() {
+    let said = "land: Every refusal:\n  push-checks: /specs/461-x/a.md:3: task id T01 is taken - see docs/b.md\n";
+    let read = reds(&[], SPAN, &at("/lane"), said);
+    let changes = [
+        change(&["docs/b.md"], &["461:T1"]),
+        change(&["specs/461-x/a.md"], &["461:T2"]),
+    ];
     assert!(
-        matches!(refusal(&read, &changes), Refusal::Named(named) if named.len() == 1 && named[0].0 == 0)
+        matches!(refusal(&read, &changes), Refusal::Named(named) if named.len() == 1 && named[0].0 == 1)
     );
-    assert!(matches!(attribute(&read, &changes), Verdict::Placed(p) if p.len() == 1));
 }
 
 // check-3179's hooks-changed red as `l7r-lane/attempts/check-3179.log` holds it (2026-12-18): a check of `make hooks-test` that is

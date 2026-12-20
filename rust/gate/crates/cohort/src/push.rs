@@ -494,14 +494,24 @@ fn own_lines(out: &std::process::Output) -> String {
 // A refusal's text as the landing shows it: each line trimmed, the empty and the "pre-existing" ones dropped, then [`bounded`] - a
 // push-checks row's own lines and, since 468 T08 (462 T644), a refusing gate script's output (`land/cheap.rs`, `claims_wait.rs`),
 // whose 600-character tail cut lane-63's plan-gate.sh line away from its path.
+//
+// THE OWED NOTICES LAST (494 T74), after every other line but the closing summary: a notice ([`NOTICE`]) refuses nothing, and on
+// lane-606 (2026-12-19) two of them and a count took the [`OWN_FIRST`] places, the one line naming the file at fault cut away.
 pub fn heads(text: &str) -> String {
-    let kept: Vec<&str> = text
+    let (notices, mut kept): (Vec<&str>, Vec<&str>) = text
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.contains("pre-existing"))
-        .collect();
+        .partition(|l| l.contains(NOTICE));
+    let summary = kept.pop();
+    kept.extend(notices);
+    kept.extend(summary);
     bounded(&kept)
 }
+
+// An owed notice's mark (`check-process-idents: owed: <what>`): listed, never refused. The lane's attribution skips the same
+// (`lane_base/src/attribute.rs`'s `NOTICE`).
+const NOTICE: &str = ": owed: ";
 
 // A row's lines bounded by their HEADS, never a blind tail: its first [`OWN_FIRST`] lines, a count of the rest, and its last line, each
 // cut to its first [`OWN_LINE`] characters, joined by " | ". WHY (462 T631): the row's last 300 characters were kept, so where a

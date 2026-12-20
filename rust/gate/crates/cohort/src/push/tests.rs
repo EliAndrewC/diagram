@@ -358,6 +358,23 @@ fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
     assert!(counted, "{said}");
 }
 
+// 494 T74, red first on lane-606's refusal (2026-12-19, attempts/lane-606-1.log): the owed notices came first and the one line naming
+// the file at fault was cut to "(+1 more line(s))". The problem lines come before the owed notices, the summary closing.
+#[test]
+fn a_refusing_row_s_problems_come_before_its_owed_notices() {
+    let owed =
+        "check-process-idents: owed: SOME_RULE: its date trigger fell due - measure it again";
+    let problem =
+        "check-process-idents: docs/records/trials/a.md:109 cites CLAUDE.md, not an ident's form";
+    let summary = "check-process-idents: 1 problem(s); 110 ident(s)";
+    let counts = "check-process-idents: 110 ident(s); 2 owed";
+    let said = super::heads(&[owed, owed, counts, problem, summary].join("\n"));
+    let want = format!("{counts} | {problem} | {owed} | (+1 more line(s)) | {summary}");
+    assert_eq!(said, want);
+    // a row of notices alone keeps them
+    assert_eq!(super::heads(owed), owed);
+}
+
 const LANE_63_FINDING: &str = "specs/358-x/research.md:41: the figure '0.5 ft' carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)`";
 const LANE_63_SUMMARY: &str = "spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply).";
 

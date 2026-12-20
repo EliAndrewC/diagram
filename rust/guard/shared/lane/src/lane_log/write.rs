@@ -89,7 +89,8 @@ pub const EVENTS: [&str; 54] = [
     // T20): `batch`, `n`, `snapshot`, `frozen`, `staging`, `units`, `step`, `crates`, `code`, `attempt` - `code` 0, the repair dropped
     "recheck",
     // a snapshot batch's first pass refused on rows naming no change but naming files (468 T11): `batch`, `n`, `frozen`, `rows`,
-    // `files`, `owners`, `attempt` - the batch ends and no batch forms again on `frozen`
+    // `files`, `owners`, `checks` (those refusing), `attempt` - the batch ends and no batch forms again on `frozen`, nor on a later
+    // tip of `develop` that refuses those checks still (494 T74, a `develop-wait` line of the ended batch)
     "unowned",
     // a fix-up the lane ended superseded folded into the next one it asked (468 T58, the lane's `lane_batch/src/run/fixup/fold.rs`):
     // `repair`, `batch` (the superseded one's), `into`, `into_batch`, `units` (added), `commit` (where it was handed in), `parked`
@@ -139,7 +140,8 @@ pub const EVENTS: [&str; 54] = [
     // GUARD_EDIT_OK: feature 477 T151 - a new operation, a snapshot batch waiting on develop for rows naming no change and no file
     // a snapshot batch's first pass refused on rows naming no change and no file of it, waiting on `develop` (477 T151, the lane's
     // `lane_batch/src/run/unowned/develop.rs`): `batch`, `n`, `frozen`, `rows`, `state` (`pending`, `refused`, `rebuilt`, `answered`),
-    // `attempt`; `develop` (the tip re-checked) on each re-check - no attempt of the batch runs while it stands
+    // `attempt`; `develop` (the tip re-checked) on each re-check - no attempt of the batch runs while it stands; and after an
+    // `unowned` end, whether `develop` (the tip asked) refuses that batch's `checks` still: `refused` or `answered` (494 T74)
     "develop-wait",
     // GUARD_EDIT_OK: feature 477 T151 - a new operation, a waiting batch ended to re-form on the develop tip that answered its rows
     // those rows' checks passed on `develop`'s tip (477 T151): `batch`, `frozen`, `develop`, `rows`, `attempt` - the batch ends and

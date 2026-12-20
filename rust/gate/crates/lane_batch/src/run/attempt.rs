@@ -4,9 +4,9 @@
 
 use super::{
     again, attribute, before_push, change_of, disk_floor, fixup, gate_lock, git, in_tree, json,
-    log, log_path_in, now_stamp, on_origin, short, spec_of, spec_taken, stream, ticked, unowned,
-    Attempt, Change, Command, HandIn, Lane, Path, PathBuf, Redden, Refusal, SystemTime, ATTEMPTS,
-    PUSH_FAILED,
+    last_wrote, log, log_path_in, now_stamp, on_origin, short, spec_of, spec_taken, stream, ticked,
+    unowned, Attempt, Change, Command, HandIn, Lane, Path, PathBuf, Redden, Refusal, SystemTime,
+    ATTEMPTS, PUSH_FAILED,
 };
 use crate::place::Place;
 
@@ -259,6 +259,9 @@ fn reds_of(
         stray: fixup::stray(&reds, &changes),
         lint: fixup::head::of(&reds),
     };
+    // a failing line's file is its last writer's alone (494 T74)
+    let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
+    let changes = last_wrote::narrowed(tree, &reds, &changes, &shas);
     (redden, attribute::refusal(&reds, &changes))
 }
 

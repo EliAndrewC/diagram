@@ -55,25 +55,67 @@ fn a_spec_row_staging_has_fixed_is_taken_from_it_and_the_batch_lands() {
     assert_eq!(last_landed(&w)["landed"], json!([one]));
 }
 
-// 468 T11: the batch ends on the filed part, no batch forms again on its snapshot, the same files refusing the next say nothing new,
-// and the fix lands both changes.
+// 468 T11: the batch ends on the filed part, no batch forms again on its snapshot. 494 T74, red first (lane-607 to lane-609,
+// 2026-12-19: three more batches on one bad line): nor on a later tip of `develop` that refuses the row still, each tip asked once by
+// the first pass alone; the tip that answers it lands both changes.
 #[test]
-fn a_row_on_a_filed_part_ends_the_batch_once_and_its_fix_lands_the_changes() {
+fn a_row_on_a_filed_part_ends_the_batch_once_and_no_batch_forms_till_develop_answers_it() {
     let (w, one) = refusing("lane-seam-unowned", &[TAKEN]);
     let l = lane_of(&w);
+    let first_passes = || {
+        let text = std::fs::read_to_string(w.common.join("first-passes"));
+        text.unwrap_or_default().lines().count()
+    };
     assert_eq!(step(&l), Ok(true));
     assert_eq!(w.owed().len(), 1, "{:?}", w.owed());
     assert_eq!(step(&l), Ok(false));
     let why = w.lane().pop().unwrap()["why"].to_string();
     assert!(why.contains("a first-pass row on files no change"), "{why}");
     let two = w.on_develop("T02", "b.txt", "b\n");
-    assert_eq!(step(&l), Ok(true));
+    assert_eq!(step(&l), Ok(false), "{:?}", w.lane());
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!((lines_of(&w, "batch").len(), first_passes()), (1, 1));
     assert_eq!(w.owed().len(), 1, "{:?}", w.owed());
-    assert_eq!(last_landed(&w)["batch"], "lane-2");
+    let why = lines_of(&w, "declines").pop().unwrap()["why"].to_string();
+    assert!(why.contains("batch lane-1"), "{why}");
+    assert!(why.contains("task id T01 is taken"), "{why}");
     w.removed_on_develop(PART);
     assert_eq!(step(&l), Ok(true));
+    assert_eq!(first_passes(), 2);
     assert_eq!(last_landed(&w)["landed"], json!([one, two]));
     assert!(lines_of(&w, "eject").is_empty());
+}
+
+// 494 T74, red first: a failing line in a file two changes wrote blames the one that wrote it last alone, and the other lands.
+#[test]
+fn a_failing_line_blames_the_change_that_last_wrote_its_file() {
+    let w = world("lane-seam-last-wrote");
+    w.staged();
+    w.on_develop("T01", "f/a.md", "1\n");
+    let two = w.on_develop("T02", "f/a.md", "1\n2\n");
+    let text = crate::run::fixup::tests::row("push-checks: f/a.md:2: found wrong");
+    std::fs::write(w.common.join("refuse-T02"), text).unwrap();
+    let _ = step(&lane_of(&w));
+    let ejected: Vec<Value> = lines_of(&w, "eject")
+        .iter()
+        .map(|x| x["change"].clone())
+        .collect();
+    assert_eq!(ejected, [json!(two)], "{:?}", w.lane());
+}
+
+// ... and one in a file a filing wrote after the change blames no change: the batch ends naming the filing, nothing ejected.
+#[test]
+fn a_failing_line_in_a_file_a_filing_wrote_last_blames_no_change() {
+    let w = world("lane-seam-filing-wrote");
+    w.staged();
+    w.on_develop("T01", "f/a.md", "1\n");
+    let filing = w.filing("f/a.md", "1\n2\n");
+    let text = crate::run::fixup::tests::row("push-checks: f/a.md:2: found wrong");
+    std::fs::write(w.common.join("refuse"), text).unwrap();
+    assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
+    assert!(lines_of(&w, "eject").is_empty(), "{:?}", w.lane());
+    let owners = lines_of(&w, "unowned")[0]["owners"].to_string();
+    assert!(owners.contains(&filing[..10]), "{owners}");
 }
 
 // 477 T511, T579: the stop names the change a row beside it names; `develop` moved past the snapshot, the resume ends the batch to

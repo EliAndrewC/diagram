@@ -86,3 +86,28 @@ fn a_first_pass_refused_on_spec_lint_beside_a_red_review_owes_the_one_fix_up_its
     );
     assert!(open(&w).open());
 }
+
+// 494 T74, red first: under a red review too a failing line in a file two changes wrote blames the one that wrote it last alone.
+#[test]
+fn a_failing_line_under_a_red_review_blames_the_change_that_last_wrote_its_file() {
+    let w = review_world_with("lane-snapshot-first-last-wrote", "");
+    w.on_develop("T01", "f/a.md", "1\n");
+    let two = w.on_develop("T02", "f/a.md", "1\n2\n");
+    let three = w.on_develop("T03", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let finding = format!(
+        "FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n",
+        &three[..10]
+    );
+    record(&w, "lane-1", &finding);
+    let text = crate::run::fixup::tests::row("push-checks: f/a.md:2: found wrong");
+    std::fs::write(w.common.join("refuse-T02"), text).unwrap();
+    let _ = step(&l);
+    let refused: Vec<Value> = of(&w, "eject")
+        .iter()
+        .filter(|x| x["why"] == "refusal")
+        .map(|x| x["change"].clone())
+        .collect();
+    assert_eq!(refused, [json!(two)], "{:?}", w.lane());
+}

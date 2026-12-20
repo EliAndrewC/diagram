@@ -226,6 +226,17 @@ fn recheck(
     rows: &[String],
     set: &[HandIn],
 ) -> Rechecked {
+    let (code, reds, at) = asked_at(l, (id, tree), tip, set)?;
+    Ok((passed(code, &reds, rows), at))
+}
+
+// [`recheck`]'s first pass at `tip`: its exit code, -1 where none ran to its end, its reds and its attempt file.
+pub(super) fn asked_at(
+    l: &Lane,
+    (id, tree): (&str, &Path),
+    tip: &str,
+    set: &[HandIn],
+) -> Result<(i32, Vec<attribute::Red>, String), String> {
     let (path, file, err) = attempt_named(l, &format!("{id}-develop-{}.log", short(tip)))?;
     let at = path.to_string_lossy().into_owned();
     let todo: Vec<&HandIn> = set.iter().collect();
@@ -236,7 +247,7 @@ fn recheck(
         .unwrap_or(-1);
     let output = std::fs::read_to_string(&path).unwrap_or_default();
     let reds = attribute::reds(&[], ("", ""), &Place::read(tree, &[]), &output);
-    Ok((passed(code, &reds, rows), at))
+    Ok((code, reds, at))
 }
 
 // Whether a first pass that exited `code` with `reds` passed every check `rows` name: read, and none of them among its rows.

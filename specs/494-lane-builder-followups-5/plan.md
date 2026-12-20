@@ -21,7 +21,6 @@
 - `plan/21-t62-to-t64.md`
 - `plan/22-t65-to-t66.md`
 - `plan/23-t67-to-t70.md`
-- `plan/25-t72-to-t74.md`
 - `plan/26-t75-to-t76.md`
 - `plan/27-t77-to-t80.md`
 - `plan/28-t81.md`
@@ -94,33 +93,4 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T67 to T22 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->
-
-### T94 repair r661 (check-3359 red: a light tree's block went past its cap once this task and 497 T09 stood together)
-
-- **Approach**: the correctness tier's snapshot check-3359 went red on
-  `builder_brief::tests::light::a_light_tree_s_block_says_that_nothing_compiles_there`: the block counted 2,005 characters, observed 2026-12-20,
-  method: the gate's log, and the cap is under 2,000. 497 T09 lengthened the light tree's own line, and this task the SHAPE and STOP POINT lines;
-  each passed alone. The fault was seen in the gate's log, so no red run is owed. This task goes back as it was reviewed, on 497 T09, with the
-  repair in the same commit. The cap is not raised.
-- **A light tree's SHAPE line leaves out its code half** (`builder_brief.rs`): "a bug or new behavior: its tests with the code ..." asks for work
-  such a tree cannot hold, since its hand-in turns code back (497 T09's decision 2). The half for one edit in many places stays. A Rust tree's
-  block is as this task's review cleared it.
-- **Why not a few words trimmed**: a light block with the coordinator's `SWEEP=1` hint is longer still, and no test asked its length. The light
-  test now asks it too, with the line's new words.
-- The same log's other red, the held-slot case of `test-l7r-gate.4.sh`, was 494 T22's, mended by its repair r660.
-
-### T94 Approach (checklist part A, for repair r661)
-
-1. **The goal, in the world.** A light builder's brief is sent whole and is not refused as a repeated block; every builder reads the new test rule.
-2. **The constraints.** The cap stands; a Rust builder's brief says what this task's review cleared.
-3. **Where each comes from.** G: the GM's words of 2026-12-19 on the early test run, and the correctness tier's repair r661.
-4. **Do they describe the world here?** Yes: a light tree's hand-in turns code back, so the words left out ask nothing of its builder.
-5. **The order.** After 497 T09, which gave the light tree its longer line.
-6. **The exits.** Green: the first tier's checks of the crate. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One hand-in.
-9. **Done, measured.** The light test, its plain block and its hinted one both under the cap.
-10. **Before moving a constant.** None moved.
-11. **Before fitting things into room.** The words cut are the ones a light builder cannot act on, not the ones that happen to fit.
-12. **Before any fix.** The longest light block, the hinted one, was looked for and is held too.
+<!-- plan-archive: T67 to T94 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->

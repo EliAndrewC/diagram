@@ -22,6 +22,7 @@ mod dispatch;
 mod draft;
 mod eject;
 mod ends;
+mod filed_red;
 mod filing;
 mod fix;
 mod fixup_merge;
@@ -366,6 +367,16 @@ impl World {
         self.root.parent().unwrap().join("tools/pushes")
     }
 
+    // The script a case stands in for the landing's gate binary with ([`World::push_checks`]), where it does.
+    fn own_push_checks(&self) -> PathBuf {
+        self.root.parent().unwrap().join("push-checks.sh")
+    }
+
+    // `script` stands in for the gate binary each landing after it runs, its `push-checks` with it (494 T74).
+    pub fn push_checks(&self, script: &str) {
+        std::fs::write(self.own_push_checks(), script).unwrap();
+    }
+
     // The gate tree's `scripts/` the landing runs: each gate a stand-in that passes, and `sync-with-main.sh` one that logs its
     // call for [`World::push`] to run after.
     fn tools(&self) -> PathBuf {
@@ -376,6 +387,9 @@ impl World {
                 &scripts.join("gates").join(gate),
                 "#!/bin/sh\nexit 0\n",
             );
+        }
+        if let Ok(own) = std::fs::read_to_string(self.own_push_checks()) {
+            l7r_gate_core::write_executable(&scripts.join("gates").join(GATES[0]), &own);
         }
         let push = format!("#!/bin/sh\necho \"$1\" >> '{}'\n", self.pushes().display());
         l7r_gate_core::write_executable(&scripts.join("sync-with-main.sh"), &push);

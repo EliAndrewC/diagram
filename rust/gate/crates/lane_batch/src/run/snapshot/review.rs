@@ -52,8 +52,8 @@ use serde_json::{json, Value};
 use super::super::attempt::stopped_by;
 use super::super::seam::drive;
 use super::super::{
-    attempt_file, attempt_named, change_of, fixup, in_tree, read_refusal, stopped, stream, Attempt,
-    Change, HandIn, LandArgs, Lane, Redden,
+    attempt_file, attempt_named, change_of, fixup, in_tree, last_wrote, read_refusal, stopped,
+    stream, Attempt, Change, HandIn, LandArgs, Lane, Redden,
 };
 use super::red::Snap;
 use crate::attribute;
@@ -443,11 +443,12 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         Read::green()
     } else {
         let changes: Vec<Change> = todo.iter().map(|h| change_of(s.tree, h, mixed)).collect();
-        Read::of(
-            &reds,
-            &changes,
-            fixup::own(l, s.id, s.tree, &reds, &changes),
-        )
+        let own = fixup::own(l, s.id, s.tree, &reds, &changes);
+        let mut read = Read::of(&reds, &changes, own);
+        // a failing line's file is its last writer's alone (494 T74)
+        let changes = last_wrote::narrowed(s.tree, &reds, &changes, &commits);
+        read.refused = attribute::refusal(&reds, &changes);
+        read
     };
     let read = read.with(&rides);
     // the run's own minutes: a gate beside the review it took keeps its minutes on its `beside` line, and the run names its `n` in
