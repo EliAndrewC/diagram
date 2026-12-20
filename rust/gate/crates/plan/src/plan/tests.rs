@@ -322,7 +322,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
     assert!(
         unheld
             .stderr
-            .contains("T05's line of tasks.md: 'the bath should stand where the well is'"),
+            .contains("\n  tasks.md:1: T05's line: 'the bath should stand where the well is'"),
         "{}",
         unheld.stderr
     );

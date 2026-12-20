@@ -158,6 +158,56 @@
      "rust/gate/crates/plan/src/plan/procedure/tests.rs"
     ]
    }
+  },
+  "T56": {
+   "section_sha256": "06cafec749d10d0d1e1058eae626719560511346e661822bc132c5f7ce5ff29e",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The code is brought to PLAN_LINTED_BEFORE_REVIEW's text, which stands unchanged; each fault pinned by a red-first test.",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is code. The tests only enforce the five named faults."
+    },
+    {
+     "id": "T56-D1",
+     "summary": "gm_quotes drops a repeat by offset, not words; on a task's line, where both places are the same file and line, one finding is kept.",
+     "class": "within",
+     "why": "It is the fix item (1) names. The one place a repeat is still folded has a single file and line, so the author is still told every place in one run."
+    },
+    {
+     "id": "T56-D2",
+     "summary": "has_label asks for measured <YYYY-MM-DD> (<method>) in that order with only whitespace between; class_fix_shown reads the same form; m: and observed labels untouched.",
+     "class": "within",
+     "why": "It is the decision's form as item (2) quotes it. The stricter reading newly refuses labels with words between the date and the parenthesis, which the plan states and counts; the looser form was rejected because it would let a figure with no method pass, the fault being fixed. class_fix_shown shares the label and its refusal already words that form."
+    },
+    {
+     "id": "T56-D3",
+     "summary": "A TaskLine finding opens with the file and line of its box, tasks.md or the rolled-over tasks/<part>.md, with no plan place before it; other kinds placed as before.",
+     "class": "within",
+     "why": "Item (3) asks for every finding by file and line; the rolled-over part is covered too."
+    },
+    {
+     "id": "T56-D4",
+     "summary": "A number in words is read whole, hyphens and inner 'and' included, in count and threshold alike; 'one' alone, an ordinal and a compound adjective are still no count.",
+     "class": "within",
+     "why": "Item (4) is the hyphenated number never being read, and that is fixed whole. The three forms left unread are existing behavior that the task line does not name as faults, and the plan states them openly."
+    },
+    {
+     "id": "T56-D5",
+     "summary": "APPROACH_BLOCK takes a list of ids, for an Approach and a part B heading; a performance checklist's item 4 is still not read.",
+     "class": "within",
+     "why": "It is the fix item (5) names. The decision's rule is for an Approach block's item 4, and a performance checklist is not one."
+    },
+    {
+     "id": "Order",
+     "summary": "T56 lands before T59, which mends four further faults of the same file.",
+     "class": "within",
+     "why": "Sequencing only: the further faults are on a filed task, and none of T56's five is put off to it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -319,6 +369,18 @@
   },
   "### T60 Approach (checklist part A)": {
    "sha256": "d4c6d664b0aebb4b13f78343712d86fdd34423d1d2b6f7a6dc59f4b3c7dd43c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T56 (process-drift in T52's close-out: five places the plan lint falls short of its decision's text)": {
+   "sha256": "b973055f459f306dd32c9c4fb8a81de166dd9c091268503fc9b4945062516e75",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "7e1bb9e7f2d4f17198dae17c79c75241698cf93483cd0dfb2df0797e8406732a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -1379,6 +1441,58 @@
      "summary": "One landing before trial 9 (T62); green is the five crates' tests, red is recorded and ruled through the arbiter",
      "class": "within",
      "why": "The line says before the next trial, and the GM's 2026-12-19 words keep the fixes in between the trials."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T56 (process-drift in T52's close-out: five places the plan lint falls short of its decision's text)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The code is brought to PLAN_LINTED_BEFORE_REVIEW's text, which stands unchanged; each fault pinned by a red-first test.",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is code. The tests only enforce the five named faults."
+    },
+    {
+     "id": "T56-D1",
+     "summary": "gm_quotes drops a repeat by offset, not words; on a task's line, where both places are the same file and line, one finding is kept.",
+     "class": "within",
+     "why": "It is the fix item (1) names. The one place a repeat is still folded has a single file and line, so the author is still told every place in one run."
+    },
+    {
+     "id": "T56-D2",
+     "summary": "has_label asks for measured <YYYY-MM-DD> (<method>) in that order with only whitespace between; class_fix_shown reads the same form; m: and observed labels untouched.",
+     "class": "within",
+     "why": "It is the decision's form as item (2) quotes it. The stricter reading newly refuses labels with words between the date and the parenthesis, which the plan states and counts; the looser form was rejected because it would let a figure with no method pass, the fault being fixed. class_fix_shown shares the label and its refusal already words that form."
+    },
+    {
+     "id": "T56-D3",
+     "summary": "A TaskLine finding opens with the file and line of its box, tasks.md or the rolled-over tasks/<part>.md, with no plan place before it; other kinds placed as before.",
+     "class": "within",
+     "why": "Item (3) asks for every finding by file and line; the rolled-over part is covered too."
+    },
+    {
+     "id": "T56-D4",
+     "summary": "A number in words is read whole, hyphens and inner 'and' included, in count and threshold alike; 'one' alone, an ordinal and a compound adjective are still no count.",
+     "class": "within",
+     "why": "Item (4) is the hyphenated number never being read, and that is fixed whole. The three forms left unread are existing behavior that the task line does not name as faults, and the plan states them openly."
+    },
+    {
+     "id": "T56-D5",
+     "summary": "APPROACH_BLOCK takes a list of ids, for an Approach and a part B heading; a performance checklist's item 4 is still not read.",
+     "class": "within",
+     "why": "It is the fix item (5) names. The decision's rule is for an Approach block's item 4, and a performance checklist is not one."
+    },
+    {
+     "id": "Order",
+     "summary": "T56 lands before T59, which mends four further faults of the same file.",
+     "class": "within",
+     "why": "Sequencing only: the further faults are on a filed task, and none of T56's five is put off to it."
     }
    ]
   }

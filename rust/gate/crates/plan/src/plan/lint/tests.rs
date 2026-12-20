@@ -9,6 +9,8 @@ use super::{
 };
 use crate::checks::scratch;
 
+mod text_held;
+
 // The first finding's words, or "": the old form of each rule, which stopped at its first.
 fn first(found: Vec<((usize, usize), String)>) -> String {
     found
@@ -267,7 +269,7 @@ fn a_quote_read_across_a_sentence_end_stops_there() {
     );
     assert_eq!(
         gm_quotes_missing("the GM: \"zzz\" and \"zzz\"\n", request),
-        [(9, "zzz".to_owned())]
+        [(9, "zzz".to_owned()), (19, "zzz".to_owned())]
     );
 }
 
@@ -385,7 +387,7 @@ fn an_approach_block_past_a_megabyte_of_plan_done_is_found() {
     assert_eq!(owed, Vec::<String>::new());
 }
 
-// The label's three lookaheads are tried at the sentence's start alone: tried at every position, each running to the sentence's end,
+// The label was once one pattern of three lookaheads, tried at the sentence's start alone: tried at every position, each running to the sentence's end,
 // an unlabeled sentence cost its length squared in steps (a 20,000-character one past the engine's million), which the lifted step limit
 // would have turned from an error into a crawl.
 #[test]
@@ -712,7 +714,7 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
             "(<feature number> T<n>)",
             "a quoted span of 4 words or more",
             "within 80 characters",
-            &format!("plan.md:1: T285's line of tasks.md: '{words}'"),
+            &format!("tasks.md:1: T285's line: '{words}'"),
         ],
     );
     // a term in quotes, a short reply, a quote past the reach and another task's line are not read as T285's request
@@ -736,16 +738,18 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
     assert_eq!(super::decide_findings(&dir, section, &t285), []);
     // a ticked box's line is read as an open one's, a double-quoted span as a single-quoted one, a quote said twice once, and a
     // quote never closed is none; a task with no line owes nothing
-    std::fs::write(dir.join("tasks.md"), "- [x] T28 done (the GM: 'this one was asked for and is not in it'; the GM again: 'this one was asked for and is not in it', and the GM said \"these words are missing from it too\"; the GM: 'an open quote that never ends\n").unwrap();
+    std::fs::write(dir.join("tasks.md"), "- [x] T28 done (the GM: 'this one was asked for and is not in it'; the GM again: 'this one was asked for and is not in it', and the GM said \"these words are missing from it too\" and \"these words are missing from it too\"; the GM: 'an open quote that never ends\n").unwrap();
     let both = super::task_line::missing(&dir, &["T28".to_owned(), "T99".to_owned()]);
     assert_eq!(
         both,
         [
             (
+                "tasks.md:1".to_owned(),
                 "T28".to_owned(),
                 "this one was asked for and is not in it".to_owned()
             ),
             (
+                "tasks.md:1".to_owned(),
                 "T28".to_owned(),
                 "these words are missing from it too".to_owned()
             ),

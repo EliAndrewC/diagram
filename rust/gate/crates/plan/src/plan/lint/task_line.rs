@@ -10,7 +10,9 @@
 
 use std::path::Path;
 
-use super::{absent, folded, gm_quotes, GM};
+use l7r_records::features::archive::tasks_parts;
+
+use super::{absent, folded, gm_quotes, line_at, trimmed_span, GM};
 
 // The fewest words a quoted span holds to be read as the GM's own (a GUESS knob): a shorter span on a task line is a term in
 // quotes ('other', 'sounds good') far more often than a request.
@@ -69,21 +71,42 @@ fn single_quoted(line: &str) -> Vec<String> {
     out
 }
 
-// (the task, the quote) for each span of the GM's words on a task's line of `tasks.md` that `request.md` does not hold.
+// (its file and line, the task, the quote) for each span of the GM's words on a task's line of `tasks.md` that `request.md` does not
+// hold. The place is the file the line stands in, a part's where the open tasks are rolled over (477 T330), since the author mends it
+// there (495 T56). The same words quoted twice on one line are one finding: their place is the same.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.task_line_held`
-pub(super) fn missing(spec_dir: &Path, tasks: &[String]) -> Vec<(String, String)> {
-    let read = |name: &str| super::super::once::text(&spec_dir.join(name));
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`
+pub(super) fn missing(spec_dir: &Path, tasks: &[String]) -> Vec<(String, String, String)> {
     // the whole request, its parts too where it is split (477 T294)
     let whole =
         l7r_records::features::archive::request::full_with(spec_dir, super::super::once::text);
-    let (req, boxes) = (folded(&whole), read("tasks.md"));
+    let req = folded(&whole);
+    let files: Vec<(String, String)> = tasks_parts::files(spec_dir)
+        .iter()
+        .map(|path| {
+            let name = path.strip_prefix(spec_dir).unwrap_or(path);
+            let text = l7r_base::held::read(path).unwrap_or_default();
+            (name.display().to_string(), text)
+        })
+        .collect();
     let mut out = Vec::new();
     for task in tasks {
-        let line = line_of(&boxes, task).unwrap_or("");
+        let Some((name, text, line)) = files
+            .iter()
+            .find_map(|(name, text)| line_of(text, task).map(|line| (name, text, line)))
+        else {
+            continue;
+        };
+        let (start, _) = trimmed_span(text, line);
+        let at = format!("{name}:{}", line_at(text, start));
         let double = gm_quotes(line).into_iter().map(|(_, q)| q);
         for quote in single_quoted(line).into_iter().chain(double) {
-            if folded(&quote).split_whitespace().count() >= MIN_WORDS && absent(&quote, &req) {
-                out.push((task.clone(), quote));
+            let found = (at.clone(), task.clone(), quote);
+            if folded(&found.2).split_whitespace().count() >= MIN_WORDS
+                && absent(&found.2, &req)
+                && !out.contains(&found)
+            {
+                out.push(found);
             }
         }
     }
