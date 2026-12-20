@@ -10,8 +10,8 @@
   (477 T665).
 - **Rejected**: dropping the gate's `rust format --check` once the hook stands (477 T658, `gate_check_kept`). The one escape
   measured was a commit made by hand, the kind a skipped hook lets through again, and the check costs 19.2 s a gate run.
-- **Reopens**: for the gate's check, 0 format reds in 50 consecutive gate runs with the hook in force in every tree, and no commit
-  made with the hook skipped in that span (50 is a GUESS; the audit entry is `docs/process/audits/format-check-kept.md`).
+- **Reopens**: for the gate's check, 0 of the last 50 landed tasks with a format red, the hook in force in every tree over that
+  window (a GUESS), and no commit made with the hook skipped in it (the audit entry is `docs/process/audits/format-check-kept.md`).
 - **Measurements**: `docs/records/measurements/2026-12-16/477-t658-format-reds/record.md`.
 
 ## 2026-12-20: the hook formats nothing where rustfmt is not on the PATH
@@ -21,7 +21,7 @@
   "no rustfmt on the PATH", and is formatted once `~/.cargo/bin` is on it. Either the rules are wrong, or the hook misses its tool.
 - **Taken**: the rules stand, and the hook, for `staged_formatted`, is to find rustfmt where the toolchain is installed, as `make format FILE=` does; 495 T65
   is filed for it. `gate_check_kept` caught the one unformatted commit, which is the case it was kept for.
-- **Rejected**: counting the 50 gate runs that would reopen `gate_check_kept` from the day the hook landed. A hook that finds no
+- **Rejected**: counting the 50 landed tasks that would reopen `gate_check_kept` from the day the hook landed. A hook that finds no
   rustfmt is not in force, so the count starts when 495 T65 lands.
 - **Reopens**: a commit of more than 0 of the last 50 landed tasks red on the gate's format step (a GUESS), counted from 495 T65.
 - **Measurements**:

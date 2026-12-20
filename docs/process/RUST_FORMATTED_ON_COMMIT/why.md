@@ -1,6 +1,5 @@
-The GM asked that the formatter run on every commit, with nothing to remember. The measurement taken first found that formatting
-cost the lane no minutes of its own. What it did find was one unformatted commit that reached the gate: it was made by hand, past
-the hand-in, and no make target formats such a commit. So the hook is for that commit and for the GM's ask, not for lane time.
+The hook is for the GM's ask that the formatter run on every commit with nothing to remember, and for a commit made by hand, which
+no make target formats; it is not for lane time.
 
 - **`staged_formatted`: the commit is the one step every change passes.** The edition comes from the nearest `Cargo.toml` above the
   file that holds a `[package]`; one that names no edition is 2015, cargo's default. A `.rs` file with no such manifest above it
@@ -16,9 +15,9 @@ the hand-in, and no make target formats such a commit. So the hook is for that c
   commit does not hold, so the text goes to its standard input instead, from the file's own directory, as `make format FILE=` sends it.
   The staged text is what is read because the commit holds that and not the working file. The working file is formatted as well, so
   that it does not read as an unstaged formatting change after the commit.
-- **`never_refuses`: a hook that refused would stop the tools that commit for everyone.** The commits the lane
-  and `make file-staged` make with `git commit` would end on a file rustfmt cannot read. The price is that a hook that formats nothing
-  is easily missed: it says so on standard error alone, and a hand-in prints a commit's words only where the commit fails.
+- **`never_refuses`: the commits it keeps going are made by tools as well as by hand.** The lane and `make file-staged` commit with
+  `git commit` too, and a file left unformatted is left to `gate_check_kept`. The price is that a skip is easily missed: the hook
+  says so on standard error alone, and a hand-in prints a commit's words only where the commit fails.
 - **`set_in_every_tree`: a git hook runs only where the config names it.** Git reads a relative `core.hooksPath` against each worktree's
   own top, so one line in the common config reaches a builder's tree, the session's and the lane's, and a branch that changes the hook
   runs its own version. Two places set it because a pool may stand in a container whose setup never ran. Each writes only where the
