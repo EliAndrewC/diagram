@@ -15,12 +15,12 @@
 // A FILE THAT DOES NOT PARSE IS A HOLD ALL THE SAME ([`read`]): the hold is the wider, safer state, and a lane read as free over a
 // damaged hold file would start a runner under the hand landing it was placed for. `make lane-release` removes it either way.
 //
-// NAMED AT EVERY PROMPT, HELD AT A STOP ONCE STALE ([`standing`]): a standing hold is named in one line ([`Standing::line`]) at
-// every prompt of the coordinator (`clone-sync-hooks`, beside the lane's unread lines), so it is not forgotten - at the prompt
-// because a hook's plain output at a passing Stop is not read by the model (461 T143's finding from the hook documentation) -
-// and the Stop is held ONCE a hold with a reminder and the release command, where hand-ins wait under a hold older than
-// [`STALE_S`] or it has stood `crate::deliberate::REMIND_S` (`pool-idle-hooks`; 477 T750: a recorded hold a deliberate stop, the
-// Stop no longer held every turn with an escape).
+// NAMED AT THE PROMPT, HELD AT A STOP ONCE STALE ([`standing`]): a standing hold is named in one line ([`Standing::line`]) at
+// the coordinator's next prompt, once until it changes (468 T107; `clone-sync-hooks`, beside the lane's unread lines), so it is
+// not forgotten - at the prompt because a hook's plain output at a passing Stop is not read by the model (461 T143's finding from
+// the hook documentation) - and the Stop is held ONCE a hold with a reminder and the release command, where hand-ins wait under
+// a hold older than [`STALE_S`] or it has stood `crate::deliberate::REMIND_S` (`pool-idle-hooks`; 477 T750: a recorded hold a
+// deliberate stop, the Stop no longer held every turn with an escape).
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's recorded hold (make lane-hold, make lane-release, the Stop rule)
 
 use std::path::{Path, PathBuf};
@@ -37,6 +37,7 @@ pub const FILE: &str = "hold.json";
 // (its `run` lines, as `wake.rs`'s `STALL_S` records them), and a hand landing runs that gate once, so a hold past 30 with work
 // queued behind it is more likely forgotten than in use; no record states the figure, so it is a knob to move, never a target to
 // defend.
+// PROCESS: `LANE_HOLD_RELEASED.stale_bound`
 pub const STALE_S: f64 = 30.0 * 60.0;
 
 // A hold as recorded.
@@ -166,6 +167,7 @@ impl Standing {
     // The hold in ONE line, the one wording of every hook that names it (the prompt's line, `clone-sync-hooks`; the last line of
     // a Stop's block, `pool-idle-hooks`): its age, holder and reason, the hand-ins waiting under it, and the release command of
     // `clone`. Each caller puts its own name before it.
+    // PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`
     #[must_use]
     pub fn line(&self, clone: &Path) -> String {
         format!(
@@ -177,6 +179,7 @@ impl Standing {
     }
 
     // Whether the Stop is held: hand-ins wait, and the hold is `bound` seconds old or of no readable age.
+    // PROCESS: `LANE_HOLD_RELEASED.stale_bound`
     #[must_use]
     pub fn stale(&self, bound: f64) -> bool {
         self.waiting > 0 && self.age_s.is_none_or(|s| s >= bound)

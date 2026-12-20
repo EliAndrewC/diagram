@@ -37,6 +37,7 @@ pub(super) fn read(
 
 // The reminder of the hold `s` under `clone` (its git common directory `common`), once it is due: `stale` the stale-hold bound,
 // none under a pool pause.
+// PROCESS: `LANE_HOLD_RELEASED.reminded_once`
 pub(super) fn remind(
     clone: &Path,
     common: &Path,

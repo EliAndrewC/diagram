@@ -11,6 +11,7 @@ use super::World;
 // line - its age, holder and reason, the hand-ins waiting under it and the release command - after the lane's unread lines -
 // and later prompts say nothing of it until another hold stands or it is released and placed
 // again; a subagent's prompt, and a lane with no hold, say nothing of it.
+// Asserts LANE_HOLD_RELEASED.named_at_prompt.
 #[test]
 fn a_standing_hold_on_the_lane_is_named_once_until_it_changes() {
     let w = World::new("lane-hold");

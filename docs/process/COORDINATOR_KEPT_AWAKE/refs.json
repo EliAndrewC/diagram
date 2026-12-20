@@ -274,8 +274,11 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
-    "docs/process/LANE_HOLD_RELEASED/decision.md",
+    "docs/process/LANE_HOLD_RELEASED/CLAUDE.md",
     "docs/process/LANE_HOLD_RELEASED/history.md",
+    "docs/process/LANE_HOLD_RELEASED/ident.json",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/LANE_HOLD_RELEASED/why.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/NO_POLLING/refs.json",
@@ -927,8 +930,12 @@
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
-      "file": "docs/process/LANE_HOLD_RELEASED/decision.md",
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
       "rule": "COORDINATOR_KEPT_AWAKE.deliberate_stop"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/why.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",

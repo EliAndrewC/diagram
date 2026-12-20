@@ -198,7 +198,8 @@ fn hold_world(tag: &str, waiting: bool) -> (TempDir, PathBuf) {
 // 461 T152's hold, as 477 T750 reads it: the coordinator's Stop reads a standing hold - its age, holder, reason and the hand-ins
 // waiting under it - and a subagent, no clone or no hold reads none; the reminder is due past `DELIBERATE_STOP_REMIND_S`, or with
 // hand-ins waiting past `LANE_HOLD_STALE_S` where no pause silences that rule.
-// Asserts LANE_HOLD_RELEASED.
+// Asserts LANE_HOLD_RELEASED.stale_bound.
+// Asserts LANE_HOLD_RELEASED.reminded_once.
 #[test]
 fn a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due() {
     let (_dir, clone) = hold_world("named", true);
@@ -232,7 +233,8 @@ fn a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due(
 // `Held` is not asked (the hold stops every runner), the Stop is held ONCE with the reminder and no escape asked, and passes after
 // printing the hold's one line; a new hold is reminded afresh; released, the lane rule holds the Stop again.
 // Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
-// Asserts LANE_HOLD_RELEASED.
+// Asserts LANE_HOLD_RELEASED.reminded_once.
+// Asserts LANE_HOLD_RELEASED.stale_bound.
 #[test]
 fn a_stale_hold_holds_the_stop_once_with_its_reminder_and_the_lane_rule_not_at_all() {
     l7r_base::log::quiet();

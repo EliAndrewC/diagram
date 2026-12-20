@@ -35,8 +35,9 @@ fn a_recorded_hold_is_a_deliberate_stop_and_a_pause_is_not() {
     assert!(said.starts_with("a deliberate stop: the lane is HELD (by the coordinator: the GM's wind-down), 1 hand-in(s) waiting under it - no runner starts until: make -C /c lane-release"), "{said}");
 }
 
-// Asserts LANE_HOLD_RELEASED.
 // Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
+// Asserts LANE_HOLD_RELEASED.stale_bound.
+// Asserts LANE_HOLD_RELEASED.standing_bound.
 #[test]
 fn a_hold_is_due_its_reminder_past_the_bound_or_stale_over_waiting_hand_ins() {
     let young = standing("x", Some(60.0), 0);
@@ -50,8 +51,8 @@ fn a_hold_is_due_its_reminder_past_the_bound_or_stale_over_waiting_hand_ins() {
     assert!(!due(&stale, REMIND_S, None));
 }
 
-// Asserts LANE_HOLD_RELEASED.
 // Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
+// Asserts LANE_HOLD_RELEASED.reminded_once.
 #[test]
 fn the_reminder_is_said_once_a_hold_and_again_for_a_new_hold() {
     let t = TempDir::new("deliberate-remind");
@@ -69,6 +70,7 @@ fn the_reminder_is_said_once_a_hold_and_again_for_a_new_hold() {
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
+// Asserts LANE_HOLD_RELEASED.standing_bound.
 #[test]
 fn the_bound_is_its_knob_or_the_default() {
     assert!((bound(&|_| None) - REMIND_S).abs() < f64::EPSILON);

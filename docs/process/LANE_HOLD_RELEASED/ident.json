@@ -1,23 +1,72 @@
 {
   "label": "CONVENTION",
-  "values": [],
+  "summary": "A lane hold is not left standing over waiting hand-ins: the coordinator is told of it once, and reminded once",
+  "values": [
+    {
+      "name": "LANE_HOLD_STALE_S (minutes)",
+      "value": 30.0,
+      "date": "2026-11-28",
+      "measurement": null,
+      "at": "rust/guard/shared/lane/src/lane_hold.rs:STALE_S#1"
+    },
+    {
+      "name": "DELIBERATE_STOP_REMIND_S (hours)",
+      "value": 2.0,
+      "date": "2026-12-17",
+      "measurement": null,
+      "at": "rust/guard/shared/lane/src/deliberate.rs:REMIND_S#1"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "in the span of the last 50 landed tasks, hand-ins of more than 1 of those tasks (a GUESS) waited under a hold released over 30 minutes after its reminder, or a reminder came for a hold still in use"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/session/src/guards/pool_idle_hooks.rs cites it: the Stop is held once a hold with a reminder, past its bound or stale with hand-ins waiting (477 T750)"
+      "what": "rust/guard/run_state/src/guards/clone_sync_hooks.rs names a standing hold at the coordinator's prompt, once"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/clone_sync_hooks.rs cites it: every prompt names a standing hold"
+      "what": "rust/guard/session/src/guards/pool_idle_hooks.rs holds the Stop once a hold that is due, as rust/guard/shared/lane/src/deliberate.rs reads the two bounds"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the lane's log since the last run: each hold's minutes and what waited under it, beside the guard log's lane-held-remind lines, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/session/src/guards/pool_idle_hooks/tests.rs",
+      "why": "the coordinator's Stop, whose lane wait, stall, owed dispatch, pause and watchdog are COORDINATOR_KEPT_AWAKE's and POOL_TREES_KEPT_BUSY's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/pool_idle_hooks/tests/",
+      "why": "the coordinator's Stop, whose lane wait, stall, owed dispatch, pause and watchdog are COORDINATOR_KEPT_AWAKE's and POOL_TREES_KEPT_BUSY's; asserts no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-pool-idle-hooks.sh",
+      "why": "the coordinator's Stop, whose lane wait, stall, owed dispatch, pause and watchdog are COORDINATOR_KEPT_AWAKE's and POOL_TREES_KEPT_BUSY's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/clone_sync_hooks/tests.rs",
+      "why": "the clone-sync hook's edit routing, claims, stale base and other prompt lines; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/clone_sync_hooks/tests/",
+      "why": "the clone-sync hook's edit routing, claims, stale base and other prompt lines; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/lane_hold/tests.rs",
+      "why": "the hold's own file - written, read back, removed, its words and its wind-down - which the rules read; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/deliberate/tests.rs",
+      "why": "what a recorded hold silences, COORDINATOR_KEPT_AWAKE.deliberate_stop's; asserts no rule of this card"
+    }
+  ]
 }

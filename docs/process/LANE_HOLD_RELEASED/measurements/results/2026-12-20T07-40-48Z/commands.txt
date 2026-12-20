@@ -1,0 +1,4 @@
+bash holds.sh    # holds.tsv, run at the tree's top
+grep -cE '"event": ?"hold"' <git common dir>/l7r-lane/lane.jsonl    # 33; "release" 33
+ls <git common dir>/l7r-lane/hold.json <git common dir>/l7r-lane/deliberate-reminded.json    # neither stands
+git log origin/develop --since=2026-12-18T02:10:38Z --format=%s | grep -oE '^[0-9]{3} T[0-9]+' | sort -u | wc -l    # 248 tasks landed since 477 T750's commit (4dcf538c45)

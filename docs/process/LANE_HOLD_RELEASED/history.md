@@ -1,19 +1,51 @@
-# LANE_HOLD_RELEASED: history
+## A lane stopped for a landing by hand: forgotten, or named (2026-11-28, 461 T152)
 
-Append-only: one dated entry a change.
+- **Weighed**: a recorded hold said at a passing Stop, against one said at the prompt; the Stop held over any standing hold, against only one
+  with hand-ins waiting past a bound.
+- **Rejected**: the passing Stop: its plain output is not read by the model (461 T152's plan D10). Any standing hold: one nothing waits under
+  delays no one's work (its D9).
+- **Taken**: `named_at_prompt`, then at every prompt; `stale_bound` at `LANE_HOLD_STALE_S`, 1800 s, a GUESS sized from gate attempts of 0.3 to
+  28.5 minutes (its D12), a Stop past it held each time until `LANE_HOLD_OK: <reason>` was written (its D8).
+- **Reopens**: hand-ins found waiting under a hold that neither the prompt nor the Stop had named.
 
-## 2026-12-07
+## The hold's line: every prompt, or once until it changes (2026-12-03, 468 T107)
 
-Made by feature 481 T09 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/04-guard-table.md` at 36af3c77ed, its relative links rewritten for this directory: the row opening "a free pool tree is not left idle, and the builders' queue i" (line 6). Cited by `rust/guard/src/guards/pool_idle_hooks.rs` and `rust/guard/src/guards/clone_sync_hooks.rs`.
+- **Weighed**: the line at each prompt while the hold stands, against once until another hold stands or it is released.
+- **Rejected**: each prompt: 22 such lines, 5,177 bytes, in the 17 hours from 2026-12-02 12:35Z, where saying it once leaves 3 lines and 757 bytes
+  (468 T107's commit). The GM asked that each hook message be said once until it changes (468 T107's line).
+- **Taken**: `named_at_prompt` once a hold, keyed on its time, holder and reason, the compaction's exception with it (why.md).
+- **Reopens**: a hold forgotten after its one line and before its reminder.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## The stale bound under a pool pause: read, or silent (2026-12-03, 468 T140)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 24 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-24: cited (one ident: D19 lets the citation decide).
+- **Weighed**: a Stop held under a pause the GM had asked for, against the pool-idle guard silent while the run is stopped.
+- **Rejected**: held: with the run stopped, each task newly filed blocked the coordinator's Stop once, about 10 forced turns (468 T140's line; those
+  turns were the pool rule's, the hold rule silenced with it).
+- **Taken**: `stale_bound` not read under `make pool-pause`.
+- **Reopens**: hand-ins left waiting under a hold because a pause hid it.
 
-| guard | what it does | escape |
-|---|---|---|
-| `clone_sync_hooks.rs` | forbidden names, name-routing, a live claim (but the session's own dispatcher's: `L7R_DISPATCHER`, the parent a `--fork-session` job resumed, or the session whose record's `parkedJobId` is a `claude bg-spare` job's `jobId`, 451 T62), a stale clean HEAD (synced in), a stray mirror commit | - |
+## A stale hold: an escape each turn, or one reminder (2026-12-17, 477 T750)
 
-## 2026-12-17: the stale hold reminded once (477 T750)
+- **Weighed**: the Stop held every turn past the bound until an escape is written, against held once a hold.
+- **Rejected**: every turn: `LANE_HOLD_OK` was written 118 times from 2026-11-27 to 2026-12-12 (`make guard-log`'s counts, in
+  `docs/process/COORDINATOR_KEPT_AWAKE/measurements/results/2026-12-12T14-52-43Z/counts.tsv`), each for a hold doing its job. The GM's words
+  on a Stop hook that cannot tell a deliberate stop from a fault are in 477 T750's line.
+- **Weighed**: the reminder as a printed line, against a Stop held once.
+- **Rejected**: the printed line, for the same reason as 461 T152's passing Stop (477 T750's plan D7).
+- **Taken**: `reminded_once`, the escape retired; `standing_bound` at `DELIBERATE_STOP_REMIND_S`, 7200 s, a GUESS, for a hold nothing waits under,
+  standing under a pause (its plan D5, D6, D9).
+- **Reopens**: `ident.json`'s trigger.
 
-Amended by feature 477 T750, its plan review's ruling (round 1, 2026-12-17): under a recorded hold the stale-hold rule gives way to a reminder said once. Before it, a stale hold with hand-ins waiting held every Stop until `LANE_HOLD_OK: <reason>` was written, 118 escapes from 2026-11-27 to 2026-12-12 (`make guard-log`'s counts, `docs/process/COORDINATOR_KEPT_AWAKE/measurements/results/2026-12-12T14-52-43Z/counts.tsv`). Under a deliberate stop that escape asks again each turn for a hold doing its job (the GM 2026-12-17: the Stop hook cannot tell "something that has been deliberately stopped for a reason and is currently stopped correctly" from "something that is not functioning"). Now the Stop is held once a hold with the hold's line and `make lane-release`, the `LANE_HOLD_OK` escape retired; a pool pause still silences the stale bound (468 T140), the reminder's own two-hour bound standing.
+## One guard-table row, or a rule a behavior (2026-12-20, 495 T68)
+
+- **Weighed**: the decision as 481 T09 and T16 moved it - a sentence, the pool-idle guard's whole table row and a row of `clone_sync_hooks.rs` -
+  against a named rule for each behavior of the hold's line and its reminder.
+- **Rejected**: the rows: the first is mostly the queue, the pick and the count, which are `POOL_TREES_KEPT_BUSY`'s, `BUILDER_SCHEDULING_POLICY`'s and
+  `MEASURED_MAX_BUILDERS`'s, and still gave `LANE_HOLD_OK` as the escape 477 T750 retired; the second says nothing of a hold. Also rejected: the
+  sentence's "every prompt", untrue since 468 T107.
+- **Taken**: `named_at_prompt`, `stale_bound`, `standing_bound` and `reminded_once`; the label stays `CONVENTION`, the GM's words of 477 T750 being on the
+  Stop hook and not on how a hold is said.
+- **Measurements**:
+  - 2026-12-20T07-40-48Z: 33 holds from 2026-11-29 to 2026-12-17, each released; 28 stood under 30 minutes, and 5 past it (50.3, 54.5, 162.4, 178.0 and
+    303.0), 3 of those past two hours. No hold has stood since 477 T750, so `reminded_once` has not yet fired.
+- **Reopens**: a behavior of the hold's line or its reminder found in the code that no card rule names.

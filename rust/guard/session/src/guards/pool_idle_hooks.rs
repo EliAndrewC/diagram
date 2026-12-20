@@ -36,7 +36,7 @@
 // hand-ins wait under it past `LANE_HOLD_STALE_S` (30 minutes, a GUESS knob; not read under the pool's pause), or it has stood
 // `DELIBERATE_STOP_REMIND_S` (two hours, a GUESS knob), the Stop is held ONCE a hold with a reminder naming it and `make
 // lane-release`, so a hold placed for a hand landing is not forgotten once the landing ends; no escape is asked (477 T750 retired
-// 461 T152's `LANE_HOLD_OK`, a block every Stop). The standing hold is also named at every PROMPT (`clone-sync-hooks`).
+// 461 T152's `LANE_HOLD_OK`, a block every Stop). The standing hold is also named at the PROMPT, once (`clone-sync-hooks`).
 // GUARD_EDIT_OK: feature 477 T750 - the module's doc: a recorded hold is a deliberate stop, its stale rule a reminder said once
 //
 // AN OWED REVIEW DISPATCH (464 T66; FR-012 as amended 2026-11-29): while the lane's open batch awaits a tier review or a fix-up
@@ -106,6 +106,7 @@ fn own_tree(cwd: &str) -> Option<PathBuf> {
 
 // The bound a hold with hand-ins waiting may reach before the stop is held: `LANE_HOLD_STALE_S`, else [`lane_hold::STALE_S`] (a
 // GUESS knob); a value that is no number is the default's.
+// PROCESS: `LANE_HOLD_RELEASED.stale_bound`
 fn stale_s() -> f64 {
     l7r_base::env::opt("LANE_HOLD_STALE_S")
         .and_then(|v| v.trim().parse().ok())
@@ -210,7 +211,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     part("handover", || handover_stop(event, root.as_deref(), clone));
     // GUARD_EDIT_OK: feature 477 T750 - the stale-hold rule (461 T152) gives way to a reminder said once a hold, no LANE_HOLD_OK
     // asked; its stale bound unread under a pause, which silences that rule (468 T140)
-    // PROCESS: `LANE_HOLD_RELEASED`
+    // PROCESS: `LANE_HOLD_RELEASED.reminded_once`
     let reminder = held
         .as_ref()
         .zip(clone)

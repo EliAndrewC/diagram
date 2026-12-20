@@ -180,6 +180,7 @@ rm "$SA/agent-a483b.meta.json" "$SA/agent-a483b.jsonl"
 # --- 461 T152: the lane's hold (make lane-hold), as 477 T750 reads it: a deliberate stop. A passing Stop under it prints the hold's
 # one line, the lane rule's hold of the waiting hand-in not asked; a hold with hand-ins waiting past LANE_HOLD_STALE_S (30 minutes),
 # or standing past DELIBERATE_STOP_REMIND_S, holds the Stop ONCE with its reminder and the release command, no escape asked
+# Asserts LANE_HOLD_RELEASED.stale_bound, LANE_HOLD_RELEASED.standing_bound and LANE_HOLD_RELEASED.reminded_once.
 expect_said() {  # <what the case is> <words the line holds> [message]
   run "${3:-The builders are running.}"
   if [ "$RC" -eq 0 ] && ! grep -qF -- '"decision"' <<< "$OUT" && grep -qF -- "$2" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected a pass saying '$2' ($1), got rc=$RC: $OUT"; fi

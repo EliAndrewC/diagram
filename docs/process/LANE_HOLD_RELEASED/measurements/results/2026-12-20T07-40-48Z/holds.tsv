@@ -1,0 +1,37 @@
+placed	minutes	what
+2026-11-29T00:07:46Z	178	the GM 2026-11-28: one measured trial task onto staging, nothing else moving
+2026-11-29T04:20:43Z	-	WAKE 1 hand-in(s) wait under it, which no runner serves until it is released - make lane-release lifts the hold and
+2026-11-29T03:43:53Z	303	the GM 2026-11-29: hand-ins go onto staging; the old lane must not gate them against main 
+2026-11-29T09:49:43Z	50.3	the round arbiter's ruling ask:lane-13-t25 (end lane-13, eject nothing) and lane-13 attemp
+2026-11-29T11:06:27Z	10.3	the round arbiter's ruling ask:lane-15-stop: lane-15 ended, the next snapshot formed only 
+2026-11-29T17:30:38Z	11.8	the round arbiter's ruling ask:lane-22-f34: lane-22 ended, its fix-up and f34's fix throug
+2026-11-29T20:27:42Z	9.6	the round arbiter's ruling ask:lane-23-stall (its fallback, route a): lane-23 ended, r46's
+2026-11-29T22:23:07Z	5.5	the GM's drastic route (2026-11-29 evening, 'if this landing doesnt work we should take mo
+2026-11-29T23:57:27Z	2.3	develop (58337c55ab) holds the stale lane-25 eject's 90-file revert (b0bee691b2) until che
+2026-11-30T01:47:10Z	0.2	the GM's standing direct route (2026-11-29: 'if there are e.g. test failures, future runs 
+2026-11-30T03:23:29Z	0.9	the GM's standing direct route: main fast-forwarded to develop while lane-28's stopped run
+2026-12-01T03:12:32Z	1.5	the hand landing of 464-develop-to-main-tier T158
+2026-12-01T03:14:12Z	0.7	the hand landing of 464-develop-to-main-tier T158
+2026-12-01T03:15:02Z	0.3	the hand landing of 464-develop-to-main-tier T158
+2026-12-02T19:18:23Z	19.5	lane-110 refused 5 times by the plan gate on the stale f159 state; held until 468 T85 (the
+2026-12-02T19:39:42Z	10.7	the develop branch layout's cutover
+2026-12-02T21:02:55Z	7	the hand landing of 463 T144
+2026-12-02T21:11:50Z	5.2	the hand landing of 463 T144
+2026-12-02T21:17:52Z	4.8	the hand landing of 463 T144
+2026-12-02T21:49:44Z	1.1	the hand landing of 463 T144
+2026-12-02T21:51:16Z	21.2	the hand landing of 463 T144
+2026-12-02T23:19:59Z	1	the hand landing of 463 T144
+2026-12-03T01:59:08Z	1.7	the hand landing of 463 T144
+2026-12-05T03:14:38Z	19.6	ruling ask:468-lane-169-stopped: lane-169 ended; its fix-up and f228's fix go through stag
+2026-12-07T23:01:18Z	13.2	lane-292 waits on the C8 page session's translation-check answers (ask:lane-292-record-gat
+2026-12-08T07:13:31Z	2.6	the eject revert 71f5bbbad5 of 484 T11 deleted the review ledger from staging (docs/record
+2026-12-08T11:40:33Z	19.7	t13 chain carried by hand, ask:t13-chain-split
+2026-12-08T20:37:21Z	17.9	lane-332 ejects every task ticked at develop under the GM's 2026-12-08 ruling (land refuse
+2026-12-09T04:05:58Z	15	lane-354 red on md-size from the 484 report.md the session filed; the bisection wrongly ej
+2026-12-09T14:00:08Z	5.5	the hand landing of 477 T01
+2026-12-09T17:45:40Z	0.1	lane-369 ended on ask:lane-369-stuck-on-rows-naming-no-change
+2026-12-09T18:55:31Z	-	WAKE 35 hand-in(s) wait under it, which no runner serves until it is released - make lane-release lifts the hold an
+2026-12-09T18:25:30Z	54.5	lane-370 refused on rows naming no change of the batch - the stop condition of ask:lane-36
+2026-12-10T04:18:10Z	4.1	lane-375 refused twice on a row naming no change, answered on develop - T151's case per as
+2026-12-17T16:39:41Z	-	WAKE batch lane-569 is open and 4 hand-in(s) wait under it, which no runner serves until it is released - make lane
+2026-12-17T16:09:36Z	162.4	the GM's wind-down for the ~/l7r/diagram filesystem cutover: no new repairs; lane-569 resu

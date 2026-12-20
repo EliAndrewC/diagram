@@ -30,6 +30,7 @@ use l7r_base::names::lane_dir;
 // `run` lines, as `lane_hold::STALE_S`'s doc records them), so a hold standing past it is more likely forgotten than in use; no
 // record states the figure, a knob to move.
 // PROCESS: GUESS
+// PROCESS: `LANE_HOLD_RELEASED.standing_bound`
 pub const REMIND_S: f64 = 2.0 * 60.0 * 60.0;
 // The knob's variable.
 pub const REMIND_KNOB: &str = "DELIBERATE_STOP_REMIND_S";
@@ -54,6 +55,8 @@ pub fn line(s: &Standing, clone: &Path) -> String {
 
 // Whether the hold `s` is owed its reminder: `bound` seconds old or of no readable age, or - where `stale` gives the stale-hold
 // bound (`LANE_HOLD_STALE_S`, none under a pool pause, which silences that rule) - hand-ins waiting under it past that bound.
+// PROCESS: `LANE_HOLD_RELEASED.stale_bound`
+// PROCESS: `LANE_HOLD_RELEASED.standing_bound`
 #[must_use]
 pub fn due(s: &Standing, bound: f64, stale: Option<f64>) -> bool {
     s.age_s.is_none_or(|a| a >= bound) || stale.is_some_and(|b| s.stale(b))
@@ -66,6 +69,7 @@ pub fn reminded_path(common: &Path) -> PathBuf {
 }
 
 // The bound: `DELIBERATE_STOP_REMIND_S` from `env`, else [`REMIND_S`]; a value that is no number is the default's.
+// PROCESS: `LANE_HOLD_RELEASED.standing_bound`
 #[must_use]
 pub fn bound(env: &dyn Fn(&str) -> Option<String>) -> f64 {
     env(REMIND_KNOB)
@@ -76,6 +80,7 @@ pub fn bound(env: &dyn Fn(&str) -> Option<String>) -> f64 {
 // The reminder of the hold `s` under `common`, once: where it is `due` and its key (when it was placed) is not the one recorded,
 // the key recorded and the reminder (its release command under `clone`) returned; none otherwise. A record that cannot be written
 // gives the reminder all the same.
+// PROCESS: `LANE_HOLD_RELEASED.reminded_once`
 #[must_use]
 pub fn remind_once(common: &Path, clone: &Path, s: &Standing, due: bool) -> Option<String> {
     let file = reminded_path(common);

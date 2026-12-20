@@ -94,6 +94,8 @@ fn a_hold_s_age_and_words_are_read_at_the_time_given() {
     );
 }
 
+// Asserts LANE_HOLD_RELEASED.stale_bound.
+// Asserts LANE_HOLD_RELEASED.named_at_prompt.
 #[test]
 fn the_stop_rule_reads_the_hand_ins_waiting_under_the_hold_and_its_bound() {
     let t = TempDir::new("lane-hold-standing");

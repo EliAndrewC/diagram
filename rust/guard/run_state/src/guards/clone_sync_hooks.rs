@@ -1,4 +1,4 @@
-// PROCESS: `LANE_HOLD_RELEASED`
+// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`
 //
 // `clone-sync-hooks` (features 129, 168, 204, 212, 385; ported from `scripts/hooks/clone-sync-hooks.sh`, feature 449 T013): EVERY
 // SESSION WORKS IN ITS OWN CLONE, ON A CURRENT BASE. A prompt syncs nothing (494 T93): it says the lane's lines and the tree's
@@ -561,6 +561,7 @@ writes into their specs/. Fix: cd {c} && git rm --cached {pointer} && git commit
     // because a Stop hook's plain output is not read by the model (461 T143's finding); a subagent's prompt is not the session's
     // GUARD_EDIT_OK: feature 468 T107 - the hold named once until another stands or it is released (was at every prompt; the GM
     // 2026-12-03: "make each say a thing once until it changes"): 33 hold lines, 13,663 bytes, 2026-12-02 12:35Z to 12-03 05:20Z
+    // PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`
     if cx.input("agent_id").is_empty() {
         let standing = l7r_lane::lane_hold::standing(&git_dir, l7r_base::iso::now());
         let record = said(cx, &clone);
