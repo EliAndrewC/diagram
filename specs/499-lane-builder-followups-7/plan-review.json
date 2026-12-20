@@ -54,6 +54,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T27 (lane-628 attempts 3 to 11, 2026-12-20: the runner stopped four times on T78's and T79's plan stubs laid twice)": {
+   "sha256": "e02c0373a17609e6c714ed16894565ed8bba73a7d2fa0be2867fe9cbc3b986e6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "4919f0bb1f4e395d5e9c2360fc5d4d94a1565d7f5d83709b9053d5951c6e6b5f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -388,6 +400,48 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Unchanged from round 1. The task line itself says 're-measure after a week live'; it cannot physically be done in the landing that makes it live, and it is filed, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T27 (lane-628 attempts 3 to 11, 2026-12-20: the runner stopped four times on T78's and T79's plan stubs laid twice)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-D1 diagnosis",
+     "summary": "No step of the landing lays T78/T79's stubs; the chain's own history holds them between fa63228f1e and 770b8aab7c, and the runner reached that window only because full runs failed cargo (orphan land_filing/ from pick_copy's hold-out pick) and were halved into a prefix ending at 0c350f4286.",
+     "class": "within",
+     "why": "The task line asks to find which step lays them again; a measured answer (one-shot labeled, 2026-12-20, method stated) that no landing step does, and naming what actually brought the doubled stubs into a candidate, is the finding asked for, not a narrowing of it."
+    },
+    {
+     "id": "T27-D2 fix in pick_copy (follow.rs)",
+     "summary": "Fix the fault that made the candidate unbuildable: before pick_copy commits, a file the pick added in a directory HEAD lacks, whose nearest ancestor the base holds, is git-mv'd to the one directory every base-to-HEAD rename under that ancestor names; tests in carry/taken/follow/tests.rs with the lane-628 shape as the first case.",
+     "class": "within",
+     "why": "Removes the cause of every failed full run and so of the halving that surfaced the doubled stubs; the lane-628-shape case is the red-first test the line asks for (it fails without the code). Serves the line's purpose: the runner no longer stops on this shape."
+    },
+    {
+     "id": "T27-D3 no unique target stays put",
+     "summary": "A file with no one directory to follow (renames disagree or none) stays where git laid it; the pick's other rules (again's boxes, 477 T183; merge against first parent, 497 T62) stand.",
+     "class": "within",
+     "why": "A limit on the mechanism's own reach, leaving existing behavior unchanged where no answer is determined; it narrows nothing the task line asked for (the line's case maps unanimously)."
+    },
+    {
+     "id": "T27-D4 lane-628's built ref not moved; coordinator ends and re-forms",
+     "summary": "The fix moves later hold-outs, not refs/l7r/batch/lane-628 (da4e5d3715), already built with the orphan; lane-628's work lands by make lane-end and the batch re-forming on develop (2066a76a2d holds 497 T92 whole).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against 'let lane-628 land'. Physically forced: a resume runs an already-built ref as it stands, so no code change can repair it; and the route named does land the lane's work and unblocks main (re-formed on develop, which holds 497 T92 whole, there is no hold-out of it and so no orphan). The purpose - main stops waiting and the work lands - is kept."
+    },
+    {
+     "id": "T27-D5 prefix-refusal stop deferred to T28",
+     "summary": "A halving's prefix refused at the first pass on a row naming no change (history-level, absent from the whole candidate) stops the runner; not fixed in T27, filed as T28 and ordered to land before T13.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is a real defect (a tool stopping wrongly) and is the mechanism of the line's named symptom, so its deferral is ruled, not waved through. Adjudicated as its own class: it is the bisection's rule for transient history faults (lane_batch unowned.rs, step::Prefix), a separate mechanism from the pick fault that caused this lane's halving. T27's purpose for lane-628 is met without it (no halving once the candidate builds, plus D4's re-form), and it is not left: it is filed and ordered before T13. Relied on: T28 exists and carries that order (not visible in this bundle); if it does not, this ruling does not hold."
     }
    ]
   }

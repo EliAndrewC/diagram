@@ -355,7 +355,8 @@ pub fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
 // pick did not apply, its stop left for the caller to abort; the boxes dropped. WHY: lane-324's hold-out picked r369's c980dd224c
 // onto an `origin/main` that held its 484 T27 box after T23, and git's clean merge appended it again after T26 - spec-lint refused
 // the batch three times ("task id T27 is taken") and it was ended by hand (`ask:lane-324-dup-box`). A merge is picked as what it
-// changes against its first parent, its copy one commit (497 T62).
+// changes against its first parent, its copy one commit (497 T62). A file it adds where a held-out change's renames took its directory
+// away follows that directory ([`follow`], 499 T27: lane-628's copy of 6fe654eb50 laid a crate directory with no `Cargo.toml`).
 //
 // # Errors
 //
@@ -365,7 +366,10 @@ pub fn pick_copy(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> 
     if git(root, &["cherry-pick", "-n", "-m", "1", sha])?.0 != 0 {
         return Ok(None);
     }
-    let kept = again(root, sha)?;
+    // a file added where a held-out change's renames took its directory away follows it (499 T27, [`follow`])
+    let moved = follow::follow(root, sha)?;
+    let mut kept = again(root, sha)?;
+    kept.extend(moved);
     let (rc, out) = git(
         root,
         &["commit", "-q", "--no-verify", "--allow-empty", "-C", sha],
@@ -386,6 +390,7 @@ thread_local! {
 }
 
 pub mod filed;
+mod follow;
 
 #[cfg(test)]
 mod tests;
