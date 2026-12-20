@@ -128,9 +128,10 @@ GM: "I think that we should close out the feature entirely as a preference" (the
   the condition the request put on leaving a feature open ("if the remaining tasks are in progress in the sense of all either
   being worked or still being, like, scheduled ... then there's no need to preemptively close it out and move the tasks because we
   can instead just let the feature close on its own") was the exception to a close-out the ruling of 2026-12-19 no longer makes the
-  route, and is dropped with it. 477 and 485 were closed and their open tasks moved before that ruling, on the GM's preference of
-  2026-12-16 and the session's dispatch (Input); the GM of that close-out: "that was meant to be a one-time thing, not the general
-  process going forward" (the ruling of 2026-12-19).
+  route, and is dropped with it. 477's and 485's open tasks were moved on 2026-12-18 (`specs/task-map.tsv`), before that ruling:
+  477's on the GM's preference of 2026-12-16, 485's on the session's dispatch (Input). Of 477's close-out the GM: "We did have a
+  step where we manually closed out one very large feature that had over 700 tasks in it, but that was meant to be a one-time
+  thing, not the general process going forward" (the ruling of 2026-12-19).
 - 489 itself, after the move, holds its own tasks and the ones moved in - at most 50 unless its own already exceed that, when it
   receives none - and files new tasks until its 99th; its 100th is refused as any feature's is (US1), and it stays open until its
   own tasks are done (FR-013). A further successor claimed
@@ -186,7 +187,8 @@ GM: "I think that we should close out the feature entirely as a preference" (the
   in it, but that was meant to be a one-time thing, not the general process going forward" (the ruling of 2026-12-19). Where he
   says "task" of what is closed or opened, this spec reads the feature, and his "overflow features" as its tasks - a reading, not
   his words. That it closes when its own tasks are done rests on his "filing a new one and leaving the old one" and "let the
-  feature close on its own" (the request). This sets aside the route this requirement ranked first until 2026-12-20 - closing the
+  feature close on its own" (the request); that nothing is moved, on his "unnecessarily complicated" and "not the general process
+  going forward" - a reading, not his words. This sets aside the route this requirement ranked first until 2026-12-20 - closing the
   feature and moving its open tasks (US2), on his "I think that we should close out the feature entirely as a preference" (the
   request) - and the condition, every open task being worked or scheduled, under which leaving it open applied. **Exception (for
   `spec-fidelity` to rule on)**: the move tool (US2) stays, for a feature the GM asks to close; that is this spec's choice, as 494
