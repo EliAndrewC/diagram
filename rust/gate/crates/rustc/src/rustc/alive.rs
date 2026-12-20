@@ -386,7 +386,7 @@ pub(super) fn record(proc: &Path, root: u32, head: &str) -> String {
 }
 
 // The numbered entries of a `/proc` directory, in order.
-fn entries(dir: &Path) -> Vec<u32> {
+pub(super) fn entries(dir: &Path) -> Vec<u32> {
     let mut found: Vec<u32> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()

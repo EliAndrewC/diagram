@@ -102,6 +102,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T12 (a tool launcher left holding a compiler token)": {
+   "sha256": "b43d50b526327c1176c2d1c39c954dc759028bcfe2b03d8496e5adb2bc70549a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "290d95af1b8c956813fc05641cb07e660b83801bf9ec835cebd4e87ea5e4634d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -705,6 +717,83 @@
      "summary": "The file-scale, spec-lint and comment-form steps, which also run the stale binary, are left as they are.",
      "class": "within",
      "why": "The line names the process-idents step alone, and the GM's request asks nothing of the others; the plan states openly that they are left and that no false red of theirs is known."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T12 (a tool launcher left holding a compiler token)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The shell broker looks with read -t 0 and empties its fifo with a non-blocking dd; the Rust broker is unchanged",
+     "class": "within",
+     "why": "It removes the state the task line describes, a launcher held by its own token broker. The plan says the link to that day's three launchers is an inference."
+    },
+    {
+     "id": "D2",
+     "summary": "A call waiting for its first token looks at each notice for a holder with a deleted directory and no compiler, and ends it",
+     "class": "within",
+     "why": "The line's second end, with the line's own two conditions, in both named files' pools. The waiter is the trigger, so a build that already has one token and wants more does not itself start a look; the harm the line reports is calls waiting for a token, and FR-001 leaves the how to the plan section."
+    },
+    {
+     "id": "D3",
+     "summary": "The flow test's hand-in runs its world's stand-in, not the real launcher",
+     "class": "within",
+     "why": "The line wants the test to end what it started; starting no real launcher reaches the same outcome, nothing left running. A real hand-in is unchanged."
+    },
+    {
+     "id": "D4",
+     "summary": "Taking a token back is ending its holder by SIGTERM",
+     "class": "within",
+     "why": "The means of taking back a flock held by a live process; bounded by the line's own conditions."
+    },
+    {
+     "id": "D5",
+     "summary": "The holder is found by its descriptor's lock in /proc/<pid>/fdinfo, not a name in the token file",
+     "class": "within",
+     "why": "How the holder is identified; it removes nothing asked."
+    },
+    {
+     "id": "D6",
+     "summary": "A holder is spared while any holder above it compiles",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally, a holder with no compiler under itself would be ended here. That would end a live build's broker or linker, whose token is in use, against the line's purpose: taking back tokens nobody builds on."
+    },
+    {
+     "id": "D7",
+     "summary": "A holder is ended only at the second look running",
+     "class": "within",
+     "why": "It delays the taking back by about a minute and exempts no orphan; it keeps a holder between its take and its cargo from being ended."
+    },
+    {
+     "id": "D8",
+     "summary": "A holder whose directory stands is never ended; the wait is said as before",
+     "class": "within",
+     "why": "The deleted working directory is the line's own condition."
+    },
+    {
+     "id": "D9",
+     "summary": "The build slots are left as they are",
+     "class": "within",
+     "why": "The line asks for tokens to be taken back, not slots; ending the launcher frees its slot too."
+    },
+    {
+     "id": "D10",
+     "summary": "The shell holds a second copy of the rule",
+     "class": "within",
+     "why": "The line names both the shell and the Rust file."
+    },
+    {
+     "id": "D11",
+     "summary": "497 T10 is not shown to be this cause",
+     "class": "within",
+     "why": "The line says only that it may be; T10 stays its own task, and the plan claims nothing unmeasured."
     }
    ]
   }
