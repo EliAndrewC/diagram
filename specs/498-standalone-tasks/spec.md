@@ -10,13 +10,13 @@
 
 **Approved**: the GM, 2026-12-19, "yes, I do want you to file that feature"
 
-**Input**: `request.md` as it stood at c0414ff3a1, every section of 2026-12-19, and its section "a feature's task is a file of its
-own too" as of 7eb7ead493. Each requirement says which of these it rests on:
+**Input**: `request.md` as it stood at c0414ff3a1, every section of 2026-12-19, and the two sections added since, as of
+3c336e469e. Each requirement says which of these it rests on:
 
 - **His words**: the quoted passages, all of 2026-12-19.
 - **The proposal**: the section "The session's proposal he answered", and the session's summary in the first section. The session's
   words, not his; he had them before him when he approved the feature.
-- **The session's dispatch** of 2026-12-19: what is done before what; and, sent with that last section, a feature's task as a file.
+- **The session's dispatch** of 2026-12-19: what is done before what; and, sent with those two, a feature's task as a file.
 - **A choice**: this spec's own, where none of the three speaks; the simpler route is taken.
 
 ## Why
@@ -29,9 +29,6 @@ task."
 
 He saw that a path breaks when a file moves from open to closed, and that "in general, we probably shouldn't be doing that". The
 proposal in `request.md` counts what the move touches.
-
-A feature's task, today lines of shared files, becomes a file too, so that each filing is "entirely about new files" (his words)
-and can reach `develop` at once.
 
 ## Scope
 
@@ -80,8 +77,8 @@ Out:
 **Acceptance Scenarios**:
 
 1. **Given** FR-011's order met, **When** the script is run, **Then** each feature stands under `specs/open/features/` or
-   `specs/closed/features/` by its state, the general features' open tasks are standalone tasks, but those FR-010 leaves until they
-   finish, and every open task left in a feature is a file of its own there.
+   `specs/closed/features/` by its state, and the general features' open tasks are standalone tasks, but those FR-010 leaves
+   until they finish.
 2. **Given** a task that moved, **When** it is asked for by its old reference, **Then** the tools act on the standalone task.
 3. **Given** a builder's tree cut before the move, **When** its work lands after it, **Then** it lands by the usual route, with nothing
    lost, and no file is left in the old layout (FR-010).
@@ -91,15 +88,15 @@ Out:
 **Acceptance Scenarios**:
 
 1. **Given** a task ticked or withdrawn, or a feature that closes, **When** the tool records it, **Then** the same change moves it
-   from `open/` to `closed/`, a feature's task inside its feature, and no reference to it is edited.
+   from `open/` to `closed/`, a feature's task to its feature's `tasks/closed/`, and no reference to it is edited.
 2. **Given** a closed feature or task reopened, **When** it is recorded, **Then** it moves back the same way.
 
 ### User Story 5 - A filing is on develop at once (Priority: P1)
 
 **Acceptance Scenarios**:
 
-1. **Given** two filings side by side, each a new feature, a new standalone task or a new task on an existing feature, **When** both
-   are filed, **Then** both are on `develop` at once, under two numbers, with no merge conflict.
+1. **Given** two filings side by side, each of any of FR-014's three kinds, **When** both are filed, **Then** both are on `develop`
+   at once, under two ids, with no merge conflict.
 
 ### Edge Cases
 
@@ -107,8 +104,8 @@ Out:
   apart. Neither is renumbered (a choice).
 - A feature done but for the GM's review is open, as it is today.
 - A general feature whose open tasks have all moved closes by its usual route; a moved task holds it no more (a choice).
-- A task filed on a closed feature reopens it, which moves files, so it goes through `staging`: an exception to FR-014, for
-  `spec-fidelity` to rule on.
+- A feature its Status closes takes no task, as today (489 FR-010). A task filed on one closed by its ticks alone reopens it, which
+  moves files, so it goes through `staging` (FR-014).
 - `specs/task-map.tsv`, which belongs to no feature, stays where it is (a choice).
 - A file in the wrong folder for its state: the lookup still finds it, and the check names it (a choice).
 
@@ -117,9 +114,9 @@ Out:
 - **FR-001**: A task is one file, "both for feature tasks and standalone tasks" (his words), its name "only the ID", which never
   changes (his words of a standalone task; of a feature's, a choice). The header's id is the same, without the name's `.md` (a choice).
   - A standalone task's id is `S` and a number, `S123`, apart from feature 123 and a feature's T123 (the proposal).
-  - A feature's is `F498.T06` (the dispatch), its numbers as they stand today; its file is in the feature's directory (the dispatch),
-    in `tasks/open/` (a choice).
-  - No number is given twice, to a task or a feature, however many are filed at once (the dispatch; how, the plan's D2).
+  - A feature's is `F498.T06` (the dispatch), its numbers as they stand today. Its file is in the feature's `tasks/`: "each feature
+    should get a tasks/ subdirectory" (his words); finished, in `tasks/closed/` (a choice, FR-012).
+  - No id is given twice, to a task or a feature, however many are filed at once (the dispatch; how, the plan's D2).
 - **FR-002**: The file opens with a machine-readable header, ended by "a line that just contains `---`" (his words): a first line
   `---`, then `key: value` lines, then that line, then the rest of the task (the proposal). The known fields are id, title, type,
   waits-on and touches (the proposal); id and title are required (a choice). Type may be absent until the types are settled, 495 T43
@@ -133,11 +130,11 @@ Out:
   is not `key: value`, a required field missing, an id that is not the file's name (a choice), or, in a field that names a task or a
   feature, `id` among them, a value that is not in one of FR-002's forms, such as a bare number or a lone `T118` (the bare number,
   the session's reading in `request.md`; the rest, on his "to disambiguate").
-- **FR-005**: A standalone task has no spec and no task cap (the proposal). What a feature's task has today in its line, plan section
-  and queue entry stands in the task's one file, of either kind, FR-013's status aside, and the same tools work both (a choice, from
-  his "each task is only a single file"; for a feature's, the dispatch). Filing a feature's task adds that file and changes no other
-  tracked file (the dispatch). Once the format, the lookup and FR-007's check stand, new general work is filed this way (the
-  proposal); a feature's new tasks are as soon as the tools work them (a choice).
+- **FR-005**: A standalone task has no spec and no task cap (the proposal). What a feature's task has today in its line, plan
+  section and queue entry stands in the task's one file, of either kind, FR-013's status aside, and the same tools work both (a
+  choice, from his "each task is only a single file" and, of a feature's, "should also have their own files"). Filing a feature's
+  task adds that file and changes no other tracked file (the dispatch). Once the format, the lookup and FR-007's check stand, new
+  general work is filed this way (the proposal); a feature's new tasks are as soon as the tools work them (a choice).
 - **FR-006**: Features and tasks are referred to by number, never by path (the proposal, on his "we probably shouldn't be doing that"),
   and a file inside a feature by the feature's number and the file's name in it (a choice). Every tool finds them through one lookup
   that reads both layouts and takes an old path by its number (the lookup, the proposal; one, and the old path, choices). It reads
@@ -146,14 +143,14 @@ Out:
   `spec-fidelity` to rule on: what FR-009 leaves as written, and the lookup's own code and its tests. A line added under `specs/`
   after the check stands is judged like any other; a file that only moves adds no line (choices).
 - **FR-008**: `specs/` is laid out as he drew it: `open/` and `closed/`, each with `features/` and `standalone-tasks/`. A script
-  moves everything there once, at a quiet moment (the proposal): each feature by its state, its directory name kept, and the open
-  tasks of the general features, the follow-up and procedure ones, which become standalone tasks, labeled with their type. A real
-  feature's open tasks stay in it, each turned into its file (the dispatch) and labeled too; tasks closed before the move stay as
-  written in the feature's archive, where the lookup finds them (choices). The plan lists which features are which. A moved or
-  turned task keeps its plan section, review record, place in the order, holds and waits, and its old reference goes on working (a
-  choice, as 489's move did); its waits are written in FR-002's forms. The script turns the references by path in its line and plan
-  section into numbers, the GM's quoted words aside. `closed/standalone-tasks/` is flat, with no subfolders (his words on it,
-  Scope).
+  moves everything there once, at a quiet moment (the proposal): each feature by its state, its directory name kept with its words
+  (a choice: he is "ambivalent"), and the open tasks of the general features, the follow-up and procedure ones, which become
+  standalone tasks, labeled with their type. A real feature's open tasks stay in it, each turned into its file (the dispatch) and
+  labeled too; tasks closed before the move stay as written in the feature's archive, where the lookup finds them (choices). The
+  plan lists which features are which. A moved or turned task keeps its plan section, review record, place in the order, holds and
+  waits, and its old reference goes on working (a choice, as 489's move did); its waits are written in FR-002's forms. The script
+  turns the references by path in its line and plan section into numbers, the GM's quoted words aside. `closed/standalone-tasks/`
+  is flat (Scope).
 - **FR-009**: With the move, references by path in living documents and code become numbers, the process decisions' own references
   to features among them (the proposal; the last, 495 T45's line). An open feature's spec, plan and tasks, with their parts, are
   living documents. Two forms are covered: the numbered one, `specs/NNN-<name>`, and the pattern, as in `specs/<feature>/spec.md` or
@@ -176,8 +173,8 @@ Out:
   work, 495 T43 (the dispatch for the labels; that the whole move waits, so that each task moves once and labeled, is a choice resting
   on the proposal's "nothing reorganized until the types of work are settled").
 - **FR-012**: Closing a standalone task or a feature moves it to `closed/` in the change that records it, with no step for anyone to
-  remember (the proposal); reopening moves it back (a choice). A feature's task moves so inside its feature, from `tasks/open/` to
-  `tasks/closed/` (the dispatch; the folders, a choice).
+  remember (the proposal); reopening moves it back (a choice). A feature's task moves so from its feature's `tasks/` to
+  `tasks/closed/` (the dispatch; the folder, a choice).
 - **FR-013**: What a task is stays in git. What changes fast - "who's working on it, what's on hold, and the queue order" - is kept
   "outside of Git" (his words), for a feature's tasks as for standalone ones. A task's waits on another task are part of what it is,
   so they stay in its header (the dispatch).
@@ -191,8 +188,8 @@ Out:
 ## Success Criteria
 
 - **SC-001** (FR-001, FR-002, FR-005): a standalone task is filed, briefed, handed in and ticked by its id, with one file made and
-  no spec; a feature's task likewise, no other tracked file changed by its filing; two filings of one kind, new features among
-  them, run at once from two trees give two numbers.
+  no spec; a feature's task likewise, no other tracked file changed by its filing; two filings of one kind, new features among them,
+  run at once from two trees give two ids.
 - **SC-002** (FR-003, FR-004): tests hold that an unknown field changes no tool's answer, that a misspelled one is warned of at
   filing, and that each kind of malformed file, a bare number in `id` and in `waits-on` and a lone `T118` in `waits-on` among them,
   is listed with its fault.
@@ -208,7 +205,7 @@ Out:
   - pattern as a regular expression: `git grep -nE 'specs/\)?\(?(\(|\\[a-z])' -- rust scripts Makefile .claude`
 - **SC-005** (FR-002, FR-008, FR-010): the features and the open tasks counted before the move are all there after it, each once;
   the general features hold no open task but those FR-010 leaves, and none once those finish or are let go; every old reference to a
-  moved task reaches it; every open task has a type and none is a line of a `tasks.md`; nothing but the two folders and
+  moved task reaches it; every open task has a type and none is a line of a `tasks.md` or its parts; nothing but the two folders and
   `task-map.tsv` stands in `specs/`, and neither `standalone-tasks/` folder holds a subfolder.
 - **SC-006** (FR-010): a test lands a tree cut before the move that edited a task list, filled a plan section, ticked a task and added
   a file to a feature: all arrive in the new layout. Every tree in flight at the real move lands or is withdrawn with nothing lost.
@@ -235,3 +232,5 @@ Out:
 - 2026-12-19, round 4: CHANGES REQUIRED, 1 item (T15 named `specs/CLAUDE.md`, against SC-005), applied in `tasks.md` by the
   spec-cycle; no change to the spec.
 - 2026-12-19, round 5: FAITHFUL.
+- 2026-12-19, a feature's task as a file, round 1: CHANGES REQUIRED, 2 items (closed feature takes no task; ids, not numbers),
+  applied, with the GM's words on `tasks/`.
