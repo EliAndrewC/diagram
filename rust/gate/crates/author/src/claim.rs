@@ -313,8 +313,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     let mut renamed = None;
     if let Some(from) = &moving {
         // where it stands, in either layout; renumbered in place (498 T04)
-        let old =
-            lookup::dir_named(root, from).unwrap_or_else(|| root.join(lookup::old_path(from, "")));
+        let old = l7r_gate_core::spec_dir::dir(root, from);
         let new = old.parent().unwrap_or(root).join(&name);
         renamed = Some((lookup::place_of(&old).1, lookup::place_of(&new).1));
         let moved = Command::new("git")

@@ -219,11 +219,11 @@ impl<'a, 'b> Clues<'a, 'b> {
     // A feature number or directory name as this repository's specs directory.
     fn feature_dir(&self, named: &str) -> Option<String> {
         // either layout (498 T03)
-        if spec_dir::dir(&self.repo, named).is_dir() {
+        if spec_dir::dir(self.repo, named).is_dir() {
             return Some(named.to_owned());
         }
         let prefix = format!("{named}-");
-        let mut hits: Vec<String> = spec_dir::all(&self.repo)
+        let mut hits: Vec<String> = spec_dir::all(self.repo)
             .iter()
             .map(|d| spec_dir::name(d))
             .filter(|n| n.starts_with(&prefix))
@@ -270,7 +270,7 @@ impl<'a, 'b> Clues<'a, 'b> {
         let step = step.to_uppercase();
         // read whole, a rolled-over tasks.md's parts too (477 T330)
         let text =
-            l7r_records::features::archive::tasks_parts::full(&spec_dir::dir(&self.repo, feature));
+            l7r_records::features::archive::tasks_parts::full(&spec_dir::dir(self.repo, feature));
         text.lines()
             .filter_map(|l| SESSION_LINE.captures(l).ok().flatten())
             .filter(|c| c[2].split('+').any(|s| s == step))

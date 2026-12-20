@@ -37,6 +37,7 @@ pub fn clear(tree: &Path) {
 
 // The refusal of a hand-in from `tree` while its rest stands and a change it names is not in the tree (the module's doc):
 // `changed`, the tree's paths against HEAD. None where no rest stands or every change is there.
+#[must_use]
 pub fn unapplied(tree: &Path, changed: &[(String, String)]) -> Option<String> {
     // no git directory named: the hand-in's own ask of it (`unfit`) has refused already
     let at = path(tree).ok()?;
@@ -61,6 +62,7 @@ pub fn unapplied(tree: &Path, changed: &[(String, String)]) -> Option<String> {
 
 // The `rest` of `shas` written for `tree`, one `make carry-stacked` line a change (`repairs::rest_line`: the no-commit carry's
 // door, stacked, through make - the binary's own line is refused by the make-only guard); what to say of it.
+#[must_use]
 pub fn write(tree: &Path, rest: &[String]) -> String {
     let lines = rest.iter().fold(String::new(), |mut all, sha| {
         let _ = writeln!(all, "{}", repairs::rest_line(sha));

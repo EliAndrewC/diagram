@@ -12,6 +12,7 @@ use crate::builder_tree::{Env, Pool};
 // phase 2's base (`env.origin`, 461 T22, plan D8) "carried" is asked of `origin/main`, where the lane lands, not of the clone's
 // HEAD: the list is what waits on the lane, and `make lane` says where each stands (no `make carry`: the lane carries).
 // Then the done commits `staging` lacks (465 T12, [`super::off_staging`]).
+#[must_use]
 pub fn listed(p: &Pool, env: &Env) -> String {
     waiting(p, env) + &super::off_staging(&p.clone)
 }

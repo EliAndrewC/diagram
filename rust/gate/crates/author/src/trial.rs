@@ -80,8 +80,7 @@ pub fn start_cli(args: &[String], tree: &Path, approved: &str) -> Reply {
         .unwrap_or_default();
     let template = tooling_home::path(tree, "templates/trial-template.md");
     // where the claim wrote it, in either layout (498 T04)
-    let dir =
-        lookup::dir_named(tree, &name).unwrap_or_else(|| tree.join(lookup::old_path(&name, "")));
+    let dir = l7r_gate_core::spec_dir::dir(tree, &name);
     let home = lookup::place_of(&dir).1;
     if let Err(why) = brief(
         &dir,

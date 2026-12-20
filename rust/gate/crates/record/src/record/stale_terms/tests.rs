@@ -483,3 +483,22 @@ fn a_linked_worktree_reads_the_clones_snapshot() {
     let got = cli(&words(&["449", "--clone", &wt.display().to_string()]));
     assert!(!got.stderr.contains("no snapshot"), "{}", got.stderr);
 }
+
+// Catches a feature asked by its number alone answered by whichever directory the listing gave first: of two opening with it,
+// the first by name.
+#[test]
+fn a_feature_s_number_finds_its_first_directory_by_name() {
+    let t = crate::checks::scratch("stale-terms-feature-dir");
+    let root = t.path();
+    for d in ["specs/470-b", "specs/470-a"] {
+        std::fs::create_dir_all(root.join(d)).unwrap();
+    }
+    assert_eq!(
+        super::feature_dir(root, "470"),
+        Some(root.join("specs/470-a"))
+    );
+    assert_eq!(
+        super::feature_dir(root, "470-b"),
+        Some(root.join("specs/470-b"))
+    );
+}

@@ -107,6 +107,7 @@ fn line_of(proc: &Path, pid: u32) -> Vec<u32> {
 
 // The briefs of the agents the session `env.session` reads as running (its transcript under `env.config`'s projects), none where
 // no transcript is found or it cannot be read.
+#[must_use]
 pub fn briefs(env: &Env) -> Vec<String> {
     transcript(&env.config, &env.session)
         .and_then(|t| l7r_queue::guards::set_down_hooks::running_briefs(&t).ok())
@@ -167,6 +168,7 @@ pub(super) fn at_work(env: &Env, tree: &Path, briefs: &[String]) -> String {
 // The hand release of the trees `tasks` of `feature` hold: refused while one's builder is at work ([`at_work`]) unless
 // `env.release_ok` gives a reason; else [`super::release`], each freed tree's `hand-release` line written with its hold's recorded
 // start.
+#[must_use]
 pub fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
     // 494 T49: held from before the tree's builder is looked for, so one the runner is starting there is found, not freed under
     let _turn = match super::briefing_turn(p, tasks, feature, env) {

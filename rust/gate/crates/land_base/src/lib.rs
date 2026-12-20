@@ -32,6 +32,7 @@ pub fn io<E: std::fmt::Display>(e: E) -> String {
 }
 
 // A directory's last component, as `Path.name`.
+#[must_use]
 pub fn name_of(d: &Path) -> String {
     d.file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -40,6 +41,7 @@ pub fn name_of(d: &Path) -> String {
 
 // The landing's make target (plan D4's `make`, as T05's checks name theirs): `l7r_base::make::outermost_goal` (moved there by 451 T153,
 // every Phase writer's one reading); `land` where no `make` is above it or its command line names no goal.
+#[must_use]
 pub fn run_target(proc_root: &Path, pid: u32) -> String {
     l7r_base::make::outermost_goal(proc_root, pid).unwrap_or_else(|| LAND.to_owned())
 }

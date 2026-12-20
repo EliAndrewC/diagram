@@ -491,7 +491,7 @@ fn a_batch_develop_holds_is_no_work_and_the_clock_starts_no_earlier_than_develop
     assert_eq!(stall(t.path(), at(16.0, 22.0, 0.0), 3600.0), None);
     // an hour on: counted from the hand-in, the later of it and develop's last move
     let s = stall(t.path(), handed + 3600.0 + 60.0, 3600.0).unwrap();
-    assert_eq!(s.quiet.since, handed.max(moved));
+    assert!((s.quiet.since - handed.max(moved)).abs() < f64::EPSILON);
     let line = s.line();
     assert!(line.contains("has waited 61 minutes"), "{line}");
     assert!(!line.contains("lane-611"), "{line}");
@@ -509,6 +509,6 @@ fn a_batch_with_work_develop_lacks_counts_from_develop_s_last_move() {
     lane(t.path(), &[batch, moved]);
     assert_eq!(stall(t.path(), at + 3700.0, 3600.0), None);
     let s = stall(t.path(), at + 6700.0, 3600.0).unwrap();
-    assert_eq!(s.quiet.since, at + 3000.0);
+    assert!((s.quiet.since - (at + 3000.0)).abs() < f64::EPSILON);
     assert_eq!(s.waits_on[0], "batch lane-7 carrying");
 }

@@ -73,6 +73,7 @@ fn tick_boxes(line: &str) -> String {
 }
 
 // The task's line as `^- \[<mark>\] <task>\b` matches it, `marks` the characters the box may hold.
+#[must_use]
 pub fn task_line(marks: &str, task: &str) -> Regex {
     re(&format!(r"^- \[{marks}\] {}\b", fancy_regex::escape(task)))
 }

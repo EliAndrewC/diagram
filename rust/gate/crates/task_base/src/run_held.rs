@@ -47,6 +47,7 @@ pub const DISPATCHED: &str = "run-dispatch";
 pub const ENDED: &str = "run-ended";
 
 // The run-list dispatches of `tasks` of feature `key` in the lane's log under `common` whose end no [`ENDED`] move logs, oldest first.
+#[must_use]
 pub fn unended(common: &Path, key: &str, tasks: &[String]) -> Vec<Value> {
     let lines = l7r_lane::lane_log::lines_of(
         &l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG),

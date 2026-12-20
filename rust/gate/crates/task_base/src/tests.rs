@@ -107,3 +107,13 @@ fn a_feature_is_found_in_either_layout() {
     let twice = crate::feature_at(&root, "9002").unwrap_err();
     assert!(twice.contains("found twice"), "{twice}");
 }
+
+// Catches a repository's top level read as `.`: inside a repository it is git's answer; and a task pattern built for searching.
+#[test]
+fn inside_a_repository_its_top_level_is_git_s_answer() {
+    let dir = scratch("task-toplevel");
+    git(&dir, &["init", "-q"]);
+    let top = crate::toplevel_or_dot(&dir).unwrap();
+    assert_eq!(top.canonicalize().unwrap(), dir.canonicalize().unwrap());
+    assert!(crate::re(r"\bT\d+\b").is_match("- [ ] T05 x").unwrap());
+}

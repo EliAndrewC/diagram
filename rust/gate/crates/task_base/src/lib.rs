@@ -35,6 +35,7 @@ thread_local! {
 }
 
 // A `git` command, unstarted: the program given on this thread ([`with_git`]), else `git`. Every git this crate starts is made here.
+#[must_use]
 pub fn git_command() -> Command {
     Command::new(
         GIT.with(|g| g.borrow().clone())
@@ -58,6 +59,10 @@ pub fn git_out(root: &Path, args: &[&str]) -> std::io::Result<std::process::Outp
 }
 
 // `git <args>` in `root` ([`git_out`]): its exit code (`None` when git could not start, its tries spent) and its stdout as text.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "its callers run many a git step for its effect alone"
+)]
 pub fn git(root: &Path, args: &[&str]) -> (Option<i32>, Vec<u8>) {
     git_out(root, args).map_or((None, Vec::new()), |o| (o.status.code(), o.stdout))
 }
@@ -112,6 +117,7 @@ pub fn unstarted(
 }
 
 // An exit code's words: the code, or "by a signal" where a signal ended the program.
+#[must_use]
 pub fn exit_words(code: Option<i32>) -> String {
     code.map_or_else(|| "by a signal".to_owned(), |c| c.to_string())
 }
@@ -141,6 +147,7 @@ pub fn toplevel_or_dot(cwd: &Path) -> Result<PathBuf, String> {
 }
 
 // The time now, as seconds since the epoch.
+#[must_use]
 pub fn now_secs() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -149,11 +156,13 @@ pub fn now_secs() -> u64 {
 
 // `%Y-%m-%dT%H:%M:%SZ` of a UTC time.
 #[expect(clippy::many_single_char_names, reason = "the fields of a date")]
+#[must_use]
 pub fn utc_text(secs: u64) -> String {
     let (y, m, d, h, mi, s) = l7r_base::log::civil(secs);
     format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
+#[must_use]
 pub fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
         stdout,
@@ -163,6 +172,7 @@ pub fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 }
 
 // A raise: what was printed before it, then its message after a `Traceback` line, exit 1, as the Python's uncaught exception ended.
+#[must_use]
 pub fn raised(tool: &str, stdout: String, stderr: &str, why: &str) -> Reply {
     reply(
         stdout,
@@ -175,6 +185,7 @@ pub fn raised(tool: &str, stdout: String, stderr: &str, why: &str) -> Reply {
 // `fancy_regex` gives up a word-boundary pattern's search past a million steps, about one a character, with an error its iterators
 // repeat without advancing - `make task-add`'s id scan over 449's 1.1 MB of tasks and plans spun without end on it (feature 449, found
 // 2026-11-18: five minutes at 99.9% CPU, nothing written).
+#[must_use]
 pub fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }

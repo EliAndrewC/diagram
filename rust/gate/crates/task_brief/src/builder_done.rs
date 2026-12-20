@@ -630,6 +630,7 @@ pub fn cli_with(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Reply {
     run(args, cwd, &Env::live(), msg, guard)
 }
 
+#[must_use]
 pub fn run(args: &[String], cwd: &Path, env: &Env, msg: &str, guard: &str) -> Reply {
     let f = match found(args, cwd, msg, guard) {
         Ok(f) => f,

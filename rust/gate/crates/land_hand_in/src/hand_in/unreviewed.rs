@@ -12,7 +12,8 @@ pub(super) fn notice(tree: &Path, base: &str, sha: &str) -> String {
     let mut out = String::new();
     for (feature, held) in l7r_gate_plan::plan::unreviewed(tree, &range, sha) {
         // the feature's name read from its path, either layout (498 T03)
-        let number = l7r_gate_core::spec_dir::feature_of(&feature).map_or(feature.as_str(), |(f, _)| f);
+        let number =
+            l7r_gate_core::spec_dir::feature_of(&feature).map_or(feature.as_str(), |(f, _)| f);
         let number = number.split('-').next().unwrap_or_default();
         let what = match held {
             Some(why) => format!("the plan gate will refuse the batch carrying it ({why}); its review's bundle: make plan-delta F={number}"),

@@ -13,6 +13,7 @@ use super::{carry_command, dones, git, lost, rest, uncarried, Done, BUILDS_ON};
 use crate::builder_tree::{self, feature_key, text, Env, Pool};
 
 // The done commit of one of `tasks` that is not yet carried, in a refusal's words: its ref, its commit and the carry to run first.
+#[must_use]
 pub fn waits(
     p: &Pool,
     dones: &[Done],
@@ -43,6 +44,7 @@ pub fn waits(
 // or an integrate entry (a `revert` builds against its change, and `hand_in/integrate.rs` asks no carry of it). WHY: r488 (483
 // T59, 2026-12-13), briefed on the tree its task already held - taken at `staging`'s tip while it held the ejected 7237f27e26, so
 // no `builds-on` was logged - was refused twice for that commit's ref "not yet carried"; carried, its work would have gone in twice.
+#[must_use]
 pub fn ejected_by(p: &Pool, repair: Option<&str>) -> Vec<String> {
     let Some(id) = repair else {
         return Vec::new();
@@ -110,6 +112,7 @@ pub fn to_carry(
 // and a handout brings its tree to that HEAD - so the task's next builder (a closing half) would start without the work it closes.
 // None where nothing of theirs waits, or where an apply program is known (`env.apply`), with which the handout builds on it. The carry it names always ends the wait: it deletes the ref at its verified end, also where
 // the pick came out empty (451 T397).
+#[must_use]
 pub fn handout_waits(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Option<String> {
     if !env.apply.is_empty() {
         // the handout builds on it instead ([`build_on`], 461 T09)
@@ -138,6 +141,7 @@ pub fn builds_on(p: &Pool, tree: &Path, holder: &str, sha: &str, env: &Env) {
 
 // `sha` applied onto `tree` uncommitted by the no-commit carry's door (`env.apply`), `--stacked` over an earlier apply's staged
 // paths: None where it ended verified, else what it said.
+#[must_use]
 pub fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<String> {
     let (program, args) = env
         .apply

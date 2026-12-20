@@ -687,3 +687,19 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     has(&said, "claims findings outside the change filed as a task (make land, 405 T36) - its rows in specs/405-engine/claims-carried.jsonl filed onto staging");
     has(&said, "known drifts recorded for the GM's review");
 }
+
+// Catches a fix-up's first pass that keeps the landing's wording or its base: its refusals name `make builder-done`, and the
+// hand-in base it was told is put back after.
+#[test]
+fn a_fixup_s_first_pass_names_the_hand_in_and_puts_its_base_back() {
+    let fx = gates("cheap-fixup");
+    let d = fx.root.join("specs/449-x");
+    let stops = fx.land.fixup_refusals(&d, "HEAD").unwrap();
+    assert!(!stops.is_empty());
+    let landing_s = stops
+        .iter()
+        .filter(|s| s.contains("run make land again"))
+        .count();
+    assert_eq!(landing_s, 0);
+    assert!(fx.land.hand_in.borrow().is_none());
+}

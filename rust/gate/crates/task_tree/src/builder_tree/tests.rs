@@ -12,8 +12,7 @@ use super::{run, Env};
 
 mod light;
 pub(crate) use crate::world::{
-    common_of, coordinator_entry, env, into_layout, layout_world, pool_of, words, world,
-    GATE_WRAPPER,
+    common_of, coordinator_entry, env, layout_world, pool_of, words, GATE_WRAPPER,
 };
 
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.

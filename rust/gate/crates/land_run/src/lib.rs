@@ -700,6 +700,7 @@ fn print_line(line: &str) {
 }
 
 // The reply of a run: its exit code recorded, or a raise's place.
+#[must_use]
 pub fn finish(done: Result<i32, String>, cwd: &Path) -> Reply {
     match done {
         Ok(code) => {

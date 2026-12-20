@@ -146,6 +146,7 @@ pub fn short(sha: &str) -> String {
 }
 
 // `l7r-gate land --tiers-init` (`make tiers-init`), from any tree of the clone.
+#[must_use]
 pub fn init_cli(cwd: &Path) -> Reply {
     match init(cwd) {
         Ok(stdout) => Reply {

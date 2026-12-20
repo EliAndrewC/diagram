@@ -75,6 +75,9 @@ fn a_part_read_a_small_file_an_image_and_a_cat_piped_on_pass() {
         "cat /none/x".to_owned(),
         "cd && cat".to_owned(),
         "echo 'unclosed".to_owned(),
+        // a segment of assignments alone, and one shlex cannot read, name no file
+        format!("cd {tree} && X=1 && cat src/small.rs"),
+        format!("cd {tree} && cat src/small.rs && echo \"open"),
     ] {
         let said = w.bash(&cmd);
         assert!(said.is_empty(), "{cmd}: {said:?}");

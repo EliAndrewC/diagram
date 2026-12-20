@@ -205,3 +205,12 @@ pub fn with(landed: Vec<(f64, Key)>, ticked: &[(f64, Key)], lo: f64) -> Vec<(f64
     }
     out
 }
+
+// Catches a standalone task's file read as a feature's tasks: it names no feature, so its boxes are no feature's ticks on develop.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
+#[cfg(test)]
+#[test]
+fn a_standalone_task_s_file_is_no_feature_s() {
+    assert_eq!(feature_of("specs/open/standalone-tasks/S118.md"), None);
+    assert_eq!(feature_of("specs/470-x/tasks.md"), Some(("470-x", true)));
+}

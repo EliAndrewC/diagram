@@ -250,10 +250,9 @@ fn report_path(rel: &str) -> bool {
     let Some((_, file)) = spec_dir::feature_of(rel) else {
         return false;
     };
-    match file.split('/').collect::<Vec<_>>().as_slice() {
-        [file] => *file == archive::report::REPORT,
-        [dir, rest @ ..] => *dir == archive::report::DIR && rest.iter().all(|p| !p.is_empty()),
-        [] => false,
+    match file.split_once('/') {
+        None => file == archive::report::REPORT,
+        Some((dir, rest)) => dir == archive::report::DIR && rest.split('/').all(|p| !p.is_empty()),
     }
 }
 

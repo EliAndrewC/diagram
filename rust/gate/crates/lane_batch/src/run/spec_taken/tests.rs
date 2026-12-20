@@ -165,3 +165,10 @@ fn a_prefix_s_rows_are_fixed_later_only_where_every_one_is() {
     assert!(!later(&[&part, "the clone's lock is held"], true, true));
     assert!(!later(&[], true, true));
 }
+
+// Catches a path outside every feature taken as a spec file: only a feature's tasks, its parts and its archive are.
+#[test]
+fn a_path_outside_every_feature_is_no_spec_file() {
+    assert!(!spec_file("rust/gate/src/lib.rs"));
+    assert!(spec_file("specs/470-x/tasks.md"));
+}

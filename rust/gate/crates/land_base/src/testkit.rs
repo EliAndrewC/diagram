@@ -50,6 +50,7 @@ pub fn hook(root: &Path, name: &str, flag: &str, act: &str) {
 pub const TASKS: &str =
     "# Tasks\n\n## Occasions\n\n- none: T1 - tooling only\n\n## Dependencies\n\n- [ ] T9 nine\n";
 
+#[must_use]
 pub fn with_line(line: &str) -> String {
     TASKS.replace(
         "tooling only\n",

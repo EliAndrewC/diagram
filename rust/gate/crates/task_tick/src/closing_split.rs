@@ -347,6 +347,7 @@ pub(crate) fn read_clone(root: &str, events: &str, who: &str) -> Result<Read, St
 }
 
 // The seconds since the epoch.
+#[must_use]
 pub fn now() -> f64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

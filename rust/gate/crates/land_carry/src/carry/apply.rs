@@ -164,6 +164,7 @@ pub fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, String> {
 // would resolve is left with the rest, and said so. A stop that names no unmerged path (a rule's own error, the archive rule's
 // failed git call) is said after them whole - WHY (477 T717): it was dropped, so a hand-in stuck on the archive rule's `git mv ...
 // failed: fatal: conflicted` printed every path "its rule would resolve it" and never the error.
+#[must_use]
 pub fn left(unmerged: &[String], stops: &[String]) -> Vec<String> {
     let opens = |s: &String, path: &String| s.starts_with(&format!("{path} ("));
     let why = |path: &String| {
@@ -179,6 +180,7 @@ pub fn left(unmerged: &[String], stops: &[String]) -> Vec<String> {
 }
 
 // An apply's verified end as what it came to.
+#[must_use]
 pub fn ended(end: Result<usize, Vec<String>>, resolved: Vec<String>) -> Applied {
     match end {
         Ok(files) => Applied::Verified { files, resolved },

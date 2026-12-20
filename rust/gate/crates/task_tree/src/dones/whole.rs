@@ -43,6 +43,7 @@ fn whole(body: &str) -> bool {
 }
 
 // The kind a hand-in is read as (rule 1): the brief's, but a build half claiming its whole task a fix.
+#[must_use]
 pub fn kind(kind: Option<String>, body: &str) -> Option<String> {
     match kind {
         Some(k) if k == BUILD_HALF && whole(body) => Some("fix".to_owned()),
@@ -85,6 +86,7 @@ fn closing_of(all: &[Done], refname: &str) -> String {
 
 // The line where `handed in to the lane` stands (rule 2): a build half's (`base` `start`) says it waits off `staging`; each task of
 // `also` built in full by the hand-in (468 T161) is named after it, passed over by `make builder-next` and the pool-idle Stop.
+#[must_use]
 pub fn lane_line(base: Option<&str>, feature: &str, tasks: &[String], also: &[String]) -> String {
     if base == Some("start") {
         return format!("NOT on {STAGING}: a build half's commit waits on its closing half - {} - nothing reaches the lane until that hand-in; a build half that built the whole task says so in MSG (a Completes: line) and hands in again\n", closing(feature, &tasks.join(",")));

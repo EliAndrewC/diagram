@@ -279,6 +279,7 @@ pub fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Reply {
 mod bundle;
 
 // The tasks a `T=` names ([`bundle::members`]), for the commands beside this one.
+#[must_use]
 pub fn members(words: &str) -> Vec<String> {
     bundle::members(words)
 }

@@ -113,6 +113,7 @@ pub struct Pool {
     pub top: PathBuf,
 }
 
+#[must_use]
 pub fn text(out: &[u8]) -> String {
     String::from_utf8_lossy(out).trim().to_owned()
 }
@@ -127,6 +128,7 @@ pub enum NoPool {
 
 impl NoPool {
     // A command's refusal for a git that did not start; none for no repository, where the command has nothing to refuse.
+    #[must_use]
     pub fn refusal(&self, verb: &str) -> Option<Reply> {
         matches!(self, NoPool::NoStart(_)).then(|| refused(format!("{verb}: {self}\n")))
     }
@@ -384,6 +386,7 @@ fn sampler(p: &Pool, env: &Env) -> String {
     }
 }
 
+#[must_use]
 pub fn refused(why: String) -> Reply {
     reply(String::new(), why, 2)
 }
@@ -727,6 +730,7 @@ fn warmed(
 
 // The trees `tasks` of `feature` hold freed ([`freed`]), then the free clean trees past the builder count dropped (494 T61,
 // `shed.rs`).
+#[must_use]
 pub fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
     let (mut r, idle) = match briefing_turn(p, tasks, feature, env) {
         Ok(_turn) => freed(p, tasks, feature, env),
@@ -805,6 +809,10 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     run(args, cwd, &Env::live())
 }
 
+#[expect(
+    clippy::must_use_candidate,
+    reason = "its callers run many a step (a release) for its effect alone"
+)]
 pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     let landed = arg(0) == "landed";

@@ -348,6 +348,7 @@ fn listed(r: &Run) -> String {
 
 // The line `verb` says of the run `r` ended under `common`: what it held, the follow-ups that joined, and the tasks filed under it
 // still held, with the command that lifts them.
+#[must_use]
 pub fn ended(verb: &str, common: &Path, r: &Run) -> String {
     let mut out = format!(
         "{verb}: the run list since {} ended ({}; {} follow-up(s) joined) - the scheduling policy hands out again\n",
