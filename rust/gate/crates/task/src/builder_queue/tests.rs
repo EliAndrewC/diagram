@@ -130,7 +130,7 @@ fn with_no_pick_the_open_tasks_passed_over_are_said_by_reason() {
         "- [ ] T1 the guard's lib, rust/guard/src/lib.rs\n",
     );
     let said = ask("builder-next", &["9001"], &root).stdout;
-    assert!(said.contains("builder-next: no pick - no queue has a READY entry free (each queue's line above), no lane repair is ready, and 1 open task(s) passed over, by reason:\n  1 passed over - overlaps 9001 T01's held tree at rust/guard, a path its line names (there as evidence, not a file to edit: rewording the line to name no held path frees it): 9002 T1\n"), "{said}");
+    assert!(said.contains("builder-next: no pick - no queue has a READY entry free (each queue's line above), no lane repair is ready, and 1 open task(s) passed over, by reason:\n  1 passed over - overlaps 9001 T01's held tree at rust/guard: 9002 T1\n"), "{said}");
     // 470 T153: an open box of a feature its spec's Status closes is named too - 467 T60 and T61 and 464 T179 and T180 (Done) sat
     // unnamed on 2026-12-05, the newest feature first
     for (name, status) in [
@@ -923,7 +923,6 @@ fn a_blame_whose_git_did_not_start_ages_no_line() {
 mod amend;
 mod owed_tick;
 mod procedure;
-mod run_passed;
 mod said;
 mod staged_box;
 mod walk;

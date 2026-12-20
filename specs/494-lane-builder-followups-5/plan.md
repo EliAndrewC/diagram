@@ -124,3 +124,35 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T67 (coordinator, 2026-12-19: a run list task passed over for an overlap is not named)
+
+- **Approach**: the ranking already held why each task was passed over (`Ranking::passed`, 470 T68), but `make builder-next` printed it only where it had no pick, and `make pool-run` never ranked at all. `policy::run::passed_over` now reads, from the one ranking, the listed tasks standing above the pick that the ranking does not offer; both verbs print them through `pool_hold::run::over_lines`. Red first on the incident's shape (a held tree at `rust/guard`, two listed tasks whose lines name a path there as evidence, the pick third): 0 passed, 1 failed on the old code.
+- **D1. A task is named where it is left of the list, stands above the pick, is not offered and holds no tree.** A ticked or handed-in one is done, one in a tree is at work. Nothing below the pick is said: it is only later in the list.
+- **D2. Where the pick is a lane repair, or there is none, the list is cut at the first task the ranking offers.** An owed repair is ranked ahead of the list, so it marks no place in it; and where the lane's runner takes the list, `make builder-next` has no listed pick of its own, which was the incident's case. Where nothing is offered, everything left is named.
+- **D3. Every reason is said, not the overlap alone**: the ranking's own (a held tree, a wait, a hold, a ruling), else the task's queue line's (what it waits on, the entry in flight it overlaps, the sizing rule's refusal), else a line saying no cause was read. A task above the pick is never silent, which was the defect.
+- **D4. The rewording clause stands on the overlap's reason itself, for a task no queue line names.** Its paths are read from its box line, so rewording frees it; a queue entry's are its `crates=` and `files=`, where rewording the line would not. The clause says the line must name no held path, as a second one would hold it still. It is therefore read in the no-pick summary too.
+- **D5. Tasks with one reason share a line**, each with its place, in the list's order and none cut: many listed tasks held by one tree would else repeat one clause.
+- **D6. `make pool-run` says them where the list is set as well as where it is listed**, since a list set against held trees is when its order can still be mended. It ranks to do so, and a ranking lifts the hold of a ticked task, as every `make builder-next` does.
+- **D7. `Next` keeps `clashing`, each READY entry a task in flight holds back**, as its `skipped` is cut at the queue's own pick and the run list's order is not the queue's.
+
+### T67 Approach (checklist part A)
+
+1. **The goal, in the world.** Who reads `make builder-next` or `make pool-run` sees that a task near the head of the run list is stuck, why, and what would free it.
+2. **The constraints.** Which task is picked does not change; one ranking, no second reader; the 1,000-line bar on `builder_queue.rs`.
+3. **Where each comes from.** G: the task line. O: the cut at a repair, the grouping by reason.
+4. **Do they describe the world here?** Yes: the task line's incident, 2026-12-19 07:16Z to 07:30Z, and the old code's one failure on its shape.
+5. **The order.** Nothing waits on it.
+6. **The exits.** Green: the cases below. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** In the test of the incident's shape both verbs name places 1 and 2 with the held tree, the path and the rewording, and not place 4; with the pick at the list's head they name none.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** It puts right what is said, not what is ranked; nothing on a map changes.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

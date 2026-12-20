@@ -50,10 +50,6 @@ const TOPS: [&str; 12] = [
 // `tests.rs` hundreds - a name that common says nothing of where the work is, so it names none.
 pub const MOST: usize = 3;
 
-// What frees a task its own line's path holds back where it edits nothing there (494 T67): 494 T62 stood unoffered at place 1 of
-// the run list on 2026-12-19, its line naming the path as evidence. A queue entry's paths are its `crates=` and `files=`.
-pub const EVIDENCE: &str = ", a path its line names (there as evidence, not a file to edit: rewording the line to name no held path frees it)";
-
 // Where the shared crates stand, each a directory of it (494 T40).
 const PIECES: &str = "rust/guard/shared/";
 
@@ -394,13 +390,8 @@ pub fn unclash(
         else {
             return true;
         };
-        // GUARD_EDIT_OK: feature 494 T67 - a path named as evidence holds the task back too, so the way to free it is said
-        let way = match w.source {
-            Source::Unlisted(_) => EVIDENCE,
-            _ => "",
-        };
         let why = format!(
-            "overlaps {} {}'s held tree at {at}{way}",
+            "overlaps {} {}'s held tree at {at}",
             t.feature,
             t.tasks.join(",")
         );

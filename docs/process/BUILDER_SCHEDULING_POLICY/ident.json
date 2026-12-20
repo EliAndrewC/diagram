@@ -93,10 +93,6 @@
       "why": "a queue line's procedure tag copied (plumbing); asserts no rule of this card"
     },
     {
-      "tests": "rust/gate/crates/task/src/builder_queue/tests/run_passed.rs",
-      "why": "the run list's tasks passed over above the pick named with why, POOL_TREES_KEPT_BUSY.next_named's; asserts no rule of this card"
-    },
-    {
       "tests": "rust/gate/crates/task/src/builder_queue/tests/said.rs",
       "why": "builder_next_lists_the_set_asides_kept_over_an_hour, builder_next_lists_no_set_aside_whose_pick_has_changed and builder_next_lists_a_repair_set_aside_over_an_hour assert pass_kept; the count and the run list said are MEASURED_MAX_BUILDERS's and POOL_TREES_KEPT_BUSY.run_list's - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },

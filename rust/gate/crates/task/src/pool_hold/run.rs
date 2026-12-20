@@ -63,7 +63,7 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
     if w.tasks.trim().is_empty() {
         let out = pool_hold::run::read(&p.common).map_or_else(
             || "pool-run: no run list stands - the scheduling policy hands out (make pool-run TASKS=\"<F> T<n> ...\" sets one)\n".to_owned(),
-            |r| listed(&r) + &over_lines("pool-run", &crate::builder_queue::passed_over(&p)),
+            |r| listed(&r),
         );
         return reply(out, String::new(), 0);
     }
@@ -146,7 +146,6 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         "each task filed meanwhile is held as it is filed (FOLLOW=1 lets a listed task's follow-ups join)".to_owned()
     };
     let _ = writeln!(out, "pool-run: the run list set - {} - make builder-next and the pool-idle Stop offer only these, in this order, a listed task's own lane repairs with them; {follows}; when every one is ticked or handed in nothing else is handed out until make pool-run CLEAR=1 or make pool-resume", plain.join(", "));
-    out += &over_lines("pool-run", &crate::builder_queue::passed_over(&p));
     reply(out, String::new(), 0)
 }
 
@@ -261,30 +260,6 @@ pub(crate) fn next_line(r: &l7r_queue::builder_queue::policy::Ranking) -> String
         .as_ref()
         .and_then(|s| s.done().or_else(|| s.standing()))
         .map_or_else(String::new, |line| format!("builder-next: {line}\n"))
-}
-
-// 494 T67: `verb`'s lines of the run list's tasks `over` passed over above the pick, a line a reason in the list's order, every
-// task named with its place; empty where none is.
-pub(crate) fn over_lines(
-    verb: &str,
-    over: &[(usize, l7r_queue::builder_queue::policy::Passed)],
-) -> String {
-    let mut by: Vec<(&str, Vec<String>)> = Vec::new();
-    for (n, p) in over {
-        let name = format!("{n}. {}", p.name);
-        match by.iter_mut().find(|(why, _)| *why == p.why) {
-            Some((_, names)) => names.push(name),
-            None => by.push((&p.why, vec![name])),
-        }
-    }
-    by.iter().fold(String::new(), |mut out, (why, names)| {
-        let _ = writeln!(
-            out,
-            "{verb}: passed over on the run list, above its pick: {} - {why}",
-            names.join(", ")
-        );
-        out
-    })
 }
 
 // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
