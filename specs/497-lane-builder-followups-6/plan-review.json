@@ -660,6 +660,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T01 (the heartbeat said 121 and 127 minutes \"to reach develop\" on 2026-12-19 at 16:16Z and 16:22Z, naming validation batch lane-611, though the work it held was on develop - observed 2026-12-20, method: the lane log's heartbeat lines)": {
+   "sha256": "0275f7f08550fc60eedf0cc46fee5c8d2013f15784af4fa4ffecc595b1e60631",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "edeaa8f6a6ea6bfb1df48981968af6cba180e89c461ceae52ef8c0f4983a852c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4698,6 +4710,58 @@
      "summary": "Done is make builder-checks green on the two guard crates with the reproduction's command in the tests; red exits record and set down, impossibility through make arbiter-ask.",
      "class": "within",
      "why": "Standard exits; they measure the requested behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T01 (the heartbeat said 121 and 127 minutes \"to reach develop\" on 2026-12-19 at 16:16Z and 16:22Z, naming validation batch lane-611, though the work it held was on develop - observed 2026-12-20, method: the lane log's heartbeat lines)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T01-holding",
+     "summary": "`holding` keeps only open batches listing a change develop does not hold (one ancestry walk for all); a batch develop already holds is neither named nor timed.",
+     "class": "within",
+     "why": "The task line asks that the line 'names only what promotion waits on' and cites lane-611, a batch whose work was already on develop; this is that clause, and one ancestry walk is the cited 477 T249 constraint, not a narrowing."
+    },
+    {
+     "id": "T01-clock-start",
+     "summary": "The clock starts at the later of the oldest waiting work's arrival and develop's last move.",
+     "class": "within",
+     "why": "The task line states this rule verbatim: 'starts at the oldest hand-in not yet on develop, or at the last move of develop where that is later'."
+    },
+    {
+     "id": "T01-DECISION-moved-line",
+     "summary": "'Develop's last move' is read as the correctness tier's latest `moved` line (a green snapshot promoted), not the ref's reflog.",
+     "class": "within",
+     "why": "Choosing how to measure a term the task line leaves open. The reflog moves with every spec-only filing (477 T744), which would keep resetting the clock and hide a real stall; `moved` lines are a subset of ref moves, so this reading starts the clock no later than the reflog would and can only report a stall sooner. It serves the task's purpose and gives nothing up, and the task line's own '16:04Z' is that promotion move."
+    },
+    {
+     "id": "T01-last-move-read",
+     "summary": "`last_move` reads the lane log from its end, only once work stands, since `Reading::lane_read` keeps no `moved` line.",
+     "class": "within",
+     "why": "An implementation choice that does not narrow any behavior that was asked for. A Stop with no work reads nothing more, keeping 477 T356's constraint."
+    },
+    {
+     "id": "T01-tests",
+     "summary": "Two tests with 2026-12-19's times (quiet at 16:22Z; standing an hour after the hand-in naming 494 T83, not lane-611; a batch with work develop lacks counts from the last move). No red run on old code, as the failure was seen in the log.",
+     "class": "within",
+     "why": "The task line asks for 'a test with those times'. Both tests use them, and the tests are enforcement of what was asked."
+    },
+    {
+     "id": "T01-plan-stub",
+     "summary": "Removing T88's duplicate unfilled stub from plan.md, which `make decide` refused on (its part file plan/28-t87-to-t88.md stands).",
+     "class": "within",
+     "why": "Plan housekeeping that changes no behavior and narrows nothing that was asked."
+    },
+    {
+     "id": "T01-left-T81",
+     "summary": "builder-confine refusing scratch files under /tmp/497-t01-* is left and filed as T81, landing before T82.",
+     "class": "within",
+     "why": "Outside T01's ask and its files. It is filed as its own task rather than dropped, so nothing that was asked is narrowed."
     }
    ]
   }

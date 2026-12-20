@@ -452,3 +452,63 @@ fn validation_off_parks_an_open_batch_and_names_the_switch_beside_the_promotion_
         "validation is OFF by the switch (120 min, by E: the GM: main can wait)"
     );
 }
+
+// 497 T01, the times of 2026-12-19: validation's batch lane-611 opened at 14:10:45Z over a snapshot promotion had already taken -
+// its every change on `develop` - and the correctness tier last moved `develop` at 16:05:09Z; 494 T83 was handed in at 16:16Z. At
+// 16:16Z and 16:22Z the heartbeat said 121 and 127 minutes, naming the batch. The batch is no work, and the clock starts at the
+// later of the hand-in and develop's last move: quiet at 16:22Z, standing an hour after the hand-in, naming the hand-in alone.
+// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
+#[test]
+fn a_batch_develop_holds_is_no_work_and_the_clock_starts_no_earlier_than_develop_s_last_move() {
+    let t = TempDir::new("heartbeat-611");
+    let (develop, _) = repo(&t, 0);
+    let day = l7r_base::iso::epoch("2026-12-19T00:00:00Z");
+    let at = |h: f64, m: f64, s: f64| day + h * 3600.0 + m * 60.0 + s;
+    let opened = at(14.0, 10.0, 45.0);
+    let batch = json!({"event": "batch", "batch": "lane-611", "mode": "snapshot", "changes": [develop], "utc": utc(opened)});
+    let fixup = json!({"event": "fixup", "batch": "lane-611", "repair": "r644"});
+    let moved = at(16.0, 5.0, 9.0);
+    let promoted =
+        json!({"event": "moved", "tier": "check", "id": "check-3285", "utc": utc(moved)});
+    // a lane tier's `moved` line is no move of develop
+    let other = json!({"event": "moved", "tier": "land", "utc": utc(at(16.0, 15.0, 0.0))});
+    lane(t.path(), &[batch, fixup, promoted, other]);
+    // the batch alone, its work on develop: no stall however long it stands
+    assert_eq!(stall(t.path(), at(16.0, 22.0, 0.0), 3600.0), None);
+    assert_eq!(stall(t.path(), at(20.0, 0.0, 0.0), 3600.0), None);
+    // 494 T83 handed in at 16:16Z, on staging, not on develop
+    git(t.path(), &["commit", "-q", "--allow-empty", "-m", "T83"]);
+    let tip = git(t.path(), &["rev-parse", "HEAD"]);
+    git(t.path(), &["update-ref", "refs/heads/staging", &tip]);
+    git(t.path(), &["update-ref", "refs/l7r/done/494-T83", &tip]);
+    let handed = at(16.0, 16.0, 0.0);
+    let done = json!({"event": "done", "handed_in": true, "detail": "494 T83", "commit": tip, "utc": utc(handed)});
+    std::fs::write(
+        t.path().join(l7r_base::names::POOL_LOG),
+        done.to_string() + "\n",
+    )
+    .unwrap();
+    assert_eq!(stall(t.path(), at(16.0, 22.0, 0.0), 3600.0), None);
+    // an hour on: counted from the hand-in, the later of it and develop's last move
+    let s = stall(t.path(), handed + 3600.0 + 60.0, 3600.0).unwrap();
+    assert_eq!(s.quiet.since, handed.max(moved));
+    let line = s.line();
+    assert!(line.contains("has waited 61 minutes"), "{line}");
+    assert!(!line.contains("lane-611"), "{line}");
+    assert!(line.contains("494 T83"), "{line}");
+}
+
+// 497 T01: a batch listing a change `develop` lacks still stands, its clock no earlier than develop's last move.
+// Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
+#[test]
+fn a_batch_with_work_develop_lacks_counts_from_develop_s_last_move() {
+    let t = TempDir::new("heartbeat-move");
+    let (develop, at) = repo(&t, 0);
+    let batch = json!({"event": "batch", "batch": "lane-7", "changes": [develop, "abcdef1"], "utc": utc(at)});
+    let moved = json!({"event": "moved", "tier": "check", "utc": utc(at + 3000.0)});
+    lane(t.path(), &[batch, moved]);
+    assert_eq!(stall(t.path(), at + 3700.0, 3600.0), None);
+    let s = stall(t.path(), at + 6700.0, 3600.0).unwrap();
+    assert_eq!(s.quiet.since, at + 3000.0);
+    assert_eq!(s.waits_on[0], "batch lane-7 carrying");
+}

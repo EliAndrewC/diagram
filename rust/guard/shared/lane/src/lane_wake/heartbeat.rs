@@ -20,11 +20,13 @@
 // once a stall, so an hourly wake replaces the session's hourly cron (the brief's stopgap); never each poll, which would wake the
 // session 720 times an hour.
 //
-// THE CLOCK (468 T145; 477 T744) is the ARRIVAL of the oldest work bound for `develop` - an open batch's `batch` line, a waiting
-// hand-in's `done` line, the oldest committer time of `staging`'s lead over `develop` - and never `develop`'s own last move: a
-// spec-only filing moves `develop` every few minutes (477 T486) while the promotion it does not make stands. So an idle night with
-// nothing handed in is no stall, and the hand-in that ends it starts the clock; a promotion that takes `staging` leaves only newer
-// work, so the clock starts again from it. Two parts read the easier way, each labeled:
+// THE CLOCK (468 T145; 477 T744; 497 T01) is the ARRIVAL of the oldest work bound for `develop` - an open batch's `batch` line
+// where the batch lists a change `develop` lacks, a waiting hand-in's `done` line, the oldest committer time of `staging`'s lead
+// over `develop` - or `develop`'s last move where that is later: the correctness tier's latest `moved` line, never the ref's own
+// move, since a spec-only filing moves `develop` every few minutes (477 T486) while the promotion it does not make stands. So an
+// idle night with nothing handed in is no stall, and the hand-in that ends it starts the clock; a promotion that takes `staging`
+// starts it again. An open batch whose changes `develop` all holds is no work (497 T01: lane-611's opening, its work promoted,
+// held the clock at 121 minutes on 2026-12-19 while `develop` moved at 16:04Z). Parts read the easier way, each labeled:
 // - a commit carried keeps the time it was made, so a lead of old builders' commits reads older - a wake early, never one missed;
 //   and a work line whose time does not read counts from `develop`'s last move (the later of its newest reflog entry and its tip's
 //   committer time), as main's move was counted before;
@@ -253,9 +255,10 @@ fn arrived(utc: Option<&str>) -> Option<f64> {
 }
 
 // GUARD_EDIT_OK: feature 477 T744 - the stall's work is what has not reached develop, its clock that work's arrival
-// The stall standing in the lane under `common` at `now`, the ceiling `bound`: the lane's work not yet on `develop` - a batch open,
-// a hand-in waiting that `develop` does not contain, or `staging` ahead of `develop` - waited `bound` or more, its clock the oldest
-// work's arrival (468 T145, 477 T744; the module's doc); its words name each, a stopped runner and a standing hold beside them.
+// The stall standing in the lane under `common` at `now`, the ceiling `bound`: the lane's work not yet on `develop` - a batch open
+// listing a change `develop` lacks, a hand-in waiting that `develop` does not contain, or `staging` ahead of `develop` - waited
+// `bound` or more, its clock the oldest work's arrival or `develop`'s last move where that is later (468 T145, 477 T744, 497 T01;
+// the module's doc); its words name each, a stopped runner and a standing hold beside them.
 // None where the lane has no such work (an idle lane's `develop` may stand still for days), where it has not waited the ceiling,
 // where a batch is forming, or where there is no `develop`.
 #[must_use]
@@ -279,6 +282,7 @@ pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
         .filter(|b| b.open() && !parked)
         .cloned()
         .collect(); // GUARD_EDIT_OK: 477 T257 - as before, owned
+    let open = holding(common, open);
     let opened = |b: &Batch| arrived(b.lines.first().and_then(|l| l["utc"].as_str()));
     // a batch forming wakes no one: the lane is moving
     if open
@@ -322,7 +326,8 @@ pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
     if work.is_empty() {
         return None;
     }
-    let since = arrivals.into_iter().reduce(f64::min).unwrap_or(moved);
+    let oldest = arrivals.into_iter().reduce(f64::min).unwrap_or(moved);
+    let since = last_move(common).map_or(oldest, |m| oldest.max(m));
     let q = Quiet::from(&develop, since, now, bound)?;
     // GUARD_EDIT_OK: feature 477 T515 - the stall line names each runner's builder whose transcript stands silent
     work.extend(silent_said(
@@ -345,6 +350,42 @@ pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
         quiet: q,
         waits_on: work,
     })
+}
+
+// GUARD_EDIT_OK: feature 497 T01 - an open batch whose work develop holds is no work promotion waits on
+// THE BATCHES PROMOTION WAITS ON (497 T01): of the open batches `open`, those listing a change `develop` does not hold by ancestry. A
+// validation batch gates a snapshot of `staging` that promotion may already have taken: lane-611 (opened 2026-12-19T14:10:45Z) had
+// its snapshot and all 19 changes on `develop` by 16:04Z, yet its opening started the clock and its words were the line's whole
+// cause, 121 minutes at 16:11Z. A batch listing no change holds no work either. One ancestry walk for every batch's changes.
+fn holding(common: &Path, open: Vec<Batch>) -> Vec<Batch> {
+    let changes = open
+        .iter()
+        .flat_map(|b| b.changes.iter().map(String::as_str));
+    let held = super::ancestry::contained(common, changes, DEVELOP);
+    open.into_iter()
+        .filter(|b| b.changes.iter().any(|c| !held.contains(c)))
+        .collect()
+}
+
+// The `moved` line's event and tier: the correctness tier moved `develop` to a snapshot it ran green (`lane_log::write`).
+const MOVED: (&str, &str) = ("moved", "check");
+
+// GUARD_EDIT_OK: feature 497 T01 - the clock starts no earlier than develop's last move
+// DEVELOP'S LAST MOVE (497 T01): the time of the lane's latest `moved` line of the correctness tier, seconds; none where it holds
+// none. A DECISION: the promotion's line, not the ref's own move - a spec-only filing moves the ref every few minutes (477 T486)
+// with no work taken, where a green snapshot takes all `staging` held when it was frozen. Work older than it and still not on
+// `develop` was left out of it (ejected, reverted), so its wait counts from the move. The Stop's reading keeps no `moved` line
+// (`super::reading::LANE_READ`), so the log is read here, from its end, and only where work stands.
+fn last_move(common: &Path) -> Option<f64> {
+    let text =
+        std::fs::read_to_string(l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG))
+            .ok()?;
+    text.lines()
+        .rev()
+        .filter(|l| l.contains(MOVED.0))
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .find(|l| l["event"] == MOVED.0 && l["tier"] == MOVED.1)
+        .and_then(|l| arrived(l["utc"].as_str()))
 }
 
 // The count of commits in `range`; 0 where git says none or fails.
