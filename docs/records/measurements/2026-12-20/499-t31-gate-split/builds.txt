@@ -1,0 +1,68 @@
+[(('b', 'built'), 40), (('b', 'failed'), 4), (('b', 'served'), 1), (('b', 'waited'), 4), (('coordinator', 'served'), 1), (('land', 'failed'), 6), (('land', 'served'), 1), (('src', 'built'), 17), (('src', 'served'), 41), (('src', 'waited'), 1)]
+12:19:59 b7 built  578.5 497-T90 ? - ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 578.5 578.5
+12:21:41 src built None 98.0 6703ac540b ? - ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 98.0 98.0
+13:13:35 b7 built  729.6 497-T90 ? - ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 729.6 729.6
+13:27:17 b7 built  330.2 497-T90 ? - ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 330.2 330.2
+14:03:49 b7 built plan-verdict 264.9 497-T90 ? - ['rest'] ['rest'] ['rest'] 264.9 264.9
+14:15:30 b3 built builder-done 381.1 497-T98 known 2 ['land'] ['land'] ['land'] 262.7 342.0
+14:15:51 src built None 221.0 7abea35156 known 3 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 238.0 241.3
+14:17:18 b6 built builder-checks 161.9 495-T92 known 3 ['checks'] ['checks'] ['checks'] 54.5 54.5
+14:19:57 b5 built builder-done 247.5 497-T81 known 2 ['land'] ['land'] ['land'] 170.7 222.1
+14:20:47 src built None 100.0 9b8b24dad1 known 2 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 117.3 120.6
+14:33:56 b5 built builder-done 211.6 497-T81 known 2 ['land'] ['land'] ['land'] 145.9 189.9
+14:38:59 b9 built builder-done 243.6  ? - ['land'] ['land'] ['land'] 243.6 243.6
+14:43:43 b2 built builder-checks 277.8 495-T82 known 1 ['checks'] ['checks'] ['checks'] 67.5 67.5
+14:45:05 b1 built builder-done 276.8 497-T85 known 3 ['land'] ['land'] ['land'] 183.8 238.2
+14:46:21 src built None 163.0 99ff6fefaa known 27 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 180.2 183.6
+14:47:03 b6 built builder-done 330.7 495-T92 known 3 ['land'] ['land'] ['land'] 219.6 284.6
+14:50:19 src built None 156.0 d406c8331c known 3 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 173.2 176.5
+14:51:58 src built None 97.0 0870f3f588 known 2 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['lane'] ['land', 'lane', 'task'] 94.4 105.0
+14:59:24 b2 built builder-done 283.8 495-T82 known 1 ['land'] ['land'] ['land'] 150.5 280.1
+14:59:25 b6 built builder-done 190.8 495-T92 known 3 ['land'] ['land'] ['land'] 126.8 164.3
+15:01:20 src built None 58.0 87738cd184 known 1 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'rest'] ['checks', 'land', 'lane', 'rest', 'task'] 67.6 73.8
+15:09:18 b7 built process-refs 89.5 497-T84 known 2 ['checks'] [] [] 0.0 0.0
+15:09:39 b2 built decide 81.5 495-T90 known 1 ['rest'] ['rest'] ['rest'] 21.7 21.7
+15:12:26 src built None 99.0 1f92a99167 known 2 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['lane', 'task'] ['land', 'lane', 'task'] 99.2 106.8
+15:12:56 b2 built builder-checks 52.5 495-T90 known 1 ['checks'] ['checks'] ['checks'] 13.8 13.8
+15:24:28 src built None 50.0 7cdf1946d8 known 1 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['land', 'lane'] ['land', 'lane', 'task'] 44.2 50.5
+15:27:03 b2 built builder-done 146.9 495-T90 known 1 ['land'] ['land'] ['land'] 78.5 144.7
+15:28:45 b1 built builder-checks 237.6 499-T11 known 1 ['checks'] ['checks'] ['checks'] 108.0 108.0
+15:29:29 b7 built builder-checks 166.0 497-T84 known 2 ['checks'] [] [] 0.0 0.0
+15:34:55 b1 built builder-checks 91.8 499-T11 known 1 ['checks'] ['checks'] ['checks'] 41.7 41.7
+15:35:58 b2 built builder-checks 94.0 495-T91 known 4 ['checks'] ['checks'] ['checks'] 22.5 22.5
+15:44:49 b6 built builder-checks 249.2 494-T96 ? - ['checks'] ['checks'] ['checks'] 249.2 249.2
+15:44:54 src built None 214.0 30a97a6075 known 9 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 231.0 234.3
+15:48:41 src built None 15.0 f2650d8486 ? - ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 15.0 15.0
+16:04:47 b2 built builder-done 99.8 495-T91 known 4 ['land'] ['land'] ['land'] 61.3 88.0
+16:05:39 src built None 110.0 7bbdfbd68d known 1 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['land', 'lane'] ['land', 'lane', 'task'] 91.3 97.6
+16:07:42 b1 built builder-done 177.8 499-T11 known 1 ['land'] ['land'] ['land'] 128.9 157.5
+16:10:25 src built None 68.0 ecf9f404ba known 29 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 85.5 88.8
+16:14:01 src built None 28.0 d6750037c6 known 1 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['task'] ['task'] 4.4 6.7
+16:43:32 b2 built builder-done 328.6 497-T01 known 1 ['land'] ['land'] ['land'] 226.5 294.9
+16:49:58 b6 built builder-checks 98.2 499-T20 ? - ['checks'] ['checks'] ['checks'] 98.2 98.2
+16:50:43 b4 failed  279.0  ? - ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 279.0 279.0
+17:17:50 src built None 407.0 0eaf516bfd ? - ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 407.0 407.0
+17:18:58 b6 built builder-checks 70.5 499-T20 ? - ['checks'] ['checks'] ['checks'] 70.5 70.5
+17:20:59 b4 failed  45.0  ? - ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] 45.0 45.0
+17:27:55 b4 failed builder-checks 222.9  ? - ['checks'] ['checks'] ['checks'] 222.9 222.9
+17:30:57 b4 built builder-checks 84.2  ? - ['checks'] ['checks'] ['checks'] 84.2 84.2
+17:37:18 b6 built builder-done 88.5 499-T20 ? - ['land'] ['land'] ['land'] 88.5 88.5
+17:49:57 b2 built builder-done 235.8 498-T03 known 19 ['land'] ['land'] ['land'] 156.7 203.0
+17:53:33 b1 built builder-done 234.7 498-T04 known 8 ['land'] ['land'] ['land'] 153.1 207.1
+17:57:14 b1 built builder-done 125.5 498-T04 known 8 ['land'] ['land'] ['land'] 82.1 110.8
+17:59:18 b4 built builder-checks 200.7  ? - ['checks'] ['checks'] ['checks'] 200.7 200.7
+18:12:53 b4 built builder-checks 68.5  ? - ['checks'] ['checks'] ['checks'] 68.5 68.5
+18:14:58 b4 built builder-checks 8.0  ? - ['checks'] ['checks'] ['checks'] 8.0 8.0
+18:43:07 b5 built builder-done 64.7 r670 known 5 ['land'] ['land'] ['land'] 4.5 63.1
+18:48:29 src built None 145.0 6fe654eb50 known 6 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['land', 'lane', 'rest'] ['land', 'lane', 'rest', 'task'] 150.7 157.0
+20:38:07 b1 built builder-done 70.1 r671 known 13 ['land'] ['land'] ['land'] 47.4 60.7
+20:39:06 b1 built builder-done 5.6 r671 known 13 ['land'] ['land'] ['land'] 4.3 5.3
+20:49:30 land failed land 0.0  ? - ['land', 'rest', 'task'] ['land', 'rest', 'task'] ['land', 'rest', 'task'] 0.0 0.0
+20:55:40 land failed land 0.1  ? - ['land', 'rest', 'task'] ['land', 'rest', 'task'] ['land', 'rest', 'task'] 0.1 0.1
+20:59:00 land failed land -0.5  ? - ['land', 'rest', 'task'] ['land', 'rest', 'task'] ['land', 'rest', 'task'] -0.5 -0.5
+21:02:58 land failed land -0.3  ? - ['land', 'rest', 'task'] ['land', 'rest', 'task'] ['land', 'rest', 'task'] -0.3 -0.3
+21:03:57 land failed land -0.3  ? - ['land', 'rest', 'task'] ['land', 'rest', 'task'] ['land', 'rest', 'task'] -0.3 -0.3
+21:18:49 b3 failed builder-checks 76.1 492-T02 ? - ['checks'] ['checks'] ['checks'] 76.1 76.1
+21:19:08 b3 built builder-checks 7.9 492-T02 ? - ['checks'] ['checks'] ['checks'] 7.9 7.9
+21:20:23 land failed land -0.4  ? - ['land', 'rest', 'task'] ['land', 'rest', 'task'] ['land', 'rest', 'task'] -0.4 -0.4
+21:20:37 src built None 41.0 71527f20d8 known 1 ['checks', 'land', 'lane', 'measure', 'rest', 'reviews', 'task'] ['land', 'lane'] ['land', 'lane', 'task'] 44.2 50.5

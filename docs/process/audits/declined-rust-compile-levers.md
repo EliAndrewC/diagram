@@ -61,3 +61,11 @@ The tests that are their own code's compute, measured by 477 T735 (`docs/records
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;
 `l7r_gate_checks`' are 11-16 s at every level. Opt-level 1 bought little over 2: tests the same, clean build 1,158 s against
 1,336 s (13% less, 3.3x opt-level 0's). `l7r_shared` kept at 2 by its own package entry is filed as its own task, not made here.
+
+l7r-gate split into one program per area (lane, land, task, checks, measure, reviews, the rest), measured by 499 T31
+(`docs/records/measurements/2026-12-20/499-t31-gate-split/results.md`, 2026-12-20, the day's 116 l7r-gate asks of the tool store from
+12:16Z to 21:27Z replayed over today's crate graph). Of 61 builds compiling for 10,380 s, a split with the task and hand-in verbs'
+calls into the lane cut saves 2,060 to 3,726 s. As those verbs are wired today it saves 1,135 to 2,134 s. That is 107 to 190 s per
+builder task. Only 2 of 26 known builder builds would have been served whole: every area's closure holds 25% to 89% of the binary.
+The shared copy's builds get 71 to 143 s slower, one link per program. Not decided: the split is filed only if the GM approves (499 T31's
+line), and the link it assumes (6 s) is measured by 499 T32.

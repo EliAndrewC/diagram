@@ -1,0 +1,3992 @@
+[
+ {
+  "t": 1797769199.0,
+  "iso": "2026-12-20T12:19:59Z",
+  "tree": "b7",
+  "key": "17918c6012a0a1ea87115fa69a9700791b5f9d3306036b5e20ea74d8216b2577",
+  "out": "built",
+  "make": "",
+  "secs": 578.5,
+  "task": "497-T90",
+  "why_unknown": "no gate crate in the diff: the base not kept, or edits the hand-in dropped",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 578.5,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 578.5
+ },
+ {
+  "t": 1797769200.0,
+  "iso": "2026-12-20T12:20:00Z",
+  "tree": "b7",
+  "key": "17918c6012a0a1ea87115fa69a9700791b5f9d3306036b5e20ea74d8216b2577",
+  "out": "waited",
+  "make": "",
+  "secs": null,
+  "task": "497-T90",
+  "known": true,
+  "changed": [],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [],
+  "wired_build": []
+ },
+ {
+  "t": 1797769201.0,
+  "iso": "2026-12-20T12:20:01Z",
+  "tree": "src",
+  "key": "17918c6012a0a1ea87115fa69a9700791b5f9d3306036b5e20ea74d8216b2577",
+  "out": "waited",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797769301.0,
+  "iso": "2026-12-20T12:21:41Z",
+  "tree": "src",
+  "key": "5fc0226a5f3fc1e85cb644d741b629244083db380ce96b96a179fa015f0e28dc",
+  "out": "built",
+  "make": null,
+  "secs": 98.0,
+  "commit": "6703ac540b",
+  "ref": "807f5fd48f",
+  "why_unknown": "no gate crate in the diff: the base not kept, or edits the hand-in dropped",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 98.0,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 98.0
+ },
+ {
+  "t": 1797772415.0,
+  "iso": "2026-12-20T13:13:35Z",
+  "tree": "b7",
+  "key": "e9477fbaf25b6addafe6959601ec37b4ceed9b58ae856fce3a229e6a76e5335c",
+  "out": "built",
+  "make": "",
+  "secs": 729.6,
+  "task": "497-T90",
+  "why_unknown": "no gate crate in the diff: the base not kept, or edits the hand-in dropped",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 729.6,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 729.6
+ },
+ {
+  "t": 1797772416.0,
+  "iso": "2026-12-20T13:13:36Z",
+  "tree": "b7",
+  "key": "e9477fbaf25b6addafe6959601ec37b4ceed9b58ae856fce3a229e6a76e5335c",
+  "out": "waited",
+  "make": "",
+  "secs": null,
+  "task": "497-T90",
+  "known": true,
+  "changed": [],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [],
+  "wired_build": []
+ },
+ {
+  "t": 1797773237.0,
+  "iso": "2026-12-20T13:27:17Z",
+  "tree": "b7",
+  "key": "6510ccb0bc9d999eb76ef318506641d33d7184f8fa06c7147251be2478dd663c",
+  "out": "built",
+  "make": "",
+  "secs": 330.2,
+  "task": "497-T90",
+  "why_unknown": "no gate crate in the diff: the base not kept, or edits the hand-in dropped",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 330.2,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 330.2
+ },
+ {
+  "t": 1797773238.0,
+  "iso": "2026-12-20T13:27:18Z",
+  "tree": "b7",
+  "key": "6510ccb0bc9d999eb76ef318506641d33d7184f8fa06c7147251be2478dd663c",
+  "out": "waited",
+  "make": "",
+  "secs": null,
+  "task": "497-T90",
+  "known": true,
+  "changed": [],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [],
+  "wired_build": []
+ },
+ {
+  "t": 1797773238.0,
+  "iso": "2026-12-20T13:27:18Z",
+  "tree": "src",
+  "key": "6510ccb0bc9d999eb76ef318506641d33d7184f8fa06c7147251be2478dd663c",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797775429.0,
+  "iso": "2026-12-20T14:03:49Z",
+  "tree": "b7",
+  "key": "afe00b974b435d0fe34dc21e9d3eef7a80503a61bfa715b00bb2f15eef23acda",
+  "out": "built",
+  "make": "plan-verdict",
+  "secs": 264.9,
+  "task": "497-T90",
+  "why_unknown": "no gate crate in the diff: the base not kept, or edits the hand-in dropped",
+  "known": false,
+  "changed": null,
+  "need": [
+   "rest"
+  ],
+  "cut_build": [
+   "rest"
+  ],
+  "cut_secs_after": 264.9,
+  "wired_build": [
+   "rest"
+  ],
+  "wired_secs_after": 264.9
+ },
+ {
+  "t": 1797775641.0,
+  "iso": "2026-12-20T14:07:21Z",
+  "tree": "src",
+  "key": "5fc0226a5f3fc1e85cb644d741b629244083db380ce96b96a179fa015f0e28dc",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797776130.0,
+  "iso": "2026-12-20T14:15:30Z",
+  "tree": "b3",
+  "key": "4b1dda66b1d1130df5e8609bec205c588b7430c149979eaef21b88a7637d0e23",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 381.1,
+  "task": "497-T98",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/rustc",
+   "rust/guard/shared/lane"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 262.7,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 342.0
+ },
+ {
+  "t": 1797776151.0,
+  "iso": "2026-12-20T14:15:51Z",
+  "tree": "src",
+  "key": "9551305031dfd4ae30458252357c94e4f88ad1aaca25e2de5da0453b8641571e",
+  "out": "built",
+  "make": null,
+  "secs": 221.0,
+  "commit": "7abea35156",
+  "ref": "a01a70a4b9",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks",
+   "rust/gate/crates/core",
+   "rust/gate/crates/reviews"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 238.0,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 241.3
+ },
+ {
+  "t": 1797776161.0,
+  "iso": "2026-12-20T14:16:01Z",
+  "tree": "src",
+  "key": "5fc0226a5f3fc1e85cb644d741b629244083db380ce96b96a179fa015f0e28dc",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797776238.0,
+  "iso": "2026-12-20T14:17:18Z",
+  "tree": "b6",
+  "key": "7bc515080b5481d4fabbead2db12ffc0edbe37d6aeed0c034e85ce7042fc8b5b",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 161.9,
+  "task": "495-T92",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/core",
+   "rust/gate/crates/plan",
+   "rust/gate/crates/rustc"
+  ],
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 54.5,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 54.5
+ },
+ {
+  "t": 1797776349.0,
+  "iso": "2026-12-20T14:19:09Z",
+  "tree": "src",
+  "key": "5fc0226a5f3fc1e85cb644d741b629244083db380ce96b96a179fa015f0e28dc",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797776397.0,
+  "iso": "2026-12-20T14:19:57Z",
+  "tree": "b5",
+  "key": "4052dc2cd6d79d40f9a71583bdc59e30c3a0c7d3753816215fc729fbfbbdf746",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 247.5,
+  "task": "497-T81",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/task",
+   "rust/guard/shared/lane"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 170.7,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 222.1
+ },
+ {
+  "t": 1797776447.0,
+  "iso": "2026-12-20T14:20:47Z",
+  "tree": "src",
+  "key": "2cd626d47118d68c959b5f798b3c04c9de3b99dba3ae118bc42595ac2995e23f",
+  "out": "built",
+  "make": null,
+  "secs": 100.0,
+  "commit": "9b8b24dad1",
+  "ref": "7abea35156",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/rustc",
+   "rust/guard/shared/lane"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 117.3,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 120.6
+ },
+ {
+  "t": 1797776933.0,
+  "iso": "2026-12-20T14:28:53Z",
+  "tree": "src",
+  "key": "5fc0226a5f3fc1e85cb644d741b629244083db380ce96b96a179fa015f0e28dc",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797777234.0,
+  "iso": "2026-12-20T14:33:54Z",
+  "tree": "src",
+  "key": "5fc0226a5f3fc1e85cb644d741b629244083db380ce96b96a179fa015f0e28dc",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797777236.0,
+  "iso": "2026-12-20T14:33:56Z",
+  "tree": "b5",
+  "key": "6115681e27f8aaa8e18f0fb140bf4514be6dda4e42c02f5630fb6f51d44aa170",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 211.6,
+  "task": "497-T81",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/task",
+   "rust/guard/shared/lane"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 145.9,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 189.9
+ },
+ {
+  "t": 1797777539.0,
+  "iso": "2026-12-20T14:38:59Z",
+  "tree": "b9",
+  "key": "5ebe705ac793f86a4fd94de97a5b467f2750064191d82d5b9da49cc33c3263bd",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 243.6,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 243.6,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 243.6
+ },
+ {
+  "t": 1797777544.0,
+  "iso": "2026-12-20T14:39:04Z",
+  "tree": "b5",
+  "key": "6115681e27f8aaa8e18f0fb140bf4514be6dda4e42c02f5630fb6f51d44aa170",
+  "out": "served",
+  "make": "builder-done",
+  "secs": null,
+  "task": "497-T81",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/task",
+   "rust/guard/shared/lane"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "wired_build": [
+   "land"
+  ]
+ },
+ {
+  "t": 1797777815.0,
+  "iso": "2026-12-20T14:43:35Z",
+  "tree": "src",
+  "key": "6115681e27f8aaa8e18f0fb140bf4514be6dda4e42c02f5630fb6f51d44aa170",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797777823.0,
+  "iso": "2026-12-20T14:43:43Z",
+  "tree": "b2",
+  "key": "972836aae79b096c06e023829e0f8f2f0931a8eb55705366c01cbe8f0eebc600",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 277.8,
+  "task": "495-T82",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks"
+  ],
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 67.5,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 67.5
+ },
+ {
+  "t": 1797777905.0,
+  "iso": "2026-12-20T14:45:05Z",
+  "tree": "b1",
+  "key": "b40696d50bfa6bae0e8513d2f61bca46bee49bcfcde0f46b337e8954523343e6",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 276.8,
+  "task": "497-T85",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/core",
+   "rust/gate/crates/land",
+   "rust/gate/crates/rustc"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 183.8,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 238.2
+ },
+ {
+  "t": 1797777981.0,
+  "iso": "2026-12-20T14:46:21Z",
+  "tree": "src",
+  "key": "bbfd4892a2d5f96b7a8a567194e4fda8091617a0c8b36c48ebabb2e954dbbd75",
+  "out": "built",
+  "make": null,
+  "secs": 163.0,
+  "commit": "99ff6fefaa",
+  "ref": "fade3fc694",
+  "known": true,
+  "changed": [
+   "rust/gate",
+   "rust/gate/crates/archive",
+   "rust/gate/crates/author",
+   "rust/gate/crates/checks",
+   "rust/gate/crates/claims",
+   "rust/gate/crates/cohort",
+   "rust/gate/crates/core",
+   "rust/gate/crates/land",
+   "rust/gate/crates/lane",
+   "rust/gate/crates/lane_batch",
+   "rust/gate/crates/lane_dispatch",
+   "rust/gate/crates/lane_runner",
+   "rust/gate/crates/lane_tier",
+   "rust/gate/crates/lane_watch",
+   "rust/gate/crates/measure_time",
+   "rust/gate/crates/plan",
+   "rust/gate/crates/research",
+   "rust/gate/crates/reviews",
+   "rust/gate/crates/rustc",
+   "rust/gate/crates/semantic",
+   "rust/gate/crates/task",
+   "rust/gate/crates/tree",
+   "rust/gate/crates/uncited",
+   "rust/guard/shared/base",
+   "rust/guard/shared/lane",
+   "rust/guard/shared/queue",
+   "rust/guard/shared/records"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 180.2,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 183.6
+ },
+ {
+  "t": 1797778023.0,
+  "iso": "2026-12-20T14:47:03Z",
+  "tree": "b6",
+  "key": "5e6eeaaddfc6e5690ceb2aebe47b55c04e31e46d921f1d775fd26a06ff266fe3",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 330.7,
+  "task": "495-T92",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/core",
+   "rust/gate/crates/plan",
+   "rust/gate/crates/rustc"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 219.6,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 284.6
+ },
+ {
+  "t": 1797778219.0,
+  "iso": "2026-12-20T14:50:19Z",
+  "tree": "src",
+  "key": "c21bf61464119d07f7b45ad4fbaf9bd55af9b4812ca2e53e4b730191b00f2b5c",
+  "out": "built",
+  "make": null,
+  "secs": 156.0,
+  "commit": "d406c8331c",
+  "ref": "99ff6fefaa",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/core",
+   "rust/gate/crates/land",
+   "rust/gate/crates/rustc"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 173.2,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 176.5
+ },
+ {
+  "t": 1797778318.0,
+  "iso": "2026-12-20T14:51:58Z",
+  "tree": "src",
+  "key": "90d4baa374a4470299b717b7508054362f072f66c4b95d9a2eccb9d495698833",
+  "out": "built",
+  "make": null,
+  "secs": 97.0,
+  "commit": "0870f3f588",
+  "ref": "d406c8331c",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/lane_base",
+   "rust/gate/crates/lane_batch"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "lane"
+  ],
+  "cut_secs_after": 94.4,
+  "wired_build": [
+   "land",
+   "lane",
+   "task"
+  ],
+  "wired_secs_after": 105.0
+ },
+ {
+  "t": 1797778764.0,
+  "iso": "2026-12-20T14:59:24Z",
+  "tree": "b2",
+  "key": "56251443486add0277b1bc1f144b0eaac0312e9ea6f85eb69859e7d4ab45c2b0",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 283.8,
+  "task": "495-T82",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 150.5,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 280.1
+ },
+ {
+  "t": 1797778765.0,
+  "iso": "2026-12-20T14:59:25Z",
+  "tree": "b6",
+  "key": "340c4fa9cb2992400c4b847b5caa4d263222cc04103027caa7e102bf471baa98",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 190.8,
+  "task": "495-T92",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/core",
+   "rust/gate/crates/plan",
+   "rust/gate/crates/rustc"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 126.8,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 164.3
+ },
+ {
+  "t": 1797778814.0,
+  "iso": "2026-12-20T15:00:14Z",
+  "tree": "src",
+  "key": "340c4fa9cb2992400c4b847b5caa4d263222cc04103027caa7e102bf471baa98",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797778880.0,
+  "iso": "2026-12-20T15:01:20Z",
+  "tree": "src",
+  "key": "c1810386f214eb829c9910060ba75fb721763f6be329944a1d381202425403d9",
+  "out": "built",
+  "make": null,
+  "secs": 58.0,
+  "commit": "87738cd184",
+  "ref": "8c4bd8195c",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "rest"
+  ],
+  "cut_secs_after": 67.6,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "rest",
+   "task"
+  ],
+  "wired_secs_after": 73.8
+ },
+ {
+  "t": 1797779285.0,
+  "iso": "2026-12-20T15:08:05Z",
+  "tree": "src",
+  "key": "5fc0226a5f3fc1e85cb644d741b629244083db380ce96b96a179fa015f0e28dc",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797779358.0,
+  "iso": "2026-12-20T15:09:18Z",
+  "tree": "b7",
+  "key": "629c477185104047532f801e217a16e6b3fe0c77123569f193956f868cbdf301",
+  "out": "built",
+  "make": "process-refs",
+  "secs": 89.5,
+  "task": "497-T84",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/lane_base",
+   "rust/gate/crates/lane_batch"
+  ],
+  "need": [
+   "checks"
+  ],
+  "cut_build": [],
+  "cut_secs_after": 0.0,
+  "wired_build": [],
+  "wired_secs_after": 0.0
+ },
+ {
+  "t": 1797779379.0,
+  "iso": "2026-12-20T15:09:39Z",
+  "tree": "b2",
+  "key": "d299022b1e4a278f952c8333932506ede6e39f20c1c00b5d7d1fbb1f1ecf07c5",
+  "out": "built",
+  "make": "decide",
+  "secs": 81.5,
+  "task": "495-T90",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks"
+  ],
+  "need": [
+   "rest"
+  ],
+  "cut_build": [
+   "rest"
+  ],
+  "cut_secs_after": 21.7,
+  "wired_build": [
+   "rest"
+  ],
+  "wired_secs_after": 21.7
+ },
+ {
+  "t": 1797779546.0,
+  "iso": "2026-12-20T15:12:26Z",
+  "tree": "src",
+  "key": "55512207352078bb9e4f170ccb126ec416b381f1d6332b248fa71b360b64f2f1",
+  "out": "built",
+  "make": null,
+  "secs": 99.0,
+  "commit": "1f92a99167",
+  "ref": "87738cd184",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/lane_dispatch",
+   "rust/gate/crates/task"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "lane",
+   "task"
+  ],
+  "cut_secs_after": 99.2,
+  "wired_build": [
+   "land",
+   "lane",
+   "task"
+  ],
+  "wired_secs_after": 106.8
+ },
+ {
+  "t": 1797779576.0,
+  "iso": "2026-12-20T15:12:56Z",
+  "tree": "b2",
+  "key": "b5399ab6ea720d6448b301e9026313f86f65c9ad07613fb8a84a0da41fb7423d",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 52.5,
+  "task": "495-T90",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks"
+  ],
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 13.8,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 13.8
+ },
+ {
+  "t": 1797779576.0,
+  "iso": "2026-12-20T15:12:56Z",
+  "tree": "b2",
+  "key": "b5399ab6ea720d6448b301e9026313f86f65c9ad07613fb8a84a0da41fb7423d",
+  "out": "waited",
+  "make": "builder-checks",
+  "secs": null,
+  "task": "495-T90",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks"
+  ],
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "wired_build": [
+   "checks"
+  ]
+ },
+ {
+  "t": 1797780029.0,
+  "iso": "2026-12-20T15:20:29Z",
+  "tree": "src",
+  "key": "55512207352078bb9e4f170ccb126ec416b381f1d6332b248fa71b360b64f2f1",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797780268.0,
+  "iso": "2026-12-20T15:24:28Z",
+  "tree": "src",
+  "key": "8935b0d3df84e580f567a71f616508ef130955f3d690c49d5fbe4418978ef36f",
+  "out": "built",
+  "make": null,
+  "secs": 50.0,
+  "commit": "7cdf1946d8",
+  "ref": "1f92a99167",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/land"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "land",
+   "lane"
+  ],
+  "cut_secs_after": 44.2,
+  "wired_build": [
+   "land",
+   "lane",
+   "task"
+  ],
+  "wired_secs_after": 50.5
+ },
+ {
+  "t": 1797780423.0,
+  "iso": "2026-12-20T15:27:03Z",
+  "tree": "b2",
+  "key": "bfc8d934a61e6a6c417079013638a5df9ed3751f9f637e0ca4a3d3634e2d467e",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 146.9,
+  "task": "495-T90",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 78.5,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 144.7
+ },
+ {
+  "t": 1797780511.0,
+  "iso": "2026-12-20T15:28:31Z",
+  "tree": "src",
+  "key": "bfc8d934a61e6a6c417079013638a5df9ed3751f9f637e0ca4a3d3634e2d467e",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797780525.0,
+  "iso": "2026-12-20T15:28:45Z",
+  "tree": "b1",
+  "key": "914a9a7076eddeb21f89e6a46fcb7d5c321c1820bd2a04fc7861c14a91894560",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 237.6,
+  "task": "499-T11",
+  "known": true,
+  "changed": [
+   "rust/guard/shared/base"
+  ],
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 108.0,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 108.0
+ },
+ {
+  "t": 1797780569.0,
+  "iso": "2026-12-20T15:29:29Z",
+  "tree": "b7",
+  "key": "5711cb72a46b73edddf3f94d4b5160a0be25ffbef999768e5a95dc1299cdfe0a",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 166.0,
+  "task": "497-T84",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/lane_base",
+   "rust/gate/crates/lane_batch"
+  ],
+  "need": [
+   "checks"
+  ],
+  "cut_build": [],
+  "cut_secs_after": 0.0,
+  "wired_build": [],
+  "wired_secs_after": 0.0
+ },
+ {
+  "t": 1797780895.0,
+  "iso": "2026-12-20T15:34:55Z",
+  "tree": "b1",
+  "key": "0f965d5970388bd15f14be707f4f6db00deb7c143c67bc6a54bdb779f6611302",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 91.8,
+  "task": "499-T11",
+  "known": true,
+  "changed": [
+   "rust/guard/shared/base"
+  ],
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 41.7,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 41.7
+ },
+ {
+  "t": 1797780958.0,
+  "iso": "2026-12-20T15:35:58Z",
+  "tree": "b2",
+  "key": "6ff2063291d99e62f664a929099f4765a3628c0245d9e9e5daf3bae6a6b0e02b",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 94.0,
+  "task": "495-T91",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks",
+   "rust/gate/crates/cohort",
+   "rust/gate/crates/measure_session",
+   "rust/gate/crates/tree"
+  ],
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 22.5,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 22.5
+ },
+ {
+  "t": 1797781021.0,
+  "iso": "2026-12-20T15:37:01Z",
+  "tree": "src",
+  "key": "bfc8d934a61e6a6c417079013638a5df9ed3751f9f637e0ca4a3d3634e2d467e",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797781489.0,
+  "iso": "2026-12-20T15:44:49Z",
+  "tree": "b6",
+  "key": "c816f67a0f66809fa7614346adada72bdfd6b5c7884171efd90805284d6e399e",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 249.2,
+  "task": "494-T96",
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 249.2,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 249.2
+ },
+ {
+  "t": 1797781494.0,
+  "iso": "2026-12-20T15:44:54Z",
+  "tree": "src",
+  "key": "6531238411fbe3f9e0417bd4883f6540ae4ffcf69028f172d4ca2b30dc922ca0",
+  "out": "built",
+  "make": null,
+  "secs": 214.0,
+  "commit": "30a97a6075",
+  "ref": "99ff6fefaa",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks",
+   "rust/gate/crates/core",
+   "rust/gate/crates/land",
+   "rust/gate/crates/lane_base",
+   "rust/gate/crates/lane_batch",
+   "rust/gate/crates/lane_dispatch",
+   "rust/gate/crates/plan",
+   "rust/gate/crates/rustc",
+   "rust/gate/crates/task"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 231.0,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 234.3
+ },
+ {
+  "t": 1797781721.0,
+  "iso": "2026-12-20T15:48:41Z",
+  "tree": "src",
+  "key": "5fc0226a5f3fc1e85cb644d741b629244083db380ce96b96a179fa015f0e28dc",
+  "out": "built",
+  "make": null,
+  "secs": 15.0,
+  "commit": "f2650d8486",
+  "ref": "807f5fd48f",
+  "why_unknown": "no gate crate in the diff: the base not kept, or edits the hand-in dropped",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 15.0,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 15.0
+ },
+ {
+  "t": 1797782687.0,
+  "iso": "2026-12-20T16:04:47Z",
+  "tree": "b2",
+  "key": "091e747bc33a9ba72da5af748f72f6d7ae4b5f216deb1597affd6b2832a06487",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 99.8,
+  "task": "495-T91",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/checks",
+   "rust/gate/crates/cohort",
+   "rust/gate/crates/measure_session",
+   "rust/gate/crates/tree"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 61.3,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 88.0
+ },
+ {
+  "t": 1797782739.0,
+  "iso": "2026-12-20T16:05:39Z",
+  "tree": "src",
+  "key": "54462759fd8cd095a1666303e13622a70e62916b80d484295337c000e43ae07b",
+  "out": "built",
+  "make": null,
+  "secs": 110.0,
+  "commit": "7bbdfbd68d",
+  "ref": "30a97a6075",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/land"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "land",
+   "lane"
+  ],
+  "cut_secs_after": 91.3,
+  "wired_build": [
+   "land",
+   "lane",
+   "task"
+  ],
+  "wired_secs_after": 97.6
+ },
+ {
+  "t": 1797782862.0,
+  "iso": "2026-12-20T16:07:42Z",
+  "tree": "b1",
+  "key": "26c9dc928da6a2a5ff995fad555020625f073dfb4bb389b93864bf72eb442b37",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 177.8,
+  "task": "499-T11",
+  "known": true,
+  "changed": [
+   "rust/guard/shared/base"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 128.9,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 157.5
+ },
+ {
+  "t": 1797783025.0,
+  "iso": "2026-12-20T16:10:25Z",
+  "tree": "src",
+  "key": "d436e0ea5abb26e7c49160d1acc4c7c76827fb55c4262050c6ac926c72fa2a01",
+  "out": "built",
+  "make": null,
+  "secs": 68.0,
+  "commit": "ecf9f404ba",
+  "ref": "fade3fc694",
+  "known": true,
+  "changed": [
+   "rust/gate",
+   "rust/gate/crates/archive",
+   "rust/gate/crates/author",
+   "rust/gate/crates/checks",
+   "rust/gate/crates/claims",
+   "rust/gate/crates/cohort",
+   "rust/gate/crates/core",
+   "rust/gate/crates/land",
+   "rust/gate/crates/lane",
+   "rust/gate/crates/lane_base",
+   "rust/gate/crates/lane_batch",
+   "rust/gate/crates/lane_dispatch",
+   "rust/gate/crates/lane_runner",
+   "rust/gate/crates/lane_tier",
+   "rust/gate/crates/lane_watch",
+   "rust/gate/crates/measure_session",
+   "rust/gate/crates/measure_time",
+   "rust/gate/crates/plan",
+   "rust/gate/crates/research",
+   "rust/gate/crates/reviews",
+   "rust/gate/crates/rustc",
+   "rust/gate/crates/semantic",
+   "rust/gate/crates/task",
+   "rust/gate/crates/tree",
+   "rust/gate/crates/uncited",
+   "rust/guard/shared/base",
+   "rust/guard/shared/lane",
+   "rust/guard/shared/queue",
+   "rust/guard/shared/records"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 85.5,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 88.8
+ },
+ {
+  "t": 1797783241.0,
+  "iso": "2026-12-20T16:14:01Z",
+  "tree": "src",
+  "key": "23561e185cdb57115faf394584ca32ec5359f4a573a4faf54d17f38ed9930d61",
+  "out": "built",
+  "make": null,
+  "secs": 28.0,
+  "commit": "d6750037c6",
+  "ref": "ecf9f404ba",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/task"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "task"
+  ],
+  "cut_secs_after": 4.4,
+  "wired_build": [
+   "task"
+  ],
+  "wired_secs_after": 6.7
+ },
+ {
+  "t": 1797783973.0,
+  "iso": "2026-12-20T16:26:13Z",
+  "tree": "src",
+  "key": "23561e185cdb57115faf394584ca32ec5359f4a573a4faf54d17f38ed9930d61",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797784238.0,
+  "iso": "2026-12-20T16:30:38Z",
+  "tree": "coordinator",
+  "key": "6531238411fbe3f9e0417bd4883f6540ae4ffcf69028f172d4ca2b30dc922ca0",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797785012.0,
+  "iso": "2026-12-20T16:43:32Z",
+  "tree": "b2",
+  "key": "3edc74514aa3a512d510483e0da0e0bec41a2b1734104b7e9f6e4572294cdcc8",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 328.6,
+  "task": "497-T01",
+  "known": true,
+  "changed": [
+   "rust/guard/shared/lane"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 226.5,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 294.9
+ },
+ {
+  "t": 1797785398.0,
+  "iso": "2026-12-20T16:49:58Z",
+  "tree": "b6",
+  "key": "5fd39ac8b7df64176d687f3160a1087c334b8672a9b0b1fc88da5e3b4803fe48",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 98.2,
+  "task": "499-T20",
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 98.2,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 98.2
+ },
+ {
+  "t": 1797785443.0,
+  "iso": "2026-12-20T16:50:43Z",
+  "tree": "b4",
+  "key": "ee85e1abcb3eb0355e1c5c9c1311e046f17db0504308ba5ce4bd3ad9f3a11113",
+  "out": "failed",
+  "make": "",
+  "secs": 279.0,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 279.0,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 279.0
+ },
+ {
+  "t": 1797786178.0,
+  "iso": "2026-12-20T17:02:58Z",
+  "tree": "src",
+  "key": "23561e185cdb57115faf394584ca32ec5359f4a573a4faf54d17f38ed9930d61",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797787070.0,
+  "iso": "2026-12-20T17:17:50Z",
+  "tree": "src",
+  "key": "456beab7239444ee5f125137291dbe9e220d7ee07ad9f032cd59ee0af0f67083",
+  "out": "built",
+  "make": null,
+  "secs": 407.0,
+  "commit": "0eaf516bfd",
+  "ref": "4d88da76eb",
+  "why_unknown": "no gate crate in the diff: the base not kept, or edits the hand-in dropped",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 407.0,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 407.0
+ },
+ {
+  "t": 1797787138.0,
+  "iso": "2026-12-20T17:18:58Z",
+  "tree": "b6",
+  "key": "fb22700ac5bd838d36fe5e88af87aea2890e50e1e203893ac6cb954d1010194a",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 70.5,
+  "task": "499-T20",
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 70.5,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 70.5
+ },
+ {
+  "t": 1797787259.0,
+  "iso": "2026-12-20T17:20:59Z",
+  "tree": "b4",
+  "key": "57319abc9df3b02b84a49fd0b9a2bc4aebf88abf726fdfbc81e28638174212eb",
+  "out": "failed",
+  "make": "",
+  "secs": 45.0,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_secs_after": 45.0,
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_secs_after": 45.0
+ },
+ {
+  "t": 1797787675.0,
+  "iso": "2026-12-20T17:27:55Z",
+  "tree": "b4",
+  "key": "018db08ae6ad29010825beef91fff2c7d2011b1fd76738fd7c1410462f370c74",
+  "out": "failed",
+  "make": "builder-checks",
+  "secs": 222.9,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 222.9,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 222.9
+ },
+ {
+  "t": 1797787857.0,
+  "iso": "2026-12-20T17:30:57Z",
+  "tree": "b4",
+  "key": "018db08ae6ad29010825beef91fff2c7d2011b1fd76738fd7c1410462f370c74",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 84.2,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 84.2,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 84.2
+ },
+ {
+  "t": 1797788238.0,
+  "iso": "2026-12-20T17:37:18Z",
+  "tree": "b6",
+  "key": "dbe16fa7d20b00c48cdb0da401dd897491ce0013fd14024f486bb2dd5842d56b",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 88.5,
+  "task": "499-T20",
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 88.5,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 88.5
+ },
+ {
+  "t": 1797788296.0,
+  "iso": "2026-12-20T17:38:16Z",
+  "tree": "src",
+  "key": "dbe16fa7d20b00c48cdb0da401dd897491ce0013fd14024f486bb2dd5842d56b",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797788997.0,
+  "iso": "2026-12-20T17:49:57Z",
+  "tree": "b2",
+  "key": "35d86dfa719e59875e0318cafc83b79080b6c5bd47541522a60451d47728b79c",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 235.8,
+  "task": "498-T03",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/arbiter",
+   "rust/gate/crates/archive",
+   "rust/gate/crates/ci",
+   "rust/gate/crates/cohort",
+   "rust/gate/crates/core",
+   "rust/gate/crates/downloads",
+   "rust/gate/crates/land",
+   "rust/gate/crates/lane_base",
+   "rust/gate/crates/lane_batch",
+   "rust/gate/crates/lane_dispatch",
+   "rust/gate/crates/lane_watch",
+   "rust/gate/crates/owed",
+   "rust/gate/crates/pages",
+   "rust/gate/crates/record",
+   "rust/gate/crates/research",
+   "rust/gate/crates/reviews",
+   "rust/gate/crates/tree",
+   "rust/gate/crates/trials",
+   "rust/gate/crates/uncited"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 156.7,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 203.0
+ },
+ {
+  "t": 1797789105.0,
+  "iso": "2026-12-20T17:51:45Z",
+  "tree": "src",
+  "key": "35d86dfa719e59875e0318cafc83b79080b6c5bd47541522a60451d47728b79c",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797789213.0,
+  "iso": "2026-12-20T17:53:33Z",
+  "tree": "b1",
+  "key": "c1f9abeac21169a4aebc26433a0eb1079da27d1fdbf79238bb310272d2190fdb",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 234.7,
+  "task": "498-T04",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/author",
+   "rust/gate/crates/checks",
+   "rust/gate/crates/claims",
+   "rust/gate/crates/measure",
+   "rust/gate/crates/measure_session",
+   "rust/gate/crates/measure_time",
+   "rust/gate/crates/plan",
+   "rust/gate/crates/task"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 153.1,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 207.1
+ },
+ {
+  "t": 1797789434.0,
+  "iso": "2026-12-20T17:57:14Z",
+  "tree": "b1",
+  "key": "962086fcbfc656d7b93e9d880917f562ed5b692582dab488608736e1adce37a8",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 125.5,
+  "task": "498-T04",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/author",
+   "rust/gate/crates/checks",
+   "rust/gate/crates/claims",
+   "rust/gate/crates/measure",
+   "rust/gate/crates/measure_session",
+   "rust/gate/crates/measure_time",
+   "rust/gate/crates/plan",
+   "rust/gate/crates/task"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 82.1,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 110.8
+ },
+ {
+  "t": 1797789527.0,
+  "iso": "2026-12-20T17:58:47Z",
+  "tree": "src",
+  "key": "962086fcbfc656d7b93e9d880917f562ed5b692582dab488608736e1adce37a8",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797789558.0,
+  "iso": "2026-12-20T17:59:18Z",
+  "tree": "b4",
+  "key": "5b9d7f843c39b3da3211568845aa063e0d5b7a8cd4f1e62bd2012261f27e07ef",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 200.7,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 200.7,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 200.7
+ },
+ {
+  "t": 1797790373.0,
+  "iso": "2026-12-20T18:12:53Z",
+  "tree": "b4",
+  "key": "2bc678747db66a43fb27c995da1384bdcc4bd885d2615c4f8de7986190249997",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 68.5,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 68.5,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 68.5
+ },
+ {
+  "t": 1797790498.0,
+  "iso": "2026-12-20T18:14:58Z",
+  "tree": "b4",
+  "key": "7fc6216aee21264c56679ea7c2c87513562401cc471c00d98ed8a77d2fdb89b9",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 8.0,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 8.0,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 8.0
+ },
+ {
+  "t": 1797790785.0,
+  "iso": "2026-12-20T18:19:45Z",
+  "tree": "src",
+  "key": "7fc6216aee21264c56679ea7c2c87513562401cc471c00d98ed8a77d2fdb89b9",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797792187.0,
+  "iso": "2026-12-20T18:43:07Z",
+  "tree": "b5",
+  "key": "63af74a27798eab1e3144b568173aef88d33816e1c1bd92891a981b935f78008",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 64.7,
+  "task": "r670",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/land",
+   "rust/gate/crates/lane",
+   "rust/gate/crates/lane_dispatch",
+   "rust/gate/crates/lane_watch",
+   "rust/gate/crates/rustc"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 4.5,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 63.1
+ },
+ {
+  "t": 1797792294.0,
+  "iso": "2026-12-20T18:44:54Z",
+  "tree": "land",
+  "key": "63af74a27798eab1e3144b568173aef88d33816e1c1bd92891a981b935f78008",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797792509.0,
+  "iso": "2026-12-20T18:48:29Z",
+  "tree": "src",
+  "key": "7d5b816bd9cbaa097718111af9a1eb467d22dddab69de2ff3ee7ac5c828c090d",
+  "out": "built",
+  "make": null,
+  "secs": 145.0,
+  "commit": "6fe654eb50",
+  "ref": "e669a92ae9",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/land_filing",
+   "rust/gate/crates/land_hand_in",
+   "rust/gate/crates/lane",
+   "rust/gate/crates/lane_dispatch",
+   "rust/gate/crates/lane_watch",
+   "rust/gate/crates/rustc"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "land",
+   "lane",
+   "rest"
+  ],
+  "cut_secs_after": 150.7,
+  "wired_build": [
+   "land",
+   "lane",
+   "rest",
+   "task"
+  ],
+  "wired_secs_after": 157.0
+ },
+ {
+  "t": 1797798407.0,
+  "iso": "2026-12-20T20:26:47Z",
+  "tree": "src",
+  "key": "7d5b816bd9cbaa097718111af9a1eb467d22dddab69de2ff3ee7ac5c828c090d",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797798420.0,
+  "iso": "2026-12-20T20:27:00Z",
+  "tree": "src",
+  "key": "7d5b816bd9cbaa097718111af9a1eb467d22dddab69de2ff3ee7ac5c828c090d",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797798634.0,
+  "iso": "2026-12-20T20:30:34Z",
+  "tree": "src",
+  "key": "7d5b816bd9cbaa097718111af9a1eb467d22dddab69de2ff3ee7ac5c828c090d",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797798658.0,
+  "iso": "2026-12-20T20:30:58Z",
+  "tree": "src",
+  "key": "7d5b816bd9cbaa097718111af9a1eb467d22dddab69de2ff3ee7ac5c828c090d",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797798668.0,
+  "iso": "2026-12-20T20:31:08Z",
+  "tree": "src",
+  "key": "7d5b816bd9cbaa097718111af9a1eb467d22dddab69de2ff3ee7ac5c828c090d",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797798968.0,
+  "iso": "2026-12-20T20:36:08Z",
+  "tree": "src",
+  "key": "7d5b816bd9cbaa097718111af9a1eb467d22dddab69de2ff3ee7ac5c828c090d",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797798993.0,
+  "iso": "2026-12-20T20:36:33Z",
+  "tree": "src",
+  "key": "7d5b816bd9cbaa097718111af9a1eb467d22dddab69de2ff3ee7ac5c828c090d",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797799087.0,
+  "iso": "2026-12-20T20:38:07Z",
+  "tree": "b1",
+  "key": "b0bd6aefdff4bfef4fa1e7821874b5928c0734598b1eb220df38e670d9fa6474",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 70.1,
+  "task": "r671",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/author",
+   "rust/gate/crates/land_base",
+   "rust/gate/crates/land_carry",
+   "rust/gate/crates/land_filing",
+   "rust/gate/crates/land_hand_in",
+   "rust/gate/crates/land_run",
+   "rust/gate/crates/lane_batch",
+   "rust/gate/crates/measure_time",
+   "rust/gate/crates/reviews",
+   "rust/gate/crates/task_base",
+   "rust/gate/crates/task_brief",
+   "rust/gate/crates/task_tick",
+   "rust/gate/crates/task_tree"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 47.4,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 60.7
+ },
+ {
+  "t": 1797799093.0,
+  "iso": "2026-12-20T20:38:13Z",
+  "tree": "src",
+  "key": "7d5b816bd9cbaa097718111af9a1eb467d22dddab69de2ff3ee7ac5c828c090d",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797799146.0,
+  "iso": "2026-12-20T20:39:06Z",
+  "tree": "b1",
+  "key": "d25cb8b295d02ed8f5fbf8eecbdc6341baba02a02edad567020ba8a446fcbeb8",
+  "out": "built",
+  "make": "builder-done",
+  "secs": 5.6,
+  "task": "r671",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/author",
+   "rust/gate/crates/land_base",
+   "rust/gate/crates/land_carry",
+   "rust/gate/crates/land_filing",
+   "rust/gate/crates/land_hand_in",
+   "rust/gate/crates/land_run",
+   "rust/gate/crates/lane_batch",
+   "rust/gate/crates/measure_time",
+   "rust/gate/crates/reviews",
+   "rust/gate/crates/task_base",
+   "rust/gate/crates/task_brief",
+   "rust/gate/crates/task_tick",
+   "rust/gate/crates/task_tree"
+  ],
+  "need": [
+   "land"
+  ],
+  "cut_build": [
+   "land"
+  ],
+  "cut_secs_after": 4.3,
+  "wired_build": [
+   "land"
+  ],
+  "wired_secs_after": 5.3
+ },
+ {
+  "t": 1797799184.0,
+  "iso": "2026-12-20T20:39:44Z",
+  "tree": "src",
+  "key": "d25cb8b295d02ed8f5fbf8eecbdc6341baba02a02edad567020ba8a446fcbeb8",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797799770.0,
+  "iso": "2026-12-20T20:49:30Z",
+  "tree": "land",
+  "key": "55bc4d93ca9be100243079926dc5fad36805e70bf7b82822357eab214143be53",
+  "out": "failed",
+  "make": "land",
+  "secs": 0.0,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_secs_after": 0.0,
+  "wired_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "wired_secs_after": 0.0
+ },
+ {
+  "t": 1797800140.0,
+  "iso": "2026-12-20T20:55:40Z",
+  "tree": "land",
+  "key": "55bc4d93ca9be100243079926dc5fad36805e70bf7b82822357eab214143be53",
+  "out": "failed",
+  "make": "land",
+  "secs": 0.1,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_secs_after": 0.1,
+  "wired_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "wired_secs_after": 0.1
+ },
+ {
+  "t": 1797800305.0,
+  "iso": "2026-12-20T20:58:25Z",
+  "tree": "src",
+  "key": "d25cb8b295d02ed8f5fbf8eecbdc6341baba02a02edad567020ba8a446fcbeb8",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797800312.0,
+  "iso": "2026-12-20T20:58:32Z",
+  "tree": "src",
+  "key": "d25cb8b295d02ed8f5fbf8eecbdc6341baba02a02edad567020ba8a446fcbeb8",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797800340.0,
+  "iso": "2026-12-20T20:59:00Z",
+  "tree": "land",
+  "key": "55bc4d93ca9be100243079926dc5fad36805e70bf7b82822357eab214143be53",
+  "out": "failed",
+  "make": "land",
+  "secs": -0.5,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_secs_after": -0.5,
+  "wired_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "wired_secs_after": -0.5
+ },
+ {
+  "t": 1797800578.0,
+  "iso": "2026-12-20T21:02:58Z",
+  "tree": "land",
+  "key": "55bc4d93ca9be100243079926dc5fad36805e70bf7b82822357eab214143be53",
+  "out": "failed",
+  "make": "land",
+  "secs": -0.3,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_secs_after": -0.3,
+  "wired_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "wired_secs_after": -0.3
+ },
+ {
+  "t": 1797800609.0,
+  "iso": "2026-12-20T21:03:29Z",
+  "tree": "src",
+  "key": "d25cb8b295d02ed8f5fbf8eecbdc6341baba02a02edad567020ba8a446fcbeb8",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797800618.0,
+  "iso": "2026-12-20T21:03:38Z",
+  "tree": "src",
+  "key": "d25cb8b295d02ed8f5fbf8eecbdc6341baba02a02edad567020ba8a446fcbeb8",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797800637.0,
+  "iso": "2026-12-20T21:03:57Z",
+  "tree": "land",
+  "key": "55bc4d93ca9be100243079926dc5fad36805e70bf7b82822357eab214143be53",
+  "out": "failed",
+  "make": "land",
+  "secs": -0.3,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_secs_after": -0.3,
+  "wired_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "wired_secs_after": -0.3
+ },
+ {
+  "t": 1797801519.0,
+  "iso": "2026-12-20T21:18:39Z",
+  "tree": "src",
+  "key": "d25cb8b295d02ed8f5fbf8eecbdc6341baba02a02edad567020ba8a446fcbeb8",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797801529.0,
+  "iso": "2026-12-20T21:18:49Z",
+  "tree": "b3",
+  "key": "3bf89b9c8761def503f611c64e05f8ed402d7375636a9a8300c61d4fabca8490",
+  "out": "failed",
+  "make": "builder-checks",
+  "secs": 76.1,
+  "task": "492-T02",
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 76.1,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 76.1
+ },
+ {
+  "t": 1797801533.0,
+  "iso": "2026-12-20T21:18:53Z",
+  "tree": "src",
+  "key": "d25cb8b295d02ed8f5fbf8eecbdc6341baba02a02edad567020ba8a446fcbeb8",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797801536.0,
+  "iso": "2026-12-20T21:18:56Z",
+  "tree": "src",
+  "key": "d25cb8b295d02ed8f5fbf8eecbdc6341baba02a02edad567020ba8a446fcbeb8",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797801548.0,
+  "iso": "2026-12-20T21:19:08Z",
+  "tree": "b3",
+  "key": "3bf89b9c8761def503f611c64e05f8ed402d7375636a9a8300c61d4fabca8490",
+  "out": "built",
+  "make": "builder-checks",
+  "secs": 7.9,
+  "task": "492-T02",
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks"
+  ],
+  "cut_build": [
+   "checks"
+  ],
+  "cut_secs_after": 7.9,
+  "wired_build": [
+   "checks"
+  ],
+  "wired_secs_after": 7.9
+ },
+ {
+  "t": 1797801549.0,
+  "iso": "2026-12-20T21:19:09Z",
+  "tree": "src",
+  "key": "d25cb8b295d02ed8f5fbf8eecbdc6341baba02a02edad567020ba8a446fcbeb8",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797801623.0,
+  "iso": "2026-12-20T21:20:23Z",
+  "tree": "land",
+  "key": "55bc4d93ca9be100243079926dc5fad36805e70bf7b82822357eab214143be53",
+  "out": "failed",
+  "make": "land",
+  "secs": -0.4,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "cut_secs_after": -0.4,
+  "wired_build": [
+   "land",
+   "rest",
+   "task"
+  ],
+  "wired_secs_after": -0.4
+ },
+ {
+  "t": 1797801637.0,
+  "iso": "2026-12-20T21:20:37Z",
+  "tree": "src",
+  "key": "78335169fe00047ebcb33059cff3d2c77419297113b7e1d085ea39f8e650ede3",
+  "out": "built",
+  "make": null,
+  "secs": 41.0,
+  "commit": "71527f20d8",
+  "ref": "39eb298c3e",
+  "known": true,
+  "changed": [
+   "rust/gate/crates/land_carry"
+  ],
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "land",
+   "lane"
+  ],
+  "cut_secs_after": 44.2,
+  "wired_build": [
+   "land",
+   "lane",
+   "task"
+  ],
+  "wired_secs_after": 50.5
+ },
+ {
+  "t": 1797801855.0,
+  "iso": "2026-12-20T21:24:15Z",
+  "tree": "src",
+  "key": "78335169fe00047ebcb33059cff3d2c77419297113b7e1d085ea39f8e650ede3",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797801871.0,
+  "iso": "2026-12-20T21:24:31Z",
+  "tree": "src",
+  "key": "78335169fe00047ebcb33059cff3d2c77419297113b7e1d085ea39f8e650ede3",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797801949.0,
+  "iso": "2026-12-20T21:25:49Z",
+  "tree": "src",
+  "key": "78335169fe00047ebcb33059cff3d2c77419297113b7e1d085ea39f8e650ede3",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797801977.0,
+  "iso": "2026-12-20T21:26:17Z",
+  "tree": "src",
+  "key": "78335169fe00047ebcb33059cff3d2c77419297113b7e1d085ea39f8e650ede3",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797802034.0,
+  "iso": "2026-12-20T21:27:14Z",
+  "tree": "src",
+  "key": "78335169fe00047ebcb33059cff3d2c77419297113b7e1d085ea39f8e650ede3",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ },
+ {
+  "t": 1797802043.0,
+  "iso": "2026-12-20T21:27:23Z",
+  "tree": "src",
+  "key": "78335169fe00047ebcb33059cff3d2c77419297113b7e1d085ea39f8e650ede3",
+  "out": "served",
+  "make": null,
+  "secs": null,
+  "why_unknown": "no task or commit found for the tree at that time",
+  "known": false,
+  "changed": null,
+  "need": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "cut_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ],
+  "wired_build": [
+   "checks",
+   "land",
+   "lane",
+   "measure",
+   "rest",
+   "reviews",
+   "task"
+  ]
+ }
+]
