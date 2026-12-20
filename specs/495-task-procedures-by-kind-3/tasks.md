@@ -30,3 +30,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T79 [kind: local/tooling] spec-lint check 2 holds out verbatim records by paths that have moved: RECORDS in rust/gate/crates/checks/src/checks/spec_lint.rs names dev/*-log/, of which git tracks no file now, while the logs stand under docs/records/ (run-log.md, perf-log.md, idle-log.md, bypass-log.md, review-ledger/), so a WITHDRAWN: text quoted in one would be named as still standing - hold out where they stand now, with a test
       research: rendering
+- [ ] T80 [kind: local/tooling] the process-decision conversion never says the form a test names its rule in: its working checklist and the tested_behaviors_stated refusal do not give // Asserts <IDENT>.<rule>., make check process-idents accepts the bare name, and the hand-in then refuses the test file as out of scope (one of trial 11's three failed hand-ins, 495 T77, 2026-12-20). The checklist and the refusal give the form, and check process-idents refuses the bare one in a test file, so it is met before the hand-in
+      research: rendering
