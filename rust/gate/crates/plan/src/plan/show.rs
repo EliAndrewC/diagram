@@ -203,10 +203,7 @@ pub(super) fn cited(text: &str, feature: &str, skip: &[String]) -> Vec<String> {
 pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
     let Some(dir) = super::resolve(&words[1], root).filter(|d| d.join("plan.md").is_file()) else {
         return super::fail(
-            format!(
-                "section: no single specs/{}* directory with a plan.md\n",
-                words[1]
-            ),
+            format!("section: no single feature {} with a plan.md\n", words[1]),
             2,
         );
     };

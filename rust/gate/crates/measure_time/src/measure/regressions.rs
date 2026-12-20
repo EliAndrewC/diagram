@@ -200,13 +200,11 @@ pub fn commit_at(all: &[(String, f64)], sha: &str, (lo, hi): (f64, f64)) -> Wher
     }
 }
 
-// The spec directory of feature `n` under `root`, its name opening `<n>-`.
+// The spec directory of feature `n` under `root`, its name opening `<n>-`, in either layout (498 T04).
 fn feature_dir(root: &Path, n: &str) -> Option<PathBuf> {
     let head = format!("{n}-");
-    std::fs::read_dir(root.join("specs"))
-        .ok()?
-        .filter_map(Result::ok)
-        .map(|e| e.path())
+    l7r_records::features::feature_dirs(&root.join("specs"))
+        .into_iter()
         .find(|p| {
             p.file_name()
                 .and_then(|f| f.to_str())
@@ -253,11 +251,10 @@ fn added(lines: &[&str], out: &mut Vec<Filed>) {
     for line in lines {
         if let Some(paths) = line.strip_prefix("diff --git ") {
             let path = paths.rsplit(" b/").next().unwrap_or_default();
-            feature = path
-                .strip_prefix("specs/")
-                .and_then(|r| r.split_once('/'))
-                .filter(|(_, file)| *file == "tasks.md")
-                .map(|(f, _)| f.to_owned())
+            // a feature's tasks.md, in either layout (498 T04)
+            feature = l7r_records::features::lookup::read(path)
+                .filter(|r| r.file == "tasks.md")
+                .map(|r| r.unit.name().to_owned())
                 .unwrap_or_default();
         } else if let Some((id, title)) = line.strip_prefix('+').and_then(|b| boxed(b, false)) {
             adds.push(Filed {
@@ -286,6 +283,7 @@ pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Fil
         format!("--since={}", super::task_time::iso_of(lo)),
         format!("--until={}", super::task_time::iso_of(hi)),
     );
+    let specs = l7r_records::features::lookup::pathspecs("tasks.md");
     let log = git(
         root,
         &[
@@ -302,8 +300,10 @@ pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Fil
             &until,
             "--format=@@commit %ct",
             "--",
-            ":(glob)specs/*/tasks.md",
-        ],
+        ]
+        .into_iter()
+        .chain(specs.iter().map(String::as_str))
+        .collect::<Vec<_>>(),
     )?;
     let mut out: Vec<Filed> = Vec::new();
     let mut each = |at: Option<f64>, lines: &[&str]| {

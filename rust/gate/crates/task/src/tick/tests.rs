@@ -31,7 +31,7 @@ fn the_command_line_s_arguments_and_resolution() {
     let missing = cli_with(&words(&["99999", "T01", "n"]), &root, &none);
     assert!(missing
         .stderr
-        .starts_with("tick: no single specs/99999* directory under"));
+        .starts_with("tick: no single feature 99999 under"));
     put(&root, "specs/9002-e/spec.md", "x");
     assert!(cli_with(&words(&["9002", "T01", "n"]), &root, &none)
         .stderr
@@ -86,6 +86,8 @@ fn the_root_and_the_feature_are_found_as_tick_task_found_them() {
         Path::new("/nonexistent-place")
     );
     assert_eq!(spec_dir(&root, "9001"), Some(root.join("specs/9001-x")));
+    // an empty feature is the spec root itself, which a lane batch naming no feature takes (498 T04 kept it)
+    assert_eq!(spec_dir(&root, ""), Some(root.join("specs")));
     assert_eq!(spec_dir(&root, "./9001-x"), Some(root.join("specs/9001-x")));
     put(&root, "specs/9001-y/x", "");
     assert_eq!(spec_dir(&root, "9001"), None);

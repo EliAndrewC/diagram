@@ -47,7 +47,15 @@ fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
     put(&root, "specs/9002-a/x", "");
     put(&root, "specs/9002-b/x", "");
     put(&root, "specs/9003-file", "");
-    for f in ["9002", "9003", "99"] {
+    // two of one number are named both; a file or nothing is no feature (498 T04: the one lookup's words)
+    for (f, said) in [
+        (
+            "9002",
+            "feature 9002 is found twice in this tree: 9002-a, 9002-b",
+        ),
+        ("9003", "no feature 9003 in this tree"),
+        ("99", "no feature 99 in this tree"),
+    ] {
         let r = cli_with(
             &words(&[f]),
             &root,
@@ -55,21 +63,19 @@ fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
         );
         assert_eq!(
             (r.code, r.stderr.as_str()),
-            (
-                2,
-                format!("set-down: no single specs/{f}* directory\n").as_str()
-            )
+            (2, format!("set-down: {said}\n").as_str())
         );
     }
-    assert_eq!(
-        cli_with(
-            &words(&["/abs"]),
-            &root,
-            &env_of(&[("SET_DOWN_WHY", "two words")])
-        )
-        .code,
-        1
+    // an absolute path, which the old glob raised on (exit 1), is no feature's word: refused as the lookup says it (498 T04)
+    let abs = cli_with(
+        &words(&["/abs"]),
+        &root,
+        &env_of(&[("SET_DOWN_WHY", "two words")]),
     );
+    assert_eq!(abs.code, 2);
+    assert!(abs
+        .stderr
+        .starts_with("set-down: `/abs` names no feature or task"));
     let bare = scratch("set-down-bare");
     assert_eq!(
         cli_with(

@@ -696,14 +696,13 @@ fn touched_spec_files(root: &Path) -> (PathBuf, Vec<String>) {
     (top, files)
 }
 
-// The `specs/NNN-*/` directories `files` lie in, each once.
+// The feature directories `files` lie in, in either layout (498 T04), each once.
 fn dirs_of(top: &Path, files: &[String]) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
     for name in files {
-        let dir = name
-            .split('/')
-            .nth(1)
-            .map_or_else(PathBuf::new, |p| top.join("specs").join(p));
+        let dir = l7r_records::features::lookup::read(name)
+            .filter(|r| matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_)))
+            .map_or_else(PathBuf::new, |r| top.join(r.home));
         if dir.is_dir() && !out.contains(&dir) {
             out.push(dir);
         }

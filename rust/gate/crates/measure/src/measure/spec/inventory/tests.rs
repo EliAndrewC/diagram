@@ -6,7 +6,9 @@ use std::path::Path;
 
 use l7r_gate_core::record::testkit::put;
 
-use super::{carries_marker, census, confidence, items, page_of, shares, REPORTS, STATED_ITEMS};
+use super::{carries_marker, census, confidence, items, page_of, shares, STATED_ITEMS};
+
+const REPORTS: &str = "specs/238-unfootnoted-assertions-researched/reader-reports";
 
 fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()

@@ -153,9 +153,10 @@ fn drafts(p: &Pool) -> Option<usize> {
     )
 }
 
-// Whether `rel` lies in a spec directory: `specs/<feature>/...`.
+// Whether `rel` lies in a spec directory - a file of a feature, or a standalone task's, in either layout (498 T04).
 fn spec_dir(rel: &str) -> bool {
-    rel.strip_prefix("specs/").is_some_and(|r| r.contains('/'))
+    use l7r_records::features::lookup::{read, Unit};
+    read(rel).is_some_and(|r| !r.file.is_empty() || matches!(r.unit, Unit::Standalone(_)))
 }
 
 // A commit of the clone's own that `staging` lacks: its short sha and the paths it changes that are not [`fileable`].

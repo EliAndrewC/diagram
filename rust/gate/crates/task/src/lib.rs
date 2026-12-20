@@ -166,6 +166,28 @@ fn unstarted(
     r.map_err(|e| format!("{before}{e}"))
 }
 
+use l7r_records::features::lookup;
+
+// The directory of the one feature `key` names in the tree at `root`, in either layout (498 T04: the one lookup); why not, as the
+// lookup says it, where it stands nowhere or twice.
+//
+// # Errors
+//
+// The lookup's [`lookup::Missed`], said.
+pub(crate) fn feature_at(root: &Path, key: &str) -> Result<PathBuf, String> {
+    lookup::feature(lookup::At::Tree(root), key)
+        .map(|f| root.join(f.path))
+        .map_err(|m| m.to_string())
+}
+
+// The path from the root of the feature `key` names at revision `rev` of the repository `root` stands in; none where it stands
+// nowhere or twice.
+pub(crate) fn feature_path_at(root: &Path, rev: &str, key: &str) -> Option<String> {
+    lookup::feature(lookup::At::Rev(root, rev), key)
+        .ok()
+        .map(|f| f.path)
+}
+
 // An exit code's words: the code, or "by a signal" where a signal ended the program.
 fn exit_words(code: Option<i32>) -> String {
     code.map_or_else(|| "by a signal".to_owned(), |c| c.to_string())

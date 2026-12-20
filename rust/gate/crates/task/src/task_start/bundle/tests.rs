@@ -89,7 +89,7 @@ fn every_member_s_refusal_is_named_and_nothing_written() {
     assert!(!root.join(".git/active-task").exists());
     assert_eq!(
         cli_with(&words(&["99999", "T01,T02"]), &root, &env).stderr,
-        "task-start: no single specs/99999* directory\n"
+        "task-start: no single feature 99999\n"
     );
 }
 

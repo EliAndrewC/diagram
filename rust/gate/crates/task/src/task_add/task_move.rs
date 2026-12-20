@@ -550,15 +550,12 @@ fn claim_in(root: &Path, slug: &str) -> Result<PathBuf, String> {
         .current_dir(root)
         .output()
         .map_err(|e| format!("{}: {e}", gate.display()))?;
-    let made = std::fs::read_dir(root.join("specs"))
+    // where `make claim` wrote it, in either layout (498 T04)
+    let made = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
         .find(|p| {
-            p.is_dir()
-                && p.file_name()
-                    .is_some_and(|n| n.to_string_lossy().ends_with(&format!("-{slug}")))
+            p.file_name()
+                .is_some_and(|n| n.to_string_lossy().ends_with(&format!("-{slug}")))
         });
     made.ok_or_else(|| {
         format!(
@@ -584,7 +581,7 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
         return reply(
             String::new(),
             format!(
-                "task-move: no single specs/{feature}* directory under {}\n",
+                "task-move: no single feature {feature} under {}\n",
                 root.display()
             ),
             2,
@@ -605,7 +602,7 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
             None => {
                 return reply(
                     String::new(),
-                    format!("task-move: no single specs/{n}* directory for the successor {n}\n"),
+                    format!("task-move: no single feature {n} for the successor {n}\n"),
                     2,
                 )
             }

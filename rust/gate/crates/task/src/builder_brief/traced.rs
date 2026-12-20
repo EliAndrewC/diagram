@@ -21,15 +21,10 @@ pub(super) fn plan_steps(r: &Repair, clone: &Path, common: &Path) -> String {
         return format!("the plan section in the open plan of the feature whose task's commit the reds trace to (`git log -1 --format=%s -- <path>` names it): `### T<n> repair {id} (<why>)` and its `### T<n> Approach (checklist part A)`, `make decide F=<it> T=T<n>`, the plan review (`make plan-delta F=<it>`)");
     };
     let dir = super::feature_dir(clone, &key).map_or_else(
-        || key.clone(),
-        |d| {
-            d.file_name()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .into_owned()
-        },
+        || format!("feature {key}"),
+        |d| l7r_records::features::lookup::place_of(&d).1,
     );
-    format!("the plan section `### {task} repair {id} (<why>)` and its `### {task} Approach (checklist part A)` in specs/{dir}'s open plan, `make decide F={key} T={task}`, the plan review (`make plan-delta F={key}`)")
+    format!("the plan section `### {task} repair {id} (<why>)` and its `### {task} Approach (checklist part A)` in {dir}'s open plan, `make decide F={key} T={task}`, the plan review (`make plan-delta F={key}`)")
 }
 
 // The feature key and task the repair `r`'s commits trace to (the module's doc); none where no subject names one.

@@ -34,9 +34,7 @@ const USAGE: &str = "usage: make task-unstart F=<feature> T=<task>\n";
 fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String>> {
     let root = crate::toplevel_or_dot(cwd)?;
     let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
-        return Ok(Err(format!(
-            "task-unstart: no single specs/{feature}* directory\n"
-        )));
+        return Ok(Err(format!("task-unstart: no single feature {feature}\n")));
     };
     let d = py_path(&d.to_string_lossy());
     let name = d

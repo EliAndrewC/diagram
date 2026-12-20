@@ -28,6 +28,7 @@ use std::path::Path;
 use l7r_gate_core::ident_scope;
 use l7r_queue::builder_queue;
 use l7r_records::checks::arbiter::iso_seconds;
+use l7r_records::features::lookup;
 use l7r_records::procedure;
 
 use super::STAGING;
@@ -256,13 +257,9 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
     if !dir_at(o.clone, o.staged, &dir) {
         return Err(format!("{dir}/ is no directory at the tree's base"));
     }
-    let queue = o
-        .clone
-        .join("specs")
-        .join(o.name)
-        .join(l7r_base::names::QUEUE_FILE);
-    let entries = builder_queue::parse(&std::fs::read_to_string(queue).unwrap_or_default())
-        .unwrap_or_default();
+    let queue = lookup::dir_named(o.clone, o.name)
+        .and_then(|d| std::fs::read_to_string(d.join(l7r_base::names::QUEUE_FILE)).ok());
+    let entries = builder_queue::parse(&queue.unwrap_or_default()).unwrap_or_default();
     let base = if o.staged { STAGING } else { "HEAD" };
     let scope = ident_scope::files(o.clone, base, id);
     let within = |f: &str| f == dir || f.starts_with(&format!("{dir}/"));
@@ -290,8 +287,9 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
 // there as a wider scope, which the opening check refuses (485 FR-006, SC-001).
 fn once_held(clone: &Path, base: &str, id: &str, file: &str) -> bool {
     let pick = format!("-S{file}");
-    let queues = format!(":(glob)specs/*/{}", l7r_base::names::QUEUE_FILE);
-    let args = ["log", "--format=%H", &pick, base, "--", &queues];
+    let queues = lookup::pathspecs(l7r_base::names::QUEUE_FILE);
+    let mut args = vec!["log", "--format=%H", &pick, base, "--"];
+    args.extend(queues.iter().map(String::as_str));
     crate::git_out(clone, &args).is_ok_and(|out| {
         String::from_utf8_lossy(&out.stdout)
             .lines()

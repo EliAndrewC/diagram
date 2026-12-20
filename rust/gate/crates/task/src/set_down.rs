@@ -25,8 +25,8 @@ use l7r_base::pyjson::{dumps, py_str};
 use l7r_records::features::splitlines;
 use serde_json::{json, Map, Value};
 
-use crate::phase_sources::glob::glob;
 use crate::{git, now_secs, raised, read_strict, reply, utc_text, Reply};
+use l7r_records::features::lookup;
 
 // What the environment says: `SET_DOWN_WHY`, `SET_DOWN_OK`, the session, the cap's directory and the home.
 pub type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
@@ -101,13 +101,19 @@ fn truthy(v: &Value) -> bool {
     }
 }
 
+// The directory of the feature named `name` in either layout (498 T04); where it stands nowhere, today's path, which reads as
+// holding nothing.
+fn dir_of(root: &Path, name: &str) -> PathBuf {
+    lookup::dir_named(root, name).unwrap_or_else(|| root.join(lookup::old_path(name, "")))
+}
+
 // THE STOP BEFORE THE PARKED STAGES (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
 // first"): whether the feature's open boxes, the GM's review left out, are all tasks of a parked stage no row has resumed
 // ([`l7r_records::parked::held_task`]) - the stop the GM asked for, which no arbiter ruling or usage cap holds back. A feature with no
 // open box, or one that cannot be read, is not that stop.
 fn parked_stop(root: &Path, feature: &str) -> bool {
     // the whole open tasks, a rolled-over part's too (477 T330)
-    let d = root.join("specs").join(feature);
+    let d = dir_of(root, feature);
     let Some(text) = d
         .join("tasks.md")
         .is_file()
@@ -150,7 +156,7 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
             ))
         }
     };
-    let d = root.join("specs").join(feature);
+    let d = dir_of(root, feature);
     // the whole open tasks, a rolled-over part's too (477 T330)
     let tasks = if d.join("tasks.md").is_file() {
         crate::open_tasks::read(&d)?
@@ -302,7 +308,7 @@ fn under_cap(root: &Path, feature: &str, env: Env) -> Result<Option<String>, Str
     }
     let since = since_start(root, feature)?;
     // read line by line, as the Python's loop returned at the first ruling before it reached a row that would raise
-    for raw in lines_of(&root.join("specs").join(feature).join("arbiter.jsonl"))? {
+    for raw in lines_of(&dir_of(root, feature).join("arbiter.jsonl"))? {
         let Some(row) = row_of(&raw)? else {
             continue;
         };
@@ -348,25 +354,11 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     }
     let root = PathBuf::from(strip(&String::from_utf8_lossy(&out)));
     let feature = &args[0];
-    let found = match glob(&root.join("specs"), &format!("{feature}*")) {
-        Ok(f) => f,
-        Err(why) => return raised("set-down", String::new(), "", &why),
+    let hit = match lookup::feature(lookup::At::Tree(&root), feature) {
+        Ok(f) => f.name,
+        Err(why) => return reply(String::new(), format!("set-down: {why}\n"), 2),
     };
-    let mut hits: Vec<String> = found
-        .iter()
-        .filter(|d| d.is_dir())
-        .filter_map(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
-        .filter(|n| n == feature || n.starts_with(&format!("{feature}-")))
-        .collect();
-    hits.sort();
-    if hits.len() != 1 {
-        return reply(
-            String::new(),
-            format!("set-down: no single specs/{feature}* directory\n"),
-            2,
-        );
-    }
-    let hit = &hits[0];
+    let hit = &hit;
     let parked = parked_stop(&root, hit);
     if !parked && strip(&env("SET_DOWN_OK").unwrap_or_default()).is_empty() {
         let why_not = match unruled(&root, hit) {

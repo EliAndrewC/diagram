@@ -62,10 +62,22 @@ const CLASSES: [(&str, &str); 8] = [
         r"^/tmp/l7r-check/.*MANIFEST\.md$",
     ),
     // a rolled-over tasks.md's parts read as it is (477 T330)
-    ("specs/*/tasks.md", r"^specs/[^/]+/tasks(\.md|/[^/]+\.md)$"),
-    ("specs/*/plan.md read directly", r"^specs/[^/]+/plan\.md$"),
-    ("specs/*/spec.md", r"^specs/[^/]+/spec\.md$"),
-    ("specs/*/request.md", r"^specs/[^/]+/request\.md$"),
+    (
+        "specs/*/tasks.md",
+        r"^specs/(?:(?:open|closed)/features/)?[^/]+/tasks(\.md|/[^/]+\.md)$",
+    ),
+    (
+        "specs/*/plan.md read directly",
+        r"^specs/(?:(?:open|closed)/features/)?[^/]+/plan\.md$",
+    ),
+    (
+        "specs/*/spec.md",
+        r"^specs/(?:(?:open|closed)/features/)?[^/]+/spec\.md$",
+    ),
+    (
+        "specs/*/request.md",
+        r"^specs/(?:(?:open|closed)/features/)?[^/]+/request\.md$",
+    ),
     ("folder CLAUDE.md files", r"(^|/)CLAUDE\.md$"),
     (
         "scripts/container/**.md (builder rules)",

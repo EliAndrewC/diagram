@@ -61,7 +61,11 @@ fn waiting(nxt: &Event) -> String {
 }
 
 fn spec_edit(e: &Event, name: &str) -> bool {
-    is(e, "cat", "edit") && or_s(e, "path").contains(&format!("specs/{name}/"))
+    // a file of the feature, in either layout (498 T04)
+    is(e, "cat", "edit")
+        && l7r_records::features::lookup::read_in(&or_s(e, "path")).is_some_and(|r| {
+            r.unit == l7r_records::features::lookup::Unit::Feature(name) && !r.file.is_empty()
+        })
 }
 
 // Seconds per category over every session (`split_time`): a tool's call its category, a Stop to what wakes it WAITING, the rest

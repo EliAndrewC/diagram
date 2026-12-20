@@ -42,11 +42,14 @@ fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
         .then_some(id)
 }
 
-// The feature directory of a `specs/<feature>/...` path, and whether it is that feature's `tasks.md` or a part it rolled over into
+// The feature directory of a path inside a feature, in either layout (498 T04), and whether it is that feature's `tasks.md` or a part it rolled over into
 // (477 T330), where a box is ticked as in tasks.md.
 fn feature_of(path: &str) -> Option<(&str, bool)> {
-    let rest = path.strip_prefix("specs/")?;
-    let (feature, file) = rest.split_once('/')?;
+    let read = l7r_records::features::lookup::read(path)?;
+    let (feature, file) = match read.unit {
+        l7r_records::features::lookup::Unit::Feature(f) if !read.file.is_empty() => (f, read.file),
+        _ => return None,
+    };
     Some((
         feature,
         file == "tasks.md" || l7r_records::features::archive::tasks_parts::is_part(path),

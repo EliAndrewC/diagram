@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::py_text::strip;
 use l7r_base::tooling_home;
 use l7r_gate_core::Reply;
-use l7r_records::features::splitlines;
+use l7r_records::features::{lookup, splitlines};
 
 use crate::{raised, read_strict, reply};
 
@@ -79,8 +79,12 @@ pub fn start_cli(args: &[String], tree: &Path, approved: &str) -> Reply {
         .map(str::to_owned)
         .unwrap_or_default();
     let template = tooling_home::path(tree, "templates/trial-template.md");
+    // where the claim wrote it, in either layout (498 T04)
+    let dir =
+        lookup::dir_named(tree, &name).unwrap_or_else(|| tree.join(lookup::old_path(&name, "")));
+    let home = lookup::place_of(&dir).1;
     if let Err(why) = brief(
-        &tree.join("specs").join(&name),
+        &dir,
         &l7r_gate_core::record::bundle::today(),
         &template,
         approved,
@@ -89,7 +93,7 @@ pub fn start_cli(args: &[String], tree: &Path, approved: &str) -> Reply {
     }
     reply(
         format!("{name}\n"),
-        format!("{}trial: specs/{name}/spec.md is the brief (**Form**: trial) - fill its question, rule and request.md; measure first; one review when Done\n", claimed.stderr),
+        format!("{}trial: {home}/spec.md is the brief (**Form**: trial) - fill its question, rule and request.md; measure first; one review when Done\n", claimed.stderr),
         0,
     )
 }
@@ -225,7 +229,8 @@ pub fn review_cli(args: &[String], tree: &Path, check_dir: &Path) -> Reply {
     };
     // `f"{int(n):03d}"`: the digits with their leading zeros dropped, padded to three
     let n = format!("{:0>3}", number.trim_start_matches('0'));
-    let mut found: Vec<PathBuf> = listed(&tree.join("specs"))
+    // its directory, in either layout (498 T04)
+    let mut found: Vec<PathBuf> = l7r_records::features::feature_dirs(&tree.join("specs"))
         .into_iter()
         .filter(|p| {
             p.file_name()
@@ -243,7 +248,7 @@ pub fn review_cli(args: &[String], tree: &Path, check_dir: &Path) -> Reply {
         found.first(),
         text.filter(|t| t.contains("**Form**: trial")),
     ) else {
-        return refuse(format!("make trial-review: specs/{n}-* is no trial brief (**Form**: trial) - an ordinary spec takes its review from spec-fidelity's MODE 2 as before\n"));
+        return refuse(format!("make trial-review: feature {n} is no trial brief (**Form**: trial) - an ordinary spec takes its review from spec-fidelity's MODE 2 as before\n"));
     };
     let stopped = measurement_only(&text);
     let manifest = match bundle(

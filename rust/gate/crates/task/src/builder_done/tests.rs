@@ -375,7 +375,7 @@ fn a_bundle_is_one_commit_under_a_ref_for_each_task() {
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(log.contains("\"detail\":\"77 T01,T02\"") && log.contains("\"event\":\"done\""));
     // no feature directory to name: no queue to read
-    let unnamed = format!("  1. no next dispatch named: no specs/77-* directory in {} - make queue-add T=<task(s)> KIND=<kind> F=77 starts the queue\n", root.display());
+    let unnamed = format!("  1. no next dispatch named: no feature 77 in this tree ({}) - make queue-add T=<task(s)> KIND=<kind> F=77 starts the queue\n", root.display());
     assert!(said.stdout.contains(&unnamed), "{}", said.stdout);
     let listed = list(&root, &e);
     assert!(listed.contains(&format!(
@@ -562,7 +562,7 @@ fn the_next_dispatch_prefers_performance_work_of_any_queue() {
         "T05 fix files=docs/b.md\nT06 fix files=- waits=GM\n",
     );
     let next = crate::builder_queue::dispatch(&p, "77");
-    let named = next.starts_with("no next dispatch named: no specs/77-* directory in ")
+    let named = next.starts_with("no next dispatch named: no feature 77 in this tree (")
         && next.contains("\n     make builder-brief T=T05 F=9002 KIND=fix ENTRY=1   (9002 T05");
     assert!(named, "{next}");
     // no queue anywhere, and the feature's queue missing: said, and the unlisted pick named by its brief after it (461 T178)

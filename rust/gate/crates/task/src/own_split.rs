@@ -38,8 +38,9 @@ pub fn split(w: &World, tasks: &str) -> String {
     let ours = |stem: &str| stem == w.feature || stem.starts_with(&prefix);
     // the feature's directory, `F=461` or `F=461-landing-lane` alike
     let sectioned = |rel: &str| {
-        rel.strip_prefix("specs/")
-            .and_then(|r| r.split_once('/'))
+        // its feature's file, in either layout (498 T04)
+        l7r_records::features::lookup::read(rel)
+            .map(|r| (r.unit.name(), r.file))
             .is_some_and(|(dir, f)| {
                 // a rolled-over part of the plan is sectioned as plan.md is (477 T329)
                 let part = f.split_once('/').is_some_and(|(d, _)| d == plan_parts::DIR)

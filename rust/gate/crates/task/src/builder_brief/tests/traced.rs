@@ -86,5 +86,5 @@ fn a_commit_off_the_red_crates_still_traces_where_none_is_on_them() {
         "docs/x.md",
         "rust/gate/crates/x lint",
     );
-    assert!(stop.contains("in specs/9002's open plan, `make decide F=9002 T=T01`, the plan review (`make plan-delta F=9002`)"), "{stop}");
+    assert!(stop.contains("in feature 9002's open plan, `make decide F=9002 T=T01`, the plan review (`make plan-delta F=9002`)"), "{stop}");
 }

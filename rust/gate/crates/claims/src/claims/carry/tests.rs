@@ -564,3 +564,26 @@ fn a_carry_naming_a_moved_task_is_filed_under_its_new_reference() {
         .unwrap()
         .contains("1 finding(s) filed into 405-claims T03"));
 }
+
+// A feature and its known drifts are found in the new layout as in today's (498 T04).
+#[test]
+fn a_feature_in_the_new_layout_is_globbed_and_its_known_drifts_read() {
+    let root = fixture("carry-new-layout");
+    let d = root.join("specs/closed/features/406-moved");
+    put(
+        &root,
+        "specs/closed/features/406-moved/tasks.md",
+        "- [ ] T01 x\n",
+    );
+    assert_eq!(spec_glob(&root, "406", None), vec![d.clone()]);
+    assert_eq!(
+        spec_glob(&root, "406", Some("tasks.md")),
+        vec![d.join("tasks.md")]
+    );
+    put(
+        &root,
+        "specs/closed/features/406-moved/gm-review.jsonl",
+        "{\"kind\": \"known-drift\", \"claim\": \"a::b#c\"}\n",
+    );
+    assert!(recorded_known(&root).unwrap().contains("a::b#c"));
+}

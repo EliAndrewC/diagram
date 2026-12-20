@@ -100,7 +100,7 @@ fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified
     // a qualified task whose feature has no spec, or whose spec has no such task, is refused naming that feature's tasks
     let plain = |tasks: &str| run(&words(&[tasks, "9001", "fix"]), &root, &e, "");
     let none = plain("9003:T07").stderr;
-    let spec = none.contains("refused - no specs/9003-*");
+    let spec = none.contains("refused - no feature 9003 in this tree");
     assert!(spec, "{none}");
     let unfiled = plain("9002:T09").stderr;
     let task = unfiled.contains("specs/9002-y/tasks.md has no task T09");

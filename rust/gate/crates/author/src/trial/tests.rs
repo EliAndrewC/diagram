@@ -142,7 +142,7 @@ fn a_trial_review_bundles_the_brief_and_says_how_to_read_it() {
     for (n, says) in [
         ("450", "is no trial brief"),
         ("451", "is no trial brief"),
-        ("9", "specs/009-* is no trial brief"),
+        ("9", "feature 009 is no trial brief"),
         ("x", "F=<feature number>"),
         ("", "F="),
     ] {

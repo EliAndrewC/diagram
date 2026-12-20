@@ -143,7 +143,7 @@ fn another_task_s_possessive_decision_in_a_labeled_section_is_that_task_s() {
     .unwrap();
     let cited = read(m.parent().unwrap(), "spec-cited.md");
     assert!(
-        cited.contains("- **D3**: NOT FOUND - specs/451-x has no T31 section")
+        cited.contains("- **D3**: NOT FOUND - feature 451-x has no T31 section")
             && !cited.contains("SPEC THREE")
     );
 }

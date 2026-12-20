@@ -42,6 +42,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "f4ad29c118d0b94e0bb7fb0bf9653ad59bbf0975c2c2f28cf895660f3147d651",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -294,6 +300,231 @@
      "summary": "New-layout cases are named for spec_dir (each layout), cohort open-features (a moved feature) and land carry/paths (each layout); pages, research and ci get tests whose layout the table does not state; the arbiter and lane crates run their own suites on today's layout, and reviews names none.",
      "class": "within",
      "why": "Neither the request nor the spec's requirements set a per-crate test rule; 'each crate's tests run on both layouts' is the session's task line, which the block departs from without listing it as a decision. SC-003 is checked at the feature level across the move, and test coverage is not a fidelity finding."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T04 (the callers of the second group use the one lookup: plan T01 1b's 189 lines of eight gate crates, observed 2026-12-20, method: T01's census)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T04-1",
+     "summary": "Each reader in the eight gate crates that built a path under specs/, listed it or took a changed path's feature by strip_prefix now asks T02's lookup (feature, features, read, dir_named, place_of, old_path, pathspecs, home, feature_dirs), with per-crate helpers over it (feature_at, feature_path_at, feature_home, home_of, homes, blocked_at, feature_file).",
+     "class": "within",
+     "why": "This is FR-006 itself ('every tool finds them through one lookup that reads both layouts and takes an old path by its number') and the GM's 'we probably shouldn't be doing that' of path references. The helpers are thin per-crate wrappers over the one lookup, not second lookups; measure_time's homes (old and new path) serves FR-006's 'takes an old path' for a reader of history."
+    },
+    {
+     "id": "T04-2",
+     "summary": "A message names a feature by its number as the lookup words it, never a specs/X* glob (plan T01 1a).",
+     "class": "within",
+     "why": "FR-006: features are referred to by number, never by path. Changed wording of a message is a differing output, not a regression."
+    },
+    {
+     "id": "T04-3",
+     "summary": "Each crate's tests gain a case on the new layout beside its tests of today's layout.",
+     "class": "within",
+     "why": "Enforcement of FR-006's 'reads both layouts' (and SC-003's 'the same commands ... find the same features ... before the move, after it'); a test that only fails when the requested behavior is absent serves the request."
+    },
+    {
+     "id": "T04-4a",
+     "summary": "Left as they are: the starts_with(\"specs/\") tests of a changed path (builder_done/rest.rs, task_withdraw.rs, tick/refusal.rs, checklist.rs, apply.rs, scope.rs session_record, research_pointers, sized.rs).",
+     "class": "within",
+     "why": "FR-006 governs finding a feature or task; a test of whether a changed path lies anywhere under the spec root finds no feature and refers to none by path, so it holds in both layouts and the GM's concern (a path breaking when a task moves open->closed) does not reach it. D7, cited as the license, is in no record (bundle: NOT FOUND), so this is judged against request.md and FR-006 alone. Premise 'holds in both layouts' taken from the block; the bundle does not show the code."
+    },
+    {
+     "id": "T04-4b",
+     "summary": "Left as they are: regexes over all of specs/ (plan_hold, wording, phase_sources, checklist, sources.rs).",
+     "class": "within",
+     "why": "Same ground as T04-4a: a pattern over the whole root matches files in either layout and locates no feature by a built path. Judged without D7, which exists in no record."
+    },
+    {
+     "id": "T04-4c",
+     "summary": "Left as is: refs.rs's SPECS, an exclusion of the whole spec root.",
+     "class": "within",
+     "why": "Excluding the specs directory from reference tracking is the GM's own ask ('fix our reference assembly code and reference checks ... to exclude the specs directory'); it names the root, finds no feature."
+    },
+    {
+     "id": "T04-4d",
+     "summary": "Left as are: docs_audit's HISTORY globs, whose * crosses a /.",
+     "class": "within",
+     "why": "A glob that matches through a / reaches both specs/<n>-x/... and specs/open/features/<n>-x/..., so it finds the same files in both layouts; FR-006's purpose holds. Premise from the block."
+    },
+    {
+     "id": "T04-4e",
+     "summary": "Left as is: the task map's path.",
+     "class": "within",
+     "why": "task-map.tsv is one of SC-003's named exceptions."
+    },
+    {
+     "id": "T04-4f",
+     "summary": "Left as is: claim.rs's USAGE text.",
+     "class": "within",
+     "why": "Usage prose naming the spec root changes no tool's finding of a feature; rewriting references by path in living code and documents is FR-009's step, done with the move, not T04's. Not a contradiction of T04-2 so long as the text names no feature by path, which the bundle does not show; if it does, FR-009's rewrite covers it."
+    },
+    {
+     "id": "T04-5",
+     "summary": "The six regexes that read a feature's number from a cited path (other_requests, gm_attributions, house_style_delta, research_boxes, decision_quiz trace, rank.rs) also accept specs/(open|closed)/features/<n>-...",
+     "class": "within",
+     "why": "These parse a number out of cited text; they do not locate a feature in the tree, so the one lookup is not bypassed for finding. Widening them to the new layout is FR-006's 'takes an old path by its number' applied to text, and keeps them working in both layouts. Noted seam: the layout is now spelled in six places outside the lookup; SC-003's final search will meet these literals and must judge them as not 'looking in specs/'."
+    },
+    {
+     "id": "T04-6",
+     "summary": "A renumber renames the directory in place in whichever layout it stands; a new claim goes where lookup::home says (the new layout once one feature stands there).",
+     "class": "within",
+     "why": "FR-008 lays specs/ out as open/ and closed/ with features/; a new feature landing in open/features/ once that layout exists is FR-008, and keeping today's layout until the move respects FR-011's order and FR-010. Renaming in place changes no layout."
+    },
+    {
+     "id": "T04-7a",
+     "summary": "A number found twice is refused with the lookup's 'found twice' words where builder_brief's feature_dir, builder_queue's dir_of and set-down took one or refused by their own glob.",
+     "class": "within",
+     "why": "One lookup's behavior across tools is FR-006; refusing an ambiguous number rather than taking one is a differing output that refuses no valid work. Contradicts Approach item 1's 'nothing changes for a feature still in today's layout' only in wording; not a fidelity finding."
+    },
+    {
+     "id": "T04-7b",
+     "summary": "A file named like a feature is no feature (feature_report's test).",
+     "class": "within",
+     "why": "A feature is a directory; a file is not one. Differing output, pinned by its test; within FR-006."
+    },
+    {
+     "id": "T04-7c-empty",
+     "summary": "tick's spec_dir: an empty feature (a lane batch naming no feature) is the spec root as before.",
+     "class": "within",
+     "why": "Naming no feature is not finding one: FR-006 does not reach a reader of the root itself, and keeping it keeps lane_batch's recheck working."
+    },
+    {
+     "id": "T04-7c-path-first",
+     "summary": "tick's spec_dir still takes specs/<feature> first for a named feature, falling back to the lookup by number only when that path stands nowhere.",
+     "class": "narrowing",
+     "why": "This is a reader that builds a path under the spec root and finds a feature by it before (instead of) the lookup - against FR-006 ('every tool finds them through one lookup') and against the block's own constraint 3 ('no reader builds a path under the spec root'). MODE 1 tests: (1) not impossible - the only reason given, that an empty feature must be the spec root (lane_batch's recheck test), is met by T04-7c-empty alone: special-case an empty name to the root and send every named feature through the lookup; (2) not implied by the GM's words, who asked that tools not refer to features by path; (3) the literal rule does not defeat the request's purpose. One justification is stretched over two unlike cases: the empty name needs the root, a named feature does not need the built path. It also leaves a real wrong outcome: where a name stands in both layouts (a tree in flight, FR-010) spec_dir silently takes the old directory while the lookup refuses 'found twice' (T04-7a), and its specs/<feature> literal is not one of SC-003's exceptions (lookup, tests, task-map.tsv, sparse-checkout). Fix: spec_dir returns the spec root for an empty feature and asks the lookup for any named one.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T04-7d",
+     "summary": "set-down's absolute path argument, which the old glob raised on (exit 1), is refused as no feature's word (exit 2).",
+     "class": "within",
+     "why": "Differing exit code and wording on an input that was already refused; FR-006's lookup words a non-feature; not a regression."
+    },
+    {
+     "id": "T04-8",
+     "summary": "Found and left: rust/guard/shared/queue's builder_queue::queues() lists only today's layout; filed as T05, to land before T08.",
+     "class": "within",
+     "why": "That crate is outside T04's task line (the eight rust/gate crates), so leaving it to T05 narrows nothing T04 was asked. Note for the dispatcher: Approach item 5 has T06 and T07 filing and working tasks in the new layout, while this says T05 lands 'before T08'; if T05 does not land before T06 moves anything, a moved feature shows no queue. The bundle does not show T05's order, so this is not ruled."
+    },
+    {
+     "id": "T04-A",
+     "summary": "Approach part A: goal, constraints (FR-006, plan T01 1a, T01 1b, D7), order (after T02, beside T03/T05, before T06/T07), exits, budget, done measure, no performance work.",
+     "class": "within",
+     "why": "Restates the task line and FR-006. D7 is cited as a constraint but stands in no record of feature 498 (bundle: NOT FOUND); a dangling citation, judged here by its content (naming the root for a listing), covered in T04-4a..f. Item 1's 'nothing changes for a feature still in today's layout' is contradicted by block 1's own behavior-changes list; wording, not a fidelity finding. Figures carry one-shot labels."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T04 (the callers of the second group use the one lookup: plan T01 1b's 189 lines of eight gate crates, observed 2026-12-20, method: T01's census)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T04-1-readers-to-lookup",
+     "summary": "Every reader in the eight crates that built a path under specs/, listed specs/ or stripped specs/ from a changed path now asks T02's lookup (feature, features, read, dir_named, place_of, old_path, pathspecs, home, feature_dirs).",
+     "class": "within",
+     "why": "This is FR-006 itself: one lookup that reads both layouts, no reader building a feature's path."
+    },
+    {
+     "id": "T04-2-new-helpers",
+     "summary": "Crate-local helpers wrapping the lookup: task feature_at/feature_path_at, plan feature_home/home_of, measure_time homes/blocked_at, measure feature_file, author home_of.",
+     "class": "within",
+     "why": "Thin adapters that route through the one lookup; measure_time's homes (old and new path for git history) is FR-006's 'takes an old path by its number'. Design, not scope."
+    },
+    {
+     "id": "T04-3-messages-by-number",
+     "summary": "Messages name a feature by number in the lookup's words, never a specs/X* glob (plan T01 1a).",
+     "class": "within",
+     "why": "FR-006: features referred to by number, never by path."
+    },
+    {
+     "id": "T04-4-new-layout-tests",
+     "summary": "Each crate gains a test on the new layout beside its tests of today's layout, whose only change is a message's words.",
+     "class": "within",
+     "why": "Enforcement of FR-006/SC-003 (found before and after the move); verification of what was asked."
+    },
+    {
+     "id": "T04-5-left-starts-with",
+     "summary": "starts_with(\"specs/\") tests of a changed path left as they are (builder_done/rest.rs, task_withdraw.rs, tick/refusal.rs, checklist.rs, apply.rs, scope.rs session_record, research_pointers, sized.rs).",
+     "class": "within",
+     "why": "They classify a path as under the spec root, which holds in both layouts (specs/open/... still starts with specs/); they build no feature's path and look nothing up, so FR-006's 'one lookup' is not bypassed. Unchanged from the round the block last passed on these lines."
+    },
+    {
+     "id": "T04-6-left-root-regexes-and-exclusions",
+     "summary": "Regexes over all of specs/ (plan_hold, wording, phase_sources, checklist, sources.rs), refs.rs's SPECS exclusion of the whole root, docs_audit's HISTORY globs whose * crosses /, the task map's path, claim.rs's USAGE text left as they are.",
+     "class": "within",
+     "why": "Each names the root as a whole or a non-feature file (task-map.tsv is an SC-003 exception; the refs.rs exclusion is what the GM asked for in the go-ahead), and holds in both layouts. Path references in living text are FR-009's move-time rewrite, not this task's."
+    },
+    {
+     "id": "T04-7-cited-path-regexes",
+     "summary": "Regexes reading a feature number from a cited path (other_requests, gm_attributions, house_style_delta, research_boxes, decision_quiz trace, rank.rs) also take specs/(open|closed)/features/<n>-...",
+     "class": "within",
+     "why": "Keeps the number readable from an old path in both layouts, FR-006's 'takes an old path by its number'."
+    },
+    {
+     "id": "T04-8-renumber-and-new-claim-home",
+     "summary": "A renumber renames the directory in place in whichever layout it stands; a new claim goes where lookup::home says (the new layout once one feature stands there).",
+     "class": "within",
+     "why": "Follows FR-008's layout through the lookup without moving anything before T12; no narrowing of the request."
+    },
+    {
+     "id": "T04-9-duplicate-number-refused",
+     "summary": "A number found twice is refused with the lookup's 'found twice' words where builder_brief feature_dir, builder_queue dir_of and set-down took or refused by their own glob.",
+     "class": "within",
+     "why": "A consequence of routing through the one lookup (FR-006); a duplicate number is a fault, and refusing it with one wording is not a defect left or a narrowing."
+    },
+    {
+     "id": "T04-10-file-named-like-feature",
+     "summary": "A file named like a feature is no feature (feature_report's test).",
+     "class": "within",
+     "why": "The lookup finds feature directories; a differing outcome on a stray file is a difference that works, not a defect (GM 2026-11-18/19)."
+    },
+    {
+     "id": "T04-7c-path-first",
+     "summary": "tick's spec_dir: every named feature goes to the lookup, never a path built under the spec root; its one special case is an empty feature, which stays the spec root as before (a lane batch naming no feature reads it; lane_batch's recheck test was red without it).",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE finding was that a named feature was first taken as specs/<feature>, bypassing the lookup. That path-first branch is gone: a named feature goes to the lookup only. The empty case names no feature, so there is nothing for the lookup to find; it reads the spec root itself, not a path built under it, the same root-as-a-whole use FR-006 and the constraints line allow for a listing. The previous finding is resolved."
+    },
+    {
+     "id": "T04-11-setdown-absolute-path",
+     "summary": "set-down's absolute path argument, which the old glob raised on (exit 1), is refused as no feature's word (exit 2).",
+     "class": "within",
+     "why": "FR-006: features referred to by number, never by path; a clean refusal replaces a crash."
+    },
+    {
+     "id": "T04-12-goal-differences-named",
+     "summary": "Goal restated: a feature in today's layout is found as before, the differences only those the Decisions list names (was: nothing changes).",
+     "class": "within",
+     "why": "Brings the goal into line with the decisions it already carried; the named differences are each within FR-006 (above), and SC-003's 'same features before the move' holds for every well-formed feature."
+    },
+    {
+     "id": "T04-13-constraint-root-for-listing",
+     "summary": "Constraint: the spec root itself is still named where a listing is given it (feature_dirs), replacing a D7 citation.",
+     "class": "within",
+     "why": "feature_dirs is part of the lookup module, and SC-003 excepts the lookup itself; naming the root to the lookup's listing is not a reader building a feature's path."
+    },
+    {
+     "id": "T04-14-queues-left-to-T05",
+     "summary": "rust/guard/shared/queue builder_queue::queues() lists only today's layout; left to T05, whose crate and census line it is, filed as T05, landing before T12 (the move) (was: before T08).",
+     "class": "within",
+     "why": "Same feature, sibling task's crate per the T01 census split; nothing has moved before T12, so no feature is missed in the meantime and no defect is carried past the step that would expose it. Landing before the move is what FR-006/SC-003 need."
+    },
+    {
+     "id": "T04-15-order-and-exits",
+     "summary": "Order after T02, beside T03/T05, before T06/T07; exits make builder-checks over nine crates (the eight and land), red set down via arbiter-ask; budget one landing.",
+     "class": "within",
+     "why": "Sequencing and verification of the requested change, consistent with FR-011's order; no scope beyond the request."
     }
    ]
   }

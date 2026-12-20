@@ -35,11 +35,9 @@ fn unfiled(p: &Pool, key: &str, tasks: (&str, &str), at: &str, w: &str) -> Optio
     let (found, at) = if f == key {
         (filed(tasks, &t), at.to_owned())
     } else {
-        let Some(dir) = dir_of(p, &f) else {
-            return Some(format!(
-                "waits={w}: no specs/{f}-* directory in {}",
-                p.clone.display()
-            ));
+        let dir = match dir_of(p, &f) {
+            Ok(dir) => dir,
+            Err(why) => return Some(format!("waits={w}: {why}")),
         };
         let (open, done) = boxes(p, &dir);
         (filed((&open, &done), &t), under(p, &dir))

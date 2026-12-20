@@ -263,12 +263,9 @@ pub fn tally_ledger(t: &mut Tools, rows: &[[String; 5]]) -> BTreeSet<String> {
 pub fn tally_arbiter(t: &mut Tools, root: &Path) -> bool {
     let tool = entry(t, "review", "round-arbiter");
     let mut read = false;
-    for e in std::fs::read_dir(root.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-    {
-        for row in jsonl(&e.path().join("arbiter.jsonl")) {
+    // every feature, in either layout (498 T04)
+    for d in l7r_records::features::feature_dirs(&root.join("specs")) {
+        for row in jsonl(&d.join("arbiter.jsonl")) {
             if !row.get("ruling").is_some_and(truthy) {
                 continue;
             }

@@ -95,7 +95,7 @@ fn tag(
         return Ok(Err(reply(
             String::new(),
             format!(
-                "task-tag: no single specs/{feature}* directory with a tasks.md under {}\n",
+                "task-tag: no single feature {feature} with a tasks.md under {}\n",
                 root.display()
             ),
             2,

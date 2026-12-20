@@ -58,7 +58,7 @@ use l7r_lane::builder_brief::{
 use l7r_lane::tiers::Reuse;
 use l7r_queue::builder_queue::policy::unpromoted;
 use l7r_queue::builder_queue::repairs::{self, staged, staged::MAIN_KEY, Repair};
-use l7r_records::features::{marks, tasks};
+use l7r_records::features::{lookup, marks, tasks};
 use serde_json::json;
 
 use crate::builder_tree::{self, Env};
@@ -104,17 +104,18 @@ pub(crate) fn task_line(all: &str, task: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-// The feature's directory under `specs/` of `clone`: the one whose name is `key` or opens `key-`.
+// The directory of the one feature `key` names in `clone`, in either layout (498 T04, [`crate::feature_at`]); none where it stands
+// nowhere or twice.
 pub(crate) fn feature_dir(clone: &Path, key: &str) -> Option<PathBuf> {
-    let prefix = format!("{key}-");
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(clone.join("specs"))
-        .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
-        .unwrap_or_default();
-    dirs.sort();
-    dirs.into_iter().find(|d| {
-        let name = d.file_name().unwrap_or_default().to_string_lossy();
-        d.is_dir() && (name == key || name.starts_with(&prefix))
-    })
+    crate::feature_at(clone, key).ok()
+}
+
+// The path from `tree`'s root of the feature directory named `name`, wherever it stands there; today's form where it stands nowhere.
+fn home_in(tree: &Path, name: &str) -> String {
+    lookup::dir_named(tree, name).map_or_else(
+        || lookup::old_path(name, "").trim_end_matches('/').to_owned(),
+        |d| lookup::place_of(&d).1,
+    )
 }
 
 fn refused(why: String) -> Reply {
@@ -446,7 +447,7 @@ fn block(
         if key == MAIN_KEY {
             String::new()
         } else {
-            format!(" `export SPECIFY_FEATURE={name} SPECIFY_FEATURE_DIRECTORY=specs/{name}`")
+            format!(" `export SPECIFY_FEATURE={name} SPECIFY_FEATURE_DIRECTORY={}`", home_in(tree, name))
         },
         // 472 T22: the rules every builder holds and its own kind's part, never the session's whole rules file (on 2026-12-01 247
         // of 249 builders read its 29,736 bytes; docs/records/measurements/2026-12-01/472-t05-plan-reads/results.md). Worded no longer than the
@@ -586,11 +587,14 @@ pub(crate) fn spec_of(
     if main {
         return Ok((MAIN_KEY.to_owned(), String::new()));
     }
-    let Some(dir) = feature_dir(clone, key) else {
-        return Err(format!(
-            "builder-brief: refused - no specs/{key}-* in {}\n",
-            clone.display()
-        ));
+    let dir = match crate::feature_at(clone, key) {
+        Ok(dir) => dir,
+        Err(why) => {
+            return Err(format!(
+                "builder-brief: refused - {why} ({})\n",
+                clone.display()
+            ))
+        }
     };
     let name = dir
         .file_name()

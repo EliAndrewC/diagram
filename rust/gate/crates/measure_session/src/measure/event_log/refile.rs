@@ -179,9 +179,10 @@ struct Facts {
 
 impl Facts {
     fn new(root: &Path, projects: &Path) -> Self {
-        let specs = super::super::events::names(&root.join("specs"))
-            .into_iter()
-            .filter(|n| root.join("specs").join(n).is_dir())
+        // every feature's name, in either layout (498 T04)
+        let specs = l7r_records::features::feature_dirs(&root.join("specs"))
+            .iter()
+            .map(|d| l7r_records::features::py_name(d))
             .collect();
         Self {
             root: root.to_path_buf(),
@@ -221,7 +222,12 @@ impl Facts {
     fn has(&mut self, feature: &str, task: &str) -> bool {
         let task = held::plain(task, feature);
         if !self.ids.contains_key(feature) {
-            let d = self.root.join("specs").join(feature);
+            let d = l7r_records::features::lookup::dir_named(&self.root, feature).unwrap_or_else(
+                || {
+                    self.root
+                        .join(l7r_records::features::lookup::old_path(feature, ""))
+                },
+            );
             let mut all = l7r_records::features::tasks::all_text(&d).unwrap_or_default();
             let number = feature.split('-').next().unwrap_or(feature);
             all.push('\n');

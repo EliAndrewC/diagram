@@ -275,7 +275,8 @@ fn owe_all(
         format!("### {named} Approach (re-answered {minute}Z)")
     };
     let title = part_title(part);
-    let place = format!("to specs/{feature}/plan.md directly after {first}'s other sections (never at the plan's end: {PLACE}), every item of part {part} numbered");
+    let home = super::task::feature_home(root, feature);
+    let place = format!("to {home}/plan.md directly after {first}'s other sections (never at the plan's end: {PLACE}), every item of part {part} numbered");
     if tasks.len() == 1 {
         return format!("approach owed: {trigger} - {first} owes the checklist's {title}, answered before the next attempt: add `{head}` {place}; `make tick` refuses {first} until it is there");
     }
@@ -529,7 +530,7 @@ pub(super) fn withdraw(
         return Err(format!("{trigger} is owed by no round arbiter's ruling - answer it with {task}'s section (feature 385 D9)"));
     }
     if stands(dir, &name, task, trigger) {
-        return Err(format!("the ruling of {trigger} still stands for {task} in specs/{name}/arbiter.jsonl - answer its part B (feature 385 D9)"));
+        return Err(format!("the ruling of {trigger} still stands for {task} in {}/arbiter.jsonl - answer its part B (feature 385 D9)", l7r_records::features::lookup::place_of(dir).1));
     }
     let mut rows = owed_entries(root);
     let same = |r: &Value| r["feature"] == *name && r["task"] == task && r["trigger"] == trigger;

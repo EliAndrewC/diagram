@@ -283,11 +283,9 @@ fn rerun(dir: &Path, root: &Path) -> (Vec<String>, Vec<String>, Vec<String>) {
 }
 
 fn every_feature(root: &Path) -> Vec<PathBuf> {
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
+    // in either layout (498 T04)
+    let mut dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
         .filter(|p| p.join("measurements.json").is_file())
         .collect();
     dirs.sort();

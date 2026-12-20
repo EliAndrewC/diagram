@@ -462,7 +462,10 @@ fn exempt(path: &str) -> bool {
         // its closed entries' parts since the split (462 T545), the same reviewers' text
         || path.contains("/archive/plan-review/")
         || path == "research/moved-303.json"
-        || path == "specs/303-research-organization/migration.md"
+        // feature 303's migration record, wherever it stands (498 T04)
+        || l7r_records::features::lookup::read(path).is_some_and(|r| {
+            r.unit == l7r_records::features::lookup::Unit::Feature("303-research-organization") && r.file == "migration.md"
+        })
         || name == "request.md"
         // a split request's parts (477 T294), the GM's words as request.md is
         || (path.starts_with("specs/") && path.contains("/request/"))

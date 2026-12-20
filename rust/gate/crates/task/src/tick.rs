@@ -28,7 +28,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::py_text::strip;
 use l7r_base::pyjson::dumps;
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
-use l7r_records::features::{py_path, tasks};
+use l7r_records::features::tasks;
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply, Reply};
@@ -70,28 +70,18 @@ pub fn repo_root(start: &Path) -> PathBuf {
     }
 }
 
-// `specs/<feature>` when that exists, else the ONE `specs/<feature>-*` - None when neither, or several (`tick-task.spec_dir`).
+// The spec root for an empty feature (as the Python's `root / "specs" / ""` read it, which a lane batch naming no feature still takes),
+// else the directory named `feature` or the ONE feature it names by number - in either layout, through the one lookup (498 T04) - None
+// when neither, or several (`tick-task.spec_dir`).
 #[must_use]
 pub fn spec_dir(root: &Path, feature: &str) -> Option<PathBuf> {
-    let specs = root.join("specs");
-    // `Path`'s own normal form, as the Python's `root / "specs" / feature` printed it
-    let exact = py_path(&specs.join(feature).to_string_lossy());
-    if exact.is_dir() {
-        return Some(exact);
+    if feature.is_empty() {
+        let specs = root.join("specs");
+        return specs.is_dir().then_some(specs);
     }
-    let prefix = format!("{feature}-");
-    let mut hits: Vec<PathBuf> = std::fs::read_dir(&specs)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| {
-            let n = e.file_name().to_string_lossy().into_owned();
-            n.starts_with(&prefix) && e.path().is_dir()
-        })
-        .map(|e| e.path())
-        .collect();
-    hits.sort();
-    (hits.len() == 1).then(|| hits.remove(0))
+    let name = feature.strip_prefix("./").unwrap_or(feature);
+    l7r_records::features::lookup::dir_named(root, name)
+        .or_else(|| crate::feature_at(root, name).ok())
 }
 
 // What `make land`'s first pass asks of one task: the refusal [`text::tick`] raises ("" when it would tick), what [`refusal::refusal`]
@@ -288,7 +278,7 @@ fn no_dir(feature: &str, root: &Path) -> Reply {
     reply(
         String::new(),
         format!(
-            "tick: no single specs/{feature}* directory under {}\n",
+            "tick: no single feature {feature} under {}\n",
             root.display()
         ),
         2,

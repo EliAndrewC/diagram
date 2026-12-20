@@ -445,22 +445,15 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
     };
     let feature = &p.positional[0];
     let root = resolve(Path::new(p.text("--root", ".")));
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
+    // in either layout (498 T04)
+    let dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| {
-            e.file_name()
-                .to_string_lossy()
-                .starts_with(feature.as_str())
-        })
-        .map(|e| e.path())
+        .filter(|d| l7r_records::features::py_name(d).starts_with(feature.as_str()))
         .collect();
-    dirs.sort();
     if dirs.len() != 1 {
         return reply(
             String::new(),
-            format!("fix-yield: no single specs/{feature}* directory\n"),
+            format!("fix-yield: no single feature {feature}\n"),
             2,
         );
     }

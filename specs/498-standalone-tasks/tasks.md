@@ -3,8 +3,6 @@
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
 ## Tasks
-- [ ] T04 [kind: structural/tooling] (waits: T02 lands) the callers use the lookup, second group (FR-006), as T03: the 189 lines (plan T01, 1b) of rust/gate/crates/task rust/gate/crates/plan rust/gate/crates/author rust/gate/crates/checks rust/gate/crates/claims rust/gate/crates/measure rust/gate/crates/measure_session rust/gate/crates/measure_time
-      research: rendering
 - [ ] T05 [kind: structural/tooling] (waits: T02 lands) the callers use the lookup, third group (FR-006), as T03: the 109 lines (plan T01, 1b) of rust/guard/session rust/guard/run_state rust/guard/tree_rules rust/guard/shared/hooks rust/guard/shared/lane rust/guard/shared/queue (the records crate beside them is done in T02), and the callers in scripts/, the Makefile and .gitattributes
       research: rendering
 - [ ] T06 [kind: mechanism/tooling] (waits: T02, T04 land) the task's file, a standalone one's and a feature's (FR-001 to FR-004): S123.md, or F498.T06.md in the feature's tasks/; the header between two --- lines, one parser for both kinds that every tool shares, an unknown field ignored, a malformed file reported and never dropped from a list, and the command that files one of either kind, warning of a likely misspelled field; two trees filing at once never get one id (plan D2). The test of a part of tasks.md (Series::is_part) takes a part's name alone, no longer any .md in tasks/ (plan D1)

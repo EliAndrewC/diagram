@@ -25,7 +25,7 @@ pub(super) fn trees(root: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-// The first of `trees` whose `specs/<feature>/plan.md` answers `holds`.
+// The first of `trees` whose plan of `feature`, in either layout (498 T04), answers `holds`.
 pub(super) fn holding(
     trees: &[PathBuf],
     feature: &str,
@@ -33,7 +33,8 @@ pub(super) fn holding(
 ) -> Option<PathBuf> {
     trees.iter().find_map(|t| {
         // the whole plan, its rolled-over parts too (477 T238)
-        super::once::read(&t.join("specs").join(feature).join("plan.md"))
+        let dir = l7r_records::features::lookup::dir_named(t, feature)?;
+        super::once::read(&dir.join("plan.md"))
             .filter(|p| holds(p))
             .map(|_| t.clone())
     })

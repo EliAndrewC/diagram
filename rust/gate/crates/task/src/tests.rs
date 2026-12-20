@@ -233,3 +233,33 @@ fn a_start_that_failed_and_a_signal_s_exit_are_said() {
     assert_eq!(crate::exit_words(None), "by a signal");
     assert_eq!(crate::exit_words(Some(3)), "3");
 }
+
+// A feature is found in either layout through the one lookup, by number or name, in the tree or at a revision; twice or nowhere is
+// said as the lookup says it (498 T04).
+#[test]
+fn a_feature_is_found_in_either_layout() {
+    let dir = repo("feature-at");
+    let root = dir.join("repo");
+    put(&root, "specs/open/features/9002-n/spec.md", SPEC);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "moved"]);
+    let moved = root.join("specs/open/features/9002-n");
+    assert_eq!(crate::feature_at(&root, "9002"), Ok(moved.clone()));
+    assert_eq!(
+        crate::feature_at(&root, "9001"),
+        Ok(root.join("specs/9001-x"))
+    );
+    assert_eq!(crate::tick::spec_dir(&root, "9002"), Some(moved.clone()));
+    assert_eq!(crate::tick::spec_dir(&root, "9002-n"), Some(moved));
+    assert_eq!(
+        crate::feature_path_at(&root, "HEAD", "9002").as_deref(),
+        Some("specs/open/features/9002-n")
+    );
+    assert_eq!(crate::feature_path_at(&root, "HEAD", "9003"), None);
+    assert!(crate::feature_at(&root, "9003")
+        .unwrap_err()
+        .contains("no feature 9003"));
+    put(&root, "specs/closed/features/9002-m/spec.md", SPEC);
+    let twice = crate::feature_at(&root, "9002").unwrap_err();
+    assert!(twice.contains("found twice"), "{twice}");
+}

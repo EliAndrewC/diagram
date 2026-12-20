@@ -183,9 +183,7 @@ fn start(
     let (hold_ok, perf_later, gm_resumed) = holds;
     let root = crate::toplevel_or_dot(cwd)?;
     let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
-        return Ok(Some(format!(
-            "task-start: no single specs/{feature}* directory\n"
-        )));
+        return Ok(Some(format!("task-start: no single feature {feature}\n")));
     };
     let d = py_path(&d.to_string_lossy());
     // ...NOT A HELD FEATURE'S TASK (feature 417 T02, plan D4/D9): the hold is asked where a task becomes active

@@ -293,10 +293,26 @@ fn the_command_line() {
     let many = ask(&["009", "--root", &root]);
     assert_eq!(
         (many.code, many.stderr.as_str()),
-        (2, "fix-yield: no single specs/009* directory\n")
+        (2, "fix-yield: no single feature 009\n")
     );
     let ok = ask(&["009-", "--root", &root]);
     assert!(ok.code == 0 && ok.stdout.starts_with("| fix (trigger) |"));
     put(&r, "specs/012-bad/arbiter.jsonl", "{\"trigger\": \"t\", \"tooling_fix\": 1}\n{\"fix_of\": \"t\", \"status\": \"done\", \"utc\": \"bad\"}\n");
     assert_eq!(ask(&["012", "--root", &root]).code, 1);
+}
+
+// A feature moved to the new layout is found there by its number (498 T04).
+#[test]
+fn a_moved_feature_is_found_by_its_number() {
+    let r = crate::checks::scratch("fy-cli-moved");
+    put(&r, "specs/closed/features/013-moved/arbiter.jsonl", "{}\n");
+    let words: Vec<String> = ["013", "--root", &r.display().to_string()]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+    let ok = cli(&words, &r);
+    assert_eq!(
+        (ok.code, ok.stdout.as_str()),
+        (0, "(no tooling fix ruled)\n")
+    );
 }

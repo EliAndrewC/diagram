@@ -257,7 +257,7 @@ fn bundle_cmd(
         .collect();
     let named = p.text("--feature", "");
     let Ok(feature_line) = bundle_feature_line(root, named) else {
-        o.warn(&format!("claims-bundle: refused - F={named} names no feature (one directory specs/{named}-*); no bundle written"));
+        o.warn(&format!("claims-bundle: refused - F={named} names no feature, or more than one; no bundle written"));
         return Ok(2);
     };
     let (module, units) = (p.text("--module", ""), p.text("--units", ""));

@@ -76,21 +76,21 @@ fn task_box(line: &str) -> Option<(u32, bool, String)> {
     Some((n.parse().ok()?, ticked, format!("T{n}")))
 }
 
-// Every feature directory of `specs/`, sorted, with its feature number.
+// Every feature directory, in either layout (498 T04), sorted, with its feature number: its path from `root`.
 pub(super) fn features(root: &Path) -> Vec<(String, String)> {
-    let mut dirs: Vec<(String, String)> = std::fs::read_dir(root.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.path().is_dir())
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter_map(|d| {
+    let mut dirs: Vec<(String, String)> = l7r_records::features::feature_dirs(&root.join("specs"))
+        .iter()
+        .filter_map(|path| {
+            let d = l7r_records::features::py_name(path);
             let feature = d
                 .get(..3)
                 .filter(|f| f.bytes().all(|b| b.is_ascii_digit()))?;
-            d[3..]
-                .starts_with('-')
-                .then(|| (feature.to_owned(), d.clone()))
+            d[3..].starts_with('-').then(|| {
+                (
+                    feature.to_owned(),
+                    l7r_records::features::lookup::place_of(path).1,
+                )
+            })
         })
         .collect();
     dirs.sort();
@@ -101,10 +101,10 @@ pub(super) fn features(root: &Path) -> Vec<(String, String)> {
 fn task_files(root: &Path, dir: &str) -> Vec<String> {
     let mut out: Vec<String> = ["tasks.md", "tasks-done.md"]
         .iter()
-        .map(|f| format!("specs/{dir}/{f}"))
+        .map(|f| format!("{dir}/{f}"))
         .filter(|f| root.join(f).is_file())
         .collect();
-    let archive = format!("specs/{dir}/archive/tasks-done");
+    let archive = format!("{dir}/archive/tasks-done");
     let mut parts: Vec<String> = std::fs::read_dir(root.join(&archive))
         .into_iter()
         .flatten()
@@ -184,7 +184,7 @@ pub(super) fn task_line(
 // The ruling recorded for `trigger` in a feature's `arbiter.jsonl`, with its file: its ruling, why and what.
 fn ruling(root: &Path, dirs: &[(String, String)], trigger: &str) -> Option<(String, String)> {
     for (_, dir) in dirs {
-        let file = format!("specs/{dir}/arbiter.jsonl");
+        let file = format!("{dir}/arbiter.jsonl");
         let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
         for line in text.lines() {
             let Ok(row) = serde_json::from_str::<serde_json::Value>(line) else {

@@ -285,3 +285,37 @@ fn in_the_develop_branch_layout_a_tree_claims_under_the_main_checkout() {
     );
     assert_eq!(ask(&["unpushed"], &coord).code, 2);
 }
+
+// In the new layout a moved feature's number is taken, a new feature is claimed under `open/features/` and a renumber stays where its
+// feature stands (498 T04).
+#[test]
+fn in_the_new_layout_a_claim_counts_and_writes_there() {
+    let (_dir, _m, a) = mirror("claim-new-layout");
+    put(&a, "specs/closed/features/110-moved/spec.md", "x\n");
+    let done = ask(&["fresh"], &a);
+    assert_eq!((done.code, done.stdout.as_str()), (0, "111-fresh\n"));
+    assert!(a.join("specs/open/features/111-fresh").is_dir());
+    assert!(done
+        .stderr
+        .contains("claimed specs/open/features/111-fresh/"));
+    assert!(done
+        .stderr
+        .contains("export SPECIFY_FEATURE_DIRECTORY=specs/open/features/111-fresh\n"));
+    let moved = ask(&["--renumber", "specs/closed/features/110-moved"], &a);
+    assert_eq!((moved.code, moved.stdout.as_str()), (0, "112-moved\n"));
+    assert!(moved.stderr.contains(
+        "renumbered specs/closed/features/110-moved/ -> specs/closed/features/112-moved/"
+    ));
+    assert!(a.join("specs/closed/features/112-moved/spec.md").is_file());
+}
+
+// A feature moved to the new layout on the fetched `origin/main` is a source of the next number (498 T04).
+#[test]
+fn origin_main_s_moved_features_count() {
+    let (_dir, m, a) = mirror("claim-origin-moved");
+    commit(&m, "specs/open/features/120-far/spec.md", "x\n");
+    git(&m, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&m, &["rm", "-qr", "specs/open"]);
+    git(&m, &["commit", "-qm", "gone"]);
+    assert_eq!(ask(&["--dry-run", "--", "later"], &a).stdout, "121-later\n");
+}

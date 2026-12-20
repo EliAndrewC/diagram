@@ -431,15 +431,13 @@ pub fn known_drifts(
     Ok(out)
 }
 
-// `sorted((root / "specs").glob(f"{feat}-*[/leaf]"))`.
+// `sorted((root / "specs").glob(f"{feat}-*[/leaf]"))`, in either layout (498 T04).
 pub fn spec_glob(root: &Path, feat: &str, leaf: Option<&str>) -> Vec<PathBuf> {
     let prefix = format!("{feat}-");
-    let mut out: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
+    let mut out: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with(&prefix))
-        .map(|e| leaf.map_or_else(|| e.path(), |l| e.path().join(l)))
+        .filter(|d| l7r_records::features::py_name(d).starts_with(&prefix))
+        .map(|d| leaf.map_or_else(|| d.clone(), |l| d.join(l)))
         .filter(|p| leaf.is_none() || p.exists())
         .collect();
     out.sort();
@@ -448,11 +446,9 @@ pub fn spec_glob(root: &Path, feat: &str, leaf: Option<&str>) -> Vec<PathBuf> {
 
 // Every claim key a feature's `gm-review.jsonl` records as an admitted known drift.
 pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
-    let mut files: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
+    let mut files: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path().join("gm-review.jsonl"))
+        .map(|d| d.join("gm-review.jsonl"))
         .filter(|p| p.exists())
         .collect();
     files.sort();

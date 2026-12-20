@@ -73,7 +73,10 @@ impl Scope<'_> {
     // opening check reads too, `l7r_records::procedure::conversion_records` (485 T14), its directories' files with it (485 T15).
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
-            || path == format!("specs/{}/{}", self.feature, l7r_base::names::QUEUE_FILE)
+            || l7r_records::features::lookup::read(path).is_some_and(|r| {
+                r.unit == l7r_records::features::lookup::Unit::Feature(self.feature)
+                    && r.file == l7r_base::names::QUEUE_FILE
+            })
             || l7r_records::procedure::is_conversion_record(self.feature, path)
     }
 

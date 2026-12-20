@@ -121,7 +121,7 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let none = cli_with(&words(&["99999", "T01"]), &root, WHY, &env);
     assert!(none
         .stderr
-        .starts_with("task-withdraw: no single specs/99999* directory with a tasks.md under "));
+        .starts_with("task-withdraw: no single feature 99999 with a tasks.md under "));
     // T01's section is filled in (the fixture's), T03 holds an open research box, T09 is ticked, T77 was never filed
     let before = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     let said = cli_with(&words(&["9001", "T01 T03 T09 T77"]), &root, WHY, &env);

@@ -38,7 +38,6 @@ use l7r_lane::builder_brief::targets;
 use l7r_queue::builder_queue::{self as queue, flag, flagged, policy, Board, State};
 use l7r_queue::handout;
 
-use crate::builder_brief::feature_dir;
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
@@ -65,45 +64,34 @@ fn dirs(p: &Pool, feature: &str) -> Result<Vec<PathBuf>, String> {
         let all = queue::queues(&p.clone);
         if all.is_empty() {
             return Err(format!(
-                "no specs/*/queue.txt in {} - {start}",
+                "no feature holds a {} in {} - {start}",
+                l7r_base::names::QUEUE_FILE,
                 p.clone.display()
             ));
         }
         return Ok(all);
     }
-    let dir = dir_of(p, &key);
-    dir.map(|d| vec![d])
-        .ok_or_else(|| format!("no specs/{key}-* directory in {}", p.clone.display()))
+    dir_of(p, &key).map(|d| vec![d])
 }
 
-// Feature `key`'s directory as the queue's commands find it: the clone's `specs/<key>-*`, else, at `hand-in-base` `staged`, the
+// Feature `key`'s directory as the queue's commands find it: the clone's, in either layout (498 T04), else, at `hand-in-base` `staged`, the
 // one `staging` holds, named under the clone though the clone lacks it (`make queue-add` makes it, its `queue.txt` the clone's).
 // WHY (477 T164): T163 read the boxes from `staging` but the directory from the clone alone, so a feature filed onto `staging`
 // was refused "no specs/<key>-* directory" by `make queue-add` and `make queue F=` until main held it.
-fn dir_of(p: &Pool, key: &str) -> Option<PathBuf> {
-    feature_dir(&p.clone, key).or_else(|| {
-        if l7r_lane::tiers::hand_in_base(&p.common) != Ok(builder_pool::Base::Staged) {
-            return None;
-        }
-        let listed = crate::git_out(
-            &p.clone,
-            &[
-                "ls-tree",
-                "-d",
-                "--name-only",
-                crate::builder_brief::STAGING,
-                "specs/",
-            ],
-        )
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
-        let prefix = format!("specs/{key}-");
-        // ls-tree lists in name order, as feature_dir's sorted read picks the first
-        let found = listed
-            .lines()
-            .find(|l| *l == format!("specs/{key}") || l.starts_with(&prefix));
-        found.map(|d| p.clone.join(d))
-    })
+fn dir_of(p: &Pool, key: &str) -> Result<PathBuf, String> {
+    let here = crate::feature_at(&p.clone, key);
+    if here.is_ok() || l7r_lane::tiers::hand_in_base(&p.common) != Ok(builder_pool::Base::Staged) {
+        return here.map_err(|why| format!("{why} ({})", p.clone.display()));
+    }
+    let at = l7r_records::features::lookup::At::Rev(&p.clone, crate::builder_brief::STAGING);
+    match l7r_records::features::lookup::feature(at, key) {
+        Ok(f) => Ok(p.clone.join(f.path)),
+        Err(staged) => Err(format!(
+            "{}; {staged} ({})",
+            here.err().unwrap_or_default(),
+            p.clone.display()
+        )),
+    }
 }
 
 // The boards of the queues `feature` names, each with its file's path under the clone, and a line for each file passed over. A
@@ -340,7 +328,7 @@ fn entry_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, line: usize, pa
 // An unlisted task's pick (461 T178): offered by its `make builder-brief` as an entry is, with where its box stands and what its
 // feature's queue passed over; no line names its files, so its overlap is unchecked.
 fn unlisted_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, pad: &str) -> Pick {
-    let at = dir_of(p, &w.work.key).map_or_else(String::new, |d| {
+    let at = dir_of(p, &w.work.key).ok().map_or_else(String::new, |d| {
         let tasks = d.join("tasks.md");
         let under = tasks
             .strip_prefix(&p.clone)
@@ -526,7 +514,7 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
     let own = r.boards.iter().find(|b| b.key == key);
     // 470 T17: a feature with no queue.txt is no error - the policy ranks its open work unlisted (470 T16), so step 1 is the
     // ranking's pick as make builder-next names it, and with none a plain line; never the missing file's OS error
-    let unqueued = own.is_none() && dir_of(p, &key).is_some_and(|d| !d.join("queue.txt").exists());
+    let unqueued = own.is_none() && dir_of(p, &key).is_ok_and(|d| !d.join("queue.txt").exists());
     if unqueued && s.pick.is_none() {
         let _ = writeln!(
             out,
@@ -569,7 +557,8 @@ fn boxes(p: &Pool, dir: &Path) -> (String, String) {
     let mut done = l7r_records::features::tasks::done_text(dir).unwrap_or_default();
     if l7r_lane::tiers::hand_in_base(&p.common) == Ok(builder_pool::Base::Staged) {
         let name = dir.file_name().unwrap_or_default().to_string_lossy();
-        let spec = format!("specs/{name}");
+        let spec = crate::feature_path_at(&p.clone, crate::builder_brief::STAGING, &name)
+            .unwrap_or_else(|| l7r_records::features::lookup::place_of(dir).1);
         let show = |rel: &str| {
             let at = format!("{}:{spec}/{rel}", crate::builder_brief::STAGING);
             let shown = crate::git_out(&p.clone, &["show", &at]).ok()?;
@@ -601,11 +590,9 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
             "F=<feature> (or SPECIFY_FEATURE) names the feature whose queue it is".to_owned(),
         );
     }
-    let Some(dir) = dir_of(p, &key) else {
-        return no(format!(
-            "no specs/{key}-* directory in {}",
-            p.clone.display()
-        ));
+    let dir = match dir_of(p, &key) {
+        Ok(dir) => dir,
+        Err(why) => return no(why),
     };
     let mut line = format!("{} {}", items(0).join(","), arg(2));
     for (name, i) in [("jobs", 3), ("measures", 4), ("load", 8)] {

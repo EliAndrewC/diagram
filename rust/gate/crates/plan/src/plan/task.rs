@@ -5,6 +5,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use l7r_records::features::lookup;
 use serde_json::Value;
 
 use super::history::History;
@@ -370,15 +371,15 @@ fn show(root: &Path, reference: &str, path: &str) -> Option<Vec<u8>> {
     done.status.success().then_some(done.stdout)
 }
 
-// Every `specs/NNN-*` directory the range touches (the closing check's push form reads it in process too, feature 449 T127).
+// Every feature directory the range touches, in either layout (498 T04), its path from the root (the closing check's push form reads it in process too, feature 449 T127).
 #[must_use]
 pub fn touched_features(root: &Path, range: &str) -> Vec<String> {
     let names = super::git_line(root, &["diff", "--name-only", range]);
     let mut out: BTreeSet<String> = BTreeSet::new();
     for name in names.lines() {
-        let mut parts = name.split('/');
-        if let (Some("specs"), Some(dir), Some(_)) = (parts.next(), parts.next(), parts.next()) {
-            out.insert(format!("specs/{dir}"));
+        let read = lookup::read(name).filter(|r| !r.file.is_empty());
+        if let Some(r) = read.filter(|r| matches!(r.unit, lookup::Unit::Feature(_))) {
+            out.insert(r.home.to_owned());
         }
     }
     out.into_iter().collect()
@@ -455,7 +456,7 @@ fn held_row(
     if then.as_ref().is_some_and(|then| !pushed::asks(&now, then)) {
         return None;
     }
-    let number = feature.trim_start_matches("specs/");
+    let number = lookup::read(feature).map_or("", |r| r.unit.name());
     let number = number.split('-').next().unwrap_or_default();
     // the push answers for what it lands and what it changes, never an open task's section (feature 451 T84) nor a block it
     // leaves as it was (477 T317, `push_scope`): the tasks and the plan at the range's base read beside the reference's
@@ -483,6 +484,21 @@ fn held_row(
     )
 }
 
+// The path from `root` of the feature directory named `name`, wherever it stands (498 T04: the one lookup); today's form where it
+// stands nowhere, for a message that names where it goes.
+#[must_use]
+pub fn feature_home(root: &Path, name: &str) -> String {
+    lookup::dir_named(root, name).map_or_else(
+        || lookup::old_path(name, "").trim_end_matches('/').to_owned(),
+        |d| lookup::place_of(&d).1,
+    )
+}
+
+// The path from its tree's root of feature directory `d`, in either layout (498 T04); nothing is read.
+pub(super) fn home_of(d: &Path) -> String {
+    lookup::place_of(d).1
+}
+
 // A spec directory from a path, a number (`243`) or a directory name; None when not exactly one.
 pub(super) fn resolve(feature: &str, root: &Path) -> Option<PathBuf> {
     let given = Path::new(feature);
@@ -492,23 +508,11 @@ pub(super) fn resolve(feature: &str, root: &Path) -> Option<PathBuf> {
     if feature.contains('/') {
         return None;
     }
-    let specs = root.join("specs");
-    if specs.join(feature).is_dir() {
-        return Some(specs.join(feature));
-    }
-    let prefix = format!("{feature}-");
-    let hits: Vec<PathBuf> = std::fs::read_dir(&specs)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with(&prefix) && e.path().is_dir())
-        .map(|e| e.path())
-        .collect();
-    if hits.len() == 1 {
-        hits.into_iter().next()
-    } else {
-        None
-    }
+    // by its directory's name, else its number, in either layout (498 T04)
+    lookup::dir_named(root, feature).or_else(|| {
+        let found = lookup::feature(lookup::At::Tree(root), feature).ok()?;
+        Some(root.join(found.path))
+    })
 }
 
 mod pushed;

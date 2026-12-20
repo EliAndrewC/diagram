@@ -159,7 +159,11 @@ fn split(file: &str, other: &str) -> String {
     {
         return format!("roll it over: move its oldest entries whole, each `## ` heading with its bullets, into docs/process/{ident}/history/<nn>.md, the next number from 01 - every reader of the history reads those parts before history.md");
     }
-    match file.strip_prefix("specs/").and_then(|r| r.strip_suffix("/request.md")).filter(|f| !f.contains('/')) {
+    // a feature's request, in either layout (498 T04)
+    let feature = l7r_records::features::lookup::read(file)
+        .filter(|r| r.file == "request.md")
+        .map(|r| r.unit.name());
+    match feature {
         Some(feature) => format!("split it with `make request-split F={}`, its dated sections moved whole into request/ parts", feature.split('-').next().unwrap_or(feature)),
         None => other.to_owned(),
     }
@@ -170,8 +174,14 @@ fn split(file: &str, other: &str) -> String {
 fn by_hand(file: &str) -> String {
     let short = |feature: &str| feature.split('-').next().unwrap_or(feature).to_owned();
     // a part a section was appended to (477 T521): the same roll-over moves its newest sections into a part listed after it
-    match file.strip_prefix("specs/").and_then(|r| r.split_once("/plan/")).filter(|(f, p)| !f.contains('/') && !p.contains('/')) {
-        Some((feature, _)) => format!("; a plan part rolls over by hand: `make plan-split F={}`, its newest sections moved whole into a new part listed after it", short(feature)),
+    let read = l7r_records::features::lookup::read(file);
+    let part = read.filter(|r| {
+        r.file
+            .strip_prefix("plan/")
+            .is_some_and(|p| !p.contains('/'))
+    });
+    match part.map(|r| r.unit.name()) {
+        Some(feature) => format!("; a plan part rolls over by hand: `make plan-split F={}`, its newest sections moved whole into a new part listed after it", short(feature)),
         None => String::new(),
     }
 }
@@ -182,11 +192,11 @@ fn by_hand(file: &str) -> String {
 // rolled them over itself, into parts named on each side, and 12 of the 27 merge episodes of 2026-12-15 were those parts meeting
 // (477 T577); held to the bar here, a side's own filing would be refused past it.
 fn open_file(file: &str) -> bool {
-    file.strip_prefix("specs/")
-        .and_then(|r| r.split_once('/'))
-        .is_some_and(|(feature, rest)| {
-            !feature.is_empty() && (rest == "plan.md" || rest == "tasks.md")
-        })
+    // in either layout (498 T04)
+    l7r_records::features::lookup::read(file).is_some_and(|r| {
+        matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_))
+            && (r.file == "plan.md" || r.file == "tasks.md")
+    })
 }
 
 // The refusal for one touched file, if any.

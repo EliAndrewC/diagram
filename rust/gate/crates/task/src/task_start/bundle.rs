@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::plan_text::task_sections;
 use l7r_base::pyjson::dumps;
-use l7r_records::features::{py_parent, py_path};
+use l7r_records::features::py_path;
 use serde_json::json;
 
 use super::{perf_first, task_block, Holds};
@@ -44,12 +44,13 @@ pub(super) fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise
         json!({"feature": name, "task": lead})
     };
     // THE TASK'S OWN MARK, in the tree that started it (451 T254): no start moves another task's or another worktree's
-    let top = py_parent(&py_parent(d));
+    // the tree it stands in and its path there, in either layout (498 T04)
+    let (top, home) = l7r_records::features::lookup::place_of(d);
     let utc = utc_text(now_secs());
     l7r_records::features::marks::write(common, &top, value, &utc)?;
     // ...AND THE FEATURE NAMED where `active_task` reads it (405 T106): a mark naming another feature than `.tooling/feature.json` is
     // ignored, so a session that started 405's task with 415 still named there had the cohort and `claims-carry` charge 405's work to 415
-    let pointer = json!({"feature_directory": format!("specs/{name}")});
+    let pointer = json!({"feature_directory": home});
     l7r_base::tooling_home::point(&top, &format!("{}\n", dumps(&pointer, Some(2), true)))
         .map_err(|e| format!("{}'s feature.json: {e}", top.display()))?;
     // ...AND WHEN, for the report's per-task split (feature 385 T02, plan D10): a bundle's other members first, its first task last
@@ -87,9 +88,7 @@ pub(super) fn start(
     let (hold_ok, perf_later, _) = holds;
     let root = crate::toplevel_or_dot(cwd)?;
     let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
-        return Ok(Some(format!(
-            "task-start: no single specs/{feature}* directory\n"
-        )));
+        return Ok(Some(format!("task-start: no single feature {feature}\n")));
     };
     let d = py_path(&d.to_string_lossy());
     let read = |f: &str| -> Raise<String> {

@@ -21,6 +21,13 @@ use super::events::Raised;
 use super::reply;
 use crate::Reply;
 
+// The file `file` of the past feature whose directory is named `name`, wherever it stands in the tree at `root` (498 T04: the one
+// lookup); today's path where it stands nowhere.
+fn feature_file(root: &Path, name: &str, file: &str) -> std::path::PathBuf {
+    use l7r_records::features::lookup::{dir_named, old_path};
+    dir_named(root, name).map_or_else(|| root.join(old_path(name, file)), |d| d.join(file))
+}
+
 // What one port printed and the exit it chose, or what it raised.
 type Ran = Result<i32, Raised>;
 

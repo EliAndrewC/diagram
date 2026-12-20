@@ -49,7 +49,7 @@ pub(super) fn record_cmd(
         manifest_feature(&bundle_dir, root)
     } else {
         let Some(d) = crate::plan::resolve_feature(named, root) else {
-            o.warn(&format!("claims-checked: refused - F={named} names no feature (one directory specs/{named}-*); nothing recorded"));
+            o.warn(&format!("claims-checked: refused - F={named} names no feature, or more than one; nothing recorded"));
             return Ok(2);
         };
         Some(d)

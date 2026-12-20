@@ -228,7 +228,8 @@ fn subject_and_boxes(root: &Path, sha: &str) -> (Option<String>, usize) {
     for l in shown.lines().skip(1) {
         if let Some(file) = l.strip_prefix("diff --git a/") {
             let file = file.split(" b/").next().unwrap_or_default();
-            in_tasks = file.starts_with("specs/") && file.ends_with("/tasks.md");
+            in_tasks =
+                l7r_records::features::lookup::read(file).is_some_and(|r| r.file == "tasks.md");
         } else if in_tasks && BOX.is_match(l).unwrap_or(false) {
             boxes += 1;
         }

@@ -46,7 +46,8 @@ use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::repo::{flock_within, mirror_of, utc_now};
 use l7r_gate_core::Reply;
 use l7r_records::checks::resolved;
-use l7r_records::features::{py_name, py_path, splitlines};
+use l7r_records::features::lookup;
+use l7r_records::features::{feature_dirs, py_name, py_path, splitlines};
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply};
@@ -73,6 +74,12 @@ fn raise<E: std::fmt::Display>(e: E) -> Stop {
     Stop::Raised(e.to_string())
 }
 
+// Where a new feature is written in the tree at `root`, from its root: the one lookup's answer (498 T04), the new layout as soon as one
+// feature stands there.
+fn home_of(root: &Path) -> Result<String, Stop> {
+    lookup::home(lookup::At::Tree(root), lookup::Kind::Feature).map_err(Stop::Raised)
+}
+
 // `(number, name)` of a `NNN-<slug>` name.
 fn numbered(name: &str) -> Option<(i128, String)> {
     let caps = NUMBERED.captures(name).ok()??;
@@ -81,34 +88,18 @@ fn numbered(name: &str) -> Option<(i128, String)> {
 
 // `(number, name)` for every `NNN-*` directory under `specs`, in name order, or nothing when it does not exist.
 fn numbered_dirs(specs: &Path) -> Vec<(i128, String)> {
-    let mut names: Vec<(String, PathBuf)> = std::fs::read_dir(specs)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| (e.file_name().to_string_lossy().into_owned(), e.path()))
-        .collect();
+    // in either layout (498 T04)
+    let mut names: Vec<String> = feature_dirs(specs).iter().map(|d| py_name(d)).collect();
     names.sort();
-    names
-        .into_iter()
-        .filter(|(_, p)| p.is_dir())
-        .filter_map(|(n, _)| numbered(&n))
-        .collect()
+    names.iter().filter_map(|n| numbered(n)).collect()
 }
 
-// `specs/NNN-*` in the mirror's fetched `origin/main`: a packfile read, best effort (a mirror without the ref contributes nothing).
+// The numbered features of the mirror's fetched `origin/main`, in either layout (498 T04): best effort (a mirror without the ref
+// contributes nothing).
 fn origin_main_dirs(mirror: &Path) -> Vec<(i128, String)> {
-    let said = Command::new("git")
-        .arg("-C")
-        .arg(mirror)
-        .args(["ls-tree", "--name-only", "origin/main", "specs/"])
-        .output();
-    let Some(out) = said.ok().filter(|o| o.status.success()) else {
-        return Vec::new();
-    };
-    splitlines(&String::from_utf8_lossy(&out.stdout))
-        .into_iter()
-        .filter_map(|line| numbered(strip(line).split_once('/').map_or(strip(line), |(_, n)| n)))
-        .collect()
+    let at = lookup::At::Rev(mirror, "origin/main");
+    let listed = lookup::features(at, lookup::Which::All).unwrap_or_default();
+    listed.iter().filter_map(|f| numbered(&f.name)).collect()
 }
 
 // `int(value)` of what `json.loads` made: an integer as it is, a float truncated, a bool one or zero, a string as `int(str)` reads it.
@@ -243,7 +234,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     let mut old_number = None;
     let moving = ask.move_from.as_deref().map(py_name);
     if let (Some(from), Some(name)) = (&ask.move_from, &moving) {
-        let hit = numbered(name).filter(|_| root.join("specs").join(name).is_dir());
+        let hit = numbered(name).filter(|_| lookup::dir_named(root, name).is_some());
         let Some((n, _)) = hit else {
             return Err(Stop::Refusal(format!(
                 "{} is not an existing specs/NNN-<slug>/ directory in {}",
@@ -319,11 +310,13 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         let _ = writeln!(err, "claim-feature: DRY RUN - next is {name}  ({maxima})");
         return Ok(name);
     }
+    let mut renamed = None;
     if let Some(from) = &moving {
-        let (old, new) = (
-            root.join("specs").join(from),
-            root.join("specs").join(&name),
-        );
+        // where it stands, in either layout; renumbered in place (498 T04)
+        let old =
+            lookup::dir_named(root, from).unwrap_or_else(|| root.join(lookup::old_path(from, "")));
+        let new = old.parent().unwrap_or(root).join(&name);
+        renamed = Some((lookup::place_of(&old).1, lookup::place_of(&new).1));
         let moved = Command::new("git")
             .arg("-C")
             .arg(root)
@@ -337,8 +330,9 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
             std::fs::rename(&old, &new).map_err(raise)?;
         }
     } else {
-        std::fs::create_dir_all(root.join("specs")).map_err(raise)?;
-        std::fs::create_dir(root.join("specs").join(&name)).map_err(raise)?;
+        let home = root.join(home_of(root)?);
+        std::fs::create_dir_all(&home).map_err(raise)?;
+        std::fs::create_dir(home.join(&name)).map_err(raise)?;
     }
     let mut row =
         json!({"number": top + 1, "slug": slug, "clone": py_name(root), "utc": utc_now()});
@@ -352,19 +346,20 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         .and_then(|mut f| f.write_all(format!("{}\n", dumps(&row, None, true)).as_bytes()))
         .map_err(raise)?;
     drop(held);
-    if let Some(from) = &moving {
+    if let Some((from, to)) = &renamed {
         let _ = writeln!(
             err,
-            "claim-feature: renumbered specs/{from}/ -> specs/{name}/ in {}  ({maxima}); now fix every reference to the old number (grep for it) and commit the move",
+            "claim-feature: renumbered {from}/ -> {to}/ in {}  ({maxima}); now fix every reference to the old number (grep for it) and commit the move",
             root.display()
         );
         return Ok(name);
     }
-    let pointer = json!({"feature_directory": format!("specs/{name}")});
+    let rel = format!("{}/{name}", home_of(root)?);
+    let pointer = json!({"feature_directory": rel});
     tooling_home::point(root, &format!("{}\n", dumps(&pointer, Some(2), true))).map_err(raise)?;
     let _ = writeln!(
         err,
-        "claim-feature: claimed specs/{name}/ in {}  ({maxima}); .tooling/feature.json points at it",
+        "claim-feature: claimed {rel}/ in {}  ({maxima}); .tooling/feature.json points at it",
         root.display()
     );
     // feature 377 (the GM, 2026-10-10): a feature is filed only with the GM's approval, and the commit guard holds it
@@ -375,7 +370,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         l7r_hooks::guards::feature_approval_hooks::overflow::FORM
     );
     let _ = writeln!(err, "export SPECIFY_FEATURE={name}");
-    let _ = writeln!(err, "export SPECIFY_FEATURE_DIRECTORY=specs/{name}");
+    let _ = writeln!(err, "export SPECIFY_FEATURE_DIRECTORY={rel}");
     Ok(name)
 }
 

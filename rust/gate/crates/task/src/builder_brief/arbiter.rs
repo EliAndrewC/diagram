@@ -27,25 +27,15 @@ fn cited(line: &str) -> Vec<String> {
 // else the clone's own files.
 fn records(clone: &Path, staged: Option<&str>, trigger: &str) -> Vec<String> {
     let Some(rev) = staged else {
-        return std::fs::read_dir(clone.join("specs"))
+        return l7r_records::features::feature_dirs(&clone.join("specs"))
             .into_iter()
-            .flatten()
-            .flatten()
-            .filter_map(|d| std::fs::read_to_string(d.path().join("arbiter.jsonl")).ok())
+            .filter_map(|d| std::fs::read_to_string(d.join("arbiter.jsonl")).ok())
             .collect();
     };
-    let (_, listed) = crate::git(
-        clone,
-        &[
-            "grep",
-            "-l",
-            "-F",
-            trigger,
-            rev,
-            "--",
-            "specs/*/arbiter.jsonl",
-        ],
-    );
+    let specs = l7r_records::features::lookup::pathspecs("arbiter.jsonl");
+    let mut args = vec!["grep", "-l", "-F", trigger, rev, "--"];
+    args.extend(specs.iter().map(String::as_str));
+    let (_, listed) = crate::git(clone, &args);
     String::from_utf8_lossy(&listed)
         .lines()
         .map(|blob| String::from_utf8_lossy(&crate::git(clone, &["show", blob]).1).into_owned())

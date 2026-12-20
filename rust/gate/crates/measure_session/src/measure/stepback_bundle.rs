@@ -526,7 +526,10 @@ pub fn build(
             or_none(&refusals(&sids, since, until, &guard_log))
         ),
     )?;
-    let open = open_tasks(&root.join("specs").join(feature))?;
+    // where it stands, in either layout (498 T04)
+    let home = l7r_records::features::lookup::dir_named(root, feature)
+        .unwrap_or_else(|| root.join(l7r_records::features::lookup::old_path(feature, "")));
+    let open = open_tasks(&home)?;
     write(
         &out.join("task.md"),
         &format!("# Open tasks of {feature}\n\n{}\n", or_none(&open)),
@@ -537,7 +540,7 @@ pub fn build(
         &format!("# The sessions' own words\n\n{top}\n\n{said}\n"),
     )?;
     // EACH FIX'S YIELD (feature 385 T119, D141; the GM's change 3 of 2026-10-19): a fix that does nothing is retired
-    let yields = fix_yield::report(root, &root.join("specs").join(feature), env.now, &guard_log)?;
+    let yields = fix_yield::report(root, &home, env.now, &guard_log)?;
     write(
         &out.join("fix-yield.md"),
         &format!("# Each tooling fix's yield\n\n{yields}"),

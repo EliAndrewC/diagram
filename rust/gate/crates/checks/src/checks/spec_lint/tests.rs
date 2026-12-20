@@ -836,5 +836,30 @@ fn check_9_a_repair_section_in_another_part_is_no_second_section() {
     assert!(named, "{got:?}");
 }
 
+// The touched files' feature directories are found in the new layout as in today's, each once; a file of no feature gives none (498 T04).
+// Asserts SPEC_LINTED_BEFORE_REVIEW.touched_files_whole: the features of the touched files, in the new layout.
+#[test]
+fn the_touched_features_are_found_in_either_layout() {
+    let root = crate::checks::scratch("spec-lint-dirs-of");
+    for home in ["specs/498-x", "specs/open/features/499-y"] {
+        put(&root, &format!("{home}/spec.md"), "x\n");
+    }
+    put(&root, "specs/open/standalone-tasks/S1.md", "x\n");
+    let files = owned(&[
+        "specs/498-x/spec.md",
+        "specs/open/features/499-y/spec.md",
+        "specs/open/features/499-y/plan.md",
+        "specs/open/standalone-tasks/S1.md",
+        "specs/task-map.tsv",
+    ]);
+    assert_eq!(
+        super::dirs_of(&root, &files),
+        [
+            root.join("specs/498-x"),
+            root.join("specs/open/features/499-y")
+        ]
+    );
+}
+
 // The five places the code fell short of its decision (495 T82, process-drift in T77's close-out).
 mod drift;

@@ -78,7 +78,7 @@ fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
     let Some(section) = task_sections(&plans_of(&dir)).remove(task) else {
         return not_found(
             &rid,
-            &format!("specs/{name} has no {task} section in its plan.md or plan-done.md"),
+            &format!("feature {name} has no {task} section in its plan.md or plan-done.md"),
         );
     };
     let list = section.find("**Decisions**").map_or("", |at| {
@@ -98,7 +98,7 @@ fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
             || {
                 not_found(
                     &rid,
-                    &format!("{task}'s section in specs/{name} lists no decision {k}"),
+                    &format!("{task}'s section in feature {name} lists no decision {k}"),
                 )
             },
             |text| header + text,
@@ -121,7 +121,7 @@ fn file_entry(spec_dir: &Path, file: &str, words: Option<&str>, entry: Option<&s
     };
     let path = spec_dir.join(file);
     if !path.is_file() {
-        return not_found(&rid, &format!("specs/{name} has no {file}"));
+        return not_found(&rid, &format!("feature {name} has no {file}"));
     }
     let text = read(&path);
     let header = format!("<!-- {rid} -->\n");
@@ -140,7 +140,7 @@ fn file_entry(spec_dir: &Path, file: &str, words: Option<&str>, entry: Option<&s
             } else {
                 format!("heading naming a {sought}")
             };
-            not_found(&rid, &format!("specs/{name}/{file} holds no {what}"))
+            not_found(&rid, &format!("feature {name}'s {file} holds no {what}"))
         },
         |p| header + &p,
     )

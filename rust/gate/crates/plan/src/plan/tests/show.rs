@@ -117,7 +117,7 @@ fn a_bad_feature_or_word_is_refused_with_the_usage() {
         (got.code, got.stderr)
     };
     assert_eq!(code, 2);
-    assert!(err.contains("no single specs/452* directory with a plan.md"));
+    assert!(err.contains("no single feature 452 with a plan.md"));
 }
 
 #[test]

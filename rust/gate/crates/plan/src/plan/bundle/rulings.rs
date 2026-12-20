@@ -98,13 +98,9 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
     if keys.is_empty() {
         return format!("{head}(none - the blocks cite no `ask:` ruling)\n");
     }
-    let parent = spec_dir.parent().unwrap_or(Path::new("."));
-    let name = |p: &Path| {
-        p.strip_prefix(parent.parent().unwrap_or(parent))
-            .unwrap_or(p)
-            .display()
-            .to_string()
-    };
+    // the tree the feature stands in, in either layout (498 T04)
+    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let name = |p: &Path| p.strip_prefix(&root).unwrap_or(p).display().to_string();
     let own = spec_dir.join("arbiter.jsonl");
     let mut logs: Vec<(String, Vec<Map<String, Value>>)> = vec![(name(&own), records(&own))];
     let hits = |logs: &[(String, Vec<Map<String, Value>>)],
@@ -121,11 +117,9 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
     };
     // the other features' logs (1.5 MB together, 2026-11-17) read only when the feature's own holds no record of a cited key
     if keys.iter().any(|k| hits(&logs, k).is_none()) {
-        let mut others: Vec<_> = std::fs::read_dir(parent)
+        let mut others: Vec<_> = l7r_records::features::feature_dirs(&root.join("specs"))
             .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path().join("arbiter.jsonl"))
+            .map(|d| d.join("arbiter.jsonl"))
             .filter(|p| *p != own && p.is_file())
             .collect();
         others.sort();
@@ -144,7 +138,7 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
             None => {
                 let _ = write!(
                     out,
-                    "(no record - no `arbiter.jsonl` under `specs/` holds a ruling whose trigger is `{key}`)\n\n"
+                    "(no record - no feature's `arbiter.jsonl` holds a ruling whose trigger is `{key}`)\n\n"
                 );
             }
         }

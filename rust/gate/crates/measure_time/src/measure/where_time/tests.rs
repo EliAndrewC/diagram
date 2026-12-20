@@ -198,7 +198,7 @@ fn the_command_line_books_by_start_or_by_tick() {
     let missing = cli(&args(&["903", "--root", &root]), &projects);
     assert_eq!(
         (missing.code, missing.stderr.as_str()),
-        (2, "where-time: no specs/903-* directory\n")
+        (2, "where-time: no feature 903\n")
     );
     assert_eq!(cli(&args(&["x", "--root", &root]), &projects).code, 1);
     let log = d.join(".git/l7r-events/901-s.jsonl");

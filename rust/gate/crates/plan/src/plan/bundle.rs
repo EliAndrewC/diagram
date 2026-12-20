@@ -461,7 +461,7 @@ pub(super) fn build(
         .into_owned();
     // NO REQUEST, NO BUNDLE (feature 405 T30, D2): a review against the spec alone tests the plan for self-consistency only.
     if !spec_dir.join("request.md").is_file() {
-        return Err(format!("plan bundle: specs/{feature}/request.md is missing - write the GM's words there verbatim (the request and every amendment, as the spec's 'The request' quotes them), commit it, and build again"));
+        return Err(format!("plan bundle: feature {feature}'s request.md is missing - write the GM's words there verbatim (the request and every amendment, as the spec's 'The request' quotes them), commit it, and build again"));
     }
     // ...A NAME THAT FITS THE FILE SYSTEM (feature 449, 2026-11-07): past 120 characters it is cut, the rest kept as a hash.
     let name = if name.chars().count() > 120 {
@@ -519,7 +519,7 @@ pub(super) fn build(
                 write(&name, text);
                 format!("`{name}` feature {n}'s whole request, the GM's words verbatim, which the blocks or a task line cite (477 T414); ")
             }
-            None => format!("(feature {n}'s request is cited but no specs/{n}-* directory holds one); "),
+            None => format!("(feature {n}'s request is cited but no feature {n} holds one); "),
         })
         .collect();
     write(

@@ -133,7 +133,7 @@ fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
         assert_eq!((r.code, r.stderr.as_str()), (2, said));
     }
     let none = ask("T06", "9009:T05");
-    let no_spec = "builder-brief: refused - no specs/9009-* in ";
+    let no_spec = "builder-brief: refused - no feature 9009 in this tree (";
     assert!(none.stderr.starts_with(no_spec), "{}", none.stderr);
     let r = ask("T06", "9001:T05");
     assert_eq!(r.code, 0, "{}", r.stderr);

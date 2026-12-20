@@ -114,7 +114,7 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
         (&["T01", "9001", "measurement", "1", "some"], "  make builder-brief T=T01 F=9001 KIND=measurement MEASURES=<n>   (at most 6)\n"),
         (&["T01", "9001", "measurement", "", "15"], "MEASURES=15: a measurement brief measures at most 6 things (a GUESS knob"),
         (&["T01", "9001", "measurement", "", "15"], "  make builder-brief T=T01 F=9001 KIND=measurement MEASURES=6\n  make builder-brief T=T01 F=9001 KIND=measurement MEASURES=9   (the rest"),
-        (&["T01", "9999", "fix"], "no specs/9999-* in "),
+        (&["T01", "9999", "fix"], "no feature 9999 in this tree ("),
         (&["T07", "9001", "fix"], "specs/9001-x/tasks.md has no task T07 (make task-add F=9001 TITLE=\"...\" files one)\n"),
         // a bundle is sized as one brief: each task's line read, a mechanism among them still two builders
         (&["T01,T07", "9001", "fix"], "tasks.md has no task T07 ("),
@@ -397,7 +397,7 @@ fn a_feature_is_found_by_its_number_and_an_archived_task_by_its_line() {
     put(&root, "specs/9002-notes", "a file\n");
     put(&root, "specs/9003/tasks.md", "- [ ] T01 the only one\n");
     let file = run(&words(&["T01", "9002", "fix"]), &root, &e, "");
-    assert!(file.stderr.contains("no specs/9002-* in "),);
+    assert!(file.stderr.contains("no feature 9002 in this tree ("),);
     let bare = run(&words(&["T01", "9003", "fix"]), &root, &e, "");
     assert_eq!(bare.code, 0, "{}", bare.stderr);
     assert!(bare
@@ -846,4 +846,13 @@ fn a_repair_s_report_is_named_for_its_repair() {
     assert_eq!(super::report_name("486", "T12", "r526"), "486-T12-r526");
     assert_eq!(super::report_name("486", "T12", ""), "486-T12");
     assert_eq!(super::report_name("main", "r5", "r5"), "main-r5");
+}
+
+// The brief's feature directory is where the feature stands, the new layout too; today's form where it stands nowhere (498 T04).
+#[test]
+fn the_brief_names_the_feature_directory_where_it_stands() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("brief-home-in");
+    assert_eq!(super::home_in(&dir, "9001-x"), "specs/9001-x");
+    std::fs::create_dir_all(dir.join("specs/open/features/9001-x")).unwrap();
+    assert_eq!(super::home_in(&dir, "9001-x"), "specs/open/features/9001-x");
 }

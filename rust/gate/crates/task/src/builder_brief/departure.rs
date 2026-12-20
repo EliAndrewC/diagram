@@ -25,15 +25,14 @@ fn waits_line(clone: &Path, pick: &policy::Work) -> Option<String> {
             ))
         }
         policy::Source::Entry(line) => {
-            let prefix = format!("{}-", pick.key);
-            let dir = std::fs::read_dir(clone.join("specs"))
-                .ok()?
-                .flatten()
-                .map(|e| e.file_name().to_string_lossy().into_owned())
-                .filter(|n| n.starts_with(&prefix))
-                .min()?;
+            let dir = l7r_records::features::lookup::feature(
+                l7r_records::features::lookup::At::Tree(clone),
+                &pick.key,
+            )
+            .ok()?
+            .path;
             Some(format!(
-                "{lead} add ` waits=<T<n>,GM,alone>` to line {line} of specs/{dir}/{}, before any ` note=` (a note is the rest of its line)",
+                "{lead} add ` waits=<T<n>,GM,alone>` to line {line} of {dir}/{}, before any ` note=` (a note is the rest of its line)",
                 l7r_base::names::QUEUE_FILE
             ))
         }

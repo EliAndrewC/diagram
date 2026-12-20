@@ -62,9 +62,10 @@ fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
                 .then(|| l["commit"].as_str().map(str::to_owned))
                 .flatten()
         })?;
-    // the commit's whole open tasks, its rolled-over parts read in their place (477 T330)
+    // the commit's whole open tasks, its rolled-over parts read in their place (477 T330), wherever the feature stands there (498 T04)
+    let home = crate::feature_path_at(root, &sha, &name)?;
     let show = |rel: &str| {
-        let shown = crate::git_out(root, &["show", &format!("{sha}:specs/{name}/{rel}")]).ok()?;
+        let shown = crate::git_out(root, &["show", &format!("{sha}:{home}/{rel}")]).ok()?;
         shown
             .status
             .success()

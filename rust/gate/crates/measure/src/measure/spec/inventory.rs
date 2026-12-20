@@ -21,9 +21,11 @@ use super::super::events::{re, read_text, Raised};
 use super::super::turn_time::py_round;
 use super::{command, record, Ran};
 
-const REPORTS: &str = "specs/238-unfootnoted-assertions-researched/reader-reports";
-const RECORD_242: &str = "specs/242-cite-the-unfootnoted-assertions/measurements.json";
-const RECORD_238: &str = "specs/238-unfootnoted-assertions-researched/measurements.json";
+// feature 238's and 242's directories and their files, found wherever they stand (498 T04)
+const F238: &str = "238-unfootnoted-assertions-researched";
+const F242: &str = "242-cite-the-unfootnoted-assertions";
+const REPORTS: &str = "reader-reports";
+const RECORD: &str = "measurements.json";
 
 // What the four readers themselves stated, from feature 238's T02-T05 verify lines. The parser is only believable if it reproduces
 // these, so they are asserted rather than trusted.
@@ -155,7 +157,7 @@ fn carries_marker(block: &str) -> bool {
     reason = "`glob(\"*.md\")` is case-sensitive and matches a file named `.md`, which `Path::extension` would not"
 )]
 fn reports(root: &Path) -> Result<Vec<(String, String)>, Raised> {
-    let mut paths: Vec<PathBuf> = std::fs::read_dir(root.join(REPORTS))
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(super::feature_file(root, F238, REPORTS))
         .into_iter()
         .flatten()
         .flatten()
@@ -389,7 +391,7 @@ fn summary(c: &Counted, args: &[String], root: &Path, out: &mut String) -> Ran {
     let _ = writeln!(out, "  hedged with a compound label: {hedged_all} of the {total} inventoried, {hedged_bare} of the {bare_parsed} bare, at most {} on the work list (the caravan inn is hedged and is one of the {closed} closures)", hedged_bare - hedged_and_closed);
     if args.iter().any(|a| a == "--record") {
         let cmd = command("242", "inventory-census", " --record");
-        let path = root.join(RECORD_242);
+        let path = super::feature_file(root, F242, RECORD);
         let disagree = marked.abs_diff(STATED_MARKED);
         record(&path, vec![
             ("inventory-items", entry(&cmd, "every sentence the four readers named; reproduces each report's own stated total", "items", total)),
@@ -454,7 +456,7 @@ pub(super) fn shares(args: &[String], root: &Path, out: &mut String) -> Ran {
             "the same counting the hedged MEDIUM-HIGH tier as HIGH - the upper reading, and why the hedge is reported rather than rounded",
             "items carrying no inline marker of any kind",
         ];
-        let path = root.join(RECORD_238);
+        let path = super::feature_file(root, F238, RECORD);
         record(
             &path,
             shares

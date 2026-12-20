@@ -83,3 +83,20 @@ fn a_cited_feature_with_no_directory_is_said_in_the_manifest() {
     assert_eq!(text, None);
     assert!(manifest.contains("997"), "{manifest}");
 }
+
+// A cited feature moved to the new layout is found there, by number or by its new path, and named by where it stands (498 T04).
+#[test]
+fn a_cited_feature_in_the_new_layout_is_brought_in() {
+    let (root, dir) = features();
+    let moved = root.join("specs/closed/features/998-other");
+    std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
+    std::fs::rename(root.join("specs/998-other"), &moved).unwrap();
+    for body in [
+        "the GM (998 request.md)",
+        "as specs/closed/features/998-other/request.md says",
+    ] {
+        let (text, _) = bundle(&dir, "## Notes", body);
+        let text = text.unwrap();
+        assert!(text.contains("(specs/closed/features/998-other/request.md)"));
+    }
+}

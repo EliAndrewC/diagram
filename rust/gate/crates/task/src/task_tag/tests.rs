@@ -116,7 +116,7 @@ fn the_command_tags_the_box_in_the_features_tasks() {
         (vec!["9001", "TX", "bugfix"], "usage"),
         (vec!["9001", "2", "bugfix"], "no task id"),
         (vec!["9001", "T2bc", "bugfix"], "no task id"),
-        (vec!["9999", "T02", "bugfix"], "no single specs/9999"),
+        (vec!["9999", "T02", "bugfix"], "no single feature 9999"),
     ] {
         let said = ask(&root, &a);
         assert_eq!(said.code, 2, "{a:?}");

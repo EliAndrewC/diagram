@@ -27,7 +27,11 @@ fn is(v: &Value, key: &str, want: &str) -> bool {
 // `l7r-gate measure spec 374 open-rows` (`m:batch3-open-rows`, `m:batch4-open-rows`): the rows of 328's ranking no wave took and
 // not deferred, and how many of them are E3 DRIFTED, printed as `<n> open, <m> E3 DRIFTED`.
 pub(super) fn open_rows(root: &Path, out: &mut String) -> Ran {
-    let ranking = load(&root.join("specs/328-match-the-research/ranking.json"))?;
+    let ranking = load(&super::feature_file(
+        root,
+        "328-match-the-research",
+        "ranking.json",
+    ))?;
     let Value::Array(rows) = ranking else {
         return Err("TypeError: the ranking holds no list".to_owned());
     };

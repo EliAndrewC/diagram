@@ -25,7 +25,7 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     );
     assert_eq!(
         cli(&words(&["99999", "T01"]), &root).stderr,
-        "task-unstart: no single specs/99999* directory\n"
+        "task-unstart: no single feature 99999\n"
     );
     let none = cli(&words(&["9001", "T01"]), &root);
     assert_eq!((none.code, none.stderr.as_str()), (2, "task-unstart: refused - 9001-x T01 has no start mark in any tree: nothing to unstart (make open-features lists what is started)\n"));

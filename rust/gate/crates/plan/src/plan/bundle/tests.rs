@@ -189,7 +189,7 @@ fn another_feature_s_dashless_requirement_is_carried_from_it() {
     assert!(cited.contains("<!-- feature 239 -->\n**FR-007** The bench MUST refuse a guard whose decision it cannot import.\n"));
     assert!(!cited.contains("FR-007**: NOT FOUND") && !cited.contains("**FR-008** After."));
     assert!(cited
-        .contains("<!-- feature 239 -->\n- **FR-004**: NOT FOUND - specs/239-x holds no FR-004"));
+        .contains("<!-- feature 239 -->\n- **FR-004**: NOT FOUND - feature 239-x holds no FR-004"));
 }
 
 #[test]
@@ -319,11 +319,10 @@ fn a_requirement_cited_as_another_feature_s_is_bundled_from_that_feature() {
     );
     // an id not where it is named is named as not found, never dropped without a word (451 T46)
     assert!(cited.contains(
-        "<!-- feature 375 -->\n- **FR-099**: NOT FOUND - specs/375-enforced holds no FR-099"
+        "<!-- feature 375 -->\n- **FR-099**: NOT FOUND - feature 375-enforced holds no FR-099"
     ));
-    assert!(cited.contains(
-        "<!-- feature 123 -->\n- **FR-001**: NOT FOUND - feature 123 has no directory under specs/"
-    ));
+    assert!(cited
+        .contains("<!-- feature 123 -->\n- **FR-001**: NOT FOUND - no feature 123 in this tree"));
     std::fs::write(
         other.join("plan.md"),
         "# Plan\n\n**D18 - lands open.** An open box holds the landing unless the line names it.\n",
@@ -424,7 +423,7 @@ fn a_feature_with_no_request_gets_no_bundle_and_a_long_name_is_cut() {
     std::fs::create_dir_all(&dir).unwrap();
     let out = scratch("out");
     let why = build(&dir, &out, "T01", &under(&[("T01", "x")]), &[], "h").unwrap_err();
-    assert!(why.contains("specs/905-x/request.md is missing") && why.contains("verbatim"));
+    assert!(why.contains("feature 905-x's request.md is missing") && why.contains("verbatim"));
     assert_eq!(std::fs::read_dir(&out).unwrap().count(), 0);
     let (_dir, dir) = feature();
     let long = "x".repeat(200);
@@ -749,19 +748,20 @@ fn another_feature_s_decisions_are_carried_from_it_never_from_this_one() {
     let cited = read(m.parent().unwrap(), "spec-cited.md");
     assert!(!cited.contains("OURS FIVE") && !cited.contains("OURS SIX"));
     assert_eq!(cited.matches("<!-- feature 204 -->").count(), 2);
-    assert!(cited.contains("- **FR-023**: NOT FOUND - feature 449 has no directory under specs/"));
-    assert!(cited.contains("- **D1**: NOT FOUND - feature 123 has no directory under specs/"));
+    assert!(cited.contains("- **FR-023**: NOT FOUND - no feature 449 in this tree"));
+    assert!(cited.contains("- **D1**: NOT FOUND - no feature 123 in this tree"));
     assert!(cited.contains("- **FR-010**: NOT FOUND - named as claims gate's"));
     assert!(cited.contains("OURS THREE") && cited.contains("- **FR-002**: Ours."));
     // a task's decision is read from that task's section, never the plan's (461 T68)
-    let t31 = "<!-- feature 451 T31 -->\n- **D11**: NOT FOUND - specs/451-x has no T31 section";
+    let t31 = "<!-- feature 451 T31 -->\n- **D11**: NOT FOUND - feature 451-x has no T31 section";
     assert!(cited.contains(t31) && !cited.contains("OURS ELEVEN"));
     assert!(cited.contains("- **FR-020**: NOT FOUND - named as gate's"));
     assert!(
         cited.contains("- **FR-013**: Performance work goes first.")
             && !cited.contains("reviewed feature's")
     );
-    assert!(cited.contains("- **D1**: NOT FOUND - feature 777 has 2 directories under specs/"));
+    assert!(cited
+        .contains("- **D1**: NOT FOUND - feature 777 is found twice in this tree: 777-a, 777-b"));
     std::fs::create_dir_all(root.join("specs/449-a")).unwrap();
     std::fs::write(root.join("specs/449-a/spec.md"), "- **FR-001**: x\n").unwrap();
     let m = build(
@@ -777,7 +777,7 @@ fn another_feature_s_decisions_are_carried_from_it_never_from_this_one() {
     )
     .unwrap();
     let cited = read(m.parent().unwrap(), "spec-cited.md");
-    assert!(cited.contains("- **FR-023**: NOT FOUND - specs/449-a holds no FR-023 in its spec.md, plan.md or plan-done.md"));
+    assert!(cited.contains("- **FR-023**: NOT FOUND - feature 449-a holds no FR-023 in its spec.md, plan.md or plan-done.md"));
     assert!(cited.contains("<!-- feature 451's FR-013, cited bare; the blocks also name style's FR-013, so a bare FR-013 may mean either -->\n- **FR-013**: Performance"));
 }
 
@@ -917,16 +917,15 @@ fn ids_in_a_clause_naming_another_feature_are_that_feature_s() {
     let bare = cited_of("T11", "A second serialization (FR-001 of feature 134); the baseline (spec D1 of feature 134); FR-002 of 132.\n");
     assert!(bare.contains("<!-- feature 134 -->\n- **FR-001**: THEIRS."));
     assert!(bare.contains("<!-- feature 134 -->\n**D1 - their baseline.**"));
-    assert!(bare.contains(
-        "<!-- feature 132 -->\n- **FR-002**: NOT FOUND - feature 132 has no directory under specs/"
-    ));
+    assert!(bare
+        .contains("<!-- feature 132 -->\n- **FR-002**: NOT FOUND - no feature 132 in this tree"));
     assert!(
         !bare.contains("The sty.") && !bare.contains("D1 - shared.") && !bare.contains("its lane")
     );
     // a number's run cut at a clause naming another feature: the part after the cut is the clause's
     let cut = cited_of("T12", "449 T233's FR-003, and D3 in 134's sections.\n");
     assert!(cut.contains("<!-- feature 449 -->\n- **FR-003**: NOT FOUND"));
-    assert!(cut.contains("<!-- feature 134 -->\n- **D3**: NOT FOUND - specs/134-x holds no D3"));
+    assert!(cut.contains("<!-- feature 134 -->\n- **D3**: NOT FOUND - feature 134-x holds no D3"));
     assert!(!cut.contains("Something else") && !cut.contains("the well."));
     // this feature's run cut so: its own ids carried, the clause's taken from the clause's feature
     let own = cited_of("T13", "999's FR-001, FR-003, and D1 in 134's sections.\n");

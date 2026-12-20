@@ -110,7 +110,7 @@ fn in_task(dir: &Path, task: &str, rid: &str) -> String {
     let Some(section) = found else {
         return not_found(
             rid,
-            &format!("specs/{name} has no {task} section in its plan.md or plan-done.md"),
+            &format!("feature {name} has no {task} section in its plan.md or plan-done.md"),
         );
     };
     paragraphs(&section, &SECTION_DECISION)
@@ -120,31 +120,20 @@ fn in_task(dir: &Path, task: &str, rid: &str) -> String {
             || {
                 not_found(
                     rid,
-                    &format!("{task}'s section in specs/{name} holds no {rid}"),
+                    &format!("{task}'s section in feature {name} holds no {rid}"),
                 )
             },
             str::to_owned,
         )
 }
 
-// Feature `no`'s one directory beside `spec_dir`, or why there is none.
+// Feature `no`'s one directory in the tree `spec_dir` stands in, in either layout (498 T04: the one lookup), or why there is none.
 fn dir_of(spec_dir: &Path, no: &str) -> Result<PathBuf, String> {
-    let parent = spec_dir.parent().unwrap_or(Path::new("."));
-    let prefix = format!("{no}-");
-    let hits: Vec<PathBuf> = std::fs::read_dir(parent)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with(&prefix) && e.path().is_dir())
-        .map(|e| e.path())
-        .collect();
-    match hits.as_slice() {
-        [] => Err(format!("feature {no} has no directory under specs/")),
-        [hit] => Ok(hit.clone()),
-        many => Err(format!(
-            "feature {no} has {} directories under specs/",
-            many.len()
-        )),
+    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let at = l7r_records::features::lookup::At::Tree(&root);
+    match l7r_records::features::lookup::feature(at, no) {
+        Ok(f) => Ok(root.join(f.path)),
+        Err(why) => Err(why.to_string()),
     }
 }
 
@@ -168,7 +157,9 @@ fn foreign(spec_dir: &Path, others: &[(String, String)]) -> Vec<String> {
                 let name = hit.file_name().unwrap_or_default().to_string_lossy();
                 not_found(
                     rid,
-                    &format!("specs/{name} holds no {rid} in its spec.md, plan.md or plan-done.md"),
+                    &format!(
+                        "feature {name} holds no {rid} in its spec.md, plan.md or plan-done.md"
+                    ),
                 )
             }),
         };

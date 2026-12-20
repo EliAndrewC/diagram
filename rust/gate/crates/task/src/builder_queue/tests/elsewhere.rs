@@ -32,7 +32,7 @@ fn a_wait_on_another_feature_s_task_is_queued_and_one_with_no_box_refused() {
     let before = std::fs::read_to_string(&at).unwrap();
     for (wait, why) in [
         ("9002:T41", "waits=9002:T41: T41 has no box in specs/9002-y/tasks.md or tasks-done.md - file it first (make task-add F=9002), or name the task meant"),
-        ("9009:T1", "waits=9009:T1: no specs/9009-* directory"),
+        ("9009:T1", "waits=9009:T1: no feature 9009 in this tree"),
         ("9001:T77", "waits=9001:T77: T77 has no box in specs/9001-x/tasks.md or tasks-done.md - "),
         ("T40", "another feature's is <feature>:T40"),
     ] {

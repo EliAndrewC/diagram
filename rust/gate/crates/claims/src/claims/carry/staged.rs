@@ -21,14 +21,14 @@ pub(super) fn carried(d: &Path) -> (String, String) {
     (tasks, read(super::RECORD).unwrap_or_default())
 }
 
-// The text of each `specs/*/gm-review.jsonl` on `staging` in the repository `root` stands in.
+// The text of each feature's `gm-review.jsonl` on `staging`, in either layout (498 T04), in the repository `root` stands in.
 pub(super) fn gm_reviews(root: &Path) -> Vec<String> {
     git(
         root,
         &["ls-tree", "-r", "--name-only", STAGING, "--", "specs"],
     )
     .lines()
-    .filter(|f| f.ends_with("/gm-review.jsonl") && f.matches('/').count() == 2)
+    .filter(|f| l7r_records::features::lookup::read(f).is_some_and(|r| r.file == "gm-review.jsonl"))
     .map(|f| git(root, &["show", &format!("{STAGING}:{f}")]))
     .collect()
 }

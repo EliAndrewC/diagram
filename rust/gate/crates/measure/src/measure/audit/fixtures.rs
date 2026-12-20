@@ -67,9 +67,10 @@ fn feature_like(name: &str) -> bool {
 // `<feature> T<n>: ...`.
 fn named(guard: &str, detail: &str) -> Option<String> {
     let name = match guard {
-        "plan-gate" => detail
-            .strip_prefix("specs/")
-            .filter(|rest| !rest.contains(' '))
+        // its directory's path, in either layout (498 T04)
+        "plan-gate" => l7r_records::features::lookup::read(detail)
+            .filter(|r| r.file.is_empty() && !detail.contains(' '))
+            .map(|r| r.unit.name())
             .or_else(|| detail.split_once(": ").map(|(head, _)| head))?,
         "task-add" => detail.split_once(' ').map(|(head, _)| head)?,
         _ => return None,
@@ -162,7 +163,8 @@ impl LeftOut {
         let Some(slug) = named(guard, detail) else {
             return false;
         };
-        if !specs.is_dir() || specs.join(&slug).is_dir() {
+        let root = specs.parent().unwrap_or(specs);
+        if !specs.is_dir() || l7r_records::features::lookup::dir_named(root, &slug).is_some() {
             return false;
         }
         tally(

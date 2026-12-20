@@ -14,7 +14,9 @@ use super::super::sections::re;
 
 // A cited request: `483 request.md`, `483's request.md`, `483 request` or `specs/483-process-ident-format/request.md`.
 static CITED: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?:\b(\d{3})(?:'s)? request(?:\.md)?\b|\bspecs/(\d{3})-[\w.-]*/request)")
+    re(
+        r"(?:\b(\d{3})(?:'s)? request(?:\.md)?\b|\bspecs/(?:(?:open|closed)/features/)?(\d{3})-[\w.-]*/request)",
+    )
 });
 
 // Each other feature `texts` cite, in order of first citing: (its number, Some((its `request-<n>.md` file name, the file's text)),
@@ -43,17 +45,17 @@ pub(super) fn other_requests(
             }
         }
     }
-    let specs = spec_dir.parent().unwrap_or(Path::new("."));
+    let root = l7r_records::features::lookup::place_of(spec_dir).0;
     numbers
         .into_iter()
         .map(|n| {
-            let dir = dir_of(specs, &n);
+            let dir = dir_of(&root, &n);
             let file = dir.filter(|d| d.join("request.md").is_file()).map(|d| {
-                let name = d.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                let home = l7r_records::features::lookup::place_of(&d).1;
                 let whole = l7r_records::features::archive::request::full_with(&d, super::read);
                 (
                     format!("request-{n}.md"),
-                    format!("# Feature {n}'s request (specs/{name}/request.md), cited by the blocks or a reviewed task's line: the GM's words verbatim, the whole request\n\n{whole}"),
+                    format!("# Feature {n}'s request ({home}/request.md), cited by the blocks or a reviewed task's line: the GM's words verbatim, the whole request\n\n{whole}"),
                 )
             });
             (n, file)
@@ -61,20 +63,16 @@ pub(super) fn other_requests(
         .collect()
 }
 
-// The directory `specs/<n>-*` beside this feature's, the first by name where two share a number.
-fn dir_of(specs: &Path, n: &str) -> Option<std::path::PathBuf> {
-    let mut dirs: Vec<std::path::PathBuf> = std::fs::read_dir(specs)
+// Feature `n`'s directory in the tree at `root`, in either layout (498 T04), the first by name where two share a number.
+fn dir_of(root: &Path, n: &str) -> Option<std::path::PathBuf> {
+    l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            p.file_name()
-                .is_some_and(|f| f.to_string_lossy().starts_with(&format!("{n}-")))
+        .find(|d| {
+            l7r_records::features::lookup::same_number(
+                &d.file_name().unwrap_or_default().to_string_lossy(),
+                n,
+            )
         })
-        .collect();
-    dirs.sort();
-    dirs.into_iter().next()
 }
 
 #[cfg(test)]

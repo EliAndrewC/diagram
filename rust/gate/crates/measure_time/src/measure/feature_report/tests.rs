@@ -257,7 +257,7 @@ fn a_feature_with_nothing_logged_still_reports() {
     assert!(text.contains("## Each task's phases (plan D32)"));
     assert!(!text.contains("| T03 | 12:"));
     assert!(
-        matches!(report(&ask(&d, "903", &e)), Err(Stop::Exit(m)) if m == "feature-report: no specs/903-* directory")
+        matches!(report(&ask(&d, "903", &e)), Err(Stop::Exit(m)) if m == "feature-report: no feature 903")
     );
     assert!(matches!(report(&ask(&d, "x", &e)), Err(Stop::Raised(_))));
     // the passes raise where the pass log is not UTF-8, as `ledger-passes` exited 1 under the Python's `check=True`
@@ -279,7 +279,7 @@ fn the_command_line_prints_writes_and_refuses() {
     let missing = cli(&args(&["--root", &root, "903"]), &e);
     assert_eq!(
         (missing.code, missing.stderr.as_str()),
-        (1, "feature-report: no specs/903-* directory\n")
+        (1, "feature-report: no feature 903\n")
     );
     assert!(cli(&args(&["--root", &root, "x"]), &e)
         .stderr
@@ -327,7 +327,12 @@ fn the_command_line_prints_writes_and_refuses() {
     std::fs::write(d.join("specs/904-file.md"), "").unwrap();
     let failed = cli(&args(&["--root", &root, "904", "--write"]), &e);
     assert_eq!(failed.code, 1);
-    assert!(failed.stdout.starts_with("# Feature report - 904-file.md"));
+    // a file of that number is no feature directory (498 T04: the one lookup lists directories alone)
+    assert!(
+        failed.stderr.contains("feature-report: no feature 904"),
+        "{}",
+        failed.stderr
+    );
 }
 
 // [`tree`] with T01's plan reviewed twice on one MANIFEST, at 08:20:05 and 08:27:00, a build's `Phase` line and a refused landing.

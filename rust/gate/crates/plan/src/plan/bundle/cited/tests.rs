@@ -103,8 +103,8 @@ fn a_decision_named_with_another_feature_s_task_is_that_task_s() {
         "<!-- feature 451 T274 -->\n  - **D5. Started through setsid.**",
         "<!-- feature 451 T274 -->\n  - **D13. The knobs.**",
         "### D7 - OURS SEVEN\n\nThe repair.",
-        "- **D2**: NOT FOUND - specs/451-y has no T999 section in its plan.md or plan-done.md",
-        "- **D4**: NOT FOUND - T274's section in specs/451-y holds no D4",
+        "- **D2**: NOT FOUND - feature 451-y has no T999 section in its plan.md or plan-done.md",
+        "- **D4**: NOT FOUND - T274's section in feature 451-y holds no D4",
         "- **D9**: NOT FOUND - feature 461's spec.md, plan.md and plan-done.md hold no D9",
     ] {
         assert!(cited.contains(theirs));
@@ -122,7 +122,7 @@ fn a_decision_named_with_another_feature_s_task_is_that_task_s() {
     let body = "461 T61's D2 and 451 T274's FR-001.\n";
     let m = build(&dir, &out, "T62", &under(&[("T62", body)]), &[], "h").unwrap();
     let cited = read(m.parent().unwrap(), "spec-cited.md");
-    let ours = "- **D2**: NOT FOUND - specs/461-x has no T61 section";
+    let ours = "- **D2**: NOT FOUND - feature 461-x has no T61 section";
     assert!(cited.contains(ours) && !cited.contains("OURS"));
     assert!(cited.contains("<!-- feature 451 -->\n- **FR-001**: NOT FOUND"));
 }
@@ -159,13 +159,13 @@ fn a_task_s_numbered_decision_and_a_spec_file_s_entry_are_carried() {
         "<!-- feature 451 T16, Decision 1 -->\n1. **THEIRS ONE.**",
         "<!-- data-model.md, \"A repair entry\" -->\n## A repair entry (`repairs.jsonl`)\n\nREPAIR BODY.\n\n### Its fields\n\nFIELDS.\n",
         "<!-- data-model.md, \"the earlier one's entry\" -->\nLOG. The earlier one's entry read as closed.\n",
-        "- **T16's Decision 4**: NOT FOUND - T16's section in specs/461-x lists no decision 4",
-        "- **T17's Decision 1**: NOT FOUND - T17's section in specs/461-x lists no decision 1",
-        "- **T99's Decision 1**: NOT FOUND - specs/461-x has no T99 section",
-        "- **T1's Decision 1**: NOT FOUND - feature 999 has no directory under specs/",
-        "- **data-model.md, \"No such words\"**: NOT FOUND - specs/461-x/data-model.md holds no heading or paragraph with those words",
-        "- **data-model.md's batch entry**: NOT FOUND - specs/461-x/data-model.md holds no heading naming a batch entry",
-        "- **research.md, \"A\"**: NOT FOUND - specs/461-x has no research.md",
+        "- **T16's Decision 4**: NOT FOUND - T16's section in feature 461-x lists no decision 4",
+        "- **T17's Decision 1**: NOT FOUND - T17's section in feature 461-x lists no decision 1",
+        "- **T99's Decision 1**: NOT FOUND - feature 461-x has no T99 section",
+        "- **T1's Decision 1**: NOT FOUND - no feature 999 in this tree",
+        "- **data-model.md, \"No such words\"**: NOT FOUND - feature 461-x's data-model.md holds no heading or paragraph with those words",
+        "- **data-model.md's batch entry**: NOT FOUND - feature 461-x's data-model.md holds no heading naming a batch entry",
+        "- **research.md, \"A\"**: NOT FOUND - feature 461-x has no research.md",
     ] {
         assert!(cited.contains(want), "{want}\n---\n{cited}");
     }
@@ -205,7 +205,7 @@ fn a_task_s_run_keeps_its_clause_and_an_unnumbered_task_is_this_feature_s() {
     for want in [
         "<!-- feature 451 T274 -->\n  - **D3. THEIRS THREE.**",
         "<!-- feature 451 T274 -->\n  - **D5. THEIRS FIVE.**",
-        "<!-- feature 451 T274 -->\n- **D13**: NOT FOUND - T274's section in specs/451-y holds no D13",
+        "<!-- feature 451 T274 -->\n- **D13**: NOT FOUND - T274's section in feature 451-y holds no D13",
         "<!-- feature 461 T61 -->\n  - **D2. SECTION TWO.**",
         "- **FR-001**: Ours.",
     ] {
@@ -270,7 +270,7 @@ fn another_task_s_labeled_decision_is_that_task_s() {
         "<!-- feature 461 T259 -->\n  - **T259-D1. Paths and names.** Never prose.",
         "<!-- feature 461 T259 -->\n  - **T259-D3. New by name.**",
         "<!-- feature 451 T274 -->\n  - **T274-D2. THEIRS TWO.**",
-        "<!-- feature 461 T259 -->\n- **D9**: NOT FOUND - T259's section in specs/461-x holds no D9",
+        "<!-- feature 461 T259 -->\n- **D9**: NOT FOUND - T259's section in feature 461-x holds no D9",
     ] {
         assert!(cited.contains(want), "{want}\n---\n{cited}");
     }

@@ -137,21 +137,14 @@ fn tied(root: &Path, file: &str, by: &str, derivation: &str) -> Result<(), Fail>
     Ok(())
 }
 
-// The block of the task `by` (`<feature> <task>`) in `specs/<feature>-*/`'s tasks.md or tasks-done.md: its box line and the lines
+// The block of the task `by` (`<feature> <task>`) in its feature's tasks.md, in either layout (498 T04), or tasks-done.md: its box line and the lines
 // under it, to the next column-0 `- [` or `## `.
 fn task_block(root: &Path, by: &str) -> Option<String> {
     let (feature, task) = by.split_once(' ')?;
-    let mut dirs: Vec<_> = std::fs::read_dir(root.join("specs"))
-        .ok()?
-        .filter_map(Result::ok)
-        .filter(|e| {
-            e.file_name()
-                .to_string_lossy()
-                .starts_with(&format!("{feature}-"))
-        })
-        .map(|e| e.path())
+    let dirs: Vec<_> = l7r_records::features::feature_dirs(&root.join("specs"))
+        .into_iter()
+        .filter(|d| l7r_records::features::py_name(d).starts_with(&format!("{feature}-")))
         .collect();
-    dirs.sort();
     let text = l7r_records::features::tasks::all_text(dirs.first()?).ok()?;
     let mut out: Option<String> = None;
     for line in text.lines() {

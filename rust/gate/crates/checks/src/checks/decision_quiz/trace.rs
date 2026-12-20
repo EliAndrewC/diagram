@@ -88,19 +88,23 @@ pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
     }
     let dir = root.join(DIR).join(ident);
     own(&dir, &dir, &mut found);
-    let features: Vec<String> = std::fs::read_dir(root.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().into_owned())
+    // each feature's name and its path from the root, in either layout (498 T04)
+    let features: Vec<(String, String)> = l7r_records::features::feature_dirs(&root.join("specs"))
+        .iter()
+        .map(|d| {
+            (
+                l7r_records::features::py_name(d),
+                l7r_records::features::lookup::place_of(d).1,
+            )
+        })
         .collect();
     found
         .into_iter()
         .map(|(feature, n)| {
             let dirs: Vec<String> = features
                 .iter()
-                .filter(|d| d.starts_with(&format!("{feature}-")))
-                .map(|d| format!("specs/{d}"))
+                .filter(|(d, _)| d.starts_with(&format!("{feature}-")))
+                .map(|(_, home)| home.clone())
                 .collect();
             let pattern = format!("^- \\[[ xX]\\] T0*{n}([^0-9]|$)");
             let mut args = vec!["grep", "-l", "-E", "--untracked", "-e", &pattern, "--"];

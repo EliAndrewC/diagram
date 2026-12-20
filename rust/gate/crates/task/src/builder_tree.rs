@@ -276,15 +276,14 @@ fn build_guard(tree: &Path, secs: &str) -> bool {
 // left held (468 T172: its builder may still be working, and its hand-in needs the tree). A hold naming no feature is
 // read by nothing here and waits for its release.
 fn landed(p: &Pool, tree: &Tree) -> bool {
-    let prefix = format!("{}-", tree.feature);
-    let dirs: Vec<PathBuf> = std::fs::read_dir(p.clone.join("specs"))
-        .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
-        .unwrap_or_default();
+    // every directory of its number, in either layout (498 T04)
+    let dirs = l7r_records::features::feature_dirs(&p.clone.join("specs"));
     let text: String = dirs
         .iter()
         .filter(|d| {
-            d.file_name()
-                .is_some_and(|n| n.to_string_lossy().starts_with(&prefix))
+            d.file_name().is_some_and(|n| {
+                l7r_records::features::lookup::same_number(&n.to_string_lossy(), &tree.feature)
+            })
         })
         .flat_map(|d| {
             [

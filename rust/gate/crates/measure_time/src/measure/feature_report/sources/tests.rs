@@ -148,3 +148,27 @@ fn the_spec_tasks_and_starts_are_read() {
     let bare = crate::checks::scratch("measure-sources-bare");
     assert_eq!(task_starts(&bare, "901-s").unwrap(), Vec::new());
 }
+
+// A feature moved to the new layout keeps the BLOCKED reviews it was given at its old path, and adds those given at its new one
+// (498 T04).
+#[test]
+fn a_moved_features_blocked_reviews_are_read_at_both_paths() {
+    let d = tree("measure-sources-moved");
+    let when = "2026-11-02T08:00:00Z";
+    std::fs::create_dir_all(d.join("specs/closed/features")).unwrap();
+    git(
+        &d,
+        when,
+        &["mv", "specs/901-s", "specs/closed/features/901-s"],
+    );
+    put(
+        &d,
+        "specs/closed/features/901-s/plan-review.json",
+        "{\"verdict\": \"BLOCKED\"}",
+    );
+    git(&d, when, &["add", "-A"]);
+    git(&d, when, &["commit", "-q", "-m", "901 T02: moved"]);
+    let shas = git(&d, when, &["log", "--format=%H"]);
+    let set: HashSet<&str> = shas.split_whitespace().collect();
+    assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 2);
+}

@@ -22,12 +22,13 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool;
 use l7r_base::layout::WORKTREES;
 use l7r_gate_core::Reply;
+use l7r_records::features::lookup;
 
 use super::{refused, Env, Pool};
 use crate::{git_out, reply};
 
-// The feature whose migration this is: its record and its task boxes, read on `origin/main`.
-pub(crate) const FEATURE_DIR: &str = "specs/463-develop-branch-layout";
+// The feature whose migration this is: its record and its task boxes, read on `origin/main` wherever it stands there (498 T04).
+const FEATURE: &str = "463-develop-branch-layout";
 // The trees step 7 makes, by role (the task line of 463 T116, step 7's unit V1 job (1)).
 pub(crate) const ROLES: &[&str] = &[
     "coordinator",
@@ -133,6 +134,19 @@ impl World {
         git_in(&self.checkout, args)
     }
 
+    // The feature's directory at `origin/main`, from the root; today's path where the lookup finds it nowhere there.
+    fn feature_dir(&self) -> String {
+        let at = lookup::At::Rev(&self.checkout, MAIN);
+        lookup::feature(at, FEATURE).map_or_else(
+            |_| {
+                lookup::old_path(FEATURE, "")
+                    .trim_end_matches('/')
+                    .to_owned()
+            },
+            |f| f.path,
+        )
+    }
+
     // A file's text at `origin/main` of the checkout; None where it is not there.
     fn on_main(&self, path: &str) -> Option<String> {
         self.git(&["show", &format!("{MAIN}:{path}")])
@@ -217,8 +231,9 @@ fn trees_grounds(w: &World) -> Vec<Ground> {
         )
     });
     let tick = format!("- [x] {H3} ");
+    let home = w.feature_dir();
     let ticked = ["tasks-done.md", "tasks.md"].iter().any(|f| {
-        w.on_main(&format!("{FEATURE_DIR}/{f}"))
+        w.on_main(&format!("{home}/{f}"))
             .is_some_and(|t| t.lines().any(|l| l.starts_with(&tick)))
     });
     out.push(if ticked {
@@ -230,7 +245,7 @@ fn trees_grounds(w: &World) -> Vec<Ground> {
         )
     });
     let record = w
-        .on_main(&format!("{FEATURE_DIR}/migration.md"))
+        .on_main(&format!("{home}/migration.md"))
         .unwrap_or_default();
     let missing: Vec<&str> = ROLES
         .iter()
@@ -242,7 +257,7 @@ fn trees_grounds(w: &World) -> Vec<Ground> {
     } else {
         Ground::not(
             format!("the migration record on {MAIN} states no expected cold builds and disk (D4) for {} of the {} trees", missing.len(), ROLES.len()),
-            format!("add to {FEATURE_DIR}/migration.md, on main, a line a tree naming `.worktrees/<role>` with the word `cold`, its expected cold builds' minutes (`<n> min`) and its cache's disk (`<n> GB`, or another size unit) - missing: {}", missing.join(", ")),
+            format!("add to {home}/migration.md, on main, a line a tree naming `.worktrees/<role>` with the word `cold`, its expected cold builds' minutes (`<n> min`) and its cache's disk (`<n> GB`, or another size unit) - missing: {}", missing.join(", ")),
         )
     });
     let trees = w.worktrees();

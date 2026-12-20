@@ -16,6 +16,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::escape::enough;
 use l7r_gate_reviews::reviews::tier_review;
+use l7r_records::features::lookup;
 
 use crate::tick::text::re;
 use crate::tick::Env;
@@ -47,7 +48,14 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
     }
     let grep = ["grep", "-n", "-w", "-F", "-e", finding];
     // the open tasks and their rolled-over parts (477 T330)
-    let spec = ["--", "specs/*/tasks.md", "specs/*/tasks/*.md"];
+    // ...in either layout (498 T04)
+    let specs = [
+        lookup::pathspecs("tasks.md"),
+        lookup::pathspecs("tasks/*.md"),
+    ]
+    .concat();
+    let mut spec = vec!["--"];
+    spec.extend(specs.iter().map(String::as_str));
     let here = crate::git(root, &[&grep[..], &["--untracked"], &spec[..]].concat()).1;
     let staged = crate::git(root, &[&grep[..], &["staging"], &spec[..]].concat()).1;
     let out = format!(
@@ -67,7 +75,7 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
             .as_str()
             .to_owned();
         let open = has_word(text, batch) && !text.contains("Withdrawn");
-        let dir = path.strip_prefix("specs/")?.split('/').next()?;
+        let dir = lookup::read(path)?.unit.name();
         let number = dir.split('-').next()?;
         open.then(|| format!("{number} {id}"))
     })

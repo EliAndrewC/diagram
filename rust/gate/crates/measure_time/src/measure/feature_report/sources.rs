@@ -223,16 +223,30 @@ pub fn spec_rounds(text: &str) -> Tally<String> {
 // A git run the Python could not read.
 #[expect(clippy::implicit_hasher, reason = "the report's own set of shas")]
 pub fn plan_blocks(root: &Path, name: &str, shas: &HashSet<&str>) -> Result<usize, Raised> {
-    let file = format!("specs/{name}/plan-review.json");
+    // wherever it stood, in either layout (498 T04)
+    let files: Vec<String> = super::super::events::homes(root, name)
+        .iter()
+        .map(|h| format!("{h}/plan-review.json"))
+        .collect();
+    let mut args = vec!["log", "--format=%H", "--"];
+    args.extend(files.iter().map(String::as_str));
     let mut n = 0;
-    for sha in git(root, &["log", "--format=%H", "--", &file])?.split_whitespace() {
-        if shas.contains(sha)
-            && git(root, &["show", &format!("{sha}:{file}")])?.contains("\"verdict\": \"BLOCKED\"")
-        {
+    for sha in git(root, &args)?.split_whitespace() {
+        if shas.contains(sha) && blocked_at(root, sha, &files)? {
             n += 1;
         }
     }
     Ok(n)
+}
+
+// Whether the plan review record at `sha`, at whichever of `files` it stood, holds a BLOCKED verdict.
+fn blocked_at(root: &Path, sha: &str, files: &[String]) -> Result<bool, Raised> {
+    for file in files {
+        if git(root, &["show", &format!("{sha}:{file}")])?.contains("\"verdict\": \"BLOCKED\"") {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 // (ticked, boxes) of `tasks.md` and the ticked tasks archived in `tasks-done.md` (feature 449 T142), or in its parts where the
@@ -303,19 +317,19 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
 //
 // A git run the Python could not read.
 pub fn task_ticks(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised> {
+    // wherever it stood, in either layout (498 T04); a split feature's tick folds the task into a new part in the same write (451 T537)
+    let mut paths = vec!["--".to_owned()];
+    for home in super::super::events::homes(root, name) {
+        paths.extend(
+            ["tasks.md", "tasks-done.md", "archive/tasks-done"].map(|f| format!("{home}/{f}")),
+        );
+    }
     let text = git(
         root,
-        &[
-            "log",
-            "--reverse",
-            "--format=@@%ct",
-            "-p",
-            "--",
-            &format!("specs/{name}/tasks.md"),
-            &format!("specs/{name}/tasks-done.md"),
-            // a split feature's tick folds the task into a new part in the same write (451 T537)
-            &format!("specs/{name}/archive/tasks-done"),
-        ],
+        &["log", "--reverse", "--format=@@%ct", "-p"]
+            .into_iter()
+            .chain(paths.iter().map(String::as_str))
+            .collect::<Vec<_>>(),
     )?;
     let mut out: Vec<(String, f64)> = Vec::new();
     let mut when = 0.0;

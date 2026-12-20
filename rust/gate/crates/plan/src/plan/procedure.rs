@@ -126,7 +126,7 @@ pub fn gate_in(spec_dir: &Path, root: &Path, escaped: Option<&str>, task: &str) 
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     super::guard_log("escaped", &format!("{name}: {why}"), "plan-review-ok");
     let held = serde_json::json!([super::held_row(
-        &format!("specs/{name}"),
+        &l7r_records::features::lookup::place_of(spec_dir).1,
         "procedure-close-owed",
         &[]
     )]);

@@ -181,7 +181,7 @@ fn each_refusal_and_raise() {
         none.code == 2
             && none
                 .stderr
-                .contains("no single specs/99999* directory with a tasks.md under")
+                .contains("no single feature 99999 with a tasks.md under")
     );
     // 468 T153: a `why` `main` repair's builder, briefed F=main, is told the feature to file under
     let main = cli(&words(&["main"]), &root, "t");

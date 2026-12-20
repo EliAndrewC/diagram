@@ -18,7 +18,8 @@ use serde_json::{json, Map, Value};
 use super::super::events::{re, read_text, Raised};
 use super::{command, record, Ran};
 
-const RECORD_239: &str = "specs/239-measurable-guards-and-derived-figures/measurements.json";
+// feature 239's record, found wherever it stands (498 T04)
+const F239: &str = "239-measurable-guards-and-derived-figures";
 
 static INSERTIONS: LazyLock<Regex> = LazyLock::new(|| re(r"(\d+) insertion"));
 static DELETIONS: LazyLock<Regex> = LazyLock::new(|| re(r"(\d+) deletion"));
@@ -68,7 +69,7 @@ pub(super) fn change_size(args: &[String], root: &Path, out: &mut String) -> Ran
             command("239", "change-size", &format!(" {a} {b} --record")),
         );
         record(
-            &root.join(RECORD_239),
+            &super::feature_file(root, F239, "measurements.json"),
             vec![
                 (
                     "amendment-guard-lines-added",

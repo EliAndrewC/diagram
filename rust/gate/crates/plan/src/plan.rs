@@ -218,7 +218,7 @@ pub fn tick_gate_in(
         return (false, "tick: PLAN_REVIEW_OK needs a REASON, not just a value - two words and eight characters.".to_owned());
     }
     guard_log("escaped", &format!("{name}: {why}"), "plan-review-ok");
-    let held = json!([held_row(&format!("specs/{name}"), rule, &blocks)]);
+    let held = json!([held_row(&task::home_of(spec_dir), rule, &blocks)]);
     bypass_record(root, &format!("tick {name}"), why, Some(held), Some(task));
     (
         true,
@@ -249,12 +249,8 @@ fn hint_of(out: &str) -> String {
 
 // Where a verb's spec directory is, or the refusal saying it is not exactly one.
 fn dir_of(feature: &str, root: &Path, prefix: &str) -> Result<PathBuf, crate::Reply> {
-    resolve(feature, root).ok_or_else(|| {
-        fail(
-            format!("{prefix}: no single specs/{feature}* directory\n"),
-            2,
-        )
-    })
+    resolve(feature, root)
+        .ok_or_else(|| fail(format!("{prefix}: no single feature {feature}\n"), 2))
 }
 
 fn parse_file(path: &str) -> Result<Value, Stop> {
@@ -296,7 +292,7 @@ fn decide(
         if verb == "decide" && !tier.at_builder() {
             return said(format!("decide: review-tier is {} - {named} owes no plan section and no make decide; commit with a Decisions: list (each choice the task line did not dictate, with its why), which the {} tier's review reads\n", tier.word(), tier.word()));
         }
-        return fail(format!("{verb}: no plan section names {named} in specs/{}* - put the task's decisions under a heading that names it\n", words[1]), 2);
+        return fail(format!("{verb}: no plan section names {named} in feature {} - put the task's decisions under a heading that names it\n", words[1]), 2);
     };
     if let Some(why) = bundle_refusal(&members, &section, &sections, &words[1]) {
         return fail(format!("{verb}: refused - {why}\n"), 2);
@@ -737,7 +733,7 @@ fn answer(
             else {
                 return fail(
                     format!(
-                        "request-split: no single specs/{}* directory with a request.md\n",
+                        "request-split: no single feature {} with a request.md\n",
                         words[1]
                     ),
                     2,
@@ -750,7 +746,7 @@ fn answer(
             let Some(dir) = resolve(&words[1], root).filter(|d| d.join("plan.md").is_file()) else {
                 return fail(
                     format!(
-                        "plan-split: no single specs/{}* directory with a plan.md\n",
+                        "plan-split: no single feature {} with a plan.md\n",
                         words[1]
                     ),
                     2,
@@ -761,10 +757,7 @@ fn answer(
         ("slim" | "archive" | "delta" | "split", 2) => {
             let Some(dir) = resolve(&words[1], root).filter(|d| d.join("plan.md").is_file()) else {
                 return fail(
-                    format!(
-                        "{verb}: no single specs/{}* directory with a plan.md\n",
-                        words[1]
-                    ),
+                    format!("{verb}: no single feature {} with a plan.md\n", words[1]),
                     2,
                 );
             };

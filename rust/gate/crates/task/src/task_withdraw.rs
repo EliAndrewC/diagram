@@ -239,7 +239,7 @@ fn withdraw(
         return Ok(Err(reply(
             String::new(),
             format!(
-                "task-withdraw: no single specs/{feature}* directory with a tasks.md under {}\n",
+                "task-withdraw: no single feature {feature} with a tasks.md under {}\n",
                 root.display()
             ),
             2,

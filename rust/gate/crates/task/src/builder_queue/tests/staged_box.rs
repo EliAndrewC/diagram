@@ -91,7 +91,7 @@ fn at_staged_a_feature_directory_staging_alone_holds_is_queued_and_listed() {
     assert!(!root.join("specs/9002-y").exists());
     // not staged: the clone's specs/ alone, as before
     let said = ask("queue-add", &["T01", "9002", "fix"], &root);
-    assert!(said.stderr.contains("no specs/9002-* directory in "));
+    assert!(said.stderr.contains("no feature 9002 in this tree ("));
     put(
         &root,
         "docs/settings/switches.json",
@@ -107,5 +107,9 @@ fn at_staged_a_feature_directory_staging_alone_holds_is_queued_and_listed() {
     assert!(!listed.stderr.contains("directory"), "{}", listed.stderr);
     // a key neither holds is refused still
     let said = ask("queue-add", &["T01", "9003", "fix"], &root);
-    assert!(said.stderr.contains("no specs/9003-* directory in "));
+    let (err, want) = (
+        &said.stderr,
+        "no feature 9003 in this tree; no feature 9003 at refs/heads/staging (",
+    );
+    assert!(err.contains(want), "{err}");
 }

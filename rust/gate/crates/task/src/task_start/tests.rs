@@ -21,7 +21,7 @@ fn a_task_started_is_marked_named_and_logged() {
     );
     assert_eq!(
         cli_with(&words(&["99999", "T01"]), &root, &env).stderr,
-        "task-start: no single specs/99999* directory\n"
+        "task-start: no single feature 99999\n"
     );
     let said = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);

@@ -384,12 +384,10 @@ fn feature_dir(word: &str, root: &Path) -> Result<PathBuf, String> {
     } else {
         format!("{n:03}-")
     };
-    let found = std::fs::read_dir(root.join("specs"))
+    // in either layout (498 T04)
+    let found = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .flatten()
-        .flatten()
-        .find(|e| e.file_name().to_string_lossy().starts_with(&prefix))
-        .map(|e| e.path());
+        .find(|d| l7r_records::features::py_name(d).starts_with(&prefix));
     Ok(found.unwrap_or(d))
 }
 

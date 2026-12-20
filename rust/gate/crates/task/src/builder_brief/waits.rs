@@ -30,10 +30,11 @@ pub(super) fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: b
     let here = feature_dir(clone, key)
         .and_then(|d| tasks::all_text(&d).ok())
         .and_then(|all| task_line(&all, task));
+    let home = super::home_in(clone, name);
     if staged && here.is_some() {
-        return format!("builder-brief: refused - {task} is in the clone's specs/{name}/tasks.md but not on {STAGING}: at hand-in-base staged a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
+        return format!("builder-brief: refused - {task} is in the clone's {home}/tasks.md but not on {STAGING}: at hand-in-base staged a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
     }
-    format!("builder-brief: refused - specs/{name}/tasks.md has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
+    format!("builder-brief: refused - {home}/tasks.md has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
 }
 
 // The block's line for the tasks of `lines` (the brief's feature `key`, directory `name`) whose line `staging` holds and `develop`
@@ -53,8 +54,10 @@ pub(super) fn unpromoted(
     if ids.is_empty() {
         return String::new();
     }
+    let home =
+        crate::feature_path_at(clone, STAGING, name).unwrap_or_else(|| super::home_in(clone, name));
     format!(
-        "{}'s line is filed on staging, not yet in your tree: `git show {STAGING}:specs/{name}/tasks.md`.\n",
+        "{}'s line is filed on staging, not yet in your tree: `git show {STAGING}:{home}/tasks.md`.\n",
         ids.join(",")
     )
 }

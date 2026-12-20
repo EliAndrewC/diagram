@@ -41,8 +41,10 @@ fn exempt_path(path: &str) -> bool {
         r"(^|/)(CLAUDE\.md|l7r-style\.md|house-style-hooks\.sh|test-house-style-hooks\.sh|house_style_cases\.rs|house_style_delta\.rs|house_style_delta/tests\.rs|test_guard_firing_log\.py|hm_house\.py|house_style_hooks\.rs|house_style_words\.tsv|l7r\.md|gm-request\.md|mimetypes\.tsv)$",
     );
     // a split request's parts too (477 T294)
-    let verbatim = pattern(r"specs/[^/]+/request(?:/[^/]+)?\.md$");
-    let dump = pattern(r"(^|/)specs/[^/]+/measure/[^/]+_(?:cells_by_address|rows_raw)\.txt$");
+    let verbatim = pattern(r"specs/(?:(?:open|closed)/features/)?[^/]+/request(?:/[^/]+)?\.md$");
+    let dump = pattern(
+        r"(^|/)specs/(?:(?:open|closed)/features/)?[^/]+/measure/[^/]+_(?:cells_by_address|rows_raw)\.txt$",
+    );
     let slashed = format!("/{path}");
     [names, verbatim, dump]
         .iter()

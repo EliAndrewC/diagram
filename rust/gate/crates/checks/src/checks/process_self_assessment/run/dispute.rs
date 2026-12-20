@@ -342,14 +342,8 @@ fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result
 
 // The ruling on `trigger` recorded in any feature's `arbiter.jsonl`, where the arbiter's readers find it.
 fn ruling(root: &Path, trigger: &str) -> Option<Value> {
-    let mut dirs: Vec<_> = std::fs::read_dir(root.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.is_dir())
-        .collect();
-    dirs.sort();
+    // every feature, in either layout (498 T04)
+    let dirs = l7r_records::features::feature_dirs(&root.join("specs"));
     dirs.iter()
         .filter_map(|d| l7r_records::checks::arbiter::rulings_at(root, d).remove(trigger))
         .find(|row| row.get("ruling").and_then(Value::as_str).is_some())

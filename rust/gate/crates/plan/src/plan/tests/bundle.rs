@@ -54,7 +54,7 @@ fn an_empty_task_word_names_itself_in_the_no_section_refusal() {
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     let named = refused
         .stderr
-        .contains("no plan section names  in specs/375*");
+        .contains("no plan section names  in feature 375");
     assert!(named, "{}", refused.stderr);
 }
 

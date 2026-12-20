@@ -356,3 +356,21 @@ fn a_new_layout_tree_reads_the_checkout_s_log() {
     assert!(event_logs(&tree.join("missing"), "012-a").is_empty());
     assert_eq!(turn_lines(&tree, &["s".to_owned()], ("", "")).len(), 1);
 }
+
+// A feature moved to the new layout is found there, and its history read at both of its paths (498 T04).
+#[test]
+fn a_moved_feature_is_found_and_its_paths_named() {
+    let d = repo("measure-events-moved");
+    assert_eq!(homes(&d, "014-m"), ["specs/014-m"]);
+    std::fs::create_dir_all(d.join("specs/open/features/014-m")).unwrap();
+    assert_eq!(
+        spec_dir(&d, "14").unwrap(),
+        Some(d.join("specs/open/features/014-m"))
+    );
+    assert_eq!(
+        homes(&d, "014-m"),
+        ["specs/014-m", "specs/open/features/014-m"]
+    );
+    std::fs::create_dir_all(d.join("specs/014-m")).unwrap();
+    assert_eq!(homes(&d, "014-m"), ["specs/014-m"]);
+}

@@ -463,7 +463,7 @@ fn cli_into(
         return reply(
             String::new(),
             format!(
-                "task-add: no single specs/{}* directory with a tasks.md under {}\n",
+                "task-add: no single feature {} with a tasks.md under {}\n",
                 args[0],
                 root.display()
             ),

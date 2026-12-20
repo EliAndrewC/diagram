@@ -612,7 +612,7 @@ fn the_process_s_report_is_the_feature_report_written_into_the_tree() {
     assert_eq!(wrote, Ok(()));
     assert!(tree.join("specs/9001-x/report.md").is_file());
     let none = super::super::already_built::report(&tree, "9404").unwrap_err();
-    has(&none, "no specs/9404-* directory");
+    has(&none, "no feature 9404");
 }
 
 mod moot;

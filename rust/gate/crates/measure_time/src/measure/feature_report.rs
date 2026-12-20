@@ -109,7 +109,7 @@ pub fn report(ask: &Ask) -> Result<(String, PathBuf), Stop> {
     let root = ask.root;
     let Some(d) = spec_dir(root, ask.feature)? else {
         return Err(Stop::Exit(format!(
-            "feature-report: no specs/{}-* directory",
+            "feature-report: no feature {}",
             ask.feature
         )));
     };

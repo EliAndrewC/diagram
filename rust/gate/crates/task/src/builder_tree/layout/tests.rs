@@ -386,3 +386,28 @@ fn from_a_session_clone_places_2_and_3_list_the_checkout_s_registry_and_caches_b
     );
     has(&r.stdout, &[&trees, &caches]);
 }
+
+// The feature's record and ticks are read where it stands on `origin/main`, the new layout too (498 T04).
+#[test]
+fn the_feature_moved_to_the_new_layout_is_read_there() {
+    let (dir, root) = world("layout-check-moved");
+    let home = "specs/closed/features/463-develop-branch-layout";
+    put(
+        &root,
+        &format!("{home}/tasks-done.md"),
+        "- [x] T013 (waits: T002 lands) Step 2, unit H3\n",
+    );
+    let lines = ROLES.iter().fold(String::new(), |mut out, r| {
+        let _ = writeln!(out, "- `.worktrees/{r}`: cold builds 1.1 min, cache 16 GB");
+        out
+    });
+    commit(&root, &format!("{home}/migration.md"), &lines);
+    git(&root, &["push", "-q", "origin", "main"]);
+    let r = check(&root, &dir, "trees");
+    assert!(!r.stdout.contains("NOT  463 T013"), "{}", r.stdout);
+    assert!(
+        !r.stdout.contains("NOT  the migration record"),
+        "{}",
+        r.stdout
+    );
+}

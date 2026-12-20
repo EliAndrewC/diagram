@@ -156,13 +156,13 @@ fn a_queue_that_is_missing_or_malformed_is_an_error_naming_the_line() {
         // no queue in the clone, none in the feature named, no such feature
         let none = ask(verb, &[], &root);
         assert_eq!(none.code, 2);
-        assert!(none.stderr.contains("no specs/*/queue.txt in"));
+        assert!(none.stderr.contains("no feature holds a queue.txt in"));
         assert!(none.stderr.contains("make queue-add T=<task(s)> KIND="));
         let missing = ask(verb, &["9001"], &root);
         assert_eq!(missing.code, 2);
         assert!(missing.stderr.contains("specs/9001-x/queue.txt: "));
         let nowhere = ask(verb, &["77"], &root);
-        assert!(nowhere.stderr.contains("no specs/77-* directory"));
+        assert!(nowhere.stderr.contains("no feature 77 in this tree"));
     }
     put(
         &root,
@@ -279,7 +279,7 @@ fn an_entry_is_appended_as_one_line_or_refused() {
             vec!["T01", "9001", "fix", "", "", "", "", "T01,T27"],
             "waits=T27: T27 has no box in specs/9001-x/tasks.md or tasks-done.md - a waits= task is its own feature's: file it first (make task-add F=9001)",
         ),
-        (vec!["T01", "77", "fix"], "no specs/77-* directory"),
+        (vec!["T01", "77", "fix"], "no feature 77 in this tree"),
         (vec!["T01", "", "fix"], "F=<feature> (or SPECIFY_FEATURE)"),
     ];
     for (args, why) in bad {

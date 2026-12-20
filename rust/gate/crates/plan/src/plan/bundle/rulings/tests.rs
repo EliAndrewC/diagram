@@ -73,7 +73,7 @@ fn each_cited_ruling_rides_whole_from_the_feature_s_log_or_another_s_or_is_named
             && !text.contains("- **fix**")
     );
     assert!(text.contains("## ask:405-cut\n\nRecorded in `specs/405-y/arbiter.jsonl`:\n\n- **ruling**: continue\n- **why**: Another feature's.\n\n"));
-    assert!(text.contains("## ask:999-gone\n\n(no record - no `arbiter.jsonl` under `specs/` holds a ruling whose trigger is `ask:999-gone`)"));
+    assert!(text.contains("## ask:999-gone\n\n(no record - no feature's `arbiter.jsonl` holds a ruling whose trigger is `ask:999-gone`)"));
     let none = rulings(&own, &["no ruling named"]);
     assert!(none.ends_with("(none - the blocks cite no `ask:` ruling)\n"));
 }

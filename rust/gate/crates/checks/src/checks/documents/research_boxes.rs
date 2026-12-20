@@ -107,10 +107,10 @@ fn the_task_crate_declares_no_read_of_specs() {
 #[test]
 fn every_ticked_physical_task_has_its_research_boxes_ticked() {
     let specs = root().join("specs");
-    let mut files: Vec<PathBuf> = std::fs::read_dir(&specs)
-        .unwrap()
-        .flatten()
-        .map(|e| e.path().join("tasks.md"))
+    // every feature, in either layout (498 T04)
+    let mut files: Vec<PathBuf> = l7r_records::features::feature_dirs(&specs)
+        .into_iter()
+        .map(|d| d.join("tasks.md"))
         .filter(|p| p.is_file())
         .collect();
     files.sort();
@@ -130,7 +130,10 @@ fn every_ticked_physical_task_has_its_research_boxes_ticked() {
         bad.extend(violations(
             &l7r_records::features::tasks::all_text(f.parent().unwrap()).unwrap(),
             n,
-            &format!("specs/{dir}/tasks.md "),
+            &format!(
+                "{}/tasks.md ",
+                l7r_records::features::lookup::place_of(f.parent().unwrap()).1
+            ),
         ));
     }
     // a ticked physical task owes its research boxes (`docs/process/feature-work/part-1.md`): each named in the failure

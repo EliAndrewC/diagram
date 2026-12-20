@@ -758,7 +758,7 @@ fn run(
     let top = strip(&top);
     let root = PathBuf::from(if top.is_empty() { root_arg } else { top });
     let Some(d) = spec_dir(&root, feature)? else {
-        return Ok(Err(format!("where-time: no specs/{feature}-* directory")));
+        return Ok(Err(format!("where-time: no feature {feature}")));
     };
     let name = d
         .file_name()
@@ -769,23 +769,21 @@ fn run(
         let feature_no = name.split('-').next().unwrap_or_default();
         // ...EACH TASK'S TICK WINDOW (feature 385 T115, D132): what the GM's speed question was answered with by hand
         // ...a tick the tick archived in the same write is in tasks-done.md's history (feature 449 T142)
-        let rel = format!("specs/{name}/tasks.md");
-        let done = format!("specs/{name}/tasks-done.md");
-        // ...or in a new part of a split feature's archive, folded in the same write (451 T537)
-        let parts = format!("specs/{name}/archive/tasks-done");
-        let log_p = git(
-            &root,
-            &[
-                "log",
-                "--reverse",
-                "--format=@@%cI",
-                "-p",
-                "--",
-                &rel,
-                &done,
-                &parts,
-            ],
-        )?;
+        // ...or in a new part of a split feature's archive, folded in the same write (451 T537); wherever it stood (498 T04)
+        let mut args = vec![
+            "log".to_owned(),
+            "--reverse".to_owned(),
+            "--format=@@%cI".to_owned(),
+            "-p".to_owned(),
+            "--".to_owned(),
+        ];
+        for home in super::events::homes(&root, &name) {
+            args.extend(
+                ["tasks.md", "tasks-done.md", "archive/tasks-done"].map(|f| format!("{home}/{f}")),
+            );
+        }
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
+        let log_p = git(&root, &args)?;
         let t0 = if since.is_empty() {
             let mut first: Option<f64> = None;
             for e in &events {

@@ -414,7 +414,7 @@ fn the_command_reads_its_successors_from_the_spec() {
     let env = crate::tests::env_of(&[]);
     let cli = |a: &[&str]| super::cli_with(&words(a), &root, &env);
     assert_eq!(cli(&[]).code, 2);
-    assert!(cli(&["9404"]).stderr.contains("no single specs/9404*"));
+    assert!(cli(&["9404"]).stderr.contains("no single feature 9404"));
     assert!(cli(&["9001"]).stderr.contains("names no successor"));
     assert!(cli(&["9001", "9405"])
         .stderr

@@ -89,3 +89,26 @@ fn the_figures_are_written_as_the_python_wrote_them() {
         "scripts/gates/l7r-gate.sh measure spec 238 inventory-shares --record"
     );
 }
+
+// A past feature's file is found in either layout, and at today's path where its feature stands nowhere (498 T04).
+#[test]
+fn a_past_features_file_is_found_in_either_layout() {
+    let dir = crate::checks::scratch("spec-feature-file");
+    let name = "238-x";
+    assert_eq!(
+        super::feature_file(&dir, name, "a.json"),
+        dir.join("specs/238-x/a.json")
+    );
+    let moved = dir.join("specs/closed/features/238-x");
+    std::fs::create_dir_all(&moved).unwrap();
+    assert_eq!(
+        super::feature_file(&dir, name, "a.json"),
+        moved.join("a.json")
+    );
+    let flat = dir.join("specs/238-x");
+    std::fs::create_dir_all(&flat).unwrap();
+    assert_eq!(
+        super::feature_file(&dir, name, "a.json"),
+        flat.join("a.json")
+    );
+}

@@ -355,17 +355,30 @@ pub fn names(dir: &Path) -> Vec<String> {
     out
 }
 
-// `spec_dir`: the first `specs/NNN-*` entry, `NNN` the feature as `f"{int(feature):03d}"`.
+// The paths from `root` feature `name` has stood at: today's layout's, and where it stands now where that differs (498 T04) - for a
+// reader of its history, which a move splits between the two.
+#[must_use]
+pub fn homes(root: &Path, name: &str) -> Vec<String> {
+    let old = l7r_records::features::lookup::old_path(name, "")
+        .trim_end_matches('/')
+        .to_owned();
+    let now = l7r_records::features::lookup::dir_named(root, name)
+        .map(|d| l7r_records::features::lookup::place_of(&d).1);
+    let mut out = vec![old];
+    out.extend(now.filter(|n| *n != out[0]));
+    out
+}
+
+// `spec_dir`: the first feature directory named `NNN-*`, in either layout (498 T04), `NNN` the feature as `f"{int(feature):03d}"`.
 //
 // # Errors
 //
 // A feature `int()` cannot read.
 pub fn spec_dir(root: &Path, feature: &str) -> Result<Option<PathBuf>, Raised> {
     let prefix = format!("{:03}-", py_int(feature)?);
-    Ok(names(&root.join("specs"))
+    Ok(l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .find(|n| n.starts_with(&prefix))
-        .map(|n| root.join("specs").join(n)))
+        .find(|d| l7r_records::features::py_name(d).starts_with(&prefix)))
 }
 
 // The event log for the feature directory `name` in the root's git common directory, where it stands (`event_logs`). In the develop

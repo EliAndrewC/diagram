@@ -295,12 +295,10 @@ pub fn new_ground_run(common: &Path, ident: &str, text: &str) -> Option<(String,
 // SUBJECT=<IDENT>-format`, or an earlier ask such as ask:gpf-format-run3 whose `asked` names its ident).
 fn format_ruled(root: &Path, ident: &str, reply: &Value) -> bool {
     let text = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().trim().to_owned();
-    let dirs = std::fs::read_dir(root.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path());
-    dirs.flat_map(|d| l7r_records::checks::arbiter::rulings_at(root, &d))
+    // every feature's, in either layout (498 T04)
+    let dirs = l7r_records::features::feature_dirs(&root.join("specs"));
+    dirs.iter()
+        .flat_map(|d| l7r_records::checks::arbiter::rulings_at(root, d))
         .any(|(trigger, row)| {
             let on = trigger
                 .strip_prefix("ask:")
@@ -589,10 +587,7 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
         _ => return (2, "usage: l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]\n".to_owned()),
     };
     let Some(dir) = super::super::task::resolve(feature, root) else {
-        return (
-            2,
-            format!("procedure-close: no single specs/{feature}* directory\n"),
-        );
+        return (2, format!("procedure-close: no single feature {feature}\n"));
     };
     let found = super::replacing_in(&dir);
     let Some(name) = found.tasks.get(task) else {

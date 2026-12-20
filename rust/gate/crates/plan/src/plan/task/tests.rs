@@ -8,8 +8,8 @@ use super::super::record::{record, record_task};
 use super::super::sections::{digest, task_sections};
 use super::super::tests::{current, feature_at, git, repo, within, PLAN, PLAN_TASKS, TASKS};
 use super::{
-    active_task, archive, decision_refusal, owed, owed_for, push_owed, resolve, touched_features,
-    RECORD,
+    active_task, archive, decision_refusal, feature_home, home_of, owed, owed_for, push_owed,
+    resolve, touched_features, RECORD,
 };
 use crate::checks::scratch;
 
@@ -490,3 +490,28 @@ fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
 
 mod push;
 mod unreviewed;
+
+// In the new layout a feature resolves, is named by its path from the root and is found touched, as in today's (498 T04).
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_held: the features a push touches, in the new layout.
+#[test]
+fn a_feature_in_the_new_layout_is_found_and_named() {
+    let root = repo();
+    assert_eq!(feature_home(&root, "244-n"), "specs/244-n");
+    git(&root, &["commit", "-q", "--allow-empty", "-m", "base"]);
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let dir = root.join("specs/open/features/244-n");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("tasks.md"), TASKS).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/standalone-tasks")).unwrap();
+    std::fs::write(root.join("specs/open/standalone-tasks/S1.md"), "x").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "moved"]);
+    assert_eq!(resolve("244", &root), Some(dir.clone()));
+    assert_eq!(resolve("244-n", &root), Some(dir.clone()));
+    assert_eq!(feature_home(&root, "244-n"), "specs/open/features/244-n");
+    assert_eq!(home_of(&dir), "specs/open/features/244-n");
+    assert_eq!(
+        touched_features(&root, &format!("{}..HEAD", base.trim())),
+        ["specs/open/features/244-n"]
+    );
+}

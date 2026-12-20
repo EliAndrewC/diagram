@@ -575,3 +575,23 @@ fn a_process_history_past_the_bar_is_named_its_roll_over_into_parts() {
     let said = "docs/process/SOME_RULE/history.md is 20,001 bytes, over the 20,000-byte bar - roll it over: move its oldest entries whole, each `## ` heading with its bullets, into docs/process/SOME_RULE/history/<nn>.md, the next number from 01";
     assert!(refused.contains(said), "{refused}");
 }
+
+// A feature's request, plan part and open files are known by their paths in the new layout as in today's (498 T04).
+#[test]
+fn a_feature_s_files_are_known_in_either_layout() {
+    for home in [
+        "specs/498-x",
+        "specs/open/features/498-x",
+        "specs/closed/features/498-x",
+    ] {
+        let said = super::split(&format!("{home}/request.md"), "other");
+        assert!(said.contains("`make request-split F=498`"));
+        let part = super::by_hand(&format!("{home}/plan/01-a.md"));
+        assert!(part.contains("`make plan-split F=498`"), "{home}: {part}");
+        assert!(super::open_file(&format!("{home}/plan.md")), "{home}");
+        assert!(super::open_file(&format!("{home}/tasks.md")), "{home}");
+        assert!(!super::open_file(&format!("{home}/spec.md")), "{home}");
+    }
+    assert_eq!(super::split("docs/request.md", "other"), "other");
+    assert!(!super::open_file("specs/open/standalone-tasks/tasks.md"));
+}
