@@ -50,6 +50,9 @@ pub(super) fn cases() -> Vec<Case> {
         ("...with the check after it", cmd("git merge staging 2>&1 | tail -3; git diff --name-only --diff-filter=U"), "ok"),
         ("an abort beside a cut status", cmd("git cherry-pick --abort; git status --short | head -2"), "ok"),
         ("a fast-forward only", cmd("git merge --ff-only staging 2>&1 | tail -3"), "ok"),
+        // (6) A HEREDOC BODY HOLDING `$$(` (497 T83: Claude Code's permission prompt, denied unanswered after 120 s, 7 of 60 tasks on 2026-12-19)
+        ("a recipe substitution in a quoted heredoc body", cmd("cat > /dev/null <<'E'\na=$$(git rev-parse --show-toplevel)\nE\necho x  # a comment"), "blocked"),
+        ("...but `$(` there runs unprompted", cmd("cat > /dev/null <<'E'\na=$(git rev-parse --show-toplevel)\nE\necho x  # a comment"), "ok"),
         // the escape, and the reason floor on it
         ("the documented escape", cmd("echo \"a `deliberate` span\"  # SHELL_CHECK_OK: quoting a transcript verbatim"), "ok"),
         ("a bare escape token", cmd("echo \"a `span`\"  # SHELL_CHECK_OK"), "blocked"),

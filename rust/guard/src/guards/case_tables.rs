@@ -302,8 +302,18 @@ fn the_r6_corpus_replayed() {
                             let reply =
                                 drive("shell-check-hooks", &cmd(row["command"].as_str().unwrap()));
                             (reply.code != 0).then(|| {
-                                let named = rule.captures(&reply.stderr).unwrap().unwrap();
-                                (row, named.get(1).unwrap().as_str().to_owned())
+                                // 497 T83: the heredoc-prompt rule's whole message names no rule
+                                let named =
+                                    rule.captures(&reply.stderr).ok().flatten().map_or_else(
+                                        || HEREDOC_PROMPT.to_owned(),
+                                        |c| c.get(1).unwrap().as_str().to_owned(),
+                                    );
+                                assert!(
+                                    named != HEREDOC_PROMPT || reply.stderr.contains("`$$(`"),
+                                    "{}",
+                                    reply.stderr
+                                );
+                                (row, named)
                             })
                         })
                         .collect::<Vec<_>>()
@@ -346,8 +356,15 @@ fn the_r6_corpus_replayed() {
         by_rule("coauthor-address").len(),
         n("refused_by_the_coauthor_rule")
     );
+    assert_eq!(
+        by_rule(HEREDOC_PROMPT).len(),
+        n("refused_by_the_heredoc_prompt_rule")
+    );
     assert!(!parse.contains(&rows.last().unwrap()),);
 }
+
+// The rule `shell_check_hooks/prompt.rs` refuses by (497 T83).
+const HEREDOC_PROMPT: &str = "heredoc-prompt";
 
 // One make-only row of the refusal corpus (feature 212): every such refusal recovered from the transcripts of 2026-08-25 to 09-07, with the verdict expected of it.
 fn make_only_row_holds(row: &Value, makefile: &str) -> bool {

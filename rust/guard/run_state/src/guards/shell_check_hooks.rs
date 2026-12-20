@@ -4,9 +4,11 @@
 // BEFORE IT RUNS. Four rules, each measured before it was written: it does not parse, a backtick span that would run, a `git commit -m` that needs a heredoc, a
 // co-author address that is not ours. A `-m` whose message is unambiguous is rewritten into a quoted `-F -` heredoc (the GM, 2026-10-02: "I do indeed want that git
 // commit rewrite"). `SHELL_CHECK_OK` with a reason is the escape. A fifth since 477 T549 (`conflict.rs`): a `git merge`, `cherry-pick` or `revert` piped into
-// `head`, `tail` or `grep`, whose CONFLICT lines the cut can hide.
+// `head`, `tail` or `grep`, whose CONFLICT lines the cut can hide. A sixth since 497 T83 (`prompt.rs`): a quoted heredoc body holding
+// `$$(`, which Claude Code stops for a permission prompt no one answers.
 
 mod conflict;
+mod prompt;
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -453,7 +455,9 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
     if let Some(bad) = coauthor_problem(cmd, base) {
         return Some(("coauthor-address", format!("{bad}.\n\nThe co-author address is <{CO_AUTHOR_ADDRESS}>. A placeholder address reached main once through an `||` fallback and the history cannot be rewritten to take it out. Other trailers (`Claude-Session:`) are fine.")));
     }
-    conflict::cut_conflict(cmd).map(|bad| ("cut-conflict", bad))
+    conflict::cut_conflict(cmd)
+        .map(|bad| ("cut-conflict", bad))
+        .or_else(|| prompt::harness_prompt(cmd).map(|bad| ("heredoc-prompt", bad)))
 }
 
 fn refusal(rule: &str, message: &str) -> String {
@@ -526,7 +530,8 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
     }
     fire("blocked", &shown, rule);
     // 477 T549: the newest rule's message is whole, its message-check's cuts kept from the wrapper the four older rules share
-    if rule == "cut-conflict" {
+    // 497 T83: a heredoc-prompt's message is whole too; its escape, a comment or a variable, would itself make the prompt
+    if rule == "cut-conflict" || rule == "heredoc-prompt" {
         return vec![Answer::Refuse(message)];
     }
     vec![Answer::Refuse(refusal(rule, &message))]

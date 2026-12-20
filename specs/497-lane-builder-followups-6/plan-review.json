@@ -648,6 +648,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T83 (builder commands denied after an unanswered permission prompt, 494 T88's recovery-cause measurement)": {
+   "sha256": "983ac52d87bc3e1a1d0f1da39db04e8c63364792f3f65fc5d153d82c3df4f906",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T83 Approach (checklist part A)": {
+   "sha256": "ad7aa6fb6c66249ffef1edde29925eb37e490df3d57a2ab9414e15034143a6c0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4646,6 +4658,46 @@
      "summary": "goal: origin/main merges into staging with every test of both sides kept; exits green on make builder-checks over core, rustc, plan and dependents, red set down or ruled via arbiter-ask; done observed 2026-12-20 exit 0 after the first red run was mended",
      "class": "within",
      "why": "States the repair's own goal and exits; adds no scope and leaves no defect: the one red found (the_verdict_reads_the_tree_s_delta) is mended, and Found and left is none."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T83 (builder commands denied after an unanswered permission prompt, 494 T88's recovery-cause measurement)",
+    "### T83 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T83-refuse-not-pass",
+     "summary": "The hook refuses the form at once naming the Write and Edit tools, rather than passing it (a PreToolUse allow not tried).",
+     "class": "within",
+     "why": "The task line offers exactly these two outcomes, 'refuse that form at once naming the Write or Edit tool, or pass it'; choosing the first is inside it, and it meets the goal that no command waits 120 s on an unanswerable prompt."
+    },
+    {
+     "id": "T83-form-is-make-dollar-subst-in-quoted-heredoc-body",
+     "summary": "The refused form is any Makefile double-dollar command substitution inside a quoted heredoc body, broader than the prompted combinations reproduced (comment, variable, rm, sed -i after it); 27 unprompted calls of this form would now be refused.",
+     "class": "within",
+     "why": "The task asks to find what makes the harness ask and refuse 'that form'. The plan identifies that construct in a quoted body as common to every prompted case, covers all seven of 494 T88's commands, and gives a measured reason a narrower rule would miss prompts (4 of the 19 denied held none of the reproduced co-triggers). The cost of the breadth (one refusal and a turn, pointing to Write/Edit which do the same work) is weighed in item 12. Nothing asked is left uncovered."
+    },
+    {
+     "id": "T83-tests-and-corpus-key",
+     "summary": "Tests of the reproduction and a denied builder's shape, controls that pass, two case-table rows, and the 2026-09 corpus replay recounting two Makefile-edit commands under a new expected key.",
+     "class": "within",
+     "why": "Enforcement of the requested refusal and its consequence on an existing replay; verification of what was asked, not new scope."
+    },
+    {
+     "id": "T83-also-mended-T88-stub",
+     "summary": "The unfilled duplicate T88 stub in plan.md that made make decide refuse is removed, plan/28-t87-to-t88.md's copy kept.",
+     "class": "within",
+     "why": "Housekeeping of the plan document so its own gate runs; it changes no behavior and narrows nothing asked."
+    },
+    {
+     "id": "T83-exits-and-done",
+     "summary": "Done is make builder-checks green on the two guard crates with the reproduction's command in the tests; red exits record and set down, impossibility through make arbiter-ask.",
+     "class": "within",
+     "why": "Standard exits; they measure the requested behavior."
     }
    ]
   }

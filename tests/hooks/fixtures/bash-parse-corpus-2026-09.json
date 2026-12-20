@@ -10,6 +10,8 @@
   "refused_by_the_commit_ban_note": "23 until 2026-10-02, when the GM approved the rewrite: one of the 23 (an unambiguous -m in a command with no heredoc) is now rewritten to a -F - heredoc and runs; the other 22 carry a heredoc and still refuse",
   "refused_by_the_backtick_rule": 0,
   "refused_by_the_coauthor_rule": 0,
+  "refused_by_the_heredoc_prompt_rule": 2,
+  "refused_by_the_heredoc_prompt_rule_note": "497 T83: commands 160 and 161, each a Makefile edit whose quoted heredoc body holds `$$(`, the form Claude Code stops for a permission prompt (measured 2026-12-20)",
   "note": "the parse figures are research.md R6's, reproduced; the other rules' figures are what the SAME corpus shows they catch - every one a multi-line or misquoted `-m` message of the kind item 3 bans, which is the ban's own measurement"
  },
  "commands": [
