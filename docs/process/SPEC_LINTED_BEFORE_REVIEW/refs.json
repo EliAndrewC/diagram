@@ -55,6 +55,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.task_ids_defined"
     },
     {
@@ -71,6 +75,14 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tree.rs",
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
     },
     {
@@ -116,6 +128,8 @@
     "rust/gate/crates/checks/src/checks/spec_figures/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/tree.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/core/src/checks/one_shot.rs",
     "rust/gate/crates/core/src/checks/one_shot/tests.rs",
@@ -360,6 +374,26 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.task_ids_defined"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tree.rs",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
     },
     {

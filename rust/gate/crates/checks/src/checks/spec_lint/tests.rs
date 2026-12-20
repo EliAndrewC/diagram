@@ -835,3 +835,6 @@ fn check_9_a_repair_section_in_another_part_is_no_second_section() {
     let named = got[0].contains("plan/02-t1-repair-r5.md:10: task T2's");
     assert!(named, "{got:?}");
 }
+
+// The five places the code fell short of its decision (495 T82, process-drift in T77's close-out).
+mod drift;

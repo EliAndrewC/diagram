@@ -812,6 +812,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T82 Approach (checklist part A)": {
+   "sha256": "ef80c0a59084f2fea5dee62c5fd50ced7eaa11a4bb1e55aae64c994274c8acdd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2715,6 +2721,64 @@
      "summary": "Core's comment_form/tests.rs gains the moved opener cases with #! cases and a case per # file kind (added/removed # PROCESS: line is comments alone; changed value or trailing comment is code); no red on old code owed since T87's dry run showed the fault.",
      "class": "within",
      "why": "Tests that enforce the requested agreement serve the request; the no-red choice follows the standing 494 T94 rule and narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T82 (process-drift in T77's close-out: five places `spec_lint.rs` disagrees with SPEC_LINTED_BEFORE_REVIEW's text, which stands)",
+    "### T82 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T82-code-not-text",
+     "summary": "All five drifts are resolved by bringing spec_lint.rs to SPEC_LINTED_BEFORE_REVIEW's text; the decision's text stands unchanged.",
+     "class": "within",
+     "why": "The task line records process-drift's verdict as 'fix: code' for each of the five, and a finding of T77's close-out filed and worked in 495 is what FR-003/FR-004 provide for. No rule text is narrowed."
+    },
+    {
+     "id": "T82-1-base-tree",
+     "summary": "Check 2 at the base reads a Tree: the base commit's own files (git grep -l -F for the markers at that commit, each hit read by git show), the base's research.md left out, instead of scanning the current tree.",
+     "class": "within",
+     "why": "Implements landed_spec_delta as why.md states it: a landed spec judged on the findings a change adds, so text the change itself puts back is no longer subtracted as held at base. Leaving research.md out is stated as part of linting the base's spec directory the same way the working tree's is linted, not as a carve-out from the rule; it removes nothing the task line asks to be caught."
+    },
+    {
+     "id": "T82-2-wrapped-criterion",
+     "summary": "check_orphans reads each criterion's text to the next criterion or its paragraph's end, so an FR or (spec-wide) on a wrapped line is seen.",
+     "class": "within",
+     "why": "requirements_matched asks only that the criterion covering a requirement name it; the old code refused good work. Exactly the task line's item (2)."
+    },
+    {
+     "id": "T82-3-named-elsewhere",
+     "summary": "NAMED_ELSEWHERE takes a number only where it stands alone (lookbehind (?<![\\w-])), so an FR/SC id's digits are not read as another feature's number.",
+     "class": "within",
+     "why": "task_ids_defined passes only an id written after another feature's number; the fix makes an undefined id after another id reported, as the task line's item (3) asks."
+    },
+    {
+     "id": "T82-4-location-strip",
+     "summary": "LOCATION strips check 7's '(line N)' as well as path:N before findings are compared.",
+     "class": "within",
+     "why": "why.md compares findings without their locations; the task line's item (4)."
+    },
+    {
+     "id": "T82-5-svg",
+     "summary": "svg removed from BINARY_SUFFIXES so withdrawn text in an SVG is scanned.",
+     "class": "within",
+     "why": "withdrawn_gone scans every file but binary ones; SVG is text. The task line's item (5)."
+    },
+    {
+     "id": "T82-tests-red-first",
+     "summary": "One test per drift in spec_lint/tests/drift.rs, each seen failing on the old code (red run 2026-12-20, 5 failed) and passing with the fix; done is make builder-checks CRATE=rust/gate/crates/checks green.",
+     "class": "within",
+     "why": "Tests whose only effect is to make the five requested fixes happen and stay happened serve the task; the red-run figure carries a one-shot label (date and method)."
+    },
+    {
+     "id": "T82-exits-budget-perf",
+     "summary": "One landing; red exit records the failure and sets the task down, a cannot-be-done claim ruled through make arbiter-ask; no performance figure taken for the base-commit git grep/git show path.",
+     "class": "within",
+     "why": "Process mechanics of an ordinary task; nothing the request or spec asks is narrowed, and no figure is stated that would need a measurement key."
     }
    ]
   }

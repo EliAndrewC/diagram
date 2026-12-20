@@ -31,9 +31,10 @@ use super::{git_text, py_lines, py_repr, scratch, Outcome};
 // Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 pub(super) const USAGE_LOG_TOOL: &str = "spec-lint";
 const CHECK6_MARK: &str = "the GM's approval line";
-const BINARY_SUFFIXES: [&str; 15] = [
+// The binary files, which hold no prose; an SVG is text, its labels and titles prose (495 T82).
+const BINARY_SUFFIXES: [&str; 14] = [
     "png", "jpg", "jpeg", "webp", "pdf", "gif", "ico", "woff", "woff2", "ttf", "zip", "gz", "prof",
-    "pyc", "svg",
+    "pyc",
 ];
 const FIGURE_SECTIONS: [&str; 4] = [
     "summary",
@@ -61,8 +62,10 @@ static RECORDS: LazyLock<Regex> =
     LazyLock::new(|| re(r"(^|/)(tests/hooks/fixtures|dev/[\w-]*-log)/"));
 static CRITERION: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^(?:[-*+]\s+)?\*\*(SC-\d{3}[a-z]?)(?=\*\*|[ .:])[^*]*\*\*(.*)$"));
-static NAMED_ELSEWHERE: LazyLock<Regex> = LazyLock::new(|| re(r"\b\d{3}(?:'s)?\s+$"));
-static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"\S+:\d+:?\s?"));
+// Another feature's number standing alone before an id; an FR or SC id's own digits, after its hyphen, are none (495 T82).
+static NAMED_ELSEWHERE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w-])\d{3}(?:'s)?\s+$"));
+// A finding's locations: each `path:N`, and check 7's `(line N)` for a lone tasks.md (495 T82).
+static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"\S+:\d+:?\s?|(?<=\()line \d+"));
 
 // A file's text through the shared reader (462 T564), so a lint held by its caller reads each file once with the caller's crates.
 fn read(path: &Path) -> String {
@@ -189,16 +192,19 @@ fn scanned_files(tree_root: &Path) -> Vec<PathBuf> {
         walk(tree_root, &mut paths);
         paths.sort();
     }
-    paths.retain(|p| {
-        let suffix = p
-            .extension()
-            .map(|e| e.to_string_lossy().to_lowercase())
-            .unwrap_or_default();
-        !BINARY_SUFFIXES.contains(&suffix.as_str())
-            && !RECORDS.is_match(&p.to_string_lossy()).unwrap_or(true)
-            && p.is_file()
-    });
+    paths.retain(|p| scanned(p) && p.is_file());
     paths
+}
+
+// Whether check 2 reads a file by its name: no binary file and no verbatim record.
+// PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone
+fn scanned(p: &Path) -> bool {
+    let suffix = p
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    !BINARY_SUFFIXES.contains(&suffix.as_str())
+        && !RECORDS.is_match(&p.to_string_lossy()).unwrap_or(true)
 }
 
 // What a marker's own text must be: twelve characters and a letter, so a bare number can never be banned.
@@ -209,7 +215,7 @@ fn marker_text(raw: &str) -> &str {
 
 // Check 2: text this feature withdrew, still standing anywhere in the tree. One read per file, every marker asked of it.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone
-fn check_withdrawn(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
+fn check_withdrawn(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
     let research = spec_dir.join("research.md");
     if !research.is_file() {
         return Vec::new();
@@ -228,11 +234,10 @@ fn check_withdrawn(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     let files = if marked.is_empty() {
         Vec::new()
     } else {
-        scanned_files(tree_root)
+        tree.files(&research, &marked)
     };
-    for path in files.iter().filter(|p| **p != research) {
-        let data = std::fs::read(path).unwrap_or_default();
-        let body = String::from_utf8_lossy(&data);
+    for (path, data) in &files {
+        let body = String::from_utf8_lossy(data);
         if body.chars().take(8192).any(|c| c == '\0') {
             continue;
         }
@@ -273,14 +278,14 @@ fn check_orphans(spec: &Path, text: &str) -> Vec<String> {
         }
         let mut line = start;
         for para in body.split("\n\n") {
-            for sc in CRITERION.captures_iter(para).map_while(Result::ok) {
+            for (sc, said) in criteria(para) {
                 let mut named: BTreeSet<String> = ID
-                    .captures_iter(&sc[2])
+                    .captures_iter(said)
                     .map_while(Result::ok)
                     .filter(|c| &c[1] == "FR")
                     .map(|c| def_id(&c))
                     .collect();
-                for range in RANGE.captures_iter(&sc[2]).map_while(Result::ok) {
+                for range in RANGE.captures_iter(said).map_while(Result::ok) {
                     let (lo, hi): (u32, u32) =
                         (range[1].parse().unwrap_or(0), range[2].parse().unwrap_or(0));
                     named.extend(
@@ -289,7 +294,7 @@ fn check_orphans(spec: &Path, text: &str) -> Vec<String> {
                             .cloned(),
                     );
                 }
-                if named.is_empty() && !sc[2].contains("(spec-wide)") {
+                if named.is_empty() && !said.contains("(spec-wide)") {
                     let n = line
                         + para[..sc.get(0).map_or(0, |g| g.start())]
                             .matches('\n')
@@ -314,6 +319,30 @@ fn check_orphans(spec: &Path, text: &str) -> Vec<String> {
         ));
     }
     bad
+}
+
+// Each success criterion of a paragraph with its text: from its bold span to the next criterion or the paragraph's end, so a
+// criterion wrapped onto further lines names what they name (495 T82).
+// PROCESS: SPEC_LINTED_BEFORE_REVIEW.requirements_matched
+fn criteria(para: &str) -> Vec<(Captures<'_>, &str)> {
+    let found: Vec<Captures<'_>> = CRITERION
+        .captures_iter(para)
+        .map_while(Result::ok)
+        .collect();
+    let ends: Vec<usize> = found
+        .iter()
+        .skip(1)
+        .map(|n| n.get(0).map_or(para.len(), |g| g.start()))
+        .chain([para.len()])
+        .collect();
+    found
+        .into_iter()
+        .zip(ends)
+        .map(|(sc, to)| {
+            let from = sc.get(2).map_or(to, |g| g.start());
+            (sc, &para[from..to])
+        })
+        .collect()
 }
 
 // The first offset of each id a spec declares.
@@ -536,16 +565,21 @@ fn check_approval(spec_dir: &Path) -> Vec<String> {
 // read once, and a caller holding its own call (`make decide`, `make plan-delta`) shares the reads with the plan crate; the lint
 // writes nothing it reads.
 fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
-    l7r_base::held::held(|| lint_held(spec_dir, tree_root))
+    lint_in(spec_dir, &Tree::Now(tree_root))
 }
 
-fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
+// [`lint`] with check 2 reading `tree`: the working tree, or the base's at [`at_base`].
+fn lint_in(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
+    l7r_base::held::held(|| lint_held(spec_dir, tree))
+}
+
+fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
     let spec = spec_dir.join("spec.md");
     if !spec.is_file() {
         return Vec::new();
     }
     let tasks = spec_dir.join("tasks.md");
-    let mut bad = check_withdrawn(spec_dir, tree_root);
+    let mut bad = check_withdrawn(spec_dir, tree);
     if tasks.is_file() {
         // the archived tasks are the feature's tasks as they were in tasks.md (feature 449 T142)
         // a rolled-over tasks.md's parts, each a file of its open tasks (477 T330)
@@ -634,7 +668,9 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
         let _ = std::fs::create_dir_all(dest.parent().unwrap_or(&dir));
         let _ = std::fs::write(dest, shown.map(|o| o.stdout).unwrap_or_default());
     }
-    let found = lint(&dir.join(&rel), root);
+    // check 2 reads the base's tree, so withdrawn text the change itself puts back is not counted as held at base (495 T82)
+    let own = format!("{}/research.md", rel.trim_end_matches('/'));
+    let found = lint_in(&dir.join(&rel), &Tree::At { root, base, own });
     let _ = std::fs::remove_dir_all(&dir);
     Some(found)
 }
@@ -904,6 +940,8 @@ fn said(bad: &[String]) -> Outcome {
 
 mod plan_twice;
 use plan_twice::check_plan_twice;
+mod tree;
+use tree::Tree;
 
 #[cfg(test)]
 mod tests;
