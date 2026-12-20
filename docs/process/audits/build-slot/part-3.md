@@ -115,3 +115,17 @@ pairs under one hold took 112.5 s joined, those own checks counted, against 134.
 
 Price: a joined call asks the common tokens, not the short lane's, and a step of nine crates or so compiles no faster. Falsifier: the
 step's minutes, waits counted, not lower over a day, over the checks with five or more dependents (`steps.py` of that record).
+
+## A lane build gives up no token yet (497 T94)
+
+Measured 2026-12-20, nothing built; left for more data. The GM: "are we sure that our quick builds are no longer queued behind slow builds?" They
+still are. Of the quick builds in the short lane from 05:25Z to 11:40Z, 62 of 812 waited past 30 s, and the tokens they could have started on were held
+most often by what running builds had grown by (the most in 43 waits), then by a long build's first token (19). The task's own guess, a lane
+build whose one crate compiles long, was the main holder in none (`holders.py 2026-12-20T05:25:00Z 2026-12-20T11:40:00Z`,
+`docs/records/measurements/2026-12-20/497-t94-quick-waits/results.md`).
+
+So the mend is 497 T96's ninth token, which no build grows by. Weighed and not built: a lane build that compiles long trades its first token for
+the next one freed. Without the ninth it answers a holder that was never the main one. With it, a replay that flatters both leaves 11 late
+waits where the ninth is held to the build's end and 2 where it is given up after 30 s, so it is filed to follow (499 T02).
+
+Reopened by: T96's live figures, where quick waits past 30 s stay and a long lane build held the ninth.

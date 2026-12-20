@@ -1,0 +1,113 @@
+lane: 812 quick, 62 waited past 30 s; 16.3 min an hour waited, 10.4 by those; longest 195 s; told wide 0 of the late
+    3.51 tokens on average: grown into, or idle; the most of them in 43 waits {}
+    2.12 tokens on average: a long-class build, itself over 30 s; the most of them in 19 waits {'tool-build': 6660, 'build of more': 1440, 'check of more': 232}
+    1.22 tokens on average: (critical builds running); the most of them in 0 waits {}
+    0.16 tokens on average: a lane build, itself over 30 s; the most of them in 0 waits {'build of 1 crate': 622}
+    0.15 tokens on average: a lane build, itself 30 s or less; the most of them in 0 waits {'build of 1 crate': 471, 'check of 1 crate': 127}
+    0.02 tokens on average: a pre-warm, itself over 30 s; the most of them in 0 waits {'prewarm of 1 crate': 97}
+    0.02 tokens on average: a long-class build, itself 30 s or less; the most of them in 0 waits {'build of more': 49, 'build': 17, 'check of more': 5, 'build of 1 crate': 5}
+    0.01 tokens on average: a pre-warm, itself 30 s or less; the most of them in 0 waits {'prewarm of more': 32, 'prewarm of 1 crate': 24}
+      08:34:10 195 s b7 build ['rust/gate/crates/lane_base']  {'a long-class build, itself over 30 s': 2.0, 'grown into, or idle': 4.0, '(critical builds running)': 0.0} 
+      05:39:51 175 s b1 build ['rust/gate/crates/plan']  {'a lane build, itself 30 s or less': 0.2, 'a pre-warm, itself over 30 s': 0.3, 'grown into, or idle': 4.5, '(critical builds running)': 3.3, 'a long-class build, itself over 30 s': 0.8, 'a long-class build, itself 30 s or less': 0.0, 'a lane build, itself over 30 s': 0.2} 
+      11:31:58 150 s b6 build ['rust/guard/shared/base']  {'a long-class build, itself over 30 s': 6.0, 'grown into, or idle': 0.0, '(critical builds running)': 0.0} 
+      08:21:27 147 s b2 check ['rust/gate/crates/downloads']  {'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 5.0, '(critical builds running)': 0.0} 
+      08:21:45 129 s b6 build ['rust/gate/crates/lane_runner']  {'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 5.0, '(critical builds running)': 0.0} 
+      08:39:25 121 s b7 build ['rust/gate/crates/lane_runner']  {'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 3.0, '(critical builds running)': 0.2, 'a lane build, itself 30 s or less': 0.0} 
+      07:20:51 120 s b4 check ['rust/gate/crates/pages']  {'a long-class build, itself over 30 s': 1.7, 'grown into, or idle': 4.2, '(critical builds running)': 0.2, 'a long-class build, itself 30 s or less': 0.0, 'a pre-warm, itself 30 s or less': 0.1} 
+      08:41:46 110 s b7 build ['rust/gate/crates/lane_tier']  {'a long-class build, itself over 30 s': 3.3, 'grown into, or idle': 2.6, '(critical builds running)': 0.6, 'a lane build, itself 30 s or less': 0.1} 
+      09:42:03 108 s b5 build ['rust/gate/crates/lane_runner']  {'a long-class build, itself over 30 s': 1.0, 'a lane build, itself over 30 s': 0.7, 'grown into, or idle': 4.3, '(critical builds running)': 1.0} 
+      10:42:20 101 s b7 check ['rust/gate/crates/diffrun']  {'a long-class build, itself over 30 s': 2.0, 'grown into, or idle': 4.0, '(critical builds running)': 1.0} 
+      11:34:31 94 s b6 build ['rust/guard/shared/hooks']  {'a long-class build, itself over 30 s': 5.0, 'grown into, or idle': 1.0, '(critical builds running)': 0.0} 
+      06:02:24 93 s b5 build ['rust/gate/crates/lane_runner']  {'a long-class build, itself over 30 s': 2.2, 'grown into, or idle': 3.6, '(critical builds running)': 1.8, 'a lane build, itself 30 s or less': 0.1, 'a lane build, itself over 30 s': 0.1} 
+      08:57:41 86 s b3 check ['rust/gate/crates/lane_batch']  {'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 3.0, '(critical builds running)': 1.0} 
+      10:05:02 84 s b6 check ['rust/gate/crates/measure_session']  {'a lane build, itself over 30 s': 0.1, 'a long-class build, itself over 30 s': 1.6, 'grown into, or idle': 3.9, '(critical builds running)': 2.9, 'a lane build, itself 30 s or less': 0.4} 
+      06:33:13 78 s b2 check ['rust/gate/crates/lane_watch']  {'a long-class build, itself over 30 s': 2.0, 'a lane build, itself over 30 s': 0.5, 'grown into, or idle': 3.0, '(critical builds running)': 1.0, 'a lane build, itself 30 s or less': 0.5} 
+      08:44:29 78 s b3 check ['rust/gate/crates/reviews']  {'a long-class build, itself over 30 s': 2.0, 'grown into, or idle': 4.0, '(critical builds running)': 2.0} 
+      10:06:59 74 s b6 check ['rust/gate/crates/record']  {'a long-class build, itself over 30 s': 2.0, 'grown into, or idle': 4.0, '(critical builds running)': 2.0, 'a lane build, itself 30 s or less': 0.0} 
+      10:07:04 66 s b2 build ['rust/gate/crates/lane_dispatch']  {'a long-class build, itself over 30 s': 2.0, 'grown into, or idle': 4.1, '(critical builds running)': 2.0} 
+      09:31:20 65 s b5 check ['rust/guard/run_state']  {'a lane build, itself 30 s or less': 1.0, 'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 4.1, '(critical builds running)': 0.8} 
+      10:47:07 63 s b1 check ['rust/gate/crates/lane_runner']  {'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 3.0, '(critical builds running)': 1.0} 
+      08:30:30 61 s b2 build ['rust/gate/crates/lane']  {'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 5.0, '(critical builds running)': 2.0} 
+      08:42:20 59 s b3 check ['rust/gate/crates/ci']  {'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 3.0, '(critical builds running)': 1.0} 
+      06:02:45 58 s b7 build ['rust/guard/shared/hooks']  {'a long-class build, itself over 30 s': 2.3, 'grown into, or idle': 3.8, '(critical builds running)': 1.8} 
+      08:16:54 57 s b5 build ['rust/gate/crates/uncited']  {'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 3.0, '(critical builds running)': 1.0} 
+      05:55:50 57 s b1 build ['rust/gate/crates/plan']  {'a long-class build, itself over 30 s': 2.6, 'grown into, or idle': 3.4, '(critical builds running)': 2.3, 'a lane build, itself 30 s or less': 0.1} 
+      07:01:38 55 s b1 check ['rust/gate/crates/reviews']  {'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 3.0, '(critical builds running)': 1.5} 
+      10:50:03 51 s b7 check ['rust/gate/crates/lane_runner']  {'a long-class build, itself over 30 s': 1.0, 'a lane build, itself 30 s or less': 0.7, 'grown into, or idle': 4.4, '(critical builds running)': 1.4} 
+      09:27:01 50 s b5 check ['rust/gate/crates/owed']  {'a lane build, itself 30 s or less': 0.9, 'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 4.1, '(critical builds running)': 1.5, 'a lane build, itself over 30 s': 0.2} 
+      09:09:19 50 s b3 build ['rust/gate/crates/cohort']  {'a long-class build, itself over 30 s': 2.0, 'grown into, or idle': 4.1, '(critical builds running)': 3.1} 
+      08:59:17 50 s b3 check ['rust/gate/crates/lane_runner']  {'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 3.0, '(critical builds running)': 1.3} 
+      09:34:00 49 s b5 check ['rust/guard/shared/lane']  {'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 5.1, '(critical builds running)': 2.0} 
+      08:40:17 49 s b3 build ['rust/gate/crates/lane_dispatch']  {'a long-class build, itself over 30 s': 3.1, 'grown into, or idle': 3.1, '(critical builds running)': 0.0} 
+      09:32:22 49 s b7 build ['rust/gate/crates/lane_watch']  {'a lane build, itself 30 s or less': 1.0, 'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 4.0, '(critical builds running)': 2.0} 
+      09:28:56 48 s b3 build ['rust/guard/tree_rules']  {'a lane build, itself over 30 s': 1.8, 'a long-class build, itself over 30 s': 0.1, 'grown into, or idle': 4.0, '(critical builds running)': 2.0, 'a lane build, itself 30 s or less': 0.2, 'a long-class build, itself 30 s or less': 0.1} 
+      05:57:34 48 s b5 check ['rust/gate/crates/lane_watch']  {'a long-class build, itself over 30 s': 3.1, 'grown into, or idle': 3.1, '(critical builds running)': 2.0} 
+      09:33:11 47 s b5 check ['rust/guard/shared/hooks']  {'a long-class build, itself over 30 s': 1.0, 'a lane build, itself 30 s or less': 0.2, 'grown into, or idle': 4.1, '(critical builds running)': 2.0, 'a lane build, itself over 30 s': 0.8} 
+      09:43:06 46 s b7 build ['rust/gate/crates/trials']  {'a long-class build, itself over 30 s': 1.0, 'a lane build, itself over 30 s': 0.3, 'grown into, or idle': 4.7, '(critical builds running)': 1.0} 
+      10:25:49 44 s b2 build ['rust/guard/shared/hooks']  {'a long-class build, itself over 30 s': 2.0, 'a lane build, itself 30 s or less': 0.2, 'grown into, or idle': 3.8, '(critical builds running)': 1.8} 
+      06:51:01 42 s b1 build ['rust/guard/shared/records']  {'a long-class build, itself over 30 s': 1.3, 'a long-class build, itself 30 s or less': 0.7, 'grown into, or idle': 3.6, '(critical builds running)': 2.4, 'a lane build, itself 30 s or less': 0.5} 
+      05:25:46 42 s b5 build ['rust/guard/session']  {'a long-class build, itself over 30 s': 2.7, 'a pre-warm, itself 30 s or less': 0.8, 'grown into, or idle': 2.4, '(critical builds running)': 0.5, 'a lane build, itself over 30 s': 0.3} 
+      05:46:04 39 s b1 check ['rust/gate/crates/ci']  {'a long-class build, itself over 30 s': 2.0, 'a long-class build, itself 30 s or less': 0.1, 'grown into, or idle': 4.0, '(critical builds running)': 1.0} 
+      09:29:02 37 s b5 check ['rust/gate/crates/research']  {'a lane build, itself over 30 s': 2.0, 'grown into, or idle': 4.0, '(critical builds running)': 2.0, 'a long-class build, itself 30 s or less': 0.1} 
+      10:04:10 37 s b6 check ['rust/gate/crates/lane_watch']  {'a long-class build, itself over 30 s': 1.9, 'grown into, or idle': 4.1, '(critical builds running)': 2.1, 'a lane build, itself over 30 s': 0.2} 
+      06:16:13 37 s b7 check ['rust/gate/crates/owed']  {'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 3.1, '(critical builds running)': 4.1, 'a long-class build, itself 30 s or less': 0.0} 
+      06:54:19 36 s b7 build ['rust/gate/crates/arbiter']  {'a long-class build, itself over 30 s': 3.1, 'grown into, or idle': 3.1, '(critical builds running)': 1.4} 
+      06:59:10 36 s b1 check ['rust/gate/crates/pool']  {'a long-class build, itself over 30 s': 2.0, 'a lane build, itself over 30 s': 1.0, 'grown into, or idle': 3.0, '(critical builds running)': 0.0} 
+      10:45:50 35 s b1 check ['rust/gate/crates/lane_base']  {'a long-class build, itself over 30 s': 2.0, 'a lane build, itself 30 s or less': 0.8, 'grown into, or idle': 3.3, '(critical builds running)': 0.3} 
+      09:27:16 35 s b1 check ['rust/gate/crates/lane_runner']  {'a lane build, itself 30 s or less': 0.8, 'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 4.1, '(critical builds running)': 1.3, 'a lane build, itself over 30 s': 0.2} 
+      09:28:00 35 s b1 check ['rust/gate/crates/lane_watch']  {'a lane build, itself over 30 s': 1.0, 'a lane build, itself 30 s or less': 1.1, 'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 3.1, '(critical builds running)': 1.9} 
+      10:26:00 35 s b7 build ['rust/gate/crates/pages']  {'a long-class build, itself over 30 s': 2.0, 'grown into, or idle': 4.0, '(critical builds running)': 2.0, 'a lane build, itself 30 s or less': 0.1} 
+      09:27:59 35 s b5 check ['rust/gate/crates/pool']  {'a lane build, itself over 30 s': 1.0, 'a lane build, itself 30 s or less': 1.0, 'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 3.0, '(critical builds running)': 1.9} 
+      07:52:26 35 s b3 check ['rust/gate/crates/lane_dispatch']  {'a lane build, itself 30 s or less': 1.0, 'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 2.0, '(critical builds running)': 0.0} 
+      11:19:39 34 s b6 build ['rust/gate/crates/core']  {'a long-class build, itself over 30 s': 3.1, 'grown into, or idle': 3.1, '(critical builds running)': 1.0} 
+      07:49:07 32 s b6 check ['rust/gate/crates/lane_tier']  {'a lane build, itself over 30 s': 1.0, 'a pre-warm, itself over 30 s': 1.0, 'grown into, or idle': 4.1, '(critical builds running)': 0.0} 
+      11:09:28 32 s b5 check ['rust/gate/crates/lane_base']  {'a long-class build, itself over 30 s': 3.1, 'grown into, or idle': 3.1, '(critical builds running)': 0.0} 
+      06:51:05 32 s b7 check ['rust/guard/session']  {'a long-class build, itself over 30 s': 1.3, 'grown into, or idle': 3.6, '(critical builds running)': 2.6, 'a long-class build, itself 30 s or less': 0.8, 'a lane build, itself 30 s or less': 0.5} 
+      11:08:46 31 s b5 check ['rust/gate/crates/downloads']  {'a long-class build, itself over 30 s': 3.1, 'grown into, or idle': 3.1, '(critical builds running)': 1.0} 
+      07:45:04 31 s b5 check ['rust/gate/crates/uncited']  {'a lane build, itself over 30 s': 1.0, 'a long-class build, itself over 30 s': 1.0, 'a long-class build, itself 30 s or less': 0.2, 'a pre-warm, itself 30 s or less': 0.5, 'grown into, or idle': 2.9, '(critical builds running)': 1.0, 'a pre-warm, itself over 30 s': 0.5} 
+      06:16:56 31 s b7 check ['rust/gate/crates/pages']  {'a long-class build, itself over 30 s': 2.7, 'grown into, or idle': 3.0, '(critical builds running)': 4.3, 'a lane build, itself over 30 s': 0.3} 
+      08:18:57 31 s b6 check ['rust/gate/crates/lane_runner']  {'a long-class build, itself over 30 s': 4.1, 'grown into, or idle': 2.0, '(critical builds running)': 1.0} 
+      09:31:49 30 s b2 build ['rust/gate/crates/pool']  {'a long-class build, itself over 30 s': 1.0, 'a lane build, itself 30 s or less': 1.0, 'grown into, or idle': 4.2, '(critical builds running)': 1.1} 
+      06:00:50 30 s b6 check ['rust/gate/crates/lane_tier']  {'a long-class build, itself over 30 s': 3.1, 'a lane build, itself 30 s or less': 0.1, 'grown into, or idle': 2.1, '(critical builds running)': 2.0, 'a lane build, itself over 30 s': 0.9} 
+long: 287 quick, 23 waited past 30 s; 10.9 min an hour waited, 9.7 by those; longest 1047 s; told wide 7 of the late
+    2.91 tokens on average: grown into, or idle; the most of them in 14 waits {}
+    2.64 tokens on average: a long-class build, itself over 30 s; the most of them in 9 waits {'tool-build': 8270, 'build of more': 1367, 'check of more': 434}
+    1.26 tokens on average: (critical builds running); the most of them in 0 waits {}
+    0.22 tokens on average: a lane build, itself 30 s or less; the most of them in 0 waits {'build of 1 crate': 469, 'check of 1 crate': 380}
+    0.13 tokens on average: a lane build, itself over 30 s; the most of them in 0 waits {'build of 1 crate': 510}
+    0.05 tokens on average: a long-class build, itself 30 s or less; the most of them in 0 waits {'tool-build': 118, 'check of more': 51, 'build': 4, 'check': 4}
+    0.04 tokens on average: a pre-warm, itself over 30 s; the most of them in 0 waits {'prewarm of 1 crate': 148}
+    0.01 tokens on average: a pre-warm, itself 30 s or less; the most of them in 0 waits {'prewarm of more': 29}
+      08:34:06 1047 s b1 check ['rust/gate/crates/measure']  {'a long-class build, itself over 30 s': 2.6, 'grown into, or idle': 3.3, '(critical builds running)': 1.2, 'a lane build, itself 30 s or less': 0.1, 'a long-class build, itself 30 s or less': 0.0} 
+      11:07:29 386 s b6 tool-build None l7r-rust {'a long-class build, itself over 30 s': 3.3, 'grown into, or idle': 2.2, '(critical builds running)': 0.3, 'a long-class build, itself 30 s or less': 0.1, 'a lane build, itself 30 s or less': 0.4} newer: rust/gate/crates/author/Cargo.toml
+      10:35:12 347 s b6 build ['rust/gate/crates/lane_tier']  {'a long-class build, itself over 30 s': 2.4, 'a lane build, itself 30 s or less': 0.1, 'grown into, or idle': 3.3, '(critical builds running)': 1.4, 'a lane build, itself over 30 s': 0.2, 'a long-class build, itself 30 s or less': 0.0} 
+      05:52:51 280 s b7 tool-build None l7r-rust {'a lane build, itself over 30 s': 0.2, 'a long-class build, itself over 30 s': 2.8, 'grown into, or idle': 2.7, '(critical builds running)': 1.3, 'a lane build, itself 30 s or less': 0.2, 'a long-class build, itself 30 s or less': 0.1} newer: /home/agent/.rustup/settings.toml
+      05:56:28 214 s b6 check ['rust/gate/crates/lane_batch']  {'a long-class build, itself over 30 s': 3.3, 'grown into, or idle': 2.6, '(critical builds running)': 2.5, 'a lane build, itself 30 s or less': 0.1, 'a long-class build, itself 30 s or less': 0.0} 
+      05:56:02 142 s b7 tool-build None l7r-rust {'a long-class build, itself over 30 s': 2.7, 'grown into, or idle': 3.1, '(critical builds running)': 2.1, 'a lane build, itself 30 s or less': 0.2, 'a long-class build, itself 30 s or less': 0.0} newer: /home/agent/.rustup/settings.toml
+      10:38:27 141 s b7 check ['rust/browser']  {'a long-class build, itself over 30 s': 2.8, 'grown into, or idle': 3.3, '(critical builds running)': 1.1} 
+      05:38:29 130 s b5 tool-build None l7r-rust {'a long-class build, itself over 30 s': 1.1, 'a long-class build, itself 30 s or less': 0.3, 'grown into, or idle': 3.8, '(critical builds running)': 2.0, 'a pre-warm, itself 30 s or less': 0.2, 'a pre-warm, itself over 30 s': 0.4, 'a lane build, itself 30 s or less': 0.2} 
+      08:14:03 120 s b2 build ['rust/gate/crates/land']  {'a long-class build, itself over 30 s': 3.4, 'a lane build, itself over 30 s': 0.3, 'grown into, or idle': 3.8, '(critical builds running)': 2.1, 'a lane build, itself 30 s or less': 0.4} 
+      09:23:03 118 s b5 check ['rust/gate']  {'a lane build, itself over 30 s': 1.3, 'a long-class build, itself over 30 s': 1.5, 'grown into, or idle': 2.7, '(critical builds running)': 1.8, 'a lane build, itself 30 s or less': 0.5} 
+      07:01:44 79 s b7 tool-build None l7r-rust {'a long-class build, itself over 30 s': 2.5, 'grown into, or idle': 3.0, '(critical builds running)': 1.7, 'a lane build, itself 30 s or less': 0.5} newer: rust/guard/session/Cargo.toml
+      08:08:44 73 s b6 build ['rust/guard']  {'a long-class build, itself over 30 s': 10.4, 'grown into, or idle': 3.6, '(critical builds running)': 0.0, 'a lane build, itself 30 s or less': 0.3, 'a long-class build, itself 30 s or less': 0.0, 'a lane build, itself over 30 s': 0.4} 
+      11:19:18 70 s b3 build ['rust/gate', 'rust/gate/crates/land', 'rust/gate/  {'a long-class build, itself over 30 s': 3.1, 'grown into, or idle': 2.8, '(critical builds running)': 1.0, 'a lane build, itself 30 s or less': 0.1} 
+      10:02:11 66 s b7 tool-build None l7r-rust {'a long-class build, itself over 30 s': 2.0, 'a long-class build, itself 30 s or less': 0.0, 'grown into, or idle': 2.4, '(critical builds running)': 1.9, 'a lane build, itself 30 s or less': 0.9, 'a lane build, itself over 30 s': 0.7} newer: rust/gate/crates/checks/Cargo.toml
+      08:56:33 63 s b3 check ['rust/gate']  {'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 3.0, '(critical builds running)': 0.0} 
+      09:56:13 59 s b1 build ['rust/gate']  {'a long-class build, itself over 30 s': 3.3, 'grown into, or idle': 1.8, '(critical builds running)': 2.0, 'a lane build, itself over 30 s': 0.8, 'a lane build, itself 30 s or less': 0.2} 
+      09:35:38 56 s b1 check ['rust/gate']  {'a long-class build, itself over 30 s': 3.0, 'a lane build, itself 30 s or less': 0.2, 'grown into, or idle': 2.8, '(critical builds running)': 3.0} 
+      07:30:08 54 s b7 build ['rust/gate/crates/lane_runner']  {'a pre-warm, itself 30 s or less': 0.1, 'a long-class build, itself over 30 s': 1.0, 'grown into, or idle': 4.0, '(critical builds running)': 0.0, 'a lane build, itself 30 s or less': 0.4, 'a lane build, itself over 30 s': 0.5} 
+      09:51:50 48 s b1 check ['rust/gate/crates/lane_base']  {'a lane build, itself over 30 s': 1.0, 'grown into, or idle': 5.0, '(critical builds running)': 3.0, 'a long-class build, itself over 30 s': 0.1} 
+      07:50:38 44 s b6 tool-build None l7r-gate {'a long-class build, itself over 30 s': 1.8, 'a lane build, itself over 30 s': 0.2, 'a pre-warm, itself over 30 s': 1.0, 'grown into, or idle': 2.0, '(critical builds running)': 0.3, 'a long-class build, itself 30 s or less': 0.5, 'a lane build, itself 30 s or less': 0.5} a listed source is gone
+      06:53:25 40 s b6 tool-build None l7r-gate {'a long-class build, itself over 30 s': 2.0, 'grown into, or idle': 4.0, '(critical builds running)': 1.4} no record of a green build
+      07:50:45 38 s b6 build ['rust/gate']  {'a long-class build, itself over 30 s': 2.0, 'a lane build, itself over 30 s': 0.0, 'a pre-warm, itself over 30 s': 1.4, 'grown into, or idle': 3.1, '(critical builds running)': 0.2, 'a long-class build, itself 30 s or less': 0.6, 'a lane build, itself 30 s or less': 1.5} 
+      06:32:24 34 s b6 check ['rust/gate/crates/measure']  {'a lane build, itself 30 s or less': 1.1, 'a long-class build, itself over 30 s': 3.0, 'grown into, or idle': 1.9, '(critical builds running)': 1.0} 
+lane builds in the window by how long they ran, their token-minutes:
+   0-15 s: 812, 72 min
+   15-30 s: 186, 65 min
+   30-60 s: 118, 80 min
+   60-1000000000 s: 43, 67 min
+samples in a late lane wait: 313; rustc live, how often each: [(2, 1), (3, 1), (4, 3), (5, 12), (6, 24), (7, 82), (8, 190)]; mean 7.4 over 3.8 builds running
+a ninth token, held to its end: 11 late waits, 3.2 min an hour; 100 of its takers ran over 30 s
+a ninth token, given up after 30 s: 2 late waits, 2.2 min an hour; 106 of its takers ran over 30 s
+a ninth token, given up after 15 s: 0 late waits, 1.4 min an hour; 113 of its takers ran over 30 s
+a ninth token, given up after 5 s: 0 late waits, 0.3 min an hour; 122 of its takers ran over 30 s
