@@ -15,6 +15,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/shared/records/src/features.rs cites it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_filing/src/file_staged/held.rs holds back at make file-staged a feature directory the landing's first pass would refuse on staging"
     }
   ],
   "self_assessment": {

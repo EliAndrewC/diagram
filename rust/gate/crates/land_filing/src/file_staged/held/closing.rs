@@ -10,6 +10,7 @@
 // detached worktree of the commit `staging` would move to - the implementation check reads the code's claims and the feature's
 // commits, which the scratch copy of the spec directories does not hold. The worktree is made and removed here, a closing filing's
 // cost alone (3.4 s to add one on the repository of 2026-12-06, 23,403 files).
+// PROCESS: `LANDING_TAKES_FINISHED_WORK`
 
 use std::path::{Path, PathBuf};
 

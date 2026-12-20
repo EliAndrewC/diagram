@@ -414,6 +414,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T25 (485 T47's fix round 1: the filing's hold-back of a feature directory, 468 T13, recorded by no process ident)": {
+   "sha256": "421302f6aced75aa13a9ad131d323e81f06027a4054e63b51b8add3e2abe878e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "75429fee9c3ab1fcb570926d72c1eb1b63e8a66923c846f76532ba9cad3c49ee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2282,6 +2294,46 @@
      "summary": "Exits: red records what failed, sets the task down, and routes any claim that it cannot be done through make arbiter-ask. Classed as not a map change; one landing.",
      "class": "within",
      "why": "This is the standard procedure and leaves no part of the task uncarried."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T25 (485 T47's fix round 1: the filing's hold-back of a feature directory, 468 T13, recorded by no process ident)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-owner",
+     "summary": "The hold-back's owning ident is the existing LANDING_TAKES_FINISHED_WORK, not COORDINATOR_ONLY_ORCHESTRATES.filings_own_files nor SPEC_REVIEWED_BEFORE_BUILD",
+     "class": "within",
+     "why": "The task line's whole ask is 'name its owning ident'; picking which existing ident owns it is that ask, and preferring an existing ident over a new one follows CONCERN_FITS_EXISTING_IDENT. The rejected candidates are weighed on stated grounds (filings_own_files governs which session files a filing commits; SPEC_REVIEWED_BEFORE_BUILD covers one of four reasons). Nothing the task asks is left out."
+    },
+    {
+     "id": "T25-record",
+     "summary": "Record the rule in that owner: a guard-table row in decision.md (what is held, how judged, why), an enforcement entry in ident.json, a history.md entry weighing the owners, PROCESS citations on held.rs and held/closing.rs headers",
+     "class": "within",
+     "why": "Naming an owner so the rule is recorded and reachable by drift checks is the task's stated gap ('no process decision records ...'); the row describes existing behavior, read from the modules' headers, and changes none."
+    },
+    {
+     "id": "T25-untested-reword",
+     "summary": "Re-word COORDINATOR_ONLY_ORCHESTRATES' untested_by_design entry for file_staged/tests/held.rs to name the new owner, refs.json regenerated",
+     "class": "within",
+     "why": "The task names COORDINATOR_ONLY_ORCHESTRATES as the place pointing at the hold-back as unrecorded; the plan reports (grep 2026-12-20) the why.md line no longer stands and that this entry is its one remaining trace, so re-wording it is the task's own clean-up, not added scope. refs.json regeneration is the mechanical consequence."
+    },
+    {
+     "id": "T25-light-tree",
+     "summary": "No code changes: comments and documents alone, checked by make builder-checks with check-process-idents",
+     "class": "within",
+     "why": "A docs/tooling task naming an ident needs no behavior change; the check only enforces the recording asked for."
+    },
+    {
+     "id": "T25-path",
+     "summary": "The modules are read in rust/gate/crates/land_filing (file_staged/held.rs, held/closing.rs), where the task line named rust/gate/crates/land/src/land/file_staged/held.rs",
+     "class": "within",
+     "why": "The same hold-back at its current location; the closing arm is part of the same hold (its fourth reason), not an extension of scope."
     }
    ]
   }
