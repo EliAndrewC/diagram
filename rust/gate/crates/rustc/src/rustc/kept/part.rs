@@ -41,11 +41,12 @@ fn part_key(key: &str, only: &[String]) -> String {
 // The kept line a `test` run of `manifest` at `key` stands on though the whole crate's green does not: a filtered run on its own, a
 // whole run before a coverage run on any filtered green of this code.
 pub(super) fn stands(world: &World, manifest: &Path, kept: &Kept, key: &str) -> Option<String> {
-    let whole = world.only.is_empty();
+    let only = world.only_of(manifest);
+    let whole = only.is_empty();
     let (file, key) = if whole {
         (PARTED, key.to_owned())
     } else {
-        (PART, part_key(key, &world.only))
+        (PART, part_key(key, only))
     };
     let lines = kept_lines(kept_path(&kept.git_dir, file, manifest).as_deref());
     line_of(&lines, &key)
@@ -57,7 +58,10 @@ impl Verdict {
     // A green filtered run's keys kept: its own, and the crate's as one a filtered run was green on.
     pub(in crate::rustc) fn keep_part(self, world: &World, manifest: &Path, inputs: Option<&Kept>) {
         if let (Some(kept), Some(key)) = (inputs, self.key) {
-            for (file, key) in [(PART, part_key(&key, &world.only)), (PARTED, key)] {
+            for (file, key) in [
+                (PART, part_key(&key, world.only_of(manifest))),
+                (PARTED, key),
+            ] {
                 let at = kept_path(&kept.git_dir, file, manifest);
                 let lines = kept_lines(at.as_deref());
                 keep_line(at.as_deref(), lines, Some(key), Some(now()));
@@ -66,13 +70,13 @@ impl Verdict {
     }
 
     // A standing crate's line: the whole green's, a filtered green's with its words, or the whole run left to the coverage.
-    pub(in crate::rustc) fn line(&self, world: &World, cmd: &str, shown: &str) -> String {
+    pub(in crate::rustc) fn line(&self, only: &[String], cmd: &str, shown: &str) -> String {
         if self.left {
             let when = when(self.stood);
             return format!("rust-checks: test on {shown} left to the coverage run after it, which runs every test of it - a filtered run was green on this code ({when})\n");
         }
         if self.part {
-            let cmd = format!("{cmd} ONLY \"{}\"", first_three(&world.only));
+            let cmd = format!("{cmd} ONLY \"{}\"", first_three(only));
             return line(&cmd, shown, self.stood);
         }
         line(cmd, shown, self.stood)

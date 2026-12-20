@@ -61,7 +61,7 @@ pub(super) fn fixture() -> (TempDir, PathBuf) {
 
 // `count` places in the small lane under `dir`. A wait for one ends at 30 s: a hold a test leaked fails it (`slot-small 1`),
 // and never holds the suite for the real ceiling.
-fn lane(dir: &Path, count: usize) -> Slots {
+pub(super) fn lane(dir: &Path, count: usize) -> Slots {
     Slots {
         ceiling: Duration::from_secs(30),
         stem: "small",

@@ -44,8 +44,9 @@ pub(super) fn keep(world: &World, manifest: &Path, ran: &mut Ran) -> Option<Path
         std::process::id()
     ));
     let mut text = record(&krate, &world.make, ran.code, &ran.stdout, &ran.stderr);
-    if !world.only.is_empty() {
-        text.insert_str(0, &format!("filter: {}\n", world.only.join(" ")));
+    let only = world.only_of(manifest);
+    if !only.is_empty() {
+        text.insert_str(0, &format!("filter: {}\n", only.join(" ")));
     }
     std::fs::create_dir_all(&dir).ok()?;
     std::fs::write(&path, text).ok()?;

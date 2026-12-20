@@ -21,7 +21,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::{metadata_list, re, World, TREE_READER};
+use super::{metadata_list, re, TREE_READER};
 use crate::Reply;
 
 // A function's opening line, its visibility and its name captured.
@@ -389,12 +389,12 @@ pub(in super::super) fn readers_refused(root: &Path, found: &[PathBuf]) -> Optio
 // The line a crate's run of its readers alone is said by, before its result; nothing for a whole run, or a builder's filtered one,
 // whose words are its own.
 pub(in super::super) fn readers_said(
-    world: &World,
+    only: &[String],
     cmd: &str,
     shown: &str,
     readers: &[String],
 ) -> String {
-    if readers.is_empty() || !world.only.is_empty() {
+    if readers.is_empty() || !only.is_empty() {
         return String::new();
     }
     format!("rust-checks: {cmd} on {shown}: its binary passed whole and only what its tests declare they read moved - its readers alone run: {}\n", readers.join(" "))

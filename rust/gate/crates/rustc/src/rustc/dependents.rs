@@ -13,10 +13,11 @@
 // delta changed ([`tested`], `kept/reach.rs`): 477 T311's change to the plan crate's tick scope compiled in all ten crates built on
 // it while two of `land`'s tests asserted the old scope.
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use super::{crates, kept, phase, Ran, Told, World};
+use super::{crates, kept, phase, shown as shown_of, Ran, Told, World};
 use crate::Reply;
 
 // The flag naming the crates built on the named ones in their place: a `check` run's, and a `test` run's of their reaching tests
@@ -171,13 +172,21 @@ pub(super) fn tested(
         &crates(&world.root, &found),
         &base,
     );
+    // one run over them, each crate's own filters in it, so the tree is read once and their binaries build together (497 T67)
+    let run = |each: BTreeMap<PathBuf, Vec<String>>| {
+        let dirs: Vec<String> = each.keys().map(|m| shown_of(world, m)).collect();
+        let args = [args[0].clone(), "--crate".to_owned(), dirs.join(" ")];
+        let world = World {
+            each,
+            ..part(Vec::new())
+        };
+        then(&world, &args)
+    };
     let reached = match reached {
         Ok(reached) => reached,
         Err(at) => {
-            let mut whole = then(
-                world,
-                &[args[0].clone(), "--crate".to_owned(), found.join(" ")],
-            );
+            let all = crates(&world.root, &found);
+            let mut whole = run(all.into_iter().map(|m| (m, Vec::new())).collect());
             whole.stdout.insert_str(0, &format!("rust-checks: test over the {} crate(s) built on {shown}, whole (477 T326): {at} changed outside every function and item, so what it reaches cannot be told\n", found.len()));
             return whole;
         }
@@ -192,7 +201,8 @@ pub(super) fn tested(
         "rust-checks: test over the {} crate(s) built on {shown}, their tests reaching what changed since develop's merge base (477 T326): {changed}",
         found.len()
     );
-    for (dir, (_, tests)) in found.iter().zip(&reached.each) {
+    let mut each = BTreeMap::new();
+    for (dir, (manifest, tests)) in found.iter().zip(reached.each) {
         if tests.is_empty() {
             let _ = writeln!(
                 reply.stdout,
@@ -204,18 +214,15 @@ pub(super) fn tested(
             reply.stdout,
             "rust-checks: test on {dir}: {} test(s) reach the change - {}",
             tests.len(),
-            first_three(tests)
+            first_three(&tests)
         );
-        let filtered = part(tests.clone());
-        let done = then(
-            &filtered,
-            &[args[0].clone(), "--crate".to_owned(), dir.clone()],
-        );
-        reply
-            .stdout
-            .push_str(&done.stdout.replace(&super::only::noted(&filtered), ""));
+        each.insert(manifest, tests);
+    }
+    if !each.is_empty() {
+        let done = run(each);
+        reply.stdout.push_str(&done.stdout);
         reply.stderr.push_str(&done.stderr);
-        reply.code = reply.code.max(done.code);
+        reply.code = done.code;
     }
     reply
 }

@@ -25,6 +25,7 @@ mod assertline;
 mod changed;
 mod comments;
 mod cover;
+mod dead;
 mod dependents;
 mod drain;
 mod failed;
@@ -34,6 +35,7 @@ mod kept;
 mod left;
 mod light;
 mod lint;
+mod manifests;
 mod map_work;
 mod named;
 mod only;
@@ -52,6 +54,8 @@ mod tmpfs;
 mod under_load;
 mod words;
 use cover::{covered_each, uncovered_each};
+use dead::dead_public;
+use manifests::{crates, family, features, features_but, names_itself, rust_sources, rust_text};
 // Whether a crate's `cargo test` is its unit tests alone, so a green coverage run answers for it (the lane's re-check reads it too, 465 T23).
 pub use changed::declared;
 pub use kept::unit_tests_only;
@@ -68,14 +72,11 @@ use words::{fix_for, parse, COMMANDS};
 
 // Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 const USAGE_LOG_TOOL: &str = "rust_checks";
-const CRATES: &str = "rust";
 fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static BUILD_HASH: LazyLock<Regex> = LazyLock::new(|| re(r"Cs[0-9A-Za-z]+_|17h[0-9a-f]{16}E"));
-static PUB_FN: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?m)^\s*pub(?:\([^)]*\))?\s+(?:const\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)"));
 
 // Where everything runs, read once from the environment.
 pub struct World {
@@ -104,6 +105,8 @@ pub struct World {
     // A `test` run's filter words (`--only`, `make rust-test ONLY=`, feature 451 T435, `only.rs`): handed to each test binary, the
     // run kept as no crate's green and its `test` Phase line marked; empty for every other run.
     only: Vec<String>,
+    // Each crate's own words in their place, by manifest, in a `test --dependents` run (497 T67, `only.rs`'s `only_of`).
+    each: BTreeMap<PathBuf, Vec<String>>,
     // A `test` or `lint` run's revision (`--own`, `make rust-test RUST_OWN=`, feature 461 T188; `make static LINT_OWN=`, 462 T581;
     // `changed.rs`): only the crates whose own files changed since its merge base with HEAD are tested or linted; none for every other run.
     own: Option<String>,
@@ -115,84 +118,6 @@ pub struct World {
 
 fn own(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
-}
-
-fn find_manifests(dir: &Path, out: &mut Vec<PathBuf>) {
-    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            find_manifests(&path, out);
-        } else if entry.file_name() == "Cargo.toml" {
-            out.push(path);
-        }
-    }
-}
-
-// The crates: the named ones, or every package under `rust/` (a workspace root names members and builds nothing itself).
-fn crates(root: &Path, named: &[String]) -> Vec<PathBuf> {
-    if !named.is_empty() {
-        return named
-            .iter()
-            .map(|n| {
-                if n.ends_with("Cargo.toml") {
-                    root.join(n)
-                } else {
-                    root.join(n).join("Cargo.toml")
-                }
-            })
-            .collect();
-    }
-    let mut found = Vec::new();
-    find_manifests(&root.join(CRATES), &mut found);
-    found.retain(|m| {
-        std::fs::read_to_string(m)
-            .unwrap_or_default()
-            .contains("[package]")
-    });
-    found.sort();
-    found
-}
-
-// The cargo feature flags naming every feature of the crate but `left_out` (none when that leaves none).
-fn features_but(manifest: &Path, left_out: &str) -> Vec<String> {
-    let rest: Vec<String> = features(manifest)
-        .into_iter()
-        .filter(|n| n != left_out)
-        .collect();
-    if rest.is_empty() {
-        Vec::new()
-    } else {
-        vec!["--features".to_owned(), rest.join(",")]
-    }
-}
-
-// The names of the crate's own features (its manifest's `[features]`).
-fn features(manifest: &Path) -> Vec<String> {
-    let text = std::fs::read_to_string(manifest).unwrap_or_default();
-    let section = re(r"(?ms)^\[features\]\n(.*?)(?:^\[|\z)")
-        .captures(&text)
-        .ok()
-        .flatten()
-        .map_or(String::new(), |c| c[1].to_owned());
-    re(r"(?m)^([A-Za-z_][\w-]*)\s*=")
-        .captures_iter(&section)
-        .map_while(Result::ok)
-        .map(|c| c[1].to_owned())
-        .collect()
-}
-
-// Does the crate name itself in its `[dev-dependencies]` (`path = "."`, feature 451 T325)? It does so to turn a test-only feature
-// of its own on in its test build, which every pass of the lint that reads `[dev-dependencies]` then has on too.
-fn names_itself(manifest: &Path) -> bool {
-    let text = std::fs::read_to_string(manifest).unwrap_or_default();
-    let section = re(r"(?ms)^\[dev-dependencies\]\n(.*?)(?:^\[|\z)")
-        .captures(&text)
-        .ok()
-        .flatten()
-        .map_or(String::new(), |c| c[1].to_owned());
-    re(r#"(?m)^[\w-]+\s*=.*\bpath\s*=\s*"\.""#)
-        .is_match(&section)
-        .unwrap_or(false)
 }
 
 // Each file's lines no test ran and the first line of each function no test called: the one reader of the floor (a closure never
@@ -237,89 +162,6 @@ fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
         .into_iter()
         .map(|(p, v)| (p, v.into_iter().collect()))
         .collect()
-}
-
-fn rust_sources(dir: &Path, out: &mut Vec<PathBuf>) {
-    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            rust_sources(&path, out);
-        } else if crate::checks::has_ext(&path.to_string_lossy(), "rs") {
-            out.push(path);
-        }
-    }
-}
-
-// The outermost crate directory holding `manifest`'s: the gate binary's for each of the gate's crates (`rust/gate/crates/*`, feature
-// 449 T92), a crate's own otherwise.
-fn family(manifest: &Path) -> PathBuf {
-    let own = manifest.parent().unwrap_or(Path::new("."));
-    own.ancestors()
-        .filter(|d| {
-            std::fs::read_to_string(d.join("Cargo.toml")).is_ok_and(|t| t.contains("[package]"))
-        })
-        .last()
-        .unwrap_or(own)
-        .to_path_buf()
-}
-
-// Every `.rs` file under `dir`, their text joined in path order.
-fn rust_text(dir: &Path) -> String {
-    let mut files = Vec::new();
-    rust_sources(dir, &mut files);
-    files.sort();
-    files
-        .iter()
-        .map(|p| std::fs::read_to_string(p).unwrap_or_default())
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
-// Each `pub fn` of the crate nothing calls: rustc's `dead_code` sees only private items. A gate crate's function is called from the
-// other gate crates too, so the calls are counted over its family's sources (`family`), the names read from its own.
-fn dead_public(manifest: &Path) -> Vec<String> {
-    let own = rust_text(&manifest.parent().unwrap_or(Path::new(".")).join("src"));
-    let uses = family_words(&family(manifest));
-    let names: BTreeSet<String> = PUB_FN
-        .captures_iter(&own)
-        .map_while(Result::ok)
-        .map(|c| c[1].to_owned())
-        .collect();
-    names
-        .into_iter()
-        .filter(|n| uses.get(n.as_str()) <= Some(&1))
-        .collect()
-}
-
-// Each word of a family's sources and how often it appears. One pass over the text's words, counted once: a Unicode `\b` search per
-// name took hours on the guard crate's thousands of names, where the Python's took seconds. A word is a maximal run of `\w`, as
-// Python's `\b` bounds one.
-//
-// COUNTED ONCE A RUN (feature 449 T160): the dead check's key is its whole family (T100), so any gate edit re-ran it on all 27 of the
-// gate's crates, and each counted the family's 6.5 MB again - 5.1-5.8 s of `make static` after a one-crate edit (observed 2026-11-17).
-// The counts are kept for the process by the family and a hash of its text, so the 26 crates after the first read the text and find
-// them, and a text that moved (a test's fixture between its steps) is counted afresh.
-fn family_words(dir: &Path) -> std::sync::Arc<BTreeMap<String, usize>> {
-    use std::hash::{Hash as _, Hasher as _};
-    type Counted = BTreeMap<(PathBuf, u64), std::sync::Arc<BTreeMap<String, usize>>>;
-    static COUNTED: std::sync::Mutex<Counted> = std::sync::Mutex::new(BTreeMap::new());
-    let rust = rust_text(dir);
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    rust.hash(&mut hasher);
-    let at = (dir.to_path_buf(), hasher.finish());
-    let mut counted = COUNTED
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    counted
-        .entry(at)
-        .or_insert_with(|| {
-            let mut uses: BTreeMap<String, usize> = BTreeMap::new();
-            for word in rust.split(|c: char| !c.is_alphanumeric() && c != '_') {
-                *uses.entry(word.to_owned()).or_default() += 1;
-            }
-            std::sync::Arc::new(uses)
-        })
-        .clone()
 }
 
 fn tail(text: &str) -> &str {
@@ -504,7 +346,7 @@ fn keep_green(
         return;
     }
     // a filtered run is a part of the crate's tests: kept as that part's green, never the crate's (`kept/part.rs`)
-    if !world.only.is_empty() {
+    if !world.only_of(manifest).is_empty() {
         return verdict.keep_part(world, manifest, inputs);
     }
     verdict.keep();
@@ -579,12 +421,12 @@ fn caller_reads(world: &World, cmd: &str, manifest: &Path, inputs: Option<&Kept>
 
 // A green test run's line for its crate: the first binary's summary, or a filtered run's count, a filter that ran no test made
 // its crate's failure (`only.rs`, feature 451 T435).
-fn test_line(world: &World, cmd: &str, shown: &str, done: &mut Ran, stdout: &mut String) {
+fn test_line(only: &[String], cmd: &str, shown: &str, done: &mut Ran, stdout: &mut String) {
     if done.code != 0 {
         return;
     }
-    if !world.only.is_empty() {
-        only::judge(world, shown, done, stdout);
+    if !only.is_empty() {
+        only::judge(only, shown, done, stdout);
     } else if cmd.starts_with("test") {
         if let Some(summary) = done.stdout.lines().find(|l| l.starts_with("test result:")) {
             let _ = writeln!(stdout, "rust-checks: {cmd} on {shown}: {summary}");
@@ -619,6 +461,105 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
     answer_wide(world, cmd, named, formatting_check, 0)
 }
 
+// Each crate of a run with its kept result, asked: none where `test-counters` passes over it.
+type Asked<'a> = Vec<(&'a PathBuf, Option<(Verdict, bool)>)>;
+
+// The refusal of a test run over a crate whose sources read the tree undeclared, or whose readers are not all named.
+fn unread(world: &World, reads: Option<Reads>, found: &[PathBuf]) -> Option<Reply> {
+    if reads != Some(Reads::Tests) {
+        return None;
+    }
+    let blind = undeclared(found);
+    if !blind.is_empty() {
+        return Some(undeclared_refusal(world, &blind));
+    }
+    kept::readers_refused(&world.root, found)
+}
+
+// Every crate's kept result asked, its test binary built where only that can say.
+fn asked_each<'a>(
+    world: &World,
+    cmd: &str,
+    found: &'a [PathBuf],
+    inputs: Option<&Kept>,
+) -> Asked<'a> {
+    // the dependents' test binaries, built together before each is asked (497 T67, `kept/joined.rs`)
+    if let Some(k) = inputs.filter(|_| !world.each.is_empty()) {
+        kept::joined::build(world, found, k);
+    }
+    found
+        .iter()
+        .map(|manifest| {
+            // THE COUNTING BUILD IS RUN ONLY WHERE THERE IS ONE (feature 449 T97): a crate with no `counters` feature builds the same
+            // with `--all-features` as without (core's one other, `testkit`, is on in its test build already), so its counting build
+            // was its default test build run a second time - every gate crate and the guard, 59-113 s of a landing's `make done`
+            // (2026-11-11), whose tests `make static`'s `cover` runs anyway. Only a crate with the feature has counters to prove inert.
+            let counted =
+                cmd != "test-counters" || features(manifest).iter().any(|f| f == "counters");
+            let ask = counted.then(|| Verdict::ask(world, cmd, manifest, inputs));
+            (manifest, ask)
+        })
+        .collect()
+}
+
+// What a run has said so far, and its crates red, red on another task's files alone, and left to the coverage run after it.
+struct Said {
+    stdout: String,
+    stderr: String,
+    bad: usize,
+    apart: usize,
+    left: usize,
+}
+
+impl Said {
+    // A crate whose kept result stands.
+    fn stood(
+        &mut self,
+        world: &World,
+        (cmd, manifest, shown): (&str, &Path, &str),
+        verdict: &Verdict,
+        inputs: Option<&Kept>,
+    ) {
+        let line = verdict.line(world.only_of(manifest), cmd, shown);
+        self.stdout.push_str(&line);
+        if verdict.left {
+            self.left += 1;
+        } else {
+            across::mark(world, cmd, manifest, inputs);
+        }
+    }
+
+    // A crate's run ended: its lines, and its green kept or its red counted.
+    fn ended(
+        &mut self,
+        world: &World,
+        (cmd, manifest, shown): (&str, &Path, &str),
+        (verdict, mut done): (Verdict, Ran),
+        (inputs, formatting_check): (Option<&Kept>, bool),
+    ) {
+        if cmd == "hamlet" {
+            self.stdout.push_str(&done.stdout);
+        }
+        let only = world.only_of(manifest);
+        test_line(only, cmd, shown, &mut done, &mut self.stdout);
+        if done.code == 0 {
+            // since 451 T363 a run that left a holder of its pipe is red, its HELD line shown with its red output below, so a green
+            // crate carries none to say
+            keep_green(world, cmd, manifest, verdict, inputs, formatting_check);
+            across::mark(world, cmd, manifest, inputs);
+            return;
+        }
+        let said = if caller_reads(world, cmd, manifest, inputs) {
+            self.bad += 1;
+            format!("rust-checks: {cmd} FAILED on {shown}")
+        } else {
+            self.apart += 1;
+            format!("rust-checks: APART {cmd} red on {shown} - another task's: its {cmd} key reads none of this task's files ({CALLER}, 451 T86), so not counted")
+        };
+        let _ = writeln!(self.stderr, "{said}\n{}{}", done.stdout, done.stderr);
+    }
+}
+
 // The run's answer, a lint's passes `wide` at once in one wide slot where `wide` is not 0 (468 T225, `lint/wide.rs`).
 fn answer_wide(
     world: &World,
@@ -627,24 +568,18 @@ fn answer_wide(
     formatting_check: bool,
     wide: usize,
 ) -> Reply {
-    let (found, said) = map_work::kept(&world.root, crates(&world.root, named));
+    let (found, mut stdout) = map_work::kept(&world.root, crates(&world.root, named));
     if found.is_empty() {
-        return map_work::nothing(&said, cmd);
+        return map_work::nothing(&stdout, cmd);
     }
-    let (mut stdout, mut stderr) = (said, String::new());
     let reads = kept_reads(cmd);
-    if reads == Some(Reads::Tests) {
-        let blind = undeclared(&found);
-        if !blind.is_empty() {
-            return undeclared_refusal(world, &blind);
-        }
-        if let Some(refused) = kept::readers_refused(&world.root, &found) {
-            return refused;
-        }
+    if let Some(refused) = unread(world, reads, &found) {
+        return refused;
     }
     let inputs = reads.map(|r| Kept::read(world, cmd, r, &found));
+    let inputs = inputs.as_ref();
     // the correctness tier's crates (feature 461 T188, `changed.rs`): those whose own files changed, not the crates built on them
-    let found = match changed::pick(world, cmd, inputs.as_ref(), found) {
+    let found = match changed::pick(world, cmd, inputs, found) {
         Ok((picked, line)) => {
             stdout.push_str(&line);
             picked
@@ -657,79 +592,46 @@ fn answer_wide(
             }
         }
     };
-    let (mut bad, mut apart, mut left) = (0, 0, 0);
+    let mut said = Said {
+        stdout,
+        stderr: String::new(),
+        bad: 0,
+        apart: 0,
+        left: 0,
+    };
     // every crate's kept result asked first, so the coverage the rest owe is built together (T105) and run side by side (T108)
-    let asked: Vec<(&PathBuf, Option<(Verdict, bool)>)> = found
-        .iter()
-        .map(|manifest| {
-            // THE COUNTING BUILD IS RUN ONLY WHERE THERE IS ONE (feature 449 T97): a crate with no `counters` feature builds the same
-            // with `--all-features` as without (core's one other, `testkit`, is on in its test build already), so its counting build
-            // was its default test build run a second time - every gate crate and the guard, 59-113 s of a landing's `make done`
-            // (2026-11-11), whose tests `make static`'s `cover` runs anyway. Only a crate with the feature has counters to prove inert.
-            let counted =
-                cmd != "test-counters" || features(manifest).iter().any(|f| f == "counters");
-            let ask = counted.then(|| Verdict::ask(world, cmd, manifest, inputs.as_ref()));
-            (manifest, ask)
-        })
-        .collect();
-    let mut asked = asked;
-    let kept_across = stood_across(world, cmd, &mut asked, inputs.as_ref());
-    let mut together = owed_together(world, cmd, &asked, (inputs.as_ref(), wide));
+    let mut asked = asked_each(world, cmd, &found, inputs);
+    let kept_across = stood_across(world, cmd, &mut asked, inputs);
+    let mut together = owed_together(world, cmd, &asked, (inputs, wide));
     for (manifest, ask) in asked {
         let shown = shown(world, manifest);
         let Some((verdict, stands)) = ask else {
             let _ = writeln!(
-                stdout,
+                said.stdout,
                 "rust-checks: test-counters passes over {shown} - no counters feature, so its counting build is its default one"
             );
             continue;
         };
-        if let Some(line) = kept_across.get(manifest.as_path()) {
-            stdout.push_str(line);
+        let at = (cmd, manifest.as_path(), shown.as_str());
+        if let Some(line) = kept_across.get(manifest) {
+            said.stdout.push_str(line);
             continue;
         }
         if stands {
-            stdout.push_str(&verdict.line(world, cmd, &shown));
-            if verdict.left {
-                left += 1;
-            } else {
-                across::mark(world, cmd, manifest, inputs.as_ref());
-            }
+            said.stood(world, at, &verdict, inputs);
             continue;
         }
-        stdout.push_str(&kept::readers_said(world, cmd, &shown, &verdict.readers));
-        let (lane, ids) = ((verdict.built, &verdict.told), inputs.as_ref());
-        let mut done = together
+        let only = world.only_of(manifest);
+        let line = kept::readers_said(only, cmd, &shown, &verdict.readers);
+        said.stdout.push_str(&line);
+        let lane = (verdict.built, &verdict.told);
+        let done = together
             .remove(manifest)
-            .unwrap_or_else(|| stepped(world, cmd, manifest, formatting_check, lane, ids));
-        if cmd == "hamlet" {
-            stdout.push_str(&done.stdout);
-        }
-        test_line(world, cmd, &shown, &mut done, &mut stdout);
-        if done.code != 0 {
-            let counted = caller_reads(world, cmd, manifest, inputs.as_ref());
-            *if counted { &mut bad } else { &mut apart } += 1;
-            let said = if counted {
-                format!("rust-checks: {cmd} FAILED on {shown}")
-            } else {
-                format!("rust-checks: APART {cmd} red on {shown} - another task's: its {cmd} key reads none of this task's files ({CALLER}, 451 T86), so not counted")
-            };
-            let _ = writeln!(stderr, "{said}\n{}{}", done.stdout, done.stderr);
-        } else {
-            // since 451 T363 a run that left a holder of its pipe is red, its HELD line shown with its red output above, so a green
-            // crate carries none to say
-            keep_green(
-                world,
-                cmd,
-                manifest,
-                verdict,
-                inputs.as_ref(),
-                formatting_check,
-            );
-            across::mark(world, cmd, manifest, inputs.as_ref());
-        }
+            .unwrap_or_else(|| stepped(world, cmd, manifest, formatting_check, lane, inputs));
+        said.ended(world, at, (verdict, done), (inputs, formatting_check));
     }
-    summed(world, cmd, (found.len() - left, bad, apart), stdout, stderr)
+    let counts = (found.len() - said.left, said.bad, said.apart);
+    summed(world, cmd, counts, said.stdout, said.stderr)
 }
 
 // The run's closing lines: red with the fix where a counted crate failed, else the clean count, a crate red on another task's
@@ -838,6 +740,7 @@ fn world_here(make: String) -> World {
         tmpfs: tmpfs::Tmpfs::of(&|k| std::env::var(k).ok()),
         root,
         only: Vec::new(),
+        each: BTreeMap::new(),
         own: None,
         cover_next: false,
     }

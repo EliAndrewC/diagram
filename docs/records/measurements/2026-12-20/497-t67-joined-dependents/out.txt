@@ -1,0 +1,11 @@
+08:39:18 warm   test  joined crates 17   311.9 s  units  51  rc 0  machine: MiB, rustc at peak 6196 8  load 33.62-22.05 cpu 519 s
+08:39:19 warm   test  joined crates  9     0.8 s  units   0  rc 0  machine: MiB, rustc at peak 4064 6  load 22.05-22.05 cpu 0 s
+08:40:21 task   test  each   crates  9    60.1 s  units  18  rc 0  machine: MiB, rustc at peak 5114 8  load 22.05-16.73 cpu 54 s
+08:41:05 task   test  joined crates  9    44.2 s  units  18  rc 0  machine: MiB, rustc at peak 5078 8  load 16.73-13.95 cpu 46 s
+08:45:42 plan   test  joined crates 17    78.1 s  units  34  rc 0  machine: MiB, rustc at peak 4972 7  load 15.96-14.35 cpu 80 s
+08:47:01 plan   test  each   crates 17    78.9 s  units  34  rc 0  machine: MiB, rustc at peak 5239 7  load 14.35-14.25 cpu 79 s
+08:47:42 task   test  joined crates  9    40.8 s  units  18  rc 0  machine: MiB, rustc at peak 5114 6  load 14.25-13.88 cpu 44 s
+08:48:36 task   test  each   crates  9    54.2 s  units  18  rc 0  machine: MiB, rustc at peak 4717 6  load 13.88-12.74 cpu 42 s
+08:54:32 plan   test  each   crates 17   178.4 s  units  34  rc 0  machine: MiB, rustc at peak 6290 8  load 71.40-31.04 cpu 104 s
+08:57:36 plan   test  joined crates 17   184.0 s  units  34  rc 0  machine: MiB, rustc at peak 5771 8  load 30.87-22.77 cpu 90 s
+done

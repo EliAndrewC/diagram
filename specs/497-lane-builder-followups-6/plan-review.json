@@ -432,6 +432,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T67 (a check's dependents tested in one run, their test builds joined)": {
+   "sha256": "32ee1b26f76284869cd673e9e35eed2f0ac8548bcfa6f501921a3e02430cb9bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "cc03d7e3c699543dad1682f6f59ebfac695fb4ac2ee0efc4fb6838943a50e70b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2982,6 +2994,52 @@
      "summary": "The memory l7r-gate measure tool-yield holds is not fixed here; filed as T68, to land before T69.",
      "class": "within",
      "why": "It is no cargo call, so it is outside T54's line; it is filed with an order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T67 (a check's dependents tested in one run, their test builds joined)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-1 one run over every reached crate",
+     "summary": "tested() asks one run over all reached crates in place of one a crate, each crate keeping its own filters and its own kept pass; the tests run side by side by the whole run's rule.",
+     "class": "within",
+     "why": "The task asks for each crate's filtered tests as today, passes kept crate by crate; no crate or test is dropped, and it serves the GM's request for faster builders."
+    },
+    {
+     "id": "T67-2 joined build a family",
+     "summary": "The test binaries still owed build first in one cargo call a family, not one call for all, because the guard's test-env feature would otherwise reach the gate's crates.",
+     "class": "within",
+     "why": "The task line itself says one cargo call a family; the machine's token pool still bounds the compile."
+    },
+    {
+     "id": "T67-3 a red joined build falls back",
+     "summary": "A red joined build keeps no key; each crate then builds alone and the failing one names itself.",
+     "class": "within",
+     "why": "Carries the task's clause that a crate that fails to compile still names itself; no failure is hidden or kept as a pass."
+    },
+    {
+     "id": "T67-4 the task line's cause corrected",
+     "summary": "494 T92 measured and declined the joined build, for a wait since retired; rereading the tree before each crate was a quarter of r659's step.",
+     "class": "within",
+     "why": "Corrects the stated cause and drops none of the work asked for; the joined build is still made and the rereading is taken in as well."
+    },
+    {
+     "id": "T67-5 two modules moved",
+     "summary": "The manifests' reading and the dead check move out of rustc.rs at the 1,000-line bar, unchanged.",
+     "class": "within",
+     "why": "Housekeeping the landing needs under the line bar, with no behavior changed."
+    },
+    {
+     "id": "T67-6 falsifier and exit",
+     "summary": "The step's minutes, waits counted, are read over a day after landing; if not lower, the run goes back to a crate at a time. The step's minutes after the change are stated as not yet measured.",
+     "class": "within",
+     "why": "The task line's own falsifier, kept whole, with the unmeasured part said plainly."
     }
    ]
   }

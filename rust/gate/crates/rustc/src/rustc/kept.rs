@@ -16,6 +16,7 @@ use super::{crates, own, re, run, rust_text, World};
 
 pub(super) mod alone;
 mod code;
+pub(super) mod joined;
 pub(super) mod part;
 mod reach;
 mod readers;
@@ -804,82 +805,30 @@ impl Verdict {
         manifest: &Path,
         inputs: Option<&Kept>,
     ) -> (Self, bool) {
-        let at = inputs.and_then(|k| kept_path(&k.git_dir, cmd, manifest));
-        let k = inputs.filter(|_| at.is_some());
-        let key = k.map(|k| {
-            verdict_key_with(
-                &world.root,
-                manifest,
-                cmd,
-                k.reads,
-                &k.all,
-                &k.ids,
-                &k.compiler,
-                Some((&k.code, &k.interface, &k.includes, &k.tests))
-                    .filter(|_| !(cmd == "lint" && k.comment_lints)),
-            )
-        });
-        let mut verdict = Verdict {
-            kept: kept_lines(at.as_deref()),
-            at,
-            key,
-            binary: None,
-            passed_at: None,
-            passed: Vec::new(),
-            exes: Vec::new(),
-            built: false,
-            told: Told::wide(),
-            stood: None,
-            part: false,
-            left: false,
-            whole: readers::Whole::default(),
-            readers: Vec::new(),
+        // what stands before any build (`kept/joined.rs`, which reads it of every crate before it joins their builds)
+        let (mut verdict, stands) = Self::standing(world, cmd, manifest, inputs);
+        let (None, Some(k)) = (stands, inputs) else {
+            return (verdict, stands == Some(true));
         };
-        if world.no_reuse || verdict.key.is_none() {
-            return (verdict, false);
+        verdict.told = Told::of(world, cmd, manifest, k, &binary_args(cmd));
+        let named = binary_key(world, cmd, manifest, k, &verdict.told, &mut verdict.built);
+        if let Some((binary, whole, exes)) = named {
+            verdict.binary = Some(binary);
+            verdict.exes = exes;
+            (verdict.whole, verdict.readers) = readers::Whole::ask(&k.git_dir, manifest, whole);
         }
-        if let Some(line) = verdict
-            .key
+        verdict.passed_at = kept_path(&k.git_dir, "binary", manifest);
+        verdict.passed = kept_lines(verdict.passed_at.as_deref());
+        let passed = verdict
+            .binary
             .as_deref()
-            .and_then(|key| line_of(&verdict.kept, key))
-        {
+            .and_then(|b| line_of(&verdict.passed, b));
+        if let Some(line) = passed {
+            // the key kept at the binary's own green, so a later stand on it names that run (477 T91)
             verdict.stood = time_of(line);
+            let (at, kept) = (verdict.at.as_deref(), verdict.kept.clone());
+            keep_line(at, kept, verdict.key.clone(), verdict.stood);
             return (verdict, true);
-        }
-        let part = k
-            .filter(|_| cmd == "test")
-            .zip(verdict.key.as_deref())
-            .and_then(|(k, key)| part::stands(world, manifest, k, key));
-        if let Some(line) = part {
-            verdict.stood = time_of(&line);
-            (verdict.part, verdict.left) = (!world.only.is_empty(), world.only.is_empty());
-            return (verdict, true);
-        }
-        if cmd.starts_with("test") {
-            if let Some(k) = k {
-                verdict.told = Told::of(world, cmd, manifest, k, &binary_args(cmd));
-            }
-            if let Some((binary, whole, exes)) = k.and_then(|k| {
-                binary_key(world, cmd, manifest, k, &verdict.told, &mut verdict.built)
-            }) {
-                verdict.binary = Some(binary);
-                verdict.exes = exes;
-                let git_dir = k.map_or("", |k| k.git_dir.as_str());
-                (verdict.whole, verdict.readers) = readers::Whole::ask(git_dir, manifest, whole);
-            }
-            verdict.passed_at = k.and_then(|k| kept_path(&k.git_dir, "binary", manifest));
-            verdict.passed = kept_lines(verdict.passed_at.as_deref());
-            let passed = verdict
-                .binary
-                .as_deref()
-                .and_then(|b| line_of(&verdict.passed, b));
-            if let Some(line) = passed {
-                // the key kept at the binary's own green, so a later stand on it names that run (477 T91)
-                verdict.stood = time_of(line);
-                let (at, kept) = (verdict.at.as_deref(), verdict.kept.clone());
-                keep_line(at, kept, verdict.key.clone(), verdict.stood);
-                return (verdict, true);
-            }
         }
         (verdict, false)
     }

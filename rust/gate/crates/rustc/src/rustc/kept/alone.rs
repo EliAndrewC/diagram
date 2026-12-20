@@ -393,6 +393,11 @@ impl Told {
         }
     }
 
+    // Was the build told anything to compile?
+    pub(super) fn compiles(&self) -> bool {
+        self.work != Work::Nothing
+    }
+
     // Was the build told to compile its crate alone, or nothing?
     #[cfg(test)]
     pub(in crate::rustc) fn alone(&self) -> bool {

@@ -370,21 +370,23 @@ pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
         critical: super::super::slot::Slots::off(),
         target: PathBuf::new(),
         only,
+        each: BTreeMap::new(),
         own: None,
         cover_next: false,
         tmpfs: super::super::tmpfs::Tmpfs::off(),
     }
 }
 
-// One run `tested` asked of its `then`: its filter and its words.
-type Ran = (Vec<String>, Vec<String>);
+// One run `tested` asked of its `then`: each crate's filters, in the crates' order, and its words.
+type Ran = (Vec<Vec<String>>, Vec<String>);
 
 // `tested` over the shape with a `then` recording each run's filter and words, `code` its answer.
 fn run_tested(root: &Path, code: i32) -> (Reply, Vec<Ran>) {
     let world = world_with(root, "exit 0");
     let ran = RefCell::new(Vec::new());
     let then = |w: &World, a: &[String]| {
-        ran.borrow_mut().push((w.only.clone(), a.to_vec()));
+        ran.borrow_mut()
+            .push((w.each.values().cloned().collect(), a.to_vec()));
         Reply {
             stdout: format!("ran\n{}", super::super::only::noted(w)),
             stderr: if code == 0 {
@@ -413,7 +415,7 @@ fn a_dependents_test_run_filters_each_reached_crate_to_its_reaching_tests() {
     assert_eq!(
         ran,
         [(
-            vec!["tests::a_tick_refuses".to_owned()],
+            vec![vec!["tests::a_tick_refuses".to_owned()]],
             vec!["test".to_owned(), "--crate".to_owned(), land]
         )]
     );
@@ -435,7 +437,7 @@ fn a_red_reached_test_fails_the_run_and_an_unnamed_line_runs_every_dependent_who
     assert_eq!(
         ran,
         [(
-            vec![],
+            vec![vec![], vec![]],
             ["test", "--crate", "rust/gate rust/gate/crates/land"]
                 .iter()
                 .map(|s| (*s).to_owned())

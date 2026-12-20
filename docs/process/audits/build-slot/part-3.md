@@ -4,6 +4,8 @@ Part 3 of [build-slot.md](../build-slot.md), which lists every part; split by it
 
 ## A check's builds joined in one cargo call: declined (494 T92)
 
+(Since 2026-12-20 the dependents' tests alone are joined: the last entry below, 497 T67.)
+
 Declined 2026-12-19, on `docs/records/measurements/2026-12-19/494-t92-joined-builds/results.md`. `make builder-checks` still builds a crate
 at a time. One call for a family's test builds, as the coverage build makes, would wait once; but the waits it was filed for were
 one-crate builds told wide, which the express lane above now takes. Joined they compile the same units in the same time, 158.5 s
@@ -67,3 +69,15 @@ Price: seven or eight rustc for more of the time, and a critical or short build 
 kept as a setting: `echo places > ~/.cache/l7r-build-slots/policy`. Falsifier: a memguard kill or a sample over 9 GiB with 7 or 8 rustc live and
 nothing else over 1 GiB; critical builds' slot wait over the 151 min in 9 h before it; or builders' waits not under 130 minutes an
 hour over the first 8 h live.
+
+## The dependents' tests in one run, their builds joined (497 T67)
+
+Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t67-joined-dependents/results.md`; it replaces 494 T92's decline above
+for `test --dependents` alone. `make builder-checks` ran each crate built on a changed one by a run of its own: 1,325 s over r659's 26,
+a quarter of it the tool reading the tree again before each crate and 8% waiting for a token a crate. Now one run takes them all: the
+tree is read once, the test binaries still owed build in one cargo call a family, and the tests run side by side, each crate's filters and
+its kept pass its own (`rustc/kept/joined.rs`). T92's reason, the queue for a wide place, went with the places (the entry above); the
+compile itself is about as long joined, 347 s against 372 over four pairs.
+
+Price: a joined build asks the common tokens, not the short lane's, and tests of up to a quarter of the cores' number of crates run at
+once. Falsifier: the step's minutes, waits counted, not lower over a day, over the checks with five or more dependents.

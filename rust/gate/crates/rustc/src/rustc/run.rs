@@ -205,7 +205,7 @@ pub(super) fn tested(
     words.insert(1, "--tests".to_owned());
     let args: Vec<&str> = words.iter().map(String::as_str).collect();
     // a filtered run's words after cargo's `--`, to every test binary (`only.rs`, feature 451 T435)
-    let only: Vec<&str> = world.only.iter().map(String::as_str).collect();
+    let only: Vec<&str> = world.only_of(manifest).iter().map(String::as_str).collect();
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;
     let ran = leak_checked(&world.tmpfs, manifest, |tmp| {

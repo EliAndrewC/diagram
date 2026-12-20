@@ -92,10 +92,10 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Built) -> Ran {
         // the per-test times' words, then a filtered run's (`only.rs`, feature 451 T435); a run past its bound has its times on the end
         // of its record, and the test lines are taken out of the output the checks read (`alive::split`, 451 T470)
         let mut words = own(&alive::TIMES);
-        words.extend(world.only.iter().cloned());
+        words.extend(world.only_of(manifest).iter().cloned());
         // a crate whose binaries passed whole runs its readers of the tree alone where only its reads moved (477 T122,
         // `kept/readers.rs`); a builder's filter is its own, never widened by them
-        if world.only.is_empty() {
+        if world.only_of(manifest).is_empty() {
             words.extend(readers.iter().cloned());
         }
         for exe in exes {

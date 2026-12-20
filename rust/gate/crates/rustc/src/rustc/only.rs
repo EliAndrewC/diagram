@@ -16,6 +16,8 @@
 // of a crate is that crate's failure, so a mistyped module is not read as a pass. So a filter names its crate: with no `--crate`
 // every crate the filter misses would fail, and the line is refused with the command to run (`uncrated`).
 
+use std::path::Path;
+
 use super::{Ran, World};
 
 // The command-line flag; its value is the filter words, split on white space.
@@ -25,6 +27,13 @@ pub(super) const FLAG: &str = "--only";
 pub(super) fn words(value: &str) -> Option<Vec<String>> {
     let words: Vec<String> = value.split_whitespace().map(str::to_owned).collect();
     (!words.is_empty() && !words.iter().any(|w| w.starts_with('-'))).then_some(words)
+}
+
+impl World {
+    // The filter words of `manifest`'s tests: its own in a run over the crates built on a changed one (497 T67), else the run's.
+    pub(super) fn only_of(&self, manifest: &Path) -> &[String] {
+        self.each.get(manifest).unwrap_or(&self.only)
+    }
 }
 
 // Every filter word the arguments name (`parse` has refused a malformed one).
@@ -54,17 +63,17 @@ fn tally(stdout: &str) -> (u64, u64) {
 
 // A green filtered run's crate judged (its caller passes no red one): its line said, and one that ran none of its tests made its
 // crate's failure.
-pub(super) fn judge(world: &World, shown: &str, done: &mut Ran, stdout: &mut String) {
-    match summary(world, shown, &done.stdout) {
+pub(super) fn judge(only: &[String], shown: &str, done: &mut Ran, stdout: &mut String) {
+    match summary(only, shown, &done.stdout) {
         Ok(line) => stdout.push_str(&line),
         Err(why) => (done.code, done.stderr) = (1, why + &done.stderr),
     }
 }
 
 // A green filtered run's line for a crate, or, where the filter ran none of its tests, the failure that says so.
-fn summary(world: &World, shown: &str, stdout: &str) -> Result<String, String> {
+fn summary(only: &[String], shown: &str, stdout: &str) -> Result<String, String> {
     // a run's filters can be hundreds of names (489 T80): the first three say which
-    let filter = super::dependents::first_three(&world.only);
+    let filter = super::dependents::first_three(only);
     match tally(stdout) {
         (0, _) => Err(format!(
             "rust-checks: test ONLY \"{filter}\" ran no test of {shown} - name a module path its tests hold (e.g. land::carry), or drop ONLY= to run the whole crate\n"
