@@ -59,3 +59,5 @@ feature first (494 T99's).
 - **SC-003** (FR-003): at its close, 499 holds no open task box.
 
 ## Review history
+
+- 2026-12-20, round 1: FAITHFUL.
