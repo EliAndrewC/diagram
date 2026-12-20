@@ -78,6 +78,10 @@
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round"
     },
     {
+      "file": "rust/gate/crates/core/src/checks/one_shot.rs",
+      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed"
+    },
+    {
       "file": "rust/gate/crates/land/src/land/hand_in/spec_lint.rs",
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
     },
@@ -113,6 +117,8 @@
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/core/src/checks/one_shot.rs",
+    "rust/gate/crates/core/src/checks/one_shot/tests.rs",
     "rust/gate/crates/land/src/land/hand_in/spec_lint.rs",
     "rust/gate/crates/land/src/land/hand_in/tests/staged.rs",
     "rust/gate/crates/measure_time/src/measure/figures.rs",
@@ -359,6 +365,14 @@
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.run_before_round"
+    },
+    {
+      "file": "rust/gate/crates/core/src/checks/one_shot.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.figure_keyed"
+    },
+    {
+      "file": "rust/gate/crates/core/src/checks/one_shot/tests.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.figure_keyed"
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in/spec_lint.rs",

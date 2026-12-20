@@ -9,6 +9,8 @@ use fancy_regex::Regex;
 pub use l7r_base::tempdir::TempDir;
 
 pub mod moves;
+mod one_shot;
+pub use one_shot::{clauses, mask_spans};
 
 const UNITS: [&str; 18] = [
     "ft", "m", "km", "ha", "mu", "sq ft", "%", "ms", "s", "min", "minute", "minutes", "h", "MB",
@@ -33,7 +35,7 @@ pub fn figure_source() -> String {
 // Python's `\\w` holds every numeric character: a figure followed by a superscript (`2,179 px\u{b2}`) is no figure there.
 pub static FIGURE: LazyLock<Regex> =
     LazyLock::new(|| re(&figure_source().replace(r"\w", r"\w\p{N}")));
-// A one-shot observation's label.
+// A one-shot observation's date, which the plan lint reads alone.
 pub static ONE_SHOT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bobserved \d{4}-\d{2}-\d{2}\b"));
 
 // `git <args>`'s text; empty where it fails, as the Python's unchecked calls read it.

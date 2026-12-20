@@ -644,4 +644,9 @@ fn a_one_shot_label_labels_its_own_clause_not_the_paragraph() {
         said("It took 17 s, `observed 2026-11-11, method: a stopwatch`."),
         vec!["17 s"]
     );
+    // 495 T81: the bare word says nothing of how the figure was measured
+    assert_eq!(
+        said("Observed 2026-11-11, the new method took 5 s."),
+        vec!["5 s"]
+    );
 }

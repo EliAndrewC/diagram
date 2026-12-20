@@ -14,8 +14,8 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
-use super::{blank_matches, py_repr};
-pub(super) use super::{figure_source, FIGURE, ONE_SHOT};
+use super::{blank_matches, clauses, mask_spans, py_repr};
+pub(super) use super::{figure_source, FIGURE};
 
 const TIMING_UNITS: [&str; 6] = ["ms", "s", "min", "h", "%", "x"];
 const OPERATIVE: [&str; 4] = [
@@ -39,19 +39,9 @@ fn re(pattern: &str) -> Regex {
 }
 
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:([a-z0-9][a-z0-9-]*)"));
-static SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w\p{N}.])\d[\d,]*(?:\.\d+)?"));
 static ROUND_LABEL: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(?:round \d+|this round)'s own run\b"));
-// Where a figure's own sentence or clause ends: a sentence's stop, a semicolon, or the start of the next list item (461 T121).
-static CLAUSE_END: LazyLock<Regex> =
-    LazyLock::new(|| re(r"[.!?;](?=\s)|\n(?=[ \t]*(?:[-*+]|\d+\.)\s)"));
-// A one-shot label whole, either way round, inside one sentence: the span no clause may end in (461 T175).
-static ONE_SHOT_LABEL: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\bobserved \d{4}-\d{2}-\d{2}\b[^.!?\n]*?method|\bmethod\b[^.!?\n]*?\bobserved \d{4}-\d{2}-\d{2}\b",
-    )
-});
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(#{2,})\s+(.*?)\s*$"));
 static BLOCK_BREAK: LazyLock<Regex> = LazyLock::new(|| re(r"\n\s*\n"));
 static HEAD_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,6}\s.*$"));
@@ -137,7 +127,7 @@ fn check_paragraphs(spec_dir: &Path, recorded: &Value) -> Vec<String> {
     let mut bad = Vec::new();
     for (path, line, para, kind) in paragraphs_in_scope(spec_dir) {
         let path = path.display();
-        let visible = blank_matches(&HEAD_LINE, &blank_matches(&SPAN, &para));
+        let visible = blank_matches(&HEAD_LINE, &mask_spans(&para));
         let Some(first) = unlabeled_figure(&visible, kind == "review") else {
             continue;
         };
@@ -172,31 +162,13 @@ fn check_paragraphs(spec_dir: &Path, recorded: &Value) -> Vec<String> {
     bad
 }
 
-// The first figure of a paragraph whose own sentence or clause carries no label: a one-shot observation's `observed <date>` and
-// `method`, or in the Review history a round's own run. A label labels its clause, not every figure of the list or paragraph it
-// stands in (461 T121, the `4 h 51 min` an earlier item's round label let pass; 461 T175, the one-shot label likewise). No clause
-// ends inside a one-shot label, so `(observed <date>; method: <how>)` labels the clause it closes.
+// The first figure of a paragraph whose own sentence or clause carries no label: a one-shot observation's `observed <date>, method:
+// <how>`, or in the Review history a round's own run. A label labels its clause, not every figure of the list or paragraph it
+// stands in (461 T121, the `4 h 51 min` an earlier item's round label let pass; 461 T175, the one-shot label likewise).
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed
 fn unlabeled_figure(visible: &str, review: bool) -> Option<&str> {
-    let labels: Vec<(usize, usize)> = ONE_SHOT_LABEL
-        .find_iter(visible)
-        .map_while(Result::ok)
-        .map(|m| (m.start(), m.end()))
-        .collect();
-    let mut at = 0;
-    let mut ends: Vec<usize> = CLAUSE_END
-        .find_iter(visible)
-        .map_while(Result::ok)
-        .map(|m| m.end())
-        .filter(|end| !labels.iter().any(|(s, e)| s < end && end < e))
-        .collect();
-    ends.push(visible.len());
-    ends.into_iter().find_map(|end| {
-        let clause = &visible[at..end];
-        at = end;
+    clauses(visible).into_iter().find_map(|(clause, one_shot)| {
         let figure = FIGURE.find(clause).ok().flatten()?;
-        let one_shot =
-            ONE_SHOT.is_match(clause).unwrap_or(false) && clause.to_lowercase().contains("method");
         let round = review && ROUND_LABEL.is_match(clause).unwrap_or(false);
         (!one_shot && !round).then(|| figure.as_str())
     })

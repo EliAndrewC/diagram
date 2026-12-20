@@ -368,6 +368,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T81": {
+   "section_sha256": "e0fc433283e243f88c6ea12798c5db3cc56f4427b18940e5057d54b27d776a99",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The code is brought to why.md's label; the decision's text does not change, only its generated refs.json",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is code."
+    },
+    {
+     "id": "D2",
+     "summary": "A clause is labeled only by a date with `method:` and a first character of how; no word may lead into `method:`",
+     "class": "within",
+     "why": "This closes the named fault: a dated clause that only mentions a method no longer counts as labeled."
+    },
+    {
+     "id": "D3",
+     "summary": "Date and `method:` are accepted in either order",
+     "class": "within",
+     "why": "Looser than why.md's written order, but both the date and the how are still required, so no unmeasured figure passes by it; a difference from a convention's wording alone is not a defect."
+    },
+    {
+     "id": "D4",
+     "summary": "A label may hold a semicolon, a line wrap or a stop inside a word, never a sentence's end or the next list item",
+     "class": "within",
+     "why": "Lets a correct label pass while the label still covers its own clause alone."
+    },
+    {
+     "id": "D5",
+     "summary": "mask_spans leaves backticks where the lint wrote blanks, so a how that is a command in backticks counts",
+     "class": "within",
+     "why": "Such a label does say how the figure was measured; refusing it would refuse good work."
+    },
+    {
+     "id": "D6",
+     "summary": "The review precondition's `unlabeled` in prereq.rs uses the same reader and its copy is removed",
+     "class": "within",
+     "why": "The same faulty pattern for the same rule; the fix reaches every copy that lives, and adds no new refusal beyond that rule."
+    },
+    {
+     "id": "D7",
+     "summary": "Three landed research.md paragraphs (383, 288) newly refused are left as they are, set aside by landed_spec_delta",
+     "class": "within",
+     "why": "The task asks for the code's reading to be fixed, not landed records rewritten; the plan reports none in an open feature."
+    },
+    {
+     "id": "D8",
+     "summary": "The plan lint's acceptance of `observed` and a date alone is not fixed here; filed as T93, to land after this and before T87",
+     "class": "within",
+     "why": "The task names SPEC_LINTED_BEFORE_REVIEW alone; the plan lint is another decision's rule, and the finding is filed with its order, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -691,6 +747,18 @@
   },
   "### T88 Approach (checklist part A)": {
    "sha256": "ce494438ea6ab9b14e48b0086bca792590dc4ee63e3fa6a2afdd831f88ff30e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T81 (a bare \"method\" beside a date labeled a figure: process-drift in T77's close-out)": {
+   "sha256": "592ed64e192445fb0dd46999ab9bf4d81ff6984d4293f1c7e88466af211286c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T81 Approach (checklist part A)": {
+   "sha256": "95cfafa3cde322920680005a55d33a1552c255e3024bf11bb352f5079321d3e6",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -2499,6 +2567,64 @@
      "summary": "New cases in test-makefile-layout.sh case 8 over a fake cargo; no red run on the old recipe, the fault having been seen in T80",
      "class": "within",
      "why": "The tests only enforce what the line asks, and the fault itself was observed, as the plan records."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T81 (a bare \"method\" beside a date labeled a figure: process-drift in T77's close-out)",
+    "### T81 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The code is brought to why.md's label; the decision's text does not change, only its generated refs.json",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is code."
+    },
+    {
+     "id": "D2",
+     "summary": "A clause is labeled only by a date with `method:` and a first character of how; no word may lead into `method:`",
+     "class": "within",
+     "why": "This closes the named fault: a dated clause that only mentions a method no longer counts as labeled."
+    },
+    {
+     "id": "D3",
+     "summary": "Date and `method:` are accepted in either order",
+     "class": "within",
+     "why": "Looser than why.md's written order, but both the date and the how are still required, so no unmeasured figure passes by it; a difference from a convention's wording alone is not a defect."
+    },
+    {
+     "id": "D4",
+     "summary": "A label may hold a semicolon, a line wrap or a stop inside a word, never a sentence's end or the next list item",
+     "class": "within",
+     "why": "Lets a correct label pass while the label still covers its own clause alone."
+    },
+    {
+     "id": "D5",
+     "summary": "mask_spans leaves backticks where the lint wrote blanks, so a how that is a command in backticks counts",
+     "class": "within",
+     "why": "Such a label does say how the figure was measured; refusing it would refuse good work."
+    },
+    {
+     "id": "D6",
+     "summary": "The review precondition's `unlabeled` in prereq.rs uses the same reader and its copy is removed",
+     "class": "within",
+     "why": "The same faulty pattern for the same rule; the fix reaches every copy that lives, and adds no new refusal beyond that rule."
+    },
+    {
+     "id": "D7",
+     "summary": "Three landed research.md paragraphs (383, 288) newly refused are left as they are, set aside by landed_spec_delta",
+     "class": "within",
+     "why": "The task asks for the code's reading to be fixed, not landed records rewritten; the plan reports none in an open feature."
+    },
+    {
+     "id": "D8",
+     "summary": "The plan lint's acceptance of `observed` and a date alone is not fixed here; filed as T93, to land after this and before T87",
+     "class": "within",
+     "why": "The task names SPEC_LINTED_BEFORE_REVIEW alone; the plan lint is another decision's rule, and the finding is filed with its order, not dropped."
     }
    ]
   }

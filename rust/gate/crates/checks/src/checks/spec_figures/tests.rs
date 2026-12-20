@@ -149,6 +149,23 @@ fn a_one_shot_label_covers_its_own_clause_not_the_whole_paragraph() {
     assert_eq!(check("## Review history\n\n- round 2: 32 min (observed 2026-11-27; method: a stopwatch); then 9 s on this round's own run.\n- method: a stopwatch, observed 2026-11-28, 3 s.\n"), Vec::<String>::new());
 }
 
+// 495 T81: the label's `method: <how>` is asked for, not the bare word `method` beside a date.
+// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
+#[test]
+fn a_dated_clause_that_only_mentions_a_method_is_unlabeled() {
+    for (said, refused) in [
+        ("Observed 2026-12-01, the new method took 5 min.", true),
+        ("It took 5 min (observed 2026-12-01, method: ).", true),
+        (
+            "It took 5 min (observed 2026-12-01, method: `wc -l`).",
+            false,
+        ),
+    ] {
+        let got = check(&format!("## Summary\n\n{said}\n"));
+        assert_eq!(!got.is_empty(), refused, "{said}");
+    }
+}
+
 // The refusal prints the label's form, and the form it prints passes (451 T519: "date and method" was refused four pushes running,
 // since only the literal `observed YYYY-MM-DD` with the word `method` in the same paragraph passes).
 // Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
