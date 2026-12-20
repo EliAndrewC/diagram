@@ -70,6 +70,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T87 [kind: local/tooling] a repair of a change promotion ejected lays back its hand-in commit alone: the ejection of 495 T77 (check-3375, 2026-12-20T11:11Z) also reverted the task's three later commits on staging, its close-out's format rounds dc1d96ab33, 2688109b0c and c414388688 (repairs r664 to r666, each ejected with r663), and the tree of r663 held the first commit's work only, so its builder laid the rest by hand. The repair's tree starts with every commit ejected with its own, in their order, and its brief names them. Red-first on that case
       research: rendering
+- [ ] T89 [kind: local/tooling] the status line's promoting and its queued count say commits where validating says hand-ins: on 2026-12-20 at 11:25Z it read 26 promoting, of which 2 were finished tasks (490 T82, 497 T78), 8 task filings, 11 merges and carries and 5 an ejected change with its revert, and the GM read it as 26 tasks soon on develop. Both counts say the hand-ins a round would bring to develop, less those ejected, as validating does; a round of filings alone says so. Red-first on that snapshot's shape
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
