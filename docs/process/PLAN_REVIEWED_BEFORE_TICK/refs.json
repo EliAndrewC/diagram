@@ -58,6 +58,10 @@
       "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/review/procedure.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
     },
@@ -332,6 +336,8 @@
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/wording.rs",
+    "rust/gate/crates/lane_dispatch/src/review/procedure.rs",
+    "rust/gate/crates/lane_dispatch/src/review/procedure/tests.rs",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/approach.rs",
     "rust/gate/crates/plan/src/plan/checklist.rs",
@@ -1272,6 +1278,14 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/wording.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/procedure.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/procedure/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",

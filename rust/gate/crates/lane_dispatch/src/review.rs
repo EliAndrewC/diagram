@@ -7,7 +7,8 @@
 //   its feature and tasks (the pool log's `done` line), its subject, its Decisions list and its diff against its first parent, cut at
 //   [`DIFF_CAP`] - and prints the dispatch (`spec-fidelity`, MODE 4's plan review, one agent over the whole batch). The commits are
 //   the batch's `changes` (the lane's log) where none are named, then its `review_only` commits (464 T28: an integrate repair's
-//   commit, shown with the repair it answers and never ticked). A change another batch's review already read (the latest `reviewed`
+//   commit, shown with the repair it answers and never ticked). A change whose every task runs a procedure replacing the plan review
+//   is left out, named in one line at the end (490 T28, `review/procedure.rs`). A change another batch's review already read (the latest `reviewed`
 //   line naming it, `tier_review::earlier`, 464 T50; or a fix-up's checked `fixed` line, its check read as its review, 464 T53; a log name matched by its git patch-id where the change was carried onto a new base as a
 //   new commit or is named short, 464 T73) is CARRIED as one line naming that review where its findings there are all
 //   answered, and shown whole with them listed where any is open. WHY: a batch formed after an ended one re-bundled the ended
@@ -439,7 +440,8 @@ pub fn write_bundle(
     named: &[String],
 ) -> Result<(PathBuf, usize, usize, usize), String> {
     let log = tier_review::read(common);
-    let mut shown = shown(common, tree, &commits(common, batch, named)?)?;
+    let (mut shown, left) =
+        procedure::left_out(tree, shown(common, tree, &commits(common, batch, named)?)?);
     let mut commits_named: BTreeSet<String> = log_names(&log, batch);
     commits_named.extend(shown.iter().map(|s| s.change.commit.clone()));
     let ids = patch_ids(tree, &commits_named);
@@ -455,7 +457,12 @@ pub fn write_bundle(
     let criteria = criteria_text(tree, &whole);
     let file = bundle_path(common, batch);
     std::fs::create_dir_all(file.parent().unwrap_or(common))
-        .and_then(|()| std::fs::write(&file, text(batch, &shown, &criteria)))
+        .and_then(|()| {
+            std::fs::write(
+                &file,
+                text(batch, &shown, &criteria) + &procedure::text(&left),
+            )
+        })
         .map_err(|e| format!("tier review: {}: {e}\n", file.display()))?;
     let listed = shown.iter().filter(|s| s.decisions.is_some()).count();
     let carried = shown.iter().filter(|s| is_carried(s)).count();
@@ -723,6 +730,7 @@ pub mod at_once;
 mod carry;
 mod follow_ups;
 mod own;
+mod procedure;
 
 #[cfg(test)]
 mod tests;

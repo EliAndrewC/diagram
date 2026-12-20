@@ -450,6 +450,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T28 (485 T04's found-and-left, filed as 485 T12 and moved here: past review-tier builder the tier's batched review did not leave out a procedure task, and the push's hold of an unrecorded one was unconfirmed)": {
+   "sha256": "c511f5f650dce01a4f30f36ea7fbe871620d540601c913eb34219a422d51f5a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "ef77a432ff5f6fd44347d560240eec8ea1f0159c3b377f408c9610dbaaf62f7f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2444,6 +2456,53 @@
      "summary": "green is make builder-checks CRATE=land_hand_in with check-process-idents clean; red is recorded and set down, an impossibility ruled via make arbiter-ask",
      "class": "within",
      "why": "states how the cite is shown done; narrows nothing the task line or request asks"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T28 (485 T04's found-and-left, filed as 485 T12 and moved here: past review-tier builder the tier's batched review did not leave out a procedure task, and the push's hold of an unrecorded one was unconfirmed)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-where",
+     "summary": "The leave-out is built in lane_dispatch's write_bundle (a new review/procedure.rs), the one bundle writer that make tier-review DO=bundle, the snapshot batch's ask and the correctness tier's ask all call, rather than in the reviews crate's tier_review the task line names",
+     "class": "within",
+     "why": "Where the code goes is not something the request, 485 D5 or the task line fixes; putting it at the bundle writer every caller passes through reaches every caller D5's sentence covers, so nothing asked for is left unreached."
+    },
+    {
+     "id": "T28-classify",
+     "summary": "A task is a procedure task by l7r_gate_plan::plan::replaces_plan_review, read by each task's own feature (l7r_base::names::own), recorded or not",
+     "class": "within",
+     "why": "Restates D5's subject ('every task whose procedure replaces the plan review, recorded or not') with the same predicate the plan gates use; no case is dropped."
+    },
+    {
+     "id": "T28-D1-every-task",
+     "summary": "A change is left out only where EVERY task its hand-in names replaces the plan review; a change with a default task beside a procedure task is shown whole",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "D5 says the batch review leaves out every procedure TASK, but the bundle's unit is a change (one commit's diff) and a mixed change carries a default task too. Leaving the whole change out would take the default task out of the review whose judgment it is - beyond D5, which leaves out only procedure tasks, and against FR-002/SC-002 (a default task's handling unchanged); cutting one diff by task is not possible where the tasks share it. The literal rule cannot be applied to both tasks of one change at once, and showing it whole is the reading that never removes a review D5 keeps. Adjudicated separately: the companion case, a change no hand-in names (fix-up, integrate repair), names no procedure task at all and so is within D5 when shown as before."
+    },
+    {
+     "id": "T28-D2-named-at-end",
+     "summary": "Left-out changes are named one line each under '## Changes left out' at the bundle's end; the callers' printed count and the opening line count only the changes judged",
+     "class": "within",
+     "why": "Presentation; the named changes are not put before the reviewer for judgment ('files nothing on them'), so D5's leave-out holds in substance."
+    },
+    {
+     "id": "T28-D3-read-tree",
+     "summary": "Task lines and procedure files are read in the tree the bundle reads commits in (coordinator's or batch's), as the tick and hand-in read them, not at each commit",
+     "class": "within",
+     "why": "An implementation choice of where to read the classification; it matches how the gates D5 names read it and narrows no case of the request."
+    },
+    {
+     "id": "T28-push-built",
+     "summary": "The push half (tier_review_owed_for holding an unrecorded procedure task) is already built by 485 T82's procedure::push_rows, confirmed by a named test and a grep read 2026-12-20; nothing changes there",
+     "class": "within",
+     "why": "D5 and the task line ask that the push hold an unrecorded procedure task; the plan confirms by measurement (named test, dated grep) that it does, rather than assuming it, and so leaves nothing asked undone."
     }
    ]
   }

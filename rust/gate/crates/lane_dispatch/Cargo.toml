@@ -18,6 +18,8 @@ readers = [
 l7r_gate_core = { path = "../core" }
 l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_checks = { path = "../checks" }
+# a change whose every task runs a procedure replacing the plan review is left out of the tier review's bundle (490 T28, 485 plan D5)
+l7r_gate_plan = { path = "../plan" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }
