@@ -43,19 +43,29 @@ fn procedure_take_brings_staging_in_where_the_tree_lacks_the_task_and_keeps_its_
     let said = take();
     assert_eq!(said.code, 0, "{}", said.stdout);
     assert!(said.stdout.contains("staging's tip"), "{}", said.stdout);
-    assert!(said.stdout.contains("not taken"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains("off staging - left on its ref"),
+        "{}",
+        said.stdout
+    );
+    // 500 T20: an exit-0 line reads as success, never as a refusal the close-out's runner stops on
+    assert!(!said.stdout.contains("not taken"), "{}", said.stdout);
     let head = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
     assert_eq!(head, handed);
     assert!(!git(&root, &["log", "--format=%H"]).contains(&parked));
     let kept = std::fs::read_to_string(dir.join("request.md")).unwrap();
     assert!(kept.contains("edited"), "{kept}");
-    // again: nothing taken
+    // again: taken already, said as success (500 T20: `nothing taken` stopped 500 T04's close-out on a take that held)
     let said = take();
     assert!(
-        said.code == 0 && said.stdout.contains("already holds"),
+        said.code == 0
+            && said.stdout.starts_with(
+                "procedure-take: taken already - the tree holds 375-T06's 1 commit(s)"
+            ),
         "{}",
         said.stdout
     );
+    assert!(!said.stdout.contains("nothing taken"), "{}", said.stdout);
     // no commit carries another task
     let said = run(&root, &["procedure-take", "375", "T05"]);
     assert!(
