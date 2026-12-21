@@ -119,7 +119,7 @@ pub mod whole;
 
 pub use build_on::{apply_one, build_on, builds_on, handout_waits, to_carry, waits};
 pub use listing::listed;
-pub use pool_log::{briefs, built_on, carry_command, entry_of, kind_of};
+pub use pool_log::{briefs, built_on, carry_command, entry_of, kind_of, unbriefed};
 pub use whole::off_staging;
 
 #[cfg(test)]
