@@ -10,6 +10,31 @@ use crate::builder_tree::run;
 
 const STAGING: &str = "refs/heads/staging";
 
+// A take handed out with the clone's HEAD filed, or nothing to file: no line saying it was left (501 T16).
+fn handed_filed(said: &l7r_gate_core::Reply) {
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        !said.stderr.contains("is not filed onto staging"),
+        "{}",
+        said.stderr
+    );
+}
+
+// A `develop` take handed out at the tip with the clone's HEAD left unfiled for a commit of its own changing a file no
+// handout files, named with the one command (501 T16: on 2026-12-21 16:07-16:08Z such a commit, 1c4fc83d40, refused three takes).
+fn handed_unfiled(said: &l7r_gate_core::Reply) {
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("commit(s) of its own changing a file no handout files")
+            && said
+                .stderr
+                .contains("file them: make file-staged MSG=\"<subject>\" in "),
+        "{}",
+        said.stderr
+    );
+}
+
 #[test]
 fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
     let (dir, root) = layout_world("pool-filed");
@@ -37,7 +62,7 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
     // filed onto staging (as make file-staged leaves it): ahead of origin/main, and handed out all the same
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
     // the take that passed the check cleared the record
     assert!(!l7r_lane::clone_refused::path(&common).exists());
     // no staging to read
@@ -55,7 +80,8 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
 // 464 T130, RED FIRST: the prompt hook's `sync-in` merged `origin/main` into the clone as a commit `staging` lacks, and every
 // `make builder-brief` refused until `make file-staged` was run by hand (2026-11-30, three times). At a `develop` start the sync's
 // merges are no refusal: the tree is handed out and the clone's HEAD filed onto `staging` from it (`land --file-onto-staging`,
-// the stand-in here); a commit of the clone's own is still refused, naming `make file-staged`.
+// the stand-in here); a commit of the clone's own leaves the HEAD unfiled, named with `make file-staged`, the tree handed out
+// all the same (501 T16).
 #[test]
 fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
     let (dir, root) = layout_world("pool-sync-merge");
@@ -78,7 +104,7 @@ fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
     );
     let synced = git(&root, &["rev-parse", "HEAD"]);
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
     assert!(
         said.stderr
             .contains(&format!("file-staged: filed {synced}")),
@@ -86,16 +112,12 @@ fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
         said.stderr
     );
     assert_eq!(git(&root, &["rev-parse", STAGING]), synced);
-    // a commit of the clone's own under the sync's merge: refused, one commit counted, nothing filed
+    // a commit of the clone's own under the sync's merge (501 T16): handed out at the tip, one commit named, nothing filed
     commit(&root, "scripts/own.py", "own = 1\n");
     let said = run(&words(&["take", "T02", "9001"]), &root, &e);
-    assert_eq!(said.code, 2, "{}", said.stderr);
-    assert!(
-        said.stderr
-            .contains("the clone's HEAD holds 1 commit(s) refs/heads/staging lacks"),
-        "{}",
-        said.stderr
-    );
+    handed_unfiled(&said);
+    assert!(said.stderr.contains("scripts/own.py"), "{}", said.stderr);
+    assert!(!l7r_lane::clone_refused::path(&super::common_of(&root)).exists());
     assert_eq!(git(&root, &["rev-parse", STAGING]), synced);
 }
 
@@ -123,7 +145,7 @@ fn a_develop_start_off_staged_files_nothing_onto_staging() {
     git(&root, &["update-ref", STAGING, &main]);
     commit(&root, "scripts/own.py", "own = 1\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
     assert!(!said.stderr.contains("file-staged"), "{}", said.stderr);
     assert_eq!(git(&root, &["rev-parse", STAGING]), main);
 }
@@ -173,7 +195,8 @@ fn at_staged_a_sync_merge_the_door_refuses_to_file_stops_the_handout() {
 // 468 T10, RED FIRST: a spec-cycle's own commit - 358's spec 126bd04cc7, 463's plan 1269da7fd6 and 4f73097c8c, 2026-12-01 -
 // sat in the clone unfiled and every `make builder-brief` refused until `make file-staged` was run by hand, a brief round each.
 // At a `develop` start the clone's own commits that change only spec and coordinator files (file-staged's path set) are filed by
-// the handout with its HEAD, said in one line; one that changes anything else is still refused, named, with the one command.
+// the handout with its HEAD, said in one line; one that changes anything else leaves the HEAD unfiled, named, with the one
+// command, and no longer refuses the handout (501 T16).
 #[test]
 fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused() {
     let (dir, root) = layout_world("pool-spec-cycle");
@@ -193,7 +216,7 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
     commit(&root, "specs/463-y/tasks.md", "- [ ] T01 x\n");
     let head = git(&root, &["rev-parse", "HEAD"]);
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
     let line: Vec<&str> = said
         .stderr
         .lines()
@@ -207,16 +230,14 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
         said.stderr
     );
     assert_eq!(git(&root, &["rev-parse", STAGING]), head);
-    // a code commit among them: refused, nothing filed, the commit named with the one command
+    // a code commit among them (501 T16): handed out at the tip, nothing filed, the commit named with the one command
     commit(&root, "specs/358-x/plan.md", "# 358 plan\n");
     commit(&root, "rust/own.rs", "fn own() {}\n");
     let code = git(&root, &["rev-parse", "--short=10", "HEAD"]);
     let said = run(&words(&["take", "T02", "9001"]), &root, &e);
-    assert_eq!(said.code, 2, "{}", said.stderr);
+    handed_unfiled(&said);
     assert!(
-        said.stderr
-            .contains("the clone's HEAD holds 1 commit(s) refs/heads/staging lacks")
-            && said.stderr.contains(&code)
+        said.stderr.contains(&code)
             && said.stderr.contains("rust/own.rs")
             && said
                 .stderr
@@ -263,21 +284,19 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
     commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
     // the held draft alone and one brief: handed out (468 T10's let-through already)
     let said = run(&words(&["take", "T00", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
     commit(&root, "scripts/tool.py", "tool = 1\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
     assert_eq!(git(&root, &["rev-parse", STAGING]), filed);
-    // a change staging truly lacks still refuses, named
+    // a change staging truly lacks is still not filed, named (501 T16: the tree handed out all the same, once one is free)
+    assert_eq!(run(&words(&["release", "T00", "9001"]), &root, &e).code, 0);
     commit(&root, "scripts/tool.py", "tool = 2\n");
     let code = git(&root, &["rev-parse", "--short=10", "HEAD"]);
     let said = run(&words(&["take", "T02", "9001"]), &root, &e);
-    assert_eq!(said.code, 2, "{}", said.stderr);
+    handed_unfiled(&said);
     assert!(
-        said.stderr
-            .contains("the clone's HEAD holds 1 commit(s) refs/heads/staging lacks")
-            && said.stderr.contains(&code)
-            && said.stderr.contains("scripts/tool.py"),
+        said.stderr.contains(&code) && said.stderr.contains("scripts/tool.py"),
         "{}",
         said.stderr
     );
@@ -317,7 +336,7 @@ fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() 
     commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
     commit(&root, "research/log.jsonl", "a\nb\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
 }
 
 // RED FIRST (the round arbiter's ruling `ask:handouts-blocked-superseded-line`, 2026-12-07): a commit filed onto `staging` by
@@ -355,7 +374,7 @@ fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout(
     commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
     commit(&root, "rust/x.rs", "a\nb\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
 }
 
 // RED FIRST (the round arbiter, ask:handouts-blocked-moved-ledger): a clone commit whose added lines staging holds, but under the
@@ -393,7 +412,7 @@ fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
     commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
     commit(&root, "dev/ledger.md", "row 1\nrow 2\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
 }
 
 // RED FIRST (ask:handouts-blocked-moved-ledger, extended): staging moved P to Q, a clone commit added a row to Q, then staging put
@@ -436,7 +455,7 @@ fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
     commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
     commit(&root, "docs/ledger.md", "row 1\nrow 2\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
 }
 
 // The world of a split (ask:handouts-blocked-split-ledger): staging took the clone's `row 2` by content, moved `dev/ledger.md` to
@@ -491,16 +510,16 @@ fn split_world(
 fn at_staged_a_commit_to_a_file_staging_split_refuses_no_handout() {
     let (_dir, e, root) = split_world("pool-held-split", "row 2\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
 }
 
-// ask:handouts-blocked-split-ledger, the other side: one added line staging's tip holds nowhere - the commit is not filed, and the
-// handout is still refused.
+// ask:handouts-blocked-split-ledger, the other side: one added line staging's tip holds nowhere - the commit is not filed (the
+// handout no longer refused for it, 501 T16).
 #[test]
 fn at_staged_a_split_file_missing_an_added_line_still_refuses() {
     let (_dir, e, root) = split_world("pool-held-split-missing", "row 2\nrow 9\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_ne!(said.code, 0, "{}", said.stdout);
+    handed_unfiled(&said);
 }
 
 // The world of a superseded edit (ask:handouts-blocked-stray-test-commits): the clone commits `x.md` three times - lines added,
@@ -558,16 +577,16 @@ fn at_staged_superseded_edits_of_a_file_staging_holds_as_the_tip_refuse_no_hando
     let (_dir, e, root) =
         superseded_world("pool-held-superseded", Some("# Tasks\n- [ ] T7 filed\n"));
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
 }
 
-// ask:handouts-blocked-stray-test-commits, the other side: staging's copy differs from the clone tip's - the edits are not filed,
-// and the handout is still refused.
+// ask:handouts-blocked-stray-test-commits, the other side: staging's copy differs from the clone tip's - the edits are not filed
+// (the handout no longer refused for them, 501 T16).
 #[test]
 fn at_staged_superseded_edits_staging_lacks_still_refuse() {
     let (_dir, e, root) = superseded_world("pool-held-superseded-differs", Some("# Tasks\n"));
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_ne!(said.code, 0, "{}", said.stdout);
+    handed_unfiled(&said);
 }
 
 // 468 T43, RED FIRST: at `hand-in-base` `staged` with `start-base` `origin` - reachable: `make tiers` refuses only `develop` with
@@ -585,7 +604,7 @@ fn at_staged_from_origin_a_held_spec_draft_refuses_no_handout() {
     // the held draft alone: handed out
     commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    handed_filed(&said);
     // a second draft on a side line merged in: the merge counts, both drafts do not
     let draft = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["reset", "-q", "--hard", &filed]);
@@ -612,4 +631,32 @@ fn at_staged_from_origin_a_held_spec_draft_refuses_no_handout() {
         "{}",
         said.stderr
     );
+}
+
+// 501 T16: at a `develop` start, where the clone's own commits cannot be read (`origin/main` gone, `own` None), the HEAD is not
+// filed - nothing says what it would carry - and the tree is handed out at the tip all the same, the one command named.
+#[test]
+fn at_staged_a_develop_start_whose_own_commits_cannot_be_read_files_nothing_and_hands_out() {
+    let (dir, root) = layout_world("pool-own-unread");
+    let e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir)
+    };
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    for r in ["refs/heads/develop", STAGING] {
+        git(&root, &["update-ref", r, &base]);
+    }
+    git(&root, &["update-ref", "-d", "refs/remotes/origin/main"]);
+    commit(&root, "rust/own.rs", "fn own() {}\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("the clone's HEAD is not filed onto staging: its own commits cannot be read; the tree stands at the tip")
+            && said.stderr.contains("make file-staged MSG=\"<subject>\" in "),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(git(&root, &["rev-parse", STAGING]), base);
 }

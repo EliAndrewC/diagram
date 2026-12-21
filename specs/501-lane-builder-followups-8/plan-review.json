@@ -60,6 +60,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T16 (2026-12-21 16:07-16:08Z: builder-tree refused 501 T03, T09, T12 with three trees free, for one coordinator commit, 1c4fc83d40)": {
+   "sha256": "7cc3c2a992d22fb4b684a3d61180b99a5c84447b615c1a759a986215cd5382dd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "5c336684bc07b31800971f5d23512645c4ec7e63491a687630c1014ef435f707",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -327,6 +339,59 @@
      "summary": "pinned by a walk unit test and a real-segment test (red run then re-snapshot, then ejections; batch re-formed, hand-ins ejected, failed revert); green exit make builder-checks on the lane crate",
      "class": "within",
      "why": "Tests that only fail when the requested time is wrong enforce the request; the task line asks for a test of a red run then a re-snapshot."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T16 (2026-12-21 16:07-16:08Z: builder-tree refused 501 T03, T09, T12 with three trees free, for one coordinator commit, 1c4fc83d40)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-D1 develop start hands out regardless",
+     "summary": "At start-base develop, settled.rs's unfiled no longer refuses the take for the clone's own commits staging lacks; the tree is handed out at develop's (or staging's) tip.",
+     "class": "within",
+     "why": "The task line's first branch verbatim: 'the tree is handed out from staging's tip regardless of the clone's own unfiled commits'. FR-001: the task is worked as its line says."
+    },
+    {
+     "id": "T16-D2 filing skipped for a code commit, one line naming it",
+     "summary": "base.rs's develop asks settled::filing before filing the clone's HEAD onto staging; when the clone holds a commit changing a non-spec, non-coordinator file it files nothing and prints one line naming the commits, their paths and make file-staged MSG=... in <clone>.",
+     "class": "within",
+     "why": "Does both things the task line offers (handout regardless, and naming the one command that files the commits). Skipping the filing only keeps a code commit from being filed without its session's subject; it narrows nothing asked - previously the whole take was refused and nothing was filed either."
+    },
+    {
+     "id": "T16-D3 unreadable commits",
+     "summary": "If the clone's commits cannot be read (origin/main gone), the take hands out and files nothing.",
+     "class": "within",
+     "why": "'regardless of the clone's own unfiled commits' - the handout is not stopped by them, readable or not."
+    },
+    {
+     "id": "T16-D4 spec/coordinator commits still filed",
+     "summary": "The handout's existing filing of sync merges and spec-cycle commits (464 T130, 468 T10) is kept for the let-through cases.",
+     "class": "within",
+     "why": "Existing behavior the task line does not ask to change and does not conflict with it; the tests assert it."
+    },
+    {
+     "id": "T16-D5 origin/drafts start-base refusals left standing",
+     "summary": "unpushed's origin/main..HEAD refusal (hand-in-base origin) and unfiled at start-base origin/drafts keep refusing; paperwork_tree.rs's 'staging lacks' is not a handout and is untouched. Search space stated: git grep for 'refs/heads/staging lacks' and 'origin/main lacks' over rust/.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line reads 'regardless' with no mode named, so this is a carve-out and is ruled. It is legitimate on two grounds. (1) It is implied by the task line's own words: 'handed out from staging's tip' describes the develop handout, and in origin/drafts modes the tree is handed out at the clone's HEAD (an_origin_handout_records_its_start_at_the_clone_s_head), so there is no staging-tip handout there to give. (2) Applied literally there, the rule would put the coordinator's unfiled commits into a builder's tree and hand-in, which defeats its purpose, a builder tree that unfiled clone work does not reach. The configured mode, the one whose refusals the task line measured, is start-base develop (make tiers, 2026-12-21), and the plan fixes it completely. The enumeration states its search space."
+    },
+    {
+     "id": "T16-D6 tests",
+     "summary": "tests/filed.rs: the sync-merge, spec-cycle, held-draft, split and superseded cases now assert handout with the HEAD unfiled and named; let-through cases assert HEAD filed; new case for origin/main gone. No red on the old code first, because the bug was seen to happen.",
+     "class": "within",
+     "why": "'pin it with a test'. Changing the 'still refuses' cases to assert handout enforces the requested behavior. The red-first choice is a matter of process, not of fidelity."
+    },
+    {
+     "id": "T16-D7 checklist exits, budget, done",
+     "summary": "Green on make builder-checks for task_tree; one landing; done when a take with a code commit in the clone exits 0 with the one line.",
+     "class": "within",
+     "why": "The done measure is the task line's outcome, and nothing is narrowed."
     }
    ]
   }
