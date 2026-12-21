@@ -164,6 +164,27 @@ fn changes(tree: &Path, chain: &[String], lane: &[Value], hand_ins: &[log::HandI
         .collect()
 }
 
+// The words an ejection's owed line names its change by (499 T67): its hand-in's feature and tasks, or, where no hand-in names
+// it, the lane repair whose `done` line does (`main r674`: no `handed_in`, so no hand-in of [`log::hand_ins`]), else `a change no
+// done line names`. WHY: check-3432 (2026-12-21T00:27:55Z) said `-   (d261d1567f) ejected` for r674's commit.
+fn named(
+    common: &Path,
+    h: Option<&log::HandIn>,
+    feature: &str,
+    tasks: &[String],
+    sha: &str,
+) -> String {
+    if h.is_some() {
+        return format!("{feature} {}", tasks.join(" "));
+    }
+    l7r_lane::lane_log::hand_ins_and_fix_ups(&crate::log::pool(common))
+        .into_iter()
+        .rev()
+        .find(|d| log::names(&d.commit, sha))
+        .and_then(|d| Some(format!("{} {}", d.feature, d.repair_of?)))
+        .unwrap_or_else(|| "a change no done line names".to_owned())
+}
+
 fn hand_in<'a>(hand_ins: &'a [log::HandIn], sha: &str) -> Option<&'a log::HandIn> {
     hand_ins.iter().rev().find(|h| log::names(&h.commit, sha))
 }
@@ -517,7 +538,11 @@ pub(super) fn one(
         ..e
     };
     let now = l7r_gate_core::record::repo::utc_now();
-    let whose = format!("{feature} {} ({})", tasks.join(" "), short(sha));
+    let whose = format!(
+        "{} ({})",
+        named(t.common, h, &feature, &tasks, sha),
+        short(sha)
+    );
     let (moved, said, repair) = match eject(&tree, &now, &e)? {
         Ejected::Reverted { revert, repair, .. } => (
             true,

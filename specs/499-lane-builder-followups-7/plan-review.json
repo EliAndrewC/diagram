@@ -240,6 +240,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "round-arbiter"
+  },
+  "### T67 (499 T66 found it: check-3432's owed line named no feature or task for repair r674's commit)": {
+   "sha256": "e49ea2d039d55d763fb690c77ee4a543a559558a1e9d550e06263be0982506b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "a118dd9f6c31b7fd8e138ca7162193c7fefb9a8cbcbc20a86305780de11580d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1858,6 +1870,46 @@
    ],
    "tasks": [
     "T57"
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T67 (499 T66 found it: check-3432's owed line named no feature or task for repair r674's commit)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-named",
+     "summary": "A new `named` keeps a hand-in's words; where no hand-in names the ejected commit it reads hand_ins_and_fix_ups over the pool log for the repair's done line and says `<feature> <repair_of>` (main r674).",
+     "class": "within",
+     "why": "This is the fix the task line asks for: the owed line for repair r674's commit names it 'main r674'. Under FR-001 the task is worked as its own line says."
+    },
+    {
+     "id": "T67-no-done-line-wording",
+     "summary": "If no done line names a commit, the line says `a change no done line names` and is never blank.",
+     "class": "within",
+     "why": "The task line leaves this case open. Wording that says plainly what is unknown, in place of a blank, serves the task's purpose (an owed line that tells the reader what was ejected) and narrows nothing."
+    },
+    {
+     "id": "T67-only-the-words-move",
+     "summary": "Only the owed line's words change. The tripwire, the ejection entry's feature and tasks, and the attribution still read the hand-ins alone.",
+     "class": "within",
+     "why": "The task line asks only that the owed line name the repair. Leaving the other consumers as they are does not narrow that request. It also adds no unrequested behavior."
+    },
+    {
+     "id": "T67-done-measured",
+     "summary": "Done is measured by a new settled-tier test (a repair's done line in the pool log gives `on main r674 (<sha>)`) and by extending the old case to the no-done-line wording. The code is not run before the fix, because check-3432 already showed the fault.",
+     "class": "within",
+     "why": "The tests enforce the requested naming, so they are in scope. Skipping the pre-fix run is a process choice and narrows nothing that was asked."
+    },
+    {
+     "id": "T67-exits-budget",
+     "summary": "Green when the settled cases and the crate's first tier pass. Red means the failure is recorded and the task set down, and any claim that it cannot be done goes to the arbiter. The budget is one landing.",
+     "class": "within",
+     "why": "These are the ordinary exits and budget. They take nothing away from the task."
+    }
    ]
   }
  ],
