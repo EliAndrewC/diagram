@@ -558,6 +558,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T79 repair r684 (batch lane-634's integrate gate refused the push: a setting uncited and two constants no audit entry covers)": {
+   "sha256": "17dd614c16dab9047c8d0b2b118666b03c784e12f4bf5288d86a83cad902e6df",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Approach (repair r684, checklist part A)": {
+   "sha256": "0caefb2121a1a9961524c0c1a2ecc533d23cc84823bef1fb3b9619fa669fb2e8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4037,6 +4049,40 @@
      "why": "The task line scopes T90 to the guard/readings parting and the policy-repairs-facts cycles, 'toward 10-20k crates' - toward, not reaching; the policy crate is not in this task's line. The next step is recorded, not dropped, and filing it in the successor follows the GM's 2026-12-19 rule that a full feature's successor takes new tasks. No defect (wrong outcome) is left: a crate still larger than the target is a remaining build-cost lever, not a broken behavior."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T79 Approach (repair r684, checklist part A)",
+    "### T79 repair r684 (batch lane-634's integrate gate refused the push: a setting uncited and two constants no audit entry covers)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-r684-day-unit-none",
+     "summary": "The unit DAY in scratch_sweep_hooks.rs, which came into the batch's delta, gets the comment // PROCESS: NONE (a unit, ...), the same way measure_time's usage_log/sources.rs cites its own DAY. Its value does not change.",
+     "class": "within",
+     "why": "A repair to clear the gate's process-idents red. A unit of time is not a process setting, and leaving it unchanged narrows nothing the GM asked for. Nothing in the request or 499's FRs (FR-001: each task worked as its line and section say) is touched."
+    },
+    {
+     "id": "T79-r684-wait-pair-covered",
+     "summary": "WAIT_BEFORE and WAIT_AFTER (measure_lane tool_builds/count.rs, 497 T17's slot-wait pairing) are added to the covers: line of the event-log-attribution-windows audit entry, next to BESIDE_S (the same slot-wait to tool-build join), with T17's figures.",
+     "class": "within",
+     "why": "This registers two existing constants in the audit entry that already covers the same join, so the audit-register check passes. Their values and behavior stay as they are, so no requested behavior is narrowed."
+    },
+    {
+     "id": "T79-r684-md-size-cap-covered",
+     "summary": "MD_SIZE_CAP (gate tree checks.rs, 499 T91's move of md_size.rs's CAP) is added to the split-doc-budget audit entry, the entry for the md-size bar.",
+     "class": "within",
+     "why": "The constant was moved by T91's crate split, which the GM approved as high priority on 2026-12-20, and is still covered by the audit entry for the same bar. The bookkeeping follows the move. The value is unchanged."
+    },
+    {
+     "id": "T79-r684-no-value-moves",
+     "summary": "No constant's value moves. Each one is cited or covered as it stands. The step table is n/a, with nothing found and left.",
+     "class": "within",
+     "why": "The repair takes the narrowest form, citations and audit entries only. It neither departs from the GM's words nor narrows them. RN-222 (counts as settings) concerns tweakable counts and does not ask for these citations to be made differently."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4295,6 +4341,38 @@
      "summary": "Green exit: make builder-checks on the checks and measure_lane crates; red: what failed recorded and the task set down, a cannot-be-done claim ruled through make arbiter-ask",
      "class": "within",
      "why": "Done is the named tests passing in a real run, the standard process exit; no check is skipped, scoped out or relaxed."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T79": {
+   "section_sha256": "bab682c835d54d27c0d33636afcd212a196cf26306b6d94ea5cfc874d8285a23",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T79-r684-day-unit-none",
+     "summary": "The unit DAY in scratch_sweep_hooks.rs, which came into the batch's delta, gets the comment // PROCESS: NONE (a unit, ...), the same way measure_time's usage_log/sources.rs cites its own DAY. Its value does not change.",
+     "class": "within",
+     "why": "A repair to clear the gate's process-idents red. A unit of time is not a process setting, and leaving it unchanged narrows nothing the GM asked for. Nothing in the request or 499's FRs (FR-001: each task worked as its line and section say) is touched."
+    },
+    {
+     "id": "T79-r684-wait-pair-covered",
+     "summary": "WAIT_BEFORE and WAIT_AFTER (measure_lane tool_builds/count.rs, 497 T17's slot-wait pairing) are added to the covers: line of the event-log-attribution-windows audit entry, next to BESIDE_S (the same slot-wait to tool-build join), with T17's figures.",
+     "class": "within",
+     "why": "This registers two existing constants in the audit entry that already covers the same join, so the audit-register check passes. Their values and behavior stay as they are, so no requested behavior is narrowed."
+    },
+    {
+     "id": "T79-r684-md-size-cap-covered",
+     "summary": "MD_SIZE_CAP (gate tree checks.rs, 499 T91's move of md_size.rs's CAP) is added to the split-doc-budget audit entry, the entry for the md-size bar.",
+     "class": "within",
+     "why": "The constant was moved by T91's crate split, which the GM approved as high priority on 2026-12-20, and is still covered by the audit entry for the same bar. The bookkeeping follows the move. The value is unchanged."
+    },
+    {
+     "id": "T79-r684-no-value-moves",
+     "summary": "No constant's value moves. Each one is cited or covered as it stands. The step table is n/a, with nothing found and left.",
+     "class": "within",
+     "why": "The repair takes the narrowest form, citations and audit entries only. It neither departs from the GM's words nor narrows them. RN-222 (counts as settings) concerns tweakable counts and does not ask for these citations to be made differently."
     }
    ],
    "verdict": "CLEAR"

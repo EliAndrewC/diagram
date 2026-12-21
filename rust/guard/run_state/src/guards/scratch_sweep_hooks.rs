@@ -33,6 +33,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: NONE (a unit, the seconds in a day, no process decision)
 const DAY: f64 = 86_400.0;
 
 // What the guard and its sweep read; every path and the clock's thresholds a seam, so the tests sweep a fixture tree.

@@ -12,9 +12,13 @@ cost: none at run time; a document cut into a part or two more than a larger bud
 last-audited: never
 cadence-days: 60
 covers: BUDGET
+covers: MD_SIZE_CAP
 ---
 `BUDGET` in `rust/gate/crates/core/src/split_doc.rs` is the size the splitter packs a part's sections to, under the bar `BAR`
 (20,000 bytes, 484 plan D5) by the room a part's header and its links' `../` take. It is a threshold of the md-size bar's own
 mechanism, not a cost-bearing optimization; this entry records it because the audit register's delta check names every numeric
 constant a change adds (written by the fix-up of batch lane-333, repair r405). Weighed: packing to the bar itself, which a
 header would push a full part past.
+`MD_SIZE_CAP` in `rust/gate/crates/tree/src/checks.rs` is that bar itself, `check md-size`'s 20,000 bytes, moved there from
+`md_size.rs`'s `CAP` by 499 T91 so the decision quiz reads it too; it is named here because the move made it a new constant to
+the delta check (499 T79 repair r684).

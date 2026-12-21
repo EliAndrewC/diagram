@@ -145,3 +145,31 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+
+### T79 repair r684 (batch lane-634's integrate gate refused the push: a setting uncited and two constants no audit entry covers)
+
+- **Approach**: the gate's push-checks named three reds over the batch's delta, none a behavior: `check process-idents` found the unit `DAY` in `rust/guard/run_state/src/guards/scratch_sweep_hooks.rs` citing no process decision (the file changed by 497 T29's r655, so its old setting came into the delta), given `// PROCESS: NONE (a unit, ...)` as `measure_time`'s `usage_log/sources.rs` cites its own `DAY`; `check audit-register --delta` found T79's `WAIT_BEFORE` and `WAIT_AFTER` (`measure_lane/src/measure/tool_builds/count.rs`, 497 T17's slot-wait pairing) in no `covers:` line, added to `docs/process/audits/event-log-attribution-windows.md` beside `BESIDE_S`, the same slot-wait to tool-build join, with T17's figures; and, once those were covered, `MD_SIZE_CAP` (`rust/gate/crates/tree/src/checks.rs`, 499 T91's move of `md_size.rs`'s `CAP`), added to `docs/process/audits/split-doc-budget.md`, the md-size bar's entry. Green: `l7r-gate check audit-register --delta` (5 mechanisms, 5 measurements each named) and `check process-idents` (no problem, 2 owed notices of BUILDER_PRE_REVIEW, not reds) in this tree, observed 2026-12-21.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| n/a (citations and audit entries, no engine step) | - | - | - | - |
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
+
+### T79 Approach (repair r684, checklist part A)
+
+1. **The goal, in the world.** Batch lane-634 lands: its push-checks find every setting cited and every new constant covered.
+2. **The constraints.** The gate's refusal (`attempts/lane-634-1.log`); the citation rule (`docs/process/process-idents.md`); the audit register's format (`make audits`).
+3. **Where each comes from.** O: the gate's own lines; R: the entries already covering the same joins and bar.
+4. **Do they describe the world here?** Yes: the same two checks run green in this tree (Approach).
+5. **The order.** On staging's tip, before the batch's next landing.
+6. **The exits.** Green: both checks clean here. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** `check audit-register --delta` and `check process-idents` green, observed 2026-12-21, method: each run in this tree.
+10. **Before moving a constant.** No value moves: each constant is cited or covered as it stands.
+11. **Before fitting things into room.** n/a.
