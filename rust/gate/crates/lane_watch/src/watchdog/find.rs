@@ -39,6 +39,8 @@ pub struct Readers<'a> {
     pub busy: &'a dyn Fn() -> bool,
     // The held trees whose builder is gone past the ceiling, not said before (477 T487, [`super::orphan`]).
     pub orphans: &'a dyn Fn() -> Vec<l7r_base::builder_pool::Tree>,
+    // The STATE line of the report an orphan's hold left, if any (501 T34, [`super::orphan::state`]).
+    pub state: &'a dyn Fn(&l7r_base::builder_pool::Tree) -> Option<String>,
     // The sessions' commands that stand still past their bound, not said this hour (489 T78, [`super::still`]).
     pub still: &'a dyn Fn() -> Vec<Finding>,
     // The lane's stalls past their bounds, not said this hour (477 T617, [`super::stall`]).
@@ -81,8 +83,10 @@ pub fn find(r: &Readers) -> Vec<Finding> {
         let named: Vec<String> = gone
             .iter()
             .map(|t| {
+                let report =
+                    (r.state)(t).map_or_else(String::new, |s| format!("; its report: {s}"));
                 format!(
-                    "{} (held by {} since {})",
+                    "{} (held by {} since {}{report})",
                     t.tree.display(),
                     t.holder(),
                     t.since
@@ -91,7 +95,13 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             .collect();
         let trees: Vec<Value> = gone
             .iter()
-            .map(|t| json!({"tree": t.tree.display().to_string(), "since": t.since, "holder": t.holder()}))
+            .map(|t| {
+                let mut v = json!({"tree": t.tree.display().to_string(), "since": t.since, "holder": t.holder()});
+                if let Some(s) = (r.state)(t) {
+                    v["state"] = json!(s);
+                }
+                v
+            })
             .collect();
         out.push(Finding {
             kind: super::orphan::KIND,

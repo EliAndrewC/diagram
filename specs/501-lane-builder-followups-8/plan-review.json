@@ -102,6 +102,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T34 (the GM 2026-12-21: \"So why didn't that catch this?\" - promotion slow, develop unmoved, trees held with no builder, and the watchdog silent)": {
+   "sha256": "c7d823c6d694858b972f3d5ea51417cb0446965506e43903ff9abbe03ef4d080",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "9f1c3eb22c5905efb8b5ec3f583612d2fa664bcb378fe5cde4279f4b458f7ea7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -627,6 +639,72 @@
      "summary": "The showstoppers ranked ahead of the named first are an owed repair, [detection] and [blocking], as the policy already held.",
      "class": "within",
      "why": "The GM 2026-12-21: catastrophic fixes 'should actually come before things that I have said should be our top priority'; 2026-12-16: showstoppers and critical errors 'should obviously always be in the front of the queue'. The existing showstopper class is kept, not widened."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T34 (the GM 2026-12-21: \"So why didn't that catch this?\" - promotion slow, develop unmoved, trees held with no builder, and the watchdog silent)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-cause-a-to-T39",
+     "summary": "Cause (a), the watchdog not running (its Stop restart failing silently), is answered here but fixed in T39, filed in this feature and ordered to land before T09; T34 fixes cause (b), liveness judged instead of progress.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked why the watchdog did not catch a stuck lane; the block answers with both causes. The fix for (a) is not dropped or excepted: it is filed as its own task in the same feature, with an order, so the request's purpose (a stuck lane gets caught) is carried whole across T34 and T39. Its cause is still unproven (a lead only), so fixing it inside T34 would be a guess. Splitting work between filed tasks is not a carve-out from what was asked."
+    },
+    {
+     "id": "slow-run-median",
+     "summary": "slow-run: a running promotion snapshot or validation batch past LANE_WATCHDOG_SLOW_X (3x, a knob) times the median of its tier's last ten green first runs, named with its log's token waits, tests finished, first red and last line, and a command by kind (make lane; make slot-tell / make builders-set; else the log).",
+     "class": "within",
+     "why": "This is item (a) of the task line, 'a multiple of its recent median (a knob, start 3x) ... named with what its log spent the time on'. Green first runs is how 'recent median' is read, chosen by measurement (the plain median, 38.35 min, would have stayed silent on check-3485's 75 min) and pinned by a test. That makes the finding do what it is for. It does not narrow it."
+    },
+    {
+     "id": "unmoved-findings",
+     "summary": "develop-unmoved / main-unmoved: a branch's reflog unmoved past LANE_WATCHDOG_UNMOVED_S (3600 s, a knob) while staging (resp. develop) stands ahead of it.",
+     "class": "within",
+     "why": "Item (b), 'develop or main unmoved past a knob while its queue is not empty'. The upstream branch standing ahead is the queue being non-empty."
+    },
+    {
+     "id": "main-unmoved-silent-validation-off",
+     "summary": "main-unmoved is not reported while the validation switch is off.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request's purpose is catching things that are STUCK. With validation switched off on purpose, main is unmoved because it was told to be, not because it is stuck. An hourly line would wake the coordinator about a state it chose, and its only 'clearing command' would undo that choice. That defeats the watchdog's purpose by training it to be ignored. This is the same class as the existing lane-hold silence (477 T750): main's queue is not being worked, so it is not stuck. The carve-out covers only main under its own switch. develop-unmoved keeps full reach."
+    },
+    {
+     "id": "token-split",
+     "summary": "token-split: processes that take compiler tokens (make, cargo, rustc, l7r-gate* by /proc comm) reading different L7R_BUILD_TOKENS.",
+     "class": "within",
+     "why": "Item (d) verbatim in substance. The process set is exactly the ones that take tokens, which is what 'compiler-token count' refers to."
+    },
+    {
+     "id": "orphan-state-line",
+     "summary": "The existing orphan finding (10 min knob LANE_WATCHDOG_ORPHAN_S) now names each hold's report STATE line.",
+     "class": "within",
+     "why": "Item (c): 'a pool tree held with no builder process past a knob (start 10 min), named with its report's STATE line'. The bound already existed, and the STATE line is added."
+    },
+    {
+     "id": "once-hourly-hold-idle",
+     "summary": "Each new finding is said once and then hourly, goes through the watch's idle-wake rule, and is silent under a recorded lane hold, as stall.rs's findings are.",
+     "class": "within",
+     "why": "These are the existing standing rules the new findings join (477 T617, 477 T750, COORDINATOR_KEPT_AWAKE.watchdog_idle_wake). They are not a narrowing of the request, which asks for named lines that wake the coordinator."
+    },
+    {
+     "id": "compile-fix",
+     "summary": "Fix staging's tip so lane_watch and measure_lane build: the two l7r_records::checks::arbiter imports moved to l7r_check_rounds, and lane_watch given the dependency. The class is swept by git grep over rust/.",
+     "class": "within",
+     "why": "Needed for T34's own crate to compile and for its tests to run. It is a known defect fixed as found (FIX AS WE GO). The search space is stated: git grep 'l7r_records::checks' over rust/, plus make builder-checks compiling every dependent."
+    },
+    {
+     "id": "fixtures-tests",
+     "summary": "Tests on today's recorded tier lines and check-3485's attempt log copied into progress/fixtures/, saying check-3485 slow with token waits and no test finished, check-3483 slow at forty minutes, develop unmoved with staging ahead, and the 12/unset split.",
+     "class": "within",
+     "why": "The task line asks for 'pinned by tests on recorded logs of today's cases'."
     }
    ]
   }

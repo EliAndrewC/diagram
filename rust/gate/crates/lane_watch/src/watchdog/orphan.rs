@@ -73,5 +73,29 @@ pub fn said(lines: &[serde_json::Value], after: f64) -> Vec<(String, String)> {
         .collect()
 }
 
+// The STATE line of the report the hold `t` under `common` left (501 T34; `<common>/l7r-reports/<feature>-<task>.md`, its tasks
+// in order, the feature's number), written at or after the hold's `since` - an older report is an earlier run's, not read. WHY: on
+// 2026-12-21 b1 and b4 stood held 20 minutes to 3 hours with a hand-in report and no builder; the report says what is left.
+#[must_use]
+pub fn state(common: &Path, t: &Tree) -> Option<String> {
+    let since = l7r_base::iso::parse(&t.since)?;
+    let number = t.feature.split('-').next().unwrap_or(&t.feature);
+    let dir = common.join("l7r-reports");
+    t.tasks.iter().find_map(|task| {
+        let path = dir.join(format!("{number}-{task}.md"));
+        let at = std::fs::metadata(&path).ok()?.modified().ok()?;
+        let at = at.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs_f64();
+        if at < since {
+            return None;
+        }
+        std::fs::read_to_string(&path)
+            .ok()?
+            .lines()
+            .map(str::trim)
+            .find(|l| l.starts_with("STATE"))
+            .map(|l| l.chars().take(240).collect())
+    })
+}
+
 #[cfg(test)]
 mod tests;

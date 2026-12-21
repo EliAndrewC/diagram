@@ -99,3 +99,37 @@ fn the_holds_said_are_read_from_the_wake_lines() {
     assert_eq!(said(&old, 100.0).len(), 1);
     assert!(said(&old, 100.5).is_empty());
 }
+
+// 501 T34: a hold's report STATE line, read where the report was written since the hold (b4's 501 T01 on 2026-12-21, its hand-in
+// conflicted); an earlier run's report, a report with no STATE line or no report, none.
+#[test]
+fn a_hold_s_report_state_line_is_read_where_written_since_the_hold() {
+    let t = TempDir::new("orphan-state");
+    let common = t.path();
+    std::fs::create_dir_all(common.join("l7r-reports")).unwrap();
+    std::fs::write(
+        common.join("l7r-reports/501-T01.md"),
+        "# 501 T01\n\n  STATE: 501 T01; NOT met: conflict: specs/501/plan-review.json\nmore\n",
+    )
+    .unwrap();
+    let hold = |feature: &str, since: &str| Tree {
+        tree: PathBuf::from("/w/b4"),
+        feature: feature.to_owned(),
+        tasks: vec!["T09".to_owned(), "T01".to_owned()],
+        since: since.to_owned(),
+    };
+    let state = |t: &Tree| super::state(common, t);
+    assert_eq!(
+        state(&hold(
+            "501-lane-builder-followups-8",
+            "2026-12-21T15:31:09Z"
+        ))
+        .as_deref(),
+        Some("STATE: 501 T01; NOT met: conflict: specs/501/plan-review.json")
+    );
+    assert_eq!(state(&hold("501", "2999-01-01T00:00:00Z")), None);
+    assert_eq!(state(&hold("501", "not a time")), None);
+    assert_eq!(state(&hold("502", "2026-12-21T15:31:09Z")), None);
+    std::fs::write(common.join("l7r-reports/501-T01.md"), "no state\n").unwrap();
+    assert_eq!(state(&hold("501", "2026-12-21T15:31:09Z")), None);
+}

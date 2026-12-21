@@ -29,3 +29,7 @@ Load this file when: you need feature 501's request - the GM's words verbatim, t
   - 2026-12-21: main's validation left to degrade for now, never by slowing builders (RN-232)
 
 <!-- the index ends here: a section below it was added since the last split and follows every part -->
+
+## 2026-12-21: the watchdog missed a stuck lane (501 T34)
+
+"I thought that we had some kind of watchdog in place to see whether or not things were stuck. So why didn't that catch this?"

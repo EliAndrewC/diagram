@@ -20,6 +20,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         open: &|| vec![3, 4],
         busy: &|| busy.get(),
         orphans: &|| vec![held_b4()],
+        state: &|_| None,
         still: &|| {
             vec![super::Finding {
                 kind: "still",
@@ -74,11 +75,39 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         open: &Vec::new,
         busy: &bool::default,
         orphans: &Vec::new,
+        state: &|_| None,
         still: &Vec::new,
         stalls: &Vec::new,
         held: &bool::default,
     };
     assert!(find(&none).is_empty());
+}
+
+// 501 T34: an orphan's hold named with its report's STATE line, in the line and its evidence.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn an_orphan_is_named_with_its_report_s_state() {
+    let r = Readers {
+        due: &Vec::new,
+        free_pick: &|| None,
+        dispatch: &|| None,
+        open: &Vec::new,
+        busy: &bool::default,
+        orphans: &|| vec![held_b4()],
+        state: &|_| Some("STATE: 477 T440; handed in".to_owned()),
+        still: &Vec::new,
+        stalls: &Vec::new,
+        held: &bool::default,
+    };
+    let all = find(&r);
+    let want =
+        "(held by 477 T440 since 2026-12-13T13:57:00Z; its report: STATE: 477 T440; handed in)";
+    let line = &all[0].line;
+    assert!(line.contains(want), "{line}");
+    assert_eq!(
+        all[0].evidence["trees"][0]["state"],
+        "STATE: 477 T440; handed in"
+    );
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.

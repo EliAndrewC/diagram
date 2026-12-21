@@ -1,0 +1,271 @@
+// The watchdog's progress findings (501 T34), pinned on the lane's recorded lines and logs of 2026-12-21: promotion's check-3483
+// and check-3485 said slow with what their logs spent the time on, develop and origin/main unmoved with work queued, and the
+// compiler-token pool read at 12 by the builders' processes and unset (8) by the runners'.
+
+use serde_json::{json, Value};
+
+use super::{
+    found, green, median, running, slow, spent, split, token_split, unmoved, Bounds, Branch, Seen,
+    Taker, CHECK, DEVELOP, LAND, MAIN, SLOW, SPLIT,
+};
+
+const TIER: &str = include_str!("fixtures/tier-2026-12-21.jsonl");
+const CHECK_3485: &str = include_str!("fixtures/check-3485.log");
+
+fn at(s: &str) -> f64 {
+    l7r_base::iso::parse(s).unwrap()
+}
+
+// The recorded tier lines up to (not including) the first `event` line of `id`.
+fn tier_until(event: &str, id: &str) -> Vec<Value> {
+    TIER.lines()
+        .map(|l| serde_json::from_str::<Value>(l).unwrap())
+        .take_while(|l| !(l["event"] == event && l["id"] == id))
+        .collect()
+}
+
+// The recorded tier lines up to the snapshot `next`.
+fn tier_before(next: &str) -> Vec<Value> {
+    tier_until("snapshot", next)
+}
+
+fn bounds() -> Bounds {
+    Bounds {
+        slow_x: 3.0,
+        unmoved_s: 3600.0,
+        again_s: 3600.0,
+    }
+}
+
+// A wake line of the watchdog's log saying `f`.
+fn woke(f: &super::Finding) -> Vec<Value> {
+    vec![json!({"event": "wake", "found": [{"kind": f.kind, "evidence": f.evidence}]})]
+}
+
+// check-3485 (snapshot 16:57:06Z) at 18:12Z, 75 minutes in: past three times the green first runs' median, said with its log's
+// token waits and no test finished, and the tokens' command; once a period; not at 17:05Z; check-3486 standing, not check-3485.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn check_3485_is_said_slow_with_its_token_waits_once_a_period() {
+    let lines = tier_before("check-3486");
+    assert_eq!(
+        running(&lines, &CHECK),
+        Some(("check-3485".to_owned(), at("2026-12-21T16:57:06Z")))
+    );
+    let (med, n) = median(&lines, &CHECK).unwrap();
+    assert!(med < 10.0 && n == 8, "{med} {n}");
+    let log = |id: &str| {
+        (id == "check-3485").then(|| ("/a/check-3485.log".to_owned(), CHECK_3485.to_owned()))
+    };
+    let f = slow(
+        (&lines, &[]),
+        &CHECK,
+        at("2026-12-21T18:12:00Z"),
+        &bounds(),
+        &log,
+    )
+    .unwrap();
+    assert_eq!(f.kind, SLOW);
+    for want in [
+        "promotion's check check-3485 has run 74 minutes",
+        "/a/check-3485.log: 11 compiler-token wait(s), 1200 s at least; 0 test run(s) finished; no red",
+        "make slot-tell",
+    ] {
+        assert!(f.line.contains(want), "{want}: {}", f.line);
+    }
+    assert_eq!(f.evidence["run"], "check-3485");
+    let again = slow(
+        (&lines, &woke(&f)),
+        &CHECK,
+        at("2026-12-21T18:12:00Z"),
+        &bounds(),
+        &log,
+    );
+    assert!(again.is_none());
+    assert!(slow(
+        (&lines, &[]),
+        &CHECK,
+        at("2026-12-21T17:05:00Z"),
+        &bounds(),
+        &log
+    )
+    .is_none());
+    let all = tier_before("none");
+    assert_eq!(running(&all, &CHECK).unwrap().0, "check-3486");
+}
+
+// check-3483 (88.4 minutes, red) said at 40 minutes in, its log missing said so and the plain command given.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn check_3483_is_said_at_forty_minutes_with_no_log() {
+    let lines = tier_until("run", "check-3483");
+    let f = slow(
+        (&lines, &[]),
+        &CHECK,
+        at("2026-12-21T14:40:30Z"),
+        &bounds(),
+        &|_| None,
+    )
+    .unwrap();
+    let (line, want) = (&f.line, "check-3483 has run 40 minutes");
+    assert!(line.contains(want), "{line}");
+    let (line, want) = (&f.line, "(no attempt log): 0 compiler-token wait(s)");
+    assert!(line.contains(want), "{line}");
+    let (line, want) = (&f.line, "make lane shows its state; tail (no attempt log)");
+    assert!(line.contains(want), "{line}");
+}
+
+// A log's waits counted (a wait's seconds falling back is a new wait), its test runs, its first red and its last line; a red log
+// that waited little is cleared by its red.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_log_s_time_is_read_as_waits_tests_and_a_red() {
+    let text = "a\nrust-checks: waiting on a compiler token, 60 s so far: x\nrust-checks: waiting on a compiler token, 120 s so far: x\n\
+                rust-checks: waiting on a compiler token, 60 s so far: x\ntest result: ok. 3 passed\n\
+                thread 'm' panicked at x.rs\nerror: second\n  the end  \n\n";
+    let s = spent(text);
+    assert_eq!((s.waits, s.waited_s, s.tests), (2, 180, 1));
+    assert_eq!(s.red.as_deref(), Some("thread 'm' panicked at x.rs"));
+    assert_eq!(s.last, "the end");
+    assert_eq!(
+        super::clears(&s, 3600.0, "/l"),
+        "it holds a red (thread 'm' panicked at x.rs): make lane shows its state"
+    );
+    assert_eq!(spent(""), super::Spent::default());
+}
+
+// Validation's batch: running from its `batch` line until `landed`, not while it awaits its fix-up (a `fixup` line since its last
+// `run`), again once a `run` follows; its median from green ends (a `landed` list not empty), none under three.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_batch_runs_until_landed_and_not_while_it_awaits_its_fix_up() {
+    let l = |v: Value| v;
+    let mut lines = vec![
+        l(json!({"utc": "2026-12-21T10:00:00Z", "event": "batch", "batch": "lane-1"})),
+        l(
+            json!({"utc": "2026-12-21T10:10:00Z", "event": "landed", "batch": "lane-1", "landed": ["a"], "minutes": 10.0}),
+        ),
+        l(json!({"utc": "2026-12-21T11:00:00Z", "event": "batch", "batch": "lane-2"})),
+        l(json!({"event": "landed", "batch": "lane-2", "landed": [], "minutes": 90.0})),
+        l(json!({"utc": "2026-12-21T12:00:00Z", "event": "batch", "batch": "lane-3"})),
+        l(json!({"event": "landed", "batch": "lane-3", "landed": ["b"], "minutes": 12.0})),
+        l(
+            json!({"event": "snapshot", "tier": "check", "id": "check-1", "utc": "2026-12-21T12:00:00Z"}),
+        ),
+        l(json!({"utc": "2026-12-21T13:00:00Z", "event": "batch", "batch": "lane-4"})),
+    ];
+    assert_eq!(median(&lines, &LAND), None);
+    lines.insert(
+        6,
+        json!({"event": "landed", "batch": "lane-0", "landed": ["c"], "minutes": 8.0}),
+    );
+    assert_eq!(median(&lines, &LAND), Some((10.0, 3)));
+    assert_eq!(running(&lines, &LAND).unwrap().0, "lane-4");
+    lines.push(json!({"event": "run", "batch": "lane-4"}));
+    lines.push(json!({"event": "fixup", "batch": "lane-4"}));
+    assert_eq!(running(&lines, &LAND), None);
+    lines.push(json!({"event": "run", "batch": "lane-4"}));
+    assert!(running(&lines, &LAND).is_some());
+    lines.push(json!({"event": "batch", "batch": "lane-5"}));
+    // a start with no time is no run
+    assert_eq!(running(&lines, &LAND), None);
+    assert!(green(&json!({"code": 0, "red": []})));
+    assert!(!green(&json!({"code": 2})));
+    assert!(!green(&json!({"code": 0, "red": ["x"]})));
+}
+
+// develop unmoved since 14:00:18Z (check-3482 moved it) with staging 231 ahead: said past the hour, once a period; not with nothing
+// ahead, not before the hour.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_branch_unmoved_with_work_ahead_is_said_once_a_period() {
+    let develop = Branch {
+        kind: DEVELOP,
+        name: "develop",
+        over: "staging",
+        moved: Some(at("2026-12-21T14:00:18Z")),
+        behind: 231,
+    };
+    let now = at("2026-12-21T18:13:00Z");
+    let f = unmoved(&develop, &[], now, &bounds()).unwrap();
+    let (line, want) = (&f.line, "develop has not moved for 252 minutes (since 2026-12-21T14:00:18Z) while staging stands 231 commit(s)");
+    assert!(line.contains(want), "{line}");
+    assert!(unmoved(&develop, &woke(&f), now, &bounds()).is_none());
+    let none = Branch {
+        behind: 0,
+        ..develop.clone()
+    };
+    assert!(unmoved(&none, &[], now, &bounds()).is_none());
+    assert!(unmoved(&develop, &[], at("2026-12-21T14:30:00Z"), &bounds()).is_none());
+}
+
+fn taker(pid: u32, comm: &str, tokens: Option<&str>) -> Taker {
+    Taker {
+        pid,
+        comm: comm.to_owned(),
+        tokens: tokens.map(str::to_owned),
+    }
+}
+
+// 2026-12-21's split: builders' processes at L7R_BUILD_TOKENS=12, the runners' unset (the pool's default 8) - said once an hour,
+// with each side's count and pids; one count, no finding.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_token_pool_read_at_two_counts_is_said() {
+    let takers = [
+        taker(10, "make", Some("12")),
+        taker(11, "cargo", Some("12")),
+        taker(12, "l7r-gate", None),
+    ];
+    let by = split(&takers).unwrap();
+    assert_eq!(by.len(), 2);
+    let now = at("2026-12-21T18:44:00Z");
+    let f = token_split(&takers, &[], now, &bounds()).unwrap();
+    assert_eq!(f.kind, SPLIT);
+    let (line, want) = (&f.line, "read at 2 counts - unset (the pool's default): 1 process(es) (l7r-gate 12); L7R_BUILD_TOKENS=12: 2 process(es) (make 10, cargo 11)");
+    assert!(line.contains(want), "{line}");
+    assert!(token_split(&takers, &woke(&f), now, &bounds()).is_none());
+    assert!(split(&takers[..2]).is_none());
+    assert!(token_split(&[], &[], now, &bounds()).is_none());
+}
+
+// Every finding of what was seen, in order: the slow check, develop and main unmoved, the split.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn found_says_each_in_order_and_the_knobs_read() {
+    let moved = Some(at("2026-12-21T06:37:04Z"));
+    let seen = Seen {
+        lines: tier_before("check-3486"),
+        develop: Some(Branch {
+            kind: DEVELOP,
+            name: "develop",
+            over: "staging",
+            moved,
+            behind: 1,
+        }),
+        main: Some(Branch {
+            kind: MAIN,
+            name: "origin/main",
+            over: "develop",
+            moved,
+            behind: 255,
+        }),
+        takers: vec![taker(1, "make", Some("12")), taker(2, "make", None)],
+    };
+    let got = found(&seen, &[], at("2026-12-21T18:12:00Z"), &bounds(), &|_| None);
+    let kinds: Vec<&str> = got.iter().map(|f| f.kind).collect();
+    assert_eq!(kinds, [SLOW, DEVELOP, MAIN, SPLIT]);
+    assert!(found(&Seen::default(), &[], 0.0, &bounds(), &|_| None).is_empty());
+    let env = |k: &str| (k == super::SLOW_KNOB).then(|| "4".to_owned());
+    assert_eq!(
+        Bounds::of(&env, 60.0),
+        Ok(Bounds {
+            slow_x: 4.0,
+            unmoved_s: super::UNMOVED_S,
+            again_s: 60.0
+        })
+    );
+    assert!(Bounds::of(&|_| Some("x".to_owned()), 60.0).is_err());
+}
+
+mod live;

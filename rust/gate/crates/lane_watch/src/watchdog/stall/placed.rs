@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use l7r_records::checks::arbiter::{rulings_of, spec_dirs};
+use l7r_check_rounds::checks::arbiter::{rulings_of, spec_dirs};
 use l7r_records::features::archive::tasks_parts;
 
 // Whether `text` names snapshot `id` whole: `check-3479` in `ask:check-3479-frozen` or `(check-3479)`, never in `check-34790`.

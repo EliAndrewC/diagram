@@ -40,6 +40,7 @@ pub mod heal;
 pub mod judge;
 pub mod orphan;
 pub mod pick;
+pub mod progress;
 pub mod stall;
 pub mod still;
 
@@ -270,6 +271,27 @@ fn knobs(env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f64, f64), String
     ))
 }
 
+// The lane's stalls under `common` at `at` (477 T617, [`stall`]) and its progress (501 T34, [`progress`]), each past its bound and
+// not said this period by the watchdog's log.
+fn lane_stalls(
+    common: &Path,
+    at: f64,
+    bounds: &stall::Bounds,
+    progressed: &progress::Bounds,
+) -> Vec<Finding> {
+    let log = lines(common);
+    let mut found = stall::stalls(&stall::read(common, at, bounds.queued_s), &log, at, bounds);
+    let attempts = l7r_base::names::lane_dir(common).join(crate::ask::ATTEMPTS);
+    found.extend(progress::found(
+        &progress::live::read(common, Path::new("/proc")),
+        &log,
+        at,
+        progressed,
+        &|id| progress::live::attempt(&attempts, id),
+    ));
+    found
+}
+
 // `l7r-gate lane watchdog` (`make watchdog`): the watch over `common` with the live readers, under its lock - a second refused
 // (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
 #[must_use]
@@ -288,6 +310,10 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             Ok(k) => k,
             Err(e) => return reply(String::new(), e, 2),
         };
+    let progressed = match progress::Bounds::of(env, bounds.again_s) {
+        Ok(b) => b,
+        Err(e) => return reply(String::new(), e, 2),
+    };
     let lock = l7r_base::names::lane_dir(common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
     let _held = match l7r_base::tool::flock_within(&lock, 0.0) {
         Ok(Some(f)) => f,
@@ -324,6 +350,8 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         open: &|| l7r_lane::owed_due::open_ids(common),
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
+        // 501 T34: an orphan's hold named with its report's STATE line
+        state: &|t| orphan::state(common, t),
         // 489 T78: the sessions' commands that stand still, once and then hourly
         still: &|| {
             let home = env("HOME");
@@ -337,16 +365,8 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         },
         // 477 T750: a recorded lane hold is a deliberate stop
         held: &|| l7r_lane::deliberate::held(common),
-        // 477 T617: the stalls the lane's records show, once and then hourly
-        stalls: &|| {
-            let at = now();
-            stall::stalls(
-                &stall::read(common, at, bounds.queued_s),
-                &lines(common),
-                at,
-                &bounds,
-            )
-        },
+        // 477 T617: the stalls the lane's records show; 501 T34: and its progress - once and then hourly
+        stalls: &|| lane_stalls(common, now(), &bounds, &progressed),
     };
     // 477 T548: the wait `make lane-wait` waits by, stepped by the watch
     let got = crate::wake::live(common, env, &mut |wait| {
