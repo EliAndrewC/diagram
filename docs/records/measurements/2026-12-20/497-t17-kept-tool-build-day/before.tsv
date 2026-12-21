@@ -1,0 +1,190 @@
+kind	why	t0	tree	make	feature	task	build_s	slot_wait_s	code	head	on_develop	task_crates
+D	only a crate it builds on edited	2026-12-18T13:19:01.246Z	b1	process-refs	490	T01	5.4	0	0	cb337f27aa	True	arbiter
+D	tree off develop (HEAD not an ancestor)	2026-12-18T13:33:49.517Z	b1	decide	490	T51	12.7	35.5	0	b35ded47f4	False	plan,plan:test/doc,task,task:test/doc
+D	nothing to compile (<1 s)	2026-12-18T13:37:48.677Z	b2	decide	490	T54	0.3	14.0	0	94acd11bb1	True	reviews
+D	only a crate it builds on edited	2026-12-18T13:48:40.247Z	b1	claims-triage	490	T51	19.0	2.1	0	63a48dddd2	True	plan,plan:test/doc,task,task:test/doc
+D	own crate edited	2026-12-18T14:44:22.798Z	b1	decide	490	T56	51.3	113.0	0	2b91d7e4e5	True	land:test/doc,plan,plan:test/doc
+D	only a crate it builds on edited	2026-12-18T15:01:39.597Z	b1	process-refs	490	T02	144.0	60.8	0	0305bc7c8b	True	guard:shared,task
+E	only a crate it builds on edited	2026-12-18T15:05:19.347Z	b1	builder-checks	490	T02	84.5	1.1	0	0305bc7c8b	True	guard:shared,task
+D	only a crate it builds on edited	2026-12-18T01:08:30.725Z	b1	decide	491	T03	84.4	145.8	0	e408249cbe	True	lane,lane:test/doc
+D	only a crate it builds on edited	2026-12-18T01:11:19.386Z	b1	decide	491	T03	24.3	38.2	0	e408249cbe	True	lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-18T06:10:50.352Z	b1	builder-brief	_un	None	0.9	0	101	dbba5d422d	True	
+D	task has no commit: edit unknown	2026-12-18T06:19:46.204Z	b1	decide	_un	None	218.7	0	0	dbba5d422d	True	
+E	task has no commit: edit unknown	2026-12-18T15:13:22.807Z	b2	(none)	_un	None	103.1	173.5	0	4657c9e369	True	
+E	nothing to compile (<1 s)	2026-12-17T21:03:26.055Z	b8	rust-test	477	T629	0.2	28.7	0		None	
+E	task has no commit: edit unknown	2026-12-17T21:12:52.360Z	b9	rust-test	477	T751	129.3	7.2	0		None	
+E	task has no commit: edit unknown	2026-12-17T21:20:41.523Z	b9	rust-test	477	T751	58.3	42.0	0		None	
+D	task has no commit: edit unknown	2026-12-17T21:25:52.303Z	b5	decide	477	T693	54.6	3.5	0	77cf2fc6fa	True	
+E	nothing to compile (<1 s)	2026-12-17T21:28:03.004Z	b8	rust-test	477	T629	0.3	26.2	0		None	
+E	task has no commit: edit unknown	2026-12-17T21:28:50.038Z	b9	rust-test	477	T751	3.3	0.5	101		None	
+E	task has no commit: edit unknown	2026-12-17T21:28:57.957Z	b9	rust-test	477	T751	23.9	0	0		None	
+E	task has no commit: edit unknown	2026-12-17T21:29:14.559Z	b8	rust-test	477	T629	25.6	0	0		None	
+E	task has no commit: edit unknown	2026-12-17T21:34:06.099Z	b8	rust-test	477	T629	125.7	130.6	0		None	
+D	task has no commit: edit unknown	2026-12-17T21:56:44.119Z	b9	task-withdraw	477	T751	26.4	38.1	0		None	
+D	task has no commit: edit unknown	2026-12-17T21:58:49.010Z	b9	plan-verdict	477	T751	13.5	6.7	0		None	
+D	nothing to compile (<1 s)	2026-12-17T22:14:01.611Z	b4	decide	477	T732	0.4	372.6	0		None	lane,lane:test/doc
+E	only a crate it builds on edited	2026-12-17T22:12:49.172Z	b3	rust-test	477	T750	86.9	216.1	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-17T22:15:55.253Z	b3	rust-test	477	T750	0.3	83.7	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+D	only a crate it builds on edited	2026-12-17T22:18:11.078Z	b4	task-withdraw	477	T732	268.1	102.6	0		None	lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-17T22:25:24.285Z	b3	rust-test	477	T750	0.2	334.1	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	only a crate it builds on edited	2026-12-17T22:25:25.050Z	b4	builder-checks	477	T732	129.5	157.6	0		None	lane,lane:test/doc
+E	no tool source in the task commits	2026-12-17T22:27:35.383Z	b1	rust-test	477	T753	129.7	293.5	0	029890cc3f	True	
+E	nothing to compile (<1 s)	2026-12-17T22:33:33.948Z	b1	rust-test	477	T753	0.2	7.2	0	029890cc3f	True	
+E	nothing to compile (<1 s)	2026-12-17T22:37:53.810Z	b3	rust-test	477	T750	0.3	204.5	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-17T22:37:57.415Z	b1	rust-test	477	T753	0.3	13.9	0	029890cc3f	True	
+E	only a crate it builds on edited	2026-12-17T22:40:30.833Z	b3	rust-test	477	T750	7.6	76.6	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-17T22:41:45.439Z	b1	builder-checks	477	T753	0.3	0	0	029890cc3f	True	
+E	nothing to compile (<1 s)	2026-12-17T22:41:47.987Z	b1	builder-checks	477	T753	0.2	0	0	029890cc3f	True	
+E	task has no commit: edit unknown	2026-12-17T22:42:55.913Z	b5	rust-test	477	T733	108.1	5.2	0	7a914f6299	True	
+E	only a crate it builds on edited	2026-12-17T22:46:39.969Z	b3	rust-test	477	T750	36.3	71.9	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-17T22:48:59.921Z	b1	builder-checks	477	T753	0.2	93.6	0	029890cc3f	True	
+E	nothing to compile (<1 s)	2026-12-17T22:49:33.966Z	b1	builder-checks	477	T753	0.3	32.6	0	029890cc3f	True	
+E	task has no commit: edit unknown	2026-12-17T22:49:16.485Z	b5	rust-test	477	T733	75.3	71.5	0	7a914f6299	True	
+E	nothing to compile (<1 s)	2026-12-17T22:52:16.083Z	b1	builder-checks	477	T753	0.2	36.5	0	029890cc3f	True	
+D	only a crate it builds on edited	2026-12-17T22:52:51.267Z	b3	process-refs	477	T750	135.7	3.6	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	task has no commit: edit unknown	2026-12-17T22:54:41.126Z	b5	rust-test	477	T733	53.8	104.2	0	7a914f6299	True	
+E	only a crate it builds on edited	2026-12-17T22:55:32.227Z	b3	builder-checks	477	T750	22.6	10.3	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	only a crate it builds on edited	2026-12-17T22:56:20.320Z	b3	builder-checks	477	T750	24.0	23.8	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	task has no commit: edit unknown	2026-12-17T22:57:13.087Z	b5	rust-test	477	T733	30.5	23.3	0	7a914f6299	True	
+E	nothing to compile (<1 s)	2026-12-17T22:58:55.210Z	b5	rust-test	477	T733	0.3	0	0	7a914f6299	True	
+E	nothing to compile (<1 s)	2026-12-17T22:59:23.585Z	b5	rust-test	477	T733	0.3	0	0	7a914f6299	True	
+D	task has no commit: edit unknown	2026-12-17T22:59:45.064Z	b9	process-refs	477	T751	26.2	3.6	0		None	
+E	nothing to compile (<1 s)	2026-12-17T23:00:59.462Z	b5	rust-test	477	T733	0.3	12.8	0	7a914f6299	True	
+E	task has no commit: edit unknown	2026-12-17T23:08:26.884Z	b5	builder-checks	477	T733	42.4	0	0	7a914f6299	True	
+E	task has no commit: edit unknown	2026-12-17T23:10:44.683Z	b9	builder-checks	477	T751	83.1	1.1	0		None	
+E	only a crate it builds on edited	2026-12-17T23:15:44.882Z	b3	builder-checks	477	T750	5.8	0.0	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-17T23:15:52.219Z	b1	rust-test	477	T753	0.2	0	0	029890cc3f	True	
+E	nothing to compile (<1 s)	2026-12-17T23:16:53.306Z	b3	builder-checks	477	T750	0.2	61.1	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+D	nothing to compile (<1 s)	2026-12-17T23:17:02.285Z	b1	decide	477	T753	0.2	5.7	0	029890cc3f	True	
+E	no tool source in the task commits	2026-12-17T23:17:16.551Z	b1	builder-checks	477	T753	1.6	0	0	029890cc3f	True	
+D	nothing to compile (<1 s)	2026-12-17T23:18:12.188Z	b1	plan-verdict	477	T753	0.2	12.1	0	029890cc3f	True	
+E	task has no commit: edit unknown	2026-12-17T23:25:53.353Z	b5	builder-checks	477	T733	10.5	387.2	0	7a914f6299	True	
+D	own crate edited	2026-12-17T23:28:04.799Z	b7	task-time	477	T746	105.6	21.2	0	7d3782ff81	True	measure_time,measure_time:test/doc
+D	nothing to compile (<1 s)	2026-12-17T23:31:38.406Z	b3	decide	477	T750	0.2	2.6	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+D	task has no commit: edit unknown	2026-12-17T23:44:36.202Z	b5	decide	477	T733	311.3	1.1	0	7a914f6299	True	
+E	only a crate it builds on edited	2026-12-17T23:49:47.850Z	b3	rust-test	477	T750	50.8	241.5	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	task has no commit: edit unknown	2026-12-18T00:05:43.351Z	b5	rust-test	477	T733	51.1	0	0	7a914f6299	True	
+D	only a crate it builds on edited	2026-12-18T00:06:23.986Z	b7	decide	477	T746	48.3	9.8	0	7d3782ff81	True	measure_time,measure_time:test/doc
+D	only a crate it builds on edited	2026-12-18T00:07:12.522Z	b3	process-refs	477	T750	137.4	4.6	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	only a crate it builds on edited	2026-12-18T00:11:20.814Z	b3	builder-checks	477	T750	15.7	0	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+D	nothing to compile (<1 s)	2026-12-18T00:12:34.856Z	b3	plan-verdict	477	T750	0.2	8.8	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-18T00:12:35.435Z	b3	builder-checks	477	T750	0.1	56.0	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+D	task has no commit: edit unknown	2026-12-18T00:12:36.691Z	b5	decide	477	T733	78.7	0.5	0	7a914f6299	True	
+E	nothing to compile (<1 s)	2026-12-18T00:13:55.869Z	b3	builder-checks	477	T750	0.2	28.2	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-18T00:14:01.731Z	b3	builder-checks	477	T750	0.4	3.7	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	task has no commit: edit unknown	2026-12-18T00:14:21.758Z	b5	builder-checks	477	T733	49.4	10.0	0	7a914f6299	True	
+E	nothing to compile (<1 s)	2026-12-18T00:16:32.697Z	b5	builder-checks	477	T733	0.3	75.8	0	7a914f6299	True	
+E	nothing to compile (<1 s)	2026-12-18T00:16:38.256Z	b3	builder-checks	477	T750	0.3	3.1	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+D	task has no commit: edit unknown	2026-12-18T00:18:06.362Z	b5	plan-verdict	477	T733	13.3	18.5	0	7a914f6299	True	
+D	nothing to compile (<1 s)	2026-12-18T00:39:41.388Z	b3	process-refs	477	T750	0.2	0	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	task has no commit: edit unknown	2026-12-18T00:44:53.646Z	b4	(none)	477	T733	83.9	0	0		None	
+E	task has no commit: edit unknown	2026-12-18T00:45:59.926Z	b4	builder-checks	477	T733	17.7	30.5	0		None	
+D	nothing to compile (<1 s)	2026-12-18T01:04:37.724Z	b3	claims-triage	477	T750	0.2	84.7	0	9d415bb2ac	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+D	only a crate it builds on edited	2026-12-18T01:09:55.404Z	b3	process-refs	477	T750	299.5	78.8	101	39c0ae84be	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+D	only a crate it builds on edited	2026-12-18T01:14:58.242Z	b3	process-refs	477	T750	36.9	0	0	39c0ae84be	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	only a crate it builds on edited	2026-12-18T01:33:39.540Z	b3	(none)	477	T750	102.5	24.7	0	6b73d87e25	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-18T01:35:22.170Z	b3	builder-checks	477	T750	0.2	20.1	0	6b73d87e25	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	task has no commit: edit unknown	2026-12-18T06:46:20.923Z	b1	lint-fix	477	477:T751	122.7	0	0	a291848b10	True	
+E	only a crate it builds on edited	2026-12-18T06:57:46.258Z	b2	builder-checks	477	T656	109.6	9.8	0	293f9d094c	True	gate-dispatch,land,land:test/doc,task,task:test/doc
+E	nothing to compile (<1 s)	2026-12-18T07:19:54.024Z	b1	(none)	477	T549	0.2	42.8	0	6aaefb0494	False	guard:guide,guard:shared,guard:src
+E	nothing to compile (<1 s)	2026-12-18T07:29:38.873Z	b1	builder-checks	477	T549	0.4	181.7	0	6aaefb0494	False	guard:guide,guard:shared,guard:src
+E	nothing to compile (<1 s)	2026-12-18T07:30:51.266Z	b2	(none)	477	T656	0.2	27.9	0	c848cda055	True	gate-dispatch,land,land:test/doc,task,task:test/doc
+E	nothing to compile (<1 s)	2026-12-18T07:30:51.504Z	b2	rust-test	477	T656	0.2	4.2	0	c848cda055	True	gate-dispatch,land,land:test/doc,task,task:test/doc
+E	nothing to compile (<1 s)	2026-12-18T07:41:25.655Z	b1	rust-test	477	T549	0.2	40.8	0	6aaefb0494	False	guard:guide,guard:shared,guard:src
+E	tree off develop (HEAD not an ancestor)	2026-12-18T07:44:14.207Z	b1	rust-test	477	T549	84.2	0	0	6aaefb0494	False	guard:guide,guard:shared,guard:src
+E	nothing to compile (<1 s)	2026-12-18T07:46:06.487Z	b1	rust-test	477	T549	0.1	0	0	6aaefb0494	False	guard:guide,guard:shared,guard:src
+E	nothing to compile (<1 s)	2026-12-18T07:46:53.787Z	b1	rust-test	477	T549	0.1	0	0	6aaefb0494	False	guard:guide,guard:shared,guard:src
+E	nothing to compile (<1 s)	2026-12-18T07:47:58.944Z	b1	rust-test	477	T549	0.3	25.9	0	6aaefb0494	False	guard:guide,guard:shared,guard:src
+E	tree off develop (HEAD not an ancestor)	2026-12-18T07:52:47.397Z	b1	builder-checks	477	T549	52.5	0	0	6aaefb0494	False	guard:guide,guard:shared,guard:src
+E	tree off develop (HEAD not an ancestor)	2026-12-18T07:54:16.581Z	b1	builder-checks	477	T549	31.0	34.9	0	6aaefb0494	False	guard:guide,guard:shared,guard:src
+D	tree off develop (HEAD not an ancestor)	2026-12-18T08:13:24.831Z	b1	plan-delta	477	T549	152.9	0	0	6aaefb0494	False	guard:guide,guard:shared,guard:src
+E	nothing to compile (<1 s)	2026-12-17T21:04:56.395Z	b1	builder-checks	489	T08	0.2	49.2	0	21028d0faa	True	guard:guide,guard:shared,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-17T21:08:22.449Z	b7	builder-checks	489	T04	0.3	40.0	0	ab7c28825d	True	guard:guide,guard:shared,guard:src,reviews:test/doc,task
+E	nothing to compile (<1 s)	2026-12-17T21:11:32.844Z	b7	builder-checks	489	T04	0.1	186.7	0	ab7c28825d	True	guard:guide,guard:shared,guard:src,reviews:test/doc,task
+E	nothing to compile (<1 s)	2026-12-17T21:20:42.625Z	b7	builder-checks	489	T04	0.3	67.8	0	ab7c28825d	True	guard:guide,guard:shared,guard:src,reviews:test/doc,task
+D	only a crate it builds on edited	2026-12-17T21:27:33.209Z	b7	decide	489	T04	78.8	4.1	0	ab7c28825d	True	guard:guide,guard:shared,guard:src,reviews:test/doc,task
+D	no tool source in the task commits	2026-12-17T22:02:44.910Z	b5	plan-delta	489	T03	401.8	217.1	0	c582c1c9cd	True	
+E	only a crate it builds on edited	2026-12-17T23:21:34.678Z	b6	(none)	489	T05	231.0	132.6	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+E	only a crate it builds on edited	2026-12-17T23:34:03.491Z	b6	rust-test	489	T05	75.2	26.7	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+D	own crate edited	2026-12-17T23:37:12.058Z	b4	decide	489	T22	81.5	36.5	0		None	plan,plan:test/doc
+E	nothing to compile (<1 s)	2026-12-17T23:42:36.384Z	b6	builder-checks	489	T05	0.6	2.7	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+D	only a crate it builds on edited	2026-12-17T23:56:07.042Z	b1	decide	489	T23	160.7	2.6	0	518d869061	True	lane,lane:test/doc
+D	own crate edited	2026-12-18T00:03:17.192Z	b4	decide	489	T22	38.8	37.4	0		None	plan,plan:test/doc
+D	own crate edited	2026-12-18T00:24:53.462Z	b6	decide	489	T05	96.8	0	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+D	own crate edited	2026-12-18T00:26:55.040Z	b6	decide	489	T05	33.9	0	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+D	own crate edited	2026-12-18T00:50:45.868Z	b6	claims-triage	489	T05	1.0	0	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T01:04:18.736Z	b6	builder-checks	489	T05	8.3	94.8	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+E	nothing to compile (<1 s)	2026-12-18T01:32:48.267Z	b6	rust-test	489	T05	0.3	8.9	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T01:34:47.133Z	b6	builder-checks	489	T05	13.1	39.9	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+E	nothing to compile (<1 s)	2026-12-18T01:35:21.782Z	b6	builder-checks	489	T05	0.1	19.8	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+E	nothing to compile (<1 s)	2026-12-18T01:49:12.921Z	b6	builder-checks	489	T05	0.4	4.1	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T02:05:05.023Z	b6	builder-checks	489	T05	30.3	210.4	0	7d3782ff81	True	gate-dispatch,guard:shared,task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T02:44:34.882Z	b1	(none)	489	T06	68.0	0	0	856b4447b3	True	gate-dispatch,guard:shared
+E	nothing to compile (<1 s)	2026-12-18T02:49:22.391Z	b1	rust-test	489	T06	0.5	1.7	0	856b4447b3	True	gate-dispatch,guard:shared
+E	only a crate it builds on edited	2026-12-18T02:50:40.847Z	b1	rust-test	489	T06	53.0	0	0	856b4447b3	True	gate-dispatch,guard:shared
+E	only a crate it builds on edited	2026-12-18T02:53:50.344Z	b1	builder-checks	489	T06	8.4	5.2	0	856b4447b3	True	gate-dispatch,guard:shared
+D	own crate edited	2026-12-18T03:14:56.738Z	b1	decide	489	T06	62.1	65.9	0	856b4447b3	True	gate-dispatch,guard:shared
+E	only a crate it builds on edited	2026-12-18T03:32:45.471Z	b1	rust-test	489	T26	70.5	24.6	0	2650eecbe7	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T03:36:05.045Z	b1	rust-test	489	T26	61.2	0	0	2650eecbe7	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T03:39:24.822Z	b1	builder-checks	489	T26	7.7	0	0	2650eecbe7	True	guard:shared
+D	only a crate it builds on edited	2026-12-18T03:58:15.810Z	b1	decide	489	T26	67.5	185.8	0	2650eecbe7	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T04:15:41.644Z	b4	(none)	489	T27	88.6	0.5	0		None	arbiter,arbiter:test/doc,claims,claims:test/doc,gate-dispatch,guard:shared,guard:src,land,land:test/doc,plan,plan:test/doc,reviews,reviews:test/doc,task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T04:32:12.753Z	b4	rust-test	489	T27	16.0	215.2	0		None	arbiter,arbiter:test/doc,claims,claims:test/doc,gate-dispatch,guard:shared,guard:src,land,land:test/doc,plan,plan:test/doc,reviews,reviews:test/doc,task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T04:42:14.167Z	b4	rust-test	489	T27	35.5	47.8	0		None	arbiter,arbiter:test/doc,claims,claims:test/doc,gate-dispatch,guard:shared,guard:src,land,land:test/doc,plan,plan:test/doc,reviews,reviews:test/doc,task,task:test/doc
+D	own crate edited	2026-12-18T05:00:59.475Z	b4	decide	489	T27	181.6	59.4	0		None	arbiter,arbiter:test/doc,claims,claims:test/doc,gate-dispatch,guard:shared,guard:src,land,land:test/doc,plan,plan:test/doc,reviews,reviews:test/doc,task,task:test/doc
+E	nothing to compile (<1 s)	2026-12-18T05:07:58.268Z	b4	builder-checks	489	T27	0.2	3.1	0		None	arbiter,arbiter:test/doc,claims,claims:test/doc,gate-dispatch,guard:shared,guard:src,land,land:test/doc,plan,plan:test/doc,reviews,reviews:test/doc,task,task:test/doc
+D	own crate edited	2026-12-18T05:08:41.165Z	b4	plan-verdict	489	T27	61.6	5.2	0		None	arbiter,arbiter:test/doc,claims,claims:test/doc,gate-dispatch,guard:shared,guard:src,land,land:test/doc,plan,plan:test/doc,reviews,reviews:test/doc,task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T05:12:27.201Z	b1	builder-checks	489	T04	45.4	0	0	ef28166ad2	True	guard:guide,guard:shared,guard:src,reviews:test/doc,task
+E	nothing to compile (<1 s)	2026-12-18T05:18:11.877Z	b4	builder-checks	489	T27	0.4	0	0		None	arbiter,arbiter:test/doc,claims,claims:test/doc,gate-dispatch,guard:shared,guard:src,land,land:test/doc,plan,plan:test/doc,reviews,reviews:test/doc,task,task:test/doc
+D	nothing to compile (<1 s)	2026-12-18T05:21:59.076Z	b4	process-refs	489	T27	0.3	0	0		None	arbiter,arbiter:test/doc,claims,claims:test/doc,gate-dispatch,guard:shared,guard:src,land,land:test/doc,plan,plan:test/doc,reviews,reviews:test/doc,task,task:test/doc
+E	task has no commit: edit unknown	2026-12-18T05:39:39.632Z	b1	lint-fix	489	489:T08	83.2	29.8	0	27d8deeb52	True	
+E	own crate edited	2026-12-18T05:58:42.772Z	b3	(none)	489	T36	55.7	0.5	0	dbba5d422d	True	lane,lane:test/doc,reviews,reviews:test/doc,task,task:test/doc,workspace
+E	nothing to compile (<1 s)	2026-12-18T06:07:04.131Z	b3	rust-test	489	T36	0.2	0	0	dbba5d422d	True	lane,lane:test/doc,reviews,reviews:test/doc,task,task:test/doc,workspace
+D	own crate edited	2026-12-18T06:43:50.998Z	b3	decide	489	T36	20.1	0	0	dbba5d422d	True	lane,lane:test/doc,reviews,reviews:test/doc,task,task:test/doc,workspace
+E	only a crate it builds on edited	2026-12-18T06:49:00.203Z	b3	rust-test	489	T31	30.6	10.9	0	a291848b10	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T06:51:51.232Z	b3	rust-test	489	T31	279.1	16.1	0	a291848b10	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T06:58:31.743Z	b3	builder-checks	489	T31	9.4	38.7	0	a291848b10	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T07:11:10.979Z	b3	rust-test	489	T31	79.4	101.4	0	a291848b10	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T07:13:31.099Z	b3	builder-checks	489	T31	8.0	0	0	a291848b10	True	guard:shared
+D	only a crate it builds on edited	2026-12-18T07:24:44.519Z	b3	decide	489	T31	189.6	67.6	0	a291848b10	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T07:53:58.099Z	b3	builder-checks	489	T31	52.8	31.6	0	a291848b10	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T08:10:08.491Z	b3	builder-checks	489	T31	15.7	0	0	a291848b10	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T08:10:25.836Z	b3	builder-checks	489	T31	6.1	0	0	a291848b10	True	guard:shared
+E	only a crate it builds on edited	2026-12-18T08:23:10.154Z	b3	builder-checks	489	T31	8.8	0	0	a291848b10	True	guard:shared
+D	only a crate it builds on edited	2026-12-18T09:03:15.185Z	b1	decide	489	T51	100.9	0	0	f5f1564398	True	task,task:test/doc
+D	nothing to compile (<1 s)	2026-12-18T09:05:32.371Z	b1	decide	489	T51	0.2	22.4	0	f5f1564398	True	task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T13:37:18.712Z	b3	rust-test	489	T53	70.9	168.6	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+E	only a crate it builds on edited	2026-12-18T13:40:59.629Z	b3	rust-test	489	T53	54.4	7.3	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+D	only a crate it builds on edited	2026-12-18T13:43:45.937Z	b3	process-refs	489	T53	230.9	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+E	only a crate it builds on edited	2026-12-18T13:48:20.172Z	b3	builder-checks	489	T53	5.4	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+E	only a crate it builds on edited	2026-12-18T13:48:26.854Z	b3	builder-checks	489	T53	12.9	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+D	only a crate it builds on edited	2026-12-18T14:01:51.427Z	b3	decide	489	T53	17.7	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+D	only a crate it builds on edited	2026-12-18T14:03:31.299Z	b3	plan-delta	489	T53	38.9	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+E	only a crate it builds on edited	2026-12-18T14:04:21.986Z	b3	builder-checks	489	T53	2.1	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+E	only a crate it builds on edited	2026-12-18T14:04:25.304Z	b3	builder-checks	489	T53	6.1	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+D	only a crate it builds on edited	2026-12-18T14:04:41.343Z	b3	plan-verdict	489	T53	20.9	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+D	only a crate it builds on edited	2026-12-18T14:12:45.988Z	b3	claims-triage	489	T53	14.2	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+E	only a crate it builds on edited	2026-12-18T14:13:08.486Z	b3	builder-checks	489	T53	2.0	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+E	only a crate it builds on edited	2026-12-18T14:18:39.063Z	b3	builder-checks	489	T53	2.3	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+E	nothing to compile (<1 s)	2026-12-18T14:22:42.163Z	b3	builder-checks	489	T53	0.1	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+E	nothing to compile (<1 s)	2026-12-18T14:22:43.622Z	b3	builder-checks	489	T53	0.1	0	0	17ecacaf48	True	author,author:test/doc,guard:guide,guard:shared,task
+E	only a crate it builds on edited	2026-12-18T14:34:06.379Z	b2	rust-test	489	T55	57.3	31.3	0	2b91d7e4e5	True	guard:guide,guard:src
+E	only a crate it builds on edited	2026-12-18T14:36:48.820Z	b3	(none)	489	T54	68.4	162.3	0	458923ea8b	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-18T14:37:57.758Z	b2	rust-test	489	T55	0.2	0	0	2b91d7e4e5	True	guard:guide,guard:src
+E	only a crate it builds on edited	2026-12-18T14:39:37.666Z	b3	rust-test	489	T54	15.7	7.2	0	458923ea8b	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-18T14:40:44.799Z	b2	rust-test	489	T55	0.3	50.9	0	2b91d7e4e5	True	guard:guide,guard:src
+E	nothing to compile (<1 s)	2026-12-18T14:44:21.563Z	b2	builder-checks	489	T55	0.2	1.0	0	2b91d7e4e5	True	guard:guide,guard:src
+E	only a crate it builds on edited	2026-12-18T14:46:15.080Z	b3	rust-test	489	T54	161.0	1.1	0	458923ea8b	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+D	only a crate it builds on edited	2026-12-18T14:55:57.836Z	b3	process-refs	489	T54	58.3	26.3	0	458923ea8b	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	only a crate it builds on edited	2026-12-18T14:57:17.206Z	b3	builder-checks	489	T54	8.5	0	0	458923ea8b	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	nothing to compile (<1 s)	2026-12-18T14:57:32.153Z	b3	builder-checks	489	T54	0.1	0	0	458923ea8b	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+D	only a crate it builds on edited	2026-12-18T15:08:06.722Z	b3	decide	489	T54	1.5	6.0	0	458923ea8b	True	guard:guide,guard:shared,guard:src,lane,lane:test/doc
+E	task has no commit: edit unknown	2026-12-18T01:15:35.499Z	b4	(none)	486	T24	37.5	6.4	0		None	
+E	only a crate it builds on edited	2026-12-18T01:29:55.027Z	b1	rust-test	486	T21	132.0	0.0	0	b13be170ce	True	guard:shared,land,land:test/doc,lane,lane:test/doc,task,task:test/doc
+D	only a crate it builds on edited	2026-12-18T02:01:24.375Z	b1	decide	486	T21	221.3	0	0	b13be170ce	True	guard:shared,land,land:test/doc,lane,lane:test/doc,task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T02:09:23.324Z	b1	builder-checks	486	T21	5.9	11.9	0	6b73d87e25	True	guard:shared,land,land:test/doc,lane,lane:test/doc,task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T02:20:50.952Z	b3	rust-test	486	T23	58.4	128.6	0	6b73d87e25	True	guard:guide,guard:shared,lane,lane:test/doc,task,task:test/doc
+E	only a crate it builds on edited	2026-12-18T02:23:55.078Z	b3	rust-test	486	T23	37.7	0	0	6b73d87e25	True	guard:guide,guard:shared,lane,lane:test/doc,task,task:test/doc
+E	nothing to compile (<1 s)	2026-12-18T02:28:52.751Z	b3	rust-test	486	T23	0.2	0	0	6b73d87e25	True	guard:guide,guard:shared,lane,lane:test/doc,task,task:test/doc
+E	nothing to compile (<1 s)	2026-12-18T02:33:24.534Z	b3	builder-checks	486	T23	0.1	0	0	6b73d87e25	True	guard:guide,guard:shared,lane,lane:test/doc,task,task:test/doc
+D	only a crate it builds on edited	2026-12-18T02:53:35.076Z	b3	decide	486	T23	52.7	0	0	6b73d87e25	True	guard:guide,guard:shared,lane,lane:test/doc,task,task:test/doc

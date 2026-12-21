@@ -195,3 +195,18 @@ Kept, 2026-12-20, on `docs/records/measurements/2026-12-20/497-t51-wide-after/re
 06:00Z to 21:55Z with it in the pool trees): 98 one-crate builds and checks told wide, 51 minutes waited, 6.2 and 3.2 min an hour against
 108.6 and 66.4 before. 38 of them, 37 minutes, were told wide on a path dependency's moved sources that cargo found built (499 T45). 1 of
 3,166 builds told short compiled more than one crate: 0.03%, against the 5% that reopens it. Falsifier: part 1's, read the same way.
+
+## The kept tool build after a day (497 T17)
+
+Kept, 2026-12-21: part 2's 489 T65 and T66, counted again over the day after both reached develop (2026-12-19T22:29Z to
+12-20T22:29Z), in `docs/records/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md`.
+
+- Row D (a paperwork command, only a crate it builds on edited): 11 builds, 1,942 s, 625 s waiting. T62's window, read the same way,
+  gives 32.8 builds, 3,222 s and 969 s a day.
+- Row E (`l7r-rust`): 21 builds, 2,475 s, 1,678 s waiting, against 69.5, 3,513 s and 3,079 s a day.
+- The kept builds served 144 make calls in 23 tasks, at least 45 builds and 5,193 s.
+- None of the day's 7 promotion reds came from a tree that ran a kept build, so they cost 0 minutes. 451 T41's rule does not stand
+  again.
+- 26 of the builds left found no kept build of their HEAD's develop commit. An older kept build holding the same own crates is the
+  lever, filed.
+- Falsifier: T66's, read the same way.

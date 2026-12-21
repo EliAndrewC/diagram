@@ -1,0 +1,99 @@
+== 489 T62's window
+all                                       253 builds   16382 s building   10196 s slot wait
+binary hamlet                               2 builds      52 s building      95 s slot wait
+binary l7r-gate                            99 builds   10207 s building    4447 s slot wait
+binary l7r-guard                           18 builds    1324 s building      73 s slot wait
+binary l7r-mode-a                           2 builds     434 s building       0 s slot wait
+binary l7r-rust                           132 builds    4365 s building    5581 s slot wait
+D candidates: l7r-gate, a paperwork make   79 builds    7893 s building    3439 s slot wait
+  make claims-triage                        4 builds      35 s building      87 s slot wait
+  make decide                              30 builds    2291 s building    1230 s slot wait
+  make help                                 4 builds     508 s building     264 s slot wait
+  make plan-delta                           3 builds     594 s building     217 s slot wait
+  make plan-verdict                         6 builds     110 s building      51 s slot wait
+  make process-refs                        11 builds    1075 s building     178 s slot wait
+  make task-time                            1 builds     106 s building      21 s slot wait
+  make task-withdraw                        2 builds     295 s building     141 s slot wait
+  make tiers                               18 builds    2881 s building    1251 s slot wait
+E candidates: l7r-rust                    132 builds    4365 s building    5581 s slot wait
+  make (none)                              11 builds     839 s building     571 s slot wait
+  make builder-brief                        1 builds       1 s building       0 s slot wait
+  make builder-checks                      62 builds     946 s building    2065 s slot wait
+  make lint-fix                             2 builds     206 s building      30 s slot wait
+  make rust-test                           56 builds    2374 s building    2914 s slot wait
+== the day after 489 T65 and T66
+all                                       472 builds   77701 s building   35312 s slot wait
+binary hamlet                               5 builds      41 s building     315 s slot wait
+binary l7r-browser                          9 builds     253 s building    1506 s slot wait
+binary l7r-embed                           10 builds    1558 s building    1169 s slot wait
+binary l7r-gate                           220 builds   47937 s building   23478 s slot wait
+binary l7r-guard                           72 builds   14786 s building       8 s slot wait
+binary l7r-mode-a                          16 builds    3408 s building    1168 s slot wait
+binary l7r-rust                           140 builds    9717 s building    7669 s slot wait
+D candidates: l7r-gate, a paperwork make   53 builds    9866 s building    4231 s slot wait
+  make claims-triage                        3 builds     642 s building     234 s slot wait
+  make decide                              33 builds    6065 s building    3208 s slot wait
+  make plan-delta                           6 builds     740 s building     245 s slot wait
+  make plan-verdict                         2 builds     337 s building     231 s slot wait
+  make process-refs                         6 builds    1659 s building     162 s slot wait
+  make task-time                            3 builds     423 s building     150 s slot wait
+E candidates: l7r-rust                    140 builds    9717 s building    7669 s slot wait
+  make (none)                              10 builds     969 s building     826 s slot wait
+  make builder-checks                      67 builds    3877 s building    2728 s slot wait
+  make crate-checks                         4 builds     521 s building      59 s slot wait
+  make format                               2 builds     116 s building      37 s slot wait
+  make lint-fix                             2 builds      52 s building      71 s slot wait
+  make rust-test                           54 builds    4168 s building    3940 s slot wait
+  make under-load                           1 builds      14 s building       8 s slot wait
+== classify, T62's window
+D  no tool source in the task commits               1 builds     402 s     217 s wait
+D  nothing to compile (<1 s)                       10 builds       2 s     523 s wait
+D  only a crate it builds on edited                25 builds    2457 s     739 s wait
+D  own crate edited                                11 builds     734 s     339 s wait
+D  task has no commit: edit unknown                 8 builds     743 s      72 s wait
+D  tree off develop (HEAD not an ancestor)          2 builds     166 s      36 s wait
+E  no tool source in the task commits               2 builds     131 s     294 s wait
+E  nothing to compile (<1 s)                       52 builds      13 s    1881 s wait
+E  only a crate it builds on edited                53 builds    2679 s    2348 s wait
+E  own crate edited                                 1 builds      56 s       0 s wait
+E  task has no commit: edit unknown                21 builds    1318 s    1023 s wait
+E  tree off develop (HEAD not an ancestor)          3 builds     168 s      35 s wait
+== classify, the day after
+D  no tool source in the task commits               4 builds    1288 s    1535 s wait
+D  nothing to compile (<1 s)                        1 builds       0 s       0 s wait
+D  only a crate it builds on edited                11 builds    1942 s     625 s wait
+D  own crate edited                                33 builds    6279 s    1731 s wait
+D  task has no commit: edit unknown                 4 builds     357 s     339 s wait
+E  no tool source in the task commits               1 builds     135 s     109 s wait
+E  nothing to compile (<1 s)                       13 builds       8 s    1674 s wait
+E  only a crate it builds on edited                21 builds    2475 s    1678 s wait
+E  own crate edited                                86 builds    5757 s    4036 s wait
+E  task has no commit: edit unknown                19 builds    1342 s     172 s wait
+== kept runs
+162 tool results carrying the line in the window
+[(('T66', 'builder-checks'), 61), (('T65', 'decide'), 21), (('T66', 'rust-test'), 18), (('T65', 'plan-verdict'), 10), (('T65', 'claims-triage'), 9), (('T65', 'process-refs'), 8), (('T66', '?'), 6), (('T65', 'plan-delta'), 4), (('T66', 'process-refs'), 4), (('T65', 'arbiter-ask'), 4), (('T66', 'crate-checks'), 4), (('T65', '?'), 3), (('T65', 'builder-checks'), 2), (('T65', 'crate-checks'), 1), (('T65', 'rust-test'), 1), (('T66', 'lint-fix'), 1), (('T65', 'guard-messages'), 1), (('T66', 'plan-section'), 1), (('T66', 'file-staged'), 1), (('T65', 'it'), 1), (('T65', 'queue-add'), 1)]
+tasks: 24
+   489 T73 15
+   490 T82 11
+   492 T02 4
+   494 T48 8
+   494 T64 8
+   494 T74 10
+   494 T81 17
+   495 T56 1
+   495 T64 1
+   495 T67 3
+   496 T14 4
+   497 T01 8
+   497 T16 7
+   497 T31 4
+   497 T40 3
+   497 T71 9
+   497 T73 2
+   497 T81 11
+   497 T96 5
+   497 T98 5
+   498 T03 1
+   499 T26 1
+   499 T34 3
+   None 21
