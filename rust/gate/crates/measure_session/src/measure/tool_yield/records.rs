@@ -63,6 +63,15 @@ pub fn each_object(
     path: &Path,
     mut fold: impl FnMut(Row) -> Result<(), Raised>,
 ) -> Result<(), Raised> {
+    read_objects(path, &mut fold)
+}
+
+// `each_object`'s read, compiled once rather than once a fold, so its error path is one code every caller shares (a generic
+// copy no caller's file fails to read was a line no test reached, lane-633).
+fn read_objects(
+    path: &Path,
+    fold: &mut dyn FnMut(Row) -> Result<(), Raised>,
+) -> Result<(), Raised> {
     if !path.is_file() {
         return Ok(());
     }
