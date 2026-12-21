@@ -101,13 +101,17 @@ const STRIPPED: [&str; 6] = [
 const SLOT_LIB: &str = "scripts/hooks/lib/build-slot.sh";
 
 // A pass's cargo under a build slot and the token pool (497 T54's `rust-compiles.sh` and hookbench, the same steps): the library, the
-// live tree, the pass and its jobs, then the cargo command. A `-j 1` pass's cargo is handed none of the pool's jobserver; the Phase
+// live tree, the pass and its jobs, then the cargo command. A `-j 1` pass's cargo is handed none of the pool's jobserver, and its
+// broker is ended before it starts (its fifo removed, as `build_slot_drop` removes it, and waited on), so the pass holds its first
+// token alone: a broker left running offers a byte every 275 ms that no `-j 1` cargo reads, a second token held meanwhile (501 T28,
+// seen 2026-12-21 as a stand-in's count of 2 under a busy machine). `build_slot_drop` still reads its `.lent` and clears it. The Phase
 // line's writer is the tools' good `l7r-gate` (`L7R_TOOL_PHASE_GATE` a test's).
 pub const SLOTTED: &str = r#"lib=$1 root=$2 pass=$3 jobs=$4; shift 4
 . "$lib" || exit 2
 build_slot_cargo "$1"
 HOME=$BUILD_SLOT_HOME build_slot_take "crate-split (pid $$): cargo test --no-run, pass $pass at -j $jobs" "" "$root" crate-split build
 t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
+if [ "$jobs" -le 1 ] && [ -n "${BUILD_SLOT_BROKER:-}" ]; then rm -f "$BUILD_SLOT_FIFO" "$BUILD_SLOT_FIFO.tick"; wait "$BUILD_SLOT_BROKER" 2>/dev/null; fi
 if [ "$jobs" -gt 1 ]; then "$@"; else env -u CARGO_MAKEFLAGS -u MAKEFLAGS "$@"; fi; rc=$?
 build_slot_drop
 build_slot_phase "${L7R_TOOL_PHASE_GATE:-${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate}" "$root" "$t0" "$rc" crate-split "" "" build

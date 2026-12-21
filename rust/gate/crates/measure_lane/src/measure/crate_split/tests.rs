@@ -451,9 +451,10 @@ fn the_replay_counts_what_each_commit_compiles_after_the_split() {
     assert_eq!(bad.code, 1, "{}", bad.stderr);
 }
 
-// A stand-in cargo: what it was run with - its words, whether a slot mark and the pool's jobserver were handed it, and how many of
-// the slot directory's compiler tokens were held while it ran - one line to `$SEEN`.
-const STAND_IN: &str = "#!/bin/bash\nheld=0\nfor f in \"$L7R_BUILD_SLOT_DIR\"/token-[0-9]*; do [ -e \"$f\" ] && ! flock -n \"$f\" true && held=$((held + 1)); done\necho \"words=$* held=${L7R_BUILD_SLOT_HELD:-} jobserver=${CARGO_MAKEFLAGS:-} tokens=$held\" >> \"$SEEN\"\n";
+// A stand-in cargo: what it was run with - its words, whether a slot mark and the pool's jobserver were handed it, and the most of
+// the slot directory's compiler tokens held at any of 15 looks 30 ms apart, past one broker's offer and read-back (275 ms) - one line
+// to `$SEEN`.
+const STAND_IN: &str = "#!/bin/bash\nheld=0\nfor _ in {1..15}; do n=0; for f in \"$L7R_BUILD_SLOT_DIR\"/token-[0-9]*; do [ -e \"$f\" ] && ! flock -n \"$f\" true && n=$((n + 1)); done; [ $n -gt $held ] && held=$n; sleep 0.03; done\necho \"words=$* held=${L7R_BUILD_SLOT_HELD:-} jobserver=${CARGO_MAKEFLAGS:-} tokens=$held\" >> \"$SEEN\"\n";
 
 // The pass's command run with a stand-in cargo and a scratch slot directory, the stand-in's line and the slot marks returned.
 fn pass_seen(tag: &str, root: Option<&Path>, pass: &super::build::Pass) -> (String, String) {
@@ -490,7 +491,8 @@ fn pass_seen(tag: &str, root: Option<&Path>, pass: &super::build::Pass) -> (Stri
 }
 
 // 499 T52: under the live tree's slot library a pass's cargo holds a build slot and a compiler token, its start mark written; the
-// warm pass builds on the pool's jobserver, a -j 1 pass on cargo's own; with no live tree it runs bare, as a test's build does
+// warm pass builds on the pool's jobserver, a -j 1 pass on cargo's own and its one token alone, no broker's offer held beside it
+// (501 T28: the clean pass saw 2 on 2026-12-21); with no live tree it runs bare, as a test's build does
 #[test]
 fn each_pass_s_cargo_takes_a_build_slot_and_the_pool_s_tokens() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -498,7 +500,10 @@ fn each_pass_s_cargo_takes_a_build_slot_and_the_pool_s_tokens() {
     let (warm, marks) = pass_seen("crate-split-slot-warm", Some(&root), &all[0]);
     let pooled = "words=test --no-run -j 3 -p a held=1 jobserver=-j --jobserver-auth=fifo:";
     assert!(warm.starts_with(pooled), "{warm}");
-    assert!(warm.trim_end().ends_with("tokens=1"), "{warm}");
+    // its first token, and the broker's where an offer to the jobserver stood at a look (a stand-in reads none)
+    let first_or_offered =
+        warm.trim_end().ends_with("tokens=1") || warm.trim_end().ends_with("tokens=2");
+    assert!(first_or_offered, "{warm}");
     let named = "\"step\":\"build\",\"name\":\"crate-split\"";
     assert!(marks.contains(named), "{marks}");
     assert!(marks.contains("crate-split (pid "), "{marks}");

@@ -126,6 +126,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T28 (the crate_split slot test red twice in 501 T12's tree, 2026-12-21 ~17:15-17:25Z: the -j 1 clean pass's stand-in saw tokens=2)": {
+   "sha256": "408d652506a19f8a68fc96de557a5e55f8ad7bfd39f78446cee9ccc600183b45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "69b7c40ab8dbc5e8788c2de55f6d656a130ae64223a2c31b5a7a6776fb2fc856",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -775,6 +787,121 @@
      "summary": "Order: the merge's ending first, then the filing check, then the live test removed. Green exit: builder-checks on land_carry and land_filing with the three named tests. Red exit: the task set down, and a claim that it cannot be done goes through make arbiter-ask.",
      "class": "within",
      "why": "This is sequencing and exits for the work the task line names. It adds no scope and narrows none."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T28 (the crate_split slot test red twice in 501 T12's tree, 2026-12-21 ~17:15-17:25Z: the -j 1 clean pass's stand-in saw tokens=2)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-cause",
+     "summary": "The second token is the -j 1 pass's own slot broker offering a byte to a jobserver fifo its cargo never reads (CARGO_MAKEFLAGS stripped), not the machine's pool via BUILD_SLOT_REAL (empty under the scratch L7R_TOOLS_HOME).",
+     "class": "within",
+     "why": "The task line asks that the count be made the pass's own and pinned; correcting its guessed mechanism after a by-hand run (dated, method named) is diagnosis that serves the line, not a change of what is asked."
+    },
+    {
+     "id": "T28-fix",
+     "summary": "SLOTTED ends the broker of a -j 1 pass once the take is made (fifo and tick removed as build_slot_drop does, broker waited on) before cargo starts; build_slot_drop still clears .lent and leaves no jobserver-* file.",
+     "class": "within",
+     "why": "Makes a -j 1 pass hold exactly its own one token, which is the goal the task line states; it also stops the pool losing a token for nothing. The broker/drop contract and 499 T52's -j 1 design are kept."
+    },
+    {
+     "id": "T28-scope-SLOTTED-only",
+     "summary": "Other build_slot_take sites (l7r-gate.sh, l7r-guard.sh, tool-source.sh, rust-compiles.sh, callgrind.sh, hookbench, pool.rs join) are left unchanged: each hands its cargo the fifo, so the broker's bytes are read there.",
+     "class": "within",
+     "why": "The sibling-site census names its search space (git grep -n build_slot_take) and the cause (broker started for a cargo kept off the jobserver) is shown to occur only in SLOTTED's -j 1 passes; no site carrying the defect is left."
+    },
+    {
+     "id": "T28-test-sampling",
+     "summary": "The stand-in takes the most tokens held over 15 looks 30 ms apart (a GUESS covering QUIET+TICK) so an offer is caught every time; the clean pass is pinned at tokens=1.",
+     "class": "within",
+     "why": "This is the 'pin it' of the task line, made deterministic rather than load-dependent; measured 2,2,2 on the old script and 1,1,1 on the new (2026-12-21, by hand)."
+    },
+    {
+     "id": "T28-test-warm-1-or-2",
+     "summary": "The warm pass's count is held to 1 or 2, its broker's offer being the pass's own for a real cargo -j 3 to read.",
+     "class": "within",
+     "why": "The task line asks the count be the pass's own, not the pool's; a -j 3 pass's own broker offer is its own token by 499 T52's design, so 1 or 2 excludes the pool and is not a narrowing of the reported red (the clean pass)."
+    },
+    {
+     "id": "T28-order",
+     "summary": "Fix and test together, no red run of the new test on the old code; the by-hand run stands as the old code's 2 under the new stand-in's looks.",
+     "class": "within",
+     "why": "Order of work, not scope; the request and task line say nothing of red-first, and the old code's failure is shown by a dated by-hand run."
+    },
+    {
+     "id": "T28-found-compile-break",
+     "summary": "Fixes lane_watch's placed.rs import (l7r_records::checks::arbiter moved to l7r_check_rounds by 499 T97) and its Cargo.toml dependency, which stopped make builder-checks building any rust/gate crate.",
+     "class": "within",
+     "why": "A wrong outcome (does not compile) blocking T28's own green exit; fixing a known defect where found is the standing fix-as-we-go rule, and it narrows nothing asked."
+    },
+    {
+     "id": "T28-found-lint-left",
+     "summary": "lane_batch red/bisect.rs unused-import warnings left to the batch's fix-up.",
+     "class": "within",
+     "why": "Unused-import warnings are lint, not a wrong outcome; they are routed to the batch's fix-up rather than dropped, and are not part of T28's line."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-goal",
+     "summary": "A -j 1 crate-split pass's test counts the one compiler token the pass holds itself, whatever the machine's load",
+     "class": "within",
+     "why": "The task line's own ask: make the count the pass's own, not the pool's, and pin it."
+    },
+    {
+     "id": "T28-constraints",
+     "summary": "499 T52's design (-j 1 kept under the one token held) and build-slot.sh's broker and drop contract left unchanged",
+     "class": "within",
+     "why": "The task line names a test that counts wrongly; keeping the slot design it tests narrows nothing asked."
+    },
+    {
+     "id": "T28-order",
+     "summary": "Fix and test together, no red run of the new test on old code; the by-hand SLOTTED run shows the old script giving 2",
+     "class": "within",
+     "why": "Sequencing of the work; the fault is already observed (the task line's two reds) and reproduced by hand with a one-shot label."
+    },
+    {
+     "id": "T28-exits",
+     "summary": "Green is make builder-checks on measure_lane with the test; red is recorded, the task set down, an impossibility claim ruled via make arbiter-ask",
+     "class": "within",
+     "why": "Standard exits; narrows nothing."
+    },
+    {
+     "id": "T28-done",
+     "summary": "Done when the slot test passes with the sampling stand-in, which saw 2 on the old script all three times",
+     "class": "within",
+     "why": "The pin the task line asks for; figures carry a one-shot label (2026-12-21, SLOTTED run by hand)."
+    },
+    {
+     "id": "T28-budget",
+     "summary": "One landing",
+     "class": "within",
+     "why": "Budget, not scope."
+    },
+    {
+     "id": "T28-found-lane_watch",
+     "summary": "Changed this round: the lane_watch import of l7r_records::checks::arbiter (moved to l7r_check_rounds by 499 T97) broke rust/gate's build; fixed locally for the checks, but 501 T34 (c9858a3635) landed the same fix on staging, so this hand-in carries none of it",
+     "class": "within",
+     "why": "No defect is left: the compile break is fixed on staging by T34, and dropping a duplicate of an already-landed fix from this hand-in narrows nothing the GM or the task line asked."
+    },
+    {
+     "id": "T28-found-lane_batch-lint",
+     "summary": "lane_batch red/bisect.rs unused-import warnings left to the batch's fix-up",
+     "class": "within",
+     "why": "Unused-import warnings are lint, not a wrong outcome (part-2.md's defect definition); routing them to the fix-up leaves no defect."
     }
    ]
   }
