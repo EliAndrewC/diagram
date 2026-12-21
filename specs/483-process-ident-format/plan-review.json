@@ -5989,6 +5989,40 @@
      "why": "Ordering and budget; nothing narrowed."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T67 (483 T63's first-tier run on staging bf93bb72bc, 2026-12-21: `the_list_is_the_makefile_s` red)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-1",
+     "summary": "Fix the test's reading of the Makefile (spare `rust base`) and take comment-form-fix out of BUILDS, reversing 501 T23's list entry",
+     "class": "within",
+     "why": "The task asks for the list or the reading made to agree. The GM's light builders (497 request, 2026-12-19) are those that do not compile; by the block's reading the recipe compiles nothing, so refusing it refused correct work."
+    },
+    {
+     "id": "T67-2",
+     "summary": "An unknown rust step is still read as a build; a new step that compiles nothing is spared in the reading, never listed",
+     "class": "within",
+     "why": "Keeps the no-compile rule holding by default for new steps; nothing that compiles is let through."
+    },
+    {
+     "id": "T67-3",
+     "summary": "The class is base, comments, format and fn-length, each matched as a whole word, from a grep of the gate's rust calls in the Makefile",
+     "class": "within",
+     "why": "The same rule applied to every step of the kind, with its search named; no other listed target rests on those four alone."
+    },
+    {
+     "id": "T67-4",
+     "summary": "Tests: the spared and unspared steps, comment-form-fix allowed to a light builder, the list test kept; no separate red run",
+     "class": "within",
+     "why": "The tests enforce the requested behavior; the fault was already seen red in T63's run. Nothing asked for is dropped."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -6660,6 +6694,18 @@
   },
   "### T63 Approach (checklist part A)": {
    "sha256": "3385d513eddb2a3c20588e232a2eb5f7cedb490f5e3072b4ec3843144a862570",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (483 T63's first-tier run on staging bf93bb72bc, 2026-12-21: `the_list_is_the_makefile_s` red)": {
+   "sha256": "c2f73b836aab225fd96e7f6223767898d025b56cd898c83862c818a9624bbb9b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "6beba5e1281b645bb0aa9ced49719e6095a8a3b27eb5d6edd5ee464bba19aba6",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"

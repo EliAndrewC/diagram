@@ -45,6 +45,8 @@ fn a_light_builder_s_builds_are_refused_and_a_rust_builder_s_pass() {
     for cmd in [
         "make builder-checks CRATE=x",
         "make format",
+        // 483 T67: the fix the hand-in names for a `///` a light builder wrote
+        "make comment-form-fix",
         "grep -rn 'cargo check' docs",
         "make builder-done T=T06",
     ] {
@@ -58,12 +60,14 @@ fn a_mention_builds_nothing() {
     assert_eq!(builds("make quick").as_deref(), Some("make quick"));
 }
 
-// The Makefile's targets that build, read from its recipes, their sub-makes and prerequisites.
+// The Makefile's targets that build, read from its recipes, their sub-makes and prerequisites. A `rust` step is read as building
+// unless `mark` spares it by name: a new step that compiles nothing (483 T67: 490 T43's `rust base`, which prints a commit) is
+// spared there, never listed in BUILDS, which would refuse a light builder a command that builds nothing.
 fn built(makefile: &str) -> BTreeSet<String> {
     let re = |p: &str| l7r_base::regex::build(p).unwrap();
     let head = re(r"^([A-Za-z0-9_. -]+):(?!=)(.*)$");
     let mark = re(
-        r#"(?:l7r-gate\.sh"?|"\$\$g") (?:rust (?!comments|format|fn-length)|mode-a|hamlet|pool maps? )|\$\(HAMLET_RUN\)|hookrun\.sh|static-run\.sh|closing-checks\.sh|rust-compiles\.sh|"\$\$cargo""#,
+        r#"(?:l7r-gate\.sh"?|"\$\$g") (?:rust (?!(?:base|comments|format|fn-length)\b)|mode-a|hamlet|pool maps? )|\$\(HAMLET_RUN\)|hookrun\.sh|static-run\.sh|closing-checks\.sh|rust-compiles\.sh|"\$\$cargo""#,
     );
     let sub = re(r"\$\(MAKE\) (?:--no-print-directory )?([a-z_][\w-]*)");
     let mut runs: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -112,6 +116,17 @@ fn built(makefile: &str) -> BTreeSet<String> {
     // a goal a builder types: no internal target, no special one
     out.retain(|t| !t.starts_with(['_', '.']));
     out
+}
+
+#[test]
+fn a_rust_step_that_compiles_nothing_is_no_build() {
+    let step = |s: &str| built(&format!("t:\n\tb=\"$$(\"$$g\" rust {s})\"\n")).contains("t");
+    for spared in ["base", "comments", "format", "fn-length"] {
+        assert!(!step(spared), "{spared}");
+    }
+    for compiles in ["test", "lint --crate x", "baseline"] {
+        assert!(step(compiles), "{compiles}");
+    }
 }
 
 #[test]

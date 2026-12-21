@@ -24,8 +24,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T65 [kind: mechanism/tooling] COORDINATOR_ONLY_ORCHESTRATES: the guard records a COORDINATOR_EDIT_OK as escaped whether or not any rule held the write - 80 of the 215 own-record escapes of 2026-12-12..21 wrote only already-kept files (28) or no tracked file (52: git add, make targets, scratch; 483 T64's transcript replay) - record a token that passed nothing held apart (or say so to the session) and have make guard-log count only escapes that passed a held write, rust/guard/session/src/guards/coordinator_hooks.rs
       research: rendering
-- [ ] T67 [kind: local/tooling] the test the_list_is_the_makefile_s (rust/guard/session/src/guards/builder_confine_hooks/tests/light.rs) is red on staging bf93bb72bc: BUILDS lists comment-form-fix, which the test's reading of the Makefile no longer finds as a build (Makefile:1943, its recipe a gate call) - the list or the reading made to agree; seen red in 483 T63's make builder-checks CRATE=rust/guard/session, 2026-12-21
-      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
