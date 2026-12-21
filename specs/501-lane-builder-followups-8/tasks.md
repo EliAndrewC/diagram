@@ -3,3 +3,5 @@
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
 ## Tasks
+- [ ] T01 [kind: local/tooling] promotion's hooks-changed reds check-3479 (l7r-gate.sh case 1: 'the refusal names each file once, from the tree's root' saw cargo's raw error and no refusal line) and its bisect prefix p56 (l7r-gate.sh case 12: 'rust-compiles: its Phase line') do not reproduce: tests/hooks/test-l7r-gate.1.sh passes in the coordinator's tree on the same scripts (no commit to scripts/gates/l7r-gate.sh or the test since snapshot cbe3cf9a43) - find what the correctness tier's environment changes (a kept or built l7r-gate binary from 499 T38's split or 499 T78's older-build route, the tier's env, a shared target dir) and make both cases independent of it; failure logs in .git/l7r-hooks-failed/20261221T105011* and 20261221T120345*
+      research: rendering
