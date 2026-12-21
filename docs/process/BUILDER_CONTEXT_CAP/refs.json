@@ -76,6 +76,18 @@
     {
       "file": "rust/guard/shared/queue/src/guards/set_down_hooks/stalls.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.idle_shared"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.stop_point_split -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band -->"
     }
   ],
   "named_by": [
@@ -104,6 +116,7 @@
     "rust/guard/shared/lane/src/context/tests.rs",
     "rust/guard/shared/queue/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/queue/src/guards/set_down_hooks/tests/stalls.rs",
+    "scripts/container/builder/common.md",
     "tests/hooks/test-context-cap-hooks.sh"
   ],
   "names": [
@@ -1012,6 +1025,18 @@
     {
       "file": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/stalls.rs",
       "rule": "BUILDER_CONTEXT_CAP.idle_shared"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "BUILDER_CONTEXT_CAP.no_sub_agent"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
       "file": "tests/hooks/test-context-cap-hooks.sh",

@@ -56,8 +56,8 @@
    "declared": "spec-fidelity"
   },
   "### T08 Approach (checklist part A)": {
-   "sha256": "7857e0a6393fccea8eddee3100aabd62a7c246f4dde9955105f0af4f5e849e53",
-   "verdict": "BLOCKED",
+   "sha256": "abc5d6a63f9bced4e7ab0a8ecb4ca382afbdc84c1bece9737cc165f6c6d92d09",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   },
@@ -102,6 +102,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "round-arbiter"
+  },
+  "### T08 (500 T04 could not cite BUILDER_CONTEXT_CAP's three instruction sites in common.md, then 4 bytes under the md-size bar, observed 2026-12-20, method: wc -c)": {
+   "sha256": "18d6e1395c6fc1e600a8eb172e399a10add3fad3e0dd81c37c665787faa62a68",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -459,6 +465,40 @@
    "tasks": [
     "T11"
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T08 (500 T04 could not cite BUILDER_CONTEXT_CAP's three instruction sites in common.md, then 4 bytes under the md-size bar, observed 2026-12-20, method: wc -c)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T08-placement",
+     "summary": "Three <!-- PROCESS: --> lines in common.md: stop_point_split and wrap_up_band above THE STOP POINT, no_sub_agent above the FORKS NO AGENT bullet",
+     "class": "within",
+     "why": "Exactly the three sites and settings the task line names; citing the decision beside the passage is the citation form the task asks for."
+    },
+    {
+     "id": "T08-no-cut-or-split",
+     "summary": "No cut or split of common.md in this task: 500 T12's split to common-end.md already left it at 14,237 bytes, 14,394 with the three lines, under the 20,000-byte bar",
+     "class": "within",
+     "why": "The task line's 'make room' exists only so the citations fit under the md-size bar; that room was already made by another task in the same feature (a measured, labeled state: wc -c at staging 5f50a0a42a), so the line's goal is met in full. Nothing the GM asked for is dropped - the GM's request says nothing about common.md's layout, and a further cut would be work no one asked for."
+    },
+    {
+     "id": "T08-refs-regen",
+     "summary": "refs.json rewritten by make process-refs IDENT=BUILDER_CONTEXT_CAP",
+     "class": "within",
+     "why": "The tool's own regeneration of the record the citations feed; follows from adding the citations."
+    },
+    {
+     "id": "T08-exits-order",
+     "summary": "Green on make builder-checks process-idents; red recorded and set down, impossibility ruled through arbiter-ask; ordered after T12, before BUILDER_CONTEXT_CAP's close-out",
+     "class": "within",
+     "why": "Ordinary exits and ordering for the task; a fault in a converted ident's own sites is the trial working and holds no trial (GM 2026-12-21), which this ordering respects."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -522,6 +562,38 @@
      "id": "round:spec-fidelity|plan:500-task-procedures-by-kind-4#T11@3",
      "class": "within",
      "summary": "the round arbiter accepted T11's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T08": {
+   "section_sha256": "acb90280c50302509073a958257c6c29c228305751a2a173d199652985fca3ee",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T08-placement",
+     "summary": "Three <!-- PROCESS: --> lines in common.md: stop_point_split and wrap_up_band above THE STOP POINT, no_sub_agent above the FORKS NO AGENT bullet",
+     "class": "within",
+     "why": "Exactly the three sites and settings the task line names; citing the decision beside the passage is the citation form the task asks for."
+    },
+    {
+     "id": "T08-no-cut-or-split",
+     "summary": "No cut or split of common.md in this task: 500 T12's split to common-end.md already left it at 14,237 bytes, 14,394 with the three lines, under the 20,000-byte bar",
+     "class": "within",
+     "why": "The task line's 'make room' exists only so the citations fit under the md-size bar; that room was already made by another task in the same feature (a measured, labeled state: wc -c at staging 5f50a0a42a), so the line's goal is met in full. Nothing the GM asked for is dropped - the GM's request says nothing about common.md's layout, and a further cut would be work no one asked for."
+    },
+    {
+     "id": "T08-refs-regen",
+     "summary": "refs.json rewritten by make process-refs IDENT=BUILDER_CONTEXT_CAP",
+     "class": "within",
+     "why": "The tool's own regeneration of the record the citations feed; follows from adding the citations."
+    },
+    {
+     "id": "T08-exits-order",
+     "summary": "Green on make builder-checks process-idents; red recorded and set down, impossibility ruled through arbiter-ask; ordered after T12, before BUILDER_CONTEXT_CAP's close-out",
+     "class": "within",
+     "why": "Ordinary exits and ordering for the task; a fault in a converted ident's own sites is the trial working and holds no trial (GM 2026-12-21), which this ordering respects."
     }
    ],
    "verdict": "CLEAR"
