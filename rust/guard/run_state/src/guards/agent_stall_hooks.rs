@@ -105,7 +105,8 @@ fn last_type(path: &Path) -> Option<String> {
         .map(str::to_owned)
 }
 
-// One transcript no older than `recent`: its id, its age, and the `type` of its last record, read only when `age >= stale`.
+// One transcript no older than `recent`: its id, its age, and the `type` of its last record, read only when `age >= stale` and
+// the file has moved since it was last read ([`kept`]).
 fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Vec::new();
@@ -125,26 +126,73 @@ fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
         .collect();
     files.sort_by(|a, b| a.0.cmp(&b.0));
     let now = SystemTime::now();
+    let old = known(dir);
+    let mut new = Known::new();
     let mut out = Vec::new();
     for (id, entry) in files {
-        let f = entry.path();
-        let age = entry
-            .metadata()
-            .and_then(|m| m.modified())
-            .ok()
+        let meta = entry.metadata().ok();
+        let at = meta.as_ref().and_then(|m| m.modified().ok());
+        let age = at
             .and_then(|at| now.duration_since(at).ok())
             .map_or(0, |d| d.as_secs());
         if age > recent {
             continue;
         }
         let kind = if age >= stale {
-            last_type(&f).unwrap_or_else(|| "-".to_owned())
+            let moved = at.zip(meta.as_ref()).map(|(t, m)| stamp(t, m.len()));
+            kept(&old, &mut new, &id, moved, &entry.path())
         } else {
             "-".to_owned()
         };
         out.push((id.clone(), age, kind));
     }
+    if new != old {
+        let tmp = known_path(dir).with_extension(format!("{}", std::process::id()));
+        let _ = std::fs::write(&tmp, Value::Object(new).to_string())
+            .and_then(|()| std::fs::rename(&tmp, known_path(dir)));
+    }
     out
+}
+
+// Each stale transcript's last `type` as it was read, by id: `[modified (ns since the epoch), size, type]`. WHY (501 T20): every
+// prompt read the last record of every stale transcript of two days again (263 on the coordinator, 2026-12-21), though a stale
+// transcript does not move; slow rows of 1.0-5.3 s at a load of 30-119 on 22 cores.
+type Known = serde_json::Map<String, Value>;
+
+// Where [`Known`] is kept: the session's directory, beside `stall-ack`.
+fn known_path(dir: &Path) -> PathBuf {
+    dir.join("../stall-types.json")
+}
+
+fn known(dir: &Path) -> Known {
+    std::fs::read_to_string(known_path(dir))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default()
+}
+
+// A file's modified time in nanoseconds since the epoch and its size: what says it moved.
+fn stamp(at: SystemTime, len: u64) -> (u64, u64) {
+    let ns = at
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |d| u64::try_from(d.as_nanos()).unwrap_or(u64::MAX));
+    (ns, len)
+}
+
+// A stale transcript's last `type`: `old`'s where its time and size are the same, else read from the file; kept in `new` either way.
+fn kept(old: &Known, new: &mut Known, id: &str, at: Option<(u64, u64)>, f: &Path) -> String {
+    let same = |(t, n): (u64, u64)| {
+        let v = old.get(id)?.as_array()?;
+        let was = (v.first()?.as_u64()?, v.get(1)?.as_u64()?);
+        (was == (t, n)).then(|| v.get(2)?.as_str().map(str::to_owned))?
+    };
+    let kind = at
+        .and_then(same)
+        .unwrap_or_else(|| last_type(f).unwrap_or_else(|| "-".to_owned()));
+    if let Some((t, n)) = at {
+        new.insert(id.to_owned(), serde_json::json!([t, n, kind]));
+    }
+    kind
 }
 
 // The line for each stalled transcript; with `seen`, each stall once until its transcript moves again.

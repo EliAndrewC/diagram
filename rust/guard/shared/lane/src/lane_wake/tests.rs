@@ -5,7 +5,7 @@
 use std::io::Write as _;
 use std::path::Path;
 
-use super::{owes, take_unread, take_unread_split, unread, wake_lines, MARK, MARK_LOCK};
+use super::{from_mark, owes, take_unread, take_unread_split, unread, wake_lines, MARK, MARK_LOCK};
 use l7r_base::names::lane_dir;
 use l7r_base::names::LANE_LOG;
 use l7r_base::tempdir::TempDir;
@@ -75,6 +75,27 @@ fn a_mark_past_the_end_or_no_number_reads_from_the_start() {
     assert_eq!(take_unread(t.path()), ["lane: one"]);
     std::fs::write(lane_dir(t.path()).join(MARK), "x").unwrap();
     assert_eq!(take_unread(t.path()), ["lane: one"]);
+}
+
+// 501 T20: only the bytes past the mark are read, never the log's head (the lane's log was 15 MB, the prompt reading it whole).
+#[test]
+fn only_the_bytes_past_the_mark_are_read() {
+    let t = TempDir::new("lane-wake-from");
+    let (head, tail) = (owed("lane: one"), owed("lane: two"));
+    append(t.path(), &head);
+    append(t.path(), &tail);
+    let log = lane_dir(t.path()).join(LANE_LOG);
+    let at = head.len() as u64;
+    assert_eq!(
+        from_mark(&log, Some(at)).unwrap(),
+        (tail.clone().into_bytes(), at)
+    );
+    assert_eq!(from_mark(&log, Some(999_999)).unwrap().1, 0);
+    assert_eq!(
+        from_mark(&log, None).unwrap().0,
+        format!("{head}{tail}").into_bytes()
+    );
+    assert!(from_mark(&t.path().join("none"), None).is_none());
 }
 
 #[test]

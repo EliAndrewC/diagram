@@ -156,7 +156,16 @@ fn the_command_line_answers_each_mode() {
     l7r_base::env::set("STALL_STATE_DIR", root.join("once-state"));
     // the pass's process table its own empty one (501 T33): on the host's `/proc` the leak scan (477 T753) named any test's
     // process left over six hours under the scratch directory, and the pass's output was not empty (four runs red, 2026-12-21)
-    l7r_base::env::set("STALL_PROC", root.join("no-proc"));
+    // 501 T20: the pass's other inputs the fixture's too - left to their defaults it judged the machine's own projects, mirror and
+    // processes, and a live finding there (2026-12-21) made `once` print
+    for (k, d) in [
+        ("STALL_PROJECTS_DIR", "no-projects"),
+        ("STALL_CLONES_MAP", "no-clones"),
+        ("STALL_MIRROR", "no-mirror"),
+        ("STALL_PROC", "no-proc"),
+    ] {
+        l7r_base::env::set(k, root.join(d));
+    }
     let once = with(&args(&["once"]), &c);
     assert!(once.code == 0 && once.stdout.is_empty());
     assert_eq!(with(&args(&["run"]), &c).code, 0);

@@ -587,23 +587,27 @@ writes into their specs/. Fix: cd {c} && git rm --cached {pointer} && git commit
     // 2026-12-03: "make each say a thing once until it changes"): 33 hold lines, 13,663 bytes, 2026-12-02 12:35Z to 12-03 05:20Z
     // PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`
     if cx.input("agent_id").is_empty() {
-        let standing = l7r_lane::lane_hold::standing(&git_dir, l7r_base::iso::now());
-        let record = said(cx, &clone);
-        let new = |s: &l7r_lane::lane_hold::Standing| {
-            let h = &s.hold;
-            let key = format!("{}\n{}\n{}", h.utc, h.who, h.reason);
-            l7r_base::once::repeat(record.as_deref(), "lane-hold", &key, 0).is_none()
-        };
-        if standing.is_none() {
-            l7r_base::once::clear(record.as_deref(), "lane-hold");
-        }
-        lines.extend(
-            standing
-                .filter(new)
-                .map(|s| format!("lane: {}", s.line(&clone))),
-        );
+        lines.extend(hold_line(cx, &clone, &git_dir));
     }
     lines
+}
+
+// The standing hold's line where it is not yet said, the record of it cleared where none stands. The hold is read first and the
+// lane's waiting hand-ins (its whole log parsed, 15 MB on 2026-12-21) asked only of a hold to be said (501 T20): every later prompt
+// under the same hold read them for a line it then dropped.
+// GUARD_EDIT_OK: 501 T20 - the standing hold's lane read asked only of a hold not yet said, no decision changed
+fn hold_line(cx: &Ctx, clone: &Path, git_dir: &Path) -> Option<String> {
+    let record = said(cx, clone);
+    let Some(h) = l7r_lane::lane_hold::read(git_dir) else {
+        l7r_base::once::clear(record.as_deref(), "lane-hold");
+        return None;
+    };
+    let key = format!("{}\n{}\n{}", h.utc, h.who, h.reason);
+    l7r_base::once::repeat(record.as_deref(), "lane-hold", &key, 0)
+        .is_none()
+        .then(|| l7r_lane::lane_hold::standing(git_dir, l7r_base::iso::now()))
+        .flatten()
+        .map(|s| format!("lane: {}", s.line(clone)))
 }
 
 // The notice for a session whose name gives no clone, said once a session.

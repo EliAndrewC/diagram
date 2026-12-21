@@ -1175,6 +1175,129 @@
      "why": "The request asks only for a notice when a task is ready. Refusing turns because state could not be read would be blocking behavior that nobody asked for. In the normal case every ready task is still named."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T20 (the prompt's other slow guards after T08: clone-sync-hooks 12 rows, 32.7 s, one 17.1 s, measured 2026-12-21 (the task line's reading of `stop-timing*.tsv`, owed #431), with agent-stall-hooks 17 rows and scratch-sweep-hooks 13 rows at or past 1.0 s over 2026-12-20T05:00Z to 12-21 13:40Z, measured 2026-12-21 (the same reading))",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-1a",
+     "summary": "clone-sync's take_unread reads the lane log from the read mark by seeking (from_mark) instead of reading the whole log for its tail; past_mark's other caller, make lane-wait's owes, gains the same",
+     "class": "within",
+     "why": "The task line asks to find what each slow guard reads on a prompt and bring it under 1 s; cutting a whole-log read to the bytes past the mark is exactly that. owes is the same function's other caller (the cause's other site, found by git grep past_mark), keeping one read rule; the read-mark rule (461 T20) is kept as a constraint."
+    },
+    {
+     "id": "T20-1b",
+     "summary": "hold_line reads hold.json first and calls lane_hold::standing only for a hold not yet said; the Stop's pool-idle standing_in reading is left as is",
+     "class": "within",
+     "why": "Removes a whole-log parse from the prompt with the said-once behavior (468 T107) unchanged and its tests kept. The Stop's reading is not a prompt guard and is outside the task line's scope (the prompt hook's slow guards); leaving it is not a narrowing of anything asked."
+    },
+    {
+     "id": "T20-2",
+     "summary": "agent-stall caches each stale transcript's last record type in <session>/stall-types.json keyed by mtime (ns) and size, re-reading only on change; an unreadable cache reads them all",
+     "class": "within",
+     "why": "Cuts a per-prompt re-read of 263 unchanging transcripts, which is what the task line asks; stall reporting is held to its prior behavior as a stated constraint (feature 143, 477 T303)."
+    },
+    {
+     "id": "T20-3",
+     "summary": "scratch-sweep-hooks is not changed: its prompt measures 0.14-0.24 s (timed, three runs), reads nothing that grows, and its 13 rows past 1 s are attributed to machine memory/CPU pressure (slow-row minutes at 4.5% memory full-stall vs 2.1% overall); the goal is stated as under SLOW_SECS but for the machine's own stalls",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line (the session's build, not the GM's words; no GM clause in request.md speaks to T20 beyond FR-001's 'worked as its own line says') asks to find what each guard reads and bring each under 1 s. The guard was measured at 0.14-0.24 s, already under 1 s; the residual rows were measured to coincide with reclaim stalls a hook cannot prevent, so guaranteeing every row under 1 s on a machine at load 15-100 is physically outside the guard's reach. The carve-out applies only to the machine-stall portion, is backed by a measurement rather than an argument, and does not gut the purpose (removing guard work that grows with data): the two guards that do grow are fixed. The landing exit still reads all three guards' slow-row counts."
+    },
+    {
+     "id": "T20-4",
+     "summary": "Fixed in this task: two crates' stale l7r_records::checks::arbiter imports (now l7r_check_rounds, with lane_watch's Cargo.toml dependency) and stall_watchdog_hooks' command-line test isolated from the machine's live projects/clones/mirror//proc",
+     "class": "within",
+     "why": "Defects found while working (a tree that does not compile, a test refusing good work by reading live machine state) fixed as found, per fix-as-we-go; no behavior beyond making the build and the check correct."
+    },
+    {
+     "id": "T20-5",
+     "summary": "measure_lane crate_split test's one-off flake (live compiler tokens) not fixed here, filed as T44 to land before T15; scratch-sweep's slow rows not filed",
+     "class": "within",
+     "why": "A known flake outside this task's guards is filed as its own task rather than dropped, so no defect is left untracked; scratch-sweep's rows are measured as machine stalls on a 0.14-0.24 s call, not a defect of the guard."
+    },
+    {
+     "id": "T20-6",
+     "summary": "Exits and done-measure: tests for the bytes-past-the-mark read and the stale-transcript re-read, hold tests unchanged; after landing, the three guards' slow-row counts and the prompt (all) rows (T08) read from stop-timing.tsv",
+     "class": "within",
+     "why": "Matches the task line's 'read against T08's prompt (all) rows'; the tests only fail when the requested cut is absent, so they enforce the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-1",
+     "summary": "clone-sync's and agent-stall's prompt reads take only what moved since the last prompt (the lane log past its read mark via the one past_mark function, a transcript re-read only when its time or size moved)",
+     "class": "within",
+     "why": "the task line asks to find what each guard reads on a prompt and bring each under 1 s; reading only new bytes is the means, and the read mark's rule, the hold said once (468 T107) and the stall report (feature 143, 477 T303) are kept unchanged as constraints"
+    },
+    {
+     "id": "T20-2",
+     "summary": "order: the lane log's read, then the hold, then the transcripts",
+     "class": "within",
+     "why": "sequencing inside the asked work; nothing asked is dropped"
+    },
+    {
+     "id": "T20-3",
+     "summary": "scratch-sweep-hooks is not changed: its call measures 0.14-0.24 s (its shim timed, 2026-12-21), it reads nothing that grows, and its 1.0-3.8 s rows are the machine's stalls",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "unchanged since round 1's LEGITIMATE ruling: the task asks each guard brought under 1 s and this one's own call already is; the rows past 1 s are host stalls no change to the guard can remove, so applying the rule literally asks for a fix to something that is not a defect (GM 2026-11-19); the goal states this as under SLOW_SECS but for the machine's own stalls"
+    },
+    {
+     "id": "T20-4",
+     "summary": "the hold's standing read by the Stop's pool-idle reading (standing_in over the Stop's one Reading, 470 T141) is left as it is; only the prompt's read is fixed",
+     "class": "within",
+     "why": "the task is the prompt hook (UserPromptSubmit); the Stop's read is outside it and already reads the lane once per Stop"
+    },
+    {
+     "id": "T20-5",
+     "summary": "the compile break in measure_lane's slot_tell.rs and lane_watch's placed.rs (l7r_records::checks::arbiter moved to l7r_check_rounds by 499 T97) is fixed here, matching staging's 501 T28 fix but for the manifest's comment line",
+     "class": "within",
+     "why": "reworded since round 1 to note staging's identical fix; the decision (fix it here, as fix-as-we-go asks) is unchanged and nothing is narrowed"
+    },
+    {
+     "id": "T20-6",
+     "summary": "stall_watchdog_hooks' the_command_line_answers_each_mode test is given its own projects, clones map, mirror and /proc; staging's 501 T33 /proc fix merged with this wider set",
+     "class": "within",
+     "why": "reworded since round 1 to record the merge with T33; a test refusing good work because it read the host is a defect fixed as found"
+    },
+    {
+     "id": "T20-7",
+     "summary": "measure_lane crate_split's token test, flaky once on the pool's live tokens, is not fixed here: filed as T44, landing before T15",
+     "class": "within",
+     "why": "unchanged since round 1: outside the three prompt guards the task names, not reproduced, and filed with an order rather than dropped"
+    },
+    {
+     "id": "T20-8",
+     "summary": "NEW: make guard-messages SUITE=stall-watchdog-hooks red on two runs (27 passed, the same 2 failed: the log's line count, a live runner's retry wait); not fixed here, filed as T45, landing before T15",
+     "class": "within",
+     "why": "the suite's failures read live host state and are not reached by T20, which changes only that guard's Rust test fixture, not the guard; the task asks nothing of that suite, and the defect is filed with an order ahead of T15 rather than left, so nothing the GM or the task line asked is narrowed"
+    },
+    {
+     "id": "T20-9",
+     "summary": "done measured by the two named tests and the hold's unchanged tests; in the world, by the three guards' slow-row counts and T08's prompt (all) rows in stop-timing.tsv after landing",
+     "class": "within",
+     "why": "the task line names reading against T08's prompt (all) rows; that is the exit used"
+    },
+    {
+     "id": "T20-10",
+     "summary": "classed a [perf] task of the builders' and session's loop, not engine speed, so no performance checklist",
+     "class": "within",
+     "why": "a classification of the asked work; it removes nothing asked"
+    }
+   ]
   }
  ],
  "tasks": {

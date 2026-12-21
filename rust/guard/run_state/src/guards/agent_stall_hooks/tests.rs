@@ -171,3 +171,23 @@ fn a_short_last_record_is_read_in_a_few_kilobytes() {
     assert_eq!(line, b"{\"type\":\"user\"}");
     assert!(read <= 4_096, "read {read} bytes");
 }
+
+// 501 T20: a stale transcript's last type is read once and kept while its time and size stand, read again once it moves; a kept
+// record that does not parse reads every transcript.
+#[test]
+fn a_stale_transcript_is_read_again_only_when_it_moves() {
+    let d = dir("kept");
+    agent(&d, "a", "user", 600);
+    let kind = |d: &Path| scan(d, 300, u64::MAX)[0].2.clone();
+    assert_eq!(kind(&d), "user");
+    let p = d.join("agent-a.jsonl");
+    let at = std::fs::metadata(&p).unwrap().modified().unwrap();
+    std::fs::write(&p, "{\"type\":\"assistant\"}\n{\"type\":\"xxxx\"}\n").unwrap();
+    let f = std::fs::File::options().write(true).open(&p).unwrap();
+    f.set_modified(at).unwrap();
+    assert_eq!(kind(&d), "user", "the same time and size: kept, not read");
+    agent(&d, "a", "assistant", 600);
+    assert_eq!(kind(&d), "assistant", "moved: read again");
+    std::fs::write(d.join("../stall-types.json"), "not json").unwrap();
+    assert_eq!(kind(&d), "assistant");
+}

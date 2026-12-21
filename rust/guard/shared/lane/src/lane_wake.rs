@@ -12,6 +12,7 @@
 //
 // It creates nothing where the lane has no log: a clone with no lane prints nothing and is left as it was.
 
+use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::Path;
 
 use serde_json::Value;
@@ -101,14 +102,24 @@ pub fn wake_lines(taken: Vec<(String, bool)>) -> Vec<String> {
 }
 
 // The log's complete lines past the mark and the offset just past them; none where no complete line lies there.
+// GUARD_EDIT_OK: 501 T20 - the same lines read in fewer bytes: the log from the mark on, no decision changed
 fn past_mark(dir: &Path) -> Option<(Vec<u8>, usize)> {
-    let bytes = std::fs::read(dir.join(LANE_LOG)).ok()?;
-    let from = mark_of(dir)
-        .and_then(|m| usize::try_from(m).ok())
-        .filter(|m| *m <= bytes.len())
-        .unwrap_or(0);
-    let end = bytes[from..].iter().rposition(|b| *b == b'\n')?;
-    Some((bytes[from..from + end].to_vec(), from + end + 1))
+    let (bytes, from) = from_mark(&dir.join(LANE_LOG), mark_of(dir))?;
+    let end = bytes.iter().rposition(|b| *b == b'\n')?;
+    let from = usize::try_from(from).ok()?;
+    Some((bytes[..end].to_vec(), from + end + 1))
+}
+
+// The log's bytes from `mark` to its end and the offset they start at - from its start where no mark is or the mark is past its
+// end. WHY (501 T20): the prompt read the lane's whole log (15 MB, 39,737 lines, 2026-12-21) to take the few lines past the mark.
+fn from_mark(log: &Path, mark: Option<u64>) -> Option<(Vec<u8>, u64)> {
+    let mut f = std::fs::File::open(log).ok()?;
+    let len = f.metadata().ok()?.len();
+    let from = mark.filter(|m| *m <= len).unwrap_or(0);
+    f.seek(SeekFrom::Start(from)).ok()?;
+    let mut bytes = Vec::new();
+    f.read_to_end(&mut bytes).ok()?;
+    Some((bytes, from))
 }
 
 // [`take_unread`] under the lock: the log read from the mark, its complete lines' owed lines, the mark moved past them.
