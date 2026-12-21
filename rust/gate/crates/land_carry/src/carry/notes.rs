@@ -14,7 +14,8 @@
 // before it on the builder's side (first, where none stands before it). It STOPS, saying which, where both sides changed the
 // opening or one item differently, where one side removed an item the other changed, where both added one id differently, or
 // where a side holds one id twice. An item after the one it followed on either side is joined as it stood, one in a new place a
-// blank line after the text before it, and the file ends at one line end: each current part merged with itself is itself.
+// blank line after the text before it, and the file keeps its own ending byte for byte ([`ending`], 501 T26): any part merged
+// with itself is itself, which the filing asks of each part it changes (`land_filing/src/file_staged/coverage.rs`).
 
 // The rule's name, as the carry says it.
 pub(super) const BY_ITEM: &str = "by item";
@@ -98,6 +99,7 @@ fn chosen<'a>(was: &str, ours: &'a str, theirs: &'a str) -> Option<&'a str> {
 
 // The part of the three sides merged by item, or why it is left to a hand.
 pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
+    let (base_text, ours_text, theirs_text) = (base, ours, theirs);
     let side = |text: &str, whose: &str| {
         split(text).map_err(|id| format!("{whose} holds the item {id} twice"))
     };
@@ -167,5 +169,61 @@ pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
         text.push_str(item);
         before = Some(id.as_str());
     }
-    Ok(format!("{}\n", text.trim_end()))
+    text.truncate(text.trim_end().len());
+    text.push_str(ending(&[base_text, ours_text, theirs_text]));
+    Ok(text)
+}
+
+// The blank space a text ends with, byte for byte: its trailing newlines, any number, or none.
+fn end_of(text: &str) -> &str {
+    &text[text.trim_end().len()..]
+}
+
+// The merged file's ending (501 T26), of the base, the clone's side and the builder's: the side's that changed it, the clone's where
+// both did - kept byte for byte, never made one line end. WHY: the merge ended every file at one `\n`, so a part ending in a blank
+// line (part-18.md after RN-223's append, 2026-12-21) merged with itself was not itself, and promotion's check-3483 and check-3484
+// went red. DELIBERATE DEVIATION from the items' rule, which stops where both sides changed one text: a blank space's change is
+// no choice a hand need make, so the clone's, the newer side, stands.
+fn ending<'a>(sides: &[&'a str; 3]) -> &'a str {
+    let [was, ours, theirs] = sides.map(end_of);
+    if ours == was && theirs != was {
+        theirs
+    } else {
+        ours
+    }
+}
+
+// THE NOTES' OWN CHECK AT THE FILING (501 T26): a part's text merged with itself must be itself, or why not - the id it holds twice,
+// or the first line the merge changed. `make file-staged` asks it of each part a filing changes (`land_filing`'s
+// `file_staged/coverage.rs`), so a part the carry would rewrite is refused in seconds, not at promotion. WHY: the walk of the live
+// notes stood in the unit tests (RN-225: a unit test reads no live repo data) and went red on part-18.md at promotion after 88 min.
+pub fn holds_itself(text: &str) -> Result<(), String> {
+    let again = merged(text, text, text)?;
+    changed_from(text, &again).map_or(Ok(()), |line| {
+        Err(format!(
+            "merged with itself by item it is not itself, from line {line}"
+        ))
+    })
+}
+
+// The first line, counted from 1, where `again` is not `text`; none where they are the same.
+fn changed_from(text: &str, again: &str) -> Option<usize> {
+    (text != again).then(|| {
+        1 + text
+            .split_inclusive('\n')
+            .zip(again.split_inclusive('\n'))
+            .take_while(|(a, b)| a == b)
+            .count()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    // The line a rewrite first changed: the same text none, a changed line its number, an ending cut the line after the last kept.
+    #[test]
+    fn the_first_changed_line_is_named() {
+        assert_eq!(super::changed_from("a\nb\n", "a\nb\n"), None);
+        assert_eq!(super::changed_from("a\nb\n", "a\nc\n"), Some(2));
+        assert_eq!(super::changed_from("a\n\n", "a\n"), Some(2));
+    }
 }

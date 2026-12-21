@@ -91,6 +91,7 @@ mod paths;
 pub use paths::tasks_md;
 pub use paths::{feature_dir, plan_file, spec_file};
 mod notes;
+pub use notes::{holds_itself as notes_hold_themselves, is_part as is_notes_part};
 pub mod pick;
 pub mod pull_stubs;
 pub mod pull_tasks;

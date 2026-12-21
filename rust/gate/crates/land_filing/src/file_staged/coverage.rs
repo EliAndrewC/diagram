@@ -16,6 +16,8 @@ use std::path::Path;
 
 use l7r_gate_process_checks::checks::process_coverage::{judge, Tree, LEDGER, NOTES, PARTS};
 
+use l7r_gate_land_carry::carry::{is_notes_part, notes_hold_themselves};
+
 use super::super::unfinished::git;
 
 // A file's text at `at`, none where the commit has none.
@@ -36,7 +38,26 @@ pub fn refusals(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String>
     if changed.is_empty() {
         return Ok(Vec::new());
     }
-    judged(tree, tip, to)
+    let mut refused = judged(tree, tip, to)?;
+    refused.extend(
+        changed
+            .lines()
+            .filter_map(|p| carried(p, &show(tree, to, p)?)),
+    );
+    Ok(refused)
+}
+
+// THE NOTES CARRIED AS THEY STAND (501 T26, RN-225): a part `to` changes, merged with itself by the carry's rule by item
+// (`land_carry`'s `carry/notes.rs`), must be itself - the refusal where it is not, none for any other path. WHY: the check stood
+// as a unit test walking the live notes, which went red on part-18.md at promotion (check-3483, check-3484) after 88 min, where
+// the filing that changed it could have refused it in seconds.
+fn carried(path: &str, text: &str) -> Option<String> {
+    if !is_notes_part(path) {
+        return None;
+    }
+    notes_hold_themselves(text).err().map(|why| {
+        format!("{path}: {why} - the carry's merge by item would not carry it as it stands - an id held twice: give each item its own; a part merged otherwise is the carry's fault, filed by make task-add - then run make file-staged again")
+    })
 }
 
 // The refusals of `to`, judged whatever `tip..to` changes: the commit with the notes held back (477 T415) holds the tip's own

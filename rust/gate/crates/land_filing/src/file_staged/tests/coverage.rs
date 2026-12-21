@@ -251,3 +251,41 @@ fn the_commit_with_the_notes_held_back_is_judged_again() {
     assert!(said.stdout.contains("nothing new"), "{}", said.stdout);
     assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
 }
+
+// 501 T26: a notes part the filing changes is asked to merge with itself as itself by the carry's rule by item - one holding an
+// id twice stops the filing, `staging` unmoved, naming the part; another path is never asked, and a part with its own ending (a
+// trailing blank line, part-18.md's shape) files.
+#[test]
+fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
+    const PART: &str = "docs/process/reviewer-notes/part-1.md";
+    let w = World::new("file-staged-notes-part", STAGED);
+    let note = |n: &str| {
+        format!(
+            "<!-- item: RN-{n} -->\n<!-- SOURCE: GM NOTES -->\n> words {n}\n<!-- END SOURCE -->\n"
+        )
+    };
+    let whole = format!("# Notes, part 1\n\n{}\n\n", note("001"));
+    put(&w.root, PART, &whole);
+    put(
+        &w.root,
+        LEDGER,
+        &row("RN-001", NOTES, "\"status\": \"UNCOVERED\""),
+    );
+    let said = file(
+        &w.root,
+        "501: a part",
+        &[PART.to_owned(), LEDGER.to_owned()],
+        None,
+    );
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    let tip = git(&w.root, &["rev-parse", STAGING]);
+    put(&w.root, PART, &format!("{whole}{}", note("001")));
+    let said = file(&w.root, "501: RN-001 twice", &[], None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(
+        said.stderr.contains(&format!("{PART}: the carried commit's parent holds the item RN-001 twice - the carry's merge by item would not carry it as it stands")),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
+}

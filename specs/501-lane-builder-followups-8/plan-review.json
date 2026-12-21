@@ -114,6 +114,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T26 (land_carry's every_current_notes_part_merged_with_itself_is_itself red on part-18.md's trailing blank line: check-3483, check-3484, repair r687)": {
+   "sha256": "c1304231f958c24f3a31dad345dc6b1753f790d1d3e45d5cd1983d86b1ad3576",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "75da81e993b9602fa1e0a666fc4dc0fbab28ed9930568f2123e09debc7bafe08",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -705,6 +717,64 @@
      "summary": "Tests on today's recorded tier lines and check-3485's attempt log copied into progress/fixtures/, saying check-3485 slow with token waits and no test finished, check-3483 slow at forty minutes, develop unmoved with staging ahead, and the 12/unset split.",
      "class": "within",
      "why": "The task line asks for 'pinned by tests on recorded logs of today's cases'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T26 (land_carry's every_current_notes_part_merged_with_itself_is_itself red on part-18.md's trailing blank line: check-3483, check-3484, repair r687)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-ending-kept",
+     "summary": "The merged notes part keeps its own ending byte for byte (any number of trailing newlines, or none), replacing format!(\"{}\\n\", text.trim_end()).",
+     "class": "within",
+     "why": "The task line asks for exactly this: 'the merge keeps a file's own ending byte for byte, any number of trailing newlines'."
+    },
+    {
+     "id": "T26-ending-both-changed",
+     "summary": "DELIBERATE DEVIATION from 477 T443's stop-where-both-changed rule: the ending is the side's that changed it, and the clone's where both sides changed the trailing blank space differently.",
+     "class": "within",
+     "why": "The rule it departs from is an earlier feature's design, not anything in the GM's request or the task line, and the task line does not say what happens when both sides change the ending. Either way the merged file keeps an ending one of its sides wrote, so 'its own ending' holds. The old code dropped every ending difference without stopping, so nothing the merge used to stop on stops less now. A choice between blank lines at a file's end is not a defect a reader would see."
+    },
+    {
+     "id": "T26-live-walk-removed",
+     "summary": "The unit test's walk of the live notes is removed and replaced by fixtures: no line end, one, two and three newlines, a heading before a marker, an opening alone, empty, the three-sided ending choice, and a last item removed by either side. land_carry's reads drops docs/process/reviewer-notes/.",
+     "class": "within",
+     "why": "The task line asks for the live-file walk to be moved out of the unit tests (RN-225) and for the merge to be tested on fixtures of each ending. Dropping the read path follows from removing the walk."
+    },
+    {
+     "id": "T26-filing-check",
+     "summary": "holds_itself (re-exported as carry::notes_hold_themselves) is called by land_filing's coverage.rs refusals on each notes part a filing changes. A part the carry would not keep is refused at make file-staged, with staging unmoved.",
+     "class": "within",
+     "why": "The task line asks for the live check to become 'a check the filing runs on the notes it touches, so a notes edit is refused at make file-staged in seconds, not at promotion'."
+    },
+    {
+     "id": "T26-class-ending-grep",
+     "summary": "The class search for other file-ending rewrites over land_carry/src and land_filing/src finds this line alone. sections.rs:172 and sections/archived.rs:56 re-end a section inside a plan, not a file's ending, and are left as they are.",
+     "class": "within",
+     "why": "This serves RN-229 (fix the cause and its class). The two sites left do not rewrite a file's ending, so they are not this defect and leaving them narrows nothing."
+    },
+    {
+     "id": "T26-class-live-tests-T36",
+     "summary": "Other unit tests that read live repo data (carry/tests/appended.rs, eject_revert/tests/ledger_readers.rs, land_run/src/tests/bundle.rs, take_tip.rs) are listed with their search command and filed as T36, to land before T19. They are not fixed here.",
+     "class": "within",
+     "why": "The task line asks for these to be grepped for and listed ('grep land_carry and its siblings for other unit tests that read live repo files and list them'), not fixed in this task. The plan lists them, names the search space, and files a task so they are not dropped. None of them is red now, so no current defect is left unrecorded."
+    },
+    {
+     "id": "T26-lane-watch-compile",
+     "summary": "lane_watch's watchdog/stall/placed.rs import is repointed from l7r_records::checks::arbiter to l7r_check_rounds, and the dependency is added. Staging's tip did not compile, and every builder-checks built on land_carry was red.",
+     "class": "within",
+     "why": "The task's own green exit (builder-checks on land_carry and land_filing) cannot pass without it. 477 T281 says a crate built on a changed one that no longer compiles is fixed in the task. No behavior changes."
+    },
+    {
+     "id": "T26-order-exits",
+     "summary": "Order: the merge's ending first, then the filing check, then the live test removed. Green exit: builder-checks on land_carry and land_filing with the three named tests. Red exit: the task set down, and a claim that it cannot be done goes through make arbiter-ask.",
+     "class": "within",
+     "why": "This is sequencing and exits for the work the task line names. It adds no scope and narrows none."
     }
    ]
   }

@@ -169,19 +169,59 @@ fn a_choice_between_the_sides_stops_naming_it() {
     assert_eq!(heads, "both sides changed the text before the first item");
 }
 
+// RED FIRST (501 T26): before the fix each part not ending at one `\n` came back ending at one - part-18.md's trailing blank line
+// after RN-223's append (2026-12-21), promotion's check-3483 and check-3484 red on the live walk this test replaces (RN-225: a unit
+// test reads no live repo data; the filing asks `holds_itself` of the parts it changes)
 #[test]
-fn every_current_notes_part_merged_with_itself_is_itself() {
-    // each of `docs/process/reviewer-notes/`'s parts, a heading straight before a marker among them (part-1.md's RN-003)
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../docs/process/reviewer-notes");
-    let mut seen = 0;
-    for entry in std::fs::read_dir(&dir).unwrap() {
-        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
-        assert_eq!(
-            super::super::notes::merged(&text, &text, &text).unwrap(),
-            text
-        );
-        seen += 1;
+fn a_part_merged_with_itself_keeps_its_own_ending_byte_for_byte() {
+    use super::super::notes::{holds_itself, merged};
+    let body = part(&[1, 2]);
+    let body = body.trim_end();
+    // no ending, one line end, a blank line, two; a heading straight before a marker (part-1.md's RN-003); an opening alone
+    let heading = format!("{HEAD}## A run\n<!-- item: RN-3 -->\nWords.\n\n\n");
+    for text in [
+        body.to_owned(),
+        format!("{body}\n"),
+        format!("{body}\n\n"),
+        format!("{body}\n\n\n"),
+        heading,
+        "# Only an opening\n\n".to_owned(),
+        String::new(),
+    ] {
+        assert_eq!(merged(&text, &text, &text).unwrap(), text, "{text:?}");
+        assert_eq!(holds_itself(&text), Ok(()), "{text:?}");
     }
-    assert!(seen > 0);
+}
+
+#[test]
+fn the_ending_is_the_side_s_that_changed_it_the_clone_s_where_both_did() {
+    use super::super::notes::merged;
+    let body = part(&[1, 2]);
+    let body = body.trim_end();
+    let end = |e: &str| format!("{body}{e}");
+    // the builder's change of the ending alone, the clone's alone, both's: the clone's
+    assert_eq!(
+        merged(&end("\n"), &end("\n"), &end("\n\n")).unwrap(),
+        end("\n\n")
+    );
+    assert_eq!(merged(&end("\n"), &end(""), &end("\n")).unwrap(), end(""));
+    assert_eq!(
+        merged(&end("\n"), &end("\n\n\n"), &end("")).unwrap(),
+        end("\n\n\n")
+    );
+    // the last item removed by one side: the file still ends as it did, not at the blank line before the item gone
+    let two = part(&[1, 2]);
+    let one = part(&[1]);
+    assert_eq!(merged(&two, &one, &two).unwrap(), one);
+    assert_eq!(merged(&two, &two, &one).unwrap(), one);
+}
+
+#[test]
+fn a_part_the_merge_would_change_or_holding_an_id_twice_is_not_itself() {
+    use super::super::notes::holds_itself;
+    let twice = format!("{}{}", item(1), item(1));
+    assert_eq!(
+        holds_itself(&twice),
+        Err("the carried commit's parent holds the item RN-1 twice".to_owned())
+    );
 }
