@@ -9,3 +9,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T04 [kind: speed/tooling] each correctness-tier run logs which checks it ran and each one's minutes (its run line in l7r-lane/lane.jsonl names only the red ones), so the rise in promotion's run times can be placed: daily median minutes over full runs went from about 1 (12-10 to 12-16) to 5.2 (12-20), the daily max from 35-50 to 69-73 (a measure-reader over lane.jsonl, 2026-12-21, 3649 runs); the backlogs of a frozen tier explain the largest, the rest needs the per-check figures
       research: rendering
+- [ ] T06 [kind: speed/tooling] builders' checks and hooks rose from 7.2% to 20.2% of builder tree time, now tied with compile as the top category (the 12-hour breakdown rerun, 2026-12-21 01:00-13:00Z against 2026-12-20, tmp/tb12-after/new/ in the coordinating session's job directory): measure which check or hook suite in a builder's make quick / make done / builder-done takes that time, per run and per suite, and cut the largest - fewer re-runs, the delta's suites alone, or a cached pass where the inputs did not change
+      research: rendering
