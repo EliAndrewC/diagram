@@ -9,8 +9,9 @@ const DECIDE: &str = "make decide F=497 T=T64";
 fn planned(tag: &str) -> World {
     let w = built(tag);
     let base = w.base.display();
+    let stands = l7r_base::poll::stands(&w.base);
     let recipe = format!(
-        "decide plan-delta:\n\t@echo $@ >> {base}/count; echo $@ asked; until [ -e {base}/gate ]; do sleep 0.05; done; echo $@ ended\n"
+        "decide plan-delta:\n\t@echo $@ >> {base}/count; echo $@ asked; until [ -e {base}/gate ] || ! {stands}; do sleep 0.05; done; echo $@ ended\n"
     );
     put(&w.tree.join("Makefile"), &recipe);
     w

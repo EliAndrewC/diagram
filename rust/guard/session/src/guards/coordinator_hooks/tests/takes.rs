@@ -7,7 +7,7 @@ use std::process::Command;
 
 use serde_json::json;
 
-use super::{ask, bash, edit, event, put, refused};
+use super::{ask, bash, call_of, edit, event, put, refused, Call};
 use l7r_base::tempdir::TempDir;
 
 const PLAN: &str = "specs/461-lane/plan.md";
@@ -102,6 +102,10 @@ fn a_write_of_a_merges_conflicted_files_passes_and_of_any_other_held_file_is_ref
         format!("sed -i '/^<<<</d' {PLAN} {CODE}"),
     ] {
         assert!(bash(&clone, &repair).is_empty(), "{repair}");
+        // with the token it needs not, the same call is a repair in the log, no escape (483 T65)
+        let said = format!("COORDINATOR_EDIT_OK=\"two words\" {repair}");
+        let call = call_of(&said, &clone.to_string_lossy(), "", &clone);
+        assert!(matches!(call, Call::Repair(_)), "{said}");
     }
     // a held file the merge left clean, alone or beside a conflicted one, is refused as before
     assert!(refused(

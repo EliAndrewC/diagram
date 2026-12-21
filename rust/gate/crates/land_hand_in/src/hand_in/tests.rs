@@ -42,7 +42,7 @@ mod relocated;
 mod scratch;
 mod since_base;
 mod spanning;
-mod staged;
+pub(super) mod staged;
 mod stray;
 mod ticks;
 mod tools;

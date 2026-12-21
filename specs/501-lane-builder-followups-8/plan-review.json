@@ -186,6 +186,54 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T42 (a hand-in that no longer compiled on staging was filed onto it: 501 T07 onto 499 T97, and 499 T46 the same afternoon, 2026-12-21)": {
+   "sha256": "5022d8dde75479f42afc015d81400fe2c117ad97e7f56f78ab84c64d4e744013",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "496e9fa971bee57ba454d1c7758977cece56f9d1ac5310729dc390431eb2767e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T22 (495 T29, held behind a repair its line named as the incident, 2026-12-19)": {
+   "sha256": "714de1fcbfffef1c707d29b4d9ab2fb57fa415c3db9b37e67f445e39f1810289",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "f8213da06420103003574588bf0d51307e9eec1d7d6e5e0d4ca18a49790fad08",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T29 (a bisection's prefix takes the batch's fix-up whole where its pick goes through, though the prefix lacks the directory the fix-up's file lies in)": {
+   "sha256": "1e47fc0e81a8ae210edb67c5fbc09078d8f6225045d17037c081ff393c33b0c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "8b6deaa92b1ee795f697e3260c53e4077acacb813ace54b423f08e3182a56d4d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T41 (processes the lane's flow tests left behind turned 501 T33's stall-watchdog test red)": {
+   "sha256": "776a444d1391b443aaa30f7c4edcecb331c11bb6a305bb4283dabd94aad5c58c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "d4813c963f75dcde6a88a6431b139e9be86cc3f53db8ebe21223b9cb234d0da6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1298,6 +1346,201 @@
      "why": "a classification of the asked work; it removes nothing asked"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T42 (a hand-in that no longer compiled on staging was filed onto it: 501 T07 onto 499 T97, and 499 T46 the same afternoon, 2026-12-21)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42-D1",
+     "summary": "The trigger is a crossed declaration (gone or altered on one side, newly named on the other), not the task line's 'changed a crate the hand-in's crates depend on'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 works the task as its line says, and this compiles fewer hand-ins than the line. But the line orders its trigger weighed against RN-232 with the measured cost, and assumes only a few hand-ins pay. The plan's replay finds 373 of 404 would pay, at a median of 2 crates and 48-76 s a crate cold. The GM's words in request.md: 'making every builder take minutes longer in order to save time in validation is almost never the right move'. The literal trigger would do that; the narrower one still catches both breaks that caused the task."
+    },
+    {
+     "id": "T42-D2",
+     "summary": "Shapes the token reading cannot see (a field used without naming its struct, a method whose module is unnamed in another crate, a macro, a glob or renamed import) are left to the correctness tier",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a hand-in can still leave staging not building, short of the block's own goal. Catching every such shape needs the compile on nearly every hand-in that RN-232's words rule out (D1). The gap is stated in the plan and in meet.rs, and a later tier that compiles still stands behind it."
+    },
+    {
+     "id": "T42-D3",
+     "summary": "Staging's other movers (make file-staged's replay, main or develop taken in, an ejection's revert, a batch's fix-up) are not checked here but filed as T48, to land before T17",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names make file-staged as the door, so leaving it out narrows the line. The pool log the plan cites shows T07 came in by the hand-in, which is the task's subject and is covered. The other movers are deferred to a filed task with a landing order, not dropped or excused. The ruling rests on T48 being filed as the plan says; the bundle does not show it."
+    },
+    {
+     "id": "T42-D4",
+     "summary": "Only the crates holding crossed code are compiled, on the tip, by rust-compiles.sh (cargo check --all-targets) under a build slot; a red refuses the hand-in with the errors, the work left applied for the builder to mend",
+     "class": "within",
+     "why": "The line's own remedy: cargo check on the tip, refuse with the error, the builder mends."
+    },
+    {
+     "id": "T42-D5",
+     "summary": "The compared base is the first scratch commit's parent, kept through stops, resumes, moved bases and a lost swap until a check passes",
+     "class": "within",
+     "why": "Keeps the check from being skipped on T07's own route, a conflict resolved on the tip."
+    },
+    {
+     "id": "T42-D6",
+     "summary": "An integrate repair carried off its base or by a lost swap asks the same check",
+     "class": "within",
+     "why": "The same fault in the same hand-in code; it enforces what the task asks and refuses nothing else."
+    },
+    {
+     "id": "T42-D7",
+     "summary": "The step is timed as a compile Phase line, and a refusal shows 5 errors",
+     "class": "within",
+     "why": "The line asks for the measured cost; the number shown changes no verdict."
+    },
+    {
+     "id": "T42-D8",
+     "summary": "comment_form::strip's panic on a source cut short inside an escaped character is fixed here with a test",
+     "class": "within",
+     "why": "A crash found by this task's own lexer test, fixed where found."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T22 (495 T29, held behind a repair its line named as the incident, 2026-12-19)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-a words' time, not the line's filing time",
+     "summary": "A named repair counts as evidence only where the feature's tasks text in the repair's done commit already names it so; the task line asked for the line's filing time.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 works the task as its line says, and this departs from the line's stated test. Applied literally that test defeats the check it repairs: T07a's box was made an hour after r341 was handed in, so filing time would clear the one task on record that its repair did build. The words' time still clears the late-named incidents the line is about (T14, T381)."
+    },
+    {
+     "id": "T22-b a taking of main never counts",
+     "summary": "A `repair r<n>` whose done line reads `main r<n>` is no evidence of being built.",
+     "class": "within",
+     "why": "It is what clears 495 T29, the case the line names: T29 was filed 17 minutes before r643 was handed in, so no reading of time clears it. A merge of main builds no task. A `fix r<n>` line keeps its refusal."
+    },
+    {
+     "id": "T22-c unread text leaves the refusal standing",
+     "summary": "Where the done commit's tasks text cannot be read, the task stays refused, BUILT_OK the escape.",
+     "class": "within",
+     "why": "Keeps the present behavior on a failed read, aloud and with an escape; nothing asked for is dropped."
+    },
+    {
+     "id": "T22-d no memory kept of the read",
+     "summary": "One read of one commit's tree, asked last, repeated at a poll, instead of the line's once a line, not each runner poll.",
+     "class": "within",
+     "why": "The parenthesis explains 'cheaply', and that outcome is met: a 0.07 s read reached only by a line naming an answered repair on a branch touching its files, with no history walk. A different means to the same result, not less of it."
+    },
+    {
+     "id": "T22-e lines named before the hand-in stay refused",
+     "summary": "477 T194, T206 and T514, not built by the repair they name, are still refused.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line covers lines filed after the hand-in, and these were not. By time they read exactly as T07a, so clearing them on this evidence would clear T07a and undo the refusal of a built task. The refusal is said aloud and BUILT_OK briefs the task."
+    },
+    {
+     "id": "T22-f the finding-key sibling filed as T50",
+     "summary": "A key PASS before its line was filed is still read as built; filed as T50, before T46, not fixed here.",
+     "class": "within",
+     "why": "The task line asks only about a named repair, in own_repairs; the key is separate evidence. It is recorded as a task with a place in the order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T29 (a bisection's prefix takes the batch's fix-up whole where its pick goes through, though the prefix lacks the directory the fix-up's file lies in)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The paths left out are read by what the prefix lacks (the fix-up's parent tree holds it, HEAD does not), not by the held changes' files as the task line words it",
+     "class": "within",
+     "why": "Covers the task line's case (a directory only a held change made) and the same fault from any later change of the chain a prefix lacks; wider than the line's reading, never less, and it serves the line's purpose that a prefix's red is its own."
+    },
+    {
+     "id": "D2",
+     "summary": "ride uses hunks::carry_leaving: lacked paths put back as HEAD has them, the fix-up's crates compiled, then committed; a prefix lacking nothing takes the fix-up whole",
+     "class": "within",
+     "why": "It is the treatment 499 T59 gave hold_out, which the task line asks for here; the rest of the fix-up still rides."
+    },
+    {
+     "id": "D3",
+     "summary": "hunks::carry is removed, left with no caller",
+     "class": "within",
+     "why": "Dead code after the change the task asks for; no behavior is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "The carried batch's fix-up (fixup.rs Fix::top through make carry) is not fixed here; filed as T52, to land before T48",
+     "class": "within",
+     "why": "The task line names the bisection's ride alone, so another road is outside what it asks; the defect is filed with its place in the order, not dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "Shown by a red-first e2e case: the prefix's commit lists g.txt alone, one that holds n/ lists both",
+     "class": "within",
+     "why": "A test whose only effect is to hold the requested behavior in place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T41 (processes the lane's flow tests left behind turned 501 T33's stall-watchdog test red)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-end-in-the-stand-in",
+     "summary": "The mend is in the tests' stand-in loops; scripts/gates/last-run.sh keeps its own session and is not changed",
+     "class": "within",
+     "why": "The task line names processes the tests leave behind. The unbounded loop is the test's own recipe, and a check outliving its call is last-run.sh's purpose (489 T68), so nothing asked for is left undone."
+    },
+    {
+     "id": "D2-stands-condition",
+     "summary": "A shared helper, l7r_base::poll::stands(dir), ends a loop when the test's directory is gone or its process is gone",
+     "class": "within",
+     "why": "It covers both ways a test can end without laying the gate: a panic drops the directory, a kill ends the process. That does what the section says it is for."
+    },
+    {
+     "id": "D3-cause-not-settled",
+     "summary": "Which of a kill or a panic ended the observed test process is stated as not known, and both are mended",
+     "class": "within",
+     "why": "Nothing is left out by the open question, since the condition answers either cause."
+    },
+    {
+     "id": "D4-whole-class",
+     "summary": "Every unbounded test stand-in loop is mended, across lane, session, land_run, lane_dispatch and rustc, not only the lane flow tests",
+     "class": "within",
+     "why": "The same defect at its other sites, found by a stated git grep with each hit read. It adds no behavior beyond the tests' own recipes ending."
+    },
+    {
+     "id": "D5-bounded-loops-left",
+     "summary": "Loops that count to a bound, or already end with their directory (lane_runner), are left as they are",
+     "class": "within",
+     "why": "The task is about processes that stay behind with no end (10.5 h old). A loop with a bound or an end of its own is not that defect. The bounds' lengths are not stated in the section."
+    },
+    {
+     "id": "D6-tests",
+     "summary": "poll::tests cover each half of the condition; cut_call and detached drop a world with its run at the gate and find no process naming it; the other sites get no such test",
+     "class": "within",
+     "why": "These tests enforce exactly what the task asks. The spec asks for no test at each site."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1348,6 +1591,88 @@
      "summary": "If the ready list cannot be read, the Stop does not refuse, because the reading is only a notice",
      "class": "within",
      "why": "The request asks only for a notice when a task is ready. Refusing turns because state could not be read would be blocking behavior that nobody asked for. In the normal case every ready task is still named."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T29": {
+   "section_sha256": "ae050a8f2d5a03c224998eefd2eae208b1b4ed284085c7507995ccba26b42a98",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The paths left out are read by what the prefix lacks (the fix-up's parent tree holds it, HEAD does not), not by the held changes' files as the task line words it",
+     "class": "within",
+     "why": "Covers the task line's case (a directory only a held change made) and the same fault from any later change of the chain a prefix lacks; wider than the line's reading, never less, and it serves the line's purpose that a prefix's red is its own."
+    },
+    {
+     "id": "D2",
+     "summary": "ride uses hunks::carry_leaving: lacked paths put back as HEAD has them, the fix-up's crates compiled, then committed; a prefix lacking nothing takes the fix-up whole",
+     "class": "within",
+     "why": "It is the treatment 499 T59 gave hold_out, which the task line asks for here; the rest of the fix-up still rides."
+    },
+    {
+     "id": "D3",
+     "summary": "hunks::carry is removed, left with no caller",
+     "class": "within",
+     "why": "Dead code after the change the task asks for; no behavior is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "The carried batch's fix-up (fixup.rs Fix::top through make carry) is not fixed here; filed as T52, to land before T48",
+     "class": "within",
+     "why": "The task line names the bisection's ride alone, so another road is outside what it asks; the defect is filed with its place in the order, not dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "Shown by a red-first e2e case: the prefix's commit lists g.txt alone, one that holds n/ lists both",
+     "class": "within",
+     "why": "A test whose only effect is to hold the requested behavior in place."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T41": {
+   "section_sha256": "32608418acbcd8b44e3759682bc97aa3e0a451ba2c10901c02b67937a995a044",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-end-in-the-stand-in",
+     "summary": "The mend is in the tests' stand-in loops; scripts/gates/last-run.sh keeps its own session and is not changed",
+     "class": "within",
+     "why": "The task line names processes the tests leave behind. The unbounded loop is the test's own recipe, and a check outliving its call is last-run.sh's purpose (489 T68), so nothing asked for is left undone."
+    },
+    {
+     "id": "D2-stands-condition",
+     "summary": "A shared helper, l7r_base::poll::stands(dir), ends a loop when the test's directory is gone or its process is gone",
+     "class": "within",
+     "why": "It covers both ways a test can end without laying the gate: a panic drops the directory, a kill ends the process. That does what the section says it is for."
+    },
+    {
+     "id": "D3-cause-not-settled",
+     "summary": "Which of a kill or a panic ended the observed test process is stated as not known, and both are mended",
+     "class": "within",
+     "why": "Nothing is left out by the open question, since the condition answers either cause."
+    },
+    {
+     "id": "D4-whole-class",
+     "summary": "Every unbounded test stand-in loop is mended, across lane, session, land_run, lane_dispatch and rustc, not only the lane flow tests",
+     "class": "within",
+     "why": "The same defect at its other sites, found by a stated git grep with each hit read. It adds no behavior beyond the tests' own recipes ending."
+    },
+    {
+     "id": "D5-bounded-loops-left",
+     "summary": "Loops that count to a bound, or already end with their directory (lane_runner), are left as they are",
+     "class": "within",
+     "why": "The task is about processes that stay behind with no end (10.5 h old). A loop with a bound or an end of its own is not that defect. The bounds' lengths are not stated in the section."
+    },
+    {
+     "id": "D6-tests",
+     "summary": "poll::tests cover each half of the condition; cut_call and detached drop a world with its run at the gate and find no process naming it; the other sites get no such test",
+     "class": "within",
+     "why": "These tests enforce exactly what the task asks. The spec asks for no test at each site."
     }
    ],
    "verdict": "CLEAR"

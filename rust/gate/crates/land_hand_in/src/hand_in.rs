@@ -60,6 +60,8 @@
 //    the audit register's delta check (474 T40, `audit_register.rs`) ([`pass`]), each asked of the tree's own build where the
 //    work changes what the checks are built from (495 T16, `own_check.rs`); its
 //    checks are the develop-to-main promotion's, the landing's own first pass;
+//    THEN, where the commit goes onto `staging` and what it changed since the work was last built meets the work's own code, the
+//    crates they meet in are compiled there, a red refused as a first pass is (501 T42, `crossed.rs`);
 // 7. EVERYTHING staged again (`git add -A`: the verified end reads the working tree, not the index, T05; and the records a clear
 //    first pass writes into the tree go into the commit with the work, D4) - the task's ledger rows among them, written into the
 //    tree before the first pass (486 T09, `hand_in/rows.rs`) - and committed with the scratch
@@ -472,6 +474,8 @@ struct Hand<'a> {
     // reads (477 T49: a resume whose base moved, or a lost swap's carry, commits the work again on a base the builder never saw).
     held: String,
     base: String,
+    // The base the work was last built on, "" until asked (501 T42, `crossed.rs`).
+    built: String,
     // The knob's value this hand-in runs under.
     knob: Base,
     // How many times a lost swap of `staging` was carried onto its new tip in this run (461 T133).
@@ -636,6 +640,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
         sha: standing.trim().to_owned(),
         held: String::new(),
         base: String::new(),
+        built: String::new(),
         knob: base,
         tries: 0,
         carried: false,
@@ -877,6 +882,7 @@ use committed::committed;
 mod completes;
 pub use completes::ticked as completed;
 mod copied;
+mod crossed;
 mod decisions;
 mod direct;
 mod fixup;

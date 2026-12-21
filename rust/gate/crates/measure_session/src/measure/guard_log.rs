@@ -12,7 +12,8 @@ use serde_json::Value;
 
 use super::reply;
 
-const EVENTS: [&str; 4] = ["blocked", "rewrote", "escaped", "reminded"];
+// `passed`: a call a guard let through by a rule of its own, or under an escape's token no rule held it for (483 T65); never an escape.
+const EVENTS: [&str; 5] = ["blocked", "rewrote", "escaped", "reminded", "passed"];
 
 // THE INDEX (477 T408, the GM's cut of 2026-12-12 in 483's request): one JSON line a firing, beside the entries, holding what a listing
 // filters by and its short line, so a listing reads this one file and only the entries written since the last; `--full` reads the
@@ -241,7 +242,7 @@ pub fn cli(args: &[String], home: &Path) -> crate::Reply {
     if event.is_some_and(|e| !EVENTS.contains(&e)) {
         return reply(
             String::new(),
-            "guard-log: --event is one of blocked, rewrote, escaped, reminded\n".to_owned(),
+            "guard-log: --event is one of blocked, rewrote, escaped, reminded, passed\n".to_owned(),
             2,
         );
     }

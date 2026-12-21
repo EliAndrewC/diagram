@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{held, judge, now, permit, refusal, Rule, GUARD, PERMIT_FILE};
+use super::{call_of, held, judge, now, permit, refusal, Call, Rule, GUARD, PERMIT_FILE};
 use l7r_base::session::Session;
 use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
@@ -288,6 +288,39 @@ fn the_edit_escape_passes_its_command_and_opens_ten_minutes_for_edits_and_bare_i
         "{\"reason\": \"two words\"}",
     );
     assert_eq!(permit(&clone, 5001.0), None);
+}
+
+// 483 T65: what the log records where the token stands - `escaped` for a held write or a log script alone, `passed` for a kept
+// file, a command that writes no file of the clone and the bare `true` of a permit.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.escapes_separate.
+#[test]
+fn a_token_on_a_call_no_rule_held_is_recorded_passed_not_escaped() {
+    let (_dir, clone) = world("unheld");
+    let row = |cmd: &str| {
+        let said = format!("COORDINATOR_EDIT_OK=\"two words\" {cmd}");
+        call_of(&said, &clone.to_string_lossy(), "", &clone).row()
+    };
+    for held in [
+        "sed -i 's/a/b/' specs/461-lane/plan.md",
+        "sed -i 's/a/b/' rust/guard/src/lib.rs",
+        "sed -i 's/a/b/' docs/guards.md",
+        "sed -i 's/a/b/' specs/461-lane/tasks.md docs/guards.md",
+        "awk '{s+=$3} END {print s}' .git/builder-pool.log",
+    ] {
+        assert_eq!(row(held), ("escaped", "coordinator-edit-ok"), "{held}");
+    }
+    for free in [
+        "true",
+        "sed -i 's/a/b/' specs/461-lane/tasks.md",
+        "git add docs/guards.md",
+        "make task-add F=461 TITLE=\"x\"",
+        "echo x > /tmp/claude-1000/scratchpad/x.md",
+    ] {
+        let unheld = ("passed", "coordinator-edit-ok-unheld");
+        assert_eq!(row(free), unheld, "{free}");
+    }
+    let repair = Call::Repair("specs/461-lane/plan.md".to_owned());
+    assert_eq!(repair.row(), ("passed", "conflict-repair"));
 }
 
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.carries.

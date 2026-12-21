@@ -6,6 +6,10 @@
 // chain runs from A to the mender, so the search cuts only at its end (a prefix of 4) or past it: no prefix of 1 to 3, the cut
 // lane-628 took inside its chain. The prefix of 5 is refused on its file: that is its red, never the runner's stop it was before 499
 // T35, and the bad change is ejected; the prefix of 4 lands green.
+//
+// A PREFIX CARRIES NO FIX-UP FILE ON WHAT IT LACKS (501 T29): the batch's fix-up arrived, a file of it in the directory a change late in
+// the chain made; `land` is red too while that file stands without the change's own (a crate with no `Cargo.toml`). A prefix before
+// that change is gated without the file, so it lands and the bad change alone is ejected.
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
@@ -21,18 +25,24 @@ use l7r_gate_lane_snapshot::run::step;
 // The bad change's file, and the one after it.
 const BAD: &str = "notes/q.txt";
 const AFTER: &str = "notes/d.txt";
+// The directory-making change's own file, and the fix-up's file beside it.
+const MAKER: &str = "made/Cargo.toml";
+const FIXED: &str = "made/fixed.txt";
 
 // The stand-in `make` of the lane's tree: `land` refused on a row naming a file while the tree holds [`BAD`] without [`AFTER`], else
 // red in a test while it holds [`BAD`], else pushed; `done` (a prefix gated alone) red as `land` is; `rust-recheck` (`staging`'s tip
-// asked again) red while the tip holds [`BAD`].
+// asked again) red while the tip holds [`BAD`]. `land` and `done` are red too while the tree holds [`FIXED`] without [`MAKER`].
 const MAKEFILE: &str = concat!(
     "BAD = @if [ -f notes/q.txt ]; then echo \"bad: notes/q.txt\"; echo \"thread 'bad' panicked at gate/bad/src/lib.rs:1:1:\"; exit 1; fi\n",
+    "ORPHAN = @if [ -f made/fixed.txt ] && [ ! -f made/Cargo.toml ]; then echo \"thread 'orphan' panicked at gate/made/src/lib.rs:1:1:\"; exit 1; fi\n",
     "land:\n",
     "\t@if [ -f notes/q.txt ] && [ ! -f notes/d.txt ]; then echo 'land: refused before anything ran - nothing landed, nothing ticked. Every refusal:'; echo '  push-checks: /specs/900-flow/archive/rows.md:3: task id T05 is taken (030-T05-T05.md:3)'; exit 1; fi\n",
     "\t$(BAD)\n",
+    "\t$(ORPHAN)\n",
     "\tgit push -q origin HEAD:main\n",
     "done:\n",
     "\t$(BAD)\n",
+    "\t$(ORPHAN)\n",
     "rust-recheck:\n",
     "\t@test ! -f notes/q.txt\n",
 );
@@ -188,5 +198,57 @@ fn a_bisection_cuts_only_at_a_repair_chain_s_ends_and_a_part_refused_on_a_file_i
     git(&w.root, &["fetch", "-q", "origin"]);
     let main = git(&w.root, &["ls-tree", "-r", "--name-only", "origin/main"]);
     assert!(main.lines().any(|p| p == AFTER), "{main}");
+    assert!(!main.lines().any(|p| p == BAD), "{main}");
+}
+
+#[test]
+fn a_prefix_before_the_change_that_made_a_directory_is_not_red_for_the_fix_up_s_file_there() {
+    let w = world();
+    let first = handed(&w, "T03", &[("notes/one.txt", "1\n")], None);
+    let second = handed(&w, "T04", &[("notes/two.txt", "2\n")], None);
+    let maker = handed(&w, "T05", &[(MAKER, "m\n")], None);
+    let bad = handed(&w, "T06", &[(BAD, "q\n")], None);
+    let after = handed(&w, "T07", &[(AFTER, "d\n")], None);
+    // the open batch of the five, its fix-up arrived on its ref and `develop` as it was
+    let files = [(FIXED, "fixed\n"), ("notes/fixed.txt", "fixed\n")];
+    let fix = commit(&w, &files, None, "the fix-up");
+    for r in [STAGING, DEVELOP] {
+        git(&w.root, &["update-ref", r, &after]);
+    }
+    let at = "refs/l7r/batch/lane-1";
+    git(&w.root, &["update-ref", at, &fix]);
+    let all = [&first, &second, &maker, &bad, &after];
+    let open = json!({"batch": "lane-1", "mode": "snapshot", "snapshot": after, "changes": all});
+    let asked = json!({"batch": "lane-1", "n": 1, "repair": "r1", "base": after, "ref": at, "carried": all});
+    for (event, fields) in [("batch", &open), ("fixup", &asked)] {
+        crate::log::append(&w.common, "2026-12-20T00:00:02Z", event, fields).unwrap();
+    }
+    let moved = RefCell::new(None);
+    let l = Lane {
+        common: &w.common,
+        now: &|| 1000.0,
+        env: &env,
+        moved: &moved,
+    };
+    let stepped = step(&l);
+    let log = crate::log::read(&w.common).to_vec();
+    assert_eq!(stepped, Ok(true), "{log:#?}");
+    let gone: Vec<Value> = lines(&w, "eject")
+        .iter()
+        .map(|x| x["change"].clone())
+        .collect();
+    assert_eq!(gone, [json!(bad)], "{log:#?}");
+    git(&w.root, &["fetch", "-q", "origin"]);
+    let main = git(&w.root, &["ls-tree", "-r", "--name-only", "origin/main"]);
+    for p in [
+        "notes/one.txt",
+        "notes/two.txt",
+        MAKER,
+        AFTER,
+        FIXED,
+        "notes/fixed.txt",
+    ] {
+        assert!(main.lines().any(|x| x == p), "{p}: {main}");
+    }
     assert!(!main.lines().any(|p| p == BAD), "{main}");
 }

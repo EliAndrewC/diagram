@@ -16,7 +16,7 @@ use super::super::events::{fixed, is, or_s, t_of, ts, Event, Raised};
 
 // The steps in the writer's order (`phase.rs`'s `HAND_IN` doc); a part follows the step it nests in ([`parent`]), a step not
 // named here follows `lane-start`.
-const ORDER: [&str; 15] = [
+const ORDER: [&str; 16] = [
     "found",
     "ready",
     "fetch",
@@ -25,6 +25,7 @@ const ORDER: [&str; 15] = [
     "apply",
     "settle",
     "first-pass",
+    "compile",
     "tick",
     "commit",
     "swap",

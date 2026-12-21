@@ -3,7 +3,8 @@
 use std::cell::Cell;
 use std::time::Duration;
 
-use super::until;
+use super::{named, stands, stands_by, until};
+use crate::tempdir::TempDir;
 
 // A condition true at the first look: no sleep is taken, and the wait answers at once.
 #[test]
@@ -39,4 +40,60 @@ fn a_thing_never_done_ends_at_the_bound() {
     });
     assert!(!done);
     assert_eq!(looks.get(), 1);
+}
+
+// A shell looping under `held`: whether it still ran at a look 200 ms in, then whether it ended within 10 s of `gone`.
+fn looped(held: &str, gone: impl FnOnce()) -> (bool, bool) {
+    let mut shell = std::process::Command::new("sh")
+        .args(["-c", &format!("while {held}; do sleep 0.02; done")])
+        .spawn()
+        .unwrap();
+    std::thread::sleep(Duration::from_millis(200));
+    let ran = shell.try_wait().unwrap().is_none();
+    gone();
+    let ended = until(Duration::from_secs(10), Duration::from_millis(20), || {
+        shell.try_wait().unwrap().is_some()
+    });
+    let _ = shell.kill();
+    let _ = shell.wait();
+    (ran, ended)
+}
+
+// A test that panics lets its directory go while its process runs the others (501 T41).
+#[test]
+fn a_stand_in_ends_once_its_test_s_directory_is_gone() {
+    let dir = TempDir::new("poll-stands-dir");
+    let held = stands(dir.path());
+    assert_eq!(looped(&held, || drop(dir)), (true, true));
+}
+
+// A test killed leaves its directory standing (501 T41): its process is what is gone.
+#[test]
+fn a_stand_in_ends_once_its_test_s_process_is_gone() {
+    let dir = TempDir::new("poll-stands-pid");
+    let mut test = std::process::Command::new("sleep").arg("30").spawn();
+    let test = test.as_mut().unwrap();
+    let held = stands_by(dir.path(), test.id());
+    let killed = || {
+        test.kill().unwrap();
+        test.wait().unwrap();
+    };
+    assert_eq!(looped(&held, killed), (true, true));
+}
+
+#[test]
+fn a_process_is_found_by_a_text_of_its_command_line_until_it_ends() {
+    let text = format!("poll-named-{}", std::process::id());
+    let mut child = std::process::Command::new("sh")
+        .args(["-c", "read -r _", &text])
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let found = until(Duration::from_secs(10), Duration::from_millis(20), || {
+        named(&text)
+    });
+    let _ = child.kill();
+    let _ = child.wait();
+    assert!(found);
+    assert!(!named(&text));
 }

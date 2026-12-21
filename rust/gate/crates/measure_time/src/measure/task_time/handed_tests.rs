@@ -121,6 +121,7 @@ fn every_step_the_writer_names_is_in_its_order() {
         "settle",
         "first-pass",
         "pass:records",
+        "compile",
         "commit",
         "swap",
         "carry",

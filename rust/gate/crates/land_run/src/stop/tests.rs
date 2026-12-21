@@ -232,9 +232,10 @@ fn a_held_member_the_first_term_missed_is_ended_with_the_landing() {
     if let Ok(dir) = std::env::var("L7R_LAND_MISSED_CHILD") {
         let dir = Path::new(&dir);
         let script = format!(
-            "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while :; do sleep 0.05; done",
+            "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.05; done",
             dir.join("member").display(),
-            dir.join("ready").display()
+            dir.join("ready").display(),
+            l7r_base::poll::stands(dir)
         );
         #[expect(
             clippy::zombie_processes,

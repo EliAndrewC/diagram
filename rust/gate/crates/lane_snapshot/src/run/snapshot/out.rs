@@ -12,7 +12,7 @@
 // without them is BUILT ON THEM: its pick aborted, it is held out with them - the algorithmically easier reading of "built on" (a
 // later change resting on a held one's lines), measured by git rather than guessed; so is one whose change touches a path a held change
 // added or a path under a directory it made, where git's pick goes through (`rests`, repair r674). The batch's own commits are never built on
-// (468 T176, as the cut's `red::reform` took them): its fix-up is taken hunk by hunk where its pick stops (`red::hunks::carry`;
+// (468 T176, as the cut's `red::reform` took them): its fix-up is taken hunk by hunk where its pick stops (`red::hunks::carry_leaving`;
 // one that cannot be is dropped, its review voided) - and at once, never picked whole, where its change touches what a held change
 // made, those paths left out (499 T59, `rests::under`) -, and a revert of an earlier ejection is made again by `git revert`. A merge of
 // the chain is picked as what it changes against its first parent (497 T62): nothing for a taking of main, and for the clone's filing
@@ -47,7 +47,7 @@ use super::super::{git, named, HandIn, Lane};
 use super::red::ref_of;
 use crate::run::seam::drive;
 
-mod rests;
+pub(in crate::run) mod rests;
 mod step;
 // the hold-out's line and what it took off, `l7r_gate_lane_batch`'s, whose run reads them too (499 T99)
 pub(in crate::run) use crate::run::snapshot_base::{held_all, origin_of, HELD_OUT};
@@ -64,7 +64,7 @@ pub struct HeldOut {
 
 // The candidate of batch `id` in `tree` made again on `origin/main` without the `held` commits and those built on them, its ref moved
 // there and the `held-out` line written ([`HeldOut`]). The batch's own commits are never read as built on (468 T176): its fix-up `fix`
-// (or a copy of it) whose pick stops is taken hunk by hunk (`red::hunks::carry`), and a revert of an earlier ejection whose pick stops
+// (or a copy of it) whose pick stops is taken hunk by hunk (`red::hunks::carry_leaving`), and a revert of an earlier ejection whose pick stops
 // is made again by `git revert` of its change ([`reverted_by`]).
 //
 // # Errors

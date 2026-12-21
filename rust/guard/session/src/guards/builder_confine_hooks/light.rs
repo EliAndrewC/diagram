@@ -16,12 +16,11 @@ use l7r_base::shape::{strip_heredocs, strip_quotes};
 
 // The make targets that build: a recipe running a compiling step of `l7r-gate rust`, an engine, the hook suites or cargo itself, or a
 // target that runs one of those. `builder-checks` and `format` are none: the first compiles nothing over comments and documents.
-pub(crate) const BUILDS: [&str; 33] = [
+// Nor is `comment-form-fix`: its `rust base` prints a commit (483 T67).
+pub(crate) const BUILDS: [&str; 32] = [
     "building-programs",
     "closing-checks",
     "cohort",
-    // 501 T23: its recipe builds (477 T576's `make comment-form-fix`), the list's test red at staging's 27be25a95c
-    "comment-form-fix",
     "compound",
     "counters-inert",
     "crate-checks",

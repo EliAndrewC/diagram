@@ -12,7 +12,8 @@
 //
 // THE ESCAPE: `SCRATCH_READ_OK="<reason>" true` in any Bash command opens a permit of the guard's `PERMIT_SECONDS` for the Read tool
 // (an image, which only Read shows), kept apart from `COORDINATOR_EDIT_OK`'s (`l7r-scratch-read-permit.json`); bare it is refused;
-// both are recorded as `coordinator` in the guard log.
+// both are recorded as `coordinator` in the guard log, the reason as `passed` - it only opens the permit, and each Read the permit
+// passes is the escape recorded (`scratch-permit`; 483 T65).
 
 use std::path::Path;
 
@@ -100,7 +101,7 @@ pub(super) fn escape(
         Escape::Escaped(why) => {
             let store = common_of(clone).join(PERMIT_FILE);
             let _ = std::fs::write(store, format!("{}\n", json!({"at": at, "reason": why})));
-            record("escaped", &why, "scratch-read-ok");
+            record("passed", &why, "scratch-read-ok");
             None
         }
         Escape::Refused(text) => {

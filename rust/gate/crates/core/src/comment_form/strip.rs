@@ -65,7 +65,8 @@ pub fn strip(src: &str) -> Option<String> {
             let quote = if c == '\'' { i } else { i + 1 };
             let j = match (s.get(quote + 1), s.get(quote + 2)) {
                 // an escape: to the closing quote
-                (Some('\\'), _) => s[quote + 3..]
+                (Some('\\'), _) => s
+                    .get(quote + 3..)?
                     .iter()
                     .position(|&x| x == '\'')
                     .map(|n| quote + 3 + n)?,
@@ -115,6 +116,8 @@ mod tests {
         assert_eq!(strip("r#\"a // \"# b").unwrap(), "r#\"a // \"# b");
         assert_eq!(strip("br\"// x\" y").unwrap(), "br\"// x\" y");
         assert_eq!(strip("r#type // c").unwrap(), "r#type");
+        // cut short inside an escape, it never ends (501 T42)
+        assert_eq!(strip("a '\\"), None);
         assert_eq!(strip("bar\"s\"").unwrap(), "bar\"s\"");
         assert_eq!(strip("\"a\\\"// b\" c").unwrap(), "\"a\\\"// b\" c");
         assert_eq!(strip("b\"// q\" z").unwrap(), "b\"// q\" z");

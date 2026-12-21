@@ -227,9 +227,10 @@ fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
     let note = dir.path().join("member");
     let ready = dir.path().join("ready");
     let script = format!(
-        "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while :; do sleep 0.05; done",
+        "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.05; done",
         note.display(),
-        ready.display()
+        ready.display(),
+        l7r_base::poll::stands(dir.path())
     );
     let mut cohort = std::process::Command::new("sh")
         .args(["-c", &script])
@@ -274,8 +275,9 @@ fn a_member_that_ignores_term_is_killed_with_the_cohort() {
     let dir = super::super::tests::fx("long-deaf").dir;
     let note = dir.path().join("member");
     let script = format!(
-        "trap 'exit 143' TERM; (trap '' TERM; exec sleep 30) & echo $! > {}; while :; do sleep 0.05; done",
-        note.display()
+        "trap 'exit 143' TERM; (trap '' TERM; exec sleep 30) & echo $! > {}; while {}; do sleep 0.05; done",
+        note.display(),
+        l7r_base::poll::stands(dir.path())
     );
     let mut cohort = std::process::Command::new("sh")
         .args(["-c", &script])

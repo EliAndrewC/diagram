@@ -66,7 +66,8 @@
 // carry no command), in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`), which opens a permit of `PERMIT_SECONDS`
 // for the session's edits (`<git common dir>/l7r-coordinator-permit.json`, `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`);
 // `CARRY_HERE_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.carries`. Neither covers the other's rules, and a token with no
-// reason opens nothing (`COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`).
+// reason opens nothing (`COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`). A token on a call no rule held is recorded `passed`,
+// never `escaped` (`Call::row`, 483 T65), so `make guard-log GUARD=coordinator EVENT=escaped` counts the held calls alone.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -193,6 +194,52 @@ fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Ru
         .iter()
         .filter(|p| !put_back.contains(p))
         .find_map(|p| held_edit(p, clone))
+}
+
+// What a shell command does under the rules `COORDINATOR_EDIT_OK` opens, the token left aside: judged once, for the refusal where
+// no token stands and for what the guard log records where one does.
+#[derive(Debug, PartialEq, Eq)]
+enum Call {
+    // it writes a held file: the rule and the file
+    Held(Rule, String),
+    // it is a script over the logs (`logs.rs`)
+    Logs,
+    // its held files are all a merge's conflicted ones (`takes::shell_repair`), joined
+    Repair(String),
+    // no rule holds it: a kept file, no file of the clone at all, or the `true` that only opens the permit
+    Free,
+}
+
+impl Call {
+    // The guard log's event and rule for the call where `COORDINATOR_EDIT_OK` stands with its reason (483 T65): `escaped` only
+    // where a rule held it. WHY: 80 of the 206 escapes 483 T64 replayed (2026-12-12..21) wrote only kept files (28) or no tracked
+    // file (52), each counted against the guard's falsifier. The `true` that opens a permit is no escape either: each held edit
+    // the permit passes is recorded as its own (`coordinator-permit`).
+    // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`
+    fn row(&self) -> (&'static str, &'static str) {
+        match self {
+            Self::Held(..) | Self::Logs => ("escaped", "coordinator-edit-ok"),
+            Self::Repair(_) => ("passed", "conflict-repair"),
+            Self::Free => ("passed", "coordinator-edit-ok-unheld"),
+        }
+    }
+}
+
+// The judgment of the shell command `cmd`: a held write first, then a script over the logs, then a conflict's repair.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
+fn call_of(cmd: &str, standing: &str, home: &str, clone: &Path) -> Call {
+    let hit = held_shell(cmd, standing, home, clone);
+    let repair = hit
+        .as_ref()
+        .and_then(|_| takes::shell_repair(cmd, standing, home, clone));
+    match (hit, repair) {
+        (Some((rule, rel)), None) => Call::Held(rule, rel),
+        _ if logs::script(cmd) => Call::Logs,
+        (_, Some(rels)) => Call::Repair(rels),
+        (None, None) => Call::Free,
+    }
 }
 
 // The directory rule that holds `dir` in the clone (461 T148: a git pathspec naming a directory writes the files under it): the
@@ -453,25 +500,16 @@ pub(crate) fn judge(
             // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
             // `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`: the reason opens the permit
             grant(clone, at, &why);
-            record("escaped", &why, "coordinator-edit-ok");
+            let (event, rule) = call_of(cmd, standing, &home, clone).row();
+            record(event, &why, rule);
         }
         Escape::Refused(text) => {
             record("blocked", cmd, "COORDINATOR_EDIT_OK-no-reason");
             return vec![Answer::Refuse(text)];
         }
-        Escape::None => {
-            // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
-            // `COORDINATOR_ONLY_ORCHESTRATES.git_writes`: a git write's files are among the command's, judged as an Edit's
-            let mut hit = held_shell(cmd, standing, &home, clone);
-            // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`
-            if let Some(rels) = hit
-                .as_ref()
-                .and_then(|_| takes::shell_repair(cmd, standing, &home, clone))
-            {
-                record("passed", &rels, "conflict-repair");
-                hit = None;
-            }
-            if let Some((rule, rel)) = hit {
+        // `COORDINATOR_ONLY_ORCHESTRATES.git_writes`: a git write's files are among the command's, judged as an Edit's
+        Escape::None => match call_of(cmd, standing, &home, clone) {
+            Call::Held(rule, rel) => {
                 record("blocked", &rel, rule.name());
                 let doc = (rule != Rule::Spec)
                     .then(|| doc::shell(&rel, clone))
@@ -481,12 +519,13 @@ pub(crate) fn judge(
                     |bar| doc::refusal(&rel, &bar, &escape(true)),
                 ))];
             }
-            // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
-            if logs::script(cmd) {
+            Call::Logs => {
                 record("blocked", cmd, "logs");
                 return vec![Answer::Refuse(logs::refusal(EDIT_TOKEN))];
             }
-        }
+            Call::Repair(rels) => record("passed", &rels, "conflict-repair"),
+            Call::Free => {}
+        },
     }
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.tip_takes`
     let carries = carries_here(cmd, standing, clone);

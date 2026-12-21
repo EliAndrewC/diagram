@@ -814,3 +814,46 @@ fn a_swap_git_refuses_on_a_held_lock_leaves_the_repair_for_the_next_run() {
     assert_eq!(parents(&root, &tip(&root)), [staging, main]);
     answered(&root, "r1");
 }
+
+// 501 T42: a repair carried off its base onto a tip that altered what its code names is compiled there - refused while it does not
+// build, asked again on the next run, which stands on that tip already, and committed once it does.
+#[test]
+fn a_carried_repair_that_would_not_compile_on_the_tip_is_refused_until_it_does() {
+    let (_dir, root, tree, _staging, _main) = main_world("integrate-crossed", false);
+    let check = "#!/usr/bin/env bash\n! grep -q 'old()' rust/c/src/new.rs\n";
+    let manifest = "[package]\nname = \"c\"\n";
+    let files = [
+        ("rust/c/Cargo.toml", manifest),
+        ("rust/c/src/lib.rs", "pub fn old() {}\n"),
+        ("scripts/gates/rust-compiles.sh", ""),
+    ];
+    on(&root, &tip(&root), "a crate", &files);
+    let side = root.join("../side");
+    l7r_gate_core::write_executable(&side.join("scripts/gates/rust-compiles.sh"), check);
+    commit(&side, "its check", &[]);
+    let base = git(&side, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", STAGING, &base]);
+    git(&tree, &["checkout", "-q", "-f", "--detach", &base]);
+    put(&tree, "rust/c/src/new.rs", "fn n() { crate::old() }\n");
+    let once = Rc::new(Cell::new(false));
+    let (root_, once_) = (root.clone(), Rc::clone(&once));
+    let _seam = Seam::set(move || {
+        if !once_.replace(true) {
+            let files = [("rust/c/src/lib.rs", "pub fn renamed() {}\n")];
+            let other = on(&root_, &tip(&root_), "renamed", &files);
+            git(&root_, &["update-ref", STAGING, &other]);
+        }
+    });
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    has(&said.stderr, "does not compile on staging's tip");
+    let other = tip(&root);
+    assert_ne!(other, base);
+    // unmended, the run that stands on the tip already asks it again
+    assert_eq!(handed(&tree, "r1", "main").code, 2);
+    put(&tree, "rust/c/src/new.rs", "fn n() { crate::renamed() }\n");
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(parents(&root, &tip(&root)), [other]);
+    answered(&root, "r1");
+}

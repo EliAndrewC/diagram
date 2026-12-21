@@ -9,8 +9,8 @@ use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 
 use super::super::unfinished::lines;
 use super::{
-    claims_owed, copied, decisions, direct, generated, late, must, own_tick, page, plan, rerun,
-    rows, said, settled, staged, stepped, unreviewed, Asked, FirstPass, Hand,
+    claims_owed, copied, crossed, decisions, direct, generated, late, must, own_tick, page, plan,
+    rerun, rows, said, settled, staged, stepped, unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -51,6 +51,10 @@ pub(super) fn committed(
     };
     let w = written(hand, &staged)?;
     if let Some(refused) = first_asked(hand, first, &w.message) {
+        return Ok(refused);
+    }
+    // 501 T42: the work compiled on `staging`'s tip where the two changes meet, a carry's again
+    if let Some(refused) = crossed::asked(hand)? {
         return Ok(refused);
     }
     let made = match made(hand, &w.message)? {

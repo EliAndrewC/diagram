@@ -84,16 +84,16 @@ decision's rules (the plan's choice).
 - `plan/19-t65.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T66 to T66 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->
+<!-- plan-archive: T66 to T67 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->
 
-### T67 (<why: the finding or measurement that files it>)
+### T68 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T67 Approach (checklist part A)
+### T68 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

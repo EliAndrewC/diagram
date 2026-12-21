@@ -33,7 +33,8 @@
 //    stands - a merge by merging it in uncommitted with the taking's rules first (`keep::merge`), parents that tip and the same tip of
 //    main; a plain commit by the no-commit carry (`carry::apply`) - at most `HAND_IN_TRIES` times; a carry that stops is left in the
 //    tree for the builder (one `hand-in-conflict` line), the commit kept at the scratch ref, and the next run commits the resolution
-//    on the new tip; a carry refused or not verified puts the work back uncommitted on the old HEAD;
+//    on the new tip; a carry refused or not verified puts the work back uncommitted on the old HEAD; a carried commit
+//    whose code meets the tip's change is compiled there first, a red left to mend (501 T42, `crossed.rs`);
 // 6. kept (`Found::integrated`): the `done` line naming the entry it answers, `base` `staged`, no done ref and no `handed_in` - the
 //    commit already stands on `staging`, where the correctness tier reads it; the tree released.
 
@@ -50,7 +51,7 @@ use super::super::carry::apply::{apply, Applied};
 use super::super::keep;
 use super::super::unfinished::{git, git_dir, lines};
 use super::staged::{between, HAND_IN_TRIES};
-use super::{decisions, io, lined, must, said, scratch_ref, stepped, Asked};
+use super::{crossed, decisions, io, lined, must, said, scratch_ref, stepped, Asked};
 
 // The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "l7r-integrate-message";
@@ -171,6 +172,10 @@ pub(super) fn swapped(
     let at = tree.display();
     let mut on = (head, 0);
     loop {
+        // 501 T42: a carried work compiled on the tip it now stands on, where the two changes meet
+        if let Some(refused) = crossed::owed(f, &on.0)? {
+            return Ok(refused);
+        }
         let began = SystemTime::now();
         let sha = made(tree, r, &on.0, message);
         stepped(f, "commit", began, i32::from(sha.is_err()));
@@ -271,6 +276,7 @@ fn onto(
     let (tree, again) = (f.tree(), f.command());
     let at = tree.display();
     let began = SystemTime::now();
+    crossed::owe(f, from)?;
     let carry = carried(tree, merge, sha, tip);
     stepped(f, "carry", began, carry.as_ref().map_or(1, Carry::code));
     match carry? {

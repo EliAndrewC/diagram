@@ -135,6 +135,7 @@ while IFS='|' read -r ev rule detail; do
 done <<'ROWS'
 escaped|carry-here-ok|the lane stopped on it
 escaped|coordinator-edit-ok|one typo fixed
+passed|coordinator-edit-ok-unheld|a guard locked me out
 escaped|coordinator-permit|rust/guard/src/lib.rs: one typo fixed
 blocked|CARRY_HERE_OK-no-reason|make carry
 blocked|COORDINATOR_EDIT_OK-no-reason|sed -i
@@ -144,6 +145,8 @@ blocked|other|docs/process/audits/lane-end-carry-tries.md
 blocked|logs|jq -s length
 blocked|carry|make carry FROM=/x
 ROWS
+# 483 T65: a reason no rule held the call for is no escape
+if logged escaped coordinator-edit-ok "a guard locked me out"; then echo "  FAIL    a permit's opening is logged as an escape"; FAIL=$((FAIL+1)); else echo "  ok      a permit's opening is no escape in the guard log"; PASS=$((PASS+1)); fi
 
 echo
 echo "7. A CLONE WITH NO POOL: nobody to hand the work to"
@@ -241,7 +244,7 @@ L7R_PERMIT_NOW=20700 check "the permit ended"    blocked "$(read_ev "$PAD/x.png"
 L7R_PERMIT_NOW=20700 chain "in the full chain"   blocked "$(read_ev "$PAD/x.md")" "cat $PAD/x.md"
 L7R_PERMIT_NOW=21000 chain "the permit command in the full chain" ok "$(bash_ev 'SCRATCH_READ_OK="an image to view" true')"
 L7R_PERMIT_NOW=21001 chain "its Read in the full chain" ok "$(read_ev "$PAD/x.png")"
-for row in "escaped|scratch-read-ok|an image to view" "escaped|scratch-permit|$PAD/x.png: an image to view" "blocked|scratch|$PAD/handover-12-03.md" "blocked|SCRATCH_READ_OK-no-reason|SCRATCH_READ_OK=x"; do
+for row in "passed|scratch-read-ok|an image to view" "escaped|scratch-permit|$PAD/x.png: an image to view" "blocked|scratch|$PAD/handover-12-03.md" "blocked|SCRATCH_READ_OK-no-reason|SCRATCH_READ_OK=x"; do
   IFS='|' read -r ev rule detail <<<"$row"
   if logged "$ev" "$rule" "$detail"; then echo "  ok      the guard log holds $ev $rule ($detail)"; PASS=$((PASS+1))
   else echo "  FAIL    the guard log holds no $ev $rule ($detail)"; FAIL=$((FAIL+1)); fi

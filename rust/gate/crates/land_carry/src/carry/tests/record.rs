@@ -3,6 +3,8 @@
 
 use serde_json::{json, Value};
 
+use super::super::apply::{apply, Applied};
+use super::super::{resolve_all, Form};
 use super::{carried, commit, git, trees, REVIEW};
 
 const PLAN: &str = "specs/451-x/plan.md";
@@ -188,4 +190,74 @@ fn a_carry_takes_the_clones_side_of_every_entry_that_is_not_the_commits_own() {
         std::fs::read_to_string(root.join(PLAN)).unwrap(),
         format!("# Plan\n\n{filled}")
     );
+}
+
+// 499 T07: an apply stopped on a code conflict leaves the record unmerged, the tree's file showing its merge. The record the rules make
+// once the conflict is resolved, the tree's file then holding what `tree` makes of the text shown.
+fn resumed(tag: &str, tree: &dyn Fn(&str) -> String) -> Value {
+    let (_dir, root, builder) = trees(tag);
+    commit(
+        &root,
+        "the stub",
+        &[(PLAN, &plan(STUB)), ("rust/six.rs", "fn six() {}\n")],
+    );
+    git(&builder, &["merge", "-q", "--ff-only", "main"]);
+    commit(
+        &builder,
+        "T5",
+        &[
+            ("rust/six.rs", "fn mine() {}\n"),
+            (PLAN, &plan(FILLED)),
+            (REVIEW, &record(FILLED, "BLOCKED")),
+        ],
+    );
+    let other = json!({"blocks": {"### T9 (nine)": verdict("t9", "CLEAR", "2026-11-27")}});
+    commit(
+        &root,
+        "another's",
+        &[
+            ("rust/six.rs", "fn theirs() {}\n"),
+            (REVIEW, &other.to_string()),
+        ],
+    );
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    git(&root, &["fetch", "-q", &builder.to_string_lossy(), "HEAD"]);
+    let stopped = apply(&root, &sha, false).unwrap();
+    assert!(matches!(stopped, Applied::Conflict(_)), "{stopped:?}");
+    let shown = std::fs::read_to_string(root.join(REVIEW)).unwrap();
+    std::fs::write(root.join(REVIEW), tree(&shown)).unwrap();
+    git(&root, &["add", "--", "rust/six.rs"]);
+    let done = resolve_all(&root, &[REVIEW.to_owned()], &sha, Form::NoCommit).unwrap();
+    assert_eq!(done, Ok(vec![format!("{REVIEW} (the record's merge)")]));
+    serde_json::from_str(&std::fs::read_to_string(root.join(REVIEW)).unwrap()).unwrap()
+}
+
+#[test]
+fn a_verdict_recorded_while_the_record_stood_unmerged_is_kept() {
+    // round 2's CLEAR on the same text and day as the commit's BLOCKED, with the round's own row
+    let got = resumed("carry-record-tree", &|shown| {
+        let mut v: Value = serde_json::from_str(shown).unwrap();
+        let cleared: Value = serde_json::from_str(&record(FILLED, "CLEAR")).unwrap();
+        v["blocks"][KEY] = cleared["blocks"][KEY].clone();
+        v["block_reviews"] = json!([{"verdict": "CLEAR"}]);
+        v.to_string()
+    });
+    assert_eq!(got["blocks"][KEY]["verdict"], "CLEAR", "{got}");
+    assert_eq!(got["blocks"]["### T9 (nine)"]["verdict"], "CLEAR", "{got}");
+    assert_eq!(got["block_reviews"], json!([{"verdict": "CLEAR"}]));
+}
+
+#[test]
+fn a_tree_s_record_that_says_nothing_leaves_the_three_sides_merge() {
+    for (tag, text) in [
+        ("as-shown", None),
+        ("blank", Some("\n")),
+        ("marked", Some("<<<<<<< ours\n")),
+    ] {
+        let got = resumed(&format!("carry-record-{tag}"), &|shown| {
+            text.unwrap_or(shown).to_owned()
+        });
+        assert_eq!(got["blocks"][KEY]["verdict"], "BLOCKED", "{tag}: {got}");
+        assert_eq!(got["blocks"]["### T9 (nine)"]["verdict"], "CLEAR", "{tag}");
+    }
 }

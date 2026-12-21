@@ -10,6 +10,8 @@
 // THE BATCH'S OWN FIX-UP IS NEVER BUILT ON (468 T176), so its change on those paths is left out instead (499 T59; lane-628's fix-up
 // r671, e94df64aaa, touched 13 crates of 497 T92's split): a fix-up whose change touches them is never picked whole but taken hunk by
 // hunk (`red::hunks::carry_leaving`), those paths left as the candidate has them - absent - and the rest of it compiled and committed.
+// A bisection's prefix takes it the same way (501 T29, `red::bisect::ride`), but by what the PREFIX lacks ([`lacked`]), not by the held
+// changes alone: a change later in the chain made its directories as a held one did, and no prefix before it holds them.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -38,23 +40,36 @@ fn dirs_of(path: &str) -> impl Iterator<Item = &str> {
 pub(super) fn made_by(tree: &Path, held: &[String]) -> Made {
     let mut made = Made::default();
     for h in held {
-        let parent = format!("{h}^1");
-        let before: HashSet<String> = git(tree, &["ls-tree", "-r", "-d", "--name-only", &parent])
+        made.add(tree, &format!("{h}^1"), h);
+    }
+    made
+}
+
+impl Made {
+    // What commit `to` holds that commit `from` lacks, added: its paths and its directories.
+    fn add(&mut self, tree: &Path, from: &str, to: &str) {
+        let before: HashSet<String> = git(tree, &["ls-tree", "-r", "-d", "--name-only", from])
             .1
             .lines()
             .map(str::to_owned)
             .collect();
-        let added = changed(tree, &parent, h, Some("A"));
-        for p in added {
-            made.dirs.extend(
+        for p in changed(tree, from, to, Some("A")) {
+            self.dirs.extend(
                 dirs_of(&p)
                     .filter(|d| !before.contains(*d))
                     .map(str::to_owned),
             );
-            made.paths.insert(p);
+            self.paths.insert(p);
         }
     }
-    made
+}
+
+// The paths of the batch's fix-up `fix` that rest on what `tree`'s HEAD lacks of the tree the fix-up was made on: a path its parent
+// holds and HEAD does not, or one under a directory so (501 T29). None where HEAD holds all its parent does.
+pub(in crate::run) fn lacked(tree: &Path, fix: &str) -> Vec<String> {
+    let mut made = Made::default();
+    made.add(tree, "HEAD", &format!("{fix}^1"));
+    under(tree, fix, &made)
 }
 
 // The paths commit `to` changes against `from`, without renames, those of `filter`'s status alone where it is given.
