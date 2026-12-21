@@ -815,3 +815,71 @@ fn a_hand_in_leaves_the_commit_another_kept_on_its_branch_meanwhile() {
     handed(&w.hand_in());
     assert_eq!(w.tip(branch), half);
 }
+
+// 499 T07 (497 T90, 2026-12-20): the hand-in stops on a code conflict with the plan review record unmerged beside it, and the
+// builder's round 2 is recorded there (`make plan-verdict`) before the next `make builder-done`. Its CLEAR is what the tick reads,
+// and the other side's entry stands: before T07 the resume merged the index's sides alone and the tick refused T01 as unreviewed.
+#[test]
+fn a_review_recorded_while_the_hand_in_s_conflict_stood_is_the_one_its_tick_reads() {
+    let w = World::new("flow-hand-in-late-review");
+    let by = l7r_lane::tiers::By {
+        why: "the flow test asks the plan review",
+        who: "t",
+        utc: "2026-12-20T00:00:00Z",
+    };
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::REVIEW_TIER, "builder", by).unwrap();
+    let path = format!("{SPEC}/plan-review.json");
+    // the record both start from, then another task's review and code on staging meanwhile
+    put(&w.root, &path, "{\"feature\": \"900-flow\"}\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "a record"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    let other = serde_json::json!({"blocks": {}, "tasks": {"T02": {"verdict": "CLEAR", "reviewed": "2026-12-20"}}});
+    put(&w.root, "a.txt", "theirs\n");
+    put(&w.root, &path, &format!("{other}\n"));
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "another's"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    let plan = "# Plan - feature 900, the flow test's feature\n\n## T01 the flow's first task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n";
+    put(&w.tree, &format!("{SPEC}/plan.md"), plan);
+    put(&w.tree, "a.txt", "mine\n");
+    let section = l7r_base::plan_text::task_sections(plan)["T01"].clone();
+    let reviewed = |verdict: &str| {
+        let mut blocks = serde_json::Map::new();
+        for (key, text, _) in l7r_base::plan_text::blocks(plan) {
+            let sha = l7r_base::sha256::hex(text.as_bytes());
+            let entry =
+                serde_json::json!({"verdict": verdict, "sha256": sha, "reviewed": "2026-12-20"});
+            blocks.insert(key, entry);
+        }
+        let sha = l7r_base::sha256::hex(section.as_bytes());
+        let task = serde_json::json!({"verdict": verdict, "section_sha256": sha, "reviewed": "2026-12-20"});
+        (blocks, task)
+    };
+    let (blocks, task) = reviewed("BLOCKED");
+    let first = serde_json::json!({"blocks": blocks, "tasks": {"T01": task}});
+    put(&w.tree, &path, &format!("{first}\n"));
+    let said = w.hand_in();
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    let status = git(&w.tree, &["status", "--porcelain"]);
+    assert!(status.contains(&format!("UU {path}")), "{status}");
+    // round 2, into the record as it stands in the tree
+    let text = std::fs::read_to_string(w.tree.join(&path)).unwrap();
+    let mut now: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let (blocks, task) = reviewed("CLEAR");
+    now["blocks"] = blocks.into();
+    now["tasks"]["T01"] = task;
+    put(&w.tree, &path, &format!("{now}\n"));
+    put(&w.tree, "a.txt", "theirs\nmine\n");
+    git(&w.tree, &["add", "--", "a.txt"]);
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    assert!(w.ticked_at(&tip, "T01"), "{}", w.tasks_at(&tip));
+    let record = git(&w.root, &["show", &format!("{tip}:{path}")]);
+    assert!(
+        record.contains("\"T02\"") && !record.contains("BLOCKED"),
+        "{record}"
+    );
+}

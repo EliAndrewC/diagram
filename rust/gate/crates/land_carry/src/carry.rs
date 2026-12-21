@@ -27,8 +27,9 @@
 //   lacks; one heading over different words on the two sides stops (451 T300).
 // - `specs/*/plan-review.json`, merged three-way by the record's own merge (`plan merge-record`, 451 T256), always in process: the
 //   pick runs with the record's git driver failing, so the merge is given the merged plan.md and keeps the verdict on the text
-//   there (451 T495); and the plan.md of the carried commit and of its parent with the tasks the commit is kept for ([`own_sides`]),
-//   so an entry that is not the commit's own - its tree's review of another task's stub - takes the clone's side whole (461 T147).
+//   there (451 T495); and the plan.md of the carried commit and of its parent with the tasks the commit is kept for ([`reviewed`]),
+//   so an entry that is not the commit's own - its tree's review of another task's stub - takes the clone's side whole (461 T147);
+//   and a verdict recorded in the tree while the file stood unmerged stands over both sides' (499 T07).
 //
 // And outside a feature's spec files (451 T300, part 2 - the four carries of 2026-11-26 that still stopped after the rules above):
 //
@@ -97,6 +98,7 @@ pub mod pull_stubs;
 pub mod pull_tasks;
 mod records;
 mod resolve;
+mod reviewed;
 pub mod rolled;
 pub mod sections;
 mod settled;
@@ -363,52 +365,6 @@ fn merged_plan(
     Some(plan_parts::full_with(&read))
 }
 
-// What tells the carried commit's OWN record entries from the rest (461 T147, `plan/merge.rs`): the plan.md beside the record at
-// `path` as the commit's parent holds it and as the commit does (empty where one holds none), and the tasks of its feature the
-// commit is kept for - each `refs/l7r/done/<n>-<task>` or `refs/l7r/hand-in/<n>-<task>` at the commit, `<n>` the feature's number
-// (no ref - a commit carried from a tree by hand - names none, and its own are what its plan changed).
-fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<String>), String> {
-    let dir = path.strip_suffix(RECORD).unwrap_or_default();
-    // the whole plan at `rev`, its rolled-over parts too (477 T329); "" where it holds no plan.md
-    let at = |rev: String| -> Result<String, String> {
-        let show = |rel: &str| git(root, &["show", &format!("{rev}:{dir}{rel}")]);
-        if show(plan_parts::PLAN)?.0 != 0 {
-            return Ok(String::new());
-        }
-        let read = |rel: &str| show(rel).ok().filter(|(rc, _)| *rc == 0).map(|(_, t)| t);
-        Ok(plan_parts::full_with(&read))
-    };
-    // the feature's name read from its path, either layout (498 T03)
-    let number = l7r_gate_core::spec_dir::feature_of(dir)
-        .map_or(dir, |(f, _)| f)
-        .split('-')
-        .next()
-        .unwrap_or_default();
-    let standing = git(
-        root,
-        &[
-            "for-each-ref",
-            "--points-at",
-            sha,
-            "--format=%(refname:lstrip=3)",
-            super::REFS,
-        ],
-    )?
-    .1;
-    // the done refs and task branches at it by the names they stand for (463 T153), then the hand-ins standing
-    let names: Vec<String> = kept_at(root, sha)?
-        .into_iter()
-        .map(|r| r.name)
-        .chain(lines(&standing))
-        .collect();
-    let tasks = names
-        .iter()
-        .filter_map(|name| name.strip_prefix(number)?.strip_prefix('-'))
-        .map(str::to_owned)
-        .collect();
-    Ok((at(format!("{sha}^"))?, at(sha.to_owned())?, tasks))
-}
-
 // The hand-in refs at the full sha `sha` in `root` - done refs and task branches, each name a ref stands for
 // ([`task_refs::read`], 463 T153): the carry's, its owner's ([`overlap::owner`]) and a parked fix-up's ([`super::folded::park`]).
 pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<l7r_lane::task_refs::TaskRef>, String> {
@@ -555,24 +511,7 @@ fn ruled(
     if !spec(RECORD) {
         return added::held_only(&merge_file(root, &files)?);
     }
-    let sides = own_sides(root, path, sha)?;
-    let carried = plan.map(|plan| l7r_gate_plan::plan::Carried {
-        plan,
-        base: &sides.0,
-        theirs: &sides.1,
-        tasks: &sides.2,
-    });
-    let said = l7r_gate_plan::plan::merge_carried(
-        Path::new(&files[0]),
-        Path::new(&files[1]),
-        Path::new(&files[2]),
-        plan,
-        carried.as_ref(),
-    );
-    if said.code != 0 {
-        return Err("a side is not JSON".to_owned());
-    }
-    let text = std::fs::read_to_string(&files[1]).map_err(super::io)?;
+    let text = reviewed::merged(root, (path, sha), plan, &files, &sides[1])?;
     Ok((text, "the record's merge"))
 }
 

@@ -696,6 +696,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T07 (a plan review recorded while its file was unmerged was lost at the next hand-in)": {
+   "sha256": "59359bc8adb2cd970253337e9e291ea09e674a19a5f560eac5f960aff3ec822e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "392972f39cb25b02c2355b392ff47964413de415c7a597c1e5282a6497dfb26d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4916,6 +4928,58 @@
      "why": "The GM's request says nothing of test order, and FR-001 works a task as its line AND plan section say. The incident's shape is still tested in the ranking, the runner and the flow, so no requested behavior is dropped. The cited common.md rule is outside the bundle and was not checked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T07 (a plan review recorded while its file was unmerged was lost at the next hand-in)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 merge the tree's file",
+     "summary": "The merge rule reads the tree's plan-review.json too and merges it over the three index sides' result",
+     "class": "within",
+     "why": "It is the first of the two fixes the task line offers: the rule keeps the tree's newer entry."
+    },
+    {
+     "id": "D2 which entry wins",
+     "summary": "The record's existing rule decides: the entry whose digest the merged plan holds, then the later day, then the tree's on the same day",
+     "class": "within",
+     "why": "On the reported case the tree's round 2 entry wins over round 1's. The tree's entry loses only when it judged text the merged plan does not hold, or is older, so it is not the newer valid entry the line asks to keep."
+    },
+    {
+     "id": "D3 blank or non-JSON tree file",
+     "summary": "A tree's file that is blank or no JSON adds nothing and the three sides' merge stands",
+     "class": "within",
+     "why": "Such a file holds no recorded verdict to keep; behavior there is as before."
+    },
+    {
+     "id": "D4 no refusal in plan-verdict",
+     "summary": "plan-verdict is not made to refuse an unmerged file",
+     "class": "within",
+     "why": "The task line offers the two fixes as alternatives (or); one is enough."
+    },
+    {
+     "id": "D5 code moved to reviewed.rs",
+     "summary": "The record's part of carry.rs moves to a new file because carry.rs stood near the line bar",
+     "class": "within",
+     "why": "Placement of the same code; no behavior is dropped or added."
+    },
+    {
+     "id": "D6 where it applies",
+     "summary": "Every carry that resolves the file by the carry's rules; the taking of main, which has its own merge, is unchanged",
+     "class": "within",
+     "why": "The task line's loss is the hand-in's (make builder-done), which is covered. The plan states main's taking leaves no stop in which a review could be recorded, so the reported loss does not arise there."
+    },
+    {
+     "id": "D7 tests",
+     "summary": "Unit tests of the merge and a flow test of the stopped hand-in, the CLEAR written, and the second hand-in ticking",
+     "class": "within",
+     "why": "They enforce exactly the behavior the task asks for."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5256,6 +5320,56 @@
      "summary": "Green: an_attached_terminal_holds_the_restart red on the old code, green with the hold; done as the respawn tests 6 of 6 and make builder-checks on lane_dispatch",
      "class": "within",
      "why": "The task line's 'a test of the refusal, red first'; a test that fails only when the requested hold is absent is enforcement of the request."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T07": {
+   "section_sha256": "7b8ad22c2e680d424c71fc2714f6736e702f59e846f9bae58d79f8521cd9b1d5",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 merge the tree's file",
+     "summary": "The merge rule reads the tree's plan-review.json too and merges it over the three index sides' result",
+     "class": "within",
+     "why": "It is the first of the two fixes the task line offers: the rule keeps the tree's newer entry."
+    },
+    {
+     "id": "D2 which entry wins",
+     "summary": "The record's existing rule decides: the entry whose digest the merged plan holds, then the later day, then the tree's on the same day",
+     "class": "within",
+     "why": "On the reported case the tree's round 2 entry wins over round 1's. The tree's entry loses only when it judged text the merged plan does not hold, or is older, so it is not the newer valid entry the line asks to keep."
+    },
+    {
+     "id": "D3 blank or non-JSON tree file",
+     "summary": "A tree's file that is blank or no JSON adds nothing and the three sides' merge stands",
+     "class": "within",
+     "why": "Such a file holds no recorded verdict to keep; behavior there is as before."
+    },
+    {
+     "id": "D4 no refusal in plan-verdict",
+     "summary": "plan-verdict is not made to refuse an unmerged file",
+     "class": "within",
+     "why": "The task line offers the two fixes as alternatives (or); one is enough."
+    },
+    {
+     "id": "D5 code moved to reviewed.rs",
+     "summary": "The record's part of carry.rs moves to a new file because carry.rs stood near the line bar",
+     "class": "within",
+     "why": "Placement of the same code; no behavior is dropped or added."
+    },
+    {
+     "id": "D6 where it applies",
+     "summary": "Every carry that resolves the file by the carry's rules; the taking of main, which has its own merge, is unchanged",
+     "class": "within",
+     "why": "The task line's loss is the hand-in's (make builder-done), which is covered. The plan states main's taking leaves no stop in which a review could be recorded, so the reported loss does not arise there."
+    },
+    {
+     "id": "D7 tests",
+     "summary": "Unit tests of the merge and a flow test of the stopped hand-in, the CLEAR written, and the second hand-in ticking",
+     "class": "within",
+     "why": "They enforce exactly the behavior the task asks for."
     }
    ],
    "verdict": "CLEAR"
