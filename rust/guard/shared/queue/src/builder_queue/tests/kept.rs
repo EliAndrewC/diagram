@@ -238,3 +238,32 @@ fn a_change_to_any_input_moves_the_print() {
     put(&clone.join("Makefile"), "all: y\n");
     assert!(policy::kept::Print::take(&clone, &common, now()).racy(now()));
 }
+
+// GUARD_EDIT_OK: feature 499 T73 - a ranking holding a task off till a time is kept only till then
+// 499 T73: a ranking that read a hold lapsing by the clock (a task held off as too early, `policy::early`) is kept till that time
+// and ranked afresh past it, though no file it reads has changed.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_ranking_holding_a_task_off_till_a_time_is_kept_only_till_then() {
+    let (_dir, clone) = world(
+        "kept-lapses",
+        "T3 fix jobs=1 crates=rust/guard files=a\n",
+        POOL,
+    );
+    age(&clone);
+    let file = clone.join(".git").join(policy::kept::FILE);
+    let soon = now() + 3;
+    let made = policy::kept::made();
+    let rank = || {
+        policy::kept::lapses_at(soon + 60);
+        policy::kept::lapses_at(soon);
+        policy::Ranking::default()
+    };
+    let _ = policy::kept::ranked_by(&clone, rank);
+    assert!(file.is_file());
+    let _ = policy::kept::ranked_by(&clone, rank);
+    assert_eq!(policy::kept::made(), made + 1);
+    std::thread::sleep(std::time::Duration::from_secs(4));
+    let _ = policy::kept::ranked_by(&clone, rank);
+    assert_eq!(policy::kept::made(), made + 2);
+}

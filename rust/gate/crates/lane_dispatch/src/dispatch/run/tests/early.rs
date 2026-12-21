@@ -1,0 +1,45 @@
+// 499 T73: a run-list builder that stopped before building, too early, leaves its task held off - one `run-early` move at its end
+// beside the end's own, so the ranking passes the task over till its time (`l7r_queue`'s `policy::early`). WHY: on 2026-12-21
+// the runner briefed 499 T63 three times in 7 minutes, each builder finding it too early.
+
+use serde_json::json;
+
+use super::repo;
+use crate::dispatch::builder::FIELD;
+use crate::dispatch::run::{ended, DISPATCHED, ENDED};
+use crate::{log, moves};
+use l7r_queue::builder_queue::policy::early::{standing, EARLY};
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_builder_that_stopped_too_early_leaves_its_task_held_off() {
+    let (t, common) = repo("t73-ended");
+    let proc = t.path().join("proc");
+    let reports = common.join("l7r-reports");
+    std::fs::create_dir_all(&reports).unwrap();
+    let report = reports.join("499-T63.md");
+    std::fs::write(&report, "STATE: 499 T63; stopped before building: too early, not before 2999-01-01T00:00Z; tree released\nFOR THE SESSION: brief it again no earlier than that\n").unwrap();
+    let mv = json!({"move": DISPATCHED, "task": "499 T63", "run": "u", "pid": 4242, "agent_log": "/a/63.log", FIELD: "/pool/b3", "marker": "run-499-T63", "report": report.to_string_lossy()});
+    log::append(&common, "2026-12-21T02:00:00Z", moves::MOVE, &mv).unwrap();
+    let made = ended(
+        &common,
+        &crate::dispatch::tests::no_env,
+        "2026-12-21T02:12:00Z",
+        &proc,
+    );
+    assert_eq!(made.len(), 2, "{made:?}");
+    let named = |m: &str| {
+        log::read(&common)
+            .to_vec()
+            .into_iter()
+            .filter(|l| l["move"] == m)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(named(ENDED).len(), 1);
+    let early = named(EARLY);
+    assert_eq!(early.len(), 1);
+    assert_eq!(early[0]["until"], json!("2999-01-01T00:00:00Z"));
+    let held = standing(&common, t.path(), l7r_base::iso::now());
+    assert_eq!(held.len(), 1);
+    assert_eq!(held[0].why, "its run-list builder stopped before building (too early, not before 2999-01-01T00:00Z): held off not before 2999-01-01T00:00:00Z");
+}

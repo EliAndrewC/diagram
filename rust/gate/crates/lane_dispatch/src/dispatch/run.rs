@@ -489,9 +489,10 @@ pub fn ended(
                 .filter(|l| l["event"] == moves::MOVE && l["move"] == ENDED && l["empty"] == r)
                 .count()
         });
+        let early = early::held(common, now, name, text.as_deref()); // 499 T73: held off, not briefed again at once
         let again = match owed {
-            Some(_) => resume::again(common, env, now, (&lines, d), text.as_deref()),
-            None => resume::Again::No,
+            Some(_) if !early => resume::again(common, env, now, (&lines, d), text.as_deref()),
+            _ => resume::Again::No,
         };
         let (rebriefed, note) = again.said();
         if let resume::Again::Started(_, kept) = &again {
@@ -975,6 +976,8 @@ fn beside(poll_s: f64, stop: &std::sync::atomic::AtomicBool, sweep: &dyn Fn(&str
 
 // 489 T73: the list running dry, said once
 pub mod dry;
+// 499 T73: a builder that stopped before building, its task held off
+pub mod early;
 // 477 T613: a launch that started no builder - its step, its one retry, its tree released
 pub mod launch;
 // 489 T60: one repair dispatched by one path, its turn

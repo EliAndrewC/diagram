@@ -10,7 +10,8 @@
 // its `rust/` and each `Cargo.toml` (the crate walk, `held::Crates`); `docs/settings/`, the reviewer notes and the `Makefile`; the
 // pool's, the lane's, the holds', the passes' and the starts' files in the git common directory; every ref with its value and the
 // tree it is checked out in (each `git` read of the ranking is at a ref or a commit); whether the lane's two runners hold their
-// locks, and the lane's supervisor its own (486 T23); the passes lapsed now ([`crate::sched_pass::lapsed`], the ranking's one reading of the clock); the binary itself. A
+// locks, and the lane's supervisor its own (486 T23); the passes lapsed now ([`crate::sched_pass::lapsed`], the ranking's one reading of the clock); the binary itself; and
+// the earliest time a hold the ranking read lapses by the clock ([`lapses_at`], 499 T73), past which the print is stale. A
 // file is printed by its size, its change and modify times and its inode; a directory's times move when an entry is made, removed
 // or renamed in it, so a check stats the paths the print holds and walks nothing.
 //
@@ -61,6 +62,9 @@ thread_local! {
     // Whether the ranking under way read what no print holds ([`unkept`]).
     // PROCESS: NONE
     static UNKEPT: Cell<bool> = const { Cell::new(false) };
+    // The earliest time a hold the ranking under way read lapses by the clock ([`lapses_at`]).
+    // PROCESS: NONE
+    static LAPSES: Cell<Option<u64>> = const { Cell::new(None) };
     // How many rankings [`ranked`] made on this thread, not served kept.
     // PROCESS: NONE
     static MADE: Cell<usize> = const { Cell::new(0) };
@@ -69,6 +73,13 @@ thread_local! {
 // Said by a reader of what no print holds (a feature's event log, read for a landing's day): the ranking under way is not kept.
 pub fn unkept() {
     UNKEPT.set(true);
+}
+
+// GUARD_EDIT_OK: feature 499 T73 - a hold that lapses by the clock ends the kept ranking then
+// Said by a reader of a hold that lapses at `t` (epoch seconds) by the clock alone (499 T73, `super::early`): the ranking under way
+// is kept no later than the earliest such time.
+pub fn lapses_at(t: u64) {
+    LAPSES.set(Some(LAPSES.get().map_or(t, |l| l.min(t))));
 }
 
 // How many rankings [`ranked`] made afresh on this thread.
@@ -180,6 +191,10 @@ pub struct Print {
     refs: Option<String>,
     locks: [bool; 3],
     lapsed: Vec<String>,
+    // GUARD_EDIT_OK: feature 499 T73 - a ranking holding a task off till a time kept only till then
+    // When a hold the ranking read lapses by the clock alone ([`lapses_at`], 499 T73: a task held off as too early), epoch seconds.
+    #[serde(default)]
+    lapses: Option<u64>,
     paths: Vec<(PathBuf, Option<Stat>)>,
 }
 
@@ -201,6 +216,7 @@ impl Print {
             refs: refs(common),
             locks: locks(common),
             lapsed: lapsed(common, now),
+            lapses: None,
             paths: paths
                 .into_iter()
                 .map(|p| {
@@ -218,6 +234,7 @@ impl Print {
             && self.exe == exe()
             && self.paths.iter().all(|(p, s)| stat(p) == *s)
             && self.lapsed == lapsed(common, now)
+            && self.lapses.is_none_or(|t| now < t)
             && self.locks == locks(common)
             && self.refs.is_some()
             && self.refs == refs(common)
@@ -283,9 +300,11 @@ pub fn ranked_by(clone: &Path, rank: impl FnOnce() -> Ranking) -> Ranking {
     if let Some(r) = read(&file, clone, &common, now) {
         return r;
     }
-    let print = Print::take(clone, &common, now);
+    let mut print = Print::take(clone, &common, now);
     UNKEPT.set(false);
+    LAPSES.set(None);
     let r = rank();
+    print.lapses = LAPSES.take();
     MADE.set(MADE.get() + 1);
     if !UNKEPT.replace(false) && !print.racy(now) {
         write(&file, &print, &r);

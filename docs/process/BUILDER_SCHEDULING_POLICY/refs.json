@@ -189,6 +189,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/early.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/first.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
@@ -946,6 +947,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/early.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/first.rs",

@@ -336,6 +336,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T73 (the runner briefed 499 T63 three times in 7 minutes on 2026-12-21, observed 2026-12-21, method: 499 T63's report and task line, each builder stopping before building as too early)": {
+   "sha256": "44abe95a05d46963936e77264904e8254a3a3d63638badabf73e22c4274459f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Approach (checklist part A)": {
+   "sha256": "879cd1041e47abe442dcd2fea4d5aaf402ca64e731dee46820d72c4769428aa9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2492,6 +2504,172 @@
      "summary": "Independent of the open tasks, one landing, green exit on the flow case plus crate tests, red exit through make arbiter-ask",
      "class": "within",
      "why": "Scheduling and exit criteria inside the task; the green exit is the very behavior asked for (a builder started with the batch parked)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T73 (the runner briefed 499 T63 three times in 7 minutes on 2026-12-21, observed 2026-12-21, method: 499 T63's report and task line, each builder stopping before building as too early)",
+    "### T73 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 hold in the ranking",
+     "summary": "The hold lives in l7r_queue's ranking (policy::early in gather_passed), not the runner's held_back back-off, so builder-next, the run list's passed-over line and the runner's offer walk all see it.",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. The task line asks that the task be held off the run list and shown by make builder-next as passed over and why; putting the hold where both readers see it is how that is carried."
+    },
+    {
+     "id": "D2 forms read from STATE only",
+     "summary": "The not-before time and the named task are read from the report's STATE line (stopped before building), not from FOR THE SESSION's free text; builder-report-format.md states the two forms; no new field.",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. The task line says the report's 'stopped before building' with its reason holds the task; reading that reason from the line that states it, and documenting its forms, is how to do it. Choosing where to read from is design."
+    },
+    {
+     "id": "D3 zone-less time falls to EARLY_S",
+     "summary": "A not-before time with no zone is not taken as a condition; the task is held for the EARLY_S bound instead.",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. The task is still held off the run list. The format now names the zoned form, and a time with no zone cannot be placed without guessing the host zone (the plan's stated reason). A malformed input getting a bounded hold does not narrow what the line asks."
+    },
+    {
+     "id": "D4 named repair falls to EARLY_S",
+     "summary": "A reason naming a repair ('until r673 lands') is not taken as a condition; the task is held for EARLY_S (4 h) after the move, then offered again whether or not the repair has landed.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. The task line names three cases, and one of them is '499 T62 waits on repair r673'. It asks that each be held 'until that reason can have changed (a not-before time or the named task landing)'. T62's reason can change only when r673 lands. Under the plan, T62 is offered again every 4 h while r673 is unlanded, and each offer is a builder start that stops at once: the wrong outcome the task exists to end, left in place for one of its three cases. If r673 lands sooner, T62 instead waits up to 4 h for nothing. The plan gives no reason why a repair's landing cannot be read; no impossibility is shown, and nothing in the request implies the carve-out. Reading 'named task' as excluding the repair the line itself cites completes the line's thought against its own example. To fix: read 'until r<n> lands' as a condition that holds the task until that repair lands (its own tests covering T62's form), or record a reason it cannot be read and have that ruled."
+    },
+    {
+     "id": "D5 any reason but already built",
+     "summary": "Any 'stopped before building' end except 'already built' logs a run-early move, which reaches beyond 'too early'.",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. The task line's operative clause is 'a report's stopped before building with its reason should hold the task'. Holding every such stop until its reason can change carries that clause. 'Already built' is not a wait for anything, so leaving it out takes nothing the line asks for."
+    },
+    {
+     "id": "D6 lands read as ticked",
+     "summary": "'Until <feature> T<n> lands' lapses when that task is ticked (policy::run::mark).",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. This carries the line's 'the named task landing'. Which marker stands for landing is a design choice."
+    },
+    {
+     "id": "D7 last move stands",
+     "summary": "Only the task's last run-early move decides the hold.",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. The latest report states the current reason, so this follows 'until that reason can have changed'."
+    },
+    {
+     "id": "D8 EARLY_S 4 h for a reason naming neither",
+     "summary": "A reason naming no time or task holds the task for EARLY_S (4 h, a GUESS knob) after the move.",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. The line names two conditions. A stop that names neither has no condition to wait on, and a bounded hold keeps it off the run list rather than re-offering it at once. The knob's value is design, not fidelity."
+    },
+    {
+     "id": "D9 no resume in the held tree",
+     "summary": "Such an end is not briefed again in its held tree (resume::again skipped).",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. Without this, the held task would be re-briefed at once through the resume path, which is the re-offer the line asks to stop."
+    },
+    {
+     "id": "D10 a repair of the held task still offered",
+     "summary": "Per 477 T493 (a lane repair is never held), a repair of a held task is still offered.",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. The line asks for the stopped task to be held, not repairs of it, and this keeps an existing rule. 477 T493's text is not in the bundle, and this ruling rests on the plan's statement of it."
+    },
+    {
+     "id": "D11 kept ranking stale at lapses_at",
+     "summary": "The kept ranking is treated as stale past the earliest clock lapse, so a hold lifted by the clock ranks afresh; moves are read from the ranking's single lane-log read (run-early added to LANE_READ).",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. This makes the task offered again once its time has passed, as the line asks. The reading mechanics are design."
+    },
+    {
+     "id": "D12 tests",
+     "summary": "Tests in policy/early/tests.rs, policy/tests/early.rs, tests/kept.rs, dispatch/run/early/tests.rs and dispatch/run/tests/early.rs.",
+     "class": "within",
+     "why": "Yardstick: request.md holds no GM words for T73, so what was asked is FR-001 (each task worked as its own line says) and T73's task line. The line asks for 'with a test'. These enforce the requested hold and its reason."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T73 (the runner briefed 499 T63 three times in 7 minutes on 2026-12-21, observed 2026-12-21, method: 499 T63's report and task line, each builder stopping before building as too early)",
+    "### T73 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 hold in the ranking",
+     "summary": "The hold lives in l7r_queue's ranking (policy::early in gather_passed), not the runner's held_back back-off, so make builder-next, the run list's passed-over line and the runner's free_verdict walk all see it.",
+     "class": "within",
+     "why": "The task line asks that the task be held off the run list AND shown by make builder-next as passed over and why; one hold in the ranking both readers use is what does that."
+    },
+    {
+     "id": "D2 forms read from STATE alone",
+     "summary": "The reason, not-before time and named task/repair are read only from the report's STATE line (builder-report-format.md's STATE line updated to name the forms, no new field), not from FOR THE SESSION free text.",
+     "class": "within",
+     "why": "The task line asks for the report's 'stopped before building' with its reason to drive the hold; STATE is the report line that says it, and a free-text time ('no earlier than about ...') that no reader parses still falls to the EARLY_S hold, so the task is held either way."
+    },
+    {
+     "id": "D3 zoneless time falls to EARLY_S",
+     "summary": "A not-before time without a zone is not taken as a condition; the task is held for EARLY_S (4 h) since the move instead.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Placing a zoneless time requires guessing the host's zone, which can lift the hold early or hold it wrongly; the task is still held off (the purpose - no re-brief minutes later, as 499 T63's 2-7 minute churn - holds), and the STATE format now asks for the zone so the literal form is honored when a builder writes it. Not a rule gutted, a time that cannot be read."
+    },
+    {
+     "id": "D4 named repair held while open",
+     "summary": "A STATE naming a lane repair ('until r673 lands', 499 T62's case) holds the task while repairs::open says that repair is open, lifting once it is answered, moot or handed in; tested by a_task_waiting_on_a_repair_is_held_off_while_the_repair_is_open.",
+     "class": "within",
+     "why": "This answers round 1's NOT LEGITIMATE D4: the task line's 'until ... the named task landing' covers 499 T62's named repair, and the hold now lasts until that repair is no longer open rather than a flat EARLY_S. Answered/moot/handed-in is the repair's own end of being open - its reason having changed."
+    },
+    {
+     "id": "D5 any stop reason but 'already built'",
+     "summary": "A run-early move is logged for 'stopped before building' with any reason except 'already built'.",
+     "class": "within",
+     "why": "The task line states the rule over 'a report's stopped before building with its reason ... until that reason can have changed'; 'already built' is not a wait whose reason can change and is left to the existing tick path."
+    },
+    {
+     "id": "D6 held tree not re-briefed",
+     "summary": "Such an end skips resume::again, so a held tree (499 T65's case) is not re-briefed at once.",
+     "class": "within",
+     "why": "Re-briefing the held tree would be the very re-offer the task asks to stop."
+    },
+    {
+     "id": "D7 last move stands; ticked task lifts",
+     "summary": "The task's last run-early move governs; a named task lifts the hold when ticked (policy::run::mark); a time lifts when passed.",
+     "class": "within",
+     "why": "Exactly the task line's 'a not-before time or the named task landing'."
+    },
+    {
+     "id": "D8 EARLY_S 4 h when naming neither",
+     "summary": "A stop whose reason names neither a time nor a task/repair is held EARLY_S (4 h, a GUESS knob) since the move.",
+     "class": "within",
+     "why": "With no stated condition the plan needs some bound for 'until that reason can have changed'; the knob is sized between the observed 2-7 minute re-brief and a day's wait and is labeled a guess."
+    },
+    {
+     "id": "D9 kept ranking stale at lapses_at",
+     "summary": "The kept ranking (kept.rs) is told the earliest clock lapse of a hold and ranks afresh past it.",
+     "class": "within",
+     "why": "Mechanism so a hold lifted by the clock actually lets the task be offered again - serves the request."
+    },
+    {
+     "id": "D10 run-early read in the one lane-log read",
+     "summary": "run-early added to LANE_READ, read through Reads::lane so the pool-idle Stop parses the log once.",
+     "class": "within",
+     "why": "Implementation detail; changes nothing asked."
+    },
+    {
+     "id": "D11 lane repair never held",
+     "summary": "Per 477 T493 a lane repair is never held; a repair of a held task is still offered (tested).",
+     "class": "within",
+     "why": "Keeps an existing rule the task did not ask to change; the hold reaches the tasks the task line names."
+    },
+    {
+     "id": "D12 tests",
+     "summary": "Tests in policy/early/tests.rs, policy/tests/early.rs, tests/kept.rs, dispatch/run/early/tests.rs, dispatch/run/tests/early.rs.",
+     "class": "within",
+     "why": "The task line asks 'with a test'; each tests the requested hold or its lifting."
     }
    ]
   }

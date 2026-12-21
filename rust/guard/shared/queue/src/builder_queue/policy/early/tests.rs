@@ -1,0 +1,60 @@
+// What an `run-early` move holds off, and till when (499 T73).
+
+use serde_json::json;
+
+use super::*;
+
+const AT: &str = "2026-12-21T02:12:00Z";
+
+fn at(utc: &str) -> f64 {
+    l7r_base::iso::parse(utc).unwrap()
+}
+
+// A named time holds the task till it passes, said with the report's reason.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_named_time_holds_the_task_till_it_passes() {
+    let m = json!({"utc": AT, "task": "499 T63", "why": "too early", "until": "2026-12-22T01:00Z"});
+    let never = |_: &str| false;
+    let (e, lapses) = held(&m, at("2026-12-21T03:00:00Z"), &never).unwrap();
+    assert_eq!(lapses, Some(at("2026-12-22T01:00:00Z")));
+    assert_eq!(
+        (e.name.as_str(), e.why.as_str()),
+        (
+            "499 T63",
+            "its run-list builder stopped before building (too early): held off not before 2026-12-22T01:00Z"
+        )
+    );
+    assert!(held(&m, at("2026-12-22T01:00:01Z"), &never).is_none());
+}
+
+// A named task holds it till that task is ticked; with a time too, till both have come.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_named_task_holds_it_till_that_task_lands() {
+    let m = json!({"utc": AT, "task": "499 T62", "why": "waits", "after": "499 T56"});
+    let now = at("2026-12-21T03:00:00Z");
+    assert_eq!(held(&m, now, &|_| false).map(|(_, t)| t), Some(None));
+    assert!(held(&m, now, &|t| t == "499 T56").is_none());
+    let both = json!({"utc": AT, "task": "499 T65", "why": "a day", "until": "2026-12-22T01:08Z", "after": "499 T56"});
+    let (e, _) = held(&both, now, &|_| true).unwrap();
+    assert!(e
+        .why
+        .ends_with("not before 2026-12-22T01:08Z and until 499 T56 lands"));
+    assert!(held(&both, at("2026-12-23T00:00:00Z"), &|_| true).is_none());
+}
+
+// Naming neither, it is held for the GUESS bound from the move; a move with no task or no time holds nothing.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn naming_neither_it_is_held_for_the_bound() {
+    let m = json!({"utc": AT, "task": "499 T63"});
+    let (e, lapses) = held(&m, at(AT) + EARLY_S - 1.0, &|_| false).unwrap();
+    assert_eq!(lapses, Some(at(AT) + EARLY_S));
+    assert!(e.why.contains(
+        "(no reason given): held off not before 2026-12-21T06:12:00Z (no time or task named"
+    ));
+    assert!(held(&m, at(AT) + EARLY_S, &|_| false).is_none());
+    assert!(held(&json!({"utc": AT}), at(AT), &|_| false).is_none());
+    assert!(held(&json!({"task": "499 T63"}), at(AT), &|_| false).is_none());
+}
