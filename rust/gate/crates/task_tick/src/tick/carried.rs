@@ -5,6 +5,7 @@
 // T68's hand-in on 2026-12-20 was refused for ALSO=T05, and the session withdrew T05 by hand.
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use super::refusal::{Ask, Env};
@@ -36,7 +37,10 @@ pub(super) fn after(
         out.stdout.push_str(&got.stdout);
         out.stderr.push_str(&got.stderr);
         if got.code != 0 {
-            out.stderr.push_str(&format!("tick: {host} stands ticked; {task}, built by its hand-in, was refused - answer it, then make tick T={task}\n"));
+            let _ = writeln!(
+                out.stderr,
+                "tick: {host} stands ticked; {task}, built by its hand-in, was refused - answer it, then make tick T={task}"
+            );
             out.code = got.code;
             return out;
         }
