@@ -67,7 +67,7 @@ fn the_tree_s_own_l7r_gate_is_built_after_the_test_builds_by_its_launcher_in_pre
     let named: Vec<String> = phases(&root)
         .iter()
         .filter(|l| l["step"] == STEP)
-        .map(|l| l.to_string())
+        .map(ToString::to_string)
         .collect();
     assert_eq!(named.len(), 3, "{named:?}");
     assert!(named[2].contains("rust/gate"), "{named:?}");
@@ -121,6 +121,54 @@ fn a_launcher_past_the_hung_bound_is_killed_as_a_test_build_is() {
     assert!(
         done.stdout
             .contains("prewarm: a build hung - 0 crate(s) not built\n"),
+        "{}",
+        done.stdout
+    );
+}
+
+#[test]
+fn a_launcher_still_building_when_the_ceiling_passes_says_its_time_past_it() {
+    // the launcher waits for `go`, laid once the ceiling has passed with it in its build
+    let (root, from, world) = tree("until [ -e go ]; do sleep 0.02; done");
+    let ceiling = 300;
+    let done = std::thread::scope(|s| {
+        let going = s.spawn(|| run(&world, &since(&from), &knobs(ceiling)));
+        let began = std::time::Instant::now();
+        while asked(&world).len() < 3 {
+            assert!(began.elapsed().as_secs() < 60, "{:?}", asked(&world));
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        std::thread::sleep(Duration::from_millis(ceiling + 100));
+        std::fs::write(root.join("go"), "").unwrap();
+        going.join().unwrap()
+    });
+    let past = " s of it finishing after a run started, no slot was spare or the ceiling passed)\n";
+    assert!(
+        done.stdout
+            .contains("prewarm: rust/gate - its l7r-gate build (the tool profile) is fresh (")
+            && done.stdout.contains(past),
+        "{}",
+        done.stdout
+    );
+}
+
+#[test]
+fn a_launcher_that_cannot_be_started_is_said_as_exit_127() {
+    // the last test build (`b`'s) shuts the tree's root to its owner, so the launcher's call cannot enter it
+    let (root, from) = moved_tree("a");
+    let shut = format!(
+        "case \"$*\" in *b/Cargo.toml*) chmod 000 '{}';; esac\nexit 0",
+        root.display()
+    );
+    let mut world = world_with(&root, &shut);
+    world.root = l7r_base::env::Rooted::with(&*root, &[("L7R_PREWARM_LINT", "0")]);
+    launcher(&root, &world, "exit 0");
+    let done = run(&world, &since(&from), &knobs(60_000));
+    std::fs::set_permissions(&*root, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    assert!(
+        done.stdout.contains(
+            "prewarm: rust/gate - scripts/gates/l7r-gate.sh's build of l7r-gate exited 127; left to the builder's own make"
+        ),
         "{}",
         done.stdout
     );

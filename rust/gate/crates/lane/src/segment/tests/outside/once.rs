@@ -135,8 +135,12 @@ fn a_taking_of_main_the_lane_declines_for_is_said_by_validation_and_not_by_promo
     let batch = json!({"utc": "2026-12-20T02:00:00Z", "event": "batch", "batch": "lane-9", "changes": ["a"]});
     then(root, &[batch]);
     says(&format!(" · {own} · 1 validating"));
-    // validation off stands for no repair
+    // the lane declining again with that batch still open: the batch's phrase says the conflict that holds what follows it
     then(root, &[declines]);
+    says(" · 1 validating since ");
+    says("(gate; stuck - main conflict: r653 running)");
+    assert!(!whole(root).contains(own), "{}", whole(root));
+    // validation off stands for no repair
     validation_off(root);
     says(&format!(" · {own} · validation off"));
 }

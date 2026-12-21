@@ -328,4 +328,6 @@ fn a_host_s_also_tasks_are_read_back_from_its_done_lines() {
     assert_eq!(super::carried(&d, "T68"), ["T05", "T07"]);
     assert_eq!(super::carried(&d, "T69"), ["T06"]);
     assert!(super::carried(&d, "T05").is_empty());
+    // a directory with no name of its own (the filesystem's root) names no feature: none
+    assert!(super::carried(std::path::Path::new("/"), "T68").is_empty());
 }

@@ -679,19 +679,16 @@ fn quoted_whole<'a>(words: impl Iterator<Item = &'a str>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut open: Option<char> = None;
     for w in words {
-        match (open, out.last_mut()) {
-            (Some(q), Some(last)) => {
-                last.push(' ');
-                last.push_str(w);
-                if w.ends_with(q) {
-                    open = None;
-                }
+        if let (Some(q), Some(last)) = (open, out.last_mut()) {
+            last.push(' ');
+            last.push_str(w);
+            if w.ends_with(q) {
+                open = None;
             }
-            _ => {
-                let first = w.chars().next().filter(|c| *c == '"' || *c == '\'');
-                open = first.filter(|q| w.len() == 1 || !w.ends_with(*q));
-                out.push(w.to_owned());
-            }
+        } else {
+            let first = w.chars().next().filter(|c| *c == '"' || *c == '\'');
+            open = first.filter(|q| w.len() == 1 || !w.ends_with(*q));
+            out.push(w.to_owned());
         }
     }
     out

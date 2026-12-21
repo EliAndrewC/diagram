@@ -228,7 +228,7 @@ fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str, own: &Ow
         else {
             continue;
         };
-        for (feature, t) in members(key_of(feature), named, own) {
+        for (feature, t) in members(&key_of(feature), named, own) {
             let t = if feature == key {
                 t
             } else {
@@ -266,9 +266,9 @@ fn own_of(entries: &[Value]) -> Own {
 // where that entry names none or no entry is r<n>. WHY (499 T66): r673 joined the ejected hand-in of r674 (`main r674`) and named
 // it `:r674`, a member `make builder-brief` refused (`` names no feature or task) while `REPAIR=r673` takes no other spelling, so
 // the run list's head could never be briefed and every builder start stalled behind it (0 of 6 from 8:06 PM ET 2026-12-20).
-fn members(f: String, named: Vec<String>, own: &Own) -> Vec<(String, String)> {
+fn members(f: &str, named: Vec<String>, own: &Own) -> Vec<(String, String)> {
     if !f.is_empty() {
-        return named.into_iter().map(|t| (f.clone(), t)).collect();
+        return named.into_iter().map(|t| (f.to_owned(), t)).collect();
     }
     named
         .iter()
