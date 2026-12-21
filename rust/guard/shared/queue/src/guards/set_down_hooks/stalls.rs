@@ -51,6 +51,7 @@ pub(super) struct Stall {
     // When its transcript last moved, seconds past the epoch.
     pub since: i64,
     // Whether its context is past the cap (`context::CAP_TOKENS`): FR-006 resumes it only by a fresh dispatch from its handoff.
+    // PROCESS: BUILDER_CONTEXT_CAP.idle_shared
     pub capped: bool,
 }
 

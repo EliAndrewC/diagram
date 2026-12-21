@@ -19,6 +19,8 @@ pub(super) struct Own {
 }
 
 // The builder's own task: its `brief`'s marker, else the runner's marker `lane`; None for a repair's, or where neither names one.
+// PROCESS: BUILDER_CONTEXT_CAP.resume_refused
+// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit
 pub(super) fn of(brief: &str, lane: Option<&str>) -> Option<Own> {
     if let Some(m) = parse(brief) {
         served(&m.feature, &m.task)
@@ -81,6 +83,7 @@ mod tests {
     // in for a brief's repair
     #[test]
     fn a_builders_task_is_its_briefs_then_its_runners() {
+        // Asserts BUILDER_CONTEXT_CAP.resume_refused.
         assert_eq!(of(BRIEF, Some("run-496-T08")), Some(own("491", "T06")));
         let repair = "BUILDER-BRIEF main r635 KIND=fix JOBS=1 TREE=/pool/b3\n";
         assert_eq!(of(repair, Some("run-496-T08")), None);

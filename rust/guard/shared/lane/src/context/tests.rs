@@ -19,6 +19,7 @@ fn call(tokens: u64) -> String {
 
 #[test]
 fn a_builders_transcript_is_beside_the_sessions() {
+    // Asserts BUILDER_CONTEXT_CAP.own_iteration.
     assert_eq!(
         own_transcript("/p/sess.jsonl", "a1"),
         Some(PathBuf::from("/p/sess/subagents/agent-a1.jsonl"))
@@ -28,6 +29,7 @@ fn a_builders_transcript_is_beside_the_sessions() {
 
 #[test]
 fn the_context_is_the_last_assistant_rows_usage() {
+    // Asserts BUILDER_CONTEXT_CAP.own_iteration.
     let d = TempDir::new("context");
     let own = d.path().join("t.jsonl");
     std::fs::write(&own, format!("{}\n{}\n", call(100_000), call(350_000))).unwrap();
@@ -83,6 +85,7 @@ fn advisor_row() -> serde_json::Value {
 // iteration of zero is read at its top level; the call's cost (`call_of`, the event log's `tok`) stays the top level's.
 #[test]
 fn an_advisor_rows_context_is_the_builders_own_last_iteration() {
+    // Asserts BUILDER_CONTEXT_CAP.own_iteration.
     let adv = advisor_row().to_string();
     assert_eq!(usage_of(adv.as_bytes()), Some(151_198));
     let d = TempDir::new("context-advisor");
@@ -130,6 +133,7 @@ fn a_call_is_its_ids_and_its_four_counts() {
 // read (470 T06's reader; lane-74's fix-up r118: no test of this crate reached it).
 #[test]
 fn a_brief_is_the_first_rows_text() {
+    // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
     let d = TempDir::new("context-brief");
     let own = d.path().join("t.jsonl");
     assert_eq!(brief(&own), "");
@@ -149,6 +153,7 @@ fn a_brief_is_the_first_rows_text() {
 // operations, measured 2026-12-02 on the scratchpad probes' sdk-cli transcripts): its brief is the first row that carries one.
 #[test]
 fn a_headless_transcripts_brief_is_its_first_message_row() {
+    // Asserts BUILDER_CONTEXT_CAP.builders_only.
     let d = TempDir::new("context-brief-headless");
     let own = d.path().join("t.jsonl");
     let rows = [
@@ -174,6 +179,7 @@ fn a_headless_transcripts_brief_is_its_first_message_row() {
 // `agent_id`, its session id and the session's transcript, only where its first prompt holds a `BUILDER-BRIEF` marker.
 #[test]
 fn a_headless_lane_builder_is_known_by_its_marker_and_its_first_prompt() {
+    // Asserts BUILDER_CONTEXT_CAP.builders_only.
     let d = TempDir::new("context-headless");
     let own = d.path().join("s.jsonl");
     let marker = "BUILDER-BRIEF 468 T92 KIND=fixup JOBS=1 TREE=/pool/b1";

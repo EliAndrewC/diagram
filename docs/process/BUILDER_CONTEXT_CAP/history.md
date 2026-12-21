@@ -1,15 +1,110 @@
-# BUILDER_CONTEXT_CAP: history
+## 2026-11-20: the cap (451 T12, T13)
 
-Append-only: one dated entry a change.
+- **Weighed**: letting a builder run on in a growing context, against refusing its calls past a threshold so a fresh builder takes
+  the task from a handoff file (spec 451 FR-006: past 400k builder calls ran 14.8 s per 1,000 output tokens, 11.9 s below,
+  2026-11-19, 3,280 calls).
+- **Taken**: `cap` at 300,000 as a GUESS between the window's two estimates (a 400k cap saving about 44 minutes, a 200k one about
+  95), the handoff's Write its one exit (`handoff_exit`), and `builders_only` read from captured payloads (451 T12);
+  `resume_refused`, a builder serving one task (451 T13), with `make context-ok AID= WHY=` as the session's per-agent permit.
+- **Reopens**: on the data FR-004 collects moving the knob.
 
-## 2026-12-07
+## 2026-11-21: the handoff's directory and the advisor row (451 T60, T68)
 
-Made by feature 481 T15 (spec FR-011, FR-005; plan D16, D18), label `MEASURED`. Moved verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50, under `## Its knobs`: the knob row(s) "`CONTEXT_CAP_TOKENS` (guard `guards/context_cap_hooks.rs`, shared `context.rs` `CAP_TOKENS`)" (line 12), "`WRAP_UP_CEILING_TOKENS` (guard `guards/context_cap_hooks/band.rs` `CEILING_TOKENS`)" (line 13). Cited by `rust/guard/shared/src/context.rs`, `rust/guard/src/guards/context_cap_hooks.rs`, `rust/guard/src/guards/context_cap_hooks/band.rs`, in each knob constant's doc comment, each constant's value a `values` entry.
+- **Weighed**: the call's working directory against the session's tree for the handoff's git directory, after T10's builder, its
+  shell reset to the mirror, wrote its handoff in the mirror's `.git` (451 T60).
+- **Taken**: the session's tree, the cwd's only where none resolves (`handoff_exit`).
+- **Weighed**: the top-level usage of an advisor-carrying row against the builder's own last iteration: the top level sums the
+  builder's two iterations, and 33 of the cap's 34 refusals since 451 T12 read such a row, each under the cap on the builder's
+  last iteration (451 T68).
+- **Taken**: the last iteration of type `message` (`own_iteration`).
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16, copied on by 481 T25)
+## 2026-11-23: the cap shared with the idle check (451 T193)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50, and copied on here by 481 T25 once 481 T15 wrote this ident: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 1 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-1: sorted by T16 to the archive (`specs/481-guard-process-idents/archive/old-claude-md-guards.md`), T15's knob ident not yet written; moved on from there by T25: context_cap_hooks.rs cites this ident.
+- **Weighed**: keeping the cap's value in the guard alone, against a shared constant the idle check reads, once T184's builder
+  waited about an hour on a watch that never fired while the idle check stayed silent (451 T193).
+- **Taken**: the shared constant (`idle_shared`), so a builder past the cap is named for a fresh dispatch, not a wake.
 
-| guard | what it does | escape |
-|---|---|---|
-| the context-cap guard (`rust/guard/src/guards/context_cap_hooks.rs`) | a builder (a subagent no `.claude/agents/` file defines) past `CONTEXT_CAP_TOKENS` of context, read from its own transcript's last `usage` - its last own iteration (`usage.iterations`' last of type `message`), since a row carrying an advisor call sums the builder's two iterations either side of it, twice its context, and so refused 33 of the cap's first 34 refusals at 151k to 290k (451 T68) - is refused every tool call but its handoff file `<git common dir>/l7r-handoffs/<task>-<agent id>.md` - the git dir, the task's starts and the `make context-ok` permit the SESSION's clone's (`shared::session`'s resolve, as clone-sync routes an edit), the cwd's tree only where that resolves none, since a builder whose shell was reset to the mirror wrote its handoff in the mirror's `.git` (451 T60; T10's and T55's, 2026-11-21) - naming it and the next step (write it, stop; the session dispatches a fresh builder); the main session and defined agents are never read (451 T12, FR-006); a CODE builder - its brief holds a line opening `STOP POINT` and does not open `Run the claims round` - is refused a `claims-triage` or `impl-drift` dispatch (an Agent call, or a Workflow naming either as an `agentType`), the refusal naming its stop point and what to report, and its cap refusal says it hands off at that stop point (451 T237, `context_cap_hooks/split.rs`; measured 2026-11-25: the 12 briefed builders of 449 T431-T435 and 451 T230-T240 made no such dispatch, the 6 claims-round dispatches carry no mark); the handoff's exit also takes any `.md` there the builder's brief names - a build half's `<task>-build.md`, a `done-pending-<task>.md` - and the refusal names the brief's (451 T352, `context_cap_hooks/named.rs`); from the cap to `WRAP_UP_CEILING_TOKENS` a builder is in its WRAP-UP BAND and may still run its stop point's steps - make decide, plan-delta, plan-verdict, claims-triage, claims-owed, task-add, task-withdraw, builder-checks, git status or diff, a Read or Grep (head, tail, grep in Bash), cd and export, the one plan review (spec-fidelity, its prompt opening `MODE 4: PLAN REVIEW`) - each recorded `wrap-up`, every other call refused naming what is left; past the ceiling the cap as above (451 T417, `context_cap_hooks/band.rs`; the night of 2026-11-26/27: T315's and T325's builders refused their plan review and claims steps at 308k and 310k) | `CONTEXT_OK="<reason>"`; `SPLIT_OK="<reason>"` in the prompt; knobs `CONTEXT_CAP_TOKENS` (measured, retuned by 472 T01 from 300,000 to 300,000: per-call speed flat by context, 10-12 ms an output token from 50k to 450k+, `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/results.md` (e); time a wash from 300k to 800k and tokens favoring the handoff, `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-11-25/ctxcap/`), `WRAP_UP_CEILING_TOKENS` (GUESS, 340,000) |
+## 2026-11-25: the cap kept at 300k; the claims round split out (451 T237)
+
+- **Weighed**: raising the cap to 600k, or dropping builders for the session's own hands, against keeping 300k
+  (`docs/process/process-decisions/part-3.md`, decided 2026-11-25 on the GM's pre-approval in `docs/gm-rulings.md`).
+- **Taken**: 300k: over 634 builder transcripts the time was a wash from 300k to 800k and the tokens favored the handoff (`cap`).
+- **Rejected**: 600k: it buys little time and costs tokens, a handoff's tokens 33% fewer at 300k and 62% fewer at 800k
+  (`docs/process/audits/declined-context-cap-600k.md`).
+- **Weighed**: a code builder running its own claims round, against the session running it as a dispatch of its own: five 449 code
+  builders and the 451 T218-T222 builder reached the cap and handed off, each costing a fresh builder 10 to 20 minutes (451 T237,
+  the GM's go recorded in 451's `request.md`).
+- **Taken**: `stop_point_split`, a code builder known by its brief's `STOP POINT` line, `SPLIT_OK` its escape.
+- **Measurements**: the transcript pass of `measurements/2026-11-25/ctxcap/` (`s1.txt` to `s3.txt`).
+
+## 2026-11-27: the wrap-up band (451 T417, T352, T427, T433, T436, T460; 461 T43)
+
+- **Weighed**: the abrupt cutoff at the cap against a band where a builder may finish its stop point (the GM's question in 451
+  T417's line): T315's builder (308k) could not dispatch its plan review's second round, T325's (310k) could not run `make
+  plan-delta`, `make claims-triage` or file its task, and T359's closing half (311k) had two code fixes owed.
+- **Taken**: `wrap_up_band` to `CEILING_TOKENS` 340,000, a GUESS; its reason is `why.md`'s. A redirect in the band lands only
+  under `/tmp` or in the handoff (451 T427: `tail -n 0 x > rust/guard/src/a.rs` wrote a source file), placed by the shared walk
+  once it read `>&` and a `cd`'s redirect (451 T433, T436), the band's two whole-command refusals then dropped (451 T460). `make
+  builder-done` joined its targets once a fix or closing-half builder ran its own hand-in at its stop point (461 T43).
+- **Weighed**: an exit for names ending `<agent id>.md` alone against also the file the brief names, after a build half could not
+  write `<task>-build.md` (451 T352).
+- **Taken**: the brief's names (`handoff_exit`), read from the brief rather than guessed from the task id.
+- **Reopens**: if a builder spends more than a few turns in the band, or a fresh builder is measured cheaper for the same steps.
+
+## 2026-11-30 to 12-02: the report file and the headless builder (464 T104, 468 T92)
+
+- **Weighed**: a builder's full report in its final message against a file with a three-line headline (464 T104); the exit refused
+  the file past the cap.
+- **Taken**: the report file under `l7r-reports/` in `handoff_exit`.
+- **Weighed**: leaving the lane runner's headless fix-up builder outside the cap, which a guard keyed on `agent_id` never saw,
+  against knowing it by `L7R_LANE_AGENT` and its `BUILDER-BRIEF` first prompt (468 T92).
+- **Taken**: the headless builder as a builder (`builders_only`), its transcript the payload's own; 468 T87's live trial of the
+  runner is where it was found.
+
+## 2026-12-01: the cap measured, kept at 300,000 (472 T01, T18)
+
+- **Weighed**: retuning `CAP_TOKENS` on per-call speed by context (472 T01 (e)).
+- **Taken**: 300,000 unchanged, its label GUESS made MEASURED (472 T18): speed was flat, 10 to 12 ms an output token from 50k to
+  past 450k, agreeing with the 2026-11-25 figures.
+- **Measurements**: `measurements/2026-12-01/472-t01-close/results.md` section (e); `measurements.jsonl` line 1.
+
+## 2026-12-04: the `builder` agent (470 T103)
+
+- **Weighed**: builders launching as `general-purpose`, loading both `CLAUDE.md` files, against a defined `builder` agent that
+  omits them (470 T103), which the agent-file test would have read as a defined check and passed unread.
+- **Taken**: `builder` as a builder whatever its file (`builders_only`).
+
+## 2026-12-07: the ident written (481 T15, T16, T25)
+
+- **Weighed**: keeping the knobs in the guards' knob table, against an ident of their own cited at each constant (481 T15), and
+  where the root `CLAUDE.md`'s guard row for the context-cap guard would go (481 T16, T25).
+- **Taken**: this ident, its knobs `CAP_TOKENS` and `CEILING_TOKENS` cited at their constants, the guard's row archived in
+  `specs/481-guard-process-idents/archive/old-claude-md-guards.md`.
+
+## 2026-12-09: no fork or sub-agent (477 T341)
+
+- **Weighed**: a briefed builder forking or starting sub-agents, against refusing it: fix-up r434 split its crates to two forks,
+  waited about 74 minutes and ended with 39 files uncommitted and no commit (477 T341).
+- **Taken**: `no_sub_agent` for a code builder, a defined check of its tree passing, `SPLIT_OK` its escape.
+
+## 2026-12-20: the builder's own task; the band's reads and wait (494 T59, T77, 497 T82)
+
+- **Weighed**: reading a builder's task from its log lines and the trees' starts, against its own brief's marker alone (494 T59):
+  two 491 T06 runner builders were told to write `l7r-handoffs/T08-<id>.md`, and a resume of repair r635's builder was refused as
+  on T08.
+- **Taken**: the brief's marker, else the runner's marker, a repair's naming none (`handoff_exit`, `resume_refused`).
+- **Weighed**: the band's list of allowed steps against what builders were refused in it: `make wait-reply`, the one wait for the
+  plan review it lets them dispatch (494 T77), and of 54 refusals in 19 of 60 tasks, read-only programs and the builder's Edit of
+  its own plan section (497 T82).
+- **Taken**: both in `wrap_up_band`; a code edit stays refused.
+
+## 2026-12-21: the conversion (500 T04)
+
+- **Weighed**: the decision's old one-file layout against the card and its rules cited at each site, every behavior the guard's
+  row described named as a rule.
+- **Taken**: the nine rules of the card, measured by the guard log's firings by outcome.
+- **Measurements**:
+  - `measurements/results/2026-12-21T04-17-49Z/`: 330 firings on 2026-12-20, the whole log - 210 `wrap-up` passes, 58 band
+    refusals, 42 handoff writes (19 handoff files, 13 report files), 7 `CONTEXT_OK` escapes, 1 refusal past the ceiling, 12
+    resumes passed with no meta file or task: the band's passes and refusals are 268 of the 330, the band carrying most of what
+    the guard judges.

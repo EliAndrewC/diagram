@@ -1,0 +1,7 @@
+# Run 2026-12-21T04-17-49Z (500 T04): the context-cap guard's firings in the guard log, by outcome.
+# The log held 2026-12-20 alone (SINCE=2026-12-14 printed the same 330 firings).
+make guard-log GUARD=context-cap SINCE=2026-12-14 > /tmp/500-t04-guardlog.txt
+awk '$3=="context-cap"{print substr($1,1,10)}' /tmp/500-t04-guardlog.txt | sort | uniq -c
+awk '$3=="context-cap"{print $4}' /tmp/500-t04-guardlog.txt | sort | uniq -c | sort -rn
+awk '$3=="context-cap" && $4=="passed/handoff"{print $6}' /tmp/500-t04-guardlog.txt | sort -u | grep -c l7r-handoffs
+awk '$3=="context-cap" && $4=="passed/handoff"{print $6}' /tmp/500-t04-guardlog.txt | sort -u | grep -c l7r-reports

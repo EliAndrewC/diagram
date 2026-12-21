@@ -72,6 +72,7 @@ fn verdict(input: &Value) -> Option<Said> {
 // `agentType` in its args or its script; nothing else.
 #[test]
 fn a_claims_dispatch_is_named_from_the_call_alone() {
+    // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
     let call = |tool: &str, ti: Value| json!({"tool_name": tool, "tool_input": ti});
     assert_eq!(
         dispatch(&call("Agent", agent("impl-drift", "Judge it"))),
@@ -109,6 +110,7 @@ fn a_claims_dispatch_is_named_from_the_call_alone() {
 // A CODE BUILDER is one whose brief holds a line opening STOP POINT and is no claims round's; any read that fails is none.
 #[test]
 fn a_code_builder_is_told_by_its_brief() {
+    // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
     let f = Fixture::new("brief");
     f.brief(&user(&json!(CODE)), 1000);
     assert!(code_builder(&f.own()));
@@ -142,6 +144,7 @@ fn a_code_builder_is_told_by_its_brief() {
 // THE VERDICT: refused, naming the agent; `SPLIT_OK` with a reason escapes; a bare one is refused as the escape refuses.
 #[test]
 fn the_verdict_and_its_escape() {
+    // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
     assert_eq!(
         judge("impl-drift".to_owned(), "Judge it"),
         Split::Refused("impl-drift".to_owned())
@@ -173,6 +176,7 @@ fn the_verdict_and_its_escape() {
 // agent's and the main session's pass; past the cap, the cap's own refusal comes first and names the split.
 #[test]
 fn the_guard_holds_a_code_builder_alone() {
+    // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
     l7r_base::log::quiet();
     let f = Fixture::new("guard");
     f.brief(&user(&json!(CODE)), 120_000);
@@ -252,6 +256,7 @@ fn the_guard_holds_a_code_builder_alone() {
 // `SPLIT_OK` with a reason escapes. Red before: every such call passed.
 #[test]
 fn a_code_builder_forks_or_spawns_no_sub_agent() {
+    // Asserts BUILDER_CONTEXT_CAP.no_sub_agent.
     l7r_base::log::quiet();
     let f = Fixture::new("spawn");
     f.brief(&user(&json!(CODE)), 120_000);

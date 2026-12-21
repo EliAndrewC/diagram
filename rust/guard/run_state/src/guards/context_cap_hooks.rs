@@ -78,7 +78,7 @@ pub const GUARD: Guard = Guard {
 
 // The context, in tokens, past which a builder's next tool call is refused: the shared crate's [`l7r_lane::context::CAP_TOKENS`]
 // (moved there by 451 T193, whose idle check tells a capped builder's wake from a stalled one's).
-// PROCESS: `BUILDER_CONTEXT_CAP`
+// PROCESS: BUILDER_CONTEXT_CAP.cap
 pub const CONTEXT_CAP_TOKENS: u64 = l7r_lane::context::CAP_TOKENS;
 
 const TOKEN: &str = "CONTEXT_OK";
@@ -321,6 +321,7 @@ struct Builder {
 // first prompt holds the `BUILDER-BRIEF` marker - its id the session's, its own transcript the session's. WHY: the runner's fix-up
 // builder (468 T87) is a top-level `claude -p`, which carries no `agent_id`, so the cap, its band and exit and the split never saw
 // it. Only such a session's transcript is read before the agent type is asked; the main session returns with nothing read.
+// PROCESS: BUILDER_CONTEXT_CAP.builders_only
 fn builder_of(input: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<Builder> {
     let lane = started_by(env(LANE_ENV).as_deref());
     let (agent, own) = builder_transcript(input, lane)?;
@@ -420,6 +421,7 @@ fn own_cap(
 
 // D10: the verdict on a `SendMessage` resuming the agent `to` - refused where it is a builder past the cap, or whose task (D2's chain)
 // has landed since its dispatch or is ticked; passed where nothing names it a builder, or anything it needs will not read.
+// PROCESS: BUILDER_CONTEXT_CAP.resume_refused
 fn resume(
     input: &Value,
     here: &Path,
@@ -607,6 +609,7 @@ fn tree_of(cwd: &Path) -> Option<PathBuf> {
 // the one the call's cwd stands in. WHY: a builder whose shell was reset to the mirror was named its handoff under the MIRROR's `.git`,
 // and wrote it there (2026-11-21: T10's and T55's handoffs at /diagram/.git/l7r-handoffs/, the mirror being no workspace), its
 // task looked up in the mirror's starts, not the clone's, and its `make context-ok` permit, keyed by the clone, unseen.
+// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit
 fn seat(clone: Option<PathBuf>, tree: &Path) -> PathBuf {
     clone.filter(|c| c.join(".git").exists()).map_or_else(
         || tree.to_path_buf(),
@@ -624,6 +627,7 @@ fn with_cwd(input: &Value, home: &Path) -> Value {
 }
 
 // Whether `file` is this agent's handoff: in `dir`, its name ending `<agent>.md`.
+// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit
 fn is_handoff(file: &str, dir: &Path, agent: &str) -> bool {
     let p = Path::new(file);
     p.file_name()

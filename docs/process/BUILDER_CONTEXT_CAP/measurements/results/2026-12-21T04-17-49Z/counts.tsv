@@ -1,0 +1,11 @@
+what	count
+firings, 2026-12-20 (the whole log)	330
+passed/wrap-up	210
+blocked/wrap-up-refused	58
+passed/handoff	42
+passed/resume-no-meta	11
+escaped/context-ok	7
+passed/resume-no-task	1
+blocked/past-cap	1
+distinct handoff files written	19
+distinct report files written	13

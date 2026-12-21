@@ -1,4 +1,5 @@
 {
+  "summary": "A builder past 300,000 tokens of context is refused all but its handoff, after a band to 340,000 for its stop point.",
   "label": "MEASURED",
   "values": [
     {
@@ -25,18 +26,35 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/context_cap_hooks.rs cites it at its knob constant(s)"
+      "what": "rust/guard/run_state/src/guards/context_cap_hooks.rs and its band, split, named and own modules refuse a builder's call"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/lane/src/context.rs cites it at its knob constant(s)"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/context_cap_hooks/band.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/lane/src/context.rs holds the cap and reads a builder's context"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=context-cap SINCE=<date>: the guard's firings counted by outcome (wrap-up passes, band refusals, handoff writes, escapes, refusals past the ceiling), each run under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/run_state/src/guards/context_cap_hooks/own.rs::a_feature_word_reads_as_its_one_directory",
+      "why": "a parser's corner: a feature word resolved to its spec directory, which no rule of the card states"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/context/tests.rs::a_call_is_its_ids_and_its_four_counts",
+      "why": "the event log's call reader beside the context reader, no rule of this card"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/stalls.rs",
+      "why": "the idle check's own behavior (watches, live work, holds, budgets); only its capped builder is this ident's, asserted as idle_shared"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh",
+      "why": "the set-down guard's suite, other decisions' behavior; the cap reaches it only through the idle check's stalls.rs, asserted in its Rust test"
+    }
+  ]
 }

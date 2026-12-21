@@ -35,7 +35,7 @@ use l7r_records::tree::{command_head, commands, shown, walk};
 // The hard ceiling of the band, in tokens: past it every call but the handoff's is refused, as below the band's start it is not.
 // A GUESS knob (451 T417: "a GUESS knob, say 340k"): 40k over the cap is about ten mechanical turns of a builder near 300k; what
 // would move it is the falsifier of `docs/process/audits/builders-context-cap.md`.
-// PROCESS: `BUILDER_CONTEXT_CAP`
+// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band
 pub const CEILING_TOKENS: u64 = 340_000;
 
 // The make targets of a stop point: the decision and its review, the claims triage and its list, filing and withdrawing a task found,
@@ -80,6 +80,7 @@ pub(super) enum Band {
 }
 
 // The band's verdict on a call of `tool` with `ti`.
+// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band
 pub(super) fn judge(tool: &str, ti: &Value, at: &At) -> Band {
     match tool {
         "Read" | "Grep" => Band::Allowed(tool.to_owned()),

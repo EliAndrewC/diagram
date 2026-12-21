@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 // The handoff files `brief` names: each word holding `/l7r-handoffs/` and ending `.md` (its quotes, backticks, brackets and a
 // closing stop or comma trimmed), its name plain (letters, digits, `-`, `_`, `.`), as that file name in `dir`, in the brief's
 // order, each once.
+// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit
 pub(super) fn named(brief: &str, dir: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
     for word in brief.split_whitespace() {
@@ -45,6 +46,7 @@ mod tests {
 
     #[test]
     fn a_briefs_handoff_names_are_read_in_order_once() {
+        // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
         let brief = "END at a handoff, `/c/.git/l7r-handoffs/T1-T2-build.md`, by 200k.\n\
             stop at /c/.git/l7r-handoffs/done-pending-T1.md. Read (/x/l7r-handoffs/T1-T2-build.md) first;\n\
             not /c/.git/l7r-handoffs/sub/x.md, /c/.git/l7r-handoffs/.md, /c/.git/l7r-handoffs/x.txt or /c/notes.md";
@@ -63,6 +65,7 @@ mod tests {
     // names no file: only a plain name counts, so the refusal never names a placeholder.
     #[test]
     fn a_placeholder_name_is_no_file() {
+        // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
         let brief = "the one exit is a Write of `<git common dir>/l7r-handoffs/<task>-<agent_id>.md`, or $D/l7r-handoffs/$T.md;\n\
             stop with a handoff at /c/.git/l7r-handoffs/done-pending-T417.md";
         assert_eq!(

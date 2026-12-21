@@ -30,6 +30,7 @@ fn bash(cmd: &str) -> Band {
 
 #[test]
 fn a_redirect_lands_only_under_tmp_or_in_the_handoff() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     for cmd in [
         "make decide F=451 T=T1 > /tmp/t1-decide.log 2>&1",
         "make builder-checks >/dev/null 2>&1; tail -3 /tmp/claude-1000/-diagram/s/scratchpad/t1.log",
@@ -90,6 +91,7 @@ fn no(what: &str) -> Band {
 
 #[test]
 fn each_stop_point_step_is_let_through() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     for goal in MAKE {
         let cmd = format!("cd /t && export SPECIFY_FEATURE=451-x SPECIFY_FEATURE_DIRECTORY=specs/451-x && make {goal} F=451 T=T1");
         assert!(allowed(&bash(&cmd)), "{goal}");
@@ -126,6 +128,7 @@ fn each_stop_point_step_is_let_through() {
 
 #[test]
 fn every_other_kind_is_refused_naming_it() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     for (cmd, what) in [
         ("make quick", "make quick"),
         ("cd /t && make decide F=1 T=T1 && make land", "make land"),
@@ -182,6 +185,7 @@ fn every_other_kind_is_refused_naming_it() {
 // is refused, naming the command.
 #[test]
 fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     for cmd in [
         "cut -d' ' -f1,3 /tmp/t82-a.log | sort -u | wc -l",
         "cat /t/specs/497-x/tasks.md | tr -s ' ' | head -3",
@@ -250,6 +254,7 @@ fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
 // there, another feature's plan, a part no plan lists and a brief with no marker stay refused.
 #[test]
 fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     use l7r_records::features::archive::plan_parts::{END, MARK};
     let dir = l7r_base::tempdir::TempDir::new("t82-band-plan");
     let tree = dir.path();
@@ -315,6 +320,7 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
 // writes.
 #[test]
 fn a_sed_part_is_read_past_an_escaped_delimiter() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     assert!(super::reads::reads("sed 's/a\\/b/c/' /t/a"));
     assert!(!super::reads::reads("sed 's/a\\/b/c/w /t/x' /t/a"));
 }

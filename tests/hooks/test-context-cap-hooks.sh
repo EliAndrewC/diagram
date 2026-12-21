@@ -49,6 +49,7 @@ run() {  # run <who> <tool> <tool_input json>: OUT and RC
 bash_in() { jq -nc --arg c "$1" '{command: $c}'; }
 
 echo "1. a builder past the wrap-up band's ceiling is refused, every tool, naming its handoff and the next step"
+# Asserts BUILDER_CONTEXT_CAP.cap.
 context 350000
 run builder Bash "$(bash_in 'make quick')"
 [ "$RC" -eq 2 ] && seen OUT -q '350000 tokens, past the cap of 300000' && ok "a Bash call past the cap is refused" || no "the call passed" "(rc=$RC: $OUT)"
@@ -58,6 +59,7 @@ run builder Edit "$(jq -nc --arg f "$C/x.rs" '{file_path: $f, old_string: "a", n
 [ "$RC" -eq 2 ] && ok "an Edit past the cap is refused" || no "the Edit passed" "(rc=$RC)"
 
 echo "2. its handoff's Write passes, alone and through the whole chain; another file does not"
+# Asserts BUILDER_CONTEXT_CAP.handoff_exit.
 WRITE=$(jq -nc --arg f "$H" '{file_path: $f, content: "done: T12 red; left: the green"}')
 run builder Write "$WRITE"
 [ "$RC" -eq 0 ] && ok "the handoff's Write passes" || no "the handoff's Write refused" "(rc=$RC: $OUT)"
@@ -72,11 +74,13 @@ run builder Write "$(jq -nc --arg f "$N/.git/l7r-handoffs/a0000000000000000.md" 
 [ "$RC" -eq 2 ] && ok "another agent's handoff is refused" || no "another agent's handoff passed" "(rc=$RC)"
 
 echo "3. a builder under the cap passes"
+# Asserts BUILDER_CONTEXT_CAP.cap.
 context 250000
 run builder Bash "$(bash_in 'make quick')"
 [ "$RC" -eq 0 ] && ok "a builder at 250k passes" || no "a builder under the cap refused" "(rc=$RC: $OUT)"
 
 echo "4. the main session, and a defined agent past the cap, pass"
+# Asserts BUILDER_CONTEXT_CAP.builders_only.
 context 900000
 run main Bash "$(bash_in 'make quick')"
 [ "$RC" -eq 0 ] && ok "the main session passes" || no "the main session refused" "(rc=$RC: $OUT)"
@@ -84,6 +88,7 @@ OUT=$(payload builder Bash "$(bash_in 'make quick')" | jq -c '.agent_type = "rev
 [ "$RC" -eq 0 ] && ok "a defined agent past the cap passes" || no "a defined agent refused" "(rc=$RC: $OUT)"
 
 echo "5. the escape"
+# Asserts BUILDER_CONTEXT_CAP.cap.
 before=$(ls "$GUARD_LOG_DIR" | wc -l)
 run builder Bash "$(bash_in 'CONTEXT_OK="the landing needs it" make land')"
 [ "$RC" -eq 0 ] && ok "CONTEXT_OK with a reason passes" || no "the escape was refused" "(rc=$RC: $OUT)"
@@ -92,6 +97,7 @@ run builder Bash "$(bash_in 'make quick CONTEXT_OK')"
 [ "$RC" -eq 2 ] && seen OUT -q 'CONTEXT_OK with no reason' && ok "a bare CONTEXT_OK is refused" || no "a bare escape passed" "(rc=$RC)"
 
 echo "6. a SendMessage resuming a builder (D10): past the cap or landed refused, the escape in its summary"
+# Asserts BUILDER_CONTEXT_CAP.resume_refused.
 META="$T/proj/sess/subagents/agent-$AID.meta.json"
 meta() { jq -nc --arg k "$1" --arg d "$2" '{agentType: $k, isBuiltIn: false, description: $d, toolUseId: "toolu_d"}' > "$META"; }
 send() { jq -nc --arg to "$AID" --arg s "$1" '{to: $to, summary: $s, message: "go on"}'; }
@@ -122,6 +128,7 @@ run main SendMessage "$(send 'go on')"
 [ "$RC" -eq 0 ] && ok "a resume of a defined agent past the cap passes" || no "a defined agent's resume refused" "(rc=$RC: $OUT)"
 
 echo "7. D9's permit, end to end: the resume escaped, make context-ok, the builder's next call through"
+# Asserts BUILDER_CONTEXT_CAP.resume_refused.
 meta general-purpose "451 T05: build it"; context 310000
 # the Makefile runs the tree's own scripts/hooks/l7r-guard.sh: the fixture's hands on to this tree's
 mkdir -p "$C/scripts/hooks"; printf '#!/usr/bin/env bash\nexec "%s/scripts/hooks/l7r-guard.sh" "$@"\n' "$REPO" > "$C/scripts/hooks/l7r-guard.sh"; chmod +x "$C/scripts/hooks/l7r-guard.sh"
@@ -138,6 +145,7 @@ run builder Bash "$(bash_in 'make quick')"
 [ "$RC" -eq 0 ] && grep -lq 'context-ok-permit' "$GUARD_LOG_DIR"/* && ok "...and the builder's next call past the cap passes, recorded" || no "the permitted call refused" "(rc=$RC: $OUT)"
 
 echo "8. the builder split (451 T237): a code builder - its brief carries a STOP POINT line - dispatches no claims agent"
+# Asserts BUILDER_CONTEXT_CAP.stop_point_split.
 brief() {  # brief <prompt text> <tokens>: the builder's own transcript, its brief first
   jq -nc --arg p "$1" '{type: "user", message: {role: "user", content: $p}}' > "$OWN"
   printf '{"type":"assistant","message":{"id":"m","usage":{"input_tokens":2,"cache_read_input_tokens":%s,"cache_creation_input_tokens":0}}}\n' "$(($2 - 2))" >> "$OWN"
@@ -175,6 +183,7 @@ run builder Agent "$(agent_in impl-drift)"
 run main Agent "$(agent_in impl-drift)"
 [ "$RC" -eq 0 ] && ok "the main session's dispatch passes" || no "the main session refused" "(rc=$RC: $OUT)"
 echo "9. the cap's handoff names the split for a code builder, and only for one"
+# Asserts BUILDER_CONTEXT_CAP.stop_point_split.
 rm -f "$PERMITS"  # case 7's permit would let the call through
 brief "$CODE" 350000
 run builder Bash "$(bash_in 'make quick')"
@@ -184,6 +193,7 @@ run builder Bash "$(bash_in 'make quick')"
 [ "$RC" -eq 2 ] && ! seen OUT -q 'claims round' && ok "...and a claims-round dispatch past it is not" || no "the claims round's handoff" "(rc=$RC: $OUT)"
 
 echo "10. the wrap-up band (451 T417): from the cap to 340000 the stop point's steps pass, recorded; all else refused, saying what is left"
+# Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
 HB="$N/.git/l7r-handoffs/T05-build.md"
 BRIEFED="$CODE"$'\nEND at a handoff, '"$HB"$', by about 200k.'
 for tokens in 300001 340000; do
@@ -221,6 +231,7 @@ run builder Bash "$(bash_in 'make decide F=451 T=T05')"
 [ "$RC" -eq 2 ] && seen OUT -q 'Stop, and reply with that path' && ! seen OUT -q 'wrap-up band' && ok "past the ceiling (340001) make decide is refused as before" || no "past the ceiling" "(rc=$RC: $OUT)"
 
 echo "11. the handoff the brief names (451 T352): its Write passes past the ceiling, through the whole chain"
+# Asserts BUILDER_CONTEXT_CAP.handoff_exit.
 brief "$BRIEFED" 350000
 run builder Bash "$(bash_in 'make quick')"
 [ "$RC" -eq 2 ] && seen OUT -qF "$HB" && ok "the refusal names the brief's handoff" || no "the refusal's handoff" "(rc=$RC: $OUT)"
@@ -233,6 +244,7 @@ run builder Write "$(jq -nc --arg f "$N/.git/l7r-handoffs/T05-other.md" '{file_p
 [ "$RC" -eq 2 ] && ok "a handoff-directory file the brief does not name stays refused" || no "an unnamed file passed" "(rc=$RC)"
 
 echo "12. a redirect in the band (451 T427) lands only under /tmp or in the handoff; a source file's is refused; a \`>& FILE\` and a \`cd\`'s redirect judged by place (451 T460)"
+# Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
 brief "$BRIEFED" 300001
 # the fixture lives under /tmp, so a refused target is an absolute path outside it
 for cmd in 'tail -n 0 x > /diagram/.worktrees/t427-x/rust/guard/src/a.rs' "grep '' a >> /diagram/.worktrees/t427-x/b.rs" \

@@ -514,6 +514,7 @@ guard-edit:     ## [project] permit edits to one guard file for an hour, the rea
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" permit grant "$(abspath $(FILE))" "$$GUARD_WHY"
 
 # D9's per-agent permit (feature 451 T13): the key is the tree's top level, not a bare `context-cap:<id>`, so the permit store is found.
+# PROCESS: BUILDER_CONTEXT_CAP.cap
 context-ok: export CONTEXT_WHY = $(WHY)
 context-ok:     ## [project] let one builder past the context cap for an hour, after its resume was escaped with CONTEXT_OK - each call it lets through recorded in the guard log (feature 451 T13, plan D9)   AID=<agent id> WHY="<why this builder goes on past the cap>"
 	@[ -n "$(AID)" ] && [ -n "$$CONTEXT_WHY" ] || { echo 'Usage: make context-ok AID=<agent id> WHY="<why this builder goes on past the cap>"' >&2; exit 2; }

@@ -5,6 +5,7 @@ use super::*;
 
 #[test]
 fn a_resume_of_a_builder_past_the_cap_or_landed_is_refused() {
+    // Asserts BUILDER_CONTEXT_CAP.resume_refused.
     // past the cap, its task open
     let f = resumed("r-cap", 310_000, Some("T05"));
     assert_eq!(
@@ -67,6 +68,7 @@ fn a_resume_of_a_builder_past_the_cap_or_landed_is_refused() {
 // briefed for T06 is judged on T06 alone, landed after its dispatch.
 #[test]
 fn a_resumed_builders_task_is_its_briefs_alone() {
+    // Asserts BUILDER_CONTEXT_CAP.resume_refused.
     let f = resumed("r-brief", 120_000, None);
     f.transcript(AID, &[marker_row("main r635"), call(120_000)]);
     let first =
@@ -109,6 +111,7 @@ fn a_resumed_builders_task_is_its_briefs_alone() {
 // No task found: under the cap it passes with a `no task` record; past the cap the cap check still refuses.
 #[test]
 fn a_resumed_builder_with_no_task_passes_under_the_cap_only() {
+    // Asserts BUILDER_CONTEXT_CAP.resume_refused.
     let f = Fixture::new("r-none", &[call(120_000)], None);
     f.meta(AID, "general-purpose", "a builder");
     assert_eq!(
@@ -129,6 +132,7 @@ fn a_resumed_builder_with_no_task_passes_under_the_cap_only() {
 // The escape, in the `SendMessage`'s summary, in the form the refusal prints; a bare one refused.
 #[test]
 fn context_ok_in_the_summary_escapes_a_resume() {
+    // Asserts BUILDER_CONTEXT_CAP.resume_refused.
     let f = resumed("r-escape", 310_000, Some("T05"));
     assert_eq!(
         sent(&f.send(
@@ -168,6 +172,7 @@ fn refused(answers: &[Answer]) -> String {
 // The refusals' text and records: the fresh dispatch with the handoff file, the escape in the summary, the permit for what follows.
 #[test]
 fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
+    // Asserts BUILDER_CONTEXT_CAP.resume_refused.
     l7r_base::log::quiet();
     let f = resumed("r-text", 310_000, Some("T05"));
     let ask = |input: Value| {
@@ -234,6 +239,7 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
 // `<clone>/context-cap:<agent id>`), and the builder's next call past the cap passing, recorded; another agent's permit is no permit.
 #[test]
 fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
+    // Asserts BUILDER_CONTEXT_CAP.cap.
     l7r_base::log::quiet();
     let f = resumed("r-permit", 350_000, Some("T05"));
     f.git();
@@ -342,6 +348,7 @@ impl Fixture {
 // registry's coordinator tree is no work tree, the call's cwd gives the tree, whose common directory holds the same file.
 #[test]
 fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
+    // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
     l7r_base::log::quiet();
     let f = Fixture::new("checkout", &[call(350_000)], Some("T60"));
     f.briefed("T60", 350_000);

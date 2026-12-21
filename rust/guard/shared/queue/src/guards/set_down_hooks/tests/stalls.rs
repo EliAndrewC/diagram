@@ -565,6 +565,7 @@ fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
 // and no `SendMessage`.
 #[test]
 fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
+    // Asserts BUILDER_CONTEXT_CAP.idle_shared.
     let (_dir, c, tr) = world("stall-capped", "no");
     l7r_base::env::set("SET_DOWN_ROOT", &c);
     l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");

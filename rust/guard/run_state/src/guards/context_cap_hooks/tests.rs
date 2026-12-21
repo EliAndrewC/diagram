@@ -162,6 +162,7 @@ fn verdict(input: &Value) -> Option<Said> {
 // its own name, the main session's neither; the transcript path is the session's, the builder's own derived beside it.
 #[test]
 fn the_pinned_payloads_carry_the_fields_the_guard_reads() {
+    // Asserts BUILDER_CONTEXT_CAP.builders_only.
     let (b, d, m) = (pinned("builder"), pinned("defined"), pinned("main"));
     assert_eq!(b["hook_event_name"], "PreToolUse");
     assert_eq!(b["agent_id"], AID);
@@ -183,6 +184,7 @@ fn the_pinned_payloads_carry_the_fields_the_guard_reads() {
 
 #[test]
 fn the_context_is_the_last_assistant_rows_usage() {
+    // Asserts BUILDER_CONTEXT_CAP.own_iteration.
     let f = Fixture::new("read", &[call(100_000), call(350_000)], None);
     let own = f.dir.join(format!("proj/sess/subagents/agent-{AID}.jsonl"));
     assert_eq!(context(&own), Some(350_000));
@@ -219,6 +221,7 @@ fn the_context_is_the_last_assistant_rows_usage() {
 // cap passing; the main session passing; the escape passing, a bare one refused. And a defined agent past the cap passing.
 #[test]
 fn a_builder_past_the_cap_is_refused_but_for_its_handoff() {
+    // Asserts BUILDER_CONTEXT_CAP.cap.
     let f = Fixture::new("cap", &[call(350_000)], None);
     let handoff = f.handoffs().join(format!("{AID}.md"));
     // refused, every tool, naming the file
@@ -305,6 +308,7 @@ fn advisor_call(before: u64, after: u64) -> Value {
 // read 300,884 and was refused; it passes on its own context. One past the cap on its own last iteration is still refused at it.
 #[test]
 fn a_builder_just_past_an_advisor_call_is_judged_on_its_own_context() {
+    // Asserts BUILDER_CONTEXT_CAP.own_iteration.
     let f = Fixture::new(
         "advisor",
         &[call(148_153), advisor_call(149_686, 151_198)],
@@ -333,6 +337,7 @@ fn marker_row(served: &str) -> Value {
 // a repair's brief (`main r635`), or none, names it by the agent alone.
 #[test]
 fn the_handoff_is_named_for_the_task_its_brief_names() {
+    // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
     let f = Fixture::new("task", &[call(400_000)], Some("T08"));
     f.briefed("T12", 400_000);
     let handoff = f.handoffs().join(format!("T12-{AID}.md"));
@@ -380,6 +385,7 @@ fn brief_row(dir: &Path, files: &[&str]) -> Value {
 // the brief does not name, or the brief's name in another directory, stays refused. The `<agent>.md` rule stands beside it.
 #[test]
 fn the_exit_takes_the_handoff_the_brief_names() {
+    // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
     let f = Fixture::new("briefed", &[], None);
     let dir = f.handoffs();
     f.transcript(
@@ -420,6 +426,7 @@ fn the_exit_takes_the_handoff_the_brief_names() {
 // escape and the permit judged before the band as before.
 #[test]
 fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     let f = Fixture::new("band", &[], None);
     let handoff = f.handoffs().join(format!("{AID}.md"));
     let review = json!({"subagent_type": "spec-fidelity", "prompt": "MODE 4: PLAN REVIEW of one task's section"});
@@ -491,6 +498,7 @@ fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
 // still allowed and the handoff (451 T417).
 #[test]
 fn the_bands_answers_and_records() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     l7r_base::log::quiet();
     let f = Fixture::new("band-answer", &[call(320_000)], None);
     let ask = |input: Value| {
@@ -523,6 +531,7 @@ fn the_bands_answers_and_records() {
 
 #[test]
 fn what_it_cannot_read_it_passes() {
+    // Asserts BUILDER_CONTEXT_CAP.own_iteration.
     let f = Fixture::new("blind", &[call(900_000)], None);
     // an unsafe agent id, an agent type that is no plain name, a transcript path with no `.jsonl`, outside any clone
     let mut bad = f.bash("builder", "ls");
@@ -546,6 +555,7 @@ fn what_it_cannot_read_it_passes() {
 // name elsewhere, is not.
 #[test]
 fn the_report_file_passes_as_the_handoff_does() {
+    // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
     let reports = |f: &Fixture| f.common().join("l7r-reports");
     for tokens in [WRAP_UP_CEILING_TOKENS + 10_000, CONTEXT_CAP_TOKENS + 10_000] {
         let f = Fixture::new("report", &[call(tokens)], None);
@@ -578,6 +588,7 @@ fn the_report_file_passes_as_the_handoff_does() {
 
 #[test]
 fn the_handoff_path_compares_by_its_real_directory() {
+    // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
     let f = Fixture::new("real", &[], None);
     std::fs::create_dir_all(f.handoffs()).unwrap();
     let dotted = f
@@ -597,6 +608,7 @@ fn the_handoff_path_compares_by_its_real_directory() {
 // The hook's own entry, the process's environment and directory read: the main session passes, a builder past the cap is refused.
 #[test]
 fn the_hook_entry_passes_the_main_session() {
+    // Asserts BUILDER_CONTEXT_CAP.builders_only.
     l7r_base::log::quiet();
     let f = Fixture::new("entry", &[call(900_000)], None);
     let mut e = Event {
@@ -614,6 +626,7 @@ fn the_hook_entry_passes_the_main_session() {
 // The answers, each firing written to the guard log: the refusal's text names the file, the next step and the escape.
 #[test]
 fn the_answers_and_their_records() {
+    // Asserts BUILDER_CONTEXT_CAP.cap.
     l7r_base::log::quiet();
     let f = Fixture::new("answer", &[call(350_000)], None);
     let ask = |input: Value| {
@@ -757,6 +770,7 @@ mod resume;
 // call's own tree or the session's coordinator tree - and never a path under a tree's `.git` file.
 #[test]
 fn a_builder_of_the_new_layout_hands_off_into_the_common_directory() {
+    // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
     let f = Fixture::new("layout", &[call(350_000)], None);
     let (common, coord) = (f.common(), f.tree());
     let b1 = f.checkout().join(".worktrees/b1");
@@ -801,6 +815,7 @@ fn a_builder_of_the_new_layout_hands_off_into_the_common_directory() {
 // `event_log_hooks::common_git_dir`'s answer.
 #[test]
 fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
+    // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
     let d = TempDir::new("context-cap-common-of");
     let bare = d.path().join("no-git");
     std::fs::create_dir_all(&bare).unwrap();
@@ -817,6 +832,7 @@ fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
 // marker (the tier-cycle agent), passes.
 #[test]
 fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
+    // Asserts BUILDER_CONTEXT_CAP.builders_only.
     const SID: &str = "9dc7a22a-f5b1-4da4-a5dd-a0d377bb604a";
     let brief = "BUILDER-BRIEF 468 T92 KIND=fixup JOBS=1 TREE=/pool/b1\nSTOP POINT (fixup): the checks\nTHE TASK: x";
     let f = Fixture::new("headless", &[], Some("T08"));

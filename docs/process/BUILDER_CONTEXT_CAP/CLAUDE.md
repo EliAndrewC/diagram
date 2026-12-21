@@ -1,0 +1,19 @@
+A builder past 300,000 tokens of context is refused all but its handoff, after a band to 340,000 for its stop point.
+
+- `builders_only`: only a builder is read - a subagent of type `builder` or naming no `.claude/agents/` file, or the lane
+  runner's headless builder (`L7R_LANE_AGENT`, a `BUILDER-BRIEF` first prompt); the main session and a defined agent pass.
+- `own_iteration`: a builder's context is its own transcript's last assistant usage, its own last iteration (an advisor call's
+  left out); a transcript that will not read passes.
+- `cap`: past `CAP_TOKENS` (300,000, measured) and the band, every call but the handoff exit is refused, naming the file and the
+  next step: write it and stop. Escape: `CONTEXT_OK="<reason>"` in a Bash command, or `make context-ok AID=<agent id>
+  WHY="<why>"` for an hour of any tool.
+- `handoff_exit`: the exit is a Write, Edit or Read of `<git common dir>/l7r-handoffs/<task>-<agent id>.md`, of the builder's
+  report `l7r-reports/<feature>-<task>.md`, or of a handoff its brief names there; the git dir is the session's tree's.
+- `wrap_up_band`: from the cap to `CEILING_TOKENS` (340,000, a GUESS) the stop point's steps and reads pass, each recorded
+  `wrap-up`; code and any other dispatch are refused naming what is left. Escape as `cap`.
+- `stop_point_split`: a code builder (its brief has a line opening `STOP POINT`) is refused a `claims-triage` or `impl-drift`
+  dispatch at any context. Escape: `SPLIT_OK="<reason>"` in the prompt.
+- `no_sub_agent`: nor may it fork or start a sub-agent other than a defined check of its tree. Escape: `SPLIT_OK`, as above.
+- `resume_refused`: a `SendMessage` to a builder past the cap, or whose brief's task has landed or been ticked since its dispatch,
+  is refused naming a fresh dispatch with the handoff. Escape: `CONTEXT_OK="<reason>"` in its `summary`.
+- `idle_shared`: the idle check reads the same cap, naming a builder past it for a fresh dispatch, never a wake. No escape.

@@ -29,6 +29,7 @@ use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::state::field;
 
 // The escape's token.
+// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split
 pub(super) const TOKEN: &str = "SPLIT_OK";
 
 // The claims round's agents, which a code builder does not dispatch.
@@ -50,6 +51,7 @@ pub(super) enum Split {
 // The type of sub-agent an `Agent` (or `Task`) call of a builder standing in `tree` would start that is no defined check there
 // (`general-purpose` where none is named), and its prompt, which the escape is read from (477 T341). None for any other call, or a
 // defined check's.
+// PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent
 pub(super) fn spawn(input: &Value, tree: &Path) -> Option<(String, String)> {
     if !matches!(field(input, "tool_name"), "Agent" | "Task") {
         return None;
@@ -115,6 +117,7 @@ pub(super) fn brief(own: &Path) -> String {
 }
 
 // Whether `brief` is a code builder's: a line opening `STOP POINT`, and no claims round's.
+// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split
 pub(super) fn is_code(brief: &str) -> bool {
     !brief.trim_start().starts_with("Run the claims round")
         && l7r_lane::builder_brief::stop_point(brief)
