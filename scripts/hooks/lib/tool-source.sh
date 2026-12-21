@@ -401,7 +401,7 @@ tools_crate_of() {
     plan|gm-review|close-check) TOOLS_ALSO=rust/gate/crates/checks; [ "$2" = plan ] || TOOLS_ALSO=rust/gate/crates/claims ;;
   esac
   case $2 in
-    check) c=checks ;; plan) c=plan ;; record) c=record ;; registry) c=registry ;; pool) c=pool ;; lane|lane-step) c=lane ;;
+    check) c=checks ;; plan) c=plan ;; record) c=record ;; registry) c=registry ;; pool) c=pool ;; lane) c=lane ;;
     cohort|close-check|make-docs|push-gate|push-checks|open-features) c=cohort ;;
     ci|switches|github-token) c=ci ;;
     measure|preflight|work-budget-bundle|budget-change) c=measure ;;

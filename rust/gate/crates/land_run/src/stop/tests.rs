@@ -66,20 +66,6 @@ fn the_tree_s_landings_are_the_land_processes_working_in_it() {
     entry(&proc, "11", &["sh", "-c", "l7r-gate land 449 T1"], &root);
     entry(&proc, "12", &["/t/l7r-gate", "land", "449"], &other);
     entry(&proc, "13", &["/t/l7r-gate", "stamp"], &root);
-    // 499 T38: the lane program's step that runs a landing is one; the land program's own process, which asked it, is not
-    entry(
-        &proc,
-        "999999998",
-        &["/t/l7r-gate-lane", "lane-step", "land-held", "/r"],
-        &root,
-    );
-    entry(&proc, "16", &["/t/l7r-gate-land", "land", "449"], &root);
-    entry(
-        &proc,
-        "17",
-        &["/t/l7r-gate-lane", "lane-step", "moot", "/r"],
-        &root,
-    );
     entry(
         &proc,
         &std::process::id().to_string(),
@@ -89,7 +75,7 @@ fn the_tree_s_landings_are_the_land_processes_working_in_it() {
     put(&proc, "self/cmdline", "x");
     std::fs::create_dir_all(proc.join("14")).unwrap();
     put(&proc, "+15/cmdline", "x");
-    assert_eq!(landing_pids(&root, &proc), vec![999_999_998, 999_999_999]);
+    assert_eq!(landing_pids(&root, &proc), vec![999_999_999]);
     assert!(landing_pids(&root, &dir.join("none")).is_empty());
     let mut said = Vec::new();
     // with no landing stopped, no hold is lifted
