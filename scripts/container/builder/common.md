@@ -36,6 +36,8 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
   before `&&` - both report success on failure; log to a file and read its tail.
 - Indexes: a folder's own `CLAUDE.md` (`rust/guard/`, `l7r/diagram/`, `research/`) is attached when you read a file under it.
 
+<!-- PROCESS: BUILDER_CONTEXT_CAP.stop_point_split -->
+<!-- PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band -->
 THE STOP POINT (451 T237, `rust/guard/run_state/src/guards/context_cap_hooks/split.rs`): a builder whose brief holds a line opening
 `STOP POINT` is refused a `claims-triage` or `impl-drift` dispatch (an Agent call, or a Workflow naming either), and its
 context-cap handoff says it stops there. The claims round (the claims-triage agent, make claims-bundle, impl-drift, make
@@ -115,6 +117,7 @@ kind that changes source stops at the FIRST TIER's checks.
   records the verdict in the builder's own commit. The store holds only what a suite rendered, so a builder that adds or changes a
   message gives it a suite case that renders it. WHY: on 2026-12-01 four tasks' changed messages waited for the session's later
   review rounds of 23 and 15 keys, `make hooks-test` red on staging meanwhile.
+<!-- PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent -->
 - A builder FORKS NO AGENT AND SPAWNS NO SUB-AGENT (477 T341): it works its crates itself, `make builder-checks` taking them all;
   its one dispatch is a defined check (the plan review, a `message-check`). `context_cap_hooks/split.rs` refuses any other Agent
   call. WHY: lane-371's fix-up r434 split its crates to two forks, waited ~74 minutes and ended with nothing handed in.
