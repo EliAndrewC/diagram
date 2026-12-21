@@ -262,6 +262,10 @@ impl HandIn {
 pub struct DoneLines {
     // The kind briefed for each tree's holder, by tree and then holder; a tree's briefs dropped at each hold.
     briefed: BTreeMap<String, BTreeMap<String, String>>,
+    // The repair each tree's last brief since its hold names (499 T81): set by a `brief` line naming one, dropped by one naming
+    // none and at each hold.
+    #[serde(default)]
+    repairs: BTreeMap<String, String>,
     // Each `done` line a hand-in's or a repair's, in the log's order, every line of a commit (one a commit is chosen at a read).
     lines: Vec<(HandIn, bool)>,
 }
@@ -278,8 +282,13 @@ impl DoneLines {
         match (l["event"].as_str().unwrap_or_default(), l["kind"].as_str()) {
             ("take" | "make" | "adopt", _) => {
                 self.briefed.remove(tree);
+                self.repairs.remove(tree);
             }
             ("brief", Some(k)) => {
+                match l["repair"].as_str().filter(|r| !r.is_empty()) {
+                    Some(r) => self.repairs.insert(tree.to_owned(), r.to_owned()),
+                    None => self.repairs.remove(tree),
+                };
                 self.briefed
                     .entry(tree.to_owned())
                     .or_default()
@@ -327,6 +336,19 @@ impl DoneLines {
             .filter(|(h, _)| seen.insert(h.commit.as_str()))
             .map(|(h, _)| h.clone())
             .collect()
+    }
+
+    // The repair the last brief of the tree `tree` since its hold names (499 T81): a repair or fix-up briefed by hand or by the
+    // lane's runner alike; none where that brief named none, or no brief followed the hold.
+    #[must_use]
+    pub fn repair_briefed(&self, tree: &str) -> Option<&str> {
+        self.repairs.get(tree).map(String::as_str)
+    }
+
+    // Every repair a tree's last brief names ([`DoneLines::repair_briefed`]), each once.
+    #[must_use]
+    pub fn repairs_briefed(&self) -> BTreeSet<&str> {
+        self.repairs.values().map(String::as_str).collect()
     }
 
     // The fold of every line of `pool`.

@@ -38,11 +38,11 @@ fn a_repair_the_stuck_phrase_names_as_running_has_no_mark_and_another_keeps_its_
     then(root, &[conflict]);
     // the phrase says the repair waits: its builder at work is said by the mark alone
     assert!(whole(root).contains(" · main change waiting on r624 (queued) · "));
-    assert_eq!(head(root), "1 + 2LR");
+    assert_eq!(head(root), "1 + 2fix");
     // the GM's case: the phrase says it runs, so its mark goes and r625's, which no phrase names, stands
     pool_log(root, &[brief(root, 1, "r624")]);
     assert!(whole(root).contains(" · main change waiting on r624 (running) · "));
-    assert_eq!(head(root), "1 + 1LR");
+    assert_eq!(head(root), "1 + 1fix");
 }
 
 #[test]
@@ -60,7 +60,7 @@ fn the_fix_up_the_open_batch_s_state_names_has_no_mark_and_a_parked_batch_s_keep
     // validation off names no fix-up: the mark is the one place its builder is said
     validation_off(root);
     assert!(whole(root).contains("validation off"), "{}", whole(root));
-    assert_eq!(head(root), "1 + 1FU");
+    assert_eq!(head(root), "1 + 1fix");
 }
 
 // A red merge's entry answered as the same red as an open repair (468 T141) is no repair of its own: the phrase named the answered

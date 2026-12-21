@@ -106,5 +106,5 @@ fn a_tree_a_repair_s_brief_is_making_ready_is_no_builder_of_the_count() {
         .status();
     assert_eq!(during, (true, "6".to_owned(), vec![b9.clone()]));
     // its builder started: marked as a lane repair's
-    assert_eq!(after, ("6 + 1LR".to_owned(), vec![b9]));
+    assert_eq!(after, ("6 + 1fix".to_owned(), vec![b9]));
 }

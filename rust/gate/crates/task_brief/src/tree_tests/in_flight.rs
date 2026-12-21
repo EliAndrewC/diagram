@@ -1,4 +1,4 @@
-// `make builder-next`'s count over the pool's trees: the light builders and the ones the lane's runners started are said apart.
+// `make builder-next`'s count over the pool's trees: the light builders and the repairs' and fix-ups' (the lane's runners' and those briefed by hand, 499 T81) are said apart.
 
 use l7r_base::builder_pool;
 
@@ -26,7 +26,8 @@ fn a_repair_the_run_list_started_holds_no_place_of_the_count() {
     // make builder-next's line
     let (flying, said) = crate::builder_queue::in_flight(&common, &pool_of(&root), 2);
     assert_eq!(flying, 1, "{said}");
-    let holds = said.contains("1 of 2 builders in flight (L7R_BUILDERS) (+1 the lane's runners started, outside the count)");
+    let name = repair.stdout.trim().rsplit('/').next().unwrap().to_owned();
+    let holds = said.contains(&format!("1 of 2 builders in flight (L7R_BUILDERS) (+1 repairs and fix-ups, outside the count: {name} repair r1)"));
     assert!(holds, "{said}");
     // the handout: one ordinary builder more, then the count is full
     let more = take("T02");

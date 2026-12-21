@@ -372,6 +372,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T81 (a repair briefed by hand counted as one of the six: r673 in b1, 2026-12-21)": {
+   "sha256": "5c778daeecaa7e22efc46d8380b4104f1a7c0c845f4676bdb5404baa942c40b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T81 Approach (checklist part A)": {
+   "sha256": "5ec40e90a740a12e88fd1f2c12deefedfd57a2fb4f563b08beb7e388bc326626",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -2794,6 +2806,135 @@
      "why": "Process exits for the one task; they narrow nothing asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T81 (a repair briefed by hand counted as one of the six: r673 in b1, 2026-12-21)",
+    "### T81 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T81-count-by-brief",
+     "summary": "A held tree whose own last brief since its hold names the open repair it holds stands outside the count, by hand or by the runner, through the one reading runner_held_for (handout count and cap, builder-next, pool-idle Stop, status line).",
+     "class": "within",
+     "why": "The task line: a handout for an owed repair or fix-up, by hand or by the runner, is outside the count; the GM (~04:55Z, as the task line reports): repairs and fix-ups should not count against the builder total."
+    },
+    {
+     "id": "T81-fold-bump",
+     "summary": "DoneLines keeps the repair each tree's last brief names; the kept fold renamed done-lines-2.",
+     "class": "within",
+     "why": "Mechanism for the count rule under 477 T377's constraint; decides nothing about what is counted."
+    },
+    {
+     "id": "T81-recount",
+     "summary": "A later plain brief or a take into the tree counts it again; a closed repair counts; another tree of the same task counts.",
+     "class": "within",
+     "why": "The task line puts outside the count only a handout for an OWED repair or fix-up; a closed repair or ordinary work in the tree is not one, and a sibling tree is not the fix's tree."
+    },
+    {
+     "id": "T81-marks",
+     "summary": "The brief line of a repair or fix-up carries outside:true in the pool log; builder-next names each such tree with its repair ('b1 repair r673'); the status line marks it by kind as the runners'.",
+     "class": "within",
+     "why": "The task line asks for exactly these three marks, the tree's role named, e.g. 'b1 repair r673'."
+    },
+    {
+     "id": "T81-fix-room",
+     "summary": "fix_room: with no Rust tree free, a new tree is room where the Rust trees are fewer than the builder count plus one per tree outside it; asked by the Stop's walk and the lane's offer; repairs read only where a held tree could make room.",
+     "class": "within",
+     "why": "The task line: the pool makes a tree for each such fix beyond the builders' own, so a fix never leaves a builder without one; reading repairs only when needed is cost, not scope."
+    },
+    {
+     "id": "T81-fix-room-session-dispatch-quiet",
+     "summary": "The fix_room test pins 'the session's dispatch: quiet' - with a runner's fix in b2 at a count of 1 and no tree free, under the session's dispatch setting no new tree is named.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "On its face this is the 05:50Z failure kept in one dispatch setting: a fix held outside the count, no tree free, and no room made, so a builder goes without a tree. The task line's purpose is that a fix NEVER leaves a builder without one, and the same block's own count rule holds in both dispatch settings, so a setting where the room is not made needs a reason the plan does not give. Either make the room under both settings and pin it, or state in the block why this case is not a fix-room carve-out (for instance, that the walk names no pick under the session's dispatch for any tree, and which path makes the fix's extra tree there) - an unexplained setting-wide exception is presumed not legitimate."
+    },
+    {
+     "id": "T81-fix-field",
+     "summary": "One {fix} field, the sum of lr, fu and cr, read by the built-in format and docs/settings/status-line.txt as '[ + {fix}fix]'; the three fields stay available so a format naming them still reads.",
+     "class": "within",
+     "why": "The GM's form '5 + 3doc + 1fix / 6 builders' is what the shipped status line now shows; leaving the three names interpolable changes nothing the GM sees by default and keeps 499 T44's config-editable formats from breaking."
+    },
+    {
+     "id": "T81-free-place",
+     "summary": "builder-next and the handout read one more free place while a hand-briefed repair works, as for the runner's.",
+     "class": "within",
+     "why": "The direct consequence of the repair standing outside the count, which is what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T81 (a repair briefed by hand counted as one of the six: r673 in b1, 2026-12-21)",
+    "### T81 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T81-hand-brief-outside",
+     "summary": "A held tree whose own last brief since its hold names the open repair it holds stands outside the count, by hand or by the runner; read through the one reading runner_held_for, so the handout, builder-next, the pool-idle Stop and the status line agree.",
+     "class": "within",
+     "why": "The GM ~04:55Z: repairs and fix-ups should not count against the builder total; the task line: by hand or by the runner, outside the count."
+    },
+    {
+     "id": "T81-done-lines-fold",
+     "summary": "DoneLines keeps the repair each tree's last brief names; its kept fold renamed done-lines-2.",
+     "class": "within",
+     "why": "Implementation of how the count learns a tree's repair; narrows nothing asked."
+    },
+    {
+     "id": "T81-closed-or-other-tree-counted",
+     "summary": "A closed repair's tree, a later plain brief or take into the tree, and another tree of the repair's task count as ordinary builders.",
+     "class": "within",
+     "why": "The rule is for a tree working an owed repair or fix-up (the task line's 'owed'); a tree no open fix holds is an ordinary builder's, so these cases do not carve a fix out of the rule."
+    },
+    {
+     "id": "T81-outside-marks",
+     "summary": "The brief line carries \"outside\": true in the pool log; builder-next names each outside tree with its repair (b1 repair r673); the status line marks it by its kind.",
+     "class": "within",
+     "why": "The task line asks for the mark in the pool log, builder-next's count line and the status line with the tree's role named."
+    },
+    {
+     "id": "T81-fix-room",
+     "summary": "fix_room: with no Rust tree free, a new tree is room where the Rust trees are fewer than the builder count plus one per tree outside it; asked by the Stop's walk and the lane's offer; the repairs read only where a held tree could make room.",
+     "class": "within",
+     "why": "The task line and the GM's 05:50Z form (6 builders plus 1fix): the pool makes a tree for each fix beyond the builders' own. Reading the repairs only when a held tree could make room is a cost choice that loses no case."
+    },
+    {
+     "id": "T81-fix-room-session-dispatch",
+     "summary": "Revised from round 1: under the session's dispatch a held tree whose brief names no repair is an ordinary builder's and makes no room; briefed by hand naming the repair it is a fix's tree and makes room; the room made under both dispatch settings alike, as the count is.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE carve-out (the session's dispatch quiet for a fix) is gone: a fix makes room under either setting. The remaining quiet case is a tree no fix is recorded as holding, which the GM's rule does not reach, and the room follows the same rule as the count."
+    },
+    {
+     "id": "T81-fix-field",
+     "summary": "One {fix} field, the sum of lr, fu and cr, read by the built-in format and docs/settings/status-line.txt as [ + {fix}fix]; the three fields stay available to a format naming them.",
+     "class": "within",
+     "why": "The GM: '5 + 3doc + 1fix / 6 builders' - the default display is the one summed count; keeping the three fields addressable changes nothing shown and preserves no behavior the GM asked to change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T81 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:499-lane-builder-followups-7#T81@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T81's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T81"
+   ]
   }
  ],
  "tasks": {
@@ -3001,6 +3142,19 @@
      "id": "ask:499-T38-shared-builds",
      "class": "within",
      "summary": "the round arbiter accepted T38's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T81": {
+   "section_sha256": "eb8811b527d8f0cca727e517eb88f639a97ec104137a7e46b4eed37e70e2b97f",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:499-lane-builder-followups-7#T81@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T81's section as it stands"
     }
    ],
    "verdict": "CLEAR"

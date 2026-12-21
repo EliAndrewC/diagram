@@ -116,6 +116,10 @@ fn entry(a: &Ask) -> Option<u64> {
     a.entry.parse::<u64>().ok().filter(|k| *k > 0)
 }
 
+// The brief line's mark of a tree outside the builder count (499 T81): a repair's or a fix-up's, whoever briefed it - the count
+// itself reads the repair the line names (`l7r_lane::lane_log::DoneLines::repair_briefed`), this mark says so to a reader of the log.
+const OUTSIDE: &str = "outside";
+
 // The brief's line of the pool's log, beside the take: the entry it serves, for `make builder-done`'s done line (451 T313); a
 // brief with none names none. Its `reuse` is the builder-reuse it was briefed under (462 T588), which `make task-time` counts
 // each task's figures under: a line before T588 has none and was fresh.
@@ -134,6 +138,8 @@ fn logged(
     }
     if !a.repair.is_empty() {
         line["repair"] = json!(a.repair);
+        // 499 T81: a repair's or fix-up's tree stands outside the builder count, by hand or by the runner (the GM 2026-12-21 ~04:55Z)
+        line[OUTSIDE] = json!(true);
     }
     if departed {
         line["sched_ok"] = json!(env.sched);

@@ -75,5 +75,5 @@ fn a_repair_the_run_list_started_is_no_builder_of_the_count_until_its_hand_in() 
         "move",
         json!({"move": "run-dispatch", "task": name, "pid": 1, "agent_log": "/a/run.log", "builder": b9, "marker": "run-900-T29"}),
     );
-    assert_eq!(read(), ("6 + 1CR".to_owned(), None));
+    assert_eq!(read(), ("6 + 1fix".to_owned(), None));
 }

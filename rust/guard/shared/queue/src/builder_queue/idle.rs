@@ -113,8 +113,11 @@ fn walk_as<R>(
         .iter()
         .find(|t| t.free() && !t.light() && t.tree.is_dir())
         .map(|t| t.tree.as_path());
+    // GUARD_EDIT_OK: feature 499 T81 - adding an operation: a new tree's room where a fix's builder holds one outside the count
+    // 499 T81: no Rust tree free, a new one is room where a repair's or fix-up's tree stands outside the count ([`fix_room`])
+    let rust = free.is_some() || fix_room(read, &trees, builders);
     let light = light::room(&common, &trees, lights);
-    if free.is_none() && light.is_none() {
+    if !rust && light.is_none() {
         return quiet();
     }
     // GUARD_EDIT_OK: feature 468 T219 - the lane's runners' own builders are outside the builder count
@@ -122,8 +125,9 @@ fn walk_as<R>(
     // GUARD_EDIT_OK: feature 477 T496 - the runner's walk asks the handout of each pick, never quiet at the count first: the handout
     // lets an owed repair past the count (`handout::own`), as `make builder-next`'s walk reads it, so a repair the session's offers
     // pass over as the runner's is the runner's to brief (lane-447's r500-r503, 2026-12-13, said the runner's, its walk quiet)
-    let free = free.filter(|_| runner || held_at(read, &trees, builders).is_none());
-    if free.is_none() && light.is_none() {
+    let rust = rust && (runner || held_at(read, &trees, builders).is_none());
+    let free = free.filter(|_| rust);
+    if !rust && light.is_none() {
         return quiet();
     }
     // GUARD_EDIT_OK: feature 451 T313 - a queue.txt that cannot be read (features 269 and 280 hold a page session's file of that
@@ -146,7 +150,7 @@ fn walk_as<R>(
     // 497 T07: only the work of a set with a place, so a full Rust set never holds a light task back, nor a full light set a Rust one; a
     // light task's repair is asked past the light count too, as a Rust one is past its own
     let lights = light::Lights::at(clone, &common, lights);
-    let work = placed(work, &lights, (free.is_some(), light.is_some()));
+    let work = placed(work, &lights, (rust, light.is_some()));
     // GUARD_EDIT_OK: feature 451 T481 - the entry's fix flag, as make queue and make builder-next say it, so the block never names a
     // command make builder-brief refuses without saying so
     let known = policy::unpromoted::known_here(clone); // 477 T155: a target handed in is no new mechanism
@@ -155,7 +159,7 @@ fn walk_as<R>(
     let Some(s) = served(&work, &mut refused) else {
         // GUARD_EDIT_OK: feature 497 T09 - with no Rust tree open and no light task to hand out, quiet as at the count before the light
         // set: an unreadable queue or a run list done is said where a Rust tree is free
-        if free.is_none() {
+        if !rust {
             return quiet();
         }
         let verdict = r
@@ -231,6 +235,28 @@ fn unpassed<'a>(work: &'a [policy::Ranked], skip: &str) -> Vec<&'a policy::Ranke
     work.iter()
         .filter(|w| !named(skip, &w.work.name()))
         .collect()
+}
+
+// GUARD_EDIT_OK: feature 499 T81 - adding an operation: the pool's room for a fix's tree beyond the builders' own
+// THE POOL MAKES A TREE FOR EACH FIX BEYOND THE BUILDERS' OWN (499 T81; 2026-12-21 ~05:50Z a correctness repair in b3 left 5 of 6
+// builders running and no pool tree free, so the walk was quiet): where the Rust trees of `trees` are fewer than `builders` and one
+// for each repair's or fix-up's tree outside the count ([`repairs::runner_held_in`] over `read`), a new tree is room - the take
+// makes it, its cap passing over those trees as well (`builder_tree.rs`'s `over_cap`). No such tree, no room: a pool short of the
+// count makes no tree here, as before.
+#[must_use]
+pub fn fix_room(
+    read: &l7r_lane::lane_wake::Reading,
+    trees: &[l7r_base::builder_pool::Tree],
+    builders: usize,
+) -> bool {
+    let rust: Vec<_> = trees.iter().filter(|t| !t.light()).cloned().collect();
+    // the repairs, the Stop's slowest read (477 T323), asked only where the trees held could make room
+    let held = rust.iter().filter(|t| !t.free()).count();
+    if held == 0 || rust.len() >= builders + held {
+        return false;
+    }
+    let outside = repairs::runner_held_in(read, &rust).len();
+    outside > 0 && rust.len() < builders + outside
 }
 
 // GUARD_EDIT_OK: 477 T323 - the count of the builders' trees asked only where it can be reached

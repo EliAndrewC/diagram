@@ -358,3 +358,19 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
     assert!(grounded, "{on_ground}");
     assert!(!walked(Vec::new()).contains("SCHED_OK"));
 }
+
+// 499 T81: the offer's walk asks the queue's own rule of a fix's tree's room (`l7r_queue`'s tests hold its cases): a pool whose held
+// tree is no repair's or fix-up's has no room for a new tree, whatever the builder count.
+#[test]
+fn a_held_tree_no_fix_holds_makes_no_room_for_a_new_one() {
+    let t = TempDir::new("lane-offer-fix-room");
+    let common = t.path().join("repo/.git");
+    std::fs::create_dir_all(&common).unwrap();
+    let b1 = Tree {
+        tree: t.path().join("repo-b1"),
+        feature: "451-x".to_owned(),
+        tasks: vec!["T3".to_owned()],
+        since: "2026-12-21T05:50:00Z".to_owned(),
+    };
+    assert!(!super::fix_room(&common, &[b1]));
+}

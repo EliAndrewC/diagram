@@ -141,8 +141,8 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
             "1 / 1 builders",
             // the GM's forms (489 T72), no word `active` (499 T44)
             "6 / 6 builders, 17 queued",
-            "6 + 1LR / 6 builders",
-            "4 + 1LR + 2FU + 3CR / 6 builders, 1 queued",
+            "6 + 1fix / 6 builders",
+            "4 + 6fix / 6 builders, 1 queued",
         ]
     );
     // the light builders, the GM's form (497 T07)
@@ -151,5 +151,5 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
         light: 2,
         outside: [1, 0, 0],
     };
-    assert_eq!(slots(&light, 6, 0), "6 + 2doc + 1LR / 6 builders");
+    assert_eq!(slots(&light, 6, 0), "6 + 2doc + 1fix / 6 builders");
 }

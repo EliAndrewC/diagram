@@ -27,7 +27,8 @@ use l7r_base::names::{lane_dir, LANE_LOG};
 // GUARD_EDIT_OK: 477 T377 - the done lines' fold's name, its version with it
 // The name the pool's [`DoneLines`] fold is kept under: a change to its shape or its reading bumps the number, and every kept
 // fold is folded afresh.
-const DONE_LINES_FOLD: &str = "done-lines-1";
+// 499 T81: 2, the repair each tree's brief names folded too
+const DONE_LINES_FOLD: &str = "done-lines-2";
 use crate::lane_log::{lines_of, Batch, HandIn}; // GUARD_EDIT_OK: feature 477 T257 - the lane's batches kept once a Stop
 
 // The lane under one git common directory, read once: its log, the pool's log and its waiting hand-ins, each at its first use.

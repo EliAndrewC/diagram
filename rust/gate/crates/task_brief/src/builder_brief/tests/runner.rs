@@ -47,6 +47,23 @@ fn a_hand_brief_of_a_repair_the_runner_owns_is_refused_and_the_runner_s_brief_of
     assert_eq!(pool_of(&root)[0].holder(), "main r213");
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(!log.contains("\"runner\""), "{log}");
+    // 499 T81: the hand brief's tree stands outside the builder count, marked so in the pool's log and named in builder-next's line
+    assert!(log.contains("\"outside\":true"), "{log}");
+    let held = pool_of(&root);
+    let name = held[0]
+        .tree
+        .file_name()
+        .unwrap()
+        .to_string_lossy()
+        .into_owned();
+    let (flying, said) = crate::builder_queue::in_flight(&common_of(&root), &held, 1);
+    assert_eq!(flying, 0, "{said}");
+    assert!(
+        said.contains(&format!(
+            "(+1 repairs and fix-ups, outside the count: {name} repair r213)"
+        )),
+        "{said}"
+    );
     // the runner's own brief now: refused, the tree the hand brief's
     e.repair_hand = String::new();
     e.lane_agent = true;

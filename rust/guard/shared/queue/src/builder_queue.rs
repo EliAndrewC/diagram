@@ -971,8 +971,9 @@ pub mod light;
 // GUARD_EDIT_OK: feature 470 T160 - the idle rule's walk to the first pick the handout serves exported
 // GUARD_EDIT_OK: 477 T323 - the count asked only where it can be reached, the pool-idle Stop's full rule's too
 pub use idle::{
-    held_at, idle, idle_past, idle_past_in, idle_walk_in, runner_walk_in, served, Served, Walk,
-}; // GUARD_EDIT_OK: feature 477 T419 - the runner's own walk
+    fix_room, held_at, idle, idle_past, idle_past_in, idle_walk_in, runner_walk_in, served, Served,
+    Walk,
+}; // GUARD_EDIT_OK: feature 477 T419 - the runner's own walk; feature 499 T81 - fix_room, a fix's tree's room, added
 
 // GUARD_EDIT_OK: feature 470 T158 - the SCHED_OK's pass kept until its pick changes, its own module, in sched-pass.json
 mod remember;

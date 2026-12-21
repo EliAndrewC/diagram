@@ -167,6 +167,14 @@ fn grounded(i: &mut Idle, above: &str) {
     *command = handout::sched_ok(command, &[above]);
 }
 
+// 499 T81: with no tree free, room for a new one where a repair's or fix-up's tree stands outside the count - the pool makes a tree
+// for each fix beyond the builders' own (`l7r_queue::builder_queue::fix_room`, the pool-idle Stop's walk asks it too).
+fn fix_room(common: &Path, trees: &[l7r_base::builder_pool::Tree]) -> bool {
+    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
+    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    l7r_queue::builder_queue::fix_room(&read, trees, builders)
+}
+
 // [`free_verdict`]'s walk (`runner`, the picks it holds back) or [`free_pick`]'s (none).
 fn free_walk(
     common: &Path,
@@ -178,7 +186,9 @@ fn free_walk(
         .iter()
         .any(|t| t.free() && !t.light() && t.tree.is_dir());
     // 497 T07: a light builder's place is room too, its tree made where none stands
-    let room = free || l7r_queue::builder_queue::light::room(common, &trees, lights).is_some();
+    let room = free
+        || l7r_queue::builder_queue::light::room(common, &trees, lights).is_some()
+        || fix_room(common, &trees);
     // 499 T10: under the weekly soft cap's pause the runner's walk goes on for the lane's repairs alone, every task passed over
     let pause = l7r_lane::pool_hold::paused(common);
     let repairs_only = runner.is_some() && pause.as_ref().is_some_and(|z| z.soft_cap.is_some());

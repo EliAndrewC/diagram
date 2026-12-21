@@ -85,7 +85,9 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     // the hold is the entry's tasks, and the brief's line names the entry
     assert_eq!(pool_of(&root)[0].tasks, ["9001:T01", "9002:T07"]);
     let log = || std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    assert!(log().contains("\"kind\":\"fixup\",\"repair\":\"r1\",\"reuse\":\"fresh\""));
+    assert!(
+        log().contains("\"kind\":\"fixup\",\"repair\":\"r1\",\"outside\":true,\"reuse\":\"fresh\"")
+    );
     assert!(!r.stderr.contains("builder-reuse is warm"), "{}", r.stderr);
     // its end, as the hand-in keeps it
     put(&tree, "notes/a.md", "a test\n");

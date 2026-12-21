@@ -1,5 +1,5 @@
 // 489 T72 (the GM 2026-12-18: "instead of saying e.g. `7 / 6 builders active` then when there is a lane repair builder running, I'd
-// prefer to see e.g. `6 + 1LR / 6 builders active`"): the builders the lane's runners started, which the builder count does not bound
+// prefer to see e.g. `6 + 1fix / 6 builders active`"): the builders the lane's runners started, which the builder count does not bound
 // (468 T219), stand apart from the rest, a mark for each kind - and the run list's tasks queued for a builder after them.
 
 use std::path::Path;
@@ -112,10 +112,10 @@ fn the_2026_12_18_case_a_lane_repair_s_builder_reads_apart_from_the_task_builder
     let r622 = [("r622", "", "integrate", "develop", "check-3128")];
     held(root, &six);
     owed(root, &r622, &["r622"]);
-    assert_eq!(head(root), "6 + 1LR");
+    assert_eq!(head(root), "6 + 1fix");
     // no task builder at work: the repair's alone
     held(root, &six[6..]);
-    assert_eq!(head(root), "0 + 1LR");
+    assert_eq!(head(root), "0 + 1fix");
     // given back to the session, or at its dispatch: a builder the count bounds
     owed(root, &r622, &[]);
     assert_eq!(head(root), "1");
@@ -146,7 +146,7 @@ fn each_kind_of_builder_outside_the_count_has_its_own_mark() {
     owed(root, &rows, &["r7", "r8", "r9", "r10"]);
     // validation off, its batch parked: no phrase names the fix-up, so its mark stands (489 T87)
     validation_off(root);
-    assert_eq!(head(root), "1 + 1LR + 1FU + 2CR");
+    assert_eq!(head(root), "1 + 4fix");
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
@@ -198,7 +198,7 @@ fn the_light_builders_stand_after_the_rust_ones() {
         &[("r622", "", "integrate", "develop", "check-3128")],
         &["r622"],
     );
-    assert_eq!(head(root), "3 + 1LR");
+    assert_eq!(head(root), "3 + 1fix");
     // b1 and b2 named as light trees
     for file in [
         ".git/builder-pool.json",
@@ -213,7 +213,7 @@ fn the_light_builders_stand_after_the_rust_ones() {
                 .replace("/b2\"", "/light2\""),
         );
     }
-    assert_eq!(head(root), "1 + 2doc + 1LR");
+    assert_eq!(head(root), "1 + 2doc + 1fix");
     // the repair's own tree a light one (a light task's repair): by its repair's mark alone, never taken from the count twice
     for file in [
         ".git/builder-pool.json",
@@ -222,5 +222,5 @@ fn the_light_builders_stand_after_the_rust_ones() {
         let text = std::fs::read_to_string(root.join(file)).unwrap();
         put(root, file, &text.replace("/b3\"", "/light3\""));
     }
-    assert_eq!(head(root), "1 + 2doc + 1LR");
+    assert_eq!(head(root), "1 + 2doc + 1fix");
 }

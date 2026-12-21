@@ -161,7 +161,8 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
 // build slots and the memory line already): each held tree whose holder is an open repair [`runner_owned`] names - the lane's
 // fix-up builders and the correctness tier's repair builders alike, both writing their `owed` line moved once started,
 // and from the start of their brief (497 T08), or whose builder the run list's sweep started and has not seen end
-// (`silent::repairs_sent`, 497 T40: its `run-dispatch` move, no `owed` line of it moved). The
+// (`silent::repairs_sent`, 497 T40: its `run-dispatch` move, no `owed` line of it moved), or (499 T81) whose last brief named
+// the open repair or fix-up it holds, a hand brief's as well as the runner's (`lane_log::DoneLines::repair_briefed`). The
 // handout's count and cap, `make builder-next`'s "N of M in flight" and the pool-idle Stop's idle rule pass these over. A repair
 // the runner gives back (its line written unmoved) is the session's again, and its tree counts as any. Matched by holder, never by
 // the tree an `owed` line names: a moved line outlives its repair's hand-in, and the tree it names is handed out again.
@@ -200,16 +201,31 @@ pub fn runner_held_for<'a>(
         .map(|t| t.feature.clone())
         .collect();
     let theirs = read.runners(&keys, &|keys| runners_open(read, keys));
+    // GUARD_EDIT_OK: feature 499 T81 - a repair briefed by hand stands outside the count in the tree its brief holds, never another
+    let runs = runners_of(read);
+    let done = read.done_lines();
     trees
         .iter()
         .filter(|t| !t.free())
         .filter_map(|t| {
-            let r = theirs
-                .iter()
-                .find(|r| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))?;
+            let briefed = done.repair_briefed(&t.tree.to_string_lossy());
+            let r = theirs.iter().find(|r| {
+                t.feature == r.key
+                    && t.tasks.iter().any(|x| r.tasks.contains(x))
+                    && (runs.contains(&r.id) || briefed == Some(r.id.as_str()))
+            })?;
             Some((t, r.clone()))
         })
         .collect()
+}
+
+// GUARD_EDIT_OK: feature 499 T81 - the runners' repairs, read apart from the hand-briefed ones
+// The repairs the lane's runners' builders work: those the run list's sweep started (`silent::repairs_sent`, 497 T40) and those
+// the runner owns ([`runner_owned_read`]).
+fn runners_of(read: &l7r_lane::lane_wake::Reading) -> Vec<String> {
+    let mut runners = l7r_lane::lane_wake::silent::repairs_sent(read.lane());
+    runners.extend(runner_owned_read(read).into_iter().map(|(r, _)| r));
+    runners
 }
 
 // GUARD_EDIT_OK: 477 T323 - only the entries a held tree could hold asked, where every entry was with its git reads
@@ -222,8 +238,17 @@ fn runners_open(read: &l7r_lane::lane_wake::Reading, keys: &BTreeSet<String>) ->
     // GUARD_EDIT_OK: feature 497 T40 - a repair the run list's sweep started stands outside the count too: on 2026-12-20 r655 had a
     // `run-dispatch` move and no moved `owed` line, so b9 counted seventh of six. Read here and not in [`runner_owned_in`], whose
     // other readers (the sweep's own brief of it again, the offer) it would turn away
-    let mut runners = l7r_lane::lane_wake::silent::repairs_sent(read.lane());
-    runners.extend(runner_owned_read(read).into_iter().map(|(r, _)| r));
+    // GUARD_EDIT_OK: feature 499 T81 - and a repair or fix-up a tree's brief names, briefed by hand (`make builder-brief REPAIR=`,
+    // `REPAIR_HAND_OK` where the runner's builder is gone): on 2026-12-21 r673, briefed by hand into b1 at 03:56:11Z, counted as one
+    // of six for hours (the GM ~04:55Z: repairs and fix-ups should not count against the builder total) - [`runner_held_for`] keeps
+    // it to the tree its brief holds
+    let mut runners = runners_of(read);
+    runners.extend(
+        read.done_lines()
+            .repairs_briefed()
+            .into_iter()
+            .map(str::to_owned),
+    );
     if runners.is_empty() {
         return Vec::new();
     }

@@ -337,6 +337,53 @@ fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     assert_eq!(idle(&clone, 1), Verdict::Quiet);
 }
 
+// 499 T81 (2026-12-21 ~05:50Z: a correctness repair in b3 left 5 of 6 builders running, no pool tree free, the Stop quiet): the pool
+// makes a tree for each fix beyond the builders' own - with no tree free, a fix's tree outside the count is room for a new one, so
+// the walk names its pick; the same tree counted (the session's dispatch) or no tree held leaves it quiet.
+#[test]
+fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
+    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
+    let (_dir, clone, common) = super::coordinator_with_queue("runner-fix-room");
+    let b2 = common.parent().unwrap().join(".worktrees/b2");
+    std::fs::create_dir_all(&b2).unwrap();
+    // no tree free, none held: quiet, as before
+    super::registry(&common, &[]);
+    runner(&common, "runner");
+    lane_with(&common, &[OWED_MOVED]);
+    assert_eq!(idle(&clone, 1), Verdict::Quiet);
+    // b2 holds r1's task for the runner's builder: outside the count, so a tree beyond it is room
+    let mut trees = l7r_base::builder_pool::read_all(&common);
+    trees.push(held(&b2.to_string_lossy(), "461", &["T13"]));
+    l7r_base::builder_pool::write(&common, &trees).unwrap();
+    let Verdict::Idle(i) = idle(&clone, 1) else {
+        panic!("{:?}", idle(&clone, 1))
+    };
+    assert_eq!(i.tree, std::path::PathBuf::new(), "{i:?}");
+    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    let pool = l7r_base::builder_pool::read(&common);
+    assert!(crate::builder_queue::fix_room(&read, &pool, 1));
+    // a tree for the builders and one for the fix already stand: no more room
+    assert!(!crate::builder_queue::fix_room(&read, &pool, 0));
+    // the session's dispatch, no brief naming r1: b2 is no fix's tree but an ordinary builder's, the pool at its count
+    runner(&common, "session");
+    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    assert!(!crate::builder_queue::fix_room(&read, &pool, 1));
+    assert_eq!(idle(&clone, 1), Verdict::Quiet);
+    // the same dispatch, r1 briefed by hand into b2: a fix's tree, so a tree beyond it is room again
+    let brief = format!(
+        r#"{{"utc": "2026-12-21T05:50:00Z", "event": "brief", "tree": "{}", "detail": "461 T13", "kind": "fix", "repair": "r1", "hand": true}}"#,
+        b2.display()
+    );
+    put(
+        &common.join("builder-pool.log"),
+        &format!("{}{brief}\n", super::DONES),
+    );
+    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    assert!(crate::builder_queue::fix_room(&read, &pool, 1));
+    assert!(matches!(idle(&clone, 1), Verdict::Idle(_)));
+    l7r_base::env::unset("L7R_BUILDERS_LIGHT");
+}
+
 #[test]
 fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_idle_names_no_session_brief(
 ) {
@@ -519,4 +566,67 @@ fn with_no_tree_free_the_idle_rule_reads_no_repair() {
         super::super::runner::OWNED_READS.get(),
     );
     assert_eq!(reads, (0, 0));
+}
+
+// 499 T81 (r673 in b1, 2026-12-21; the GM ~04:55Z: repairs and fix-ups should not count against the builder total): a repair
+// briefed by hand - at the session's dispatch, or past the runner's on `REPAIR_HAND_OK` - stands outside the count in the tree its
+// brief holds, as the runner's own does; a later brief naming no repair, or the tree taken again, counts it, and another tree
+// holding the repair's task under a plain brief is never passed over for it.
+#[test]
+fn a_repair_briefed_by_hand_is_outside_the_count_in_the_tree_its_brief_holds() {
+    let (_dir, common) = world("runner-hand");
+    let trees = [
+        held("/b1", "461", &["T13"]),
+        held("/b2", "461", &["T14"]),
+        held("/b3", "461", &["T17"]),
+    ];
+    let outside = || -> Vec<String> {
+        runner_held(&common, &trees)
+            .iter()
+            .map(|t| t.tree.display().to_string())
+            .collect()
+    };
+    let pool = |extra: &[&str]| {
+        let mut text = super::DONES.to_owned();
+        for l in extra {
+            text.push_str(l);
+            text.push('\n');
+        }
+        put(&common.join("builder-pool.log"), &text);
+    };
+    let brief = |tree: &str, detail: &str, repair: &str| {
+        let named = if repair.is_empty() {
+            String::new()
+        } else {
+            format!(r#", "repair": "{repair}""#)
+        };
+        format!(
+            r#"{{"utc": "2026-12-21T03:56:11Z", "event": "brief", "tree": "{tree}", "detail": "{detail}", "kind": "fix"{named}, "hand": true}}"#
+        )
+    };
+    let take = |tree: &str| {
+        format!(
+            r#"{{"utc": "2026-12-21T04:00:00Z", "event": "take", "tree": "{tree}", "detail": "461 T13"}}"#
+        )
+    };
+    // the session's dispatch, no runner: a plain brief counts
+    runner(&common, "session");
+    lane_with(&common, &[]);
+    pool(&[&brief("/b2", "461 T14", "")]);
+    assert!(outside().is_empty());
+    // r1 briefed by hand into b1: outside; b2's plain brief of r2's task still counts
+    pool(&[&brief("/b1", "461 T13", "r1"), &brief("/b2", "461 T14", "")]);
+    assert_eq!(outside(), ["/b1"]);
+    // past the runner's ownership too (REPAIR_HAND_OK, its builder gone): the hand brief's tree is outside
+    runner(&common, "runner");
+    lane_with(&common, &[OWED_MOVED, OWED_WOKE]);
+    assert_eq!(outside(), ["/b1"]);
+    // the same tree briefed again for no repair, or taken again: counted
+    pool(&[&brief("/b1", "461 T13", "r1"), &brief("/b1", "461 T13", "")]);
+    assert!(outside().is_empty());
+    pool(&[&brief("/b1", "461 T13", "r1"), &take("/b1")]);
+    assert!(outside().is_empty());
+    // a brief naming a repair no longer open (r4: never ejected) leaves its tree counted
+    pool(&[&brief("/b3", "461 T17", "r4")]);
+    assert!(outside().is_empty());
 }
