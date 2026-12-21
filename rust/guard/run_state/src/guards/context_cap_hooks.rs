@@ -65,7 +65,7 @@ use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane::context::{builder_transcript, context, own_transcript};
 #[cfg(test)]
 use l7r_lane::context::{usage_of, TAIL_BYTES};
-use l7r_lane::lane_wake::agent::{started_by, ENV as LANE_ENV};
+use l7r_lane::lane_wake::agent::{headless_by, ENV as LANE_ENV};
 use l7r_records::features::tasks::{all_text, archived};
 
 // The guard.
@@ -323,8 +323,7 @@ struct Builder {
 // it. Only such a session's transcript is read before the agent type is asked; the main session returns with nothing read.
 // PROCESS: BUILDER_CONTEXT_CAP.builders_only
 fn builder_of(input: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<Builder> {
-    let lane = started_by(env(LANE_ENV).as_deref());
-    let (agent, own) = builder_transcript(input, lane)?;
+    let (agent, own) = builder_transcript(input, headless_by(env))?;
     if !plain(&agent) {
         return None;
     }

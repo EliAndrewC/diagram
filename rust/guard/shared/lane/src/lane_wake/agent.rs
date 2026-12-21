@@ -51,6 +51,27 @@ pub fn started() -> bool {
     started_by(l7r_base::env::opt(ENV).as_deref())
 }
 
+// The variable Claude Code sets on a session another session started: the `claude -p --agent builder` a builder dispatch now
+// starts in its tree, with no `agent_id` in its hooks' payloads and no [`ENV`] (500 T25).
+pub const CHILD_ENV: &str = "CLAUDE_CODE_CHILD_SESSION";
+
+// Whether a hook's session, its environment read through `env`, may be a HEADLESS BUILDER (`crate::context::headless`): one the
+// lane's runner started, or a child session. The `BUILDER-BRIEF` marker in its first prompt says whether it is one; the main session
+// carries neither variable, so its transcript is never read. WHY (500 T25, observed 2026-12-21, method: each `claude` process's
+// environment read from /proc): the six builders running then were child sessions without [`ENV`], so `last-run-hooks` never put its
+// stand-in `make` on their PATH - 500 T20's `timeout 170 make builder-checks` asks were cut whole, the check started over each time -
+// and the confinement, the context cap and the claims split did not hold them either.
+#[must_use]
+pub fn headless_by(env: &dyn Fn(&str) -> Option<String>) -> bool {
+    started_by(env(ENV).as_deref()) || started_by(env(CHILD_ENV).as_deref())
+}
+
+// The same, of this process's (a hook's) own environment.
+#[must_use]
+pub fn headless_here() -> bool {
+    headless_by(&l7r_base::env::opt)
+}
+
 // Whether the agent process `pid` the runner started for `batch` still lives, read from `proc` (`/proc`): its directory there, a
 // state that is no zombie's, and its environment holding the marker for that batch - so a process id the system gave again to
 // another process reads as ended.

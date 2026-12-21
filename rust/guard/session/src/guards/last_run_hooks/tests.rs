@@ -96,6 +96,38 @@ fn the_guard_takes_a_bash_call_before_and_after() {
     assert!(sh.contains(&format!("GOALS=' {} '", SLOW.join(" "))));
 }
 
+// 500 T20's builder, 2026-12-21 07:50-07:58Z: a child session (`claude -p --agent builder` another session started, no `agent_id`,
+// no lane marker) had no stand-in put on its PATH, so four `timeout 170 make builder-checks` asks were each cut whole. Its brief in
+// its own session transcript's first prompt, the call is rewritten as a subagent's; with neither marker it is the main session's.
+#[test]
+fn a_child_session_builder_s_check_is_given_the_stand_in() {
+    let w = built("last-run-child");
+    let brief = format!(
+        "BUILDER-BRIEF 470 T06 KIND=fix JOBS=1 TREE={}\nSTOP POINT (fix)",
+        w.tree.display()
+    );
+    let row = json!({"type": "user", "message": {"role": "user", "content": brief}});
+    put(&w.base.join("s.jsonl"), &format!("{row}\n"));
+    let pre = |child: bool| {
+        l7r_base::log::quiet();
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": "Bash", "tool_use_id": "toolu_2", "cwd": w.tree, "session_id": "c1",
+                "tool_input": {"command": format!("timeout 170 {CHECK}")}, "transcript_path": w.base.join("s.jsonl")}),
+        };
+        if child {
+            l7r_base::env::set("CLAUDE_CODE_CHILD_SESSION", "1");
+        }
+        let got = decide(&e, &Session::from_input(&e.input));
+        l7r_base::env::unset("CLAUDE_CODE_CHILD_SESSION");
+        got
+    };
+    assert!(pre(false).is_empty());
+    let got = format!("{:?}", pre(true));
+    let shim = got.contains("Rewrite") && got.contains("scripts/gates/last-run:$PATH");
+    assert!(shim, "{got}");
+}
+
 // 489 T05's builder, 2026-12-18 00:31Z: the first filter hid the red, and the whole run was asked again to see it.
 #[test]
 fn a_second_grep_reads_the_first_run_s_output_and_the_session_is_told_once() {

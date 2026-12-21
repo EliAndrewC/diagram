@@ -204,6 +204,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T25 (500 T20's builder, b6, 2026-12-21 07:50-07:58Z: four `timeout 170 make builder-checks` asks cut whole, never `its check goes on`)": {
+   "sha256": "845d749d467a6f963a8776da5e3d92ea8de8eb7edf9099a9ed9b8b8f74a7c14a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "c44ddae040c461fec54ab98b1cb4440a09472dd0ced13ae374433e0bb533260a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1201,6 +1213,40 @@
      "summary": "a_held_close_out_is_refused_before_any_step_runs in close_out_dry/filed.rs: with held, no agent is called and both commands are named; held: false runs the plain close-out",
      "class": "within",
      "why": "The test only enforces the behavior this task asks for. If that behavior were deleted, the test would have nothing left to check."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T25 (500 T20's builder, b6, 2026-12-21 07:50-07:58Z: four `timeout 170 make builder-checks` asks cut whole, never `its check goes on`)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-root-cause-fix",
+     "summary": "The fix is in the shared headless-builder detection: lane_wake::agent::headless_by/headless_here open the check on the lane marker OR CLAUDE_CODE_CHILD_SESSION, the BUILDER-BRIEF marker in the first prompt still the identity; last-run-hooks thereby rewrites a child-session builder's timeout 170 make builder-checks to the stand-in.",
+     "class": "within",
+     "why": "The task line asks that a builder's cut check print 'its check goes on' and be followed (common.md ONE WAIT FOR A CHECK); the plan fixes the measured cause (child-session builders carry no lane marker, measurements (a)-(d)) at the waist the rewrite passes through. Nothing the task asked is narrowed."
+    },
+    {
+     "id": "T25-other-builder-guards",
+     "summary": "The same detection is used by builder_confine_hooks (both screens), context_cap_hooks::builder_of and static_runs_hooks's builder test, so confinement, the context cap and the claims split hold again on child-session builders.",
+     "class": "within",
+     "why": "These guards already exist and are meant to cover every builder; the same measured gap left them off child-session builders, a wrong outcome (a guard not doing its job). Using the one fixed detection restores existing intended behavior, not new behavior, and fixing a known defect as found is the standing rule."
+    },
+    {
+     "id": "T25-coordinator-guards-filed-T29",
+     "summary": "The coordinator-identity guards (wake_calls, escalation, coordinator, pool_idle and its autostart, clone_sync) still read a child-session builder as the coordinator; not fixed here, filed as T29, landing before T27.",
+     "class": "within",
+     "why": "The defect is not dropped: it is recorded, filed as its own task and ordered before T27. It is a different guard family's identity rule than the builder guards the task's fix touches, so splitting it out narrows nothing the GM or T25's line asked."
+    },
+    {
+     "id": "T25-exits-and-done",
+     "summary": "Green exit: new tests (child-session stand-in, confinement and context-cap headless tests extended, a_runner_started_or_child_session_may_be_a_headless_builder_and_no_other) and make builder-checks on the touched crates; red exit recorded and ruled through make arbiter-ask; one landing, no ordering dependency.",
+     "class": "within",
+     "why": "Tests that fail only when the requested rewrite (and the restored guards) are absent enforce what was asked; no exactness standard or unrequested verification is added."
     }
    ]
   }

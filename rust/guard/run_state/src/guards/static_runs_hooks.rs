@@ -205,8 +205,7 @@ fn order_answer(
     };
     // a builder, dispatched or the lane runner's headless one (468 T268): a headless session's transcript read only when asked
     let builder = || {
-        let lane =
-            l7r_lane::lane_wake::agent::started_by(env(l7r_lane::lane_wake::agent::ENV).as_deref());
+        let lane = l7r_lane::lane_wake::agent::headless_by(env);
         l7r_lane::context::builder_transcript(input, lane).is_some()
     };
     match order::told(input, &root, &read, &caller, &beside, &builder)? {

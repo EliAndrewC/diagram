@@ -873,6 +873,9 @@ fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
         at(&exit, &lane),
         Some(Said::Handoff(handoff.display().to_string()))
     );
+    // a child session (`claude -p --agent builder`, no lane marker, 500 T25) is held the same
+    let child = |k: &str| (k == "CLAUDE_CODE_CHILD_SESSION").then(|| "1".to_owned());
+    assert_eq!(at(&quick, &child), at(&quick, &lane));
     // not the runner's (the main session), or no marker in its first prompt (the tier-cycle agent): nothing read, nothing said
     assert_eq!(at(&quick, &none), None);
     write("Run the tier review of lane-9", 350_000);

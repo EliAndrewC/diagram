@@ -59,8 +59,8 @@ pub fn brief(own: &Path) -> String {
 // How many rows [`brief`] reads for the first that carries a `message`: four preamble rows measured, sixteen allowed (a GUESS).
 const PREAMBLE_ROWS: usize = 16;
 
-// THE HEADLESS BUILDER (468 T92): a session the lane's runner started (`lane`: its marker `lane_wake::agent::ENV` set on the hook's
-// process) with no `agent_id` - a top-level `claude -p` - whose first prompt, the session's own transcript's [`brief`], holds the
+// THE HEADLESS BUILDER (468 T92): a session the lane's runner started, or a child session (`lane`: `lane_wake::agent::headless_by`
+// on the hook's process, 500 T25) with no `agent_id` - a top-level `claude -p` - whose first prompt, the session's own transcript's [`brief`], holds the
 // `BUILDER-BRIEF` marker: its session id and that transcript. None for the main session, a subagent, the runner's tier-cycle agent
 // (no marker) and a payload missing either field. WHY: the guards that know a builder by `agent_id` (the context cap, its band and
 // exit, the claims split, the confinement) let the runner's fix-up builder (468 T87) run unbounded.

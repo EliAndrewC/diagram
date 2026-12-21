@@ -8,8 +8,8 @@
 //
 // WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief - the first row of its own transcript, `l7r_lane::context::brief` -
 // holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`l7r_lane::builder_brief::parse`); and the lane runner's HEADLESS
-// builder (468 T92, `l7r_lane::context::headless`): a session with `L7R_LANE_AGENT` and no `agent_id`, the marker in its first
-// prompt. Its tree is the one the pool's
+// builder (468 T92, `l7r_lane::context::headless`): a session with `L7R_LANE_AGENT` or `CLAUDE_CODE_CHILD_SESSION` (500 T25) and no
+// `agent_id`, the marker in its first prompt. Its tree is the one the pool's
 // registry (`l7r_base::builder_pool`, the common git directory of the marker's tree) holds for the marker's feature and any of its
 // tasks - never the marker's word alone: a tree released at the hand-in and handed to another task is no longer this builder's. The
 // main session, a defined agent and an ad-hoc agent with no marker pass before anything else is read; a brief that will not read, a
@@ -115,7 +115,7 @@ struct Builder {
 // The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
 fn builder(input: &Value) -> Option<Builder> {
     // a subagent's own transcript, or the lane runner's headless builder's session transcript (468 T92)
-    let (_, own) = builder_transcript(input, l7r_lane::lane_wake::agent::started())?;
+    let (_, own) = builder_transcript(input, l7r_lane::lane_wake::agent::headless_here())?;
     let text = brief(&own);
     let marker = builder_brief::parse(&text)?;
     let common = layout::common_dir(&marker.tree)?;
@@ -165,7 +165,7 @@ pub(crate) fn briefed_tree_of(input: &Value) -> Option<PathBuf> {
 
 // The builder whose own call `input` is.
 fn caller(input: &Value) -> Option<Builder> {
-    if field(input, "agent_id").is_empty() && !l7r_lane::lane_wake::agent::started() {
+    if field(input, "agent_id").is_empty() && !l7r_lane::lane_wake::agent::headless_here() {
         return None;
     }
     builder(input)
@@ -365,8 +365,9 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
     let input = event.input.get("tool_input").unwrap_or(&null);
     let shell = event.tool() == "Bash";
     let cmd = field(input, "command");
-    // the cheap screen: no subagent, and no session the lane's runner started (468 T92's headless builder), reads no file
-    if field(&event.input, "agent_id").is_empty() && !l7r_lane::lane_wake::agent::started() {
+    // the cheap screen: no subagent, and no session the lane's runner or another session started (468 T92's headless builder, 500
+    // T25's child session), reads no file
+    if field(&event.input, "agent_id").is_empty() && !l7r_lane::lane_wake::agent::headless_here() {
         return Vec::new();
     }
     let read = plan::read(event.tool(), input);

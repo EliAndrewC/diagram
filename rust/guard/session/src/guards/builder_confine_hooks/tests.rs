@@ -490,6 +490,11 @@ fn the_lane_runner_s_headless_builder_is_confined() {
     let refused = ask();
     l7r_base::env::unset("L7R_LANE_AGENT");
     assert!(refusal(&refused).is_some_and(|t| t.contains(&w.tree.display().to_string())));
+    // 500 T25: a child session (`claude -p --agent builder`, no lane marker) is confined the same
+    l7r_base::env::set("CLAUDE_CODE_CHILD_SESSION", "1");
+    let child = ask();
+    l7r_base::env::unset("CLAUDE_CODE_CHILD_SESSION");
+    assert_eq!(child, refused);
 }
 
 // A builder's Bash call of `cmd` with `run_in_background` (468 T263).

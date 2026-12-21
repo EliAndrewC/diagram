@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{lives, started, started_by, stranded, ENV};
+use super::{headless_by, headless_here, lives, started, started_by, stranded, CHILD_ENV, ENV};
 use crate::lane_wake::owed::{dispatch_owed, replied, FINDINGS};
 use l7r_base::names::lane_dir;
 use l7r_base::names::LANE_LOG;
@@ -52,6 +52,24 @@ fn the_marker_names_a_runner_started_session_only_when_set_and_not_blank() {
     l7r_base::env::set(ENV, "468-1");
     assert!(started());
     l7r_base::env::unset(ENV);
+}
+
+// 500 T25: a child session (`claude -p --agent builder`, started by another session) may be a headless builder as the runner's may;
+// a session with neither variable, or either blank, is the main session's and no transcript is read.
+#[test]
+fn a_runner_started_or_child_session_may_be_a_headless_builder_and_no_other() {
+    let one = |name: &'static str, value: &'static str| {
+        move |k: &str| (k == name).then(|| value.to_owned())
+    };
+    assert!(headless_by(&one(ENV, "468-1")));
+    assert!(headless_by(&one(CHILD_ENV, "1")));
+    assert!(!headless_by(&one(CHILD_ENV, " ")));
+    assert!(!headless_by(&|_: &str| None));
+    // this process's own, read from the test thread's environment
+    assert!(!headless_here());
+    l7r_base::env::set(CHILD_ENV, "1");
+    assert!(headless_here());
+    l7r_base::env::unset(CHILD_ENV);
 }
 
 #[test]
