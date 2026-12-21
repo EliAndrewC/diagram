@@ -2,7 +2,7 @@
  "base": {
   "edits": [],
   "files": {
-   "all.html": "814fd30b3cd1fa4a7f64d7dcacf3ea463fd4d09e0f116ad3e5581cc9cf6e1c07",
+   "all.html": "49681d0d36bcdf0a3ac9b634ac2b2359ce9c54f5cc8b9e2a701f92cf78c00696",
    "assets/glossary.js": "c231d3730c3b76531cb550018a8fb616a105d4e0787937f259a5cc5c29659968",
    "assets/record.css": "a06fd750de7374983daf40016564b1fb6f2168ed2c5742ccf69912e8574803c0",
    "assets/record.js": "b9d42f62e383ad08f0a7d68208780bcff1758d42c8fb94a0a87124ca311d6b3e",
@@ -17,12 +17,12 @@
    "q/coins.html": "0ac4ebb1a759ed1193012447b001c9faa76ceb0e3a857a9efeadfda17719782a",
    "q/more-drawn.html": "b832be8cdf7df4cd9f8bd35cddc99d59042889ace7024fbb3a07725c487968ea",
    "q/paddies-drawn.html": "022cca02e80b853074af7aeabbb394ee5e0299cad1db192186f2831ea0fc4fd6",
-   "q/paddies.html": "40581685759da15065b68ae5659caf773819b9daa40c9c2e7581fee1612d67dd",
-   "sources/bare.html": "eb07d20836acc58987860304057f0b99a288b73b4d1d7f90a5d0bb4a89a5675c",
+   "q/paddies.html": "e78217bf8f8ea3fa3a3aaab8672a86cc38100661864b434108d2e91e671260a8",
+   "sources/bare.html": "0d29beaac704428c76757965f044e6ab456a0a0258421b3d7bb184fca989ad14",
    "sources/index.html": "18852e032dfc25c3b4e8cd4116efe124bae57aac3cc1dedc8db5e6ab61c2c00a",
-   "sources/l7r-notes.html": "b754e5159d4121de9083551fd7a7d5dfaeebc2cf3dbc82ad13fd8700ea444f65",
+   "sources/l7r-notes.html": "7d9994897aeb69784b90e741f96d901c61abf4a85668951d88893c1ac75f5ee1",
    "sources/src-a.html": "76e397c808f58b43298dba16375a595ef0d359fa3622e8cddc809b46b40d9dab",
-   "sources/unc-a.html": "13cd0156b87baf3082de38ad76b12646ceebbc5f4d93b56f4788b8cc3aa35cd8",
+   "sources/unc-a.html": "883858d4d0c293a9c6ff8916b7d38826927ce4369b8f19b7c95ffe03e8f6a912",
    "tags/level-detail.html": "389993a35fd0f1d0322745035f07750c39ef76bfa9b185e8b98dc6a0ec4eba1b",
    "tags/level-foundational.html": "af53ad9290545165787ae122ffe49c8d6d742d50536a3371691dfcb139c1cca4",
    "tags/setting-countryside.html": "154bebd9a6893377b4cdf1ac6543812d4bdc95af404fdc56b83255612b9292d6",
@@ -57,7 +57,7 @@
    ]
   ],
   "files": {
-   "all.html": "7a60fb978c680db6ae3cf89b1a315d92ba848f97c2480d3263b4470cfefb69a2",
+   "all.html": "660627611e82e1562b3005edbed190145943faeba4346f65a53d15597b710ae4",
    "assets/glossary.js": "c231d3730c3b76531cb550018a8fb616a105d4e0787937f259a5cc5c29659968",
    "assets/record.css": "a06fd750de7374983daf40016564b1fb6f2168ed2c5742ccf69912e8574803c0",
    "assets/record.js": "b9d42f62e383ad08f0a7d68208780bcff1758d42c8fb94a0a87124ca311d6b3e",
@@ -72,12 +72,12 @@
    "q/coins.html": "7938dd1f97a567e7ed1465f32dca19480f51b27c14745761dd335103fd30354d",
    "q/more-drawn.html": "b832be8cdf7df4cd9f8bd35cddc99d59042889ace7024fbb3a07725c487968ea",
    "q/paddies-drawn.html": "022cca02e80b853074af7aeabbb394ee5e0299cad1db192186f2831ea0fc4fd6",
-   "q/paddies.html": "40581685759da15065b68ae5659caf773819b9daa40c9c2e7581fee1612d67dd",
-   "sources/bare.html": "eb07d20836acc58987860304057f0b99a288b73b4d1d7f90a5d0bb4a89a5675c",
+   "q/paddies.html": "e78217bf8f8ea3fa3a3aaab8672a86cc38100661864b434108d2e91e671260a8",
+   "sources/bare.html": "0d29beaac704428c76757965f044e6ab456a0a0258421b3d7bb184fca989ad14",
    "sources/index.html": "18852e032dfc25c3b4e8cd4116efe124bae57aac3cc1dedc8db5e6ab61c2c00a",
-   "sources/l7r-notes.html": "b754e5159d4121de9083551fd7a7d5dfaeebc2cf3dbc82ad13fd8700ea444f65",
+   "sources/l7r-notes.html": "7d9994897aeb69784b90e741f96d901c61abf4a85668951d88893c1ac75f5ee1",
    "sources/src-a.html": "5c810363f3d601298ea2e453b4397e1ec5c07765a42fe31ae16c2f2e7d58ff6f",
-   "sources/unc-a.html": "13cd0156b87baf3082de38ad76b12646ceebbc5f4d93b56f4788b8cc3aa35cd8",
+   "sources/unc-a.html": "883858d4d0c293a9c6ff8916b7d38826927ce4369b8f19b7c95ffe03e8f6a912",
    "tags/level-detail.html": "389993a35fd0f1d0322745035f07750c39ef76bfa9b185e8b98dc6a0ec4eba1b",
    "tags/level-foundational.html": "af53ad9290545165787ae122ffe49c8d6d742d50536a3371691dfcb139c1cca4",
    "tags/setting-countryside.html": "154bebd9a6893377b4cdf1ac6543812d4bdc95af404fdc56b83255612b9292d6",
@@ -138,7 +138,7 @@
    ]
   ],
   "error": "RecordError",
-  "str": "the site does not build (3 refusal(s)):\n  questions/0002-coins.html: cites `bare`, whose registry entry has no write-up (`What it is:` and `Why it applies, and its limits:`)\n  questions/0002-coins.html: cites `l7r-notes`, whose registry entry has no write-up (`What it is:` and `Why it applies, and its limits:`)\n  questions/0002-coins.html: cites `unc-a`, an uncited source's entry - `make cite-uncited KEY=unc-a` moves it to the works cited, then give it its `Used for:` line (feature 312 FR-014)"
+  "str": "the site does not build (4 refusal(s)):\n  0002-coins.html note c1: links the key to '../SOURCES.html#bare', which is not a page on the public internet where the quote can be read (doctrine rows 8, 10, 13)\n  questions/0002-coins.html: cites `bare`, whose registry entry has no write-up (`What it is:` and `Why it applies, and its limits:`)\n  questions/0002-coins.html: cites `l7r-notes`, whose registry entry has no write-up (`What it is:` and `Why it applies, and its limits:`)\n  questions/0002-coins.html: cites `unc-a`, an uncited source's entry - `make cite-uncited KEY=unc-a` moves it to the works cited, then give it its `Used for:` line (feature 312 FR-014)"
  },
  "comparative": {
   "edits": [
@@ -172,7 +172,7 @@
    ]
   ],
   "error": "RecordError",
-  "str": "the site does not build (2 refusal(s)):\n  questions/0002-coins.html: cites `bare`, whose registry entry has no write-up (`What it is:` and `Why it applies, and its limits:`)\n  questions/0002-coins.html: cites `bare`, a comparative source - only a comparative money question (subject `comparative`) may cite it (research/CLAUDE.md, Comparative money sources)"
+  "str": "the site does not build (3 refusal(s)):\n  0002-coins.html note c1: links the key to '../SOURCES.html#bare', which is not a page on the public internet where the quote can be read (doctrine rows 8, 10, 13)\n  questions/0002-coins.html: cites `bare`, whose registry entry has no write-up (`What it is:` and `Why it applies, and its limits:`)\n  questions/0002-coins.html: cites `bare`, a comparative source - only a comparative money question (subject `comparative`) may cite it (research/CLAUDE.md, Comparative money sources)"
  },
  "comparative allowed": {
   "edits": [
@@ -187,6 +187,12 @@
     "replace",
     "\"kind\": \"web\"",
     "\"kind\": \"comparative\""
+   ],
+   [
+    "research/sources/010-works-cited/0040-bare.html",
+    "replace",
+    "Bare, URL: none - a work no page shows",
+    "Bare (https://e.org/a)<!-- READ 2026-10-01 -->"
    ],
    [
     "research/sources/010-works-cited/0040-bare.html",
@@ -219,11 +225,11 @@
    [
     "{QUESTIONS}/0002-coins.notes.html",
     "write",
-    "<li data-note=\"c1\"><a href=\"../SOURCES.html#bare\"><code>bare</code></a> - \"x\"</li>\n"
+    "<li data-note=\"c1\"><a href=\"https://e.org/a\"><code>bare</code></a> - \"x\"</li>\n"
    ]
   ],
   "files": {
-   "all.html": "44f5dd49e355d0dcb088d7d10634e56eb08137a0def47ae847395257f1f1fb58",
+   "all.html": "650fe666c4a04dece83a1e3cf28ed8129cd453ac311b18d48db669bea1fe9a4b",
    "assets/glossary.js": "c231d3730c3b76531cb550018a8fb616a105d4e0787937f259a5cc5c29659968",
    "assets/record.css": "a06fd750de7374983daf40016564b1fb6f2168ed2c5742ccf69912e8574803c0",
    "assets/record.js": "b9d42f62e383ad08f0a7d68208780bcff1758d42c8fb94a0a87124ca311d6b3e",
@@ -235,15 +241,15 @@
    "findings/land.html": "c8fac28d4742dd195f3f9567f38f91a132a427eb4165096c12025afe9c160a45",
    "index.html": "cc243afb8e21fcd40208ec578f44c9453cf12e9220a5644704e009007abc534e",
    "nav.js": "9ecdcfa76f735d41ad48eeaf3dd1a34c018515e04919ece443644a58e912742a",
-   "q/coins.html": "d83be4448ae7835c0b7504707b20047ca23ca3e992e19e16345c44946e7cb504",
+   "q/coins.html": "2937a9bf30bcfaeca2e795e84c6382cc5d3d857d47e470370bc63fedae7970a7",
    "q/more-drawn.html": "b832be8cdf7df4cd9f8bd35cddc99d59042889ace7024fbb3a07725c487968ea",
    "q/paddies-drawn.html": "022cca02e80b853074af7aeabbb394ee5e0299cad1db192186f2831ea0fc4fd6",
-   "q/paddies.html": "40581685759da15065b68ae5659caf773819b9daa40c9c2e7581fee1612d67dd",
-   "sources/bare.html": "3f5a65b31b1853444d9e6a69bf7513e4ece236a56b0a6e46d84dff85f4c3447c",
+   "q/paddies.html": "e78217bf8f8ea3fa3a3aaab8672a86cc38100661864b434108d2e91e671260a8",
+   "sources/bare.html": "797324dc7d4cc5a0a75de3003f954b7de85f2358a43861a41a093c655266399a",
    "sources/index.html": "d764e08f1351ec7f01ecad0b5e3417bad04ee1313010e5a9a768fc80f0183433",
-   "sources/l7r-notes.html": "b754e5159d4121de9083551fd7a7d5dfaeebc2cf3dbc82ad13fd8700ea444f65",
+   "sources/l7r-notes.html": "7d9994897aeb69784b90e741f96d901c61abf4a85668951d88893c1ac75f5ee1",
    "sources/src-a.html": "76e397c808f58b43298dba16375a595ef0d359fa3622e8cddc809b46b40d9dab",
-   "sources/unc-a.html": "13cd0156b87baf3082de38ad76b12646ceebbc5f4d93b56f4788b8cc3aa35cd8",
+   "sources/unc-a.html": "883858d4d0c293a9c6ff8916b7d38826927ce4369b8f19b7c95ffe03e8f6a912",
    "tags/level-detail.html": "389993a35fd0f1d0322745035f07750c39ef76bfa9b185e8b98dc6a0ec4eba1b",
    "tags/level-foundational.html": "af53ad9290545165787ae122ffe49c8d6d742d50536a3371691dfcb139c1cca4",
    "tags/setting-countryside.html": "154bebd9a6893377b4cdf1ac6543812d4bdc95af404fdc56b83255612b9292d6",
@@ -258,16 +264,16 @@
    [
     "research/sources/040-uncited-works/0020-canon-u.html",
     "write",
-    "<h3 id=\"canon-u\"><code>canon-u</code></h3>\n<p>The GM's l7r.md notes.</p>\n"
+    "<h3 id=\"canon-u\"><code>canon-u</code></h3>\n<p>The GM's l7r.md notes. URL: none - a fixture entry</p>\n"
    ],
    [
     "research/sources/010-works-cited/0050-untagged.html",
     "write",
-    "<h3 id=\"untagged\"><code>untagged</code></h3>\n<p>No tags.</p>\n"
+    "<h3 id=\"untagged\"><code>untagged</code></h3>\n<p>No tags. URL: none - a fixture entry</p>\n"
    ]
   ],
   "error": "RecordError",
-  "str": "the site does not build (2 refusal(s)):\n  sources/ untagged: no tags - every keyed work states `<!-- tags: period=...; region=...; kind=... -->` on its last line (source-tags.json)\n  sources/ canon-u: an uncited entry links the GM's own campaign notes - canon is never an uncited source (feature 312 FR-013)"
+  "str": "the site does not build (3 refusal(s)):\n  sources/ untagged: no tags - every keyed work states `<!-- tags: period=...; region=...; kind=... -->` on its last line (source-tags.json)\n  sources/ canon-u: an uncited entry links the GM's own campaign notes - canon is never an uncited source (feature 312 FR-013)\n  the registry entry `canon-u`: a canon entry links the GM's notes on GitHub, each section quoted followed by its heading's URL under https://github.com/EliAndrewC/l7r/blob/master/setting/ (doctrine row 16)"
  },
  "no title": {
   "edits": [
@@ -291,7 +297,7 @@
    ]
   ],
   "files": {
-   "all.html": "814fd30b3cd1fa4a7f64d7dcacf3ea463fd4d09e0f116ad3e5581cc9cf6e1c07",
+   "all.html": "49681d0d36bcdf0a3ac9b634ac2b2359ce9c54f5cc8b9e2a701f92cf78c00696",
    "assets/glossary.js": "c231d3730c3b76531cb550018a8fb616a105d4e0787937f259a5cc5c29659968",
    "assets/record.css": "a06fd750de7374983daf40016564b1fb6f2168ed2c5742ccf69912e8574803c0",
    "assets/record.js": "b9d42f62e383ad08f0a7d68208780bcff1758d42c8fb94a0a87124ca311d6b3e",
@@ -306,12 +312,12 @@
    "q/coins.html": "0ac4ebb1a759ed1193012447b001c9faa76ceb0e3a857a9efeadfda17719782a",
    "q/more-drawn.html": "b832be8cdf7df4cd9f8bd35cddc99d59042889ace7024fbb3a07725c487968ea",
    "q/paddies-drawn.html": "022cca02e80b853074af7aeabbb394ee5e0299cad1db192186f2831ea0fc4fd6",
-   "q/paddies.html": "40581685759da15065b68ae5659caf773819b9daa40c9c2e7581fee1612d67dd",
-   "sources/bare.html": "eb07d20836acc58987860304057f0b99a288b73b4d1d7f90a5d0bb4a89a5675c",
+   "q/paddies.html": "e78217bf8f8ea3fa3a3aaab8672a86cc38100661864b434108d2e91e671260a8",
+   "sources/bare.html": "0d29beaac704428c76757965f044e6ab456a0a0258421b3d7bb184fca989ad14",
    "sources/index.html": "18852e032dfc25c3b4e8cd4116efe124bae57aac3cc1dedc8db5e6ab61c2c00a",
-   "sources/l7r-notes.html": "b754e5159d4121de9083551fd7a7d5dfaeebc2cf3dbc82ad13fd8700ea444f65",
+   "sources/l7r-notes.html": "7d9994897aeb69784b90e741f96d901c61abf4a85668951d88893c1ac75f5ee1",
    "sources/src-a.html": "76e397c808f58b43298dba16375a595ef0d359fa3622e8cddc809b46b40d9dab",
-   "sources/unc-a.html": "13cd0156b87baf3082de38ad76b12646ceebbc5f4d93b56f4788b8cc3aa35cd8",
+   "sources/unc-a.html": "883858d4d0c293a9c6ff8916b7d38826927ce4369b8f19b7c95ffe03e8f6a912",
    "tags/level-detail.html": "389993a35fd0f1d0322745035f07750c39ef76bfa9b185e8b98dc6a0ec4eba1b",
    "tags/level-foundational.html": "af53ad9290545165787ae122ffe49c8d6d742d50536a3371691dfcb139c1cca4",
    "tags/setting-countryside.html": "154bebd9a6893377b4cdf1ac6543812d4bdc95af404fdc56b83255612b9292d6",
@@ -351,7 +357,7 @@
    ]
   ],
   "files": {
-   "all.html": "5a5ec4dc22455b152d2fd1691ed678fe3b2cec97a213f674094768d32484849c",
+   "all.html": "fd46995d398ac513c69671e3df68e185e30b2921736455975d33b8e0aabac727",
    "assets/glossary.js": "c231d3730c3b76531cb550018a8fb616a105d4e0787937f259a5cc5c29659968",
    "assets/record.css": "a06fd750de7374983daf40016564b1fb6f2168ed2c5742ccf69912e8574803c0",
    "assets/record.js": "b9d42f62e383ad08f0a7d68208780bcff1758d42c8fb94a0a87124ca311d6b3e",
@@ -366,12 +372,12 @@
    "q/coins.html": "8f66bb54a7d4c253a0c2e12039e8f2169201475f856789efc4f1d75581a92f0c",
    "q/more-drawn.html": "b832be8cdf7df4cd9f8bd35cddc99d59042889ace7024fbb3a07725c487968ea",
    "q/paddies-drawn.html": "022cca02e80b853074af7aeabbb394ee5e0299cad1db192186f2831ea0fc4fd6",
-   "q/paddies.html": "40581685759da15065b68ae5659caf773819b9daa40c9c2e7581fee1612d67dd",
-   "sources/bare.html": "eb07d20836acc58987860304057f0b99a288b73b4d1d7f90a5d0bb4a89a5675c",
+   "q/paddies.html": "e78217bf8f8ea3fa3a3aaab8672a86cc38100661864b434108d2e91e671260a8",
+   "sources/bare.html": "0d29beaac704428c76757965f044e6ab456a0a0258421b3d7bb184fca989ad14",
    "sources/index.html": "18852e032dfc25c3b4e8cd4116efe124bae57aac3cc1dedc8db5e6ab61c2c00a",
-   "sources/l7r-notes.html": "b754e5159d4121de9083551fd7a7d5dfaeebc2cf3dbc82ad13fd8700ea444f65",
+   "sources/l7r-notes.html": "7d9994897aeb69784b90e741f96d901c61abf4a85668951d88893c1ac75f5ee1",
    "sources/src-a.html": "76e397c808f58b43298dba16375a595ef0d359fa3622e8cddc809b46b40d9dab",
-   "sources/unc-a.html": "13cd0156b87baf3082de38ad76b12646ceebbc5f4d93b56f4788b8cc3aa35cd8",
+   "sources/unc-a.html": "883858d4d0c293a9c6ff8916b7d38826927ce4369b8f19b7c95ffe03e8f6a912",
    "tags/level-detail.html": "389993a35fd0f1d0322745035f07750c39ef76bfa9b185e8b98dc6a0ec4eba1b",
    "tags/level-foundational.html": "af53ad9290545165787ae122ffe49c8d6d742d50536a3371691dfcb139c1cca4",
    "tags/setting-countryside.html": "154bebd9a6893377b4cdf1ac6543812d4bdc95af404fdc56b83255612b9292d6",
@@ -400,7 +406,7 @@
    ]
   ],
   "error": "RecordError",
-  "str": "the site does not build (7 refusal(s)):\n  0002-coins.html: the amount '1 ryo' names no era - put data-era=\"<era id>\" on it or on an element around it (feature 413)\n  0002-coins.html: the amount 'x ryo' has data-amount='x' - a number, or two joined by a hyphen (\"15-20\")\n  0002-coins.html: the amount '2 ryo' names era 'nowhere', which the conversion table does not have and research/assets/money-eras-awaiting.json does not list (known: edo)\n  0002-coins.html: the amount '3' names coin 'koku', which era 'edo' has no unit for (it has: ryo)\n  0002-coins.html: the amount '4 ryo' has data-paid='Edo' with no year - write \"<place> <year>\" or \"<place> <year>-<year>\"\n  0002-coins.html: the amount '1 ryo' names no era - put data-era=\"<era id>\" on it or on an element around it (feature 413)\n  0001-paddies.html note m: the amount '9 ryo' names no era - put data-era=\"<era id>\" on it or on an element around it (feature 413)"
+  "str": "the site does not build (8 refusal(s)):\n  0001-paddies.html note m: a citation that quotes nothing - quote the passage it rests on, verbatim, in 「」 (doctrine row 2)\n  0002-coins.html: the amount '1 ryo' names no era - put data-era=\"<era id>\" on it or on an element around it (feature 413)\n  0002-coins.html: the amount 'x ryo' has data-amount='x' - a number, or two joined by a hyphen (\"15-20\")\n  0002-coins.html: the amount '2 ryo' names era 'nowhere', which the conversion table does not have and research/assets/money-eras-awaiting.json does not list (known: edo)\n  0002-coins.html: the amount '3' names coin 'koku', which era 'edo' has no unit for (it has: ryo)\n  0002-coins.html: the amount '4 ryo' has data-paid='Edo' with no year - write \"<place> <year>\" or \"<place> <year>-<year>\"\n  0002-coins.html: the amount '1 ryo' names no era - put data-era=\"<era id>\" on it or on an element around it (feature 413)\n  0001-paddies.html note m: the amount '9 ryo' names no era - put data-era=\"<era id>\" on it or on an element around it (feature 413)"
  },
  "money key": {
   "edits": [
@@ -470,7 +476,7 @@
    ]
   ],
   "files": {
-   "all.html": "2441dc734f7495efd7ad71139bd5cbab6c6642b9dd9992c9a18287c8c07b89ba",
+   "all.html": "37295a67e8277bc0c9cd5e04c70b06e1ffd9bf536443e851d8caa3742c9e427a",
    "assets/glossary.js": "c231d3730c3b76531cb550018a8fb616a105d4e0787937f259a5cc5c29659968",
    "assets/record.css": "a06fd750de7374983daf40016564b1fb6f2168ed2c5742ccf69912e8574803c0",
    "assets/record.js": "b9d42f62e383ad08f0a7d68208780bcff1758d42c8fb94a0a87124ca311d6b3e",
@@ -485,12 +491,12 @@
    "q/coins.html": "0ac4ebb1a759ed1193012447b001c9faa76ceb0e3a857a9efeadfda17719782a",
    "q/more-drawn.html": "b832be8cdf7df4cd9f8bd35cddc99d59042889ace7024fbb3a07725c487968ea",
    "q/paddies-drawn.html": "022cca02e80b853074af7aeabbb394ee5e0299cad1db192186f2831ea0fc4fd6",
-   "q/paddies.html": "40581685759da15065b68ae5659caf773819b9daa40c9c2e7581fee1612d67dd",
-   "sources/bare.html": "eb07d20836acc58987860304057f0b99a288b73b4d1d7f90a5d0bb4a89a5675c",
+   "q/paddies.html": "e78217bf8f8ea3fa3a3aaab8672a86cc38100661864b434108d2e91e671260a8",
+   "sources/bare.html": "0d29beaac704428c76757965f044e6ab456a0a0258421b3d7bb184fca989ad14",
    "sources/index.html": "18852e032dfc25c3b4e8cd4116efe124bae57aac3cc1dedc8db5e6ab61c2c00a",
-   "sources/l7r-notes.html": "4a1551846331589a8aca15e15e1fdb15368ea6be883177389a250c411f18e1db",
+   "sources/l7r-notes.html": "85060dc0e8b5695f85c674a58fda5b27bdea75da3e37fc3e0840d1fa448662de",
    "sources/src-a.html": "a934a5d3a4065dd9bdb9c4132a10a57d664ee0eb4be823f8f9d5063277e6a7ff",
-   "sources/unc-a.html": "e174bd612c885130284926764d3ee93d4253988f0955d931aa9e6524ef376c66",
+   "sources/unc-a.html": "3c4916e398a39a1a95c98e014045a2d92501913b2c26ae06d950b3268d8224fd",
    "tags/level-detail.html": "389993a35fd0f1d0322745035f07750c39ef76bfa9b185e8b98dc6a0ec4eba1b",
    "tags/level-foundational.html": "af53ad9290545165787ae122ffe49c8d6d742d50536a3371691dfcb139c1cca4",
    "tags/setting-countryside.html": "154bebd9a6893377b4cdf1ac6543812d4bdc95af404fdc56b83255612b9292d6",
@@ -545,7 +551,7 @@
    ]
   ],
   "files": {
-   "all.html": "67ff27ca1eb9f53729cd1adb185e2a38773024f4f530f5b4b862a0dcfeabd5e7",
+   "all.html": "6f9e298c39f8cd3c22e9e00449e0b493f5c82e54c6123fcba41f05c93be24d01",
    "assets/glossary.js": "c231d3730c3b76531cb550018a8fb616a105d4e0787937f259a5cc5c29659968",
    "assets/record.css": "a06fd750de7374983daf40016564b1fb6f2168ed2c5742ccf69912e8574803c0",
    "assets/record.js": "b9d42f62e383ad08f0a7d68208780bcff1758d42c8fb94a0a87124ca311d6b3e",
@@ -561,12 +567,12 @@
    "q/coins.html": "b00f789f88ed1c09e06575d92ebe7ad35ae4c46d009a070101c858dec91bcb49",
    "q/more-drawn.html": "8c20f6c1f5fcca6d9fa8f1325a14f6260027e4995f132c6455c6cfd221eb7aa4",
    "q/paddies-drawn.html": "4a1a414c393b276f4ce0614028713c1820cf3f745ccc952859c9645ed902ba66",
-   "q/paddies.html": "7d07fd9ef97324e32a493c939ab95238f90862dfba2d13093d3544a6f0b1846e",
-   "sources/bare.html": "eb07d20836acc58987860304057f0b99a288b73b4d1d7f90a5d0bb4a89a5675c",
+   "q/paddies.html": "a3fdd56e48bc47dcf5584d8c98395cafc13ff6cfbc0d1b94c6bf511e139763d3",
+   "sources/bare.html": "0d29beaac704428c76757965f044e6ab456a0a0258421b3d7bb184fca989ad14",
    "sources/index.html": "18852e032dfc25c3b4e8cd4116efe124bae57aac3cc1dedc8db5e6ab61c2c00a",
-   "sources/l7r-notes.html": "b754e5159d4121de9083551fd7a7d5dfaeebc2cf3dbc82ad13fd8700ea444f65",
+   "sources/l7r-notes.html": "7d9994897aeb69784b90e741f96d901c61abf4a85668951d88893c1ac75f5ee1",
    "sources/src-a.html": "76e397c808f58b43298dba16375a595ef0d359fa3622e8cddc809b46b40d9dab",
-   "sources/unc-a.html": "13cd0156b87baf3082de38ad76b12646ceebbc5f4d93b56f4788b8cc3aa35cd8",
+   "sources/unc-a.html": "883858d4d0c293a9c6ff8916b7d38826927ce4369b8f19b7c95ffe03e8f6a912",
    "tags/level-detail.html": "389993a35fd0f1d0322745035f07750c39ef76bfa9b185e8b98dc6a0ec4eba1b",
    "tags/level-foundational.html": "af53ad9290545165787ae122ffe49c8d6d742d50536a3371691dfcb139c1cca4",
    "tags/setting-countryside.html": "154bebd9a6893377b4cdf1ac6543812d4bdc95af404fdc56b83255612b9292d6",
@@ -586,11 +592,11 @@
    [
     "research/sources/050-odd/0010-odd-a.html",
     "write",
-    "<h3 id=\"odd-a\"><code>odd-a</code></h3>\n<!-- tags: period=modern; region=japan; kind=book -->\n"
+    "<h3 id=\"odd-a\"><code>odd-a</code></h3>\n<p>A work, URL: none - a fixture entry</p>\n<!-- tags: period=modern; region=japan; kind=book -->\n"
    ]
   ],
   "files": {
-   "all.html": "16a13d4758297b6c6f365333f191f7f33e576cc50f434e45ffc9bf15c2b8dd3b",
+   "all.html": "414b90491854cdac86a9f26b834d05135fe9e7933266968e151e827dc9b9ab53",
    "assets/glossary.js": "c231d3730c3b76531cb550018a8fb616a105d4e0787937f259a5cc5c29659968",
    "assets/record.css": "a06fd750de7374983daf40016564b1fb6f2168ed2c5742ccf69912e8574803c0",
    "assets/record.js": "b9d42f62e383ad08f0a7d68208780bcff1758d42c8fb94a0a87124ca311d6b3e",
@@ -605,13 +611,13 @@
    "q/coins.html": "0ac4ebb1a759ed1193012447b001c9faa76ceb0e3a857a9efeadfda17719782a",
    "q/more-drawn.html": "b832be8cdf7df4cd9f8bd35cddc99d59042889ace7024fbb3a07725c487968ea",
    "q/paddies-drawn.html": "022cca02e80b853074af7aeabbb394ee5e0299cad1db192186f2831ea0fc4fd6",
-   "q/paddies.html": "40581685759da15065b68ae5659caf773819b9daa40c9c2e7581fee1612d67dd",
-   "sources/bare.html": "eb07d20836acc58987860304057f0b99a288b73b4d1d7f90a5d0bb4a89a5675c",
+   "q/paddies.html": "e78217bf8f8ea3fa3a3aaab8672a86cc38100661864b434108d2e91e671260a8",
+   "sources/bare.html": "0d29beaac704428c76757965f044e6ab456a0a0258421b3d7bb184fca989ad14",
    "sources/index.html": "e94fdea52c6638d3b821d801b24c71625078ef80b15e7a53a83cf0047f6b0895",
-   "sources/l7r-notes.html": "b754e5159d4121de9083551fd7a7d5dfaeebc2cf3dbc82ad13fd8700ea444f65",
-   "sources/odd-a.html": "09cd4d6892efb615e576865a98c6a9fb93211399c2be49761468e054b65c0bf6",
+   "sources/l7r-notes.html": "7d9994897aeb69784b90e741f96d901c61abf4a85668951d88893c1ac75f5ee1",
+   "sources/odd-a.html": "5efa1d0e418871e0c22e9e12ead876ffbc242a4df1fa4451042abc33220469e6",
    "sources/src-a.html": "76e397c808f58b43298dba16375a595ef0d359fa3622e8cddc809b46b40d9dab",
-   "sources/unc-a.html": "051f47367fdb39c76c0d7cd1ab63a7766a5db6580c424ed2e080d1690a5abceb",
+   "sources/unc-a.html": "38a6bdc6b68f48f6ac10a5a47970d2b7ff97fa8098268cf2770966bbd6b18fae",
    "tags/level-detail.html": "389993a35fd0f1d0322745035f07750c39ef76bfa9b185e8b98dc6a0ec4eba1b",
    "tags/level-foundational.html": "af53ad9290545165787ae122ffe49c8d6d742d50536a3371691dfcb139c1cca4",
    "tags/setting-countryside.html": "154bebd9a6893377b4cdf1ac6543812d4bdc95af404fdc56b83255612b9292d6",
@@ -630,7 +636,7 @@
    [
     "research/sources/050-odd/0010-src-a.html",
     "write",
-    "<h3 id=\"src-a\"><code>src-a</code></h3>\n<p>Again.</p>\n<!-- tags: period=modern; region=japan; kind=book -->\n"
+    "<h3 id=\"src-a\"><code>src-a</code></h3>\n<p>Again. (https://e.org/a)<!-- READ 2026-10-01 --></p>\n<!-- tags: period=modern; region=japan; kind=book -->\n"
    ]
   ],
   "error": "RecordError",
@@ -641,11 +647,11 @@
    [
     "research/sources/010-works-cited/0011-src-a.html",
     "write",
-    "<h3 id=\"src-a\"><code>src-a</code></h3>\n<p>Again.</p>\n<p><em>What it is:</em> w</p>\n<p><em>Why it applies, and its limits:</em> y</p>\n<!-- tags: period=modern; region=china; kind=web -->\n"
+    "<h3 id=\"src-a\"><code>src-a</code></h3>\n<p>Again. (https://e.org/a)<!-- READ 2026-10-01 --></p>\n<p><em>What it is:</em> w</p>\n<p><em>Why it applies, and its limits:</em> y</p>\n<!-- tags: period=modern; region=china; kind=web -->\n"
    ]
   ],
   "files": {
-   "all.html": "4255e584d44f75c5b46c88e0fe141e46346f57e154f9f9dea22dc8e74e51891b",
+   "all.html": "2d2381ebee2823b863bca767e6689842b16b646ff01bbcb983af6fd25430ede3",
    "assets/glossary.js": "c231d3730c3b76531cb550018a8fb616a105d4e0787937f259a5cc5c29659968",
    "assets/record.css": "a06fd750de7374983daf40016564b1fb6f2168ed2c5742ccf69912e8574803c0",
    "assets/record.js": "b9d42f62e383ad08f0a7d68208780bcff1758d42c8fb94a0a87124ca311d6b3e",
@@ -660,12 +666,12 @@
    "q/coins.html": "0ac4ebb1a759ed1193012447b001c9faa76ceb0e3a857a9efeadfda17719782a",
    "q/more-drawn.html": "b832be8cdf7df4cd9f8bd35cddc99d59042889ace7024fbb3a07725c487968ea",
    "q/paddies-drawn.html": "022cca02e80b853074af7aeabbb394ee5e0299cad1db192186f2831ea0fc4fd6",
-   "q/paddies.html": "6cb74e069b8adf3bcc92c225f34b4cead42268de6e1aaf369b4bd8da847c5aeb",
-   "sources/bare.html": "eb07d20836acc58987860304057f0b99a288b73b4d1d7f90a5d0bb4a89a5675c",
+   "q/paddies.html": "480f70cbc6631ed7ec6f8cd316ca16deb9eac34cae5282adddb4f8f336035b93",
+   "sources/bare.html": "0d29beaac704428c76757965f044e6ab456a0a0258421b3d7bb184fca989ad14",
    "sources/index.html": "e72a233be040a65cfb4cbf3e7b7e768adab7423720b2e9557688af58163422b8",
-   "sources/l7r-notes.html": "b754e5159d4121de9083551fd7a7d5dfaeebc2cf3dbc82ad13fd8700ea444f65",
-   "sources/src-a.html": "e75f58c9805606f74486552e4e9e3c1363ee96c80a9c434c5cedd5d3dc542d40",
-   "sources/unc-a.html": "13cd0156b87baf3082de38ad76b12646ceebbc5f4d93b56f4788b8cc3aa35cd8",
+   "sources/l7r-notes.html": "7d9994897aeb69784b90e741f96d901c61abf4a85668951d88893c1ac75f5ee1",
+   "sources/src-a.html": "681529b5e298d8c214dcb7ebf40e95ef56d26ad640d0fa09e99bee9cf07557bc",
+   "sources/unc-a.html": "883858d4d0c293a9c6ff8916b7d38826927ce4369b8f19b7c95ffe03e8f6a912",
    "tags/level-detail.html": "389993a35fd0f1d0322745035f07750c39ef76bfa9b185e8b98dc6a0ec4eba1b",
    "tags/level-foundational.html": "af53ad9290545165787ae122ffe49c8d6d742d50536a3371691dfcb139c1cca4",
    "tags/setting-countryside.html": "154bebd9a6893377b4cdf1ac6543812d4bdc95af404fdc56b83255612b9292d6",
@@ -694,6 +700,6 @@
    ]
   ],
   "error": "RecordError",
-  "str": "the site does not build (5 refusal(s)):\n  archive: https://grokipedia.com/page/X (grok) has no archived copy - `make archive URL='https://grokipedia.com/page/X'` archives it (feature 309)\n  archive: https://banned.example.org/p (grok) has no archived copy - `make archive URL='https://banned.example.org/p'` archives it (feature 309)\n  archive: https://e.org/unarchived (grok) has no archived copy - `make archive URL='https://e.org/unarchived'` archives it (feature 309)\n  banned citation: https://grokipedia.com/page/X (grok) is on blocked-domains.json (grokipedia.com - machine text) - cite the fact from another source, or state its absence (feature 312)\n  banned citation: https://banned.example.org/p (grok) is on banned-citations.json (banned\\.example\\.org/ - forbidden) - cite the fact from another source, or state its absence (feature 312)"
+  "str": "the site does not build (6 refusal(s)):\n  the registry entry `grok`: its citation line holds no READ date - add `<!-- READ <YYYY-MM-DD> -->`, the day its page was read (doctrine row 19)\n  archive: https://grokipedia.com/page/X (grok) has no archived copy - `make archive URL='https://grokipedia.com/page/X'` archives it (feature 309)\n  archive: https://banned.example.org/p (grok) has no archived copy - `make archive URL='https://banned.example.org/p'` archives it (feature 309)\n  archive: https://e.org/unarchived (grok) has no archived copy - `make archive URL='https://e.org/unarchived'` archives it (feature 309)\n  banned citation: https://grokipedia.com/page/X (grok) is on blocked-domains.json (grokipedia.com - machine text) - cite the fact from another source, or state its absence (feature 312)\n  banned citation: https://banned.example.org/p (grok) is on banned-citations.json (banned\\.example\\.org/ - forbidden) - cite the fact from another source, or state its absence (feature 312)"
  }
 }

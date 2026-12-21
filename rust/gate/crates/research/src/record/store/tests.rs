@@ -11,7 +11,7 @@ const PADDIES_HTML: &str = "<h2 id=\"paddies\"><span class=\"xref\"><a href=\"00
 // What the Python's `page_notes` gives the fixture's first page: the original put back, the passages listed, the absence's words.
 pub const PADDIES_NOTES: [(&str, &str); 2] = [
     ("k", "<a href=\"https://e.org/a\"><code>src-a</code></a><span class=\"sep\"> - </span><span class=\"passages\"><span class=\"pass\">\"one\"</span><span class=\"sep\"> ; </span><span class=\"pass\">\"two\" <span class=\"orig\">original: \u{300c}\u{539f}\u{300d}</span></span></span>"),
-    ("n", "<span class=\"sep\">no publicly readable source</span><span class=\"absence-lead\">Our research of publicly-available sources couldn't find anything conclusive:</span><!-- searched 2026-09-28 --> nothing"),
+    ("n", "<span class=\"sep\">no publicly readable source</span><span class=\"absence-lead\">Our research of publicly-available sources couldn't find anything conclusive:</span><!-- searched 2026-09-28: the archive --> nothing"),
 ];
 
 #[test]

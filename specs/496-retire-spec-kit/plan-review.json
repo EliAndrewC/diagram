@@ -204,6 +204,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T26 (the record's rules held by Python tests stood unrefused once pytest went: `make footnote-census` counted 64 notes of no form, run 2026-12-18; the doctrine's rows 2, 3, 8, 10, 12, 13, 16, 17, 19, 45, 46 and 57 said \"no check since the Python one went\", searched 2026-12-19)": {
+   "sha256": "0baf1b09fcd8b467b1b6547326be9faa2c8e57b1c49194ea3afb5569cd8def79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "06a04bbbe7c52c864567c0c681dde16a06857975c7fbaee0e955f1e3d8b2f9f0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1411,6 +1423,65 @@
      "summary": "The repair's exit is the suite that was red plus builder-checks over T20's crates, with no new red-first test",
      "class": "within",
      "why": "The red was seen in check-3378's log and the same suite is the proof; SC-005 and SC-008 stand as they were."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T26 (the record's rules held by Python tests stood unrefused once pytest went: `make footnote-census` counted 64 notes of no form, run 2026-12-18; the doctrine's rows 2, 3, 8, 10, 12, 13, 16, 17, 19, 45, 46 and 57 said \"no check since the Python one went\", searched 2026-12-19)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-D1 rules module in the record's build",
+     "summary": "A new record/rules.rs gives each doctrine row (2, 3, 8, 10, 12, 13, 16, 17, 19, 45, 46, 57) a refusal gathered by the site's build alongside its own.",
+     "class": "within",
+     "why": "Where the refusals live is the plan's to settle; every row the task heading names gets a refusal, so nothing the task covers is narrowed."
+    },
+    {
+     "id": "T26-D2 unused glossary term refused by the glossary check",
+     "summary": "Row 45's unused-glossary-term rule is refused by `make glossary CHECK=1` (the push's check), not by the record build, because the record's build does not read the map the glossary serves.",
+     "class": "within",
+     "why": "The rule is still refused before a push; only which check refuses it is chosen. Nothing goes unenforced."
+    },
+    {
+     "id": "T26-D3 definitions narrowed to the doctrine's words and the record's own forms",
+     "summary": "Quotes are 「」 or quotation marks; a CJK gloss inside an English quote is not a foreign quotation; a link to a read work's deeper page is the right kind of target. First definitions over-fired (1,192 / 237 / 193).",
+     "class": "within",
+     "why": "Each narrowing gives the doctrine's own definition (row 3 is 'mostly in CJK script', which an English quote with a CJK gloss is not; a deeper page of a read work is that work). The block narrows to the words, not to a count. Over-firing on correct notes would be a check that refuses good work, which is a defect, so these definitions are what the task asks for."
+    },
+    {
+     "id": "T26-D4 footnote_form reads the absence-note forms the record uses",
+     "summary": "55 of the 64 census 'malformed' notes were absence notes in `searched <date> (pass ...):` / `searched <date> and <date>:` form or with a key in the hidden comment; the classifier now accepts those forms and judges links only on the note as shown.",
+     "class": "within",
+     "why": "Those are absence notes in a form the doctrine allows (row 10: the search goes in the hidden comment; row 12: two dated searches). A classifier that refused them would be refusing correct work. Each of the 64 is accounted for: 55 by the form fix and the rest by the six notes mended in D5. Leaving no wrong note unrefused, this narrows nothing."
+    },
+    {
+     "id": "T26-D5 six notes mended",
+     "summary": "Six absence notes of no form are fixed: shown links moved into the hidden search comment, and one search given its date.",
+     "class": "within",
+     "why": "This fixes the defects the task found and follows row 10. The one date is a search's date, not an invented setting detail."
+    },
+    {
+     "id": "T26-D6 fixture kept to the rules, pinned cases re-pinned from Rust",
+     "summary": "The site fixture broke these rules (no citation line, canon entry off GitHub, undated search). It is made to keep them, and cases.json is re-pinned from the Rust with each changed hash traced to a fixture line.",
+     "class": "within",
+     "why": "Output that differs from the Python's pinned answers is expected (the GM, 2026-11-18). The fixture has to pass the new refusals for the record to keep building, and the tracing is verification."
+    },
+    {
+     "id": "T26-D7 98 missing READ dates deferred to T42",
+     "summary": "98 read registry entries without a READ date (row 19) are not dated in T26. Each date must come from the archive's fetch record or git history, never invented. The work is filed as T42 and lands before T24.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "T26's heading names row 19, so moving the data repair out of it narrows the task. The repair is not dropped or excepted from the rule: it is filed in the same feature and ordered before T24, and the constraint that blocks doing it here (no date invented) is the research doctrine's own. Recovering each date from evidence is per-entry archival work, a different kind of job from wiring the refusal. The GM's request is about Spec Kit and does not decide how this found defect is split across tasks, so splitting it gives up nothing the GM asked for. One condition goes with this ruling. Step 9 claims `make record CHECK=1` is clean 'with every new refusal wired', and that cannot hold with 98 undated read entries unless the READ-date refusal is unwired or holds an exemption until T42. The builder must state which. If it is an exemption, it must be a named list that T42 empties and deletes, not a quiet allowlist."
+    },
+    {
+     "id": "T26-D8 no map drawn",
+     "summary": "The rendering-steps table is n/a: tooling and the record's notes, no map drawn.",
+     "class": "within",
+     "why": "True as stated. The task changes the record's build and notes, not a map."
     }
    ]
   }

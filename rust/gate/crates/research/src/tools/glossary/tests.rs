@@ -11,6 +11,13 @@ fn args(a: &[&str]) -> Vec<String> {
 fn the_glossary_is_checked_assembled_and_written() {
     let t = tree();
     let r = check(&t).unwrap();
+    assert_eq!(r.code, 1, "the fixture's prose uses neither term");
+    put(
+        &t,
+        "l7r/diagram/interactive/assets/page-text.json",
+        "{\"a\": \"a bund under the ochiba\"}\n",
+    );
+    let r = check(&t).unwrap();
     assert_eq!(
         (r.code, r.stdout.as_str()),
         (0, "glossary: in sync (2 terms)\n")
@@ -36,6 +43,13 @@ fn the_glossary_is_checked_assembled_and_written() {
     assert_eq!(
         r.stdout,
         "glossary: assembled (3 terms) - `make record` derives the site's script from it\n"
+    );
+    let r = check(&t).unwrap();
+    assert_eq!((r.code, r.stderr.as_str()), (1, "glossary: 1 term(s) no page of the record or the map uses - delete each one's file under l7r/diagram/interactive/assets/glossary/ and run `make glossary`, or use it (research doctrine row 45): dike\n"));
+    put(
+        &t,
+        "l7r/diagram/interactive/assets/modals/sheet/pond.md",
+        "A dike rings the pond.\n",
     );
     assert_eq!(check(&t).unwrap().code, 0);
     let r = run(&args(&["--split"]), &t, &t).unwrap();

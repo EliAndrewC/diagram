@@ -25,7 +25,7 @@ never linked to a URL nobody fetched; before a key is coined the registry is sea
 by the whole entry - six "unregistered" documents in feature 190 were registered under keys the prose did not
 suggest. A `**Pointers, not read:**` item with no entry, a page named only as silent or unreadable, and an
 unregistered summary-only or withdrawn item stay plain; a REGISTERED name is linked whatever label surrounds it.
-Nothing refuses a bare key or a mis-targeted link since the Python test that did went (feature 449). The one-off conversion (459 keyed sites, 202
+The site's build refuses a bare key in a note, or one linked to the wrong kind of target (`rust/gate/crates/research/src/record/rules.rs`, 496 T26). The one-off conversion (459 keyed sites, 202
 prose-named citations, 32 new entries; five review rounds and the GM's ruling) is recorded in
 `specs/190-source-keys-are-links/`.
 

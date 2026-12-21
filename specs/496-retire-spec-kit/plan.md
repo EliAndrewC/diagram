@@ -70,41 +70,11 @@ order, since each such filing also joins the pool's standing run list.
 - `plan/08-t15-to-t16.md`
 - `plan/10-t19-to-t20.md`
 - `plan/12-t23-to-t24.md`
-- `plan/13-t25-to-t26.md`
 - `plan/15-t29.md`
 - `plan/16-t30.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T31 to T33 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->
-### T20 repair r667 (check-3378 red in test-sync-with-main.sh: the suite's fixture, not T20's change)
-
-- **The cause.** The three failures are the review ledger's cases (34 and 17), each refused by `check process-idents`: `SPEC_LINTED_BEFORE_REVIEW`'s
-  `refs.json` read stale in the fixture, its `names` differing. Its `why.md` names `docs/records`; the fixture's seed had no such path when
-  the list was written, and those cases then write a ledger there. T20 changed `scripts/sync-with-main.sh`, so the suite ran on it.
-- **The mend is 495 T85's** (`2311233f66`, on `staging` after the snapshot): the seed holds `docs/records/review-ledger` before the list is written.
-- **T20's change is laid again as it was**, on `staging`'s tip `0f91ce5c50`, which holds that mend; nothing in it is altered.
-
-### T20 Approach (checklist part A)
-
-1. **The goal, in the world.** T20's removal of the old `.specify/` paths reaches `develop`, and the promotion behind this repair moves again.
-2. **The constraints.** FR-009, FR-010, FR-012, SC-005 as T20 met them; no guard weakened.
-3. **Where each comes from.** O: `check-3378.log`, the kept suite log, and the diff of `2311233f66`, read 2026-12-20.
-4. **Do they describe the world here?** Yes: the suite was run in this tree, which holds both changes.
-5. **The order.** After 495 T85, on whose commit this tree stands.
-6. **The exits.** Green: the suite that was red, and `make builder-checks` over T20's crates. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** Observed 2026-12-20, method: `tests/hooks/test-sync-with-main.sh` run once in this tree: 279 checks, all passed; in `check-3378.log` the same suite had 3 failures.
-10. **Before moving a constant.** n/a: none moves.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The finding it breaks: the correctness tier's red of check-3378, seen in its log, so no red-first is owed.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T31 to T20 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->
 ### T36 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -199,6 +169,34 @@ order, since each such filing also joins the pool's standing run list.
 |---|---|---|---|---|
 
 ### T41 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T42 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T42 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

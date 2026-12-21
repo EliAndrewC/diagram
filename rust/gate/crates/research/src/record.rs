@@ -13,6 +13,7 @@ pub mod notes;
 pub mod originals;
 pub mod passages;
 pub mod questions;
+pub mod rules;
 pub mod site;
 pub mod site_links;
 pub mod site_notes;

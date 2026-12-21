@@ -1,6 +1,7 @@
 // The record's site (feature 449 T148): `cases.json` holds, for the crate's fixture tree under each of its edits, HEAD's Python build's
 // answer - every file's sha256, or the exception's kind and `str` - written by the T148 scratch's `pyexpect.py` (its glossary read from the
-// fixture's tree), and the Rust must give the same.
+// fixture's tree), and the Rust must give the same. 496 T26 re-pinned them from the Rust: the fixture's registry entries and notes
+// were made to keep the record's rules the build refuses since (`record/rules.rs`), and the refused cases name those rules' refusals too.
 
 use std::path::Path;
 

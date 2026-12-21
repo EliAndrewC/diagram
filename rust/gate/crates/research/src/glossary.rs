@@ -98,5 +98,49 @@ pub fn record_glossary_js(terms: &[Term]) -> String {
     )
 }
 
+// The terms no variant of which `corpus` holds as a whole word (doctrine row 45, 496 T26: a glossary term nothing uses), matched as the
+// pages' tooltips match them - a `cased` term as written, any other in any case.
+#[must_use]
+pub fn unused(terms: &[Term], corpus: &str) -> Vec<String> {
+    let lower = corpus.to_lowercase();
+    terms
+        .iter()
+        .filter(|t| {
+            !t.variants.iter().any(|v| {
+                if t.cased {
+                    has_word(corpus, v)
+                } else {
+                    has_word(&lower, &v.to_lowercase())
+                }
+            })
+        })
+        .map(|t| t.term.clone())
+        .collect()
+}
+
+// `needle` in `text` with no letter or digit on either side.
+fn has_word(text: &str, needle: &str) -> bool {
+    let Some(first) = needle.chars().next() else {
+        return false;
+    };
+    let mut from = 0;
+    while let Some(at) = text[from..].find(needle) {
+        let (start, end) = (from + at, from + at + needle.len());
+        let before = text[..start]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !c.is_alphanumeric());
+        let after = text[end..]
+            .chars()
+            .next()
+            .is_none_or(|c| !c.is_alphanumeric());
+        if before && after {
+            return true;
+        }
+        from = start + first.len_utf8();
+    }
+    false
+}
+
 #[cfg(test)]
 mod tests;

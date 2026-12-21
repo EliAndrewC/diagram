@@ -226,6 +226,12 @@ fn a_command_runs_as_memo_check_ran_it() {
 #[test]
 fn every_call_is_recorded_and_the_record_pass_is_kept_one_day() {
     let t = tree();
+    // prose using both of the fixture's terms, which the glossary's check asks of (496 T26)
+    crate::fixture::put(
+        &t,
+        "l7r/diagram/interactive/assets/page-text.json",
+        "{\"a\": \"a bund under the ochiba\"}\n",
+    );
     git(&t, &["init", "-q"]);
     git(&t, &["add", "-A"]);
     let r = cli(&[], &t, "p", "2026-11-16").unwrap();

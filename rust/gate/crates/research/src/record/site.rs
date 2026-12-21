@@ -11,7 +11,7 @@
 // No per-file memo (the Python's `store.MEMO`, which only `memo_check.py` filled): `ask:449-T81-slices` leaves a cache to the caller's
 // own measurement, and the push's check runs this build whole (feature 449 T148's plan entry records the measurement).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -29,7 +29,7 @@ use crate::record::site_notes as sn;
 use crate::record::site_pages::{self as sp, Item, HALVES};
 use crate::record::source_tags::{self as st, Catalog, Label};
 use crate::record::split::split;
-use crate::record::{archive, blocked, store};
+use crate::record::{archive, blocked, rules, store};
 use crate::sources::{page_text, Entry, Reader};
 use crate::{Error, Result};
 use l7r_base::html_text::escape;
@@ -356,6 +356,9 @@ pub struct Build {
     index: Index,
     group_of: HashMap<String, String>,
     entries: Vec<(String, Entry)>,
+    // what the notes' keys are checked against (496 T26)
+    canon: BTreeSet<String>,
+    registry_map: BTreeMap<String, Entry>,
     archive: Map<String, Value>,
     notes: HashMap<String, Notes>,
     files: SiteFiles,
@@ -429,6 +432,7 @@ impl Build {
             }
         }
         let entries = reader.registry_entries()?;
+        let registry_map: BTreeMap<String, Entry> = entries.iter().cloned().collect();
         let archive = archive::load(record_dir)?;
         let mut errors = catalog.errors.clone();
         errors.extend(
@@ -437,6 +441,7 @@ impl Build {
                 .filter(|k| group_of[*k] == UNCITED_GROUP && canon.contains(*k))
                 .map(|k| format!("{REGISTRY_DIR}/ {k}: an uncited entry links the GM's own campaign notes - canon is never an uncited source (feature 312 FR-013)")),
         );
+        errors.extend(rule_refusals(&record, record_dir, &registry_map, &canon));
         Ok(Self {
             record_dir: record_dir.to_path_buf(),
             record,
@@ -449,6 +454,8 @@ impl Build {
             index,
             group_of,
             entries,
+            canon,
+            registry_map,
             archive,
             notes: HashMap::new(),
             files: SiteFiles::default(),
@@ -492,6 +499,12 @@ impl Build {
                 for (k, body) in read {
                     let place = format!("{} note {k}", page.file);
                     let body = annotated(&mut self.money_errors, &self.money, &body, &place)?;
+                    let keys = rules::Keys {
+                        canon: &self.canon,
+                        entries: &self.registry_map,
+                    };
+                    self.errors
+                        .extend(rules::note_refusals(&place, &body, &keys));
                     out.push((k, body));
                 }
                 out
@@ -833,6 +846,29 @@ impl Build {
             })
             .collect()
     }
+}
+
+// The record's rules over every registry entry and every question's fragment ([`rules`], 496 T26); the notes' are asked as each page's
+// notes are read.
+fn rule_refusals(
+    record: &Record,
+    record_dir: &Path,
+    registry: &BTreeMap<String, Entry>,
+    canon: &BTreeSet<String>,
+) -> Vec<String> {
+    let mut out: Vec<String> = registry
+        .iter()
+        .flat_map(|(key, entry)| rules::entry_refusals(key, entry, canon))
+        .collect();
+    for page in record.pages(None) {
+        let fragment =
+            crate::read(&record_dir.join(QUESTIONS).join(&page.file)).unwrap_or_default();
+        out.extend(rules::fragment_refusals(
+            &format!("{QUESTIONS}/{}", page.file),
+            &fragment,
+        ));
+    }
+    out
 }
 
 // Entries by their key as the Python's `{i.id: i for i in items}` holds them: a key's first place, its last entry (a group may hold one

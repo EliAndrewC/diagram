@@ -21,6 +21,7 @@ static KEY_LINK: LazyLock<Regex> =
     LazyLock::new(|| re(r#"<a href="[^"]*"><code>([a-z0-9][a-z0-9-]*)</code></a>"#));
 static BACK: LazyLock<Regex> =
     LazyLock::new(|| py(r#"\s*<a class="fnback" href="[^"]*">back</a>"#));
+static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 static HREF_OF_KEY: LazyLock<Regex> =
     LazyLock::new(|| re(r#"<a href="([^"]*)"><code>[a-z0-9][a-z0-9-]*</code></a>"#));
 // The markers the works block is derived between.
@@ -28,10 +29,12 @@ pub const WORKS_OPEN: &str = "<!-- works-cited: DERIVED by `make citations` from
 pub const WORKS_CLOSE: &str = "<!-- /works-cited -->";
 
 // An ABSENCE note: no key, no link, what was searched and when - THE BACKLOG, the only kind that owes work. The search may be an HTML
-// comment after the marker (feature 292).
+// comment after the marker (feature 292), its date followed by what was tried after a colon, a word on the pass or a second date
+// between them: `searched 2026-11-22 (research pass ...):` and `searched 2026-12-06 and 2026-12-07:` are the record's own forms (496
+// T26: 55 such notes stood as malformed).
 static ABSENCE: LazyLock<Regex> = LazyLock::new(|| {
     py(
-        r"^no publicly readable source\s*(?:\(searched \d{4}-\d{2}-\d{2}:|<!--\s*searched \d{4}-\d{2}-\d{2}:)",
+        r"^no publicly readable source\s*(?:\(searched \d{4}-\d{2}-\d{2}(?:(?!-->)[^:])*:|<!--\s*searched \d{4}-\d{2}-\d{2}(?:(?!-->)[^:])*:)",
     )
 });
 // An absence searched to exhaustion by two dated passes carries the marker beside its search (feature 235 FR-004).
@@ -156,7 +159,9 @@ fn matches(pattern: &Regex, text: &str) -> bool {
 #[must_use]
 pub fn footnote_form(body: &str, canon: &std::collections::BTreeSet<String>) -> Option<String> {
     let body = drop_all(&BACK, body);
-    let has_link = body.contains("<code>") || body.contains("href=\"");
+    // a key or link the session's search comment names is no citation: what is shown is read (496 T26)
+    let shown = drop_all(&COMMENT, &body);
+    let has_link = shown.contains("<code>") || shown.contains("href=\"");
     if matches(&GROUNDS, strip(&body)) {
         if has_link {
             return Some("a grounds note carries no key and no link".to_owned());

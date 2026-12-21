@@ -1,9 +1,10 @@
-// The footnote census (feature 449 T148): the report is HEAD's `footnote_census.render(census(...))` on the crate's fixture tree.
+// The footnote census (feature 449 T148): the report is HEAD's `footnote_census.render(census(...))` on the crate's fixture tree, its
+// absence note's search said since 496 T26 (the site's build refuses a note of no form), a note of no form put in to be counted.
 
 use super::run;
 use crate::fixture::{put, tree};
 
-const REPORT: &str = "section          cited  grounds  ABSENT  settled\n------------------------------------------------\ndrawing: Land        0        0       0        0\nresearch: Coin       0        0       0        0\nresearch: Land       1        0       0        0\n------------------------------------------------\nTOTAL                1        0       0        0\n\nMALFORMED: 1 footnote(s) match no form - the gate will name them\n\nThe backlog is ABSENT: 0. The other three columns owe nothing.\n";
+const REPORT: &str = "section          cited  grounds  ABSENT  settled\n------------------------------------------------\ndrawing: Land        0        0       0        0\nresearch: Coin       0        0       0        0\nresearch: Land       1        0       1        0\n------------------------------------------------\nTOTAL                1        0       1        0\n\nThe backlog is ABSENT: 1. The other three columns owe nothing.\n";
 
 #[test]
 fn the_census_is_the_pythons() {
@@ -26,6 +27,15 @@ fn the_census_is_the_pythons() {
             .contains("research: Land       0        1       0        1\n")
             && !r.stdout.contains("MALFORMED")
     );
+    put(
+        &t,
+        &q("0001-paddies.notes.html"),
+        "<li data-note=\"k\">a sentence of no form</li>\n",
+    );
+    let r = run(&[], &t).unwrap();
+    assert!(r
+        .stdout
+        .contains("MALFORMED: 1 footnote(s) match no form - the gate will name them"));
     std::fs::remove_file(t.join("research/tags.json")).unwrap();
     assert_eq!(run(&[], &t).unwrap_err().kind, "RecordError");
 }
