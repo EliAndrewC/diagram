@@ -453,3 +453,37 @@ fn the_command_line() {
     )
     .unwrap();
 }
+
+// The clone's sessions are counted from every feature's log as each line is read (497 T18), the busiest first as `sessions_of`
+// ranks them; a log directory's absence falls back to this feature's events, and a time no reader takes is raised.
+#[test]
+fn the_clone_s_sessions_are_counted_as_read() {
+    let dir = crate::checks::scratch("sb-clone-sessions");
+    let g: &Path = &dir;
+    put(
+        g,
+        "l7r-events/a.jsonl",
+        &jsonl(&[json!({"t": at(4), "sid": "s2"})]),
+    );
+    put(
+        g,
+        "l7r-events/b.jsonl",
+        &jsonl(&[
+            json!({"t": at(5), "sid": "s1"}),
+            json!({"t": at(6), "sid": "s1"}),
+        ]),
+    );
+    std::fs::create_dir_all(g.join("l7r-events/c.jsonl")).unwrap();
+    assert_eq!(
+        clone_sessions(Some(g), &[], t(0), t(60)).unwrap(),
+        ["s1", "s2"]
+    );
+    let own = rows(&[json!({"t": at(4), "sid": "s9"})]);
+    assert_eq!(clone_sessions(None, &own, t(0), t(60)).unwrap(), ["s9"]);
+    put(
+        g,
+        "l7r-events/d.jsonl",
+        &jsonl(&[json!({"t": "x", "sid": "s"})]),
+    );
+    assert!(clone_sessions(Some(g), &[], t(0), t(60)).is_err());
+}

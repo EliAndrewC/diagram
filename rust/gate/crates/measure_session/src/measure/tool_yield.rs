@@ -352,18 +352,16 @@ pub(crate) fn collect_keeping(
         let kind = registry_kind(&e)?;
         entry(&mut t, guard_kind(&kind), &name);
     }
-    records::tally_guards(&mut t, &records::guard_rows(guard_log));
+    // each record tallied as it is read, none kept (497 T18)
+    records::tally_guards(&mut t, guard_log);
     let dirs = records::git_dirs(root);
-    let usage: Vec<_> = dirs
-        .iter()
-        .flat_map(|d| records::jsonl(&d.join("tool-usage.jsonl")))
-        .collect();
+    let usage: Vec<PathBuf> = dirs.iter().map(|d| d.join("tool-usage.jsonl")).collect();
     let began = records::tally_usage(&mut t, &usage);
     let mut events = Vec::new();
     for d in &dirs {
         let mut logs = ending(&d.join("l7r-events"), ".jsonl");
         logs.sort();
-        events.extend(logs.iter().flat_map(|p| records::jsonl(p)));
+        events.extend(logs);
     }
     records::tally_events(&mut t, &events, began);
     let mut held = records::tally_ledger(&mut t, &records::ledger_rows(root)?);

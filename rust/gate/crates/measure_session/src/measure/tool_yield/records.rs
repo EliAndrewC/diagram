@@ -3,8 +3,13 @@
 // not JSON skipped, a file that cannot be read skipped where the Python skipped it, and a bypass record that is no object the
 // Python's raise. The guard log and the clones are walked in the directory's own order, as `pathlib`'s and `glob`'s walks are: a time
 // `utc` cannot read is 0, which restarts a tool's first use (`Tally::use_at`), so the order is the Python's.
+//
+// EACH RECORD IS TALLIED AS IT IS READ AND KEPT NO LONGER (497 T18): the guard log, the usage log and the event logs were read
+// into whole vectors of rows first, which on 2026-12-19 stood at 2.8 GB over 628 MB of event logs when the laptop's memory watch
+// killed the run; a re-run on 2026-12-21 passed 4.76 GB resident in 44.8 s and was stopped at a 5 GB cap.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
+use std::io::BufRead as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -47,35 +52,58 @@ pub fn utc(text: &str) -> f64 {
     ts(text).unwrap_or(0.0)
 }
 
-fn objects(text: &str) -> Vec<Row> {
-    splitlines(text)
-        .into_iter()
-        .filter_map(|l| match serde_json::from_str(l) {
-            Ok(Value::Object(m)) => Some(m),
-            _ => None,
-        })
-        .collect()
+// Each JSON object of a JSONL file handed to `fold` as its line is read, none kept here (497 T18): a line decoded with
+// `errors="replace"` and split at every line break `splitlines` knows, one that is not a JSON object skipped; none where `path`
+// is no file. The step-back's readers read through it too.
+//
+// # Errors
+//
+// The file cannot be read (the Python's `OSError`), or `fold`'s own error, which ends the read.
+pub fn each_object(
+    path: &Path,
+    mut fold: impl FnMut(Row) -> Result<(), Raised>,
+) -> Result<(), Raised> {
+    if !path.is_file() {
+        return Ok(());
+    }
+    let os = |e: std::io::Error| format!("OSError: {}: {e}", path.display());
+    let mut reader = std::io::BufReader::new(std::fs::File::open(path).map_err(os)?);
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        if reader.read_until(b'\n', &mut line).map_err(os)? == 0 {
+            return Ok(());
+        }
+        for l in splitlines(&String::from_utf8_lossy(&line)) {
+            if let Ok(Value::Object(m)) = serde_json::from_str(l) {
+                fold(m)?;
+            }
+        }
+    }
 }
 
-// A JSONL file's objects, none where it cannot be read (`jsonl`).
+// A JSONL file's objects, none where it cannot be read (`jsonl`): for the small logs (the arbiter's rulings) alone.
 #[must_use]
 pub fn jsonl(path: &Path) -> Vec<Row> {
-    std::fs::read(path).map_or_else(|_| Vec::new(), |b| objects(&String::from_utf8_lossy(&b)))
+    let mut out = Vec::new();
+    each_object(path, |m| {
+        out.push(m);
+        Ok(())
+    })
+    .unwrap_or_default();
+    out
 }
 
-// Every guard-log firing, in the directory's order (`guard_rows`).
-#[must_use]
-pub fn guard_rows(guard_log: &Path) -> Vec<Row> {
-    let mut out = Vec::new();
+// Every guard-log firing tallied as its file is read, in the directory's order (`guard_rows`).
+pub fn tally_guards(t: &mut Tools, guard_log: &Path) {
     for p in ending(guard_log, ".json") {
         let Ok(bytes) = std::fs::read(&p) else {
             continue;
         };
-        if let Ok(Value::Object(m)) = serde_json::from_str(&String::from_utf8_lossy(&bytes)) {
-            out.push(m);
+        if let Ok(Value::Object(row)) = serde_json::from_str(&String::from_utf8_lossy(&bytes)) {
+            tally_guard(t, &row);
         }
     }
-    out
 }
 
 // The main checkout's git directory, where the event and usage logs live (`git_dirs`): the layout resolver's main checkout (463
@@ -131,16 +159,14 @@ pub fn ledger_rows(root: &Path) -> Result<Vec<[String; 5]>, Raised> {
     Ok(out)
 }
 
-pub fn tally_guards(t: &mut Tools, rows: &[Row]) {
-    for row in rows {
-        let g = py_or(row.get("guard"), "?");
-        let when = utc(&or_s(row, "utc"));
-        let event = or_s(row, "event");
-        let tool = entry(t, "guard", &g);
-        tool.use_at(when);
-        tool.hit(when, GUARD_HIT.contains(&event.as_str()));
-        tool.miss(when, GUARD_MISS.contains(&event.as_str()));
-    }
+fn tally_guard(t: &mut Tools, row: &Row) {
+    let g = py_or(row.get("guard"), "?");
+    let when = utc(&or_s(row, "utc"));
+    let event = or_s(row, "event");
+    let tool = entry(t, "guard", &g);
+    tool.use_at(when);
+    tool.hit(when, GUARD_HIT.contains(&event.as_str()));
+    tool.miss(when, GUARD_MISS.contains(&event.as_str()));
 }
 
 // `str(value or default)`.
@@ -154,79 +180,115 @@ fn is(row: &Row, key: &str, text: &str) -> bool {
     row.get(key).and_then(Value::as_str) == Some(text)
 }
 
-// The usage log's runs; returns when it began (the target counts before it come from the event logs).
-pub fn tally_usage(t: &mut Tools, rows: &[Row]) -> f64 {
+// The usage logs' runs, each tallied as its line is read; returns when the log began (the target counts before it come from the
+// event logs).
+pub fn tally_usage(t: &mut Tools, logs: &[PathBuf]) -> f64 {
     let mut began = 0.0f64;
-    for row in rows {
-        let when = utc(&or_s(row, "utc"));
-        began = if began == 0.0 { when } else { began.min(when) };
-        let kind = py_or(row.get("kind"), "step");
-        let name = row.get("tool").map_or_else(|| "None".to_owned(), py_str);
-        let tool = entry(t, guard_kind(&kind), &name);
-        tool.use_at(when);
-        tool.hit(
-            when,
-            ["refused", "changed", "failed"]
-                .iter()
-                .any(|o| is(row, "outcome", o)),
-        );
+    for p in logs {
+        each_object(p, |row| {
+            began = usage_row(t, &row, began);
+            Ok(())
+        })
+        .unwrap_or_default();
     }
     began
 }
 
-// Targets: runs before the usage log began, and every session run's outcome; reviews: dispatches.
-pub fn tally_events(t: &mut Tools, rows: &[Row], usage_began: f64) {
+// One usage-log run tallied; returns when the log began, `began` the earliest before it.
+fn usage_row(t: &mut Tools, row: &Row, began: f64) -> f64 {
+    let when = utc(&or_s(row, "utc"));
+    let kind = py_or(row.get("kind"), "step");
+    let name = row.get("tool").map_or_else(|| "None".to_owned(), py_str);
+    let tool = entry(t, guard_kind(&kind), &name);
+    tool.use_at(when);
+    tool.hit(
+        when,
+        ["refused", "changed", "failed"]
+            .iter()
+            .any(|o| is(row, "outcome", o)),
+    );
+    if began == 0.0 {
+        when
+    } else {
+        began.min(when)
+    }
+}
+
+// Targets: runs before the usage log began, and every session run's outcome; reviews: dispatches. Each event is tallied as its
+// line is read; only the make runs' ids are kept to the end, where their outcomes are settled.
+pub fn tally_events(t: &mut Tools, logs: &[PathBuf], usage_began: f64) {
+    let mut runs = Runs::default();
+    for p in logs {
+        each_object(p, |row| {
+            runs.event(t, &row);
+            Ok(())
+        })
+        .unwrap_or_default();
+    }
+    runs.settle(t, usage_began);
+}
+
+// The sessions' make runs: each PreToolUse's (id, (target, time)) and the ids that ended, or failed.
+#[derive(Default)]
+struct Runs {
     // `pre` is a dict: a repeated id keeps its first place and takes the later value
-    let mut pre: Vec<(String, (String, f64))> = Vec::new();
-    let mut at: HashMap<String, usize> = HashMap::new();
-    let mut post: HashSet<String> = HashSet::new();
-    let mut failed: HashSet<String> = HashSet::new();
-    for row in rows {
+    pre: Vec<(String, (String, f64))>,
+    at: HashMap<String, usize>,
+    post: HashSet<String>,
+    failed: HashSet<String>,
+}
+
+impl Runs {
+    fn event(&mut self, t: &mut Tools, row: &Row) {
         // a line no hook wrote (feature 451 T05: a gate tool's `Phase` names its run's make target) is passed over before its time
         if super::super::events::ASIDE.contains(&or_s(row, "ev").as_str()) {
-            continue;
+            return;
         }
         let when = utc(&or_s(row, "t"));
         let id = || row.get("id").map_or_else(|| "None".to_owned(), py_str);
         if row.get("make").is_some_and(truthy) {
             if is(row, "ev", "PreToolUse") {
                 let value = (py_str(&row["make"]), when);
-                if let Some(i) = at.get(&id()) {
-                    pre[*i].1 = value;
+                if let Some(i) = self.at.get(&id()) {
+                    self.pre[*i].1 = value;
                 } else {
-                    at.insert(id(), pre.len());
-                    pre.push((id(), value));
+                    self.at.insert(id(), self.pre.len());
+                    self.pre.push((id(), value));
                 }
             } else if is(row, "ev", "PostToolUse") {
-                post.insert(id());
+                self.post.insert(id());
             } else if is(row, "ev", "PostToolUseFailure") {
-                failed.insert(id());
+                self.failed.insert(id());
             }
         } else if is(row, "ev", "SubagentStart") && row.get("agent").is_some_and(truthy) {
             entry(t, "review", &py_str(&row["agent"])).use_at(when);
         }
     }
-    for (tid, (name, when)) in &pre {
-        let tool = entry(t, "target", name);
-        if usage_began == 0.0 || *when < usage_began {
-            tool.use_at(*when);
-        }
-        if failed.contains(tid) || !post.contains(tid) {
-            tool.hit(*when, true);
-        }
-    }
-    if usage_began != 0.0 {
-        // a run the usage log counts that no session's event matches has no outcome record
-        let mut seen: HashMap<&str, usize> = HashMap::new();
-        for (_, (name, when)) in &pre {
-            if *when >= usage_began {
-                *seen.entry(name.as_str()).or_default() += 1;
+
+    fn settle(self, t: &mut Tools, usage_began: f64) {
+        for (tid, (name, when)) in &self.pre {
+            let tool = entry(t, "target", name);
+            if usage_began == 0.0 || *when < usage_began {
+                tool.use_at(*when);
+            }
+            if self.failed.contains(tid) || !self.post.contains(tid) {
+                tool.hit(*when, true);
             }
         }
-        for ((kind, name), tool) in t.iter_mut() {
-            if kind == "target" {
-                let after = tool.uses.iter().filter(|u| **u >= usage_began).count();
-                tool.unseen = after.saturating_sub(seen.get(name.as_str()).copied().unwrap_or(0));
+        if usage_began != 0.0 {
+            // a run the usage log counts that no session's event matches has no outcome record
+            let mut seen: HashMap<&str, usize> = HashMap::new();
+            for (_, (name, when)) in &self.pre {
+                if *when >= usage_began {
+                    *seen.entry(name.as_str()).or_default() += 1;
+                }
+            }
+            for ((kind, name), tool) in t.iter_mut() {
+                if kind == "target" {
+                    let after = tool.uses.iter().filter(|u| **u >= usage_began).count();
+                    tool.unseen =
+                        after.saturating_sub(seen.get(name.as_str()).copied().unwrap_or(0));
+                }
             }
         }
     }

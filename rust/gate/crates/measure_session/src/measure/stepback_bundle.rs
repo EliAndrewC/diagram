@@ -25,6 +25,7 @@ use serde_json::{Map, Value};
 use super::events::{cmp_f, fixed, head, hhmm, or_text, py_str, ts, Raised, Tally};
 use super::fix_yield;
 use super::reply;
+use super::tool_yield::records::each_object;
 use super::turn_time::{ts_of, turns};
 use crate::Reply;
 
@@ -46,17 +47,12 @@ pub struct Env {
 //
 // A file that cannot be read: the Python's `OSError`.
 pub fn lines(path: &Path) -> Result<Vec<Row>, Raised> {
-    if !path.is_file() {
-        return Ok(Vec::new());
-    }
-    let bytes = std::fs::read(path).map_err(|e| format!("OSError: {}: {e}", path.display()))?;
-    Ok(splitlines(&String::from_utf8_lossy(&bytes))
-        .into_iter()
-        .filter_map(|l| match serde_json::from_str(l) {
-            Ok(Value::Object(m)) => Some(m),
-            _ => None,
-        })
-        .collect())
+    let mut out = Vec::new();
+    each_object(path, |m| {
+        out.push(m);
+        Ok(())
+    })?;
+    Ok(out)
 }
 
 // `_iso`: `datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%d %H:%M UTC")`, the microseconds rounded half to even first.
@@ -198,19 +194,29 @@ pub fn refusals(sids: &[String], since: f64, until: f64, log: &Path) -> Vec<Stri
 pub fn sessions_of(events: &[Row], since: f64, until: f64) -> Result<Vec<String>, Raised> {
     let mut sids: Tally<String> = Tally::default();
     for e in events {
-        // a line no hook wrote (feature 451 T05: a gate tool's `Phase`, a background run's `BgEnd`) is no session's event: its
-        // `sid` is the process's, and it would add a session, or rank one, by a run's steps
-        if super::events::ASIDE.contains(&super::events::or_s(e, "ev").as_str()) {
-            continue;
-        }
-        if e.get("sid").is_some_and(super::events::truthy) && e.contains_key("t") {
-            let t = t_of(e)?;
-            if since <= t && t <= until {
-                sids.add(&py_str(&e["sid"]), 1.0);
-            }
+        session_event(&mut sids, e, since, until)?;
+    }
+    Ok(busiest(&sids))
+}
+
+fn busiest(sids: &Tally<String>) -> Vec<String> {
+    sids.most_common().into_iter().map(|(s, _)| s).collect()
+}
+
+// One event counted to its session where it falls in the window.
+fn session_event(sids: &mut Tally<String>, e: &Row, since: f64, until: f64) -> Result<(), Raised> {
+    // a line no hook wrote (feature 451 T05: a gate tool's `Phase`, a background run's `BgEnd`) is no session's event: its `sid`
+    // is the process's, and it would add a session, or rank one, by a run's steps
+    if super::events::ASIDE.contains(&super::events::or_s(e, "ev").as_str()) {
+        return Ok(());
+    }
+    if e.get("sid").is_some_and(super::events::truthy) && e.contains_key("t") {
+        let t = t_of(e)?;
+        if since <= t && t <= until {
+            sids.add(&py_str(&e["sid"]), 1.0);
         }
     }
-    Ok(sids.most_common().into_iter().map(|(s, _)| s).collect())
+    Ok(())
 }
 
 // The newest `<projects>/*/<sid>.jsonl` by its modified time.
@@ -398,8 +404,15 @@ fn or_none(lines: &[String]) -> String {
     }
 }
 
-// Every event of every feature's log in the clone, or this feature's where there is no log directory.
-fn clone_events(g: Option<&Path>, events: &[Row]) -> Result<Vec<Row>, Raised> {
+// The sessions of every feature's log in the clone (`sessions_of`), or of this feature's events where there is no log directory:
+// each event counted as its line is read and kept no longer (497 T18: every log held at once was the 628 MB that ran `make
+// tool-yield` to 2.8 GB).
+fn clone_sessions(
+    g: Option<&Path>,
+    events: &[Row],
+    since: f64,
+    until: f64,
+) -> Result<Vec<String>, Raised> {
     // EVERY SESSION OF THE CLONE IN THE WINDOW (the round arbiter's tooling fix on hour:395-shrine-building-costs@2): sessions come
     // from every feature's log in the clone
     match g {
@@ -407,13 +420,13 @@ fn clone_events(g: Option<&Path>, events: &[Row]) -> Result<Vec<Row>, Raised> {
             let mut logs =
                 l7r_gate_core::measure::tool_inventory::ending(&g.join("l7r-events"), ".jsonl");
             logs.sort();
-            let mut all = Vec::new();
+            let mut sids: Tally<String> = Tally::default();
             for p in logs {
-                all.extend(lines(&p)?);
+                each_object(&p, |e| session_event(&mut sids, &e, since, until))?;
             }
-            Ok(all)
+            Ok(busiest(&sids))
         }
-        _ => Ok(events.to_vec()),
+        _ => sessions_of(events, since, until),
     }
 }
 
@@ -502,8 +515,7 @@ pub fn build(
         Some(g) => lines(&g.join("l7r-events").join(format!("{feature}.jsonl")))?,
         None => Vec::new(),
     };
-    let clone_events = clone_events(g.as_deref(), &events)?;
-    let sids = sessions_of(&clone_events, since, until)?;
+    let sids = clone_sessions(g.as_deref(), &events, since, until)?;
     let projects = env.home.join(".claude/projects");
     let (records, read, missing) = records_of(&sids, transcript, &projects)?;
     std::fs::create_dir_all(out).map_err(|e| format!("OSError: {}: {e}", out.display()))?;

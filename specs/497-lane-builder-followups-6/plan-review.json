@@ -822,6 +822,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "round-arbiter"
+  },
+  "### T18 (`make tool-yield` held every record it counts in memory at once, killed at 2.8 GB, observed 2026-12-19, method: the laptop's memory watch, as the task line records)": {
+   "sha256": "3ab729318e1355772ddb4f8b90baa9f07ddb5fa0a0db9da7d256e2e22af8ca5d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "26920c6fe18843bdaed0b4ea85d72c569bb5a13f275a1d1dab0a25f3b9bf294a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5968,6 +5980,54 @@
    ],
    "tasks": [
     "T25"
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T18 (`make tool-yield` held every record it counts in memory at once, killed at 2.8 GB, observed 2026-12-19, method: the laptop's memory watch, as the task line records)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-each-object",
+     "summary": "One streaming reader, each_object (BufReader, a line at a time, each object folded and dropped; lossy decode and splitlines per line so line forms read as the whole-file read did); the guard, usage and event logs tallied as read in the same file order, usage before events, 449 T120's end step kept; only make runs' ids and targets kept to the end.",
+     "class": "within",
+     "why": "This is the task line's own instruction: fold each line into the tally as it is read and keep no row. Keeping the order and the line forms is how the same table comes out. Keeping the make runs' ids and targets is the old pre/post/failed state, which is bounded by the tools being counted and not by the size of the logs, and that is the goal."
+    },
+    {
+     "id": "T18-jsonl-stays",
+     "summary": "jsonl, which now reads only the arbiter's small rulings, still returns a vector, now built on each_object.",
+     "class": "within",
+     "why": "The task line names jsonl because it was the reader that loaded the large usage and event logs. Those logs now go through tally_usage and tally_events, so the fault is gone from jsonl's role. What jsonl still keeps is a small record set, and the full-log peak of 44.6 MB (measured 2026-12-21, /usr/bin/time -v) includes reading it. No memory pressure is left, so this is not a defect left in place."
+    },
+    {
+     "id": "T18-stepback-clone-sessions",
+     "summary": "stepback_bundle.rs's clone_events (every feature's event log of the clone read into one vector) becomes clone_sessions, counting each event into sessions_of's tally as it is read, and lines reads through each_object.",
+     "class": "within",
+     "why": "The task line says to fix 'the other readers of the same shape in that crate with it'. This is one of them: it read the same event logs whole only to count them."
+    },
+    {
+     "id": "T18-other-readers-left",
+     "summary": "wave_report records, fresh_tally load, turn_time run, pre_review jsonl and stepback_bundle records_of are left returning whole vectors, because each reads one transcript or one record set that its caller sorts or searches whole.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for the crate's other readers of the same shape. Read literally, that could cover every reader that returns a vector, so leaving some is a narrowing. It holds on two counts. First, a reader whose caller sorts or searches the whole set cannot fold-and-drop: it needs the whole set, so the literal rule cannot apply to it, and it is not the read-everything-then-tally shape. Second, the task's purpose is memory bounded by what is counted rather than by log size, and these readers are bounded by one transcript or record set, with no run seen to press memory. Under the project's defect rule, a difference that produces no wrong outcome is not a defect that must be fixed."
+    },
+    {
+     "id": "T18-same-table-on-subset",
+     "summary": "Before and after were both measured on the real logs (old: 4.76 GB peak, aborted at a 5 GB cap after 44.8 s; new: 44.6 MB, 41.5 s warm). The same-table comparison was run on a subset (146 MB of event logs, 39 MB of usage log) in a shared clone, where old and new both print 627 lines and diff identical.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for the same table on the real logs. The old code cannot print a table there under a safe cap. Running it uncapped would take more than 5 GB on containers that are already at their 10 GB cap, which is the harm this task exists to stop. So the literal reading defeats the request's purpose, and in practice it cannot be done. The before and after peaks and times were still taken on the real logs. Also, the standard is that everything works, not that output is identical."
+    },
+    {
+     "id": "T18-exits-and-tests",
+     "summary": "Green: peak under the 300 MB GUESS with the same table. Red: failure recorded and the task set down, with any cannot-be-done claim ruled through make arbiter-ask. Tests land with the code, and red-first is not owed because the fault was seen to happen.",
+     "class": "within",
+     "why": "These are process framing around the task line's own bar (the 300 MB GUESS, measured before and after). They narrow nothing that was asked."
+    }
    ]
   }
  ],
