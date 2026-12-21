@@ -105,6 +105,8 @@
     "rust/gate/crates/claims/src/claims/process/tests.rs",
     "rust/gate/crates/lane_batch/src/eject_ask/tests.rs",
     "rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs",
     "rust/gate/crates/reviews/CLAUDE.md",
     "rust/gate/crates/reviews/src/reviews/calibration.rs",
     "rust/gate/crates/reviews/src/reviews/calibration/tests.rs",

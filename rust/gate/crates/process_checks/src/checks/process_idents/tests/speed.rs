@@ -54,6 +54,24 @@ fn a_run_reads_main_s_log_once_for_every_landings_trigger() {
     assert_eq!(taken("log"), 1);
 }
 
+// Catches a log kept from a later day answering an earlier trigger (490 T14): the log runs from the day first asked, and a trigger
+// whose day is earlier reads it again; one whose day is later reads the kept log.
+#[test]
+fn main_s_log_is_read_again_for_an_earlier_day_alone() {
+    let root = repo("pi-speed-days");
+    for (name, since) in [
+        ("A_RULE", "2026-01-01"),
+        ("B_RULE", "2000-01-01"),
+        ("C_RULE", "2026-06-01"),
+    ] {
+        let trigger = format!("[{{\"kind\": \"landings\", \"count\": 3, \"since\": \"{since}\"}}]");
+        ident(&root, name, &with("triggers", &trigger));
+    }
+    taken("log");
+    let _ = judge(&root, "2026-12-10", None);
+    assert_eq!(taken("log"), 2);
+}
+
 // The one grep finds what the three found: a file naming an ident as a whole word (a binary one too) and each `<IDENT>.<rule>`
 // bounded as a whole word, outside a binary file, a file's name aside, for two idents in the same files.
 #[test]

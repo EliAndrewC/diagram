@@ -1,0 +1,198 @@
+// The landings reader (490 T14): a task lands where its box is ticked on `origin/main`, whatever the commit's subject - read from the
+// task files' diff, each road a box takes (ticked in place, moved ticked to an archive part, withdrawn, amended, reverted, moved to
+// another feature) told apart; and a trigger counted from its `since` day, or from its ident's last measurement's base (479 T40).
+
+use std::path::Path;
+use std::process::Command;
+
+use super::super::landed::{args, landed};
+use super::super::{judge, DIR};
+use super::{ident, with};
+use crate::checks::tests::{based, commit, put, repo};
+
+// One commit of a hand-written log: its day, then each file's diff, `(path, its -/+ lines)`.
+fn block(day: &str, files: &[(&str, &[&str])]) -> String {
+    let mut out = format!("@@commit {day}\n");
+    for (path, lines) in files {
+        out.push_str(&format!(
+            "diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n"
+        ));
+        for line in *lines {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    out
+}
+
+const TASKS: &str = "specs/480-x/tasks.md";
+const DONE: &str = "specs/480-x/archive/tasks-done/001-T01-T09.md";
+
+// Catches a landing missed or miscounted by the road its box took: a tick in place and a tick moved to an archive part each land,
+// once however often; a done line moved alone, a withdrawal, an amendment, a tick its revert took back and a move to another
+// feature land nothing; a tick before `since` is left out.
+#[test]
+fn a_task_lands_where_its_box_is_ticked_whatever_the_road() {
+    // oldest first; git prints newest first
+    let commits = [
+        block(
+            "2026-12-01",
+            &[("specs/481-z/tasks.md", &["-- [ ] T01 a", "+- [x] T01 a"])],
+        ),
+        block("2026-12-10", &[(TASKS, &["-- [ ] T01 a", "+- [x] T01 a"])]),
+        block(
+            "2026-12-10",
+            &[(TASKS, &["-- [ ] T02 b"]), (DONE, &["+- [x] T02 b"])],
+        ),
+        block("2026-12-10", &[(DONE, &["+- [x] T03 c"])]),
+        block(
+            "2026-12-10",
+            &[(
+                TASKS,
+                &["-- [ ] T04 d", "+- [x] T04 d Withdrawn: built by T01"],
+            )],
+        ),
+        block(
+            "2026-12-10",
+            &[(TASKS, &["-- [ ] T05 e", "+- [ ] T05 e, amended"])],
+        ),
+        block("2026-12-10", &[(TASKS, &["-- [ ] T06 f", "+- [x] T06 f"])]),
+        block("2026-12-11", &[(TASKS, &["-- [x] T06 f", "+- [ ] T06 f"])]),
+        block("2026-12-10", &[(TASKS, &["-- [ ] T07 g", "+- [x] T07 g"])]),
+        block("2026-12-11", &[(TASKS, &["-- [x] T07 g", "+- [ ] T07 g"])]),
+        block("2026-12-12", &[(TASKS, &["-- [ ] T07 g", "+- [x] T07 g"])]),
+        block(
+            "2026-12-12",
+            &[
+                (
+                    "specs/485-y/tasks.md",
+                    &["-- [ ] T08 h", "+- [x] T08 h Withdrawn: moved to 480 T09"],
+                ),
+                (TASKS, &["+- [ ] T09 h"]),
+            ],
+        ),
+    ];
+    let log: String = commits.iter().rev().map(String::as_str).collect();
+    assert_eq!(landed(&log, Some("2026-12-05")), 3);
+    assert_eq!(landed(&log, None), 4);
+    assert_eq!(landed("", None), 0);
+}
+
+// Catches a log read from a day git misreads: a year past 2100 is left to the per-commit filter, and a day is read from its start.
+#[test]
+fn the_log_starts_at_a_day_git_reads() {
+    let since = |a: Vec<String>| {
+        a.into_iter()
+            .filter(|x| x.starts_with("--since"))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        since(args("origin/main", Some("2026-12-07"))),
+        ["--since=2026-12-07T00:00:00"]
+    );
+    assert!(since(args("origin/main", Some("2999-01-01"))).is_empty());
+    assert!(since(args("a..origin/main", None)).is_empty());
+}
+
+// Opens `ids` in `feature`'s tasks.md, or ticks them where `ticked`, and commits.
+fn boxes(root: &Path, feature: &str, ids: &[&str], ticked: bool) {
+    let mark = if ticked { "x" } else { " " };
+    let path = format!("specs/{feature}/tasks.md");
+    let old = std::fs::read_to_string(root.join(&path)).unwrap_or_default();
+    let mut text = old.clone();
+    for id in ids {
+        let open = format!("- [ ] {id} the work\n");
+        if ticked {
+            text = text.replace(&open, &format!("- [{mark}] {id} the work\n"));
+        } else {
+            text.push_str(&open);
+        }
+    }
+    assert_ne!(text, old);
+    put(root, &path, &text);
+    commit(root);
+}
+
+// Catches REVIEWER_CALIBRATION's trigger never owed (485 T138): the boxes ticked under any subject count, the trigger owed at its
+// count and not before; a count of 0 and a day to come owe nothing.
+#[test]
+fn landings_are_counted_from_main_s_ticked_boxes() {
+    let root = repo("pi-landed");
+    let rule = |name: &str, count: u32, since: &str| {
+        let trigger =
+            format!("[{{\"kind\": \"landings\", \"count\": {count}, \"since\": \"{since}\"}}]");
+        ident(&root, name, &with("triggers", &trigger));
+    };
+    rule("SOME_RULE", 3, "2000-01-01");
+    rule("LATER_RULE", 1, "2999-01-01");
+    // refused for its count, so never owed: a count of 0 would be due on every run
+    rule("ZERO_RULE", 0, "2000-01-01");
+    commit(&root);
+    boxes(&root, "479-x", &["T05", "T06"], false);
+    boxes(&root, "480-x", &["T01"], false);
+    boxes(&root, "479-x", &["T05", "T06"], true);
+    based(&root);
+    let before = judge(&root, "2026-12-07", None);
+    assert!(before.owed.is_empty(), "{:?}", before.owed);
+    boxes(&root, "480-x", &["T01"], true);
+    based(&root);
+    let after = judge(&root, "2026-12-07", None);
+    assert_eq!(after.owed, vec!["SOME_RULE: 3 task(s) landed on origin/main since 2000-01-01, its trigger 3 - measure it again".to_owned()]);
+}
+
+// `root`'s HEAD, abbreviated as a measurements.jsonl line's `base` is.
+fn head(root: &Path) -> String {
+    let out = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["rev-parse", "--short=10", "HEAD"])
+        .output()
+        .unwrap();
+    String::from_utf8(out.stdout).unwrap().trim().to_owned()
+}
+
+// Catches a re-measure that leaves its trigger owed (479 T40): a landings trigger counts from its ident's last measurement's base
+// commit whatever the day; with no base this clone holds, from its `since` day.
+#[test]
+fn a_landings_trigger_counts_from_its_last_measurement_s_base() {
+    let root = repo("pi-landed-base");
+    let trigger = "[{\"kind\": \"landings\", \"count\": 2, \"since\": \"2000-01-01\"}]";
+    for name in ["SOME_RULE", "UNKNOWN_BASE", "NO_BASE", "ODD_BASE"] {
+        ident(&root, name, &with("triggers", trigger));
+    }
+    commit(&root);
+    boxes(&root, "479-x", &["T01", "T02"], false);
+    boxes(&root, "480-x", &["T01", "T02"], false);
+    boxes(&root, "479-x", &["T01", "T02"], true);
+    let base = head(&root);
+    let line = |b: &str| format!("{{\"date\": \"2026-12-07\", \"command\": \"make x\"{b}}}\n");
+    let measured =
+        |name: &str, text: &str| put(&root, &format!("{DIR}/{name}/measurements.jsonl"), text);
+    measured(
+        "SOME_RULE",
+        &format!(
+            "{}{}",
+            line(",\"base\": \"0000000000\""),
+            line(&format!(",\"base\": \"{base}\""))
+        ),
+    );
+    measured("UNKNOWN_BASE", &line(",\"base\": \"0000000000\""));
+    measured("NO_BASE", &format!("{}\n", line("")));
+    measured("ODD_BASE", &line(",\"base\": \"--all\""));
+    commit(&root);
+    boxes(&root, "480-x", &["T01"], true);
+    based(&root);
+    let since = |name: &str| {
+        format!("{name}: 3 task(s) landed on origin/main since 2000-01-01, its trigger 2 - measure it again")
+    };
+    let one = judge(&root, "2026-12-07", None);
+    // SOME_RULE measured after the first ticks: 1 landed since its base, under its 2
+    assert_eq!(
+        one.owed,
+        vec![since("NO_BASE"), since("ODD_BASE"), since("UNKNOWN_BASE")]
+    );
+    boxes(&root, "480-x", &["T02"], true);
+    based(&root);
+    let two = judge(&root, "2026-12-07", None);
+    assert!(two.owed.contains(&format!("SOME_RULE: 2 task(s) landed on origin/main since {base}, its last measurement's base, its trigger 2 - measure it again")), "{:?}", two.owed);
+}

@@ -36,6 +36,7 @@ mod format;
 pub(in crate::checks) mod history;
 mod history_gaps;
 mod ident;
+mod landed;
 mod later;
 mod measurement;
 mod owed;
@@ -49,7 +50,7 @@ mod tested;
 mod untested;
 mod view;
 
-pub use owed::landed;
+pub use landed::landed;
 pub use refs::Refreshed;
 pub use untested::merged as merge_ident_json;
 

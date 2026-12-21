@@ -498,6 +498,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T14 (485 T160 moved here: a landings trigger never fires, `owed.rs` counting only `ticked (make land)` subjects; 22 against 207 promotion subjects in `99c23064bb..origin/main`, 2026-12-16)": {
+   "sha256": "a01071cd7a753b183a10553dc51d45ec41e8e1278e59dd2f48b913ea4441f8a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T14 Approach (checklist part A)": {
+   "sha256": "2d2c42ab6ffaff8c1c82fc0713482be86ff1de2dd07514a6cfbe2837d6cf7f7d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2735,6 +2747,58 @@
      "summary": "Green exit is make builder-checks CRATE=rust/gate/crates/reviews with process-idents clean; red sets the task down with an arbiter-ask for a cannot-be-done claim; no ordering, one landing.",
      "class": "within",
      "why": "Standard verification of the requested change; enforces it, adds no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T14 (485 T160 moved here: a landings trigger never fires, `owed.rs` counting only `ticked (make land)` subjects; 22 against 207 promotion subjects in `99c23064bb..origin/main`, 2026-12-16)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T14-D1 count boxes, not subjects",
+     "summary": "The landings reader counts boxes ticked on origin/main from the task files' diff (git log -p -U0) instead of tick-commit subjects.",
+     "class": "within",
+     "why": "479 D12 asks landings counted from main's history by a pinned reader; the measured 0 make-land/promotion subjects since 2026-12-15 shows no subject reader can see a landing, so reading the ticked boxes is the reader D12 describes, by whatever road the box was ticked."
+    },
+    {
+     "id": "T14-D2 what counts as a landing",
+     "summary": "A task lands where its open box leaves a tasks file with no open box of its id re-added in that commit and a ticked, non-Withdrawn box of its id is added under the feature; a later commit re-adding the open box (an eject's revert) removes it; each (feature, task) counted once.",
+     "class": "within",
+     "why": "Defines 'a task has landed' for D12; a withdrawn task or a reverted tick landed nothing, so leaving them out counts landings rather than narrowing them, and counting each task once stops a moved box double-counting."
+    },
+    {
+     "id": "T14-D3 files read",
+     "summary": "tasks.md, tasks/*, tasks-done.md and archive/tasks-done/*, both layouts, a single * per level rather than **.",
+     "class": "within",
+     "why": "Covers every place a task box lives in both layouts; the ** glob was measured to read the same 8,559,035 bytes at more cost, so nothing a landing could be in is left out."
+    },
+    {
+     "id": "T14-D4 window",
+     "summary": "Read from the trigger's day by --since (a date past 2100 left to the per-commit day filter) or over <base>..origin/main.",
+     "class": "within",
+     "why": "479 D12 (since a date) and 479 T40 (from the last measurement's base) both carried as given."
+    },
+    {
+     "id": "T14-D5 one read a run",
+     "summary": "owed.rs's Main keeps the log from the earliest day asked and re-reads only for an earlier one.",
+     "class": "within",
+     "why": "Keeps 477 T363's one-log-read-a-run constraint and its named test."
+    },
+    {
+     "id": "T14-D6 docs and workaround",
+     "summary": "process-idents part-2 THE LANDINGS READER, REVIEWER_CALIBRATION why.md remeasured with its by-hand workaround removed and refs.json regenerated, the crate's row.",
+     "class": "within",
+     "why": "Documents the changed reader and removes a workaround the fix makes unneeded; no new behavior."
+    },
+    {
+     "id": "T14-D7 re-measures left owed",
+     "summary": "BUILDER_PRE_REVIEW and REVIEWER_CALIBRATION re-measures, now owed, are not done in this task.",
+     "class": "within",
+     "why": "The task is to make the trigger fire; the re-measures it then owes are process-owed's listing, not a defect of this fix carried forward."
     }
    ]
   }

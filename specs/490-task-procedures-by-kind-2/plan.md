@@ -2,7 +2,6 @@
 - `plan/02-t04-to-t06.md`
 - `plan/03-t07-to-t10.md`
 - `plan/04-t11-to-t13.md`
-- `plan/05-t14-to-t16.md`
 - `plan/06-t17-to-t19.md`
 - `plan/07-t20-to-t22.md`
 - `plan/08-t23-to-t25.md`

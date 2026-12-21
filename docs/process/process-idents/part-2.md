@@ -107,15 +107,18 @@ each file citing an ident, with its idents, and under each what its `ident.json`
 `ident.json` on every run, so a new citation shows on the next run with no other edit; GUESS and NONE are left out, and it
 refuses nothing (an ident with no directory or an `ident.json` that does not parse is said where it stands).
 
-THE LANDINGS READER: the count is of the tasks in the tick commits on `origin/main`, whose subject `make land` writes as
-`<feature>: T.. T.. ticked (make land)`, each task of each feature counted once, by the commit's own day (`%cs`). A tick
-by any other road is not counted: the lane's owed tick (`<feature> T<n> ticked (the lane, ...)`), the direct route's
-(`... ticked (the direct route ...)`) and a tick by hand (`T<n> ticked`, `ticked (done by ...)`, `ticked: built inside ...`). A
-GUESS that these are rare now: on `origin/main` at 03faa3c7a9, read 2026-12-07 by `git log origin/main --format='%cs %s'`, its
-`%cs` at or after the day, the subjects `ticked (make land)`, `ticked (the lane`, `ticked (the direct route` and the other
-`T<n> ticked` forms numbered 123, 4, 4 and 11 since 2026-12-04, but 165, 51, 28 and 43 since 2026-12-01. The
-reader is `owed.rs` in `rust/gate/crates/process_checks/src/checks/process_idents/`, pinned by its test
-`landings_are_counted_from_main_s_tick_commits`. Once the ident is measured, the count runs from the `base` commit of its
+THE LANDINGS READER (490 T14): the count is of the tasks whose box was ticked on `origin/main`, read from its task files'
+diff (`git log -p -U0` over each feature's `tasks.md`, its parts and its done archive, from the trigger's day): a task's open
+box left its `tasks.md` or a part of it with no open box of that id added back, and a ticked box of that id was added under the
+same feature, each task of each feature counted once, by the commit's own day (`%cs`). A withdrawal (`Withdrawn`), an amendment
+of an open line, a done line moved alone and a tick an eject's revert took back count nothing. The tick commits' subjects are
+not read: 479 T05's reader counted only `<feature>: T.. ticked (make land)`, and since 2026-12-08 a box ticks under other
+subjects (`ticked (promoted onto develop, check-<n>)`, then the hand-in's own commit), so `git log 99c23064bb..origin/main` on
+2026-12-16 held 22 make-land subjects against 207 promotion ones and no landings trigger fell due (485 T138). Read 2026-12-21:
+877 tasks since 2026-12-09 (an awk count of the same diff's box pairs, 884, the 7 apart reverts and amendments). The
+reader is `landed.rs` in `rust/gate/crates/process_checks/src/checks/process_idents/`, pinned by its tests
+`a_task_lands_where_its_box_is_ticked_whatever_the_road` and
+`landings_are_counted_from_main_s_ticked_boxes`. Once the ident is measured, the count runs from the `base` commit of its
 `measurements.jsonl`'s last line (`git log <base>..origin/main`), exact to the landing, so a measurement taken again clears the
 trigger on any day and its `since` stays the day it was measured (479 T40); the `since` day counts only before the first
 measurement, or where that base is not a commit the clone holds. Pinned by `a_landings_trigger_counts_from_its_last_measurement_s_base`.
