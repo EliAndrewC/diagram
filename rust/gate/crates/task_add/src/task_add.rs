@@ -94,17 +94,12 @@ fn blank_before(plan: &str) -> &'static str {
     }
 }
 
-// A section whose checklist item 6 does not route a red result through `make arbiter-ask`.
+// A section with an approach block whose item 6 routes a red result through neither `make arbiter-ask` nor `make budget-change`,
+// read by the plan lint's own rule (495 T58: a first-line search for `make arbiter-ask` alone warned of sections `make decide`
+// and `make plan-delta` pass); the file's `{T}` stands as a task id there.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`
 fn lacks_red_exit(section: &str) -> bool {
-    let item6 = l7r_records::features::splitlines(section)
-        .into_iter()
-        .find(|ln| {
-            ln.trim_start_matches(l7r_base::py_text::is_space)
-                .starts_with("6.")
-        })
-        .unwrap_or("");
-    !item6.contains("make arbiter-ask")
+    l7r_gate_plan::plan::red_exit_unrouted(&section.replace("{T}", "T0"))
 }
 
 // `l7r-gate task-add ...` from `cwd`, `title` what `TASK_TITLE` says; `QUICK_OK` from the environment.
@@ -837,7 +832,7 @@ fn file<'a>(
     };
     let text = format!("{base}{extra}");
     if !section.is_empty() && lacks_red_exit(&text) {
-        err = format!("task-add: SECTION={section}'s checklist item 6 has no red exit through `make arbiter-ask` - the plan review will ask for: {RED_EXIT}\n");
+        err = format!("task-add: SECTION={section}'s checklist item 6 routes no red exit through `make arbiter-ask` or `make budget-change` - the plan review will ask for: {RED_EXIT}\n");
     }
     let fail = |why: String| (err.clone(), why);
     let filing = Filing {

@@ -491,6 +491,14 @@ fn missing_red_exits(section: &str) -> Vec<(usize, String)> {
     out
 }
 
+// Whether some approach block of `section` routes no red result through `make arbiter-ask` or `make budget-change`: `make
+// task-add`'s warning on a SECTION= file, read as `make decide` and `make plan-delta` read it (495 T58).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`
+#[must_use]
+pub fn red_exit_unrouted(section: &str) -> bool {
+    !missing_red_exits(section).is_empty()
+}
+
 // In a plan whose tasks owe approach blocks, each open task with no `### Txx Approach` block in the plan or plan-done.md (D5); a bundle's
 // block, `### T01, T02 Approach`, covers every task its heading lists (451 T141). Only a task with a section of its own (a heading
 // opening with its id, or a bundle's listing it) owes one here: past review-tier `builder` `make task-add` files no section (484 T56),

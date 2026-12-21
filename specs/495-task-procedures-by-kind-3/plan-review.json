@@ -854,6 +854,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T58 (process-drift in T52's close-out: `make task-add`'s red-exit warning disagrees with `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`)": {
+   "sha256": "966dfa4d00cbee0827f2c88ff79681adff3ad911afe64ec1321d32b05cec05ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T58 Approach (checklist part A)": {
+   "sha256": "7130229bf4587cd31abf56ce3ad6a8bdcbc6ec5d7b1a8c0f897a7da995ee1dc0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2953,6 +2965,46 @@
      "summary": "A check that no path names a nonexistent file under docs/process/<IDENT>/ is not built here; filed as T96, to land before the next old-layout decision's conversion.",
      "class": "within",
      "why": "The task line describes the absence of such a check as context but asks only for the rename; the 11 known refusals (the defect) are fixed here. A new guard is extra work the GM did not ask for in this task, filed separately rather than dropped, and ordered before the next conversion that could hit it, so no known defect is carried into the next conversion."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T58 (process-drift in T52's close-out: `make task-add`'s red-exit warning disagrees with `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`)",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T58-shared-rule",
+     "summary": "The plan lint's red-exit rule is exposed as l7r_gate_plan::plan::red_exit_unrouted and task-add's lacks_red_exit calls it (the section file's {T} read as a task id), so the whole of item 6 is read and make budget-change passes as well as make arbiter-ask.",
+     "class": "within",
+     "why": "T58's line asks for the code fixed to agree with PLAN_LINTED_BEFORE_REVIEW.red_exit_routed, whose text stands: item 6 read whole, either command passing. One shared reader does exactly that and nothing more."
+    },
+    {
+     "id": "T58-warning-wording",
+     "summary": "The warning names both make arbiter-ask and make budget-change.",
+     "class": "within",
+     "why": "The decision's text names both commands; the warning repeating them is part of the agreement T58's line asks for."
+    },
+    {
+     "id": "T58-no-approach-block",
+     "summary": "A SECTION= file with no approach block no longer draws the red-exit warning, as the lint's missing_red_exits gives none there; block_owed is the rule for a missing block.",
+     "class": "within",
+     "why": "The goal stated in the task line and approach item 1 is that task-add warns exactly where make decide and make plan-delta would refuse a missing red exit. red_exit_routed is about an approach block's item 6; a missing block is refused under a different rule (block_owed), which still applies at decide/plan-delta. Nothing the GM or the decision asks for is dropped."
+    },
+    {
+     "id": "T58-test",
+     "summary": "A new test the_red_exit_is_read_as_the_plan_lint_reads_it (budget-change exit and second-line exit pass, a later item's command does not), seen red on the old code; the existing each_refusal_and_raise case still fires; checked by make builder-checks over plan and task_add.",
+     "class": "within",
+     "why": "A test that only fails when the requested agreement is absent enforces the task's own fix (GM 2026-09-20); not unrequested scope."
+    },
+    {
+     "id": "T58-exits-budget",
+     "summary": "Red exit: failure recorded and the task set down, a cannot-be-done claim ruled through make arbiter-ask; budget one landing; nothing found and left.",
+     "class": "within",
+     "why": "Procedure items the kind's checklist asks for; they narrow nothing the request or spec asks."
     }
    ]
   }

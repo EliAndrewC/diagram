@@ -83,16 +83,17 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
     put(
         &root,
         "section.md",
-        "### {T} mine\n\n6. **The exits.** Green: done.\n",
+        "### {T} Approach\n\n6. **The exits.** Green: done.\n",
     );
     let own = cli(&words(&["9001", "--section", "section.md"]), &root, "mine");
     assert_eq!(own.code, 0);
     assert!(
-        own.stderr.contains("checklist item 6 has no red exit") && !own.stdout.contains("template")
+        own.stderr.contains("checklist item 6 routes no red exit")
+            && !own.stdout.contains("template")
     );
     assert!(std::fs::read_to_string(d.join("plan.md"))
         .unwrap()
-        .contains("### T09 mine\n\n6. **The exits.** Green: done.\n\n## T04"));
+        .contains("### T09 Approach\n\n6. **The exits.** Green: done.\n\n## T04"));
     // 477 T140: a title over lines (a carried finding's list) is filed as one line, its box whole
     let listed = cli(
         &words(&["9001"]),
@@ -164,7 +165,29 @@ fn the_box_and_the_section_go_at_the_end_with_no_anchor() {
     assert_eq!(add_section("a\n", "T02", "x"), "a\n\nx\n\n");
     assert_eq!(add_section("a\n\n", "T02", "x"), "a\n\nx\n\n");
     // Asserts PLAN_LINTED_BEFORE_REVIEW.red_exit_routed.
-    assert!(!lacks_red_exit(TEMPLATE) && lacks_red_exit("no item six"));
+    assert!(!lacks_red_exit(TEMPLATE) && lacks_red_exit("### {T} Approach\n\n1. no item six\n"));
+}
+
+// Asserts PLAN_LINTED_BEFORE_REVIEW.red_exit_routed: `make task-add` reads item 6 as `make decide` and `make plan-delta` do - the
+// whole item, either command routing it (495 T58: it read item 6's first line for `make arbiter-ask` alone).
+#[test]
+fn the_red_exit_is_read_as_the_plan_lint_reads_it() {
+    let block = |six: &str| {
+        format!("### {{T}} Approach (checklist part A)\n\n5. **The order.** x\n{six}\n7. **The search smell.** none\n")
+    };
+    assert!(!lacks_red_exit(&block(
+        "6. **The exits.** Green: landed. Red: raised with the GM's words (`make budget-change`)."
+    )));
+    assert!(!lacks_red_exit(&block(
+        "6. **The exits.** Green: landed.\n   Red: ruled through `make arbiter-ask`."
+    )));
+    assert!(lacks_red_exit(&block(
+        "6. **The exits.** Green: landed. Red: set down."
+    )));
+    // the command named in a later item routes nothing
+    assert!(lacks_red_exit(&block(
+        "6. **The exits.** Green: landed.\n7. `make arbiter-ask`"
+    )));
 }
 
 #[test]
@@ -201,7 +224,7 @@ fn each_refusal_and_raise() {
         cli(&words(&["9001", "--section", "bad.md"]), &root, "t").code,
         1
     );
-    put(&root, "ok.md", "### {T}\n");
+    put(&root, "ok.md", "### {T} Approach\n");
     std::fs::write(d.join("plan.md"), [0xff]).unwrap();
     let raised = cli(&words(&["9001", "--section", "ok.md"]), &root, "t");
     assert!(

@@ -22,6 +22,7 @@ mod history;
 mod inside;
 pub use inside::{box_suffix, builds, built_inside, built_inside_box, Host};
 mod lint;
+pub use lint::red_exit_unrouted;
 mod merge;
 mod once;
 mod procedure;

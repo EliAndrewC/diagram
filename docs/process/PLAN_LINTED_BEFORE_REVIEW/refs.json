@@ -119,6 +119,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/lint.rs",
+      "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.task_line_held`"
     },
     {
