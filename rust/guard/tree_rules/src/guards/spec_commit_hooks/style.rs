@@ -61,6 +61,7 @@ fn added(diff: &str) -> Vec<(String, Vec<usize>)> {
 }
 
 // Every British spelling outside a quotation on a line the commit adds to `paths`, in path and line order.
+// PROCESS: HOUSE_STYLE_CORRECTED.spec_commit_read
 pub(crate) fn hits(c: &Commit, paths: &[String]) -> Vec<Hit> {
     let paths: Vec<&str> = paths
         .iter()

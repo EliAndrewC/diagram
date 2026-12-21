@@ -187,6 +187,7 @@ fn today() -> String {
 // # Errors
 //
 // A question under four words is refused; otherwise where the Python raised, as [`add_row`].
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 pub fn question(d: &Path, question: &str, source: &str, now: Option<&str>) -> R<usize> {
     if split(question).len() < 4 {
         return Err(Raised::Refused(
@@ -220,6 +221,7 @@ fn merged(r: &Value, extra: &[(&str, Value)]) -> R<Value> {
 // `make gm-escalated`: escalation-check's verdict on an owed question. KEEP holds it for the GM; CUT closes it, the reason kept on the
 // row (feature 432, FR-002). A KEPT question the GM has not reviewed is CUT only as superseded by a later question row of the same
 // feature (`superseded_by`, the round arbiter's `ask:444-gm-review-supersede`, 2026-11-05).
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 fn escalated(
     d: &Path,
     row: i128,

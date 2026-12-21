@@ -109,3 +109,15 @@
   builder launch, stood at 19,996 bytes of `md-size`'s 20,000 cap (`wc -c`, 2026-12-20), so one line there turns it red.
 - **Rejected**: an ident of its own: the two mechanical rules are this one's, and no tool checks the rest of the style, so its
   card would hold no enforcement or trigger.
+
+## 2026-12-21: the tools' writers and the spec commit named (feature 495 T98)
+
+- **Weighed**: the five helpers tools write through (`americanize`, `americanize_within`, `americanize_record`,
+  `americanize_json`, `british_outside_quotes`; built by 385 T78, 449 T81, T242, 477 T69 and T512) and their nine callers,
+  cited to the decision bare by 495 T97 as a behavior no card rule named: name it here, or rule it another ident's
+  (`WHO_MAY_WRITE_WHERE` owns the spec-commit guard's paths).
+- **Taken**: `tool_writes_corrected` and `spec_commit_read` (`why.md`), each helper and caller cited to its rule; the JSON
+  walk's test, held untested by design while no rule named it, now asserts `tool_writes_corrected`. The callers' tests
+  that check the house-style step assert its rule; their 19 test files' other tests are listed untested by design.
+- **Rejected**: the spec commit's spelling refusal under `WHO_MAY_WRITE_WHERE`: that ident's rules judge which paths a spec
+  agent commits, while this refusal judges spelling by this decision's table and spans.

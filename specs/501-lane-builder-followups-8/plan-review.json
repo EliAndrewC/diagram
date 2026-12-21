@@ -1,0 +1,135 @@
+{
+ "feature": "501-lane-builder-followups-8",
+ "blocks": {
+  "### T02 (the status line set aside for the built-in format on 2026-12-21: 499 T81's `{fix}` at staging, the kept build without it)": {
+   "sha256": "0e43d727f6c089cedabb5618e06936949b97d978bf5f9ba2a39ca166df78bf14",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "4e1e3ea76f156773dddd028081ad430338058203d134f8790b037b56204790f6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T04 (the promotion's run times rose and cannot be placed: measured 2026-12-21 (a measure-reader over l7r-lane/lane.jsonl, 3649 runs) - the daily median minutes over full runs from about 1 (12-10 to 12-16) to 5.2 (12-20), the daily max from 35-50 to 69-73 - while each `run` line names only its red checks)": {
+   "sha256": "d9340f87d5a7a98caa750bf3da75df42c0ee05569a601225f9ea835066c13525",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "fa0d2590630c05df8d523a3b7080bc36f95efcfd5dec33b48e96ec5eae8b105e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T02 (the status line set aside for the built-in format on 2026-12-21: 499 T81's `{fix}` at staging, the kept build without it)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-a",
+     "summary": "format.rs `read` parses with unknown_ok = true: a field this build does not name reads as one with no value, so its conditional part hides and the file's own wording and order stand, with no note",
+     "class": "within",
+     "why": "This is the second of the two options the task line offers ('or fall back field by field'). It also serves 499 T44's purpose (the GM, 2026-12-20: the status line's formatting set by a config file with no Rust change), since the line keeps the GM's wording when the file is newer than the build. A field that shows nothing until the build has it is what falling back field by field means. Dropping the note is not a narrowing, because a misspelt field in the tracked file is still caught at the check (T02-c)."
+    },
+    {
+     "id": "T02-b",
+     "summary": "Field-by-field fallback taken over the task line's other option of reading the format from the build's own commit",
+     "class": "within",
+     "why": "The task line gives the two as alternatives ('or'), so picking one does not narrow it. The reason given (the build knows no commit of its own at render time, and staging's file is the latest wording) is a design reason, not a carve-out."
+    },
+    {
+     "id": "T02-c",
+     "summary": "`parse` stays strict for DEFAULT and the tests, and `the_tracked_format_reads` now parses the tracked file strictly, so a misspelt field fails at the check",
+     "class": "within",
+     "why": "This enforces the requested behavior and keeps 499 T44's format rules (the tracked file is still held to NAMES). It is a test that fails only on a bad tracked format. It adds no new refusing behavior beyond the file's existing rules."
+    },
+    {
+     "id": "T02-d",
+     "summary": "A fault of form (an unclosed { or [, a part with no field, more than one format line) still falls back to DEFAULT with its note",
+     "class": "within",
+     "why": "This keeps 499 T44's existing behavior for a format that cannot be read at all. The task is only about a field newer than the build, and these cases are outside it."
+    },
+    {
+     "id": "T02-e",
+     "summary": "Pinned by a new unit test (a_field_newer_than_the_build_reads_as_one_with_no_value) and the existing segment test changed: its {nope} case now hides, and an unclosed [ becomes the fallback case. No red run on the old code, because the fault was seen on the GM's line",
+     "class": "within",
+     "why": "The task line says 'pin it with a test', and the plan does. The segment test changes follow T02-a. No red run on the old code is justified: the fault was seen live on 2026-12-21, and the task line records it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T04 (the promotion's run times rose and cannot be placed: measured 2026-12-21 (a measure-reader over l7r-lane/lane.jsonl, 3649 runs) - the daily median minutes over full runs from about 1 (12-10 to 12-16) to 5.2 (12-20), the daily max from 35-50 to 69-73 - while each `run` line names only its red checks)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T04-timed-helper",
+     "summary": "Every make check-tier target the correctness tier runs is timed by one helper, snapshot::timed, returning its exit and a {target, code, minutes} entry, minutes to the hundredth on the tier's own clock Tier::now.",
+     "class": "within",
+     "why": "The mechanism of the task line's ask (each run logs which checks it ran and each one's minutes); a choice of instrument, narrows nothing."
+    },
+    {
+     "id": "T04-run-line-checks",
+     "summary": "The snapshot's run line gains checks: every target it ran, in order, red or green.",
+     "class": "within",
+     "why": "Exactly the task line's 'which checks it ran and each one's minutes', against its stated gap (the line names only the red ones)."
+    },
+    {
+     "id": "T04-setup-minutes",
+     "summary": "The run line also gains setup_minutes: the step's start to its first check (tree brought, chain read, a tier review owed).",
+     "class": "within",
+     "why": "Serves the task line's stated purpose, placing the rise in promotion run times: time spent outside any check could not otherwise be placed. Additive record, removes nothing asked."
+    },
+    {
+     "id": "T04-bisect-prefix",
+     "summary": "A bisection's prefix run line (snapshot/red/bisect.rs) gains the same checks list.",
+     "class": "within",
+     "why": "A bisection prefix run is a correctness-tier run; 'each correctness-tier run' reaches it, so this widens to the asked scope rather than past it."
+    },
+    {
+     "id": "T04-develop-probe",
+     "summary": "A probe of develop alone (snapshot/red.rs) gains its minutes.",
+     "class": "within",
+     "why": "Brings the develop-alone probe, another tier run, into the timing record; the block reads it as a single-target probe, whose own minutes are that check's minutes. Adds to the record, withholds nothing the task line asks."
+    },
+    {
+     "id": "T04-keep-existing-fields",
+     "summary": "The run line's whole minutes (to the tenth), red and reported stand as they were, so segment.rs, review.rs, on_top.rs and hand_ins.rs do not move.",
+     "class": "within",
+     "why": "Preserves existing readers; the task line asks to add per-check figures, not to change the existing fields. No asked behavior withheld."
+    },
+    {
+     "id": "T04-tests",
+     "summary": "snapshot/tests/timed.rs (a clock moved by each check's own seconds; the snapshot line and each prefix naming every check with exit and minutes) and tests/develop.rs asserting the probe's minutes.",
+     "class": "within",
+     "why": "Enforcement of the asked record: delete the requested fields and the tests have nothing to check (GM 2026-09-20)."
+    },
+    {
+     "id": "T04-done-and-exits",
+     "summary": "Green exit is builder-checks clean with the new tests; done measured by the next snapshot run line in lane.jsonl carrying checks and setup_minutes; one crate, one commit, one landing.",
+     "class": "within",
+     "why": "Order, budget and exits of the asked work; the plan records the figures and leaves placing the rise to a later reading, as the task line itself frames it ('the rest needs the per-check figures')."
+    },
+    {
+     "id": "T04-not-a-defect",
+     "summary": "Item 12 and the trailer: not a map defect but a gap in the tier's record; nothing found and left; counted as performance work (a measurement), no engine-speed answers owed; not decided by a measurement.",
+     "class": "within",
+     "why": "Classification of the work, consistent with the task line's kind speed/tooling; leaves nothing asked undone."
+    }
+   ]
+  }
+ ]
+}

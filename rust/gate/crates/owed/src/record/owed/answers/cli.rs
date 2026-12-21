@@ -213,6 +213,7 @@ pub fn file_outside_with(
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 pub fn file_outside_home(
     root: &Rooted,
     check: &str,

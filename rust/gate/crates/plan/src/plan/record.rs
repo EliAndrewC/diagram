@@ -81,6 +81,7 @@ pub(super) fn derive_verdict(decisions: &[Value]) -> Result<&'static str, Stop> 
 // written. WHY the id too (feature 449 T242): an id is prose nothing matches on (`status.rs` names a BLOCKED one, the arbiter's bundle
 // prints it), and spec-fidelity's British form of 'behavior' in one, written as given, turned `make quick` red three times on
 // 2026-11-20; a class, ruling or digest has no word the correction reaches.
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 fn house_style(decisions: Option<&Value>) -> Option<Vec<Value>> {
     Some(
         decisions?

@@ -280,6 +280,7 @@ fn a_blocked_task_section_is_a_round_of_its_blocks() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_verdict_s_free_text_is_written_in_the_house_style_its_keys_as_given() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let brit = format!("gr{}", "ey");
     let got = house_style(Some(&json!([{"id": format!("D1-{brit}"), "class": "within", "why": format!("a {brit} band, <q>a {brit} quoted</q>"), "n": 3}, format!("{brit}")]))).unwrap();
     assert_eq!(
@@ -296,6 +297,7 @@ fn a_verdict_s_free_text_is_written_in_the_house_style_its_keys_as_given() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_recorded_verdict_is_written_in_the_house_style_its_id_and_straight_quotes_too() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let (brit, en) = (format!("behavio{}", "ur"), '\u{2013}');
     let dir = feature(Some(PLAN), None);
     let decision = json!({"id": format!("D9r residual: the old {brit} {en} kept"), "class": "within",

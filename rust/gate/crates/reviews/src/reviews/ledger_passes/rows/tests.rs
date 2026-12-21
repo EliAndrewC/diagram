@@ -24,6 +24,7 @@ fn the_row_by_hand_fills_what_was_measured() {
 
 #[test]
 fn a_filled_row_reads_the_agents_reply() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let (_d, env) = world("rows-filled", &[]);
     let root = Path::new(&env.home).join(".claude/projects");
     let reply = "\n# Heading\n```python\n  - **the caption sits wrong** -\nmore";

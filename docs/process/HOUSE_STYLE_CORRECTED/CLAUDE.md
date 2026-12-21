@@ -17,6 +17,11 @@ A dash or a British spelling is corrected where written; `make quick` fails on a
   alternation, a dash in a character class, a one-word string, a path token, a Python `re` pattern, a heredoc landing outside.
 - `fix_warned`: a command that is the sed shape (`sed`, `xargs sed`, `find -exec sed`) or carries both spellings of a word runs
   as typed, a notice naming the words.
+- `tool_writes_corrected`: text a tool writes from an agent's reply or into a record takes `hyphens_only` and
+  `american_spellings`, the spans of `quotations_held` kept; a JSON record's strings, at any depth and keys as written, lose the
+  straight-quoted span's hold; a range written into a file is corrected alone, its quotations read over the whole file.
+- `spec_commit_read`: a `spec-amend` or `spec-cycle` commit is refused for a British spelling on a line it adds outside the spans
+  of `quotations_held`, each word named with its house form; the request files are not read; `SPEC_COMMIT_OK="<reason>"` escapes.
 - `delta_fails_quick`: `make quick` runs `l7r-gate check house-style-delta`, red with `path:line: word` for a British spelling
   on a line the change adds or in an untracked file. It passes a moved line, a line the base held, a word inside a proper name,
   the spans of `quotations_held` read over the whole file and the exempt paths; it reads the hook's table and checks no dash.

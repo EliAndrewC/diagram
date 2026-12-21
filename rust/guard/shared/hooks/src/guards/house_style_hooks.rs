@@ -207,7 +207,7 @@ fn correct(text: &str, spans: &Regex) -> (String, Vec<String>) {
 // Text a tool writes from an agent's reply, in the house style (feature 385 T78): spans, quotations and the GM's notes are held out as
 // this hook holds them in a prose file (`PROSE_SPAN`; 500 T02: its own copy of the spans had no `SOURCE: GM NOTES` block).
 #[must_use]
-// PROCESS: HOUSE_STYLE_CORRECTED
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 pub fn americanize(text: &str) -> String {
     correct(text, &PROSE_SPAN).0
 }
@@ -216,7 +216,7 @@ pub fn americanize(text: &str) -> String {
 // tool's new words written into a file keep a source's spelling where the file quotes them, though the words carry no quote mark of
 // their own - `make apply-edits` wrote `centre` back as `center` inside Ng 1980's quoted sentence. `at` and `end` are char bounds.
 #[must_use]
-// PROCESS: HOUSE_STYLE_CORRECTED
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 pub fn americanize_within(text: &str, at: usize, end: usize) -> String {
     let mut out = text[..at].to_owned();
     let mut from = at;
@@ -241,7 +241,7 @@ pub fn americanize_within(text: &str, at: usize, end: usize) -> String {
 // straight-quoted span on one line - the spans the push's delta check (`checks/house_style_delta.rs`) holds (477 T512: the spec
 // agents' commits are read so, `spec_commit_hooks::style`).
 #[must_use]
-// PROCESS: HOUSE_STYLE_CORRECTED
+// PROCESS: HOUSE_STYLE_CORRECTED.spec_commit_read
 pub fn british_outside_quotes(text: &str, prose: bool) -> Vec<(usize, String, String)> {
     let held: Vec<(usize, usize)> = (if prose { &PROSE_SPAN } else { &SPAN })
         .find_iter(text)
@@ -268,14 +268,14 @@ pub fn british_outside_quotes(text: &str, prose: bool) -> Vec<(usize, String, St
 // reviewer's straight-quoted British word in `plan-review.json` would otherwise turn `make quick` red. A quotation keeps its words in
 // the spans that check holds everywhere: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>`.
 #[must_use]
-// PROCESS: HOUSE_STYLE_CORRECTED
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 pub fn americanize_record(text: &str) -> String {
     correct(text, &SPAN).0
 }
 
 // Every string of a JSON value through [`americanize_record`], at any depth; keys as written (they name, not say).
 #[must_use]
-// PROCESS: HOUSE_STYLE_CORRECTED
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 pub fn americanize_json(value: &Value) -> Value {
     match value {
         Value::String(s) => Value::String(americanize_record(s)),

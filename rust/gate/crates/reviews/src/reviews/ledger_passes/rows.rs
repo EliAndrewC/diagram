@@ -196,6 +196,7 @@ fn plan_place(p: &Pass, transcript: Option<&Path>, repo: &Path) -> Result<Option
 // # Errors
 //
 // Where the pass has no check, wall or tokens (the Python's `KeyError`), or `plan_place` raises.
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 pub fn filled_row(p: &Pass, place: &str, root: &Path, repo: &Path) -> Result<String, String> {
     // a check-wave unit's reply and place from its run's journal (451 T151), a hand-dispatched agent's from its transcript
     let hand = transcript_of(p, root);

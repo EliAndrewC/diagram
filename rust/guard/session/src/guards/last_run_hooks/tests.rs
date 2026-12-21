@@ -61,7 +61,7 @@ fn knobs() -> Vec<String> {
     let names = std::env::vars_os().filter_map(|(name, _)| name.into_string().ok());
     names
         .filter(|n| {
-            ["CRATE", "ONLY", "RUST_OWN"].contains(&n.as_str())
+            ["CRATE", "ONLY", "RUST_OWN", "DEFER_FORM_OK"].contains(&n.as_str())
                 || KINDS.iter().any(|kind| n.starts_with(kind))
         })
         .collect()

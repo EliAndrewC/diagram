@@ -882,6 +882,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T64 (b6 on 2026-12-20, 495 T59: four `timeout 170 make decide`/`plan-delta` calls, up to 172 s, killed while they built the tree's l7r-gate, observed 2026-12-20, method: the task line's count of b6's transcript)": {
+   "sha256": "be1ca5752cc10953a2f71f55173fbc7c7b8a4a0eee5cb6ca3989ae78f70dbbe6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "e9b4258efe4261b7c2ef87b136693e613313f2319d33c8202d4503bf6775a643",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6432,6 +6444,92 @@
      "why": "The test checks only the requested behavior and that the kept cases keep their line, so it enforces the request rather than adding scope."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T64 (b6 on 2026-12-20, 495 T59: four `timeout 170 make decide`/`plan-delta` calls, up to 172 s, killed while they built the tree's l7r-gate, observed 2026-12-20, method: the task line's count of b6's transcript)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T64-goals",
+     "summary": "make decide and make plan-delta join last-run's GOALS (last-run.sh) and SLOW (last_run_hooks.rs), so a call cut by timeout 170 or the harness carries on in its own session and the same words follow it to its end",
+     "class": "within",
+     "why": "The task line's first remedy verbatim: 'Have last-run follow both'. It is the whole of what the line asks, by the route it names first."
+    },
+    {
+     "id": "T64-kept-answer",
+     "summary": "the same words on the same plan are answered from the kept output; a plan edit is in the key and makes a new ask",
+     "class": "within",
+     "why": "This is last-run's existing behavior (489 T86) applied to the two new goals, not a new rule; the plan states why the key stays correct (neither command writes what the key reads), so a changed plan is never answered from a stale run."
+    },
+    {
+     "id": "T64-defer-form-ok",
+     "summary": "DEFER_FORM_OK, the one environment escape decide/plan-delta read, joins the stand-in's knobs, dropped from the hand-in's words as every knob is",
+     "class": "within",
+     "why": "Needed for last-run to follow these commands correctly (a different escape must be a different run); it adds no behavior beyond following both, and the search that found it is stated."
+    },
+    {
+     "id": "T64-common-md",
+     "summary": "common.md's FOREGROUND rule names decide and plan-delta beside the checks",
+     "class": "within",
+     "why": "Documents the waiting the first remedy makes possible; the task line's alternative remedy is exactly to say in common.md how to wait on them, so naming them there is within either reading."
+    },
+    {
+     "id": "T64-background-left",
+     "summary": "the background guard's LONG list is left unchanged; a background decide is not moved to the foreground",
+     "class": "within",
+     "why": "The task line reports the background run as the one that finished and asks only that foreground timeout-cut calls be carried on; leaving the background path as it is narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T64 (b6 on 2026-12-20, 495 T59: four `timeout 170 make decide`/`plan-delta` calls, up to 172 s, killed while they built the tree's l7r-gate, observed 2026-12-20, method: the task line's count of b6's transcript)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T64-D1",
+     "summary": "make decide and make plan-delta join the last-run stand-in's goals (last-run.sh GOALS, last_run_hooks.rs SLOW), so a cut call says 'its check goes on' and the same words again follow that run to its end",
+     "class": "within",
+     "why": "The task line's first remedy verbatim: 'Have last-run follow both'. It is the mechanism the line asks for, applied to exactly the two commands it names."
+    },
+    {
+     "id": "T64-D2",
+     "summary": "The same words on the same plan are answered from the kept output; a plan edit is in the key and is a new ask",
+     "class": "within",
+     "why": "Follows from putting the commands under last-run's existing keyed reuse (489 T86); including the plan in the key keeps an edited plan from getting a stale answer, so the plan review the task line protects still judges the current plan. It narrows nothing."
+    },
+    {
+     "id": "T64-D3",
+     "summary": "DEFER_FORM_OK joins the stand-in's knobs and is dropped from the hand-in's words like every knob",
+     "class": "within",
+     "why": "A detail of making last-run follow the two commands correctly: the one environment escape they read must change the key, or a run with the escape would be answered by one without it. No behavior beyond the line's remedy."
+    },
+    {
+     "id": "T64-D4",
+     "summary": "common.md's FOREGROUND rule names decide and plan-delta beside the checks",
+     "class": "within",
+     "why": "The task line's second remedy ('or say in scripts/container/builder/common.md how to wait on them'). Doing both of the line's alternatives is still within what it asks."
+    },
+    {
+     "id": "T64-D5",
+     "summary": "The background guard's LONG list is left; a background decide is not moved to the foreground",
+     "class": "within",
+     "why": "The task line asks for foreground timeout-170 calls to be carried on; it asks nothing about background runs, and notes the one background run finished. Leaving them alone removes nothing that was asked."
+    },
+    {
+     "id": "T64-D6",
+     "summary": "Found and left: make guard-messages SUITE=last-run-hooks under timeout 170 has the same gap; not fixed here, filed as 501 T14, to land before 501 T11",
+     "class": "within",
+     "why": "New since round 1. The task line names two commands, decide and plan-delta, and both are still fully covered. The third command is outside the line, so leaving it out narrows nothing that was asked. It is a real defect, and it is not dropped: it is filed as its own task with an order, which is not a narrowing of this task."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -7434,6 +7532,50 @@
      "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T25@3",
      "class": "within",
      "summary": "the round arbiter accepted T25's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T64": {
+   "section_sha256": "6bf2131ca225853d794bfc2f4121b10548e1e7ccf57968bb92e0d55b5391afc9",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T64-D1",
+     "summary": "make decide and make plan-delta join the last-run stand-in's goals (last-run.sh GOALS, last_run_hooks.rs SLOW), so a cut call says 'its check goes on' and the same words again follow that run to its end",
+     "class": "within",
+     "why": "The task line's first remedy verbatim: 'Have last-run follow both'. It is the mechanism the line asks for, applied to exactly the two commands it names."
+    },
+    {
+     "id": "T64-D2",
+     "summary": "The same words on the same plan are answered from the kept output; a plan edit is in the key and is a new ask",
+     "class": "within",
+     "why": "Follows from putting the commands under last-run's existing keyed reuse (489 T86); including the plan in the key keeps an edited plan from getting a stale answer, so the plan review the task line protects still judges the current plan. It narrows nothing."
+    },
+    {
+     "id": "T64-D3",
+     "summary": "DEFER_FORM_OK joins the stand-in's knobs and is dropped from the hand-in's words like every knob",
+     "class": "within",
+     "why": "A detail of making last-run follow the two commands correctly: the one environment escape they read must change the key, or a run with the escape would be answered by one without it. No behavior beyond the line's remedy."
+    },
+    {
+     "id": "T64-D4",
+     "summary": "common.md's FOREGROUND rule names decide and plan-delta beside the checks",
+     "class": "within",
+     "why": "The task line's second remedy ('or say in scripts/container/builder/common.md how to wait on them'). Doing both of the line's alternatives is still within what it asks."
+    },
+    {
+     "id": "T64-D5",
+     "summary": "The background guard's LONG list is left; a background decide is not moved to the foreground",
+     "class": "within",
+     "why": "The task line asks for foreground timeout-170 calls to be carried on; it asks nothing about background runs, and notes the one background run finished. Leaving them alone removes nothing that was asked."
+    },
+    {
+     "id": "T64-D6",
+     "summary": "Found and left: make guard-messages SUITE=last-run-hooks under timeout 170 has the same gap; not fixed here, filed as 501 T14, to land before 501 T11",
+     "class": "within",
+     "why": "New since round 1. The task line names two commands, decide and plan-delta, and both are still fully covered. The third command is outside the line, so leaving it out narrows nothing that was asked. It is a real defect, and it is not dropped: it is filed as its own task with an order, which is not a narrowing of this task."
     }
    ],
    "verdict": "CLEAR"

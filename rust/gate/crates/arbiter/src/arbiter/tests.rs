@@ -358,6 +358,7 @@ fn open_fixes_are_listed_until_settled() {
 // so a straight-quoted word is corrected too; a curly quotation and a code span keep their words, and keys are as written.
 #[test]
 fn a_ruling_is_read_in_the_house_style_straight_quotes_too() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let brit = format!("behavio{}", "ur");
     let dir = l7r_base::tempdir::TempDir::new("gate-arbiter-style");
     let file = std::fs::canonicalize(&dir).unwrap().join("ruling.json");

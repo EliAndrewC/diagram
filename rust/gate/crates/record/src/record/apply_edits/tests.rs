@@ -61,6 +61,7 @@ fn the_blocks_of_a_reply_in_its_order() {
 
 #[test]
 fn each_edit_is_applied_once_or_refused() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let root = record("apply-edits-each");
     let kyakhta = ONCE.replace("apart", "apart, the col\u{6f}ur of it");
     let said = run(
@@ -111,6 +112,7 @@ fn each_edit_is_applied_once_or_refused() {
 // notes, was written back as `center`); a new text outside any quotation is still styled.
 #[test]
 fn a_quoted_source_s_spelling_is_kept_where_the_file_quotes_it() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let root = record("apply-edits-quoted");
     let brit = "cent\u{72}e";
     let quoted = ONCE.replace(

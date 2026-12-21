@@ -14,9 +14,10 @@
 // - every other character is the line's own, `#` lines and blank lines in the file are comments.
 //
 // A count a phrase would never say as `0` (the queued, the light builders, the marked builders) has no value at 0; the builders and
-// the slots always have one. A FORMAT THAT DOES NOT READ (an unknown field, an unclosed `{` or `[`, a stray `}` or `]`, a part with no
+// the slots always have one. A FORMAT THAT DOES NOT READ (an unclosed `{` or `[`, a stray `}` or `]`, a part with no
 // field, two format lines) falls back to [`DEFAULT`] and says so after the line ([`read`]); no file at all is the default unsaid, as
-// a test's clone has none.
+// a test's clone has none. A field this build does not name is no format fault there but a field with no value (501 T02: the file
+// is read at `staging`, the build may be older), the tracked file held to [`NAMES`] by its test.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -138,8 +139,14 @@ pub(super) enum Node {
     Part(Vec<Vec<Node>>),
 }
 
-// `format` read into its nodes, or why it does not read.
+// `format` read into its nodes, or why it does not read: every field one of [`NAMES`].
 pub(super) fn parse(format: &str) -> Result<Vec<Node>, String> {
+    parse_as(format, false)
+}
+
+// `format` read into its nodes, or why it does not read; a field this build does not name read, where `unknown_ok`, as one with no
+// value ([`read`]).
+fn parse_as(format: &str, unknown_ok: bool) -> Result<Vec<Node>, String> {
     // the open parts' alternatives, innermost last, under the line's own (one alternative, where `|` is text)
     let mut stack: Vec<Vec<Vec<Node>>> = vec![vec![Vec::new()]];
     let mut chars = format.chars();
@@ -155,7 +162,7 @@ pub(super) fn parse(format: &str) -> Result<Vec<Node>, String> {
                     }
                     name.push(c);
                 }
-                push(&mut stack, field(&name, closed)?);
+                push(&mut stack, field(&name, closed, unknown_ok)?);
             }
             '}' => return Err("a `}` with no `{` before it".to_owned()),
             '[' => stack.push(vec![Vec::new()]),
@@ -175,14 +182,15 @@ pub(super) fn parse(format: &str) -> Result<Vec<Node>, String> {
     }
 }
 
-// The field `name` reads, or why not: one of [`NAMES`], `closed` by its `}`; tested where it opens with `?`.
-fn field(name: &str, closed: bool) -> Result<Node, String> {
+// The field `name` reads, or why not: one of [`NAMES`] (any name where `unknown_ok`), `closed` by its `}`; tested where it opens
+// with `?`.
+fn field(name: &str, closed: bool, unknown_ok: bool) -> Result<Node, String> {
     if name.contains('{') || !closed {
         return Err(format!("`{{{name}` is never closed by a `}}`"));
     }
     let tested = name.strip_prefix('?');
     let bare = tested.unwrap_or(name);
-    if NAMES.contains(&bare) {
+    if unknown_ok || NAMES.contains(&bare) {
         let bare = bare.to_owned();
         Ok(if tested.is_some() {
             Node::Test(bare)
@@ -288,13 +296,15 @@ fn format_line(text: &str) -> Result<&str, String> {
 }
 
 // The format under the switch home `home`: its nodes, and the note that says the built-in one stands in for a file that does not
-// read; the built-in format unsaid where there is no file.
+// read; the built-in format unsaid where there is no file. A field this build does not name reads as one with no value (501 T02):
+// the file is the switch home's, at `staging`, and the build may be older, so a field added with its code is hidden until the build
+// has it, never the whole line set aside; a misspelt one is `the_tracked_format_reads`' red.
 pub(super) fn read(home: &Path) -> (Vec<Node>, Option<String>) {
     let built_in = || parse(DEFAULT).unwrap_or_default();
     let Ok(text) = std::fs::read_to_string(home.join(FILE)) else {
         return (built_in(), None);
     };
-    match format_line(&text).and_then(parse) {
+    match format_line(&text).and_then(|l| parse_as(l, true)) {
         Ok(nodes) => (nodes, None),
         Err(why) => (
             built_in(),
