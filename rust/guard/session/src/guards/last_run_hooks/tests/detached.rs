@@ -15,8 +15,9 @@ use l7r_base::signal::{send, Target, SIGKILL, SIGTERM};
 fn gated(tag: &str) -> World {
     let w = built(tag);
     let base = w.base.display();
+    let stands = l7r_base::poll::stands(&w.base);
     let recipe = format!(
-        "builder-checks:\n\t@echo ran >> {base}/count; echo one; until [ -e {base}/gate ]; do sleep 0.05; done; echo two >&2; echo ended >> {base}/ends; exit 1\n"
+        "builder-checks:\n\t@echo ran >> {base}/count; echo one; until [ -e {base}/gate ] || ! {stands}; do sleep 0.05; done; echo two >&2; echo ended >> {base}/ends; exit 1\n"
     );
     put(&w.tree.join("Makefile"), &recipe);
     w
@@ -119,6 +120,19 @@ fn a_cut_call_s_check_goes_on_and_the_same_command_follows_it_to_its_end() {
     assert_eq!((lines(&w, "count"), lines(&w, "ends")), (1, 1));
     let told = format!("{:?}", ask(&w, "PostToolUse", "a1", CHECK));
     assert!(told.contains("`make builder-checks` (exit 2, run 2"));
+}
+
+// 501 T41: the lane's flow tests, whose recipe waits as this one does, left ten processes behind on 2026-12-21.
+#[test]
+fn a_check_whose_test_is_gone_ends_and_leaves_no_process() {
+    let w = gated("last-run-cut-gone");
+    let at = w.base.display().to_string();
+    let mut call = start(&w, "30");
+    assert_eq!(first(&mut call), "one\n");
+    cut(call, SIGKILL);
+    assert!(l7r_base::poll::named(&at));
+    drop(w);
+    assert!(within(|| !l7r_base::poll::named(&at)));
 }
 
 #[test]

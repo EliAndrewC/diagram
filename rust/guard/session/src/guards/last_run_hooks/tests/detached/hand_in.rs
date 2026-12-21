@@ -13,8 +13,9 @@ const HAND: &str = "make builder-done T=T06 F=470 MSG='a subject'";
 fn handing(tag: &str, end: &str) -> World {
     let w = built(tag);
     let base = w.base.display();
+    let stands = l7r_base::poll::stands(&w.base);
     let recipe = format!(
-        "builder-done:\n\t@echo ran >> {base}/count; mkdir -p rust; echo x >> rust/applied.rs; echo one; until [ -e {base}/gate ]; do sleep 0.05; done; echo \"$$MSG\"; echo ended >> {base}/ends; {end}\n"
+        "builder-done:\n\t@echo ran >> {base}/count; mkdir -p rust; echo x >> rust/applied.rs; echo one; until [ -e {base}/gate ] || ! {stands}; do sleep 0.05; done; echo \"$$MSG\"; echo ended >> {base}/ends; {end}\n"
     );
     put(&w.tree.join("Makefile"), &recipe);
     w

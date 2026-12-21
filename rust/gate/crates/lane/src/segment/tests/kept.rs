@@ -44,13 +44,14 @@ fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
     exe
 }
 
-// A stand-in refresh that runs until [`ended`] stops it, so no test leaves it running.
+// A stand-in refresh that runs until [`ended`] stops it, or its test is gone (501 T41).
 fn slow(dir: &Path) -> std::path::PathBuf {
     let exe = dir.join("slow");
     let d = dir.display();
+    let stands = l7r_base::poll::stands(dir);
     l7r_gate_core::write_executable(
         &exe,
-        &format!("#!/bin/sh\nwhile [ ! -e '{d}/stop' ]; do sleep 0.05; done\ntouch '{d}/gone'\n"),
+        &format!("#!/bin/sh\nwhile [ ! -e '{d}/stop' ] && {stands}; do sleep 0.05; done\ntouch '{d}/gone'\n"),
     );
     exe
 }

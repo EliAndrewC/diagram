@@ -10,7 +10,6 @@
 - `plan/11-t35-to-t33.md`
 - `plan/12-t37-to-t36.md`
 - `plan/13-t38.md`
-- `plan/14-t42-to-t41.md`
 - `plan/15-t43-to-t40.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 

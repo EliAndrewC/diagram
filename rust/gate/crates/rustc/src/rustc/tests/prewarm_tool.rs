@@ -129,7 +129,9 @@ fn a_launcher_past_the_hung_bound_is_killed_as_a_test_build_is() {
 #[test]
 fn a_launcher_still_building_when_the_ceiling_passes_says_its_time_past_it() {
     // the launcher waits for `go`, laid once the ceiling has passed with it in its build
-    let (root, from, world) = tree("until [ -e go ]; do sleep 0.02; done");
+    let stands = l7r_base::poll::stands(Path::new("."));
+    let waits = format!("until [ -e go ] || ! {stands}; do sleep 0.02; done");
+    let (root, from, world) = tree(&waits);
     // the ceiling counts from the run's start, so it leaves the two test builds room under load: at 300 ms check-3460's loaded run passed
     // it in them and never asked the launcher (r677). That start is after the run's own setup, not the spawn, so `go` is laid a ceiling
     // after the launcher is asked, which is past it: counted from the spawn, 9 runs on 2026-12-21 laid it 0.1-0.2 s early (499 T30)

@@ -79,8 +79,9 @@ fn refused(r: &Reply, why: &str) {
 fn a_builder_deaf_to_a_term_and_a_check_that_went_on_without_it_are_both_ended() {
     let h = held("t49-stop", STATE);
     git(&h.tree, &["init", "-q"]);
-    let deaf = "trap '' TERM; READY; while :; do sleep 0.1; done";
-    let (mut builder, mut check) = (process(&h, 1, deaf), process(&h, 2, "READY; sleep 30"));
+    let stands = l7r_base::poll::stands(h.t.path());
+    let deaf = format!("trap '' TERM; READY; while {stands}; do sleep 0.1; done");
+    let (mut builder, mut check) = (process(&h, 1, &deaf), process(&h, 2, "READY; sleep 30"));
     at_work(&h, builder.id());
     let r = stop(&h, "T16");
     let ended = [&mut builder, &mut check].map(|c| c.try_wait().unwrap().is_some());

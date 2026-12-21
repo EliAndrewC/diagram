@@ -222,6 +222,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T41 (processes the lane's flow tests left behind turned 501 T33's stall-watchdog test red)": {
+   "sha256": "776a444d1391b443aaa30f7c4edcecb331c11bb6a305bb4283dabd94aad5c58c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "d4813c963f75dcde6a88a6431b139e9be86cc3f53db8ebe21223b9cb234d0da6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1483,6 +1495,52 @@
      "why": "A test whose only effect is to hold the requested behavior in place."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T41 (processes the lane's flow tests left behind turned 501 T33's stall-watchdog test red)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-end-in-the-stand-in",
+     "summary": "The mend is in the tests' stand-in loops; scripts/gates/last-run.sh keeps its own session and is not changed",
+     "class": "within",
+     "why": "The task line names processes the tests leave behind. The unbounded loop is the test's own recipe, and a check outliving its call is last-run.sh's purpose (489 T68), so nothing asked for is left undone."
+    },
+    {
+     "id": "D2-stands-condition",
+     "summary": "A shared helper, l7r_base::poll::stands(dir), ends a loop when the test's directory is gone or its process is gone",
+     "class": "within",
+     "why": "It covers both ways a test can end without laying the gate: a panic drops the directory, a kill ends the process. That does what the section says it is for."
+    },
+    {
+     "id": "D3-cause-not-settled",
+     "summary": "Which of a kill or a panic ended the observed test process is stated as not known, and both are mended",
+     "class": "within",
+     "why": "Nothing is left out by the open question, since the condition answers either cause."
+    },
+    {
+     "id": "D4-whole-class",
+     "summary": "Every unbounded test stand-in loop is mended, across lane, session, land_run, lane_dispatch and rustc, not only the lane flow tests",
+     "class": "within",
+     "why": "The same defect at its other sites, found by a stated git grep with each hit read. It adds no behavior beyond the tests' own recipes ending."
+    },
+    {
+     "id": "D5-bounded-loops-left",
+     "summary": "Loops that count to a bound, or already end with their directory (lane_runner), are left as they are",
+     "class": "within",
+     "why": "The task is about processes that stay behind with no end (10.5 h old). A loop with a bound or an end of its own is not that defect. The bounds' lengths are not stated in the section."
+    },
+    {
+     "id": "D6-tests",
+     "summary": "poll::tests cover each half of the condition; cut_call and detached drop a world with its run at the gate and find no process naming it; the other sites get no such test",
+     "class": "within",
+     "why": "These tests enforce exactly what the task asks. The spec asks for no test at each site."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1571,6 +1629,50 @@
      "summary": "Shown by a red-first e2e case: the prefix's commit lists g.txt alone, one that holds n/ lists both",
      "class": "within",
      "why": "A test whose only effect is to hold the requested behavior in place."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T41": {
+   "section_sha256": "32608418acbcd8b44e3759682bc97aa3e0a451ba2c10901c02b67937a995a044",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-end-in-the-stand-in",
+     "summary": "The mend is in the tests' stand-in loops; scripts/gates/last-run.sh keeps its own session and is not changed",
+     "class": "within",
+     "why": "The task line names processes the tests leave behind. The unbounded loop is the test's own recipe, and a check outliving its call is last-run.sh's purpose (489 T68), so nothing asked for is left undone."
+    },
+    {
+     "id": "D2-stands-condition",
+     "summary": "A shared helper, l7r_base::poll::stands(dir), ends a loop when the test's directory is gone or its process is gone",
+     "class": "within",
+     "why": "It covers both ways a test can end without laying the gate: a panic drops the directory, a kill ends the process. That does what the section says it is for."
+    },
+    {
+     "id": "D3-cause-not-settled",
+     "summary": "Which of a kill or a panic ended the observed test process is stated as not known, and both are mended",
+     "class": "within",
+     "why": "Nothing is left out by the open question, since the condition answers either cause."
+    },
+    {
+     "id": "D4-whole-class",
+     "summary": "Every unbounded test stand-in loop is mended, across lane, session, land_run, lane_dispatch and rustc, not only the lane flow tests",
+     "class": "within",
+     "why": "The same defect at its other sites, found by a stated git grep with each hit read. It adds no behavior beyond the tests' own recipes ending."
+    },
+    {
+     "id": "D5-bounded-loops-left",
+     "summary": "Loops that count to a bound, or already end with their directory (lane_runner), are left as they are",
+     "class": "within",
+     "why": "The task is about processes that stay behind with no end (10.5 h old). A loop with a bound or an end of its own is not that defect. The bounds' lengths are not stated in the section."
+    },
+    {
+     "id": "D6-tests",
+     "summary": "poll::tests cover each half of the condition; cut_call and detached drop a world with its run at the gate and find no process naming it; the other sites get no such test",
+     "class": "within",
+     "why": "These tests enforce exactly what the task asks. The spec asks for no test at each site."
     }
    ],
    "verdict": "CLEAR"
