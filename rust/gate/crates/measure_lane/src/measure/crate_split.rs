@@ -18,7 +18,7 @@ pub mod replay;
 use super::reply;
 use crate::Reply;
 
-const USAGE: &str = "usage: l7r-gate measure crate-split build --work <dir> --repo <git dir> --rev <commit> --crates <package>... [--edit <label>=<path>]... [--workspace rust] [--toolchain <name>] [--cargo cargo] [--warm-jobs 3]\n       l7r-gate measure crate-split report --work <dir>\n       l7r-gate measure crate-split replay --repo <git dir> --rev <commit> [--layout <commit>] --since <date> --old <source dir> --crates <crate dir>...\n";
+const USAGE: &str = "usage: l7r-gate measure crate-split build --work <dir> --repo <git dir> --rev <commit> --crates <package>... [--edit <label>=<path>]... [--workspace rust] [--toolchain <name>] [--cargo cargo] [--warm-jobs 3] [--root <live tree>]\n       l7r-gate measure crate-split report --work <dir>\n       l7r-gate measure crate-split replay --repo <git dir> --rev <commit> [--layout <commit>] --since <date> --old <source dir> --crates <crate dir>...\n";
 
 // The usage, with why it was refused, exit 2.
 fn usage(why: &str) -> Reply {

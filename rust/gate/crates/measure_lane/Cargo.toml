@@ -5,6 +5,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+# What the tests read of the tree at run time: crate-split's slot test sources the build-slot library (499 T52). A change there runs them again.
+[package.metadata.l7r]
+reads = ["scripts/hooks/lib/"]
+
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }

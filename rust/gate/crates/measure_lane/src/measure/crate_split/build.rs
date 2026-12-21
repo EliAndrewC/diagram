@@ -10,6 +10,11 @@
 // - THE PEAKS: cargo runs each workspace rustc under `<work>/wrap` (RUSTC_WORKSPACE_WRAPPER), GNU time appending the pass, the peak
 //   resident memory in KiB, the wall seconds, the exit status and the command line to `<work>/rss.tsv`; each pass's wall and load go
 //   to `<work>/runs.txt`. The report reads the crate, `lib` or `test` (or the crate type) from the command line.
+// - THE SLOT AND THE TOKENS (499 T52): with `--root`, the live tree, each pass's cargo takes a build slot and the machine's compiler
+//   tokens through that tree's `scripts/hooks/lib/build-slot.sh`, as every real cargo does since 497 T54, and writes its `build`
+//   Phase line, named `crate-split`. The warm pass builds on the pool's jobserver; a `-j 1` pass keeps cargo's own `-j 1` under the
+//   one token it holds, so the passes compared are built as before. WHY: run bare, its cargo `-j 3` beside the pool's 6 to 8
+//   compilers made 11 at once (497 T69, seen live 2026-12-20T22:47:57Z and 22:50:53Z).
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -81,29 +86,84 @@ pub fn passes(warm_jobs: u32, edits: &[(String, String)]) -> Vec<Pass> {
     out
 }
 
-// Where a build runs: the work directory, the cargo workspace in its copy, the cargo command and the packages built.
+// The measurement's own flags and jobs alone: none a caller's build, a coverage run or make's jobserver set (the pool's jobserver is
+// the slot library's, named after these are gone).
+const STRIPPED: [&str; 6] = [
+    "RUSTFLAGS",
+    "CARGO_ENCODED_RUSTFLAGS",
+    "RUSTC_WRAPPER",
+    "CARGO_MAKEFLAGS",
+    "MAKEFLAGS",
+    "MFLAGS",
+];
+
+// The build-slot library, under the live tree.
+const SLOT_LIB: &str = "scripts/hooks/lib/build-slot.sh";
+
+// A pass's cargo under a build slot and the token pool (497 T54's `rust-compiles.sh` and hookbench, the same steps): the library, the
+// live tree, the pass and its jobs, then the cargo command. A `-j 1` pass's cargo is handed none of the pool's jobserver; the Phase
+// line's writer is the tools' good `l7r-gate` (`L7R_TOOL_PHASE_GATE` a test's).
+pub const SLOTTED: &str = r#"lib=$1 root=$2 pass=$3 jobs=$4; shift 4
+. "$lib" || exit 2
+build_slot_cargo "$1"
+HOME=$BUILD_SLOT_HOME build_slot_take "crate-split (pid $$): cargo test --no-run, pass $pass at -j $jobs" "" "$root" crate-split build
+t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
+if [ "$jobs" -gt 1 ]; then "$@"; else env -u CARGO_MAKEFLAGS -u MAKEFLAGS "$@"; fi; rc=$?
+build_slot_drop
+build_slot_phase "${L7R_TOOL_PHASE_GATE:-${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate}" "$root" "$t0" "$rc" crate-split "" "" build
+exit "$rc"
+"#;
+
+// Where a build runs: the work directory, the cargo workspace in its copy, the cargo command, the packages built and the live tree
+// whose build-slot library its passes run under (none: bare, as a test's build).
 pub struct Work {
     pub dir: PathBuf,
     pub workspace: PathBuf,
     pub cargo: Vec<String>,
     pub crates: Vec<String>,
+    pub root: Option<PathBuf>,
 }
 
 impl Work {
     fn cargo(&self) -> Command {
         let mut cmd = Command::new(&self.cargo[0]);
         cmd.args(&self.cargo[1..]).current_dir(&self.workspace);
-        // the measurement's own flags and jobs alone: none a caller's build, a coverage run or make's jobserver set
-        for var in [
-            "RUSTFLAGS",
-            "CARGO_ENCODED_RUSTFLAGS",
-            "RUSTC_WRAPPER",
-            "CARGO_MAKEFLAGS",
-            "MAKEFLAGS",
-            "MFLAGS",
-        ] {
+        for var in STRIPPED {
             cmd.env_remove(var);
         }
+        cmd
+    }
+
+    // A pass's build, with its pass's environment and no output named: under the live tree's slot library where there is one.
+    #[must_use]
+    pub fn pass(&self, pass: &Pass) -> Command {
+        let mut words: Vec<String> = self.cargo[1..].to_vec();
+        words.extend(["test", "--no-run", "-j", &pass.jobs.to_string()].map(str::to_owned));
+        for name in &self.crates {
+            words.extend(["-p".to_owned(), name.clone()]);
+        }
+        let lib = self.root.as_ref().map(|r| (r, r.join(SLOT_LIB)));
+        let mut cmd = match lib.filter(|(_, lib)| lib.is_file()) {
+            Some((root, lib)) => {
+                let mut cmd = Command::new("bash");
+                cmd.args(["-c", SLOTTED, "crate-split"])
+                    .arg(lib)
+                    .arg(root)
+                    .args([pass.name.clone(), pass.jobs.to_string()])
+                    .arg(&self.cargo[0]);
+                cmd
+            }
+            None => Command::new(&self.cargo[0]),
+        };
+        cmd.args(words).current_dir(&self.workspace);
+        for var in STRIPPED {
+            cmd.env_remove(var);
+        }
+        cmd.env("CARGO_TARGET_DIR", self.dir.join("target"))
+            .env("CARGO_TERM_COLOR", "never")
+            .env("RUSTC_WORKSPACE_WRAPPER", self.dir.join("wrap"))
+            .env("L7R_SPLIT_PASS", &pass.name)
+            .env("L7R_SPLIT_LOG", self.dir.join("rss.tsv"));
         cmd
     }
 }
@@ -209,21 +269,12 @@ fn run(work: &Work, pass: &Pass, roots: &[(String, PathBuf)]) -> Result<String, 
     let log = work.dir.join(format!("build-{}.log", pass.name));
     let file = std::fs::File::create(&log)
         .map_err(|e| Refused::Failed(format!("{}: {e}", log.display())))?;
-    let mut cmd = work.cargo();
-    cmd.args(["test", "--no-run", "-j", &pass.jobs.to_string()]);
-    for name in &work.crates {
-        cmd.args(["-p", name]);
-    }
-    cmd.env("CARGO_TARGET_DIR", work.dir.join("target"))
-        .env("CARGO_TERM_COLOR", "never")
-        .env("RUSTC_WORKSPACE_WRAPPER", work.dir.join("wrap"))
-        .env("L7R_SPLIT_PASS", &pass.name)
-        .env("L7R_SPLIT_LOG", work.dir.join("rss.tsv"))
-        .stdout(Stdio::from(
-            file.try_clone()
-                .map_err(|e| Refused::Failed(e.to_string()))?,
-        ))
-        .stderr(Stdio::from(file));
+    let mut cmd = work.pass(pass);
+    cmd.stdout(Stdio::from(
+        file.try_clone()
+            .map_err(|e| Refused::Failed(e.to_string()))?,
+    ))
+    .stderr(Stdio::from(file));
     let (l0, start) = (load(), std::time::Instant::now());
     let ok = cmd.status().is_ok_and(|s| s.success());
     let line = format!(
@@ -304,7 +355,7 @@ fn build(work: &Work, repo: &Path, rev: &str, passes: &[Pass]) -> Result<String,
     Ok(out + &read_report(&work.dir))
 }
 
-// `build --work --repo --rev --crates ... [--edit <label>=<path>]... [--workspace] [--toolchain] [--cargo] [--warm-jobs]`.
+// `build --work --repo --rev --crates ... [--edit <label>=<path>]... [--workspace] [--toolchain] [--cargo] [--warm-jobs] [--root]`.
 pub fn cli(args: &[String]) -> Result<String, Refused> {
     let specs = [
         Spec::value("--work"),
@@ -316,6 +367,7 @@ pub fn cli(args: &[String]) -> Result<String, Refused> {
         Spec::value("--toolchain"),
         Spec::value("--cargo"),
         Spec::value("--warm-jobs"),
+        Spec::value("--root"),
     ];
     let p = parse(args, &specs).map_err(Refused::Usage)?;
     let (dir, repo, rev) = (
@@ -348,6 +400,7 @@ pub fn cli(args: &[String]) -> Result<String, Refused> {
         dir,
         cargo,
         crates: p.list("--crates").to_vec(),
+        root: p.has("--root").then(|| PathBuf::from(p.text("--root", ""))),
     };
     build(&work, Path::new(repo), rev, &passes(warm, &edits))
 }

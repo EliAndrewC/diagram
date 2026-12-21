@@ -492,6 +492,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T52 (497 T69's falsifier read: 497 T26's crate-split build ran its cargo outside the machine's compiler token pool, seen live 2026-12-20T22:47:57Z and 22:50:53Z, 11 rustc at once)": {
+   "sha256": "36998a0146d8c0a965e8105e41bf41d2cb395450970eacc779f28a16eed3ea3f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T52 Approach (checklist part A)": {
+   "sha256": "c26a528c32c70170d59d3d6d6f26ac30c6b38f3d3bd96c1ad8ca76961154c0ba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3623,6 +3635,53 @@
      "summary": "The tests (each way: keyed passes, key spent pauses, inherit not keyed; flow case; dry case) are written and run with the code, and the task line's 'red first' is read by common.md's rule for new behavior.",
      "class": "within",
      "why": "The GM's words carry no 'red first'. It is the session's task-line wording, and the test each way it asks for is kept. These tests check only the requested behavior, so they enforce the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T52 (497 T69's falsifier read: 497 T26's crate-split build ran its cargo outside the machine's compiler token pool, seen live 2026-12-20T22:47:57Z and 22:50:53Z, 11 rustc at once)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T52-D1",
+     "summary": "Each pass's cargo runs through a SLOTTED bash step that sources the tree's build-slot.sh (build_slot_cargo, build_slot_take, the cargo, build_slot_drop, a build Phase line named crate-split), as rust-compiles.sh and hookbench do since 497 T54",
+     "class": "within",
+     "why": "The task line asks that the crate-split build take a slot and the pool's tokens as every real cargo does since 497 T54; reusing the same library is that, and the Phase line and hold record are the observable trace of it."
+    },
+    {
+     "id": "T52-D2",
+     "summary": "The warm pass (-j 3, never compared) builds on the pool's jobserver fifo",
+     "class": "within",
+     "why": "Takes the pool's tokens, which is what the task line asks."
+    },
+    {
+     "id": "T52-D3",
+     "summary": "The compared -j 1 passes (clean, edit) have the fifo removed and run on cargo's own -j 1 under the one pool token they hold, so their rustc peaks are measured as before",
+     "class": "within",
+     "why": "Each holds a slot and one pool token and runs at most one job at a time, so it cannot push compilers past the pool's count; 497 T26's compared passes stay at -j 1. The task is met, not narrowed."
+    },
+    {
+     "id": "T52-D4",
+     "summary": "No --root, or a root with no scripts/hooks/lib/build-slot.sh under it: the pass runs bare as before (serving the existing end-to-end tests, which build under make rust-test's own slot)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A carve-out from 'every real cargo holds a slot', ruled under the presumption against it. The field route, make crate-split-build, always passes --root as the live tree, which holds the library, so the measurement the falsifier caught (and the task line names) is slotted; the purpose, no more compilers than the pool's count from that run, is not gutted. The bare case is reached only by the crate's own tests, whose cargo already runs under make rust-test's held slot; taking a second hold from inside it would nest holds against the same count. The exception does not reach the field case the task is about."
+    },
+    {
+     "id": "T52-D5",
+     "summary": "Test each_pass_s_cargo_takes_a_build_slot_and_the_pool_s_tokens with a stand-in cargo under a scratch slot directory, and Cargo.toml reads = [\"scripts/hooks/lib/\"]",
+     "class": "within",
+     "why": "Enforces the requested behavior (fails if a pass runs without its hold or tokens); the reads line is what the kept-result check requires of such a test."
+    },
+    {
+     "id": "T52-D6",
+     "summary": "Done in the field: the next crate-split run shows its crate-split hold in holds.jsonl and a build Phase line; exits green via make builder-checks, red recorded and ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Measures the asked-for outcome; no scope added."
     }
    ]
   }

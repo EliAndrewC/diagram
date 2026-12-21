@@ -450,3 +450,73 @@ fn the_replay_counts_what_each_commit_compiles_after_the_split() {
     ]);
     assert_eq!(bad.code, 1, "{}", bad.stderr);
 }
+
+// A stand-in cargo: what it was run with - its words, whether a slot mark and the pool's jobserver were handed it, and how many of
+// the slot directory's compiler tokens were held while it ran - one line to `$SEEN`.
+const STAND_IN: &str = "#!/bin/bash\nheld=0\nfor f in \"$L7R_BUILD_SLOT_DIR\"/token-[0-9]*; do [ -e \"$f\" ] && ! flock -n \"$f\" true && held=$((held + 1)); done\necho \"words=$* held=${L7R_BUILD_SLOT_HELD:-} jobserver=${CARGO_MAKEFLAGS:-} tokens=$held\" >> \"$SEEN\"\n";
+
+// The pass's command run with a stand-in cargo and a scratch slot directory, the stand-in's line and the slot marks returned.
+fn pass_seen(tag: &str, root: Option<&Path>, pass: &super::build::Pass) -> (String, String) {
+    let scratch = crate::checks::scratch(tag);
+    let (cargo, seen, slots) = (
+        scratch.join("cargo"),
+        scratch.join("seen"),
+        scratch.join("slots"),
+    );
+    std::fs::write(&cargo, STAND_IN).unwrap();
+    std::fs::set_permissions(&cargo, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let work = super::build::Work {
+        dir: scratch.join("work"),
+        workspace: scratch.to_path_buf(),
+        cargo: vec![cargo.display().to_string()],
+        crates: vec!["a".to_owned()],
+        root: root.map(Path::to_path_buf),
+    };
+    let ran = work
+        .pass(pass)
+        .env_remove("L7R_BUILD_SLOT_HELD")
+        .env_remove("L7R_BUILD_CRITICAL")
+        .env("SEEN", &seen)
+        .env("L7R_BUILD_SLOT_DIR", &slots)
+        .env("L7R_TOOLS_HOME", &*scratch)
+        .env("L7R_BUILD_SLOTS", "1")
+        .env("L7R_BUILD_TOKENS", "4")
+        .env("L7R_TOOL_PHASE_GATE", scratch.join("no-gate"))
+        .status()
+        .unwrap();
+    assert!(ran.success());
+    let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
+    (read(&seen), read(&slots.join("holds.jsonl")))
+}
+
+// 499 T52: under the live tree's slot library a pass's cargo holds a build slot and a compiler token, its start mark written; the
+// warm pass builds on the pool's jobserver, a -j 1 pass on cargo's own; with no live tree it runs bare, as a test's build does
+#[test]
+fn each_pass_s_cargo_takes_a_build_slot_and_the_pool_s_tokens() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let all = passes(3, &[]);
+    let (warm, marks) = pass_seen("crate-split-slot-warm", Some(&root), &all[0]);
+    let pooled = "words=test --no-run -j 3 -p a held=1 jobserver=-j --jobserver-auth=fifo:";
+    assert!(warm.starts_with(pooled), "{warm}");
+    assert!(warm.trim_end().ends_with("tokens=1"), "{warm}");
+    let named = "\"step\":\"build\",\"name\":\"crate-split\"";
+    assert!(marks.contains(named), "{marks}");
+    assert!(marks.contains("crate-split (pid "), "{marks}");
+    let (clean, _) = pass_seen("crate-split-slot-clean", Some(&root), &all[1]);
+    assert_eq!(
+        clean,
+        "words=test --no-run -j 1 -p a held=1 jobserver= tokens=1\n"
+    );
+    let (bare, marks) = pass_seen("crate-split-slot-bare", None, &all[1]);
+    assert_eq!(
+        bare,
+        "words=test --no-run -j 1 -p a held= jobserver= tokens=0\n"
+    );
+    assert_eq!(marks, "");
+    let (no_lib, _) = pass_seen(
+        "crate-split-slot-no-lib",
+        Some(Path::new("/nonexistent")),
+        &all[1],
+    );
+    assert_eq!(no_lib, bare);
+}
