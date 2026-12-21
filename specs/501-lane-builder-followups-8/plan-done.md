@@ -136,3 +136,13 @@ figure above. The figures and how they were read stand in this section, and no r
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+<!-- plan-archive: archived 2026-12-21 -->
+### T12 (the GM, 2026-12-21, RN-226: a per-builder memory cap "based on measurements", and no sample says what one builder takes)
+
+- **Approach**: the sampler's line (`sampler.rs`'s `sample`) gains `tree_pss`, each held tree's PSS in bytes by its holder (`sampler/pss.rs`): every `/proc/<pid>` whose `cwd` link is the tree or under it (`Path::starts_with`, so `b10` is not `b1`'s), its `smaps_rollup` `Pss:` line summed; a light tree too, the free ones not, and no `/proc` walk where no tree is held. `make task-time-turns-and-tokens` (`usage_log/report/memory.rs`) reads every kept samples file (`sampler::files`, a week), skipping unparsed every line without `"tree_pss"`, and gives each task's row its peak and mean in GiB (`peak GiB`, `mean GiB`, a dash where no sample names its `<feature> <tasks>`, the holder's form, held as `Task::key`), and a section of p10, median, p90 and p99 (nearest rank) of those peaks and means over the window's tasks. Key-dispatched builders' `claude` processes stand in their trees (`b5` 101,165 kB, `b7` 86,428 kB, `b9` 103,501 kB PSS) beside their `l7r-rust` and `l7r-gate-checks` (12-20 MB), measured 2026-12-21 (a hand walk of each `/proc/<pid>/cwd` and `smaps_rollup` in this container), so the reading sees them; a builder that is a subagent of the coordinating session's process (this one) is in that process, in no tree, and only its builds and tests count.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| sampler `tree_pss` | n/a, new field | n/a | none | n/a |
+| report columns and percentiles | n/a, new columns | n/a | none | n/a |
+

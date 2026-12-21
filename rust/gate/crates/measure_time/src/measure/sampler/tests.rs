@@ -693,6 +693,7 @@ fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
 mod contention;
 mod mem_use;
 mod pids;
+mod pss;
 mod stale;
 
 // 468 T189, T193: a stop or a start's replacement sends TERM to no pid that is not a sampler's - 0 (the caller's own group), 1 (init),

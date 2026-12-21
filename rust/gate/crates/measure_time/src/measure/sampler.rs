@@ -57,6 +57,7 @@ use crate::Reply;
 
 pub mod adjust;
 pub mod others;
+pub mod pss;
 pub mod report;
 
 // The pid file, in the git common directory: `<pid> <start time>`.
@@ -347,17 +348,20 @@ fn now() -> u64 {
 // `cur` is page cache, which is given back), `memory.current`, `memory.peak` and `memory.max` in bytes, the memory and CPU
 // stall totals in microseconds, the one-minute load and the cores, the OOM kills, the `rustc` processes, who holds each
 // held pool tree, the largest process outside the builds (`top`, `top_rss`, `top_pid`, `top_args`: [`largest`]), and the process
-// slots - `pids` (`pids.current`, `pids.max`) and `pid_top`, the command names holding the most threads (463 T108). A figure its file does not give is left out (`max` where the limit is `max`, `cpu_some_us` where
+// slots - `pids` (`pids.current`, `pids.max`) and `pid_top`, the command names holding the most threads (463 T108) - and each held
+// tree's memory (`tree_pss`, [`pss`], 501 T12). A figure its file does not give is left out (`max` where the limit is `max`, `cpu_some_us` where
 // `/proc/pressure/cpu` is not there).
 #[must_use]
 pub fn sample(env: &Env, secs: u64) -> Value {
     let cg = |name: &str| read(&env.cgroup.join(name));
     let pressure = cg("memory.pressure");
-    let held: Vec<String> = builder_pool::read(&env.common)
+    let pool = builder_pool::read(&env.common);
+    let busy: Vec<&builder_pool::Tree> = pool.iter().filter(|t| !t.free()).collect();
+    let held: Vec<String> = busy
         .iter()
         // 497 T07: a light builder compiles nothing, so it is no builder of the count this steps
-        .filter(|t| !t.free() && !t.light())
-        .map(builder_pool::Tree::holder)
+        .filter(|t| !t.light())
+        .map(|t| t.holder())
         .collect();
     let load1: Option<f64> = read(&env.proc.join("loadavg"))
         .split_whitespace()
@@ -395,6 +399,11 @@ pub fn sample(env: &Env, secs: u64) -> Value {
             pids.insert("max".to_owned(), Value::from(max));
         }
         fields.insert("pids".to_owned(), Value::Object(pids));
+    }
+    // each held tree's own memory, a light one's too (501 T12, `pss.rs`)
+    let trees = pss::of(&env.proc, &busy);
+    if let (false, Some(fields)) = (trees.is_empty(), row.as_object_mut()) {
+        fields.insert("tree_pss".to_owned(), json!(trees));
     }
     let names = l7r_base::pids::top(&env.proc, l7r_base::pids::TOP);
     if let (false, Some(fields)) = (names.is_empty(), row.as_object_mut()) {

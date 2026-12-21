@@ -36,6 +36,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T12 (the GM, 2026-12-21, RN-226: a per-builder memory cap \"based on measurements\", and no sample says what one builder takes)": {
+   "sha256": "b2c25817023db64d7ae5aa809178b3b4da6d926c63bb0af80789c4a4a637e98f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "47ecaf20a250cbcc04c3082a16f3a998837e108a3b40a7ffa4620ff4aee04fc8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -186,6 +198,77 @@
      "summary": "Done is the pinning test plus the check lines' minutes per builder-checks run falling after the landing, read by the same reader; one landing.",
      "class": "within",
      "why": "It verifies the requested speed-up; no requested behavior narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T12 (the GM, 2026-12-21, RN-226: a per-builder memory cap \"based on measurements\", and no sample says what one builder takes)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 sampler cadence",
+     "summary": "tree_pss rides the existing load sampler's line (every 10 s) rather than a new 10 s-then-60 s schedule",
+     "class": "within",
+     "why": "The GM offered 10 s after start then every minute as 'just a suggestion' and asked for mechanical, cheap sampling that catches highs; reusing the sampler already running is that, and a denser sample loses no peak."
+    },
+    {
+     "id": "D2 attribution by cwd",
+     "summary": "a process counts to a tree when its /proc/<pid>/cwd is the tree or under it (Path::starts_with, so b10 is not b1's); smaps_rollup Pss summed; keyed by the holder",
+     "class": "within",
+     "why": "The GM: RAM per builder, shared libraries make it approximate and that is fine; PSS over the tree's processes keyed by task is exactly that."
+    },
+    {
+     "id": "D3 light trees counted, free trees not, no walk when none held",
+     "summary": "a light tree's memory is read though held leaves it out of the builder count; free trees and an idle /proc are not walked",
+     "class": "within",
+     "why": "A light tree is a builder's; a free tree has no builder; skipping the walk with no holder is cost, not scope."
+    },
+    {
+     "id": "D4 subagent builders",
+     "summary": "a builder that is a subagent of the coordinating session's process has its claude memory in that process, in no tree; only its builds and tests count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible otherwise: one claude process serves the coordinator and every subagent and no per-process reading can split it by subagent. The GM's premise ('each builder gets its own process') holds for key-dispatched builders, whose claude process is counted (measured 2026-12-21 at about 0.1 GB, against GB-scale thresholds the GM named), and he accepted approximate figures."
+    },
+    {
+     "id": "D5 report window and statistics",
+     "summary": "the report reads every kept samples file (a week), gives each task peak and mean GiB with a dash where no sample names it, and p10/median/p90/p99 (nearest rank) of peaks and means over the window's tasks",
+     "class": "within",
+     "why": "The GM asked for average and maximum and 'the 10th percentile ... the median and the 90th percentile, et cetera'; p99 is his et cetera; a week is the window the kept files give."
+    },
+    {
+     "id": "D6 column placement",
+     "summary": "memory columns stand last in the task table after build min, in the same row as minutes, tokens and turns",
+     "class": "within",
+     "why": "The GM tied it to the time, turns and tokens logging; the same row of that report is that."
+    },
+    {
+     "id": "D7 substring skip before parse",
+     "summary": "lines without \"tree_pss\" skipped by a substring test before parsing",
+     "class": "within",
+     "why": "Implementation cost only; no line carrying the field is lost."
+    },
+    {
+     "id": "D8 cap and warning deferred to T24",
+     "summary": "the cap and its named warning before memguard's kill wait for days of tree_pss samples, filed as T24, landing before T16",
+     "class": "within",
+     "why": "The GM: the cap is a decision 'based on measurements' he would not reason in advance; logging first and the cap after figures is his order, and the work is filed, not dropped."
+    },
+    {
+     "id": "D9 crate_split test red filed as T28",
+     "summary": "measure_lane's live-pool token test red twice under 8 builders, outside this change, filed as T28 landing before T16",
+     "class": "within",
+     "why": "Not part of the request and not in this task's change; it is filed, not hidden, so nothing asked for is narrowed."
+    },
+    {
+     "id": "D10 counted as performance work",
+     "summary": "the task is marked performance work under 451 FR-013 as a measurement task",
+     "class": "within",
+     "why": "The GM framed the cap as the significance of a builder's actions 'on the performance of our system', and FR-013 counts measurement tasks for that ordering."
     }
    ]
   }

@@ -8,6 +8,7 @@ use super::super::super::feature_report::tests::{git, put as put_in};
 use super::super::tests::{put, NOW};
 use super::super::FILE;
 use super::*;
+use crate::measure::sampler;
 
 fn rows(each: &[Value]) -> Vec<Row> {
     each.iter()
@@ -83,7 +84,7 @@ fn a_task_is_its_last_line_and_what_came_after_it() {
     task_row(&mut out, t);
     assert_eq!(
         out,
-        "| 494 T1 | local/tooling | 14.0 | 4.00 | 10 | 6 | 4.0 |\n"
+        "| 494 T1 | local/tooling | 14.0 | 4.00 | 10 | 6 | 4.0 | - | - |\n"
     );
 }
 
@@ -186,6 +187,7 @@ fn what_the_log_lacks_is_named_and_never_a_zero() {
         "| 494 T1 | local/tooling | - | 2.00 | 5 | - | - |",
         "| 494 T2 | untagged | - | - | - | - | - |",
         "\n0.0 min, 0.00 million tokens, 0 turns, 0 builds.",
+        "No task of the window is named by a sample.\n",
         "Not finished, so not yet logged: 2026-12-19T14:00:00Z.",
     ] {
         assert!(said.contains(want), "{want}\n{said}");
@@ -202,6 +204,8 @@ fn the_10th_percentile_the_median_and_the_90th_are_the_nearest_rank() {
             .rev()
             .map(|i| Task {
                 name: i.to_string(),
+                key: String::new(),
+                mem: None,
                 kind: String::new(),
                 mends: Vec::new(),
                 known: Known::Whole,
@@ -387,6 +391,11 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
     );
     let row = line_of(NOW - 700, "494", &["T1"], 10.0, 1_000_000);
     put(&root.join(".git").join(FILE), &format!("{row}\n"));
+    // T1's tree in two samples (501 T12): its peak and mean, and the window's percentiles over it
+    let samples = root.join(".git").join(sampler::DIR).join(sampler::FILE);
+    let gib = 1_u64 << 30;
+    let sample = |b: u64| json!({"utc": utc(NOW - 800), "tree_pss": {"494 T1": b, "9 T9": 1}});
+    put(&samples, &format!("{}\n{}\n", sample(gib), sample(3 * gib)));
     let at = root.display().to_string();
     let ask = |args: &[&str]| {
         let args = [&["--root", &at], args].concat();
@@ -398,7 +407,8 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
     for want in [
         "# Time, turns and tokens, 2026-12-18T14:00:00Z to 2026-12-19T14:00:00Z\n\n2 task(s) done on develop",
         "still stand): 494 T2.\n",
-        "| 494 T1 | local/tooling | 10.0 | 2.00 | 5 | 3 | 2.0 |\n",
+        "| 494 T1 | local/tooling | 10.0 | 2.00 | 5 | 3 | 2.0 | 3.00 | 2.00 |\n",
+        "Over 1 task(s) named by a sample.\n\n| figure | p10 | median | p90 | p99 |\n|---|---|---|---|---|\n| peak | 3.00 | 3.00 | 3.00 | 3.00 |\n| mean | 2.00 | 2.00 | 2.00 | 2.00 |\n",
         "| git | 7.0 | 70.0% |\n",
         "| builder | claude-opus-5-5 | 9.0 | 1.00 | 50.0% | 4 | 1.00 | 0.00 | 0.00 | 0.00 |\n",
         "| reading | 1.00 | 50.0% | 4 |\n",

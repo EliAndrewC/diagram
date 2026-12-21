@@ -12,6 +12,9 @@
 // in a bundle is in both lines. Of lines that share a task the one with the most tokens stands, its row naming the others' tasks; what
 // only a line left out held is in no row.
 //
+// EACH TASK'S MEMORY, its tree's peak and mean PSS from the sampler's samples, is the first table's last two columns and a section of
+// its percentiles over the window's tasks ([`memory`], 501 T12).
+//
 // THE LAST TABLE IS THE WINDOW'S OWN, by the hour: every token spent in it, a task's or not ([`super::sources`]).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,6 +34,8 @@ use super::read::number;
 use super::sources::{self, hour_of, Counts, HOUR, NAMES};
 use super::{log, secs, utc_of};
 use crate::Reply;
+
+mod memory;
 
 type Row = Map<String, Value>;
 
@@ -77,10 +82,13 @@ enum Known {
     Whole,
 }
 
-// One task, or one repair or fix round: its name, its kind, what it mended, and its sum.
+// One task, or one repair or fix round: its name, its kind, what it mended, and its sum - and its tree's memory where a sample
+// names its holder, `key` (`<feature> <tasks>`, as a pool tree's holder reads; 501 T12, [`memory`]).
 #[derive(Debug, Clone)]
 struct Task {
     name: String,
+    key: String,
+    mem: Option<memory::Mem>,
     kind: String,
     mends: Vec<String>,
     known: Known,
@@ -288,6 +296,8 @@ fn read(
         logged.extend(ids);
         let row = Task {
             name: format!("{} {}", key.0, key.1),
+            key: format!("{} {}", key.0, key.1),
+            mem: None,
             kind: kind.unwrap_or_else(|| "untagged".to_owned()),
             mends,
             known,
@@ -316,6 +326,8 @@ fn read(
         if names.iter().any(of_window) {
             let row = Task {
                 name,
+                key: format!("{} {}", key.0, key.1),
+                mem: None,
                 kind: kind.to_owned(),
                 mends: names,
                 known,
@@ -386,7 +398,7 @@ fn task_row(out: &mut String, t: &Task) {
         when(Known::Whole, t.sum.builds.to_string()),
         when(Known::Whole, fixed(compile, 1)),
     ];
-    line(out, &cells);
+    line(out, &[&cells[..], &memory::cells(t)].concat());
 }
 
 // What `sum`'s minutes, tokens and turns went on, under headings opening with `level`.
@@ -743,6 +755,8 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
             "turns",
             "builds",
             "build min",
+            "peak GiB",
+            "mean GiB",
         ],
     );
     all().for_each(|t| task_row(&mut out, t));
@@ -777,6 +791,8 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
         );
         went(&mut out, &t.sum, "###");
     }
+    let window_tasks: Vec<&Task> = read.tasks.iter().collect();
+    memory::section(&mut out, &window_tasks);
     week(&mut out, rows, window, now);
     out
 }
@@ -810,12 +826,11 @@ fn run(root: &Path, (since, until): (&str, &str), now: u64) -> Result<String, St
         Some(tag.written())
     };
     let rows = log(&common);
-    Ok(render(
-        &read(&rows, &done, &mut kind),
-        &rows,
-        (lo, hi),
-        secs(now),
-    ))
+    let mut got = read(&rows, &done, &mut kind);
+    let mem = memory::read(&common);
+    let all = got.tasks.iter_mut().chain(&mut got.mends);
+    all.for_each(|t| t.mem = mem.get(&t.key).copied());
+    Ok(render(&got, &rows, (lo, hi), secs(now)))
 }
 
 // `l7r-gate measure task-time-turns-and-tokens [--root <tree>] [--since 24h|last|ISO] [--until ISO]`. `last` starts where the last

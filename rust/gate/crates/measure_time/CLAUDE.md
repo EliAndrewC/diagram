@@ -22,4 +22,6 @@ so two tasks noting different entries edit different lines; add an entry as its 
 |  | `usage_log/sources.rs` (494 T84): the line of each finished hour, its tokens by source and model, written by `after.rs`'s `sweep` and `fill`; |  |
 |  | `usage_log/weeks.rs` (497 T47): whose week a reading in the login's hook file is - each week (its reset time) to its account in `weeks.json` beside the log, seeded from the log by the most lines, a new week by the 7-day and one-running-week rules; the report's `week used, <name>` column an account; |  |
 |  | `usage_log/report.rs` (494 T84): `measure task-time-turns-and-tokens`, the make target of that name, the report of the usage log, with the list prices its last table weighs by; |  |
+|  | `sampler/pss.rs` (501 T12): each held tree's memory, a sample's `tree_pss` - the PSS of the processes whose cwd is in the tree, by its holder; |  |
+|  | `usage_log/report/memory.rs` (501 T12): each task's tree peak and mean PSS from every kept samples file, the task table's last two columns and their p10, median, p90 and p99 over the window; |  |
 |  | `usage_log/read.rs` (a task's transcripts, their turns and calls), `phases.rs` (the event logs' `Phase` lines since a time), `activity.rs` (a turn's class, its table in `docs/process/measurement/part-2.md`), `parts.rs` (the agents, the activity and the clock of a line) (494 T87); |  |
