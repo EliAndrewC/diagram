@@ -117,7 +117,7 @@ The GM, 2026-11-26 (moved here by 484 T06 from `docs/process/process-decisions/p
 
 ## Building begins before a new feature's plan review returns (2026-11-25)
 
-The GM, 2026-11-25 (moved here by 484 T06 from `docs/process/process-decisions/part-2.md`, "Building begins before a new feature's plan review returns", which applies it): *"if our plan review takes, let's say, 4 minutes, then we could probably just do the first 4 minutes of implementation ... and then we can adjust ... maybe we will need to undo or change some aspects ... but that this will still save time"*
+The GM, 2026-11-25 (moved here by 484 T06 from `docs/process/process-decisions/part-2.md`, now `part-3.md` (500 T10), "Building begins before a new feature's plan review returns", which applies it): *"if our plan review takes, let's say, 4 minutes, then we could probably just do the first 4 minutes of implementation ... and then we can adjust ... maybe we will need to undo or change some aspects ... but that this will still save time"*
 
 ## What counts as a regression in the regression rate (2026-12-02)
 
@@ -134,43 +134,3 @@ The GM, 2026-12-03 (moved here by 484 T06 from `docs/process/process-decisions/p
 ## Round two runs unattended under fixed stop rules (2026-12-03)
 
 The GM, 2026-12-03 (moved here by 484 T06 from `docs/process/process-decisions/part-8.md`, "Round two runs unattended under fixed stop rules", which applies it): *"we shouldn't penalize ourselves if some of them turn out to be duplicates"*
-
-## The held follow-ups: the fixes, the defects, the trial and the measurements released (2026-12-03)
-
-The GM, 2026-12-03 (moved here by 484 T06 from `docs/process/process-decisions/part-8.md`, "The held follow-ups: the fixes, the defects, the trial and the measurements released", which applies it): *"yes please file and include that in (a), then do both a and b."*
-
-## Every launch puts what never changes first and what changes last, for the prompt cache (2026-12-04)
-
-The GM, 2026-12-04 (moved here by 484 T06 from `docs/process/process-decisions/part-8.md`, "Every launch puts what never changes first and what changes last, for the prompt cache", which applies it): *"we need to make sure that everything is putting as much as it can into the system prompt, where 'as much as it can' means all of the content that doesn't change. Or if anything does change it goes at the very end."*
-
-## The 5-builder trial, judged on task throughput alone (2026-12-04)
-
-The GM, 2026-12-04 (moved here by 484 T06 from `docs/process/process-decisions/part-8.md`, "The 5-builder trial, judged on task throughput alone", which applies it): *"we'll end up seeing a higher task completion throughput but going back down to 4 builders anyway because some other metric gets worse even if it's not the one we actually care about"*
-
-## How a shakedown run is measured (2026-12-05)
-
-The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "How a shakedown run is measured", which applies it): *"every time in the past that we have attempted to Run through a dozen tasks or so at a time, it has resulted in us finding just really ... basic issues where things were not able to land, or they had to be rescued and fixed by hand, or they got stuck"*
-
-## Validation skips the hook tests when no hook changed (2026-12-05)
-
-The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "Validation skips the hook tests when no hook changed", which applies it): *"we want to run all hook tests if any hook has changed since the last time we ran the full hook tests in a validation. However, if no hook has changed, then I think it is a waste of time and CPU and everything to be rerunning them. ... our hook tests are essentially, in a lot of ways, just a different project ... I am not concerned about map generation code breaking our hook tests. ... Even though it is run side by side, I think that just the effect on CPU and memory alone is enough for us to want to skip it in that case."*
-
-## Validation re-runs only what the fix-up touched (2026-12-05)
-
-The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "Validation re-runs only what the fix-up touched", which applies it): *"I feel like the rerun gate should be partial, right? I mean, even if they rerun fast, that's not guaranteed to be the case because we will always have some tests and checks which are inherently slow. So being able to skip them probably massively speeds up the process ... go ahead and make that change to make reruns partial, unless there's some reason why we aren't doing that that I'm unaware of."*
-
-## One repair builder for promotion's ejected commits (2026-12-05)
-
-The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "One repair builder for promotion's ejected commits", which applies it): *"I actually would like you to make this change now before we move forward"*
-
-## The two stages are PROMOTION and VALIDATION; 'land' stays generic (2026-12-05)
-
-The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "The two stages are PROMOTION and VALIDATION; "land" stays generic", which applies it): *"we say that things land on any branch. So something can land from a builder onto staging, it can land on develop from staging, and it can land on main from develop, and that's all fine. However, something is promoted from staging to develop, and it is validated from develop to main. I think that promotion and validation more closely match what we are talking about in terms of what those steps are doing, and then that allows us to use words like landing or land more generically."*
-
-## The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-04)
-
-The GM, 2026-12-04 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "The tooling run before the process reviewer and the Rust port, under stop rules", which applies it): *"Okay, please raise the soft cap to 70% and proceed with starting the run under those rules now. You are pre-approved to permanently delete the parked old clone and trees when the time comes."*
-
-## The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)
-
-The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "The tooling run before the process reviewer and the Rust port, under stop rules", which applies it): *"we can delete the old clone and old trees as soon as the new layout is confirmed to work and we know they have no unsaved work we want to keep. We don't need to wait a day."*

@@ -1,4 +1,4 @@
-# How we work, and why: the process decisions with their reasoning and numbers - part 6 of 10
+# How we work, and why: the process decisions with their reasoning and numbers - part 6 of 11
 
 Part 6 of [process-decisions.md](../process-decisions.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T32).
 

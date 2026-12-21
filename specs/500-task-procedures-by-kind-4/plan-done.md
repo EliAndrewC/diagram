@@ -115,3 +115,44 @@
 
 **Decided by a measurement?** no.
 
+<!-- plan-archive: archived 2026-12-21 -->
+### T10 (the GM, 2026-12-21 ~05:30Z: split the files near the md-size bar before the conversion rollout)
+
+- **Approach**: each of the seven files gives its last whole sections to another part, chosen by its own index's rule, so no part is renumbered and no citation by index and heading moves; every byte count below measured 2026-12-21 (`wc -c`, in the light1 tree):
+  - `process-decisions/part-2.md` 19,999 to 13,258: its last two subsections rolled to the head of part 3 (9,657 to 16,397).
+  - `process-decisions/part-4.md` 19,257 to 11,360: its last three subsections into a new `part-11.md` (8,234), listed in the index straight after part 4 and read there, as measurement's part 4 already holds the end of its section 6; part 5 (14,935) and its neighbors had no room without a cascade or a renumbering. Every part's title now reads "of 11".
+  - `measurement/part-2.md` 19,976 to 12,512: section 6 from "Tokens, turns and tool calls" on, into part 4's "6. The reports, continued" (2,933 to 10,496); part 3 (17,840) had no room. "What a turn was for", cited by `usage_log/activity.rs`, stays in part 2.
+  - `feature-work/part-3.md` 19,318 to 8,023: its last two rules, from "A bundle of small tasks pays the fixed cost once" on, rolled to the head of part 4's "(continued)" section (2,788 to 14,244) measured 2026-12-21 (wc -c), with their three `PROCESS:` lines; `make process-refs IDENT=REVIEW_OWED_ON_OCCASION` rewrote its refs.json (PLAN_LINTED_BEFORE_REVIEW's stayed, its line in part 3).
+  - `gm-rulings/part-2.md` 19,913 to 14,765: its last ten entries, moved whole with their SOURCE blocks, appended to part 12 (12,182 to 17,357) measured 2026-12-21 (wc -c), the last part, as the head's rule appends a new entry.
+  - `reviewer-notes/part-17.md` 19,445 to 14,348: RN-216 to RN-220 rolled to the head of part 18 (2,671 to 7,768); `coverage.jsonl` finds them by anchor through the index.
+  - `procedures/process-decision-conversion.md` 19,689 to 15,567: no second procedure file can stand in `procedures/` (`check procedures` reads each as a whole procedure), so three blocks moved whole to `docs/process/` beside `conversion-sites.md`, each left as a one-step pointer with its pitfall: the reading rules (`conversion-reading.md`, 1,663), the content check before the hand-in (`conversion-content-rules.md`, 3,124) and the session's run figures (`conversion-figures.md`, 1,533); listed in `docs/process/CLAUDE.md`.
+  - Links followed: each index's line (process-decisions, measurement, feature-work, gm-rulings, reviewer-notes); the three "moved here by 484 T06 from" pointers of `gm-rulings` parts 2 and 3 to a moved section now name the new part. Frozen records and archived plans are left as written.
+
+### T10 Approach (checklist part A)
+
+1. **The goal, in the world.** No file a conversion builder edits stands near the md-size bar: each of the seven is about 15,000 bytes or under, with room for its citations (the GM's figure, observed 2026-12-21, method: the task line).
+2. **The constraints.** The md-size bar (484 T02); each series' own index rule (484 T05, T32, T33, T34, T39); `check procedures` (485 T02), one whole procedure a file; SOURCE blocks moved whole, never edited.
+3. **Where each comes from.** G: the GM, 2026-12-21 ~05:30Z (the task line). O: the byte counts, `wc -c`.
+4. **Do they describe the world here?** Each index read before its edit; the receiving parts' room measured before each move (`wc -c`).
+5. **The order.** Before the conversion rollout; after nothing.
+6. **The exits.** Green: every named file about 15,000 bytes or under, measured 2026-12-21 (wc -c), and the document checks clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** `wc -c` on each of the seven and each receiving part; `check md-size`, `process-idents`, `procedures`, `measurement-doc`, `process-coverage`, `gm-attributions` green.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a: room is what this gives.
+12. **Before any fix.** Not a defect: no reader sees a change but where a section is found; the claim is room for the rollout's citations.
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
+
+### T10 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** Before and after, bytes, measured 2026-12-21 (wc -c): process-decisions part 2 19,999 to 13,258, part 4 19,257 to 11,360 (part 3 to 16,397, part 11 new at 8,234); measurement part 2 19,976 to 12,512 (part 4 to 10,496); feature-work part 3 19,318 to 8,023 (part 4 to 14,244); gm-rulings part 2 19,913 to 14,765 (part 12 to 17,357); reviewer-notes part 17 19,445 to 14,348 (part 18 to 7,768); the conversion procedure 19,689 to 15,567 (three new files of 1,663, 3,124 and 1,533) measured 2026-12-21 (wc -c). The largest receiving part, gm-rulings part 12, is 2,643 under the bar measured 2026-12-21 (wc -c).
+2. **The population and the share sampled.** the 19 non-frozen files within 1,000 bytes of the bar on 2026-12-21 05:30Z, these 7 of them (observed 2026-12-21, method: the md-size scan the task line's filing names)
+3. **What it must run before.** the conversion rollout (the GM's go after three clean trials)
+4. **What is left and where filed.** Nothing left. `check md-size`, `house-style-delta`, `process-idents`, `procedures`, `measurement-doc`, `process-coverage` and `gm-attributions` green in the tree.
+

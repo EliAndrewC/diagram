@@ -1,8 +1,75 @@
-# How we work, and why: the process decisions with their reasoning and numbers - part 3 of 10
+# How we work, and why: the process decisions with their reasoning and numbers - part 3 of 11
 
 Part 3 of [process-decisions.md](../process-decisions.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T32).
 
 ## Decided (continued)
+
+### What counts as blocking time (decided 2026-11-25)
+
+**Question.** The task time breakdown (451 T243) reports each kind of work twice: its minutes, and its BLOCKING minutes.
+What makes a minute blocking?
+
+**Decided** - the GM, 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)"
+
+**Reasoning.** Two readings were tried and rejected the same day: a session's own idle waits summed (it booked a headless page
+session's turns as blocking - 949 min, half the working time - and could exceed the clock), and the project's wall clock with
+nothing working anywhere (it hides research a decision truly waits on whenever unrelated work runs elsewhere). Blocking is a
+DEPENDENCY: work blocks a task when that task's next step waits on its result. Research run beside other work to clarify
+wording or labels blocks nothing; research a choice of implementation waits on blocks that task.
+
+**The second tier's blocking (451 T298)** - the GM, 2026-11-26, on booking a batch landing apart: the second tier's blocking
+minutes stand on their own line, expected near zero since no new task waits on the gate - a rise is the signal that something
+has begun to wait on it (a carry behind a running gate, a repair, a build slot); the words are the task line's, relaying him. So a batch's gate in flight blocks nothing
+while any task's own work in flight blocks that task, and nothing beside the session's own turn; it blocks the batch - no task -
+where the session waits on it alone, where it ran in the foreground, and through a repair (the session's time from a task's
+carry to the landing, and what that waited on). A builder whose brief says `Blocks: none` does not make a wait on the gate
+any less a wait on it alone, and where a batch's own landing run is in flight the wait is booked to it - its gate, its push -
+whatever else in flight ends later (another task's leftover background loop took 12.1 min of one batch's gate waits as `wait
+loops` on 2026-11-26, the window from 17:00Z, before that rule). These are defaults like the others, a GUESS at about the same accuracy; a carry
+held behind a running gate and a build slot the gate holds are not yet told apart (451 T319). The rule is
+`rust/gate/crates/measure_time/src/measure/task_time/book/tier.rs`.
+
+**How it is measured.** The tooling cannot know the dependency from a make target, so the data carries a clue where the
+session knows it: a `Blocks: <feature> T<n>` or `Blocks: none` line in a dispatch (builder, page-session brief, research pass,
+review agent) and an `L7R_BLOCKS` variable on a make run; where none is given, stated defaults decide (a builder's foreground
+command blocks its task; a background run only from when its task waits on it; a page session or research pass blocks
+nothing unless its brief names a task). Accuracy of about 90% is enough - the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)"
+
+**What followed.** 451 T243 builds it (`make task-time`); the builder brief and the page-session briefs carry the `Blocks:`
+line. **Falsifier:** a sample of tasks read by hand where the booked blocking disagrees with what actually waited more than
+about one time in ten - then the clues or the defaults are wrong.
+
+
+### Building begins before a new feature's plan review returns (decided 2026-11-25)
+
+**Question.** A feature's plan review ran before any task started, and the session waited on it. May
+the first task be built while it runs, once the spec review is FAITHFUL (the talk's item 6)?
+
+**Decided** - adopted. The GM, 2026-11-25, raising it, `docs/gm-rulings.md`, "Building begins before a new feature's plan review returns (2026-11-25)"; and pre-approving the item on its measurement, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-25)"
+
+**Reasoning.** The wait buys nothing unless a plan review's verdict throws built work away, and it rarely does: three plan reviews in
+four are CLEAR on their first round, and a BLOCKED round mostly asks for a measurement, for wording, or for code that builds on
+what is there. The alternative weighed was the rule as it stood (no code before the reviews return), which pays the whole wait
+every time to save a reversal about once in fourteen blocked rounds. What the reviews protect - nothing unreviewed is ticked or
+reaches main - does not depend on when the code was written, so the review still gates the TICK and the landing.
+
+**How it was measured.** 2026-11-25, a read-only pass over `docs/records/review-ledger.md`'s MODE 4 spec-fidelity rows since 2026-11-19,
+the verdict files, the plan-done notes and the `plan.md` diffs (features 449 and 451): of 301 tasks with a task-level plan
+review, 224 (74%) were CLEAR on the first round; of the 69 blocked tasks whose first BLOCKED round could be read, 6 asked for a
+measurement, 13 for wording or form only, 45 for code that built on what was there, and 5 (about 7%; 451 T79, T186, T46, T102
+and T197, each of low or medium confidence) reversed built work; 18 more could not be read, their verdict files overwritten.
+The scripts and the table are `docs/records/measurements/2026-11-25/reversals/` (`summary.txt` the counts, `table.tsv` each blocked task's class). Its limit: these are task-level plan reviews, where the code already preceded the review; a
+feature's first plan review is taken to behave alike, and the falsifier is what tests that.
+
+**What followed.** The root `CLAUDE.md`'s "Development workflow" line and its full text in `docs/process/feature-work.md` now say
+a spec is reviewed before implementation, the plan review gates ticks and landings, and that once the spec is FAITHFUL a feature's first task may be BUILT while its plan review runs, the
+builder adjusting to the verdict. No guard refused building before the review; none changed: `scripts/gates/review-gate.sh`
+refuses the PUSH, `make tick` and `scripts/gates/plan-gate.sh` the TICK, decide-first (`rust/guard/run_state/src/guards/pair_hooks/review.rs`)
+holds a task's CHECKS, not code; the plan hold (`rust/guard/shared/records/src/checks/planhold.rs`) holds the plan block under
+review and not the code. Open question for the GM: extending the early build to the SPEC review would change `feature-work/part-1.md`'s rule ("reviewed against the GM's own words before
+implementation begins") and needs his explicit word and a measurement of first spec reviews (ruled by spec-fidelity 2026-11-25). The audit entry is `docs/process/audits/building-before-review-clears.md`. **Falsifier:** on a later sample, the share
+of BLOCKED rounds that reverse built work passing about one in five - then the wait is cheaper than the rework and the old
+order comes back.
 
 ### A plan review's later rounds: what a script can see is refused at decide; the verdict stays on the whole section (decided 2026-11-26)
 

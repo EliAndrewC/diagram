@@ -20,7 +20,7 @@ re-measures with the same command before arguing for a change.
 
 ## Parts
 
-This file is split by its own headings into 10 parts, each within the 20,000-byte bar (484 T32); a section is read in the part that holds it (its subsections listed under it). A new entry goes at the end of the last part, or in a new part listed here once that one would pass the bar.
+This file is split by its own headings into 11 parts, each within the 20,000-byte bar (484 T32); a section is read in the part that holds it (its subsections listed under it), and the parts are read in the order listed here: part 11 holds the end of part 4, moved whole when part 4 neared the bar (500 T10). A new entry goes at the end of the last part listed, or in a new part listed here once that one would pass the bar.
 
 - [part-1.md](process-decisions/part-1.md): Open: the talk before the port resumes (449 T437); The audit register (451 T259); Decisions NOT to do something are recorded the same way (the GM, 2026-11-25); Decided
   - Declined so far
@@ -28,13 +28,14 @@ This file is split by its own headings into 10 parts, each within the 20,000-byt
 - [part-2.md](process-decisions/part-2.md): Decided (continued)
   - Two tiers of checking: a fast one in the builder's tree, the full gate once where work reaches main (TRIAL, from 2026-11-26)
   - Clones for sessions, pooled worktrees for builders (decided 2026-11-26; superseded by 463's layout, history)
+- [part-3.md](process-decisions/part-3.md): Decided (continued)
   - What counts as blocking time (decided 2026-11-25)
   - Building begins before a new feature's plan review returns (decided 2026-11-25)
-- [part-3.md](process-decisions/part-3.md): Decided (continued)
   - A plan review's later rounds: what a script can see is refused at decide; the verdict stays on the whole section (decided 2026-11-26)
   - The builders' context cap stays at 300k, builders stay, and briefs are sized (decided 2026-11-25)
 - [part-4.md](process-decisions/part-4.md): Decided (continued)
   - Two code builders at once, in reused worktrees; three or four only for work that compiles nothing (decided 2026-11-26)
+- [part-11.md](process-decisions/part-11.md): Decided (continued)
   - A free pool tree is not left idle: the builders' queue is a file code reads, and a Stop over a free tree and a READY task is refused (decided 2026-11-27)
   - make task-time's lane booking reads its tagged lines once (adopted 2026-12-02, 472 T26)
   - make task-time's batch listings and pool holds are read once (adopted 2026-12-02, 472 T29)
