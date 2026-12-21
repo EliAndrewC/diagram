@@ -19,7 +19,7 @@
 // ticks the task by `make tick`, and its last files by `make file-staged`, both refused in a pool tree (the tick's `pool_tree`,
 // 486 T03; the filing's linked-tree ground), so a close-out run there stopped at step 5 with `make procedure-close`'s row written and
 // nothing ticked or filed - 500 T04's, trial 13, in light2, 2026-12-21T06:25Z. It names the paperwork tree, which files as the
-// coordinator's does. A close-out resumed into the task's held tree (`held`) runs no take, so this never refuses it.
+// coordinator's does. The workflow's held form, which ran no take, is refused at its start (500 T28).
 
 use std::fmt::Write as _;
 use std::path::Path;

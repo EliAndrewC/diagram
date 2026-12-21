@@ -72,10 +72,9 @@ fn the_records_are_committed_before_the_filing_and_a_second_run_is_clean() {
     assert_eq!(sh("git rev-list --count HEAD"), "2\n");
 }
 
-// 500 T06: make procedure-take (procedure-hold in a held task's tree) holds the pool tree the close-out runs in (task_tree's
-// `builder_tree/close_out.rs`), so the close-out's last step drops the hold, after its filing - a handout evicted 495 T97's close-out
-// from light2 at 04:11Z on 2026-12-21. Catches a hold left after the record, one dropped before the filing, a held task's tree left
-// unheld, or a refused free said recorded.
+// 500 T06: make procedure-take holds the pool tree the close-out runs in (task_tree's `builder_tree/close_out.rs`), so the
+// close-out's last step drops the hold, after its filing - a handout evicted 495 T97's close-out from light2 at 04:11Z on
+// 2026-12-21. Catches a hold left after the record, one dropped before the filing, or a refused free said recorded.
 #[test]
 fn the_close_out_s_hold_is_dropped_after_its_filing_and_a_refused_free_stops_it() {
     let (result, calls) = dry_run(&json!({}), "");
@@ -85,13 +84,6 @@ fn the_close_out_s_hold_is_dropped_after_its_filing_and_a_refused_free_stops_it(
     assert!(frees, "{free}");
     let take = prompt_of(&calls, "runner take");
     assert!(take.contains("make procedure-take F=485 T=T136"), "{take}");
-    // a held task's tree takes nothing but is held, and freed the same
-    let (_, held) = dry_run(&json!({"held": true}), "");
-    let take = prompt_of(&held, "runner take");
-    let holds = take.contains("Run: cd /t && make procedure-hold F=485 T=T136\n")
-        && !take.contains("procedure-take");
-    assert!(holds, "{take}");
-    assert_eq!(labels(&held).last(), Some(&"runner free".to_owned()));
     // a free refused stops the close-out at its step
     let no =
         json!({"runner": {"free": [{"ok": false, "line": "procedure-free: refused", "text": ""}]}});
@@ -99,4 +91,21 @@ fn the_close_out_s_hold_is_dropped_after_its_filing_and_a_refused_free_stops_it(
     let stop =
         result.starts_with("close-out 485 T136: STOPPED at step 9 - procedure-free: refused");
     assert!(stop, "{result}");
+}
+
+// 500 T28: a close-out in the task's own held pool tree ran no make procedure-take, so 500 T21's refusal never met it, and its record
+// step's make tick and make file-staged are refused in a pool tree - trial 13 (500 T04) stopped at step 5 after its record row.
+// Catches a held close-out that dispatches anything, or a refusal that does not name the hand-in and the paperwork tree.
+#[test]
+fn a_held_close_out_is_refused_before_any_step_runs() {
+    let (result, calls) = dry_run(&json!({"held": true}), "");
+    assert!(calls.is_empty(), "{calls:?}");
+    let want = "THREW Error: close-out: held refused, nothing run (500 T28)";
+    let names = result.starts_with(want)
+        && result.contains("hand 485 T136 in")
+        && result.contains("make paperwork-tree FOR=close-out-485-T136");
+    assert!(names, "{result}");
+    // held false is the plain close-out
+    let (result, _) = dry_run(&json!({"held": false}), "");
+    ends(&result, "; fallback none");
 }

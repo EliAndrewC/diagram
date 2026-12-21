@@ -1,7 +1,7 @@
 export const meta = {
   name: 'close-out',
   description: 'A procedure task\'s close-out, hand-in to record: format runs and apply steps under the stopping rule, the claims triage, process-drift, make procedure-close, the ledger and the figures',
-  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?, rerun? (a step or a list), filed? (code faults filed before, `<feature> T<n> <claim>`)}',
+  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, run?, format?, fallback?, rerun? (a step or a list), filed? (code faults filed before, `<feature> T<n> <claim>`)}',
   phases: [{ title: 'Format' }, { title: 'Claims' }, { title: 'Record' }],
 }
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
@@ -18,10 +18,14 @@ export const meta = {
 // `l7r_base::harness`, the pass log's subject and `make prompt-head`).
 const A = args || {}
 for (const k of ['tree', 'feature', 'task', 'ident', 'procedure', 'brief_at']) {
-  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?, rerun?, filed?}: ${k} missing`)
+  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, run?, format?, fallback?, rerun?, filed?}: ${k} missing`)
 }
 const { tree: TREE, feature: F, task: T, ident: ID } = A
-const HELD = !!A.held
+// NO HELD FORM (500 T28): a close-out in the task's own held pool tree ran no make procedure-take, so 500 T21's pool-tree refusal never
+// met it, and its record step's make tick (`file_staged/tick.rs`'s pool_tree) and make file-staged COMMITTED=1 (`file_staged.rs`'s
+// ground) both refuse there - it would stop at step 5 after make procedure-close's row, as trial 13 (500 T04, light2, 2026-12-21) did.
+// So `held` is refused before anything runs: the task hands in first and its close-out runs in a tree of its own.
+if (A.held) throw new Error(`close-out: held refused, nothing run (500 T28) - a held pool tree's record step is refused its make tick and make file-staged; hand ${A.feature} ${A.task} in, then run its close-out unheld in make paperwork-tree FOR=close-out-${A.feature}-${A.task}, its path as tree`)
 const HEAD = `CLOSE-OUT ${F} ${T} ${ID}`
 // A RESUME OF A RUN THAT FILED ITS FAULTS ONE A CLAIM (494 T62): `filed` names each fault a task holds already, `<feature> T<n> <claim>`,
 // so the rest alone are filed (490 T92's first stood as 490 T99). It is read at the filing, never in an earlier prompt, which would
@@ -191,8 +195,7 @@ const said = r => {
 
 // 0. the task taken into the tree, and the reply directory
 phase('Format')
-// 500 T06: a held task's tree takes nothing, but its close-out holds it all the same - a landing of the task frees the task's own hold
-const takeCmd = HELD ? `Run: cd ${TREE} && make procedure-hold F=${F} T=${T}\n` : `Run: cd ${TREE} && make procedure-take F=${F} T=${T} - its last line in line; its exit code alone says ok (0 is ok, whatever its words; 500 T20).\n`
+const takeCmd = `Run: cd ${TREE} && make procedure-take F=${F} T=${T} - its last line in line; its exit code alone says ok (0 is ok, whatever its words; 500 T20).\n`
 const take = await run('take', `${takeCmd}Run: cd ${TREE} && scripts/gates/l7r-gate.sh layout common - its path in path.`, 'Format')
 if (failed(take)) return stopped(0, said(take))
 const OUT = `${take.path}/l7r-close-out`
@@ -220,8 +223,7 @@ const filing = async (step, bodyIn, phase) => {
 const taskIn = feature => (feature === F ? T : `${F} ${T}`)
 const closeIn = feature => (feature === F ? T : `${F}:${T}`)
 
-// A set-aside finding the fix-reader leaves (factsRead), of a format or a drift fix round, goes to a builder: in a held tree a resume of the
-// task itself, else a filed task, briefed with CLOSE_OUT= (485 T129: past the scheduling policy's pick and the builder count, which refused each of 485 T66's
+// A set-aside finding the fix-reader leaves (factsRead), of a format or a drift fix round, goes to a builder: a filed task, briefed with CLOSE_OUT= (485 T129: past the scheduling policy's pick and the builder count, which refused each of 485 T66's
 // three rounds, its tree held for this close-out alone - builder_brief/close_out.rs).
 // THE TASK IS FILED HELD FROM THE RUN LIST (490 T62, task_add/close_out.rs): filed plain it joined the list (477 T464) and the lane's
 // runner briefed it first, so this brief was refused and the close-out stopped (490 T02's, 2026-12-18). The brief lifts the hold; a
@@ -256,36 +258,27 @@ const quotable = s => s.replace(/[`"$\\]/g, '').trim()
 // spec must define, so 495 T77's close-out stopped at a fault that quoted a made-up one as its example. It is written `FR 404`.
 const fileable = s => quotable(s).replace(/\b(FR|SC)-(?=\d{3})/g, '$1 ')
 const builderRound = async (step, verdict, what, title = what) => {
-  let block
-  let tree = TREE
+  const file = await filing(`${step} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=docs/tooling CLOSE_OUT=${closeIn(f)} TITLE="${ID} ${step} of ${taskIn(f)}: ${verdict}, ${fileable(title)}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${f} KIND=fix CLOSE_OUT=${closeIn(f)}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
+  let filed = file.r
   // the feature the round is filed in, and its task
-  let home = F
-  let fix = ''
-  if (HELD) {
-    block = `BUILDER-BRIEF ${F} ${T} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round resumed into the task's held tree\nResume ${F} ${T} in ${TREE} as its close-out's ${step}: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.`
-  } else {
-    const file = await filing(`${step} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=docs/tooling CLOSE_OUT=${closeIn(f)} TITLE="${ID} ${step} of ${taskIn(f)}: ${verdict}, ${fileable(title)}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${f} KIND=fix CLOSE_OUT=${closeIn(f)}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
-    let filed = file.r
-    home = filesIn
-    const id = filed && (filed.ok ? filed.line : (String(filed.text).match(/^\s*(T\d+)\b/) || [])[1])
-    const brief = `make builder-brief T=${id} F=${home} KIND=fix CLOSE_OUT=${closeIn(home)}`
-    const asksBrief = ask => id && failed(filed) && (NO_TREE.test(filed.line) || (ask === 1 && rerunAt(`${step} brief`)))
-    for (let ask = 1; asksBrief(ask) && ask <= BRIEF_ASKS; ask++) {
-      log(`close-out: ${step}'s brief of ${id} was refused (${filed.line}) - asked again, ${ask} of ${BRIEF_ASKS} (485 T156, 490 T77)`)
-      filed = await run(`${step} brief`, `Run: cd ${TREE} && { pid=$(pidof -s rustc cargo) && timeout 170 tail --pid=$pid -f /dev/null; ${brief}; }\nReturn ${id} in line, the printed block whole in prompt; a refused brief: ok false and its first line.`, 'Format')
-    }
-    const takes = id ? `; ${id} is held from the run list: ${brief} takes it` : ''
-    if (failed(filed) && id) stoppedStep = `${step} brief`
-    if (failed(filed)) return { stop: `${step} ${filed ? filed.line : ''}, its brief refused or filing failed: ${said(filed)}${takes}` }
-    fix = filed.line
-    fixes.push(`${home} ${fix}`)
-    tree = (filed.prompt.match(/^BUILDER-BRIEF .*\bTREE=(\S+)/m) || [])[1] || ''
-    block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.\n${insideOf(home)}`
+  const home = filesIn
+  const id = filed && (filed.ok ? filed.line : (String(filed.text).match(/^\s*(T\d+)\b/) || [])[1])
+  const brief = `make builder-brief T=${id} F=${home} KIND=fix CLOSE_OUT=${closeIn(home)}`
+  const asksBrief = ask => id && failed(filed) && (NO_TREE.test(filed.line) || (ask === 1 && rerunAt(`${step} brief`)))
+  for (let ask = 1; asksBrief(ask) && ask <= BRIEF_ASKS; ask++) {
+    log(`close-out: ${step}'s brief of ${id} was refused (${filed.line}) - asked again, ${ask} of ${BRIEF_ASKS} (485 T156, 490 T77)`)
+    filed = await run(`${step} brief`, `Run: cd ${TREE} && { pid=$(pidof -s rustc cargo) && timeout 170 tail --pid=$pid -f /dev/null; ${brief}; }\nReturn ${id} in line, the printed block whole in prompt; a refused brief: ok false and its first line.`, 'Format')
   }
+  const takes = id ? `; ${id} is held from the run list: ${brief} takes it` : ''
+  if (failed(filed) && id) stoppedStep = `${step} brief`
+  if (failed(filed)) return { stop: `${step} ${filed ? filed.line : ''}, its brief refused or filing failed: ${said(filed)}${takes}` }
+  const fix = filed.line
+  fixes.push(`${home} ${fix}`)
+  const tree = (filed.prompt.match(/^BUILDER-BRIEF .*\bTREE=(\S+)/m) || [])[1] || ''
+  const block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.\n${insideOf(home)}`
   const b = await agent(block, { agentType: 'builder', label: `builder ${step}`, phase: 'Format' })
-  const done = HELD ? /fixed|staged/i : /handed in/i
-  const owed = !HELD && b && /^PLAN REVIEW OWED$/m.test(b)
-  if (!b || (!done.test(b) && !owed)) return { stop: `${step}'s builder: ${b ? b.split('\n')[0] : 'no reply'}` }
+  const owed = b && /^PLAN REVIEW OWED$/m.test(b)
+  if (!b || (!/handed in/i.test(b) && !owed)) return { stop: `${step}'s builder: ${b ? b.split('\n')[0] : 'no reply'}` }
   if (owed) {
     const [head, after] = b.split(/^DISPATCH:[ \t]*$/m)
     const lineOf = name => quotable((head.match(new RegExp(`^${name}: (.+)$`, 'm')) || [])[1] || '')
@@ -299,10 +292,8 @@ const builderRound = async (step, verdict, what, title = what) => {
     const h = await run(`${step} hand-in`, `Run: cd ${tree} && make builder-done T=${fix} F=${home} MSG="${msg}"${guard ? ` GUARD="${guard}"` : ''}\nReturn its line opening "handed in" in line.`, 'Format')
     if (failed(h)) return { stop: `${step}'s hand-in: ${said(h)}` }
   }
-  if (!HELD) {
-    const t = await run(`${step} take`, `Run: cd ${TREE} && make procedure-take F=${home} T=${fix}\nIts exit code alone says ok: 0 is ok, whatever its words (500 T20).`, 'Format')
-    if (failed(t)) return { stop: said(t) }
-  }
+  const t = await run(`${step} take`, `Run: cd ${TREE} && make procedure-take F=${home} T=${fix}\nIts exit code alone says ok: 0 is ok, whatever its words (500 T20).`, 'Format')
+  if (failed(t)) return { stop: said(t) }
   return {}
 }
 
@@ -339,7 +330,7 @@ const factsRead = async (set, step, file, round) => {
   const facts = `${OUT}/${F}-${T}-facts${round}.md`
   const w = await run(`facts${round} verdict`, `Write this text to ${facts}, verbatim:\n<<<TEXT\n${text.replace(/^LEFT: .*$/gm, '').trim()}\nTEXT>>>`, 'Format')
   if (failed(w)) return { stop: said(w) }
-  const ap = await judge['verdict-apply'](`apply${round} facts`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=${round} IDENT=${ID} VERDICT=${facts}${HELD ? ' HELD=1' : ''}`, 'Format')
+  const ap = await judge['verdict-apply'](`apply${round} facts`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=${round} IDENT=${ID} VERDICT=${facts}`, 'Format')
   if (!ap) return { stop: `verdict-apply on ${facts} gave no reply` }
   if (ap.count < 0) items.push(`every finding of ${facts} (verdict-apply refused: ${ap.verdict})`)
   if (ap.count > 0) items.push(...asides(ap, step).items)
@@ -405,7 +396,7 @@ for (; runNo <= 3; runNo++) {
   if (failed(w)) return stopped(1, said(w))
   if (v.count === 0) { format = file; break }
   if (runNo < 3) {
-    const ap = await judge['verdict-apply'](`apply${runNo}`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=${runNo} IDENT=${ID} VERDICT=${file}${HELD ? ' HELD=1' : ''}`, 'Format')
+    const ap = await judge['verdict-apply'](`apply${runNo}`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=${runNo} IDENT=${ID} VERDICT=${file}`, 'Format')
     if (!ap) return stopped(1, `verdict-apply round ${runNo} gave no reply`, file)
     const br = await applied(ap, `process-format fix round ${runNo}`, file, runNo)
     if (br.stop) return stopped(1, br.stop, file)
@@ -416,7 +407,7 @@ for (; runNo <= 3; runNo++) {
   const sort = await sorted('format3', file, b)
   if (failed(sort)) return stopped(1, said(sort), file)
   if (sort.count > 0) {
-    const ap = await judge['verdict-apply']('apply3', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=3 IDENT=${ID} VERDICT=${sort.path}${HELD ? ' HELD=1' : ''}`, 'Format')
+    const ap = await judge['verdict-apply']('apply3', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=3 IDENT=${ID} VERDICT=${sort.path}`, 'Format')
     if (!ap) return stopped(1, 'verdict-apply round 3 gave no reply', sort.path)
     const br = await applied(ap, 'process-format new ground', sort.path, 3)
     if (br.stop) return stopped(1, br.stop, sort.path)
@@ -505,7 +496,7 @@ const driftText = async (pass, dfile, text) => {
     const blocks = inText.map(c => `process_drift: BROKEN\nAT: docs/process/${ID}/CLAUDE.md\nWHY: process-drift ruled ${c.key} ${c.verdict}.\nFIX: ${c.note}`)
     const w = await run(`drift${pass} text verdict`, `Write this text to ${file}, verbatim:\n<<<TEXT\nBUNDLE: ${dfile}\nprocess-format: ${ID} - ${blocks.length} finding(s)\n\n${blocks.join('\n\n')}\nTEXT>>>`, 'Claims')
     if (failed(w)) return { stop: said(w) }
-    const ap = await judge['verdict-apply'](`applydrift${pass}`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=drift${pass} IDENT=${ID} VERDICT=${file}${HELD ? ' HELD=1' : ''}`, 'Claims')
+    const ap = await judge['verdict-apply'](`applydrift${pass}`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=drift${pass} IDENT=${ID} VERDICT=${file}`, 'Claims')
     if (!ap) return { stop: `verdict-apply on ${file} gave no reply` }
     if (ap.count < 0) left.push(`every finding of ${file} (verdict-apply refused: ${ap.verdict})`)
     const set = ap.count > 0 ? asides(ap, step) : { n: 0 }
@@ -565,7 +556,7 @@ const driftNaming = async (pass, named) => {
     `- **Rejected**: ${sentence(`the text brought to the code: it would ${effects.length ? `accept what the faults do: ${effects.join('; ')}` : 'make the fault the rule'}`)}`,
     `- **Reopens**: a fault of ${ids} that cannot be mended without refusing correct work.`,
   ].join('\n')
-  const handIn = HELD ? '' : ` && { git -C ${TREE} diff --cached --quiet -- docs/process/${ID} || git -C ${TREE} commit -m "${F} ${T}: ${ID}'s history names ${ids}" -- docs/process/${ID}; }`
+  const handIn = ` && { git -C ${TREE} diff --cached --quiet -- docs/process/${ID} || git -C ${TREE} commit -m "${F} ${T}: ${ID}'s history names ${ids}" -- docs/process/${ID}; }`
   const r = await run(`drift${pass} naming`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${entry}\nTEXT>>>\nThen run: cd ${TREE} && { grep -qF "${mark}" ${history} || { echo; cat ${file}; } >> ${history}; } && ${CHECKED} && git -C ${TREE} add -- docs/process/${ID}${handIn}`, 'Claims')
   return failed(r) ? { stop: said(r) } : {}
 }
@@ -655,7 +646,7 @@ if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
       if (failed(sort)) return stopped(4, said(sort), file)
       const rest = sort.text.trim() ? [sort.text.trim()] : []
       if (sort.count > 0) {
-        const ap = await judge['verdict-apply']('apply-close', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=close IDENT=${ID} VERDICT=${newOf('format-close')}${HELD ? ' HELD=1' : ''}`, 'Format')
+        const ap = await judge['verdict-apply']('apply-close', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=close IDENT=${ID} VERDICT=${newOf('format-close')}`, 'Format')
         if (!ap) return stopped(4, 'verdict-apply on the closing run gave no reply', file)
         if (ap.count < 0) rest.push(`every finding of ${newOf('format-close')} (verdict-apply refused: ${ap.verdict})`)
         if (ap.count > 0) rest.push(...asides(ap, 'the closing run').items)
@@ -696,7 +687,7 @@ const records = await run('records', `Run: cd ${TREE} && git add -- ${RECORDS} &
 if (failed(records)) return stopped(8, said(records))
 const filed = await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line. Where it exits non-zero, return ok false, the line that says it STOPPED or refused in line, and every reason it printed in text.`, 'Record')
 if (failed(filed)) return stopped(8, said(filed))
-// 9. THE TREE FREED (500 T06): make procedure-take (or procedure-hold) held the pool tree it ran in for this close-out
+// 9. THE TREE FREED (500 T06): make procedure-take held the pool tree it ran in for this close-out
 // (builder_tree/close_out.rs), so no handout took it and no release parked it mid-run; filed, the hold is dropped. A tree it never
 // held (the coordinator's) gives a quiet line; the pool's own hold of the tree, a held task's, stands.
 const freed = await run('free', `Run: cd ${TREE} && make procedure-free F=${F} T=${T}\nReturn its last line in line.`, 'Record')

@@ -192,6 +192,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T28 (500 T21's plan: the close-out workflow's held form meets no pool-tree refusal and stops at its record step)": {
+   "sha256": "79097589a8eb02c0c30fa162392b8452aa58fe8629d2d6fc1772f6398f535896",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "34a98202b47e33628791ad887fdfeccb2297dc006f477a112ae88d18420baea3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1155,6 +1167,40 @@
      "summary": "Rule and check with tests, then the data repair, then first-tier checks and guard messages; green is builder-checks over the three crates and guard-messages SUITE=shell-check-hooks.",
      "class": "within",
      "why": "These are the order and exits of the asked fix. They decide nothing the request left open."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T28 (500 T21's plan: the close-out workflow's held form meets no pool-tree refusal and stops at its record step)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-refuse-held",
+     "summary": "close-out.js refuses held: true before any step runs (the task line's second option) rather than giving the held form a record step ending in the task's hand-in (the first option)",
+     "class": "within",
+     "why": "The task line offers both options; the plan picks one, with a reason. Neither the GM's request nor the spec asks for a held close-out to exist. The GM's purpose (2026-12-21: fix general faults every conversion would keep hitting, so that trials can count clean) is a close-out that does not stall at step 5. Refusing at the start, naming the commands that run it correctly, gets that. Nothing the GM asked for is dropped."
+    },
+    {
+     "id": "T28-held-branches-removed",
+     "summary": "the workflow's held branches go: the procedure-hold take, the fix round resumed into the held tree, HELD=1 to verdict-apply, the drift naming's uncommitted stage",
+     "class": "within",
+     "why": "This follows from refusing held at the start: once held is refused, those branches cannot be reached. They were session-built mechanism and the GM never asked for them, so removing them narrows nothing in the request or the spec."
+    },
+    {
+     "id": "T28-refusal-names",
+     "summary": "the refusal names the task's hand-in and make paperwork-tree FOR=close-out-<feature>-<task>, and records nothing",
+     "class": "within",
+     "why": "The task line asks for this: a refusal at the start, so a close-out never leaves a half-written record row. It matches 500 T21's refusal, which names the same command."
+    },
+    {
+     "id": "T28-dry-test",
+     "summary": "a_held_close_out_is_refused_before_any_step_runs in close_out_dry/filed.rs: with held, no agent is called and both commands are named; held: false runs the plain close-out",
+     "class": "within",
+     "why": "The test only enforces the behavior this task asks for. If that behavior were deleted, the test would have nothing left to check."
     }
    ]
   }
