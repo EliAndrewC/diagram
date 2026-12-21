@@ -359,7 +359,8 @@
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
-    "rust/guard/shared/lane/src/wait_for/tests.rs"
+    "rust/guard/shared/lane/src/wait_for/tests.rs",
+    "tests/hooks/test-pool-idle-hooks.sh"
   ],
   "names": [
     {
@@ -981,6 +982,10 @@
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.one_wake_up"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
       "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
     },
@@ -1359,6 +1364,10 @@
     {
       "file": "rust/guard/shared/lane/src/wait_for/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "tests/hooks/test-pool-idle-hooks.sh",
+      "rule": "COORDINATOR_KEPT_AWAKE.one_wake_up"
     }
   ]
 }

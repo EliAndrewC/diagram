@@ -1,7 +1,7 @@
 {"ident":"BUILDER_SCHEDULING_POLICY","file":"tests/hooks/test-set-down-hooks.sh","unstated":46}
 {"ident":"BUILDER_TREES_FROM_POOL","file":"tests/hooks/test-builder-pool-hooks.sh","unstated":28}
 {"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-escalation-hooks.sh","unstated":122}
-{"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-pool-idle-hooks.sh","unstated":63}
+{"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-pool-idle-hooks.sh","unstated":56}
 {"ident":"GUARD_MESSAGE_TERSE","file":"tests/hooks/test-blocked-fetch-hooks.sh","unstated":22}
 {"ident":"GUARD_MESSAGE_TERSE","file":"tests/hooks/test-discard-hooks.sh","unstated":33}
 {"ident":"GUARD_MESSAGE_TERSE","file":"tests/hooks/test-ledger-hooks.sh","unstated":25}

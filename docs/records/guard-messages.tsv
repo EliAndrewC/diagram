@@ -434,6 +434,7 @@ d0486dc272b7a053	PASS	200	set-down-hooks	refuse	message-check a4812b3d0863881b3	
 d0f6f9979004531a	PASS	210	pool-idle-hooks	refuse	a591b1cae83e0af88		pool-idle: a make lane-wait of this clone already runs (pid N) and
 d14ca21e57c4b0fe	PASS	351	check-bundle-hooks	refuse	message-check a967a58e2393fca2d		BLOCKED: record-format on <path>: decide first - N-x TN: its plan section
 d1965a96f118a2a2	PASS	831	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
+d1be7765a75d3c61	PASS	140	pool-idle-hooks	refuse	ab7604cc7b20d1a14		pool-idle: the watchdog of this clone already runs (its lock held), and
 d1f1e3138cdcf91c	PASS	419	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): the marker's tree <path> is not held by N TN,TN
 d1fce3660c63cdba	PASS	581	discard-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED (discard): this worktree removal would delete UNCOMMITTED work (unrecoverable) - modified
 d2570cdce5662fbe	PASS	509	readme-hooks	refuse	a85d9d798fafb5dbf		BLOCKED: writing a README (> <path>). A README is not loaded into

@@ -1,5 +1,5 @@
 // 468 T216: a second `make lane-wait` of the clone is refused at `PreToolUse` while one runs, its pid or background task named;
-// 477 T548: and while the clone's watchdog runs.
+// 477 T548: and while the clone's watchdog runs; 494 T44: a second `make watchdog` of the clone while its lock is held.
 
 use std::path::Path;
 
@@ -106,4 +106,61 @@ fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
     );
     assert!(l7r_base::tool::flock(&watch, "-u"));
     l7r_base::env::unset("POOL_IDLE_ROOT");
+}
+
+// 494 T44: a hand start of the clone's `make watchdog` while its lock is held is refused before it launches, saying one runs and
+// that the turn's end starts it again; its stop and report, a watchdog of another tree and a start with the lock free pass.
+// Asserts COORDINATOR_KEPT_AWAKE.one_wake_up.
+#[test]
+fn a_second_watchdog_of_the_clone_is_refused_while_one_runs() {
+    l7r_base::log::quiet();
+    let dir = TempDir::new("guard-pool-idle-watchdog-again");
+    let clone = dir.join("c");
+    std::fs::create_dir_all(clone.join(".git")).unwrap();
+    let proc = dir.join("proc");
+    std::fs::create_dir_all(proc.join("self")).unwrap();
+    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_base::env::set("POOL_IDLE_PROC", &proc);
+    let t = dir.join("t.jsonl");
+    let start = format!("make -C {} watchdog", clone.display());
+    let free = ask("Bash", &start, &t);
+    assert_eq!((free.code, free.stderr.as_str()), (0, ""));
+    let lock =
+        l7r_base::names::lane_dir(&clone.join(".git")).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    let watch = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let second = ask("Bash", &start, &t);
+    assert!(
+        second.code == 2
+            && second
+                .stderr
+                .contains("the watchdog of this clone already runs"),
+        "{}",
+        second.stderr
+    );
+    assert!(
+        second.stderr.contains("the turn's end starts it again"),
+        "{}",
+        second.stderr
+    );
+    let cd = ask(
+        "Bash",
+        &format!("cd {} && make watchdog 2>&1", clone.display()),
+        &t,
+    );
+    assert_eq!(cd.code, 2);
+    for passes in [
+        format!(
+            "make -C {} watchdog-stop REASON=\"rightly idle now\"",
+            clone.display()
+        ),
+        format!("make -C {} watchdog-report", clone.display()),
+        "make -C /other watchdog".to_owned(),
+    ] {
+        assert_eq!(ask("Bash", &passes, &t).code, 0, "{passes}");
+    }
+    assert_eq!(ask("Read", &start, &t).code, 0);
+    assert!(l7r_base::tool::flock(&watch, "-u"));
+    l7r_base::env::unset("POOL_IDLE_ROOT");
+    l7r_base::env::unset("POOL_IDLE_PROC");
 }

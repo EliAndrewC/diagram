@@ -24,13 +24,18 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_lane::lane_wake;
 
-// The verdict on one `PreToolUse` call of the session whose clone is `clone`: a refusal where it starts a second lane-wait.
+// The verdict on one `PreToolUse` call of the session whose clone is `clone`: a refusal where it starts a second lane-wait, or a
+// second watchdog ([`watchdog_again`], 494 T44; GUARD_EDIT_OK: 494 T44 the doc names it).
 pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
     let command = event
         .input
         .get("tool_input")
         .map_or("", |t| field(t, "command"));
     let cwd = Path::new(field(&event.input, "cwd"));
+    // GUARD_EDIT_OK: feature 494 T44 - adding an operation: a hand start of make watchdog beside a running one refused
+    if let Some(refused) = clone.and_then(|c| watchdog_again(event, session, command, cwd, c)) {
+        return vec![refused];
+    }
     let Some(clone) =
         clone.filter(|c| event.tool() == "Bash" && launched::runs_wait(command, cwd, c))
     else {
@@ -69,6 +74,30 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
             vec![Answer::Refuse(refusal(&which))]
         }
     }
+}
+
+// ONE WATCHDOG BY HAND (494 T44): a Bash call starting the clone's `make watchdog` (never `watchdog-stop` or `watchdog-report`)
+// while its lock is held is refused here, before it launches. WHY: the watchdog's own lock refused such a start only once it ran
+// (`lane_watch`'s `watchdog.rs`, exit 2), each returning as a failed background task and costing the session a turn, several times
+// 2026-12-18 23:20Z to 12-19 00:25Z. No escape: the lock refuses a second start all the same.
+fn watchdog_again(
+    event: &Event,
+    session: &Session,
+    command: &str,
+    cwd: &Path,
+    clone: &Path,
+) -> Option<Answer> {
+    let held = event.tool() == "Bash"
+        && launched::runs_watchdog(command, cwd, clone)
+        && lane_wake::lock_held(&super::common_of(clone), lane_wake::WATCHDOG_LOCK);
+    held.then(|| {
+        fire("pool-idle", "blocked", WATCHDOG, "watchdog-again", &event.input, session);
+        // GUARD_EDIT_OK: feature 494 T44 - adding an operation: the refusal of a second make watchdog
+        Answer::Refuse(
+            "pool-idle: the watchdog of this clone already runs (its lock held), and the turn's end starts it again by itself once it wakes. Start none.\n"
+                .to_owned(),
+        )
+    })
 }
 
 // What `which` reads where the clone's watchdog runs, no lane-wait (477 T548).

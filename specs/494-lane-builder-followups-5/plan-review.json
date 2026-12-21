@@ -2490,6 +2490,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T44 (a hand start of make watchdog beside a running one came back as a failed background task, several times 2026-12-18 23:20Z to 12-19 00:25Z)": {
+   "sha256": "8b76261fe76ee444101148104e970f3bba5ff037f355ddc7ad44d8b4a2c1523f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "9f7d4b072fa5abc165bb77135287a0e3c9fe64622e7c72f2253aa1b14ac4cca3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7391,6 +7403,58 @@
      "summary": "Done is measured as the format file holding the field between BUILT and MEASURED with make builder-checks green; the recount of silent parts is the task line's later step, not this landing.",
      "class": "within",
      "why": "The task line asks for the line in the format and puts the recount after the line has run, which cannot happen within this landing; the done measure matches what the line asks of this task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T44 (a hand start of make watchdog beside a running one came back as a failed background task, several times 2026-12-18 23:20Z to 12-19 00:25Z)",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T44-refuse",
+     "summary": "again.rs gains watchdog_again: a Bash call starting the clone's make watchdog while WATCHDOG_LOCK is held is refused at PreToolUse, logged watchdog-again, its message saying one runs and the turn's end restarts it (autostart.rs)",
+     "class": "within",
+     "why": "Exactly the task line's case and message; it removes a failed background task (a wrong outcome) and changes nothing the GM asked to keep."
+    },
+    {
+     "id": "T44-matcher",
+     "summary": "runs_watchdog uses the shared runs_make matcher with pass::watchdog_make, target watchdog only, so watchdog-stop and watchdog-report never match",
+     "class": "within",
+     "why": "The task line names this exclusion; the matcher is the mechanism carrying it."
+    },
+    {
+     "id": "T44-clone-only",
+     "summary": "Only a start of the clone's own watchdog is refused; a make watchdog in another tree passes",
+     "class": "within",
+     "why": "The refusal keys on the lock the start would hit (the task line: refused while WATCHDOG_LOCK is held); a start that would not meet that lock is not the start 'beside a running one' the fault was, so nothing the task covers is left unrefused."
+    },
+    {
+     "id": "T44-no-escape",
+     "summary": "No escape token for the refusal",
+     "class": "within",
+     "why": "The task line asks for a refusal and names no escape; the lock refuses the second start anyway, so an escape would only restore the failing behavior."
+    },
+    {
+     "id": "T44-order",
+     "summary": "The watchdog rule runs before the lane-wait rule in again::decide; 468 T216 and 477 T548 keep their behavior",
+     "class": "within",
+     "why": "Ordering of disjoint targets; existing refusals unchanged."
+    },
+    {
+     "id": "T44-red-first",
+     "summary": "The task line's Red-first is read by 494 T94: the test ran with the code, not red before it",
+     "class": "within",
+     "why": "The task line's Red-first tag is the session's build, not the GM's words; the GM's 2026-12-19 words ('whether running the failing tests before the code earns its compile', and 494 T93/T94's section) themselves open writing the tests but running them only with the code, keeping full coverage. The test is still written and run; nothing the GM asked for is dropped."
+    },
+    {
+     "id": "T44-tests-exits",
+     "summary": "Unit test again::tests::a_second_watchdog_of_the_clone_is_refused_while_one_runs plus a suite case rendering the wording; exits make builder-checks and make guard-messages",
+     "class": "within",
+     "why": "Enforcement of the requested refusal (GM 2026-09-20), not unrequested scope."
     }
    ]
   }

@@ -292,6 +292,12 @@ pub(crate) fn runs_wait(command: &str, cwd: &Path, clone: &Path) -> bool {
     runs_make(command, cwd, clone, pass::lane_wait_make)
 }
 
+// GUARD_EDIT_OK: feature 494 T44 - adding an operation: a hand start of make watchdog beside a running one refused
+// [`runs_wait`] for a `make watchdog` (`pass::watchdog_make`: its one target `watchdog`, never `watchdog-stop` or `watchdog-report`).
+pub(crate) fn runs_watchdog(command: &str, cwd: &Path, clone: &Path) -> bool {
+    runs_make(command, cwd, clone, pass::watchdog_make)
+}
+
 // GUARD_EDIT_OK: feature 477 T253 - the matcher's make asked of `is`: a lane-wait's, or a brief's
 // GUARD_EDIT_OK: 477 T346 - fixing a guard that misses correct work: a `;` against a word ends its command, as bash reads it
 // `command` with each unquoted run of `;`, `|` and `&` set apart by spaces, so [`shlex`] gives it as a word of its own (477 T346):

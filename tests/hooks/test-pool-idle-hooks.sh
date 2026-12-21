@@ -108,6 +108,12 @@ pre "make -C $C -s lane-wait"
 exec 9>"$CM/l7r-lane/watchdog.lock"; flock -n 9
 pre "make -C $C -s lane-wait"
 [ "$RC" -eq 2 ] && grep -qF 'the watchdog of this clone runs and steps the lane' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a lane-wait beside a running watchdog is not refused, got rc=$RC: $OUT"; }
+# 494 T44: a hand start of the clone's make watchdog while its lock is held is refused before it launches; its stop passes
+# Asserts COORDINATOR_KEPT_AWAKE.one_wake_up.
+pre "make -C $C watchdog"
+[ "$RC" -eq 2 ] && grep -qF 'the watchdog of this clone already runs' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a second make watchdog is not refused, got rc=$RC: $OUT"; }
+pre "make -C $C watchdog-stop REASON=\"rightly idle now\""
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: make watchdog-stop is refused beside a running watchdog, got rc=$RC: $OUT"; }
 flock -u 9; exec 9>&-
 # --- 477 T216: a session's tier-cycle for a batch whose runner-started tier-cycle runs, or whose reply is recorded, is refused
 agent() {  # agent <prompt> -> sets RC and OUT
