@@ -45,6 +45,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T60 [kind: local/tooling] the backup push's failures found and mended from their cause (after 497 T27): since 497 T27 the backup-push line's last keeps git's cause line (! [rejected], ! [remote rejected], fatal:, remote:) in place of 'error: failed to push some refs'; failures went on 2026-12-20 (07:50, 10:39, 10:56, 11:56 staging, 14:33Z develop; 0.84-7.46 s), and the clone's origin/staging and origin/develop are not ancestors of the tips pushed (fc05d29fa0, 64363f8888), so a non-fast-forward of a rebuilt branch is a lead beside two pushes at once; read the next failing lines of .git/l7r-lane/lane.jsonl and mend the cause in rust/gate/crates/land_base/src/backup.rs
       research: rendering
+- [ ] T64 [kind: local/tooling] finished-run Stop guard: a make run descended from one of the session's own harness-tracked background tasks, whose end already wakes the session, passes as a tracked run and not an unwatched one - the stand-in dispatcher's builder-briefs fired the block at every turn's end, 2026-12-20 (the GM: 'Why do I keep seeing' it)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
