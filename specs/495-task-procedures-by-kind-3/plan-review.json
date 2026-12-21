@@ -866,6 +866,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T51 (trial 7, 495 T46: the close-out wrote 0 ledger rows, observed 2026-12-19, method: its ledger step's own line - every pass logged under the workflow harness's frame line)": {
+   "sha256": "05213ac1afc7acd51af41d7655def8363b892811ea7a3a30694851b6825a902d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Approach (checklist part A)": {
+   "sha256": "f2f13cbddf3851ba9344944ae1e51f48551b3885be7b134c69b2c354d4f96f12",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3005,6 +3017,107 @@
      "summary": "Red exit: failure recorded and the task set down, a cannot-be-done claim ruled through make arbiter-ask; budget one landing; nothing found and left.",
      "class": "within",
      "why": "Procedure items the kind's checklist asks for; they narrow nothing the request or spec asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T51 (trial 7, 495 T46: the close-out wrote 0 ledger rows, observed 2026-12-19, method: its ledger step's own line - every pass logged under the workflow harness's frame line)",
+    "### T51 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T51-D1 shared harness module",
+     "summary": "One shared reading of the frame, l7r_base::harness (framed, relayed, task_text, first_task): a column-zero [Workflow harness line gives its task as the lines after it, indent removed.",
+     "class": "within",
+     "why": "The task line asks for every reader to skip a leading harness line or block 'through one shared function'; this is that function."
+    },
+    {
+     "id": "T51-D2 relay passed over",
+     "summary": "A [Workflow harness - user request] relay message is passed over for the next message, which holds the computed task.",
+     "class": "within",
+     "why": "The task line says 'a leading line or block of the harness'; the relay is the harness's block, measured as opening 40 of 415 workflow transcripts (2026-12-20, grep)."
+    },
+    {
+     "id": "T51-D3 pass-log writer fixed",
+     "summary": "l7r_records::checks::passes logs a pass under its task head past the frame (stand-in under the line after its opening, 485 T147); first_prompt, logged_as and subject made pub.",
+     "class": "within",
+     "why": "It is the root of the fault the task line names (the pass's subject read as the frame line); making the helpers pub serves the one-shared-reading requirement for ledger-owed's SUBJECT= cut."
+    },
+    {
+     "id": "T51-D4 ledger-owed reads past the frame",
+     "summary": "trace::prompt_in reads past the frame and a relay; trace::told re-reads an owed pass already logged under the frame line from its unit's transcript by the log's own logged_as so SUBJECT= takes it; pick.rs's SUBJECT= cut is the log's own subject.",
+     "class": "within",
+     "why": "ledger-owed is named first in the task line; re-reading the already-logged passes is how 'write the rows owed under that line with their true subjects' is done."
+    },
+    {
+     "id": "T51-D5 a pass whose transcript is gone stays owed under the frame",
+     "summary": "Stated in the tests paragraph: a frame-logged pass whose transcript no longer exists cannot be given its true subject and stays owed under the frame line.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible case: the true subject lives only in the transcript. The pass is not hidden or answered, it stays listed as owed, so CHECK_PASS_OWES_LEDGER_ROW is not gutted; and the Done measure (0 frame-line subjects listed after the fix, 2026-12-20) shows no such pass exists in practice."
+    },
+    {
+     "id": "T51-D6 wave pairing and builder measures through the shared reading",
+     "summary": "checks/rounds.rs task_texts (a hand split at the frame's last words) and the ^BUILDER-BRIEF-anchored measures (measure reads, measure pre-review) read through l7r_base::harness.",
+     "class": "within",
+     "why": "Each is a reader of an agent's first prompt line the frame broke (the anchored measures never matched an indented workflow builder); the task line says every such reader goes through the one shared function."
+    },
+    {
+     "id": "T51-D7 make prompt-head and close-out.js 'task head'",
+     "summary": "The close-out's figures step gets a new make prompt-head TRANSCRIPT= target (measure_time prompt_head.rs) printing each transcript's path and its task's first two lines through the shared reading; close-out.js asks for 'task head' in place of 'first prompt line'.",
+     "class": "within",
+     "why": "The task line names 'the figures step of the close-out' as a reader to fix through the shared function; a target that the agent-run step calls is how that step reaches a Rust function. Two lines rather than one is a presentation detail of the same reading, not new scope."
+    },
+    {
+     "id": "T51-D8 back-fill of the close-outs' owed rows",
+     "summary": "make ledger-owed WRITE= SUBJECT=\"CLOSE-OUT <F> <T> <IDENT>\" from this tree's build, no session filter, for the 11 close-outs owed (490 T01, T02, T03, T81, T92; 495 T23, T46, T52, T62, T68, T77): 50 rows (4+4+4+5+4+4+6+6+3+4+6, sum checked), into review-ledger parts 45 and 46.",
+     "class": "within",
+     "why": "The task line: 'then write the rows owed under that line with their true subjects', the line's subject being the close-out's own passes. Gap noted, not blocking: the block says 438 passes sat under the frame line, 50 of them close-out passes owed, and does not say what the other frame-line passes are; on the fix, ledger-owed lists them by their true subject (0 frame-line subjects listed), so nothing in the text shows a frame-line pass left that no one can write. No session filter is required because the passes belong to the close-outs' sessions, not this one."
+    },
+    {
+     "id": "T51-D9a arbiter bundle/reviews.rs first_prompt left",
+     "summary": "Left as it is: reads its whole prompt by regex, so an indented line still matches.",
+     "class": "within",
+     "why": "The task line names 'any guard that reads a bundle or subject line'; this one is unbroken by the indent by mechanism (regex over the whole prompt), and the GM's defect rule (2026-11-19) keeps a reader that gives the right outcome out of 'fix', so leaving it is within. The relay case is answered only by 'none started by a workflow with a relay in practice', which carries no date or method - unmeasured, recorded here, not blocking: the text shows no wrong answer from this reader."
+    },
+    {
+     "id": "T51-D9b pool_idle_hooks/amending.rs prompt_of left",
+     "summary": "Left as it is: reads its whole prompt by regex or contains.",
+     "class": "within",
+     "why": "Same as D9a: a guard the task line's class names, unbroken by the indent by mechanism; the relay case rests on the unmeasured 'in practice' claim, recorded, not blocking, since no wrong outcome is shown."
+    },
+    {
+     "id": "T51-D9c l7r_lane::builder_brief::{parse, live::prompt} left",
+     "summary": "Left as it is: tokenises by split_whitespace, so indentation does not matter.",
+     "class": "within",
+     "why": "Unbroken by the indent by mechanism; the measured BUILDER-BRIEF readers the frame did break (measure reads, pre-review) are fixed in D6. Relay premise unmeasured, as in D9a."
+    },
+    {
+     "id": "T51-D9d reads/rank.rs left",
+     "summary": "Left as it is: matches by contains.",
+     "class": "within",
+     "why": "A contains match is unaffected by a leading frame line or indent; no wrong outcome shown. Relay premise unmeasured, as in D9a."
+    },
+    {
+     "id": "T51-D9e task_time/headless.rs left",
+     "summary": "Left as it is: reads a claude -p session, never a workflow agent.",
+     "class": "within",
+     "why": "Its sessions carry no harness frame at all, so there is nothing to skip; outside the task line's class."
+    },
+    {
+     "id": "T51-D10 pick.rs LOGGED 100 dropped",
+     "summary": "pick.rs's LOGGED constant (100) is dropped for the log's own subject cut and its baseline line pruned (stated under item 10 as n/a).",
+     "class": "within",
+     "why": "Serves 'through one shared function': the SUBJECT= cut is the log's own rather than a second hand-kept cut; it changes no requested behavior."
+    },
+    {
+     "id": "T51-D11 tests written with the code, not red-first",
+     "summary": "Tests (harness, passes, ledger_passes, trace, rounds, pre_review, reads, prompt_head) are written with the code, the fault having been seen in trial 7's run.",
+     "class": "within",
+     "why": "The task line asks for tests of a transcript opening with the harness line and one without; harness::tests and the passes/pre_review/reads tests carry both. Red-first ordering is process, not a narrowing of what was asked."
     }
    ]
   }

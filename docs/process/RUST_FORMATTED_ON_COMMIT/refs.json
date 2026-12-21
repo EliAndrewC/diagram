@@ -59,6 +59,7 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
+    "docs/records/review-ledger/2026-12-45.md",
     "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs",
     "scripts/CLAUDE.md",

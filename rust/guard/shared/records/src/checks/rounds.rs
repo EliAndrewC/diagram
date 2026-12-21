@@ -232,7 +232,8 @@ pub fn wave_key(t: &str) -> String {
         .collect()
 }
 
-// A workflow agent's task text, whitespace collapsed: its first user messages, each after the harness's frame line.
+// A workflow agent's task text, whitespace collapsed: its first user messages, each after the harness's frame line (`l7r_base::harness`,
+// 495 T51).
 fn task_texts(transcript: &str) -> Vec<String> {
     let mut out = Vec::new();
     let Some(lines) = reply::read_lossy(Path::new(transcript)) else {
@@ -246,11 +247,9 @@ fn task_texts(transcript: &str) -> Vec<String> {
         if text(msg, "role") != "user" {
             continue;
         }
-        let content = message_text(msg.get("content"));
-        let tail = content
-            .rsplit_once("The computed task text follows:")
-            .map_or(content.as_str(), |(_, t)| t);
-        out.push(collapsed(tail));
+        out.push(collapsed(&l7r_base::harness::task_text(&message_text(
+            msg.get("content"),
+        ))));
         if out.len() >= 3 {
             break;
         }

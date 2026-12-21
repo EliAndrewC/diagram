@@ -15,6 +15,8 @@ pub mod escape;
 pub mod guard_files;
 // GUARD_EDIT_OK: feature 462 T564 - adding an operation, one file reader held across the gate's crates in one call
 pub mod held;
+// GUARD_EDIT_OK: feature 495 T51 - adding an operation, the one reading of the workflow harness's frame on an agent's prompt
+pub mod harness;
 pub mod html_text;
 pub mod iso;
 // GUARD_EDIT_OK: feature 494 T39 - items of the queue, the lane and the checks moved to lower modules, no behavior changed

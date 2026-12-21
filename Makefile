@@ -668,6 +668,11 @@ spent:          ## [project] a pass's spent tokens: its transcripts' assistant r
 	@if [ -z "$(TRANSCRIPT)" ]; then printf 'make spent: TRANSCRIPT="<transcript.jsonl> ..." is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure spent $(TRANSCRIPT)
 
+.PHONY: prompt-head
+prompt-head:    ## [project] each transcript's task head, one line a transcript: its path and the first two non-empty lines of its task, tab-separated, read past the workflow harness's frame and a relay of the user's request - the close-out's figures step finds its dispatches by it (495 T51)   TRANSCRIPT="<transcript.jsonl> ..."
+	@if [ -z "$(TRANSCRIPT)" ]; then printf 'make prompt-head: TRANSCRIPT="<transcript.jsonl> ..." is required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure prompt-head $(TRANSCRIPT)
+
 .PHONY: usage-fill
 usage-fill:     ## [project] the usage log's lines for the tasks that have none, or none of what their work went on, and for the finished hours that have none: written from the transcripts that still stand (kept 10 days), each marked filled; it names the tasks briefed with no finished hand-in, and a second run adds nothing (494 T87)
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/gates/l7r-gate.sh" measure usage-fill --root "$$root"

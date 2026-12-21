@@ -326,6 +326,38 @@ fn a_builder_s_reading_passes_by_what_is_no_record_of_its_times() {
     );
 }
 
+// 495 T51: a builder a workflow started (a close-out's fix round) has its brief behind the harness's frame, each line indented, a
+// relay of the user's request before it; it is read as the builder its brief names.
+#[test]
+fn a_workflow_builder_is_read_past_the_harness_frame() {
+    let dir = scratch("pre-review-framed");
+    let projects = dir.path();
+    let user = |s: f64, text: &str| {
+        json!({"type": "user", "timestamp": iso_of(s), "message": {"content": text}}).to_string()
+    };
+    let lines = [
+        user(1_000.0, "[Workflow harness \u{2014} user request] relayed:\n  go"),
+        user(1_001.0, "[Workflow harness \u{2014} computed task] follows:\n  BUILDER-BRIEF 495 T77 KIND=fix JOBS=1\n  more"),
+        json!({"type": "assistant", "timestamp": iso_of(1_600.0), "message": {"id": "a", "usage": {"input_tokens": 1, "output_tokens": 2}}}).to_string(),
+    ];
+    put(
+        projects,
+        "-diagram-b1/s/subagents/workflows/wf_r/agent-w.jsonl",
+        &(lines.join("\n") + "\n"),
+    );
+    let read = super::builders::read(projects, 0.0, f64::MAX);
+    let got: Vec<_> = read
+        .iter()
+        .map(|b| (b.feature.as_str(), b.tasks.as_str(), b.kind.as_str()))
+        .collect();
+    assert_eq!(got, [("495", "T77", "fix")]);
+    let first = super::builders::first_briefs(projects);
+    assert_eq!(
+        first.into_iter().collect::<Vec<_>>(),
+        [("495 T77".to_owned(), 1_000.0)]
+    );
+}
+
 // 477 T343: figure (1) by the kind of change each landed change's tasks carry (`[kind: <kind>/<domain>]`, read from the tree's
 // tasks.md and its archive), its follow-ups counted under it, beside each kind's expected rate; a change whose tasks carry no tag
 // counted as untagged.

@@ -217,7 +217,8 @@ fn a_write_traces_its_passes_to_the_feature_and_records_the_step() {
         &env,
     );
     assert_eq!(got.stdout, "ledger-owed: 2 row(s) written for feature 449; 2 pass(es) not traced to it stay owed for the feature that ran them\n");
-    assert!(ledger(&env).contains("| 2026-11-01 | quote-check | [Workflow harness - computed task] x | see reply | - | judgment | - | applied or filed as specs/449-x/checks.md records | 5 s |"));
+    // a pass logged under the harness's frame line is written under its unit's own task (495 T51)
+    assert!(ledger(&env).contains("| 2026-11-01 | quote-check | bundle specs/449-x/b | see reply | - | judgment | - | applied or filed as specs/449-x/checks.md records | 5 s |"));
     assert!(usage_lines(&env)
         .contains("\"tool\": \"ledger-owed-write\", \"kind\": \"step\", \"outcome\": \"changed\""));
     let all = cli(&args(&[&L[..], &["--write", "the brief"]].concat()), &env);
@@ -598,6 +599,46 @@ fn a_filter_is_refused_without_a_write() {
         "{}",
         got.stderr
     );
+}
+
+// 495 T51: trial 7's close-out (495 T46, 2026-12-19) logged its passes under the harness's frame line, so SUBJECT="CLOSE-OUT ..." took
+// none and wrote 0 rows. An owed pass so logged is read again from its unit's transcript: the write by its close-out's head takes it,
+// its row under the task's own line; one whose transcript is gone keeps the frame and stays owed.
+#[test]
+fn a_pass_logged_under_the_harness_frame_is_taken_by_its_task_head() {
+    let framing = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script.";
+    let log = [
+        pass("process-format", "f1", framing, &json!({})),
+        pass("process-format", "gone", framing, &json!({"wall": "6 s"})),
+    ];
+    let (d, env) = world("framed", &log);
+    let prompt = format!("{framing} The computed task text follows:\n  CLOSE-OUT 495 T46 X format1\n  Read the bundle.");
+    put(
+        &d.join("home/.claude/projects/p"),
+        "s/subagents/workflows/wf_r/agent-f1.jsonl",
+        &transcript(&json!(prompt), "PASS"),
+    );
+    let got = cli(
+        &args(
+            &[
+                &L[..],
+                &[
+                    "--write",
+                    "the close-out of 495 T46",
+                    "--by-hand",
+                    "--subject",
+                    "CLOSE-OUT 495 T46 X",
+                ],
+            ]
+            .concat(),
+        ),
+        &env,
+    );
+    assert_eq!(got.stdout, "ledger-owed: 1 row(s) written for every session; 1 pass(es) outside --subject/--agent stay owed for their own writes (464 T87)\n");
+    let text = ledger(&env);
+    let row = text.contains("| process-format | CLOSE-OUT 495 T46 X format1 |");
+    assert!(row, "{text}");
+    assert!(cli(&args(&L), &env).stdout.contains(framing));
 }
 
 // `git <args>` in `root`, its stdout.

@@ -132,6 +132,7 @@ are given whole; the reference table gives their tests.
 | `make wave-report` | a workflow wave's cost (each agent's first-request cache read and write, the main session's wakes) against the last hand-launched wave | `rust/gate/crates/measure_session/src/measure/wave_report.rs` |
 | `make hook-output` | a session's hook-output firings and bytes per window: the notes added to prompts and the Stop holds (each an extra turn) | `rust/gate/crates/measure_session/src/measure/hook_output.rs` |
 | `make spent` | a pass's spent tokens, checked against its token budget: its transcripts' assistant records folded by message id, input, cache creation, cache read and output summed, one JSON line | `rust/gate/crates/measure_time/src/measure/spent.rs` |
+| `make prompt-head` | a transcript's path and its task's first two lines, past the workflow harness's frame (495 T51) | `rust/gate/crates/measure_time/src/measure/prompt_head.rs` |
 | `make reads` | the bytes builders' tool calls return from named files, by day; with `RANK=1`, every transcript's reads of every `.md` file ranked by token cost | `rust/gate/crates/measure_session/src/measure/reads.rs` |
 | `make tool-yield` | every tool of the project (guard, check, target, review, step): how often it runs, how often it changed something, its likely misfires | `rust/gate/crates/measure_session/src/measure/tool_yield.rs` |
 | `make guard-log` | the guard firings, listed and filtered | `rust/gate/crates/measure_session/src/measure/guard_log.rs` |

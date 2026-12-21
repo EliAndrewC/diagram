@@ -170,6 +170,21 @@ fn a_units_prompt_is_its_first_user_message() {
         user(json!("found")),
     ];
     assert_eq!(ask(&skipped.join("\n")).unwrap(), "found");
+    // 495 T51: a workflow agent's task past the harness's frame, a relay of the user's request before it passed over; a malformed
+    // record after the task is never read, as before
+    let framed = [
+        user(json!(
+            "[Workflow harness \u{2014} user request] relayed:\n  go"
+        )),
+        user(json!(
+            "[Workflow harness \u{2014} computed task] follows:\n  CLOSE-OUT 495 T46 X f1\n  more"
+        )),
+        "[1]".to_owned(),
+    ];
+    assert_eq!(
+        ask(&framed.join("\n")).unwrap(),
+        "CLOSE-OUT 495 T46 X f1\nmore"
+    );
     std::fs::write(
         root.join("p/s/subagents/workflows/run/agent-u.jsonl"),
         [0xff_u8],

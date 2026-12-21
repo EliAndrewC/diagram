@@ -99,6 +99,7 @@
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
     "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
     "docs/records/review-ledger/2026-12-41.md",
+    "docs/records/review-ledger/2026-12-45.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/land_run/src/parity.rs",

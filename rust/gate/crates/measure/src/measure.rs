@@ -26,8 +26,8 @@ pub use l7r_gate_measure_session::measure::{
 // The time half (477 T703): task and gate time, its events and reports, and the sampler, a crate of their own (`l7r_gate_measure_time`)
 // so neither half's test build passes 1 GB of rustc memory; named here so `measure::task_time` and its kin read as before.
 pub use l7r_gate_measure_time::measure::{
-    events, feature_report, figures, lean, regressions, sampler, spent, task_phases, task_time,
-    usage_log, where_time,
+    events, feature_report, figures, lean, prompt_head, regressions, sampler, spent, task_phases,
+    task_time, usage_log, where_time,
 };
 pub use l7r_gate_tree::measure::*;
 pub use l7r_gate_trials::measure::popup_rounds;
@@ -90,6 +90,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("turn-time") => turn_time::cli(rest),
         // a pass's spent tokens, its transcripts folded by message id (477 T165, first built as 484 T09; 484 T01's spent.sh)
         Some("spent") => spent::cli(rest),
+        // a transcript's task head past the workflow harness's frame, the close-out's figures step's (495 T51)
+        Some("prompt-head") => prompt_head::cli(rest),
         // the usage log's lines for the tasks that have none, from the transcripts that still stand (494 T87)
         Some("usage-fill") => usage_log::after::cli(rest, &l7r_base::env::var, now_secs()),
         // what the tasks done on develop took and what used the week, from that log (494 T84)
@@ -129,7 +131,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -247,6 +249,15 @@ mod tests {
         let got = cli(&["spent".to_owned(), path.display().to_string()], &dir);
         let (code, total) = (got.code, got.stdout.contains("\"total\":5"));
         assert_eq!((code, total), (0, true), "{got:?}");
+    }
+
+    #[test]
+    fn prompt_head_is_a_door_of_its_own() {
+        let got = cli(
+            &["prompt-head".to_owned()],
+            std::path::Path::new("/nonexistent"),
+        );
+        assert_eq!(got.code, 2);
     }
 
     #[test]

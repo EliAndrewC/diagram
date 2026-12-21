@@ -170,8 +170,17 @@ fn unit_prompt(p: &Pass, transcripts: &Path) -> Result<String, String> {
     prompt_in(hits.last().map(PathBuf::as_path))
 }
 
-// The prompt a transcript opens with, its first user message whole; "" where there is none.
+// The prompt a transcript opens with, its first user message whole; a workflow agent's its task, the harness's frame taken off and a
+// relay of the user's request passed over (`l7r_base::harness`, 495 T51); "" where there is none.
 pub(super) fn prompt_in(transcript: Option<&Path>) -> Result<String, String> {
+    let said = said_in(transcript)?;
+    Ok(l7r_base::harness::first_task(said))
+}
+
+// The texts of a transcript's user messages among its first lines, in order, to the first that is no relay (`prompt_in`'s reading
+// before 495 T51, which stopped at the first).
+fn said_in(transcript: Option<&Path>) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
     let no_get = |v: &Value| format!("AttributeError: {v} has no attribute 'get'");
     for d in lines_of(transcript)? {
         let rec = d.as_object().ok_or_else(|| no_get(&d))?;
@@ -187,7 +196,7 @@ pub(super) fn prompt_in(transcript: Option<&Path>) -> Result<String, String> {
         match content {
             None => {}
             c if l7r_base::pyjson::falsy(c) => {}
-            Some(Value::String(s)) => return Ok(s.clone()),
+            Some(Value::String(s)) => out.push(s.clone()),
             Some(Value::Array(items)) => {
                 let mut said = Vec::new();
                 for c in items.iter().filter_map(Value::as_object) {
@@ -197,13 +206,16 @@ pub(super) fn prompt_in(transcript: Option<&Path>) -> Result<String, String> {
                         Some(other) => return Err(format!("TypeError: a text part is {other}")),
                     }
                 }
-                return Ok(said.join(" "));
+                out.push(said.join(" "));
             }
-            Some(Value::Object(_)) => return Ok(String::new()),
+            Some(Value::Object(_)) => out.push(String::new()),
             Some(other) => return Err(format!("TypeError: {other} is not iterable")),
         }
+        if out.last().is_some_and(|m| !l7r_base::harness::relayed(m)) {
+            break;
+        }
     }
-    Ok(String::new())
+    Ok(out)
 }
 
 // The number of the feature `.tooling/feature.json` names (this tree's active feature), or "" (`_active_feature`).
@@ -240,7 +252,7 @@ pub fn belongs(
     transcripts: &Path,
 ) -> Result<bool, String> {
     let mut subject = text(p, "subject").to_owned();
-    if subject.starts_with("[Workflow harness") {
+    if l7r_base::harness::framed(&subject) {
         let prompt = unit_prompt(p, transcripts)?;
         if !prompt.is_empty() {
             subject = prompt;
@@ -276,6 +288,30 @@ pub fn belongs(
         }
     }
     Ok(false)
+}
+
+// A PASS LOGGED UNDER THE HARNESS'S FRAME LINE (495 T51): before the pass log read past the frame (`l7r_base::harness`), a workflow
+// agent's pass was logged with the frame as its subject - trial 7's close-out (495 T46, 2026-12-19) every one, so `SUBJECT="CLOSE-OUT
+// ..."` took none and wrote 0 rows. Each such owed pass has its subject read again from its unit's transcript by the pass log's own
+// reading (`l7r_records::checks::passes::logged_as`), so a write's `SUBJECT=` takes it and its row names its task; one whose transcript
+// is gone keeps the frame. A pass is answered by its check and cost cells, never its subject, so no answered pass is owed again.
+//
+// # Errors
+//
+// Where a transcript's first lines made the Python raise (`prompt_in`).
+pub(super) fn told(owed: Vec<Pass>, transcripts: &Path) -> Result<Vec<Pass>, String> {
+    owed.into_iter()
+        .map(|mut p| {
+            if l7r_base::harness::framed(text(&p, "subject")) {
+                let prompt = unit_prompt(&p, transcripts)?;
+                let (_, head) = l7r_records::checks::passes::logged_as(text(&p, "check"), &prompt);
+                if !head.is_empty() {
+                    p.insert("subject".to_owned(), Value::String(head));
+                }
+            }
+            Ok(p)
+        })
+        .collect()
 }
 
 #[cfg(test)]

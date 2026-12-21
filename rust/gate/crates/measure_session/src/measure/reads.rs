@@ -284,7 +284,9 @@ pub fn builder<S: BuildHasher>(
             continue;
         };
         if b.is_none() {
-            if d.get("type").and_then(Value::as_str) != Some("user") {
+            if d.get("type").and_then(Value::as_str) != Some("user")
+                || l7r_base::harness::relayed(&text_of(content))
+            {
                 continue;
             }
             b = Some(first_prompt(&text_of(content), ts0.as_deref()?, ask)?);
@@ -333,9 +335,11 @@ pub fn builder<S: BuildHasher>(
     b
 }
 
-// The builder a first prompt opens, where it is a brief's, in the window and not left out.
+// The builder a first prompt opens, where it is a brief's, in the window and not left out; a workflow's builder (a close-out's fix
+// round) read past the harness's frame, its relay of the user's request passed over (`l7r_base::harness`, 495 T51).
 fn first_prompt(prompt: &str, ts: &str, ask: &Ask) -> Option<Builder> {
-    let m = BRIEF.captures(prompt).ok().flatten()?;
+    let task = l7r_base::harness::task_text(prompt);
+    let m = BRIEF.captures(&task).ok().flatten()?;
     let task = format!("{} {}", &m[1], &m[2]);
     let in_day = ask.days.iter().any(|d| ts.starts_with(d.as_str()));
     let early = ask.before.as_deref().is_none_or(|b| ts < b);

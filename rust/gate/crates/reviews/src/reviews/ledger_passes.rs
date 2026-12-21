@@ -364,7 +364,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     } else {
         String::new()
     };
-    let owed = settle::unanswered(&passes, &text)?;
+    let owed = trace::told(settle::unanswered(&passes, &text)?, &transcripts)?;
     // the ledger is `docs/records/review-ledger/` (484 T04; the one file `docs/records/review-ledger.md` from 484 T11,
     // `dev/review-ledger.md` before), so the repository is three up either way
     let repo = resolve(&ledger)

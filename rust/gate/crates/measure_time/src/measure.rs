@@ -5,6 +5,7 @@ pub mod events;
 pub mod feature_report;
 pub mod figures;
 pub mod lean;
+pub mod prompt_head;
 pub mod regressions;
 pub mod sampler;
 pub mod spent;

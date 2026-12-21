@@ -17,21 +17,20 @@ use l7r_base::tool::ask;
 
 const PASS_LOG: &str = "check-passes.jsonl";
 
-// The dispatch's prompt - the transcript's first user message - whole.
+// The dispatch's prompt - the transcript's first user message - whole; a workflow agent's its task, the harness's frame taken off and a
+// relay of the user's request passed over (`l7r_base::harness`, 495 T51).
 fn first_prompt(lines: &[&str]) -> String {
-    for line in lines {
-        let Ok(rec) = serde_json::from_str::<Value>(line) else {
-            continue;
-        };
+    l7r_base::harness::first_task(lines.iter().filter_map(|line| {
+        let rec = serde_json::from_str::<Value>(line).ok()?;
         let msg = rec
             .get("message")
             .filter(|m| m.is_object())
             .cloned()
             .unwrap_or_else(|| json!({}));
         if text(&msg, "role") != "user" {
-            continue;
+            return None;
         }
-        let content = match msg.get("content") {
+        Some(match msg.get("content") {
             Some(Value::String(s)) => s.clone(),
             other => other
                 .and_then(Value::as_array)
@@ -41,14 +40,13 @@ fn first_prompt(lines: &[&str]) -> String {
                 .map(|p| p.get("text").and_then(Value::as_str).unwrap_or(""))
                 .collect::<Vec<_>>()
                 .join(" "),
-        };
-        return content;
-    }
-    String::new()
+        })
+    }))
 }
 
 // A prompt line as a one-line subject a ledger cell can hold: pipes and whitespace as single spaces, cut at 100 characters.
-fn subject(line: &str) -> String {
+#[must_use]
+pub fn subject(line: &str) -> String {
     let flat: String = line
         .chars()
         .map(|c| {
@@ -80,8 +78,11 @@ fn subject(line: &str) -> String {
 const STAND_IN: (&str, &str) = ("Read .claude/agents/", ".md and act as that agent.");
 
 // The check a pass is logged under and its subject: the dispatched type and the prompt's first non-empty line, or a stand-in's
-// type and the line after its opening.
-fn logged_as(check: &str, prompt: &str) -> (String, String) {
+// type and the line after its opening; a framed prompt read past the harness's frame (495 T51), so `make ledger-owed` reads a pass
+// logged under the frame line by this same function.
+#[must_use]
+pub fn logged_as(check: &str, prompt: &str) -> (String, String) {
+    let prompt = l7r_base::harness::task_text(prompt);
     let mut heads = prompt.lines().map(str::trim).filter(|l| !l.is_empty());
     let first = heads.next().unwrap_or("");
     let read = first

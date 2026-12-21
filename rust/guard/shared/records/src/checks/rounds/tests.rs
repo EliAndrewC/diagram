@@ -557,6 +557,9 @@ fn first_looks_and_fresh_readings_are_no_repeat() {
     );
 }
 
+// The harness's frame line a workflow agent's task follows, every line of it indented (495 T51, `l7r_base::harness`).
+const FRAME: &str = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script. The computed task text follows:";
+
 #[test]
 fn a_wave_agent_is_paired_by_its_prompt() {
     let d = dir("wave");
@@ -567,7 +570,7 @@ fn a_wave_agent_is_paired_by_its_prompt() {
         format!(
             "not json\n{}\n{}\n{}\n{}\n",
             json!({"message": {"role": "assistant", "content": "x"}}),
-            json!({"message": {"role": "user", "content": format!("frame The computed task text follows: {prompt}")}}),
+            json!({"message": {"role": "user", "content": format!("{FRAME}\n  {prompt}")}}),
             json!({"message": {"role": "user", "content": [{"text": "a"}, 3]}}),
             json!({"message": {"role": "user", "content": 5}})
         ),
@@ -617,7 +620,7 @@ fn a_wave_agent_is_paired_by_its_prompt() {
 // A wave agent's transcript carrying `prompt`, and the `wave` and `wave_len` its dispatch row records.
 fn wave_agent(d: &Path, name: &str, prompt: &str) -> (String, Value) {
     let transcript = d.join(name);
-    let line = json!({"message": {"role": "user", "content": format!("The computed task text follows: {prompt}")}});
+    let line = json!({"message": {"role": "user", "content": format!("{FRAME}\n  {prompt}")}});
     std::fs::write(&transcript, format!("{line}\n")).unwrap();
     let row = json!({"wave": wave_key(prompt), "wave_len": prompt.chars().count()});
     (transcript.to_string_lossy().into_owned(), row)

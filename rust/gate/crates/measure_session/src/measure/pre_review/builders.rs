@@ -104,7 +104,11 @@ fn opening(path: &Path) -> Option<(String, String, f64)> {
         }
         if d["type"] == "user" {
             let prompt = text_of(&d["message"]["content"]);
-            let c = BRIEF.captures(&prompt).ok().flatten()?;
+            if l7r_base::harness::relayed(&prompt) {
+                continue;
+            }
+            let task = l7r_base::harness::task_text(&prompt);
+            let c = BRIEF.captures(&task).ok().flatten()?;
             return Some((c[1].to_owned(), c[2].to_owned(), epoch_iso(&earliest?)));
         }
     }
@@ -121,8 +125,11 @@ fn one(path: &Path) -> Option<Builder> {
         let Ok(d) = serde_json::from_slice::<Value>(&line) else {
             continue;
         };
-        if brief.is_none() && d["type"] == "user" {
-            let prompt = text_of(&d["message"]["content"]);
+        if brief.is_none()
+            && d["type"] == "user"
+            && !l7r_base::harness::relayed(&text_of(&d["message"]["content"]))
+        {
+            let prompt = l7r_base::harness::task_text(&text_of(&d["message"]["content"]));
             let c = BRIEF.captures(&prompt).ok().flatten()?;
             brief = Some((c[1].to_owned(), c[2].to_owned(), c[3].to_owned()));
         }

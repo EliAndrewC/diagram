@@ -297,6 +297,18 @@ fn a_builder_in_the_window_is_counted() {
         ..ask(true)
     };
     assert!(builder(&sub.join("agent-a.jsonl"), &early, &known).is_none());
+    // 495 T51: a workflow's builder, its brief behind the harness's frame and a relay of the user's request before it
+    let framed = transcript("472 T05", "2026-12-01T10:00:00Z").replace(
+        &row("user", "2026-12-01T10:00:00Z", &json!("BUILDER-BRIEF 472 T05 KIND=fix")),
+        &[
+            row("user", "2026-12-01T10:00:00Z", &json!("[Workflow harness \u{2014} user request] relayed:\n  go")),
+            row("user", "2026-12-01T10:00:00Z", &json!("[Workflow harness \u{2014} computed task] follows:\n  BUILDER-BRIEF 472 T05 KIND=fix")),
+        ]
+        .join("\n"),
+    );
+    std::fs::write(sub.join("agent-w.jsonl"), framed).unwrap();
+    let w = builder(&sub.join("agent-w.jsonl"), &a, &known).unwrap();
+    assert_eq!((w.task.as_str(), w.calls.len()), ("472 T05", 2));
     // a first prompt that is no brief, and one with no timestamp before it
     std::fs::write(
         sub.join("agent-d.jsonl"),

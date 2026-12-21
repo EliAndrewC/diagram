@@ -233,3 +233,63 @@ fn a_general_purpose_stand_in_for_a_check_logs_the_check_under_its_close_out_lin
     let row: serde_json::Value = serde_json::from_str(last.lines().last().unwrap()).unwrap();
     assert_eq!(row["check"], json!("quote-check"));
 }
+
+// 495 T51: a close-out stage a workflow started has its task behind the harness's frame line (trial 7, 2026-12-19: every pass logged
+// under that line, so SUBJECT="CLOSE-OUT ..." took none); its pass is logged under the task's own first line, a stand-in's under the
+// line after its opening, and a relay of the user's request before it passed over. A prompt with no frame stays as it was.
+#[test]
+fn a_workflow_agent_is_logged_under_its_task_past_the_harness_frame() {
+    let g = dir("framed");
+    let t = g.join("agent.jsonl");
+    let at = 1_762_000_000.0;
+    let frame = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script. The computed task text follows:";
+    let relay =
+        "[Workflow harness \u{2014} user request] The harness relays the user request:\n  go";
+    let opening = |prompts: &[String]| {
+        let mut lines = sample();
+        lines.splice(
+            0..1,
+            prompts
+                .iter()
+                .map(|p| line(&json!({"message": {"role": "user", "content": p}, "timestamp": "2026-11-01T00:00:00Z"}))),
+        );
+        std::fs::write(&t, transcript(&lines)).unwrap();
+    };
+    let last = || -> serde_json::Value {
+        let log = std::fs::read_to_string(g.join("check-passes.jsonl")).unwrap();
+        serde_json::from_str(log.lines().last().unwrap()).unwrap()
+    };
+    let ret = |kind: &str, id: &str| json!({"agent_type": kind, "agent_id": id, "agent_transcript_path": t.to_string_lossy()});
+    opening(&[format!(
+        "{frame}\n  CLOSE-OUT 495 T46 X format1\n  Read the bundle."
+    )]);
+    assert!(log_pass_at(
+        &g,
+        "returned",
+        &ret("process-format", "w1"),
+        at
+    ));
+    assert_eq!(last()["subject"], json!("CLOSE-OUT 495 T46 X format1"));
+    opening(&[
+        relay.to_owned(),
+        format!("{frame}\n  Read .claude/agents/process-drift.md and act as that agent.\n  CLOSE-OUT 495 T46 X drift1"),
+    ]);
+    assert!(log_pass_at(
+        &g,
+        "returned",
+        &ret("general-purpose", "w2"),
+        at
+    ));
+    assert_eq!(
+        (last()["check"].clone(), last()["subject"].clone()),
+        (json!("process-drift"), json!("CLOSE-OUT 495 T46 X drift1"))
+    );
+    opening(&["CLOSE-OUT 495 T46 X format2".to_owned()]);
+    assert!(log_pass_at(
+        &g,
+        "returned",
+        &ret("process-format", "w3"),
+        at
+    ));
+    assert_eq!(last()["subject"], json!("CLOSE-OUT 495 T46 X format2"));
+}
