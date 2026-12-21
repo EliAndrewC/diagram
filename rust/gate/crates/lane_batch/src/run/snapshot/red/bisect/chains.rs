@@ -5,7 +5,7 @@
 // - each change the entry ejected, where the chain holds it or a hold-out's copy of it;
 // - each revert of one of those on the chain (a `revert` line's `to`);
 // - each later commit of the chain, a merge none, that rewrites a line the repair wrote: the lines its diff takes out, over the files
-//   the repair touched, blamed in its parent ([`menders`]) - the commits that mend it.
+//   the repair touched, blamed in its parent ([`menders_in`]) - the commits that mend it.
 //
 // Its first and last place are one of [`super::step::Desc::chains`], and the search cuts inside none (`step::cuts`); a lone repair
 // cuts nothing. WHY: lane-628 (2026-12-20) cut its first half at staging 0c350f4286, inside the chain from 495 T77 (4f0b059323),
@@ -26,7 +26,7 @@ use crate::log::{self, HandIn};
 use crate::run::git;
 
 // What the chains are read from: the lane log's lines, the repair entries, the batch's changes, and the later places that mend the
-// commit at a place of the chain ([`menders`] in the run).
+// commit at a place of the chain ([`menders_in`] in the run).
 pub(in crate::run) struct Links<'a> {
     pub lane: &'a [Value],
     pub entries: &'a [Value],
@@ -83,20 +83,18 @@ pub(in crate::run) fn of(chain: &[Point], origin: &[String], links: &Links) -> V
     out
 }
 
-// [`menders`] in `tree`, the [`Links::mends`] a run hands in.
+// The later places of `chain` in `tree` whose commit, a merge none, rewrites a line the commit at place `p` wrote, over the files that
+// commit touched: [`mended_by`] over git's answers in `tree`, the [`Links::mends`] a run hands in.
 pub(in crate::run) fn menders_in(tree: &Path) -> impl Fn(&[Point], usize) -> Vec<usize> + '_ {
-    move |chain, p| menders(tree, chain, p)
+    move |chain, p| mended_by(chain, p, &|args| git(tree, args).1)
 }
 
-// The later places of `chain` in `tree` whose commit, a merge none, rewrites a line the commit at place `p` wrote, over the files that
-// commit touched.
-pub(in crate::run) fn menders(tree: &Path, chain: &[Point], p: usize) -> Vec<usize> {
+// [`menders_in`]'s menders on what `read` answers for each git call's arguments (491 T18: the repository's reading the caller's) -
+// the files the commit touched (`diff-tree`), each later commit's taken-out lines over them (`diff -U0`, [`taken`]) and their blame
+// in its parent (`blame --porcelain`, [`blamed`]).
+fn mended_by(chain: &[Point], p: usize, read: &dyn Fn(&[&str]) -> String) -> Vec<usize> {
     let wrote = chain[p].sha.as_str();
-    let listed = git(
-        tree,
-        &["diff-tree", "--no-commit-id", "--name-only", "-r", wrote],
-    )
-    .1;
+    let listed = read(&["diff-tree", "--no-commit-id", "--name-only", "-r", wrote]);
     let files: Vec<&str> = listed.lines().filter(|f| !f.is_empty()).collect();
     if files.is_empty() {
         return Vec::new();
@@ -105,13 +103,11 @@ pub(in crate::run) fn menders(tree: &Path, chain: &[Point], p: usize) -> Vec<usi
         let parent = format!("{sha}^");
         let mut args = vec!["diff", "-U0", "--no-renames", parent.as_str(), sha, "--"];
         args.extend(&files);
-        taken(&git(tree, &args).1)
-            .iter()
-            .any(|(file, first, last)| {
-                let range = format!("{first},{last}");
-                let args = ["blame", "--porcelain", "-L", &range, &parent, "--", file];
-                blamed(&git(tree, &args).1).contains(&wrote)
-            })
+        taken(&read(&args)).iter().any(|(file, first, last)| {
+            let range = format!("{first},{last}");
+            let args = ["blame", "--porcelain", "-L", &range, &parent, "--", file];
+            blamed(&read(&args)).contains(&wrote)
+        })
     };
     (p + 1..chain.len())
         .filter(|&j| !chain[j].merge && rewrites(&chain[j].sha))

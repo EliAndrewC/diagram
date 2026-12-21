@@ -1,0 +1,200 @@
+// A PREFIX GATED ALONE (464 T12, the bisection's doc: a prefix inside a span, or one holding no change not yet landed), its calls
+// decided by [`next`] (491 T18, plan D1): each span's revert applied uncommitted - its revert commit picked, else its change reverted,
+// neither the prefix read red with nothing run - then `make done` run once, nothing pushed, its `run` line written; a run refused
+// before it judged anything (the tree's gate lock, 464 T88, or the disk floor, 477 T755) is answered and the prefix gated again from
+// its spans. The replay over the outcomes keeps no state of the decider's own.
+
+use std::path::Path;
+
+use l7r_base::layout::log_path_in;
+use l7r_queue::guards::event_log_hooks::now_stamp;
+use serde_json::json;
+
+use super::step::{self, Judged, Span};
+use super::{clean, judged_as};
+use crate::log;
+use crate::place::Place;
+use crate::run::seam::{drive, Action};
+use crate::run::{attempt_file, git, in_tree, spec_of, HandIn, Lane};
+
+// What a run of `make done` came to, as [`Judged`] reads it, owned.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::run) enum Ran {
+    Green(bool),
+    Lock(String),
+    Floor(String),
+}
+
+// What the actor does, one call each.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::run) enum Do {
+    // a span's revert commit picked, uncommitted (the tree cleaned where it stops)
+    Pick(String),
+    // a span's change reverted, uncommitted (the tree cleaned where it stops)
+    Revert(String),
+    // `make done` run over the tree as it stands, these reverts applied
+    Run(Vec<String>),
+    // a refused run answered: its holder waited out, or space freed (else the runner stops, an error)
+    Stop { ran: Ran, attempt: String },
+}
+
+// What a call returned: whether it ended clean, or what a run came to and its attempt file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::run) enum Outcome {
+    Done(bool),
+    Ran { ran: Ran, attempt: String },
+}
+
+// THE DECIDER: the next call after `outs` over the prefix's spans `inside`, or whether the prefix was green.
+pub(in crate::run) fn next(inside: &[Span], outs: &[Outcome]) -> Action<Do, bool> {
+    let mut at = outs.iter().cloned();
+    let mut ask = |a: Do| at.next().ok_or(a);
+    match gated(inside, &mut ask) {
+        Ok(end) => Action::End(end),
+        Err(a) => Action::Do(a),
+    }
+}
+
+// The module's doc as calls asked in order: `ask` answers each made, and stops at the first not made yet.
+fn gated(inside: &[Span], ask: &mut impl FnMut(Do) -> Result<Outcome, Do>) -> Result<bool, Do> {
+    let done = |o: Outcome| o == Outcome::Done(true);
+    loop {
+        let mut applied = Vec::new();
+        for (_, e, _, r) in inside {
+            if !done(ask(Do::Pick(r.clone()))?) && !done(ask(Do::Revert(e.clone()))?) {
+                return Ok(false);
+            }
+            applied.push(r.clone());
+        }
+        let (ran, attempt) = match ask(Do::Run(applied))? {
+            Outcome::Ran { ran, attempt } => (ran, attempt),
+            Outcome::Done(_) => (Ran::Green(false), String::new()),
+        };
+        if let Ran::Green(green) = ran {
+            return Ok(green);
+        }
+        ask(Do::Stop { ran, attempt })?;
+    }
+}
+
+// What a prefix's gate reads: the batch, its tree, its set, the prefix, its place and attempt's count, and the fix-up's units.
+pub(super) struct Prefix<'a> {
+    pub id: &'a str,
+    pub tree: &'a Path,
+    pub todo: &'a [&'a HandIn],
+    pub prefix: &'a str,
+    pub k: usize,
+    pub n: usize,
+    pub fixed: &'a [String],
+}
+
+// A prefix gated alone (the module's doc), each span of `inside` applied: whether it was green - or red only in what the fix-up
+// `fixed` (468 T119, `fixup::fixed`), no red prefix either.
+//
+// # Errors
+//
+// A set whose feature has no spec directory, an attempt file or a line that could not be written, or a refusal that stops the runner.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "a prefix's gate reads the batch, its tree, its set, the spans inside it, its length and the attempt's count, and the fix-up's units, each its caller's own (464 T12, 468 T119)"
+)]
+pub(in crate::run) fn gate(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    todo: &[&HandIn],
+    inside: &[Span],
+    prefix: &str,
+    (k, n): (usize, usize),
+    fixed: &[String],
+) -> Result<bool, String> {
+    let p = Prefix {
+        id,
+        tree,
+        todo,
+        prefix,
+        k,
+        n,
+        fixed,
+    };
+    let mut began = (l.now)();
+    let call = |a: Do| act(l, &p, &mut began, a);
+    drive(&inside, |inside, outs| next(inside, outs), call)
+}
+
+// THE ACTOR: one call, its outcome; no `if` over the repository's state but whether its own call failed. `began` is the clock when
+// the prefix's gating began, set again once a refusal is answered.
+fn act(l: &Lane, p: &Prefix, began: &mut f64, a: Do) -> Result<Outcome, String> {
+    let undone = |args: &[&str]| {
+        let ok = git(p.tree, args).0 == Some(0);
+        if !ok {
+            clean(p.tree);
+        }
+        Outcome::Done(ok)
+    };
+    Ok(match a {
+        Do::Pick(r) => undone(&["cherry-pick", "--no-commit", &r]),
+        Do::Revert(e) => undone(&["revert", "--no-commit", &e]),
+        Do::Run(applied) => run(l, p, *began, &applied)?,
+        Do::Stop { ran, attempt } => {
+            judged_as(l, p.id, p.tree, p.n, &attempt, &judged(&ran))?;
+            *began = (l.now)();
+            Outcome::Done(true)
+        }
+    })
+}
+
+// `ran` as the bisection's [`Judged`] reads it.
+fn judged(ran: &Ran) -> Judged<'_> {
+    match ran {
+        Ran::Green(green) => Judged::Green(*green),
+        Ran::Lock(line) => Judged::Lock(line),
+        Ran::Floor(line) => Judged::Floor(line),
+    }
+}
+
+// `make done` run once in the prefix's tree, `applied` the reverts it holds uncommitted: the tree cleaned after, its red units read
+// from the gate's record and output, its `run` line written, and what it came to.
+fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, String> {
+    let (id, tree) = (p.id, p.tree);
+    let feature = p.todo.first().map_or("", |h| h.feature.as_str());
+    let spec = spec_of(tree, id, feature)?;
+    let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
+    let (attempt, file, err) = attempt_file(l, id, p.n)?;
+    let env = [
+        ("SPECIFY_FEATURE", spec.as_str()),
+        ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
+        ("L7R_LANE_BATCH", id),
+    ];
+    let t0 = now_stamp(std::time::SystemTime::now());
+    let code = in_tree(tree, &["--no-print-directory", "done"], &env)
+        .stdout(file)
+        .stderr(err)
+        .status()
+        .map_or(-1, |s| s.code().unwrap_or(-1));
+    let t1 = now_stamp(std::time::SystemTime::now());
+    clean(tree);
+    let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
+    let output = std::fs::read_to_string(&attempt).unwrap_or_default();
+    let events = log::lines_of(&log_path_in(tree, &spec, l.env));
+    let red: Vec<String> =
+        crate::attribute::reds(&events, (&t0, &t1), &Place::read(tree, &events), &output)
+            .into_iter()
+            .map(|r| r.unit)
+            .collect();
+    let attempt = attempt.to_string_lossy().into_owned();
+    l.append(
+        "run",
+        &json!({"batch": id, "n": p.n, "prefix": p.prefix, "k": p.k, "code": code, "minutes": minutes,
+                "attempt": attempt, "reverted": applied, "gate": "done", "red": red}),
+    )?;
+    let ran = match step::judged(code, &output, &red, p.fixed) {
+        Judged::Green(green) => Ran::Green(green),
+        Judged::Lock(line) => Ran::Lock(line.to_owned()),
+        Judged::Floor(line) => Ran::Floor(line.to_owned()),
+    };
+    Ok(Outcome::Ran { ran, attempt })
+}
+
+#[cfg(test)]
+mod tests;

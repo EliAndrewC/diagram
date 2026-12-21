@@ -1,5 +1,5 @@
 // The repair chains (499 T35): read from the lane's lines and the repair entries over a chain held in memory, and the commits that mend
-// a repair found by `git blame` in a real repository.
+// a repair found by `git blame`'s answers as git wrote them (491 T18: no git run).
 
 use serde_json::json;
 
@@ -91,40 +91,42 @@ fn a_porcelain_blame_names_the_commits_of_its_header_lines() {
     assert_eq!(blamed(&text), [a.as_str(), b.as_str()]);
 }
 
-// In a repository: the repair writes two lines; a commit that rewrites one of them mends it, one that only adds a line or touches
-// another file does not, nor a merge; a repair that touched nothing is mended by nothing.
+// git 2.53.0's answers in a scratch repository of the case below (2026-12-21), its shas hex letters repeated (a blame's header names a
+// full sha): the repair `c` wrote `stub a` and `stub b` into plan.md after `b` wrote `one`; `d` touched other.md, `a` only added a
+// line, and `e` took `stub b` out, blamed on `c` in its parent.
+fn answers(args: &[&str]) -> String {
+    let (c, e) = (sha("c"), sha("e"));
+    let at = |x: &str| args.iter().any(|a| a.starts_with(&sha(x)));
+    match args[0] {
+        "diff-tree" if at("c") || at("b") => "plan.md\n".to_owned(),
+        "diff" if at("e") => "diff --git a/plan.md b/plan.md\nindex 06f3619..3007f1a 100644\n--- a/plan.md\n+++ b/plan.md\n@@ -3 +2,0 @@ stub a\n-stub b\n".to_owned(),
+        "diff" if at("a") => "diff --git a/plan.md b/plan.md\nindex 3f3b92a..06f3619 100644\n--- a/plan.md\n+++ b/plan.md\n@@ -3,0 +4 @@ stub b\n+more\n".to_owned(),
+        "diff" if at("c") => "diff --git a/plan.md b/plan.md\n--- a/plan.md\n+++ b/plan.md\n@@ -1,0 +2,2 @@ one\n+stub a\n+stub b\n".to_owned(),
+        "blame" if args.contains(&"3,3") && at("e") => format!("{c} 3 3 1\nauthor t\nsummary x\nprevious {e} plan.md\nfilename plan.md\n\tstub b\n"),
+        _ => String::new(),
+    }
+}
+
+// The repair writes two lines; a commit that rewrites one of them mends it, one that only adds a line or touches another file does
+// not, nor a merge; a repair that touched nothing is mended by nothing (the real-git test before 491 T18, on git's answers).
 #[test]
 fn a_later_commit_mends_a_repair_where_it_rewrites_a_line_the_repair_wrote() {
-    use l7r_gate_core::ci::fixtures::{commit, git, repo};
-    let dir = repo("lane-chains-menders");
-    let at = dir.path();
-    let head = || git(at, &["rev-parse", "HEAD"]);
-    commit(at, "plan.md", "one\n");
-    let before = head();
-    commit(at, "plan.md", "one\nstub a\nstub b\n");
-    let repair = head();
-    commit(at, "other.md", "o\n");
-    let other = head();
-    commit(at, "plan.md", "one\nstub a\nstub b\nmore\n");
-    let adds = head();
-    commit(at, "plan.md", "one\nstub a\nmore\n");
-    let mends = head();
-    let chain: Vec<Point> = [&before, &repair, &other, &adds, &mends, &mends]
+    let chain: Vec<Point> = ["b", "c", "d", "a", "e", "e"]
         .iter()
         .enumerate()
-        .map(|(k, s)| Point {
-            sha: (*s).clone(),
+        .map(|(k, x)| Point {
+            sha: sha(x),
             change: None,
             merge: k == 5,
         })
         .collect();
-    assert_eq!(menders_in(at)(&chain, 1), [4]);
+    assert_eq!(mended_by(&chain, 1, &answers), [4]);
     // the first commit wrote `one`, which no later commit rewrites
-    assert!(menders(at, &chain, 0).is_empty());
+    assert!(mended_by(&chain, 0, &answers).is_empty());
     // a commit git cannot read touched nothing
     let unread = [Point {
         sha: sha("9"),
         ..Point::default()
     }];
-    assert!(menders(at, &unread, 0).is_empty());
+    assert!(mended_by(&unread, 0, &answers).is_empty());
 }

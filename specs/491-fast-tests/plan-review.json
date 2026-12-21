@@ -276,6 +276,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T18 (the lane_batch crate's snapshot red and its spent step, their 25 unit tests that need git, observed 2026-12-20, method: 491 T16's census)": {
+   "sha256": "3971aacb144b698e2b36246fa79eff7da19d948d1fe1c7776d5779192f7929f1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "5b7e0e3057bd292ec2a8a937c4593d01ebe46fc8f0a384909c87d4d09bcf4635",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1979,6 +1991,154 @@
      "summary": "No performance work claimed beyond these tests' serial seconds, which T09's record takes",
      "class": "within",
      "why": "FR-006's record is T09's; this block claims no figure of its own."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T18 (the lane_batch crate's snapshot red and its spent step, their 25 unit tests that need git, observed 2026-12-20, method: 491 T16's census)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T18-kept-five",
+     "summary": "Five kept real-git tests in red::tests::e2e (onto, gate, reform, hunks, hold-out chain), each with its reason; several old cases folded into each kept test",
+     "class": "within",
+     "why": "D4/FR-003: at most KEPT_E2E (5) per module, each named with its reason; the cases kept are git's merge and other crates' rules over real merges, which no description stands in for. Folding keeps every case and does not narrow the request."
+    },
+    {
+     "id": "T18-replay-ask",
+     "summary": "Each decider is a replay over the outcomes, an ask per call, stopping at the first not yet made; the actor holds no if but its own call's failure",
+     "class": "within",
+     "why": "An implementation of D1's next(&Desc, &[Outcome]) -> Action; the actor rule is D1's verbatim."
+    },
+    {
+     "id": "T18-closures",
+     "summary": "Single readings handed in as closures (read, holds, same, onto, has), as 491 T16's same_by; a loop of several calls gets a decider",
+     "class": "within",
+     "why": "The decisions are made on readings handed in as values and their unit tests run no git (FR-001); a mechanism choice, not a narrowing of what was asked. Aside only: mended_by's read answers three different git calls, wider than the block's own 'one git reading' rule."
+    },
+    {
+     "id": "T18-holdout-placement",
+     "summary": "The kept hold-out test sits in the red module's e2e, not out::tests::e2e",
+     "class": "within",
+     "why": "D4 puts a module's kept tests in its own e2e; red stays at five."
+    },
+    {
+     "id": "T18-behavior",
+     "summary": "Every git call, its order and message unchanged; gate's run clock set again after a refusal is answered",
+     "class": "within",
+     "why": "FR-004, behavior unchanged; the clock reset keeps the old recursion's behavior."
+    },
+    {
+     "id": "T18-wrapper-tests-call-git",
+     "summary": "Three new or moved unit tests (ride, menders_in, waits) hand a lane with no repository to the git-calling wrapper on purpose, so each spawns a git subprocess that fails",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-001 says the refactored module's unit tests 'run no git or make subprocess', and item 1 of this block states that as T18's goal. These tests are written by this task to spawn git. Passing with git off PATH (SC-001) is the check, not the requirement: with git on PATH each spawns a process. A failing git spawn outside a repository measured about 3 ms (200 spawns in 0.595 s, load 23.7 on 22 cores, observed 2026-12-21, method: a shell loop of git rev-parse in an empty mktemp directory). That is three times the GM's 'under a millisecond' hope, the cost this feature exists to remove. Not impossible (the git-failed case can be given to waits_by, mended_by and riding as a failing reading), not implied by the GM's words, and the literal rule does not defeat the purpose."
+    },
+    {
+     "id": "T18-red-merge-ended-batch",
+     "summary": "Two red-merge unit tests on bare still reach landed::ended_batch, another module's git reader, which spawns a failing git call",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Same FR-001 words, but a different case: here red's own step path calls a git reader mid-step instead of having it read by red's reader into the description or handed in as a value (D1: what another module computes is read by the reader, its result a value). That is inside red, so T18 can do it. It is not impossible and not implied, and it leaves two of the 25 spawning git."
+    },
+    {
+     "id": "T18-older-bare-left",
+     "summary": "T11's and T16's older bare tests (bisect, ejection) still make failing git calls, left as they are",
+     "class": "within",
+     "why": "Not among T18's 25 and not written by this task; T18 is not asked to change them. Noted for the GM in the verdict text."
+    },
+    {
+     "id": "T18-branch-figure-T21",
+     "summary": "Every arm of the four deciders tested on outcomes; D5's cargo llvm-cov --branch figure is taken by T21",
+     "class": "within",
+     "why": "Moves FR-002's measured figure to a named task of the same feature; nothing is dropped."
+    },
+    {
+     "id": "T18-map",
+     "summary": "Each of the 25 tests (20+2+2+1) mapped to the unit or kept test that now checks its decision",
+     "class": "within",
+     "why": "FR-004 and SC-002; counted 25 entries against the task line's 25."
+    },
+    {
+     "id": "T18-order",
+     "summary": "After T17; before T09, beside T19 and T20; one landing",
+     "class": "within",
+     "why": "The task line says 'lands before T09'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T18 (the lane_batch crate's snapshot red and its spent step, their 25 unit tests that need git, observed 2026-12-20, method: 491 T16's census)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-split-by-D1",
+     "summary": "onto_main, hunks' carry, candidate's reform/retake and bisect's gate each split into reader, replay decider (an ask per call) and actor on crate::run::seam's loop",
+     "class": "within",
+     "why": "FR-001's description/decision split by plan D1's reader-decider-actor; the 25 tests named on the task line now run with no git or make (census 2026-12-21)"
+    },
+    {
+     "id": "T18-five-kept",
+     "summary": "Five kept real-git tests in red::tests::e2e (onto, gate, reform, hunks, hold-out), several old tests folded into each, each with its reason",
+     "class": "within",
+     "why": "FR-003/D4: at most KEPT_E2E (5) for the module, each named with its reason; 20 of the 25 no longer build a repository, which serves the request's purpose (fewer git worlds)"
+    },
+    {
+     "id": "T18-replay-ask",
+     "summary": "Each decider is a replay over outcomes, not a hand-written state machine; the actor's only if is whether its own call failed",
+     "class": "within",
+     "why": "Design form inside D1's decider/actor contract; no requirement narrowed"
+    },
+    {
+     "id": "T18-readings-as-closures",
+     "summary": "Steps that only read get their readings handed in as closures (read, holds, same, onto, has), as T16's same_by; menders_in and waits are one-line wrappers with no test of their own that starts git; steps that act on the tree get a D1 decider",
+     "class": "within",
+     "why": "Fixes round 1's NOT LEGITIMATE T18-wrapper-tests-call-git: the tests that handed a repository-less lane to ride, menders_in and waits are gone, ride's carry rides the kept hunk test, and the spy run (2026-12-21) logs no git or make call from any T18 test. The decisions are made on readings handed in, the unit tests run no subprocess (FR-001), and nothing acts through the closures"
+    },
+    {
+     "id": "T18-ended-batch-no-read",
+     "summary": "landed::ended_batch lists the done refs only when something landed, so a red merge's unit tests read no repository",
+     "class": "within",
+     "why": "Fixes round 1's NOT LEGITIMATE T18-red-merge-ended-batch. The listing serves only deleting landed tasks' done refs, so skipping it when nothing landed deletes the same nothing (FR-004 behavior unchanged), and the red-merge tests now run with no git subprocess (FR-001), confirmed by the spy run that covers landed's tests"
+    },
+    {
+     "id": "T18-holdout-in-red-e2e",
+     "summary": "The kept hold-out test lives in red's e2e, not out::tests::e2e",
+     "class": "within",
+     "why": "Where a kept test is filed inside D4's per-module e2e; out's decider is already tested on outcomes and out's e2e keeps its one"
+    },
+    {
+     "id": "T18-behavior-unchanged",
+     "summary": "Every git call, order and message as before; gate's run clock reset after an answered refusal, as the old recursion did",
+     "class": "within",
+     "why": "FR-004 as written"
+    },
+    {
+     "id": "T18-map",
+     "summary": "Each of the 25 removed tests named against its unit test or kept test (bisect's ride now -> riding and the kept hunk test)",
+     "class": "within",
+     "why": "FR-004/SC-002: each removed test named against what now checks its decision"
+    },
+    {
+     "id": "T18-done-measured",
+     "summary": "Done = the census's 25 gone (524 passed, 9 failed, all T19's), builder-checks clean, the spy run over red, spent, out and landed showing no T18 call; branch figure is T21's",
+     "class": "within",
+     "why": "SC-001's PATH run measured; the D5 branch figure is assigned to T21, the feature's own scheduled task for it, not dropped, and was carried unchanged from round 1"
+    },
+    {
+     "id": "T18-found-left-T23",
+     "summary": "T11's and T16's 5 older bare tests (bisect 3, ejection 2) still start git; not fixed in T18, filed as T23, landing before T09",
+     "class": "within",
+     "why": "Outside T18's 25 (the task line's scope). The FR-001 breach is now stated plainly, not called by design as in round 1, and it is filed to be fixed before T09, the step that depends on it. So the requirement is scheduled, not narrowed"
     }
    ]
   }

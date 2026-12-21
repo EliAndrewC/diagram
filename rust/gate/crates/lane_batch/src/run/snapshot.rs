@@ -326,6 +326,14 @@ fn taking(common: &Path) -> bool {
         .any(|r| !r.main.is_empty() && r.snapshot.is_empty())
 }
 
+// No `develop` tip to snapshot: no batch ran, and where hand-ins wait the decline is said (477 T314).
+fn no_tip(hand_ins: &[HandIn], asked: &mut Asked) -> bool {
+    if !hand_ins.is_empty() {
+        asked.decline("develop has no tip to snapshot (464 T01)");
+    }
+    false
+}
+
 // THE STEP under the staged setting, the tree's lock the caller's (`super::step`): `develop`'s snapshot formed and run where it holds
 // a change for main (the module's doc); true where a batch ran.
 //
@@ -341,10 +349,7 @@ pub(super) fn step(
     red::hand_ins_built_on(l.common)?;
     let coordinator = l.coordinator_tree();
     let Some(d) = branches::tip(&coordinator, DEVELOP)? else {
-        if !hand_ins.is_empty() {
-            asked.decline("develop has no tip to snapshot (464 T01)");
-        }
-        return Ok(false);
+        return Ok(no_tip(hand_ins, asked));
     };
     let changes = of_snapshot(&coordinator, &d, hand_ins, all, on_main, lane);
     // NO CHANGE FOR MAIN (464 T159, [`filings`]): a develop ahead of main by filings alone is fast-forwarded onto it
@@ -726,8 +731,18 @@ fn candidate(
 // line of its own - the batch has landed, and the correctness tier's next step takes main again (a conflict files its own repair).
 fn after_push(l: &Lane, id: &str, tree: &Path) -> Result<(), String> {
     let _ = git(tree, &["fetch", "-q", "origin", "main"]);
-    match take_main(tree, &l7r_gate_core::record::repo::utc_now()) {
-        Ok(_) => Ok(()),
+    owed_untaken(
+        l,
+        id,
+        take_main(tree, &l7r_gate_core::record::repo::utc_now()).map(|_| ()),
+    )
+}
+
+// What batch `id`'s taking of main after its push came to, `taken` (491 T18: the taking the caller's): nothing owed where it was
+// taken, else its own `owed` line.
+fn owed_untaken(l: &Lane, id: &str, taken: Result<(), String>) -> Result<(), String> {
+    match taken {
+        Ok(()) => Ok(()),
         Err(e) => l.append(
             "owed",
             &json!({"batch": id, "line": format!("lane: batch {id} pushed, and main could not be taken into staging: {e} - the correctness tier's next step takes it again")}),

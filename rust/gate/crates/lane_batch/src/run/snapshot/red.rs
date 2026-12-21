@@ -41,8 +41,6 @@ use std::path::Path;
 
 use l7r_gate_land_base::branches::{short, STAGING};
 use l7r_gate_land_carry::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
-use l7r_gate_land_carry::take_main::base::{merge_onto, Based};
-use l7r_gate_land_carry::take_main::copies;
 use l7r_lane::lane_log::OPEN_FIELD;
 use serde_json::{json, Value};
 
@@ -54,10 +52,12 @@ use crate::tripwire;
 mod bisect;
 mod candidate;
 pub(crate) mod hunks;
+mod onto;
 pub(in crate::run) mod step;
 
 pub(in crate::run) use bisect::bisect;
 pub(in crate::run) use candidate::{reform, revert_alone};
+pub(in crate::run) use onto::onto_main;
 
 // The pool log's event of a tree that started on code a later tier ejected.
 pub const BUILT_ON_REFUSED: &str = "built-on-refused";
@@ -380,48 +380,6 @@ pub(in crate::run) fn hand_ins_built_on(common: &Path) -> Result<(), String> {
         }
     }
     owed.iter().try_for_each(|x| pool_line(common, x))
-}
-
-// `tree` brought onto `origin/main` at `tip`: a checkout where `tip` holds it, else main merged into `tip` (its first parent `tip`).
-// False where that merge does not end clean (the tree put back).
-pub(in crate::run) fn onto_main(tree: &Path, tip: &str) -> bool {
-    let main = head(tree);
-    if git(tree, &["checkout", "-q", "--detach", tip]).0 != Some(0) {
-        return false;
-    }
-    if holds(tree, "HEAD", &main) {
-        return true;
-    }
-    // main's copies of `tip`'s own changes taken by their steps (489 T84): git's one merge stops on them, or lays a task twice
-    if copies::any(tree, &main, "HEAD")
-        && matches!(merge_onto(tree, &main, tip), Ok(Based::Merged { .. }))
-    {
-        return true;
-    }
-    let msg = format!(
-        "lane: origin/main {} merged into {}",
-        short(&main),
-        short(tip)
-    );
-    if git(
-        tree,
-        &["merge", "-q", "--no-ff", "--no-edit", "-m", &msg, &main],
-    )
-    .0 == Some(0)
-    {
-        return true;
-    }
-    // a merge stopped on a feature's archive alone (two ticks' parts numbered alike) finished by the archive's rule (464 T133)
-    if l7r_gate_land_carry::pull_archive::finish(tree).is_ok() {
-        return true;
-    }
-    clean(tree);
-    // a file git cannot merge settled by the rules main is taken into `staging` by, where a batch meets main first (495 T29)
-    if matches!(merge_onto(tree, &main, tip), Ok(Based::Merged { .. })) {
-        return true;
-    }
-    clean(tree);
-    false
 }
 
 // The words a red merge's end line says where the runner started its repair's builder (468 T144): the batch's end line is written
