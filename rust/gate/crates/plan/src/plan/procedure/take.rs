@@ -14,10 +14,18 @@
 // refused (its words); 2 a usage or a read that failed. An exit-0 line never says `nothing taken` or `not taken` (500 T20): the
 // close-out's runner read the old `already holds ... - nothing taken` as a refusal and stopped 500 T04's close-out (trial 13,
 // 2026-12-21T06:15Z) on a take that had succeeded; the script also tells it to judge by the exit code alone.
+//
+// A BUILDER'S POOL TREE IS REFUSED FIRST (500 T21), held or free, before anything is read or taken: the close-out's record step
+// ticks the task by `make tick`, and its last files by `make file-staged`, both refused in a pool tree (the tick's `pool_tree`,
+// 486 T03; the filing's linked-tree ground), so a close-out run there stopped at step 5 with `make procedure-close`'s row written and
+// nothing ticked or filed - 500 T04's, trial 13, in light2, 2026-12-21T06:25Z. It names the paperwork tree, which files as the
+// coordinator's does. A close-out resumed into the task's held tree (`held`) runs no take, so this never refuses it.
 
 use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
+
+use l7r_base::builder_pool;
 
 use super::close::scope;
 
@@ -66,6 +74,24 @@ fn take_tip(root: &Path, tip: &str) -> Result<String, String> {
     }
 }
 
+// The refusal of a close-out in a builder's pool tree (`root` one of the registry's trees, held or free), none elsewhere.
+fn pool_tree(root: &Path, name: &str) -> Option<String> {
+    let real = |p: &Path| std::fs::canonicalize(p).ok();
+    let here = real(root)?;
+    let common = git(
+        root,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    )
+    .1;
+    builder_pool::read(Path::new(&common))
+        .iter()
+        .any(|t| real(&t.tree).as_ref() == Some(&here))
+        .then(|| format!(
+            "procedure-take: refused - nothing taken or recorded: {} is a builder's pool tree, where the close-out's make tick and make file-staged are refused (500 T21) - run {name}'s close-out in its own tree: make paperwork-tree FOR=close-out-{name}, its path as the workflow's tree\n",
+            root.display()
+        ))
+}
+
 // `l7r-gate plan procedure-take <feature> <task>`: (code, what to print).
 pub(in super::super) fn run(root: &Path, words: &[String]) -> (i32, String) {
     let [feature, task] = words else {
@@ -79,6 +105,9 @@ pub(in super::super) fn run(root: &Path, words: &[String]) -> (i32, String) {
         .and_then(|n| n.split('-').next().map(str::to_owned))
         .unwrap_or_else(|| feature.clone());
     let name = format!("{number}-{task}");
+    if let Some(why) = pool_tree(root, &name) {
+        return (1, why);
+    }
     let commits = match scope::commits_of(root, &number, task) {
         Ok(c) => c,
         Err(e) => return (2, format!("procedure-take: {e}\n")),

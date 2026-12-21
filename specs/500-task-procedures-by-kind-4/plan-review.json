@@ -168,6 +168,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T21 (500 T04's close-out, trial 13, 2026-12-21T06:25Z: run in light2, a builder's pool tree, it stopped at step 5, `make tick` refused there after `make procedure-close` wrote its row)": {
+   "sha256": "da6987891b5932c0a8141dbf7aee7c882e5917be0bf324dcf3fa2f5b72341d4b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "145d62b027c6e7cdbf078944d52f4467e7219a3949818969236aad552f940557",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1057,6 +1069,40 @@
      "summary": "The unfilled template block '### T06 (<why: ...>)' is removed.",
      "class": "within",
      "why": "It was a leftover placeholder with no content and decided nothing. Removing it narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T21 (500 T04's close-out, trial 13, 2026-12-21T06:25Z: run in light2, a builder's pool tree, it stopped at step 5, `make tick` refused there after `make procedure-close` wrote its row)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-take-refuses-pool-tree",
+     "summary": "The close-out's step 0, make procedure-take, refuses any tree the builder pool's registry names (held or free), exit 1 before anything is read or taken, naming make paperwork-tree FOR=close-out-<feature>-<task>.",
+     "class": "within",
+     "why": "The GM's 2026-12-21 words count a general fault every conversion would keep meeting (a close-out that stops before filing) as a procedure fix, and name no mechanism. A close-out refused at its first step with the right tree named, rather than stopped at step 5 with a record row and nothing filed, removes trial 13's failure. The task line is the session's build, not the GM's words, so picking a mechanism other than its two suggested ways narrows nothing the GM asked."
+    },
+    {
+     "id": "T21-tick-pass-not-taken",
+     "summary": "Of the task line's two ways, 'let the tick pass a close-out's own tree' is not taken: 486 T03's tick refusal in a pool tree stands, because file-staged COMMITTED=1 refuses in a builder's tree too and a passed tick would still strand the commits at step 8.",
+     "class": "within",
+     "why": "Keeping an existing refusal that the GM's words do not touch, and choosing a fix that makes the close-out end filed, serves the request's purpose. The task line's options are the session's, not the GM's, and the chosen route reaches the same end: a close-out that runs to its filing."
+    },
+    {
+     "id": "T21-held-form-to-T28",
+     "summary": "The held close-out form (held: true, run in the procedure task's own held pool tree) runs no take, so this refusal never reaches it, and it still stops at step 5 after its record row; that fix is filed as T28, to land before T22.",
+     "class": "within",
+     "why": "The defect is not left: it is filed as its own task and ordered ahead of T22, so it is not dropped or carried past the work that follows. T21's line and trial 13 describe a close-out started in a pool tree through its take (Approach items 1 and 12), which this fix reaches; the held form is a separate path needing its own design (the hand-in carrying its records). Splitting one known fault into a separately filed, ordered task is scheduling, not narrowing what the GM asked."
+    },
+    {
+     "id": "T21-exits-and-measure",
+     "summary": "Done when procedure_take_refuses_a_builder_s_pool_tree_before_anything (tree registered free and held; exit 1, the words, HEAD unmoved) and the take's existing tests pass in make builder-checks; a red result is recorded and the task set down, and a claim that it cannot be done goes through make arbiter-ask.",
+     "class": "within",
+     "why": "A test whose only effect is to make the requested fix happen and keep happening enforces the request (GM 2026-09-20), and the red path follows the standing procedure."
     }
    ]
   }

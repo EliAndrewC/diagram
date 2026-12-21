@@ -127,3 +127,36 @@ fn procedure_take_says_a_tree_it_cannot_read() {
         said.stdout
     );
 }
+
+// 500 T21: a close-out run in a builder's pool tree (500 T04's in light2, trial 13) stopped at its record step, `make tick` refused
+// there after `make procedure-close` wrote its row; the take, its step 0, refuses such a tree, free or held, naming the paperwork tree.
+#[test]
+fn procedure_take_refuses_a_builder_s_pool_tree_before_anything() {
+    let root = repo();
+    feature_at(&root, None, None, "375-x");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-q", "-m", "base"]);
+    git(&root, &["branch", "staging"]);
+    let _ = commit_on(&root, "staging", "work.md", "375 T06: the conversion");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let tree = |tasks: Vec<String>| l7r_base::builder_pool::Tree {
+        tree: root.to_path_buf(),
+        feature: "375".to_owned(),
+        tasks,
+        since: "2026-12-21T06:00:00Z".to_owned(),
+    };
+    for tasks in [vec![], vec!["T06".to_owned()]] {
+        l7r_base::builder_pool::write(&root.join(".git"), &[tree(tasks)]).unwrap();
+        let said = run(&root, &["procedure-take", "375", "T06"]);
+        assert!(
+            said.code == 1
+                && said.stdout.contains("is a builder's pool tree")
+                && said
+                    .stdout
+                    .contains("make paperwork-tree FOR=close-out-375-T06"),
+            "{}",
+            said.stdout
+        );
+        assert_eq!(git(&root, &["rev-parse", "HEAD"]), base);
+    }
+}
