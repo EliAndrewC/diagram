@@ -9,13 +9,12 @@ pub(super) const CHECK_WAIT: &str =
     " Long runs: repeat `timeout 170 make ...` till it ends, not ending your turn.";
 
 // The first tier's CHECKS line for a block of `kind` over `crates`, its review tier the builder's where `at_builder`, the repair it
-// mends `fixing`, a light tree's where `light`; and the long run's wait every other CHECKS line that runs a check ends with.
+// mends `fixing`; and the long run's wait every other CHECKS line that runs a check ends with.
 pub(super) fn first_tier(
     kind: &str,
     at_builder: bool,
     fixing: Option<&Repair>,
     crates: &str,
-    light: bool,
 ) -> (String, &'static str) {
     // TWO TIERS (451 T308; the GM 2026-11-26, docs/process/process-decisions.md "Two tiers of checking"): every kind that changes source runs
     // the first tier and no coverage - the closing half too, which ran `make crate-checks` until the GM's ruling that coverage is the
@@ -56,14 +55,8 @@ pub(super) fn first_tier(
     } else {
         CHECK_WAIT
     };
-    // 500 T09: a light tree builds no guard, so its `make guard-messages SUITE=` ran its suite on none (119 of 128 context-cap-hooks
-    // cases red, 2026-12-21T04:36Z, 500 T04) and started a guard build there; it changes comments alone, no wording, so its
-    // messages are the landing tier's
-    let (messages, landing) = if light {
-        ("", "guard messages, ")
-    } else {
-        (" and `make guard-messages SUITE=<guard changed>`", "")
-    };
-    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"`{messages}; {landing}closing-checks, static, hooks-test, coverage: the landing tier's{repair}.{first_wait}");
+    // 500 T18 (the GM 2026-12-21): a light tree runs `make guard-messages SUITE=` as a Rust tree does, its suite on develop's kept
+    // guard (tests/hooks/guard-shim.sh), so its line is the same; 500 T09 had left it out there, when that run built a guard and went red
+    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's{repair}.{first_wait}");
     (first_tier, wait)
 }
