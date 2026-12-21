@@ -6,7 +6,8 @@
 - **Taken**: `cap` at 300,000 as a GUESS between the window's two estimates (a 400k cap saving about 44 minutes, a 200k one about
   95), the handoff's Write its one exit (`handoff_exit`), and `builders_only` read from captured payloads (451 T12);
   `resume_refused`, a builder serving one task (451 T13), with `make context-ok AID= WHY=` as the session's per-agent permit.
-- **Reopens**: on the data FR-004 collects moving the knob.
+- **Reopens**: if more than 10% of the builders reaching the cap over the last 50 landed tasks are measured cheaper run on than
+  handed off (a GUESS; no source names a trigger).
 
 ## 2026-11-20: the read's 16 MiB (451 T12)
 
@@ -14,7 +15,7 @@
   weighed against the bound.
 - **Taken**: `TAIL_BYTES`, the tail read backwards in 64 KiB steps to at most 16 MiB, both GUESS, a builder whose last call lies
   further back passing (`own_iteration`); the window's largest builder transcript, 50 MB scanned whole in 0.07 s (2026-11-20,
-  research R2), speaks to the read's cost, not to how far back a last call can sit (451 T12's plan review).
+  research R2), the reason `own_iteration`'s.
 - **Reopens**: if any builder's last call is counted further back than 16 MiB from its transcript's end (a count from the event
   log the plan review asked for when the knob is retuned, not yet made).
 
@@ -27,6 +28,9 @@
   builder's two iterations, and 33 of the cap's 34 refusals since 451 T12 read such a row, each under the cap on the builder's
   last iteration (451 T68).
 - **Taken**: the last iteration of type `message` (`own_iteration`).
+- **Reopens**: if more than 5% of the handoffs over the last 50 landed tasks are written outside the session's tree's git
+  directory, or of the cap's refusals over them are of a builder whose own last iteration is under the cap
+  (a GUESS; no source names a trigger).
 
 ## 2026-11-23: the cap shared with the idle check (451 T193)
 
@@ -36,6 +40,8 @@
   T358's; 451 T193's plan section, its found-and-fixed item).
 - **Taken**: the shared constant (`idle_shared`, `CAP_TOKENS` moved to the shared crate), so a builder past the cap is named for a
   fresh dispatch from its handoff, not a wake.
+- **Reopens**: if more than 5% of the builders the idle check names over the last 50 landed tasks are named wrongly, a builder
+  past the cap for a wake or one under it for a fresh dispatch (a GUESS; no source names a trigger).
 
 ## 2026-11-25: the cap kept at 300k; the claims round split out (451 T237)
 
@@ -49,6 +55,8 @@
   the GM's go recorded in 451's `request.md`).
 - **Taken**: `stop_point_split`, a code builder known by its brief's `STOP POINT` line, `SPLIT_OK` its escape.
 - **Measurements**: the transcript pass of `measurements/2026-11-25/ctxcap/` (`s1.txt` to `s3.txt`).
+- **Reopens**: if more than 10% of the builders over the last 50 landed tasks reach the cap and hand off, or more than 10% of the
+  code builders over them pass a claims dispatch with `SPLIT_OK` (a GUESS; no source names a trigger).
 
 ## 2026-11-27: the wrap-up band (451 T417, T352, T427, T433, T436, T460; 461 T43)
 
@@ -62,8 +70,9 @@
 - **Weighed**: an exit for names ending `<agent id>.md` alone against also the file the brief names, after a build half could not
   write `<task>-build.md` (451 T352).
 - **Taken**: the brief's names (`handoff_exit`), read from the brief rather than guessed from the task id.
-- **Reopens**: if a builder spends more than a few turns in the band (the `wrap-up` passes of one agent in `make guard-log
-  GUARD=context-cap`), or a fresh builder is measured cheaper for the same steps.
+- **Reopens**: if more than 10% of the builders entering the band over the last 50 landed tasks pass more than 10 `wrap-up` calls
+  (`make guard-log GUARD=context-cap`; a GUESS, a bound from above where the guard log names no task), or a fresh builder is
+  measured cheaper for the same steps.
 
 ## 2026-11-30 to 12-02: the report file and the headless builder (464 T104, 468 T92)
 
@@ -74,12 +83,16 @@
   against knowing it by `L7R_LANE_AGENT` and its `BUILDER-BRIEF` first prompt (468 T92).
 - **Taken**: the headless builder as a builder (`builders_only`), its transcript the payload's own; 468 T87's live trial of the
   runner is where it was found.
+- **Reopens**: if more than 5% of the builders' reports over the last 50 landed tasks are refused their file, or of the lane
+  runner's builders over them pass the cap unread (a GUESS; no source names a trigger).
 
 ## 2026-12-01: the cap measured, kept at 300,000 (472 T01, T18)
 
 - **Weighed**: retuning `CAP_TOKENS` on per-call speed by context (472 T01 (e)).
 - **Taken**: 300,000 unchanged, its label GUESS made MEASURED (472 T18): speed was flat, 10 to 12 ms an output token from 50k to
   past 450k, agreeing with the 2026-11-25 figures.
+- **Reopens**: if more than 10% of the builders over the last 50 landed tasks, measured as on 2026-12-01, run more than 10% slower
+  an output token past 300k than below it (a GUESS; no source names a trigger).
 - **Measurements**: `measurements/2026-12-01/472-t01-close/results.md` section (e); `measurements.jsonl` line 1.
 
 ## 2026-12-04: the `builder` agent (470 T103)
@@ -89,6 +102,8 @@
   file, the context cap twice among them, ask one helper, `defined_check`, which never counts `builder` as a check; red first, the
   context-cap test had passed a `builder`-typed agent as a check.
 - **Taken**: `builder` as a builder whatever its file (`builders_only`).
+- **Reopens**: if more than 5% of the `builder`-typed agents over the last 50 landed tasks are passed as checks in the guard log
+  (a GUESS; no source names a trigger).
 
 ## 2026-12-07: the ident written (481 T15, T16, T25)
 
@@ -102,6 +117,8 @@
 - **Weighed**: a briefed builder forking or starting sub-agents, against refusing it: fix-up r434 split its crates to two forks,
   waited about 74 minutes and ended with 39 files uncommitted and no commit (477 T341).
 - **Taken**: `no_sub_agent` for a code builder, a defined check of its tree passing, `SPLIT_OK` its escape.
+- **Reopens**: if more than 10% of the code builders over the last 50 landed tasks pass a fork or sub-agent with `SPLIT_OK`
+  (a GUESS; no source names a trigger).
 
 ## 2026-12-20: the builder's own task; the band's reads and wait (494 T59, T77, 497 T82)
 
@@ -113,6 +130,9 @@
   plan review it lets them dispatch (494 T77), and of 54 refusals in 19 of 60 tasks, read-only programs and the builder's Edit of
   its own plan section (497 T82).
 - **Taken**: both in `wrap_up_band`; a code edit stays refused.
+- **Reopens**: if more than 10% of the builders entering the band over the last 50 landed tasks are refused a step their stop
+  point names, or more than 5% of the resumes over them are refused as on a task their builder never served
+  (a GUESS; no source names a trigger).
 
 ## 2026-12-21: the conversion (500 T04)
 
