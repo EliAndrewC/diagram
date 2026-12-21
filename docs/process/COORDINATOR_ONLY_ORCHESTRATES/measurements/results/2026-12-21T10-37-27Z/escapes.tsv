@@ -1,0 +1,463 @@
+time	token	reason (first 110 characters)
+2026-12-12T19:16:20	COORDINATOR_EDIT_OK	resolving the sync's request.md conflict by taking develop's text and splitting again
+2026-12-12T19:16:26	COORDINATOR_EDIT_OK	dropping my split's parts so the split is redone on develop's text
+2026-12-12T19:16:26	CARRY_HERE_OK	sync-in's merge, its conflict resolved
+2026-12-12T19:34:31	CARRY_HERE_OK	file-staged's own instruction, a reviewer-notes conflict
+2026-12-12T19:35:25	COORDINATOR_EDIT_OK	repairing the conflict my own CARRY_HERE_OK carry left
+2026-12-12T19:35:31	CARRY_HERE_OK	file-staged's own instruction
+2026-12-12T21:37:45	CARRY_HERE_OK	file-staged's own instruction, append conflicts
+2026-12-12T21:38:15	COORDINATOR_EDIT_OK	repairing the conflict my own CARRY_HERE_OK carry left
+2026-12-12T21:38:15	COORDINATOR_EDIT_OK	conflict repair of my carry
+2026-12-12T21:38:23	COORDINATOR_EDIT_OK	conflict repair of my carry
+2026-12-12T21:38:36	COORDINATOR_EDIT_OK	conflict repair of my carry
+2026-12-12T21:38:46	COORDINATOR_EDIT_OK	conflict repair of my carry
+2026-12-12T21:38:52	CARRY_HERE_OK	file-staged's own instruction
+2026-12-12T22:12:05	CARRY_HERE_OK	file-staged's own instruction, append conflicts
+2026-12-12T22:12:42	COORDINATOR_EDIT_OK	repairing the conflict my own CARRY_HERE_OK carry left
+2026-12-12T22:12:42	CARRY_HERE_OK	file-staged's own instruction
+2026-12-12T22:12:53	COORDINATOR_EDIT_OK	repairing the conflict my own CARRY_HERE_OK carry left
+2026-12-12T22:13:10	COORDINATOR_EDIT_OK	repairing the conflict my own CARRY_HERE_OK carry left
+2026-12-12T22:13:10	CARRY_HERE_OK	file-staged's own instruction
+2026-12-12T23:06:17	CARRY_HERE_OK	file-staged's own instruction, append conflicts
+2026-12-12T23:06:38	COORDINATOR_EDIT_OK	repairing the conflict my own CARRY_HERE_OK carry left
+2026-12-12T23:06:46	CARRY_HERE_OK	file-staged's own instruction
+2026-12-13T00:21:36	COORDINATOR_EDIT_OK	the correctness tier's runner exits on this red instead of repairing it (T433); one registry row unblocks deve
+2026-12-13T02:09:21	CARRY_HERE_OK	file-staged's own instruction; T433's fix now on develop
+2026-12-13T02:09:47	COORDINATOR_EDIT_OK	repairing the conflict my own CARRY_HERE_OK carry left
+2026-12-13T02:09:59	COORDINATOR_EDIT_OK	repairing the conflict my own CARRY_HERE_OK carry left
+2026-12-13T02:10:10	CARRY_HERE_OK	file-staged's own instruction; T433 on develop
+2026-12-13T04:40:21	CARRY_HERE_OK	taking staging's side wholesale on the archive, no hand edits; the runner's handouts are blocked
+2026-12-13T04:40:39	CARRY_HERE_OK	the clone's unfiled sync-in merge of main diverges 477's archive from staging; promotion's integrate repair ow
+2026-12-13T10:46:23	COORDINATOR_EDIT_OK	the trial task's line names its ident in backticks, as the procedure's opening check asks
+2026-12-13T11:06:19	CARRY_HERE_OK	fast-forward to staging to bundle the trial's close-out
+2026-12-13T11:38:43	CARRY_HERE_OK	the arbiter's ruling ask:t59-r488-uncarried-done-ref: the done ref waits on this tree's carry, and 7237f27e26 
+2026-12-13T11:41:13	CARRY_HERE_OK	fast-forward to staging for the trial's close-out
+2026-12-13T12:10:27	CARRY_HERE_OK	fast-forward to staging for the trial's last close-out
+2026-12-13T13:01:51	CARRY_HERE_OK	fast-forward to staging for T59's close-out
+2026-12-13T13:25:46	CARRY_HERE_OK	the clone's unfiled commit folded 477's archive against staging's; the tree returns to staging's tip and re-fi
+2026-12-13T13:25:53	CARRY_HERE_OK	the clone's unfiled commit folded 477's archive against staging's; the tree returns to staging's tip, records 
+2026-12-13T13:25:53	COORDINATOR_EDIT_OK	re-applying the round arbiter's own records onto staging's tip
+2026-12-13T15:10:38	COORDINATOR_EDIT_OK	removing queue lines that wrongly held the runner's picks for the session
+2026-12-13T16:21:17	CARRY_HERE_OK	fast-forward to staging for T59's close-out
+2026-12-13T19:49:58	CARRY_HERE_OK	the arbiter's process-fault remedy (ask:tier-cut-1e9f056751), the GM: required fixes are never his to approve
+2026-12-13T19:49:58	CARRY_HERE_OK	the arbiter's process-fault remedy: origin/main merged into staging so handouts can merge it onto develop
+2026-12-13T19:51:02	COORDINATOR_EDIT_OK	the arbiter process-fault remedy, T498: the watchdog entry routed through the launcher, as Idle is; the GM: re
+2026-12-13T19:51:09	COORDINATOR_EDIT_OK	the arbiter process-fault remedy, T498
+2026-12-13T19:59:10	COORDINATOR_EDIT_OK	the arbiter process-fault remedy
+2026-12-13T21:27:14	COORDINATOR_EDIT_OK	split 486's spec under the md-size bar: it blocks every builder handout
+2026-12-13T21:27:18	COORDINATOR_EDIT_OK	md-size split
+2026-12-13T22:04:03	COORDINATOR_EDIT_OK	the session's own Affects slip, one word
+2026-12-13T22:04:12	COORDINATOR_EDIT_OK	Affects slip
+2026-12-14T01:06:29	COORDINATOR_EDIT_OK	file-staged's own merge stop: take staging's filled T511 section over my task-add stub
+2026-12-14T01:06:33	CARRY_HERE_OK	file-staged's own STOPPED line names this merge: staging's filled T511 section against my unfiled task-add stu
+2026-12-14T01:22:43	CARRY_HERE_OK	file-staged's own STOPPED line names this merge: staging's filled T511 section against my unfiled task-add stu
+2026-12-14T01:22:51	COORDINATOR_EDIT_OK	file-staged's merge stop: staging's filled sections over my task-add stubs
+2026-12-14T01:22:51	CARRY_HERE_OK	the merge file-staged named
+2026-12-14T01:22:56	COORDINATOR_EDIT_OK	file-staged's merge stop: staging's filled sections over my task-add stubs
+2026-12-14T01:23:00	CARRY_HERE_OK	the merge file-staged named
+2026-12-14T01:23:07	CARRY_HERE_OK	the merge file-staged named
+2026-12-14T01:23:16	CARRY_HERE_OK	the merge file-staged named
+2026-12-14T03:35:22	CARRY_HERE_OK	the lane's own line: lane-468 ended, its fix-up r512 kept at refs/l7r/fixup-ended/lane-468 - carry it onto sta
+2026-12-14T03:35:40	CARRY_HERE_OK	the lane's own line: lane-468 ended, its fix-up r512 kept at refs/l7r/fixup-ended/lane-468 - carry it onto sta
+2026-12-14T10:34:35	CARRY_HERE_OK	T488 landed on main in lane-469 with its coverage fixed (r515); r514's revert on staging/develop now conflicts
+2026-12-14T10:35:25	COORDINATOR_EDIT_OK	reverting r514's revert: keep the current plan and task records, restore only the code
+2026-12-14T10:35:29	COORDINATOR_EDIT_OK	reverting r514's revert: keep the current plan and task records, restore only the code
+2026-12-14T10:35:56	COORDINATOR_EDIT_OK	reverting r514's revert: code only, its records kept
+2026-12-14T10:36:08	CARRY_HERE_OK	revert of r514's revert
+2026-12-14T10:37:10	CARRY_HERE_OK	file-staged's STOPPED line names this merge (criss-cross base on 477 tasks.md)
+2026-12-14T10:37:25	COORDINATOR_EDIT_OK	file-staged's criss-cross merge stop on 477 tasks.md: the same T515/T518 lines in two places
+2026-12-14T10:37:34	CARRY_HERE_OK	the merge file-staged named
+2026-12-14T11:31:12	CARRY_HERE_OK	the pages tree takes develop's md-rolling settings so its own filing passes
+2026-12-14T11:31:19	CARRY_HERE_OK	the pages tree takes develop's md-rolling settings so its own filing passes
+2026-12-14T12:07:06	CARRY_HERE_OK	the pages tree takes develop's 487 queue-2 briefs
+2026-12-14T13:52:55	COORDINATOR_EDIT_OK	md-size split of 477 plan part 65, held lane-471: the T488 repair r514 sections moved whole to a part of their
+2026-12-14T13:53:02	COORDINATOR_EDIT_OK	md-size split
+2026-12-14T16:02:24	COORDINATOR_EDIT_OK	repair of my own queue-add line, which dropped T17's waits
+2026-12-14T16:29:59	COORDINATOR_EDIT_OK	md-size split of 487's handoff by session, no text changed
+2026-12-14T17:02:13	CARRY_HERE_OK	round arbiter ask:t515-hand-in route (b): T515 committed by hand, builder-done had no road (477 T528)
+2026-12-14T17:02:13	CARRY_HERE_OK	ask:t515-hand-in: onto staging's tip
+2026-12-14T17:04:33	CARRY_HERE_OK	round arbiter ask:t515-hand-in route b
+2026-12-14T17:04:35	CARRY_HERE_OK	ask:t515-hand-in: onto staging's tip
+2026-12-14T17:15:09	CARRY_HERE_OK	round arbiter ask:t515-hand-in route b: T515's checked commit carried onto staging by the session
+2026-12-14T17:16:21	CARRY_HERE_OK	ask:t515-hand-in route b: T515's checked commit onto staging
+2026-12-14T17:16:34	COORDINATOR_EDIT_OK	merge of T515's checked commit (ask:t515-hand-in): both sides added task lines - keep all
+2026-12-14T17:16:40	CARRY_HERE_OK	ask:t515-hand-in route b
+2026-12-14T17:19:43	CARRY_HERE_OK	file-staged's STOPPED line names this merge
+2026-12-14T17:19:52	COORDINATOR_EDIT_OK	file-staged's merge stop: T525's indented line kept from staging
+2026-12-14T17:19:52	CARRY_HERE_OK	the merge file-staged named
+2026-12-14T17:19:57	COORDINATOR_EDIT_OK	file-staged's merge stop: T525's indented line kept from staging
+2026-12-14T17:20:08	CARRY_HERE_OK	the merge file-staged named
+2026-12-14T19:25:14	CARRY_HERE_OK	settle ask:lane-472-hung: its fix 477 T530 is on staging; the fix-done needs its files in the tree
+2026-12-14T20:31:51	COORDINATOR_EDIT_OK	sync-in merge: both sides added a plan section (T535's stub, T534 repair r522's) - keep both
+2026-12-14T20:31:54	CARRY_HERE_OK	sync-in's merge of develop
+2026-12-14T21:31:27	COORDINATOR_EDIT_OK	a ticked task's leftover stub (T527's Approach) beside its archived filled section, refused by plan-gate - the
+2026-12-14T21:31:47	COORDINATOR_EDIT_OK	a ticked task's empty stub archived beside its filled section (266), refused by plan-gate
+2026-12-14T21:32:02	COORDINATOR_EDIT_OK	stub removal
+2026-12-15T02:41:32	COORDINATOR_EDIT_OK	my own queue line for T17: add T25 to its waits (T10's plan review)
+2026-12-15T04:06:11	CARRY_HERE_OK	file-staged's STOPPED line names this merge
+2026-12-15T04:06:25	COORDINATOR_EDIT_OK	file-staged's merge stop: two plan roll-overs of the same sections - staging's kept
+2026-12-15T04:06:42	COORDINATOR_EDIT_OK	duplicate roll-over parts, staging's kept
+2026-12-15T04:06:42	CARRY_HERE_OK	the merge file-staged named
+2026-12-15T04:39:11	COORDINATOR_EDIT_OK	T17's closing audit waits on 486 T26 too, a defect in 486's own filing
+2026-12-15T05:11:13	COORDINATOR_EDIT_OK	ask:tier-reverts-r526-3 step 2: hand promotion, a fast-forward, the ruling's trigger as reason
+2026-12-15T05:33:54	COORDINATOR_EDIT_OK	undo my mistaken release of b4 (T17's live tree); pool gate refuses on memory though no compile is owed
+2026-12-15T05:39:12	COORDINATOR_EDIT_OK	T24 (trial 1) waits on T23 (the procedure step it runs)
+2026-12-15T05:57:01	CARRY_HERE_OK	file-staged's STOPPED line names this merge
+2026-12-15T05:57:24	COORDINATOR_EDIT_OK	file-staged merge stop: plan stub collision (T542's class); staging's plan kept, my T556 section carried
+2026-12-15T05:57:37	COORDINATOR_EDIT_OK	duplicate roll-over parts, staging's kept
+2026-12-15T05:57:37	CARRY_HERE_OK	the merge file-staged named
+2026-12-15T06:32:49	COORDINATOR_EDIT_OK	485 T24's close-out, the session's per the conversion procedure
+2026-12-15T06:49:01	COORDINATOR_EDIT_OK	485 T24's close-out: the quiz run is committed with the hand-in (decision-quiz: commit the run)
+2026-12-15T07:27:24	COORDINATOR_EDIT_OK	audit entry naming trial 1's measurement, unblocking T24's arbiter-accepted hand-in
+2026-12-15T07:31:45	COORDINATOR_EDIT_OK	485 T24's close-out record, the session's per the procedure (ask:t24-procedure-close)
+2026-12-15T07:32:38	COORDINATOR_EDIT_OK	485 T24: the figures file (the session's, per the procedure) and the procedure's 3 changes (ruled to ride with
+2026-12-15T07:33:21	COORDINATOR_EDIT_OK	485 T24: the two files now filed from the session's tree, taken out of T24's diff
+2026-12-15T07:34:01	COORDINATOR_EDIT_OK	485 T24's hand-in, ruled (ask:t24-procedure-close), run by the session to write its hand-in ref
+2026-12-15T07:34:37	COORDINATOR_EDIT_OK	485 T24's hand-in, ruled (ask:t24-procedure-close)
+2026-12-15T07:34:46	COORDINATOR_EDIT_OK	move T24's tree onto develop, which holds its two session-filed files
+2026-12-15T07:34:53	COORDINATOR_EDIT_OK	move T24's tree onto develop, its staged work kept as a patch
+2026-12-15T07:34:59	COORDINATOR_EDIT_OK	regenerate T24's refs.json after moving its tree onto develop
+2026-12-15T07:35:04	COORDINATOR_EDIT_OK	regenerate T24's refs.json after moving its tree onto develop
+2026-12-15T07:35:49	COORDINATOR_EDIT_OK	485 T24's hand-in, ruled (ask:t24-procedure-close)
+2026-12-15T07:36:05	COORDINATOR_EDIT_OK	485 T24's hand-in, ruled (ask:t24-procedure-close)
+2026-12-15T07:36:58	COORDINATOR_EDIT_OK	485 T24's close-out record and hand-in, ruled (ask:t24-procedure-close)
+2026-12-15T07:38:41	COORDINATOR_EDIT_OK	trial 2 (T33) waits on trial 1's lessons (T32)
+2026-12-15T08:31:15	COORDINATOR_EDIT_OK	485 T24's close-out record, ruled (ask:t24-procedure-close)
+2026-12-15T08:32:13	COORDINATOR_EDIT_OK	485 T24's close-out record and hand-in, ruled (ask:t24-procedure-close-paths)
+2026-12-15T08:32:55	COORDINATOR_EDIT_OK	485 T24's hand-in, ruled (ask:t24-procedure-close, -paths)
+2026-12-15T08:51:23	COORDINATOR_EDIT_OK	485 T33's close-out, the session's per the procedure
+2026-12-15T09:13:10	COORDINATOR_EDIT_OK	trial 2's figures file, the session's per the procedure (485 T32 (c))
+2026-12-15T09:13:47	COORDINATOR_EDIT_OK	485 T33's close-out record, the session's per the procedure
+2026-12-15T09:13:52	COORDINATOR_EDIT_OK	485 T33's hand-in after its close-out, the session's
+2026-12-15T09:14:02	COORDINATOR_EDIT_OK	485 T33's hand-in after its close-out, the session's
+2026-12-15T09:14:13	COORDINATOR_EDIT_OK	485 T33's hand-in after its close-out, the session's
+2026-12-15T09:15:13	COORDINATOR_EDIT_OK	trial 3 (T39) waits on the procedure adjustments T37, T38
+2026-12-15T10:02:24	COORDINATOR_EDIT_OK	485 T39's close-out, the session's per the procedure
+2026-12-15T10:14:48	COORDINATOR_EDIT_OK	485 T39's close-out, the session's
+2026-12-15T10:16:23	COORDINATOR_EDIT_OK	485 T39's close-out: record the process-drift verdicts
+2026-12-15T10:31:10	COORDINATOR_EDIT_OK	485 T39's close-out, the session's
+2026-12-15T10:33:07	COORDINATOR_EDIT_OK	485 T39's quiz runs, committed with its hand-in
+2026-12-15T10:54:24	COORDINATOR_EDIT_OK	485 T39's close-out record, the session's
+2026-12-15T10:54:38	COORDINATOR_EDIT_OK	485 T39's close-out record, the session's
+2026-12-15T10:55:01	COORDINATOR_EDIT_OK	trial 3's figures file, the session's per the procedure (485 T32 (c))
+2026-12-15T10:55:22	COORDINATOR_EDIT_OK	485 T39's hand-in after its close-out, the session's
+2026-12-15T10:55:37	COORDINATOR_EDIT_OK	485 T39's hand-in after its close-out, the session's
+2026-12-15T10:56:48	COORDINATOR_EDIT_OK	trial 4 waits on trial 3's procedure fixes T44, T45
+2026-12-15T11:26:48	COORDINATOR_EDIT_OK	trial 4 (T47) waits on its decision's format pass
+2026-12-15T12:15:03	COORDINATOR_EDIT_OK	485 T47's close-out, the session's
+2026-12-15T12:17:44	COORDINATOR_EDIT_OK	485 T47's close-out: record the process-drift verdicts
+2026-12-15T12:17:44	COORDINATOR_EDIT_OK	...
+2026-12-15T12:26:13	COORDINATOR_EDIT_OK	485 T47's close-out, the session's
+2026-12-15T12:28:23	COORDINATOR_EDIT_OK	485 T47's quiz runs, committed with its hand-in
+2026-12-15T12:40:14	COORDINATOR_EDIT_OK	485 T47's close-out, the session's
+2026-12-15T12:41:33	COORDINATOR_EDIT_OK	485 T47's quiz runs, committed with its hand-in
+2026-12-15T12:57:03	COORDINATOR_EDIT_OK	T54 (bare citations) waits on T53 (the expand command)
+2026-12-15T12:58:30	COORDINATOR_EDIT_OK	485 T47's close-out: the claims triage and drift
+2026-12-15T12:58:36	COORDINATOR_EDIT_OK	485 T47's close-out: drift
+2026-12-15T12:59:54	COORDINATOR_EDIT_OK	485 T47's close-out record, the session's
+2026-12-15T13:01:04	COORDINATOR_EDIT_OK	485 T47's close-out record
+2026-12-15T13:01:31	COORDINATOR_EDIT_OK	trial 4's figures file, the session's per the procedure (485 T32 (c))
+2026-12-15T13:01:36	COORDINATOR_EDIT_OK	arbiter.jsonl is append-only: both sides' rulings kept, duplicates dropped
+2026-12-15T13:01:43	CARRY_HERE_OK	sync-in's merge of staging, arbiter.jsonl union-resolved
+2026-12-15T13:02:22	CARRY_HERE_OK	file-staged's STOPPED line names this merge
+2026-12-15T13:02:22	COORDINATOR_EDIT_OK	arbiter.jsonl is append-only: both sides' rulings kept
+2026-12-15T13:02:22	CARRY_HERE_OK	the merge file-staged named
+2026-12-15T13:02:27	CARRY_HERE_OK	the merge file-staged named
+2026-12-15T13:02:42	COORDINATOR_EDIT_OK	485 T47's hand-in after its close-out, the session's
+2026-12-15T13:17:41	COORDINATOR_EDIT_OK	trial 5 (T57) waits on its format pass T55 and the close-out agent T56
+2026-12-15T13:26:58	COORDINATOR_EDIT_OK	T54 (the citation sweep) waits on T58 (comment-only changes skip the builder's compile)
+2026-12-15T13:37:27	COORDINATOR_EDIT_OK	trial 5 (T57) waits on its format pass's round 2
+2026-12-15T13:38:42	CARRY_HERE_OK	file-staged's STOPPED line names this merge
+2026-12-15T13:38:54	COORDINATOR_EDIT_OK	file-staged merge stop: plan roll-over clash (T542/T521's class) - staging's plan kept, my stubs carried, both
+2026-12-15T13:39:02	CARRY_HERE_OK	the merge file-staged named
+2026-12-15T13:53:22	COORDINATOR_EDIT_OK	trial 5 (T57) waits on its decision's ruled format edit
+2026-12-15T14:47:44	COORDINATOR_EDIT_OK	the from-scratch conversions wait on trial 5 (T57) and the bare-citation sweep (T54)
+2026-12-15T14:47:53	COORDINATOR_EDIT_OK	sync-in's merge stop: 477 plan.md roll-over clash - staging's kept, my stubs carried
+2026-12-15T14:47:53	CARRY_HERE_OK	sync-in's merge
+2026-12-15T14:48:00	COORDINATOR_EDIT_OK	sync-in's merge stop: 477 plan.md roll-over clash - staging's kept, my stubs carried
+2026-12-15T14:48:04	CARRY_HERE_OK	sync-in's merge
+2026-12-15T14:48:10	COORDINATOR_EDIT_OK	the from-scratch conversions wait on trial 5 (T57) and the bare-citation sweep (T54)
+2026-12-15T14:48:44	CARRY_HERE_OK	file-staged's STOPPED line names this merge
+2026-12-15T14:48:44	COORDINATOR_EDIT_OK	file-staged's merge stop: 477 plan roll-over criss-cross - staging's kept, my stubs carried, both sides' task 
+2026-12-15T14:49:22	CARRY_HERE_OK	file-staged's STOPPED line names this merge
+2026-12-15T14:49:36	COORDINATOR_EDIT_OK	file-staged's merge stop: plan/tasks criss-cross - staging's plan kept with my stubs carried, both sides' task
+2026-12-15T14:49:52	CARRY_HERE_OK	the merge file-staged named
+2026-12-15T14:51:49	COORDINATOR_EDIT_OK	a merge's duplicated task ids: staging's tasks.md taken, my own new lines re-added where staging holds them no
+2026-12-15T14:53:31	COORDINATOR_EDIT_OK	spec-lint: a hand merge laid three plan sections twice - keep the written copy, drop the duplicate
+2026-12-15T14:53:56	CARRY_HERE_OK	sync-in's merge, its one change the spec lint's dedupe
+2026-12-15T14:54:15	COORDINATOR_EDIT_OK	the GM 2026-12-15: T577's window is overnight and today only, run last
+2026-12-15T14:54:28	CARRY_HERE_OK	file-staged's STOPPED line names this merge
+2026-12-15T14:54:37	COORDINATOR_EDIT_OK	file-staged's merge stop: 477 plan criss-cross - staging's kept, my stubs carried, no duplicate
+2026-12-15T14:54:42	CARRY_HERE_OK	the merge file-staged named
+2026-12-15T14:54:46	CARRY_HERE_OK	the merge file-staged named
+2026-12-15T14:54:48	COORDINATOR_EDIT_OK	restore my own set-aside T577 wording edit
+2026-12-15T14:55:28	COORDINATOR_EDIT_OK	the audit entry lane-511's push-checks owes for 477 T569's STANDBY_S
+2026-12-15T14:56:41	COORDINATOR_EDIT_OK	an orphan roll-over part (a clash's duplicate of T570/T571, unlisted in plan.md's index); the listed part hold
+2026-12-15T14:57:19	COORDINATOR_EDIT_OK	recording the GM's 2026-12-15 words that 477 T574 and T576 cite, verbatim, in 477's request.md
+2026-12-15T17:44:03	CARRY_HERE_OK	bring staging (485 T57's citations, 020dc6bdcd) into the close-out's tree
+2026-12-15T18:03:35	CARRY_HERE_OK	bring staging (485 T57 re-applied by r545) into the close-out's tree
+2026-12-15T20:30:08	CARRY_HERE_OK	bring staging (485 T66's handed-in conversion) into the close-out's tree
+2026-12-15T21:03:53	CARRY_HERE_OK	bring staging (485 T106, T66's fix round 1) into the close-out's tree
+2026-12-15T21:04:10	CARRY_HERE_OK	bring staging (485 T106) into the close-out's tree
+2026-12-15T21:18:04	COORDINATOR_EDIT_OK	485 T64's close-out record and hand-in in its held tree (its close-out ran; the arbiter accepted it, ask:t64-p
+2026-12-15T21:20:21	COORDINATOR_EDIT_OK	485 T64's close-out record, the session's
+2026-12-15T21:20:51	COORDINATOR_EDIT_OK	485 T64's hand-in after its recorded close-out, the session's
+2026-12-16T00:35:17	COORDINATOR_EDIT_OK	restore citation trial 4's figures file and audit line, lost in a hand merge on 2026-12-15
+2026-12-16T06:14:24	COORDINATOR_EDIT_OK	no make target amends a queue entry's waits; queue-add's help says a plain edit does
+2026-12-16T07:14:57	COORDINATOR_EDIT_OK	no make target amends a queue entry's waits (477 T604)
+2026-12-16T08:08:51	COORDINATOR_EDIT_OK	no make target amends a queue entry's waits (477 T604 handed in, not landed)
+2026-12-16T09:27:49	COORDINATOR_EDIT_OK	the lane names main's own file the session's to fix in its clone (lane-540)
+2026-12-16T10:26:55	COORDINATOR_EDIT_OK	the saved close-out workflow is refused whole by the Workflow guard over a call split across lines; it blocks 
+2026-12-16T10:27:16	COORDINATOR_EDIT_OK	the Workflow guard reads a comment's 'agent()' as an untyped call and refuses the saved close-out workflow
+2026-12-16T10:27:32	COORDINATOR_EDIT_OK	the Workflow guard wants SESSION_MODEL inside the reshaped call; same overnight blocker
+2026-12-16T10:39:13	CARRY_HERE_OK	file-staged's own instruction after its replay stopped on plan.md (close-out 485 T136)
+2026-12-16T10:40:02	COORDINATOR_EDIT_OK	the repair of the conflict my own CARRY_HERE_OK carry left: both sections kept
+2026-12-16T10:40:12	COORDINATOR_EDIT_OK	the repair of the conflict my own CARRY_HERE_OK carry left
+2026-12-16T10:40:12	COORDINATOR_EDIT_OK	the repair of the conflict my own CARRY_HERE_OK carry left
+2026-12-16T11:05:25	COORDINATOR_EDIT_OK	the conversion's opening check refuses repair r570 over a file whose citation T136 itself removed; the files= 
+2026-12-16T11:06:24	COORDINATOR_EDIT_OK	the conversion's opening check refuses repair r570 over files T136 un-cited; the files= list only serves overl
+2026-12-16T11:19:32	COORDINATOR_EDIT_OK	restoring T136's files= list the session narrowed for repair r570 (done); procedure-close scopes against it
+2026-12-16T11:20:40	COORDINATOR_EDIT_OK	moving the close-out sort's stray output out of the tree root (written relative by the workflow)
+2026-12-16T12:21:42	COORDINATOR_EDIT_OK	the Workflow guard reads a comment's 'agent()' as an untyped call (485 T157 item 1); T156 added one
+2026-12-16T13:36:24	COORDINATOR_EDIT_OK	restoring 485 T136's procedure-close record that a replay dropped (recorded 3ea992d338); procedure-close canno
+2026-12-16T14:08:57	COORDINATOR_EDIT_OK	restoring 485 T136's procedure-close record (3ea992d338) the plan gate needs; lost again after the 13:4xZ rest
+2026-12-16T14:10:41	COORDINATOR_EDIT_OK	the plan gate's own instruction for a withdrawn task's unfilled stub (T50, built in 485 T140) - a tooling gap'
+2026-12-16T14:11:45	COORDINATOR_EDIT_OK	the plan gate's instruction for a withdrawn task's stub
+2026-12-16T14:12:34	COORDINATOR_EDIT_OK	the plan gate's instruction for T50, withdrawn as built in T140: its Built-here line in T140's section, T50's 
+2026-12-16T14:12:34	COORDINATOR_EDIT_OK	as above
+2026-12-16T14:12:39	COORDINATOR_EDIT_OK	the plan gate's instruction for T50, withdrawn as built in T140: its Built-here line in T140's section, T50's 
+2026-12-16T14:12:39	COORDINATOR_EDIT_OK	as above
+2026-12-16T17:36:29	CARRY_HERE_OK	file-staged's own instruction: its replay stops on 477 request.md, and the stop blocks every builder handout's
+2026-12-16T17:36:42	COORDINATOR_EDIT_OK	the repair of the conflict my own CARRY_HERE_OK carry left: both sides' task lines kept, staging's clean GM re
+2026-12-16T17:36:51	COORDINATOR_EDIT_OK	the repair of the conflict my own CARRY_HERE_OK carry left
+2026-12-16T17:36:51	COORDINATOR_EDIT_OK	the repair of the conflict my own CARRY_HERE_OK carry left
+2026-12-16T17:38:43	COORDINATOR_EDIT_OK	a tasks.md merge's duplicate lines: each of T640 T643 T644 T648 kept once, where staging holds it
+2026-12-16T17:38:53	COORDINATOR_EDIT_OK	a doubled task line from a hand-in's carry: T644 kept once
+2026-12-16T17:38:53	COORDINATOR_EDIT_OK	duplicates from the merge
+2026-12-16T17:45:34	CARRY_HERE_OK	file-staged's own instruction: its replay stops on 477 request.md
+2026-12-16T17:54:09	COORDINATOR_EDIT_OK	the round arbiter's ruling ask:r576-land-from-ref: r576's built work applied onto staging byte for byte
+2026-12-16T17:54:12	CARRY_HERE_OK	the round arbiter's ruling ask:r576-land-from-ref: r576's built work applied onto staging byte for byte, no bu
+2026-12-16T17:54:31	CARRY_HERE_OK	aborting the arbiter-ruled apply on its stop condition
+2026-12-16T17:55:38	CARRY_HERE_OK	the round arbiter's rulings ask:r576-land-from-ref and ask:r576-apply-plan-conflict: r576's built work applied
+2026-12-16T17:55:45	COORDINATOR_EDIT_OK	the round arbiter's ruling ask:r576-apply-plan-conflict: both sides' appended sections kept
+2026-12-16T17:55:54	COORDINATOR_EDIT_OK	the ruling's order for the union of appended sections
+2026-12-16T17:55:58	COORDINATOR_EDIT_OK	the arbiter-ruled apply
+2026-12-16T17:59:23	COORDINATOR_EDIT_OK	the arbiter-ruled apply (ask:r576-land-from-ref)
+2026-12-16T18:25:47	CARRY_HERE_OK	file-staged's own instruction: its replay stops on 489 request.md
+2026-12-16T18:49:10	COORDINATOR_EDIT_OK	the reviewer notes split at the md-size bar, the session's own notes file
+2026-12-16T18:49:15	COORDINATOR_EDIT_OK	the reviewer notes split at the md-size bar
+2026-12-16T18:51:30	CARRY_HERE_OK	file-staged's own instruction: its replay stops on 489 request.md
+2026-12-17T11:02:29	COORDINATOR_EDIT_OK	a one-row doc fix the tier's hooks-changed red names, unblocking 14 promotions
+2026-12-17T15:34:00	CARRY_HERE_OK	the stop message's own route: my T740 tag commit and its revert net to nothing; take staging's tasks.md
+2026-12-17T17:19:13	COORDINATOR_EDIT_OK	moving seven rulings this session's own arbiter-ask misfiled under 490 (T657) to their feature 477, content un
+2026-12-18T08:58:06	COORDINATOR_EDIT_OK	set aside four uncommitted drafts the approval guard refused, copies kept
+2026-12-18T13:01:09	COORDINATOR_EDIT_OK	restoring the spec-cycle's own draft, the GM's approval 489#0 in this session's transcript
+2026-12-18T13:09:20	COORDINATOR_EDIT_OK	the verdict's own fallback for an unsourced Reopens; one line in a .md
+2026-12-18T14:26:36	COORDINATOR_EDIT_OK	correcting my own task line's diagnosis
+2026-12-18T14:51:06	COORDINATOR_EDIT_OK	correcting my own task line's diagnosis again
+2026-12-18T14:53:01	COORDINATOR_EDIT_OK	the split 490 T02's opening check prescribes; no tool amends files=
+2026-12-18T15:27:50	COORDINATOR_EDIT_OK	the GM's adjustment for now (489#3): a comment-only conversion's code files dropped from its held paths
+2026-12-18T15:50:29	COORDINATOR_EDIT_OK	folding the GM's rerun-hook design into my own task line
+2026-12-18T18:10:18	COORDINATOR_EDIT_OK	lane-588's line: the session fixes it in its clone and files it; one ident.json, no code
+2026-12-18T18:10:37	COORDINATOR_EDIT_OK	lane-588's line: the session fixes it in its clone and files it; one ident.json, no code
+2026-12-18T18:48:57	COORDINATOR_EDIT_OK	a small .md trim the format verdict asks for, in the close-out's own tree
+2026-12-18T19:00:42	CARRY_HERE_OK	make procedure-take refused on a tasks.md conflict and trial 2's tick needs staging's close-out record here
+2026-12-18T19:00:57	CARRY_HERE_OK	finishing the merge trial 2's tick needs
+2026-12-18T19:01:18	CARRY_HERE_OK	finishing the merge trial 2's tick needs
+2026-12-18T19:01:32	CARRY_HERE_OK	finishing the merge trial 2's tick needs
+2026-12-18T19:05:15	COORDINATOR_EDIT_OK	repair of the doubled T65 and T66 sections my own CARRY_HERE_OK merge left
+2026-12-18T19:47:44	COORDINATOR_EDIT_OK	T67's own queue entry and line narrowed: the doc path held it behind 489 T76, the GM wants the trials first
+2026-12-18T19:47:53	COORDINATOR_EDIT_OK	T67's own queue entry and line narrowed: the doc path held it behind 489 T76, the GM wants the trials first
+2026-12-18T20:38:10	COORDINATOR_EDIT_OK	trial 3's stale queue entry: files= rebuilt from what cites its ident, as the procedure says a scope is mended
+2026-12-18T20:46:52	COORDINATOR_EDIT_OK	trial 3's queue entry narrowed to its ident's directory, as trial 2's was on the GM's word (489#3)
+2026-12-18T21:52:44	COORDINATOR_EDIT_OK	his words into request.md; two task lines of one fault pointed at each other
+2026-12-18T22:40:30	COORDINATOR_EDIT_OK	promotion frozen on one missing comment line
+2026-12-18T22:40:34	CARRY_HERE_OK	a fast-forward onto staging alone, to reach the script promotion is frozen on
+2026-12-18T22:40:38	COORDINATOR_EDIT_OK	promotion frozen on one missing comment line
+2026-12-18T23:04:02	COORDINATOR_EDIT_OK	this run's own copy of the close-out script, to resume it past two stops
+2026-12-18T23:19:43	COORDINATOR_EDIT_OK	the arbiter's condition: T78 names both claims of the second drift run
+2026-12-18T23:21:55	COORDINATOR_EDIT_OK	the GM's own words behind 489#8 into request.md, verbatim
+2026-12-18T23:22:58	CARRY_HERE_OK	the close-out's own paperwork tree takes staging's rulings, which procedure-close reads
+2026-12-18T23:23:39	CARRY_HERE_OK	a fast-forward onto staging alone, for T03's tick
+2026-12-18T23:32:24	COORDINATOR_EDIT_OK	the conversion procedure's figures step names the session as this file's writer
+2026-12-18T23:33:04	COORDINATOR_EDIT_OK	the conversion procedure's figures step names the session as this file's writer
+2026-12-18T23:36:23	COORDINATOR_EDIT_OK	the fault's second case onto its open task line
+2026-12-19T02:46:56	COORDINATOR_EDIT_OK	496 T08 is the session's own ruling, recorded in the inventory
+2026-12-19T02:47:18	CARRY_HERE_OK	a fast-forward onto staging, where T07's inventory stands, to record T08's rulings on it
+2026-12-19T02:47:18	COORDINATOR_EDIT_OK	496 T08 is the session's own ruling, recorded in the inventory
+2026-12-19T02:47:24	COORDINATOR_EDIT_OK	496 T08 is the session's own ruling, recorded in the inventory
+2026-12-19T02:47:55	COORDINATOR_EDIT_OK	496 T08 is the session's own ruling, recorded in the inventory
+2026-12-19T02:47:55	COORDINATOR_EDIT_OK	496 T08 is the session's own ruling, recorded in the inventory
+2026-12-19T02:48:57	COORDINATOR_EDIT_OK	496 T08 is the session's own task, its plan section the record of its rulings
+2026-12-19T03:33:15	COORDINATOR_EDIT_OK	the measure-reader's figures saved as written, as trial 3's detail was
+2026-12-19T03:50:12	COORDINATOR_EDIT_OK	two task lines extended by what T15's builder reported
+2026-12-19T04:28:48	COORDINATOR_EDIT_OK	the trial's limit and its exit rule in the register, on the GM's words
+2026-12-19T04:45:10	COORDINATOR_EDIT_OK	the GM's correction of the trials' success rule, in the three places that state it
+2026-12-19T05:29:26	COORDINATOR_EDIT_OK	my own task lines corrected: a wait the tools cannot read, and a wrong cause
+2026-12-19T06:16:49	COORDINATOR_EDIT_OK	an order T09's builder found, put on the lines it binds
+2026-12-19T07:28:18	COORDINATOR_EDIT_OK	three words of one task line, so the overlap rule stops reading evidence as its file
+2026-12-19T08:15:36	COORDINATOR_EDIT_OK	T31's empty plan template, brought back by T11's hand-in, taken out; one wait added to T14
+2026-12-19T09:07:09	COORDINATOR_EDIT_OK	the close-out workflow's own entry, which broke the format it is checked against, restated short
+2026-12-19T09:10:58	COORDINATOR_EDIT_OK	my own entry put in the form the check wants, no nested bullet
+2026-12-19T09:11:03	COORDINATOR_EDIT_OK	one clause of T20's line, which asked for a form the check refuses
+2026-12-19T09:17:35	COORDINATOR_EDIT_OK	one task line's figures brought to 490 T98's count
+2026-12-19T09:23:16	COORDINATOR_EDIT_OK	four tests with no map row named on the task that holds their group
+2026-12-19T09:24:53	COORDINATOR_EDIT_OK	T21 split from the file T20 holds, and the arbiter's fix named on it
+2026-12-19T09:32:47	COORDINATOR_EDIT_OK	trial 5's measured figures put on record, and its decision on the trials audit
+2026-12-19T09:44:21	COORDINATOR_EDIT_OK	T20's order after T34 and the mover's second run, from T17's report
+2026-12-19T10:02:32	COORDINATOR_EDIT_OK	my own file's line that broke the batch
+2026-12-19T10:17:48	COORDINATOR_EDIT_OK	T13's three notes put on the tasks they bear on
+2026-12-19T10:39:26	CARRY_HERE_OK	the close-out tree takes staging, which holds T21's fix row, for T92's tick
+2026-12-19T10:39:30	CARRY_HERE_OK	the close-out tree takes staging, which holds T21's fix row, for T92's tick
+2026-12-19T10:42:47	COORDINATOR_EDIT_OK	trial 5's recorded drift verdicts restored into the generated claims files
+2026-12-19T10:42:55	COORDINATOR_EDIT_OK	trial 5's recorded drift verdicts restored into the generated claims files
+2026-12-19T10:51:50	COORDINATOR_EDIT_OK	T19 narrowed to what 490 T94 left open, from its report
+2026-12-19T11:04:18	COORDINATOR_EDIT_OK	T09's order after the leftovers, and T74's fourth part
+2026-12-19T11:57:00	CARRY_HERE_OK	the paperwork tree takes staging, which holds T93's code, for its claims round
+2026-12-19T11:57:07	COORDINATOR_EDIT_OK	T19 narrowed to the one fault left, from 490 T93's report
+2026-12-19T12:00:46	COORDINATOR_EDIT_OK	the drift round's five code faults put on the task of the same file
+2026-12-19T12:22:09	COORDINATOR_EDIT_OK	T81's matching rule for busy hours written in before its hold is lifted
+2026-12-19T12:39:40	COORDINATOR_EDIT_OK	T09 waits for T16 too, from T11's report
+2026-12-19T13:19:43	COORDINATOR_EDIT_OK	the GM's words on checks at their stage recorded, and T74's early check taken out by them
+2026-12-19T13:19:58	COORDINATOR_EDIT_OK	the GM's words on checks at their stage recorded for the process reviewer
+2026-12-19T13:21:41	COORDINATOR_EDIT_OK	the GM's rule on which stage a check belongs to, written where the stages are described
+2026-12-19T13:40:19	COORDINATOR_EDIT_OK	taking out the lines a documentation lookup of this session logged there by mistake
+2026-12-19T13:52:04	COORDINATOR_EDIT_OK	trial 6's measured figures and the decision on it recorded
+2026-12-19T14:04:46	COORDINATOR_EDIT_OK	the GM's words on the new breakdown recorded and T84's line restated to them
+2026-12-19T14:55:48	COORDINATOR_EDIT_OK	the arbiter's bounds written into 489 T65 and T66, and the fast lane's figures into the express-lane task
+2026-12-19T15:03:46	COORDINATOR_EDIT_OK	the GM's own words recorded in request.md
+2026-12-19T15:07:46	COORDINATOR_EDIT_OK	T90 given the cause found at lane-611's repair
+2026-12-19T15:16:50	COORDINATOR_EDIT_OK	the GM's words, his decision's reviewer note and the measurement's own report recorded
+2026-12-19T15:20:27	COORDINATOR_EDIT_OK	the GM's decision on red-first entered in the register, which the filing requires
+2026-12-19T15:20:50	COORDINATOR_EDIT_OK	two missing fields of the register entry
+2026-12-19T15:21:48	COORDINATOR_EDIT_OK	the GM's words and the two reviewer notes he asked for
+2026-12-19T15:25:39	COORDINATOR_EDIT_OK	a pointer line of RN-217 put in the notes' form
+2026-12-19T15:41:59	COORDINATOR_EDIT_OK	the GM's words on checklists by type of work recorded
+2026-12-19T16:01:54	COORDINATOR_EDIT_OK	the GM's words on a full feature recorded
+2026-12-19T16:02:23	COORDINATOR_EDIT_OK	the GM's words on a full feature recorded
+2026-12-19T16:19:07	COORDINATOR_EDIT_OK	the new overflow feature's request, the GM's words
+2026-12-19T16:27:54	COORDINATOR_EDIT_OK	the GM's go-ahead on the cache cleanup recorded and its task restated
+2026-12-19T16:28:20	COORDINATOR_EDIT_OK	the cache measurement's record and register entry
+2026-12-19T16:30:46	COORDINATOR_EDIT_OK	the GM declined relatime; the task restated
+2026-12-19T16:40:05	COORDINATOR_EDIT_OK	one citation comment line main's check refuses the batch for
+2026-12-19T16:49:38	COORDINATOR_EDIT_OK	T29's line names a repair as incident, which the runner reads as built
+2026-12-19T16:57:27	COORDINATOR_EDIT_OK	T29's example file names read as its work, and T04's cause corrected
+2026-12-19T17:01:17	COORDINATOR_EDIT_OK	the GM's words on one backlog recorded
+2026-12-19T17:01:56	COORDINATOR_EDIT_OK	the GM's words on one backlog recorded
+2026-12-19T17:16:33	COORDINATOR_EDIT_OK	the GM's words on standalone tasks recorded
+2026-12-19T17:19:49	COORDINATOR_EDIT_OK	the GM's words for 498 and the reference fix recorded
+2026-12-19T17:22:27	COORDINATOR_EDIT_OK	the GM's words on the closed folder
+2026-12-19T17:34:01	COORDINATOR_EDIT_OK	the GM's words on tasks staying in git
+2026-12-19T17:41:03	COORDINATOR_EDIT_OK	the GM's words on written ids
+2026-12-19T17:50:17	COORDINATOR_EDIT_OK	498's two waits mended, the GM's words on builders without a build cache and its reviewer note
+2026-12-19T17:53:58	COORDINATOR_EDIT_OK	RN-218's heading in the file's own form
+2026-12-19T17:58:22	COORDINATOR_EDIT_OK	a timing limit in one test that holds the promotion of 13 changes
+2026-12-19T18:07:57	COORDINATOR_EDIT_OK	the GM's words on the status line
+2026-12-19T18:09:42	COORDINATOR_EDIT_OK	the GM's words on the count
+2026-12-19T18:10:44	CARRY_HERE_OK	file-staged's own instruction: RN-218 written on both sides
+2026-12-19T18:10:48	CARRY_HERE_OK	file-staged's own instruction: RN-218 written on both sides
+2026-12-19T18:11:00	CARRY_HERE_OK	file-staged's own instruction: RN-218 written on both sides
+2026-12-19T18:11:00	COORDINATOR_EDIT_OK	the merge's conflicts and the GM's words on the phrase
+2026-12-19T18:14:45	CARRY_HERE_OK	file-staged's own instruction: RN-218 written on both sides
+2026-12-19T18:39:21	COORDINATOR_EDIT_OK	497 T07 split in two, its builder's proposal
+2026-12-19T18:41:28	COORDINATOR_EDIT_OK	four task lines that name code they do not edit, so the runner passed them over
+2026-12-19T18:42:05	COORDINATOR_EDIT_OK	five task lines that name code they do not edit, so the runner passed them over
+2026-12-19T19:14:05	COORDINATOR_EDIT_OK	the cause found, added to 497 T11's line
+2026-12-19T19:21:57	COORDINATOR_EDIT_OK	a fact on the same wait, found since
+2026-12-19T19:28:10	COORDINATOR_EDIT_OK	the GM's question on a conversion that needs code, 497 T09 corrected
+2026-12-19T20:33:24	COORDINATOR_EDIT_OK	the GM's words on the number of trials
+2026-12-19T20:37:49	COORDINATOR_EDIT_OK	the arbiter's ruling row of trial 7's close-out
+2026-12-19T20:40:07	COORDINATOR_EDIT_OK	the arbiter's ruling row
+2026-12-19T21:45:11	COORDINATOR_EDIT_OK	trial 8's queue line, written by task-add
+2026-12-19T22:27:59	COORDINATOR_EDIT_OK	generated lists written by make process-refs, 495 T45's second commit
+2026-12-19T22:56:06	COORDINATOR_EDIT_OK	the arbiter's ruling row and the tools' own queue lines
+2026-12-19T22:56:46	COORDINATOR_EDIT_OK	a task line of mine tagged as a conversion by its own words
+2026-12-19T22:56:46	COORDINATOR_EDIT_OK	my own task line corrected
+2026-12-19T23:00:35	COORDINATOR_EDIT_OK	trial 9's queue line, written by task-add
+2026-12-19T23:22:04	COORDINATOR_EDIT_OK	a second report's evidence added to an open task line
+2026-12-19T23:22:04	COORDINATOR_EDIT_OK	my own task line
+2026-12-19T23:27:18	COORDINATOR_EDIT_OK	a format verdict's three wording fixes, each checked against its source
+2026-12-19T23:27:25	COORDINATOR_EDIT_OK	rewrapping the line just corrected
+2026-12-19T23:28:20	COORDINATOR_EDIT_OK	T07's two notes to the builder of T09, on its open task line
+2026-12-19T23:28:20	COORDINATOR_EDIT_OK	my own task line
+2026-12-20T00:13:50	COORDINATOR_EDIT_OK	494 T84's queue line, written by queue-add
+2026-12-20T02:10:32	COORDINATOR_EDIT_OK	one stale baseline row, taken out by the check's own --prune
+2026-12-20T02:11:03	CARRY_HERE_OK	staging's tip merged by hand as file-staged asks, a ledger page added on both sides
+2026-12-20T02:26:04	COORDINATOR_EDIT_OK	497 T09's queue line, written by queue-add
+2026-12-20T02:29:03	COORDINATOR_EDIT_OK	the GM's words to request.md and the reviewer's note they asked for
+2026-12-20T02:29:03	COORDINATOR_EDIT_OK	the GM's words and the note they asked for
+2026-12-20T02:30:04	COORDINATOR_EDIT_OK	the note's pointer line in the form the check asks
+2026-12-20T02:30:04	COORDINATOR_EDIT_OK	the note's pointer line in the form the check asks
+2026-12-20T02:39:12	COORDINATOR_EDIT_OK	a short measurement record the filed tasks cite
+2026-12-20T02:39:12	COORDINATOR_EDIT_OK	filing
+2026-12-20T02:40:09	COORDINATOR_EDIT_OK	the measurement's decision, as the filing asks
+2026-12-20T02:40:09	COORDINATOR_EDIT_OK	filing
+2026-12-20T02:40:28	COORDINATOR_EDIT_OK	the added line shortened to the size bar
+2026-12-20T02:40:28	COORDINATOR_EDIT_OK	filing
+2026-12-20T02:47:54	COORDINATOR_EDIT_OK	the GM's words to request.md
+2026-12-20T03:02:56	COORDINATOR_EDIT_OK	the GM's words and the note's pointer to its task
+2026-12-20T03:11:52	COORDINATOR_EDIT_OK	the GM's words to the two requests and the reviewer's note they asked for
+2026-12-20T03:13:00	COORDINATOR_EDIT_OK	497 T34's record, the agent's report condensed
+2026-12-20T03:14:23	COORDINATOR_EDIT_OK	T22's line given its measurement
+2026-12-20T03:15:32	COORDINATOR_EDIT_OK	497 T34's plan section says what was measured
+2026-12-20T03:15:44	COORDINATOR_EDIT_OK	497 T34's plan section says what was measured
+2026-12-20T03:20:17	COORDINATOR_EDIT_OK	the GM's words to the request
+2026-12-20T03:21:53	COORDINATOR_EDIT_OK	the GM's words to the request
+2026-12-20T03:23:23	COORDINATOR_EDIT_OK	T22's line corrected, and the GM's words to the request
+2026-12-20T03:31:37	COORDINATOR_EDIT_OK	one sentence of the plan reworded without its count
+2026-12-20T03:38:08	COORDINATOR_EDIT_OK	T16's wait on T08, the plan reviewer's finding
+2026-12-20T03:38:14	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T03:38:24	COORDINATOR_EDIT_OK	T16's wait on T08, the plan reviewer's finding
+2026-12-20T03:57:16	COORDINATOR_EDIT_OK	the GM's answer recorded, T48's held mark taken off
+2026-12-20T04:08:49	COORDINATOR_EDIT_OK	the GM's words on 494 T22 recorded, the line widened to them
+2026-12-20T04:36:16	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T04:36:16	COORDINATOR_EDIT_OK	T51's line takes T46's unfiled candidate
+2026-12-20T04:40:17	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T04:40:17	COORDINATOR_EDIT_OK	T12's follow-ups put on their tasks' lines
+2026-12-20T05:30:00	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T05:30:00	COORDINATOR_EDIT_OK	T55's line takes T31's second case and fix
+2026-12-20T05:37:46	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T05:37:46	COORDINATOR_EDIT_OK	498 T16's line names all that 497 T45 built
+2026-12-20T05:48:04	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T05:48:04	COORDINATOR_EDIT_OK	T08's waits and the session's answer to T01's question
+2026-12-20T06:01:29	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T06:14:25	CARRY_HERE_OK	a look at develop's own state
+2026-12-20T06:15:29	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T06:18:24	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T06:24:02	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T06:46:27	COORDINATOR_EDIT_OK	the arbiter's addition to T61's line
+2026-12-20T07:07:01	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T07:29:39	COORDINATOR_EDIT_OK	trial 9's figures table and audit entry, which the filing asks for
+2026-12-20T07:32:11	COORDINATOR_EDIT_OK	trial 10's queue line, written by task-add
+2026-12-20T08:00:54	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T08:00:54	COORDINATOR_EDIT_OK	a second measurement on T67's line
+2026-12-20T08:10:13	COORDINATOR_EDIT_OK	the owed first-hour watch of 494 T22, one read of the memory samples
+2026-12-20T08:13:43	COORDINATOR_EDIT_OK	trial 10's audit entry and the close-out fix's line
+2026-12-20T08:22:39	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T08:22:39	COORDINATOR_EDIT_OK	one line of 476 put back as main has it, so the batch no longer touches 476
+2026-12-20T08:27:43	COORDINATOR_EDIT_OK	two dead rows of the size baseline, as the check says, and T71's line
+2026-12-20T08:34:05	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T09:03:11	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T09:03:11	COORDINATOR_EDIT_OK	one more case on T72's line
+2026-12-20T09:05:25	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T09:05:25	COORDINATOR_EDIT_OK	T19 is the session's own run, its facts held here alone
+2026-12-20T09:05:45	COORDINATOR_EDIT_OK	T19 is the session's own run, its facts held here alone
+2026-12-20T10:14:19	CARRY_HERE_OK	a fast-forward onto staging, nothing of mine ahead
+2026-12-20T10:15:56	COORDINATOR_EDIT_OK	a trial's own queue line, as trials 8 to 10 were filed
+2026-12-20T10:16:41	COORDINATOR_EDIT_OK	a trial's own queue line, as trials 8 to 10 were filed
+2026-12-20T11:26:22	COORDINATOR_EDIT_OK	496 T20's own steps, outside its builder's tree
+2026-12-20T12:03:02	COORDINATOR_EDIT_OK	this run's own copy of the close-out script, one step already done
+2026-12-20T12:03:35	COORDINATOR_EDIT_OK	restoring this run's own script copy
+2026-12-20T12:09:01	COORDINATOR_EDIT_OK	the GM's new trial limit, recorded at once
+2026-12-20T12:24:58	COORDINATOR_EDIT_OK	trial 11's own paragraph, the session's judgment
+2026-12-20T12:25:44	COORDINATOR_EDIT_OK	trial 11's own paragraph, the session's judgment
+2026-12-20T12:25:44	CARRY_HERE_OK	fast-forward alone, nothing merged
+2026-12-20T12:45:25	COORDINATOR_EDIT_OK	an overflow feature's request, 497 at its cap
+2026-12-20T12:45:25	CARRY_HERE_OK	fast-forward alone, nothing merged
+2026-12-20T12:45:34	COORDINATOR_EDIT_OK	an overflow feature's request, 497 at its cap
+2026-12-21T05:07:11	COORDINATOR_EDIT_OK	the GM asked this status-line wording himself, RN-222
+2026-12-21T05:09:05	COORDINATOR_EDIT_OK	the GM asked this status-line wording himself, RN-222
+2026-12-21T05:09:48	COORDINATOR_EDIT_OK	the GM asked this status-line wording himself, RN-222
+2026-12-21T05:10:12	COORDINATOR_EDIT_OK	the GM asked this status-line wording himself, RN-222
+2026-12-21T05:45:21	COORDINATOR_EDIT_OK	the GM asked this status-line wording himself, RN-222
+2026-12-21T05:45:47	COORDINATOR_EDIT_OK	the GM asked this status-line wording himself, RN-222

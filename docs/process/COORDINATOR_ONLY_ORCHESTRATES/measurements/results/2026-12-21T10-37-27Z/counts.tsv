@@ -1,0 +1,24 @@
+what	count
+escape tokens in the main session's Bash calls, 2026-12-12T19:16Z to 2026-12-21T05:46Z	462
+COORDINATOR_EDIT_OK	342
+CARRY_HERE_OK	120
+cause: edit: the GM's words, task or queue lines, rulings	116
+cause: edit: procedure close-out or trial, the session's by its procedure	99
+cause: edit: other	90
+cause: carry a tool stop named	59
+cause: carry: fast-forward or a tree brought to a tip	39
+cause: edit: repair of a carry conflict	37
+cause: carry: other	22
+day 2026-12-12	22
+day 2026-12-13	27
+day 2026-12-14	45
+day 2026-12-15	109
+day 2026-12-16	45
+day 2026-12-17	3
+day 2026-12-18	32
+day 2026-12-19	98
+day 2026-12-20	75
+day 2026-12-21	6
+tasks newly ticked on main in the window (distinct feature and task ids gaining [x], less those losing it)	423
+tasks gaining [x] on main in the window, archive moves included	558
+guard-log entries held (all guards), the earliest 2026-12-21T00:00:23Z	4507

@@ -139,3 +139,24 @@
   stopped the correctness runner twice (escalation-check EXTEND, 2026-12-13).
 - **Rejected**: the escape: it passes the hand merge at issue.
 - **Reopens**: an archive conflict `make archive-split` cannot settle.
+
+## The escapes past the Reopens: the threshold, their causes, or the rule (2026-12-21, 483 T10)
+
+- **Weighed**: the escapes against the first entry's Reopens, 10% of the last 50 landed tasks (history/01.md): raising the
+  threshold, giving the escapes' causes routes of their own, or dropping the rule. The 2026-12-09 run's 476 (about 40 a day)
+  can no longer be read by cause, the 2026-11-28 bypass's carries among them: the guard log held only 2026-12-21's entries
+  (filed as 483 T62). The main session's transcripts give 462 from 2026-12-12 to 2026-12-21 against 423 tasks ticked on
+  main, about one escape a task, ten times the bar; 135 of them carries the tooling sent the session to or their conflicts'
+  repairs, 99 a procedure's close-out or trial record, 116 the GM's words, task or queue lines and rulings.
+- **Taken**: the rule and its threshold kept, the breach read as routes missing, not misuse: most escapes are calls the
+  tooling or a procedure itself names the session's. Each such route to get a pass of its own (filed as 483 T63, the carries
+  and their repairs, and 483 T64, the session's own records), so the count measures misuse again.
+- **Rejected**: raising the threshold: the GM ruled it a share of tasks (483 T15), and a bar set over the prescribed routes
+  would hide the misuse among them.
+- **Rejected**: dropping the rule: about nine of the 462 still wrote code, the work the rule hands to builders.
+- **Reopens**: escapes still above 10% of the last 50 landed tasks once 483 T63 and T64 land.
+- **Measurements**:
+  - `measurements/results/2026-12-21T10-37-27Z/` - each `COORDINATOR_EDIT_OK` and `CARRY_HERE_OK` in the main session's Bash
+    calls, 2026-12-12T19:16Z to 2026-12-21T05:46Z, with its reason: 462 (342 and 120); by cause 59 merges a tool's stop
+    names, 39 fast-forwards, 37 repairs of a carry's conflict, 22 other carries, 99 procedure records, 116 the GM's words
+    and task lines, 90 other edits (md-size splits, arbiter remedies, plan stubs); 423 tasks newly ticked on main.
