@@ -37,7 +37,8 @@ pub struct Kind {
     // Levels of follow-ups a listed task of this kind takes into a `FOLLOW=1` run, counting down a level each (477 T348).
     // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
     pub follow_depth: u64,
-    // Follow-ups that may join a run counted under this kind (the kind of the task that shook them out) before the next stops it.
+    // Follow-ups that may join a run counted under this kind (the kind of the task that shook them out); past it the next is held as
+    // any filing and the run goes on, never stopped (490 T66).
     // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
     pub follow_cap: u64,
 }

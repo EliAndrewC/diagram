@@ -474,6 +474,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T66 (490 T02's process-drift of BUILDER_SCHEDULING_POLICY, 2026-12-18, `/diagram/.git/l7r-close-out/490-T02-drift1.md`: 7 DRIFTED; 490 T01's of REVIEWER_CALIBRATION, `490-T01-drift1.md`; 490 T03's format review of WHO_MAY_WRITE_WHERE)": {
+   "sha256": "52c60504dcdcb53a10eb8d95f1ae9355c8a2f1956b941756437bd52e7cb02bb7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "248458a985310a26dd24c10a87c6b18b0a63a8122b5a3b4b441c1f716dc11dba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2555,6 +2567,121 @@
      "summary": "Exits: builder-checks on rust/guard/run_state and guard-messages for builder-pool-hooks green; message-check judges the rendered text; red recorded and set down, impossibility ruled through make arbiter-ask",
      "class": "within",
      "why": "Standard verification of the one change made; asks nothing beyond the task and drops nothing it carries."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T66 (490 T02's process-drift of BUILDER_SCHEDULING_POLICY, 2026-12-18, `/diagram/.git/l7r-close-out/490-T02-drift1.md`: 7 DRIFTED; 490 T01's of REVIEWER_CALIBRATION, `490-T01-drift1.md`; 490 T03's format review of WHO_MAY_WRITE_WHERE)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T66-D1",
+     "summary": "Every fault is mended in the code; the decisions' text stands, except WHO_MAY_WRITE_WHERE why.md's line on revert, which the fix makes untrue",
+     "class": "within",
+     "why": "The task line asks for code fixes for (1), (2), (4), (5) and (6) and for why.md to be corrected for (6); for (3) it offers delete-or-correct-the-decision and the plan picks delete, an option the task gives."
+    },
+    {
+     "id": "T66-D2",
+     "summary": "(1) departure.rs's member also counts a measurement held by a queue entry of its feature briefed KIND=measurement (briefed_measurement, read off the ranking's boards), the way policy.rs's entries ranks it",
+     "class": "within",
+     "why": "This is the fix the task line names: a KIND=measurement entry is ranked as a measurement but refused as a departure. Red-first evidence recorded, as the task asks."
+    },
+    {
+     "id": "T66-D3",
+     "summary": "(2) a detection task of no kind takes run-follow-depth (default 2, read by tiers::whole) in place of 0",
+     "class": "within",
+     "why": "This is the depth the task line says the decision gives. It is read from the knob, not hard-coded. Red-first evidence recorded."
+    },
+    {
+     "id": "T66-D4",
+     "summary": "(3) remember() and its call in idle.rs deleted, on a dated grep showing every live caller of the walk passes an empty SCHED_OK line; sched_pass::record kept as #[cfg(test)] for the readers' fixture; headers say no Stop records a pass; two tests that pinned the write changed",
+     "class": "within",
+     "why": "The task asks whether any live path reaches the writer and then for deletion or a corrected decision. The plan answers with a measured caller census (idle_past, idle_past_in, idle_walk_in callers, 2026-12-20) and deletes, which brings the code in line with pass_kept. Keeping the readers and a test-only writer does not contradict 'nothing records one now'."
+    },
+    {
+     "id": "T66-D5",
+     "summary": "(4) comments in policy.rs (the repair's place in the order: first of all, step 0, with its class), change_kind.rs follow_cap and pool_hold/run.rs cap (past the cap the next is held and the run goes on) restated to the current order",
+     "class": "within",
+     "why": "These are exactly the comment sites and the retired claims the task line lists."
+    },
+    {
+     "id": "T66-D6",
+     "summary": "(5) calibration report() prints the ledger's rows above its measured table with their count, defined as data rows less header and rules where no measured heading exists, plus an above_table field in the JSON beside it",
+     "class": "within",
+     "why": "REVIEWER_CALIBRATION says each gap is printed with its count. The JSON field carries that same count and adds no new behavior."
+    },
+    {
+     "id": "T66-D7",
+     "summary": "(6) revert joins GIT_WRITES (17 to 18), counted as a write where git runs, as cherry-pick is; red-first test recorded",
+     "class": "within",
+     "why": "This is the fix the task line asks for, red-first, together with the why.md correction in D1."
+    },
+    {
+     "id": "T66-D8",
+     "summary": "Red-first for (1), (2), (6); changed or new tests for (3) and (5); the six fixes in one commit with no order between them; exits by make builder-checks over the changed crates; nothing found and left; policy/bundle.rs left out as 485 T164's",
+     "class": "within",
+     "why": "The task asks red-first for (1), (2) and (6), and the plan meets it. The bundle.rs exclusion is the task line's own 'Not here'. Ordering and the verification command are execution choices that narrow nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T66 (490 T02's process-drift of BUILDER_SCHEDULING_POLICY, 2026-12-18, `/diagram/.git/l7r-close-out/490-T02-drift1.md`: 7 DRIFTED; 490 T01's of REVIEWER_CALIBRATION, `490-T01-drift1.md`; 490 T03's format review of WHO_MAY_WRITE_WHERE)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T66-mend-code-not-decisions",
+     "summary": "Each of the six drifts mended in the code; the decisions' text stands, except WHO_MAY_WRITE_WHERE's why.md line on revert, which the fix makes untrue",
+     "class": "within",
+     "why": "The task line asks each drift fixed in code and asks the why.md correction for (6); nothing the drift reviews asked is left."
+    },
+    {
+     "id": "T66-1-departure-briefed-measurement",
+     "summary": "departure.rs's asked() counts a measurement held by a queue entry of its feature briefed KIND=measurement, read off the ranking's boards, as policy.rs's entries ranks it",
+     "class": "within",
+     "why": "Exactly the task line's item (1): the departure test now agrees with the ranking; red-first as the line asks."
+    },
+    {
+     "id": "T66-2-detection-follow-depth",
+     "summary": "A detection task of no kind joining a run list takes run-follow-depth (default 2) in place of 0",
+     "class": "within",
+     "why": "The task line's item (2) verbatim; red-first as asked."
+    },
+    {
+     "id": "T66-3-delete-remember",
+     "summary": "remember() and its call in idle.rs's walk deleted, after a grep showing every live caller passes an empty SCHED_OK line",
+     "class": "within",
+     "why": "Item (3) asks to say whether a live path reaches it, then delete it or correct pass_kept; the block answers (no live path, with its search) and deletes, so pass_kept stands true."
+    },
+    {
+     "id": "T66-3-record-kept-public-as-fixture",
+     "summary": "sched_pass::record left with no live caller but kept public (changed from #[cfg(test)]) as the fixture the readers' tests in the queue crate and task_brief write with; both headers say no Stop records a pass now",
+     "class": "within",
+     "why": "The changed passage. The behavior the task line asks removed - a pass recorded for a SCHED_OK line - is gone, since no live path calls record; keeping a writer the readers' tests in another crate need (cfg(test) does not cross crates) is a test fixture, not a recording path. Leaving it callable is a difference from deleting it outright, not a wrong outcome, and the decision's pass_kept ('no Stop records a pass now') holds."
+    },
+    {
+     "id": "T66-4-comments",
+     "summary": "policy.rs comments say an owed repair ranks first of all (step 0, class beside); change_kind.rs follow_cap and pool_hold/run.rs cap say past the cap the next is held and the run goes on",
+     "class": "within",
+     "why": "The task line's item (4), each site it names."
+    },
+    {
+     "id": "T66-5-calibration-above-table",
+     "summary": "calibration.rs report() prints the ledger's rows above its measured table with their count, and the JSON carries above_table",
+     "class": "within",
+     "why": "Item (5): REVIEWER_CALIBRATION says each gap is printed with its count; the JSON field carries the same count to the same reader, no new behavior beyond the report."
+    },
+    {
+     "id": "T66-6-revert-git-write",
+     "summary": "revert joins GIT_WRITES (17 to 18), a write where git runs as cherry-pick is; red-first test",
+     "class": "within",
+     "why": "Item (6) verbatim, red-first as asked, with the why.md correction it asks."
     }
    ]
   }

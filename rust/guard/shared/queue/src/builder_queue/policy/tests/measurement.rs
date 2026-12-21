@@ -145,3 +145,24 @@ fn a_queue_entry_briefed_kind_measurement_is_a_measurement() {
     // its brief asks the same rank: no departure from the pick
     assert!(departs(&r, &clone, "462", &["T301".to_owned()]).is_none());
 }
+
+// 490 T66 (490 T02's process-drift): a brief for one KIND=measurement entry while another is the pick asks the same class, so it is
+// no departure; read from its task's line alone, which reads no measurement here, the member was refused.
+// Asserts BUILDER_SCHEDULING_POLICY.departure_refused.
+#[test]
+fn a_kind_measurement_entry_below_another_is_no_departure() {
+    let (_dir, clone) = world(
+        "measurement-entries",
+        &format!("class measurement{WORDS}\nclass perf{WORDS}\nclass bugfix{WORDS}\n"),
+    );
+    answered(&clone);
+    put(
+        &clone.join("specs/462-efficiency-backlog/queue.txt"),
+        "T301 measurement crates=- files=b measures=2\nT533 measurement crates=- files=a measures=1\n",
+    );
+    let r = ranked(&clone, "");
+    assert_eq!(r.work[0].work.name(), "462 T301");
+    assert!(departs(&r, &clone, "462", &["T533".to_owned()]).is_none());
+    // a task on no such entry is read from its line alone: 461 T82, a bugfix, ranks below the measurement and departs
+    assert!(departs(&r, &clone, "461", &["T82".to_owned()]).is_some());
+}

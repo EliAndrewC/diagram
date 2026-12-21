@@ -1,8 +1,10 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
-// A `SCHED_OK` PASS, KEPT UNTIL ITS PICK CHANGES (470 T158, the tier review of lane-221's finding f284 on 470 T151): each pick a
-// Stop's `SCHED_OK` line names is kept here with the line and the pick's STATE - a task's handout command and its hand-ins, a lane
-// repair's command, ejected changes and its feature's open tooling fixes - and the scheduling policy passes it over while the pick
-// reads the same ([`standing`]); a changed pick ends it, as does `make pool-hold CLEAR=1` naming it.
+// A `SCHED_OK` PASS, KEPT UNTIL ITS PICK CHANGES (470 T158, the tier review of lane-221's finding f284 on 470 T151): a pass kept here
+// holds the line and the pick's STATE - a task's handout command and its hand-ins, a lane repair's command, ejected changes and its
+// feature's open tooling fixes - and the scheduling policy passes its pick over while the pick reads the same ([`standing`]); a
+// changed pick ends it, as does `make pool-hold CLEAR=1` naming it. NO STOP RECORDS A PASS NOW (490 T66): the Stop's writer was
+// reached by no live path once the turn-end demand retired and is deleted; a pass already kept is
+// read until it ends or lapses, and [`record`] is the tests' writer of one.
 //
 // WHY KEPT: 468 T163 (the GM 2026-12-05: "I keep seeing this stop hook error over and over again, which looks like it is costing us a
 // lot of extra turns and tokens") - a line satisfying one Stop alone named two unworkable picks at alternate Stops (463 T151's repair
@@ -186,7 +188,9 @@ fn write(common: &Path, passes: &[Pass]) -> Result<(), String> {
 }
 
 // `picks`, each a name and its state, passed over by the `SCHED_OK` line `line` at `utc`, beside the passes kept; a name kept
-// already takes the new line and state.
+// already takes the new line and state. The tests' alone (490 T66): no live path records a pass now (the module's doc); the gate's
+// tests of the passes' readers write theirs with it, so it stays public.
+// GUARD_EDIT_OK: feature 490 T66 - the pass writer kept for the tests of its readers, no live caller
 //
 // # Errors
 // The record's path and the write's error, where it cannot be written.

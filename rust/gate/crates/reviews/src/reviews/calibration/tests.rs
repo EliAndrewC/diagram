@@ -6,6 +6,8 @@ use super::super::tests::{dir, put};
 use super::{cli, figures, read, report, wording, Figures, Reading};
 
 const HEAD: &str = "## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
+// 490 T66: a table above the measured one - its header and rule no rows, its two data rows counted, never read
+const OLD: &str = "## Before feature 294\n\n| date | check | verdict |\n|---|---|---|\n| 2026-09-01 | quote-check | PASS |\n| 2026-09-02 | glyph-check | PASS |\n";
 const COST: &str = "10 s | 1k in (0k cached) / 1k out |";
 
 fn row(date: &str, check: &str, subject: &str, finding: &str, class: &str, acted: &str) -> String {
@@ -121,7 +123,7 @@ fn clone(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     put(
         &d,
         "docs/records/review-ledger/2026-11.md",
-        &format!("# ledger\n\n{HEAD}{ledger}{repeat}\n## after\n"),
+        &format!("# ledger\n\n{OLD}\n{HEAD}{ledger}{repeat}\n## after\n"),
     );
     put(
         &d,
@@ -216,6 +218,7 @@ fn an_accept_that_upheld_its_reviewer_is_not_an_overturn() {
         assert_eq!(got, (check, 20, 1, Reading::Within, &serde_json::json!(0)));
     }
     assert_eq!(v["silent_accepts"], 2);
+    assert_eq!(v["above_table"], 0);
 }
 
 // Since 479 T29 a round's accept names whether it upheld its reviewer: the overturn share is read from that field alone, over the
@@ -330,6 +333,10 @@ fn the_report_names_what_the_records_cannot_give() {
         "\nglyph-check | 3 | 1.000 | 0 | 0 | 0: 0 / 0 / 0 | 0 of 0 | 2 | too few runs (under 20)\n"
     ));
     assert!(out.contains("1 arbiter ask ruling(s) not read"));
+    // 490 T66: the gap with its count, as REVIEWER_CALIBRATION's unread_said says each is printed
+    assert!(out.contains(
+        "- 2 ledger row(s) above its measured table (feature 294 on): no class a row, so not read\n"
+    ));
     assert!(out.contains(
         "- an arbiter overturn of 2 capped-round accept(s) whose ruling's `reviewer` says neither"
     ));
@@ -435,4 +442,13 @@ fn a_clear_row_written_as_judgment_is_a_run_passed() {
     );
     let spec = read(&d).unwrap().by["spec-fidelity"].clone();
     assert_eq!((spec.runs, spec.passes, spec.findings), (1, 1, 0));
+}
+
+// 490 T66: the rows above the measured table are counted - a table's header and rule are no rows - and where the ledger has no
+// measured heading, every row is above it.
+#[test]
+fn the_rows_above_the_measured_table_are_counted() {
+    assert_eq!(super::above(&format!("{OLD}\n{HEAD}| a | b |\n")), 2);
+    assert_eq!(super::above(OLD), 2);
+    assert_eq!(super::above(HEAD), 0);
 }

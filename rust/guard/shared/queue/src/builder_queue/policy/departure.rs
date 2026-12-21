@@ -89,7 +89,8 @@ pub fn departs_from<'a>(
         Vec::new()
     };
     let member = |t: &String| {
-        let w = asked(clone, key, std::slice::from_ref(t), &r.specs);
+        let mut w = asked(clone, key, std::slice::from_ref(t), &r.specs);
+        w.measurement |= briefed_measurement(r, key, t);
         let mut one = rank(&r.read.policy, vec![w], &r.held, "");
         // GUARD_EDIT_OK: feature 477 T344 - under a run list a member ranks by its place in it, off the list last
         if let Some(s) = &r.run {
@@ -103,6 +104,17 @@ pub fn departs_from<'a>(
         .filter_map(member)
         .find(|me| (pick.key.0, &pick.key.1, pick.key.2) < (me.key.0, &me.key.1, me.key.2))
         .map(|me| (pick, me))
+}
+
+// A QUEUE ENTRY BRIEFED KIND=measurement (490 T66): is `task` of the feature keyed `key` on such an entry of the ranking's boards?
+// The ranking counts it a measurement whatever its line says (`entries`), so the member asked alone counts one too; read from its
+// line alone it ranked below another measurement as the pick and was refused as a departure, though both stand in the one class.
+fn briefed_measurement(r: &Ranking, key: &str, task: &String) -> bool {
+    r.boards
+        .iter()
+        .filter(|b| b.key == key)
+        .flat_map(|b| &b.entries)
+        .any(|e| e.kind == "measurement" && e.tasks.contains(task))
 }
 
 // GUARD_EDIT_OK: feature 461 T82 - one split of the ranking into the lines owed and the work to hand out, which the Stop guard and

@@ -679,6 +679,21 @@ fn git_writes(cmd: &str, m: &str) -> Vec<(Option<String>, &'static str)> {
         .collect()
 }
 
+// 490 T66 (490 T03's format review): `git revert` writes the tree and commits, so it is a write where git runs, as `cherry-pick`
+// is - it passed the walk unseen, on neither list.
+#[test]
+fn a_git_revert_is_a_write_where_git_runs() {
+    let (_d, m, _c) = mirror("git-revert");
+    assert_eq!(
+        git_writes("git revert --no-edit HEAD", &m),
+        [(Some(m.clone()), "shell")]
+    );
+    assert_eq!(
+        git_writes("git -C /o revert HEAD", &m),
+        [(Some("/o".to_owned()), "named")]
+    );
+}
+
 // 451 T50: the twelve subcommands outside `GIT_WRITES`, each form's real write, measured 2026-11-21 (git 2.53.0, each form run in
 // a scratch repository and its work tree, `.git`, the directory beside it and the home compared before and after,
 // `/tmp/t50/scripts/writes.sh`): a form that changes a work tree writes where it lands - the new, removed or moved tree a

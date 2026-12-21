@@ -5,7 +5,8 @@
 use super::{known_place, path_write, resolve, strip_quote_chars, Env, Known, Write};
 
 // PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed
-const GIT_WRITES: [&str; 17] = [
+// 490 T66: `revert` writes the tree and commits, as `cherry-pick` does; it passed unseen, on neither list.
+const GIT_WRITES: [&str; 18] = [
     "commit",
     "add",
     "merge",
@@ -19,6 +20,7 @@ const GIT_WRITES: [&str; 17] = [
     "am",
     "stash",
     "cherry-pick",
+    "revert",
     "push",
     "pull",
     "clean",

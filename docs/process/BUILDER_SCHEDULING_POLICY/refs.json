@@ -964,6 +964,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
     },
     {

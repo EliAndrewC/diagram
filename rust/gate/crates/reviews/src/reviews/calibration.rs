@@ -29,7 +29,7 @@
 //   mark tied to no run is listed as untied, and one whose tag cannot be read as unread: the records cannot give their reviewer,
 //   and nothing is guessed.
 //
-// WHAT IT DOES NOT READ, said in its output: the rows above the measured table (no class a row, no run's cost), the arbiter's `ask`
+// WHAT IT DOES NOT READ, said in its output with its count: the rows above the measured table (no class a row, no run's cost; counted since 490 T66), the arbiter's `ask`
 // rulings (they name no reviewer in a field), and the seeded-flaw test's record (T14; plan D25 keeps it out).
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -159,6 +159,8 @@ pub struct Calibration {
     pub asks: usize,
     // The capped rounds' `accept` rulings whose `reviewer` says neither `upheld` nor `overturned` (before 479 T29).
     pub silent: usize,
+    // The ledger's data rows above its measured table (490 T66), each a row no class is read from.
+    pub above: usize,
     pub untied: Vec<String>,
     pub unread: Vec<String>,
 }
@@ -179,6 +181,25 @@ pub fn wording(class: &str, acted: &str) -> Option<Option<bool>> {
 
 // A run: its reviewer, its subject, and whether it passed.
 type Run = (String, String, bool);
+
+// The ledger's data rows above its measured table's heading (490 T66; every row where it has none): a table's rows less its header
+// (the row a rule follows) and its rules - the count REVIEWER_CALIBRATION's `unread_said` prints beside the gap.
+// PROCESS: REVIEWER_CALIBRATION.unread_said
+fn above(text: &str) -> usize {
+    let rule = |l: &str| l.starts_with('|') && l.chars().all(|c| "|-: ".contains(c));
+    let lines: Vec<&str> = text
+        .lines()
+        .map(str::trim)
+        .take_while(|l| *l != l7r_records::ledger::MEASURED_HEADING)
+        .collect();
+    lines
+        .iter()
+        .enumerate()
+        .filter(|(i, l)| {
+            l.starts_with("| ") && !rule(l) && !lines.get(i + 1).is_some_and(|n| rule(n))
+        })
+        .count()
+}
 
 // The measured table read into `by`, returning its runs.
 fn ledger(text: &str, by: &mut BTreeMap<String, Figures>) -> Vec<Run> {
@@ -353,8 +374,12 @@ pub fn read(root: &Path) -> Result<Calibration, String> {
     let path = root.join(l7r_records::ledger::folder::DIR);
     let text =
         l7r_records::ledger::folder::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let mut c = Calibration::default();
-    let runs = ledger(&universal(&text), &mut c.by);
+    let text = universal(&text);
+    let mut c = Calibration {
+        above: above(&text),
+        ..Calibration::default()
+    };
+    let runs = ledger(&text, &mut c.by);
     let dirs = features(root);
     let read = |p: PathBuf| std::fs::read_to_string(p).unwrap_or_default();
     for d in &dirs {
@@ -428,12 +453,12 @@ pub fn report(c: &Calibration) -> String {
         "\nThe lines, each a GUESS (docs/process/REVIEWER_CALIBRATION): a reviewer read at {MIN_RUNS} runs or more; too harsh above {HARSH_WORDING} of its findings wording-only fixes, or above {HARSH_OVERTURNED} of its capped-round rulings that say so overturning it; too lenient above a {LENIENT_PASS} pass rate with {LENIENT_REGRESSIONS} or more regressions passed.\n\n\
          What the records cannot give:\n\
          - an arbiter overturn of {} capped-round accept(s) whose ruling's `reviewer` says neither upheld nor overturned (every ruling before 479 T29): counted in no overturn share\n\
-         - the ledger's rows above its measured table (feature 294 on): no class a row, so not read\n\
+         - {} ledger row(s) above its measured table (feature 294 on): no class a row, so not read\n\
          - {} arbiter ask ruling(s) not read: an ask names no reviewer in a field\n\
          - a wording-only fix's `cannot tell`: a paperwork finding whose acted-on reads `{FILLED} ...`, fixed or filed\n\
          - the seeded-flaw test's record (479 T14) is not read (plan D25)\n\n\
          Regression marks read: {}\n",
-        c.silent, c.asks, c.marks
+        c.silent, c.above, c.asks, c.marks
     );
     let passed: Vec<String> = ranked(c)
         .into_iter()
@@ -465,7 +490,7 @@ pub fn figures(c: &Calibration) -> Value {
             (n.clone(), v)
         })
         .collect();
-    json!({"reviewers": reviewers, "marks": c.marks, "asks": c.asks, "silent_accepts": c.silent, "untied": c.untied.len(), "unread": c.unread.len()})
+    json!({"reviewers": reviewers, "marks": c.marks, "asks": c.asks, "silent_accepts": c.silent, "above_table": c.above, "untied": c.untied.len(), "unread": c.unread.len()})
 }
 
 // `l7r-gate reviews calibration [--root ROOT] [--json]`: the clone defaults to the gate's own tree.
