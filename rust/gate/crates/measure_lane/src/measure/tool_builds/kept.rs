@@ -1,0 +1,193 @@
+// The kept-build runs a builder saw (497 T17's `kept.py`): each tool result of a transcript carrying the launcher's line (489 T65,
+// T66; `scripts/gates/l7r-gate.sh`'s `L7R_GATE_KEPT`), stamped inside the window, counted once by (stamp, rule, transcript) - a
+// result can repeat the line under a refusal - with its task (the transcript's first `BUILDER-BRIEF <feature> <tasks>`) and the
+// make its call ran. An EPISODE is one task, one rule and one kept build: each would have cost at least one build.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use fancy_regex::Regex;
+use l7r_records::checks::arbiter::epoch_iso;
+use serde_json::Value;
+
+const LINE: &str = r"l7r-gate: (?:l7r-rust is|this command runs) develop's kept build, ([0-9a-f]{10}), without this tree's edits of [^;]*; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own \(489 (T6[56])\)";
+const BRIEF: &str = r"BUILDER-BRIEF (\d+) (T\d+(?:[,+ ]T\d+)*)";
+const MAKE: &str = r"make (?:-C \S+ )?([a-z][\w-]*)";
+// A transcript holds no run where its text lacks this.
+const MARK: &str = "develop's kept build";
+
+// One run: its stamp, the task (none where no brief), the rule (T65 or T66), the kept build, the make and its transcript's name.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Run {
+    pub t: String,
+    pub task: Option<String>,
+    pub rule: String,
+    pub sha: String,
+    pub make: String,
+    pub file: String,
+}
+
+fn re(pattern: &str) -> Regex {
+    Regex::new(pattern).unwrap_or_else(|_| unreachable!("a fixed pattern compiles"))
+}
+
+// The content blocks of a transcript line's message, a plain text made one block.
+fn blocks(d: &Value) -> Vec<Value> {
+    match &d["message"]["content"] {
+        Value::String(s) => vec![serde_json::json!({"type": "text", "text": s})],
+        Value::Array(a) => a.clone(),
+        _ => Vec::new(),
+    }
+}
+
+// A tool result's text, its blocks joined.
+fn body(c: &Value) -> String {
+    match &c["content"] {
+        Value::String(s) => s.clone(),
+        Value::Array(a) => a
+            .iter()
+            .filter_map(|x| x["text"].as_str())
+            .collect::<Vec<_>>()
+            .join(" "),
+        _ => String::new(),
+    }
+}
+
+// The runs of one transcript (`file` its name, `text` its lines) stamped within `[lo, hi]`.
+#[must_use]
+pub fn runs(file: &str, text: &str, (lo, hi): (f64, f64)) -> Vec<Run> {
+    let (line, brief, make) = (re(LINE), re(BRIEF), re(MAKE));
+    let (mut task, mut calls, mut out, mut seen) =
+        (None, HashMap::new(), Vec::new(), BTreeSet::new());
+    for l in text.lines() {
+        let Ok(d) = serde_json::from_str::<Value>(l) else {
+            continue;
+        };
+        let stamp = d["timestamp"].as_str().unwrap_or_default();
+        for c in blocks(&d) {
+            match c["type"].as_str() {
+                Some("text") if task.is_none() => {
+                    if let Ok(Some(m)) = brief.captures(c["text"].as_str().unwrap_or_default()) {
+                        task = Some(format!("{} {}", &m[1], &m[2]));
+                    }
+                }
+                Some("tool_use") => {
+                    let cmd = c["input"]["command"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_owned();
+                    calls.insert(c["id"].as_str().unwrap_or_default().to_owned(), cmd);
+                }
+                Some("tool_result") => {
+                    let at = epoch_iso(stamp);
+                    let text = body(&c);
+                    for m in line.captures_iter(&text).flatten() {
+                        let rule = m[2].to_owned();
+                        if !(lo <= at && at <= hi) || !seen.insert((stamp.to_owned(), rule.clone()))
+                        {
+                            continue;
+                        }
+                        let cmd = calls
+                            .get(c["tool_use_id"].as_str().unwrap_or_default())
+                            .map_or("", String::as_str);
+                        let mk = make
+                            .captures(cmd)
+                            .ok()
+                            .flatten()
+                            .map_or("?".to_owned(), |k| k[1].to_owned());
+                        out.push(Run {
+                            t: stamp.to_owned(),
+                            task: task.clone(),
+                            rule,
+                            sha: m[1].to_owned(),
+                            make: mk,
+                            file: file.to_owned(),
+                        });
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    out
+}
+
+// Every `*.jsonl` under `dir`, at any depth, changed since `since` (epoch seconds).
+#[must_use]
+pub fn transcripts(dir: &Path, since: f64) -> Vec<PathBuf> {
+    let floor = UNIX_EPOCH + Duration::from_secs_f64(since.max(0.0));
+    let (mut out, mut todo) = (Vec::new(), vec![dir.to_path_buf()]);
+    while let Some(d) = todo.pop() {
+        for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+            let (p, meta) = (e.path(), e.metadata());
+            let Ok(meta) = meta else {
+                continue;
+            };
+            if meta.is_dir() {
+                todo.push(p);
+            } else if p.extension().is_some_and(|x| x == "jsonl")
+                && meta.modified().unwrap_or(SystemTime::UNIX_EPOCH) >= floor
+            {
+                out.push(p);
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+// The runs of every transcript under `dir` changed since the window began.
+#[must_use]
+pub fn read(dir: &Path, window: (f64, f64)) -> Vec<Run> {
+    let mut out = Vec::new();
+    for p in transcripts(dir, window.0) {
+        let text = std::fs::read_to_string(&p).unwrap_or_default();
+        if text.contains(MARK) {
+            let name = p
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            out.extend(runs(&name, &text, window));
+        }
+    }
+    out
+}
+
+// The runs counted: in all, by rule and make, the episodes by rule, and by task.
+#[must_use]
+pub fn table(runs: &[Run]) -> String {
+    let mut out = format!(
+        "{} tool results carrying the kept build's line in the window\n",
+        runs.len()
+    );
+    let mut by: BTreeMap<(&str, &str), usize> = BTreeMap::new();
+    let mut tasks: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut episodes: BTreeSet<(Option<&str>, &str, &str)> = BTreeSet::new();
+    for r in runs {
+        *by.entry((&r.rule, &r.make)).or_default() += 1;
+        *tasks
+            .entry(r.task.as_deref().unwrap_or("(no brief)"))
+            .or_default() += 1;
+        episodes.insert((r.task.as_deref(), &r.rule, &r.sha));
+    }
+    let mut ranked: Vec<_> = by.into_iter().collect();
+    ranked.sort_by(|x, y| y.1.cmp(&x.1).then(x.0.cmp(&y.0)));
+    for ((rule, make), n) in ranked {
+        let _ = writeln!(out, "  {rule} make {make:<20} {n:>4}");
+    }
+    let of = |rule: &str| episodes.iter().filter(|e| e.1 == rule).count();
+    let _ = writeln!(
+        out,
+        "episodes (task, rule, kept build): {} (T65 {}, T66 {})",
+        episodes.len(),
+        of("T65"),
+        of("T66")
+    );
+    let _ = writeln!(out, "tasks: {}", tasks.len());
+    for (t, n) in tasks {
+        let _ = writeln!(out, "  {t} {n}");
+    }
+    out
+}

@@ -11,6 +11,7 @@ pub mod fixup_reruns;
 pub mod holders;
 pub mod pool_count;
 pub mod tier_counts;
+pub mod tool_builds;
 pub mod tree_idle;
 
 pub use l7r_gate_measure_time::measure::{events, sampler, task_time};
