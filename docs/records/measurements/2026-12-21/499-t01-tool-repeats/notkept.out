@@ -1,0 +1,10 @@
+unkept 2026-12-20T23:34:47Z b2 l7r-guard []
+unkept 2026-12-21T00:03:44Z coordinator l7r-gate []
+unkept 2026-12-21T12:33:08Z coordinator l7r-gate-rest []
+unkept 2026-12-21T13:26:43Z b6 l7r-rust []
+unkept 2026-12-21T14:21:51Z b6 l7r-rust []
+7 failed builder key never asked again
+8 failed builder same key later built
+22 failed land key never asked again
+3 unkept builder key never asked again
+2 unkept coordinator key never asked again

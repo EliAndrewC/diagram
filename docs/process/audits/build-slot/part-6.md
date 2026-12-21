@@ -101,3 +101,16 @@ never had a kept build and the 10 that began before it was made (3,684 s buildin
 Never a newer develop's build, whose moves HEAD lacks. Price: the built-on crates are that older commit's, so develop's own moves of
 them since, like the builder's edits, are first met by the crates' tests or on staging. Falsifier: a promotion red traced to a tree
 that ran an older kept build, or rows D and E no fewer in the next like reading.
+
+## The tool store after its first day (499 T01)
+
+Kept, 2026-12-21, on `docs/records/measurements/2026-12-21/499-t01-tool-repeats/results.md`. The whole of `~/.cache/l7r-tools/store/asks.log`
+was read, 2026-12-20T12:16Z to 12-21T16:14Z. 24 of its 756 tool builds repeated a key an earlier line had: 3.2%, against T90's 78% for
+the standing trees. The night of 22:00Z to 08:00Z had 4 of 330, at 33 builds an hour (42.1 cargo runs an hour, against T90's 54.0).
+T90's falsifier read literally fires 23 times, but none of those builds is a launcher missing a kept build:
+
+- 17 builds (2,428 s) repeated a key `tool_store_prune` had removed under its keep of 12. A keep of 48 would have avoided 13 of them;
+  the lever is filed as 501 T19.
+- 7 builds (727 s) repeated a key whose earlier build had failed. Nothing was kept to serve them.
+
+The store stands. Falsifier: a `built` line whose key's earlier `built` line was neither pruned nor failed, read the same way.

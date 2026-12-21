@@ -1,0 +1,17 @@
+window 2026-12-20T22:00:00Z 2026-12-21T08:00:00Z hours 10.0
+lines by outcome {'served': 428, 'built': 328, 'failed': 13, 'waited': 19, 'unkept': 2}
+builds (built+unkept) 330 per hour 33.0
+repeats (a key an earlier line has) {'built': 3, 'unkept': 1} total 4
+builds by binary {'l7r-rust': 59, 'l7r-gate': 137, 'l7r-guard': 67, 'l7r-mode-a': 23, 'l7r-embed': 6, 'l7r-browser': 6, 'hamlet': 1, 'l7r-gate-rest': 10, 'l7r-gate-task': 2, 'l7r-gate-checks': 11, 'l7r-gate-reviews': 4, 'l7r-gate-land': 1, 'l7r-gate-lane': 3}
+repeats by binary {'l7r-gate': 4}
+builds by tree {'builder': 146, 'src': 103, 'land': 42, 'check': 24, 'coordinator': 9, 'diagram': 6}
+repeats by tree {'builder': 3, 'coordinator': 1}
+builds by UTC hour {'00': 22, '01': 26, '02': 38, '03': 41, '04': 46, '05': 41, '06': 28, '07': 27, '22': 25, '23': 36}
+causes
+  3 never kept before (earlier failed), earlier ask under 10 min before
+  1 pruned (35 other keys kept since)
+detail
+  22:16:14 builder l7r-gate built never kept before (earlier failed), earlier ask under 10 min before
+  00:03:44 coordinator l7r-gate unkept pruned (35 other keys kept since)
+  06:04:56 builder l7r-gate built never kept before (earlier failed), earlier ask under 10 min before
+  06:39:18 builder l7r-gate built never kept before (earlier failed), earlier ask under 10 min before

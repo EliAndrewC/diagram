@@ -1,0 +1,51 @@
+window 2026-12-20T12:16:00Z 2026-12-21T16:14:00Z hours 27.97
+lines by outcome {'built': 751, 'waited': 32, 'served': 902, 'failed': 37, 'unkept': 5}
+builds (built+unkept) 756 per hour 27.0
+repeats (a key an earlier line has) {'built': 23, 'unkept': 1} total 24
+builds by binary {'l7r-guard': 140, 'l7r-rust': 147, 'l7r-gate': 256, 'l7r-mode-a': 40, 'l7r-browser': 9, 'l7r-embed': 10, 'hamlet': 5, 'l7r-gate-rest': 48, 'l7r-gate-task': 3, 'l7r-gate-checks': 70, 'l7r-gate-reviews': 16, 'l7r-gate-land': 3, 'l7r-gate-lane': 6, 'l7r-gate-measure': 3}
+repeats by binary {'l7r-gate': 11, 'l7r-guard': 7, 'l7r-rust': 5, 'l7r-gate-rest': 1}
+builds by tree {'src': 233, 'builder': 392, 'check': 49, 'land': 61, 'coordinator': 15, 'diagram': 6}
+repeats by tree {'src': 3, 'builder': 8, 'coordinator': 1, 'check': 12}
+builds by UTC hour {'00': 22, '01': 26, '02': 38, '03': 41, '04': 46, '05': 41, '06': 28, '07': 27, '08': 30, '09': 38, '10': 40, '11': 22, '12': 50, '13': 36, '14': 72, '15': 60, '16': 26, '17': 16, '18': 14, '19': 2, '20': 8, '21': 12, '22': 25, '23': 36}
+causes
+  7 never kept before (earlier failed), earlier ask under 10 min before
+  2 pruned (35 other keys kept since)
+  2 pruned (21 other keys kept since)
+  1 pruned (31 other keys kept since)
+  1 pruned (49 other keys kept since)
+  1 pruned (17 other keys kept since)
+  1 pruned (44 other keys kept since)
+  1 pruned (25 other keys kept since)
+  1 pruned (59 other keys kept since)
+  1 pruned (72 other keys kept since)
+  1 pruned (42 other keys kept since)
+  1 pruned (33 other keys kept since)
+  1 pruned (54 other keys kept since)
+  1 pruned (22 other keys kept since)
+  1 pruned (47 other keys kept since)
+  1 pruned (41 other keys kept since)
+detail
+  15:48:41 src l7r-gate built pruned (31 other keys kept since)
+  17:30:57 builder l7r-gate built never kept before (earlier failed), earlier ask under 10 min before
+  21:19:08 builder l7r-gate built never kept before (earlier failed), earlier ask under 10 min before
+  22:16:14 builder l7r-gate built never kept before (earlier failed), earlier ask under 10 min before
+  00:03:44 coordinator l7r-gate unkept pruned (35 other keys kept since)
+  06:04:56 builder l7r-gate built never kept before (earlier failed), earlier ask under 10 min before
+  06:39:18 builder l7r-gate built never kept before (earlier failed), earlier ask under 10 min before
+  09:49:12 builder l7r-guard built never kept before (earlier failed), earlier ask under 10 min before
+  10:54:14 check l7r-rust built pruned (35 other keys kept since)
+  11:50:19 check l7r-guard built pruned (21 other keys kept since)
+  11:59:40 check l7r-gate built pruned (49 other keys kept since)
+  12:04:09 check l7r-gate-rest built pruned (17 other keys kept since)
+  12:05:55 check l7r-rust built pruned (44 other keys kept since)
+  12:08:51 check l7r-guard built pruned (25 other keys kept since)
+  12:11:09 check l7r-gate built pruned (59 other keys kept since)
+  12:19:28 builder l7r-gate built pruned (72 other keys kept since)
+  12:19:44 check l7r-rust built pruned (42 other keys kept since)
+  12:24:40 src l7r-guard built pruned (33 other keys kept since)
+  12:24:41 src l7r-rust built pruned (54 other keys kept since)
+  12:29:02 check l7r-guard built pruned (22 other keys kept since)
+  12:32:44 check l7r-gate built pruned (47 other keys kept since)
+  12:37:06 check l7r-rust built pruned (41 other keys kept since)
+  12:41:39 check l7r-guard built pruned (21 other keys kept since)
+  14:25:54 builder l7r-guard built never kept before (earlier failed), earlier ask under 10 min before
