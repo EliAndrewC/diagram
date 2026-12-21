@@ -30,7 +30,7 @@ pub struct Run {
 }
 
 fn re(pattern: &str) -> Regex {
-    Regex::new(pattern).unwrap_or_else(|_| unreachable!("a fixed pattern compiles"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|_| unreachable!("a fixed pattern compiles"))
 }
 
 // The content blocks of a transcript line's message, a plain text made one block.

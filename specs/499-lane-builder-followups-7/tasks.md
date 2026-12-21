@@ -35,8 +35,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T91 [kind: structural/tooling] split the five tool crates 497 T93 left over 20k lines (the GM, 2026-12-20: 'We should prioritize the remaining crate splitting'), in the order 497 T93's replay ranked them (docs/records/measurements/2026-12-21/497-t93-queue-split/rank.txt, an optimistic bound over develop's commits since 2026-12-14): l7r_gate_checks 37.6k (84 commits, 1.89M lines saved), guard/shared/records 40.9k (1.52M, 56 crates built on it), l7r_gate_lane_batch 35.7k (1.14M), l7r_guard_run_state 42.8k (0.92M), l7r_gate_measure_time 40.9k (0.70M), into cohesive crates of about 10-20k lines by their module graphs, one hand-in a crate, as 497 T92 and T93 did
       research: rendering
-- [ ] T94 [kind: local/tooling] staging's own reds seen by 499 T81's dependents run (2026-12-21 ~07:45Z, /diagram/.git/l7r-events/rust-failed/1797839085-rust-gate-crates-measure_lane-2285709.txt): checks' measurement_doc (make tool-builds unnamed in docs/process/measurement.md), regex_scans (measure_lane tool_builds/kept.rs:33 Regex::new unlimited), research_pointers (specs/497-lane-builder-followups-6/archive/plan-done/092-T26-T92.md:56 research/questions/0027-dike.html missing); measure_lane's tool_builds tests git_answers_the_history_and_the_entries and the_report_reads_every_source_and_the_door_says_how_to_use_it - 499 T79's make tool-builds and 497's archive, no file of T81's
-      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

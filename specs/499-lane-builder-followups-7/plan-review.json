@@ -420,6 +420,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T94 (staging's own reds in 499 T81's dependents run, 2026-12-21 07:44:45Z, rust-failed/1797839085-rust-gate-crates-measure_lane-2285709.txt)": {
+   "sha256": "aabf581ddf1d6428d4be8004071a24779654152cf389853f7f5fcf8684fc191c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "4cd5a8302c23e1458078bef402629ce1f0917b1ce13e19536473e073793aff9c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3101,6 +3113,46 @@
      "summary": "Green exit: builder-checks over the four crates. Red exit: the failure recorded, plus an arbiter-ask. Done means three named tests green. One landing.",
      "class": "within",
      "why": "Tests that enforce the requested wording and the no-stall reading serve the request. The budget and exits decide no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T94 (staging's own reds in 499 T81's dependents run, 2026-12-21 07:44:45Z, rust-failed/1797839085-rust-gate-crates-measure_lane-2285709.txt)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T94-measurement-doc",
+     "summary": "make tool-builds and measure/tool_builds.rs named by a row added to docs/process/measurement/part-2.md's Time and blocking table after make tier-counts",
+     "class": "within",
+     "why": "The task line names this red (make tool-builds unnamed in the measurement doc); adding the row is the mend the check asks for. The task line's docs/process/measurement.md is the same document, now split into parts. Nothing of the task is narrowed."
+    },
+    {
+     "id": "T94-regex-scans",
+     "summary": "kept.rs's re builds its fixed patterns through l7r_base::regex::build instead of Regex::new; no new behavior test, the existing 101 tests standing for it",
+     "class": "within",
+     "why": "The task line names this red (kept.rs:33 Regex::new unlimited); routing through the shared builder is what the regex_scans check requires (449 T185). The task line asks for no behavior test, and the regex_scans check itself is the guard that keeps it; declining a test asked by nobody narrows nothing."
+    },
+    {
+     "id": "T94-research-pointers",
+     "summary": "497's archived line already mended by r682; T94's own task line, which copied the page's full repository path and became a new red, is edited to name the page without its path",
+     "class": "within",
+     "why": "The task line names this red and records it mended by r682; the new red is T94's own line, and mending it the way r682 did is the same fix the task asks for, not a change of scope."
+    },
+    {
+     "id": "T94-tool-builds-tests",
+     "summary": "measure_lane's two tool_builds tests: no code change, they pass at staging's tip; the red run's base lacked 499 T92 (--max-age with 2001-dated scratch commits)",
+     "class": "within",
+     "why": "The task line asks that these reds be dealt with; re-running at staging's tip and finding them green, with the cause named (a base without T92), leaves no defect - a test that passes on the tree being landed is not a wrong outcome left unfixed."
+    },
+    {
+     "id": "T94-approach-exits",
+     "summary": "Approach part A: no order between the three edits, green exit the two checks clean and make builder-checks for measure_lane clean, red exit recorded and ruled through make arbiter-ask, one landing",
+     "class": "within",
+     "why": "Procedure for carrying out the task as its line states; it decides nothing the task line or spec (FR-001: each task worked as its own line says) leaves open in a narrowing direction."
     }
    ]
   }
