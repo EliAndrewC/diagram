@@ -700,3 +700,50 @@ fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
     let said = w.judged(&w.input("done"), 1, NOT_DECIDED);
     assert!(matches!(&said, Said::Held(..)), "{said:?}");
 }
+
+// 497 T03: a builder whose task was handed in since its latest start (`make builder-done`'s `done` line, `handed_in`, in the pool's
+// log) stops unasked, the hand-in's tick having judged its section; the clone may still hold the task's unfilled stub, which the gate
+// holds (495 T37's builder on 2026-12-19). Another task's hand-in, another feature's, or one before a later start of the task holds
+// nothing of this stop.
+#[test]
+fn a_task_handed_in_since_its_start_stops_unasked() {
+    let w = World::new("handed-in");
+    let held = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let done = |detail: &str, utc: &str, commit: &str| {
+        format!("{{\"utc\":\"{utc}\",\"event\":\"done\",\"tree\":\"/t\",\"detail\":\"{detail}\",\"commit\":\"{commit}\",\"handed_in\":true}}\n")
+    };
+    // another task's and another feature's hand-in, and a done line that is no hand-in: held still
+    let not_ours = format!(
+        "{}{}{}",
+        done("451 T83", "2026-12-19T16:46:31Z", "c1"),
+        done("452 T84", "2026-12-19T16:46:31Z", "c2"),
+        "{\"utc\":\"2026-12-19T16:46:31Z\",\"event\":\"done\",\"tree\":\"/t\",\"detail\":\"451 T84\",\"commit\":\"c3\"}\n"
+    );
+    put(&log, &not_ours);
+    assert!(matches!(
+        judge(&w.input("done"), &w.tree, None, &held),
+        Said::Held(..)
+    ));
+    // its own hand-in, a bundle's too: passed, recorded with the commit
+    put(
+        &log,
+        &format!(
+            "{not_ours}{}",
+            done("451 T84,T85", "2026-12-19T16:46:31Z", "e3ef")
+        ),
+    );
+    assert_eq!(
+        judge(&w.input("done"), &w.tree, None, &held),
+        Said::Passed("handed-in", "451 T84: e3ef".to_owned())
+    );
+    // started again after the hand-in (a repair): held again
+    put(
+        &w.common.join("task-starts.jsonl"),
+        "{\"feature\": \"451-x\", \"task\": \"T84\", \"utc\": \"2026-12-19T16:45:03Z\"}\n{\"feature\": \"451-x\", \"task\": \"T84\", \"utc\": \"2026-12-19T17:00:00Z\"}\n",
+    );
+    assert!(matches!(
+        judge(&w.input("done"), &w.tree, None, &held),
+        Said::Held(..)
+    ));
+}

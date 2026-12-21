@@ -774,6 +774,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "round-arbiter"
+  },
+  "### T03 (builder-stop held 495 T37's builder after its hand-in e3ef35560f, its filing checklist answered, for a CLEAR plan review)": {
+   "sha256": "5d7b0a6da21f5281d6056f2a4cbf3f7bcb1b886e5e68c840f60da761b0e25474",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "3f86cf81af1f8928434332e4defb9259f8b2f09c439b4921fb0caac630f268cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5452,6 +5464,52 @@
    ],
    "tasks": [
     "T21"
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T03 (builder-stop held 495 T37's builder after its hand-in e3ef35560f, its filing checklist answered, for a CLEAR plan review)",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T03-fix-handed-in-exit",
+     "summary": "A task whose hand-in (the pool log's done line, handed_in) stands at or after its latest start passes builder-stop, recorded as handed-in with the commit; the guard's gate question otherwise unchanged.",
+     "class": "within",
+     "why": "The task line reports a wrong outcome: a builder refused its stop after its hand-in, told to get a review none owes. The plan reproduced it and found the cause is the coordinator's tree still holding the stale stub (it fails with the checklist cut out too), so reading the checklist as make decide does, the task line's guess, would not cure it. Exempting a handed-in task cures exactly the reported defect, and the hand-in already passed the tick's plan gate on the builder's section, so no work escapes the plan gate."
+    },
+    {
+     "id": "T03-later-start-holds",
+     "summary": "A later start (a repair) after the hand-in holds the stop again.",
+     "class": "within",
+     "why": "Keeps the guard's existing hold for work not yet handed in; it scopes the fix to the defect and does not narrow anything the task asked for."
+    },
+    {
+     "id": "T03-gate-judgment-unchanged",
+     "summary": "plan/task.rs task_refusal and checklist::answered are left as they are.",
+     "class": "within",
+     "why": "The reproduction shows the gate's judgment is right on its input (a stale stub); the defect is the guard asking at the wrong time, so leaving the gate alone narrows nothing."
+    },
+    {
+     "id": "T03-code-tasks-too",
+     "summary": "The same exit also cures a code task's builder held after its hand-in when the coordinator's tree has not taken it.",
+     "class": "within",
+     "why": "The same defect (a correct, handed-in builder refused its stop) found by this task's investigation; fixing a found defect in the same step is what the GM asked (fix as we go), and it adds no new behavior beyond the one exit."
+    },
+    {
+     "id": "T03-done-test",
+     "summary": "Done is the test a_task_handed_in_since_its_start_stops_unasked: held with no hand-in (another task's, another feature's, a non-hand-in done line), passed on its own and a bundle's, held again after a later start.",
+     "class": "within",
+     "why": "Enforcement of the fix the task line asks for; it fails only when the fix is absent or overreaches."
+    },
+    {
+     "id": "T03-archive-not-cause",
+     "summary": "The section's archive, guessed as the cause in the task line, is ruled out by reproduction and not touched.",
+     "class": "within",
+     "why": "The task line marked it 'not looked into'; the plan measured it (an archived section passes). Not acting on a disproved guess narrows nothing."
+    }
    ]
   }
  ],

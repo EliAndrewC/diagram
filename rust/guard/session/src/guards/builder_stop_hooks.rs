@@ -18,7 +18,8 @@
 // `CONTEXT_CAP_TOKENS`, whose every call but its handoff is refused, passes, recorded; a spec-fidelity review the builder launched and
 // whose notification has not come passes, recorded - its notification wakes the builder, whose next stop is judged again (measured
 // 2026-11-21: T71's builder stopped at 12:20:50Z, its review's notification woke it at 12:21:24Z, it stopped again at 12:21:28Z); a
-// gate that cannot answer within [`ASK_LIMIT`] passes, recorded.
+// gate that cannot answer within [`ASK_LIMIT`] passes, recorded. Before the review in flight, a task handed in since its latest start
+// passes, recorded ([`handed_in`], 497 T03; GUARD_EDIT_OK: 497 T03 the header names the new exit).
 //
 // ONLY AT REVIEW-TIER `builder` (464 T117): past it (`tiers::review_tier_at` of the tree) a builder writes no plan section and runs no
 // `make decide`, so the not-ready rule holds nothing and the gate is not asked; the background rule below still holds.
@@ -227,9 +228,9 @@ pub(crate) fn judge_at(
     let Some(dir) = spec_dir(&tree, &feature) else {
         return Said::Quiet;
     };
-    if !started_and_open(&tree, &dir, &task) {
+    let Some(since) = started_and_open(&tree, &dir, &task) else {
         return Said::Quiet;
-    }
+    };
     // past review-tier `builder` the task owes no plan section, no `make decide` and no plan review (461 T171, as `make decide` says):
     // its review is the tier's batched one. WHY: 464 T113's builder was held asking for both and escaped with STOP_OK (464 T117)
     if !l7r_lane::tiers::review_tier_at(&tree).at_builder() {
@@ -239,6 +240,14 @@ pub(crate) fn judge_at(
     // review, and its close-out is the session's dispatch after the hand-in: the stop asks neither, the tick and the push hold it
     if replaces_plan_review(&tree, &dir, &task) {
         return Said::Quiet;
+    }
+    // GUARD_EDIT_OK: 497 T03 - a new operation: a task handed in since its start passes, its section judged by the hand-in's tick
+    if let Some(commit) = handed_in(&tree, &feature, &task, &since) {
+        return Said::Passed("handed-in", format!("{feature} {task}: {commit}"));
+    }
+    // GUARD_EDIT_OK: 497 T03 - a task handed in since its start passes: the hand-in's tick judged its section
+    if let Some(commit) = handed_in(&tree, &feature, &task, &since) {
+        return Said::Passed("handed-in", format!("{feature} {task}: {commit}"));
     }
     if let Some(review) = review_in_flight(&own) {
         return Said::Passed(
@@ -288,28 +297,55 @@ fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
     found.next().is_none().then_some(one)
 }
 
-// The task has a start in the clone's `task-starts.jsonl` and an open box in its tasks.md.
-fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
+// The `utc` of the task's latest start in the clone's `task-starts.jsonl` ("" where it names none), where the task has a start there
+// and an open box in its tasks.md; None otherwise.
+fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
     let name = dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
     // a start and its `make task-unstart` read as no start (451 T359)
     // the common directory from the layout resolver (463 T015): a worktree's `.git` is a file, so none is joined onto the tree
     let starts = layout::common_dir(tree)
         .map(|c| l7r_records::features::marks::starts_text(&c))
         .unwrap_or_default();
-    let started = starts
+    let since = starts
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .any(|v| {
+        .filter(|v| {
             v.get("feature").and_then(Value::as_str) == Some(name)
                 && v.get("task").and_then(Value::as_str) == Some(task)
-        });
+        })
+        .map(|v| {
+            v.get("utc")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        })
+        .max()?;
     let open = format!("- [ ] {task} ");
-    started
-        // GUARD_EDIT_OK: 477 T330 the open box read whole, a rolled-over tasks.md's parts too
-        && l7r_records::features::tasks::open_text(dir)
-            .unwrap_or_default()
-            .lines()
-            .any(|l| format!("{} ", l.trim_start()).starts_with(&open))
+    // GUARD_EDIT_OK: 477 T330 the open box read whole, a rolled-over tasks.md's parts too
+    l7r_records::features::tasks::open_text(dir)
+        .unwrap_or_default()
+        .lines()
+        .any(|l| format!("{} ", l.trim_start()).starts_with(&open))
+        .then_some(since)
+}
+
+// The commit of `task`'s hand-in of `feature` (`make builder-done`'s `done` line in the pool's log, `handed_in`) made at or after
+// `since`, its latest start; None where there is none. GUARD_EDIT_OK: 497 T03 (fixing a guard that fires on correct work): the
+// hand-in ran the tick's plan gate on the section the builder wrote and handed in, so its stop owes nothing more, while the clone
+// asked after it may stand behind `staging`, holding the task open with its unfilled stub. WHY: on 2026-12-19 495 T37's builder,
+// its filing checklist answered and handed in as e3ef35560f at 16:46:31Z, was held at its stop for a CLEAR review: the coordinator's
+// tree had not taken e3ef35560f and held T37's stub, whose checklist as filed leaves item 4 unanswered (`l7r-gate plan decided` on
+// 495's specs at e3ef35560f^: exit 1). Its section's archive was not the cause.
+fn handed_in(tree: &Path, feature: &str, task: &str, since: &str) -> Option<String> {
+    let log = layout::common_dir(tree)?.join(l7r_base::names::POOL_LOG);
+    let lines = l7r_lane::lane_log::lines_with(&log, &["\"handed_in\""]);
+    l7r_lane::lane_log::hand_ins(&lines)
+        .into_iter()
+        .rev()
+        .find(|h| {
+            h.feature == feature && h.tasks.iter().any(|t| t == task) && h.at.as_str() >= since
+        })
+        .map(|h| h.commit)
 }
 
 // Whether `task`'s open line in `dir` tags a procedure under `tree` whose file says `replaces: plan review` (485 T04): a tag with no
