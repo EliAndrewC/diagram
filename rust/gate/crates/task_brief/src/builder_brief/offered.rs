@@ -28,14 +28,12 @@ pub(crate) fn offered<'a>(
     staged: bool,
     runner: bool,
 ) -> (Vec<&'a Ranked>, Vec<String>) {
-    let (kept, mut said) = if runner {
-        (r.work.iter().collect(), Vec::new())
-    } else {
-        policy::run::runners_said(common, r)
-    };
+    // 497 T04: the built check first, over the ranking whole - asked after the runner's partition, a built run-list pick was said
+    // `the lane's runner takes it`, which the runner's walk passes over in silence (495 T29 on 2026-12-19)
     let mut specs = BTreeMap::new();
+    let mut said = Vec::new();
     let mut out = Vec::new();
-    for w in kept {
+    for w in &r.work {
         if matches!(w.work.source, Source::Repair(_)) {
             out.push(w);
             continue;
@@ -52,7 +50,14 @@ pub(crate) fn offered<'a>(
             None => out.push(w),
         }
     }
-    (out, said)
+    if runner {
+        return (out, said);
+    }
+    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let (kept, taken) = policy::run::runners(&read, r.run.as_ref(), out);
+    let takes = policy::run::RUNNER_TAKES;
+    said.extend(taken.iter().map(|n| format!("passed over: {n} - {takes}")));
+    (kept, said)
 }
 
 // [`offered`] as `make builder-next` asks it over the pool `p`: the session's offer, read as the clone hands in.

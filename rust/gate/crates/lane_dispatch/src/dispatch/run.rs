@@ -736,6 +736,8 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
         &|back| pick(common, &[back, &unread(common)].concat(), keyed),
         most,
     ));
+    // 497 T04: a listed task the brief refuses as built, passed over by the walk, said once
+    made.extend(built::said(common, now));
     // 489 T73: what is left to start read once the free trees are filled
     made.extend(dry::said(
         common,
@@ -842,6 +844,8 @@ fn beside(poll_s: f64, stop: &std::sync::atomic::AtomicBool, sweep: &dyn Fn(&str
     }
 }
 
+// 497 T04: a listed task passed over as built already, said once
+pub mod built;
 // 489 T73: the list running dry, said once
 pub mod dry;
 // 499 T73: a builder that stopped before building, its task held off

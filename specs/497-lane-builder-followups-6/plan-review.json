@@ -894,6 +894,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T04 (the lane's runner passed 495 T29 over as built in silence on 2026-12-19; make builder-next named it as the runner's)": {
+   "sha256": "45f951cb9d68257a8d14f2e475a5e3b11f56b91385ecd3e4483041e24fa9d7ec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "0fb12d9a0f6ea85352d394cbf623daa1b763bf78a9d2dec265b791fbb05b3dcd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6528,6 +6540,53 @@
      "summary": "Found and left: make guard-messages SUITE=last-run-hooks under timeout 170 has the same gap; not fixed here, filed as 501 T14, to land before 501 T11",
      "class": "within",
      "why": "New since round 1. The task line names two commands, decide and plan-delta, and both are still fully covered. The third command is outside the line, so leaving it out narrows nothing that was asked. It is a real defect, and it is not dropped: it is filed as its own task with an order, which is not a narrowing of this task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T04 (the lane's runner passed 495 T29 over as built in silence on 2026-12-19; make builder-next named it as the runner's)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T04-runner-said-once",
+     "summary": "A new runner sweep step (run/built.rs) says each open run-list task make builder-brief refuses as built once per run list (keyed by the list's utc and the task), in one waking owed line naming the task, its evidence and the two ways on (task-withdraw, or a hand brief on BUILT_OK).",
+     "class": "within",
+     "why": "The task line asks exactly this: a run-list task passed over as built is said so once to the session, the runner naming the task, the repair and the two ways on, as an owed line."
+    },
+    {
+     "id": "T04-runner-never-briefs-past-evidence",
+     "summary": "The runner names BUILT_OK as a way on but never briefs past the evidence itself.",
+     "class": "within",
+     "why": "The line asks the runner to name the ways on, not to take one; leaving the choice to the session keeps the existing built check (477 T159) as it is."
+    },
+    {
+     "id": "T04-builder-next-built-before-runner",
+     "summary": "offered.rs runs the built check over the whole ranking before the runner's partition, so a built run-list task is said passed over as built (with withdraw / BUILT_OK) rather than 'the lane's runner takes it'.",
+     "class": "within",
+     "why": "The line asks make builder-next to name the task, the repair and the two ways on; the old order gave a false reason and never reached the built check."
+    },
+    {
+     "id": "T04-found-later-is-494-T67",
+     "summary": "The line's FOUND LATER half (the overlap pass-over of 495 T39 unnamed by builder-next) is not built again: 494 T67, landed 2026-12-20 (e7fe8a002e) after the incident, already names a listed task the overlap rule passes over above the pick, with its reason.",
+     "class": "within",
+     "why": "The half asks that builder-next always name the top task passed over with its reason; the plan says that behavior already exists through 494 T67 and cites its landing commit, so not building it twice leaves nothing asked undone."
+    },
+    {
+     "id": "T04-better-half-deferred",
+     "summary": "The line's 'better' half (a repair named as the incident, on a line filed after the repair was handed in, asks nothing) is not built here; filed as 501 T22, since telling it needs the line's filing time (git log -S per named repair at every poll).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line itself makes this half conditional: 'Better, where it can be told cheaply'. Its purpose, that no run-list task is skipped in silence, is met by the said-once line, which lets the session withdraw the task or brief it on BUILT_OK. The half is filed as its own task (501 T22) and not dropped. The plan's claim that it is not cheap is reasoned, not measured, but the line's own wording leaves this half optional, so the deferral does not depend on that claim."
+    },
+    {
+     "id": "T04-red-first-inferred",
+     "summary": "Red first on builder-next's false reason (inferred from the task line, never seen in a run); done measured by make builder-checks over task_brief and lane_dispatch.",
+     "class": "within",
+     "why": "Verification of the requested behavior only."
     }
    ]
   }
