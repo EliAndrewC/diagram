@@ -57,7 +57,8 @@
 // fix-up check's end from its reply's line in the tier review's own log (`l7r-lane/findings.jsonl`, 470 T131: lane-214 read
 // `review` for 19 minutes after its reply, the lane's log saying nothing until its `taken` line).
 //
-// H:MM is the snapshot's or the batch line's `utc` in the machine's local time, in 12-hour form (`date`'s `%-I:%M`; the GM: "11:55
+// H:MM is the earliest entry standing of a change still in the snapshot or the batch (501 T27, [`entered`]: kept over a re-snapshot,
+// reset by an ejection) - a line's `utc` - in the machine's local time, in 12-hour form (`date`'s `%-I:%M`; the GM: "11:55
 // should be obvious", and 470 T131, "I would like to see 12-hour time instead of 24-hour time" - `since 1:57`), no date, no am/pm,
 // left out where the line has none; so the line changes only when a count or a start changes, never with a clock.
 //
@@ -394,7 +395,9 @@ fn promotion_phrase(
             let n = v["changes"].as_array().map_or(0, Vec::len);
             let m = staged_after(cwd, v["snapshot"].as_str().unwrap_or("develop"));
             f.set("promoting", &n);
-            f.maybe("promoting_since", started(v));
+            // 501 T27: the earliest change's entry, kept over a red and its re-snapshot
+            let since = entered::since(&ours, v, |x| x["event"] == "snapshot", tier_eject);
+            f.maybe("promoting_since", since.and_then(|t| clock(t, None)));
             f.set("promoting_state", &said);
             f.count("promotion_queued", m);
             return;
@@ -491,7 +494,7 @@ fn validation(
             rebuild_fields(f, VALIDATION_REBUILD, at);
         }
         f.set("validating", &changes.len());
-        f.maybe("validating_since", started(&b.line));
+        f.maybe("validating_since", validating_since(lines, &b.line));
         b.state.fields(f);
         f.count("validation_queued", queued);
         return;
@@ -508,6 +511,19 @@ fn validation(
         (None, Some(at)) => rebuild_fields(f, VALIDATION_REBUILD, at),
         (None, None) => {}
     }
+}
+
+// An open batch's start (501 T27, [`entered`]): the earliest entry standing of its hand-ins into a batch, from the lane's log `lines`
+// (newest first) - a batch formed again on the same hand-ins keeps it, an ejection of one resets that one's.
+fn validating_since(lines: &[&str], batch: &Value) -> Option<String> {
+    let ours: Vec<Value> = lines
+        .iter()
+        .filter(|l| l.contains("\"batch\":") && !l.contains("\"batch\":\"check-"))
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .collect();
+    let set = |x: &Value| x["event"] == "batch" && x["tier"].is_null();
+    let eject = |x: &Value| x["event"] == "eject" && x["why"] != stuck::NO_REVERT;
+    entered::since(&ours, batch, set, eject).and_then(|t| clock(t, None))
 }
 
 // The last batch formed, while it is open: its `batch` line, its state and the repair of the fix-up that names ([`validating`]).
@@ -767,6 +783,7 @@ fn replied(x: &Value, replies: &[Value]) -> bool {
 }
 
 mod active;
+mod entered;
 mod format;
 pub(crate) mod in_flight;
 pub(crate) mod kept;

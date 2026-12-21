@@ -48,6 +48,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T27 (the GM 2026-12-21: the status line's 'promoting since' reset with each re-snapshot)": {
+   "sha256": "e560e3b7936532bfa1305e14afe3c9d69e82bdd39171ee395b0ad45820390255",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "226d0b5e5c5ab35425a9f91b88c3fe1ac7f53fa2df17f17d592df505d7bc829d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -269,6 +281,52 @@
      "summary": "the task is marked performance work under 451 FR-013 as a measurement task",
      "class": "within",
      "why": "The GM framed the cap as the significance of a builder's actions 'on the performance of our system', and FR-013 counts measurement tasks for that ordering."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T27 (the GM 2026-12-21: the status line's 'promoting since' reset with each re-snapshot)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-earliest-entry",
+     "summary": "promoting since reads the earliest standing entry (first snapshot naming it) among the changes now in the set, not the newest snapshot's utc",
+     "class": "within",
+     "why": "The GM: 'once one or more commits begins promoting, then that time is the time that gets recorded basically until those commits ... actually land on develop'. The earliest entry of any change still in the set is that time; a re-snapshot no longer resets it."
+    },
+    {
+     "id": "T27-reset-on-ejection",
+     "summary": "a change's entry is dropped by its ejection (promotion's tier_eject), so a re-entered change starts a new entry",
+     "class": "within",
+     "why": "The GM: 'if commits are ejected and then begin promoting later, that's fine. They don't have to use the earlier time'. The plan resets only on ejection, exactly the case he released."
+    },
+    {
+     "id": "T27-failed-revert-not-ejection",
+     "summary": "validation's eject line for a failed revert (stuck::NO_REVERT) does not drop the entry",
+     "class": "within",
+     "why": "A failed revert leaves the change in the stage, so it has not been ejected in fact; keeping its entry is the GM's rule applied literally (the time stands until the commits land), not a carve-out from it."
+    },
+    {
+     "id": "T27-validating-same-rule",
+     "summary": "the same walk drives a new validating_since over the lane's non-check lines (batch lines, eject lines)",
+     "class": "within",
+     "why": "The same status line's sibling phrase shows the same wrong start (lane-634..638 re-forming on the same hand-ins, per the log read); the task line files 'the same rule checked for validating'. It applies the GM's rule to the same defect and narrows nothing he asked."
+    },
+    {
+     "id": "T27-fallback-set-utc",
+     "summary": "where no entry stands for any current change, the set's own utc is shown",
+     "class": "within",
+     "why": "A fallback for a set whose entries the log cannot show; it never displaces a standing entry, so the rule is untouched."
+    },
+    {
+     "id": "T27-pins-and-exits",
+     "summary": "pinned by a walk unit test and a real-segment test (red run then re-snapshot, then ejections; batch re-formed, hand-ins ejected, failed revert); green exit make builder-checks on the lane crate",
+     "class": "within",
+     "why": "Tests that only fail when the requested time is wrong enforce the request; the task line asks for a test of a red run then a re-snapshot."
     }
    ]
   }
