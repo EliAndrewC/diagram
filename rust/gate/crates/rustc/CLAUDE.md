@@ -14,6 +14,7 @@ with when to load it - a new entry goes in its topic's part:
 |---|---|
 | this file | every other row |
 | [`guide/01-rustc-rows.md`](guide/01-rustc-rows.md) | the `rustc` rows (`rustc.rs`, `rustc/`), rolled over at the md-size bar (477 T423) |
+| [`guide/02-rustc-slot-rows.md`](guide/02-rustc-slot-rows.md) | the `rustc/slot` rows (`rustc/slot.rs`, `rustc/slot/`), split out of `guide/01-rustc-rows.md` by topic (500 T12) |
 
 | crate | look here when | builds on |
 |---|---|---|
