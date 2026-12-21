@@ -73,6 +73,10 @@ The tools run over all 88 unconverted decisions at once (495 T87, 2026-12-20;
 T92, reach 13 decisions; 75 met no new one. T80 and T85, open when it ran, reach up to 69 and 9. The close-out was not run, so its faults are still
 met a trial at a time.
 
+Trial 14 (500 T22, LANDING_TAKES_FINISHED_WORK; figures:
+`docs/records/measurements/2026-12-21/citation-trials/`) - 38.5 working min, 142 turns and 8,952,635 tokens, builder and
+close-out together; not yet judged by the session.
+
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
 session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the twentieth trial (ten until the GM raised it to fifteen on 2026-12-19 and twenty on 2026-12-20). Cost
