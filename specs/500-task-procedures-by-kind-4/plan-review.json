@@ -25,15 +25,9 @@
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   },
-  "### T03 (<why: the finding or measurement that files it>)": {
-   "sha256": "a8b4490bd82beecbc8e53d0af5960259bfeacec0e0515530d50a90de8ef07cca",
-   "verdict": "BLOCKED",
-   "reviewed": "2026-12-21",
-   "declared": "spec-fidelity"
-  },
   "### T03 Approach (checklist part A)": {
-   "sha256": "a8364e1706510af9fc51f191e2d403b611ec8e5bdcab9f3bf617098b4b9f0799",
-   "verdict": "BLOCKED",
+   "sha256": "ba90f669baa3fbd43bb8cb6baed707391a4f23de0e80138b153130da1344b064",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   },
@@ -165,6 +159,12 @@
   },
   "### T19 Approach (checklist part A)": {
    "sha256": "72f10b92eef76ad8329fd815da1a6a806ada3892279a5a3e3d602e892dd70706",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T03 (495 T97 stop 5: HOUSE_STYLE_CORRECTED why.md:46's curly-quoted name read as a British word in the process claims record)": {
+   "sha256": "23d7186b09317231667b738ae341666f7fc624b97d79aa7306a8a970d18aa5f6",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
@@ -850,6 +850,61 @@
      "summary": "Green exit is the three named tests plus make builder-checks on task_tree and task_brief; red is recorded and set down, a can't-be-done claim going through make arbiter-ask; done means the round no longer redoes applied findings and its take no longer conflicts.",
      "class": "within",
      "why": "These verify the defect the line names and nothing beyond it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T03 (495 T97 stop 5: HOUSE_STYLE_CORRECTED why.md:46's curly-quoted name read as a British word in the process claims record)",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T03-fix-choice",
+     "summary": "Fix the fault by writing the store without ASCII escaping (as save_index does), not by exempting the generated record from the house-style delta check.",
+     "class": "within",
+     "why": "The task line names both fixes as options. The GM's 2026-12-21 words count 'a check that refuses what conversions write' as a procedure fix, and name trial 12's 'house-style check reading a generated record's quotation'. Taking the option that keeps the check reading the record fixes the refusal without loosening the check. No requested behavior is dropped."
+    },
+    {
+     "id": "T03-writers-reach",
+     "summary": "Because save_store is shared, the change also reaches its other writers: the process blocks, claims-pages.json and claims-searched.json.",
+     "class": "within",
+     "why": "The fix is in the one function the task line names (save_store), and its callers come with it. The block names them and gives a dated grep showing that no committed record holds an escape or non-ASCII text today, so no committed byte changes. It adds no new behavior beyond the requested encoding fix, and these records are read the same way by the same check."
+    },
+    {
+     "id": "T03-red-first-test",
+     "summary": "Add the_store_keeps_a_block_s_quotation_marks, shown red on the old code and green with the fix.",
+     "class": "within",
+     "why": "The test only enforces the requested fix, so it is not added scope (GM 2026-09-20)."
+    },
+    {
+     "id": "T03-exits-done",
+     "summary": "Exits and done: the new test plus make builder-checks on the claims crate. Red goes through arbiter-ask. One landing, nothing ordered before it, and T22 waits on it.",
+     "class": "within",
+     "why": "These are the ordinary verification and scheduling for a bugfix task. Nothing the request or the task line asks for is narrowed."
+    },
+    {
+     "id": "T03-found-and-left",
+     "summary": "Nothing found and left. The exemption alternative is explicitly not taken.",
+     "class": "within",
+     "why": "No defect is carried forward. The option not taken was an alternative the task line offered, not a requirement."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "(removed) ### T03 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "(removed) T03 template stub",
+     "summary": "Deletes the T03 block, an unfilled template placeholder (heading '<why: ...>', Approach '<what changes, where...>', a header-only table with no rows) that carried no task, scope or decision.",
+     "class": "within",
+     "why": "The removed text held no requirement, no task content and no decision, only the template's placeholders. Removing it narrows nothing in request.md (the trials-first priority, three clean trials in a row, procedure-fix definition) or in FR-001..FR-003, which hold 500's filed tasks and add no requirement; a stub with no task is not one of them. Its earlier BLOCKED verdict was on that empty placeholder, and deleting it answers that."
     }
    ]
   }
