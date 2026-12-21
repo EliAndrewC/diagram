@@ -59,11 +59,12 @@ fn read(l: &Lane, s: &Snap, todo: &[&HandIn], fix: Option<&str>) -> Desc {
         .filter(|c| fix != Some(c.as_str()))
         .collect();
     let (lane, entries) = (log::read(l.common), crate::repairs::read(l.common));
+    let mends = chains::menders_in(s.tree);
     let links = chains::Links {
         lane: &lane,
         entries: &entries,
         todo,
-        mends: &|c, p| chains::menders(s.tree, c, p),
+        mends: &mends,
     };
     desc(
         (&chain, &of(&["--merges"])),

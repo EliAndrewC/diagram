@@ -20,12 +20,11 @@ pub(super) struct Own {
 
 // The builder's own task: its `brief`'s marker, else the runner's marker `lane`; None for a repair's, or where neither names one.
 pub(super) fn of(brief: &str, lane: Option<&str>) -> Option<Own> {
-    match parse(brief) {
-        Some(m) => served(&m.feature, &m.task),
-        None => {
-            let (feature, task) = lane?.trim().strip_prefix("run-")?.split_once('-')?;
-            served(feature, task)
-        }
+    if let Some(m) = parse(brief) {
+        served(&m.feature, &m.task)
+    } else {
+        let (feature, task) = lane?.trim().strip_prefix("run-")?.split_once('-')?;
+        served(feature, task)
     }
 }
 
@@ -71,24 +70,27 @@ mod tests {
 
     const BRIEF: &str = "BUILDER-BRIEF 491 T06 KIND=fix JOBS=1 TREE=/pool/b2\nSTOP POINT (fix): x";
 
-    fn own(feature: &str, task: &str) -> Option<Own> {
-        Some(Own {
+    fn own(feature: &str, task: &str) -> Own {
+        Own {
             feature: feature.to_owned(),
             task: task.to_owned(),
-        })
+        }
     }
 
     // 494 T59: the brief's marker first, the runner's marker after it; a repair names none, and the runner's marker never stands
     // in for a brief's repair
     #[test]
     fn a_builders_task_is_its_briefs_then_its_runners() {
-        assert_eq!(of(BRIEF, Some("run-496-T08")), own("491", "T06"));
+        assert_eq!(of(BRIEF, Some("run-496-T08")), Some(own("491", "T06")));
         let repair = "BUILDER-BRIEF main r635 KIND=fix JOBS=1 TREE=/pool/b3\n";
         assert_eq!(of(repair, Some("run-496-T08")), None);
-        assert_eq!(of("no marker", Some("run-477-T416")), own("477", "T416"));
+        assert_eq!(
+            of("no marker", Some("run-477-T416")),
+            Some(own("477", "T416"))
+        );
         assert_eq!(
             of("no marker", Some(" run-477-T12,T13 ")),
-            own("477", "T12,T13")
+            Some(own("477", "T12,T13"))
         );
         for lane in [
             None,

@@ -77,3 +77,45 @@ fn a_directory_s_files_moved_to_one_place_name_it_and_to_none_or_several_name_no
     assert_eq!(went("n/s", &[r("n/s/a.rs", "o/s/b.rs")]), None);
     assert_eq!(went("n/s", &[]), None);
 }
+
+// A directory the held-out change removed, its files renamed nowhere, names no place: the pick's new file there stays as git laid it.
+#[test]
+fn a_file_whose_directory_was_removed_stays_where_git_laid_it() {
+    let dir = repo("land-follow-removed");
+    commit(&dir, "n/a.rs", "fn a() {}\n");
+    let base = git(&dir, &["rev-parse", "HEAD"]);
+    commit(&dir, "n/c.rs", "fn c() {}\n");
+    let change = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["checkout", "-q", "--detach", &base]);
+    git(&dir, &["rm", "-q", "n/a.rs"]);
+    git(&dir, &["commit", "-qm", "n removed"]);
+    let said = pick_copy(&dir, &change).unwrap().unwrap();
+    assert!(said.is_empty(), "{said:?}");
+    let files = git(&dir, &["ls-tree", "-r", "--name-only", "HEAD"]);
+    assert!(files.lines().any(|x| x == "n/c.rs"), "{files}");
+}
+
+// The move refused: a file standing where the new directory goes, or a picked file gone from the tree before its `git mv`.
+#[test]
+fn a_move_that_cannot_be_made_is_an_error_naming_it() {
+    let dir = repo("land-follow-refused");
+    commit(&dir, "old/src/a.rs", "fn a() {}\n");
+    commit(&dir, "old/src/a/k.rs", "fn k() {}\n");
+    let chain = git(&dir, &["rev-parse", "HEAD"]);
+    std::fs::create_dir_all(dir.join("new")).unwrap();
+    git(&dir, &["mv", "old/src", "new/src"]);
+    git(&dir, &["commit", "-qm", "the split"]);
+    commit(&dir, "new/src/a/t/tests.rs", "#[test]\nfn t() {}\n");
+    let merge = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["checkout", "-q", "--detach", &chain]);
+    git(&dir, &["cherry-pick", "-n", "-m", "1", &merge]);
+    // a file where the directory `old/src/a/t` would be made
+    put(&dir, "old/src/a/t", "in the way\n");
+    let err = follow(&dir, &merge).unwrap_err();
+    assert!(err.starts_with("old/src/a/t/tests.rs: "), "{err}");
+    std::fs::remove_file(dir.join("old/src/a/t")).unwrap();
+    // the picked file gone from the work tree: git cannot move it
+    std::fs::remove_file(dir.join("new/src/a/t/tests.rs")).unwrap();
+    let err = follow(&dir, &merge).unwrap_err();
+    assert!(err.starts_with("git mv: "), "{err}");
+}

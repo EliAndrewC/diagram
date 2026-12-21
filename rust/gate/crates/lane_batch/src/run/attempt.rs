@@ -51,6 +51,16 @@ pub(super) fn attempt_named(
     Ok((attempt, file, err))
 }
 
+// The round arbiter's ask of a batch past its bar ([`repeat::guard`]): `make arbiter-ask` in `tree` under `spec`, its output kept beside
+// the attempt's log `kept`.
+fn bar_asker<'a>(
+    tree: &'a Path,
+    spec: &'a str,
+    kept: &'a str,
+) -> impl Fn(&str, &str, &str) -> String + 'a {
+    move |subject, why, files| crate::ask::ask_in(tree, spec, subject, why, files, kept)
+}
+
 // Step 3: `make land` in `tree` over `todo`, attempt `n`; its `run` line, and its `push` line where it pushed, or where its push
 // failed after a green gate (`"failed": true`, 461 T19: no red to read, so no attribution); a red attempt read against the gate's
 // record (`attribute`, T15) and handed back for its ejection. `took`: the `n` of the green gate beside the review it stands on, named
@@ -76,8 +86,7 @@ pub(super) fn land(
         .join(ATTEMPTS)
         .join(format!("{id}-{n}.log"));
     let kept = kept.to_string_lossy();
-    // the ask on one line: a batch past its bar is reached end to end alone
-    let asker = |s: &str, w: &str, f: &str| crate::ask::ask_in(tree, spec, s, w, f, &kept);
+    let asker = bar_asker(tree, spec, &kept);
     repeat::guard(l, id, n, (&shas, &content), &asker)?;
     let (attempt, file, err) = attempt_file(l, id, n)?;
     let t0 = now_stamp(SystemTime::now());

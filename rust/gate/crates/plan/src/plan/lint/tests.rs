@@ -136,6 +136,9 @@ fn an_approach_block_without_the_red_exit_is_refused() {
             .contains("make arbiter-ask")
     );
     assert_eq!(missing_red_exit(&approach("T01", "Green: landed. Red: rebuilt again, or raised with the GM's words (`make budget-change`).")), "");
+    // `make task-add`'s warning reads the same: a block with no routed red exit is unrouted (495 T58)
+    assert!(super::red_exit_unrouted(&approach("T01", "Green: landed.")));
+    assert!(!super::red_exit_unrouted(&approach("T01", RED)));
 }
 
 // Asserts PLAN_LINTED_BEFORE_REVIEW.block_owed.

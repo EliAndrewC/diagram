@@ -202,6 +202,18 @@ fn only_this_batch_s_red_runs_count_toward_its_bar() {
     assert_eq!(got, Before::Run);
 }
 
+// The asker of a guard that must ask nothing: an ask fails the test.
+fn never(subject: &str, _: &str, _: &str) -> String {
+    panic!("asked the arbiter of {subject}")
+}
+
+// Catches the stand-in asker answering in place of failing, which would let a guard that asks pass unseen.
+#[test]
+#[should_panic(expected = "asked the arbiter of lane-1-bar")]
+fn the_stand_in_asker_fails_where_it_is_asked() {
+    never("lane-1-bar", "", "");
+}
+
 #[test]
 fn a_repeat_stops_the_runner_saying_so_once() {
     let b = bare("lane-repeat-stop");
@@ -209,7 +221,6 @@ fn a_repeat_stops_the_runner_saying_so_once() {
         let event = x["event"].as_str().unwrap().to_owned();
         b.append(&event, &x);
     }
-    let never = |_: &str, _: &str, _: &str| -> String { unreachable!() };
     let one = "a".repeat(40);
     let err = guard(&b.lane(), "lane-1", 3, (&[&one], "t2"), &never).unwrap_err();
     assert!(err.contains("attempt 3 not run"), "{err}");
@@ -270,7 +281,6 @@ fn a_stop_after_green_gates_names_its_answer_and_its_repeat_the_hand_start() {
         (err.as_str(), &line[REFUSED], &line[ANSWER]),
         ("stop", &json!(1), &json!("make lane-start"))
     );
-    let never = |_: &str, _: &str, _: &str| -> String { unreachable!() };
     let one = "a".repeat(40);
     let err = guard(&b.lane(), "lane-1", 2, (&[&one], "t"), &never).unwrap_err();
     let then = "then make lane-start runs it (a supervisor's restart does not)";

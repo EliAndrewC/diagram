@@ -69,12 +69,11 @@ fn commit(w: &World, files: &[(&str, &str)], revert: Option<&str>, msg: &str) ->
     for (file, text) in files {
         put(&tree, file, text);
     }
-    match revert {
-        Some(sha) => git(&tree, &["revert", "--no-edit", sha]),
-        None => {
-            git(&tree, &["add", "-A"]);
-            git(&tree, &["commit", "-qm", msg])
-        }
+    if let Some(sha) = revert {
+        git(&tree, &["revert", "--no-edit", sha])
+    } else {
+        git(&tree, &["add", "-A"]);
+        git(&tree, &["commit", "-qm", msg])
     };
     let sha = git(&tree, &["rev-parse", "HEAD"]);
     for r in [STAGING, DEVELOP] {

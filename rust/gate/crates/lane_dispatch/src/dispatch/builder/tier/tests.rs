@@ -640,3 +640,21 @@ fn a_line_with_no_marker_is_read_by_its_own_snapshot_s() {
     assert!(super::alive(t.path(), &line("check-7")));
     assert!(!super::alive(t.path(), &line("check-8")));
 }
+
+// 499 T26: at `runner`, an account that refuses the start - a key account with no secrets file - briefs nothing: the line stays the
+// session's.
+#[test]
+fn a_refused_account_briefs_the_tier_s_repair_nothing() {
+    let (t, common) = repo("t26-tier-account");
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let asked = t.path().join("asked");
+    let sh = shell(t.path(), &asked, &tree);
+    let env = env_of("/no/such/claude".to_owned(), sh);
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    set(t.path(), l7r_lane::tiers::BUILDER_ACCOUNT, "eli", BY).unwrap();
+    let fields = json!({"id": "check-7", "snapshot": "s", "why": "red", "repair": "r1", "line": "lane: check-7 red"});
+    assert_eq!(owe(&common, &env, &fields), Ok(None));
+    assert!(!asked.exists());
+    assert_eq!(take_unread(&common), ["lane: check-7 red"]);
+}

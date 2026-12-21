@@ -138,6 +138,21 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
     assert_eq!(moves_named(&common, super::super::ENDED).len(), 1);
 }
 
+// The sweep waits its poll between runs: a stop the second run sets ends it, a poll's wait between them (no timing of the test's own).
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_sweep_beside_waits_a_poll_between_runs_and_ends_at_its_stop() {
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
+    let (stop, runs) = (AtomicBool::new(false), AtomicUsize::new(0));
+    let began = std::time::Instant::now();
+    super::super::beside(0.1, &stop, &|_| {
+        let second = runs.fetch_add(1, SeqCst) == 1;
+        stop.store(second, SeqCst);
+    });
+    assert_eq!(runs.load(SeqCst), 2);
+    assert!(began.elapsed() >= std::time::Duration::from_millis(100));
+}
+
 // 477 T482: a lane repair the runner's brief was refused for is held back by its own name, never its task's, and its task never by
 // the repair's.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

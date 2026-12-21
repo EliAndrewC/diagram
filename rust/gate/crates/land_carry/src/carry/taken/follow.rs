@@ -49,9 +49,8 @@ pub(super) fn follow(root: &Path, sha: &str) -> Result<Vec<String>, String> {
         if has(root, "HEAD", &new)? || root.join(&new).exists() {
             continue;
         }
-        if let Some(parent) = Path::new(&new).parent() {
-            std::fs::create_dir_all(root.join(parent)).map_err(|e| format!("{new}: {e}"))?;
-        }
+        let at = root.join(&new);
+        std::fs::create_dir_all(at.parent().unwrap_or(root)).map_err(|e| format!("{new}: {e}"))?;
         let (rc, out) = git(root, &["mv", &p, &new])?;
         (rc == 0)
             .then_some(())

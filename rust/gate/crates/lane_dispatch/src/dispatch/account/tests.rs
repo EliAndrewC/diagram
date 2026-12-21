@@ -59,6 +59,10 @@ fn a_key_account_is_given_its_key_and_workspace_never_shown() {
     let (_t, common) = clone("account-julie", "julie", Some(KEYS));
     let c = choose(&common, &none).unwrap();
     assert_eq!(c.name, "julie");
+    // at a dispatch with no transcripts named, nothing is spent: the same key
+    assert_eq!(super::at_dispatch(&common, &|_: &str| None).unwrap(), c);
+    // a knob that takes no words names no other account
+    assert!(super::words_of(&l7r_lane::tiers::Takes::Seconds).is_empty());
     assert_eq!(c.vars(), ["ANTHROPIC_API_KEY", "ANTHROPIC_CUSTOM_HEADERS"]);
     let shown = format!("{c:?}");
     assert!(!shown.contains("sk-"), "{shown}");
@@ -149,7 +153,7 @@ fn the_file_s_lines_are_read_quotes_and_comments_dropped() {
     let c = keyed(
         "eli".to_owned(),
         Key {
-            key: "k".to_owned(),
+            secret: "k".to_owned(),
             workspace: "w".to_owned(),
             budget: 1.0,
             before: 0.0,
@@ -260,11 +264,8 @@ fn a_key_s_spend_is_its_launches_transcripts_this_month() {
     std::fs::write(&launched, lines.join("\n")).unwrap();
     let usd = spend::spent(&common, Some(&projects), "julie", "2026-12");
     assert!((usd - 10.0).abs() < 1e-9, "{usd}");
-    assert_eq!(spend::spent(&common, None, "julie", "2026-12"), 0.0);
-    assert_eq!(
-        spend::spent(&common, Some(&projects), "eli", "2026-11"),
-        0.0
-    );
+    assert!(spend::spent(&common, None, "julie", "2026-12").abs() < 1e-9);
+    assert!(spend::spent(&common, Some(&projects), "eli", "2026-11").abs() < 1e-9);
     // read again from the cache while a transcript's bytes stand
     let cache = launched.with_file_name(spend::CACHE);
     let mut kept: serde_json::Value =
@@ -288,15 +289,16 @@ fn a_transcript_is_priced_by_model_each_message_once() {
     ]
     .join("\n");
     assert!((spend::cost(&text) - 0.735).abs() < 1e-9);
-    assert_eq!(spend::cost(""), 0.0);
+    assert!(spend::cost("").abs() < 1e-9);
 }
 
 #[test]
 fn the_transcripts_are_under_the_config_dir_else_home() {
-    let env = |k: &str| match k {
-        "CLAUDE_CONFIG_DIR" => Some("/c".to_owned()),
-        "HOME" => Some("/h".to_owned()),
-        _ => None,
+    let both = [("CLAUDE_CONFIG_DIR", "/c"), ("HOME", "/h")];
+    let env = |k: &str| {
+        both.iter()
+            .find(|(n, _)| *n == k)
+            .map(|(_, v)| (*v).to_owned())
     };
     assert_eq!(spend::projects(&env), Some(PathBuf::from("/c/projects")));
     let home = |k: &str| (k == "HOME").then(|| "/h".to_owned());
@@ -306,4 +308,17 @@ fn the_transcripts_are_under_the_config_dir_else_home() {
     );
     assert_eq!(spend::projects(&|_: &str| None), None);
     assert!(spend::transcript(Path::new("/no/such"), "/t", "2026-12-20T10:00:00Z").is_none());
+}
+
+// Two transcripts begun within a launch's ten minutes: the launch's is the first begun.
+#[test]
+fn of_two_transcripts_after_a_launch_the_first_begun_is_its() {
+    let t = TempDir::new("account-transcript-first");
+    let dir = t.path().join("-t");
+    std::fs::create_dir_all(&dir).unwrap();
+    let at = |utc: &str| json!({"type": "user", "timestamp": utc}).to_string();
+    std::fs::write(dir.join("late.jsonl"), at("2026-12-20T10:05:00Z")).unwrap();
+    std::fs::write(dir.join("early.jsonl"), at("2026-12-20T10:00:30Z")).unwrap();
+    let got = spend::transcript(t.path(), "/t", "2026-12-20T10:00:00Z");
+    assert_eq!(got, Some(dir.join("early.jsonl")));
 }
