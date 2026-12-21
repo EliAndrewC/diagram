@@ -45,9 +45,9 @@ pub(crate) fn validation(common: &Path, now: f64) -> String {
         if l7r_lane::validation::off(common) {
             return format!("batch {id} parked (validation is off), nothing to lose");
         }
-        let words = format!("batch {id} ({})", b.state);
-        let runs = ["gate", "rechecking", "pushing", "splitting", "ejecting"];
-        if !runs.iter().any(|w| b.state.starts_with(w)) {
+        let words = format!("batch {id} ({})", b.state.words());
+        // a gate's word or an end stage's leads only where an attempt runs
+        if b.state.lead.is_none() {
             return format!("{words}, no attempt in flight");
         }
         // the runner's own last start too: a batch it resumed is gated again from there

@@ -33,7 +33,6 @@
 // being made ready, no builder in it yet.
 
 use std::collections::BTreeSet;
-use std::fmt;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
@@ -80,8 +79,8 @@ fn mark(r: &Repair) -> &'static str {
     }
 }
 
-// The builders active: those the builder count bounds, then those outside it, by [`MARKS`]. Said as the line's head opens: `6`, or
-// `6 + 1LR`, `4 + 1LR + 2FU` - the light builders, which compile nothing (497 T07), next after the first count: `6 + 2doc`, the GM's
+// The builders active: those the builder count bounds, then those outside it, by [`MARKS`]. Said as the line's head opens (its fields
+// `builders`, `doc`, `lr`, `fu`, `cr`, 499 T44): `6`, or `6 + 1LR`, `4 + 1LR + 2FU` - the light builders, which compile nothing (497 T07), next after the first count: `6 + 2doc`, the GM's
 // form of 2026-12-19 (specs/497-lane-builder-followups-6/request.md).
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Active {
@@ -89,19 +88,6 @@ pub(super) struct Active {
     // The light builders (497 T07), bounded by their own count.
     pub(super) light: usize,
     pub(super) outside: [usize; 3],
-}
-
-impl fmt::Display for Active {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.counted)?;
-        if self.light > 0 {
-            write!(f, " + {}doc", self.light)?;
-        }
-        for (n, mark) in self.outside.iter().zip(MARKS).filter(|(n, _)| **n > 0) {
-            write!(f, " + {n}{mark}")?;
-        }
-        Ok(())
-    }
 }
 
 // The builders' trees held under `logs`' git common directory whose builder is active at `now`, the processes read under `proc`

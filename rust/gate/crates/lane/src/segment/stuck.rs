@@ -45,10 +45,27 @@ use serde_json::Value;
 // The `why` of an `eject` line that ejected nothing: a revert that could not be made (`eject_revert`'s `cannot`).
 pub(super) const NO_REVERT: &str = "revert";
 
-// A taking of main in conflict, by whether it holds validation (497 T31), as its words: validation's cause, or the line's own part.
+// A taking of main in conflict, by whether it holds validation (497 T31): validation's cause, or the line's own part - the repair
+// it waits on where one is named; the format's words around them (499 T44).
 pub(super) enum Conflict {
-    HoldsValidation(String),
-    MainWaits(String),
+    HoldsValidation(Held),
+    MainWaits(Option<Repair>),
+}
+
+// A repair and its state as fields (499 T44): `r635` and `running`, `queued`, `handed in` or `ended, coordinator alerted`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Repair {
+    pub(super) id: String,
+    pub(super) state: &'static str,
+}
+
+// What holds a stage's queue, as fields (499 T44): its cause - `ejected change`, `main conflict` - and the repair it waits on, or
+// what stands in for one (`arbiter asked`), where there is either.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Held {
+    pub(super) cause: &'static str,
+    pub(super) repair: Option<Repair>,
+    pub(super) state: Option<&'static str>,
 }
 
 // What a stuck cause's repair state is read from, each file read once and only where a cause needs it.
@@ -88,8 +105,21 @@ impl<'a> Repairs<'a> {
         e["why"].as_str().map(str::to_owned)
     }
 
-    // Repair `repair`'s state (the module's doc).
+    // Repair `repair` with its state, as one phrase: `r634 running`.
     pub(super) fn state(&mut self, repair: &str) -> String {
+        format!("{repair} {}", self.status(repair))
+    }
+
+    // Repair `repair` and its state as fields ([`Repair`]).
+    pub(super) fn repair(&mut self, repair: &str) -> Repair {
+        Repair {
+            id: repair.to_owned(),
+            state: self.status(repair),
+        }
+    }
+
+    // Repair `repair`'s state (the module's doc), its words alone.
+    fn status(&mut self, repair: &str) -> &'static str {
         let common = self.common;
         let pool = self
             .pool
@@ -121,13 +151,13 @@ impl<'a> Repairs<'a> {
             }
         }
         match newest {
-            Some((_, "done", _)) => format!("{repair} handed in"),
-            Some((_, "woke", _)) => format!("{repair} ended, coordinator alerted"),
+            Some((_, "done", _)) => "handed in",
+            Some((_, "woke", _)) => "ended, coordinator alerted",
             Some((_, _, tree)) if held(common, &tree) => {
                 self.running.insert(repair.to_owned());
-                format!("{repair} running")
+                "running"
             }
-            _ => format!("{repair} queued"),
+            _ => "queued",
         }
     }
 
@@ -166,17 +196,19 @@ impl<'a> Repairs<'a> {
             .map(str::to_owned)
     }
 
-    // THE CAUSE OF A WAIT that holds promotion (494 T52, `waits.rs`), `v` its line: `ejected change: <repair state>`, or the round
-    // arbiter asked where the ejection named no repair.
-    pub(super) fn waited(&mut self, v: &Value) -> String {
-        match v["repair"].as_str().filter(|r| !r.is_empty()) {
-            Some(r) => format!("ejected change: {}", self.state(r)),
-            None => "ejected change: arbiter asked".to_owned(),
+    // THE CAUSE OF A WAIT that holds promotion (494 T52, `waits.rs`), `v` its line: `ejected change` and its repair, or the round
+    // arbiter asked where the ejection named no repair - fields the format says as `ejected change: r634 running` (499 T44).
+    pub(super) fn waited(&mut self, v: &Value) -> Held {
+        let repair = v["repair"].as_str().filter(|r| !r.is_empty());
+        Held {
+            cause: "ejected change",
+            state: repair.is_none().then_some("arbiter asked"),
+            repair: repair.map(|r| self.repair(r)),
         }
     }
 
-    // A TAKING OF MAIN IN CONFLICT that stands (the module's doc): `main conflict: <repair state>` where it holds validation, else
-    // `main change waiting on <repair> (<its state>)`, from `lines` (the lane's log, newest first) and `staging` read from `cwd`;
+    // A TAKING OF MAIN IN CONFLICT that stands (the module's doc): `main conflict` and its repair where it holds validation, else
+    // the repair alone for `main change waiting on ...` (fields, 499 T44), from `lines` (the lane's log, newest first) and `staging` read from `cwd`;
     // none where the newest `take-main` line names no conflict or `staging` holds that tip of main.
     pub(super) fn conflict(&mut self, lines: &[&str], cwd: &Path) -> Option<Conflict> {
         let v = lines
@@ -197,17 +229,15 @@ impl<'a> Repairs<'a> {
             })
             .filter_map(|l| serde_json::from_str::<Value>(l).ok());
         let holds = promotion::declined_for(self.common, lane, main);
-        let state = v["repair"].as_str().map(|r| self.state(r));
-        Some(match (holds, state) {
-            (true, Some(s)) => Conflict::HoldsValidation(format!("main conflict: {s}")),
-            (true, None) => Conflict::HoldsValidation("main conflict".to_owned()),
-            (false, Some(s)) => {
-                let (repair, at) = s.split_once(' ').unwrap_or((&s, ""));
-                Conflict::MainWaits(format!("main change waiting on {repair} ({at})"))
-            }
-            (false, None) => {
-                Conflict::MainWaits("main change waiting on its conflict's repair".to_owned())
-            }
+        let repair = v["repair"].as_str().map(|r| self.repair(r));
+        Some(if holds {
+            Conflict::HoldsValidation(Held {
+                cause: "main conflict",
+                repair,
+                state: None,
+            })
+        } else {
+            Conflict::MainWaits(repair)
         })
     }
 }

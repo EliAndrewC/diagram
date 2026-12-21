@@ -22,5 +22,13 @@ fn validation_switched_off_reads_off_and_its_queue() {
         segment(dir.path()),
         "promotion queue empty · validation off\n"
     );
-    assert_eq!(super::super::switched_off(3), "validation off, 3 queued");
+    let a = super::hand_in(dir.path(), "470 T1");
+    for b in ["develop", "staging"] {
+        l7r_gate_core::ci::fixtures::git(
+            dir.path(),
+            &["update-ref", &format!("refs/heads/{b}"), &a],
+        );
+    }
+    let line = segment(dir.path());
+    assert!(line.ends_with(" · validation off, 1 queued\n"), "{line}");
 }

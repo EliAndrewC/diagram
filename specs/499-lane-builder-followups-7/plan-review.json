@@ -192,6 +192,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "486d00374a3d8e5d65546c53557e1af561c9cab415627d22dd0935d9d6d69569",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -1372,6 +1378,181 @@
      "why": "T56's line does not ask for it, so leaving it out narrows nothing asked; it is routed to a filed task rather than left unrecorded."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T44 (the GM 2026-12-20: \"I'd also like the word active removed from builders active please\" and \"make it so that kind of formatting can be tweaked by config without any rust changes needed\")",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 drop 'active'",
+     "summary": "Built-in format and tracked file read '<Y>[ + <k>doc]... / <X> builders[, <m> queued]', no word active.",
+     "class": "within",
+     "why": "The GM: 'I'd also like the word active removed from builders active please'."
+    },
+    {
+     "id": "D2 format syntax",
+     "summary": "{name} is a field; [...] is a conditional part shown only where every field directly in it has a value of length >= 1; # and blank lines are comments.",
+     "class": "within",
+     "why": "The GM: 'the data is interpolated into a formatting string with some checks for length for the conditional stuff' - this is that mechanism."
+    },
+    {
+     "id": "D3 zero counts have no value",
+     "summary": "doc, lr, fu, cr, queued, promotion_queued, validation_queued have no value at 0, so their parts drop out.",
+     "class": "within",
+     "why": "Keeps the existing conditional forms (no '0 queued') as the default through the GM's length-check mechanism; the words around each count stay in the file."
+    },
+    {
+     "id": "D4 malformed and fallback",
+     "summary": "Unknown field, unclosed/stray brace or bracket, a part with no field, no line or two lines fall back to built-in DEFAULT, noted after ' · ' at the line's end.",
+     "class": "within",
+     "why": "Task line: 'a malformed string falls back to the built-in default and says so'; where the note stands is not narrowed by the GM's words."
+    },
+    {
+     "id": "D5 file location",
+     "summary": "docs/settings/status-line.txt read from the switch home every tree reads (clone_of), as switches.json is.",
+     "class": "within",
+     "why": "The GM asked for config without Rust changes; one settings file the GM edits is that config."
+    },
+    {
+     "id": "D6 missing file is silent",
+     "summary": "No file at all reads as the built-in format with no note; only a file that does not read is noted.",
+     "class": "within",
+     "why": "The GM's words and the task line require a note for a malformed string; an absent file is not a malformed string, and every tree tracks the file."
+    },
+    {
+     "id": "D7 Active Display removed",
+     "summary": "Active's Display impl goes; its words are the format's.",
+     "class": "within",
+     "why": "Implementation consequence of moving the words into the format."
+    },
+    {
+     "id": "D8a idle state words as data",
+     "summary": "promotion_idle/validation_idle carry the runner-written states held, off, stuck, rebuilding.",
+     "class": "within",
+     "why": "A state the runners write is data interpolated into the string, which is what the GM described; a state name is a value, not the line's wording."
+    },
+    {
+     "id": "D8b queue words inside promotion_idle/validation_idle",
+     "summary": "The idle field's 'queue empty' and 'N queued' variants are composed in Rust as one opaque field value, so their wording cannot be changed in the file.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM: 'make it so that kind of formatting can be tweaked by config without any rust changes needed, i.e. the data is interpolated into a formatting string'. 'queue empty' and '<N> queued' are a count wrapped in words - the same kind of thing as 'builders active' and '0 queued', the formatting the GM asked to move out of Rust. The stated reason, 'the format has no else', is a limit of the plan's own chosen syntax, not a physical impossibility: an alternative/else part, or a field that can be tested without being printed, would let the file hold both wordings (the plan already has promotion_queued/validation_queued as fields with no value at 0). Needing more syntax is a cost argument. Nothing in the GM's words implies this wording stays in Rust; reading 'that kind of formatting' as only the builders phrase completes the GM's thought. Fix: the queue-empty and N-queued wordings of the idle phrase must be written in status-line.txt (e.g. an else/alternative form, or separate fields with the words in the file), so changing 'queue empty' or 'queued' there is a file edit alone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T44 (the GM 2026-12-20: \"I'd also like the word active removed from builders active please\" and \"make it so that kind of formatting can be tweaked by config without any rust changes needed\")",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The line's head drops the word 'active': built-in DEFAULT and tracked file read '<Y>[ + <k>doc]... / <X> builders[, <m> queued]'.",
+     "class": "within",
+     "why": "The GM's first quote, verbatim in effect."
+    },
+    {
+     "id": "A2",
+     "summary": "The format string lives in docs/settings/status-line.txt, read under the switch home every tree reads (l7r_lane::tiers::clone_of, as switches.json).",
+     "class": "within",
+     "why": "The task line names a settings file in docs/settings/; where it is read from is mechanism."
+    },
+    {
+     "id": "A3",
+     "summary": "Syntax: {name} a field; [...] a conditional part shown only where every field written directly in it has a value one character or longer; # and blank lines are comments.",
+     "class": "within",
+     "why": "The GM: 'the data is interpolated into a formatting string with some checks for length for the conditional stuff' - this is that."
+    },
+    {
+     "id": "A4",
+     "summary": "Alternatives [a|b|c]: the first whose own fields all have values is shown, else the last (which alone may have no field); the idle words (promotion queue empty, promotion: <m> queued, validation held, validation off, validation: <j> queued) are the file's words, chosen by promotion_queued, validation_queued, validation_off, validation_held.",
+     "class": "within",
+     "why": "Extends the conditional syntax so the idle words round 1 found composed in Rust (D8b) are now the file's; serves 'tweaked by config without any rust changes'. D8b is answered."
+    },
+    {
+     "id": "A5",
+     "summary": "A count a phrase never says as 0 (doc, lr, fu, cr, queued, promotion_queued, validation_queued) has no value at 0.",
+     "class": "within",
+     "why": "Keeps the existing conditional forms (no '0 queued') through the GM's length checks; nothing asked is dropped."
+    },
+    {
+     "id": "A6",
+     "summary": "Malformed (unknown field, unclosed/stray brace or bracket, a part with no field, no line or two) falls back to built-in DEFAULT and the line says so after ' · ', at the line's end.",
+     "class": "within",
+     "why": "The task line: a malformed string falls back to the default and says so; the list and placement are mechanism."
+    },
+    {
+     "id": "A7",
+     "summary": "No file at all reads as the built-in format with no note; only a file that does not read is said.",
+     "class": "within",
+     "why": "Unchanged from round 1 and not faulted then; a missing file is not a malformed string, and every tree tracks the file."
+    },
+    {
+     "id": "A8",
+     "summary": "Active's Display is removed; its words are the format's.",
+     "class": "within",
+     "why": "Follows from the words moving into the file."
+    },
+    {
+     "id": "A9",
+     "summary": "Fields are counts, times, repairs and runner states, 20 names; plain runner states such as 'checking' and 'gate + review' stay values the code writes, in promoting_state / validating_state.",
+     "class": "within",
+     "why": "The task line names the states as fields the code fills; a single state value is data, not wording of the line."
+    },
+    {
+     "id": "A10",
+     "summary": "promotion_note / validation_note carry 'stuck - <cause>: <repair state>' composed by the code as one value.",
+     "class": "narrowing",
+     "why": "Round 1's test: wording composed in Rust as one opaque value the file cannot reword. The block's own notation shows three data items (stuck, cause, repair state) joined by ' - ' and ': ', which contradicts its Approach's 'never a phrase's own words'. Not impossible (the [a|b|c] alternatives and separate fields express it), not implied by the GM's words, and literal application serves rather than defeats the purpose. Fix: cause and repair state as fields of their own (e.g. promotion_stuck_cause, promotion_stuck_repair), the ' - ' / ': ' wording in the file.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "A11",
+     "summary": "promotion_note / validation_note carry 'rebuilding tools since 3:24' composed by the code as one value.",
+     "class": "narrowing",
+     "why": "Phrase words ('since') plus a time composed in Rust; the task line names the times as fields, and changing 'since' or the time's place needs a Rust edit - the thing the GM asked to end. No impossibility stated or apparent. Fix: the rebuild's start time a field, the words in the file (an alternative of the note part).",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "A12",
+     "summary": "main_waits carries the repair and its state as one value, 'r635 (running)', the file saying 'main change waiting on'.",
+     "class": "narrowing",
+     "why": "Two data items (repair id, its state) joined by Rust-written parentheses; the file cannot drop or reword '(...)' or reorder them. Same class as D8b. Fix: main_waits (the repair) and its state as two fields, the parentheses in the file.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "A13",
+     "summary": "Checklist: green exits are the lane crate's tests incl. segment::format::tests and segment::tests::format; done is measured by the_line_takes_its_words_and_order_from_the_settings_file and the_tracked_format_reads; nothing else of the line changes.",
+     "class": "within",
+     "why": "Tests that enforce the requested behavior; no added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T44 (the GM 2026-12-20: \"I'd also like the word active removed from builders active please\" and \"make it so that kind of formatting can be tweaked by config without any rust changes needed\")",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:499-lane-builder-followups-7#T44@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T44's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T44"
+   ]
   }
  ],
  "tasks": {
@@ -1470,6 +1651,19 @@
      "id": "round:spec-fidelity|plan:499-lane-builder-followups-7#T36@3",
      "class": "within",
      "summary": "the round arbiter accepted T36's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T44": {
+   "section_sha256": "a7dc8e814a18ea2fc12b22968b9e73c3c57398b0ccc7b113a95eb7cb83edaa7d",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:499-lane-builder-followups-7#T44@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T44's section as it stands"
     }
    ],
    "verdict": "CLEAR"

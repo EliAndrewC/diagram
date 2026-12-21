@@ -5,6 +5,8 @@ their own make target, named in each entry.
 
 - `switches.json` - the iteration switches (`claims`, `port`, `research`): `make switches`.
 - `builder-policy.txt` - who gets a free builder (the scheduling policy); only the GM's words set it.
+- `status-line.txt` - the status line's format (499 T44): its words and order, the fields `l7r-gate lane segment` fills; edit the
+  one format line (`{field}`, `{?flag}`, `[...]` shown where its fields have values, `[a|b]` alternatives), no Rust (`rust/gate/crates/lane/src/segment/format.rs`).
 - `step-back.json` - the hourly step-back checkpoint, `off` to suspend it.
 - `ratchets.json` - the time ratchets, a pinned baseline a target: `l7r-gate measure ratchet`.
 - `work-budget.json` - each hamlet stage's work budget: `make budget-set`, `budget-change`, `budget-accept`.

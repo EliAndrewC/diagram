@@ -8,7 +8,7 @@ use serde_json::json;
 
 use crate::lane::tests::ask;
 
-// The line after its head, `<Y> / <X> builders active` (470 T150, 477 T417; `slots`' own tests read its counts), nothing outside
+// The line after its head, `<Y> / <X> builders` (470 T150, 499 T44, 477 T417; `slots`' own tests read its counts), nothing outside
 // a repository.
 fn segment(dir: &Path) -> String {
     let said = ask(&["segment"], dir);
@@ -16,7 +16,7 @@ fn segment(dir: &Path) -> String {
     let rest = said
         .stdout
         .split_once(super::SEP)
-        .filter(|(head, _)| head.ends_with(" builders active"));
+        .filter(|(head, _)| head.ends_with(" builders"));
     assert!(said.stdout.is_empty() || rest.is_some(), "{}", said.stdout);
     rest.map(|(_, r)| r.to_owned()).unwrap_or_default()
 }
@@ -983,6 +983,7 @@ fn lane_214_reads_its_review_ended_at_its_reply_and_each_gate_run_after_the_firs
 }
 
 mod active;
+mod format;
 mod held;
 mod kept;
 mod on_top;

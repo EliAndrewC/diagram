@@ -61,3 +61,11 @@ are done; nothing is moved.
 > stop assigning builders when we're within a certain distance from being out ... or better yet ... assign them to the other API key
 
 (the GM, 2026-12-20, as 499 T26's task line quotes them)
+
+## 2026-12-20: the status line's builders without the word active, its format a settings file (499 T44)
+
+> I'd also like the word active removed from builders active please
+
+> make it so that kind of formatting can be tweaked by config without any rust changes needed, i.e. the data is interpolated into a formatting string with some checks for length for the conditional stuff
+
+(the GM, 2026-12-20, as 499 T44's task line quotes them)

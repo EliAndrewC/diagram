@@ -1,7 +1,7 @@
 // 470 T150 (the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would like to see something like 3
 // builder slots"): the line opens with the builder slots the system allows - the recorded count (`make builders-set`) lowered to
 // the living sampler's stepped one, `L7R_BUILDERS` over both, as `builder_queue::builders` reads it. 477 T417 (the GM 2026-12-12:
-// "instead of X build slots, it will say Y / X builders active"): the builders active before them, `Y / X builders active` - the
+// "instead of X build slots, it will say Y / X builders active"): the builders active before them, `Y / X builders` since 499 T44 - the
 // builders' trees the pool's registry holds whose holder wrote a recent event-log line (`active.rs` holds the liveness cases); one
 // the lane's runner briefed stands apart (489 T72, `outside.rs`).
 
@@ -25,7 +25,7 @@ fn head(active: usize, n: usize) -> String {
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(n);
-    format!("{active} / {n} builders active{}", super::super::SEP)
+    format!("{active} / {n} builders{}", super::super::SEP)
 }
 
 // This process, as the sampler's pid file names a living sampler: its pid and start time.
@@ -111,9 +111,18 @@ pub(super) fn stamp_now() -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
+// The head alone as the built-in format says it (499 T44): `slots`' fields rendered, the line cut at its first part.
+fn slots(active: &super::super::active::Active, n: usize, queued: usize) -> String {
+    use super::super::format::{parse, render, Fields, DEFAULT};
+    let mut f = Fields::default();
+    super::super::slots(&mut f, active, n, queued);
+    let line = render(&parse(DEFAULT).unwrap(), &f);
+    line.split_once(super::super::SEP).unwrap().0.to_owned()
+}
+
 #[test]
 fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
-    use super::super::{active::Active, slots};
+    use super::super::active::Active;
     let a = |counted, outside| Active {
         counted,
         light: 0,
@@ -128,12 +137,12 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
             slots(&a(4, [1, 2, 3]), 6, 1),
         ],
         [
-            "0 / 0 builders active",
-            "1 / 1 builders active",
-            // the GM's forms (489 T72)
-            "6 / 6 builders active, 17 queued",
-            "6 + 1LR / 6 builders active",
-            "4 + 1LR + 2FU + 3CR / 6 builders active, 1 queued",
+            "0 / 0 builders",
+            "1 / 1 builders",
+            // the GM's forms (489 T72), no word `active` (499 T44)
+            "6 / 6 builders, 17 queued",
+            "6 + 1LR / 6 builders",
+            "4 + 1LR + 2FU + 3CR / 6 builders, 1 queued",
         ]
     );
     // the light builders, the GM's form (497 T07)
@@ -142,5 +151,5 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
         light: 2,
         outside: [1, 0, 0],
     };
-    assert_eq!(slots(&light, 6, 0), "6 + 2doc + 1LR / 6 builders active");
+    assert_eq!(slots(&light, 6, 0), "6 + 2doc + 1LR / 6 builders");
 }

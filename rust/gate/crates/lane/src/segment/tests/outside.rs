@@ -167,7 +167,7 @@ fn the_run_list_s_tasks_queued_for_a_builder_follow_the_builders() {
             .0
             .to_owned()
     };
-    assert!(first().ends_with(" builders active"), "{}", first());
+    assert!(first().ends_with(" builders"), "{}", first());
     put(
         root,
         ".git/pool-hold.json",
@@ -175,11 +175,7 @@ fn the_run_list_s_tasks_queued_for_a_builder_follow_the_builders() {
             "run": {"tasks": ["489 T1", "489 T2", "489 T3", "489 T4"], "reason": "r", "utc": "u"}})
         .to_string(),
     );
-    assert!(
-        first().ends_with(" builders active, 2 queued"),
-        "{}",
-        first()
-    );
+    assert!(first().ends_with(" builders, 2 queued"), "{}", first());
 }
 
 mod once;
