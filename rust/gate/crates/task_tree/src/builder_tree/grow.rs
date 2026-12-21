@@ -16,6 +16,12 @@
 // `staging`, would have left it reverted. A conflict is kept for the builder as a handout's is; an apply that cannot end so puts
 // the tree back as it stood (its HEAD and edits) and refuses, the hold not grown. A tree holding an unmerged path is refused, its
 // edits untouched: what is resolved there is its builder's to finish.
+//
+// THE MOVE LEAVES THE TASK BRANCH WHERE IT STOOD (499 T77): the tree is detached before it is moved to the start, and the branch
+// it stood on dropped once the grow holds (`task_branch::dropped`: only while it still stands at the hold's recorded base), or
+// stood on again where the grow is refused. WHY: r673's restart grew b4 on 2026-12-20 at 23:53:33Z while it stood on
+// `task/497-T26`, so the move took that branch onto `staging`'s tip, 490 T49's eject revert 5b8cb41753; the hand-in read that
+// commit as T26's done commit not carried and was refused.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -81,9 +87,22 @@ pub(super) fn grow(
     for sha in &before {
         builds_on(p, &tree, &holder, sha, env);
     }
+    // 499 T77: off its task branch before the move to the start, which would take the branch with it onto `staging`'s tip
+    let stood = super::task_branch::detached(&tree);
     let said = match carried(p, &tree, start, &holder, &new, env) {
-        Ok(said) => said,
+        Ok(said) => {
+            super::task_branch::dropped(
+                (&p.common, &p.clone),
+                &tree,
+                (&trees[i].tasks, feature),
+                stood,
+            );
+            said
+        }
         Err(why) => {
+            if let Some(branch) = &stood {
+                git(&tree, &["symbolic-ref", "HEAD", branch]);
+            }
             grown_take(p, env, &tree, &was);
             for sha in &before {
                 builds_on(p, &tree, &was, sha, env);

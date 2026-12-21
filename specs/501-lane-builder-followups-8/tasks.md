@@ -29,3 +29,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T17 [kind: local/tooling] a task HELD FOR THE GM whose waits have landed reaches the GM: 495 T43 (his review of the question lists and checklists, the GM 2026-12-19: 'a task that, like, waits on me where you as the orchestrator would let me know when that is ready') became ready when 495 T42 landed (2026-12-19 21:08Z) and nobody told him for two days, until he asked on 2026-12-21 - the coordinating session's Stop (or the status line) names each GM-held task whose waits hold, once, until make gm-reviewed or its hold is cleared; pin it with a test
       research: rendering
+- [ ] T21 [kind: mechanism/tooling] make carry-stacked's stop leaves git's ours as the HEAD commit, not the tree holding the earlier uncommitted carries, so a resolve from stage 2 can drop an earlier carry's lines (r673's fourth builder in b1, 2026-12-21: only 210476751d's ledger row was at stake, staging held it; /diagram/.git/l7r-reports/497-T26-r673.md FOR THE SESSION; rust/gate/crates/land_carry, the stacked apply)
+      research: rendering

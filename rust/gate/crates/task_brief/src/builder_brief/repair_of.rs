@@ -90,3 +90,25 @@ fn held_by(r: &Repair, common: &Path) -> Option<(PathBuf, String, bool)> {
         .is_some_and(|l| l[RUNNER] == true);
     Some((t.tree.clone(), t.holder(), runner))
 }
+
+// A TASK OF AN OPEN REPAIR IS BRIEFED WITH IT (499 T77): a brief naming no `REPAIR=` of a task in `bundle` (of feature `key`) that an
+// open repair entry of the lane names - not a batch's fix-up, whose tasks are its batch's - is refused, the entry's own command
+// said: why, or none. A task another feature's entry names is matched by its own feature (`<feature>:T<n>`). WHY: on 2026-12-21 at
+// 01:57:44Z 497 T26's tree (b1) was briefed by hand as `T=T26,490:T49,499:T55` with no `REPAIR=r673`, so the brief named no
+// repair and its tick was refused for the ejection r673 still answered.
+pub(crate) fn unbriefed(key: &str, bundle: &[String], common: &Path) -> Option<String> {
+    let own = |feature: &str, t: &str| {
+        t.split_once(':')
+            .map_or((feature.to_owned(), t.to_owned()), |(f, id)| {
+                (f.to_owned(), id.to_owned())
+            })
+    };
+    let asked: Vec<(String, String)> = bundle.iter().map(|t| own(key, t)).collect();
+    repairs::open(common)
+        .into_iter()
+        .filter(|r| r.kind != repairs::FIXUP)
+        .find_map(|r| {
+            let task = r.tasks.iter().find(|t| asked.contains(&own(&r.key, t)))?;
+            Some(format!("builder-brief: refused - {} {task} is a task of the lane's open repair {}: brief it with its REPAIR=, or its tick is refused for the ejection the repair answers (499 T77). Brief the entry as filed, a task beside it in a brief of its own:\n  {}\n", r.key, r.name(), r.command()))
+        })
+}

@@ -51,6 +51,25 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     );
     let other = brief(&["T03", "9001", "fix", "", "", "", "", "", "", "r1"]);
     assert!(other.stderr.contains("REPAIR=r1 is 9001 T01 (repair r1) of kind fix, not this brief's: brief it as filed\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/x\" REPAIR=r1\n"), "{}", other.stderr);
+    // 499 T77: the repair's task briefed with no REPAIR=, alone or in a bundle, is refused with the entry's command (r673's b1);
+    // a task no open entry names is not held by it
+    for t in ["T01", "T03,T01"] {
+        let bare = brief(&[t, "9001", "fix"]);
+        assert_eq!(bare.code, 2, "{}", bare.stderr);
+        assert!(bare.stderr.starts_with("builder-brief: refused - 9001 T01 is a task of the lane's open repair 9001 T01 (repair r1): brief it with its REPAIR=, or its tick is refused for the ejection the repair answers (499 T77). Brief the entry as filed, a task beside it in a brief of its own:\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/x\" REPAIR=r1\n"), "{}", bare.stderr);
+    }
+    assert!(crate::builder_brief::repair_of::unbriefed(
+        "9001",
+        &["T03".to_owned(), "9002:T01".to_owned()],
+        &common_of(&root)
+    )
+    .is_none());
+    assert!(crate::builder_brief::repair_of::unbriefed(
+        "9002",
+        &["9001:T01".to_owned()],
+        &common_of(&root)
+    )
+    .is_some());
     assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 0);
     // the repair's brief: the gate's output and the change named, the ejected commit applied in the tree uncommitted
     let r = brief(&["T01", "9001", "fix", "", "", "rust/x", "", "", "", "r1"]);

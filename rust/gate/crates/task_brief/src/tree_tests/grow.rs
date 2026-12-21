@@ -383,3 +383,52 @@ fn a_task_handed_in_before_a_grow_stays_handed_in_and_the_last_hand_in_releases_
         .iter()
         .all(l7r_base::builder_pool::Tree::free));
 }
+
+// The ref `tree`'s HEAD names, "" where it stands detached.
+fn on_ref(tree: &Path) -> String {
+    let mut cmd = std::process::Command::new("git");
+    cmd.arg("-C").arg(tree).args(["symbolic-ref", "-q", "HEAD"]);
+    let out = l7r_gate_core::spawn::output(&mut cmd).unwrap();
+    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+}
+
+// The commit the ref `name` stands at in `tree`, "" where none stands.
+fn at_ref(tree: &Path, name: &str) -> String {
+    let mut cmd = std::process::Command::new("git");
+    cmd.arg("-C")
+        .arg(tree)
+        .args(["rev-parse", "-q", "--verify", name]);
+    let out = l7r_gate_core::spawn::output(&mut cmd).unwrap();
+    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+}
+
+const T01_BRANCH: &str = "refs/heads/task/9001-T01";
+
+// 499 T77: a grow moves the tree to `staging`'s tip, which holds the joined change's revert; a tree standing on its task branch
+// (the handout's at `hand-in-ref` `branch`) took the branch there with it, so its hand-in read that revert as T01's done commit not
+// carried (r673's, 2026-12-20). Would catch: the branch moved by the grow's `reset --hard` to the revert.
+#[test]
+fn a_grow_moves_no_task_branch_onto_staging_s_tip_and_drops_the_branch_its_hold_started_on() {
+    let (dir, root, tree, [_, _, s1]) = joined("pool-grow-branch", false);
+    git(&tree, &["checkout", "-q", "-b", "task/9001-T01"]);
+    let r = brief(&root, "T01,T02", &staged(&dir));
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let tip = git(&root, &["rev-parse", STAGING]);
+    assert_ne!(tip, s1);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), tip);
+    // the tree detached, and the branch - at its hold's base, nothing of its own - dropped, never moved to the revert
+    assert_eq!(on_ref(&tree), "");
+    assert_eq!(at_ref(&tree, T01_BRANCH), "");
+}
+
+// 499 T77: a grow refused puts the tree back on the task branch it stood on, the branch where it was.
+#[test]
+fn a_refused_grow_leaves_the_tree_on_its_task_branch_where_it_stood() {
+    let (dir, root, tree, [_, c2, s1]) = joined("pool-grow-branch-back", false);
+    git(&tree, &["checkout", "-q", "-b", "task/9001-T01"]);
+    std::fs::write(format!("{}.fail", apply(&dir)[0]), &c2).unwrap();
+    let r = brief(&root, "T01,T02", &staged(&dir));
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert_eq!(on_ref(&tree), T01_BRANCH);
+    assert_eq!(at_ref(&tree, T01_BRANCH), s1);
+}

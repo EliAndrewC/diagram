@@ -55,7 +55,7 @@ fn brief(root: &Path, repair: &str, e: &Env) -> l7r_gate_core::Reply {
     )
 }
 
-// C1 (T01) committed on `develop`, ejected on `staging` (reverted there) with repair r1 open for it, and T01 briefed PLAIN first:
+// C1 (T01) committed on `develop`, ejected on `staging` (reverted there), T01 briefed PLAIN first and repair r1 then opened for it:
 // its tree taken at `develop`'s tip, C1 committed under it. The world's dir, its root, the tree, C1 and `staging`'s tip.
 fn plain_first(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, [String; 2]) {
     let (dir, root) = layout_world(tag);
@@ -69,11 +69,12 @@ fn plain_first(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, [Str
     git(&root, &["update-ref", STAGING, &s1]);
     git(&root, &["reset", "-q", "--hard", &c1]);
     git(&root, &["checkout", "-q", &back]);
+    let r = brief(&root, "", &staged(&dir));
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    // the repair filed after the plain brief: a brief naming no REPAIR= of a task an open repair names is refused (499 T77)
     let lane = common_of(&root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-13T14:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{c1}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"a red\"], \"attempt\": \"a.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-12-13T14:00:01Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{c1}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
-    let r = brief(&root, "", &staged(&dir));
-    assert_eq!(r.code, 0, "{}", r.stderr);
     let tree = pool_of(&root)
         .into_iter()
         .find(|t| t.tasks == ["T01"])

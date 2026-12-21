@@ -646,6 +646,14 @@ pub(crate) fn hinted(
         Ok(r) => r,
         Err(why) => return refused(why),
     };
+    // 499 T77: a task an open repair names is briefed with it
+    if let Some(why) = repair
+        .is_none()
+        .then(|| unbriefed(&key, &bundle, &common))
+        .flatten()
+    {
+        return refused(why);
+    }
     let mut notes = String::new();
     if let Some(r) = &repair {
         match one_builder(r, &common, env) {
@@ -908,7 +916,7 @@ mod departure;
 pub mod procedure;
 mod repair_lines;
 // 485 T03: moved out to keep this file under the bar
-mod repair_of;
+pub(crate) mod repair_of;
 // 477 T484: a hand brief of a task the runner's run-list builder still works
 #[cfg(test)]
 mod tests;
@@ -921,5 +929,5 @@ use departure::departure;
 use handoffs::{handoff_of, sources_of};
 use procedure::Procedure;
 use repair_lines::{repair_line, FIXUP_STOP};
-use repair_of::{one_builder, repair_of, RUNNER};
+use repair_of::{one_builder, repair_of, unbriefed, RUNNER};
 use waits::{ticked, unlanded, unlined, unpromoted, unpromoted_wait};

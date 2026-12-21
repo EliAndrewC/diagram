@@ -612,6 +612,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T77 (r673's hand-in refused for its task branch at the eject revert, and 497 T26 re-briefed without its repair)": {
+   "sha256": "718a1c4220edead54a70c730ad159184576a1bafa8b9269a93ab347197a61176",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "ec7e6d111aea540062dc860bec94c64297821bca86389114f1b77c507845fbd8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4371,6 +4383,53 @@
      "summary": "The cut is recorded in declined-rust-compile-levers.md beside 499 T91's entry, naming results.md",
      "class": "within",
      "why": "Records the measured decision where the earlier splits' decisions stand; no new behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T77 (r673's hand-in refused for its task branch at the eject revert, and 497 T26 re-briefed without its repair)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T77-grow-detaches",
+     "summary": "The hold's grow detaches the tree before its reset --hard onto staging's tip, so the task branch it stood on is not carried onto the eject revert; a held grow drops that branch via task_branch::dropped only while it stands at the hold's recorded base with nothing of its own; a refused grow puts the tree back on the branch, unmoved.",
+     "class": "within",
+     "why": "This carries the task line's first clause, 'a restarted repair builder's task branch should never point at the lane's eject commit', at the measured cause (git moves an attached branch on reset --hard). Fixing it in task_tree rather than the crates the line lists (land_hand_in, lane_tier, task_tick) is where the fix goes, not a narrowing: the behavior asked for is delivered in full."
+    },
+    {
+     "id": "T77-grow-no-new-branch",
+     "summary": "After the grow the tree stays detached; no branch is made for the grown holder at staging's tip.",
+     "class": "within",
+     "why": "A branch made there would itself point at the eject revert, which is what the task line forbids. The hand-in still keeps its commit on the holder's branch (task_branch::made), so nothing asked for is lost."
+    },
+    {
+     "id": "T77-refuse-not-fill",
+     "summary": "make builder-brief with no REPAIR= refuses a bundle that names a task an open repair entry names, printing the entry's command, rather than filling REPAIR= in; no escape.",
+     "class": "within",
+     "why": "The task line asks that 'a re-brief of an ejected task's tree should carry its repair'. Refusing a brief that lacks the repair and printing the command that carries it makes every re-brief that is issued carry its repair. Choosing refusal over an automatic fill is a choice of mechanism, and the plan gives a concrete reason: a bundle wider than the entry would be refused by repair_of anyway. Having no escape enforces the rule as asked."
+    },
+    {
+     "id": "T77-not-batch-fixup",
+     "summary": "The new refusal does not count an open entry that is a batch's fix-up; it applies only to repair entries.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's own words already set this limit: 'a re-brief of an EJECTED task's tree should carry ITS REPAIR'. A batch's fix-up is not an ejected task's repair, so it was never in the case the task line describes. The carve-out takes nothing out of what was asked."
+    },
+    {
+     "id": "T77-rehand-fixture",
+     "summary": "The rehand.rs test fixture files r1 after its plain brief rather than before it.",
+     "class": "within",
+     "why": "The fixture models a tree that a plain brief took before the repair existed (477 T491). Filing r1 first would make it the plain-brief-with-open-repair case that this task now refuses. Changing the order keeps the fixture modelling what it was written for and narrows nothing."
+    },
+    {
+     "id": "T77-carry-stacked-left",
+     "summary": "The make carry-stacked stop, which leaves git's 'ours' as HEAD so a stage-2 resolve can drop an earlier carry's lines, is not fixed here. It is filed as 501 T21, to land before 501 T15.",
+     "class": "within",
+     "why": "This is a separate mechanism (the carry's stacked apply) from the two causes the T77 task line reports, so leaving it out does not narrow T77. The defect is not dropped: it is filed as its own task and ordered before the next change to how a repair's ejected work is carried."
     }
    ]
   }
