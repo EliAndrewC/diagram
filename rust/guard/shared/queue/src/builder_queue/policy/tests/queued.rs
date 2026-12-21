@@ -41,8 +41,6 @@ fn a_chain_behind_queued_work_is_queued_whole_and_one_behind_a_held_task_is_not(
         &clone.join(QUEUE),
         "T04 fix crates=- files=a waits=T03\nT05 fix crates=- files=a waits=T04\nT40 fix crates=- files=b waits=461:T76,461:T09\nT41 fix crates=- files=c waits=T99\n",
     );
-    // no run list: none
-    assert!(now(&clone).is_empty());
     let all = [
         "462 T05", "462 T04", "462 T03", "462 T02", "462 T01", "462 T10", "462 T11", "462 T12",
         "462 T21", "462 T30", "462 T31", "462 T40", "462 T41", "462 T42", "461 T76", "499 T1",
@@ -258,4 +256,39 @@ fn the_session_s_own_step_is_not_counted_and_holds_nothing_behind_it() {
     // the step held: what waits on it is effectively held
     list(&clone, &all, &["462 T04", "462 T01"]);
     assert_eq!(now(&clone), ["462 T07", "462 T11"]);
+}
+
+// 499 T85 (the GM 2026-12-21: "I've stopped seeing the number of queued tasks"): with no run list standing, the tasks the ranking
+// offers a free builder are queued, each task of an entry - a task waiting on an open one, one held off as too early and a lane
+// repair left out, as `make builder-next` hands none of them to a task's builder. Before it, the count was none.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn with_no_run_list_the_ranking_s_ready_tasks_are_queued() {
+    let (_dir, clone) = handed_in(
+        "queued-ready",
+        "- [ ] T01 first\n- [ ] T02 (waits: T01 lands) second\n- [ ] T03 third\n- [ ] T04 fourth\n- [ ] T05 fifth\n",
+        &[],
+    );
+    put(&clone.join(QUEUE), "T03,T04 fix crates=- files=a\n");
+    put(
+        &clone.join(".git/l7r-lane/repairs.jsonl"),
+        "{\"repair\": \"r1\", \"feature\": \"462-efficiency-backlog\", \"tasks\": [\"T05\"], \"kind\": \"fix\", \"batch\": \"462-1\", \"why\": \"unplaced\", \"units\": [], \"attempt\": \"a.log\"}\n",
+    );
+    let r = ranked(&clone, "");
+    assert!(r
+        .work
+        .iter()
+        .any(|w| matches!(w.work.source, Source::Repair(_))));
+    assert_eq!(
+        now(&clone),
+        ["461 T82", "462 T03", "462 T04", "462 T01", "462 T05"]
+    );
+    // 461 T82 the world's [bugfix] task, ranked first. T01 held off as too early: passed over, and T02 still waits on it
+    let log = clone.join(".git/l7r-lane/lane.jsonl");
+    let had = std::fs::read_to_string(&log).unwrap();
+    put(
+        &log,
+        &format!("{had}{{\"utc\": \"2026-12-21T00:00:00Z\", \"event\": \"move\", \"move\": \"{}\", \"task\": \"462 T01\", \"why\": \"too early\", \"until\": \"2999-01-01T00:00:00Z\"}}\n", crate::builder_queue::policy::early::EARLY),
+    );
+    assert_eq!(now(&clone), ["461 T82", "462 T03", "462 T04", "462 T05"]);
 }

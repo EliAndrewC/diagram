@@ -17,7 +17,9 @@
 //
 // WHAT IS NEVER KEPT: a ranking that read a feature's event log for a landing's day ([`unkept`]: the log grows at every tool call,
 // and the wait reads the clock), and a print whose file was written in the last [`RACY_SECS`] (a write in the same tick as the
-// print could leave its times unchanged). Outside the pool-idle Stop's walk nothing reads or writes the kept ranking.
+// print could leave its times unchanged). Its readers and writers: the pool-idle Stop's walk, the lane runner's run-list dry check
+// and the status line's queued count with no run list standing (499 T85, [`super::queued`]), each ranking preferring no feature.
+// GUARD_EDIT_OK: feature 499 T85 - the status line's queued count a reader of the kept ranking
 // GUARD_EDIT_OK: 477 T335 - a new operation: the pool-idle Stop's ranking kept across Stops while no input it reads changes
 
 use std::cell::Cell;

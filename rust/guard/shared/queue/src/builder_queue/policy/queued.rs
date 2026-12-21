@@ -20,10 +20,16 @@
 // to `develop`, a wait on a lane batch, the day a line gives after a landing, a `SCHED_OK`'s pass. So the count can stand above what `make builder-next`
 // offers this minute, and it is no pick: the ranking ([`super::ranked`]) stays the one reader a handout asks.
 //
+// WITH NO RUN LIST STANDING (499 T85; the GM 2026-12-21: "I've stopped seeing the number of queued tasks"): the tasks the scheduling
+// policy's ranking offers a free builder now ([`ready`]) - what `make builder-next` hands out, its waits and the tasks held off as too
+// early ([`super::early`]) passed over by the ranking itself - each task of an entry counted, a lane repair left out (the `lr` and `fu`
+// counts say those). Read through the pool-idle Stop's kept ranking ([`super::kept`]), so a refresh while no input moves ranks nothing.
+//
 // KEPT CHEAP (a status line refresh every 10 s): no ranking, but the files of the listed features and of those that handed in work (a
 // wait may name any), preloaded in one git call, and the logs the [`l7r_lane::lane_wake::Reading`] parses.
 // GUARD_EDIT_OK: feature 489 T72 - adding an operation, the run list's queued tasks counted for the status line
 // GUARD_EDIT_OK: feature 494 T48 - the session's own step no hold on the tasks behind it
+// GUARD_EDIT_OK: feature 499 T85 - with no run list, the ranking's ready tasks counted where none were
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -70,12 +76,12 @@ struct Walk<'a> {
 }
 
 // The run list's tasks queued for a builder (the module's doc), in its order, over the clone `clone` and its logs' reading `logs`;
-// none where no run list stands.
+// where no run list stands, the ranking's ready tasks ([`ready`]).
 #[must_use]
 pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> {
     let common = logs.common();
     let Some(list) = pool_hold::run::read(common) else {
-        return Vec::new();
+        return ready(clone, logs);
     };
     let _memo = super::super::memo::Scope::begin();
     let reads = Reads::over(clone, logs);
@@ -116,6 +122,17 @@ pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> 
     let mut out = list.tasks;
     out.retain(|t| walk.queued(t));
     out
+}
+
+// The tasks the ranking of the clone `clone` over `logs` offers a free builder now, in its order, as `<key> <task>`: each task of
+// each entry, no lane repair (the module's doc, WITH NO RUN LIST STANDING).
+fn ready(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> {
+    super::kept::ranked(clone, logs)
+        .work
+        .iter()
+        .filter(|r| !matches!(r.work.source, super::Source::Repair(_)))
+        .flat_map(|r| r.work.tasks.iter().map(|t| format!("{} {t}", r.work.key)))
+        .collect()
 }
 
 impl Walk<'_> {

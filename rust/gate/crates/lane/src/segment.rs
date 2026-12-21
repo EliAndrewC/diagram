@@ -16,7 +16,7 @@
 //   pid file and `/proc`'s `stat`, no `ps`), Y the builders working now ([`active`]): the builders' trees the pool's registry
 //   holds whose holder wrote a line of the event log within 15 minutes - a dead builder's tree, still held, is none. A builder
 //   outside the count - a lane repair's, a batch fix-up's, a correctness-tier repair's - stands after them, all such summed, `6 + 1fix /
-//   6 builders` (489 T72, the GM's form; one sum since 499 T81), the light builders, which compile nothing, as `6 + 2doc / 6` (497 T07, the GM's); and the run list's tasks that will get a builder as one frees follow, `6 / 6
+//   6 builders` (489 T72, the GM's form; one sum since 499 T81), the light builders, which compile nothing, as `6 + 2doc / 6` (497 T07, the GM's); and the run list's tasks that will get a builder as one frees (with none, the ranking's ready tasks, 499 T85) follow, `6 / 6
 //   builders, 17 queued` (489 T72, `builder_queue::policy::queued`: held work and what waits on it left out);
 // - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> queued`, its
 //   state `checking`, `finding bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
@@ -262,7 +262,7 @@ fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
 }
 
 // The head of the line under `common`, the slots read from `cwd`: the builders working now (477 T417, [`active::count`]) and the run
-// list's tasks queued for one (489 T72, `builder_queue::policy::queued`), that read in the coordinator's tree, as the handout is;
+// list's tasks queued for one, or with no run list the ranking's ready tasks (489 T72, 499 T85, `builder_queue::policy::queued`), that read in the coordinator's tree, as the handout is;
 // no mark for a builder the phrases `said` name (489 T87).
 fn head(common: &Path, cwd: &Path, said: &Said, f: &mut Fields) {
     let logs = l7r_lane::lane_wake::Reading::new(common.to_path_buf());

@@ -468,6 +468,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "906c659d032faf5b285a4085fe77a95ee90e1c4e9b2986f75faa9c8898f8ee67",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3423,6 +3429,58 @@
      "summary": "Done is the new unit test plus the crate's builder-checks; the field re-run of tell.py after landing is left to the next measurement of the telling, not owed by this task; every kept key moves once on landing.",
      "class": "within",
      "why": "The task line asks for the fix, not a field re-measurement; the test exercises the exact case (a dependency's test files and notes move no dependent's telling). The one-time key move is a consequence of any key change, not a scope change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T85 (the GM 2026-12-21 ~05:06Z: \"I've stopped seeing the number of queued tasks\")",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T85 approach: count with no run list",
+     "summary": "With no run list, queued() returns the scheduling policy's ready tasks instead of nothing; the run-list path is unchanged",
+     "class": "within",
+     "why": "The GM: 'I've stopped seeing the number of queued tasks'. Showing a count where it went blank is the request itself; leaving the run-list form as it is keeps what he did see."
+    },
+    {
+     "id": "T85 scope: waits and too-early holds left out",
+     "summary": "Tasks whose wait has not landed (499 T41) and tasks held as too early (499 T73) are not counted, as make builder-next leaves them",
+     "class": "within",
+     "why": "A queued task is one waiting for a builder; a task the scheduler will not hand out is not in that queue. This defines the count by the scheduler's own reader, it does not carve a case out of what the GM asked to see."
+    },
+    {
+     "id": "T85 Decision 1",
+     "summary": "Tasks counted, not entries: an entry T03,T04 counts 2",
+     "class": "within",
+     "why": "The GM asked for the number of queued tasks, and the run-list form already counts each task."
+    },
+    {
+     "id": "T85 Decision 2",
+     "summary": "Lane repairs (Source::Repair) left out of the count",
+     "class": "within",
+     "why": "The GM asked for tasks; lane repairs are not tasks and are already shown in the lr/fu/cr counts, so nothing he asked to see goes missing."
+    },
+    {
+     "id": "T85 Decision 3",
+     "summary": "The kept ranking (policy::kept::ranked) is read rather than a fresh ranking, for the 10 s status-line refresh; kept.rs's header updated to name its three readers",
+     "class": "within",
+     "why": "How the count is computed; implementation and documentation accuracy, no change to what is shown."
+    },
+    {
+     "id": "T85 order",
+     "summary": "The tree is brought onto staging's tip (ONTO_STAGING=1) so T73's early hold is present",
+     "class": "within",
+     "why": "Sequencing so the count leaves out early holds as builder-next does; no scope change."
+    },
+    {
+     "id": "T85 test",
+     "summary": "A new test for the no-run-list count; the old 'no run list: none' assertion removed; not red-first, the fault was seen",
+     "class": "within",
+     "why": "The test enforces the requested behavior; the removed assertion pinned the very behavior the GM reported as wrong."
     }
    ]
   }

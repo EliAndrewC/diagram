@@ -130,3 +130,9 @@ Held the same hour by make pool-hold, every open task of the research and map fe
 (the GM, 2026-12-20, as 497's request.md records it, the ask 499 T91's task line quotes)
 
 > We should prioritize the remaining crate splitting and the tool reuse, since those sound like really big levers.
+
+## 2026-12-21: the status line's queued count with no run list (499 T85)
+
+(the GM, 2026-12-21, about 05:06Z, of the status line's queued count, as 499 T85's task line quotes it)
+
+> I've stopped seeing the number of queued tasks
