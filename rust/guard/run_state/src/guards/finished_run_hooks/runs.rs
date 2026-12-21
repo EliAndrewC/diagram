@@ -577,19 +577,101 @@ fn expanded(cmd: &str) -> String {
 }
 
 // WHAT A COMMAND LINE NAMES, AS FILES (feature 295 item 1): its simple assignments expanded into their uses, a relative path resolved
-// against the process's cwd, only files counted - a log, written or yet to be, never a directory or an executable.
+// against the process's cwd, only files counted - a log, written or yet to be, never a directory or an executable. A bare name with
+// no `/` (495 T49: `until grep -q done gate.log`) is read from the cwd too, where [`bare_file`] takes it for a file.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`
 pub(crate) fn files_named(cmd: &str, base: &Path) -> BTreeSet<PathBuf> {
     let text = expanded(cmd);
+    let placed = in_file_position(&text);
     let mut out = BTreeSet::new();
     let split = |c: char| c.is_whitespace() || ";&|()<>\"'=".contains(c);
     for tok in text
         .split(split)
-        .filter(|t| t.contains('/') && !t.contains('$'))
+        .filter(|t| !t.is_empty() && !t.contains('$'))
     {
         let path = realpath(&base.join(tok));
-        if !path.is_dir() && !runnable(&path) && path.parent().is_some_and(Path::is_dir) {
+        let named = tok.contains('/') || placed.contains(tok) || bare_file(tok, &path);
+        if named && !path.is_dir() && !runnable(&path) && path.parent().is_some_and(Path::is_dir) {
             out.insert(path);
+        }
+    }
+    out
+}
+
+// Whether a bare word of a command line (no `/`) names a file at `path`, its cwd's, wherever it stands: one there already, or a
+// dotted name with a letter (`gate.log`) that may be written yet. A loop's own words (`until`, `done`), a flag (`-q`) and a number
+// (`0.5`) name none; an undotted name not yet written counts by its place alone ([`in_file_position`]).
+fn bare_file(tok: &str, path: &Path) -> bool {
+    !tok.starts_with('-')
+        && (path.is_file() || (tok.contains('.') && tok.chars().any(|c| c.is_ascii_alphabetic())))
+}
+
+// The commands whose words past their flags are files read (a grep's after its pattern), for [`in_file_position`].
+const FILE_READERS: &[&str] = &[
+    "grep", "egrep", "fgrep", "tail", "head", "cat", "less", "more", "wc",
+];
+// The words that may stand before a command in a loop or the harness's wrapping, skipped to reach it.
+const LEADERS: &[&str] = &[
+    "eval", "until", "while", "do", "then", "else", "if", "!", "time",
+];
+
+// The words of an expanded command line that stand where a file does (495 T49), written yet or not: each redirection's and `tee`'s
+// target ([`INTO`]) and each [`FILE_READERS`] command's file arguments - `out` in `until grep -q x out` or `make gate > out`.
+fn in_file_position(text: &str) -> BTreeSet<String> {
+    let mut out: BTreeSet<String> = INTO
+        .captures_iter(text)
+        .map_while(Result::ok)
+        .map(|c| c[1].to_owned())
+        .collect();
+    for segment in text.split(|c: char| c == '\n' || ";&|()<>".contains(c)) {
+        out.extend(read_by(segment));
+    }
+    out
+}
+
+// The files one simple command reads, where its command is one of [`FILE_READERS`]: its words past the [`LEADERS`], less flags and
+// numbers (a `-n 3`'s count), and a grep's first such word, its pattern - a quoted pattern taken whole across its blanks.
+fn read_by(segment: &str) -> Vec<String> {
+    let unquoted = |w: &str| w.trim_matches(|c| c == '"' || c == '\'').to_owned();
+    let mut words = segment
+        .split_whitespace()
+        .skip_while(|w| LEADERS.contains(&unquoted(w).as_str()));
+    let Some(command) = words.next().map(unquoted) else {
+        return Vec::new();
+    };
+    let name = command.rsplit('/').next().unwrap_or_default();
+    if !FILE_READERS.contains(&name) {
+        return Vec::new();
+    }
+    let args: Vec<String> = quoted_whole(words)
+        .into_iter()
+        .filter(|w| !w.starts_with('-') && !w.chars().all(|c| c.is_ascii_digit()))
+        .collect();
+    let pattern = usize::from(name.ends_with("grep"));
+    args.into_iter()
+        .skip(pattern)
+        .map(|w| unquoted(&w))
+        .collect()
+}
+
+// A command's words with a quoted one that holds blanks (`"pointers rc="`) joined back into one.
+fn quoted_whole<'a>(words: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut open: Option<char> = None;
+    for w in words {
+        match (open, out.last_mut()) {
+            (Some(q), Some(last)) => {
+                last.push(' ');
+                last.push_str(w);
+                if w.ends_with(q) {
+                    open = None;
+                }
+            }
+            _ => {
+                let first = w.chars().next().filter(|c| *c == '"' || *c == '\'');
+                open = first.filter(|q| w.len() == 1 || !w.ends_with(*q));
+                out.push(w.to_owned());
+            }
         }
     }
     out

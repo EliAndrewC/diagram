@@ -40,6 +40,44 @@ fn a_command_line_names_only_files_through_its_variables() {
     assert!(relative.contains(&realpath(&w.root.join("v/r.log"))));
 }
 
+// Asserts LIVE_RUN_NOT_ABANDONED.watched_passes: a bare name (495 T49) is read from the working directory - a dotted name whether it
+// exists yet or not, an undotted one only where it is a file there - and a loop's own words, flags and numbers name nothing.
+#[test]
+fn a_bare_name_is_read_from_the_working_directory() {
+    let w = world("bare");
+    std::fs::write(w.root.join("progress"), "").unwrap();
+    let found = files_named(
+        "until grep -q done gate.log; do sleep 0.5; tail -n 3 progress; done",
+        &w.root,
+    );
+    let want = [w.root.join("gate.log"), w.root.join("progress")].map(|p| realpath(&p));
+    assert_eq!(found, want.into_iter().collect());
+}
+
+// Asserts LIVE_RUN_NOT_ABANDONED.watched_passes: an undotted bare name not yet written (495 T49) counts by its place - a grep's or a
+// tail's file, a redirection's or a tee's target - and a grep's pattern (quoted across a blank too), a count and a command name don't.
+#[test]
+fn an_unwritten_bare_name_counts_where_a_file_stands() {
+    let w = world("placed");
+    let at = |n: &str| realpath(&w.root.join(n));
+    let loop_ = files_named("until grep -q x out; do sleep 5; done", &w.root);
+    assert_eq!(loop_, [at("out")].into_iter().collect());
+    let wrapped = files_named(
+        "eval 'until grep -m 2 -q \"rc is\" out2; do tail -n 3 out3; sleep 5; done'",
+        &w.root,
+    );
+    assert_eq!(wrapped, [at("out2"), at("out3")].into_iter().collect());
+    let run = files_named(
+        "make gate > out4 2>&1; check | tee -a out5; /bin/cat out6",
+        &w.root,
+    );
+    assert_eq!(
+        run,
+        [at("out4"), at("out5"), at("out6")].into_iter().collect()
+    );
+    assert!(files_named("cat; grep; grep -q 'a b c'", &w.root).is_empty());
+}
+
 // What a text WRITES (451 T61): each redirection's and each `tee`'s target, through the text's own variables and the harness's
 // quoting, a relative one against the base; a descriptor's copy, a process substitution, a target left holding a `$` and a file only
 // read name nothing.

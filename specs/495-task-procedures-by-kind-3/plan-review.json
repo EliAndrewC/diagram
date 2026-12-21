@@ -462,6 +462,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T49": {
+   "section_sha256": "bf0a60425401234fecdda510230dd2bec6365f1db6f65bfb4bd68652fcc618ed",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:495-task-procedures-by-kind-3#T49@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T49's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -890,6 +903,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T49 (process-drift in T46's close-out: `files_named` kept only tokens holding a `/`, where `LIVE_RUN_NOT_ABANDONED.watched_passes` says relative paths are read from the loop's working directory)": {
+   "sha256": "12df605487f7dc7ad40fdef3bd2f52139576d530d529888eb9f17e28516c4ce0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
+  },
+  "### T49 Approach (checklist part A)": {
+   "sha256": "ea02b7d72a9d65fcbb78bbf78d65f042005cde75a1f57a127bcb7817e43a6eb3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -3183,6 +3208,102 @@
      "class": "within",
      "why": "Matches the GM's standing 'one at a time, the fixes in between' for the trials; scheduling and exits settle nothing the request leaves to him."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T49 (process-drift in T46's close-out: `files_named` kept only tokens holding a `/`, where `LIVE_RUN_NOT_ABANDONED.watched_passes` says relative paths are read from the loop's working directory)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T49-D1",
+     "summary": "files_named reads a bare word (no /) from the loop's working directory, via the new bare_file",
+     "class": "within",
+     "why": "Exactly the task line's 'fix: code': the decision's text (as the task line and block quote it, which stands) says relative paths are read from the loop's working directory; the code kept only tokens holding a /."
+    },
+    {
+     "id": "T49-D2",
+     "summary": "A flag (-q), a number (0.5, 5) and a loop's own keywords (until, done, sleep) name no file",
+     "class": "within",
+     "why": "None of these is a path under any reading of 'relative paths are read from its working directory'; excluding them keeps the guard from matching unrelated command lines on <cwd>/5 and so serves the decision's purpose rather than narrowing it."
+    },
+    {
+     "id": "T49-D3",
+     "summary": "A bare word counts only if it already exists in the cwd or is a dotted name with a letter; an undotted bare name not yet written (until grep -q x out, with out unwritten) is still not counted",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line says the decision's text stands and the code is to be fixed so that a watched turn is not refused once as unwatched; the decision says relative paths are read from the working directory and a file is counted whether it exists yet or not. The block itself states that clause now holds only for names with a / or a dot, and the case left (a loop naming an undotted output not yet written) produces the very outcome the task exists to remove: a turn whose run is watched by a loop CLAUDE.md passes is refused once - a check refusing good work, i.e. a defect, not a mere difference. The block's justification, keeping 'a loop's own words' from matching a run's, is already done by D2 (keywords, flags, numbers); what the extra cut protects against is command names and grep patterns (grep, x, check) colliding, which the block does not state. That collision is real, but the literal rule is not impossible: an undotted name in a file position - a redirect target (>, >>), a tee operand, grep's file operand after its pattern, tail's operand - can be told from a pattern or command word by its position. So the cut trades a known false refusal for implementation convenience, not for impossibility or purpose. It is also recorded under 'Found and left? none', which mislabels a defect left. To clear: count an undotted bare word not yet written when it stands in a file position (and pin it with a red-first test such as until grep -q x out), or take the claim that it cannot be done through make arbiter-ask; and if anything is left, name it under 'Found and left?'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T49 (process-drift in T46's close-out: `files_named` kept only tokens holding a `/`, where `LIVE_RUN_NOT_ABANDONED.watched_passes` says relative paths are read from the loop's working directory)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T49-D1",
+     "summary": "Place rule (in_file_position): a bare word in a file position - a redirection's or tee's target, or a file argument of grep/egrep/fgrep (past the pattern, a quoted pattern taken whole), tail, head, cat, less, more, wc - is read from the cwd and counted whether written yet or not; leading eval/until/while/do skipped",
+     "class": "within",
+     "why": "Carries the decision's 'relative paths read from its working directory, a file counted whether it exists yet or not' for every word whose place says it is a file; it also fixes round 1's NOT LEGITIMATE T49-D3 case (until grep -q x out, out unwritten), pinned by its own red-first test an_unwritten_bare_name_counts_where_a_file_stands."
+    },
+    {
+     "id": "T49-D2",
+     "summary": "Name rule (bare_file): wherever it stands, a bare word that is an existing file, or a dotted name with a letter (gate.log), is read from the cwd",
+     "class": "within",
+     "why": "A word that names an existing file, or that has a file name's form, is a relative path under the decision's text; this widens what is counted and narrows nothing."
+    },
+    {
+     "id": "T49-D3",
+     "summary": "A flag (-q), a number (0.5, -n 3's count), a grep pattern and a loop's own words (until, done, sleep) name no file",
+     "class": "within",
+     "why": "These are not paths, so the decision's 'relative paths' does not reach them. Counting them would make unrelated command lines meet on <cwd>/5 through a shared sleep 5, which would pass unwatched runs as watched, against the decision's purpose."
+    },
+    {
+     "id": "T49-D4a",
+     "summary": "Residual, part 1: an undotted, not-yet-written bare argument of a command of unknown grammar (python3 tool.py out) is not counted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Nothing in the command line tells whether tool.py's 'out' is a file or a mode, a label or a name. Counting every such word as a path would let a watcher and an unrelated run meet on any shared non-file word, which would pass unwatched runs and defeat the purpose of the decision. The decision's 'relative paths' presupposes a word known to be a path. Such an argument is still counted once it exists or when it is dotted."
+    },
+    {
+     "id": "T49-D4b",
+     "summary": "Residual, part 2: the same justification ('none of the readers named', 'its loop is a grep after until or while') leaves uncounted an undotted, not-yet-written file operand of commands whose grammar IS known and which are the classic wait-for-a-file idioms: test/[ /[[ (until [ -s out ]; do sleep 5; done, test -f out), and other known file readers a watch loop may use (sed, awk, ls, stat)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The case is the same class round 1 held a defect: a watched run refused once because the watcher's undotted file was not yet written. Only the reader differs. Covering it is not impossible, because test/[ take their file operand at a known place, exactly as the grep/tail readers this plan already lists do. The premise that the decision's loop 'is a grep after until or while' is the block's own paraphrase. It is not quoted from why.md, and the task line's own gloss, 'a loop that names the output of the run', is not limited to grep; until [ -s out ] names the run's output. Fix: the place rule takes the file operand of test/[/[[ (and of the other known-grammar readers, or the block names why each is left). Or the block quotes the sentence of LIVE_RUN_NOT_ABANDONED.watched_passes that confines a counted watch loop to a grep/tail-style reader. Such a quotation would make this within."
+    },
+    {
+     "id": "T49-D5",
+     "summary": "Verification and exits: both rules' tests ran red first on the code before them and are green with the fix, with the module's 41 tests; green is the module's suite plus make builder-checks, red is recorded and taken to make arbiter-ask; one landing, after T46",
+     "class": "within",
+     "why": "These enforce the decision the task fixes, and add no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T49 (process-drift in T46's close-out: `files_named` kept only tokens holding a `/`, where `LIVE_RUN_NOT_ABANDONED.watched_passes` says relative paths are read from the loop's working directory)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:495-task-procedures-by-kind-3#T49@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T49's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T49"
    ]
   }
  ]
