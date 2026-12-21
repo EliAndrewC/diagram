@@ -870,6 +870,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T65 (a joined repair's brief gave two opposite orders on its commits; r661's builder had to choose, 2026-12-20)": {
+   "sha256": "3448d8ed953fe1a0634a9c04ca7f8194ca75ea5c8ace850f0d93816b64a5f1ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "4a84418d3476a26681a871cb0caa7041fa06ebd2551964e790a09950ba9f0891",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6372,6 +6384,52 @@
      "summary": "The T26 repair r673 section (CLEAR when last judged) removed from the open plan.",
      "class": "within",
      "why": "Its earlier text records the repair's mends made and its checks green, with its one found-and-left filed as 499 T77. Removing a finished section's text from the open plan changes no requirement, decision or task outcome; nothing of the GM's request or the spec is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T65 (a joined repair's brief gave two opposite orders on its commits; r661's builder had to choose, 2026-12-20)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T65-joined-test",
+     "summary": "An entry counts as joined the way snapshot/red.rs joinable finds one (kind fix, why red, a check-<n> batch) holding more than one task; only then does the REPAIR line change.",
+     "class": "within",
+     "why": "The task line asks to make the REPAIR line follow 468 T202 where the entry is joined; reusing the lane's own joinable test is how 'joined' is found. A one-task entry has no conflict to resolve, because one commit and one hand-in per task are the same thing there."
+    },
+    {
+     "id": "T65-wording",
+     "summary": "The joined line says 'each task handed in on its own, make builder-done T=<that task> (468 T202)'.",
+     "class": "within",
+     "why": "It restates 468 T202 (the GM 2026-12-05, each task handed in on its own), the order the runner's restart line already gives, so the brief carries one order."
+    },
+    {
+     "id": "T65-others-keep-one-commit",
+     "summary": "A single task's changes, a landing batch's, an integrate's and a develop red's still say ONE commit.",
+     "class": "within",
+     "why": "The task is scoped to joined entries ('where the entry is joined'), and 461 T96 (a landing batch is one commit) is kept as the constraint list says. None of these cases has the contradiction T65 fixes, so leaving them alone does not narrow the task."
+    },
+    {
+     "id": "T65-search-space",
+     "summary": "The writers of the ONE-commit wording are taken from grep \"ONE commit\" over rust/: this line and its tests.",
+     "class": "within",
+     "why": "The task names one line of the brief. The search space is stated, and it reaches the brief's generator and its tests, which is where the contradicting order is produced."
+    },
+    {
+     "id": "T65-prefix-cap",
+     "summary": "The joined wording is 53 characters longer, appears on a joined entry's brief only, and stays under the block's 2,000-character prefix cap; the existing block-length tests stand.",
+     "class": "within",
+     "why": "A fitting note that keeps an existing limit in force; it narrows nothing that was asked."
+    },
+    {
+     "id": "T65-exits-done",
+     "summary": "Green is the new test (the whole joined line, plus the ONE-commit line for a single task, a landing batch and another why) together with the existing REPAIR-line tests. Red is recorded, and a claim that it cannot be done goes through make arbiter-ask. One landing.",
+     "class": "within",
+     "why": "The test checks only the requested behavior and that the kept cases keep their line, so it enforces the request rather than adding scope."
     }
    ]
   }

@@ -618,6 +618,42 @@ fn a_develop_red_s_line_names_every_change_and_fixes_the_cause() {
     assert_eq!(said, line);
 }
 
+// 497 T65: a tier red repair a later ejection joined (468 T200) is handed in task by task (468 T202), as the runner's restart line
+// says - its REPAIR line no longer says ONE commit; one with a single task, or a landing batch's, still does.
+#[test]
+fn a_joined_tier_repair_s_line_hands_in_each_task_on_its_own() {
+    let r = Repair {
+        id: "r661".to_owned(),
+        kind: "fix".to_owned(),
+        batch: "check-3400".to_owned(),
+        why: "red".to_owned(),
+        tasks: vec!["T01".to_owned(), "T02".to_owned()],
+        attempt: "/l/check-3400.log".to_owned(),
+        changes: vec!["a".repeat(40), "b".repeat(40)],
+        ..Repair::default()
+    };
+    let said = super::repair_line(&r, std::path::Path::new("/nowhere"));
+    let line = format!("REPAIR r661 (batch check-3400, red): the lane ejected {} {}, applied in your tree uncommitted in order, one over the other, each task handed in on its own, `make builder-done T=<that task>` (468 T202) - fix it on top. Read first: the gate's output /l/check-3400.log", "a".repeat(10), "b".repeat(10));
+    assert_eq!(said, line);
+    // a single task's two changes, and a landing batch's two tasks, are one commit as before
+    let one_task = Repair {
+        tasks: vec!["T01".to_owned()],
+        ..r.clone()
+    };
+    let landing = Repair {
+        batch: "9001-1".to_owned(),
+        ..r.clone()
+    };
+    let other_why = Repair {
+        why: "review".to_owned(),
+        ..r
+    };
+    for r in [one_task, landing, other_why] {
+        let said = super::repair_line(&r, std::path::Path::new("/nowhere"));
+        assert!(said.contains("handed in as ONE commit - "), "{said}");
+    }
+}
+
 // THE REVIEW TIER (461 T173): past the builder's, a fix's and a measurement's steps are the first tier and the commit's Decisions
 // list - no plan section, `make decide` or plan review - and the hand-in waits on the checks, not a review.
 #[test]

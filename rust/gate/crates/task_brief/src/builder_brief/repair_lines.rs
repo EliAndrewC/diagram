@@ -83,9 +83,19 @@ fn staged_line(r: &Repair) -> Option<String> {
 // builds on this crate, so a copy).
 const DEVELOP_RED: &str = "develop";
 
+// A JOINED ENTRY (468 T200, T202; 497 T65): a repair of the correctness tier's red ejections (`fix`, `why` `red`, a `check-<n>`
+// batch, as the lane's `snapshot/red.rs` `joinable` finds it) holding more than one task - a later ejection joined it, each
+// ejection one change. Its tasks are handed in one at a time, the entry open until all are, so its line says so, never "ONE
+// commit". WHY: r661's builder (2026-12-20) read "handed in as ONE commit" here and "hand in each task on its own" in the
+// runner's restart line (`lane_dispatch/src/dispatch/builder/tier.rs`) and had to choose.
+fn joined(r: &Repair) -> bool {
+    r.kind == "fix" && r.why == "red" && r.batch.starts_with("check-") && r.tasks.len() > 1
+}
+
 // The block's line for the repair it serves: what the lane ejected and what the builder reads first. Several changes stand applied
-// one over the other in the order carried (461 T96) and are handed in as one commit; an integrate entry's (461 T95) is a change the
-// lane could not bring onto main whole, its conflict left unmerged in the tree for this builder to resolve.
+// one over the other in the order carried (461 T96) and are handed in as one commit, a joined tier entry's task by task
+// ([`joined`]); an integrate entry's (461 T95) is a change the lane could not bring onto main whole, its conflict left unmerged
+// in the tree for this builder to resolve.
 pub(super) fn repair_line(r: &Repair, tree: &Path) -> String {
     if r.kind == repairs::FIXUP {
         return fixup_line(r);
@@ -129,10 +139,12 @@ pub(super) fn repair_line(r: &Repair, tree: &Path) -> String {
     } else {
         (r.why.clone(), "fix it on top".to_owned())
     };
-    let one = if shas.len() > 1 {
-        " in order, one over the other, handed in as ONE commit"
-    } else {
+    let one = if shas.len() < 2 {
         ""
+    } else if joined(r) {
+        " in order, one over the other, each task handed in on its own, `make builder-done T=<that task>` (468 T202)"
+    } else {
+        " in order, one over the other, handed in as ONE commit"
     };
     format!(
         "REPAIR {} (batch {}, {what}): the lane ejected {}, applied in your tree uncommitted{one} - {todo}. Read first: {}",
