@@ -5,8 +5,8 @@ use l7r_lane::lane_wake::take_unread_split;
 use serde_json::json;
 
 use super::super::tests::{moves_named, repo, run_list};
-use super::super::{next, DISPATCHED, REFUSED};
-use super::{briefing, hands_out, overdue, standing, Standing, FREE_KNOB, TOLD};
+use super::super::{heads, held_back, next, DISPATCHED, REFUSED};
+use super::{briefing, hands_out, overdue, standing, Standing, FREE_KNOB, STANDS, TOLD};
 use crate::dispatch::PROGRAM;
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -136,4 +136,41 @@ fn a_brief_under_way_is_a_fresh_lock_held() {
     assert!(!briefing(&common, now() + 601.0, 600.0));
     drop(under);
     assert!(!briefing(&common, now(), 600.0));
+}
+
+// 499 T17: a refusal no time clears is said at its first, once, and held back past its minute until the heads move, so the runner
+// briefs the next task in its place.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_refusal_no_time_clears_is_said_at_once_and_passed_over_until_the_heads_move() {
+    let (_t, common) = repo("t17-stands");
+    let run = "2026-12-20T15:00:00Z";
+    run_list(&common, &["494 T98"], run);
+    let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
+    let refused = |now: &str| {
+        let cmd = "echo \"builder-brief: refused - T98's line names a new mechanism (x)\"; exit 2";
+        let pick = Some(("494 T98".to_owned(), cmd.to_owned()));
+        next(&common, &env, now, pick)
+    };
+    let made = refused("2026-12-20T15:36:43Z");
+    assert_eq!(made.len(), 2, "{made:?}");
+    assert_eq!(
+        (&made[1][STANDS], &made[1][TOLD]),
+        (&json!(true), &json!(true))
+    );
+    let said = take_unread_split(&common);
+    assert_eq!(said.len(), 1);
+    assert!(said[0].1, "{said:?}");
+    assert!(said[0].0.contains("names a new mechanism (x); no time clears it, so it is passed over and the next tasks briefed: mend its task or queue line, or split it"), "{said:?}");
+    // an hour on it is held back still, till the heads move
+    let held = |heads: &str| {
+        let lines = crate::log::read(&common);
+        let hour = l7r_base::iso::parse("2026-12-20T16:36:43Z").unwrap();
+        held_back(&lines, run, hour, 60.0, heads)
+    };
+    assert_eq!(held(&heads(&common)), ["494 T98"]);
+    assert!(held("moved").is_empty());
+    // tried then, and refused again: its move alone
+    assert_eq!(refused("2026-12-20T16:40:00Z").len(), 1);
+    assert!(take_unread_split(&common).is_empty());
 }

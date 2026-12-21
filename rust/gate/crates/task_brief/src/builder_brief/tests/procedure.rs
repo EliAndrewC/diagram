@@ -48,6 +48,8 @@ fn refused(r: &l7r_gate_core::Reply, task: &str, why: &str) {
     assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
     let head = format!("builder-brief: refused - 9001 {task}'s opening check (procedure process-decision-conversion): {why}. ");
     assert!(r.stderr.starts_with(&head), "{}", r.stderr);
+    let first = r.stderr.lines().next().unwrap();
+    assert!(l7r_lane::builder_brief::stands(first), "{first}");
     assert!(
         r.stderr
             .contains("so it runs the default: re-file it without the tag"),
@@ -166,6 +168,11 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     let half = run(&words(&["T20", "9001", "build-half"]), &root, &e, "");
     assert_eq!(half.code, 2, "{}", half.stdout);
     assert!(half.stderr.starts_with("builder-brief: refused - 9001 T20 runs procedure process-decision-conversion, which replaces the plan review: brief it KIND=fix\n  make builder-brief T=T20 F=9001 KIND=fix\n"), "{}", half.stderr);
+    // 499 T17: each is one no time clears, told by its first line
+    for r in [&mixed, &half] {
+        let first = r.stderr.lines().next().unwrap();
+        assert!(l7r_lane::builder_brief::stands(first), "{first}");
+    }
     // a procedure file missing one of its three parts is refused by the shared reader, naming its headings (485 T07)
     put(
         &root,

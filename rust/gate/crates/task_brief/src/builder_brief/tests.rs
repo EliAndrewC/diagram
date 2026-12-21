@@ -125,6 +125,11 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
         let r = ask(a);
         assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{a:?}");
         assert!(r.stderr.starts_with("builder-brief: refused - ") && r.stderr.contains(said), "{}", r.stderr);
+        // 499 T17: a size or a mechanism is one no time clears, told by its first line, as the runner reads it; a feature or a
+        // task not there yet can clear by itself
+        let first = r.stderr.lines().next().unwrap();
+        let clears = ["is none of", "no feature 9999", "has no task T07"].iter().any(|w| first.contains(w));
+        assert_eq!(l7r_lane::builder_brief::stands(first), !clears, "{first}");
     }
     // a mechanism briefed as one fix: two builders, named; the build half, and the fix on its escape, are sized
     let one = ask(&["T02", "9001", "fix"]);

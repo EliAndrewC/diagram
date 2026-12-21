@@ -68,7 +68,7 @@ pub fn said(common: &Path, now: &str, lights: usize, keyed: bool) -> Vec<Value> 
 
 // The Rust trees free on disk that the builder count `builders` still lets be taken, over the pool `read` reads: the runners' own
 // builders and the trees held idle are outside the count, as the handout counts them (`held_at`).
-fn room(read: &l7r_lane::lane_wake::Reading, builders: usize) -> usize {
+pub(super) fn room(read: &l7r_lane::lane_wake::Reading, builders: usize) -> usize {
     let trees = l7r_base::builder_pool::read(read.common());
     let free = trees
         .iter()

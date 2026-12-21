@@ -1,0 +1,59 @@
+// 499 T17: a listed task the ranking sets aside for its size is said once a list, waking no one, and the next task is the runner's pick.
+
+use l7r_base::builder_pool::{self, Tree};
+use l7r_gate_core::ci::fixtures::put;
+use l7r_lane::lane_wake::take_unread_split;
+
+use super::super::pick;
+use super::super::sized::{said, SIZED};
+use super::{git, moves_named, repo, run_list};
+
+const NOW: &str = "2026-12-20T15:36:43Z";
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_listed_task_set_aside_for_its_size_is_said_once_a_list_and_the_next_picked() {
+    let (t, common) = repo("t17-sized");
+    put(
+        t.path(),
+        "specs/494-x/tasks.md",
+        "- [ ] T97 [measure] which, what, how, whether, which, what, how, off the list\n- [ ] T98 [measure] which, what, how, whether, which, what, how\n- [ ] T99 the next\n",
+    );
+    git(t.path(), &["add", "-A"]);
+    git(t.path(), &["commit", "-qm", "tasks"]);
+    git(t.path(), &["branch", "-f", "staging"]);
+    let pool = |held: &str| {
+        let tree = t.path().join("b1");
+        std::fs::create_dir_all(&tree).unwrap();
+        let b1 = Tree {
+            tree,
+            feature: if held.is_empty() { "" } else { "494" }.to_owned(),
+            tasks: held.split_whitespace().map(str::to_owned).collect(),
+            since: String::new(),
+        };
+        builder_pool::write(&common, &[b1]).unwrap();
+    };
+    // no run list: nothing to say
+    pool("");
+    assert!(said(&common, NOW, true).is_empty());
+    run_list(&common, &["494 T98", "494 T99"], "u1");
+    let next = "make builder-brief T=T99 F=494 KIND=fix".to_owned();
+    let picked = pick(&common, &[], false);
+    assert_eq!(picked, Some(("494 T99".to_owned(), next)));
+    // every tree at work and nothing written by the sweep: not read
+    pool("T50");
+    assert!(said(&common, NOW, false).is_empty());
+    // the sweep wrote a line
+    let made = said(&common, NOW, true);
+    assert_eq!(made.len(), 2, "{made:?}");
+    let told = take_unread_split(&common);
+    assert_eq!(told.len(), 1);
+    assert!(told[0].1, "{told:?}");
+    assert!(told[0].0.contains("the run list's 494 T98 is passed over, the next tasks briefed - make builder-brief refuses its size (MEASURES=7: a measurement brief measures at most 6 things): split it, or recount it on a queue line (make queue-add); its brief: make builder-brief T=T98 F=494 KIND=measurement MEASURES=7"), "{told:?}");
+    assert!(said(&common, NOW, true).is_empty());
+    // a list set since says it too, a free tree enough
+    run_list(&common, &["494 T98", "494 T99"], "u2");
+    pool("");
+    assert_eq!(said(&common, NOW, false).len(), 2);
+    assert_eq!(moves_named(&common, SIZED).len(), 2);
+}

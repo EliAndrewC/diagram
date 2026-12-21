@@ -281,6 +281,13 @@ pub fn passed_over(r: &super::Ranking, pick: Option<&Work>) -> Vec<(usize, Passe
         });
         said.map(|p| p.why.clone())
             .or_else(|| r.boards.iter().find_map(|b| entry_why(b, name)))
+            // GUARD_EDIT_OK: feature 499 T17 - an unlisted task set aside by the sizing rule said with its reason
+            .or_else(|| {
+                r.oversized
+                    .iter()
+                    .find(|u| u.name == *name)
+                    .map(|u| sized_out(&u.why))
+            })
             .unwrap_or_else(|| UNSAID.to_owned())
     };
     run.tasks
@@ -297,6 +304,11 @@ pub fn passed_over(r: &super::Ranking, pick: Option<&Work>) -> Vec<(usize, Passe
         .collect()
 }
 
+// How a task set aside by the brief's sizing rule for `why` is said.
+fn sized_out(why: &str) -> String {
+    format!("its own brief is refused by the sizing rule: {why}")
+}
+
 // Why the queue `b` hands out no entry of the task `name`: what its first open entry waits on, the task in flight it overlaps, or
 // the sizing rule's refusal of its brief; none where no open entry names it.
 fn entry_why(b: &super::Board, name: &str) -> Option<String> {
@@ -310,9 +322,7 @@ fn entry_why(b: &super::Board, name: &str) -> Option<String> {
             let clash = b.next.clashing.iter().find(|(n, _)| *n == i);
             clash.map(|(_, why)| why.clone()).or_else(|| {
                 let why = super::refusal(e)?;
-                Some(format!(
-                    "its own brief is refused by the sizing rule: {why}"
-                ))
+                Some(sized_out(&why))
             })
         }
         _ => None,

@@ -31,6 +31,8 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     assert_eq!(no.code, 2);
     let said = "builder-brief: refused - 9001 T01 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9002 T05 (feature 9002 (all: every builder it can use)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T05 F=9002 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"; where it waits on a task or on the GM, quiet it for every later brief instead:\n  make queue-add T=T05 F=9002 KIND=fix WAITS=\"<T<n> GM alone>\"\n";
     assert_eq!(no.stderr, said);
+    // 499 T17: a departure clears as its pick is taken, so the runner tries it again
+    assert!(!l7r_lane::builder_brief::stands(&no.stderr));
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     // a ground of one word is none
     e.sched = "later".to_owned();

@@ -70,3 +70,34 @@ fn the_brief_s_sizing_of_its_own_words_is_one_rule() {
         "a measurement names MEASURES=<the things measured>"
     );
 }
+
+// 499 T17: an unlisted task's own brief is sized as an entry's is. On 2026-12-20 from 15:36Z the run list's 494 T98, its line read as
+// seven things measured, was refused about once a minute and each task below it as a departure from that pick.
+#[test]
+fn an_unlisted_task_whose_brief_the_sizing_refuses_is_set_aside_and_the_next_is_the_pick() {
+    let (_dir, clone) = world("sized-unlisted", "");
+    answered(&clone);
+    let asks = "which, what, how, whether";
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &format!("- [ ] T98 [measure] {asks}, which, what, how\n- [ ] T99 the next\n- [ ] T100 [measure] {asks}\n- [ ] T101 [tick] the owed ticks\n"),
+    );
+    let list = ["T98", "T99", "T100", "T101"].map(|t| (format!("462 {t}"), None));
+    let set = ("the run", "2026-12-20T15:36:00Z");
+    l7r_lane::pool_hold::run::set(&clone.join(".git"), &list, set, (false, 2, 10)).unwrap();
+    let r = ranked(&clone, "");
+    assert_eq!(names(&r.work), ["462 T99", "462 T100", "462 T101"]);
+    assert_eq!(departs(&r, &clone, "462", &["T99".to_owned()]), None);
+    let why = "MEASURES=7: a measurement brief measures at most 6 things";
+    let aside = Unsized {
+        name: "462 T98".to_owned(),
+        command: "make builder-brief T=T98 F=462 KIND=measurement MEASURES=7".to_owned(),
+        why: why.to_owned(),
+    };
+    assert_eq!(r.oversized, [aside]);
+    // and it is named above the pick with its reason
+    let over = super::super::run::passed_over(&r, Some(&r.work[0].work));
+    let said: Vec<String> = over.into_iter().map(|(_, p)| p.why).collect();
+    let want = format!("its own brief is refused by the sizing rule: {why}");
+    assert_eq!(said, [want]);
+}

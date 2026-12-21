@@ -87,6 +87,27 @@ pub fn oversize(kind: &str, jobs: usize, measures: &str) -> Option<Oversize> {
     }
 }
 
+// GUARD_EDIT_OK: feature 499 T17 - adding an operation, the brief's refusals only an edit of the task clears told from the rest
+// WHAT A REFUSAL NO TIME CLEARS SAYS (499 T17): the words of each `make builder-brief` refusal that stands until the task's line or
+// its queue line is edited - its size, a new mechanism briefed as one, its procedure's tag, kind or scope. Every other one (the
+// builder count, a live holder, a wait, a departure) can clear by itself. Its own test pins each to the brief's message.
+pub const STANDING: [&str; 8] = [
+    "JOBS is a count from",
+    "a brief holds at most",
+    "sized by the THINGS MEASURED",
+    "a measurement brief measures at most",
+    "line names a new mechanism",
+    "which replaces the plan review: brief it",
+    "mixes procedures",
+    "re-file it ",
+];
+
+// Whether the brief's refusal `said` is one no time clears ([`STANDING`]).
+#[must_use]
+pub fn stands(said: &str) -> bool {
+    STANDING.iter().any(|w| said.contains(w))
+}
+
 // A brief's marker: the feature (its number) and task it is for, its kind, its jobs and the pool tree it works in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Marker {

@@ -684,6 +684,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T17 (a listed task over a brief's size stood as the pick, refused about once a minute, and every task below it refused as a departure from it, a tree free: 494 T98 and T99, 2026-12-20)": {
+   "sha256": "ec1be5f38d1a76a629e9578341de7ce2ddc9db2011586a9751d0150bc3d84bbb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "dd989d49b21f23ec0249553edc289f45c9f4e8c8d9636f8b6b2522d77009ad7d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4856,6 +4868,52 @@
      "summary": "Done is measured by replay.py's lines recompiled (29.2k vs 37.4k own; 52.4k vs 57.4k with dependents over 66 commits); compile memory and seconds not measured; the cut recorded in declined-rust-compile-levers.md beside 499 T97's entry.",
      "class": "within",
      "why": "The task line chose the replay's recompiled lines as its measure, following 497 T93 and 499 T97. It asks for no memory or seconds figure, so leaving those out narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T17 (a listed task over a brief's size stood as the pick, refused about once a minute, and every task below it refused as a departure from it, a tree free: 494 T98 and T99, 2026-12-20)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "An unlisted task its own brief's sizing refuses is set aside in the ranking, not in the runner's walk alone, so it is no pick and nothing departs from it",
+     "class": "within",
+     "why": "The task line asks that a pick refused for its own size be passed over. READY entries already are (461 T200, by the block's account), so this completes the set; the ranking is where the line's other complaint, lower tasks refused as departures, arises."
+    },
+    {
+     "id": "D2",
+     "summary": "A brief refusal only an edit clears (STANDING) is passed over by the runner alone, held back until staging or the coordinator's HEAD moves; the ranking is not changed for it",
+     "class": "within",
+     "why": "The line's remedy for 'any refusal no time clears' is that the runner briefs the next task, and it does, with 497 T72's SCHED_OK. An edit arrives as a head move, so trying again then drops nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "Pool, wait, live-holder and departure refusals stay on the one-minute retry",
+     "class": "within",
+     "why": "The line covers a refusal for size or one no time clears; each of these clears by itself."
+    },
+    {
+     "id": "D4",
+     "summary": "What holds the refused task is said once, as an INFO line that wakes no one",
+     "class": "within",
+     "why": "The line asks that it be said once and names no wake; the trees are filled by the tasks below."
+    },
+    {
+     "id": "D5",
+     "summary": "The refusal is recognized by its message's words, pinned by the brief's own tests",
+     "class": "within",
+     "why": "A means of building it; the scope is unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "Tests written and run with the code, the line's 'red-first' read by common.md's Code rule",
+     "class": "within",
+     "why": "The GM's request says nothing of test order, and FR-001 works a task as its line AND plan section say. The incident's shape is still tested in the ranking, the runner and the flow, so no requested behavior is dropped. The cited common.md rule is outside the bundle and was not checked."
     }
    ]
   }

@@ -227,3 +227,39 @@ pub fn set_aside(boards: &[Board]) -> Vec<Unsized> {
     }
     out
 }
+
+// GUARD_EDIT_OK: feature 499 T17 - adding an operation, an unlisted task whose own brief the sizing refuses set aside
+// THE UNLISTED TASKS SET ASIDE THE SAME WAY (499 T17): each unlisted piece of `work` whose own command the brief's sizing refuses,
+// taken out of it, with why. WHY: on 2026-12-20 from 15:36Z the run list's 494 T98, its line read as seven things measured, was
+// refused about once a minute, and each task below it as a departure from that pick, a tree standing free.
+pub(super) fn unlisted_aside(work: &mut Vec<super::Work>) -> Vec<Unsized> {
+    let mut out = Vec::new();
+    work.retain(|w| {
+        let why = match w.source {
+            super::Source::Unlisted(_) => command_refusal(&w.command),
+            _ => None,
+        };
+        let kept = why.is_none();
+        out.extend(why.map(|why| Unsized {
+            name: w.name(),
+            command: w.command.clone(),
+            why,
+        }));
+        kept
+    });
+    out
+}
+
+// The sizing refusal an unlisted task's `command` earns of its `KIND=` and `MEASURES=` (its brief names no `JOBS=`); none where the
+// brief takes it, or it is no brief (a tick-only task's `make tick`).
+fn command_refusal(command: &str) -> Option<String> {
+    let words = command.strip_prefix("make builder-brief ")?;
+    let of = |name: &str| {
+        words
+            .split_whitespace()
+            .find_map(|w| w.strip_prefix(name))
+            .unwrap_or_default()
+    };
+    l7r_lane::builder_brief::oversize(of("KIND="), 1, of("MEASURES="))
+        .map(l7r_lane::builder_brief::Oversize::said)
+}

@@ -108,7 +108,9 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
     let (mut work, mut passed) = gather_passed(&read.policy, &ground, &boards);
     // GUARD_EDIT_OK: feature 477 T344 - a run list standing: only its work offered, in its order
     let run = run::confine(&mut work, &ground, &mut passed);
-    let oversized = set_aside(&boards);
+    // GUARD_EDIT_OK: feature 499 T17 - an unlisted task whose own brief the sizing refuses set aside as a READY entry's is
+    let mut oversized = set_aside(&boards);
+    oversized.extend(passed::unlisted_aside(&mut work));
     let mut work = rank(&read.policy, work, &held, prefer);
     if let Some(s) = &run {
         run::order(&mut work, &s.run);

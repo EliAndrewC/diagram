@@ -24,6 +24,8 @@ pub const FREE_S: f64 = 600.0;
 pub const FREE_KNOB: &str = "LANE_RUN_FREE_S";
 // The field of a [`REFUSED`] move whose refusal the lane said for standing past [`FREE_S`].
 pub const TOLD: &str = "told";
+// The field of a [`REFUSED`] move whose refusal no time clears (499 T17, `l7r_lane::builder_brief::stands`).
+pub const STANDS: &str = "stands";
 
 // A task's refusals since the runner last started a builder for it.
 #[derive(Debug, Clone, PartialEq)]
@@ -65,15 +67,20 @@ pub fn standing(lines: &[Value], run: &str, ours: &dyn Fn(&str) -> bool) -> Opti
 }
 
 // The minutes the task `name` has been refused under the run list set at `run` as of `now`, where the lane's line of it is owed
-// ([`overdue`]); the bound from `env`.
+// ([`overdue`]); the bound from `env`, none where the refusal `stands` (499 T17: no wait clears it, so its first is said).
 #[must_use]
 pub fn minutes_owed(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     now: &str,
     (run, name): (&str, &str),
+    stands: bool,
 ) -> Option<f64> {
-    let bound = crate::locks::knob(env, FREE_KNOB, FREE_S).unwrap_or(FREE_S);
+    let bound = if stands {
+        0.0
+    } else {
+        crate::locks::knob(env, FREE_KNOB, FREE_S).unwrap_or(FREE_S)
+    };
     let clock = l7r_base::iso::parse(now).unwrap_or(0.0);
     let before = standing(&crate::log::read(common), run, &|n| n == name);
     // a first refusal has stood no time

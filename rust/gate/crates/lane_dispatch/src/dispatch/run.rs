@@ -126,7 +126,8 @@ pub fn heads(common: &Path) -> String {
 }
 
 // THE BACK-OFF (477 T453, the module's doc): the tasks of the lane's `lines` whose last [`REFUSED`] move under the run list set at
-// `run` is under `retry_s` old at `now` (epoch seconds) and names the same `heads` as now; the rest are briefed again.
+// `run` is under `retry_s` old at `now` (epoch seconds) and names the same `heads` as now; the rest are briefed again. One no time
+// clears (499 T17, [`refused::STANDS`]) is held back until the heads move, whatever its age: only an edit of its lines clears it.
 #[must_use]
 pub fn held_back(lines: &[Value], run: &str, now: f64, retry_s: f64, heads: &str) -> Vec<String> {
     let mut last: Vec<(&str, &Value)> = Vec::new();
@@ -144,7 +145,7 @@ pub fn held_back(lines: &[Value], run: &str, now: f64, retry_s: f64, heads: &str
                 .as_str()
                 .and_then(l7r_base::iso::parse)
                 .unwrap_or(0.0);
-            now - at < retry_s && l["heads"] == heads
+            (now - at < retry_s || l[refused::STANDS] == true) && l["heads"] == heads
         })
         .map(|(t, _)| t.to_owned())
         .collect()
@@ -276,8 +277,13 @@ pub fn next(
             mv["released"] = json!(t.to_string_lossy());
         }
         // 477 T613: a launch's end (its tree released or kept) is said every time; 497 T16: a brief's refusal once, past the bound
+        let stands = u.step == launch::BRIEF && l7r_lane::builder_brief::stands(&why);
+        if stands {
+            mv[refused::STANDS] = json!(true);
+        }
         let stood = if u.step == launch::BRIEF {
-            let Some(minutes) = refused::minutes_owed(common, env, now, (&run.utc, &name)) else {
+            let Some(minutes) = refused::minutes_owed(common, env, now, (&run.utc, &name), stands)
+            else {
                 return log::append(common, now, moves::MOVE, &mv)
                     .map(|()| log::read(common).last().cloned().into_iter().collect())
                     .unwrap_or_default();
@@ -287,7 +293,14 @@ pub fn next(
         } else {
             "did not start a builder".to_owned()
         };
-        let line = format!("lane: the runner's brief of the run list's {name} {stood} - {why}; it tries it again a minute on, or at once once staging or the coordinator's HEAD moves; brief it by hand: {cmd}");
+        let then = if stands {
+            // 499 T17
+            "no time clears it, so it is passed over and the next tasks briefed: mend its task or queue line, or split it".to_owned()
+        } else {
+            format!("it tries it again a minute on, or at once once staging or the coordinator's HEAD moves; brief it by hand: {cmd}")
+        };
+        let line =
+            format!("lane: the runner's brief of the run list's {name} {stood} - {why}; {then}");
         let owed = json!({"why": WHY, "task": name, "line": line, INFO: true});
         said(common, now, &owed, &mv)
     };
@@ -745,6 +758,8 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
         l7r_base::builder_pool::lights(),
         keyed,
     ));
+    // 499 T17: a listed task the ranking sets aside for its size, which no brief of the runner's reaches
+    made.extend(sized::said(common, now, !made.is_empty()));
     made
 }
 
@@ -860,6 +875,8 @@ pub mod refused;
 pub mod report;
 // 489 T98: the restarts past the runner's own, each a fresh reviewer's to decide
 pub mod restart;
+// 499 T17: a listed task its brief's size sets aside, said once
+pub mod sized;
 // 494 T49: `make run-stop`, the session's stop of a run-list builder
 pub mod stop;
 // 477 T522: a run-list task briefed again in the tree its stopped builder left it
