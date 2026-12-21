@@ -198,6 +198,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "round-arbiter"
+  },
+  "### T64 (the coordinator's Stop refused over its stand-in dispatcher's `make builder-brief`, 2026-12-20; the GM: 'Why do I keep seeing' it)": {
+   "sha256": "1c2a494db439e5efc7249d265d3cca508b52ad3487e9c5966d7895a57e7786b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "392284ab33257c078fb875e32fbc3386579e2b1ea293607c6e6cf958bcc8962e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1552,6 +1564,46 @@
    ],
    "tasks": [
     "T44"
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T64 (the coordinator's Stop refused over its stand-in dispatcher's `make builder-brief`, 2026-12-20; the GM: 'Why do I keep seeing' it)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T64-1 task shell under init stands for the held shell",
+     "summary": "Where no claude ancestor stands above a make run, the outermost ancestor whose stdout is a harness task output (<session>/tasks/<id>.output) stands for the held shell, its output asked of starter as before.",
+     "class": "within",
+     "why": "The GM asked why the Stop block keeps appearing over the stand-in dispatcher's make builder-brief and for a structural change so it stops; the measured cause is that the dispatcher's background shell is reparented to init, so the claude-ancestor test misses it. Recognizing that shell is the structural fix for exactly the case pasted."
+    },
+    {
+     "id": "T64-2 own task Tracked, another session's Session, stopped builder's to the waiter test",
+     "summary": "The recognized task output is classified through the existing starter lookup, so the existing three outcomes apply unchanged.",
+     "class": "within",
+     "why": "Reuses the guard's existing classification for the newly recognized holder; changes no outcome for any case the GM did not raise."
+    },
+    {
+     "id": "T64-3 a chain with no task output still refused",
+     "summary": "A truly detached make with no harness task output anywhere above it is still refused (unwatched_refused kept).",
+     "class": "within",
+     "why": "The GM asked for the block to stop firing over runs his session will be woken for, not for the guard against abandoned runs to go; keeping the refusal for a genuinely unwatched run is the rule's existing scope, not a carve-out from the request."
+    },
+    {
+     "id": "T64-4 why.md tracked_passes text extended and a history entry added",
+     "summary": "The process record of LIVE_RUN_NOT_ABANDONED.tracked_passes is updated to say a detached harness task shell counts as held.",
+     "class": "within",
+     "why": "Records the changed rule where the rule lives; serves the requested fix."
+    },
+    {
+     "id": "T64-5 pinned by tests/detached.rs, done measured by builder-checks",
+     "summary": "Tests: the dispatcher's shape tracked, another session's left to it, a plain detached chain refused; done = make builder-checks CRATE=rust/guard/run_state green with the named test.",
+     "class": "within",
+     "why": "Enforcement of the requested behavior (GM 2026-09-20): each test fails only if the fix is absent or the existing refusal is lost."
+    }
    ]
   }
  ],

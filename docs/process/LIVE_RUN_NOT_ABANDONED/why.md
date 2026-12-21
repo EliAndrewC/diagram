@@ -28,7 +28,8 @@ put at the one moment it can still be answered, the end of the turn: is a run go
   `tracked-run`, `builder-running`, `another-session` or `waiter-armed`, so what the guard let through can be counted.
 - **`tracked_passes`: the harness tells the session when its own call ends.** The run has the `claude` process among its
   ancestors; a detached one has been handed to init. The harness is known by its process name or by the first word of its command
-  line. The session's own foreground call cannot be going when its turn ends, so a run the harness holds is a background one, or
+  line. A background call's shell the harness's daemon starts stands under init itself, and is known by its output, a harness
+  task's `<session>/tasks/<id>.output`, its runs asked of their starter as a held shell's are. The session's own foreground call cannot be going when its turn ends, so a run the harness holds is a background one, or
   an agent's.
 - **`starter_waits`: a run is its starter's to wait on.** The run wakes the agent that started it, and that agent's own notice
   wakes the session. The starter is read, not guessed: the run's output names its background task, and the event log's line for

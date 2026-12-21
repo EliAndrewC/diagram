@@ -347,9 +347,14 @@ impl Procs {
         starter: &dyn Fn(&str) -> Starter,
     ) -> Status {
         let harness = anc.iter().copied().find(|a| self.harness(*a));
-        if let Some(tracked) = harness {
-            let shell = anc.iter().copied().find(|a| self.ppid(*a) == tracked);
-            let out = shell.map_or_else(|| "the harness".to_owned(), |s| self.stdout_of(s));
+        let held = harness.map_or_else(
+            || self.task_shell(anc),
+            |tracked| {
+                let shell = anc.iter().copied().find(|a| self.ppid(*a) == tracked);
+                Some(shell.map_or_else(|| "the harness".to_owned(), |s| self.stdout_of(s)))
+            },
+        );
+        if let Some(out) = held {
             match starter(&out) {
                 Starter::Harness => return Status::Tracked(out),
                 Starter::Builder(agent) => return Status::Builder(agent, out),
@@ -374,6 +379,21 @@ impl Procs {
         } else {
             log
         })
+    }
+
+    // A BACKGROUND TASK'S SHELL HANDED TO INIT IS STILL THE HARNESS'S (499 T64): the output of the outermost ancestor in `anc` whose
+    // standard output is a harness task's (`<session>/tasks/<id>.output`), or None. The harness daemon's background shell is its own
+    // session leader with init for its parent (measured 2026-12-20 on the coordinator's stand-in dispatcher: `bash -c` pid 1284277,
+    // ppid 1, fd 1 `.../dee7e504-.../tasks/bbpb61m07.output`, running `key-dispatch.sh`), so no `claude` stood above the `make
+    // builder-brief` it ran every 120 s, and each read as an unwatched run: 17 run-still-going refusals of `make builder-brief` from
+    // 22:14Z that day to 00:54Z the next (the guard log). Its end still wakes the session, so its runs are asked of their starter as a
+    // held shell's are.
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`
+    fn task_shell(&self, anc: &[u32]) -> Option<String> {
+        anc.iter()
+            .rev()
+            .map(|a| self.stdout_of(*a))
+            .find(|out| super::task_id(out).is_some())
     }
 
     // WHO RUNS A QUIET FILE (feature 451 T61): the first live process outside this one's own ancestry that WRITES `file` - a

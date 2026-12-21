@@ -35,6 +35,7 @@
     {"tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/idle.rs", "why": "the set-down idle check's own rulings and silences; it cites the card for its wait, and no rule of the card is what these assert"},
     {"tests": "rust/guard/shared/base/src/wait/tests.rs", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
     {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs", "why": "the finished-run guard's reading of a run (its paths, its target, its chain); FINISHED_RUN_REPORTED's, no rule of this card"},
+    {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests/detached.rs", "why": "the finished-run guard's reading of a background call's shell under init (499 T64); no rule of this card"},
     {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs", "why": "the finished-run guard's own refusals and notices, FINISHED_RUN_REPORTED's; no rule of this card"},
     {"tests": "rust/guard/run_state/src/guards/no_poll_hooks/tests.rs", "why": "NO_POLLING's refusals and rewrites, cited there"},
     {"tests": "tests/hooks/test-no-poll-hooks.sh::the real one: pgrep-self-match poll loop", "why": "NO_POLLING's sections of the shared suite, cited there"},

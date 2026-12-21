@@ -86,34 +86,7 @@
 3. **What it must run before.** 489 T92: 5 of 40 tasks, 8 of 112 parts (2026-12-18)
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
-### T64 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T64 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
+<!-- plan-archive: T64 to T64 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->
 ### T55 (499 T50 had to estimate what each builder-tree l7r-gate build recompiled and how many compiler tokens it had)
 
 - **Approach**: the l7r-gate launcher (`scripts/gates/l7r-gate.sh`'s `build()`) asks cargo for `--message-format=json-render-diagnostics`, its JSON lines appended to a scratch file (the diagnostics still rendered to stderr, so the stale-unit and does-not-compile readings of `$err` are unchanged) and named to the Phase writer by `BUILD_SLOT_CARGO_JSON`; the shell's jobserver broker (`scripts/hooks/lib/build-slot.sh`'s `_build_slot_broker`, started by `_build_slot_join`) writes its highest count of tokens held at once to `<fifo>.lent`, which `build_slot_drop` reads into `BUILD_SLOT_LENT` once the broker has ended and removes; `build_slot_phase` passes both (`--cargo-json`, `--tokens-lent`) and, refused by a gate binary built before them, asks again with `--wide` alone, then with neither. The writer (`measure_session`'s `event_log/phase.rs`) puts `rebuilt` (each `compiler-artifact` line with `"fresh": false`, once each, in order, a build script as `<package dir>/build`; `[]` where nothing compiled, no key where the file cannot be read) and `tokens_lent` on the call's last line, the build's own (`slot-wait` comes first). Figures: 499 T50 counted 208 builds and 44,208 s, measured 2026-12-20 (499 T50, `docs/records/measurements/2026-12-20/499-t50-gate-build-seconds/results.md`).

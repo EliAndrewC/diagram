@@ -69,3 +69,11 @@ are done; nothing is moved.
 > make it so that kind of formatting can be tweaked by config without any rust changes needed, i.e. the data is interpolated into a formatting string with some checks for length for the conditional stuff
 
 (the GM, 2026-12-20, as 499 T44's task line quotes them)
+
+## 2026-12-20: the finished-run Stop block over the stand-in dispatcher's builder-briefs (499 T64)
+
+> Why do I keep seeing
+
+> Is there some kind of structural change that we should make? So that this stops happening?
+
+(the GM, 2026-12-21T00:56Z by the session's transcript, the first line above his paste of the Stop's `A MAKE RUN THIS SESSION STARTED IS STILL RUNNING` block over `make builder-brief` pid 2479074, the second below it)

@@ -150,3 +150,13 @@
 - **Taken**: the text stands and the code is to follow, filed as 495 T48, 495 T49.
 - **Rejected**: the text brought to the code: it would accept what the faults do: if that root's waiter ends while it still runs, the turn is refused a second time over it; make guard-log undercounts what the guard let through; a turn whose run is watched by such a loop is refused once as unwatched.
 - **Reopens**: a fault of 495 T48, 495 T49 that cannot be mended without refusing correct work.
+
+## A background call's shell under init (2026-12-20, 499 T64)
+
+- **Weighed**: a make with no harness above it as detached, against reading the harness's background task by its shell's output
+  (`<session>/tasks/<id>.output`) when the daemon has started that shell under init.
+- **Rejected**: detached: the stand-in dispatcher's `make builder-brief`, run every 120 s under the session's own background call,
+  refused the coordinator's Stop 17 times from 22:14Z to 00:54Z (the guard log), though the call's end wakes the session.
+- **Taken**: the outermost ancestor writing a harness task's output stands for the harness's shell, in `tracked_passes`, its run
+  asked of its starter (`starter_waits`).
+- **Reopens**: a task shell under init whose end the session is not told of.
