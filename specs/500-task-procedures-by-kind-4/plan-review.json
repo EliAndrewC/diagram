@@ -90,6 +90,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "bfaccb094a828514201b145a61d3dbf021e57232ee923e26d4cab149bc0ef81b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T11 (the GM 2026-12-21 ~05:30Z: split every non-exempt file within a kilobyte of the md-size bar before the conversion rollout)": {
+   "sha256": "7b917a59e0ab8ba5c9606ab57439956aac7f783d42074ed67e8d402f3a435acf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -319,6 +331,134 @@
      "why": "The task line's own bound and its frozen-records clause; the baselined file is changed only by a followed pointer and stays inside its existing allowance."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T11 (the GM 2026-12-21 ~05:30Z: split every non-exempt file within a kilobyte of the md-size bar before the conversion rollout)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T11-files",
+     "summary": "Split exactly the seven files T11's line names (build-slot parts 1-3, builder-count-auto.md, three process history.md files); the closing line notes these are 7 of 19 non-frozen files within 1,000 bytes of the bar.",
+     "class": "within",
+     "why": "T11's line names these seven files as its scope ('each file named ... Files: ...'); the plan adds none and drops none. Whether the other twelve are exempt or carried by sibling tasks is set by the task set, not decided by this block. The block would read better saying where they go, but it does not narrow T11."
+    },
+    {
+     "id": "T11-history-roll",
+     "summary": "Each process history rolls its oldest entries into the next history/<nn>.md (01, 02, 03) by the rule process_idents/history.rs reads (477 T695); parts-then-history joined equal the old history.",
+     "class": "within",
+     "why": "The line asks each file be split 'by its own index or series rule'; this is that rule, and the join check only shows nothing was lost."
+    },
+    {
+     "id": "T11-build-slot-six",
+     "summary": "build-slot's three parts reflow into six by their own headings, build-slot.md's parts list rewritten (484 T05's rule); part-3, now 18,617 bytes, split with its series.",
+     "class": "within",
+     "why": "Series rule as the line asks; part-3 is named in the line's file list (its 19,550 an older reading), so splitting it is the named scope, not an addition."
+    },
+    {
+     "id": "T11-builder-count-auto",
+     "summary": "builder-count-auto.md keeps its front matter and opening paragraph and lists two parts under builder-count-auto/, cut at paragraph bold leads.",
+     "class": "within",
+     "why": "The file has no headings; cutting at its paragraphs' leads into an index plus parts is its nearest series form, as the line asks."
+    },
+    {
+     "id": "T11-pointers",
+     "summary": "Every pointer to a moved section followed (in-series above/below, cross-file pointers, why.md, rustc slot comments) and the six idents' refs.json regenerated.",
+     "class": "within",
+     "why": "The line: 'every link and pointer to a moved section followed'."
+    },
+    {
+     "id": "T11-frozen",
+     "summary": "Frozen records (docs/records/, spec archives, task lines) left unedited.",
+     "class": "within",
+     "why": "The line: 'frozen records ... left as they are'."
+    },
+    {
+     "id": "T11-exits",
+     "summary": "Green: every piece at most about 15,000 bytes, md-size check and builder-checks clean (done at largest piece 11,431); red recorded and set down, an impossibility claim to the arbiter.",
+     "class": "within",
+     "why": "The line's own size target and checks; nothing loosened."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T11 (the GM 2026-12-21 ~05:30Z: split every non-exempt file within a kilobyte of the md-size bar before the conversion rollout)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T11-a",
+     "summary": "every piece at most 11,431 bytes (measured 2026-12-21, wc -c), the seven files cut whole section by whole section",
+     "class": "within",
+     "why": "the line asks for pieces at most about 15,000 bytes so citations have room; a tighter bound than asked serves the same purpose and stays under the bar"
+    },
+    {
+     "id": "T11-b",
+     "summary": "the three process histories roll their oldest entries into the next history/<nn>.md by the rule process_idents/history.rs reads (11, 11, 15 entries)",
+     "class": "within",
+     "why": "the line asks each file split by its own series rule; this is that rule"
+    },
+    {
+     "id": "T11-c",
+     "summary": "audits/build-slot rolls its three parts into six by its own headings, build-slot.md's parts list rewritten from them",
+     "class": "within",
+     "why": "its own index/series rule, as the line asks for a part file rolling to its next part"
+    },
+    {
+     "id": "T11-d",
+     "summary": "audits/builder-count-auto.md keeps front matter and opening paragraph and lists two parts under builder-count-auto/, cut at paragraphs' bold leads",
+     "class": "within",
+     "why": "a file with no headings split by the index pattern its sibling uses; inside 'by its own index or series rule'"
+    },
+    {
+     "id": "T11-e",
+     "summary": "every pointer to a moved section followed (build-slot's cross-part above/below, the builder-count-auto pointers, why.md's two history.md pointers, the comments of rustc/slot.rs and rustc/slot/room.rs), the six idents' refs.json regenerated by make process-refs",
+     "class": "within",
+     "why": "the line asks every link and pointer to a moved section followed; regenerating refs keeps them true"
+    },
+    {
+     "id": "T11-f",
+     "summary": "frozen records (docs/records/, specs' archives, task lines) left as they are",
+     "class": "within",
+     "why": "the line names frozen records left as they are"
+    },
+    {
+     "id": "T11-g",
+     "summary": "the histories' parts joined back are checked equal to the old history by md5",
+     "class": "within",
+     "why": "an integrity check that a move lost nothing, not an exactness standard on a changed output"
+    },
+    {
+     "id": "T11-h",
+     "summary": "the block plans nothing for the line's second named fix: 'the fix the GM named (2026-12-21 ~05:30Z): a light tree starts with develop's built binaries - the guard and l7r-gate of develop's tip - though it never runs the compiler, so its checks run as a builder tree's do'; the block is silent on it, giving no reason and naming no other task that carries it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "T11's line (kind docs/tooling) carries this fix under the same 05:30Z GM attribution as the split, and the block drops it without a word; nothing makes it impossible, and no text in the bundle says it is carried elsewhere. If it belongs to another task or has landed, the block must say so and name where; otherwise it must plan it"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T11 (the GM 2026-12-21 ~05:30Z: split every non-exempt file within a kilobyte of the md-size bar before the conversion rollout)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:500-task-procedures-by-kind-4#T11@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T11's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T11"
+   ]
   }
  ],
  "tasks": {
@@ -369,6 +509,19 @@
      "summary": "Green: every piece at most about 15,000 bytes (wc -c) and make builder-checks clean; red recorded and set down, a cannot-be-done claim through make arbiter-ask; frozen records left as they stand; escalation-check.md held within its 21,192 baseline row",
      "class": "within",
      "why": "The task line's own bound and its frozen-records clause; the baselined file is changed only by a followed pointer and stays inside its existing allowance."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T11": {
+   "section_sha256": "f99f60a986246af2647fcd4633518ed9e0c8bb3891c25131d9c981509d84dc26",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:500-task-procedures-by-kind-4#T11@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T11's section as it stands"
     }
    ],
    "verdict": "CLEAR"

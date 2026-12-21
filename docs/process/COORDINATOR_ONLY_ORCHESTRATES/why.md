@@ -34,7 +34,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   where that is its only change; one holding any other change is left, named. A staged path not the tick's refuses the
   filing whole, naming it. The rule holds any filing made in the coordinator's tree, whoever
   runs it (the session, or a headless `tier-cycle` filing its commits by `COMMITTED=1`): the gate cannot tell sessions apart,
-  only a hook's payload can (history.md, `carries`' entry), so it judges by tree. A builder's tree is refused and sent to
+  only a hook's payload can (history/01.md, `carries`' entry), so it judges by tree. A builder's tree is refused and sent to
   `make builder-done`, its hand-in.
 - **`git_discards`: a discard brings no text the session wrote.** A git discard puts the committed text back and writes
   nothing new: `checkout [HEAD] -- <paths>`, a sole `checkout <path>`, or `restore` from no source or `HEAD`. A conflict's
@@ -47,7 +47,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   that pass end or finish a carry already begun. A carry is a builder's hand-in (`make builder-done`) or the landing lane's; a
   sync with main is `scripts/sync-with-main.sh sync-in`. `CARRY_HERE_OK` is for a carry neither can make. The line is drawn
   at those two because they were the carries the hook was found missing: 37 merges in one night wrote 431 held paths with no
-  escape (the 2026-11-29 run, history.md). A `git pull` is no carry and `git_writes` does not read it: none of the 4 pulls
+  escape (the 2026-11-29 run, history/01.md). A `git pull` is no carry and `git_writes` does not read it: none of the 4 pulls
   counted on 2026-11-30 wrote a held file. A `git am` is no carry and is not read either; no source gives why. A `rebase` or
   `pull --rebase` is refused to every session as a history rewrite (`HISTORY_NEVER_REWRITTEN`), so it needs no rule here.
 - **`git_writes`: a git write of a held file is that file written.** It is judged as an Edit of the paths it names, and goes the

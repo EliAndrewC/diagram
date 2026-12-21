@@ -287,7 +287,7 @@
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
-    "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/history/02.md",
     "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
     "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",
     "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
@@ -974,11 +974,11 @@
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
     },
     {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/02.md",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
     },
     {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/02.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
