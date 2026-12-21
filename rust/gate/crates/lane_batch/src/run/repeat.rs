@@ -15,8 +15,8 @@
 //   (`lane_tier`'s) are not counted: `make arbiter-ask` asked once with those attempts' files, the runner stopped with the batch
 //   open, its stop's `owed` line holding the ask ([`BAR`]). Counted from the batch's `batch` line, and again from the first `eject`
 //   after a bar's stop (`make lane-eject`, the round arbiter's ruling acted on, so the ruling runs afresh); `make lane-end` ends the
-//   batch. A runner the supervisor restarts meanwhile stops again at once, no gate run, until its restart cap
-//   (`lane_runner/src/runner/supervise.rs`; T47).
+//   batch. Its supervisor restarts no runner so stopped: the batch's last line the guard's stop, its repeat's marked
+//   [`REPEAT`], [`stopped_before`] reads it as no work (`lane_runner/src/runner/supervise.rs`'s `lane_work`, T47).
 //
 // WHY: lane-628 (2026-12-20) ran 15 attempts over two hours: each restart of its runner ran the full set red (attempts 3, 5, 7, 9,
 // 10, 12, 14) and its same first half refused (attempts 4, 6, 8, 11, 13, 15), the candidate unchanged between them.
@@ -42,6 +42,8 @@ pub(super) const REFUSED: &str = "refused";
 pub(super) const ANSWER: &str = "answer";
 // A stop's `owed` line's field: the bar it stopped at - runs, minutes, attempts and the arbiter's ask.
 pub(super) const BAR: &str = "bar";
+// A repeat's stop's `owed` line's field: the red attempt it would repeat, which the supervisor reads (T47, [`stopped_before`]).
+pub(super) const REPEAT: &str = "repeat";
 // A red `run` line's field: its candidate's content.
 pub(super) const CONTENT: &str = "content";
 
@@ -196,6 +198,20 @@ pub(super) fn before(lines: &[Value], id: &str, set: &[String], content: &str, n
     }
 }
 
+// Why batch `id` stands stopped (T47): its last line in the lane's `lines` is [`guard`]'s stop - a bar's, or a repeat's whose
+// refusal no hand start has answered since - so a runner its supervisor restarts would stop again at once, no gate run; none where
+// anything of the batch came after (an `eject`, a run) or a hand start answers its refusal.
+#[must_use]
+pub fn stopped_before(lines: &[Value], id: &str) -> Option<&'static str> {
+    let own = window(lines, id);
+    let (_, last) = own.last()?;
+    if barred(last) {
+        return Some("past its bar");
+    }
+    let repeat = last["event"] == "owed" && last[REPEAT].is_u64();
+    (repeat && standing(lines, &own).is_some()).then_some("a repeat of a refused set")
+}
+
 // The round arbiter's ask of a batch past its bar: its subject, why and files, to what its `make` answered.
 pub(super) type Asker<'a> = dyn Fn(&str, &str, &str) -> String + 'a;
 
@@ -214,7 +230,7 @@ pub(super) fn guard(
 ) -> Result<(), String> {
     let lines = crate::log::read(l.common);
     let set: Vec<String> = shas.iter().map(|s| short(s)).collect();
-    let (line, bar) = match before(&lines, id, &set, content, (l.now)()) {
+    let (line, bar, repeat) = match before(&lines, id, &set, content, (l.now)()) {
         Before::Run => return Ok(()),
         Before::Repeat {
             red,
@@ -231,7 +247,7 @@ pub(super) fn guard(
                 set.len(),
                 short(content)
             );
-            (line, None)
+            (line, None, Some(red))
         }
         Before::Bar {
             runs,
@@ -250,7 +266,7 @@ pub(super) fn guard(
             );
             let bar =
                 json!({"runs": runs, "minutes": minutes, "attempts": attempts, "asked": asked});
-            (line, Some(bar))
+            (line, Some(bar), None)
         }
     };
     let line = super::said(l, line);
@@ -263,6 +279,8 @@ pub(super) fn guard(
     let mut owed = json!({"batch": id, crate::lines::STOPPED: true, "line": line});
     if let Some(bar) = bar {
         owed[BAR] = bar;
+    } else if let Some(red) = repeat {
+        owed[REPEAT] = json!(red);
     }
     l.append("owed", &owed)?;
     Err(line)

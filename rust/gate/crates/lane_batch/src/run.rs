@@ -424,6 +424,8 @@ mod orphan;
 pub mod park;
 mod red;
 mod repeat;
+// whether a batch stands stopped at its repeat or its bar, read by the lane runner's supervisor (499 T47)
+pub use repeat::stopped_before;
 mod seam;
 mod sets;
 pub(crate) mod snapshot;

@@ -231,7 +231,15 @@ fn a_repeat_stops_the_runner_saying_so_once() {
     assert!(err.contains(red), "{err}");
     assert!(err.contains("make lane-eject BATCH=lane-1"), "{err}");
     let owed = b.lines().len();
-    assert_eq!(b.lines().pop().unwrap()[crate::lines::STOPPED], true);
+    let stop = b.lines().pop().unwrap();
+    assert_eq!(
+        (&stop[crate::lines::STOPPED], &stop[REPEAT]),
+        (&json!(true), &json!(2))
+    );
+    assert_eq!(
+        stopped_before(&b.lines(), "lane-1"),
+        Some("a repeat of a refused set")
+    );
     // a restart meets the same: stopped again, no second line
     let again = guard(&b.lane(), "lane-1", 3, (&[&one], "t2"), &never).unwrap_err();
     assert_eq!((again, b.lines().len()), (err, owed));
@@ -323,4 +331,45 @@ fn a_start_after_another_supervisor_s_restart_is_by_hand_and_a_batch_line_betwee
     let lane = json!({"event": "restart", "supervisor": "lane", "n": 1});
     let batch = json!({"event": "batch", "batch": "lane-9"});
     assert!(!answered(&[at, lane, batch, start], 0));
+}
+
+// 499 T47: a batch whose last line is the guard's stop - its bar's, or a repeat's no hand start has answered - stands stopped, so the
+// lane runner's supervisor reads it as no work; a line of the batch after it, or a refusal answered by hand, is work again.
+#[test]
+fn a_batch_stopped_at_its_repeat_or_its_bar_stands_until_a_line_of_it_or_a_hand_start() {
+    let mut lines = lane_628();
+    // a refusal alone: its restart's attempt may meet moved content, so it is not yet stopped
+    assert_eq!(stopped_before(&lines, "lane-1"), None);
+    let repeat =
+        json!({"event": "owed", "batch": "lane-1", "stopped": true, "line": "x", REPEAT: 1});
+    lines.push(repeat.clone());
+    // the runner's own lines and another batch's leave it standing
+    lines.push(json!({"event": "stop", "pid": 1, "why": "error: x"}));
+    lines.push(json!({"event": "run", "batch": "lane-2", "n": 1}));
+    assert_eq!(
+        stopped_before(&lines, "lane-1"),
+        Some("a repeat of a refused set")
+    );
+    assert_eq!(stopped_before(&lines, "lane-2"), None);
+    // a run of the batch since, or no such batch, is no stop
+    let mut ran = lines.clone();
+    ran.push(run(3, &FULL, Some("t3"), AT));
+    assert_eq!(stopped_before(&ran, "lane-1"), None);
+    assert_eq!(stopped_before(&[], "lane-1"), None);
+    // a repeat of a refusal the session answers, once a runner is started by hand, is work again
+    let mut hand = lane_628();
+    hand[3][ANSWER] = json!("make lane-start");
+    hand.push(repeat);
+    assert_eq!(
+        stopped_before(&hand, "lane-1"),
+        Some("a repeat of a refused set")
+    );
+    hand.push(json!({"event": "start", "pid": 2}));
+    assert_eq!(stopped_before(&hand, "lane-1"), None);
+    // a bar's stop stands until its ejection
+    let mut bar = lane_628();
+    bar.push(json!({"event": "owed", "batch": "lane-1", BAR: {"asked": "m"}}));
+    assert_eq!(stopped_before(&bar, "lane-1"), Some("past its bar"));
+    bar.push(json!({"event": "eject", "batch": "lane-1", "change": "a"}));
+    assert_eq!(stopped_before(&bar, "lane-1"), None);
 }

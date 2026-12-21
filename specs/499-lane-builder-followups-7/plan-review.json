@@ -510,6 +510,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T47 (499 T36's repeat and bar stop the runner with its batch open, and the supervisor reads an open batch as work, so it restarts a runner that stops again at once, no gate run, till its gave-up line)": {
+   "sha256": "77586dde7611b63bd0e3c2a3418e34259bed25246bef6d73b834ec5466e9fbc1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Approach (checklist part A)": {
+   "sha256": "469ececc70937678373751c41934f5575447389a4ecc69f62776836b415f99c0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3728,6 +3740,73 @@
      "summary": "Done means land_base's tests pass, including the stand-in child reporting the main tree as its pwd when started from a linked tree, and in the world no 'Unable to read current working directory' line appears in the lane log after landing.",
      "class": "within",
      "why": "These checks only fail if the requested mend is missing, so they enforce the request rather than add scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T47 (499 T36's repeat and bar stop the runner with its batch open, and the supervisor reads an open batch as work, so it restarts a runner that stops again at once, no gate run, till its gave-up line)",
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T47-D1",
+     "summary": "A first-pass refusal alone (owed line's refused, before any repeat) stays work: one restart runs to the repeat's stop, which then ends the supervisor; the task line's 'refused-and-unchanged' is read as that repeat stop.",
+     "class": "within",
+     "why": "The task line scopes T47 to a runner stopped by 499 T36's repeat or bar; a first-pass refusal is not that stop, and T36's own design has the restart retry against possibly moved content. Reading 'refused-and-unchanged' as the repeat stop is the task line's own case, not a carve-out from it."
+    },
+    {
+     "id": "T47-D2",
+     "summary": "The batch's LAST line (in its window) decides whether it stands stopped, not its last owed line; an eject or run of the batch after the stop makes it work again, and the runner's own stop lines (naming no batch) do not hide it.",
+     "class": "within",
+     "why": "It still reads a batch whose stop is the guard's repeat or bar as no work, which is the whole of the task; looking at the last line rather than the last owed line only keeps an answered stop (eject, later run, hand start) from being read as still stopped, a wrong outcome the literal 'last owed line' would give. It narrows nothing the task asked for."
+    },
+    {
+     "id": "T47-D3",
+     "summary": "lane_work returns no work outright for a guard-stopped open batch, reading no hand-ins or develop-ahead past it.",
+     "class": "within",
+     "why": "The task asks that the supervisor end instead of restarting; a restarted runner resumes the open batch first and would stop on it again, so other waiting work could not be reached by a restart anyway. Ending the supervisor is exactly the requested outcome, and the batch waits for the session as the goal states."
+    },
+    {
+     "id": "T47-D4",
+     "summary": "The repeat stop's owed line gains a 'repeat' field naming the red attempt it repeats; stopped_before(lines, id) added in repeat.rs as the reader the supervisor calls.",
+     "class": "within",
+     "why": "Implementation mechanism for reading a repeat stop as no work; adds no behavior beyond the task line."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T47-D1",
+     "summary": "A first-pass refusal alone (owed line's refused, before any repeat) is still work: one restart runs to the repeat's stop, which then ends the supervisor; the task line's 'refused-and-unchanged' read as that repeat stop",
+     "class": "within",
+     "why": "The task line's no-work case is a refusal that is refused AND unchanged, which is 499 T36's repeat stop. A single first-pass refusal is not yet unchanged, because the restart may meet moved content. The supervisor still ends without churning to gave-up, which is the task line's aim, and no GM words in request.md set a different line."
+    },
+    {
+     "id": "T47-D2",
+     "summary": "The batch's LAST line decides, not its last owed line: an eject or run of the batch after the stop is work again; the runner's own stop lines name no batch and do not hide it",
+     "class": "within",
+     "why": "This carries the task line's purpose (a stopped batch waits for the session's eject, end or hand start with no runner churning) and T36's bar rule (counted again from the first eject after its stop). Reading an ejected or re-run batch as still stopped would leave work unrun, so the change keeps the requested behavior intact rather than narrowing it."
+    },
+    {
+     "id": "T47-D3",
+     "summary": "lane_work returns no work outright for a stopped open batch (no hand-ins or develop ahead read past it), since a restarted runner resumes the open batch first and would stop on it again",
+     "class": "within",
+     "why": "This is the task line's own instruction ('read ... as no work, so the supervisor ends'). Reading work past the batch would only bring back the at-once restarts the task removes."
+    },
+    {
+     "id": "T47-D4",
+     "summary": "A repeat's stop's owed line carries a new `repeat` field, written once, so the stop is told apart from a first-pass refusal (test a_repeat_stops_the_runner_saying_so_once)",
+     "class": "within",
+     "why": "This is the mechanism by which the log can tell 'refused-and-unchanged' apart from a first refusal. It adds no behavior beyond what the task line asks, and the stop's own owed line stays the one thing owed."
     }
    ]
   }

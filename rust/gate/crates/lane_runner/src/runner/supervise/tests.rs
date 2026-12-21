@@ -352,6 +352,13 @@ fn the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches() {
         &json!({"batch": "lane-1", "changes": ["abc"]}),
     );
     assert_eq!(lane_work(&common), Some("batch lane-1 open".to_owned()));
+    // stopped at its bar (499 T36), the open batch is the session's, no work a restart takes (499 T47)
+    put(
+        &common,
+        "owed",
+        &json!({"batch": "lane-1", "stopped": true, "bar": {"asked": "m"}}),
+    );
+    assert_eq!(lane_work(&common), None);
 }
 
 // A stand-in runner for the supervisor's real child: it takes the lane's lock, writes its pid and a `start` line, and - the

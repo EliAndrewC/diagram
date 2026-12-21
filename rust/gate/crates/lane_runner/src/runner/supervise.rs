@@ -20,6 +20,8 @@
 //   starts the runner again as its child - its Recovery resuming an open batch (US4's edge case 4) - with one `restart` line on
 //   the lane's log (when, which runner, the pid that died, why it was judged dead);
 // - a death with no work waiting ends it: the next hand-in starts both runners, as before.
+//   An open batch stopped at its repeat or its bar (499 T36, `lane_batch`'s `run::stopped_before`) is no work: a restart there stopped
+//   at once, no gate run, again and again till the cap's `gave-up` line (499 T47).
 //
 // PAST THE CAP: a runner restarted `restart-max` times within `restart-window-s` (GUESS knobs, `l7r_lane::tiers`; its
 // `restart` lines of the log counted, so a new supervisor counts the old one's too) is not restarted again - the supervisor
@@ -160,7 +162,10 @@ pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Valu
 pub fn lane_work(common: &Path) -> Option<String> {
     let lane = crate::tier::lane_only(&log::read(common));
     if let Some(b) = log::batches(&lane).pop().filter(log::Batch::open) {
-        return Some(format!("batch {} open", b.id));
+        // stopped at its repeat or its bar (499 T36), the batch is the session's: a restart would stop at once (499 T47)
+        return l7r_gate_lane_batch::run::stopped_before(&lane, &b.id)
+            .is_none()
+            .then(|| format!("batch {} open", b.id));
     }
     let waiting = crate::waiting::waiting_on(common);
     if !waiting.is_empty() {
