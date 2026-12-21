@@ -10,7 +10,7 @@
 use super::*;
 
 // THE RULE THE STOP GUARD ASKS, whole: in the pool of the clone at `clone` a tree stands free (and on disk), fewer than `builders`
-// trees are held, and a queue of the clone holds a next entry ([`next`]: READY, overlapping nothing in flight, `alone` kept). "No
+// trees are held (at the count, only work that passes it is asked: [`past_count`]), and a queue of the clone holds a next entry ([`next`]: READY, overlapping nothing in flight, `alone` kept). "No
 // handout followed the tree's release" is the state itself: a handout of that entry would make it `in flight`, and one of any
 // other raises the held count. A free tree belongs to no feature, so it is judged against every queue the clone holds, in
 // directory order. A clone with no pool has no free tree: quiet. A `queue.txt` that cannot be read hides no other: another
@@ -125,11 +125,9 @@ fn walk_as<R>(
     // GUARD_EDIT_OK: feature 477 T496 - the runner's walk asks the handout of each pick, never quiet at the count first: the handout
     // lets an owed repair past the count (`handout::own`), as `make builder-next`'s walk reads it, so a repair the session's offers
     // pass over as the runner's is the runner's to brief (lane-447's r500-r503, 2026-12-13, said the runner's, its walk quiet)
-    let rust = rust && (runner || held_at(read, &trees, builders).is_none());
-    let free = free.filter(|_| rust);
-    if !rust && light.is_none() {
-        return quiet();
-    }
+    // GUARD_EDIT_OK: feature 495 T15 - adding an operation: the session's walk at the count goes on for what passes it
+    // 495 T15: the session's walk at the count goes on for the work that passes it alone ([`past_count`])
+    let full = rust && !runner && held_at(read, &trees, builders).is_some();
     // GUARD_EDIT_OK: feature 451 T313 - a queue.txt that cannot be read (features 269 and 280 hold a page session's file of that
     // name) no longer hides a readable queue behind it: the first unread one is said only when no queue has an entry to hand out
     // and an open performance task's entry of any queue is named before another queue's first pick (FR-013, "in any active feature")
@@ -150,6 +148,11 @@ fn walk_as<R>(
     // 497 T07: only the work of a set with a place, so a full Rust set never holds a light task back, nor a full light set a Rust one; a
     // light task's repair is asked past the light count too, as a Rust one is past its own
     let lights = light::Lights::at(clone, &common, lights);
+    let work = if full {
+        past_count(work, &lights, &common)
+    } else {
+        work
+    };
     let work = placed(work, &lights, (rust, light.is_some()));
     // GUARD_EDIT_OK: feature 451 T481 - the entry's fix flag, as make queue and make builder-next say it, so the block never names a
     // command make builder-brief refuses without saying so
@@ -159,7 +162,7 @@ fn walk_as<R>(
     let Some(s) = served(&work, &mut refused) else {
         // GUARD_EDIT_OK: feature 497 T09 - with no Rust tree open and no light task to hand out, quiet as at the count before the light
         // set: an unreadable queue or a run list done is said where a Rust tree is free
-        if !rust {
+        if !rust || full {
             return quiet();
         }
         let verdict = r
@@ -200,6 +203,26 @@ fn quiet<R>() -> Walk<R> {
         refused: None,
         run_done: None,
     }
+}
+
+// GUARD_EDIT_OK: feature 495 T15 - adding an operation: at the builder count the session is named what its handout serves past it
+// The ranked `work` the session is named at a full builder count (495 T15): a Rust pick only where its handout passes the
+// count as `handout::passes` rules - an owed repair (each the ranking holds is one, never its task's ordinary entry), or the task
+// building its feature's open tooling fix - and each light one, whose count is its own. Filtered here, not left to the walk's question, so the next picks named after it
+// (`Idle::next`) hold none the handout refuses. WHY: the walk was quiet at the count, so while a tree stood free the watchdog woke
+// no session for a repair `make builder-next` named and `make builder-tree` served.
+// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`
+fn past_count<'a>(
+    mut work: Vec<&'a policy::Ranked>,
+    lights: &light::Lights,
+    common: &Path,
+) -> Vec<&'a policy::Ranked> {
+    let mut fixes = repairs::Aside::new(common);
+    work.retain(|w| {
+        let pick = as_pick(&w.work);
+        pick.repair || lights.pick(&pick) || fixes.builds_fix(&pick.key, &pick.tasks)
+    });
+    work
 }
 
 // GUARD_EDIT_OK: 494 fix-up r657 - the two sets' places out of the generic walk, whose closures the coverage run read as unreached

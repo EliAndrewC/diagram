@@ -452,6 +452,46 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
     drop(held);
 }
 
+// 495 T15, red first: at a full builder count, a tree free, the session's walk names the owed lane repair `make builder-tree` serves
+// past it - alone, no ordinary pick after it - and is quiet with that repair passed over. It went quiet at the count unasked,
+// so the watchdog woke no session for a repair `make builder-next` named.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
+#[test]
+fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
+    use crate::builder_queue::{idle_walk_in, Verdict};
+    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
+    let (_dir, clone) = world("run-session-count", "");
+    let common = clone.join(".git");
+    let at = |b: &str| {
+        let p = clone.join(".worktrees").join(b);
+        std::fs::create_dir_all(&p).unwrap();
+        p.to_string_lossy().into_owned()
+    };
+    let busy = tree(&at("b2"), "461", &["T81"]);
+    l7r_base::builder_pool::write(&common, &[busy, tree(&at("b1"), "", &[])]).unwrap();
+    let walk = |builders: usize| {
+        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        match idle_walk_in(&clone, builders, "", &read, |_| None::<String>).verdict {
+            Verdict::Idle(i) => (i.pick.repair, i.tasks, i.next),
+            _ => (false, String::new(), Vec::new()),
+        }
+    };
+    let (repair, tasks, next) = walk(1);
+    assert!(
+        repair && tasks.starts_with("462 T301 (repair r1)"),
+        "{tasks}"
+    );
+    assert_eq!(next, [""; 0]);
+    // under the count the ordinary picks follow it
+    let (repair, _, next) = walk(3);
+    assert!(repair && !next.is_empty(), "{next:?}");
+    // the repair passed over: nothing passes the count
+    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    let none = idle_walk_in(&clone, 1, "462 T301 (repair r1)", &read, |_| None::<String>);
+    assert_eq!(none.verdict, Verdict::Quiet);
+    l7r_base::env::unset("L7R_BUILDERS_LIGHT");
+}
+
 // 477 T594: a listed task built and ticked inside another task's hand-in (`make builder-done ALSO=`, 485 T94's c0d2e7a01d ticking
 // 485 T92) is never offered, whatever the tree's own tasks.md still says: at `hand-in-base` `staged` its box is read as `staging`
 // holds it - archived there - and its done ref passes it over while it stands and after the carry deletes it; a listed task

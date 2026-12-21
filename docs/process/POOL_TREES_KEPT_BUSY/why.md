@@ -49,12 +49,10 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   only silences a wake, so failing open costs one wake naming the pick.
 - **`no_handout_passes`: a wake over a pick no handout would serve forces a turn that decides nothing.** The walk asks each
   pick the one decision `make builder-tree` makes - the coordinator's own commits its hand-in's base lacks, then the builder
-  count - and offers none where every pick would be refused. At the builder count the session's walk names no pick
-  (`idle_pick`); yet `make builder-tree` lets an owed lane repair's own handout past the count, and the lane's runner's walk asks
-  it of each pick and takes that repair. So at the count the two disagree over an owed repair the session would brief: no wake
-  names it while its handout would be served. Why the session's walk does not ask there is unexplained; it is filed to be
-  weighed. The task that builds its feature's open round-arbiter tooling fix passes the count too, since the feature's other
-  hand-ins wait on it. No memory line bounds a handout: an instant reading says nothing of the next minutes' compiles, which
+  count - and offers none where every pick would be refused. Two picks pass the count: an owed lane repair, the critical path of
+  its batch, and the task that builds its feature's open round-arbiter tooling fix, since the feature's other hand-ins wait on
+  it. So at the count the session's walk names those two alone, as the lane's runner's walk does, and no ordinary pick beside
+  them: a wake naming one would be refused. No memory line bounds a handout: an instant reading says nothing of the next minutes' compiles, which
   wait on the build slots. A handout at `develop` asks nothing of main, so a main that merges onto neither `develop` nor
   `staging` refuses none: the correctness tier takes it and files its repair.
 - **`pause_silences`: a run the GM stopped has no free tree to fill.** Under `make pool-pause` no pick is offered, and each task filed meanwhile is held as it is filed, so `make pool-resume`, which ends it, brings back

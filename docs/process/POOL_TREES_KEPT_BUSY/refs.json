@@ -110,6 +110,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_pick`"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/idle.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/early.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
@@ -367,6 +371,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "494 T83"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "495 T15"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -1655,6 +1663,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.idle_pick"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/idle.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/early.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -1677,6 +1689,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
       "rule": "POOL_TREES_KEPT_BUSY.next_named"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",

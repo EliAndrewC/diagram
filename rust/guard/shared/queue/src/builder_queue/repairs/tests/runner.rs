@@ -332,9 +332,13 @@ fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
     assert!(matches!(idle(&clone, 1), Verdict::Idle(_)));
-    // the session's dispatch: the tree counts, the pool is at its count
+    // the session's dispatch: the tree counts, the pool is at its count - only the owed repairs r2 and r3 (T16) are named (495 T15)
     runner(&common, "session");
-    assert_eq!(idle(&clone, 1), Verdict::Quiet);
+    let Verdict::Idle(i) = idle(&clone, 1) else {
+        panic!("{:?}", idle(&clone, 1))
+    };
+    assert!(i.pick.repair, "{i:?}");
+    assert_eq!(i.next, ["461 T16"]);
 }
 
 // 499 T81 (2026-12-21 ~05:50Z: a correctness repair in b3 left 5 of 6 builders running, no pool tree free, the Stop quiet): the pool

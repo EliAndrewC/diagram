@@ -981,6 +981,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T15 (at the builder count the session's walk goes quiet over an owed repair the handout serves; found by 485 T65's process-drift CANNOT-TELL)": {
+   "sha256": "6f2a2c5281fc7585f79675fa41387b815a5101e8d656c8c5a82d00fff839ec70",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "48703445276586c17e1a15a3728e6def5e56bbff5fc50ca62e74173429405c8c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3686,6 +3698,52 @@
      "summary": "The T55 task section (three wording corrections, built as T30 and T33) is removed from plan.md.",
      "class": "within",
      "why": "Plan housekeeping of a section whose work is recorded built (T30, T33); its removal drops no requirement and narrows nothing the request or spec asks (FR-044: a removed section owes no review). The Approach block keeps the same three-text scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T15 (at the builder count the session's walk goes quiet over an owed repair the handout serves; found by 485 T65's process-drift CANNOT-TELL)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T15-1",
+     "summary": "No Stop is held over an owed repair at the count; the gap is closed in the watchdog's free-tree wake, which replaced the retired pool-idle Stop",
+     "class": "within",
+     "why": "T15's line asks to decide whether the Stop should hold, or record why not; the Stop it names was retired by 477 T633, and the plan records why not in idle_pick and no_handout_passes while still closing the gap the task reports"
+    },
+    {
+     "id": "T15-2",
+     "summary": "walk_as goes on at the count for the session, past_count keeping lane repairs, tasks building the feature's open round-arbiter tooling fix, and light tasks",
+     "class": "within",
+     "why": "The task's complaint is that the walk is quiet over work the handout serves; the three kinds are the ones the plan names as passing the count, so the two agree. Wider than the repair the task names, but the same rule and the same walk"
+    },
+    {
+     "id": "T15-3",
+     "summary": "Every other pick is dropped before the walk, so the wake names nothing the handout refuses",
+     "class": "within",
+     "why": "This is the no_handout_passes rule the task's line cites; the session loses nothing it could have been handed"
+    },
+    {
+     "id": "T15-4",
+     "summary": "A repair the lane's runner takes stays passed over; the runner's walk is unchanged",
+     "class": "within",
+     "why": "The task's line is about the repair the session briefs, and says the runner's walk already asks (477 T496)"
+    },
+    {
+     "id": "T15-5",
+     "summary": "Three tests: the owed repair named at a full count, the runner test now expecting the repairs alone, and the watchdog's own ask; the records and history entry updated",
+     "class": "within",
+     "why": "They enforce the behavior the task asks for and nothing else; the changed expectation follows from the behavior asked for"
+    },
+    {
+     "id": "T15-6",
+     "summary": "The gap is shown by the code read and a red test; no live wait was searched for in the logs",
+     "class": "within",
+     "why": "Stated openly; the task asks for a decision on a gap in the code, not for a measured count of waits"
     }
    ]
   }

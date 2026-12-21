@@ -223,6 +223,56 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     drop(held);
 }
 
+// 495 T15: at a full builder count the watchdog's free tree is offered what the handout serves past it - the task building its
+// feature's open round-arbiter tooling fix - and no ordinary pick beside it; with no fix open, nothing.
+#[test]
+fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    let t = TempDir::new("lane-wake-offer-count");
+    let repo = t.path().join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-q", "-b", "staging"]);
+    put(
+        &repo,
+        "specs/451-x/tasks.md",
+        "- [ ] T3 open\n- [ ] T4 the round arbiter's fix (ask:x-stuck)\n- [ ] T5 held\n",
+    );
+    put(
+        &repo,
+        "specs/451-x/queue.txt",
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/phases files=-\n",
+    );
+    let commit = |fix: &str| {
+        put(&repo, "specs/451-x/arbiter.jsonl", fix);
+        git(&repo, &["add", "-A"]);
+        let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        git(&repo, &[&id[..], &["commit", "-qm", "tasks"]].concat());
+        git(&repo, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    };
+    commit("");
+    let common = repo.join(".git");
+    std::fs::create_dir_all(t.path().join("repo-b1")).unwrap();
+    let tree = |name: &str, feature: &str, tasks: &[&str], since: &str| Tree {
+        tree: t.path().join(name),
+        feature: feature.to_owned(),
+        tasks: tasks.iter().map(|s| (*s).to_owned()).collect(),
+        since: since.to_owned(),
+    };
+    let by = l7r_lane::tiers::By {
+        why: "495 T15's test",
+        who: "test",
+        utc: "2026-12-21T12:00:00Z",
+    };
+    l7r_lane::tiers::set(&repo, "builders", "1", by).unwrap();
+    let held = tree("repo-b2", "451-x", &["T5"], "2026-12-21T12:00:00Z");
+    builder_pool::write(&common, &[tree("repo-b1", "", &[], ""), held]).unwrap();
+    assert!(free_pick(&common).is_empty());
+    commit(
+        "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n",
+    );
+    assert_eq!(free_pick(&common), ["451 T4"]);
+}
+
 // 477 T602: the watchdog's free tree is offered no pick `make builder-brief` refuses as built already (its line names a guard
 // message key the record holds PASS) - the next pick is named, as `make builder-next` names it.
 #[test]

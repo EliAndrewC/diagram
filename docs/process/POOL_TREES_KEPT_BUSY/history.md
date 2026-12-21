@@ -119,3 +119,14 @@
 - **Rejected**: no bound: a hung check would hold its tree for good.
 - **Taken**: finished as `why.md` says, and `CHECKING_S` 5,400 s, a GUESS.
 - **Reopens**: a builder ended with its report a draft and its check inside the bound, or a finished one left past the grace.
+
+## The session's walk at the builder count: quiet, or naming what passes it (2026-12-21, 495 T15)
+
+- **Weighed**: the session's walk quiet at the builder count, against naming the owed lane repair or open tooling fix's task
+  `make builder-tree` serves past it; a Stop held over that pick, against the watchdog's wake alone.
+- **Rejected**: quiet: `make builder-next` named the repair and the tree was served, while no wake reached an idle session (shown
+  by 495 T15's test on the old code; no such wait was looked for in the logs).
+- **Rejected**: a held Stop: 477 T633 retired it for every pick, and the watchdog's wake asks the same walk.
+- **Taken**: `no_handout_passes`, the walk's `past_count` in `builder_queue/idle.rs`.
+- **Reopens**: a watchdog wake at the count naming a pick `make builder-tree` then refuses, in the span of any of the last 50
+  landed tasks, a bound from above; the window a GUESS.

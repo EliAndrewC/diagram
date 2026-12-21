@@ -3,8 +3,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `queue_file`: the queue is `specs/<feature>/queue.txt`, an entry a line, its state computed.
 - `ready_entry`: an entry is READY where it waits on nothing and overlaps no task holding a tree.
 - `next_named`: `make builder-next` and `make builder-done` name the pick and its brief command.
-- `idle_pick`: a free tree's pick stands where a builder's tree is free, the count is unreached and a pick stands; no Stop is
-  held over it.
+- `idle_pick`: a free tree's pick stands where a builder's tree is free, the count is unreached (at it, only for a pick that
+  passes it) and a pick stands; no Stop is held over it.
 - `decision_clears`: a pick held by a recorded decision (`waits=`, `make pool-hold`, a kept `SCHED_OK` pass) is offered by
   no wake.
 - `no_handout_passes`: where `make builder-tree` would refuse every pick, no pick is offered.
