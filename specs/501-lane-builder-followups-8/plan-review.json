@@ -162,6 +162,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T17 (495 T43 ready for the GM two days with nobody telling him, the GM 2026-12-21)": {
+   "sha256": "ca44b633fd82480946d81fa0f1ed2164a57289d0b245f83cb6e9797bad2591cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "7b3cb0f4a2cf428593730ecf878b2851d6169806543f7c2d28a11617303a07f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1045,6 +1057,165 @@
      "why": "Checks that the pinned input actually removes the host dependence the task line names; enforcement of the ask, not added scope."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T17 (495 T43 ready for the GM two days with nobody telling him, the GM 2026-12-21)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-ready-reading",
+     "summary": "ready_for_gm in the queue crate's set-down hook: every open box of an open feature that an open GM question names (builder_queue::gm::open) and whose own (waits: ...) clause is met, through the set-down hook's one wait reading, its reason the constant GM_ANSWER",
+     "class": "within",
+     "why": "This is the task line's 'GM-held task whose waits hold', read through the existing hold reading (an open question naming the task) and the existing wait reading, so the two cannot drift. Leaving out a closed feature's box is not a narrowing, because a closed feature holds no work waiting on anyone."
+    },
+    {
+     "id": "T17-stop-not-status-line",
+     "summary": "The notice is a refusal by the coordinating session's escalation Stop, not the status line",
+     "class": "within",
+     "why": "The task line names 'the coordinating session's Stop (or the status line)' as alternatives, so choosing one is within it. The Stop is also the only one of the two that can say it 'once', as the line asks, and that the GM reads in the final message."
+    },
+    {
+     "id": "T17-told-once-and-afresh",
+     "summary": "Refused once for each ready task that has not been told before and is not named in the final message. The told set (gm_ready_told) is rewritten to the current ready list each Stop, so a task that leaves the list (make gm-reviewed, or the hold cleared) is dropped and is named again if it becomes ready again",
+     "class": "within",
+     "why": "This carries the line's 'once, until make gm-reviewed or its hold is cleared'. A task that becomes ready again after leaving the list is a new readiness, which the GM's words ('let me know when that is ready') cover. Treating a final message that names the task as telling him is the same 'once'."
+    },
+    {
+     "id": "T17-no-waits-clause-not-listed",
+     "summary": "A GM-held task with no (waits: ...) clause is not listed, because escalation-hooks' kept-question rule (feature 432) names its question the turn it is kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally, the line's 'each GM-held task whose waits hold' includes a task with no waits, since its waits hold at once. But the GM asked to be told 'when that is ready' (2026-12-19), and such a task is ready the moment its question is kept, which is the turn the existing kept-question rule tells him. Listing it as well would tell him a second time, against the line's own 'once'. So this exception follows from the request's purpose and its own words, not from convenience. It covers one class only, the task that is ready the moment it is kept. Every task with a waits clause, the case of 495 T43 that motivated the line, stays covered. Its premise (that the kept-question rule names it that turn) comes from feature 432 and is not measured in this bundle. If it is false, the narrowing loses its ground."
+    },
+    {
+     "id": "T17-module-home",
+     "summary": "The escalation Stop is the home, with its new part in its own module (escalation_hooks/gm_ready.rs) and skipped for a runner-started session as the other parts are",
+     "class": "within",
+     "why": "The line asks for the coordinating session's Stop, and a runner-started session is not the coordinating session. Which module holds the code is layout, not scope."
+    },
+    {
+     "id": "T17-read-error-silent",
+     "summary": "If the readings cannot be read, the Stop says nothing and never refuses on that error",
+     "class": "within",
+     "why": "When the record cannot be read, nobody can know which tasks' waits hold, so naming them is impossible. The line does not ask for read errors to be reported, and a notice that blocked every turn on a read error would be new behavior nobody asked for. This is how the reading fails, not a cut in what it covers."
+    },
+    {
+     "id": "T17-exits-done",
+     "summary": "Exits, the done tests (queue and session) and a budget of one landing",
+     "class": "within",
+     "why": "The tests pin the behavior the line asks for ('pin it with a test'). Their negative cases match the reading and the no-clause decision above."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T17 (495 T43 ready for the GM two days with nobody telling him, the GM 2026-12-21)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-ready-reading",
+     "summary": "A new queue reading ready_for_gm: every open box of an open feature that an open GM question names and whose own (waits: ...) clause is met; readings::waits gives the GM's answer as its only hold, through the shared constant GM_ANSWER",
+     "class": "within",
+     "why": "This is the detection the request needs: the GM's 'a task that waits on me ... let me know when that is ready' (2026-12-19) means a held task whose other waits have landed. The shared constant is an implementation choice that decides nothing the GM asked about."
+    },
+    {
+     "id": "T17-stop-not-status-line",
+     "summary": "The coordinating session's Stop names the task, not the status line",
+     "class": "within",
+     "why": "The task line offers either one ('Stop (or the status line)'). The request says the orchestrator lets the GM know, and a Stop refusal that makes the orchestrator's final message name the task is the orchestrator telling him once."
+    },
+    {
+     "id": "T17-no-waits-clause-not-listed",
+     "summary": "A GM-held task with no (waits: ...) clause is not listed, because escalation-hooks' kept-question rule (feature 432) names its question in the turn it is kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM is still told about such a task. It is his to act on from the moment its question is kept, and the existing kept-question rule tells him in that turn. Listing it here would tell him the same thing twice, which goes against the task line's 'once'. The purpose of the request (he hears when a task waiting on him is ready) is met for every case, so this matches round 1's ruling."
+    },
+    {
+     "id": "T17-escalation-stop-home-own-module",
+     "summary": "The check lives in the escalation Stop as a third part in its own module, gm_ready.rs, and is skipped for a runner-started session",
+     "class": "within",
+     "why": "Where the code sits is not a fidelity question. Skipping a runner-started session follows the request's own subject: the orchestrator tells the GM, and a builder does not."
+    },
+    {
+     "id": "T17-told-set-rewritten",
+     "summary": "The told set (gm_ready_told) is rewritten to the current ready list at each Stop. A task drops off it after make gm-reviewed or when its hold is cleared, and is named again if it becomes ready again",
+     "class": "within",
+     "why": "This carries out the task line's 'once, until make gm-reviewed or its hold is cleared'. Naming a task again when it becomes ready again is the same tell for a new event."
+    },
+    {
+     "id": "T17-named-in-final-message-counts",
+     "summary": "A final message that already names the ready task counts as telling the GM, so that Stop is not refused",
+     "class": "within",
+     "why": "The GM has been told in that message, so the request is met. A refusal here would only repeat it."
+    },
+    {
+     "id": "T17-read-error-silent",
+     "summary": "If the ready list cannot be read, the Stop does not refuse, because the reading is only a notice",
+     "class": "within",
+     "why": "The request asks only for a notice when a task is ready. Refusing turns because state could not be read would be blocking behavior that nobody asked for. In the normal case every ready task is still named."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T17": {
+   "section_sha256": "7f54292d8c47823a2de411c64b8fe83adffdab2143f1d0e889b6d1f58fc91c4c",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T17-ready-reading",
+     "summary": "A new queue reading ready_for_gm: every open box of an open feature that an open GM question names and whose own (waits: ...) clause is met; readings::waits gives the GM's answer as its only hold, through the shared constant GM_ANSWER",
+     "class": "within",
+     "why": "This is the detection the request needs: the GM's 'a task that waits on me ... let me know when that is ready' (2026-12-19) means a held task whose other waits have landed. The shared constant is an implementation choice that decides nothing the GM asked about."
+    },
+    {
+     "id": "T17-stop-not-status-line",
+     "summary": "The coordinating session's Stop names the task, not the status line",
+     "class": "within",
+     "why": "The task line offers either one ('Stop (or the status line)'). The request says the orchestrator lets the GM know, and a Stop refusal that makes the orchestrator's final message name the task is the orchestrator telling him once."
+    },
+    {
+     "id": "T17-no-waits-clause-not-listed",
+     "summary": "A GM-held task with no (waits: ...) clause is not listed, because escalation-hooks' kept-question rule (feature 432) names its question in the turn it is kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM is still told about such a task. It is his to act on from the moment its question is kept, and the existing kept-question rule tells him in that turn. Listing it here would tell him the same thing twice, which goes against the task line's 'once'. The purpose of the request (he hears when a task waiting on him is ready) is met for every case, so this matches round 1's ruling."
+    },
+    {
+     "id": "T17-escalation-stop-home-own-module",
+     "summary": "The check lives in the escalation Stop as a third part in its own module, gm_ready.rs, and is skipped for a runner-started session",
+     "class": "within",
+     "why": "Where the code sits is not a fidelity question. Skipping a runner-started session follows the request's own subject: the orchestrator tells the GM, and a builder does not."
+    },
+    {
+     "id": "T17-told-set-rewritten",
+     "summary": "The told set (gm_ready_told) is rewritten to the current ready list at each Stop. A task drops off it after make gm-reviewed or when its hold is cleared, and is named again if it becomes ready again",
+     "class": "within",
+     "why": "This carries out the task line's 'once, until make gm-reviewed or its hold is cleared'. Naming a task again when it becomes ready again is the same tell for a new event."
+    },
+    {
+     "id": "T17-named-in-final-message-counts",
+     "summary": "A final message that already names the ready task counts as telling the GM, so that Stop is not refused",
+     "class": "within",
+     "why": "The GM has been told in that message, so the request is met. A refusal here would only repeat it."
+    },
+    {
+     "id": "T17-read-error-silent",
+     "summary": "If the ready list cannot be read, the Stop does not refuse, because the reading is only a notice",
+     "class": "within",
+     "why": "The request asks only for a notice when a task is ready. Refusing turns because state could not be read would be blocking behavior that nobody asked for. In the normal case every ready task is still named."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

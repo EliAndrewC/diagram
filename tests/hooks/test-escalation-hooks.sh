@@ -444,6 +444,18 @@ rc=0; final_stop "I'm waiting on 490 T51.
 LANDING_OK: the runner goes on from it" || rc=$?
 [ "$rc" -eq 0 ] && grep -rlq "LANDING_OK" "$GUARD_LOG_ROOT" && ok "...and with one passes, recorded" || no "the landing escape" "(rc=$rc)"
 
+echo "18b. a task HELD FOR THE GM whose waits have landed is named to the session once (501 T17: 495 T43, two days untold)"
+# GUARD_EDIT_OK: feature 501 T17 - new cases for the ready-for-the-GM rule
+mkdir -p "$FIX/specs/495-x"
+printf -- '- [x] T42 the lists\n- [ ] T43 (waits: T42 lands) HELD FOR THE GM: his review of the lists\n' > "$FIX/specs/495-x/tasks.md"
+printf '%s\n' '{"kind": "question", "status": "kept", "question": "the question lists are ready for his review (495 T43)", "source": "x"}' > "$FIX/specs/495-x/gm-review.jsonl"
+: > "$TR"
+rc=0; final_stop "Landed 495 T42." || rc=$?
+first=$(cat "$HOOK_ERR")
+rc2=0; final_stop "Landed 495 T42." || rc2=$?
+[ "$rc" -eq 2 ] && seen first -q "READY FOR THE GM" && seen first -qF "495 T43 (495#0)" && seen first -qF "make gm-reviewed F=495 ROW=0" && ! grep -q "READY FOR THE GM" "$HOOK_ERR" && ok "a GM-held task whose wait landed is named once, its question and make gm-reviewed with it" || no "a ready GM-held task went untold or was told twice" "(rc=$rc rc2=$rc2) $first $(cat "$HOOK_ERR")"
+rm -rf "$FIX/specs/495-x" "$TR"
+
 echo "19. a FILING waits on nothing: make owe refuses one put off, and a Stop on unfiled filings is held (494 T51: 2026-12-19's fifteen minutes of held filings)"
 # GUARD_EDIT_OK: feature 494 T51 - new cases for the filing refusal and the unfiled Stop rule
 # Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.

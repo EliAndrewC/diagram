@@ -33,3 +33,9 @@ Load this file when: you need feature 501's request - the GM's words verbatim, t
 ## 2026-12-21: the watchdog missed a stuck lane (501 T34)
 
 "I thought that we had some kind of watchdog in place to see whether or not things were stuck. So why didn't that catch this?"
+
+## 2026-12-19: a task that waits on the GM, and the orchestrator lets him know when it is ready (501 T17)
+
+(the GM, 2026-12-19, at about 22:27 EST, as `specs/495-task-procedures-by-kind-3/request.md` quotes him; the part 501 T17 builds on)
+
+> ... So maybe it's like multiple tasks where one of the tasks is making the lists, and then there's a task that, like, waits on me where you as the orchestrator would let me know when that is ready, and then I can look and then tell you whether to proceed. ...

@@ -718,6 +718,8 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         // GUARD_EDIT_OK: 477 T648 - the Stop's two halves timed as parts (`timing::part`), no decision changed
         let mut answers = part("filter", || stop(event, session, &clone));
         answers.extend(part("promise", || promise::stop(event, session, &clone)));
+        // GUARD_EDIT_OK: feature 501 T17 - adding an operation: a GM-held task whose waits have landed named once
+        answers.extend(part("gm-ready", || gm_ready::stop(event, session, &clone)));
         answers
     } else if event.name == "SubagentStop" {
         // GUARD_EDIT_OK: feature 461 T143 - the filter's return ends the promise rule's wait
@@ -820,6 +822,8 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
     }
 }
 
+// GUARD_EDIT_OK: feature 501 T17 - the ready-for-the-GM Stop part, a module of this Stop hook
+mod gm_ready;
 // GUARD_EDIT_OK: feature 461 T143 - the promise check and the owed list, two modules of this Stop hook
 pub(crate) mod owed;
 pub(crate) mod promise;

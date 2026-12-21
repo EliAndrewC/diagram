@@ -636,3 +636,44 @@ fn a_line_not_utf8_is_read_for_its_words() {
     ));
     assert!(!super::names(b"{\xff}", r#""type":"user""#));
 }
+
+// 501 T17: A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS NAMED, ONCE. 495 T43 became his when T42 landed and nobody told him for two
+// days. The Stop is refused once naming it, its question and `make gm-reviewed`; never again while it stays ready; a final message that
+// names it is told; `make gm-reviewed` takes it off, and a task ready afresh is named afresh.
+#[test]
+fn a_gm_held_task_whose_waits_landed_is_named_once() {
+    let d = world("gm-ready");
+    ledger(&d, "");
+    let tasks = |ids: &str| {
+        ids.split(' ')
+            .map(|t| format!("- [ ] {t} (waits: T42 lands) HELD FOR THE GM\n"))
+            .collect::<String>()
+            + "- [x] T42 lists\n"
+    };
+    std::fs::write(d.join("specs/432-x/tasks.md"), tasks("T43")).unwrap();
+    let q = json!({"kind": "question", "status": "kept", "question": "the lists are ready for his review (432 T43, 432 T44)"});
+    std::fs::write(d.join("specs/432-x/gm-review.jsonl"), format!("{q}\n")).unwrap();
+    let input = json!({"session_id": "t", "last_assistant_message": "done", "cwd": d});
+    let got = stop_with(&input, &d);
+    assert!(refused(&got, "READY FOR THE GM"), "{got:?}");
+    let listed = refused(&got, "432 T43 (432#0): the lists are ready");
+    let command = refused(&got, "make gm-reviewed F=432 ROW=0 WORDS=");
+    assert!(listed && command, "{got:?}");
+    assert!(stop_with(&input, &d).is_empty());
+    // a second task ready: named by the final message, it is told without a refusal
+    std::fs::write(d.join("specs/432-x/tasks.md"), tasks("T43 T44")).unwrap();
+    let named =
+        json!({"session_id": "t", "last_assistant_message": "432 T44 is yours now", "cwd": d});
+    assert!(stop_with(&named, &d).is_empty());
+    assert!(stop_with(&input, &d).is_empty());
+    // reviewed: off the list; open again: named again
+    let reviewed = json!({"kind": "question", "status": "kept", "reviewed": "2026-12-21", "question": q["question"]});
+    std::fs::write(
+        d.join("specs/432-x/gm-review.jsonl"),
+        format!("{reviewed}\n"),
+    )
+    .unwrap();
+    assert!(stop_with(&input, &d).is_empty());
+    std::fs::write(d.join("specs/432-x/gm-review.jsonl"), format!("{q}\n")).unwrap();
+    assert!(refused(&stop_with(&input, &d), "432 T43 (432#0)"));
+}

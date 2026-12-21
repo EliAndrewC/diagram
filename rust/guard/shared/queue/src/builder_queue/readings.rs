@@ -101,6 +101,10 @@ pub fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, Stri
     Ok(out)
 }
 
+// What a task an open GM question names waits on, where nothing else holds it ([`waits`]; `gm_ready` reads it so, 501 T17).
+// GUARD_EDIT_OK: feature 501 T17 - the GM's wait named once, read by the ready-for-the-GM list
+const GM_ANSWER: &str = "the GM's answer to a question naming it";
+
 // GUARD_EDIT_OK: feature 489 T31 - the reading says what is waited on; what waits is unchanged
 // Can a task not start yet (451 T102)? Its `(waits: ...)` clause is unmet (`l7r_records::features::waits`), it comes
 // `after T<n>` an open task (451 T88's rule), or an open task's line says it `lands before` it. The one reading the nothing-running refusal and the scheduling policy's
@@ -143,7 +147,7 @@ fn waits(
         return Ok(Some(on.join(", ")));
     }
     if asks_the_gm(root, feature, id)? {
-        return Ok(Some("the GM's answer to a question naming it".to_owned()));
+        return Ok(Some(GM_ANSWER.to_owned()));
     }
     match clause {
         Some((true, named)) if within_day(root, feature, &named, lands)? => {
@@ -522,6 +526,9 @@ pub use day::day_after_waits;
 // GUARD_EDIT_OK: feature 494 T60 - the clause's reading moved to l7r_records whole, no wait read otherwise
 use day::within_day;
 pub use l7r_records::features::waits::landing;
+// GUARD_EDIT_OK: feature 501 T17 - the GM-held tasks whose waits have landed, for the session's Stop
+mod gm_ready;
+pub use gm_ready::{ready_for_gm, Ready};
 pub mod holds;
 mod set_down_since;
 pub use set_down_since::set_down_since_start;

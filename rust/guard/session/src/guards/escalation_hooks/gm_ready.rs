@@ -1,0 +1,66 @@
+// A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS NAMED TO HIM, ONCE (501 T17): the session's Stop reads the tasks ready for him
+// (`l7r_queue::builder_queue::readings::ready_for_gm`: an open GM question their one hold left, their own `(waits: ...)` landed) and
+// refuses the turn once for each one not yet told, naming it, its question and the command that records his review. A task the
+// final message names (`495 T43`) is told by it. Told is kept in the escalation state until the task leaves the list - `make
+// gm-reviewed` or its question's hold cleared - so it is said once, never every Stop. WHY: 495 T43 became the GM's when 495 T42
+// landed (2026-12-19 21:08Z), and nobody told him for two days, until he asked on 2026-12-21 (the GM 2026-12-19: "a task that, like,
+// waits on me where you as the orchestrator would let me know when that is ready").
+// GUARD_EDIT_OK: feature 501 T17 - a GM-held task whose waits have landed named to the session once
+
+use std::path::Path;
+
+use super::{get, read_state, refuse_stop, write_fields};
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_hooks::protocol::{Answer, Event};
+use l7r_queue::builder_queue::readings::{ready_for_gm, Ready};
+
+// The escalation state's field: the ready tasks already told, one `<feature> <id> <question>` a line.
+const TOLD: &str = "gm_ready_told";
+
+fn key(r: &Ready) -> String {
+    format!("{} {} {}", r.feature, r.id, r.question)
+}
+
+// Does `said` name `<feature> <id>` as written (`495 T43`), not a longer id (`495 T430`)?
+fn named(said: &str, r: &Ready) -> bool {
+    let id = format!("{} {}", r.feature, r.id);
+    said.match_indices(&id).any(|(at, _)| {
+        let before = said[..at].chars().next_back();
+        let after = said[at + id.len()..].chars().next();
+        !before.is_some_and(|c| c.is_ascii_alphanumeric())
+            && !after.is_some_and(|c| c.is_ascii_alphanumeric())
+    })
+}
+
+// One ready task as the refusal lists it.
+fn line(r: &Ready) -> String {
+    let row = r.question.split_once('#').map_or("", |(_, row)| row);
+    format!(
+        "  {} {} ({}): {}\n    his review recorded: make gm-reviewed F={} ROW={row} WORDS=\"<his words>\"",
+        r.feature, r.id, r.question, r.words, r.feature
+    )
+}
+
+// The Stop's reading: refused once, naming the ready tasks neither told before nor named by the final message. A list that cannot be
+// read says nothing (the queue's own reads name it).
+pub(super) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
+    let ready = ready_for_gm(clone).unwrap_or_default();
+    let state = read_state(clone);
+    let told = get(&state, TOLD);
+    let told: Vec<&str> = told.lines().collect();
+    let said = field(&event.input, "last_assistant_message");
+    let untold: Vec<String> = ready
+        .iter()
+        .filter(|r| !told.contains(&key(r).as_str()) && !named(said, r))
+        .map(line)
+        .collect();
+    let now: Vec<String> = ready.iter().map(key).collect();
+    if now.join("\n") != told.join("\n") {
+        write_fields(clone, &[(TOLD, now.join("\n"))]);
+    }
+    if untold.is_empty() {
+        return Vec::new();
+    }
+    refuse_stop(event, session, "gm-ready", format!("READY FOR THE GM: these tasks are held for him and their waits have landed, the open question naming each its one hold left:\n{}\nTell him in your final message that each is his now, by its id; this is said once a task.", untold.join("\n")))
+}
