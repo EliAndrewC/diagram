@@ -157,6 +157,10 @@
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "docs/gm-rulings/part-3.md"
     },
     {
@@ -194,6 +198,10 @@
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "495 T97"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "495 T99"
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/ident.json",

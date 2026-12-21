@@ -96,3 +96,16 @@
 - **Measurements**:
   - `measurements/results/2026-12-20T21-31-02Z/`: `make guard-log GUARD=house-style`, 2 firings (rewrote 2), the log holding
     2026-12-20 alone.
+
+## 2026-12-20: the instructions that tell a writer the style left uncited (feature 495 T99)
+
+- **Weighed**: the twelve instructions that tell a writer to keep hyphens and American spellings (the root `CLAUDE.md`, the
+  builders' `common.md`, `page-session-rules.md` and nine `.claude/agents/` files, 495 T97's filing) cited at each to this
+  decision, given an ident of their own, or left uncited.
+- **Taken**: left uncited. They tell a writer the house style; the card holds what the hook and the delta check do to what was
+  written. Each also carries rules the card leaves out (what "people" means, "domain", they/their), so a citation would claim
+  more of the line than this decision holds.
+- **Rejected**: citing each: a citation line read at every launch of the file that holds it, and `common.md`, read at every
+  builder launch, stood at 19,996 bytes of `md-size`'s 20,000 cap (`wc -c`, 2026-12-20), so one line there turns it red.
+- **Rejected**: an ident of its own: the two mechanical rules are this one's, and no tool checks the rest of the style, so its
+  card would hold no enforcement or trigger.
