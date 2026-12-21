@@ -4,7 +4,7 @@
 // function that moves them) [`after_swap`] asks [`due`] whether the branch has STOOD AHEAD of `origin/main` (as last fetched -
 // nothing here fetches) past a bound: the oldest commit of `origin/main..<branch>` older than [`STAGE_BACKUP_S`], or more than
 // [`STAGE_BACKUP_COMMITS`] commits in that range, whichever first. Past it, `l7r-gate backup-push <branch>` is started as a DETACHED
-// child (`setsid`, its streams null) and the swap returns at once, so no hand-in and no tier waits on the network.
+// child (`setsid`, its streams null, in the clone's main tree, [`lasting`]) and the swap returns at once, so no hand-in and no tier waits on the network.
 //
 // The child ([`push`]) takes `l7r-lane/backup-push.lock` of the git common directory WITHOUT WAITING past [`LOCK_WAIT_S`] (a second
 // child that finds it held exits: the holder pushes a tip at least as new) and never `.worktrees/.sync.lock`, main's push lock; asks
@@ -218,7 +218,8 @@ fn start_child(root: &Path, branch: &str) {
     start_from(&std::env::current_exe().unwrap_or_default(), root, branch);
 }
 
-// [`start_child`] with the binary `exe` - started only where it is `l7r-gate`, so a test binary that swaps a ref starts nothing.
+// [`start_child`] with the binary `exe` - started only where it is `l7r-gate`, so a test binary that swaps a ref starts nothing -
+// in [`lasting`]'s tree.
 fn start_from(exe: &Path, root: &Path, branch: &str) -> bool {
     if exe.file_name().is_none_or(|n| n != "l7r-gate") {
         return false;
@@ -226,12 +227,29 @@ fn start_from(exe: &Path, root: &Path, branch: &str) -> bool {
     Command::new("setsid")
         .arg(exe)
         .args(["backup-push", branch])
-        .current_dir(root)
+        .current_dir(lasting(root))
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
         .is_ok()
+}
+
+// The tree the child runs in: the clone's main working tree (`git worktree list`'s first), else `root`. 499 T60: a filing swaps
+// the ref from a scratch tree it removes at its end, and the child started there lost its directory mid-run - both failed pushes
+// of 2026-12-21 (04:23Z staging, 05:39Z develop) said `fatal: Unable to read current working directory`.
+fn lasting(root: &Path) -> PathBuf {
+    git(root, &["worktree", "list", "--porcelain"])
+        .ok()
+        .filter(|(rc, _)| *rc == 0)
+        .and_then(|(_, out)| {
+            out.lines()
+                .next()
+                .and_then(|l| l.strip_prefix("worktree "))
+                .map(PathBuf::from)
+        })
+        .filter(|tree| tree.is_dir())
+        .unwrap_or_else(|| root.to_path_buf())
 }
 
 // The child's run for `branch` at `now` (unix seconds; `utc` the log line's stamp): the module's doc.

@@ -504,6 +504,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "0cde88b81acd5a90ed91a4b80f3933b1027d903da028bcf0a9eebf6a29794d5d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3682,6 +3688,46 @@
      "summary": "Done in the field: the next crate-split run shows its crate-split hold in holds.jsonl and a build Phase line; exits green via make builder-checks, red recorded and ruled through make arbiter-ask",
      "class": "within",
      "why": "Measures the asked-for outcome; no scope added."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T60 (the backup push's failures, read from their cause line since 497 T27)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T60-cause",
+     "summary": "The cause is named as the detached backup-push child's working directory (a filing's scratch tree) being removed mid-run, from the two post-497-T27 cause lines; the task line's non-fast-forward lead is set aside as measured not to hold.",
+     "class": "within",
+     "why": "The task line asks for the failures to be found from their cause by reading the failing lines after 497 T27, and offers non-fast-forward only as a lead. The plan reads those lines (dated 2026-12-21, with its method), finds both say 'Unable to read current working directory', and checks the lead against the reflog and today's refs. Setting aside a lead that a measurement disproved is doing the task."
+    },
+    {
+     "id": "T60-fix",
+     "summary": "backup.rs starts the l7r-gate backup-push child in the clone's main working tree (the first entry of git worktree list), not in the tree the swap ran in.",
+     "class": "within",
+     "why": "This mends the measured cause in backup.rs, which is what the task line names. It keeps 461 T145's rules (never forced, detached, no hand-in waits on it) and 464 T136's credential, which the main tree holds."
+    },
+    {
+     "id": "T60-fallback",
+     "summary": "When git cannot list the tree's worktrees, the child runs in the tree itself, as before; a test pins this.",
+     "class": "within",
+     "why": "This keeps today's behavior in a case where the fix cannot work out where the main tree is, so a backup is still pushed. It drops nothing the task asked for."
+    },
+    {
+     "id": "T60-earlier-failures",
+     "summary": "The 13 failures from 2026-12-19 13:12Z to 2026-12-20 14:33Z kept only git's generic last line, so their cause is recorded as unreadable now and not diagnosed separately.",
+     "class": "within",
+     "why": "The task line itself sends the session to the NEXT failing lines, the ones that carry 497 T27's cause line. Every line since then that carries a cause is accounted for, and the world check (no 'Unable to read current working directory' line after landing, and the goal that every due push reaches origin) will show if another cause is still there."
+    },
+    {
+     "id": "T60-done",
+     "summary": "Done means land_base's tests pass, including the stand-in child reporting the main tree as its pwd when started from a linked tree, and in the world no 'Unable to read current working directory' line appears in the lane log after landing.",
+     "class": "within",
+     "why": "These checks only fail if the requested mend is missing, so they enforce the request rather than add scope."
     }
    ]
   }
