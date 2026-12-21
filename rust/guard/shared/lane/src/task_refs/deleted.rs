@@ -62,11 +62,26 @@ fn held(dir: &Path, refname: &str) -> bool {
 }
 
 fn git(dir: &Path, args: &[&str]) -> Result<std::process::Output, String> {
-    l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(dir)
-            .args(args),
+    started(
+        l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(dir)
+                .args(args),
+        ),
+        dir,
+        args,
     )
-    .map_err(|e| format!("git {} did not start in {} ({e})", args[0], dir.display()))
 }
+
+// [`git`]'s run `ran` of `args` in `dir`, a git that did not start said.
+fn started(
+    ran: std::io::Result<std::process::Output>,
+    dir: &Path,
+    args: &[&str],
+) -> Result<std::process::Output, String> {
+    ran.map_err(|e| format!("git {} did not start in {} ({e})", args[0], dir.display()))
+}
+
+#[cfg(test)]
+mod tests;

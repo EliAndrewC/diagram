@@ -142,7 +142,9 @@ impl Walk {
     // The step after outcome `o`.
     fn after(&mut self, carry: &Carry, o: &Outcome) -> Step {
         match o {
-            Outcome::Tip(Err(why)) => Step::End(Err(why.clone())),
+            Outcome::Tip(Err(why)) | Outcome::Built(Err(why)) | Outcome::Swapped(Err(why)) => {
+                Step::End(Err(why.clone()))
+            }
             Outcome::Tip(Ok(None)) => Step::End(Err(format!("{STAGING} does not exist"))),
             Outcome::Tip(Ok(Some(tip))) => {
                 self.tip.clone_from(tip);
@@ -174,10 +176,8 @@ impl Walk {
                     self.commit(carry)
                 }
             }
-            Outcome::Built(Err(why)) => Step::End(Err(why.clone())),
             Outcome::Built(Ok(())) => self.commit(carry),
             Outcome::Committed(rc, new) => self.committed(*rc, new),
-            Outcome::Swapped(Err(why)) => Step::End(Err(why.clone())),
             Outcome::Swapped(Ok(Swap::Moved)) => Step::End(Ok(self.new.clone())),
             Outcome::Swapped(Ok(Swap::Lost(_))) => {
                 self.lost += 1;
@@ -226,7 +226,7 @@ impl Walk {
         if rc != Some(0) || new.is_empty() {
             return Step::End(Err("git commit-tree failed".to_owned()));
         }
-        self.new = new.to_owned();
+        new.clone_into(&mut self.new);
         let tip = self.tip.clone();
         Step::Do(Call::Swap {
             new: self.new.clone(),
