@@ -120,6 +120,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T16 (500 T04's close-out, trial 13, 2026-12-21T05:48Z: its fix-round filing kept uncommitted in light2, held for 500 T08 with no brief, so its brief said `has no task T14`)": {
+   "sha256": "75b4ac26f1c8e07caa8dd533b753ce8612aa46a9d02f472f6e44c41994051a05",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "1ba318b6d3064d114676ac30fddb376ae6d27eda60d80d89f585d9ca77246869",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -612,6 +624,64 @@
      "summary": "One landing; no search smell, nothing found and left, no performance work, not decided by a measurement",
      "class": "within",
      "why": "Nothing here narrows the request. This round's edit only removed a leftover template placeholder line under 'Decided by a measurement?'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T16 (500 T04's close-out, trial 13, 2026-12-21T05:48Z: its fix-round filing kept uncommitted in light2, held for 500 T08 with no brief, so its brief said `has no task T14`)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-route",
+     "summary": "A filing in a pool tree held with no builder briefed is committed there and filed onto staging by the released-tree route (land --file-onto-staging HEAD, 464 T147).",
+     "class": "within",
+     "why": "This is the first fix the task line itself names: 'a pool-hold's tree with no builder brief should file onto staging as a released tree does'. It serves the trials-first priority (the GM, 2026-12-21 ~06:30Z) by unblocking the close-out's brief."
+    },
+    {
+     "id": "T16-unbriefed-reading",
+     "summary": "'Unbriefed' is read from the pool log: the tree's last take/make/adoption (a grow's take read past) names a holder and no brief line of any detail follows it; released.rs's `of` returns it as Released with its holder.",
+     "class": "within",
+     "why": "How the state the task line names is detected; the log reading matches the measured incident (light2's take for 500 T08 with no brief before its release). It narrows nothing that was asked."
+    },
+    {
+     "id": "T16-wording",
+     "summary": "Commit subject, stdout line and off-staged refusal say 'held by <holder> with no builder briefed'.",
+     "class": "within",
+     "why": "Wording of the new route's output; no scope effect."
+    },
+    {
+     "id": "T16-no-red-first",
+     "summary": "No red-first test, because the failure was seen happen in the pool log (grep, 2026-12-21).",
+     "class": "within",
+     "why": "A sequencing choice about evidence, not a change to what is built; the green tests in item 9 still enforce the fix."
+    },
+    {
+     "id": "T16-unchanged-cases",
+     "summary": "A held tree whose log shows no take, and a briefed builder's tree, still file for their hand-in as before.",
+     "class": "within",
+     "why": "The task asks only for a pool-hold with no builder brief; a make pool-hold writes a take (the incident's own log shows it), so the case the task line and its purpose name is covered. A briefed builder's tree is exactly the case the task does not touch (464 T173 constraint)."
+    },
+    {
+     "id": "T16-dirty-tree-refused",
+     "summary": "A filing in an unbriefed hold's tree carrying uncommitted close-out work is refused by the door ('not clean'), said with its command, left as the existing rule.",
+     "class": "within",
+     "why": "The task line asks that the tree file 'as a released tree does'; a released tree with uncommitted work meets the same door refusal, so this is that behavior, not a carve-out. The refusal is said with its command, so the silent keep-uncommitted failure the task names does not recur."
+    },
+    {
+     "id": "T16-found-T23",
+     "summary": "shed.rs's floor test, red wherever L7R_BUILDER_POOL is set, is filed as T23 rather than fixed here, ordered to land before T22.",
+     "class": "within",
+     "why": "A defect outside T16's change, not left unfixed: it is filed and ordered before the next trial, so nothing asked of T16 is narrowed. Ordering it before T22 is consistent with the GM's 2026-12-21 rulings since a red builder check is a general fault every conversion's builder would keep meeting."
+    },
+    {
+     "id": "T16-order",
+     "summary": "T16 lands before T22 (trial 14), which waits on it.",
+     "class": "within",
+     "why": "The fault (a close-out's fix round never reaching staging) is a general one every conversion's close-out would meet, which the GM counts as a procedure fix that holds the next trial (2026-12-21 ~04:25Z)."
     }
    ]
   }

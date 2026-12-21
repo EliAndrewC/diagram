@@ -501,3 +501,53 @@ fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_at_staged_alon
     assert_eq!(said.code, 2, "{}", said.stdout);
     assert!(wrote.inserted.is_empty());
 }
+
+// The pool's log of `root` taken for 9001 `tasks` and never briefed: the session's own take of a close-out's tree (500 T06's practice).
+fn taken_unbriefed(root: &Path, tasks: &str) {
+    let tree = root.to_string_lossy();
+    let take = serde_json::json!({"utc": "2026-12-21T04:48:31Z", "event": "take", "tree": tree, "detail": format!("9001 {tasks}")});
+    put(&common_of(root), "builder-pool.log", &format!("{take}\n"));
+}
+
+// 500 T16: a filing in a tree held by a hold no builder was briefed in (light2 under 500 T08, 2026-12-21T05:48Z: 500 T04's
+// close-out round T14 kept uncommitted there, its brief refused `has no task T14`) is committed and filed onto staging as a
+// released tree's is; off `staged` refused in its own words, nothing written.
+#[test]
+fn an_unbriefed_hold_s_filing_is_committed_and_filed_onto_staging() {
+    let (dir, root) = pool("unbriefed-staged", &["T08"], "staged", 0);
+    taken_unbriefed(&root, "T08");
+    let said = filed(&dir, &root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        head_subject(&root),
+        "9001 T05 filed from the pool tree b1, held by 9001 T08 with no builder briefed (500 T16)"
+    );
+    assert!(
+        !dirty(&root).contains("specs/"),
+        "the filing was left uncommitted"
+    );
+    assert!(
+        dir.join("gate.log").exists(),
+        "nothing was filed onto staging"
+    );
+    assert!(
+        said.stdout
+            .contains("T05 committed in the unbriefed held pool tree"),
+        "{}",
+        said.stdout
+    );
+    let (dir, root) = pool("unbriefed-origin", &["T08"], "", 0);
+    taken_unbriefed(&root, "T08");
+    let before = std::fs::read(root.join("specs/9001-x/tasks.md")).unwrap();
+    let said = filed(&dir, &root);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(
+        said.stderr.contains("is held by 9001 T08 with no builder briefed in it, so no hand-in carries it (500 T16), and hand-in-base is not staged"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(
+        std::fs::read(root.join("specs/9001-x/tasks.md")).unwrap(),
+        before
+    );
+}

@@ -139,3 +139,23 @@ pub fn base_held(p: &Pool, tree: &Path) -> Vec<String> {
     }
     out.lines().map(str::to_owned).collect()
 }
+
+// A HOLD NO BUILDER WAS BRIEFED IN (500 T16): the pool's log shows `tree`'s last take, make or adoption (a grow's take read past, 468
+// T211) naming `holder`, and no `brief` line of any detail after it - a tree the session took to keep it from a handout (a
+// close-out's tree, 500 T06's practice), never `make builder-brief`'s. False where the log shows no such start: a hold it cannot
+// read is no unbriefed one.
+#[must_use]
+pub fn unbriefed(p: &Pool, tree: &Path, holder: &str) -> bool {
+    let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
+    let ours: Vec<Value> = log
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|e| e["tree"].as_str() == Some(&*tree.to_string_lossy()))
+        .collect();
+    let start = |e: &Value| {
+        matches!(e["event"].as_str(), Some("take" | "make" | "adopt")) && e["grown"] != true
+    };
+    ours.iter().rposition(start).is_some_and(|from| {
+        ours[from]["detail"] == holder && !ours[from..].iter().any(|e| e["event"] == "brief")
+    })
+}

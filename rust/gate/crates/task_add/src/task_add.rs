@@ -541,7 +541,7 @@ fn ended(
     unmark();
     let late = late.then(|| released::of(root)).flatten();
     let ended = match (released, late) {
-        (Some(_), _) if said.code == 0 => released::file(root, d, what, said, env),
+        (Some(r), _) if said.code == 0 => released::file(root, (d, r), what, said, env),
         (None, Some(r)) if said.code == 0 => match released::refusal(&r, root, feature) {
             Some(no) => {
                 let mut said = said;
@@ -549,7 +549,7 @@ fn ended(
                 said.code = 1;
                 said
             }
-            None => released::file(root, d, what, said, env),
+            None => released::file(root, (d, &r), what, said, env),
         },
         _ => said,
     };

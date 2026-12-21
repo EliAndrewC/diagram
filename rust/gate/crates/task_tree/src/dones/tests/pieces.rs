@@ -90,6 +90,36 @@ fn a_hold_s_hand_ins_entry_and_kind_are_read_from_the_pool_s_log() {
     );
 }
 
+// 500 T16: catches a hold read as unbriefed where a builder was briefed in it (whatever its brief's detail, or past a grow), where
+// the log shows no start, or where the start names another holder; and one taken and never briefed read as briefed.
+#[test]
+fn a_hold_taken_and_never_briefed_is_read_as_unbriefed() {
+    let (_dir, root) = layout_world("pool-log-unbriefed");
+    let p = pool(&root);
+    let b = Path::new("/trees/light2");
+    let holder = "500 T08";
+    let at = |event: &str, extra: serde_json::Value| {
+        let mut line = json!({"event": event, "tree": b, "detail": holder});
+        line.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        log(&root, &line);
+    };
+    assert!(!pool_log::unbriefed(&p, b, holder), "no log, no start");
+    // an earlier hold briefed, then the session's take with no brief (light2 under 500 T08, 2026-12-21T04:48Z)
+    at("take", json!({"detail": "500 T04"}));
+    at("brief", json!({"detail": "500 T04", "kind": "fix"}));
+    at("release", json!({"detail": "500 T04"}));
+    at("take", json!({}));
+    assert!(pool_log::unbriefed(&p, b, holder));
+    assert!(!pool_log::unbriefed(&p, b, "500 T09"), "another holder");
+    // a grow's take reads past to the start, still unbriefed; a brief of any detail ends it
+    at("take", json!({"grown": true, "detail": "500 T08,T09"}));
+    assert!(pool_log::unbriefed(&p, b, holder));
+    at("brief", json!({"detail": "500 T08,T09", "kind": "fix"}));
+    assert!(!pool_log::unbriefed(&p, b, holder));
+}
+
 // Catches a hand-in's `built_on` listing commits `origin/main` holds, a merge, or something where no start is recorded or the chain
 // cannot be read.
 #[test]

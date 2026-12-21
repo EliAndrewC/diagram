@@ -22,22 +22,51 @@ use l7r_base::layout::Layout;
 use crate::tick::Env;
 use crate::{git, reply, Reply};
 
-// A pool tree no task holds: its repository's git common directory.
+// A pool tree no task holds, or one held by a hold no builder was briefed in: its repository's git common directory, and that
+// hold's holder where it is one.
 pub(super) struct Released {
     common: PathBuf,
+    unbriefed: Option<String>,
 }
 
-// `root` is a builder's pool tree that no task holds (the coordinator's tree and a held tree are not).
+// `root` is a builder's pool tree that no task holds, or that a hold no builder was briefed in holds (500 T16: the session's take
+// of a close-out's tree, 500 T06's practice, whose hand-in never comes - light2 under 500 T08 kept 500 T04's close-out round T14
+// uncommitted there on 2026-12-21, so the close-out's brief said `has no task T14`); the coordinator's tree and a builder's held
+// tree are not.
 pub(super) fn of(root: &Path) -> Option<Released> {
     // the resolver, from the files (463 T065): a git ask that failed answered "", which read no registry
     let common = l7r_base::layout::common_dir(root)?;
     let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let here = canon(root);
-    builder_pool::read(&common)
+    let t = builder_pool::read(&common)
         .into_iter()
-        .find(|t| canon(&t.tree) == here)
-        .filter(builder_pool::Tree::free)
-        .map(|_| Released { common })
+        .find(|t| canon(&t.tree) == here)?;
+    if t.free() {
+        return Some(Released {
+            common,
+            unbriefed: None,
+        });
+    }
+    let p = crate::builder_tree::pool(root).ok()?;
+    let holder = t.holder();
+    l7r_gate_task_tree::dones::unbriefed(&p, &t.tree, &holder).then_some(Released {
+        common,
+        unbriefed: Some(holder),
+    })
+}
+
+// How the tree `root` is named in what the filing says: released by its hand-in, or held unbriefed by its holder.
+fn named(r: &Released, root: &Path) -> String {
+    match &r.unbriefed {
+        None => format!(
+            "{} is a pool tree no task holds (its hand-in done)",
+            root.display()
+        ),
+        Some(h) => format!(
+            "{} is held by {h} with no builder briefed in it, so no hand-in carries it (500 T16)",
+            root.display()
+        ),
+    }
 }
 
 // The refusal, before anything is written, where no branch would carry a released tree's filing.
@@ -47,8 +76,8 @@ pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> 
         reply(
             String::new(),
             format!(
-                "task-add: refused - nothing written: {} is a pool tree no task holds (its hand-in done), and hand-in-base is not staged, so nothing would carry a filing made here (464 T147). File it before make builder-done, or from the coordinator's tree: make task-add F={number} TITLE=\"...\" in {}\n",
-                root.display(),
+                "task-add: refused - nothing written: {}, and hand-in-base is not staged, so nothing would carry a filing made here (464 T147). File it before make builder-done, or from the coordinator's tree: make task-add F={number} TITLE=\"...\" in {}\n",
+                named(r, root),
                 Layout::from_common(&r.common).coordinator().display()
             ),
             2,
@@ -56,8 +85,14 @@ pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> 
     })
 }
 
-// The filing `tid` of `d` committed in the released tree `root` and filed onto `staging`; `said` is the filing's own reply.
-pub(super) fn file(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply {
+// The filing `tid` of `d` committed in the tree `root` that `r` reads and filed onto `staging`; `said` is the filing's own reply.
+pub(super) fn file(
+    root: &Path,
+    (d, r): (&Path, &Released),
+    tid: &str,
+    mut said: Reply,
+    env: Env,
+) -> Reply {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
     // with what the filing's first step archived (484 T59): the records and their parts, each present or tracked - a fold removes
@@ -76,10 +111,11 @@ pub(super) fn file(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) 
     .map(|f| d.join(f).to_string_lossy().into_owned())
     .filter(|p| Path::new(p).exists() || !git(root, &["ls-files", "--", p]).1.is_empty())
     .collect();
-    let msg = format!(
-        "{number} {tid} filed from the pool tree {} after its hand-in (464 T147)",
-        root.file_name().unwrap_or_default().to_string_lossy()
-    );
+    let tree = root.file_name().unwrap_or_default().to_string_lossy();
+    let msg = match &r.unbriefed {
+        None => format!("{number} {tid} filed from the pool tree {tree} after its hand-in (464 T147)"),
+        Some(h) => format!("{number} {tid} filed from the pool tree {tree}, held by {h} with no builder briefed (500 T16)"),
+    };
     let mut args = vec!["commit", "-q", "-m", &msg, "--"];
     args.extend(paths.iter().map(String::as_str));
     let mut add = vec!["add", "-A", "--"];
@@ -113,7 +149,12 @@ pub(super) fn file(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) 
     );
     let _ = writeln!(
         said.stdout,
-        "task-add: {tid} committed in the released pool tree {} (464 T147)",
+        "task-add: {tid} committed in the {} pool tree {} (464 T147)",
+        if r.unbriefed.is_some() {
+            "unbriefed held"
+        } else {
+            "released"
+        },
         root.display()
     );
     if code == 0 {
