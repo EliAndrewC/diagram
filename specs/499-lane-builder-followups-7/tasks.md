@@ -61,6 +61,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T84 [kind: mechanism/tooling] 25 of 2026-12-19/20's 33 builds with only a built-on crate edited (D 9, 1,529 s; E 16, 2,063 s) still built though a kept build of their develop HEAD's paths was among the newest 8 (make tool-builds FROM=2026-12-19T22:29:01Z TO=2026-12-20T22:29:01Z, 499 T79): the logs cannot say which of tools_beside's other asks failed (scripts/hooks/lib/tool-source.sh: tools_builder_tree, tools_unedited's uncommitted own edits, a pinned or pruned good.<sha>); have the launcher say on a Phase line or in build.log why tools_beside passed, so make tool-builds classes them
       research: rendering
+- [ ] T85 [bugfix] [kind: local/tooling] the status line's queued count ({queued}, docs/settings/status-line.txt) is blank whenever no run list stands (rust/guard/shared/queue/src/builder_queue/policy/queued.rs: 'none where no run list stands'), so the GM stopped seeing how many unheld tasks wait for a builder (2026-12-21 ~05:06Z: 'I've stopped seeing the number of queued tasks'): with no run list it counts the scheduling policy's READY tasks that make builder-next would hand out, its waits and too-early holds left out; a test for both
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
