@@ -368,7 +368,7 @@
    "declared": "spec-fidelity"
   },
   "### T92 Approach (checklist part A)": {
-   "sha256": "da547a65218c01b1ea4552fac87b948dc8b5d43d9eeb05c702943418f09e61c5",
+   "sha256": "cfa0b83ae8015efb001e8fb3d7382461425570dedfa51022cf85c1b8f540e0c7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
@@ -429,6 +429,12 @@
   },
   "### T94 Approach (checklist part A)": {
    "sha256": "4cd5a8302c23e1458078bef402629ce1f0917b1ce13e19536473e073793aff9c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T92 repair r683 (check-3477: develop a20c9dd92f's own red in the checks crate's real-tree tests)": {
+   "sha256": "cde3925f4b50e2acb1e078632f9cdc3b112a41b2a16d3f2ef7a6384d6b1a0b28",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
@@ -3155,6 +3161,46 @@
      "why": "Procedure for carrying out the task as its line states; it decides nothing the task line or spec (FR-001: each task worked as its own line says) leaves open in a narrowing direction."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T92 Approach (checklist part A)",
+    "### T92 repair r683 (check-3477: develop a20c9dd92f's own red in the checks crate's real-tree tests)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T92-measurement-doc-row",
+     "summary": "499 T79's make tool-builds and its module tool_builds.rs are named by a new row in section 6's builds table of docs/process/measurement/part-4.md, beside make cover-builds",
+     "class": "within",
+     "why": "Mends the measurement_doc real-tree red at its source by documenting a target the feature itself added; FR-001 work of a filed task, no behavior narrowed."
+    },
+    {
+     "id": "T92-regex-unlimited-and-scan-ends",
+     "summary": "tool_builds/kept.rs builds its patterns with l7r_base::regex::build instead of Regex::new and scans with .map_while(Result::ok) instead of .flatten()",
+     "class": "within",
+     "why": "Brings 499 T92's own new code under the repository's existing regex rule, as the check's fix text says; the check is honored, not weakened, and the change also removes a real wrong outcome (a long line read as no match, a scan spinning on its error)."
+    },
+    {
+     "id": "T92-T94-line-reworded",
+     "summary": "499 T94's task line, which repeated r682's pointer red by naming the missing question page by repository path, is reworded to name the page without the path, as r682 did for the archived 497 line",
+     "class": "within",
+     "why": "A task line is the session's words, not the GM's verbatim; the rewording keeps what T94 reports and removes only the unresolvable pointer, so no scope of T94 or of any request is narrowed. The research_pointers check stands unchanged."
+    },
+    {
+     "id": "T92-T94-built-here",
+     "summary": "T94 is recorded as built by this repair: its three checks-crate reds mended above, its two measure_lane tool_builds reds already 499 T92's and green in check-3477",
+     "class": "within",
+     "why": "Records the repair as also doing T94's filed job (report and mend r682/r683's reds); nothing of T94 is dropped - the measure_lane reds are attributed to measured green (observed 2026-12-21, check-3477's log)."
+    },
+    {
+     "id": "T92-exits",
+     "summary": "Green exit: make builder-checks on the checks and measure_lane crates; red: what failed recorded and the task set down, a cannot-be-done claim ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Done is the named tests passing in a real run, the standard process exit; no check is skipped, scoped out or relaxed."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3375,6 +3421,44 @@
      "id": "round:spec-fidelity|plan:499-lane-builder-followups-7#T81@3",
      "class": "within",
      "summary": "the round arbiter accepted T81's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T92": {
+   "section_sha256": "90e82921541b3eccbb825f6fc218cfe40c1f8aa95e7005618f9547bb45f9f335",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T92-measurement-doc-row",
+     "summary": "499 T79's make tool-builds and its module tool_builds.rs are named by a new row in section 6's builds table of docs/process/measurement/part-4.md, beside make cover-builds",
+     "class": "within",
+     "why": "Mends the measurement_doc real-tree red at its source by documenting a target the feature itself added; FR-001 work of a filed task, no behavior narrowed."
+    },
+    {
+     "id": "T92-regex-unlimited-and-scan-ends",
+     "summary": "tool_builds/kept.rs builds its patterns with l7r_base::regex::build instead of Regex::new and scans with .map_while(Result::ok) instead of .flatten()",
+     "class": "within",
+     "why": "Brings 499 T92's own new code under the repository's existing regex rule, as the check's fix text says; the check is honored, not weakened, and the change also removes a real wrong outcome (a long line read as no match, a scan spinning on its error)."
+    },
+    {
+     "id": "T92-T94-line-reworded",
+     "summary": "499 T94's task line, which repeated r682's pointer red by naming the missing question page by repository path, is reworded to name the page without the path, as r682 did for the archived 497 line",
+     "class": "within",
+     "why": "A task line is the session's words, not the GM's verbatim; the rewording keeps what T94 reports and removes only the unresolvable pointer, so no scope of T94 or of any request is narrowed. The research_pointers check stands unchanged."
+    },
+    {
+     "id": "T92-T94-built-here",
+     "summary": "T94 is recorded as built by this repair: its three checks-crate reds mended above, its two measure_lane tool_builds reds already 499 T92's and green in check-3477",
+     "class": "within",
+     "why": "Records the repair as also doing T94's filed job (report and mend r682/r683's reds); nothing of T94 is dropped - the measure_lane reds are attributed to measured green (observed 2026-12-21, check-3477's log)."
+    },
+    {
+     "id": "T92-exits",
+     "summary": "Green exit: make builder-checks on the checks and measure_lane crates; red: what failed recorded and the task set down, a cannot-be-done claim ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Done is the named tests passing in a real run, the standard process exit; no check is skipped, scoped out or relaxed."
     }
    ],
    "verdict": "CLEAR"

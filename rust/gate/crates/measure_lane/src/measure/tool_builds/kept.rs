@@ -83,7 +83,7 @@ pub fn runs(file: &str, text: &str, (lo, hi): (f64, f64)) -> Vec<Run> {
                 Some("tool_result") => {
                     let at = epoch_iso(stamp);
                     let text = body(&c);
-                    for m in line.captures_iter(&text).flatten() {
+                    for m in line.captures_iter(&text).map_while(Result::ok) {
                         let rule = m[2].to_owned();
                         if !(lo <= at && at <= hi) || !seen.insert((stamp.to_owned(), rule.clone()))
                         {
