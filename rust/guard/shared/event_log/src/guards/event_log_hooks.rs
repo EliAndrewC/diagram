@@ -42,8 +42,8 @@ use l7r_base::layout::log_path_in;
 use l7r_base::log::civil;
 use l7r_base::session::Session;
 use l7r_base::sha1;
+use l7r_check_rounds::checks;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::checks;
 
 // The guard.
 pub const GUARD: Guard = Guard {

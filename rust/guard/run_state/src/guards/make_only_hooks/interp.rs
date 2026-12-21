@@ -2,8 +2,8 @@
 // 2026-11-20: `cd rust/guard/src/guards && python3 - <<'EOF' ... p='event_log_hooks.rs' ... open(p,'w')` rewrote a guard source the
 // guard refused to `sed -i`). Three readers, each over a part of the command the walk does not read as a file written:
 //
-// - a Python program's body (`l7r_records::tree`'s target carries it; `py_c` has already judged it a writer): the files its string
-//   literals name, `l7r_records::tree::program`'s reader (moved there by 451 T96, so the event log's `writes` reads it too; re-exported
+// - a Python program's body (`l7r_tree_walk::tree`'s target carries it; `py_c` has already judged it a writer): the files its string
+//   literals name, `l7r_tree_walk::tree::program`'s reader (moved there by 451 T96, so the event log's `writes` reads it too; re-exported
 //   here for readme's and gate-write's guards), a guard directory named counting (`Path('rust/guard/src/guards') / name`).
 // - a shell's body (`bash -c '...'`, `bash <<EOF`, `cat <<EOF | bash`): judged as a command of its own.
 // - a Perl, Ruby or Node body (`-e '...'` or a heredoc): no reader of its own, so the Python literal reading, with no read exempted.
@@ -15,7 +15,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 use crate::guards::guard_file_hooks::{held, named};
-pub(crate) use l7r_records::tree::program::{code, program_names};
+pub(crate) use l7r_tree_walk::tree::program::{code, program_names};
 
 fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
@@ -33,7 +33,7 @@ static OTHER_E: LazyLock<Regex> = LazyLock::new(|| {
         r#"(?:^|[\s;&|(])(?:\S*/)?(?:perl|ruby|node)\s+(?:-[a-zA-Z0-9]+\s+)*-[a-zA-Z]*e\s+(?:'([^']*)'|"((?:\\.|[^"\\])*)")"#,
     )
 });
-// A heredoc: 1 the opener's words after the delimiter, 2 the body (`l7r_records::tree::python`'s shape).
+// A heredoc: 1 the opener's words after the delimiter, 2 the body (`l7r_tree_walk::tree::python`'s shape).
 static HEREDOC: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?sm)<<-?[ \t]*['"\\]?(\w+)['"]?([^\n]*)\n(.*?)^[ \t]*\1\b"#));
 // An interpreter a heredoc's text is piped to (`cat <<EOF | bash`).

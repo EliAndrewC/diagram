@@ -12,8 +12,8 @@ use fancy_regex::Regex;
 
 use super::{gate, reviews, state, Ctx};
 use l7r_base::escape::enough;
+use l7r_check_rounds::checks;
 use l7r_hooks::protocol::Answer;
-use l7r_records::checks;
 
 static DECIDE_OK: LazyLock<Regex> =
     LazyLock::new(|| l7r_base::regex::build(r#"\bDECIDE_OK="([^"]*)""#).unwrap());

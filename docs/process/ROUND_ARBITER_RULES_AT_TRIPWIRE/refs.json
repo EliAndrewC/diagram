@@ -86,6 +86,58 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/budget.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/fixloop.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
     },
@@ -120,58 +172,6 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/arbiter.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/arbiter.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/arbiter.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/arbiter.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/arbiter/ended.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/budget.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/fixloop.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/handle.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/handle.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/handle.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/rounds.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/rounds.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/rounds/cap.rs",
-      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     }
   ],
   "named_by": [
@@ -216,6 +216,13 @@
     "rust/gate/crates/tree/src/state.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",
+    "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
+    "rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs",
+    "rust/guard/shared/check_rounds/src/checks/budget.rs",
+    "rust/guard/shared/check_rounds/src/checks/fixloop.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs",
@@ -224,13 +231,6 @@
     "rust/guard/shared/lane/src/fix_task/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/fix_wait.rs",
     "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
-    "rust/guard/shared/records/src/checks/arbiter.rs",
-    "rust/guard/shared/records/src/checks/arbiter/ended.rs",
-    "rust/guard/shared/records/src/checks/budget.rs",
-    "rust/guard/shared/records/src/checks/fixloop.rs",
-    "rust/guard/shared/records/src/checks/handle.rs",
-    "rust/guard/shared/records/src/checks/rounds.rs",
-    "rust/guard/shared/records/src/checks/rounds/cap.rs",
     "rust/guard/shared/records/src/procedure/tests.rs"
   ],
   "names": [
@@ -436,6 +436,62 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/arbiter.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/arbiter/tests.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/budget.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/budget/tests.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/fixloop.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/fixloop/tests.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/handle.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests/apply.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests/continued.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests/rounded.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs"
     },
     {
@@ -521,62 +577,6 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/arbiter.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/arbiter/ended.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/arbiter/tests.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/budget.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/budget/tests.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/fixloop.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/fixloop/tests.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/handle.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/handle/tests.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/rounds.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/rounds/tests.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/rounds/tests/apply.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/rounds/tests/continued.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/records/src/checks/rounds/tests/rounded.rs"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -737,6 +737,54 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/budget.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/fixloop.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
     },
@@ -767,54 +815,6 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/arbiter.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/arbiter.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/arbiter.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/arbiter/ended.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/budget.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/fixloop.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/handle.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/handle.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/handle.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/rounds.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/rounds.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
-    },
-    {
-      "file": "rust/guard/shared/records/src/checks/rounds/cap.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     }
   ]
 }

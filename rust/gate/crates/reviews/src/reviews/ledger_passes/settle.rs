@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::py_text::py_lines;
 use l7r_base::pyjson::falsy;
-use l7r_records::checks::reply::read_lossy;
+use l7r_check_rounds::checks::reply::read_lossy;
 use l7r_records::ledger::cost::{cells, cost, py_mtime, segments, subagent_files};
 use l7r_records::ledger::{measured_cells, measured_rows, COLUMNS, MEASURED_HEADING};
 use serde_json::{json, Map, Value};

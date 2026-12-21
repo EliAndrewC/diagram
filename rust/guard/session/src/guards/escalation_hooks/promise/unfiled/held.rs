@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_records::checks::git_stdout;
+use l7r_check_rounds::checks::git_stdout;
 
 const STAGING: &str = "refs/heads/staging";
 

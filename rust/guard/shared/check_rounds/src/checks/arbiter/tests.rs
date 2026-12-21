@@ -745,7 +745,7 @@ fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
         std::fs::create_dir_all(root.join(d)).unwrap();
     }
     std::fs::write(
-        root.join(crate::features::moved::MAP),
+        root.join(l7r_records::features::moved::MAP),
         "477 T241\t489 T7\t2026-12-17\n",
     )
     .unwrap();

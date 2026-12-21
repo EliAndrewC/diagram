@@ -21,6 +21,10 @@ name = "l7r_queue"
 [dependencies]
 l7r_base = { path = "../base" }
 l7r_records = { path = "../records" }
+# the walk of a command and its parked stages, out of `l7r_records` (499 T97)
+l7r_tree_walk = { path = "../tree_walk" }
+# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
+l7r_check_rounds = { path = "../check_rounds" }
 l7r_hooks = { path = "../hooks" }
 l7r_lane = { path = "../lane" }
 # the event log's agent readers: the task ids a hold names (`builder_queue::readings::holds`, 497 T93)
@@ -38,6 +42,8 @@ fancy-regex = "0.14"
 [dev-dependencies]
 l7r_base = { path = "../base", features = ["test-env"] }
 l7r_records = { path = "../records", features = ["test-env"] }
+l7r_check_rounds = { path = "../check_rounds", features = ["test-env"] }
+l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
 l7r_hooks = { path = "../hooks", features = ["test-env"] }
 l7r_lane = { path = "../lane", features = ["test-env"] }
 

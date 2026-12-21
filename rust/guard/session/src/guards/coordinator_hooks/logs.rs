@@ -13,7 +13,7 @@
 // heredoc program).
 
 use l7r_base::spelled::{command_at, name_of};
-use l7r_records::tree::{commands, fed};
+use l7r_tree_walk::tree::{commands, fed};
 
 // The path words that name the logs: the event logs' directory (and its `-dispatches` sibling), the pool's log, the lane's
 // directory.

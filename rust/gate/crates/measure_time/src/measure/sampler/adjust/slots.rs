@@ -23,7 +23,7 @@ pub struct Waits {
 }
 
 fn epoch(v: &Value, key: &str) -> Option<f64> {
-    let t = l7r_records::checks::arbiter::epoch_iso(v.get(key)?.as_str()?);
+    let t = l7r_check_rounds::checks::arbiter::epoch_iso(v.get(key)?.as_str()?);
     (t > 0.0).then_some(t)
 }
 

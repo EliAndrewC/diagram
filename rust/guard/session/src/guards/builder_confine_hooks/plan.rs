@@ -42,7 +42,7 @@ use l7r_base::spelled::{command_at, name_of};
 use l7r_base::state::field;
 use l7r_lane::tiers::review_tier_at;
 use l7r_records::features::archive::plan_parts::{self, is_part};
-use l7r_records::tree::{commands, glob_is, shown};
+use l7r_tree_walk::tree::{commands, glob_is, shown};
 
 // The escape's token, in a Bash command or opening a line of the brief.
 pub(crate) const TOKEN: &str = "PLAN_READ_OK";

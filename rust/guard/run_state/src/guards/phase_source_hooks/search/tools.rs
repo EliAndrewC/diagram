@@ -276,7 +276,7 @@ fn pathspecs(specs: &[&str], cwd: &str, top: &str) -> (Vec<Root>, Filter) {
         } else {
             format!("{base}/{path}")
         };
-        let rel = l7r_records::tree::normpath(&joined);
+        let rel = l7r_tree_walk::tree::normpath(&joined);
         let rel = if rel == "." { String::new() } else { rel };
         if magic.contains(['!', '^']) || words.contains(&"exclude") {
             filter.specs_out.push(rel);

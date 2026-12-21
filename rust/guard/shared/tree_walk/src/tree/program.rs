@@ -5,7 +5,7 @@
 // places a Python program's write where the shell stands, a directory, so a heredoc's or a `-c` program's files were named nowhere
 // (T93's replay, measured 2026-11-21: 15 of the night's 51 still-missed landed files, and T84's 5 plan- and task-crate files).
 //
-// The body is the one `l7r_records::tree`'s target carries; `py_c` has already judged it a writer. A literal joined to the next by `/`
+// The body is the one `l7r_tree_walk::tree`'s target carries; `py_c` has already judged it a writer. A literal joined to the next by `/`
 // or `,` (`Path('dev') / 'switches.json'`, `os.path.join(...)`) is read as one path. A literal whose every use is a read - `open(L)`,
 // `open(L, 'r')`, `Path(L).read_text()` - names nothing written (`reads`), so a program that reads one file and writes another
 // names the other alone. It fails CLOSED as `py_c` does: a literal bound to a name, or a glob, counts whatever the name is then used

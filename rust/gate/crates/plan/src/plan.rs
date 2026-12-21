@@ -124,7 +124,7 @@ fn held_row(feature: &str, rule: &str, blocks: &[String]) -> Value {
 // `task` is the task a tick asked for (none at a push, which asks no one task): WHY (474 T12, from 451 T270) the place names only
 // the feature, so `make audit` could not count a tick's escapes by the task that owned what was held.
 fn bypass_record(root: &Path, place: &str, why: &str, held: Option<Value>, task: Option<&str>) {
-    if !l7r_records::checks::common_dir(root).is_dir() {
+    if !l7r_check_rounds::checks::common_dir(root).is_dir() {
         return;
     }
     let (y, mo, d, h, mi, s) = clock();

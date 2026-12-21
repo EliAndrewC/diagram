@@ -3,7 +3,7 @@
 // not loaded into a session's context; a directory `CLAUDE.md` is, automatically, whenever work happens in that directory, so anything a README
 // holds is invisible to the next session unless it happens to look. `README_OK` with a reason that quotes the GM's authorization is the escape.
 //
-// Judged (451 T67): the file a file tool names, and a Bash command's WRITE targets as `l7r_records::tree`'s walk finds them - a README written
+// Judged (451 T67): the file a file tool names, and a Bash command's WRITE targets as `l7r_tree_walk::tree`'s walk finds them - a README written
 // in the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it; a name the
 // command merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) and a README outside the tree (a
 // `/tmp` scratch file or a scratch repository of its own, by either route) are not. T58's builder's
@@ -23,7 +23,7 @@ use l7r_base::session::Session;
 use l7r_base::shape::{shlex, triple_quoted_spans};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::tree::{classify, normpath, walk_judged, Target};
+use l7r_tree_walk::tree::{classify, normpath, walk_judged, Target};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -96,7 +96,7 @@ const WORKTREE_VALUED: [&str; 3] = ["-b", "-B", "--reason"];
 const MADE: &str = ".l7r-readme-made.";
 const PLACE: &str = ".l7r-readme-place.";
 static PROBE: LazyLock<Regex> = LazyLock::new(|| re(r"/\.l7r-readme-(made|place)\.(\d+)$"));
-// What the walk keeps of a segment (`l7r_records::tree`'s `Target.segment`): a probe whose place it cannot resolve, cut there, has lost
+// What the walk keeps of a segment (`l7r_tree_walk::tree`'s `Target.segment`): a probe whose place it cannot resolve, cut there, has lost
 // its number.
 const SEGMENT_KEPT: usize = 120;
 // A quoted string held in a string's text (`'(tmp / "README.md").write_text(1)'`): the string is a program's text, not a path.

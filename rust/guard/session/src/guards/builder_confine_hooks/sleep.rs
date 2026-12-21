@@ -13,7 +13,7 @@
 // GUARD_EDIT_OK: 477 T413 - adding an operation, the builder's fixed sleep refused while its plan review is unanswered
 
 use l7r_base::shape::shlex;
-use l7r_records::tree::commands;
+use l7r_tree_walk::tree::commands;
 
 // The escape's token, in a Bash command.
 pub(crate) const TOKEN: &str = "REVIEW_SLEEP_OK";

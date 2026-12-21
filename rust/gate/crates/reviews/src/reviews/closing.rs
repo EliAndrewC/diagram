@@ -195,7 +195,7 @@ pub fn open_fixes(d: &Path) -> Vec<(String, String)> {
 
 // [`open_fixes`] of an `arbiter.jsonl` read elsewhere: `make builder-brief` reads it at `staging` (468 T160); the builders' queue
 // reads it too, so it lives in the shared crate since 468 T163.
-pub use l7r_records::checks::arbiter::open_fixes_in;
+pub use l7r_check_rounds::checks::arbiter::open_fixes_in;
 
 // Why feature `d` may not move on while an arbiter tooling fix is open, or "" (feature 379 FR-004).
 #[must_use]

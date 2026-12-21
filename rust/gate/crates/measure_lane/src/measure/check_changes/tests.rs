@@ -2,7 +2,7 @@
 // snapshots holding each, the no-hand-in split, the bisection and the bands, each figure worked by hand below.
 
 use super::{ceil_log2, changes, cli, commits, report, Commit};
-use l7r_records::checks::arbiter::epoch_iso;
+use l7r_check_rounds::checks::arbiter::epoch_iso;
 use std::collections::HashMap;
 
 // The window 09:00Z to 12:30Z on 2026-12-16.

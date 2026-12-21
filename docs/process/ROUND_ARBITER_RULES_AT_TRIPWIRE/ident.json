@@ -7,7 +7,7 @@
       "value": 2,
       "date": "2026-10-10",
       "measurement": null,
-      "at": "rust/guard/shared/records/src/checks/rounds.rs:ROUND_CAP"
+      "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:ROUND_CAP"
     },
     {
       "name": "PLAN_ROUND_CAP",
@@ -28,35 +28,35 @@
       "value": 2,
       "date": "2026-10-28",
       "measurement": null,
-      "at": "rust/guard/shared/records/src/checks/budget.rs:ROUND_CAP"
+      "at": "rust/guard/shared/check_rounds/src/checks/budget.rs:ROUND_CAP"
     },
     {
       "name": "HOLD_AT",
       "value": 2,
       "date": "2026-10-19",
       "measurement": null,
-      "at": "rust/guard/shared/records/src/checks/fixloop.rs:HOLD_AT"
+      "at": "rust/guard/shared/check_rounds/src/checks/fixloop.rs:HOLD_AT"
     },
     {
       "name": "SIMILAR",
       "value": 0.6,
       "date": "2026-10-10",
       "measurement": null,
-      "at": "rust/guard/shared/records/src/checks/rounds.rs:SIMILAR"
+      "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:SIMILAR"
     },
     {
       "name": "CASCADE_RATIO",
       "value": 1,
       "date": "2026-10-10",
       "measurement": 1,
-      "at": "rust/guard/shared/records/src/checks/arbiter.rs:CASCADE_RATIO"
+      "at": "rust/guard/shared/check_rounds/src/checks/arbiter.rs:CASCADE_RATIO"
     },
     {
       "name": "CASCADE_MIN",
       "value": 10,
       "date": "2026-10-10",
       "measurement": 1,
-      "at": "rust/guard/shared/records/src/checks/arbiter.rs:CASCADE_MIN"
+      "at": "rust/guard/shared/check_rounds/src/checks/arbiter.rs:CASCADE_MIN"
     },
     {
       "name": "CHUNK",
@@ -91,7 +91,7 @@
       "value": 6,
       "date": "2026-12-09",
       "measurement": null,
-      "at": "rust/guard/shared/records/src/checks/arbiter/ended.rs:ENDED_S#1"
+      "at": "rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs:ENDED_S#1"
     }
   ],
   "triggers": [
@@ -103,11 +103,11 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/shared/records/src/checks/rounds.rs, rounds/cap.rs, budget.rs, rust/guard/run_state/src/guards/pair_hooks/review.rs and review_round_hooks.rs cite it: the round caps"
+      "what": "rust/guard/shared/check_rounds/src/checks/rounds.rs, rounds/cap.rs, budget.rs, rust/guard/run_state/src/guards/pair_hooks/review.rs and review_round_hooks.rs cite it: the round caps"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/records/src/checks/fixloop.rs cites it: a quote-check fix that keeps failing"
+      "what": "rust/guard/shared/check_rounds/src/checks/fixloop.rs cites it: a quote-check fix that keeps failing"
     },
     {
       "kind": "tool",
@@ -119,7 +119,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/records/src/checks/handle.rs and arbiter.rs cite it: the cascade"
+      "what": "rust/guard/shared/check_rounds/src/checks/handle.rs and arbiter.rs cite it: the cascade"
     },
     {
       "kind": "tool",
@@ -210,35 +210,35 @@
       "why": "the gate's state record; the second-red-gate and lane-run tests assert red_gate_held - their rule comments wait on 485 T148"
     },
     {
-      "tests": "rust/guard/shared/records/src/checks/arbiter/tests.rs",
+      "tests": "rust/guard/shared/check_rounds/src/checks/arbiter/tests.rs",
       "why": "the trigger store's reading and locking; a_reversal_holds_only_the_dispatches_of_the_session_and_builder_that_put_it_back and a_builder_s_sweep_takes_its_own_reversals_alone assert reversal_tripped - their rule comments wait on 485 T148"
     },
     {
-      "tests": "rust/guard/shared/records/src/checks/budget/tests.rs",
+      "tests": "rust/guard/shared/check_rounds/src/checks/budget/tests.rs",
       "why": "a_stages_rounds_are_its_verdicts asserts round_capped for a work-budget stage - its rule comment waits on 485 T148"
     },
     {
-      "tests": "rust/guard/shared/records/src/checks/fixloop/tests.rs",
+      "tests": "rust/guard/shared/check_rounds/src/checks/fixloop/tests.rs",
       "why": "a footnote's flags parsed and counted; a_footnote_whose_fix_keeps_failing_is_held asserts quote_fix_held - its rule comment waits on 485 T148"
     },
     {
-      "tests": "rust/guard/shared/records/src/checks/handle/tests.rs",
+      "tests": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
       "why": "the check guard's dispatch handling, CHECKS_DECIDE_THEN_FREEZE's and the pop-up batches'; a_cascade_and_a_reversal_owe_the_arbiter, a_record_round_follows_its_unit_across_features and the later-batch tests assert cascade_tripped, reversal_tripped and round_capped - their rule comments wait on 485 T148"
     },
     {
-      "tests": "rust/guard/shared/records/src/checks/rounds/tests.rs",
+      "tests": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
       "why": "a record check's rounds recorded, paired and frozen; oscillation_finds_a_block_that_came_back, the_cascade_counts_dispatches_and_changed_lines and a_reversal_refuses_its_own_builders_dispatch_and_lets_another_builders_through assert reversal_tripped and cascade_tripped - their rule comments wait on 485 T148"
     },
     {
-      "tests": "rust/guard/shared/records/src/checks/rounds/tests/apply.rs",
+      "tests": "rust/guard/shared/check_rounds/src/checks/rounds/tests/apply.rs",
       "why": "a mentioned make apply-edits read as no call: plumbing"
     },
     {
-      "tests": "rust/guard/shared/records/src/checks/rounds/tests/continued.rs",
+      "tests": "rust/guard/shared/check_rounds/src/checks/rounds/tests/continued.rs",
       "why": "a_continue_on_a_round_past_the_cap_lets_that_round_run asserts round_capped - its rule comment waits on 485 T148"
     },
     {
-      "tests": "rust/guard/shared/records/src/checks/rounds/tests/rounded.rs",
+      "tests": "rust/guard/shared/check_rounds/src/checks/rounds/tests/rounded.rs",
       "why": "a rounded dispatch's reads: plumbing"
     },
     {

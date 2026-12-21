@@ -795,7 +795,7 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
 // change written back into the part, named by the part's path.
 #[test]
 fn a_held_section_in_a_rolled_over_part_is_held_there() {
-    use crate::features::archive::plan_parts::{END, MARK};
+    use l7r_records::features::archive::plan_parts::{END, MARK};
     let root = clone_at("parts");
     let d = root.join("specs/900-a");
     std::fs::create_dir_all(d.join("plan")).unwrap();

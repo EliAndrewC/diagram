@@ -345,7 +345,7 @@ fn ruling(root: &Path, trigger: &str) -> Option<Value> {
     // every feature, in either layout (498 T04)
     let dirs = l7r_records::features::feature_dirs(&root.join("specs"));
     dirs.iter()
-        .filter_map(|d| l7r_records::checks::arbiter::rulings_at(root, d).remove(trigger))
+        .filter_map(|d| l7r_check_rounds::checks::arbiter::rulings_at(root, d).remove(trigger))
         .find(|row| row.get("ruling").and_then(Value::as_str).is_some())
 }
 

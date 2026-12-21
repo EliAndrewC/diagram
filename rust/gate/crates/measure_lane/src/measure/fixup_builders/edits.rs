@@ -7,7 +7,7 @@
 // UNCHANGED minutes this reads.
 //
 // - AN EDIT is an `Edit`, `MultiEdit`, `Write` or `NotebookEdit` call its result did not refuse, or a write the guards' shell walk
-//   (`l7r_records::tree::walk`: `sed -i`, `perl -pi`, `cp`, `mv`, `tee`, a redirect, a git write that names a file) finds in a Bash
+//   (`l7r_tree_walk::tree::walk`: `sed -i`, `perl -pi`, `cp`, `mv`, `tee`, a redirect, a git write that names a file) finds in a Bash
 //   call no hook blocked, at the call's stamp, under the builder's tree. A relative path is read from where the shell stood: the
 //   directory a foreground call's `cd` left, kept to the next call as the harness keeps it (r274 ran `cd .../lane/src && ...` and
 //   then a bare `sed -i ... wake/pair/tests.rs`), the tree's top again where it left the tree.
@@ -56,7 +56,7 @@ pub fn edits(rows: &[Value], tree: &str) -> Vec<(f64, String)> {
                     .collect()
             } else if name == "Bash" && !s.is_some_and(|s| s.blocked) {
                 let command = c["input"]["command"].as_str().unwrap_or_default();
-                let walk = l7r_records::tree::walk(command, Some(&cwd), tree, "");
+                let walk = l7r_tree_walk::tree::walk(command, Some(&cwd), tree, "");
                 if c["input"]["run_in_background"] != true {
                     cwd = walk
                         .final_dir

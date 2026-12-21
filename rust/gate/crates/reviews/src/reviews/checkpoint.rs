@@ -302,7 +302,7 @@ fn open_checkpoint(root: &Rooted, at: f64, exported: &str) -> Result<String, Str
     mine.insert("checkpoint_units".to_owned(), json!(units));
     mine.insert("units_since".to_owned(), json!(stamp));
     save(path.as_deref(), clock);
-    l7r_records::checks::arbiter::try_trip_in(
+    l7r_check_rounds::checks::arbiter::try_trip_in(
         root,
         &trigger,
         "hour",

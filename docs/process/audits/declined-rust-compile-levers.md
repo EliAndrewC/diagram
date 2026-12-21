@@ -68,6 +68,13 @@ The process checks taken out, measured by 499 T91 (`docs/records/measurements/20
 recompile 21.1k lines against 37.7k, and with what is built on them 153.9k against 189.5k. The other four crates are filed as 499 T97.
 Compile memory and seconds were not measured.
 
+The records crate cut in three, measured by 499 T97 (`docs/records/measurements/2026-12-21/499-t97-records-split/results.md`,
+2026-12-21): `l7r_records` (40.9k lines) gave the walk of a command with the parked stages it reads to `l7r_tree_walk` (14.8k) and the
+record checks' rounds to `l7r_check_rounds` (11.2k), keeping 14.9k. Over 27 commits of a week a records commit's own crates recompile
+18.1k lines against 40.9k, but with what is built on them 728.8k against 747.0k: `l7r_hooks` and `l7r_lane` build on the new crates,
+so 65 to 67 crates still build on each. The other three crates of 499 T97's line are filed as their own task. Compile memory and seconds
+were not measured.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

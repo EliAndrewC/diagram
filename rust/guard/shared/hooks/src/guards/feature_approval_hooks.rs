@@ -22,7 +22,7 @@ use crate::guards::conflict_marker_hooks::staged_by;
 use crate::protocol::{Answer, Event, Guard};
 use l7r_base::log;
 use l7r_base::session::Session;
-use l7r_records::tree::realpath;
+use l7r_tree_walk::tree::realpath;
 // the status line, the closing words and the task box are `make open-features`'s, one copy (feature 449 T118)
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate_within, Said};

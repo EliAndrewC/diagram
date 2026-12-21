@@ -30,7 +30,7 @@ fn a_plan_round_ruled_in_a_builder_s_tree_is_not_owed_again_from_another() {
     record_ruling(&own(&check), ROUND, &accept(), "round-arbiter", None, false).unwrap();
     assert_eq!(owed_at(&common), json!({}));
     // the coordinator's tree, which lacks the builder's ruling, caps the same round again
-    let again = l7r_records::checks::arbiter::try_trip_in(
+    let again = l7r_check_rounds::checks::arbiter::try_trip_in(
         &coord,
         ROUND,
         "round",
@@ -43,7 +43,7 @@ fn a_plan_round_ruled_in_a_builder_s_tree_is_not_owed_again_from_another() {
     assert_eq!(again, Ok(false));
     assert_eq!(owed_at(&common), json!({}));
     // the same trigger in another feature is its own and is still owed
-    let other = l7r_records::checks::arbiter::try_trip_in(
+    let other = l7r_check_rounds::checks::arbiter::try_trip_in(
         &coord,
         "cascade@1",
         "cascade",

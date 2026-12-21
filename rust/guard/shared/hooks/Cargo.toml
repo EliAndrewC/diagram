@@ -19,6 +19,8 @@ test-env = ["l7r_base/test-env", "l7r_records/test-env"]
 [dependencies]
 l7r_base = { path = "../base" }
 l7r_records = { path = "../records" }
+# the walk of a command and its parked stages, out of `l7r_records` (499 T97)
+l7r_tree_walk = { path = "../tree_walk" }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # the guards' patterns, 43 of them with lookaround or backreferences (research R8)
@@ -29,6 +31,7 @@ fancy-regex = "0.14"
 [dev-dependencies]
 l7r_base = { path = "../base", features = ["test-env"] }
 l7r_records = { path = "../records", features = ["test-env"] }
+l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
 l7r_hooks = { path = ".", features = ["test-env"] }
 
 [lints.clippy]

@@ -68,7 +68,7 @@ fn a_builder_s_own_reversals_are_swept_at_its_hand_in() {
         append(&edit(by, file, "B", "A"), &format!("{n}b"), &d, &none).unwrap();
     }
     let bash = |ev: &str, by: &str, cmd: &str| json!({"hook_event_name": ev, "session_id": "s1", "agent_id": by, "cwd": d.to_string_lossy(), "tool_name": "Bash", "tool_input": {"command": cmd}});
-    let rows = || l7r_records::checks::arbiter::owed(&d);
+    let rows = || l7r_check_rounds::checks::arbiter::owed(&d);
     // a failed hand-in, another command, or the session's own call sweeps nothing
     append(
         &bash(
@@ -123,7 +123,7 @@ fn a_reversal_owes_the_arbiter_only_where_a_check_has_rounds() {
     let d = clone("reversal-rounds");
     let page = "/t/research/questions/0123-a-page.html";
     let edit = |file: &str, old: &str, new: &str| json!({"hook_event_name": "PreToolUse", "cwd": d.to_string_lossy(), "tool_name": "Edit", "tool_input": {"file_path": file, "old_string": old, "new_string": new}});
-    let owed = || l7r_records::checks::arbiter::owed(&d);
+    let owed = || l7r_check_rounds::checks::arbiter::owed(&d);
     for (n, file) in [page, "/t/rust/facts.rs"].into_iter().enumerate() {
         append(&edit(file, "A", "B"), &format!("{n}a"), &d, &none).unwrap();
         append(&edit(file, "B", "A"), &format!("{n}b"), &d, &none).unwrap();

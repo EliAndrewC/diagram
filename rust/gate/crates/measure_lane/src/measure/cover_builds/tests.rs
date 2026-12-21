@@ -3,7 +3,7 @@
 // each figure worked by hand below.
 
 use super::{cli, report, Dirs};
-use l7r_records::checks::arbiter::epoch_iso;
+use l7r_check_rounds::checks::arbiter::epoch_iso;
 use std::path::Path;
 
 // Two logs: workspace build A (12 crates, 25 compiled, 10:10:00 to 10:12:00, the lane's tree) in both - counted once; build B

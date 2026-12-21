@@ -23,8 +23,8 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_check_rounds::checks::arbiter::epoch_iso;
 use l7r_gate_core::record::args::{parse, Spec};
-use l7r_records::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 use super::fixup_builders::transcript::{lines, union};

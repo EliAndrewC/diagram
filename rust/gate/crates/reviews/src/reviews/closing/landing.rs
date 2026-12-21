@@ -33,7 +33,7 @@ use l7r_records::features::marks::same_tree;
 use serde_json::Value;
 
 use super::super::gm_review::name;
-use l7r_records::checks::arbiter::spec_dirs;
+use l7r_check_rounds::checks::arbiter::spec_dirs;
 
 use super::{hold_made, open_fixes, open_fixes_in};
 
@@ -182,7 +182,7 @@ fn spared(d: &Path, root: &Path, trigger: &str, pending: &[Value], ticks: &[Stri
         .iter()
         .find(|r| text(r, "fix_of") == trigger)
         .and_then(|r| task_of(r, root));
-    let common = l7r_records::checks::common_dir(root);
+    let common = l7r_check_rounds::checks::common_dir(root);
     fix_task::worked(fix, &common, on.as_ref()) && !fix_task::concerns(fix, ticks)
 }
 

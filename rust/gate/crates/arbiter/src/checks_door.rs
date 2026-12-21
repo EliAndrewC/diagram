@@ -3,7 +3,7 @@
 // feature 449 T132 ported it (`ask:449-phase3-remainder` Q2 task B): every verb's Rust stays where the guards call it; the doors' loop
 // left `core` with `owed-door`, the last door (feature 449 T149).
 
-use l7r_records::checks::handle;
+use l7r_check_rounds::checks::handle;
 
 use crate::Reply;
 

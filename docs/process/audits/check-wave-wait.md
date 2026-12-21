@@ -13,6 +13,6 @@ cadence-days: 30
 covers: WAVE_WAIT_S
 ---
 
-451 T505 (`rust/guard/shared/records/src/checks/rounds.rs` `wave_waits`, read by `handle::concerns` and `rounds::pair_wave`): a row past
+451 T505 (`rust/guard/shared/check_rounds/src/checks/rounds.rs` `wave_waits`, read by `handle::concerns` and `rounds::pair_wave`): a row past
 its wait stays in the state as it was and is no longer booked. The knob is a GUESS chosen by the task's builder within the GM's
 go-ahead of 2026-11-27 ("go ahead and do all of the load-bearing ones"), as `HOLD_MAX_S` was for a plan hold (451 T489).

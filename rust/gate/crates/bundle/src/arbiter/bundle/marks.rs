@@ -6,8 +6,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::py_text::{is_space, strip};
+use l7r_check_rounds::checks::reply;
 use l7r_event_log::guards::event_log_hooks::verdict_of;
-use l7r_records::checks::reply;
 use serde_json::Value;
 
 use crate::difflib::{opcodes, Tag};

@@ -14,7 +14,7 @@
 // - a helper or fixture under `scripts/` or `tests/hooks/` that is no roster hook and no suite: the guards whose hook or suite
 //   files name it;
 // - a module of a shared crate its Rust module's code reads directly (`crate::m`, `l7r_<piece>::m`; `own/readers.rs`, 467 T38:
-//   467 T36's `l7r_records::tree::program` ran none of its four readers' suites);
+//   467 T36's `l7r_tree_walk::tree::program` ran none of its four readers' suites);
 // - the harness every suite runs under (`hookrun.sh`, `guard-shim.sh`): every guard;
 // - a shell source the suite's key holds (`Tree::key_paths`, 464 T74): a helper reached only through another helper, and every
 //   `scripts/` file and the Makefile for `sync-with-main.sh`, whose suite copies them into its fixtures - the tier writes the hooks

@@ -13,7 +13,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::pyjson::{dumps, sorted};
-use l7r_records::checks::pages::read_page;
+use l7r_check_rounds::checks::pages::read_page;
 use serde_json::{json, Map, Value};
 
 use super::context::{Gather, Tables};

@@ -1,6 +1,6 @@
 // 477 T312: a builder that ends without its own `make builder-done` (a context-cap handoff, a killed run) leaves its reversal rows,
 // which T278's sweep never reaches - its successor's `by` differs - so any builder's hand-in sweeps the rows whose author shows no
-// life: neither the row nor the author's transcript written for [`l7r_records::checks::arbiter::ENDED_S`].
+// life: neither the row nor the author's transcript written for [`l7r_check_rounds::checks::arbiter::ENDED_S`].
 
 use std::fs::File;
 use std::path::Path;
@@ -12,8 +12,8 @@ use super::super::append;
 use super::clone;
 use super::reversal::rounds_on;
 use l7r_base::iso::now;
-use l7r_records::checks::arbiter::{owed, ENDED_S};
-use l7r_records::checks::{common_dir, with_owed};
+use l7r_check_rounds::checks::arbiter::{owed, ENDED_S};
+use l7r_check_rounds::checks::{common_dir, with_owed};
 
 // RED FIRST: the hand-in of builder `b2` sweeps the old row of `b1`, whose transcript is gone, and of `b3`, whose transcript is
 // stale; the old row of `b4`, whose transcript was written just now, a young row of `b5` with no transcript, and the session's
@@ -111,18 +111,22 @@ fn no_projects_root_sweeps_nothing_and_a_row_with_no_time_is_old() {
         "reversal:/g": {"kind": "reversal", "sid": "s1", "by": "b2", "t": now()},
         "cascade@1": {"kind": "cascade", "by": "b1"},
     });
-    std::fs::write(common.join(l7r_records::checks::OWED), rows.to_string()).unwrap();
+    std::fs::write(
+        common.join(l7r_check_rounds::checks::OWED),
+        rows.to_string(),
+    )
+    .unwrap();
     let left = || -> Vec<String> {
         let mut k: Vec<String> = owed(&d).keys().cloned().collect();
         k.sort();
         k
     };
-    l7r_records::checks::arbiter::sweep_ended(&common, &d.join("no/projects"), now()).unwrap();
+    l7r_check_rounds::checks::arbiter::sweep_ended(&common, &d.join("no/projects"), now()).unwrap();
     assert_eq!(left().len(), 3);
     std::fs::create_dir_all(d.join("projects")).unwrap();
-    l7r_records::checks::arbiter::sweep_ended(&common, &d.join("projects"), now()).unwrap();
+    l7r_check_rounds::checks::arbiter::sweep_ended(&common, &d.join("projects"), now()).unwrap();
     assert_eq!(left(), ["cascade@1", "reversal:/g"]);
-    assert!(l7r_records::checks::arbiter::sweep_ended(
+    assert!(l7r_check_rounds::checks::arbiter::sweep_ended(
         Path::new("/proc/nonexistent/x"),
         &d.join("projects"),
         now()

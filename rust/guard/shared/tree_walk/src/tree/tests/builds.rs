@@ -16,7 +16,7 @@ const BUILDS: [(&str, usize); 5] = [
     ("ls -la docs", 0),
     ("cd /diagram/.worktrees/mine && git status --short", 0),
     (
-        "sed -n 1,20p rust/guard/shared/records/src/tree.rs | head -5",
+        "sed -n 1,20p rust/guard/shared/tree_walk/src/tree.rs | head -5",
         0,
     ),
     ("grep -rn foo docs/ | wc -l", 0),

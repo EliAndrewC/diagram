@@ -12,7 +12,7 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::tree::{classify, normpath, walk_judged};
+use l7r_tree_walk::tree::{classify, normpath, walk_judged};
 
 // The guard.
 pub const GUARD: Guard = Guard {

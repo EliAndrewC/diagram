@@ -23,7 +23,7 @@
 //
 // A pool tree is one a clone's registry names (`l7r_base::builder_pool`, `<clone>/.git/builder-pool.json`), never a name's shape -
 // the lane's tree (held by `lane`, 461 T13) among them, though the builders' reading of the pool leaves it out (461 T45).
-// The command is read by the shared walk (`l7r_records::tree::walk`: each write with where it lands, its variables and `cd`s followed),
+// The command is read by the shared walk (`l7r_tree_walk::tree::walk`: each write with where it lands, its variables and `cd`s followed),
 // so a mention - a `grep`, an `echo`, a commit message - is no invocation. `BUILDER_TREE_OK` with a reason of two words or more is
 // the escape, checked first.
 //
@@ -41,7 +41,7 @@ use l7r_base::shape::shlex;
 use l7r_base::spelled;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::tree::walk;
+use l7r_tree_walk::tree::walk;
 
 // The guard.
 pub const GUARD: Guard = Guard {

@@ -12,9 +12,9 @@ use l7r_base::layout::log_path_in;
 // the event log's one reader, the guard's since feature 449 T119 (`ask:449-T83-scope`): `make feature-report` reads through it too
 use l7r_base::log::civil;
 use l7r_base::py_text::strip;
+use l7r_check_rounds::checks::rounds::ROUND_CAP;
+use l7r_check_rounds::checks::state_path;
 use l7r_event_log::guards::event_log_hooks::read::{read_jsonl, reversals};
-use l7r_records::checks::rounds::ROUND_CAP;
-use l7r_records::checks::state_path;
 use serde_json::{json, Value};
 
 use crate::record::bundle::{findall, head, hit, py_str, pyre, shown, sort_paths, write};
@@ -424,7 +424,7 @@ fn record_round_counter(root: &Path, unit: &str) -> Vec<String> {
             field(b, "n", "0")
         )
     });
-    vec![format!("## The round counter\n\nrecord check `{unit}`: {n} round(s) counted{since} (`rust/guard/shared/records/src/checks/rounds.rs`, the cap ROUND_CAP = {ROUND_CAP} past the rebase).\n")]
+    vec![format!("## The round counter\n\nrecord check `{unit}`: {n} round(s) counted{since} (`rust/guard/shared/check_rounds/src/checks/rounds.rs`, the cap ROUND_CAP = {ROUND_CAP} past the rebase).\n")]
 }
 
 // What the pair guard counted for `unit`'s round cap (feature 374 batch 5); a record check's from `hm_checks.py`.

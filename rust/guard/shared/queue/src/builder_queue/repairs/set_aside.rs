@@ -152,7 +152,7 @@ impl<'a> Reader<'a> {
         let mut fixes = self.open_on_main(key);
         if staged && !fixes.is_empty() {
             if let Some((_, rows)) = rows_at(self.common, key, STAGING) {
-                let there = l7r_records::checks::arbiter::open_fixes_in(&rows);
+                let there = l7r_check_rounds::checks::arbiter::open_fixes_in(&rows);
                 fixes.retain(|(t, _)| there.iter().any(|(x, _)| x == t));
             }
         }
@@ -264,7 +264,7 @@ impl<'a> Reader<'a> {
                 l7r_records::features::tasks::line_id(l)
                     .is_some_and(|id| ids.contains(&l7r_records::features::tasks::id_key(id)))
             })
-            .flat_map(l7r_records::checks::arbiter::cited)
+            .flat_map(l7r_check_rounds::checks::arbiter::cited)
             .collect()
     }
 
@@ -306,7 +306,7 @@ impl<'a> Reader<'a> {
             return read.clone();
         }
         let rows = rows_at(self.common, key, "origin/main").map_or_else(String::new, |(_, r)| r);
-        let open = l7r_records::checks::arbiter::open_fixes_in(&rows);
+        let open = l7r_check_rounds::checks::arbiter::open_fixes_in(&rows);
         self.rows.insert(key.to_owned(), rows);
         self.open.insert(key.to_owned(), open.clone());
         open

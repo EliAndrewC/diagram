@@ -9,8 +9,8 @@ use serde_json::{json, Value};
 use crate::guards::escalation_hooks::judge;
 use l7r_base::builder_pool::{self, Tree, COORDINATOR};
 use l7r_base::session::Session;
+use l7r_check_rounds::checks::git_stdout;
 use l7r_hooks::protocol::{Answer, Event};
-use l7r_records::checks::git_stdout;
 
 const TASKS: &str = "specs/494-x/tasks.md";
 const SWITCHES: &str = "docs/settings/switches.json";

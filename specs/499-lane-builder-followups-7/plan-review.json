@@ -606,6 +606,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T97 Approach (checklist part A)": {
+   "sha256": "6292dc3372ddb986007ab56eac49ac469e08654390f955023d4d9364d7858125",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4283,6 +4289,88 @@
      "summary": "Done measured by test-l7r-gate.13.sh section 1a new cases (no make on plain branch, goal+task on task branch, detached HEAD) and make --eval.",
      "class": "within",
      "why": "Tests that only fail when the requested columns are absent or wrong: enforcement of the task line, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T97 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T97-order-first-of-four",
+     "summary": "This hand-in splits l7r_records only, first in 497 T93's ranking; the other three crates (l7r_gate_lane_batch, l7r_guard_run_state, l7r_gate_measure_time) are filed as T99, landing before T90",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "T97's line names four crates but also 'one hand-in a crate', so one hand-in cannot carry all four; the three are not dropped but filed as T99 and ordered ahead of T90, which keeps the GM's 2026-12-20 ask to prioritize the remaining crate splitting. The request's purpose survives; only the task bookkeeping changes."
+    },
+    {
+     "id": "T97-three-crates",
+     "summary": "l7r_records cut into three crates (l7r_tree_walk 14.8k, l7r_check_rounds 11.2k, l7r_records 14.9k) rather than two, because the walk alone left 26.1k",
+     "class": "within",
+     "why": "The task line asks for cohesive crates of about 10-20k by the module graph; two would leave one over 20k, three land all inside the band."
+    },
+    {
+     "id": "T97-parked-with-walk",
+     "summary": "parked moves with tree so l7r_records depends on neither new crate",
+     "class": "within",
+     "why": "A module-graph cohesion choice inside the asked split; no behavior change."
+    },
+    {
+     "id": "T97-module-names-kept",
+     "summary": "Module names kept inside each crate (l7r_tree_walk::tree, l7r_check_rounds::checks); dependents re-path by crate name; no re-export",
+     "class": "within",
+     "why": "Holds the no-behavior-change constraint and 494 T40's no-re-export rule that the task follows."
+    },
+    {
+     "id": "T97-manifests",
+     "summary": "Each dependent names the new crates it uses and drops l7r_records where unused; guard family dev-deps and feature_sets.rs APART name both with test-env",
+     "class": "within",
+     "why": "The mechanical consequence of the split, needed for it to build and test."
+    },
+    {
+     "id": "T97-test-moved",
+     "summary": "features::lookup's one test of the arbiter's feature_dir_from moved into the arbiter's tests",
+     "class": "within",
+     "why": "The test goes where the function it tests lives; coverage kept, which the green-tests constraint asks for."
+    },
+    {
+     "id": "T97-crate-lists",
+     "summary": "core build.rs closures, l7r-guard.sh link-heal list, guard_deps.rs message, research_pointers.rs exempt path and guard-file suite path name the two new crates; live pointers re-pathed, records/measurements/archived specs left",
+     "class": "within",
+     "why": "Needed so the tooling that enumerates the shared crates still covers the moved code; historical records left as written is no narrowing."
+    },
+    {
+     "id": "T97-suite-selector-fix",
+     "summary": "readers.rs's suite selector named the shared crates by name, so a reader through l7r_tree_walk, l7r_check_rounds or 497 T93's l7r_event_log selected no suite; it now names every shared crate, with tests",
+     "class": "within",
+     "why": "Without it the split would leave the moved code's readers untested, a check passing work it never ran; fixing the same existing gap for l7r_event_log is a known defect fixed as found, not unrequested scope."
+    },
+    {
+     "id": "T97-duplicate-archive-removed",
+     "summary": "Duplicate archive/tasks-done/064-T45-T45.md and its index.json entries removed because it failed spec-lint check 7 on every builder over this feature",
+     "class": "within",
+     "why": "A defect reddening every builder's checks, which this hand-in also has to pass; removing a byte-duplicate copy changes no behavior."
+    },
+    {
+     "id": "T97-carry-cause-unfiled",
+     "summary": "The carry that re-laid 064-T45-T45.md (2eec0663c0) is not fixed and not filed (499 at its 100-task cap), named to the session in the report",
+     "class": "within",
+     "why": "Outside T97's crate-split ask, so leaving it does not narrow T97. Under the GM's 2026-12-19 cap rule a full feature takes no more tasks and its successor does, so a builder that cannot file hands it to the session to file in 499's successor. That hand-off is the route, and the session must use it: a defect named only in a report and never filed would be a defect left."
+    },
+    {
+     "id": "T97-done-measure",
+     "summary": "Done is measured as lines recompiled per records commit by replay.py over 27 commits (18.1k vs 40.9k own; 728.8k vs 747.0k with dependents); compile memory and seconds not measured",
+     "class": "within",
+     "why": "The same replay measure 497 T93 and 499 T91 used and that the task line names; the task asks for no seconds measurement."
+    },
+    {
+     "id": "T97-audit-entry",
+     "summary": "The cut is recorded in declined-rust-compile-levers.md beside 499 T91's entry, naming results.md",
+     "class": "within",
+     "why": "Records the measured decision where the earlier splits' decisions stand; no new behavior."
     }
    ]
   }

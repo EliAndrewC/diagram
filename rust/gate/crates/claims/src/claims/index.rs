@@ -10,7 +10,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::pyjson::{dumps, sorted};
 use l7r_base::sha256;
-use l7r_records::checks::pages::read_page;
+use l7r_check_rounds::checks::pages::read_page;
 use serde_json::{Map, Value};
 
 use super::bundle::{cited_pages, follow_names, read_pages};
@@ -129,7 +129,7 @@ pub fn findings_of(page_text: &str) -> String {
 
 // [`findings_of`] of a page already read, so a reader that keeps its blocks reads it once (462 T620: [`page_blocks`] read each page
 // twice, once for the digest and once for the blocks).
-fn findings_of_page(page: &l7r_records::checks::pages::Page) -> String {
+fn findings_of_page(page: &l7r_check_rounds::checks::pages::Page) -> String {
     let mut parts: Vec<&str> = vec![&page.heading];
     parts.extend(
         page.blocks

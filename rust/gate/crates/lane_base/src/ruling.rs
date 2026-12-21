@@ -4,7 +4,7 @@
 use l7r_gate_core::Reply;
 use std::path::{Path, PathBuf};
 
-use l7r_records::checks::arbiter::{rulings_of, spec_dirs};
+use l7r_check_rounds::checks::arbiter::{rulings_of, spec_dirs};
 use serde_json::Value;
 
 use crate::git::git;

@@ -115,7 +115,7 @@ fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
     // the coordinator's tree, where the ruling is recorded (463 T010): today's clone, in the new layout the registry's entry
     let clone = l7r_base::layout::Layout::from_common(common).coordinator();
     // 477 T152: the asked feature's file first, where the arbiter files the ruling (a lane ask's under 477), then the change's own
-    let asked = l7r_records::checks::arbiter::asked_feature(&clone, &r.attempt);
+    let asked = l7r_check_rounds::checks::arbiter::asked_feature(&clone, &r.attempt);
     let named = asked
         .iter()
         .filter_map(|d| d.file_name()?.to_str().map(str::to_owned));

@@ -671,6 +671,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "l7r_check_rounds"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_check_rounds",
+ "l7r_records",
+ "l7r_tree_walk",
+ "memchr",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "l7r_embed"
 version = "0.1.0"
 dependencies = [
@@ -686,9 +700,11 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_hooks",
  "l7r_lane",
  "l7r_records",
+ "l7r_tree_walk",
  "memchr",
  "serde_json",
 ]
@@ -724,6 +740,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_gate_bundle",
  "l7r_gate_claims",
@@ -762,6 +779,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_hooks",
  "l7r_records",
@@ -774,6 +792,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_gate_core",
  "l7r_gate_owed",
@@ -830,6 +849,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_gate_owed",
  "l7r_gate_plan",
@@ -849,6 +869,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_gate_plan",
  "l7r_gate_research",
@@ -865,6 +886,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_records",
  "serde",
@@ -1024,6 +1046,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_gate_claims",
  "l7r_gate_cohort",
@@ -1087,6 +1110,7 @@ name = "l7r_gate_lane_base"
 version = "0.1.0"
 dependencies = [
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_gate_land_base",
  "l7r_gate_land_carry",
@@ -1108,6 +1132,7 @@ name = "l7r_gate_lane_batch"
 version = "0.1.0"
 dependencies = [
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_gate_claims",
  "l7r_gate_core",
@@ -1259,6 +1284,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_gate_measure_time",
  "l7r_gate_owed",
@@ -1266,7 +1292,7 @@ dependencies = [
  "l7r_gate_research",
  "l7r_gate_tree",
  "l7r_lane",
- "l7r_records",
+ "l7r_tree_walk",
  "memchr",
  "serde_json",
 ]
@@ -1277,6 +1303,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_gate_cohort",
  "l7r_gate_core",
@@ -1300,6 +1327,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_gate_core",
  "l7r_gate_owed",
@@ -1322,6 +1350,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_gate_owed",
  "l7r_gate_registry",
@@ -1351,6 +1380,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_gate_reviews",
  "l7r_gate_tree",
@@ -1378,6 +1408,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_arbiter",
  "l7r_gate_claims",
  "l7r_gate_core",
@@ -1536,6 +1567,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_archive",
  "l7r_gate_bundle",
  "l7r_gate_core",
@@ -1571,6 +1603,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_gate_research",
  "l7r_records",
@@ -1584,6 +1617,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_gate_core",
  "l7r_gate_pool",
@@ -1642,6 +1676,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_gate_core",
  "l7r_gate_owed",
@@ -1683,6 +1718,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_gate_owed",
  "l7r_gate_plan",
@@ -1705,6 +1741,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_gate_claims",
  "l7r_gate_core",
@@ -1719,6 +1756,7 @@ dependencies = [
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
+ "l7r_tree_walk",
  "serde_json",
 ]
 
@@ -1749,6 +1787,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_gate_core",
  "l7r_lane",
  "l7r_records",
@@ -1793,6 +1832,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_guard_run_state",
  "l7r_guard_session",
@@ -1802,6 +1842,7 @@ dependencies = [
  "l7r_queue",
  "l7r_records",
  "l7r_set_down",
+ "l7r_tree_walk",
  "serde",
  "serde_json",
 ]
@@ -1812,12 +1853,14 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_hooks",
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
  "l7r_set_down",
+ "l7r_tree_walk",
  "serde",
  "serde_json",
 ]
@@ -1828,6 +1871,7 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_guard_run_state",
  "l7r_hooks",
@@ -1835,6 +1879,7 @@ dependencies = [
  "l7r_queue",
  "l7r_records",
  "l7r_set_down",
+ "l7r_tree_walk",
  "serde",
  "serde_json",
 ]
@@ -1845,10 +1890,12 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_hooks",
  "l7r_lane",
  "l7r_records",
+ "l7r_tree_walk",
  "serde_json",
 ]
 
@@ -1860,6 +1907,7 @@ dependencies = [
  "l7r_base",
  "l7r_hooks",
  "l7r_records",
+ "l7r_tree_walk",
  "serde_json",
 ]
 
@@ -1868,8 +1916,10 @@ name = "l7r_lane"
 version = "0.1.0"
 dependencies = [
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_lane",
  "l7r_records",
+ "l7r_tree_walk",
  "memchr",
  "serde",
  "serde_json",
@@ -1908,10 +1958,12 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_hooks",
  "l7r_lane",
  "l7r_records",
+ "l7r_tree_walk",
  "serde",
  "serde_json",
 ]
@@ -1923,8 +1975,6 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_records",
- "memchr",
- "serde",
  "serde_json",
 ]
 
@@ -1934,12 +1984,24 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_check_rounds",
  "l7r_event_log",
  "l7r_hooks",
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
+ "l7r_tree_walk",
  "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_tree_walk"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_tree_walk",
  "serde_json",
 ]
 

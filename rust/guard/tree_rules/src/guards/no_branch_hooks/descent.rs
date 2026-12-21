@@ -36,7 +36,7 @@ use std::path::{Path, PathBuf};
 use super::tiers::{branch, git_sub, BRANCHES};
 use l7r_base::spelled;
 use l7r_base::tool;
-use l7r_records::tree;
+use l7r_tree_walk::tree;
 
 // The escape for a move that drops the tip on purpose.
 pub const TOKEN: &str = "NO_BRANCH_REWIND_OK";

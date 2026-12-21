@@ -700,7 +700,7 @@ fn worst_cases(record: &Path) -> BTreeMap<String, Message> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    let top = l7r_records::checks::git_stdout(at, &["rev-parse", "--show-toplevel"]);
+    let top = l7r_check_rounds::checks::git_stdout(at, &["rev-parse", "--show-toplevel"]);
     if top.is_empty() {
         return BTreeMap::new();
     }

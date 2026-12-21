@@ -65,7 +65,7 @@ pub(super) fn ident_of(line: &str) -> Option<String> {
 // on a run no other follows ([`last_run`]), whose every finding is new ground ([`new_ground`]), fixed with no further run
 // (`docs/process/process-format.md`'s `new_ground_fixed`, 485 T13). None passes; the refusal's text otherwise.
 fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
-    let common = &l7r_records::checks::common_dir(root);
+    let common = &l7r_check_rounds::checks::common_dir(root);
     if let Some(reply) = serde_json::from_str::<Value>(text)
         .ok()
         .filter(|v| RULINGS.iter().any(|r| v["ruling"] == *r))
@@ -290,7 +290,7 @@ pub fn new_ground_run(common: &Path, ident: &str, text: &str) -> Option<(String,
 }
 
 // Whether the round arbiter's `reply` is recorded on `ident`'s format trigger (485 T79): a row of some feature's `arbiter.jsonl`
-// under `root` (the home tree's with the tree's own, `l7r_records::checks::arbiter::rulings_at`) with its ruling and `why`, whose
+// under `root` (the home tree's with the tree's own, `l7r_check_rounds::checks::arbiter::rulings_at`) with its ruling and `why`, whose
 // trigger is an ask whose id says `format` and names the ident as a whole word in its id or its `asked` (`make arbiter-ask
 // SUBJECT=<IDENT>-format`, or an earlier ask such as ask:gpf-format-run3 whose `asked` names its ident).
 fn format_ruled(root: &Path, ident: &str, reply: &Value) -> bool {
@@ -298,7 +298,7 @@ fn format_ruled(root: &Path, ident: &str, reply: &Value) -> bool {
     // every feature's, in either layout (498 T04)
     let dirs = l7r_records::features::feature_dirs(&root.join("specs"));
     dirs.iter()
-        .flat_map(|d| l7r_records::checks::arbiter::rulings_at(root, d))
+        .flat_map(|d| l7r_check_rounds::checks::arbiter::rulings_at(root, d))
         .any(|(trigger, row)| {
             let on = trigger
                 .strip_prefix("ask:")
@@ -485,7 +485,7 @@ fn names_task(text: &str, number: &str, task: &str) -> bool {
 }
 
 // The waiver `trigger` rules for task `<number> <task>`, read from the feature directory `dir`'s rulings (`arbiter.jsonl`, the home
-// tree's with the tree's own, `l7r_records::checks::arbiter::rulings_at`): a ruling of `accept` whose `asked`, `why` or `what`
+// tree's with the tree's own, `l7r_check_rounds::checks::arbiter::rulings_at`): a ruling of `accept` whose `asked`, `why` or `what`
 // names the task ([`names_task`]); the refusal otherwise.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 fn waiver(
@@ -495,7 +495,7 @@ fn waiver(
     number: &str,
     task: &str,
 ) -> Result<Waiver, String> {
-    let rulings = l7r_records::checks::arbiter::rulings_at(root, dir);
+    let rulings = l7r_check_rounds::checks::arbiter::rulings_at(root, dir);
     let Some(row) = rulings.get(trigger) else {
         return Err(format!("RULED={trigger} names no ruling in {}'s arbiter.jsonl - give the trigger of the round arbiter's accept of this close-out", dir.display()));
     };
@@ -571,7 +571,7 @@ pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str)
     };
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
     let number = feature.split('-').next().unwrap_or_default();
-    let waivers: Vec<Waiver> = l7r_records::checks::arbiter::rulings_at(root, dir)
+    let waivers: Vec<Waiver> = l7r_check_rounds::checks::arbiter::rulings_at(root, dir)
         .keys()
         .filter_map(|trigger| waiver(root, dir, trigger, number, task).ok())
         .collect();

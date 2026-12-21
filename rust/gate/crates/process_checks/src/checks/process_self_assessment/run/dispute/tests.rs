@@ -514,7 +514,7 @@ fn a_dispute_past_the_cap_is_asked_through_the_real_make_arbiter_ask_and_its_rea
     }
     let doubled = bundle.contains("$$");
     assert!(!doubled, "{bundle}");
-    let owed = l7r_records::checks::arbiter::owed(&root);
+    let owed = l7r_check_rounds::checks::arbiter::owed(&root);
     assert!(owed.contains_key(TRIGGER), "{owed:?}");
     assert_eq!(lines(&root).pop().unwrap()["kind"], "asked");
     put(

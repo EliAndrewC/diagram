@@ -109,7 +109,7 @@ pub(super) fn batch_line(root: &Path, batch: &str) -> Option<serde_json::Value> 
     if batch.is_empty() {
         return None;
     }
-    let common = l7r_records::checks::common_dir(root);
+    let common = l7r_check_rounds::checks::common_dir(root);
     let text = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl")).unwrap_or_default();
     let mut line = None;
     for l in text

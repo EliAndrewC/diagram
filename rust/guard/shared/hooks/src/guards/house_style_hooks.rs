@@ -16,7 +16,7 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::shape::quoted_spans;
 use l7r_base::state::field;
-use l7r_records::tree::walk;
+use l7r_tree_walk::tree::walk;
 
 // The guard.
 // PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused

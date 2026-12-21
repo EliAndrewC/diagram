@@ -23,6 +23,8 @@ name = "l7r_set_down"
 [dependencies]
 l7r_base = { path = "../base" }
 l7r_records = { path = "../records" }
+# the walk of a command and its parked stages, out of `l7r_records` (499 T97)
+l7r_tree_walk = { path = "../tree_walk" }
 l7r_hooks = { path = "../hooks" }
 l7r_lane = { path = "../lane" }
 # the agent readers the guard reads a running builder by (497 T93)
@@ -43,6 +45,8 @@ memchr = "2"
 [dev-dependencies]
 l7r_base = { path = "../base", features = ["test-env"] }
 l7r_records = { path = "../records", features = ["test-env"] }
+l7r_check_rounds = { path = "../check_rounds", features = ["test-env"] }
+l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
 l7r_hooks = { path = "../hooks", features = ["test-env"] }
 l7r_lane = { path = "../lane", features = ["test-env"] }
 

@@ -10,7 +10,7 @@ use std::path::Path;
 
 use l7r_base::env::Rooted;
 
-use l7r_records::checks::reply::factual;
+use l7r_check_rounds::checks::reply::factual;
 
 use super::{apply, text, touched_questions, unapply_by_hand, words_of, Block};
 use crate::record::owed::answers;

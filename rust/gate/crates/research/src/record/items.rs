@@ -19,7 +19,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::html_text::unescape;
-use l7r_records::checks::pages::words;
+use l7r_check_rounds::checks::pages::words;
 
 use crate::re;
 

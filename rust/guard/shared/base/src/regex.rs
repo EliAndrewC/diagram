@@ -22,7 +22,7 @@ use fancy_regex::{Captures, Error, Match, Regex, RegexBuilder, Replacer};
 // text searched - most often a literal every match holds - so a text it rules out could not have matched, and is answered "no
 // match" with nothing built. Each method gates the same text it searches, and answers as `Regex`'s does with a search's error read
 // as no match, as every caller read it. WHY: a hook event is a process of its own and the walk's patterns cost up to 1.4 ms each to
-// build (2.6 ms the first in a process), so a pattern every command reached was built on every Bash call: `l7r_records::tree`'s walk
+// build (2.6 ms the first in a process), so a pattern every command reached was built on every Bash call: `l7r_tree_walk::tree`'s walk
 // reached at least 10 for each of T93's 9,646 commands, `ls -la` among them (measured 2026-11-21, the T97 plan section's item 4).
 pub struct Lazy {
     could: fn(&str) -> bool,

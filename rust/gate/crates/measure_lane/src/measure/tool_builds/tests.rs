@@ -4,7 +4,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
-use l7r_records::checks::arbiter::epoch_iso;
+use l7r_check_rounds::checks::arbiter::epoch_iso;
 
 use super::classify::{self, crate_of, History, Row};
 use super::count::{self, builder_tree, feature_of, Build};

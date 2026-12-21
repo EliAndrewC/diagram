@@ -307,7 +307,7 @@ pub(super) fn run_fields(out: &mut Map<String, Value>, ev: &str, payload: &Value
     }
 }
 
-// A Bash call's WRITE TARGETS on its end's line (feature 451 T93): `writes`, the files `l7r_records::tree`'s walk (`walk_judged`, the tree
+// A Bash call's WRITE TARGETS on its end's line (feature 451 T93): `writes`, the files `l7r_tree_walk::tree`'s walk (`walk_judged`, the tree
 // guards' walk) says the command wrote - a redirect, `sed -i` or `perl -pi`'s files, a file tool's (`cp`, `mv`, `tee`, `touch`, `rm`
 // and the rest), `dd of=` - each an absolute path, once, in the walk's order. Left out: a program that only reads (`how` "read"), a
 // target the walk cannot place, and a path that is a directory once the call has ended (a `make`, a `git` subcommand or a Python
@@ -320,7 +320,7 @@ pub(super) fn run_fields(out: &mut Map<String, Value>, ev: &str, payload: &Value
 //
 // A PYTHON PROGRAM (451 T96): the walk places a heredoc's or a `-c` program's write where the shell stands, a directory, so its files
 // were named nowhere - T84's `p='...plan/status.rs'; s=open(p).read() ... open(p,'w').write(s)` programs among them. After that
-// target come the files its literals name (`l7r_records::tree::program`, make-only's reader of a guard file a program writes), resolved
+// target come the files its literals name (`l7r_tree_walk::tree::program`, make-only's reader of a guard file a program writes), resolved
 // where it runs, each an existing regular file at the call's end, with the reader's two fail-open choices, gate-write's: a literal
 // only read (`open(L)`, `Path(L).read_text()`) names nothing, and neither does one joined onto a base the program computes. WHY THE
 // OPEN SIDE: a name too many sets the caller's own file apart in the closing checks (a wrong green) and lists a file a program only
@@ -335,7 +335,7 @@ pub(super) fn run_fields(out: &mut Map<String, Value>, ev: &str, payload: &Value
 // WHAT IT COSTS: 3.89 ms a Bash call's end (median; p90 7.32, max 19.04), the hook alone at 2.98 ms before, measured 2026-11-21
 // (`/tmp/t93/cost.py`: 600 of the night's commands through the binary `--only event-log-hooks PostToolUse` before and after, 3 runs
 // each) - nearly all the walk's first use in a process, its patterns compiled (3.2-8.6 ms a first walk, 9-57 us a second, measured
-// 2026-11-21, a scratch binary over `l7r_records::tree`), which every Bash start already pays in main-tree; the walk itself is 69 us
+// 2026-11-21, a scratch binary over `l7r_tree_walk::tree`), which every Bash start already pays in main-tree; the walk itself is 69 us
 // (median, p99 1.76 ms over 9,637 commands, measured the same way). The start was priced and not taken (the session's builder, T93).
 fn bash_writes(out: &mut Map<String, Value>, payload: &Value) {
     if text_of(payload.get("tool_name")) != "Bash" {
@@ -348,7 +348,7 @@ fn bash_writes(out: &mut Map<String, Value>, payload: &Value) {
     let cwd = text_of(payload.get("cwd"));
     let home = l7r_base::env::opt("HOME").unwrap_or_default();
     // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the walk's reading moved to `tree::written`, shared with it
-    let paths = l7r_records::tree::written::written(&command, &cwd, &home);
+    let paths = l7r_tree_walk::tree::written::written(&command, &cwd, &home);
     if !paths.is_empty() {
         out.insert("writes".into(), Value::from(paths));
     }

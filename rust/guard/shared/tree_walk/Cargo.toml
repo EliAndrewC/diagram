@@ -1,0 +1,54 @@
+# The walk of what a shell command does to the tree, taken out of `l7r_records` by 499 T97 along its module graph: `tree` names no other
+# module of that crate, and only `parked` (moved with it) and the checks' handle named it there.
+# WHY: `l7r_records` was 40.9k lines with 56 crates built on it, and a commit to it recompiled them all; the walk alone is 14.3k
+# (docs/records/measurements/2026-12-21/499-t97-records-split/results.md). A dependent names the crate it uses, with no crate re-exporting
+# another (494 T40).
+[package]
+name = "l7r_tree_walk"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# What the tests read of the tree at run time (feature 449 T93): the recorded command corpora (tests/hooks/fixtures/), the Makefile's
+# recipes and the hooks' helpers under scripts/.
+[package.metadata.l7r]
+reads = ["tests/hooks/", "Makefile", "scripts/"]
+# The tests that read them (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone
+# run. A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until named here.
+readers = [
+  "tree::program::tests::a_program_builds_only_the_patterns_it_reaches",
+  "tree::py_c::tests::window_307_runs_as_typed",
+]
+
+[lib]
+name = "l7r_tree_walk"
+
+[features]
+# the base's (`l7r_base`, `test-env`), for what a dependent's test build reads here
+test-env = ["l7r_base/test-env"]
+
+[dependencies]
+l7r_base = { path = "../base" }
+# the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking); `float_roundtrip`, the workspace's set
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+# the guards' patterns, 43 of them with lookaround or backreferences (research R8)
+fancy-regex = "0.14"
+
+# ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build
+# of the pieces and the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
+[dev-dependencies]
+l7r_base = { path = "../base", features = ["test-env"] }
+l7r_tree_walk = { path = ".", features = ["test-env"] }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+too_many_lines = "deny"
+allow_attributes_without_reason = "deny"
+# one comment form, plain // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
+# `// # Panics` sections the sweep kept (the workspace's lints in rust/Cargo.toml allow the same two)
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# two pedantic lints allowed (477 T680, the workspace's lints in rust/Cargo.toml say why)
+similar_names = "allow"
+case_sensitive_file_extension_comparisons = "allow"

@@ -485,7 +485,7 @@ fn open_where(
                     // 477 T649: and a measurement, ranked right after blocking where the record names the class
                     || crate::builder_queue::policy::measurement(&title)
             };
-            if class && l7r_records::parked::held_task(root, git_dir, &title).is_none() {
+            if class && l7r_tree_walk::parked::held_task(root, git_dir, &title).is_none() {
                 out.push(OpenTask {
                     feature: feature.clone(),
                     id,

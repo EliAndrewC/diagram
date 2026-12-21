@@ -109,7 +109,7 @@ fn dir_of(root: &Path, name: &str) -> PathBuf {
 
 // THE STOP BEFORE THE PARKED STAGES (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
 // first"): whether the feature's open boxes, the GM's review left out, are all tasks of a parked stage no row has resumed
-// ([`l7r_records::parked::held_task`]) - the stop the GM asked for, which no arbiter ruling or usage cap holds back. A feature with no
+// ([`l7r_tree_walk::parked::held_task`]) - the stop the GM asked for, which no arbiter ruling or usage cap holds back. A feature with no
 // open box, or one that cannot be read, is not that stop.
 fn parked_stop(root: &Path, feature: &str) -> bool {
     // the whole open tasks, a rolled-over part's too (477 T330)
@@ -132,7 +132,7 @@ fn parked_stop(root: &Path, feature: &str) -> bool {
     !open.is_empty()
         && open
             .iter()
-            .all(|t| l7r_records::parked::held_task(root, &common, t).is_some())
+            .all(|t| l7r_tree_walk::parked::held_task(root, &common, t).is_some())
 }
 
 // Why the feature may not be set down yet - an open task owes a part B the round arbiter has not ruled on since - or none.
@@ -404,7 +404,7 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     let stop = if parked {
         format!(
             "; every open task is a parked hamlet stage, the stop the GM asked for (feature 449 T244) - talk with him before any starts.\n{}",
-            l7r_records::parked::RULING
+            l7r_tree_walk::parked::RULING
         )
     } else {
         String::new()

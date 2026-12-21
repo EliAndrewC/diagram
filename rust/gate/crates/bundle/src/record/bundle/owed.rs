@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::escape::enough;
-use l7r_records::checks::pages::read_page;
+use l7r_check_rounds::checks::pages::read_page;
 
 use crate::record::modals;
 use crate::record::owed::{read_at, units as owed_units, FAMILIES};

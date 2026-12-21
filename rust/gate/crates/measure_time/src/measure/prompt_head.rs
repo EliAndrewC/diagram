@@ -1,6 +1,6 @@
 // A transcript's task head (495 T51): `l7r-gate measure prompt-head <transcript.jsonl> ...`, `make prompt-head TRANSCRIPT=`, one line a
 // transcript - its path, then the first two non-empty lines of the task it was given, each cut as the pass log cuts a subject
-// (`l7r_records::checks::passes::subject`), tab-separated. The task is read past the workflow harness's frame and a relay of the
+// (`l7r_check_rounds::checks::passes::subject`), tab-separated. The task is read past the workflow harness's frame and a relay of the
 // user's request (`l7r_base::harness`), so the close-out's figures step finds its dispatches by `CLOSE-OUT <F> <T> <IDENT>` (a
 // stand-in's on its second line, after its `Read .claude/agents/<type>.md and act as that agent.` opening). WHY: trial 7 (495 T46,
 // 2026-12-19) opened every close-out prompt with the harness's line, so a first prompt line read bare named no close-out.
@@ -28,7 +28,7 @@ pub fn cli(args: &[String]) -> Reply {
     for a in args {
         let task = l7r_base::harness::first_task(said(Path::new(a)));
         let mut lines = task.lines().map(str::trim).filter(|l| !l.is_empty());
-        let mut head = || l7r_records::checks::passes::subject(lines.next().unwrap_or(""));
+        let mut head = || l7r_check_rounds::checks::passes::subject(lines.next().unwrap_or(""));
         let (first, second) = (head(), head());
         let _ = writeln!(out, "{a}\t{first}\t{second}");
     }

@@ -8,8 +8,8 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use l7r_base::state::field;
+use l7r_check_rounds::checks;
 use l7r_hooks::protocol::Event;
-use l7r_records::checks;
 
 fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))

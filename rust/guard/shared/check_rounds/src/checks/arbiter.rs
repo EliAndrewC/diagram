@@ -8,10 +8,10 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::{common_dir, load, map_mut, name_of, text, with_owed, OWED, RULED};
-use crate::features::lookup;
 use l7r_base::iso::epoch;
 use l7r_base::iso::now;
 use l7r_base::pyjson::py_text;
+use l7r_records::features::lookup;
 
 // The rulings a closing verdict is: `accept` and `process-fault` (`hm_arbiter.RULINGS[1:]`).
 const CLOSING: [&str; 2] = ["accept", "process-fault"];
@@ -110,9 +110,9 @@ pub fn open_fixes_in(rows: &str) -> Vec<(String, String)> {
 // The feature directories under `root`, in either layout, whose name starts with `prefix`, in number order.
 #[must_use]
 pub fn spec_dirs(root: &Path, prefix: &str) -> Vec<PathBuf> {
-    crate::features::feature_dirs(&root.join("specs"))
+    l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .filter(|d| crate::features::py_name(d).starts_with(prefix))
+        .filter(|d| l7r_records::features::py_name(d).starts_with(prefix))
         .collect()
 }
 
@@ -144,7 +144,7 @@ pub fn asked_feature(root: &Path, trigger: &str) -> Option<PathBuf> {
         .or_else(|| group(trigger, &PLAN_FEATURE))
         .or_else(|| group(trigger, &SPEC_ROUND))?;
     // GUARD_EDIT_OK: 489 T27 - a new operation: a trigger naming a moved task is read in the feature it moved to (plan D10 (b))
-    let number = crate::features::moved::feature_in(root, &number, trigger);
+    let number = l7r_records::features::moved::feature_in(root, &number, trigger);
     let dirs = spec_dirs(root, &format!("{number}-"));
     (dirs.len() == 1).then(|| dirs[0].clone())
 }

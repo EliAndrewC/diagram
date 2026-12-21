@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use l7r_records::checks::arbiter::epoch_iso;
+use l7r_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 // The latest a headless launch's first transcript line comes after its dispatch line and is still read as its own, in seconds: the

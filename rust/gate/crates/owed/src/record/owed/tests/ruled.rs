@@ -15,7 +15,7 @@ const FUTURE: &str = "2099-01-01T00:00:00Z";
 fn ruled(root: &std::path::Path, rows: &[(&str, &str, &str, &str, f64)]) {
     let (mut own, mut noted) = (String::new(), String::new());
     for (trigger, kind, ruling, asked, t) in rows {
-        let unit = l7r_records::checks::arbiter::unit_of(trigger);
+        let unit = l7r_check_rounds::checks::arbiter::unit_of(trigger);
         let row = serde_json::json!({"trigger": trigger, "kind": kind, "unit": unit, "ruling": ruling, "asked": asked, "utc": FUTURE});
         own.push_str(&row.to_string());
         own.push('\n');

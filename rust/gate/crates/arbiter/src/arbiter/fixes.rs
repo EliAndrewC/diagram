@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::env::Rooted;
+use l7r_check_rounds::checks;
+use l7r_check_rounds::checks::arbiter as core;
 use l7r_gate_core::spec_dir;
-use l7r_records::checks;
-use l7r_records::checks::arbiter as core;
 use serde_json::{json, Map, Value};
 
 use super::{

@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use fancy_regex::Regex;
-use l7r_records::checks::arbiter::epoch_iso;
+use l7r_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 const LINE: &str = r"l7r-gate: (?:l7r-rust is|this command runs) develop's kept build, ([0-9a-f]{10}), without this tree's edits of [^;]*; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own \(489 (T6[56])\)";

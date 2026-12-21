@@ -182,7 +182,7 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
         ("command-window-2026-09-13.json", 61),
     ] {
         let (cmd, _) = corpus_row(file, n, &m);
-        let w = l7r_records::tree::walk_judged(&cmd, Some(ms.as_str()), &ms, "/h");
+        let w = l7r_tree_walk::tree::walk_judged(&cmd, Some(ms.as_str()), &ms, "/h");
         let by: Vec<&str> = w
             .targets
             .iter()

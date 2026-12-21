@@ -11,8 +11,8 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::{map_mut, resolved, text};
-use crate::features::lookup;
 use l7r_base::plan_text::blocks;
+use l7r_records::features::lookup;
 
 // A plan review returns in about 1-4 minutes (the evening's 42); past half an hour its hold is dead.
 const HOLD_MAX_S: f64 = 1800.0;
@@ -176,7 +176,7 @@ fn held(root: &Path, h: &Value) -> Option<(String, Vec<(usize, usize)>)> {
 fn plan_of(root: &Path, h: &Value) -> PathBuf {
     let name = text(h, "feature");
     let dir = lookup::dir_named(root, name).unwrap_or_else(|| root.join("specs").join(name));
-    let files = crate::features::archive::plan_parts::files(&dir);
+    let files = l7r_records::features::archive::plan_parts::files(&dir);
     files
         .iter()
         .skip(1)

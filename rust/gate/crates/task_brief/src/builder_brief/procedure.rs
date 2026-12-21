@@ -25,9 +25,9 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_check_rounds::checks::arbiter::iso_seconds;
 use l7r_gate_core::ident_scope;
 use l7r_queue::builder_queue;
-use l7r_records::checks::arbiter::iso_seconds;
 use l7r_records::features::lookup;
 use l7r_records::procedure;
 

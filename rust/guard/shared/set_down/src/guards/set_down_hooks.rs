@@ -307,13 +307,13 @@ pub(crate) fn verdict(
     // ONLY PARKED STAGES LEFT (449 T244): the stop the GM asked for, which `make set-down` takes; never one of them named as the next
     if free
         .iter()
-        .all(|(_, t)| l7r_records::parked::held_task(root, &git_dir, t).is_some())
+        .all(|(_, t)| l7r_tree_walk::parked::held_task(root, &git_dir, t).is_some())
     {
         return Ok(Some(format!(
             "BLOCKED: feature {feature} has {} open task(s), every one a parked hamlet stage the GM stops before (feature 449 T244) - do not start one; stop and set it down, which this ruling lets through: make set-down F={} WHY=\"the parked stages wait for the GM, 2026-11-21\"\n\n{}",
             boxes.len(),
             number(feature),
-            l7r_records::parked::RULING
+            l7r_tree_walk::parked::RULING
         )));
     }
     // THE SCHEDULING POLICY'S CLASS PICK FIRST (461 T104, FR-011; 451 FR-013 its performance class): the next named is the policy's
@@ -344,7 +344,7 @@ pub(crate) fn verdict(
         // the first task that can start (451 T102), a wait's read error counted as none, a parked stage's never (449 T244)
         None => free
             .iter()
-            .filter(|(_, t)| l7r_records::parked::held_task(root, &git_dir, t).is_none())
+            .filter(|(_, t)| l7r_tree_walk::parked::held_task(root, &git_dir, t).is_none())
             .find(|(id, t)| {
                 !matches!(
                     waits_on(root, feature, &boxes, (id, t), &mut lands),

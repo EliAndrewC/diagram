@@ -29,8 +29,8 @@ use l7r_base::shape::shlex;
 use l7r_base::spelled::names;
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_git_private};
-use l7r_records::tree::written::{acts, Act};
-use l7r_records::tree::{steps, Step};
+use l7r_tree_walk::tree::written::{acts, Act};
+use l7r_tree_walk::tree::{steps, Step};
 
 // The guard.
 pub const GUARD: Guard = Guard {

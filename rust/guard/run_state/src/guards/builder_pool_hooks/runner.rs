@@ -18,7 +18,7 @@ use l7r_base::session::Session;
 use l7r_base::shape::shlex;
 use l7r_base::spelled;
 use l7r_hooks::protocol::{Answer, Event};
-use l7r_records::tree::{commands, shown};
+use l7r_tree_walk::tree::{commands, shown};
 
 pub(super) const KILL: &str = "BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill can leave its make land gate running in the lane's tree.
 

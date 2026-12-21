@@ -16,7 +16,7 @@ use l7r_base::session::Session;
 use l7r_base::tool::ask;
 use l7r_hooks::guards::house_style_hooks::WORDS;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
-use l7r_records::tree::walk;
+use l7r_tree_walk::tree::walk;
 
 // silent | corrected | reported | blocked, from what a decision answered.
 #[must_use]

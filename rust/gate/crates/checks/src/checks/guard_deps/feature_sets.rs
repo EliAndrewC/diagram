@@ -22,9 +22,11 @@ use super::{manifests, uncommented};
 // A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are
 // held to it. the shared crates' `test-env` (`l7r_queue` has none, 494 T40) makes `env` read a test thread's own map (feature 451 T32, T58): the guard's tests need
 // it, and a gate crate's tests read the process's environment, so only the guard's family is held to one set.
-const APART: [(&str, &str, &str); 4] = [
+const APART: [(&str, &str, &str); 6] = [
     ("l7r_base", "test-env", "rust/guard"),
     ("l7r_records", "test-env", "rust/guard"),
+    ("l7r_tree_walk", "test-env", "rust/guard"),
+    ("l7r_check_rounds", "test-env", "rust/guard"),
     ("l7r_hooks", "test-env", "rust/guard"),
     ("l7r_lane", "test-env", "rust/guard"),
 ];

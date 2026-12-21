@@ -14,8 +14,8 @@
 // T297's measurement does; a task not yet briefed has no brief, so its line is all there is.
 //
 // A LINE'S RUST NAMES (r132, the tier review's f137 and f138): five of the eight 467 lines that broke the shared crate named no
-// repository path - `l7r_records::tree's`, `tree/quoted.rs`, `bind.rs` - so they overlapped nothing. [`Crates`] reads the clone's Rust
-// crates once, and [`named_in`] widens a module path (`l7r_records::tree`: a crate by its directory's or package's name, else its
+// repository path - `l7r_tree_walk::tree's`, `tree/quoted.rs`, `bind.rs` - so they overlapped nothing. [`Crates`] reads the clone's Rust
+// crates once, and [`named_in`] widens a module path (`l7r_tree_walk::tree`: a crate by its directory's or package's name, else its
 // segments as a file, `policy::held` is `policy/held.rs`) and a relative `.rs` path (`tree/quoted.rs`, `bind.rs`: every crate
 // holding a file so ending) to the crates they name, at most [`MOST`] of them. A trailing `'s` or `:<line>` is no part of a path.
 // A line's bracketed labels (`[kind: docs/tooling]`) name no path ([`unlabeled`], 497 T41).

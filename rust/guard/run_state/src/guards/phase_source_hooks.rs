@@ -25,7 +25,7 @@ use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::guards::feature_approval_hooks::problem;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::parked;
+use l7r_tree_walk::parked;
 
 // The guard.
 pub const GUARD: Guard = Guard {

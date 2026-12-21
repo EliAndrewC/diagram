@@ -7,7 +7,7 @@
 //
 // THE CENSUS (451 T170, observed 2026-11-23, method: every guard wording of the coordinator's transcript and its subagents'
 // whose longest rendering is past 600 characters and 1.5 times its shortest, each confirmed from its builder's source as joining a
-// collection): these eight. A ninth, the pop-ups' batch refusal (`l7r_records::checks::handle::batch_said`), is here since 451 T177: its
+// collection): these eight. A ninth, the pop-ups' batch refusal (`l7r_check_rounds::checks::handle::batch_said`), is here since 451 T177: its
 // list is its fix command's argument, so it is never capped, and is held whole at [`MANY`] pop-ups as long as the longest the
 // transcripts showed (`choice/byre_form--detached_commons`, 34 characters; the most named in one refusal, 24), measured 2026-11-23.
 // A tenth, set-down's builder-slot block, is here too: its list is the running builders, fewer than the knob (3), each a bundle's
@@ -24,8 +24,8 @@ use crate::guards::{
 };
 use l7r_base::layout;
 use l7r_base::listed;
+use l7r_check_rounds::checks::{self, git_stdout};
 use l7r_guard_run_state::guards::pair_hooks::dropped::{self, Call};
-use l7r_records::checks::{self, git_stdout};
 
 // The items each list holds at its worst case: past [`listed::SHOWN`] many times over, a GUESS (the longest list measured, 2026-11-23:
 // 34 finding ids in one prerequisite, 25 crates, 25 candidates).

@@ -33,7 +33,7 @@ impl Pick {
 }
 
 // A prompt's head as the pass log records its subject, so a whole prompt and its logged cut compare equal: the log's own 100-character
-// cut (`l7r_records::checks::passes::subject`) of its first non-empty line, a framed prompt read past the harness's frame (495 T51). A
+// cut (`l7r_check_rounds::checks::passes::subject`) of its first non-empty line, a framed prompt read past the harness's frame (495 T51). A
 // general-purpose stand-in's subject is the line after its `Read .claude/agents/<type>.md and act as that agent.` opening, logged
 // under that type (485 T147), so a close-out's HEAD takes a stage run under 485 T145's fallback as it takes a typed one.
 fn logged(prompt: &str) -> String {
@@ -43,5 +43,5 @@ fn logged(prompt: &str) -> String {
         .map(str::trim)
         .find(|l| !l.is_empty())
         .unwrap_or("");
-    l7r_records::checks::passes::subject(first)
+    l7r_check_rounds::checks::passes::subject(first)
 }

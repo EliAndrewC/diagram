@@ -293,7 +293,7 @@ pub fn belongs(
 // A PASS LOGGED UNDER THE HARNESS'S FRAME LINE (495 T51): before the pass log read past the frame (`l7r_base::harness`), a workflow
 // agent's pass was logged with the frame as its subject - trial 7's close-out (495 T46, 2026-12-19) every one, so `SUBJECT="CLOSE-OUT
 // ..."` took none and wrote 0 rows. Each such owed pass has its subject read again from its unit's transcript by the pass log's own
-// reading (`l7r_records::checks::passes::logged_as`), so a write's `SUBJECT=` takes it and its row names its task; one whose transcript
+// reading (`l7r_check_rounds::checks::passes::logged_as`), so a write's `SUBJECT=` takes it and its row names its task; one whose transcript
 // is gone keeps the frame. A pass is answered by its check and cost cells, never its subject, so no answered pass is owed again.
 //
 // # Errors
@@ -304,7 +304,8 @@ pub(super) fn told(owed: Vec<Pass>, transcripts: &Path) -> Result<Vec<Pass>, Str
         .map(|mut p| {
             if l7r_base::harness::framed(text(&p, "subject")) {
                 let prompt = unit_prompt(&p, transcripts)?;
-                let (_, head) = l7r_records::checks::passes::logged_as(text(&p, "check"), &prompt);
+                let (_, head) =
+                    l7r_check_rounds::checks::passes::logged_as(text(&p, "check"), &prompt);
                 if !head.is_empty() {
                     p.insert("subject".to_owned(), Value::String(head));
                 }

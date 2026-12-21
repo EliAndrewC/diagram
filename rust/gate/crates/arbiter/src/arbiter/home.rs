@@ -14,8 +14,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::env::Rooted;
-use l7r_records::checks;
-use l7r_records::checks::arbiter as core;
+use l7r_check_rounds::checks;
+use l7r_check_rounds::checks::arbiter as core;
 use serde_json::{Map, Value};
 
 use super::re;

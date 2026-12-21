@@ -240,7 +240,7 @@ const TREES: [&str; 2] = ["/diagram", "/host-l7r-repo"];
 // guard file's name under `/tmp` alone; of guard-file's 180, 11 named one under `/tmp` and 2 `~/.claude/settings.json`. A git
 // worktree in scratch of a project repository is a project tree (`project_worktree`): 43 of those 110 wrote into one.
 fn scratch(file: &str) -> bool {
-    use l7r_records::tree::realpath;
+    use l7r_tree_walk::tree::realpath;
     if !file.starts_with('/') {
         return false;
     }
@@ -277,7 +277,7 @@ fn project_worktree(real: &Path, root: &Path, trees: &[PathBuf]) -> bool {
         return false;
     };
     l7r_base::layout::common_dir(top).is_some_and(|common| {
-        let common = l7r_records::tree::realpath(&common);
+        let common = l7r_tree_walk::tree::realpath(&common);
         trees.iter().any(|t| common.starts_with(t))
     })
 }

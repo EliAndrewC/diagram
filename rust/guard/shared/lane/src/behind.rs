@@ -10,7 +10,7 @@
 
 use std::path::Path;
 
-use l7r_records::checks::git_stdout;
+use l7r_check_rounds::checks::git_stdout;
 
 // The files of `tree` whose uncommitted state stops its checkout of `to`: a tracked file changed since HEAD that `to` holds
 // differently from HEAD, and an untracked (not ignored) file where `to` has one and HEAD none. Sorted, each once.

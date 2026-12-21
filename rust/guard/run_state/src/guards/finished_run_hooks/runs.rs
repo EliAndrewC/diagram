@@ -10,7 +10,7 @@ use fancy_regex::{Captures, Regex};
 
 use crate::guards::stall_watchdog_hooks::pass::make_targets;
 use l7r_base::tool::ask;
-pub(crate) use l7r_records::tree::realpath;
+pub(crate) use l7r_tree_walk::tree::realpath;
 
 static LOOP: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?m:^)(?>.*?\b(until|while)\b).*\bgrep\b")

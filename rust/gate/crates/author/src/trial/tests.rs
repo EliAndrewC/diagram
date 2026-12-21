@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
+use l7r_check_rounds::checks::resolved;
 use l7r_gate_core::ci::fixtures::{commit, git, put, scratch};
-use l7r_records::checks::resolved;
 use l7r_records::features::archive::request::{END, MARK};
 
 use super::{brief, bundle, measurement_only, review_cli, start_cli};

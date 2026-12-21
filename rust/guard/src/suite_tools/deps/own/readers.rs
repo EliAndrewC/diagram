@@ -1,4 +1,4 @@
-// A shared module as a guard's own source (feature 467 T38): 467 T36 changed `l7r_records::tree::program`, which the make-only, readme,
+// A shared module as a guard's own source (feature 467 T38): 467 T36 changed `l7r_tree_walk::tree::program`, which the make-only, readme,
 // gate-write and event-log guards read, and `make hooks-changed` ran none of their suites (147, 87, 47 and 25 cases, green by
 // hand 2026-12-01) - their keys moved, their hooks did not. A changed file of a shared module (`rust/guard/shared/<piece>/src/<m>.rs` or
 // under `<m>/`, its tests left out) names `m`, and a guard is selected where its own module's code reads `m` - read at the top
@@ -78,7 +78,9 @@ pub(super) fn named(changed: &[String]) -> Vec<String> {
 }
 
 // The guard's own module `entries` (repository paths, files or directories) read one of the `names` modules by a path through the
-// shared crates: `crate::m` (a guard of a shared crate), `l7r_<piece>::m`, or a `{...}` group naming it.
+// shared crates: `crate::m` (a guard of a shared crate), `l7r_<piece>::m`, or a `{...}` group naming it. Every shared crate is named
+// (499 T97): the walk and the checks' rounds left `l7r_records` as `l7r_tree_walk` and `l7r_check_rounds`, the event log and the set-down guard
+// `l7r_queue` as `l7r_event_log` (497 T93) and `l7r_set_down` (499 T90), and a reader through a crate left out selected none of its suites.
 #[must_use]
 pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool {
     if names.is_empty() {
@@ -94,7 +96,7 @@ pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool
         .collect();
     let alt = alt.join("|");
     let pattern = format!(
-        r"\b(?:crate|l7r_(?:base|records|hooks|lane|queue))::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)"
+        r"\b(?:crate|l7r_(?:base|records|tree_walk|check_rounds|hooks|lane|queue|event_log|set_down))::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)"
     );
     l7r_base::regex::build(&pattern).is_ok_and(|re| re.is_match(&text).unwrap_or(false))
 }

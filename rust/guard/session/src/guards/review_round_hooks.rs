@@ -21,8 +21,8 @@ use l7r_base::log::{self, civil};
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate};
+use l7r_check_rounds::checks;
 use l7r_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
-use l7r_records::checks;
 
 // The guard.
 pub const GUARD: Guard = Guard {

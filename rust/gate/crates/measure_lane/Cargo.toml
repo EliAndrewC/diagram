@@ -15,7 +15,10 @@ l7r_gate_core = { path = "../core" }
 l7r_gate_measure_time = { path = "../measure_time" }
 l7r_gate_tree = { path = "../tree" }
 l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
+# the walk of a command and its parked stages, out of `l7r_records` (499 T97)
+l7r_tree_walk = { path = "../../../guard/shared/tree_walk" }
+# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
+l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 memchr = { workspace = true }
 serde_json = { workspace = true }

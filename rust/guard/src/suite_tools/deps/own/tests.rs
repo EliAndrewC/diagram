@@ -196,18 +196,18 @@ fn a_change_to_a_source_the_suites_key_holds_selects_it() {
 
 #[test]
 fn a_shared_module_selects_the_guards_whose_modules_read_it() {
-    // 467 T38: 467 T36 changed l7r_records::tree::program, which make-only, readme, gate-write and the event log read, and the tier ran
+    // 467 T38: 467 T36 changed l7r_tree_walk::tree::program, which make-only, readme, gate-write and the event log read, and the tier ran
     // none of their suites - a shared module counts as the own source of every guard whose module reads it directly; a reader
     // through another shared module is the crates' tests' (the closure selected 55 of 60 guard modules, measured 2026-12-01)
     let root = tree("shared");
     for (file, text) in [
         (
             "rust/guard/src/guards/pool_idle_hooks.rs",
-            "use l7r_records::tree::program::{bound_literals};\n",
+            "use l7r_tree_walk::tree::program::{bound_literals};\n",
         ),
         (
             "rust/guard/src/guards/gate_hooks/run.rs",
-            "use l7r_base::{env, spawn};\n",
+            "use l7r_base::{env, spawn};\nuse l7r_check_rounds::checks::rounds;\nuse l7r_event_log::agents;\n",
         ),
         (
             "rust/guard/shared/queue/src/guards/parts.rs",
@@ -215,14 +215,14 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
         ),
         (
             "rust/guard/src/guards/entry_gate.rs",
-            "// l7r_records::tree, a mention in a comment\nuse l7r_lane::tiers;\n",
+            "// l7r_tree_walk::tree, a mention in a comment\nuse l7r_lane::tiers;\n",
         ),
         (
-            "rust/guard/shared/records/src/tree.rs",
+            "rust/guard/shared/tree_walk/src/tree.rs",
             "pub mod program;\n",
         ),
         (
-            "rust/guard/shared/records/src/tree/program.rs",
+            "rust/guard/shared/tree_walk/src/tree/program.rs",
             "use crate::spelled::words;\n",
         ),
         ("rust/guard/shared/base/src/spelled.rs", "use super::x;\n"),
@@ -243,13 +243,20 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
         put(&root, file, text);
     }
     assert_eq!(
-        ask(&root, &["rust/guard/shared/records/src/tree/program.rs"]),
+        ask(&root, &["rust/guard/shared/tree_walk/src/tree/program.rs"]),
         ["pool-idle-hooks.sh"]
     );
     assert_eq!(
         ask(&root, &["rust/guard/shared/base/src/spawn/run.rs"]),
         ["gate-hooks.sh"]
     );
+    // 499 T97: a reader through each shared crate selects, those split out of l7r_records and l7r_queue too
+    for split in [
+        "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+        "rust/guard/shared/event_log/src/agents.rs",
+    ] {
+        assert_eq!(ask(&root, &[split]), ["gate-hooks.sh"], "{split}");
+    }
     // a guard of one of the shared crates reads its own crate's module as crate::
     assert_eq!(
         ask(&root, &["rust/guard/shared/queue/src/handout.rs"]),
@@ -262,8 +269,8 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
     // a module's own tests, the crate's root, a module reached only through another, and a read in a guard's tests select none
     for stranger in [
         "rust/guard/shared/base/src/spelled.rs",
-        "rust/guard/shared/records/src/tree/tests.rs",
-        "rust/guard/shared/records/src/tree/tests/commands.rs",
+        "rust/guard/shared/tree_walk/src/tree/tests.rs",
+        "rust/guard/shared/tree_walk/src/tree/tests/commands.rs",
         "rust/guard/shared/base/src/lib.rs",
         "rust/guard/shared/base/src/usage.rs",
     ] {

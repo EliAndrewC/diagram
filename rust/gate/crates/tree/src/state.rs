@@ -116,7 +116,7 @@ fn commit(root: &Path) -> String {
 // was told one whose directory is under `specs/`, and `tasks`, the tasks it was landing - so the ruling is filed in that feature's
 // `arbiter.jsonl` and its part B owed by those tasks, never by the clone's `.tooling/feature.json` (red-gate@2026-11-28T03:47:58Z,
 // 461's landing, was filed in 462's log and charged 462 T22). `home`, not `feature`: `feature` scopes which feature's gates a row
-// holds (`l7r_records::checks::arbiter`'s `mine`), and a red gate holds every gate of its tree.
+// holds (`l7r_check_rounds::checks::arbiter`'s `mine`), and a red gate holds every gate of its tree.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
 fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
     let trigger = format!("red-gate@{}", utc(now));
@@ -132,7 +132,7 @@ fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
             row["tasks"] = json!(tasks);
         }
     }
-    l7r_records::checks::with_owed(&owed_dir(root), &mut |owed| {
+    l7r_check_rounds::checks::with_owed(&owed_dir(root), &mut |owed| {
         if let Some(map) = owed.as_object_mut() {
             map.insert(trigger.clone(), row.clone());
         }

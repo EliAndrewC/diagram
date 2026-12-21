@@ -199,7 +199,7 @@ pub fn record_round(clone: &Path, unit: &str, key: &str, at: i64) {
 // The override's reason, where `make audit` reads it (`log_bypass`): the run records' store (462 T595), only where the tree has a
 // git directory to keep it in.
 pub fn log_bypass(clone: &Path, why: &str, what: &str, at: SystemTime) {
-    if !l7r_records::checks::common_dir(clone).is_dir() {
+    if !l7r_check_rounds::checks::common_dir(clone).is_dir() {
         return;
     }
     let dir = l7r_records::records::log_dir(clone, l7r_records::records::BYPASS);

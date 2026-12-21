@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use l7r_base::pyjson;
-use l7r_records::checks;
+use l7r_check_rounds::checks;
 use serde_json::{json, Value};
 
 const BATCHES: &str = "modal-batches.json";

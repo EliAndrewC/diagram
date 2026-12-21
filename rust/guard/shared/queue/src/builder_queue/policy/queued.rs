@@ -245,7 +245,7 @@ impl Walk<'_> {
         open.into_iter()
             .flatten()
             .filter(|(_, l)| {
-                l7r_records::checks::arbiter::cited(l)
+                l7r_check_rounds::checks::arbiter::cited(l)
                     .iter()
                     .any(|c| c == trigger)
             })

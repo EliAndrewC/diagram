@@ -15,7 +15,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::cli;
-use l7r_records::checks::arbiter::epoch_iso;
+use l7r_check_rounds::checks::arbiter::epoch_iso;
 
 const LOG: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:00:00.000Z","t1":"2026-12-01T10:05:00.000Z","make":"done","clone":"/c/diagram-backlog","crates":["rust/gate","rust/gate/crates/arbiter","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12"]}
 {"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:00:00.000Z","t1":"2026-12-01T10:00:30.000Z","make":"done","clone":"/c/diagram-backlog"}

@@ -24,7 +24,7 @@
 // common directory the checkout's `.git` (`common_of`), and the coordinator's own registry entry is no pool. A subagent's every call, a session whose clone does
 // not resolve and a clone with no pool pass: a session with no builders has nobody to hand the work to.
 //
-// WHAT A WRITE IS (`COORDINATOR_ONLY_ORCHESTRATES.git_writes` for git's, its limit the NOT SEEN below): an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `l7r_records::tree::written` reads them - the
+// WHAT A WRITE IS (`COORDINATOR_ONLY_ORCHESTRATES.git_writes` for git's, its limit the NOT SEEN below): an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `l7r_tree_walk::tree::written` reads them - the
 // event log's own reading of `writes` (a redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals; since 461 T148 a git
 // write's files - `checkout <rev> -- <paths>`, `restore`, `apply`'s patch - a directory it names held where a held file can lie
 // under it, and `stash pop|apply` a write of the clone). And under `COORDINATOR_ONLY_ORCHESTRATES.carries` since 461 T148: `git merge <rev>` and `git cherry-pick
@@ -78,7 +78,7 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::tree::realpath;
+use l7r_tree_walk::tree::realpath;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -171,14 +171,14 @@ pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
 
 // The rule that holds a file the shell command `cmd` writes (461 T260: T255's list for the shell as for an edit): a spec's or code's
 // rule, a held directory's, else any file of the clone the coordinator does not keep - but a file the command only DISCARDS (the
-// committed text put back, `l7r_records::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`) under that last rule, which brings no text the session wrote: the
+// committed text put back, `l7r_tree_walk::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`) under that last rule, which brings no text the session wrote: the
 // replay of the main session's 9,090 Bash calls of 2026-11-12 to 12-01 found its git discards of `docs/records/guard-messages.tsv` and
 // `arbiter.jsonl` such housekeeping after a make target's stray rewrite. A discard of a spec or code file stays refused, as T148
 // made it.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`
 fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Rule, String)> {
-    use l7r_records::tree::written::{discards, written};
+    use l7r_tree_walk::tree::written::{discards, written};
     let paths = written(cmd, standing, home);
     if let Some(hit) = paths
         .iter()
@@ -233,7 +233,7 @@ fn carry_of(head: &str) -> Option<&'static str> {
     if l7r_base::make::targets(head).contains("carry") {
         return Some("make carry");
     }
-    let (sub, args) = l7r_records::tree::written::git_args(head)?;
+    let (sub, args) = l7r_tree_walk::tree::written::git_args(head)?;
     let valued = [
         "-m",
         "-F",
@@ -245,7 +245,7 @@ fn carry_of(head: &str) -> Option<&'static str> {
         "--into-name",
         "--cleanup",
     ];
-    let (ops, _) = l7r_records::tree::written::git_operands(&args, &valued);
+    let (ops, _) = l7r_tree_walk::tree::written::git_operands(&args, &valued);
     match sub.as_str() {
         "merge" if !ops.is_empty() => Some("git merge"),
         "cherry-pick" if !ops.is_empty() => Some("git cherry-pick"),
@@ -265,7 +265,7 @@ fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Option<&'static str>
     }
     let home = l7r_base::env::opt("HOME").unwrap_or_default();
     let start = Some(standing).filter(|c| !c.is_empty());
-    let walk = l7r_records::tree::walk_judged(cmd, start, "", &home);
+    let walk = l7r_tree_walk::tree::walk_judged(cmd, start, "", &home);
     let inside = |dir: &str| realpath(Path::new(dir)).starts_with(realpath(clone));
     let carries: Vec<(&'static str, Option<&str>)> = walk
         .targets
@@ -439,7 +439,7 @@ pub(crate) fn judge(
     let home = l7r_base::env::opt("HOME").unwrap_or_default();
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`
     // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` 477 T451: an archive in a merge, ahead of every escape
-    let written = l7r_records::tree::written::written(cmd, standing, &home);
+    let written = l7r_tree_walk::tree::written::written(cmd, standing, &home);
     if let Some((rel, text)) = archive_merge::held(&written, clone) {
         record("blocked", &rel, "archive-merge");
         return vec![Answer::Refuse(text)];

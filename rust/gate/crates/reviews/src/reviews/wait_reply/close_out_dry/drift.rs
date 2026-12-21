@@ -6,7 +6,7 @@ use super::{ends, of_type, prompt_of, scene_run, set_aside, BRIEF, CLAIMS};
 
 // RED FIRST (490 T80): a drift claim whose fix is code is filed as an ordinary task, never built inside the close-out - 490 T73's two
 // guard faults cost 86 of trial 3's 140 active minutes and 6.2 of its 11.5 M tokens; the fix round is the ident's text alone
-const UNSURE: &str = "rust/guard/shared/records/src/tree/unsure.rs::(file)#X";
+const UNSURE: &str = "rust/guard/shared/tree_walk/src/tree/unsure.rs::(file)#X";
 const STRAY: &str = "rust/guard/src/guards/stray.rs::(file)#X";
 const CARD: &str = "rust/guard/src/guards/confine.rs::(file)#X";
 const NAMING: &str = "runner drift2 naming";

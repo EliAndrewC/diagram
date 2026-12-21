@@ -33,12 +33,12 @@ use l7r_base::make;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_base::tool;
+use l7r_check_rounds::checks::git_stdout;
 use l7r_hooks::protocol::Event;
 use l7r_lane::behind;
 use l7r_lane::builder_brief::live::prompt;
 use l7r_lane::coordinator;
 use l7r_lane::tiers;
-use l7r_records::checks::git_stdout;
 
 // The make targets that file the tree onto `staging`.
 const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];

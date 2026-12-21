@@ -129,7 +129,7 @@ fn perf_first(
 }
 
 // THE PARKED STAGES WAIT FOR THE GM (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
-// first"): a task whose line or block names a parked stage (`phase: homesteads`, [`l7r_records::parked`]) that no row has resumed is
+// first"): a task whose line or block names a parked stage (`phase: homesteads`, [`l7r_tree_walk::parked`]) that no row has resumed is
 // refused, naming the ruling, before the performance-first check, so the session is told to stop rather than to escape `PERF_LATER_OK`.
 // The escape, `GM_RESUMED="<the GM's words resuming it>"` (the guard's `phase_source_hooks` holds the words to a message the GM wrote
 // this session), is recorded in the guard log and in `parked-resumed.jsonl`, after which the stage is held no longer.
@@ -141,14 +141,14 @@ fn parked_stage(
     block: &str,
     gm_resumed: &str,
 ) -> Raise<Option<String>> {
-    let Some(stage) = l7r_records::parked::held_task(root, common, block) else {
+    let Some(stage) = l7r_tree_walk::parked::held_task(root, common, block) else {
         return Ok(None);
     };
     let what = format!("make task-start of {name} {task} ({stage})");
     let words = strip(gm_resumed);
     if words.is_empty() {
         record_as("parked-stage", "blocked", &what, "no-gm-resumed");
-        return Ok(Some(l7r_records::parked::refusal(&what)));
+        return Ok(Some(l7r_tree_walk::parked::refusal(&what)));
     }
     if !enough(words) {
         record_as(
@@ -166,8 +166,9 @@ fn parked_stage(
         "gm-resumed",
     );
     let row = json!({"stage": stage, "feature": name, "task": task, "words": words, "utc": utc_text(now_secs())});
-    let resumed = common.join(l7r_records::parked::RESUMED);
-    l7r_records::parked::record(common, &row).map_err(|e| format!("{}: {e}", resumed.display()))?;
+    let resumed = common.join(l7r_tree_walk::parked::RESUMED);
+    l7r_tree_walk::parked::record(common, &row)
+        .map_err(|e| format!("{}: {e}", resumed.display()))?;
     Ok(None)
 }
 
@@ -255,7 +256,7 @@ pub fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Reply {
         || ("PERF_LATER_OK", env("PERF_LATER_OK").unwrap_or_default()),
         |v| ("SCHED_OK", v),
     );
-    let gm_resumed = env(l7r_records::parked::ESCAPE).unwrap_or_default();
+    let gm_resumed = env(l7r_tree_walk::parked::ESCAPE).unwrap_or_default();
     let mut out = String::new();
     let holds = (
         hold_ok.as_str(),

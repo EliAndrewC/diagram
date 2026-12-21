@@ -2,7 +2,7 @@
 // trees held and the rule's deferrals, each figure worked by hand below.
 
 use super::{cli, report};
-use l7r_records::checks::arbiter::epoch_iso;
+use l7r_check_rounds::checks::arbiter::epoch_iso;
 
 // The window 10:00Z to 12:00Z on 2026-12-01, the count 1 from 09:00Z.
 //

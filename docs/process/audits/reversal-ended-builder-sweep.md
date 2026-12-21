@@ -13,7 +13,7 @@ cadence-days: 30
 covers: ENDED_S
 ---
 
-477 T312 (`rust/guard/shared/records/src/checks/arbiter/ended.rs` `sweep_ended`, called by the event-log hook beside 477 T278's
+477 T312 (`rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs` `sweep_ended`, called by the event-log hook beside 477 T278's
 `sweep_own`): a builder's reversal row holds only its own dispatches (`holds_who`), so once its author has ended the row holds no
 one, and only T278's sweep at that builder's own hand-in removed it. A row is swept once neither its own time nor its author's
 newest transcript was written within ENDED_S; with no `HOME` or no projects directory to look in, nothing is swept. The knob errs

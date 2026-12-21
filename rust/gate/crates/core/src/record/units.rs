@@ -7,7 +7,7 @@ use fancy_regex::{Captures, Regex};
 use l7r_base::html_text::unescape;
 use l7r_base::py_text::strip;
 use l7r_base::sha256;
-use l7r_records::checks::pages::{read_page, words, Page};
+use l7r_check_rounds::checks::pages::{read_page, words, Page};
 use serde_json::{json, Value};
 
 // The record's directory, its questions, and every directory of registry write-ups a check can be owed on.

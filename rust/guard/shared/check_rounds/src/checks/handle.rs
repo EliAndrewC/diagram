@@ -111,7 +111,7 @@ pub(crate) fn call_root(payload: &Value) -> Option<std::path::PathBuf> {
     if text(payload, "tool_name") == "Bash" && (command.contains("cd ") || command.contains("-C "))
     {
         let home = l7r_base::env::var("HOME");
-        let walk = crate::tree::walk_judged(command, Some(&cwd), "", &home);
+        let walk = l7r_tree_walk::tree::walk_judged(command, Some(&cwd), "", &home);
         let landed = walk
             .targets
             .iter()

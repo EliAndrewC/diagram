@@ -32,7 +32,7 @@ fn nowhere() -> PathBuf {
 // does not read it closed.
 #[must_use]
 pub fn active_feature(root: &Rooted) -> String {
-    let Some(d) = l7r_records::checks::arbiter::feature_dir_in(root, "", root.reader()) else {
+    let Some(d) = l7r_check_rounds::checks::arbiter::feature_dir_in(root, "", root.reader()) else {
         return String::new();
     };
     // the state asked in process (feature 449 T118, `ask:449-T83-scope`); one the Python could not read answered "", which is not closed

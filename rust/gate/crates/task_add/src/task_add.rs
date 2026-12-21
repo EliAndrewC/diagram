@@ -48,7 +48,7 @@ use l7r_base::escape::enough;
 use l7r_base::layout::common_dir;
 use l7r_base::log::Entry;
 use l7r_base::py_text::strip;
-use l7r_records::checks::arbiter::LANE_FEATURE;
+use l7r_check_rounds::checks::arbiter::LANE_FEATURE;
 use serde_json::Value;
 
 use crate::insert::{add_box, Insert, GM_BOX};

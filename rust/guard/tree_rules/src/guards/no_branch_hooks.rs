@@ -16,7 +16,7 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::tree;
+use l7r_tree_walk::tree;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -32,7 +32,7 @@ const CREATES: [(&str, &[&str]); 2] = [
     ("switch", &["-c", "-C", "--create", "--force-create"]),
 ];
 
-// Does a simple command of `cmd` make a branch (464 T125)? Read per simple command (`l7r_records::tree::commands`), so a mover named
+// Does a simple command of `cmd` make a branch (464 T125)? Read per simple command (`l7r_tree_walk::tree::commands`), so a mover named
 // inside another command's quoted argument - a `make task-add` TITLE, a commit message - is a mention, never a move.
 fn creates(cmd: &str) -> bool {
     tree::commands(cmd).into_iter().any(|seg| {

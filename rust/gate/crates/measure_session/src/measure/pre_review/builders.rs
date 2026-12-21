@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use std::time::{Duration, UNIX_EPOCH};
 
 use fancy_regex::Regex;
-use l7r_records::checks::arbiter::epoch_iso;
+use l7r_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 use super::super::events::re;

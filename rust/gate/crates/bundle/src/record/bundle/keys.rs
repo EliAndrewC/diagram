@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::pyjson;
-use l7r_records::checks::{load, state_path};
+use l7r_check_rounds::checks::{load, state_path};
 use serde_json::{json, Value};
 
 use super::check::{

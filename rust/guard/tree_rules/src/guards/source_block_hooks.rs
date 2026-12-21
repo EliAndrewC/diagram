@@ -5,7 +5,7 @@
 //
 // 496 T27: an Edit was judged by its anchor lying whole inside a block, so one that began outside and ran into it passed; the Edit is
 // now made on the file's text in memory and the blocks compared. No shell write was read (`sed -i` passed): a Bash command that may
-// change the standing text of a file holding a block (`l7r_records::tree::written::changes`: any write but an append or a git
+// change the standing text of a file holding a block (`l7r_tree_walk::tree::written::changes`: any write but an append or a git
 // discard) is refused, whatever it means to change, since its result is not known before it runs. Not seen: a file named by a
 // substitution or by `xargs`, and what a `make` target or a script file writes.
 
@@ -20,8 +20,8 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::tree::glob_is;
-use l7r_records::tree::written::changes;
+use l7r_tree_walk::tree::glob_is;
+use l7r_tree_walk::tree::written::changes;
 
 // The guard.
 pub const GUARD: Guard = Guard {

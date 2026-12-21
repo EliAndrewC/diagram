@@ -14,7 +14,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_records::checks::arbiter::{cited, ruled_tasks, spec_dirs};
+use l7r_check_rounds::checks::arbiter::{cited, ruled_tasks, spec_dirs};
 use l7r_records::features::moved::resolve;
 use l7r_records::features::tasks::{id_key, line_id, open_text};
 

@@ -66,7 +66,7 @@
       "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     },
     {
-      "file": "rust/guard/shared/records/src/tree/written/acts.rs",
+      "file": "rust/guard/shared/tree_walk/src/tree/written/acts.rs",
       "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
     },
     {
@@ -96,7 +96,7 @@
     "rust/gate/crates/task_brief/src/builder_done/tests.rs",
     "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
     "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests.rs",
-    "rust/guard/shared/records/src/tree/written/acts.rs",
+    "rust/guard/shared/tree_walk/src/tree/written/acts.rs",
     "scripts/gates/static-run.sh",
     "tests/hooks/test-conflict-marker-hooks.sh"
   ],
@@ -292,7 +292,7 @@
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     },
     {
-      "file": "rust/guard/shared/records/src/tree/written/acts.rs",
+      "file": "rust/guard/shared/tree_walk/src/tree/written/acts.rs",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
     },
     {

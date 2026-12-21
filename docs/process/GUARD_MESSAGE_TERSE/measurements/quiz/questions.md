@@ -19,8 +19,8 @@ sources:
 - rust/gate/crates/record/src/record/stale_terms.rs
 - rust/gate/crates/reviews/src/reviews/ledger_passes.rs
 - rust/guard/guide/04-writing-a-guard.md
-- rust/guard/shared/records/src/checks/arbiter.rs
-- rust/guard/shared/records/src/checks/handle.rs
+- rust/guard/shared/check_rounds/src/checks/arbiter.rs
+- rust/guard/shared/check_rounds/src/checks/handle.rs
 - rust/guard/shared/base/src/listed.rs
 - rust/guard/shared/hooks/src/protocol.rs
 - rust/guard/run_state/src/guards/blocked_fetch_hooks.rs
@@ -58,7 +58,7 @@ source: rust/guard/src/suite_tools/messages.rs, `baselined` at line 657 (refusal
 kind: scenario
 question: A builder writes a new guard refusal that lists the files it would discard. A fixture renders 3 files, but in real use the list can hold dozens. How should the list be written, and will any check flag it if it is not capped?
 answer: Call `shared::listed` (`capped`/`capped_n`). It shows the first `SHOWN` items (2, a GUESS knob), each whole and never cut, then `and N more:` with the command that prints them all (for discard, `git status --short`). Where no command prints them, it gives the `cat` of a file under the git directory holding every item (`listed::kept`). Where the whole list is no longer than the capped form, it prints the whole list, so a cap never hides items to save nothing. No check finds an uncapped list, only a budget. The exception is a list that is its fix command's argument, such as the pop-ups' batch refusal (`make modal-bundle KIND=`). That list is never capped and is held whole at its worst case instead.
-source: rust/guard/shared/base/src/listed.rs, `capped_n` at line 25 (whole-list fallback at lines 34-38, `SHOWN` at line 18); rust/guard/tree_rules/src/guards/discard_hooks.rs `refusal` at line 276; rust/guard/shared/records/src/checks/handle.rs `batch_said` at line 600; 451 T170, 451 T177, 485 T124
+source: rust/guard/shared/base/src/listed.rs, `capped_n` at line 25 (whole-list fallback at lines 34-38, `SHOWN` at line 18); rust/guard/tree_rules/src/guards/discard_hooks.rs `refusal` at line 276; rust/guard/shared/check_rounds/src/checks/handle.rs `batch_said` at line 600; 451 T170, 451 T177, 485 T124
 
 ## Q6
 kind: scenario

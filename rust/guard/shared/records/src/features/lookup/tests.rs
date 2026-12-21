@@ -546,21 +546,3 @@ fn a_directory_s_name_or_a_kept_path_finds_it_after_the_move() {
         assert_eq!(place_of(Path::new(d)), want, "{d}");
     }
 }
-
-// 498 T02: a feature that moved is the active one still, by the name or the old path a tree or a session holds, and an ask finds it
-// by its number.
-#[test]
-fn a_moved_feature_is_found_by_its_old_path_its_name_and_an_ask() {
-    let d = l7r_base::tempdir::TempDir::new("arbiter-moved");
-    let now = d.join("specs/open/features/414-a");
-    std::fs::create_dir_all(&now).unwrap();
-    let pointer = l7r_base::tooling_home::pointer(&d);
-    std::fs::create_dir_all(pointer.parent().unwrap()).unwrap();
-    std::fs::write(&pointer, r#"{"feature_directory": "specs/414-a"}"#).unwrap();
-    let found =
-        |trigger, own, named| crate::checks::arbiter::feature_dir_from(&d, trigger, own, named);
-    assert_eq!(found("ask:414-q", "", ""), Some(now.clone()));
-    assert_eq!(found("", "specs/414-a/", ""), Some(now.clone()));
-    assert_eq!(found("", "", "414-a"), Some(now.clone()));
-    assert_eq!(found("", "", ""), Some(now));
-}

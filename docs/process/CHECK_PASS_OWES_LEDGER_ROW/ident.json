@@ -6,7 +6,7 @@
       "value": 64,
       "date": "2026-12-07",
       "measurement": null,
-      "at": "rust/guard/shared/records/src/checks/scan.rs:CHUNK#1"
+      "at": "rust/guard/shared/check_rounds/src/checks/scan.rs:CHUNK#1"
     }
   ],
   "triggers": [
@@ -18,11 +18,11 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/shared/records/src/checks/passes.rs cites it"
+      "what": "rust/guard/shared/check_rounds/src/checks/passes.rs cites it"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/records/src/checks/scan.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/check_rounds/src/checks/scan.rs cites it at its knob constant(s)"
     }
   ],
   "self_assessment": {

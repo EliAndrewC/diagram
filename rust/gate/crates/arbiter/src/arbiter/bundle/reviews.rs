@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::checks::reply;
+use l7r_check_rounds::checks::reply;
 use serde_json::{json, Map, Value};
 
 use super::marks::mark_rounds;

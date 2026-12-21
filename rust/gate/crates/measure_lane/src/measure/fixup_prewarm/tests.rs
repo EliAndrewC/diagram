@@ -1,7 +1,7 @@
 // `measure fixup-prewarm` (468 T277) over a fixture git common directory, each figure worked by hand below.
 
 use super::{cli, read_log, report, Log};
-use l7r_records::checks::arbiter::epoch_iso;
+use l7r_check_rounds::checks::arbiter::epoch_iso;
 use std::path::{Path, PathBuf};
 
 // The pool's log: r0 briefed before the window; r1 a fix-up on /w/b9 with its `--cover` pre-warm line in the same second, briefed

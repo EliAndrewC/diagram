@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_records::tree::glob_is;
+use l7r_tree_walk::tree::glob_is;
 
 // Whether taking away `path`, a glob and a brace list in it read as bash reads them, leaves `tree` or its `cache` gone or cold.
 pub(super) fn chills(path: &Path, tree: &Path, cache: &Path) -> bool {

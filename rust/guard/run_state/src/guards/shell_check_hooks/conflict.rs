@@ -15,7 +15,7 @@
 // GUARD_EDIT_OK: 477 T549 - adding a rule, a merge, cherry-pick or revert piped into head, tail or grep
 
 use l7r_base::spelled::{command_at, name_of, names};
-use l7r_records::tree::fed_by;
+use l7r_tree_walk::tree::fed_by;
 
 // The git commands that can stop on a conflict.
 const VERBS: [&str; 3] = ["merge", "cherry-pick", "revert"];

@@ -420,9 +420,9 @@ pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
         }
     };
     // fail closed (451 T195): an EDIT line the parser cannot read refuses the reply before any block is applied or settled
-    let unread = l7r_records::checks::reply::unread_edits(&report);
+    let unread = l7r_check_rounds::checks::reply::unread_edits(&report);
     if !unread.is_empty() {
-        return Reply { stdout: String::new(), stderr: format!("apply-edits: refused, nothing applied - each EDIT block is {} (451 T195); these lines stand in no block it reads:\n  {}\nput each in the form and run it again\n", l7r_records::checks::reply::EDIT_FORM, unread.join("\n  ")), code: 2 };
+        return Reply { stdout: String::new(), stderr: format!("apply-edits: refused, nothing applied - each EDIT block is {} (451 T195); these lines stand in no block it reads:\n  {}\nput each in the form and run it again\n", l7r_check_rounds::checks::reply::EDIT_FORM, unread.join("\n  ")), code: 2 };
     }
     let found = blocks(&report);
     let form = l7r_base::py_text::py_lines(&report)

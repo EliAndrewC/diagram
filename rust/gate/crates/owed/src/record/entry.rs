@@ -23,11 +23,11 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_check_rounds::checks::pages::read_page;
 use l7r_gate_registry::about::{
     classes, compound_classes, get, modal_rel, parse_explanation, FeatureClass, DATA_TAGS, TAGS,
 };
 use l7r_gate_registry::kinds::{Registry, HAMLET_REGISTRY, SHEET_REGISTRY};
-use l7r_records::checks::pages::read_page;
 
 use super::leaves::fragments_for;
 use super::modals::{read_at, MODAL_DIRS};

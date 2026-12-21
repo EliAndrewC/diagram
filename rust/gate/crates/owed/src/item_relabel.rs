@@ -42,7 +42,7 @@ fn a_relabel_regenerates_the_bullet_and_owes_no_check() {
     let none: HashSet<String> = HashSet::new();
     let c = page_change(&old, &fresh, &none, &none, &[]);
     assert_eq!(c.pairs.len(), 1, "the relabel is a changed block: {c:?}");
-    let blocks: Vec<String> = l7r_records::checks::pages::read_page(&fresh)
+    let blocks: Vec<String> = l7r_check_rounds::checks::pages::read_page(&fresh)
         .blocks
         .into_iter()
         .map(|b| b.words)

@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_check_rounds::checks::resolved;
 use l7r_gate_core::ci::fixtures::{commit, git, put, scratch};
-use l7r_records::checks::resolved;
 use serde_json::json;
 
 use super::{cli, kind, py_int, Reply};

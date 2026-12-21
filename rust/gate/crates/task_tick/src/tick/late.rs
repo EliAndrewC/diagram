@@ -50,7 +50,7 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
 fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
     let name = dir.file_name()?.to_string_lossy().into_owned();
     let key = l7r_gate_task_base::place::feature_key(&name);
-    let pool = lines_of(&l7r_records::checks::common_dir(root).join(POOL_LOG));
+    let pool = lines_of(&l7r_check_rounds::checks::common_dir(root).join(POOL_LOG));
     let sha = pool
         .iter()
         .rev()

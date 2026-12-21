@@ -18,7 +18,7 @@ use l7r_base::builder_pool::Base;
 use l7r_base::layout;
 use l7r_base::spelled;
 use l7r_lane::tiers;
-use l7r_records::tree;
+use l7r_tree_walk::tree;
 
 // The escape.
 pub const TOKEN: &str = "MAIN_PUSH_OK";

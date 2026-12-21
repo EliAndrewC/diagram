@@ -1,11 +1,11 @@
 // PROCESS: `SESSION_WRITES_IN_OWN_TREE`
 //
 // `main-tree-hooks` (features 169, 204; ported from `scripts/hooks/main-tree-hooks.sh`, feature 449 T010): A WRITE THAT WOULD LAND
-// IN THE MIRROR IS MOVED TO THE SESSION'S CLONE; ONE THAT NAMES THE MIRROR IS REFUSED. The verdict is `l7r_records::tree::judge`; the
+// IN THE MIRROR IS MOVED TO THE SESSION'S CLONE; ONE THAT NAMES THE MIRROR IS REFUSED. The verdict is `l7r_tree_walk::tree::judge`; the
 // clone is resolved only when a write would land in main. `MAIN_TREE_OK` with a reason stands it aside. The history behind the
 // verdict's shape stands in the shell's comments, kept in git history.
 //
-// Plan T010's decisions: (a) `hm_tree.py` is `l7r_records::tree`; (b) the clone comes from the session's facts; (c) the mirror from the
+// Plan T010's decisions: (a) `hm_tree.py` is `l7r_tree_walk::tree`; (b) the clone comes from the session's facts; (c) the mirror from the
 // layout resolver's main checkout (463 T011; it was the work tree's top cut at `/.clones/`); (d) the messages name this file.
 // GUARD_EDIT_OK: feature 463 T011 - fixing a guard that would fire on correct work: the mirror taken from the layout resolver
 
@@ -17,7 +17,7 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::tree::{context_line, explain, judge as tree_judge, Verdict};
+use l7r_tree_walk::tree::{context_line, explain, judge as tree_judge, Verdict};
 
 // The guard.
 pub const GUARD: Guard = Guard {

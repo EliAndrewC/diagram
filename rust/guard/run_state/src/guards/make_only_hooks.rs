@@ -21,7 +21,7 @@ use l7r_base::session::Session;
 use l7r_base::shape::{quoted_spans, strip_heredocs, strip_quotes};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::tree::{walk_scripts, Target, Walk};
+use l7r_tree_walk::tree::{walk_scripts, Target, Walk};
 
 pub(crate) mod interp;
 

@@ -16,7 +16,7 @@ use crate::checks::{text, with_owed};
 pub const ENDED_S: f64 = 6.0 * 3600.0;
 
 // Removes, under the owed lock, every builder's reversal row (`by` set) whose author shows no life at `now` (477 T312): neither the
-// row (its `t`, none read as the epoch) nor the author's newest transcript under `projects` ([`crate::ledger::cost::transcript`],
+// row (its `t`, none read as the epoch) nor the author's newest transcript under `projects` ([`l7r_records::ledger::cost::transcript`],
 // none read as never) written within [`ENDED_S`]. Such a row holds only its builder's dispatches (`holds_who`), and a builder that
 // ended without its own `make builder-done` ([`super::sweep_own`]) makes no more. A `projects` that is no directory judges no one
 // ended, and the session's own rows (no `by`) and every other kind stay. Writes only where a row went.
@@ -27,9 +27,9 @@ pub const ENDED_S: f64 = 6.0 * 3600.0;
 pub fn sweep_ended(common: &Path, projects: &Path, now: f64) -> Result<(), String> {
     let looked = projects.is_dir();
     let written = |by: &str| {
-        crate::ledger::cost::transcript(by, projects)
+        l7r_records::ledger::cost::transcript(by, projects)
             .and_then(|p| std::fs::metadata(p).ok())
-            .map_or(0.0, |m| crate::ledger::cost::py_mtime(&m))
+            .map_or(0.0, |m| l7r_records::ledger::cost::py_mtime(&m))
     };
     let ended = |v: &Value| {
         let by = text(v, "by");

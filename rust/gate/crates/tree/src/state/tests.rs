@@ -465,7 +465,7 @@ fn a_pool_tree_s_second_red_gate_is_owed_where_its_readers_look() {
     record(&b1, FAILED, "done", &Run::default()).unwrap();
     assert!(!own.join("arbiter-owed.json").exists());
     // the coordinator's gate and the tree's are both held by the tree's second red
-    let held = |at: &Path| l7r_records::checks::arbiter::blocking(at, "", true).len();
+    let held = |at: &Path| l7r_check_rounds::checks::arbiter::blocking(at, "", true).len();
     assert_eq!((held(&dir), held(&b1)), (1, 1));
     std::fs::remove_file(common.join("arbiter-owed.json")).unwrap();
     record(&dir, FAILED, "done", &Run::default()).unwrap();

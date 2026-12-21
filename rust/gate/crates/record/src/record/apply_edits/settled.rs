@@ -10,9 +10,9 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::py_text::strip;
+use l7r_check_rounds::checks::reply::{categorized, factual};
+use l7r_check_rounds::checks::{load, state_path};
 use l7r_gate_bundle::arbiter::bundle::marks::reply_of;
-use l7r_records::checks::reply::{categorized, factual};
-use l7r_records::checks::{load, state_path};
 use serde_json::Value;
 
 use super::{resolve, Block, Edit};

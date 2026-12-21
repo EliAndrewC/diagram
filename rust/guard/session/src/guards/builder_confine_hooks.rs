@@ -15,7 +15,7 @@
 // main session, a defined agent and an ad-hoc agent with no marker pass before anything else is read; a brief that will not read, a
 // marker whose tree resolves no git directory and a clone with no registry pass (a guard that cannot see the pool does not guess it).
 //
-// WHAT IS REFUSED: its Edit, Write or `NotebookEdit` of a file, or a Bash command's write (`l7r_records::tree::written`, the coordinator
+// WHAT IS REFUSED: its Edit, Write or `NotebookEdit` of a file, or a Bash command's write (`l7r_tree_walk::tree::written`, the coordinator
 // guard's reader: a redirect, `sed -i`, `tee`, `cp`, `mv`, a git write's files, a Python literal; and `stray.rs`, a directory a file
 // tool names, 490 T73), outside the places it may write:
 // its tree; Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad); its own tasks' scratch, `/tmp/<feature>-t<n>-*`, the place its
@@ -60,8 +60,8 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane::builder_brief;
 use l7r_lane::context::{brief, builder_transcript};
-use l7r_records::tree::realpath;
-use l7r_records::tree::written::written;
+use l7r_tree_walk::tree::realpath;
+use l7r_tree_walk::tree::written::written;
 
 // The guard.
 pub const GUARD: Guard = Guard {

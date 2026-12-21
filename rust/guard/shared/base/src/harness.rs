@@ -3,7 +3,7 @@
 // workflow script. ... The computed task text follows:` (an em-dash in the harness's own words), every line of the script's text after
 // it indented; a workflow a user prompt started gets first a message of its own relaying that request (`[Workflow harness - user
 // request] ...`), the computed task in the next. Every reader of an agent's first prompt line reads the task through this module:
-// the pass log's subject (`l7r_records::checks::passes`), `make ledger-owed`'s transcripts and `SUBJECT=`, the wave pairing
+// the pass log's subject (`l7r_check_rounds::checks::passes`), `make ledger-owed`'s transcripts and `SUBJECT=`, the wave pairing
 // (`checks::rounds`), the builder measures and `make prompt-head`, which the close-out's figures step asks. WHY: trial 7 (495 T46,
 // 2026-12-19) logged every close-out pass under the frame line, so `SUBJECT="CLOSE-OUT <F> <T> <IDENT>"` took none and 0 rows were
 // written.

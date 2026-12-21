@@ -1,6 +1,6 @@
 // PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed
 //
-// A builder's STRAY git writes (477 T232): `l7r_records::tree::written` names the files a command writes and leaves out a directory, so
+// A builder's STRAY git writes (477 T232): `l7r_tree_walk::tree::written` names the files a command writes and leaves out a directory, so
 // a git write that changes a repository where it runs (`add`, `commit`, `reset`, `init`, every subcommand the walk reads as a
 // write) named nothing, and a line after a `cd` that failed was read where the `cd` would have gone. WHY: on 2026-12-08 at
 // 20:58:52Z 477 T226's builder's `cd <scratch>/477-t226-exp` failed, and its next lines' `git add -A; git commit -qm c` made three
@@ -11,8 +11,8 @@
 use std::path::Path;
 
 use l7r_base::spelled::program_of;
-use l7r_records::tree::walk_judged;
-use l7r_records::tree::written::git_args;
+use l7r_tree_walk::tree::walk_judged;
+use l7r_tree_walk::tree::written::git_args;
 
 // The places `cmd`, run where `dir` stands, writes beyond the files `written` names: each git write's place where git runs, each
 // directory a file tool names (490 T73: `rm -r rust`, `cp x <clone>/rust` in the clone passed), and every write's place had a `cd`

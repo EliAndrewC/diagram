@@ -24,7 +24,7 @@ use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate_within};
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_records::tree::program::{bound_literals, writes_computed};
+use l7r_tree_walk::tree::program::{bound_literals, writes_computed};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -167,7 +167,7 @@ const MAKE_WRITE_ON_FLAG: [(&str, &str); 1] = [("feature-report", "WRITE")];
 // (461 T191): read by the walk's segments, so a flag in another segment (`| grep WRITE=1`) is none.
 fn flagged(event: &Event, cmd: &str, c: &Gate, target: &str, flag: &str) -> bool {
     let (here, home) = standing(event, c);
-    l7r_records::tree::walk_judged(cmd, Some(&here), "", &home)
+    l7r_tree_walk::tree::walk_judged(cmd, Some(&here), "", &home)
         .targets
         .iter()
         .filter(|t| l7r_base::make::targets(&t.head).contains(target))
@@ -420,7 +420,7 @@ fn head_of(head: &str) -> (&str, &str) {
 // Whether the walk places a command of this kind anywhere in the command (451 T530).
 fn placed(event: &Event, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> bool) -> bool {
     let (here, home) = standing(event, c);
-    l7r_records::tree::walk_judged(cmd, Some(&here), "", &home)
+    l7r_tree_walk::tree::walk_judged(cmd, Some(&here), "", &home)
         .targets
         .iter()
         .any(|t| {
@@ -451,7 +451,7 @@ fn standing(event: &Event, c: &Gate) -> (String, String) {
 fn stands_here(event: &Event, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> bool) -> bool {
     let (here, home) = standing(event, c);
     let top = realpath(&c.top);
-    let walk = l7r_records::tree::walk_judged(cmd, Some(&here), "", &home);
+    let walk = l7r_tree_walk::tree::walk_judged(cmd, Some(&here), "", &home);
     let mut placed = walk
         .targets
         .iter()
@@ -503,7 +503,7 @@ fn shell_write(event: &Event, cmd: &str, c: &Gate) -> Option<String> {
         (!unseen_here).then(|| rel.to_owned())
     };
     // a program run from a script file read too (467 T02)
-    let walk = l7r_records::tree::walk_scripts(cmd, Some(&here), "", &home);
+    let walk = l7r_tree_walk::tree::walk_scripts(cmd, Some(&here), "", &home);
     walk.targets.iter().find_map(|t| {
         let (head, sub) = head_of(&t.head);
         // git's `commit` and `add` are judged above, by the tree check's own word, before the command's other writes (451 T530)
@@ -534,7 +534,7 @@ fn shell_write(event: &Event, cmd: &str, c: &Gate) -> Option<String> {
 
 // Whether a Python literal, resolved, names a file the program could write: one that is there, or a name with an extension it would
 // make - an open's mode (`'w'`), an encoding, a word of text resolve into the tree too, and are neither - and a directory only when
-// the program writes a path it computes (`computed`, `l7r_records::tree::program::writes_computed`), which can land under it (451 T118,
+// the program writes a path it computes (`computed`, `l7r_tree_walk::tree::program::writes_computed`), which can land under it (451 T118,
 // found by T51 and measured 2026-11-21: a directory named beside no such write - `sys.path.insert(0, "scripts")`,
 // `Path("specs").glob(...)` read, a `git log -- rust/guard` argv - was refused as its write on 2 of T93's commands, 3 of T33's
 // fixtures and 13 of the script runs T51 reads (3 scripts), each only read or run; one beside it - `R = Path("research")`, `p = R / path`, `p.write_text(..)` - is

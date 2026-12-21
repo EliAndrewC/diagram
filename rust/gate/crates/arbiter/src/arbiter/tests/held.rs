@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool::{self, Tree};
-use l7r_records::checks::arbiter::rulings_of;
+use l7r_check_rounds::checks::arbiter::rulings_of;
 use serde_json::{json, Value};
 
 use super::home::{accept, checkout, git_in, owed_at, tasks};

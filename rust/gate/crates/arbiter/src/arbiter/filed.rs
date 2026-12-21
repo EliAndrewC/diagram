@@ -31,7 +31,8 @@ pub(super) fn row_filed(d: &Path, trigger: &str) -> String {
 pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> String {
     let name = d.file_name().map(|n| n.to_string_lossy().into_owned());
     let rel = format!("specs/{}/arbiter.jsonl", name.unwrap_or_default());
-    let changed = l7r_records::checks::git_stdout(tree, &["status", "--porcelain", "--", &rel]);
+    let changed =
+        l7r_check_rounds::checks::git_stdout(tree, &["status", "--porcelain", "--", &rel]);
     if changed.is_empty() || !at_staged(tree) {
         return String::new();
     }
