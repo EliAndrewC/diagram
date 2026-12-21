@@ -85,3 +85,9 @@ So a trial fails only on a fix to the conversion procedure or to a general fault
 (the GM, 2026-12-21, about 04:30Z)
 
 > I think that we already have, like, 20 maximum trial conversions of doing one at a time before we, like, stop and reassess or something. But I think we should remove that as the maximum, and we should just kind of say that we will keep doing one trial conversion at a time sequentially until we get three in a row where there are no process improvements that we need to make to the conversion process itself, which includes things that lots and lots of process conversions would hit over and over again in an annoying or expensive way, even if they're not specific to the process conversions. And then once we've had three in a row, then we stop doing more trial conversions, and then you ask me whether or not we should proceed with the rollout.
+
+## 2026-12-21: the trials first, then the throughput fixes
+
+(the GM, 2026-12-21, about 06:30Z, before sleeping)
+
+> Okay, and where are we at with our trial conversions of the process decisions? Is that still prioritized as, like, our highest priority stuff, so that, like, when there is a set of tasks that come out of a trial conversion, that we do those as immediately as possible, and then immediately move on to the next trial conversion as soon as those are done, and so on? I'm going to sleep soon, and I'm hoping that when I get up, we will have made it through a number of additional trial conversions, and be much closer to being able to do the actual rollout. Is that the current highest priority, with the tooling efficiency fixes that we expect to increase our throughput, the next highest priority behind that?
