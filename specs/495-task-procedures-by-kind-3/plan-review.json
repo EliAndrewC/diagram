@@ -940,16 +940,10 @@
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   },
-  "### T55 (three texts process-drift of 2026-12-19 found against REVIEW_OWED_ON_OCCASION, whose decision stands)": {
-   "sha256": "30b66a9b5a73a3aa5c19dac0b395ebd1d2918933332882b034509afca9495c2c",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-20",
-   "declared": "spec-fidelity"
-  },
   "### T55 Approach (checklist part A)": {
-   "sha256": "72610c4a12c826560af14f142b8ba5a1f38818bf45cafb8a2a24850600d98a69",
+   "sha256": "c00208de545120373a2f1e44162f515caf3a989093d6674291b0e1a0db7bd8f6",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-20",
+   "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   },
   "### T70 (495 T68's finding: three documents still describe the lane hold as it stood before 468 T107 and 477 T750)": {
@@ -3658,6 +3652,40 @@
      "summary": "Runs after 495 T97, no task waits on it; green is make builder-checks over changed crates and make process-refs clean; done is no helper cited bare and refs.json listing each caller; classed not a defect.",
      "class": "within",
      "why": "Consistent with the GM's 2026-12-21 words that a fix to the converted ident's own sites does not hold the next trial; exits and measure check exactly the task's ask."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T55 Approach (checklist part A)",
+    "(removed) ### T55 (three texts process-drift of 2026-12-19 found against REVIEW_OWED_ON_OCCASION, whose decision stands)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T55-A9",
+     "summary": "Done-measure: a tree search for 'mechanical sweep' shows NO live text offering it as an escape case; the earlier carve-out for the gate's printed refusal is dropped.",
+     "class": "within",
+     "why": "Removes an exception rather than adding one; the check now enforces the standing REVIEW_OWED_ON_OCCASION decision (escape_skips_refusal) across every text, which is what T55 corrects."
+    },
+    {
+     "id": "T55-found-and-left",
+     "summary": "'Found and left?' becomes none: review-gate.sh's refusal text (line 350) no longer offers the mechanical sweep, fixed under 495 T33, replacing the earlier note that left it for T76.",
+     "class": "within",
+     "why": "Nothing is left unfixed; a defect previously carried is recorded as fixed. No scope is narrowed."
+    },
+    {
+     "id": "T55-A1-8,10-12",
+     "summary": "Goal, constraints, source, order, exits, budget and 'no map changes; three wording corrections' unchanged from round 1.",
+     "class": "within",
+     "why": "Text unchanged since its CLEAR round 1; corrects texts to a decision that stands, adds no behavior."
+    },
+    {
+     "id": "T55-section-removed",
+     "summary": "The T55 task section (three wording corrections, built as T30 and T33) is removed from plan.md.",
+     "class": "within",
+     "why": "Plan housekeeping of a section whose work is recorded built (T30, T33); its removal drops no requirement and narrows nothing the request or spec asks (FR-044: a removed section owes no review). The Approach block keeps the same three-text scope."
     }
    ]
   }
