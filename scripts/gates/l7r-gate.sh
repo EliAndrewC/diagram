@@ -79,20 +79,68 @@ if [ "${1:-}" = hamlet ] && [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
   SOURCES=("$TREE"/rust/phases)
   GUARD_SRC=()
 fi
+# ONE PROGRAM PER AREA (499 T38, step 2 of the split 499 T31 measured; the GM 2026-12-20 approving 499#0): each area's verbs are a
+# program of their own, `l7r-gate-<area>` built from `rust/gate/programs/<area>` and that area's crates alone, so an edit of one area's
+# crate rebuilds that area's program and no other (docs/records/measurements/2026-12-20/499-t31-gate-split/results.md: 2,060 to 3,726 s
+# of the day's 10,380 s of l7r-gate builds); the lane's verbs (`lane`, and `lane-step`, which the task and land programs ask) are
+# `l7r-gate-lane`'s. A verb no area takes (`--version`) is l7r-gate's, which answers every verb: the run's fresh l7r-gate (hooks-test's,
+# or the shared build handed on) runs an area's verb itself. The shared
+# builds of develop and staging, the coordinator's and the scratch trees' are l7r-gate (`SHARED`): it answers an area's verb as its
+# program would, so where the arms below run a kept build they run it, compared over the area's closure (`SOURCES`).
+# gate_program <verb>: GATE_AREA, the area whose program answers <verb>; empty for a verb l7r-gate alone answers; GATE_VERB, <verb>,
+# which a function's own `$1` is not (`own_detached`'s detached build asks for it; repair r680). Each arm's verbs are its program's
+# `VERBS` (`rust/gate/src/tests.rs` holds the two equal).
+gate_program() {
+  GATE_AREA= GATE_VERB=$1
+  case $1 in
+    check) GATE_AREA=checks ;;
+    measure|preflight|work-budget-bundle|budget-change) GATE_AREA=measure ;;
+    reviews) GATE_AREA=reviews ;;
+    lane|lane-step) GATE_AREA=lane ;;
+    land|tick|backup-push) GATE_AREA=land ;;
+    task-start|task-unstart|task-withdraw|task-move|task-add|task-tag|set-down|phase-read) GATE_AREA=task ;;
+    builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split) GATE_AREA=task ;;
+    pool-hold|pool-pause|pool-resume|pool-run|prioritize|paperwork-tree) GATE_AREA=task ;;
+    stamp|delta|ci|cohort|switches|github-token|plan|rust|push-gate|push-checks|lock|own-make|state) GATE_AREA=rest ;;
+    coverage-exempt|content-ids|log|escape|json-field|record|registry|arbiter|checks-close|gm-review) GATE_AREA=rest ;;
+    open-features|close-check|impl-check|claims|tunables|research-backlog|claim|trial-start|trial-review) GATE_AREA=rest ;;
+    patch|page-session|brief-load|coord|research-claims|diff-run|pool|make-docs|layout|find) GATE_AREA=rest ;;
+  esac
+}
+SHARED=${BIN##*/} GATE_AREA= TAG=
+if [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
+  gate_program "${1:-}"
+  # the fresh l7r-gate a run names answers every verb itself: hooks-test's (`L7R_GATE_FRESH_ALL`, the Makefile's), or a kept shared
+  # build the arms below exported; a tree's own l7r-gate a guard names after its first ask (`l7r_base::tool`'s `GATE_FRESH`) does
+  # not, since an area's program, not it, was what that ask built
+  case ${L7R_GATE_FRESH:-} in
+    "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"/good*/l7r-gate) [ -x "$L7R_GATE_FRESH" ] && GATE_AREA= ;;
+    */l7r-gate) [ -n "${L7R_GATE_FRESH_ALL:-}" ] && [ -x "$L7R_GATE_FRESH" ] && GATE_AREA= ;;
+  esac
+  # a tree from before the split has no program to build: its l7r-gate answers
+  [ -e "$TREE/rust/gate/programs/$GATE_AREA/Cargo.toml" ] || GATE_AREA=
+  if [ -n "$GATE_AREA" ]; then
+    BIN="$TARGET/tool/l7r-gate-$GATE_AREA"; PKG=(-p "l7r_gate_program_$GATE_AREA" --bin "l7r-gate-$GATE_AREA") TAG=.$GATE_AREA
+    declare -F tools_closure > /dev/null || . "$HERE/../hooks/lib/tool-source.sh"
+    tools_closure "$TREE" "rust/gate/programs/$GATE_AREA"; SOURCES=("${TOOLS_PATHS[@]}")
+  fi
+fi
+# gate_like: true for l7r-gate and its areas' programs
+gate_like() { [ "$SHARED" = l7r-gate ]; }
 # A PAPERWORK DISPATCH'S TREE RUNS THE COORDINATOR'S BUILD (477 T656; `rust/gate/crates/task_base/src/paperwork_tree.rs`): a tree `make
 # paperwork-tree` made - its own git directory holding the mark `l7r-paperwork` - has no build cache by design ("no cargo target,
 # seconds to make"), so its `l7r-gate` and `l7r-rust` are the coordinator's tree's own build, run as it stands and never built here
 # (a cold build is minutes); the tree's commands are filings and spec tools, which the coordinator's build runs there today. Where that
 # build is missing, the tree's own make builds as any tree's. `L7R_GATE_TARGETS` (the per-tree targets' directory) is the test seam.
-if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -f "$TREE/.git" ]; then
+if { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -f "$TREE/.git" ]; then
   IFS= read -r paper < "$TREE/.git"; paper=${paper#gitdir: }
   case $paper in /*) ;; *) paper=$TREE/$paper ;; esac
   if [ -e "$paper/l7r-paperwork" ]; then
     . "$HERE/../hooks/lib/tool-source.sh"
     tools_common_of "$TREE"; [ -n "$TOOLS_COMMON" ] && tools_coordinator "$TOOLS_COMMON"
     paper=${L7R_GATE_TARGETS:-$real/.cache/l7r-cargo-target}/${TOOLS_COORD##*/}
-    if [ -n "${TOOLS_COORD:-}" ] && [ -x "$paper/tool/${BIN##*/}" ]; then
-      TARGET=$paper; BIN=$paper/tool/${BIN##*/}; L7R_GATE_STALE_OK=1
+    if [ -n "${TOOLS_COORD:-}" ] && [ -x "$paper/tool/$SHARED" ]; then
+      TARGET=$paper; BIN=$paper/tool/$SHARED; L7R_GATE_STALE_OK=1
     fi
   fi
 fi
@@ -102,9 +150,9 @@ fi
 # below), else the kept good build, else the coordinator's own, run as they stand; with none the call is refused, and a merge driver
 # so refused leaves git its conflict. WHY: on 2026-12-19 a filing's `git merge-tree` ran plan-review.json's merge driver there, which
 # built the whole gate from nothing: 08:17Z to 08:31Z, a 2 GB target, a build slot six builders waited for.
-case $TREE in */.git/*) case ${TREE##*/}:${BIN#"$TARGET/tool/"} in l7r-*:l7r-gate|l7r-*:l7r-rust)
+case $TREE in */.git/*) case ${TREE##*/}:$SHARED in l7r-*:l7r-gate|l7r-*:l7r-rust)
   . "$HERE/../hooks/lib/tool-source.sh"
-  name=${BIN##*/} from=
+  name=$SHARED from=
   tools_at "$real"; tools_clone_of "$TREE"; tools_use "$TOOLS_CLONE" "$name"
   for b in "${L7R_GATE_STARTED:+${L7R_GATE_STARTED%/*}/$name}" "$TOOLS_BIN" \
     "${L7R_GATE_TARGETS:-$real/.cache/l7r-cargo-target}/${TOOLS_CLONE##*/}/tool/$name"; do
@@ -132,7 +180,7 @@ own_detached() {
     if flock -n 8; then
       # the build inherits fd 8 and so the lock, held to its end; its own launcher call, print-fresh, builds this tree's binary
       env -u L7R_GATE_STALE_OK -u L7R_GATE_NO_BUILD -u L7R_GATE_TOOLS -u L7R_GATE_FRESH L7R_GATE_PRINT_FRESH=1 \
-        setsid bash "$HERE/${BASH_SOURCE[0]##*/}" < /dev/null > /dev/null 2>> "$log" &
+        setsid bash "$HERE/${BASH_SOURCE[0]##*/}" ${GATE_AREA:+"$GATE_VERB"} < /dev/null > /dev/null 2>> "$log" &
       SAID="a build of it started detached (pid $!, log $log)"
     fi
     exec 8>&-
@@ -145,13 +193,13 @@ own_detached() {
 light=${TREE##*/}; case $light in light[0-9]*) ;; *-light[0-9]*) light=light${light##*-light} ;; *) light= ;; esac
 case ${light#light} in *[!0-9]*) light= ;; esac
 if [ -n "$light" ] && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
-  name=${BIN##*/}
+  name=$SHARED
   case $name in l7r-gate|l7r-rust) ;; *) echo "l7r-gate: refused - $name is built in the tree that runs it, and ${TREE##*/} is a light tree, where nothing compiles; a Rust builder runs it (497 T09)" >&2; exit 1 ;; esac
   . "$HERE/../hooks/lib/tool-source.sh"
   tools_at "$real"; tools_clone_of "$TREE"; TOOLS_BIN=
   if [ -n "$TOOLS_CLONE" ]; then
     tools_check "$TOOLS_CLONE"
-    tools_same "$TREE" "$name" "$TARGET/tool/.tools-same.$name" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
+    tools_same "$TREE" "$name" "$TARGET/tool/.tools-same.$name$TAG" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
       || tools_use "$TOOLS_CLONE" "$name"
     if [ -z "$TOOLS_BIN" ] && [ -z "$HOOK${L7R_GATE_NO_BUILD:-}" ]; then
       echo "l7r-gate: waiting for develop's shared $name: ${TREE##*/} is a light tree and builds none (497 T09)" >&2
@@ -177,21 +225,21 @@ fi
 # The variants (browser, embed, mode-a, hamlet) are engines and stay their tree's. The develop build that does not pass is kept off.
 # A fresh-binary call is hooks-test's naming of THIS tree's build (`L7R_GATE_FRESH` equal to it); the tools' own run exports theirs, so a
 # gate process's later calls (the guard library's `tool.rs` seeds the variable only where none is exported) stay on the tools.
-if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ "${L7R_GATE_FRESH:-}" != "$BIN" ] \
+if { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ "${L7R_GATE_FRESH:-}" != "$BIN" ] \
   && { [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || [ -n "${L7R_GATE_TOOLS:-}" ]; } \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
   . "$HERE/../hooks/lib/tool-source.sh"
   tools_at "$real"; tools_clone_of "$TREE"
   if [ -n "$TOOLS_CLONE" ] && { [ "$TREE" = "$TOOLS_CLONE" ] || [ -n "${L7R_GATE_TOOLS:-}" ]; }; then
     tools_check "$TOOLS_CLONE" ${L7R_GATE_PRINT_FRESH:+wait}
-    tools_use "$TOOLS_CLONE" "${BIN##*/}"
+    tools_use "$TOOLS_CLONE" "$SHARED"
     # THE SWITCH HOME'S CHECKOUT (477 T72): the coordinator's tree stands at staging or elsewhere, not develop, so where the crate that
     # runs this command differs there from the good build's commit, the tree's own build runs it - develop's reader judged staging's
     # re-keyed baseline and printed 8 false problems (479 T30, 2026-12-07). Its crate and the crates it builds on (477 T74: a reader
     # change in core or the guard's shared crate is the command's too), so a lane or task command whose crates are develop's still
     # runs develop's tools; a runner's call (`L7R_GATE_TOOLS`) asks for them and keeps them.
     if [ -n "$TOOLS_BIN" ] && [ -z "${L7R_GATE_TOOLS:-}" ]; then
-      tools_crate_of "${BIN##*/}" "${1:-}"
+      tools_crate_of "$SHARED" "${1:-}"
       tools_home_crates "$TREE" "$TARGET/tool/.tools-home.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "$TOOLS_CRATE" $TOOLS_ALSO \
         || TOOLS_BIN=
       # THE TREE'S OWN BUILD STANDS WHILE THE COMMAND'S CLOSURE DOES (477 T353; `tools_own_same`): a build older than a staging move
@@ -208,8 +256,8 @@ if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" 
       # naming it, the matching build made detached. The line is not handed on as L7R_GATE_KEPT: a refusal repeats that last, where the
       # runner reads the brief's own reason. A hook's query, STALE_OK and NO_BUILD keep their own rules.
       if [ -z "$TOOLS_BIN" ] && [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_STALE_OK:-}${L7R_GATE_NO_BUILD:-}" ]; then
-        if tools_same "$TREE" "${BIN##*/}" "$TARGET/tool/.tools-closure.home.${BIN##*/}.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "${TOOLS_PATHS[@]}"; then :
-        elif [ -z "$HOOK" ] && tools_older "$TREE" "${BIN##*/}" "$@"; then
+        if tools_same "$TREE" "$SHARED" "$TARGET/tool/.tools-closure.home.$SHARED.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "${TOOLS_PATHS[@]}"; then :
+        elif [ -z "$HOOK" ] && tools_older "$TREE" "$SHARED" "$@"; then
           [ -z "$TOOLS_MAKING" ] || own_detached
           sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
           [ -n "${L7R_GATE_KEPT_SAID:-}" ] || echo "l7r-gate: this command runs the kept build ${sha:0:10}, older than this tree's tools, while theirs is built; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (497 T30)" >&2
@@ -340,14 +388,14 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   # in `../hooks/lib/tool-source.sh`.
   # A PRINT-FRESH CALL (hooks-test's naming of the run's build) asks too and names the match (461 T215): its keys and the recorder's
   # c-tree lines are this tree's sources, whichever build of them runs.
-  if [ -z "$PREWARM" ] && { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } \
+  if [ -z "$PREWARM" ] && { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } \
     && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
     . "$HERE/../hooks/lib/tool-source.sh"
     tools_at "$real"; tools_clone_of "$TREE"
     if [ -n "$TOOLS_CLONE" ] && [ "$TREE" != "$TOOLS_CLONE" ]; then
       tools_check "$TOOLS_CLONE"; tools_first "$TOOLS/on"
       from=("${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
-      same() { tools_same "$TREE" "${BIN##*/}" "$TARGET/tool/.tools-same.${BIN##*/}" "${from[@]}"; }
+      same() { tools_same "$TREE" "$SHARED" "$TARGET/tool/.tools-same.$SHARED$TAG" "${from[@]}"; }
       # a tree standing at develop or at staging, its tools unedited, waits for that branch's shared build where it is not made yet
       # (489 T67, 495 T36); a hook's query waits for none (489 T01, below). The last look is for a build made since the first, whose
       # making neither wait finds owed any more (489 T66)
@@ -372,13 +420,13 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
         own+=("${TOOLS_OWN[@]/#/$TREE/}" "$TREE/rust/gate/src" "$TREE/rust/gate/Cargo.toml")
         kept=("this command runs" "the crates it builds on" T65)
       fi
-      mine() { tools_command_same "$TREE" "${BIN##*/}" "$cmd" "$TARGET/tool" "$@"; }
+      mine() { tools_command_same "$TREE" "$SHARED" "$cmd" "$TARGET/tool" "$@"; }
       if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ]; then
         if mine kept; then how=mine
-        elif [ -n "$stamp" ] && tools_beside_kept "$TREE" "${BIN##*/}" "$stamp" "${own[@]}"; then how=beside
+        elif [ -n "$stamp" ] && tools_beside_kept "$TREE" "$SHARED" "$stamp" "${own[@]}"; then how=beside
         elif same; then :
         elif mine; then how=mine
-        elif [ -n "$stamp" ] && tools_beside "$TREE" "${BIN##*/}" "$stamp" "${own[@]}" -- "${SOURCES[@]}" "${GUARD_SRC[@]}"; then how=beside; fi
+        elif [ -n "$stamp" ] && tools_beside "$TREE" "$SHARED" "$stamp" "${own[@]}" -- "${SOURCES[@]}" "${GUARD_SRC[@]}"; then how=beside; fi
       fi
       if [ "$how" = mine ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
@@ -458,7 +506,8 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
     build_slot_critical_of "$TREE" "$COMMAND"
     # the express lane (489 T47): the crate whose edit alone is a short build; the engines' one crate is minutes, so never theirs
     case ${BIN##*/} in
-      l7r-gate) own=$TREE/rust/gate/src ;; l7r-rust) own=$TREE/rust/gate/crates/rustc/src ;;
+      l7r-gate) own=$TREE/rust/gate/src ;; l7r-gate-*) own=$TREE/rust/gate/programs/${BIN##*/l7r-gate-}/src ;;
+      l7r-rust) own=$TREE/rust/gate/crates/rustc/src ;;
       l7r-browser) own=$TREE/rust/browser/src ;; l7r-embed) own=$TREE/rust/embed/src ;; *) own= ;;
     esac
     # a binary the store served says nothing of how old cargo's own state here is, so its next build is told wide (497 T90)

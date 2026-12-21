@@ -106,16 +106,21 @@ past rust/gate/crates/checks/src/checks/process_idents.rs new; own "a filing, th
 is "a brief beside it, which writes none: the kept build" "kept v1 builder-brief T1" "$(rm -rf "$TMP/target"; gate builder-brief T1)"
 past; export L7R_GATE_OWN_BUILD=1; own "L7R_GATE_OWN_BUILD=1" builder-brief T1; unset L7R_GATE_OWN_BUILD
 
-# every command the gate dispatches today is on one list: `tools_older_key`'s, or the ones that build, here with that function's reasons
-builds=" rust check plan claims impl-check record registry reviews gm-review arbiter ci cohort preflight push-gate push-checks close-check checks-close pool stamp delta content-ids coverage-exempt diff-run work-budget-bundle make-docs claim patch budget-change tunables research-backlog trial-start trial-review builder-done land "
+# every command the gate dispatches today is on one list: `tools_older_key`'s, or the ones that build, here with that function's reasons;
+# its commands are each area program's `VERBS` and l7r-gate's own (`lane_verb`), since the split into one program per area (499 T38)
+verbs() {
+  { awk '/^pub const VERBS/ { on = 1 } on { print } on && /\];/ { on = 0 }' "$ROOT"/rust/gate/programs/*/src/lib.rs; sed -n "/^fn lane_verb/,/^}/p" "$ROOT/rust/gate/src/lib.rs"; } \
+    | sed "s|//.*||" | grep -oE "\"[a-z][a-z-]+\"" | tr -d "\"" | sort -u
+}
+builds=" lane-step rust check plan claims impl-check record registry reviews gm-review arbiter ci cohort preflight push-gate push-checks close-check checks-close pool stamp delta content-ids coverage-exempt diff-run work-budget-bundle make-docs claim patch budget-change tunables research-backlog trial-start trial-review builder-done land "
 sorted() { # the commands on neither list, or on both
   . "$ROOT/scripts/hooks/lib/tool-source.sh"; local c on
-  for c in $(sed -n "/^fn dispatch/,/^}/p" "$ROOT/rust/gate/src/lib.rs" | sed "s|//.*||; s|TempDir::new([^)]*)||" | grep -oE "\"[a-z][a-z-]+\"" | tr -d "\"" | sort -u); do
+  for c in $(verbs); do
     on=0; tools_older_key "$c" x && on=1; case $builds in *" $c "*) on=$((on + 1)) ;; esac; [ "$on" = 1 ] || printf "%s:%s " "$c" "$on"
   done
 }
 is "each command of the dispatch is sorted: an older build may answer it, or it builds (a new one: name it in tools_older_key or here)" "" "$(sorted)"
-is "the dispatch was read" yes "$([ "$(sed -n "/^fn dispatch/,/^}/p" "$ROOT/rust/gate/src/lib.rs" | grep -c "Some(")" -gt 40 ] && echo yes)"
+is "the dispatch was read" yes "$([ "$(verbs | wc -l)" -gt 40 ] && echo yes)"
 
 # 4. the matching build is made detached: staging's, where the tree's tools are its tip's; the tree's own where they are no tip's
 past; gate builder-brief T1 > /dev/null; exec 7>&-

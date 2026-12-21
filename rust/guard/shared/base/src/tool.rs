@@ -782,6 +782,7 @@ mod tests {
 
     // 477 T180: a hook's state query through the real launcher, its binary stale (older than every source), runs that binary and
     // builds nothing - the cargo seam is never called; with no binary at all it answers 1 at once, never building one from nothing.
+    // The binary is the area program the launcher maps `lock` and `own-make` to, `l7r-gate-rest` (499 T38's split, repair r680).
     #[test]
     fn a_hooks_gate_query_runs_the_stale_binary_and_builds_nothing() {
         let d = crate::tempdir::TempDir::new("ask-gate-built");
@@ -790,7 +791,7 @@ mod tests {
             .canonicalize()
             .unwrap();
         let (bin, cargo, built) = (
-            d.path().join("tool/l7r-gate"),
+            d.path().join("tool/l7r-gate-rest"),
             d.path().join("cargo"),
             d.path().join("built"),
         );
@@ -816,7 +817,7 @@ mod tests {
         std::fs::write(
             &wrap,
             format!(
-                "unset L7R_GATE_FRESH L7R_TOOLS_DIR\nL7R_GATE_TARGET={} L7R_GATE_CARGO={} exec bash {} \"$@\"\n",
+                "unset L7R_GATE_FRESH L7R_GATE_FRESH_ALL L7R_TOOLS_DIR\nL7R_GATE_TARGET={} L7R_GATE_CARGO={} exec bash {} \"$@\"\n",
                 d.path().display(),
                 cargo.display(),
                 launcher.display()
@@ -839,7 +840,8 @@ mod tests {
 
     // RED FIRST (489 T01): a hook's query through the real launcher with no binary compiles nothing in its own call - it answers
     // `UNBUILT` at once and starts one detached build; a second query while that build runs starts none; the call after it ends
-    // runs what it built. The old asker built in the foreground (the cargo seam's 5 s wait, then `ran plan x`).
+    // runs what it built. The old asker built in the foreground (the cargo seam's 5 s wait, then `ran plan x`). `plan` is the rest
+    // area's verb, so the binary built and run is `l7r-gate-rest` (499 T38's split, repair r680).
     #[test]
     fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
         let d = crate::tempdir::TempDir::new("ask-gate-unbuilt");
@@ -848,7 +850,7 @@ mod tests {
             .canonicalize()
             .unwrap();
         let (bin, cargo, built, go) = (
-            d.path().join("tool/l7r-gate"),
+            d.path().join("tool/l7r-gate-rest"),
             d.path().join("cargo"),
             d.path().join("built"),
             d.path().join("go"),
@@ -871,7 +873,7 @@ mod tests {
         std::fs::write(
             &wrap,
             format!(
-                "unset L7R_GATE_FRESH L7R_TOOLS_DIR\nL7R_GATE_TARGET={} L7R_GATE_CARGO={} exec bash {} \"$@\"\n",
+                "unset L7R_GATE_FRESH L7R_GATE_FRESH_ALL L7R_TOOLS_DIR\nL7R_GATE_TARGET={} L7R_GATE_CARGO={} exec bash {} \"$@\"\n",
                 d.path().display(),
                 cargo.display(),
                 launcher.display()

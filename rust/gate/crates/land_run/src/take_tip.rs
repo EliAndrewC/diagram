@@ -463,7 +463,7 @@ fn owed_names_only_the_dirty_sectioned_files_the_tip_changed() {
 // coordinator's commits and the tip's conflict only in a feature's done file, take-tip makes its scratch worktree in the git common
 // directory the tree's `l7r-gate layout common` names (asked, never derived): the take run in the linked tree under `.worktrees/`,
 // whose common directory is the main checkout's `.git`. The tree's gate is a stub that logs each call, answers `layout common` as
-// git does (the resolver's own answers are `rust/gate/src/layout/tests.rs`'s) and refuses `land --merge-archive`, so the take
+// git does (the resolver's own answers are `rust/gate/programs/rest/src/layout/tests.rs`'s) and refuses `land --merge-archive`, so the take
 // stops, nothing moved, and the scratch tree is gone after.
 #[test]
 fn the_archive_merge_asks_the_resolver_for_its_scratch_tree_s_home() {

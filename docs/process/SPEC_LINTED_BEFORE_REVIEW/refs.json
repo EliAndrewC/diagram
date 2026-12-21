@@ -102,7 +102,7 @@
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figures_rerun"
     },
     {
-      "file": "rust/gate/src/lib.rs",
+      "file": "rust/gate/programs/rest/src/lib.rs",
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round"
     },
     {
@@ -138,7 +138,8 @@
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
     "rust/gate/crates/measure_time/src/measure/figures.rs",
     "rust/gate/crates/measure_time/src/measure/figures/tests.rs",
-    "rust/gate/src/lib.rs",
+    "rust/gate/programs/rest/src/lib.rs",
+    "rust/gate/programs/rest/src/tests.rs",
     "scripts/gates/static-run.sh",
     "tests/hooks/test-sync-with-main.sh"
   ],
@@ -245,7 +246,11 @@
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
-      "name": "rust/gate/src/lib.rs"
+      "name": "rust/gate/programs/rest/src/tests.rs"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "499 T38"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
@@ -426,7 +431,11 @@
       "rule": "SPEC_LINTED_BEFORE_REVIEW.figures_rerun"
     },
     {
-      "file": "rust/gate/src/lib.rs",
+      "file": "rust/gate/programs/rest/src/lib.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.run_before_round"
+    },
+    {
+      "file": "rust/gate/programs/rest/src/tests.rs",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.run_before_round"
     },
     {
