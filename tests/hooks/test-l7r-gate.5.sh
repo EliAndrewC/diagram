@@ -35,17 +35,14 @@ for i in 0 2; do flock -n "$SLOTS/token-$i" true 2>/dev/null && echo "token-$i=f
 if [ -n "${PROBE_GROW:-}" ] && [[ ${CARGO_MAKEFLAGS:-} == *fifo:* ]] && exec 7<> "${CARGO_MAKEFLAGS##*fifo:}" && read -r -N 1 -t 5 -u 7 b; then
   p=token-${PROBE_TOKEN:-3}; flock -n "$SLOTS/$p" true 2>/dev/null && echo "grown=$p:free" >> "$JOBSLOG" || echo "grown=$p:held" >> "$JOBSLOG"; printf %s "$b" >&7
 fi
-# PROBE_JSON: one artifact compiled, in cargo's JSON on stdout (499 T55)
-[ -n "${PROBE_JSON:-}" ] && printf '%s\n' '{"reason":"compiler-artifact","target":{"kind":["lib"],"name":"l7r_probe"},"fresh":false}'
 mkdir -p "$CARGO_TARGET_DIR/tool"
 for b in l7r-gate l7r-rust l7r-guard; do
   printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "tool-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"\necho "tool-flags=${CARGO_MAKEFLAGS-unset}" >> "$JOBSLOG"\ns=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done\necho "ran$s"\n' > "$CARGO_TARGET_DIR/tool/$b"
 done
 chmod +x "$CARGO_TARGET_DIR/tool/"*
 EOF
-# the fake Phase writer: its arguments, a line a call, and the cargo JSON it was named copied to $PHASES.json; OLD_GATE set, it refuses
-# `--cargo-json` as a gate binary built before it does
-printf '#!/usr/bin/env bash\na=("$@"); for i in "${!a[@]}"; do [ "${a[$i]}" = --cargo-json ] || continue; [ -n "${OLD_GATE:-}" ] && exit 2; cat "${a[$((i + 1))]}" > "$PHASES.json"; done\necho "$*" >> "$PHASES"\n' > "$TMP/phase-gate"
+# the fake Phase writer: its arguments, a line a call
+printf '#!/usr/bin/env bash\necho "$*" >> "$PHASES"\n' > "$TMP/phase-gate"
 chmod +x "$TMP/cargo" "$TMP/phase-gate"
 export SLOTS JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUILD_SLOT_DIR="$SLOTS" L7R_TOOL_PHASE_GATE="$TMP/phase-gate" \
   L7R_MEM_CGROUP="$TMP/cgroup" L7R_GATE_TARGET="$TMP/target" L7R_GATE_CARGO="$TMP/cargo" L7R_BUILD_SLOT_POLL=0.05
@@ -705,25 +702,5 @@ echo '{}' | L7R_TOOLS_DIR="$TMP/ask" L7R_BUILD_SLOT_CEILING=0 guard Stop > /dev/
 for _ in $(seq 200); do [ -s "$CALLS" ] && break; sleep 0.05; done
 is "an awaited repair's guard build: critical-0 taken" critical "$(taken)"
 release
-
-# 23. THE BUILD'S LINE SAYS WHAT CARGO COMPILED AND THE TOKENS IT HAD (499 T55; 499 T50 had to estimate both): cargo asked for its JSON
-#     (diagnostics still rendered), that file named to the Phase writer by `--cargo-json` and gone after; the broker's most tokens
-#     held at once as `--tokens-lent`, none where no broker ran; a gate built before the words asked again with `--wide` alone
-fresh; rm -f "$PHASES.json"
-PROBE_JSON=1 PROBE_GROW=1 gate x > /dev/null
-has "built: cargo's JSON named to the Phase writer" '"name":"l7r_probe"},"fresh":false}' "$(cat "$PHASES.json" 2>/dev/null)"
-has "built: the file named on the line" "--cargo-json /" "$(last "$PHASES")"
-is "built: the file gone after" "" "$(f=$(last "$PHASES" | sed -n 's/.*--cargo-json \([^ ]*\).*/\1/p'); [ -e "$f" ] && echo "$f")"
-lent=$(last "$PHASES" | sed -n 's/.*--tokens-lent \([0-9]*\).*/\1/p')
-is "built: the broker lent at least the token cargo read" yes "$([ "${lent:-0}" -ge 1 ] && echo yes)"
-is "built: no lent file left beside the slots" "" "$(ls "$SLOTS" | grep '\.lent$')"
-fresh
-L7R_BUILD_TOKENS=0 gate x > /dev/null
-is "no broker: no --tokens-lent" "" "$(last "$PHASES" | grep -o -- '--tokens-lent')"
-fresh; rm -f "$PHASES.json"
-OLD_GATE=1 gate x > /dev/null
-is "an older gate: asked again without the build's words" "" "$(last "$PHASES" | grep -o -- '--cargo-json\|--tokens-lent')"
-has "an older gate: its line still written" "tool-build:" "$(last "$PHASES")"
-has "an older gate: --wide kept" "--wide " "$(last "$PHASES")"
 
 exit $FAILED

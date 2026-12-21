@@ -125,7 +125,7 @@ build_slot_take() {
   local small=${L7R_BUILD_SLOTS_SMALL:-2}
   local room=${L7R_BUILD_SLOTS_ROOM:-} place
   local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind tokens
-  BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER= BUILD_SLOT_TOKEN= BUILD_SLOT_BROKER= BUILD_SLOT_FIFO= BUILD_SLOT_LENT=
+  BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER= BUILD_SLOT_TOKEN= BUILD_SLOT_BROKER= BUILD_SLOT_FIFO=
   [ -n "${L7R_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
   # a knob that is no number reads as its default, as `slot.rs` reads it
   case $wide in ''|*[!0-9]*) wide=2 ;; esac
@@ -320,16 +320,12 @@ build_slot_critical_of() {
 }
 
 # build_slot_drop: the slot let go (the build ended), and the mark with it; the token pool left (477 T707: the fifo removed, its
-# broker waited for, the first token freed), BUILD_SLOT_LENT the most tokens that broker held at once (its `<fifo>.lent`,
-# 0 where it lent none, empty where no broker ran: 499 T55, for the build's Phase line); the caller's own CARGO_BUILD_JOBS, CARGO_MAKEFLAGS and MAKEFLAGS put back
+# broker waited for, the first token freed); the caller's own CARGO_BUILD_JOBS, CARGO_MAKEFLAGS and MAKEFLAGS put back
 build_slot_drop() {
   local v w
   if [ -n "${BUILD_SLOT_FD:-}" ]; then exec {BUILD_SLOT_FD}>&-; BUILD_SLOT_FD=; unset L7R_BUILD_SLOT_HELD; fi
   if [ -n "${BUILD_SLOT_BROKER:-}" ]; then
-    rm -f "$BUILD_SLOT_FIFO" "$BUILD_SLOT_FIFO.tick"; wait "$BUILD_SLOT_BROKER" 2>/dev/null
-    BUILD_SLOT_LENT=0; { read -r BUILD_SLOT_LENT < "$BUILD_SLOT_FIFO.lent"; } 2>/dev/null; rm -f "$BUILD_SLOT_FIFO.lent"
-    case $BUILD_SLOT_LENT in ""|*[!0-9]*) BUILD_SLOT_LENT=0 ;; esac
-    BUILD_SLOT_BROKER= BUILD_SLOT_FIFO=
+    rm -f "$BUILD_SLOT_FIFO" "$BUILD_SLOT_FIFO.tick"; wait "$BUILD_SLOT_BROKER" 2>/dev/null; BUILD_SLOT_BROKER= BUILD_SLOT_FIFO=
   fi
   if [ -n "${BUILD_SLOT_TOKEN:-}" ]; then exec {BUILD_SLOT_TOKEN}>&-; BUILD_SLOT_TOKEN=; fi
   for v in ${_BUILD_SLOT_SAVED:-}; do
@@ -435,7 +431,7 @@ _build_slot_join() {
   # PROCESS: NONE - a counter naming this shell's next fifo apart from its last, no setting (477 T718)
   _BUILD_SLOT_FIFO_N=$((${_BUILD_SLOT_FIFO_N:-0} + 1))
   fifo=$dir/jobserver-$me-$_BUILD_SLOT_FIFO_N
-  rm -f "$fifo" "$fifo.tick" "$fifo.lent"
+  rm -f "$fifo" "$fifo.tick"
   # a fifo whose maker is gone (killed, so no drop removed it; the shell's or `pool.rs`' alike, both named by pid) is swept
   local old pid
   for old in "$dir"/jobserver-*; do
@@ -554,10 +550,8 @@ _build_slot_grown() {
 # SHORT OF A TOKEN, a critical build's broker holds a shared lock on `token-want-more` until a byte comes back (497 T91): its looks are a
 # quiet apart, 250 ms, where `pool.rs`' brokers look every 25 ms, so in a race for a token freed it is seldom the first to look.
 # The tick sleeps on a fifo of its own (`<fifo>.tick`, which no one writes), so a tick starts no process.
-# THE MOST IT LENT (499 T55): each time it holds more tokens than ever before, the count is written to `<fifo>.lent` (a builtin, no
-# process), which the drop reads once it has ended and removes.
 _build_slot_broker() {
-  local dir=$1 fifo=$2 from=$3 count=$4 parent=$5 own=${6:-} common=${7:-} efd sfd held=() back got bytes fd now next=0 short= peak=0
+  local dir=$1 fifo=$2 from=$3 count=$4 parent=$5 own=${6:-} common=${7:-} efd sfd held=() back got bytes fd now next=0 short=
   # PROCESS: GUESS - `pool.rs`' `TICK` and `QUIET`
   local tick=0.025 quiet=250000
   [ -n "${BUILD_SLOT_FD:-}" ] && exec {BUILD_SLOT_FD}>&-
@@ -582,9 +576,7 @@ _build_slot_broker() {
       continue
     fi
     fd=$_BUILD_SLOT_TOKEN
-    if printf + >&"$efd"; then held+=("$fd")
-      [ "${#held[@]}" -gt "$peak" ] && { peak=${#held[@]}; printf "%s\n" "$peak" > "$fifo.lent"; }
-    else exec {fd}>&-; fi
+    if printf + >&"$efd"; then held+=("$fd"); else exec {fd}>&-; fi
   done
   return 0
 }
@@ -602,9 +594,6 @@ _build_slot_broker() {
 # whose root's feature.json names whichever feature started last; a tree's own build passes none and is filed by the writer's chain.
 # WHY IT WAS TOLD WIDE (497 T46): BUILD_SLOT_WHY, where the build's telling left one, as the lines' `wide` field; a gate binary built
 # before the word refuses the call whole, writing nothing, and is asked again without it.
-# WHAT IT COMPILED AND THE TOKENS IT HAD (499 T55): BUILD_SLOT_CARGO_JSON, the launcher's file of cargo's JSON lines, as `--cargo-json`
-# and BUILD_SLOT_LENT, the drop's count, as `--tokens-lent`, on the build's own line (`rebuilt`, `tokens_lent`); a gate binary built
-# before them is asked again with `--wide` alone, then with neither.
 build_slot_phase() {
   local gate=$1 root=$2 t0=$3 code=$4 name=$5 owner=${6:-} task=${7:-} step=${8:-tool-build} spans=() nested=()
   [ -n "$gate" ] && [ -x "$gate" ] || return 0
@@ -613,14 +602,8 @@ build_slot_phase() {
   [ -n "$owner" ] && [ -n "$task" ] && nested+=(--task "$task")
   [ -n "$BUILD_SLOT_T0" ] && spans+=("slot-wait:$BUILD_SLOT_T0:${BUILD_SLOT_T1:-$BUILD_SLOT_T0}:$([ "$BUILD_SLOT_KIND" = none ] && echo 1 || echo 0)")
   spans+=("$step:$t0:$(_build_slot_s "${EPOCHREALTIME/[.,]/}"):$code:$name")
-  local wide=() built=()
-  [ -n "${BUILD_SLOT_WHY:-}" ] && wide=(--wide "$BUILD_SLOT_WHY")
-  [ -n "${BUILD_SLOT_CARGO_JSON:-}" ] && built=(--cargo-json "$BUILD_SLOT_CARGO_JSON")
-  [ -n "${BUILD_SLOT_LENT:-}" ] && built+=(--tokens-lent "$BUILD_SLOT_LENT")
-  [ "${#built[@]}" -gt 0 ] \
-    && "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" "${wide[@]}" "${built[@]}" < /dev/null > /dev/null 2>&1 && return 0
-  [ "${#wide[@]}" -gt 0 ] \
-    && "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" "${wide[@]}" < /dev/null > /dev/null 2>&1 && return 0
+  [ -n "${BUILD_SLOT_WHY:-}" ] \
+    && "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" --wide "$BUILD_SLOT_WHY" < /dev/null > /dev/null 2>&1 && return 0
   "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" < /dev/null > /dev/null 2>&1 || true
 }
 
