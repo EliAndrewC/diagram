@@ -23,8 +23,12 @@
 # waits behind another that itself stands in line, for a slot or a token. A call in line leaves it when its binary is kept or begins to compile elsewhere
 # (`build_slot_take`'s BUILD_SLOT_STORE). Where that build fails, the waiting call builds and prints its own errors.
 #
-# `store/asks.log` has a line an ask: time, tree, binary, key, `served`, `waited`, `built`, `unkept` or `failed`, the outermost make's
-# goal (`L7R_MAKE_GOAL`, the Makefile's; `-` where no make ran it) and the tree's task (`tool_store_task`) - the last two since 499 T33.
+# `store/asks.log` has a line an ask: time, tree, binary, key, `served`, `waited`, `built`, `unkept`, `unserved` or `failed`, the
+# outermost make's goal (`L7R_MAKE_GOAL`, the Makefile's; `-` where no make ran it), the tree's task (`tool_store_task`) - the last two
+# since 499 T33 - and why, for `unkept` (`tool_store_why`) and `unserved` (a kept build not copied out), `-` on every other line. WHY
+# (499 T86): test-l7r-gate.13.sh's refresh case went red twice under the lane's load (2026-12-21 03:27Z and 05:02Z), its guard's build
+# unkept or unserved, and the log could not say which: 221 runs of it here (101 whole, 120 of that case alone, up to 24 at once
+# at load 40, 2026-12-21) never failed.
 
 declare -F tools_closure > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
 
@@ -103,13 +107,13 @@ tool_store_kept() {
   { read -r size < "$STORE_AT/size"; } 2>/dev/null && [ -x "$STORE_AT/$1" ] && [ "$(stat -c %s "$STORE_AT/$1" 2>/dev/null)" = "$size" ]
 }
 
-# tool_store_log <binary> <outcome>: the ask's line; the file moved aside past 1 MiB
+# tool_store_log <binary> <outcome> [why]: the ask's line; the file moved aside past 1 MiB
 tool_store_log() {
   local f=$STORE/asks.log
   # PROCESS: GUESS - the log's size, about a week of asks
   [ "$(stat -c %s "$f" 2>/dev/null || echo 0)" -lt 1048576 ] || mv -f "$f" "$f.1"
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$STORE_TREE" "$1" "${STORE_KEYS[$1]}" "$2" "${L7R_MAKE_GOAL:--}" \
-    "$(tool_store_task "$STORE_TREE")" >> "$f"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$STORE_TREE" "$1" "${STORE_KEYS[$1]}" "$2" "${L7R_MAKE_GOAL:--}" \
+    "$(tool_store_task "$STORE_TREE")" "${3:--}" >> "$f"
 } 2>/dev/null
 
 # tool_store_task <tree>: the task the tree is held for, read from its branch as the ask stood - `task/<feature>-<tasks>` (a pool tree's,
@@ -125,16 +129,18 @@ tool_store_task() {
 # tool_store_serve <binary>: the kept build copied into the tree's own target, its time the look's; false where it is not kept or cannot
 # be copied, and then the store is off for this call
 tool_store_serve() {
-  local b=$1 to=$STORE_OUT/$1 from
+  # `from` set empty and the read joined by `&&` (499 T86): a kept build missing its `tree` read on into `$from` unset, and under the
+  # launchers' `set -u` the call ended there, exit 1 with nothing printed
+  local b=$1 to=$STORE_OUT/$1 from=
   [ -n "$STORE_ON" ] && tool_store_kept "$b" || return 1
-  if { IFS= read -r from < "$STORE_AT/tree"; cp "$STORE_AT/$b" "$to.store.$$" && sed "s|$from/|$STORE_TREE/|g" "$STORE_AT/$b.d" > "$to.d.store.$$" \
+  if { IFS= read -r from < "$STORE_AT/tree" && cp "$STORE_AT/$b" "$to.store.$$" && sed "s|$from/|$STORE_TREE/|g" "$STORE_AT/$b.d" > "$to.d.store.$$" \
     && touch -r "$STORE_LOOK" "$to.store.$$" && : > "$to.served" && mv -f "$to.d.store.$$" "$to.d" && mv -f "$to.store.$$" "$to" \
     && touch -r "$STORE_LOOK" "$to.began"; } 2>/dev/null; then
     touch "$STORE_AT" 2>/dev/null  # the last use, by which `tool_store_prune` keeps
     tool_store_log "$b" "${STORE_WAITED:-served}"
     return 0
   fi
-  rm -f "$to.store.$$" "$to.d.store.$$"; STORE_ON=
+  rm -f "$to.store.$$" "$to.d.store.$$"; tool_store_log "$b" unserved copy; STORE_ON=
   return 1
 }
 
@@ -201,23 +207,37 @@ tool_store_turn() {
 
 # tool_store_put <binary>: this call's green build of <binary> kept, where its sources are the key's own, and its lock let go; done either way
 tool_store_put() {
-  local b=$1 bin=$STORE_OUT/$1 new line listed
+  local b=$1 bin=$STORE_OUT/$1 new
   STORE_DONE[$b]=1; rm -f "$bin.served"
   [ -n "$STORE_ON" ] || return 0
   tool_store_at "$b"; new=$STORE/new.$b.$$
-  if { read -r line < "$bin.d"; } 2>/dev/null && [[ $line != *\\* ]] \
-    && listed=$(tr ' ' '\n' <<< "${line#*: }" | xargs -d '\n' realpath -ms | sed -n "s|^$STORE_TREE/||p" | LC_ALL=C sort -u) && [ -n "$listed" ] \
-    && [ -z "$(LC_ALL=C comm -23 <(printf '%s\n' "$listed") <(printf '%s\n' "${STORE_LISTS[$b]}"))" ] \
-    && [ -z "$(tool_store_newer "$b")" ] \
-    && tool_store_hash "$STORE_TREE" "$b" && [ "$STORE_HASH" = "${STORE_KEYS[$b]}" ] \
-    && { rm -rf "$new" && mkdir "$new" && cp "$bin" "$new/$b" && cp "$bin.d" "$new/$b.d" && printf '%s\n' "$STORE_TREE" > "$new/tree" \
-      && stat -c %s "$bin" > "$new/size"; } 2>/dev/null \
+  tool_store_why "$b"
+  if [ -z "$STORE_WHY" ] && { rm -rf "$new" && mkdir "$new" && cp "$bin" "$new/$b" && cp "$bin.d" "$new/$b.d" \
+      && printf '%s\n' "$STORE_TREE" > "$new/tree" && stat -c %s "$bin" > "$new/size"; } 2>/dev/null \
     && { rm -rf "$STORE_AT"; mv -T "$new" "$STORE_AT"; } 2>/dev/null; then
     tool_store_log "$b" built; tool_store_prune "$b"
   else
-    rm -rf "$new"; tool_store_log "$b" unkept
+    rm -rf "$new"; tool_store_log "$b" unkept "${STORE_WHY:-copy}"
   fi
   tool_store_free "$b"
+}
+
+# tool_store_why <binary>: STORE_WHY, the first reason this call's build of <binary> may not be kept, empty where it may: cargo's list of
+# its sources unread or naming none of the tree (`no-list`), a source there the key lacks (`unkeyed <file>`), a keyed file written since
+# the look (`moved <file>`), or the key read again unequal (`key`); `tool_store_put` says `copy` where the store would not take it
+tool_store_why() {
+  local b=$1 bin=$STORE_OUT/$1 line listed f
+  STORE_WHY=no-list
+  { read -r line < "$bin.d"; } 2>/dev/null && [[ $line != *\\* ]] \
+    && listed=$(tr ' ' '\n' <<< "${line#*: }" | xargs -d '\n' realpath -ms | sed -n "s|^$STORE_TREE/||p" | LC_ALL=C sort -u) \
+    && [ -n "$listed" ] || return 0
+  f=$(LC_ALL=C comm -23 <(printf '%s\n' "$listed") <(printf '%s\n' "${STORE_LISTS[$b]}") | head -n 1)
+  STORE_WHY="unkeyed $f"; [ -z "$f" ] || return 0
+  f=$(tool_store_newer "$b")
+  STORE_WHY="moved $f"; [ -z "$f" ] || return 0
+  STORE_WHY=key
+  tool_store_hash "$STORE_TREE" "$b" && [ "$STORE_HASH" = "${STORE_KEYS[$b]}" ] || return 0
+  STORE_WHY=
 }
 
 # tool_store_newer <binary>: the first keyed file written since the look, if any: the key was read before the compile, and a file edited

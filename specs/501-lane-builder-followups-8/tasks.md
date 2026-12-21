@@ -35,3 +35,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T22 [kind: mechanism/tooling] a repair a task line names as the incident behind it, on a line filed after that repair was handed in, is no evidence of being built: task_brief/src/builder_brief/built.rs's own_repairs reads the line's head alone (477 T600), so 495 T29's naming r643 (on staging) was refused on 2026-12-19; read the line's filing time cheaply (once a line, not each runner poll) and drop such a repair; left by 497 T04, which says such a pass once (lane_dispatch/src/dispatch/run/built.rs)
       research: rendering
+- [ ] T25 [detection] [kind: local/tooling] test-l7r-gate.13.sh 'a tree's guard is then the refresh's' (red 2026-12-21 03:27Z lane-631-1, 05:02Z check-3475; 0 of 221 reruns at load 40): at its next red read the asks.log lines the case now prints (field 8 names why an ask was unkept or unserved, 499 T86) and fix that condition in scripts/hooks/lib/tool-store.sh
+      research: rendering

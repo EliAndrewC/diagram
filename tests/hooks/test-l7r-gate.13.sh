@@ -48,6 +48,7 @@ run() { local t=$1; shift; L7R_GATE_TARGET="$TMP/t-${t##*/}" "$t/scripts/gates/l
 guard() { L7R_GUARD_TARGET="$TMP/t-${1##*/}" L7R_GUARD_BUILD_SECS=60 "$1/scripts/hooks/l7r-guard.sh" x 2> "$TMP/err" < /dev/null; }
 built() { tr '\n' ',' < "$CALLS" 2>/dev/null; : > "$CALLS"; }
 last() { tail -n 1 "$TMP/tools/store/asks.log" | cut -f3,5 | tr '\t' ' '; }
+why() { tail -n 1 "$TMP/tools/store/asks.log" | cut -f5,8 | tr '\t' ' '; }  # the outcome and its reason (499 T86)
 again() { rm -rf "$TMP/tools" "$TMP"/t-*; : > "$CALLS"; git -C "$A" checkout -q -- . ; git -C "$B" checkout -q -- .; }
 again
 
@@ -107,7 +108,9 @@ sha=$(git -C "$B" rev-parse HEAD)
 bash "$B/scripts/hooks/lib/tool-source.sh" refresh "$B" "$sha" > "$TMP/refresh" 2>&1
 is "the refresh builds the guard alone" "src l7r-guard," "$(built)"
 is "and keeps all three" "l7r-gate of a,l7r-rust of a,l7r-guard of src" "$("$TMP/tools/good/l7r-gate"),$("$TMP/tools/good/l7r-rust"),$("$TMP/tools/good/l7r-guard")"
-is "a tree's guard is then the refresh's" "l7r-guard of src " "$(guard "$B") $(built)"
+got="$(guard "$B") $(built)"; is "a tree's guard is then the refresh's" "l7r-guard of src " "$got"
+# its two reds under the lane's load (499 T86) left no log behind: a red prints the store's, which says why each ask went as it did
+[ "$got" = "l7r-guard of src " ] || sed 's/^/      asks.log  /' "$TMP/tools/store/asks.log"
 
 again; mv "$B/scripts/hooks/lib/tool-store.sh" "$TMP/aside"
 timeout 30 bash "$B/scripts/hooks/lib/tool-source.sh" refresh "$B" "$sha" > "$TMP/refresh" 2>&1
@@ -159,9 +162,23 @@ is "a token taken: built, marked once and kept" "l7r-gate of b,1,l7r-gate built"
 # 7. what is never kept: a source the key lacks, one edited and put back while it compiled, a build under a compiler flag (the guard's)
 again; echo x > "$A/outside.rs"; ALSO=outside.rs run "$A" x > /dev/null
 is "a source outside the key: run, not kept" "l7r-gate unkept" "$(last)"
+is "and the log says which source" "unkept unkeyed outside.rs" "$(why)"
 is "so the other tree builds" "l7r-gate of b" "$(run "$B" x)"
 again; M="$A/rust/gate/src/main.rs"; MID="cp '$M' '$TMP/m'; echo y >> '$M'; cat '$TMP/m' > '$M'" run "$A" x > /dev/null
 is "edited and put back mid-build: not kept" "l7r-gate unkept" "$(last)"
+is "and the log says which file moved" "unkept moved rust/gate/src/main.rs" "$(why)"
+# EACH REASON NAMED (499 T86): the toolchain moved mid-build, a source list cargo wrote that the store does not read, a store that
+# takes no copy; and a kept build whose copy out fails, said `unserved` where the store used to go off without a word
+again; MID="echo 1.89 > '$H/.rustup/settings.toml'" run "$A" x > /dev/null; echo 1.87 > "$H/.rustup/settings.toml"
+is "the key moved mid-build: not kept, said" "unkept key" "$(why)"
+again; ALSO='a\ b' run "$A" x > /dev/null; is "a source list with an escape: not kept, said" "unkept no-list" "$(why)"
+# (the store's place for the key held by a directory no remove empties: the build is not put there)
+again; run "$A" x > /dev/null; k=$(ls -d "$TMP"/tools/store/l7r-gate.*/); rm "$k/l7r-gate"; mkdir -p "$k/x/y"; chmod a-w "$k/x"; rm -rf "$TMP/t-a"
+run "$A" x > /dev/null; chmod u+w "$k/x"; is "a store that takes no copy: not kept, said" "unkept copy" "$(why)"
+# (a kept build missing the tree it was built in, the line its source list is rewritten by: until 499 T86 the call ended, exit 1, silent)
+again; run "$A" x > /dev/null; rm "$(ls -d "$TMP"/tools/store/l7r-gate.*/)tree"
+is "a kept build not copied out: built, said" "l7r-gate of b,unserved copy" "$(run "$B" x),$(grep unserved "$TMP/tools/store/asks.log" | cut -f5,8 | tr '\t' ' ')"
+again; run "$A" x > /dev/null; is "a kept build's line names no reason" "served -" "$(run "$B" x > /dev/null; why)"
 again; RUSTFLAGS=-g guard "$A" > /dev/null
 is "the guard under a flag: the store is not asked" no "$([ -e "$TMP/tools/store/asks.log" ] && echo yes || echo no)"
 again; BREAK=x run "$A" x > /dev/null; is "a failed build: refused" "1 l7r-gate failed" "$? $(last)"

@@ -624,6 +624,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T86 (test-l7r-gate.13.sh's \"a tree's guard is then the refresh's\" red twice under the lane's load, 2026-12-21 03:27Z lane-631-1 and 05:02Z check-3475, got `l7r-guard of b b l7r-guard,`)": {
+   "sha256": "9a8c13e7eb3914b838ac87eb7e838cb9a1daad4132f21e75b39cba4d678b0934",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Approach (checklist part A)": {
+   "sha256": "a5856e383f0ec469531e18be95b0a3dda5549fe937e058827f62b0b39b15a1e0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4430,6 +4442,53 @@
      "summary": "The make carry-stacked stop, which leaves git's 'ours' as HEAD so a stage-2 resolve can drop an earlier carry's lines, is not fixed here. It is filed as 501 T21, to land before 501 T15.",
      "class": "within",
      "why": "This is a separate mechanism (the carry's stacked apply) from the two causes the T77 task line reports, so leaving it out does not narrow T77. The defect is not dropped: it is filed as its own task and ordered before the next change to how a repair's ejected work is carried."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T86 (test-l7r-gate.13.sh's \"a tree's guard is then the refresh's\" red twice under the lane's load, 2026-12-21 03:27Z lane-631-1 and 05:02Z check-3475, got `l7r-guard of b b l7r-guard,`)",
+    "### T86 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T86-D1 instrument instead of fix",
+     "summary": "The failing tool_store_put condition was not found (221 probe runs, 0 red; the one timing-bound condition's margin grows under load), so the task lands instrumentation that makes the next red name its reason, and the flake itself is filed as 501 T25 to be worked on the next red",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line (the session's own detection task; no GM clause speaks to it, FR-001 has each task worked as its line says) asks to find which condition fails under load. Finding it is not possible with what exists: the store logged no reason and neither saved red kept its asks.log, and 221 runs at and beyond the lane's load and in hookrun's own shape reproduced nothing. The plan does not drop the goal: it adds exactly the evidence the finding needs and files the remainder as 501 T25, so the defect is carried, not left. This is the physically-impossible-now case, not convenience."
+    },
+    {
+     "id": "T86-D2 asks.log eighth field and unserved outcome",
+     "summary": "asks.log gains an eighth field, the reason for unkept (no-list, unkeyed <file>, moved <file>, key, copy) and for a new outcome unserved; '-' on every other line; tool_store_why split out of tool_store_put; fields 6 and 7 unchanged",
+     "class": "within",
+     "why": "The mechanism of D1: it makes the store say why it left a build, which is what the task asks to learn. No keep/leave behavior changes (constraint 2: nothing kept that was not kept before)."
+    },
+    {
+     "id": "T86-D3 case prints the store's log on red",
+     "summary": "On a red, test-l7r-gate.13.sh's refresh case prints the store's asks.log",
+     "class": "within",
+     "why": "Serves the task's question directly: the saved reds lacked exactly this."
+    },
+    {
+     "id": "T86-D4 tool_store_serve unset-from fix",
+     "summary": "A kept build missing its tree file reached sed with from unset and ended the caller under set -u (exit 1, no output); now from starts empty, the read joins with &&, the call builds and logs unserved copy",
+     "class": "within",
+     "why": "A tool that crashes silently is a defect; fixing a defect found on the way is fix-as-we-go, and it was seen red on the old code. It keeps nothing that was not kept before."
+    },
+    {
+     "id": "T86-D5 tests pinning each reason",
+     "summary": "Shard 13 cases pin each reason: unkeyed, moved, key, no-list, copy, unserved copy, served -",
+     "class": "within",
+     "why": "Enforcement of D2-D4, which serve the task: each test fails only when the requested reporting is absent."
+    },
+    {
+     "id": "T86-D6 order and base",
+     "summary": "Built on staging's tip after 499 T33 (fields 6 and 7), before 501 T25 which reads the next red; one landing",
+     "class": "within",
+     "why": "Sequencing and budget; narrows nothing asked."
     }
    ]
   }
