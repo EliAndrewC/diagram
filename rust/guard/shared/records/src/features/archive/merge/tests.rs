@@ -740,3 +740,100 @@ fn a_part_the_stopped_side_added_that_is_itself_unmerged_is_taken_and_renumbered
     assert_eq!(moved, ours.replacen("part 2 (", "part 3 (", 1));
     assert!(!root.join(&stray).exists());
 }
+
+// 499 T98: the base's `002-T45-T45.md` moved by BOTH sides (each an earlier carry's renumbering) beside a part each added. The
+// stopped side's moved copy folds into the incoming side's, whether the two moved it to one name or two, and is never renumbered
+// as a part of its own. WHY: 2eec0663c0 laid 499 T45's box twice (062 and 064) this way.
+#[test]
+fn a_base_part_both_sides_moved_folds_into_the_incoming_sides_copy() {
+    let (p1, p2) = ("tasks-done/001-T1-T1.md", "tasks-done/002-T45-T45.md");
+    let (p85, p89, p4) = (
+        "tasks-done/003-T85-T85.md",
+        "tasks-done/003-T89-T89.md",
+        "tasks-done/004-T45-T45.md",
+    );
+    let base = json!({
+        "parts": {"tasks-done.md": [p1, p2]},
+        "tasks": {"tasks-done.md": {"T1": [p1], "T45": [p2]}}
+    });
+    let ours = json!({
+        "parts": {"tasks-done.md": [p1, p85, p4]},
+        "tasks": {"tasks-done.md": {"T1": [p1], "T85": [p85], "T45": [p4]}}
+    });
+    let theirs = json!({
+        "parts": {"tasks-done.md": [p1, p89, p4]},
+        "tasks": {"tasks-done.md": {"T1": [p1], "T89": [p89], "T45": [p4]}}
+    });
+    let (out, renamed, folded) = merged(&base, &ours, &theirs);
+    let p85to = "tasks-done/005-T85-T85.md";
+    assert_eq!(out["parts"]["tasks-done.md"], json!([p1, p89, p4, p85to]));
+    assert_eq!(out["tasks"]["tasks-done.md"]["T45"], json!([p4]));
+    assert_eq!(renamed.keys().collect::<Vec<_>>(), [p85]);
+    assert_eq!(folded, [(p4.to_owned(), vec!["T45".to_owned()], true)]);
+    // moved to two names: the stopped side's 004 folds, the incoming side's 005 alone names T45
+    let p5 = "tasks-done/005-T45-T45.md";
+    let theirs = json!({
+        "parts": {"tasks-done.md": [p1, p89, p5]},
+        "tasks": {"tasks-done.md": {"T1": [p1], "T89": [p89], "T45": [p5]}}
+    });
+    let (out, _, folded) = merged(&base, &ours, &theirs);
+    assert_eq!(out["tasks"]["tasks-done.md"]["T45"], json!([p5]));
+    assert!(!super::listed(&out, p4));
+    assert_eq!(folded, [(p4.to_owned(), vec!["T45".to_owned()], true)]);
+    // one side alone moved it: the other still holds the base's part, so nothing folds
+    let theirs = json!({
+        "parts": {"tasks-done.md": [p1, p2, p89]},
+        "tasks": {"tasks-done.md": {"T1": [p1], "T89": [p89], "T45": [p2]}}
+    });
+    assert!(merged(&base, &ours, &theirs).2.is_empty());
+}
+
+// `from` moved to `to` in the archive on the branch checked out, its index and header with it, committed.
+fn move_part(root: &Path, from: &str, to: &str) {
+    let d = root.join(D);
+    let index = std::fs::read_to_string(d.join(INDEX)).unwrap();
+    std::fs::write(d.join(INDEX), index.replace(from, to)).unwrap();
+    let (a, b) = (format!("{D}/archive/{from}"), format!("{D}/archive/{to}"));
+    git(root, &["mv", "--", &a, &b]);
+    let text = std::fs::read_to_string(root.join(&b)).unwrap();
+    std::fs::write(root.join(&b), super::renumbered(&text, from, to).unwrap()).unwrap();
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "move"]);
+}
+
+// 499 T98, on a repository: both branches moved the base's T45 part to 004 beside their own 003; the stopped merge resolves with
+// T45 archived once, at 004, and the stopped side's 003 renumbered after it.
+#[test]
+fn a_part_both_sides_moved_alike_is_archived_once_after_the_merge() {
+    let t = TempDir::new("archive-merge-moved-both");
+    let root = t.join("repo");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    tick(&root, "main", None, &["T1", "T45"]);
+    let (p2, p4) = ("tasks-done/002-T45-T45.md", "tasks-done/004-T45-T45.md");
+    for (branch, task) in [("ours", "T85"), ("theirs", "T89")] {
+        tick(&root, branch, Some("main"), &[task]);
+        move_part(&root, p2, p4);
+    }
+    git(&root, &["checkout", "-q", "ours"]);
+    assert!(!sh(&root, &["merge", "-q", "--no-edit", "theirs"]).0);
+    let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
+    let unmerged: Vec<String> = unmerged.lines().map(str::to_owned).collect();
+    resolve(&root, &unmerged).unwrap();
+    assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), "");
+    git(&root, &["commit", "-q", "--no-edit"]);
+    let dir = root.join(D);
+    let index: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join(INDEX)).unwrap()).unwrap();
+    assert_eq!(index["tasks"]["tasks-done.md"]["T45"], json!([p4]));
+    let files = git(
+        &root,
+        &["ls-files", "--", &format!("{D}/archive/tasks-done/")],
+    );
+    assert_eq!(files.matches("-T45-T45.md").count(), 1, "{files}");
+    assert!(files.contains("005-T85-T85.md"), "{files}");
+    let all = crate::features::tasks::done_text(&dir).unwrap();
+    assert_eq!(all.matches("- [x] T45").count(), 1);
+}

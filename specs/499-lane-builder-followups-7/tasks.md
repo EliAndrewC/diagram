@@ -29,8 +29,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T96 [bugfix] [kind: local/tooling] the cache sweep keeps warm the pool's cap, not the builder count alone (found by 499 T89): scratch_sweep_hooks/sweep/evict.rs's kept() keeps the first L7R_BUILDERS (else make builders-set's count) trees on disk, while 499 T89 made the pool's cap builders + tree-spare (3) - so a free spare tree a repair or fix-up last held (b5 to b7 at 4 builders) is an idle tree to the budget, its profiles evicted past it and its next repair's first checks cold (165.9 s guard, 197.8 s measure cold against 5.9 s and 3.1 s warm, T520 2026-11-27); fix: kept() counts builders + l7r_lane::tiers::tree_spare_at (else builder_pool::SPARE), a test that a spare tree's profiles stay past the budget
       research: rendering
-- [ ] T98 [kind: mechanism/tooling] a carry laid 499 T45's archived box twice on staging (specs/499-lane-builder-followups-7/archive/tasks-done/062-T45-T45.md and 064-T45-T45.md, identical but the part number; index.json naming both), so spec-lint refused make plan-delta and make decide for every 499 builder until one copy was removed (499 T47 removed 064, found 2026-12-21): find the carry or archive-split step that lays an archived part again and make it skip a box already archived
-      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

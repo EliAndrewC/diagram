@@ -124,6 +124,51 @@ fn held_in(ours: &Value, record: &str, part: &str) -> Vec<String> {
         .collect()
 }
 
+// The stopped side's added parts of `record` that are a base part BOTH sides moved (499 T98): the base's part gone from both sides,
+// and each side naming a part the base did not hold for exactly the base part's tasks. Such a part is the incoming side's copy under
+// its own or another name, so it folds whole ([`Folded`]) and is never renumbered as a new part.
+//
+// WHY: on 2026-12-21 499 T89's hand-in carried its scratch commit (staging e69af5f49d's `061-T45-T45.md` renamed to 062 beside its
+// own 061) onto staging c79d755cd3, which had renamed that same part to 062 beside 499 T85's 061. T45 stood in the base under 061,
+// so the incoming side's index did not newly name it ([`newly`]), and staging's 062 was renumbered 064 beside the incoming 062:
+// T45's box archived twice (2eec0663c0), spec-lint refusing `make plan-delta` and `make decide` until 499 T47 removed 064.
+fn moved_both(base: &Value, ours: &Value, theirs: &Value, record: &str) -> Vec<String> {
+    let had = strings(&base["parts"][record]);
+    let mine = strings(&ours["parts"][record]);
+    let theirs_parts = strings(&theirs["parts"][record]);
+    let fresh = |side: &Value, parts: &[String]| -> Vec<(String, Vec<String>)> {
+        parts
+            .iter()
+            .filter(|p| !had.contains(p))
+            .map(|p| (p.clone(), sorted(held_in(side, record, p))))
+            .collect()
+    };
+    let (ours_new, theirs_new) = (fresh(ours, &mine), fresh(theirs, &theirs_parts));
+    let mut out = Vec::new();
+    for gone in had
+        .iter()
+        .filter(|p| !mine.contains(p) && !theirs_parts.contains(p))
+    {
+        let tasks = sorted(held_in(base, record, gone));
+        let alike = |held: &[String]| !tasks.is_empty() && held == tasks.as_slice();
+        if theirs_new.iter().any(|(_, held)| alike(held)) {
+            out.extend(
+                ours_new
+                    .iter()
+                    .filter(|(_, held)| alike(held))
+                    .map(|(p, _)| p.clone()),
+            );
+        }
+    }
+    out
+}
+
+// `v` sorted, for comparing two parts' task lists.
+fn sorted(mut v: Vec<String>) -> Vec<String> {
+    v.sort();
+    v
+}
+
 // The merged index of one feature, the stopped side's parts renamed (old name -> new name), and its parts folded ([`Folded`]), from
 // the three sides' indexes.
 //
@@ -185,8 +230,14 @@ pub fn merged(
         // too: its twice-ticked tasks fold into the incoming copy, which keeps the name, and any other task it holds is renumbered
         let added: Vec<&String> = mine.iter().filter(|p| !had.contains(p)).collect();
         let theirs_new = newly(base, theirs, record);
+        let moved = moved_both(base, ours, theirs, record);
         for part in added {
             let holds = held_in(ours, record, part);
+            // a base part both sides moved (499 T98): the incoming side's copy stands for it
+            if moved.contains(part) {
+                folded.push((part.clone(), holds, true));
+                continue;
+            }
             let twice: Vec<String> = holds
                 .iter()
                 .filter(|t| theirs_new.contains(t))

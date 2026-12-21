@@ -570,6 +570,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T98 (499 T47 found 499 T45's archived box laid twice on staging, 062 and 064, spec-lint refusing every 499 builder's plan review)": {
+   "sha256": "7cfa946d9b3b6a78b4731a717df9341d4f51bc10e3eb3aff1851bfcde7f77213",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T98 Approach (checklist part A)": {
+   "sha256": "a3513cecfcfa6f9c8bb3d8d43c52960f4a21056c220892742ef86784bfff470a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4081,6 +4093,40 @@
      "summary": "No constant's value moves. Each one is cited or covered as it stands. The step table is n/a, with nothing found and left.",
      "class": "within",
      "why": "The repair takes the narrowest form, citations and audit entries only. It neither departs from the GM's words nor narrows them. RN-222 (counts as settings) concerns tweakable counts and does not ask for these citations to be made differently."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T98 (499 T47 found 499 T45's archived box laid twice on staging, 062 and 064, spec-lint refusing every 499 builder's plan review)",
+    "### T98 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T98-locus",
+     "summary": "The fix goes in the archive's merge rule (archive/merge.rs), not in a carry or split step, on a trace of commits c79d755cd3, de61aa557f, 2eec0663c0 and the 499 event log",
+     "class": "within",
+     "why": "The task line asks to find the step that lays an archived part again and fix it; the trace found that the merge rule a carry runs laid it. Naming the step the trace found does what the line asks and does not narrow it."
+    },
+    {
+     "id": "T98-moved_both",
+     "summary": "A new moved_both names a stopped-side added part that is a base part both sides moved (gone from both, each naming a new part for exactly its tasks); merged folds it whole into the incoming copy, as a twice-ticked part folds (465 T05, T06)",
+     "class": "within",
+     "why": "Folding the stopped side's copy into the incoming one means the box already archived is not laid a second time, which is the task line's 'make it skip a box already archived'. Reusing the existing twice-ticked fold adds no behavior outside the task."
+    },
+    {
+     "id": "T98-one-side",
+     "summary": "When only one side moved a base part, nothing is folded (pinned by a test)",
+     "class": "within",
+     "why": "When one side keeps the base part, no second copy is laid, so there is nothing to skip. The test pins that the new rule fires only on the duplicate case, so it guards the requested fix and does not narrow it."
+    },
+    {
+     "id": "T98-tests-exits",
+     "summary": "Tests on the T89 indexes (one name, two names, one side alone) and through resolve on a git repository, T45 archived once; exits are the merge tests and make builder-checks",
+     "class": "within",
+     "why": "These are tests whose only job is to show the requested fix holds, so they enforce the task and add no scope (GM 2026-09-20)."
     }
    ]
   }
