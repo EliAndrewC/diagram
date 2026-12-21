@@ -20,29 +20,89 @@ use std::process::Command;
 
 use super::super::super::{git, in_tree};
 use super::{clean, head};
+use crate::run::seam::{drive, Action};
+
+// What the carry's actor does, one call each (491 T18, plan D1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::run) enum Do {
+    // the fix-up picked whole
+    Pick,
+    // the paths its pick stopped on
+    Stops,
+    // one stopped path taken hunk by hunk ([`ours`])
+    Ours(String),
+    // its crates compiled ([`compiles`])
+    Compiles,
+    // committed under the fix-up's own message
+    Commit,
+    // the tree put back at HEAD as it was
+    Undo,
+}
+
+// What a call returned: whether it ended clean, or the paths the pick stopped on.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::run) enum Outcome {
+    Done(bool),
+    Stops(Vec<String>),
+}
+
+// THE DECIDER: the next call after `outs`, or whether the fix-up was carried (the module's doc): a whole pick stands; a stopped one is
+// taken path by path, compiled and committed, and anything short of that puts the tree back.
+pub(in crate::run) fn next(outs: &[Outcome]) -> Action<Do, bool> {
+    let mut at = outs.iter().cloned();
+    let mut ask = |d: Do| at.next().ok_or(d);
+    match carried(&mut ask) {
+        Ok(end) => Action::End(end),
+        Err(d) => Action::Do(d),
+    }
+}
+
+// [`next`]'s calls in order: `ask` answers each made, and stops at the first not made yet.
+fn carried(ask: &mut impl FnMut(Do) -> Result<Outcome, Do>) -> Result<bool, Do> {
+    let done = |o: Outcome| o == Outcome::Done(true);
+    if done(ask(Do::Pick)?) {
+        return Ok(true);
+    }
+    let stops = match ask(Do::Stops)? {
+        Outcome::Stops(stops) => stops,
+        Outcome::Done(_) => Vec::new(),
+    };
+    let mut taken = !stops.is_empty();
+    for p in stops {
+        taken = taken && done(ask(Do::Ours(p))?);
+    }
+    taken = taken && done(ask(Do::Compiles)?) && done(ask(Do::Commit)?);
+    if !taken {
+        ask(Do::Undo)?;
+    }
+    Ok(taken)
+}
 
 // The fix-up `fix` picked onto `tree`'s HEAD and committed under its own message, each conflicted path taken hunk by hunk (the
-// module's doc). False, the tree back at HEAD, where the pick fails with no conflict, the result does not compile ([`compiles`]) or
-// cannot be committed.
+// module's doc), as [`next`] decides. False, the tree back at HEAD, where the pick fails with no conflict, the result does not compile
+// ([`compiles`]) or cannot be committed.
 pub(in crate::run) fn carry(tree: &Path, fix: &str) -> bool {
     let at = head(tree);
-    if git(tree, &["cherry-pick", "--allow-empty", fix]).0 == Some(0) {
-        return true;
+    drive(&(), |(), outs| next(outs), |d| Ok(act(tree, fix, &at, d))).unwrap_or(false)
+}
+
+// THE ACTOR: one call, its outcome; no `if` over the repository's state.
+fn act(tree: &Path, fix: &str, at: &str, d: Do) -> Outcome {
+    let ok = |args: &[&str]| Outcome::Done(git(tree, args).0 == Some(0));
+    match d {
+        Do::Pick => ok(&["cherry-pick", "--allow-empty", fix]),
+        Do::Stops => {
+            let stops = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
+            Outcome::Stops(stops.lines().map(str::to_owned).collect())
+        }
+        Do::Ours(p) => Outcome::Done(ours(tree, &p)),
+        Do::Compiles => Outcome::Done(compiles(tree, fix)),
+        Do::Commit => ok(&["commit", "-q", "--allow-empty", "--no-edit", "-C", fix]),
+        Do::Undo => {
+            clean(tree);
+            ok(&["checkout", "-q", "--detach", at])
+        }
     }
-    let stops = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
-    let taken = !stops.trim().is_empty()
-        && stops.lines().all(|p| ours(tree, p))
-        && compiles(tree, fix)
-        && git(
-            tree,
-            &["commit", "-q", "--allow-empty", "--no-edit", "-C", fix],
-        )
-        .0 == Some(0);
-    if !taken {
-        clean(tree);
-        let _ = git(tree, &["checkout", "-q", "--detach", &at]);
-    }
-    taken
 }
 
 // The crates of the `.rs` files `fix` changed ([`crates_of`]) checked in `tree` by [`rust_compiles`].
@@ -81,16 +141,7 @@ pub(crate) fn rust_compiles(tree: &Path, crates: &[String], booked: &Path) -> bo
 
 // Conflicted path `p` resolved to HEAD's side where the two conflict and the fix-up's where only it changed, and staged.
 fn ours(tree: &Path, p: &str) -> bool {
-    let stages = git(tree, &["ls-files", "-u", "--", p]).1;
-    let blob = |n: &str| {
-        stages
-            .lines()
-            .filter_map(|l| l.split_once('\t'))
-            .map(|(m, _)| m.split_whitespace().collect::<Vec<_>>())
-            .find(|m| m.get(2) == Some(&n))
-            .and_then(|m| m.get(1).map(|s| (*s).to_owned()))
-    };
-    let (base, mine, theirs) = (blob("1"), blob("2"), blob("3"));
+    let [base, mine, theirs] = stages(&git(tree, &["ls-files", "-u", "--", p]).1);
     // none where it cannot be taken
     take(tree, base.as_deref(), mine.as_deref(), theirs.as_deref()).is_some_and(|t| match t {
         Taken::Text(text) => {
@@ -99,6 +150,20 @@ fn ours(tree: &Path, p: &str) -> bool {
         // HEAD lacks the path (a change the set does not hold made it): it stays absent
         Taken::Absent => git(tree, &["rm", "-q", "-f", "--", p]).0 == Some(0),
     })
+}
+
+// The blobs of a conflicted path's three stages - the base, HEAD's and the fix-up's - in `git ls-files -u`'s `listed` (`<mode> <blob>
+// <stage>\t<path>` a line), none where a stage is absent.
+fn stages(listed: &str) -> [Option<String>; 3] {
+    let blob = |n: &str| {
+        listed
+            .lines()
+            .filter_map(|l| l.split_once('\t'))
+            .map(|(m, _)| m.split_whitespace().collect::<Vec<_>>())
+            .find(|m| m.get(2) == Some(&n))
+            .and_then(|m| m.get(1).map(|s| (*s).to_owned()))
+    };
+    [blob("1"), blob("2"), blob("3")]
 }
 
 // One conflicted path as [`take`] resolves it: its text, or absent (HEAD lacks it).
@@ -161,3 +226,6 @@ fn merged(read: &dyn Fn(&str) -> Option<Vec<u8>>, sides: [&str; 3]) -> Option<Ve
     .filter(|o| o.status.code().is_some_and(|c| (0..=127).contains(&c)))
     .map(|o| o.stdout)
 }
+
+#[cfg(test)]
+mod tests;

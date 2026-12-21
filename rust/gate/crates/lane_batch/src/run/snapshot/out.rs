@@ -141,18 +141,31 @@ pub fn hold_out(
 fn brings(tree: &Path, c: &str, held: &[String]) -> bool {
     // a commit with one parent has no `^2`, so nothing is listed
     let brought = git(tree, &["rev-list", &format!("{c}^1..{c}^2")]);
-    brought.0 == Some(0) && brought.1.lines().any(|b| held.iter().any(|h| h == b))
+    brought_held((brought.0, &brought.1), held)
+}
+
+// Whether `rev-list`'s answer (its exit and the commits it listed) names one of `held` (491 T18: git's reading the reader's).
+fn brought_held((code, listed): (Option<i32>, &str), held: &[String]) -> bool {
+    code == Some(0) && listed.lines().any(|b| held.iter().any(|h| h == b))
 }
 
 // The index in `links` of the first commit to be picked, `tree` (at `origin/main`) brought to where its pick goes: the first held
 // link's, on the commit before it as it stands over main; else the chain's first, on main - where no commit comes before it, none is
 // held, or what comes before does not merge clean with main.
 fn start(tree: &Path, links: &[Link]) -> usize {
+    let first = first_pick(links, &|sha| super::red::onto_main(tree, sha));
+    if first == 0 {
+        let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
+    }
+    first
+}
+
+// [`start`]'s index, `onto` bringing the tree onto main at a commit and saying whether it could (491 T18: the bringing the caller's).
+fn first_pick(links: &[Link], onto: &dyn Fn(&str) -> bool) -> usize {
     let first = links.iter().position(|c| c.held).unwrap_or_default();
-    if first > 0 && super::red::onto_main(tree, &links[first - 1].sha) {
+    if first > 0 && onto(&links[first - 1].sha) {
         return first;
     }
-    let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
     0
 }
 
@@ -217,14 +230,24 @@ fn same_by(a: &str, b: &str, of: &dyn Fn(&str) -> String) -> bool {
 // The change batch `id`'s commit `c` (or a pick of it) reverted on the candidate: the `reverted` of the batch's `revert` line among
 // `lines` whose `commits` (else `to`) name it.
 fn reverted_by(lines: &[Value], id: &str, tree: &Path, c: &str) -> Option<String> {
+    reverted_by_as(lines, id, c, &|a, b| same(tree, a, b))
+}
+
+// [`reverted_by`], whether two commits are one as `same` reads them (491 T18: git's reading the caller's).
+fn reverted_by_as(
+    lines: &[Value],
+    id: &str,
+    c: &str,
+    same: &dyn Fn(&str, &str) -> bool,
+) -> Option<String> {
     let name = ref_of(id);
     lines
         .iter()
         .filter(|x| x["event"] == "revert" && x["batch"] == id && x["branch"] == name.as_str())
         .find(|x| {
             x["commits"].as_array().map_or_else(
-                || x["to"].as_str().is_some_and(|t| same(tree, c, t)),
-                |a| a.iter().filter_map(Value::as_str).any(|t| same(tree, c, t)),
+                || x["to"].as_str().is_some_and(|t| same(c, t)),
+                |a| a.iter().filter_map(Value::as_str).any(|t| same(c, t)),
             )
         })
         .and_then(|x| x["reverted"].as_str())

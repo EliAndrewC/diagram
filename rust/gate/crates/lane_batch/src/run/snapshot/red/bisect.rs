@@ -19,7 +19,10 @@ use crate::run::snapshot::{out, recheck, rev_list};
 use crate::run::{attempt_file, bring, git, in_tree, land, spec_of, HandIn, Lane, Redden};
 
 pub(in crate::run) mod chains;
+mod gate;
 pub(in crate::run) mod step;
+
+pub(super) use gate::gate;
 
 use step::{Desc, Do, Judged, Outcome, Point, Span};
 
@@ -232,85 +235,16 @@ fn brought(
 // picked onto the prefix just brought, where the prefix does not hold it already (a revert made after it on the candidate); a pick
 // that stops (the prefix lacks a file the fix-up edits) takes each hunk that applies (468 T119, [`hunks`]). WHY: batch lane-26
 // (2026-11-30) bisected with the fix-up left off every prefix, each red again in the lint it had fixed.
-fn ride(tree: &Path, fix: Option<&str>) {
-    let Some(fix) = fix.filter(|c| !holds(tree, "HEAD", c)) else {
-        return;
-    };
+pub(super) fn ride(tree: &Path, fix: Option<&str>) {
     // each hunk that applies (468 T119, [`hunks`]); none applying, the prefix gated as it stands
-    let _ = hunks::carry(tree, fix);
+    if let Some(fix) = riding(fix, &|c| holds(tree, "HEAD", c)) {
+        let _ = hunks::carry(tree, fix);
+    }
 }
 
-// A prefix gated alone (`make done`), each span's revert applied uncommitted, nothing pushed: its `run` line, with its red units,
-// and whether it was green - or red only in what the fix-up `fixed` (468 T119, `fixup::fixed`), no red prefix either.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "a prefix's gate reads the batch, its tree, its set, the spans inside it, its length and the attempt's count, and the fix-up's units, each its caller's own (464 T12, 468 T119)"
-)]
-pub(super) fn gate(
-    l: &Lane,
-    id: &str,
-    tree: &Path,
-    todo: &[&HandIn],
-    inside: &[Span],
-    prefix: &str,
-    (k, n): (usize, usize),
-    fixed: &[String],
-) -> Result<bool, String> {
-    let began = (l.now)();
-    let mut applied = Vec::new();
-    for (_, e, _, r) in inside {
-        let picked = git(tree, &["cherry-pick", "--no-commit", r]).0 == Some(0);
-        if !picked {
-            clean(tree);
-            if git(tree, &["revert", "--no-commit", e]).0 != Some(0) {
-                clean(tree);
-                return Ok(false);
-            }
-        }
-        applied.push(r.clone());
-    }
-    let feature = todo.first().map_or("", |h| h.feature.as_str());
-    let spec = spec_of(tree, id, feature)?;
-    let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
-    let (attempt, file, err) = attempt_file(l, id, n)?;
-    let env = [
-        ("SPECIFY_FEATURE", spec.as_str()),
-        ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-        ("L7R_LANE_BATCH", id),
-    ];
-    let t0 = now_stamp(std::time::SystemTime::now());
-    let code = in_tree(tree, &["--no-print-directory", "done"], &env)
-        .stdout(file)
-        .stderr(err)
-        .status()
-        .map_or(-1, |s| s.code().unwrap_or(-1));
-    let t1 = now_stamp(std::time::SystemTime::now());
-    clean(tree);
-    let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
-    let output = std::fs::read_to_string(&attempt).unwrap_or_default();
-    let events = log::lines_of(&log_path_in(tree, &spec, l.env));
-    let red: Vec<String> =
-        crate::attribute::reds(&events, (&t0, &t1), &Place::read(tree, &events), &output)
-            .into_iter()
-            .map(|r| r.unit)
-            .collect();
-    l.append(
-        "run",
-        &json!({"batch": id, "n": n, "prefix": prefix, "k": k, "code": code, "minutes": minutes,
-                "attempt": attempt.to_string_lossy(), "reverted": applied, "gate": "done", "red": red}),
-    )?;
-    judged_as(
-        l,
-        id,
-        tree,
-        n,
-        &attempt.to_string_lossy(),
-        &step::judged(code, &output, &red, fixed),
-    )?
-    .map_or_else(
-        || gate(l, id, tree, todo, inside, prefix, (k, n), fixed),
-        Ok,
-    )
+// The fix-up `fix` that rides the prefix: none where the prefix already `has` it (491 T18: the prefix's reading the caller's).
+fn riding<'a>(fix: Option<&'a str>, has: &dyn Fn(&str) -> bool) -> Option<&'a str> {
+    fix.filter(|c| !has(c))
 }
 
 // The gate of attempt `n` (its file `at`) read: whether it was green; none where it was refused before it judged anything and may run

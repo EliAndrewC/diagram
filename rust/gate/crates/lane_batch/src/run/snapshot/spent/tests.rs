@@ -1,7 +1,7 @@
 // [`waits`]'s own reading of the lane's and the pool's logs (468 T157, step 4): a snapshot batch formed since the last spent end
 // holds nothing, and a repair answered holds until `develop`'s tip has its commit.
 
-use super::{git, waits, EVENT};
+use super::{waits, waits_by, EVENT};
 use crate::lines::MODE;
 use serde_json::json;
 use std::path::Path;
@@ -17,25 +17,18 @@ fn a_snapshot_batch_formed_since_the_spent_end_holds_the_next_snapshot_no_longer
     assert!(!waits(nowhere, nowhere, (&[spent, formed], EVENT), "d1"));
 }
 
+// A repair answered by a commit `develop`'s tip lacks holds the next snapshot; one whose tip has it holds no longer (the real-git test
+// before 491 T18, the tip's holding as given).
 #[test]
 fn a_repair_answered_on_staging_alone_holds_the_next_snapshot_until_develop_has_its_commit() {
     let dir = l7r_base::tempdir::TempDir::new("lane-spent-answered");
     let at = dir.path();
     let spent = [json!({"event": EVENT, "batch": "lane-1", "repair": "r2"})];
-    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
-    let commit = |subject: &str| {
-        let args = ["commit", "-q", "--allow-empty", "-m", subject];
-        assert_eq!(git(at, &[&who[..], &args].concat()).0, Some(0));
-        git(at, &["rev-parse", "HEAD"]).1.trim().to_owned()
-    };
-    assert_eq!(git(at, &["init", "-q"]).0, Some(0));
-    let develop = commit("develop's tip");
-    let mend = commit("main r2: the finding mended");
-    let done = json!({"utc": "u", "event": "done", "repair_of": "r2", "commit": mend});
+    let done = json!({"utc": "u", "event": "done", "repair_of": "r2", "commit": "mend"});
     let log = at.join(l7r_base::names::POOL_LOG);
     std::fs::write(log, format!("{done}\n")).unwrap();
-    assert!(waits(at, at, (&spent, EVENT), &develop));
-    assert!(!waits(at, at, (&spent, EVENT), &mend));
+    assert!(waits_by(at, (&spent, EVENT), &|_| false));
+    assert!(!waits_by(at, (&spent, EVENT), &|c| c == "mend"));
 }
 
 // 499 T34: a red that named no unit ends its batch with a line of its own event, read by the same rule: its repair open holds the next

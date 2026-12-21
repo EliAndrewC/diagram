@@ -26,7 +26,13 @@ pub(super) fn ended_batch(
     // an ejected change's ref stays for its repair to supersede (461 T136, plan D21's table): `landed` asked less the ejected
     let lane = log::read(l.common);
     let gone = l7r_lane::lane_log::less_ejected(landed.iter().cloned().collect(), &lane);
-    for (name, sha) in done_refs(l.common) {
+    // nothing landed: no done ref is read, none being deleted (491 T18: a red merge's end reads no repository)
+    let refs = if gone.is_empty() {
+        Vec::new()
+    } else {
+        done_refs(l.common)
+    };
+    for (name, sha) in refs {
         if gone.contains(&sha) {
             // never under a tree that stands on it, or holds its tasks, at the delete (497 T25)
             let _ = l7r_lane::task_refs::delete(l.common, &name, &sha);

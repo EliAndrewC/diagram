@@ -139,7 +139,12 @@ fn act(l: &Lane, desc: &Desc, (tree, feature): (&Path, &str), a: Do) -> Result<O
 // Whether the last such end still holds `develop`'s next snapshot (the module's doc, step 4), `d` its tip in `clone`: no snapshot
 // batch has formed since its line of `event` ([`EVENT`], or `red::WHOLE`'s end, 499 T34), and its repair is open or answered by a
 // commit `d` does not hold.
-pub(super) fn waits(common: &Path, clone: &Path, (lane, event): (&[Value], &str), d: &str) -> bool {
+pub(super) fn waits(common: &Path, clone: &Path, lane: (&[Value], &str), d: &str) -> bool {
+    waits_by(common, lane, &|c| super::holds(clone, d, c))
+}
+
+// [`waits`] with whether `d` holds a commit as `holds` answers it (491 T18: the repository's reading the caller's).
+fn waits_by(common: &Path, (lane, event): (&[Value], &str), holds: &dyn Fn(&str) -> bool) -> bool {
     let Some(repair) = step::last(lane, event) else {
         return false;
     };
@@ -149,7 +154,7 @@ pub(super) fn waits(common: &Path, clone: &Path, (lane, event): (&[Value], &str)
         .rev()
         .find(|x| x["event"] == "done" && x["repair_of"] == repair)
         .and_then(|x| x["commit"].as_str())
-        .map(|c| super::holds(clone, d, c));
+        .map(holds);
     let open = || l7r_queue::builder_queue::repairs::open(common);
     step::holds(answered, &|| open().iter().any(|r| r.id == repair))
 }

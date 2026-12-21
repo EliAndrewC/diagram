@@ -1,7 +1,8 @@
 // THE CANDIDATE'S EARLIER REVERTS TAKEN AGAIN (464 T02, T10; 468 T110), split from `red.rs` at the 1,000-line bar (468 T176): the
-// batch's earlier reverts of the candidate ([`retake`]) and the candidate formed again at a tip ([`reform`]). A hold-out takes the
-// batch's own reverts again by [`revert_alone`] (468 T176, `out::hold_out`). Since 477 T644 no landing batch reverts its change
-// (`eject_revert`'s `develop_holds`: it is held out and fixed on top), so a `revert` line of the candidate's ref is an older batch's.
+// batch's earlier reverts of the candidate taken again as it is formed again at a tip ([`reform`], its calls decided by
+// [`step::next`] since 491 T18, plan D1). A hold-out takes the batch's own reverts again by [`revert_alone`] (468 T176,
+// `out::hold_out`). Since 477 T644 no landing batch reverts its change (`eject_revert`'s `develop_holds`: it is held out and fixed on
+// top), so a `revert` line of the candidate's ref is an older batch's.
 
 use std::path::Path;
 
@@ -13,48 +14,11 @@ use serde_json::Value;
 use super::super::super::{git, Lane};
 use super::{clean, head, holds, ref_of};
 use crate::log;
+use crate::run::seam::drive;
 
-// `c` picked onto `tree`'s HEAD by `land`'s `pick_copy` (477 T186): a box HEAD already holds is not laid again where git's merge
-// would append it, as a hold-out's pick (477 T183). False where it stops, its stop left for the caller's `clean`.
-fn copied(tree: &Path, c: &str) -> bool {
-    matches!(pick_copy(tree, c), Ok(Some(_)))
-}
+mod step;
 
-// Each `revert` line of batch `id`'s ref among `lines`, in their order, taken again at `tree`'s HEAD where `d` holds its change -
-// its `commits` picked (else its `to`), else the change reverted alone with its record put back: the changes taken out. An error
-// where one cannot be (the ejected code would return).
-fn retake(tree: &Path, id: &str, d: &str, lines: &[Value]) -> Result<Vec<String>, String> {
-    let name = ref_of(id);
-    let mut out = Vec::new();
-    for x in lines
-        .iter()
-        .filter(|x| x["event"] == "revert" && x["branch"] == name.as_str())
-    {
-        let Some(h) = x["reverted"].as_str().filter(|h| holds(tree, d, h)) else {
-            continue;
-        };
-        let at = head(tree);
-        let commits: Vec<&str> = x["commits"].as_array().map_or_else(
-            || x["to"].as_str().into_iter().collect(),
-            |a| a.iter().filter_map(Value::as_str).collect(),
-        );
-        let picked = !commits.is_empty() && commits.iter().all(|c| copied(tree, c));
-        if !picked {
-            clean(tree);
-            let _ = git(tree, &["checkout", "-q", "--detach", &at]);
-            if !revert_alone(tree, id, h, "taken again at the cut") {
-                clean(tree);
-                return Err(format!(
-                    "lane: batch {id}'s ejection of {} cannot be made again at its cut {}",
-                    short(h),
-                    short(d)
-                ));
-            }
-        }
-        out.push(h.to_owned());
-    }
-    Ok(out)
-}
+use step::{Desc, Do, Outcome, Retake};
 
 // `h`'s code taken out of `tree`'s HEAD by `git revert`, its record put back as HEAD has it, and committed: false where it cannot be.
 pub(in crate::run) fn revert_alone(tree: &Path, id: &str, h: &str, why: &str) -> bool {
@@ -84,27 +48,65 @@ pub(in crate::run) fn revert_alone(tree: &Path, id: &str, h: &str, why: &str) ->
 //
 // `d` cannot be checked out, an ejected change's revert cannot be made at `d` or past the held changes, or the ref cannot be moved.
 pub(in crate::run) fn reform(l: &Lane, id: &str, tree: &Path, d: &str) -> Result<(), String> {
-    let name = ref_of(id);
-    clean(tree);
-    if git(tree, &["checkout", "-q", "--detach", d]).0 != Some(0) {
-        return Err(format!(
-            "lane: batch {id}'s cut {} could not be checked out",
-            short(d)
-        ));
-    }
     let all = log::read(l.common);
-    let lines: Vec<Value> = all.iter().filter(|x| x["batch"] == id).cloned().collect();
-    let out = retake(tree, id, d, &lines)?;
-    let held = super::super::out::held_all(&all, id);
-    if out.is_empty() && held.is_empty() {
-        let _ = git(l.common, &["update-ref", "-d", &name]);
-        return Ok(());
+    let desc = read(tree, id, d, &all);
+    drive(&desc, step::next, |a| act(l, (id, tree, d), a)).and_then(|made| made)
+}
+
+// THE READER: batch `id`'s `revert` lines of its ref among the lane's `all`, each with whether `d` holds its change, and whether its
+// hold-outs took anything off the candidate.
+fn read(tree: &Path, id: &str, d: &str, all: &[Value]) -> Desc {
+    let name = ref_of(id);
+    let line = |x: &Value| {
+        let h = x["reverted"].as_str()?;
+        let commits = x["commits"].as_array().map_or_else(
+            || x["to"].as_str().into_iter().map(str::to_owned).collect(),
+            |a| {
+                a.iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect()
+            },
+        );
+        Some(Retake {
+            change: h.to_owned(),
+            commits,
+            held: holds(tree, d, h),
+        })
+    };
+    let ours =
+        |x: &&Value| x["batch"] == id && x["event"] == "revert" && x["branch"] == name.as_str();
+    Desc {
+        id: id.to_owned(),
+        d: d.to_owned(),
+        lines: all.iter().filter(ours).filter_map(line).collect(),
+        held: !super::super::out::held_all(all, id).is_empty(),
     }
-    let to = head(tree);
-    if git(l.common, &["update-ref", &name, &to]).0 != Some(0) {
-        return Err(format!(
-            "lane: {name} could not be moved to the cut's candidate"
-        ));
-    }
-    super::super::out::hold_again(l, id, tree, None).map(|_| ())
+}
+
+// THE ACTOR: one call, its outcome, over batch `id`'s candidate in `tree` formed at `d`; no `if` over the repository's state.
+fn act(l: &Lane, (id, tree, d): (&str, &Path, &str), a: Do) -> Result<Outcome, String> {
+    let name = ref_of(id);
+    let ok = |dir: &Path, args: &[&str]| Outcome::Done(git(dir, args).0 == Some(0));
+    Ok(match a {
+        Do::Cut => {
+            clean(tree);
+            ok(tree, &["checkout", "-q", "--detach", d])
+        }
+        Do::Head => Outcome::Head(head(tree)),
+        // a box HEAD already holds is not laid again where git's merge would append it (477 T186), as a hold-out's pick (477 T183)
+        Do::Copy(c) => Outcome::Done(matches!(pick_copy(tree, &c), Ok(Some(_)))),
+        Do::Back(at) => {
+            clean(tree);
+            ok(tree, &["checkout", "-q", "--detach", &at])
+        }
+        Do::Revert(h) => Outcome::Done(revert_alone(tree, id, &h, "taken again at the cut")),
+        Do::Clean => {
+            clean(tree);
+            Outcome::Done(true)
+        }
+        Do::Delete => ok(l.common, &["update-ref", "-d", &name]),
+        Do::Move => ok(l.common, &["update-ref", &name, &head(tree)]),
+        Do::HoldAgain => Outcome::Done(super::super::out::hold_again(l, id, tree, None)?),
+    })
 }

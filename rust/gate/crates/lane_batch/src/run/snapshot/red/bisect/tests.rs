@@ -137,22 +137,12 @@ fn a_gate_the_disk_floor_refused_stops_the_runner_and_files_no_repair() {
     assert!(b.entries().is_empty());
 }
 
-// 464 T82: the fix-up rides a prefix that lacks it, once.
+// 464 T82: the fix-up rides a prefix that lacks it, once - none where the prefix has it, or where the batch has none (the real-git test
+// before 491 T18; its ride in a repository is the kept hunk test's, `red::tests::e2e`).
 #[test]
-fn a_fix_up_is_picked_onto_a_prefix_that_lacks_it_alone() {
-    use l7r_gate_core::ci::fixtures::{commit, git, repo};
-    let dir = repo("lane-bisect-ride");
-    let head = || git(dir.path(), &["rev-parse", "HEAD"]);
-    let base = head();
-    commit(dir.path(), "fixed.txt", "fixed\n");
-    let fix = head();
-    ride(dir.path(), Some(&fix));
-    assert_eq!(head(), fix);
-    git(dir.path(), &["checkout", "-q", "--detach", &base]);
-    ride(dir.path(), None);
-    assert_eq!(head(), base);
-    commit(dir.path(), "prefix.txt", "p\n");
-    ride(dir.path(), Some(&fix));
-    let text = git(dir.path(), &["show", "HEAD:fixed.txt"]);
-    assert_eq!(text, "fixed");
+fn a_fix_up_rides_a_prefix_that_lacks_it_alone() {
+    let fix = sha("f");
+    assert_eq!(riding(Some(&fix), &|c| c == fix), None);
+    assert_eq!(riding(Some(&fix), &|_| false), Some(fix.as_str()));
+    assert_eq!(riding(None, &|_| unreachable!()), None);
 }
