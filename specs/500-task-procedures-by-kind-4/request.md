@@ -69,3 +69,13 @@ The session's answer, summarized: two things are kept apart. A PROCEDURE is the 
 > I thought we only blocked on fixes to the process decision conversion procedure itself, not general fixes.
 
 (the GM, 2026-12-21, at about 01:12Z) A trial waits only on fixes to the conversion procedure the trials before it found; a fix to the converted ident's own sites or any other tooling does not hold the next trial.
+
+## 2026-12-21: what counts as a procedure fix
+
+(the GM, 2026-12-21, about 04:25Z, on the trials' success test)
+
+> we realized after the previous one, or possibly the one before that, that you had been interpreting our success criteria differently than what was intended, where I had said that a trial would be considered a failure or, uh, not a failure, but like having problems if the trial conversion found changes that need to be made, which in context meant changes to the trial conversion process. But then you had interpreted that as indicating that if any changes to the code, like any tasks being filed or whatever, because things were out of date or something, or what we had implemented was actually not in line with what the process decision mandated, then that counted as a failure. But I don't count that as a failure. That's a success of the trial conversion. It's only a problem that should delay the rollout if the process of doing the conversion itself needs fixes.
+
+> I'll count general things the conversions would keep hitting as a procedure fix, FWIW.
+
+So a trial fails only on a fix to the conversion procedure or to a general fault every conversion would keep meeting (a close-out stopped at a task cap with no successor, a check that refuses what conversions write); faults in the converted decision's own code or sites are the trial working. Read that way, trials 8 to 12 each needed such a fix (12: the task-cap stop and the house-style check reading a generated record's quotation), so the count of two or three clean in a row starts at trial 13 (500 T04).
