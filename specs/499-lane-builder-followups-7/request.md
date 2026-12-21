@@ -142,3 +142,21 @@ Held the same hour by make pool-hold, every open task of the research and map fe
 (the GM, 2026-12-21, about 06:05Z, as 499 T89's task line quotes it)
 
 > the tree limit should effectively be the builder limit plus three ... two repairs and one fix-up running while all builders were active
+
+## 2026-12-21: raise the build slots, then the builders
+
+(the GM, 2026-12-21, about 14:40Z, on a measure-reader's finding that builds spent 44% of their time waiting for a build slot at the host's lowest CPU pressure)
+
+> When you say they spend their time waiting "even when the CPU is quiet", that implies we can have all build slots filled even with o quiet CPU?! How is that possible?! If so weshould definitely raise both the build slot and builders, I agree! Please do things in the order you suggested
+
+The order: the compiler tokens 8 -> 12 first (L7R_BUILD_TOKENS in the stand-in's environment from 14:45Z, so each builder started after it; 477 T621's fit puts 12 at about 6.7 GiB against memguard's kill near 9.3), measured on slot wait and memory peaks; then the builders 6 -> 7 -> 8, each measured on hand-ins an hour and memory peaks.
+
+## 2026-12-21: re-measure the limits after a change in build efficiency (RN-224)
+
+> the laptop doesn't freeze when we hit RAM problems FWIW, but I'm guessing the current limits were from before we did all those crate splits, which save a lot of RAM on average
+
+> please fix that message even though another repo owns the memguard
+
+> This general process of noting the RAM bottleneck and adjusting builders after changes in build efficiency should go to our process reviewer notes
+
+(the GM, 2026-12-21, about 14:45-14:55Z, on the 8 compiler tokens - set from 477 T621's 12-16 memory fit, before the crate splits - and the steps to 12 tokens and 7 and 8 builders)

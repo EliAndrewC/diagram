@@ -1,5 +1,7 @@
 # Tasks - feature 493, a further successor claimed by make task-move (489 D9)
 
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
 ## Tasks
 <!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->
 - `tasks/01-t01-to-t17.md`
@@ -7,8 +9,6 @@
 - `tasks/03-t32-to-t35.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [ ] T36 (moved from 477 T640) [perf] [kind: local/tooling] [benefit: 60 min/day, GUESS] make queue takes 37-46 s and make builder-next 76 s (measured 2026-12-16 at load ~36 on 22 cores; user time 20 s for 477, 19 s for 483, so not the feature's size) - both run on the session's and the runner's every scheduling decision and feed the Stop hooks - profile where the time goes (whole-tree reads of every feature's tasks and queues, git calls per task) and bring each under 2 s, measured before and after
-      research: rendering
 - [ ] T37 (moved from 477 T641) [kind: local/tooling] staging's 477 task parts carry one GM ALSO clause (2026-12-16 ~16:2xZ, plan.md stubs: plan split into files, plan-review.json per task, unique task ids) appended to unrelated box and research lines: 34 in tasks.md, 7 in tasks/13, 6 in 14, 6 in 15, 8 in 16, 2 in 17 (counted 2026-12-16 by grep -c 'plan itself perhaps'), so make decide refuses each such task for GM words request.md lacks (477 T620 r576 met it and stripped 477 T620's two lines) - keep the clause on the one task it was filed for, take it off the rest, record the GM's words in request.md, and find the writer that spread it (a filing or roll-over appending to every line), with a test
       research: rendering
 - [ ] T38 (moved from 477 T650) [kind: local/tooling] request.md lacks the GM's words that 477 T589's ALSO quotes (2026-12-16 ~16:2xZ 'won't that cause the same issue? ... should the plan itself perhaps be split into multiple files?' and ~16:3xZ 'do we need the task numbers if we have unique IDs?'), so make decide on 493 T22 refuses its box (the quote rule, 451 T308); also the 493 T22 amendments 8dff008b2a and ffc4cc7c7c appended that text to all 63 lines of tasks.md and its parts (stripped by repair r577) - append the GM's words verbatim to specs/477-lane-builder-followups/request.md, and find the amendment step that edited every line
