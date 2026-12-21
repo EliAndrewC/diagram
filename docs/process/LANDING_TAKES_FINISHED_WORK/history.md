@@ -1,10 +1,20 @@
+## 2026-10-10: a spec that waits on an open feature holds its ticks (375 T07, plan D18)
+
+- **Weighed**: unexplained: 375's plan D18, which lands a feature by batches and keeps it open between them, adds that a later
+  spec that must wait declares `**Waits on**: 375`, and `make tick` refuses a task of it while 375 is open, so 374's first
+  task waits for the last batch. D18 weighs no other place for the hold, the landing included.
+- **Rejected**: unexplained: D18 records no option rejected.
+- **Taken**: `waits_on_holds_ticks` (375 T07, landed in 375's batch 1, commit 9b287181a6).
+- **Reopens**: unexplained: D18 names none.
+
 ## 2026-10-20: only the task being worked holds a landing (405 T32)
 
 - **Weighed**: every open box of a feature in progress holding its landing, a box let through by a `[lands-open]` mark or a
-  plan's `**Lands open**:` line, against the feature's active task alone holding it while open (the GM's rulings of
-  2026-08-25 and 2026-10-20, named by 405 T32).
-- **Rejected**: the lands-open line and marks: the GM did not want each landing to owe one (405 T32, his ruling of
-  2026-10-20); a `[lands-open]` mark is text since and `make tick` no longer refuses one.
+  plan's `**Lands open**:` line, against the feature's active task alone holding it while open (the GM's ruling of
+  2026-10-20, named by 405 T32).
+- **Rejected**: the lands-open line and marks: a bookkeeping review the GM does not want ("that's going to slow things
+  down"), about 4 min of T12's landing with the step-back it ran into
+  (`specs/405-engine-findings-from-385/landing-analysis.md`, the GM's ruling of 2026-10-20); a `[lands-open]` mark is text since and `make tick` no longer refuses one.
 - **Taken**: `active_task_holds`, asked at the push before its slower checks (405 T34); `spec_claim_passes` kept beside it.
 - **Reopens**: the hold refuses the push of more than 2 of the last 100 handed-in tasks' lane batches (a GUESS).
 
