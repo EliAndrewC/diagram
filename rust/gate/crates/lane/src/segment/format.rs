@@ -105,21 +105,21 @@ pub(super) struct Fields(BTreeMap<&'static str, String>);
 
 impl Fields {
     // `name` set to `value`.
-    pub(super) fn set(&mut self, name: &'static str, value: impl ToString) {
+    pub(super) fn set(&mut self, name: &'static str, value: &impl ToString) {
         self.0.insert(name, value.to_string());
     }
 
     // `name` set to count `n`, none at 0.
     pub(super) fn count(&mut self, name: &'static str, n: usize) {
         if n > 0 {
-            self.set(name, n);
+            self.set(name, &n);
         }
     }
 
     // `name` set to `value` where there is one.
     pub(super) fn maybe(&mut self, name: &'static str, value: Option<String>) {
         if let Some(v) = value {
-            self.set(name, v);
+            self.0.insert(name, v);
         }
     }
 

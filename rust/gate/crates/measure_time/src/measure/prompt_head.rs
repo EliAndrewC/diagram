@@ -5,6 +5,7 @@
 // stand-in's on its second line, after its `Read .claude/agents/<type>.md and act as that agent.` opening). WHY: trial 7 (495 T46,
 // 2026-12-19) opened every close-out prompt with the harness's line, so a first prompt line read bare named no close-out.
 
+use std::fmt::Write as _;
 use std::io::BufRead as _;
 use std::path::Path;
 
@@ -29,7 +30,7 @@ pub fn cli(args: &[String]) -> Reply {
         let mut lines = task.lines().map(str::trim).filter(|l| !l.is_empty());
         let mut head = || l7r_records::checks::passes::subject(lines.next().unwrap_or(""));
         let (first, second) = (head(), head());
-        out.push_str(&format!("{a}\t{first}\t{second}\n"));
+        let _ = writeln!(out, "{a}\t{first}\t{second}");
     }
     reply(out, String::new(), 0)
 }

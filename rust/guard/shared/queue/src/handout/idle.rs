@@ -59,7 +59,7 @@ pub fn restarting(lane: &[Value], log: &Value) -> bool {
                     .iter()
                     .any(|m| is(l, m))
         })
-        .last();
+        .next_back();
     last.is_some_and(|l| !(is(l, VERDICT) && [STOP, SPLIT].iter().any(|v| l["verdict"] == *v)))
 }
 

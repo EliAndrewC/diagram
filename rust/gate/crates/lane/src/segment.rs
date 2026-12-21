@@ -121,8 +121,11 @@ struct Said {
     // The taking of main in conflict that validation stands for, which its phrase says and promotion's does not (497 T31).
     holds_validation: Option<stuck::Held>,
     // One that holds neither stage, the line's own part (494 T60), with the repair it waits on where one is named.
-    main_waits: Option<Option<stuck::Repair>>,
+    main_waits: Option<MainWaits>,
 }
+
+// Main's change waiting with no stage held (494 T60): the repair it waits on, where one is named.
+struct MainWaits(Option<stuck::Repair>);
 
 // The fields of what holds promotion's queue and validation's (499 T44): its cause, its repair, the repair's state.
 const PROMOTION_HELD: [&str; 3] = [
@@ -142,10 +145,10 @@ const VALIDATION_REBUILD: [&str; 2] = ["validation_rebuilding", "validation_rebu
 
 // What holds a stage's queue, `h`, into `f` under `names` ([`PROMOTION_HELD`], [`VALIDATION_HELD`]).
 fn held_fields(f: &mut Fields, names: [&'static str; 3], h: stuck::Held) {
-    f.set(names[0], h.cause);
+    f.set(names[0], &h.cause);
     let state = match h.repair {
         Some(r) => {
-            f.set(names[1], r.id);
+            f.set(names[1], &r.id);
             Some(r.state)
         }
         None => h.state,
@@ -155,7 +158,7 @@ fn held_fields(f: &mut Fields, names: [&'static str; 3], h: stuck::Held) {
 
 // A rebuild begun at `at` (H:MM, where its line had one) into `f` under `names` ([`PROMOTION_REBUILD`], [`VALIDATION_REBUILD`]).
 fn rebuild_fields(f: &mut Fields, names: [&'static str; 2], at: Option<String>) {
-    f.set(names[0], format::YES);
+    f.set(names[0], &format::YES);
     f.maybe(names[1], at);
 }
 
@@ -183,7 +186,7 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
     promotion(&lines, common, cwd, &mut said, &mut f);
     // 489 T08: validation switched off reads as off - a parked batch is no validating, the queue no wait on the lane's runner
     if l7r_lane::validation::off(common) {
-        f.set("validation_off", format::YES);
+        f.set("validation_off", &format::YES);
         f.count("validation_queued", queued);
     } else {
         let tree = tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now())
@@ -198,11 +201,11 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
             &mut f,
         );
     }
-    if let Some(waits) = said.main_waits.take() {
-        f.set("main_waits", format::YES);
+    if let Some(MainWaits(waits)) = said.main_waits.take() {
+        f.set("main_waits", &format::YES);
         if let Some(r) = waits {
-            f.set("main_waits_repair", r.id);
-            f.set("main_waits_state", r.state);
+            f.set("main_waits_repair", &r.id);
+            f.set("main_waits_state", &r.state);
         }
     }
     // the head last: its marks leave out the builders the phrases name
@@ -247,12 +250,12 @@ fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
 // `lr`, `fu` and `cr` the light and marked builders where there are any, `max` the slots, `queued` the run list's tasks waiting for
 // one - the built-in format's `6 + 2doc + 1LR / 6 builders, 17 queued` (499 T44, the GM: no word `active`).
 fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
-    f.set("builders", active.counted);
+    f.set("builders", &active.counted);
     f.count("doc", active.light);
     for (name, k) in ["lr", "fu", "cr"].into_iter().zip(active.outside) {
         f.count(name, k);
     }
-    f.set("max", n);
+    f.set("max", &n);
     f.count("queued", queued);
 }
 
@@ -275,7 +278,7 @@ fn head(common: &Path, cwd: &Path, said: &Said, f: &mut Fields) {
 // (470 T131, `(gate run #2)`), into `f` as `name`: none for the first run.
 fn run_no(f: &mut Fields, name: &'static str, k: usize) {
     if k > 1 {
-        f.set(name, k);
+        f.set(name, &k);
     }
 }
 
@@ -322,7 +325,7 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path, told: &mut Said, f: &mut
         Some(stuck::Conflict::HoldsValidation(c)) => {
             told.holds_validation = Some(c);
         }
-        Some(stuck::Conflict::MainWaits(c)) => told.main_waits = Some(c),
+        Some(stuck::Conflict::MainWaits(c)) => told.main_waits = Some(MainWaits(c)),
         None => {}
     }
     promotion_phrase(lines, cwd, &mut repairs, &mut told.rebuilding, f);
@@ -375,7 +378,7 @@ fn promotion_phrase(
                             causes.push(x);
                         }
                     }
-                    f.set("promoting_causes", causes.join("; "));
+                    f.set("promoting_causes", &causes.join("; "));
                     "stuck"
                 }
                 Promoting::Is(s) => {
@@ -388,9 +391,9 @@ fn promotion_phrase(
             run_no(f, "promoting_run", runs);
             let n = v["changes"].as_array().map_or(0, Vec::len);
             let m = staged_after(cwd, v["snapshot"].as_str().unwrap_or("develop"));
-            f.set("promoting", n);
+            f.set("promoting", &n);
             f.maybe("promoting_since", started(v));
-            f.set("promoting_state", said);
+            f.set("promoting_state", &said);
             f.count("promotion_queued", m);
             return;
         }
@@ -485,7 +488,7 @@ fn validation(
         if let Some(at) = rebuilding {
             rebuild_fields(f, VALIDATION_REBUILD, at);
         }
-        f.set("validating", changes.len());
+        f.set("validating", &changes.len());
         f.maybe("validating_since", started(&b.line));
         b.state.fields(f);
         f.count("validation_queued", queued);
@@ -493,7 +496,7 @@ fn validation(
     }
     f.count("validation_queued", queued);
     if held {
-        f.set("validation_held", format::YES);
+        f.set("validation_held", &format::YES);
     }
     // a hold of the lane's tree with no batch formed (470 T156): the runner bringing the tree and building its tools before its
     // `rebuild` line, or another holder building the tree's tool
@@ -524,11 +527,11 @@ impl BatchState {
     // The state into `f`: `validating_state`, `validating_run` (none with no word to follow), `validating_also`.
     fn fields(self, f: &mut Fields) {
         if let Some(lead) = self.lead {
-            f.set("validating_state", lead);
+            f.set("validating_state", &lead);
             run_no(f, "validating_run", self.run);
         }
         if !self.rest.is_empty() {
-            f.set("validating_also", self.rest.join(" + "));
+            f.set("validating_also", &self.rest.join(" + "));
         }
     }
 

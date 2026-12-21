@@ -10,7 +10,7 @@ fn said(format: &str, f: &Fields) -> String {
 #[test]
 fn a_part_shows_only_where_its_own_fields_have_values() {
     let mut f = Fields::default();
-    f.set("builders", 6);
+    f.set("builders", &6);
     f.count("doc", 0);
     f.count("queued", 17);
     f.maybe("main_waits", None);
@@ -22,15 +22,15 @@ fn a_part_shows_only_where_its_own_fields_have_values() {
     assert_eq!(said("a{cr}b", &f), "ab");
     let nested = "[{builders} up[ + {lr}LR]]";
     assert_eq!(said(nested, &f), "6 up");
-    f.set("lr", 1);
+    f.set("lr", &1);
     assert_eq!(said(nested, &f), "6 up + 1LR");
     // a tested field shows its part and prints nothing
     let flag = "[{?main_waits}waits]";
     assert_eq!(said(flag, &f), "");
-    f.set("main_waits", super::YES);
+    f.set("main_waits", &super::YES);
     assert_eq!(said(flag, &f), "waits");
     // an empty value hides its part as no value does
-    f.set("cr", "");
+    f.set("cr", &"");
     assert_eq!(said("[<{cr}>]", &f), "");
 }
 
@@ -39,13 +39,13 @@ fn alternatives_show_the_first_whose_fields_have_values_else_the_last() {
     let mut f = Fields::default();
     let format = "[{validating} validating|{?validation_off}off|[{validation_queued} queued|empty][ ({validation_stuck})]]";
     assert_eq!(said(format, &f), "empty");
-    f.set("validation_stuck", "stuck");
+    f.set("validation_stuck", &"stuck");
     assert_eq!(said(format, &f), "empty (stuck)");
     f.count("validation_queued", 2);
     assert_eq!(said(format, &f), "2 queued (stuck)");
-    f.set("validation_off", super::YES);
+    f.set("validation_off", &super::YES);
     assert_eq!(said(format, &f), "off");
-    f.set("validating", 3);
+    f.set("validating", &3);
     assert_eq!(said(format, &f), "3 validating");
     // the last shown where none has its values, its own fields empty; a `|` outside any part is text
     assert_eq!(said("[{doc}d|{cr}c] | x", &Fields::default()), "c | x");
@@ -80,7 +80,7 @@ fn the_file_s_one_line_is_read_and_a_bad_one_falls_back_saying_so() {
     let dir = l7r_gate_core::ci::fixtures::repo("lane-segment-format");
     let home = dir.path();
     let mut f = Fields::default();
-    f.set("max", 6);
+    f.set("max", &6);
     // no file: the built-in format, unsaid
     let (nodes, note) = read(home);
     assert_eq!((nodes, note), (parse(DEFAULT).unwrap(), None));
