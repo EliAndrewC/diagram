@@ -104,3 +104,70 @@ fn a_pause_that_cannot_be_written_is_not_said() {
     assert!(at_cap(&common, &env, now).is_empty());
     assert!(moves_named(&common, PAUSED).is_empty());
 }
+
+// Would catch the soft cap's pause holding builders that run on an API key (499 T40, the GM 2026-12-20, of builders on API keys
+// while Julie's weekly subscription usage stood at 95%): on a key with budget left no pause is written at the cap, and one standing
+// passes; at `inherit`, or with the key spent, the pause is written as before.
+#[test]
+fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
+    use l7r_lane::tiers::{set, BUILDER_ACCOUNT};
+    let (t, common) = repo("t40-keyed");
+    let dir = t.path().join("caps");
+    std::fs::create_dir_all(&dir).unwrap();
+    let caps = dir.to_string_lossy().into_owned();
+    let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
+    let now = "2026-12-20T12:00:00Z";
+    let resets = l7r_base::iso::parse(now).unwrap() + 3600.0;
+    std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
+    reading(&dir, ("s1", Some("a")), (95.0, resets), 10);
+    run_list(&common, &["499 T40"], now);
+    set(
+        t.path(),
+        BUILDER_ACCOUNT,
+        "julie",
+        crate::dispatch::run::tests::BY,
+    )
+    .unwrap();
+    let secrets = crate::dispatch::account::path(&common);
+    std::fs::create_dir_all(secrets.parent().unwrap()).unwrap();
+    let keys = |budget: u32| {
+        format!(
+            "L7R_KEY_JULIE=sk-j\nL7R_WORKSPACE_JULIE=w\nL7R_BUDGET_JULIE={budget}\nL7R_MARGIN=10\n"
+        )
+    };
+    std::fs::write(&secrets, keys(100)).unwrap();
+    // a key with budget left: no pause at the cap
+    assert!(super::keyed(&common, &env));
+    assert!(at_cap(&common, &env, now).is_empty());
+    assert!(l7r_lane::pool_hold::paused_in(&common, Some(&dir)).is_none());
+    assert!(!super::passes(&common, &env));
+    // a soft cap's pause standing (a session's) passes the key's builders; the GM's own does not
+    let z = l7r_lane::pool_hold::Pause {
+        reason: "the soft cap".to_owned(),
+        utc: now.to_owned(),
+        soft_cap: Some(l7r_base::soft_cap::SoftCap {
+            account: "a".to_owned(),
+            usage: 95.0,
+            cap: 60.0,
+        }),
+    };
+    l7r_lane::pool_hold::pause_as(&common, &z).unwrap();
+    assert!(super::passes(&common, &env));
+    l7r_lane::pool_hold::pause(&common, "the GM's stop", now).unwrap();
+    assert!(!super::passes(&common, &env));
+    l7r_lane::pool_hold::resume(&common).unwrap();
+    // the key spent past its budget less the margin: paused as at inherit
+    std::fs::write(&secrets, keys(10)).unwrap();
+    assert!(!super::keyed(&common, &env));
+    assert_eq!(at_cap(&common, &env, now).len(), 2);
+    assert!(!super::passes(&common, &env));
+    // at inherit the pause stands for the runner too
+    set(
+        t.path(),
+        BUILDER_ACCOUNT,
+        "inherit",
+        crate::dispatch::run::tests::BY,
+    )
+    .unwrap();
+    assert!(!super::keyed(&common, &env));
+}

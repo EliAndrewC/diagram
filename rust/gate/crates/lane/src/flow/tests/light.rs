@@ -17,7 +17,8 @@ fn a_light_task_listed_beside_a_full_rust_set_is_the_runner_s_next_pick() {
     l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
     // 900 T01 holds the pool's one Rust tree
     let picked = |lights: usize| {
-        let v = l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, lights)?;
+        let v =
+            l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, lights, false)?;
         let Verdict::Idle(i) = v else { return None };
         Some((i.pick.tasks, i.tree))
     };
@@ -45,10 +46,11 @@ fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
     let names = [("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
     l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
-    let picked = || match l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2) {
-        Some(Verdict::Idle(i)) => Some((i.pick.tasks, builder_pool::is_light(&i.tree))),
-        _ => None,
-    };
+    let picked =
+        || match l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false) {
+            Some(Verdict::Idle(i)) => Some((i.pick.tasks, builder_pool::is_light(&i.tree))),
+            _ => None,
+        };
     assert_eq!(picked(), Some((vec!["T09".to_owned()], true)));
     let line = "{\"event\": \"light-back\", \"feature\": \"900\", \"tasks\": [\"T09\"], \"commit\": \"x\", \"ref\": \"y\"}\n";
     let log = w.common.join(l7r_base::names::POOL_LOG);
@@ -78,7 +80,7 @@ fn the_runner_s_pick_below_a_refused_one_is_briefed_on_its_ground() {
     l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
     let briefed = |back: &[String]| {
         let held = |p: &l7r_queue::handout::Pick| crate::dispatch::run::holds(back, p);
-        let v = l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &held, 2);
+        let v = l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &held, 2, false);
         let run = l7r_lane::pool_hold::run::read(&w.common).unwrap();
         crate::dispatch::run::of_verdict(v, &run)
     };

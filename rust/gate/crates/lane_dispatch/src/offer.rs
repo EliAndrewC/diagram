@@ -117,7 +117,7 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
 // The coordinator watchdog's "a free tree with work offered" (`crate::watchdog`).
 #[must_use]
 pub fn free_pick(common: &Path) -> Vec<String> {
-    free_walk(common, None, l7r_base::builder_pool::lights())
+    free_walk(common, None, l7r_base::builder_pool::lights(), false)
         .map(|w| named(w.verdict))
         .unwrap_or_default()
 }
@@ -125,14 +125,15 @@ pub fn free_pick(common: &Path) -> Vec<String> {
 // [`free_pick`]'s verdict whole, its brief's command with it (477 T416: the lane's runner briefs the run list's pick from it),
 // walked as the RUNNER walks it (477 T419, `builder_queue::runner_walk_in`): the run list's picks it takes, which [`free_pick`]
 // and [`pick`] - the session's offers - pass over while it lives, are kept. None where the walk names none for its tree, its
-// pause (under the weekly soft cap's, 499 T10, a lane repair alone) or a refusal. Each pick `back` holds back (477 T453: a run-list task the runner's brief was refused for, in its back-off,
+// pause (under the weekly soft cap's, 499 T10, a lane repair alone; none at all where `keyed`, [`runner_pause`]) or a refusal. Each pick `back` holds back (477 T453: a run-list task the runner's brief was refused for, in its back-off,
 // `crate::dispatch::run::held_back`) is passed over as a refused one is, so the walk names the next.
 #[must_use]
 pub fn free_verdict(
     common: &Path,
     back: &dyn Fn(&handout::Pick) -> bool,
+    keyed: bool,
 ) -> Option<l7r_queue::builder_queue::Verdict> {
-    free_verdict_at(common, back, l7r_base::builder_pool::lights())
+    free_verdict_at(common, back, l7r_base::builder_pool::lights(), keyed)
 }
 
 // [`free_verdict`] at a light count of `lights` (497 T07): a light builder's place is offered whatever the Rust set holds.
@@ -141,8 +142,9 @@ pub fn free_verdict_at(
     common: &Path,
     back: &dyn Fn(&handout::Pick) -> bool,
     lights: usize,
+    keyed: bool,
 ) -> Option<l7r_queue::builder_queue::Verdict> {
-    free_walk(common, Some(back), lights).map(on_ground)
+    free_walk(common, Some(back), lights, keyed).map(on_ground)
 }
 
 // The verdict of the runner's `walk`, its pick [`grounded`] below the first pick it held back (a pass with no refusal), if any.
@@ -175,11 +177,21 @@ fn fix_room(common: &Path, trees: &[l7r_base::builder_pool::Tree]) -> bool {
     l7r_queue::builder_queue::fix_room(&read, trees, builders)
 }
 
-// [`free_verdict`]'s walk (`runner`, the picks it holds back) or [`free_pick`]'s (none).
+// THE SOFT CAP'S PAUSE HOLDS ONLY THE CAPPED ACCOUNT'S BUILDERS (499 T40, the GM 2026-12-20, of builders on API keys while Julie's
+// weekly subscription usage stood at 95%): the pool's pause as it holds the lane's runner, a weekly soft cap's none where `keyed` -
+// the knob `builder-account` names an API key with budget left (`crate::dispatch::run::soft_cap::keyed`), so no builder the runner
+// starts runs on the capped login. The GM's own pause holds whatever the account.
+#[must_use]
+pub fn runner_pause(common: &Path, keyed: bool) -> Option<l7r_lane::pool_hold::Pause> {
+    l7r_lane::pool_hold::paused(common).filter(|z| !(keyed && z.soft_cap.is_some()))
+}
+
+// [`free_verdict`]'s walk (`runner`, the picks it holds back; `keyed`, [`runner_pause`]'s) or [`free_pick`]'s (none).
 fn free_walk(
     common: &Path,
     runner: Option<&dyn Fn(&handout::Pick) -> bool>,
     lights: usize,
+    keyed: bool,
 ) -> Option<Walk<Option<handout::Refusal>>> {
     let trees = l7r_base::builder_pool::read(common);
     let free = trees
@@ -190,7 +202,7 @@ fn free_walk(
         || l7r_queue::builder_queue::light::room(common, &trees, lights).is_some()
         || fix_room(common, &trees);
     // 499 T10: under the weekly soft cap's pause the runner's walk goes on for the lane's repairs alone, every task passed over
-    let pause = l7r_lane::pool_hold::paused(common);
+    let pause = runner_pause(common, keyed);
     let repairs_only = runner.is_some() && pause.as_ref().is_some_and(|z| z.soft_cap.is_some());
     if !room || (pause.is_some() && !repairs_only) {
         return None;

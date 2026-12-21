@@ -84,12 +84,13 @@ pub const RESUMES: usize = 2;
 
 // The run list's next task as `make builder-next` would hand it a free tree now: its name and its `make builder-brief` command,
 // where the run list stands and the pick is one of its tasks; none otherwise. A task `back` names (`477 T446`, [`held_back`]) is
-// passed over as the handout's refusal is.
+// passed over as the handout's refusal is; `keyed`, its builders on an API key with budget left, walks past a soft cap's pause (499
+// T40, `crate::offer::runner_pause`).
 #[must_use]
-pub fn pick(common: &Path, back: &[String]) -> Option<(String, String)> {
+pub fn pick(common: &Path, back: &[String], keyed: bool) -> Option<(String, String)> {
     let run = l7r_lane::pool_hold::run::read(common)?;
     let held = |p: &l7r_queue::handout::Pick| holds(back, p);
-    of_verdict(crate::offer::free_verdict(common, &held), &run)
+    of_verdict(crate::offer::free_verdict(common, &held, keyed), &run)
 }
 
 // Whether the names `back` ([`held_back`]) hold back the pick `p`: a task by its `<feature> <task>`, a lane repair by its own name
@@ -565,146 +566,6 @@ fn started_at(d: &Value) -> f64 {
         .unwrap_or(0.0)
 }
 
-// The names of `run`: its listed tasks, then the follow-ups joined.
-fn names(run: &Run) -> Vec<String> {
-    run.tasks.iter().chain(&run.joined).cloned().collect()
-}
-
-// The listed tasks `names` (follow-ups joined included) by feature: `477 T416` read as (`477`, `T416`); a repair's id skipped.
-fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
-    let mut out: Vec<(String, Vec<String>)> = Vec::new();
-    let tasks = names
-        .iter()
-        .filter_map(|n| n.split_once(' '))
-        .filter(|(_, t)| t.starts_with('T') && !t.contains(' '));
-    for (f, t) in tasks {
-        match out.iter_mut().find(|(k, _)| k == f) {
-            Some((_, ts)) if !ts.iter().any(|x| x == t) => ts.push(t.to_owned()),
-            Some(_) => {}
-            None => out.push((f.to_owned(), vec![t.to_owned()])),
-        }
-    }
-    out
-}
-
-// The ids ticked in feature `feature`'s `specs/<feature>-*` files (its tasks.md, its parts and its archive) on `branch` under
-// `common`: one `git grep`, as `l7r_lane::wait_for` reads a line there; none where git cannot run.
-fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
-    // either layout (498 T03)
-    let specs = l7r_gate_core::spec_dir::pathspecs_of(feature);
-    let out = std::process::Command::new("git")
-        .arg("--git-dir")
-        .arg(common)
-        .args([
-            "grep",
-            "-h",
-            "-o",
-            "-E",
-            r"^- \[[xX]\] T[^ ]+",
-            branch,
-            "--",
-        ])
-        .args(&specs)
-        .output();
-    let Ok(out) = out else { return Vec::new() };
-    String::from_utf8_lossy(&out.stdout)
-        .lines()
-        .filter_map(|l| l.split_once(']').map(|(_, id)| id.trim().to_owned()))
-        .collect()
-}
-
-// Whether every task of `tasks` of feature `feature` has its box ticked on `branch` under `common` ([`ticked_ids`]).
-#[must_use]
-pub fn ticked_on(common: &Path, branch: &str, feature: &str, tasks: &[String]) -> bool {
-    let ids = ticked_ids(common, branch, feature);
-    tasks.iter().all(|t| ids.contains(t))
-}
-
-// EVERY RUN LIST SEEN (477 T468): each run list's names by its `utc`, in the order first seen - each [`LISTED`] move of the
-// lane's `lines`, its last names standing for its list - and `standing`'s own names over them.
-#[must_use]
-pub fn lists(lines: &[Value], standing: Option<&Run>) -> Vec<(String, Vec<String>)> {
-    let recorded = lines
-        .iter()
-        .filter(|l| l["event"] == moves::MOVE && l["move"] == LISTED)
-        .map(|l| {
-            let words = l["tasks"].as_array().into_iter().flatten();
-            let names = words.filter_map(|t| t.as_str().map(str::to_owned));
-            (
-                l["run"].as_str().unwrap_or_default().to_owned(),
-                names.collect(),
-            )
-        });
-    let mut out: Vec<(String, Vec<String>)> = Vec::new();
-    for (utc, names) in recorded.chain(standing.map(|r| (r.utc.clone(), names(r)))) {
-        match out.iter_mut().find(|(u, _)| *u == utc) {
-            Some(slot) => slot.1 = names,
-            None => out.push((utc, names)),
-        }
-    }
-    out
-}
-
-// THE RUN LIST LANDED (the module's doc): once a branch of [`BRANCHES`] and a run list (its `utc`), where every listed task is
-// ticked there, one `owed` line - waking only for the standing list on `develop`, else written `info` (477 T546) - and a
-// [`LANDED`] move at `now`; the lines written. EVERY LIST SEEN IS OWED ITS LANDING (477 T468): the standing list's names are recorded, a [`LISTED`] move, where the lane's log does not hold them as they stand,
-// and each list so recorded ([`lists`]) is said as it lands, set again or cleared since or not - each feature's ticks read once
-// a branch ([`ticked_ids`]), however many lists wait. WHY: `landed` read the standing list alone, so the list of
-// 2026-12-13T04:52:52Z (19 tasks), set again at 09:02:53Z with 17 settled, never had its `run-landed` line (477 T459's record).
-#[must_use]
-pub fn landed(common: &Path, now: &str) -> Vec<Value> {
-    let standing = l7r_lane::pool_hold::run::read(common);
-    let lines = log::read(common);
-    if let Some(r) = &standing {
-        let held = lists(&lines, None).contains(&(r.utc.clone(), names(r)));
-        let mv = json!({"move": LISTED, "run": r.utc, "tasks": names(r)});
-        let _ = held || log::append(common, now, moves::MOVE, &mv).is_ok();
-    }
-    let mut ticks: Vec<((&str, String), Vec<String>)> = Vec::new();
-    let mut made = Vec::new();
-    for (utc, names) in lists(&lines, standing.as_ref()) {
-        let groups = by_feature(&names);
-        for branch in BRANCHES {
-            let said_before = lines.iter().any(|l| {
-                l["event"] == moves::MOVE
-                    && l["move"] == LANDED
-                    && l["run"] == utc.as_str()
-                    && l["on"] == branch
-            });
-            if groups.is_empty() || said_before {
-                continue;
-            }
-            let settled = groups.iter().all(|(f, ts)| {
-                let key = (branch, f.clone());
-                let at = ticks.iter().position(|(k, _)| *k == key);
-                let at = at.unwrap_or_else(|| {
-                    ticks.push((key, ticked_ids(common, branch, f)));
-                    ticks.len() - 1
-                });
-                ts.iter().all(|t| ticks[at].1.contains(t))
-            });
-            if !settled {
-                continue;
-            }
-            let n: usize = groups.iter().map(|(_, ts)| ts.len()).sum();
-            let line = if standing.as_ref().is_some_and(|r| r.utc == utc) {
-                format!("lane: the run list set {utc} is ticked whole on {branch} ({n} tasks) - make pool-run lists it; a new list, CLEAR=1 or make pool-resume ends it")
-            } else {
-                format!("lane: the run list set {utc} (set again since) is ticked whole on {branch} ({n} tasks)")
-            };
-            let mut owed = json!({"why": WHY, "line": line, "on": branch});
-            // 477 T546: only the standing list's first landing (develop, `BRANCHES[0]`) asks the session for its next list; a list
-            // set again since, or its landing again on `origin/main`, asks nothing - written `info`, no wake
-            if !(standing.as_ref().is_some_and(|r| r.utc == utc) && branch == BRANCHES[0]) {
-                owed[INFO] = json!(true);
-            }
-            let mv = json!({"move": LANDED, "run": utc, "on": branch, "tasks": n});
-            made.extend(said(common, now, &owed, &mv));
-        }
-    }
-    made
-}
-
 // Why a run-list builder whose report is written is reaped (477 T509), its `reap` move's `why`.
 pub const REPORTED: &str = "its report is written";
 // Why a run-list builder whose task was withdrawn in its tree is reaped with no grace (477 T693), its `reap` move's `why`.
@@ -860,6 +721,8 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
     let retry_s = crate::locks::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
     // 499 T10: at the weekly soft cap the runner pauses the pool itself, once
     made.extend(soft_cap::at_cap(common, env, now));
+    // 499 T40: a soft cap's pause holds none of the runner's builders on an API key with budget left
+    let keyed = soft_cap::passes(common, env);
     // 477 T751: a wind-down briefs no listed task, its ends and landings still read
     if l7r_lane::lane_hold::winding(common).is_some() {
         return made;
@@ -870,11 +733,16 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
         common,
         env,
         (now, retry_s),
-        &|back| pick(common, &[back, &unread(common)].concat()),
+        &|back| pick(common, &[back, &unread(common)].concat(), keyed),
         most,
     ));
     // 489 T73: what is left to start read once the free trees are filled
-    made.extend(dry::said(common, now, l7r_base::builder_pool::lights()));
+    made.extend(dry::said(
+        common,
+        now,
+        l7r_base::builder_pool::lights(),
+        keyed,
+    ));
     made
 }
 
@@ -994,6 +862,9 @@ pub mod stop;
 pub mod resume;
 // 499 T10: the pool paused by the runner at the weekly soft cap
 pub mod soft_cap;
+// the run list's landing said (477 T468, T546), moved out at the 1,000-line bar (499 T40)
+pub mod landing;
+pub use landing::{landed, lists, ticked_on};
 
 #[cfg(test)]
 mod tests;

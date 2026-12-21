@@ -554,10 +554,10 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
 #[test]
 fn the_pick_is_none_with_no_run_list_no_free_tree_or_no_idle_verdict() {
     let (_t, common) = repo("t416-pick");
-    assert_eq!(pick(&common, &[]), None);
+    assert_eq!(pick(&common, &[], false), None);
     run_list(&common, &["477 T416"], "u");
     // no pool on disk: no free tree, so no verdict
-    assert_eq!(pick(&common, &[]), None);
+    assert_eq!(pick(&common, &[], false), None);
     let run = Run {
         tasks: vec!["477 T416".to_owned()],
         ..Run::default()

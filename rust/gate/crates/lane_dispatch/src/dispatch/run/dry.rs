@@ -22,9 +22,10 @@ use crate::{log, moves};
 pub const DRY: &str = "run-dry";
 
 // The line of the standing list running dry and its move, at `now` with a light count of `lights`; the lines written. None once
-// either is said of this list - dry, or landed - nor under the GM's pause, nor with no tree free under the count.
+// either is said of this list - dry, or landed - nor under the pause as it holds the runner (`keyed`: `crate::offer::runner_pause`,
+// 499 T40), nor with no tree free under the count.
 #[must_use]
-pub fn said(common: &Path, now: &str, lights: usize) -> Vec<Value> {
+pub fn said(common: &Path, now: &str, lights: usize, keyed: bool) -> Vec<Value> {
     let Some(run) = l7r_lane::pool_hold::run::read(common) else {
         return Vec::new();
     };
@@ -33,7 +34,7 @@ pub fn said(common: &Path, now: &str, lights: usize) -> Vec<Value> {
             && (l["move"] == DRY || l["move"] == LANDED)
             && l["run"] == run.utc.as_str()
     });
-    if told || l7r_lane::pool_hold::paused(common).is_some() {
+    if told || crate::offer::runner_pause(common, keyed).is_some() {
         return Vec::new();
     }
     let clone = crate::git::pool_tree(common);

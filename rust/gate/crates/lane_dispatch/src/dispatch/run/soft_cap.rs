@@ -13,6 +13,12 @@
 // that typed `make pool-pause SOFT_CAP=1` paused the run list; the runner briefed it past the cap, and its builders, headless with
 // no usage reading of their own, were never refused by the user's `usage_cap.py`.
 //
+// ON AN API KEY NO PAUSE (499 T40, the GM 2026-12-20, of builders on API keys while Julie's weekly subscription usage stood at 95%):
+// the cap is the login's, so where the knob `builder-account` (499 T26) names a key with budget left ([`keyed`]) the runner writes no
+// pause at the cap, and one already standing - a session's `make pool-pause SOFT_CAP=1`, or the runner's own at `inherit` - holds
+// none of its builders (`crate::offer::runner_pause`): it dispatches on the key. At `inherit`, or with every key past its budget, it
+// pauses as above.
+//
 // LABELS: the cap's reading is the user's hook's own (`l7r_base::soft_cap`); a reading from any session of the container counts,
 // the newest first - a decision (unmeasured): the container is logged in to one account, and every session's reading is of it.
 
@@ -76,7 +82,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
             && l["account"] == r.account.as_str()
             && l["cap"].as_f64() == Some(cap)
     });
-    if r.usage < cap || told {
+    if r.usage < cap || told || keyed(common, env) {
         return Vec::new();
     }
     let reason = l7r_gate_task_brief::pool_hold::soft_cap_reason(&r, cap);
@@ -97,6 +103,21 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     let mv =
         json!({"move": PAUSED, "run": run.utc, "account": r.account, "usage": r.usage, "cap": cap});
     super::said(common, now, &owed, &mv)
+}
+
+// Whether the runner's builders would run on an API key with budget left now (499 T40): the account `builder-account` names chosen
+// as a dispatch chooses it (`super::super::account::at_dispatch`), keyed and not refused.
+#[must_use]
+pub fn keyed(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
+    super::super::account::at_dispatch(common, env).is_ok_and(|c| c.keyed())
+}
+
+// [`keyed`], asked only where a soft cap's pause stands (the cap's directory from `env`), so a sweep reads the keys' spend only then.
+#[must_use]
+pub fn passes(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
+    let dir = soft_cap::cap_dir(env);
+    pool_hold::paused_in(common, dir.as_deref()).is_some_and(|z| z.soft_cap.is_some())
+        && keyed(common, env)
 }
 
 #[cfg(test)]

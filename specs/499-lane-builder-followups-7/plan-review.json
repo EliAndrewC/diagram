@@ -480,6 +480,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T40 (the GM 2026-12-20: builders ran on API keys while Julie's weekly subscription usage stood at 95% (observed 2026-12-20, method: the GM's account reading, the task line), and T10's soft-cap pause held them all the same)": {
+   "sha256": "827023b9643a88c52318ae3f457fb5686780cf92deb3af8b3def93c28378e92a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "236b1378811e38b125e465301db60a8847d0779b1410cf9e9bdd83cc61b8b3c0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3552,6 +3564,65 @@
      "summary": "done: a test with 4 builders recorded and 7 trees held, the three past the count released and asked at the floor, none dropped; tree-spare 0 drops the three",
      "class": "within",
      "why": "Enforces the requested behavior (the task line's 'a test that a fix's tree leaves every builder a warm tree'); verification of what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T40 (the GM 2026-12-20: builders ran on API keys while Julie's weekly subscription usage stood at 95% (observed 2026-12-20, method: the GM's account reading, the task line), and T10's soft-cap pause held them all the same)",
+    "### T40 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T40-keyed",
+     "summary": "A builder is 'keyed' when the account T26's at_dispatch would choose now is a key with budget left less the margin; at inherit, or with every key past budget (choose refuses), keyed is false and T10 pauses as before.",
+     "class": "within",
+     "why": "The task line's own two cases (a key with budget left: not paused; inherit or no key budget: T10 as now), read through T26's existing chooser; carries the GM's T26 words 'or better yet ... assign them to the other API key' instead of stopping near the cap."
+    },
+    {
+     "id": "T40-at-cap-no-pause",
+     "summary": "at_cap writes no pause where keyed, and says nothing to the session there.",
+     "class": "within",
+     "why": "The task line: 'the pool is not paused and the runner dispatches on the key'. With nothing held there is no hold to report; the GM asked for no notice."
+    },
+    {
+     "id": "T40-passes-once-a-sweep",
+     "summary": "The keyed flag is computed once per sweep (passes), and only while a soft cap's pause stands or at the cap, because at_dispatch reads month spend from transcripts.",
+     "class": "within",
+     "why": "When and how often the flag is computed; changes no outcome the request names."
+    },
+    {
+     "id": "T40-standing-pause-passed-over",
+     "summary": "A standing soft-cap pause (e.g. a session's make pool-pause SOFT_CAP=1) is passed over for the runner's walk and dry line where keyed, not lifted; it holds again once the keys are spent or the knob returns to inherit.",
+     "class": "within",
+     "why": "The runner dispatches on the key whenever keyed, which is what the task line asks; keeping the pause as a record only matters for work on the capped login, where T10 still applies."
+    },
+    {
+     "id": "T40-gm-pause-untouched",
+     "summary": "The GM's own pause holds the runner always, keyed or not.",
+     "class": "within",
+     "why": "The request is about the soft cap's pause only; it does not mention the GM's pause, and the plan leaves it as it is."
+    },
+    {
+     "id": "T40-session-offers-unchanged",
+     "summary": "The session's offers (free_pick, pick) pass keyed=false, so a standing soft-cap pause still holds work a session takes for itself.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line limits the pause to 'builders that would run on the capped account'. Work a session takes for itself runs on the session's own login, which is the capped account, so T10's 'no new tasks to start' still covers it. Only the runner's builders are dispatched on the key. This follows the GM's own words (T10's and T40's purpose), not a carve-out from them. In the normal path no pause exists anyway, because at_cap writes none where keyed."
+    },
+    {
+     "id": "T40-dry-line",
+     "summary": "The dry line (run/dry.rs said) reads the same runner_pause, so a list dispatched on the key past a standing soft-cap pause can still be said dry.",
+     "class": "within",
+     "why": "Keeps the runner's dry report consistent with what it now dispatches; serves the requested dispatch and adds no behavior of its own."
+    },
+    {
+     "id": "T40-tests-with-code",
+     "summary": "The tests (each way: keyed passes, key spent pauses, inherit not keyed; flow case; dry case) are written and run with the code, and the task line's 'red first' is read by common.md's rule for new behavior.",
+     "class": "within",
+     "why": "The GM's words carry no 'red first'. It is the session's task-line wording, and the test each way it asks for is kept. These tests check only the requested behavior, so they enforce the request."
     }
    ]
   }

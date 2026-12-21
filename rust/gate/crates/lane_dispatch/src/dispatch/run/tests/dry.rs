@@ -63,14 +63,14 @@ fn line_of(made: &[Value]) -> String {
 fn a_list_with_fewer_tasks_to_start_than_free_trees_is_said_once_and_wakes() {
     let (_t, common) = world("t73-dry", 0);
     // no run list: nothing to run dry
-    assert!(said(&common, NOW, 0).is_empty());
+    assert!(said(&common, NOW, 0, false).is_empty());
     // as many tasks as free trees: each tree has its next
     run_list(&common, &["451 T1", "451 T2", "451 T3"], "u1");
-    assert!(said(&common, NOW, 0).is_empty());
+    assert!(said(&common, NOW, 0, false).is_empty());
     // one of them held for the GM, and one off the list: two to start for three trees, two held
     let hold = ["451 T3".to_owned(), "451 T4".to_owned()];
     pool_hold::set(&common, &hold, "the GM's talk", NOW).unwrap();
-    let made = said(&common, NOW, 0);
+    let made = said(&common, NOW, 0, false);
     assert_eq!(made.len(), 2);
     let line = line_of(&made);
     assert!(
@@ -81,10 +81,10 @@ fn a_list_with_fewer_tasks_to_start_than_free_trees_is_said_once_and_wakes() {
     assert!(take_unread(&common)
         .iter()
         .any(|l| l.contains("running dry")));
-    assert!(said(&common, NOW, 0).is_empty());
+    assert!(said(&common, NOW, 0, false).is_empty());
     // a list set since is its own to say
     run_list(&common, &["451 T1"], "u2");
-    assert!(line_of(&said(&common, NOW, 0)).contains("set u2"));
+    assert!(line_of(&said(&common, NOW, 0, false)).contains("set u2"));
     assert_eq!(moves_named(&common, DRY).len(), 2);
 }
 
@@ -92,22 +92,39 @@ fn a_list_with_fewer_tasks_to_start_than_free_trees_is_said_once_and_wakes() {
 fn trees_past_the_count_no_tree_free_a_pause_or_a_landed_list_say_nothing() {
     let (t, common) = world("t73-quiet", 3);
     run_list(&common, &["451 T1"], "u");
-    assert!(said(&common, NOW, 0).is_empty());
+    assert!(said(&common, NOW, 0, false).is_empty());
     // one tree held, two free; a count of 2 leaves one to fill, which T1 does
     pool(t.path(), &common, 1);
     let count = |n: &str| set(t.path(), "builders", n, BY).unwrap();
     count("2");
-    assert!(said(&common, NOW, 0).is_empty());
+    assert!(said(&common, NOW, 0, false).is_empty());
     count("3");
     pool_hold::pause(&common, "the GM's pause", NOW).unwrap();
-    assert!(said(&common, NOW, 0).is_empty());
+    assert!(said(&common, NOW, 0, false).is_empty());
+    pool_hold::resume(&common).unwrap();
+    // 499 T40: a soft cap's pause quiets it but where the runner's builders run on an API key with budget left
+    let soft = pool_hold::Pause {
+        reason: "the weekly soft cap (100%) is reached".to_owned(),
+        utc: NOW.to_owned(),
+        soft_cap: Some(l7r_base::soft_cap::SoftCap {
+            account: "499-t40-none".to_owned(),
+            usage: 100.0,
+            cap: 100.0,
+        }),
+    };
+    pool_hold::pause_as(&common, &soft).unwrap();
+    assert!(said(&common, NOW, 0, false).is_empty());
+    assert!(
+        line_of(&said(&common, NOW, 0, true)).contains("1 task(s) it can start for 2 free tree(s)")
+    );
     pool_hold::resume(&common).unwrap();
     run_list(&common, &["451 T1"], "landed");
     let mv = serde_json::json!({"move": LANDED, "run": "landed", "on": "develop", "tasks": 1});
     log::append(&common, NOW, moves::MOVE, &mv).unwrap();
-    assert!(said(&common, NOW, 0).is_empty());
+    assert!(said(&common, NOW, 0, false).is_empty());
     run_list(&common, &["451 T1"], "u3");
-    assert!(line_of(&said(&common, NOW, 0)).contains("1 task(s) it can start for 2 free tree(s)"));
+    assert!(line_of(&said(&common, NOW, 0, false))
+        .contains("1 task(s) it can start for 2 free tree(s)"));
 }
 
 // A light task fills no Rust tree where light builders stand.
@@ -115,8 +132,8 @@ fn trees_past_the_count_no_tree_free_a_pause_or_a_landed_list_say_nothing() {
 fn a_light_task_is_no_rust_tree_s_next() {
     let (_t, common) = world("t73-light", 0);
     run_list(&common, &["451 T1", "451 T2", "451 T6"], "u");
-    assert!(said(&common, NOW, 0).is_empty());
-    assert!(line_of(&said(&common, NOW, 2)).contains("2 task(s) it can start for 3 free"));
+    assert!(said(&common, NOW, 0, false).is_empty());
+    assert!(line_of(&said(&common, NOW, 2, false)).contains("2 task(s) it can start for 3 free"));
 }
 
 // The runner's sweep says it, at the knob, after its briefs.
