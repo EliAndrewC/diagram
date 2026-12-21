@@ -840,6 +840,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T44 (check-3344, 3345 and 3346 bisected 23 to 33 changes over 497 T30's `pipe-race` line, r656 open)": {
+   "sha256": "c405ce9c9700131e9bc1ef11572ea25ed69621f88962c5fcbaddcadd6030e121",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "bfbf8678d5abadde0e52c44f0f4edd0460f2ec61540642030f28f4906b730244",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6177,6 +6189,52 @@
      "summary": "no guard message changed, so no make guard-messages run",
      "class": "within",
      "why": "A statement of scope that follows from the work; decides nothing the request asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T44 (check-3344, 3345 and 3346 bisected 23 to 33 changes over 497 T30's `pipe-race` line, r656 open)",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T44-located",
+     "summary": "A red shell check's finding opening <path>:<line> becomes a case <file>:<line> of unit '<file> named by <check>' (findings.rs located), so on_top::take can match it to the open integrate repair",
+     "class": "within",
+     "why": "The task line asks that a red which is the same check on the same file and line be that repair's; before this a shell check's finding was no case at all, so the rule could not reach it. This is the mechanism of the asked behavior."
+    },
+    {
+     "id": "T44-no-line-no-case",
+     "summary": "A finding with no line (<path>: ...) is no case and is not taken by an open repair",
+     "class": "within",
+     "why": "The task line's test is the same check on the same file AND line; a finding with no line cannot meet it, so leaving it out is the literal reading, not a carve-out."
+    },
+    {
+     "id": "T44-summary-unit",
+     "summary": "The check's summary unit (a path with no line, e.g. tests/hooks/seen.sh) joins the taken case only when every case of that check was taken (by_check)",
+     "class": "within",
+     "why": "The summary line is the same check's report of the same red; without it joining, the snapshot would still carry an unnamed unit and be bisected, contradicting 'named so, not bisected'. It joins only when the check's whole red is the repair's, so no other red is charged to the repair."
+    },
+    {
+     "id": "T44-other-file-placed",
+     "summary": "The same check failing on a second file keeps its own unit and is placed and ejected as before",
+     "class": "within",
+     "why": "The task line limits the repair's claim to the same file and line; a different file is a different red, and the plan leaves it to ordinary placement as the line implies."
+    },
+    {
+     "id": "T44-reuse-T61",
+     "summary": "The cut below the unmended change, the next snapshot formed when the repair is handed in, and the repair's builder started first are carried by 497 T61 (waits.rs, carry.rs) and make builder-next, left unchanged; this task adds only the naming of the red",
+     "class": "within",
+     "why": "Every clause of the task line is still delivered - by landed code the plan names - and the world's test checks the outcome end to end (nothing ejected but T30, no prefix run, owed line naming r1, develop at it once the repair is in). Nothing asked is dropped."
+    },
+    {
+     "id": "T44-constraints",
+     "summary": "489 T99's finding units and 497 T61's hold and cut are left unchanged",
+     "class": "within",
+     "why": "Preserves behavior the task does not ask to change; it narrows nothing the task asks for."
     }
    ]
   }

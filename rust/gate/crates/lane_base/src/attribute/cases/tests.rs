@@ -34,3 +34,15 @@ fn a_case_line_under_no_red_suite_and_an_output_of_none_are_no_case() {
     assert!(cases("  FAIL  said before any suite's line\n").is_empty());
     assert!(cases("ran rust-test\n").is_empty());
 }
+
+// 497 T44: a red check's finding at a path and line is a case of its `named by` unit; its summary line, one of a check not red, and a
+// path with no line are none.
+#[test]
+fn a_red_check_s_finding_at_a_file_and_line_is_a_case_of_its_unit() {
+    let output = "pipe-race: scripts/hooks/lib/a.sh:600: x | grep -m1 y\npipe-race: scripts/hooks/lib/a.sh:600: x | grep -m1 y\npipe-race: scripts/hooks/lib/b.sh: no line\npipe-race: 1 line(s) pipe into grep (source tests/hooks/seen.sh)\ncheck-tool-signals: scripts/c.sh:3: kill\n\u{1b}[1mhooks-test FAILED: pipe-race\u{1b}[0m\n";
+    let read = cases(output);
+    assert_eq!(read.len(), 1, "{read:?}");
+    assert!(read[0].is_of("scripts/hooks/lib/a.sh named by pipe-race"));
+    assert!(!read[0].is_of("scripts/hooks/lib/b.sh named by pipe-race"));
+    assert!(cases(&output.replace("FAILED: pipe-race", "FAILED: x.sh")).is_empty());
+}

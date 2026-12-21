@@ -11,6 +11,10 @@ use serde_json::json;
 use super::pin::ASK;
 use super::*;
 
+// 497 T44's scripts: one a change's `pipe-race` finding stands in, its repair fixed on top, and another one.
+const RACE: &str = "scripts/hooks/lib/race.sh";
+const OTHER_RACE: &str = "scripts/hooks/lib/other.sh";
+
 // A world whose base holds the ask's Makefile and the feature's spec directory.
 fn world(tag: &str) -> World {
     let w = World::new(tag);
@@ -70,6 +74,22 @@ fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let mut code = 0;
     if target == "hooks-test" && (has("t22.txt") && !has("fix.txt") || has("broke.txt")) {
         text.push_str("\u{1b}[1mHOOK TESTS FAILED: x.sh.4 (whole log kept: /x)\u{1b}[0m\n  ok    one\n  FAIL  it waits\n        wanted [1]\n");
+        code = 2;
+    }
+    // 497 T44: `pipe-race` red on each script it finds, `RACE` while `race-fix.txt` is missing
+    let races: Vec<&str> = [RACE, OTHER_RACE]
+        .into_iter()
+        .filter(|f| has(f) && !(*f == RACE && has("race-fix.txt")))
+        .collect();
+    if target == "hooks-test" && !races.is_empty() {
+        for f in &races {
+            let _ = writeln!(
+                text,
+                "pipe-race: {f}:600: sha=$(git rev-list HEAD | grep -m1 -xF x)"
+            );
+        }
+        text.push_str("pipe-race: 1 line(s) pipe into grep -q/-l/-m - grep a here-string instead (source tests/hooks/seen.sh)\n");
+        text.push_str("\u{1b}[1mhooks-test FAILED: pipe-race\u{1b}[0m\n");
         code = 2;
     }
     if target == "rust-test" && has("z.txt") {
@@ -317,4 +337,58 @@ fn a_cut_before_the_repair_of_an_unreverted_change_is_carried_through_it_and_the
     assert!(step_once(&w));
     assert_eq!(w.tip(DEVELOP), back);
     assert_eq!(ejected(&w).len(), 2, "{module}");
+}
+
+// 497 T44: check-3343 filed r656 on top for 497 T30's `pipe-race` finding in `scripts/hooks/lib/tool-source.sh`, and check-3344 to 3346,
+// each holding that line, named no change and bisected 23 to 33 changes. T30 handed in red and its other file swept over, so its revert
+// reaches past its files: r1 is filed on top. Returns the world and T30's commit.
+fn raced(tag: &str) -> (World, String) {
+    let w = world(tag);
+    let x = hand(&w, "T30", &[RACE, "t30.txt"], &[], "");
+    put(&w, "a sweep", &["t30.txt", "swept.txt"]);
+    assert!(step_once(&w));
+    let entries = crate::repairs::read(&w.common);
+    assert_eq!(entries.len(), 1, "{entries:?}");
+    assert_eq!(entries[0]["why"], "on-top");
+    assert_eq!(
+        entries[0]["units"],
+        json!([format!("{RACE} named by pipe-race")])
+    );
+    assert_eq!(ejected(&w), [x.clone()]);
+    (w, x)
+}
+
+// Its second snapshot, holding the change: the same check's finding on the same file and line is the repair's - named so, nothing
+// ejected or bisected - and once the repair is in the whole tip is promoted.
+#[test]
+fn a_check_s_finding_on_an_unreverted_change_s_file_and_line_is_its_repair_s_and_not_bisected() {
+    let (w, x) = raced("on-top-race");
+    let held = w.tip(DEVELOP);
+    hand(&w, "T31", &["b.txt"], &[], "");
+    carried(&w, &x);
+    step_once(&w);
+    let id = of(&w, "snapshot").pop().unwrap()["id"].clone();
+    assert_eq!(ejected(&w), [x.clone()]);
+    assert_eq!(w.tip(DEVELOP), held);
+    assert!(
+        prefix_runs(&w, id.as_str().unwrap()).is_empty(),
+        "nothing bisected"
+    );
+    let last = of(&w, "owed").pop().unwrap();
+    assert_eq!(last["info"], true, "{last}");
+    assert_eq!(last["repair"], "r1", "{last}");
+    let fix = hand(&w, "T30", &["race-fix.txt"], &[], "r1");
+    assert!(step_once(&w));
+    assert_eq!(w.tip(DEVELOP), fix);
+    assert_eq!(ejected(&w), [x]);
+}
+
+// The same check finding another file in the same snapshot is that file's change's own red: placed and ejected as before.
+#[test]
+fn the_same_check_s_finding_on_another_file_is_still_its_own_change_s() {
+    let (w, x) = raced("on-top-race-other");
+    let y = hand(&w, "T32", &[OTHER_RACE], &[], "");
+    carried(&w, &x);
+    step_once(&w);
+    assert_eq!(ejected(&w), [x, y]);
 }

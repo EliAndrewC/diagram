@@ -2,8 +2,12 @@
 // `HOOK TESTS FAILED: <job>` line, and a crate's failing test by its name and file. The correctness tier reads by them whether a red is
 // one an unreverted change's repair already answers (`lane_tier`'s `snapshot/red/on_top.rs`): check-3359's unit `hooks l7r-gate.sh` named
 // 497 T09, while its one failing case was the one 494 T22's repair r660 was open for.
+//
+// A SHELL CHECK'S FINDING (497 T44, `findings.rs`) is a case too, `<file>:<line>` held by its unit `<file> named by <check>`: check-3343
+// filed r656 for 497 T30's `pipe-race` finding at `scripts/hooks/lib/tool-source.sh:600`, and the snapshots after it, red in that same line,
+// read no case and bisected 23 to 33 changes.
 
-use super::{plain, suite_of, PANICKED, SUITE, WORKSPACE};
+use super::{findings, plain, suite_of, PANICKED, SUITE, WORKSPACE};
 
 // A case line of a hook suite's printed log: each suite writes its own, `FAIL  <case>` or `FAIL: <case>`.
 const FAIL: [&str; 2] = ["FAIL ", "FAIL:"];
@@ -38,7 +42,8 @@ impl Case {
 pub fn cases(output: &str) -> Vec<Case> {
     let mut out: Vec<Case> = Vec::new();
     let mut suite: Option<String> = None;
-    for line in plain(output).lines() {
+    let text = plain(output);
+    for line in text.lines() {
         let found = if let Some((_, job)) = line.split_once(SUITE) {
             let job = job.split_whitespace().next().unwrap_or_default();
             suite = Some(format!("hooks {}", suite_of(job)));
@@ -58,6 +63,12 @@ pub fn cases(output: &str) -> Vec<Case> {
             })
         };
         if let Some(case) = found.filter(|c| !out.contains(c)) {
+            out.push(case);
+        }
+    }
+    for (place, name) in findings::located(&text) {
+        let case = Case { place, name };
+        if !out.contains(&case) {
             out.push(case);
         }
     }
