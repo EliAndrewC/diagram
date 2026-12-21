@@ -784,8 +784,9 @@ fn spent(root: &Path, sha: &str) -> Result<String, String> {
         ));
     }
     for name in &refs {
-        // only where it still stands at this commit (494 T81)
-        git(root, &["update-ref", "-d", name, sha])?;
+        // only where it still stands at this commit (494 T81), and never under a tree that stands on it, or holds its tasks, at the
+        // delete (497 T25)
+        l7r_lane::task_refs::delete(root, name, sha)?;
     }
     Ok(format!(
         "; no longer waiting on its carry: {}",

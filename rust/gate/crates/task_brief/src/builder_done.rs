@@ -499,8 +499,9 @@ impl Found {
             .map(|d| (d.refname.as_str(), d.sha.as_str()))
             .filter(|(r, _)| !waiting.contains(r))
             .collect();
+        // nor under a tree that stands on it, or holds its tasks, at the delete (497 T25: read while that tree stood detached)
         for (refname, sha) in spent {
-            git(&p.clone, &["update-ref", "-d", refname, sha]);
+            let _ = l7r_lane::task_refs::delete(&p.clone, refname, sha);
         }
         let mut kept = Vec::new();
         // 463 T158: at `hand-in-ref` `branch` the held tasks' commit is kept on their handout's task branch in place of their done

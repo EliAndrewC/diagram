@@ -810,6 +810,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "round-arbiter"
+  },
+  "### T25 (494 T41's hand-in died on `git rev-parse HEAD`: `task/494-T41` deleted under the held b5, 2026-12-19 about 23:00Z)": {
+   "sha256": "7a20ba4d44c481f34e3b2c32fd2343c8fd4a16fe7c8891e9357066e7fa590558",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "75b17fde5e80f7e91e82c64e7d9bcead5129be09a9cb59c74ce0b0bbdbceaa93",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -5848,6 +5860,115 @@
    "tasks": [
     "T59"
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T25 (494 T41's hand-in died on `git rev-parse HEAD`: `task/494-T41` deleted under the held b5, 2026-12-19 about 23:00Z)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T25-census",
+     "summary": "The sweeps the rule reaches are fixed by one literal search, `update-ref\", \"-d\"` over rust/, filtered to hand-in refs: five sweeps, all moved onto task_refs::delete; checklist 7 records no search smell.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line's rule is 'No sweep deletes the branch of a tree the pool holds, or one checked out in a worktree' - every sweep, by any mechanism. The plan's reach is set by a census of one spelling of one mechanism in one directory, and that search space visibly misses forms of the mechanism: an update-ref call whose \"update-ref\" and \"-d\" args rustfmt puts on separate lines, `update-ref --stdin` with delete lines (the batch-sweep shape), `git branch -d/-D` (which deletes a task branch of a held tree standing detached at the delete), and any deleter outside rust/ (Makefiles, shell, Python). Nothing in the bundle says why that spelling and that directory cover every way a task branch is deleted; the plan itself names a sixth deleter (task_branch::dropped) the five do not include, and says who deleted 494 T41's branch is not proved. None of the three grounds holds: the full census is not impossible, not excluded by the task line's words, and doing it does not defeat the purpose. Fix: derive the list from the mechanism (every deletion of refs/heads/task/*: update-ref -d in any formatting, update-ref --stdin delete, branch -d/-D, and the same in non-Rust tooling), state the commands and search space, and move every sweep found onto the deleter or say why it cannot take a held tree's branch."
+    },
+    {
+     "id": "T25-release-drop",
+     "summary": "The release's own drop (task_branch::dropped, run while the hold is still on the entry) is no sweep and left as it was.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "By the words it deletes a branch while the pool still holds the tree, so it is a carve-out and is ruled. It is implied by the task line's own words: the rule is about a SWEEP, and the failure it names is a branch lost between its making and the hand-in, with the pool still holding and 'no release' logged - the release is the holder ending its own hold after the hand-in, not a sweep taking a working holder's branch. Applying the rule literally to the release would forbid every release from dropping its branch and leave task branches behind; it does not reach the loss the rule exists to stop."
+    },
+    {
+     "id": "T25-red-test-first",
+     "summary": "The deleter is found first by a red test (builder_done/tests/branch.rs, red at 05f9a60cbe through kept_in); the cause is a shared read-then-delete race, not one sweep.",
+     "class": "within",
+     "why": "The task line asks the deleter be found first by a test holding the branch at a commit of staging with none of its own; the red test does that and the fix covers every sweep sharing the shape, not only the reproduced one."
+    },
+    {
+     "id": "T25-keep-criterion",
+     "summary": "task_refs::delete re-checks just before deleting: keeps a task branch a worktree stands on now, or one naming a task a builder's tree of the pool holds (by feature number, detached or not).",
+     "class": "within",
+     "why": "Implements the task line's two kept cases (held by the pool; checked out in a worktree); matching by feature number keeps more, never less."
+    },
+    {
+     "id": "T25-delete-at-read",
+     "summary": "Otherwise update-ref -d at the commit read (494 T81).",
+     "class": "within",
+     "why": "An existing constraint carried, not a narrowing of what was asked."
+    },
+    {
+     "id": "T25-tests-order-exits",
+     "summary": "Tests (deleter's own, the red test, the onto_staging flow case), order, exits, one-landing budget, done measured by the red test going green.",
+     "class": "within",
+     "why": "Enforcement and sequencing of the task line's rule; nothing beyond it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T25 (494 T41's hand-in died on `git rev-parse HEAD`: `task/494-T41` deleted under the held b5, 2026-12-19 about 23:00Z)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T25-census",
+     "summary": "The deleters the rule reaches are fixed by a six-part census of every deletion of a refs/heads/task/* ref (checklist 7 (a)-(f)): five sweeps moved onto task_refs::delete, plus the release's own drop; no search smell recorded.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks that NO sweep delete the branch of a held or checked-out tree, so the census decides how far the fix reaches. Round 1's name-only search is now a by-mechanism census, but its space still visibly misses one form. Inside rust/, (a) and (c) match only the separately quoted tokens \"update-ref\" and \"branch\". The one-string form (\"git update-ref -d ...\" or \"git branch -D ...\" handed to sh -c, or a helper that splits a command line on whitespace) is searched only OUTSIDE rust/, by (f). The author applied that form outside rust/ and not inside it, so a Rust-held shell-string deleter would go uncensused and the race could recur through it. Remedy: run (f)'s pattern over rust/ too (e.g. grep -rnE 'update-ref +-d|update-ref +--stdin|branch +(-[dD]|--delete)' rust --include=*.rs), record the result in checklist 7, and move any task-branch deleter it finds onto task_refs::delete."
+    },
+    {
+     "id": "T25-release-drop",
+     "summary": "The release's own drop (task_branch::dropped, run while the hold is still on the entry) is no sweep and is left as it was.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1's LEGITIMATE ruling. The task line's rule is about sweeps, and this is the pool's own release of the tree, not a sweep. Routing it through the new deleter would refuse it, because the hold is still on, and that would stop a release from ever dropping its branch."
+    },
+    {
+     "id": "T25-one-deleter",
+     "summary": "All sweeps delete through one l7r_lane::task_refs::delete, which re-asks just before the delete: kept if a worktree stands on the branch now, or if a builder's tree of the pool holds the task (by its feature's number, detached or not); otherwise update-ref -d at the commit read.",
+     "class": "within",
+     "why": "This is the task line's rule implemented. The pool-hold test covers a held tree that is momentarily detached, which is the observed loss. Keying on the feature number can only keep more, not less. A check-then-delete window remains for an unheld worktree, but git cannot close it and it is not the reported case."
+    },
+    {
+     "id": "T25-find-first",
+     "summary": "The deleter is found first by a red test through kept_in. The other four sweeps are judged by their shared read-then-delete shape, and all five are fixed.",
+     "class": "within",
+     "why": "The task line asks for exactly this: a test holding the branch at a commit of staging with none of its own, then the deleter found. Fixing every sweep of that shape covers the 494 T41 deleter whichever one it was."
+    },
+    {
+     "id": "T25-tests",
+     "summary": "Tests: the deleter's own (task_refs/tests.rs), the red test, and the onto_staging flow case.",
+     "class": "within",
+     "why": "Enforcement of the requested rule."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T25 (494 T41's hand-in died on `git rev-parse HEAD`: `task/494-T41` deleted under the held b5, 2026-12-19 about 23:00Z)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T25@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T25's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T25"
+   ]
   }
  ],
  "tasks": {
@@ -6837,6 +6958,19 @@
      "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T59@3",
      "class": "within",
      "summary": "the round arbiter accepted T59's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T25": {
+   "section_sha256": "b5762550ed57279b83881b5d1c473eab1665a7b90857f2f07ceafa303a03d079",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T25@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T25's section as it stands"
     }
    ],
    "verdict": "CLEAR"

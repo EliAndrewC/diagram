@@ -163,3 +163,38 @@ fn a_change_to_code_the_base_reverted_names_the_revert_and_its_answer() {
     let changed = w.changed(STAGING);
     assert!(changed.contains(&"notes/own.txt".to_owned()) && !changed.contains(&LIB.to_owned()));
 }
+
+// 497 T25 (494 T41's b5, 2026-12-19 about 23:00Z): a held tree brought onto `staging`'s tip stands on its task branch at a commit of
+// `staging` with none of its own. A sweep that read the hand-in refs while the tree stood detached for a moment (the hand-in
+// detaches it, as `ONTO_STAGING=1` did) took the branch for a carried hand-in; its delete, once the tree stood on the branch again,
+// left the tree's HEAD on no commit and its hand-in died on `git rev-parse HEAD`. Every sweep deletes through
+// `l7r_lane::task_refs::delete`, which asks again at the delete, so the branch stands and the hand-in that follows hands in.
+#[test]
+fn a_sweep_that_read_the_branch_while_the_tree_stood_detached_leaves_it_and_the_hand_in_goes_on() {
+    let w = with_crate("flow-onto-swept", "fn x() {}\n");
+    let tip = on_staging(&w, "another's", &[("b.txt", "b\n")]);
+    let by = l7r_lane::tiers::By {
+        why: "the flow test keeps hand-ins on task branches",
+        who: "t",
+        utc: "2026-12-19T00:00:00Z",
+    };
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::HAND_IN_REF, "branch", by).unwrap();
+    git(&w.tree, &["checkout", "-q", "-B", BRANCH]);
+    put(&w.tree, LIB, "fn x() {}\nfn mine() {}\n");
+    assert_eq!(brought(&w).code, 0);
+    let full = format!("refs/heads/{BRANCH}");
+    assert_eq!(w.tip(&full), tip);
+    git(&w.tree, &["checkout", "-q", "--detach"]);
+    let read = l7r_lane::task_refs::read(&w.root).unwrap();
+    git(&w.tree, &["checkout", "-q", BRANCH]);
+    let swept = read.iter().find(|r| r.refname == full).unwrap();
+    assert!(!l7r_lane::task_refs::delete(&w.root, &full, &swept.commit).unwrap());
+    // held though detached: kept as well
+    git(&w.tree, &["checkout", "-q", "--detach"]);
+    assert!(!l7r_lane::task_refs::delete(&w.root, &full, &tip).unwrap());
+    git(&w.tree, &["checkout", "-q", BRANCH]);
+    assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
+    handed(&done(&w, &[("MSG", MSG)]));
+    assert_eq!(w.tip(&format!("{STAGING}^")), tip);
+}

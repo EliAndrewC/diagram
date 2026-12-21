@@ -132,5 +132,8 @@ pub fn commits(dir: &Path) -> Result<BTreeSet<String>, String> {
     Ok(read(dir)?.into_iter().map(|r| r.commit).collect())
 }
 
+mod deleted;
+pub use deleted::delete;
+
 #[cfg(test)]
 mod tests;

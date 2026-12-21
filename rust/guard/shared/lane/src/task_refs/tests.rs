@@ -179,3 +179,75 @@ fn a_ref_naming_a_moved_task_reads_as_its_new_reference() {
     let names: Vec<String> = read(&clone).unwrap().into_iter().map(|r| r.name).collect();
     assert_eq!(names, ["489-T7", "477-T6", "489-T7"]);
 }
+
+// 497 T25: the delete asks again at once before it - a task branch a worktree stands on now is kept, and one a builder's tree of the
+// pool holds a task of (by its feature's number, another feature's `489:T80` too) is kept though its tree stands detached; a free
+// branch, a done ref, are deleted only at the commit asked; a repository git cannot read is said, nothing deleted.
+#[test]
+fn delete_keeps_a_task_branch_stood_on_or_held_and_deletes_a_free_one_at_its_commit() {
+    use crate::task_refs::delete;
+    let tmp = TempDir::new("task-refs-delete");
+    let clone = tmp.join("clone");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q", "-b", "main"]);
+    git(&clone, &["commit", "-q", "--allow-empty", "-m", "a"]);
+    let a = git(&clone, &["rev-parse", "HEAD"]);
+    let six = format!("refs/heads/{}", branch_of("463", &["T6"]));
+    let tree = tmp.join("b1");
+    let at = tree.to_str().unwrap();
+    git(
+        &clone,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            &branch_of("463", &["T6"]),
+            at,
+            &a,
+        ],
+    );
+    let stands = |r: &str| {
+        let o = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(["rev-parse", "-q", "--verify", r])
+            .output()
+            .unwrap();
+        o.status.success()
+    };
+    // stood on now: kept, whichever tree asks
+    assert!(!delete(&tree, &six, &a).unwrap());
+    assert!(stands(&six));
+    // held by the pool, its tree detached: kept
+    git(&tree, &["checkout", "-q", "--detach"]);
+    let pool = |held: &str| {
+        let text = format!(
+            r#"{{"trees": [{{"tree": "{at}", "feature": "463-x", "tasks": [{held}], "since": ""}}, {{"tree": "/l", "feature": "", "tasks": ["lane"], "since": ""}}]}}"#
+        );
+        std::fs::write(clone.join(".git").join(l7r_base::builder_pool::FILE), text).unwrap();
+    };
+    pool(r#""T6""#);
+    assert!(!delete(&clone, &six, &a).unwrap());
+    assert!(stands(&six));
+    // a repair spanning features holds another's task by its own feature
+    let eighty = format!("refs/heads/{}", branch_of("489", &["T80"]));
+    git(&clone, &["update-ref", &eighty, &a]);
+    pool(r#""T9", "489:T80""#);
+    assert!(!delete(&clone, &eighty, &a).unwrap());
+    // freed: deleted only at the commit asked
+    pool("");
+    assert!(!delete(&clone, &six, &"d".repeat(40)).unwrap());
+    assert!(stands(&six));
+    assert!(delete(&clone, &six, &a).unwrap());
+    assert!(!stands(&six));
+    // a done ref is never a tree's branch: deleted, the pool's holds not asked
+    let done = format!("{DONE_REFS}463-T6");
+    git(&clone, &["update-ref", &done, &a]);
+    pool(r#""T6""#);
+    assert!(delete(&clone, &done, &a).unwrap());
+    // no repository: said, nothing deleted
+    let none = TempDir::new("task-refs-delete-none");
+    let err = delete(&none, &six, &a).unwrap_err();
+    assert!(err.contains("could not be read"), "{err}");
+}

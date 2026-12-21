@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use super::seam::drive;
 use super::sets::run_batch;
 use super::{
-    all_hand_ins, done_refs, file_ruled, fixup, git, held, outrun, snapshot, unowned, Asked, Lane,
+    all_hand_ins, done_refs, file_ruled, fixup, held, outrun, snapshot, unowned, Asked, Lane,
 };
 use crate::log::{self, HandIn, World};
 use crate::{batch, tree_lock};
@@ -53,7 +53,8 @@ pub(super) fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
     // A HAND-IN READ LANDED WITH NO BATCH (461 T79's plan review): its done ref deleted, as a batch's step 4 deletes a landed change's,
     // so the Stop rule - which asks no rev (`lane_wake`) - reads no waiting hand-in that no batch will ever take
     for (name, sha) in named.iter().filter(|(_, s)| on_main.contains(s)) {
-        let _ = git(l.common, &["update-ref", "-d", name, sha]);
+        // never under a tree that stands on it, or holds its tasks, at the delete (497 T25)
+        let _ = l7r_lane::task_refs::delete(l.common, name, sha);
     }
     // UNDER THE STAGED SETTING (464 T01, [`snapshot`]): the hand-ins made at `origin` still waiting are landed first as `origin`
     // batches; once none is, the batch is `develop`'s snapshot

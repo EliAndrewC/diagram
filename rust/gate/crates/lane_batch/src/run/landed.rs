@@ -4,7 +4,7 @@
 
 use serde_json::{json, Value};
 
-use super::{done_refs, git, named, Lane};
+use super::{done_refs, named, Lane};
 use crate::lines::landed_line;
 use crate::log::{self, HandIn};
 use l7r_lane::lane_wake::INFO;
@@ -28,7 +28,8 @@ pub(super) fn ended_batch(
     let gone = l7r_lane::lane_log::less_ejected(landed.iter().cloned().collect(), &lane);
     for (name, sha) in done_refs(l.common) {
         if gone.contains(&sha) {
-            let _ = git(l.common, &["update-ref", "-d", &name, &sha]);
+            // never under a tree that stands on it, or holds its tasks, at the delete (497 T25)
+            let _ = l7r_lane::task_refs::delete(l.common, &name, &sha);
         }
     }
     let lines = log::batches(&lane)

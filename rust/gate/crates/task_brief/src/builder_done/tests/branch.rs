@@ -339,3 +339,33 @@ fn a_hand_in_never_deletes_a_branch_that_moved_after_it_read_the_refs() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(git(&root, &["rev-parse", one]), sha);
 }
+
+// 497 T25 (494 T41's b5, 2026-12-19 about 23:00Z): a held tree's task branch at a commit of its base with none of its own, read
+// while the tree stood detached (`ONTO_STAGING=1` and the hand-in each detach it), is never deleted once the tree stands on it
+// again - every sweep asks again at its delete, the worktree and the pool's holds (`l7r_lane::task_refs::delete`). The other
+// hand-in had read `task/494-T41` carried and deleted it under the tree, so the tree's own hand-in died on `git rev-parse HEAD`.
+#[test]
+fn a_hand_in_never_deletes_the_branch_of_a_held_tree_read_while_it_stood_detached() {
+    let (dir, root) = layout_world("branch-detached-read");
+    hand_in_ref(&root, "branch");
+    let mut e = env(&dir);
+    e.prewarm = false;
+    let took = |task: &str| {
+        let r = builder_tree::run(&words(&["take", task, "9001"]), &root, &e);
+        PathBuf::from(r.stdout.trim())
+    };
+    let (b1, b2) = (took("T01"), took("T03"));
+    put(&b2, "scripts/m.py", "m = 1\n");
+    let one = "refs/heads/task/9001-T01";
+    let base = git(&root, &["rev-parse", one]);
+    assert_eq!(base, git(&root, &["rev-parse", "HEAD"]));
+    // T01's tree detached for a moment: T03's hand-in reads its branch then, at a commit the clone's HEAD holds
+    git(&b1, &["checkout", "-q", "--detach"]);
+    let args = words(&["T03", "9001"]);
+    let other = super::super::found(&args, &root, "9001 T03: beside it", "").unwrap();
+    git(&b1, &["checkout", "-q", "task/9001-T01"]);
+    let said = super::super::commit(&other, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(git(&root, &["rev-parse", one]), base);
+    assert_eq!(git(&b1, &["rev-parse", "HEAD"]), base);
+}

@@ -59,7 +59,8 @@ pub fn park(dir: &Path, sha: &str, batch: &str) -> Vec<String> {
         return Vec::new();
     }
     refs.into_iter()
-        .filter(|r| matches!(git(dir, &["update-ref", "-d", r, sha]), Ok((0, _))))
+        // never under a tree that stands on it, or holds its tasks, at the delete (497 T25)
+        .filter(|r| l7r_lane::task_refs::delete(dir, r, sha) == Ok(true))
         .collect()
 }
 
