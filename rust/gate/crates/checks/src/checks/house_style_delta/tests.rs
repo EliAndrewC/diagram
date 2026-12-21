@@ -86,6 +86,27 @@ fn a_line_the_base_already_held_and_a_short_one_copied_are_told_apart() {
 }
 
 #[test]
+fn only_a_whole_line_the_base_held_passes_whatever_its_length_or_indent() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
+    // Catches a line passed for standing only inside a longer base line, and a short line the base held reported.
+    let dir = repo("whole-line");
+    put(
+        &dir,
+        "a.md",
+        "    our colour\nthe pre-existing colour stays here\n",
+    );
+    commit(&dir);
+    based(&dir);
+    put(&dir, "b.md", "our colour\n");
+    put(&dir, "c.md", "pre-existing colour stays\n");
+    let got = findings(&dir);
+    assert_eq!(
+        got,
+        ["c.md:1: 'colour' - CLAUDE.md: American spellings, project-wide"]
+    );
+}
+
+#[test]
 fn a_british_word_inside_a_proper_name_is_not_reported() {
     // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     let line = "by Mary Neighbour Parent and";

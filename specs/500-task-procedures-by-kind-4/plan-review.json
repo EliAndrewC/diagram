@@ -1,0 +1,65 @@
+{
+ "feature": "500-task-procedures-by-kind-4",
+ "blocks": {
+  "### T01 (process-drift in 495 T97's close-out: `already_in_base` disagrees with HOUSE_STYLE_CORRECTED.delta_fails_quick)": {
+   "sha256": "d6cef13398f10e7305b3031e4ef8475951faf68c18110b2ae2b69f4d76c89e89",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "372d7b99cb2293f85b0514aabc7a50697c9a34e982adb7f13cc64c248a41f448",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T01 (process-drift in 495 T97's close-out: `already_in_base` disagrees with HOUSE_STYLE_CORRECTED.delta_fails_quick)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T01-whole-line",
+     "summary": "already_in_base passes a new line only where some base line, trimmed, equals it trimmed (git grep -h -F, then whole-line comparison), replacing the substring test git grep -q -F",
+     "class": "within",
+     "why": "The task line names the substring test (no -x) as the defect and gives fix: code, to the decision's text 'a line the base held', which stands. A whole-line comparison is that text applied; it narrows nothing the task asked for."
+    },
+    {
+     "id": "T01-no-floor",
+     "summary": "The 12-character floor is removed: a short line the base held now passes, and every line with a British word is checked against the base whatever its length",
+     "class": "within",
+     "why": "The task line names the >= 12 floor as the second defect (a short line the base held fails make quick); the decision names no length. Removing it is the fix asked for."
+    },
+    {
+     "id": "T01-indent-aside",
+     "summary": "The comparison trims both lines, so a held line re-indented still counts as held",
+     "class": "within",
+     "why": "The old code already compared stripped text and the task line does not name the strip as a fault; a re-indented line is the same line the base held, and why.md's 'a copy leaves its original in place' (the reason held lines pass) covers a moved or re-indented copy. Not a narrowing of what the decision reports."
+    },
+    {
+     "id": "T01-whole-base",
+     "summary": "The base searched stays the whole base tree (exempt rule files included); a new line identical to a whole line anywhere in the base passes",
+     "class": "within",
+     "why": "The task line's fault is a line passing because its text sits INSIDE a longer base line; 'exempt rule files included' describes where such fragments were found, not a separate requirement to confine the search to one file. The decision's text as quoted ('a line the base held') does not confine the base by file, so keeping the whole base leaves the decision as written."
+    },
+    {
+     "id": "T01-exits-and-proof",
+     "summary": "Green: the module's tests (the new test red on the old code, green on the new) and make builder-checks for the crate; red: recorded, set down, a claim it cannot be done ruled through make arbiter-ask; alone, one landing",
+     "class": "within",
+     "why": "Standard exits and a test that fails only when the requested behavior is absent: enforcement of the task, not added scope."
+    },
+    {
+     "id": "T01-perf",
+     "summary": "A short line with a British word now runs one git grep per distinct line where it was skipped",
+     "class": "within",
+     "why": "A direct consequence of removing the floor the task asks to remove; no behavior beyond the fix."
+    }
+   ]
+  }
+ ]
+}

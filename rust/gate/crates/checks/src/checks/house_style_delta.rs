@@ -121,16 +121,20 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
 }
 
 // Does this exact line already stand in the tree the change began from? A copy leaves the original in place, so the moved exemption misses it (feature 258).
+// The whole line, its indent aside, whatever its length (500 T01): a text standing only inside a longer base line is not a line the base held.
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn already_in_base(root: &Path, line: &str, base: &str) -> bool {
     let stripped = line.trim();
-    stripped.chars().count() >= 12
-        && Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["grep", "-q", "-F", "--", stripped, base])
-            .output()
-            .is_ok_and(|o| o.status.success())
+    Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["grep", "-h", "-F", "--", stripped, base])
+        .output()
+        .is_ok_and(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .lines()
+                .any(|held| held.trim() == stripped)
+        })
 }
 
 // A capitalized word with a capitalized word on each side: the middle of a proper name (feature 267).
