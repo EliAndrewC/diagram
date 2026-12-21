@@ -82,3 +82,13 @@ The GM's words this feature comes from.
 > Okay, so you'll be doing a smart version of the split then?  And not the one that makes our version the anti-pattern?  And also not the quadratic one?
 
 (the GM, 2026-12-17 ~15:1xZ, after the sourced crate-size guidance - matklad's dependency-shape advice, the perf book's --timings test, cross-crate generics; 477 T703, T704, T737)
+
+## 2026-12-21: a unit test over 10 ms, again (RN-223)
+
+> Okay, and I wouldn't limit it to the slowest 20 because if the 21st slowest test was scanning the entire repo we want to optimize that too! this seems pretty high priority FWIW
+
+> I think any test over 100ms probably needs to be rewritten and TBH any test above 10ms probably does too, don't you think? Why woulda Rust unit test needto be more than 1ms in most cases, without extremely special circumstances?
+
+> Does our porject not already have project guidelines around this? I thought we'd discussed these exact 1ms / 10ms / 100ms thresaholds before.
+
+(the GM, 2026-12-21, about 13:45-14:00Z, on 491 T24: the crates whose test runs take minutes)

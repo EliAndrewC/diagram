@@ -61,3 +61,9 @@ He saw a task filed each time a count changed (the doc slots, 499 T80; the build
 - the process reviewer holds it as a general part of every review.
 Filed at once, high priority: 499 T83 (the settings file and its one command), taking in 499 T80.
 The reviewer's look: each knob a decision names - is it changed by a setting, recorded with who asked and why, or does changing it still take code; and whether `make builders-set` (461 T161), the one count already so, is the shape the rest should take.
+
+<!-- item: RN-223 -->
+The GM's words: `specs/491-fast-tests/request.md`, "2026-12-21: a unit test over 10 ms, again (RN-223)", from "I think any test over 100ms probably needs to be rewritten".
+
+The second time he has set these bars (the first: RN-201, 489 request.md "2026-12-16: how fast a test should be"): a unit test's norm under 1 ms, over 10 ms a rewrite, over 100 ms a rewrite without question, outside "extremely special circumstances". He expected them to stand as project guidelines already; they stand only as RN-195 and RN-201, and 491's spec leaves the thresholds and the write-time check of a test's time out as this reviewer's to weigh. What came of it: 491 T24, every test in the minutes-long crates that is not a unit test rewritten or moved (not only the slowest), high priority. The reviewer's look: whether the bars become a written project guideline (where a builder writing a test meets them) with the write-time check RN-201 weighed, and the named exceptions it would allow.
+
