@@ -16,8 +16,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 ## Tasks
 
-- [ ] T10 COORDINATOR_ONLY_ORCHESTRATES's run measurements/results/2026-12-09T15-33-17Z/ counts 476 escapes since 2026-11-28 (253 coordinator-edit-ok, 181 carry-here-ok), about 40 a day against docs/process/audits/coordinator-guard.md's falsifier threshold of three a day: weigh it in a history.md entry (the threshold, the escapes' causes - the 2026-11-28 bypass's carries among them - or the rule) at the guard's next audit; 483 T07 indexed the run unweighed
-      research: rendering
 - [ ] T13 FOLDED INTO T14 (its two checks are on T14's list; 2026-12-11) - [kind: local/tooling] with the roll-out (the GM, 2026-12-11, 483 request.md): escape tokens and idents kept apart - an escape is always written as a backticked literal token, and check-process-idents refuses an ident name ending in _OK (every escape ends so, no ident of 106 does); the roll-out's checklist in pilot.md gains the line
       research: rendering
 - [ ] T19 [kind: mechanism/tooling] with the roll-out (the GM, 2026-12-12, 477 request.md): a change to a guard's or tool's behavior is written into its process decision, enforced - a new or changed exit, refusal or setting in tooling cites DECISION.rule (never a bare ident) for a new-layout ident, so check-process-idents refuses it until the rule exists in that decision's CLAUDE.md; and builder-done or the plan review asks, of a delta that adds or changes such an exit, which rule it adds or changes, naming the decision's files as owed in the same hand-in
@@ -25,6 +23,12 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 - [ ] T36 [kind: local/tooling] the pilot's decision quiz rerun with scenario questions (T30's last part, FR-031, SC-019; agent dispatches a builder may not make): make decision-quiz IDENT=COORDINATOR_ONLY_ORCHESTRATES asks the question-writer for about 14 scenario questions (at least 10, from Q15) beside the 14 history ones, then a reader-alone run (READERS=reader) and the grader; each confidently wrong answer: the pilot's files edited from the key's named source, make process-refs, a rerun, until the summary's bar reads PASS
       research: rendering
 - [ ] T53 [kind: local/tooling] the next single-decision trial (the GM, 2026-12-12): after 485 T01-T04 land, convert ONE new process decision with 485's conversion procedure (its source notes, cheap checks first, process-format, the quiz sample), measure wall clock by phase against 483 T33's 50.5 min, and report to the GM before any batch of five
+      research: rendering
+- [ ] T62 [detection] [kind: mechanism/tooling] the guard log (~/.claude/guard-log) held only 2026-12-21's entries at 10:37Z (4,507, the earliest 00:00:23Z; disk/audit.rs's note once counted 123,137), so make guard-log GUARD=coordinator, COORDINATOR_ONLY_ORCHESTRATES's falsifier reader, cannot count escapes over its window of the last 50 landed tasks (483 T10 read them from transcripts instead): find what clears it and keep the window, or name a kept record as the reader
+      research: rendering
+- [ ] T63 [kind: structural/tooling] COORDINATOR_ONLY_ORCHESTRATES: the carries the tooling itself sends the coordinator to take CARRY_HERE_OK - 59 of the 462 escapes of 2026-12-12..21 a merge a tool's stop names (file-staged, sync-in, procedure-take), 39 a fast-forward or a tree brought to a tip, and 37 COORDINATOR_EDIT_OK repairs of those merges' conflicts (483 T10's run, measurements/results/2026-12-21T10-37-27Z/): give each its own pass in coordinator_hooks.rs so the escape count measures misuse again
+      research: rendering
+- [ ] T64 [kind: structural/tooling] COORDINATOR_ONLY_ORCHESTRATES: the session's own records take COORDINATOR_EDIT_OK - 99 of the 462 escapes of 2026-12-12..21 a procedure's close-out, trial or quiz record the procedure names the session as writer of, 116 the GM's words, a task or queue line or a ruling recorded (483 T10's run, measurements/results/2026-12-21T10-37-27Z/): a route for each the procedure or filing names, so the escape count measures misuse again
       research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering

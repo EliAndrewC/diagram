@@ -386,7 +386,23 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "483 T15"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "483 T62"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "483 T63"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "483 T64"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -571,6 +587,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "497 T71"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/CLAUDE.md",
+      "name": "483 T10"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
@@ -1399,6 +1419,150 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
       "name": "464 T01"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/commands.txt",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "477 T528"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "477 T530"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "477 T569"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "477 T574"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "477 T604"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T24"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T32"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T33"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T39"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T47"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T57"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T64"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T66"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T106"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T136"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T140"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "485 T157"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "486 T26"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "489 T65"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "489 T76"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "490 T02"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "490 T93"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "490 T94"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "490 T98"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "494 T22"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "494 T84"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "495 T45"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "496 T08"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "496 T20"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "497 T07"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "497 T09"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "497 T11"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "497 T34"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "497 T45"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
+      "name": "498 T16"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",

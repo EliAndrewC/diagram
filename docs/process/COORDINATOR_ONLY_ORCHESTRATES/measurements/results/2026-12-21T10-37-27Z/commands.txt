@@ -1,0 +1,49 @@
+# 483 T10, 2026-12-21: the coordinator guard's escapes weighed against the first entry's Reopens.
+# The guard log (~/.claude/guard-log) held only 2026-12-21's entries, so the escapes were read from the main
+# session's transcripts (~/.claude/projects/-diagram/*.jsonl, top-level Bash calls only, 2026-12-12T19:16Z on):
+# each COORDINATOR_EDIT_OK or CARRY_HERE_OK token with its reason is a row of escapes.tsv.
+make guard-log GUARD=coordinator SINCE=2026-11-28                  # 69 firings, all of 2026-12-21
+ls ~/.claude/guard-log | wc -l                                       # 4507 entries, the earliest 20261221T000023
+python3 -I esc.py ~/.claude/projects/-diagram > escapes.tsv
+python3 -I cls.py escapes.tsv                                        # the causes of counts.tsv
+git log main --first-parent --since=2026-12-12T19:16Z --until=2026-12-21T05:46Z --format= -p -- 'specs/*/tasks*.md' 'specs/*/archive/*'
+#   distinct (feature, T<n>) gaining '- [x]' (558), less those losing it in the same window (423)
+
+# esc.py
+import json,sys,re,glob,collections
+tok=re.compile(r'\b(COORDINATOR_EDIT_OK|CARRY_HERE_OK)=("([^"]*)"|\'([^\']*)\'|(\S+))')
+rows=[]
+for f in sorted(glob.glob(sys.argv[1]+'/*.jsonl')):
+    for line in open(f):
+        try: d=json.loads(line)
+        except: continue
+        if d.get('type')!='assistant' or d.get('isSidechain'): continue
+        for c in d.get('message',{}).get('content',[]) or []:
+            if isinstance(c,dict) and c.get('type')=='tool_use' and c.get('name')=='Bash':
+                cmd=c.get('input',{}).get('command','')
+                for m in tok.finditer(cmd):
+                    rows.append((d.get('timestamp','')[:19],m.group(1),(m.group(3) or m.group(4) or m.group(5) or '')[:110]))
+for r in rows: print('\t'.join(r))
+print('total',len(rows),collections.Counter(r[1] for r in rows),file=sys.stderr)
+print('days',collections.Counter(r[0][:10] for r in rows),file=sys.stderr)
+
+# cls.py
+import sys,re,collections
+C=[('tool-named carry',r"^CARRY_HERE_OK\t"),]
+def cls(tok,why):
+    w=why.lower()
+    if tok=='CARRY_HERE_OK':
+        if re.search(r"file-staged|sync-in|procedure-take|stop|instruction|named|lane's own line",w): return 'carry a tool stop named'
+        if 'fast-forward' in w or 'onto staging' in w or 'takes staging' in w or 'takes develop' in w: return 'carry: fast-forward or a tree brought to a tip'
+        return 'carry: other'
+    if re.search(r'conflict|merge stop|carry left|roll-over clash|staging.s kept|kept from staging|stubs',w): return 'edit: repair of a carry conflict'
+    if re.search(r'close-out|hand-in|quiz|trial|procedure|conversion',w): return 'edit: procedure close-out or trial, the session\'s by its procedure'
+    if re.search(r"gm's words|gm asked|request|task line|queue|filing|own line|ruling|line",w): return "edit: the GM's words, task or queue lines, rulings"
+    return 'edit: other'
+cnt=collections.Counter(); ex=collections.defaultdict(list)
+for l in open(sys.argv[1]):
+    t,tok,why=l.rstrip('\n').split('\t')
+    k=cls(tok,why); cnt[k]+=1; ex[k].append(why)
+for k,v in cnt.most_common(): print(v,k)
+if len(sys.argv)>2:
+    for w in ex[sys.argv[2]]: print('  ',w)
