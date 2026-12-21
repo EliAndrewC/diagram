@@ -17,6 +17,15 @@
 //
 // 477 T600: a repair counts only where the line says it does that repair's work ([`own_repairs`]): on 2026-12-16 477 T586, T599 and
 // 485 T123 were refused on every retry for repairs r554 and r560 they named only as evidence of what went wrong.
+//
+// 501 T22: nor does a repair count that the line's head names as the incident behind it, told two ways:
+//
+// - the feature's tasks text did not name it yet in its done commit's own tree ([`named_then`]): the words were written once it was
+//   handed in, so they tell of it (469 T14's r130, 477 T381's r450). The words' time, not the box's: T07a's were a note under T07 at
+//   19:13Z on 2026-12-07, r341 handed in at 19:24Z, its box made at 20:25Z. One read of a commit that never changes, asked last, so
+//   no walk of the history and nothing to keep between the runner's polls;
+// - it took main into `staging` (its done line's detail `main r<n>`), which builds no task: 495 T29, filed at 13:27Z on 2026-12-19
+//   while r643 was still being mended (handed in 13:44Z), so its words' time alone would refuse it. `fix r<n>` still counts there.
 
 use std::path::Path;
 
@@ -72,11 +81,22 @@ fn head(line: &str) -> &str {
 }
 
 // The repairs `line` says are its own work (477 T600): `repair r<n>` in its [`head`] (T07a's `T07's rebuild (repair r341)`, a plan
-// heading's `T76 repair r554`), or `fix r<n>` anywhere - not a repair its evidence names (477 T586's `integrate repair r554`).
-fn own_repairs(line: &str) -> Vec<&str> {
-    let mut own = after(head(line), "repair", &repair_id);
-    own.extend(after(line, "fix", &repair_id));
-    own
+// heading's `T76 repair r554`), or `fix r<n>` anywhere - not a repair its evidence names (477 T586's `integrate repair r554`). Each
+// with whether it is a `fix r<n>`.
+fn own_repairs(line: &str) -> Vec<(&str, bool)> {
+    let named = after(head(line), "repair", &repair_id);
+    let fixed = after(line, "fix", &repair_id);
+    let named = named.into_iter().map(|r| (r, false));
+    named.chain(fixed.into_iter().map(|r| (r, true))).collect()
+}
+
+// Whether `text`, a feature's tasks as a repair's done commit holds them, names repair `r` as a line does its own (501 T22); a text
+// that could not be read (empty) is taken to, the refusal standing with `BUILT_OK` its escape.
+fn named_then(text: &str, r: &str) -> bool {
+    text.is_empty()
+        || ["repair", "fix"]
+            .iter()
+            .any(|lead| !after(text, lead, &|w| w == r).is_empty())
 }
 
 fn repair_id(w: &str) -> bool {
@@ -131,38 +151,52 @@ fn is_named(path: &str, named: &str) -> bool {
     path == named || path.ends_with(&format!("/{named}"))
 }
 
+// What [`evidence`] reads of the clone.
+struct Reads<'a> {
+    // the branch a commit stands on
+    on: &'a dyn Fn(&str) -> Option<&'static str>,
+    // the files a commit changed
+    touched: &'a dyn Fn(&str) -> Vec<String>,
+    // the feature's tasks text in a commit's own tree
+    tasks_at: &'a dyn Fn(&str) -> String,
+    // whether a guard message key is recorded `PASS`
+    reviewed: &'a dyn Fn(&str) -> bool,
+}
+
 // The evidence `line` (of `task`, the feature keyed `key`) names that stands, in one clause: a repair answered by a done commit on a
-// branch (`pool` the pool's log, `on` where a commit stands), or a key `reviewed` holds `PASS`. 477 T333: no repair where the line
+// branch (`pool` the pool's log, `at` what is read of the clone), or a key recorded `PASS`. 477 T333: no repair where the line
 // says what it names left it open ([`LEFT_OPEN`]), nor one whose commit touches (`touched`, its files) none of the files the line
 // names, where it names any - on 2026-12-09 477 T314 named the take-main repair r430 and T306 the fix-up that left its finding open,
-// neither built by it.
-pub(super) fn evidence(
+// neither built by it. 501 T22: nor one the feature's tasks did not name as it was handed in ([`named_then`]), nor a taking of main
+// the line does not say it will `fix`.
+fn evidence(
     line: &str,
     key: &str,
     task: &str,
     pool: &[serde_json::Value],
-    on: &dyn Fn(&str) -> Option<&'static str>,
-    touched: &dyn Fn(&str) -> Vec<String>,
-    reviewed: &dyn Fn(&str) -> bool,
+    at: &Reads,
 ) -> Option<String> {
     let lower = line.to_ascii_lowercase();
     let open = LEFT_OPEN.iter().any(|w| lower.contains(w));
     let named = files(line);
     let builds = |commit: &str| {
         named.is_empty()
-            || touched(commit)
+            || (at.touched)(commit)
                 .iter()
                 .any(|p| named.iter().any(|n| is_named(p, n)))
     };
-    for r in own_repairs(line).into_iter().filter(|_| !open) {
+    for (r, fixes) in own_repairs(line).into_iter().filter(|_| !open) {
+        let takes_main = format!("main {r}");
         let answered = pool.iter().filter(|l| {
             l["event"] == "done"
                 && l["repair_of"] == r
+                && (fixes || l["detail"] != takes_main.as_str())
                 && !names_task(l["detail"].as_str().unwrap_or_default(), key, task)
         });
         for l in answered {
             let commit = l["commit"].as_str().unwrap_or_default();
-            if let Some(branch) = on(commit).filter(|_| builds(commit)) {
+            let told = |c: &str| builds(c) && named_then(&(at.tasks_at)(c), r);
+            if let Some(branch) = (at.on)(commit).filter(|_| told(commit)) {
                 let short = commit.get(..10).unwrap_or(commit);
                 let detail = l["detail"].as_str().unwrap_or_default();
                 return Some(format!("its line names repair {r}, whose done commit {short} ({detail}) is on {branch}"));
@@ -171,7 +205,7 @@ pub(super) fn evidence(
     }
     after(line, "key", &key_id)
         .into_iter()
-        .find(|k| reviewed(k))
+        .find(|k| (at.reviewed)(k))
         .map(|k| format!("its line names guard message key {k}, which {MESSAGES} records PASS"))
 }
 
@@ -253,10 +287,13 @@ pub fn found<'a>(
     }
     let pool = l7r_lane::lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
     let keys = passed(clone, staged);
-    let reviewed = |k: &str| keys.iter().any(|x| x == k);
-    let on = |c: &str| on_branch(clone, c);
-    let touched = |c: &str| touched_by(clone, c);
-    lines.iter().find_map(|(t, l)| {
-        evidence(l, key, t, &pool, &on, &touched, &reviewed).map(|why| (t.as_str(), why))
-    })
+    let at = Reads {
+        on: &|c| on_branch(clone, c),
+        touched: &|c| touched_by(clone, c),
+        tasks_at: &|c| l7r_records::features::tasks::all_text_at(clone, c, key),
+        reviewed: &|k| keys.iter().any(|x| x == k),
+    };
+    lines
+        .iter()
+        .find_map(|(t, l)| evidence(l, key, t, &pool, &at).map(|why| (t.as_str(), why)))
 }

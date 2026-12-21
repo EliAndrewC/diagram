@@ -198,6 +198,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T22 (495 T29, held behind a repair its line named as the incident, 2026-12-19)": {
+   "sha256": "714de1fcbfffef1c707d29b4d9ab2fb57fa415c3db9b37e67f445e39f1810289",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "f8213da06420103003574588bf0d51307e9eec1d7d6e5e0d4ca18a49790fad08",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1369,6 +1381,54 @@
      "summary": "comment_form::strip's panic on a source cut short inside an escaped character is fixed here with a test",
      "class": "within",
      "why": "A crash found by this task's own lexer test, fixed where found."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T22 (495 T29, held behind a repair its line named as the incident, 2026-12-19)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-a words' time, not the line's filing time",
+     "summary": "A named repair counts as evidence only where the feature's tasks text in the repair's done commit already names it so; the task line asked for the line's filing time.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 works the task as its line says, and this departs from the line's stated test. Applied literally that test defeats the check it repairs: T07a's box was made an hour after r341 was handed in, so filing time would clear the one task on record that its repair did build. The words' time still clears the late-named incidents the line is about (T14, T381)."
+    },
+    {
+     "id": "T22-b a taking of main never counts",
+     "summary": "A `repair r<n>` whose done line reads `main r<n>` is no evidence of being built.",
+     "class": "within",
+     "why": "It is what clears 495 T29, the case the line names: T29 was filed 17 minutes before r643 was handed in, so no reading of time clears it. A merge of main builds no task. A `fix r<n>` line keeps its refusal."
+    },
+    {
+     "id": "T22-c unread text leaves the refusal standing",
+     "summary": "Where the done commit's tasks text cannot be read, the task stays refused, BUILT_OK the escape.",
+     "class": "within",
+     "why": "Keeps the present behavior on a failed read, aloud and with an escape; nothing asked for is dropped."
+    },
+    {
+     "id": "T22-d no memory kept of the read",
+     "summary": "One read of one commit's tree, asked last, repeated at a poll, instead of the line's once a line, not each runner poll.",
+     "class": "within",
+     "why": "The parenthesis explains 'cheaply', and that outcome is met: a 0.07 s read reached only by a line naming an answered repair on a branch touching its files, with no history walk. A different means to the same result, not less of it."
+    },
+    {
+     "id": "T22-e lines named before the hand-in stay refused",
+     "summary": "477 T194, T206 and T514, not built by the repair they name, are still refused.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line covers lines filed after the hand-in, and these were not. By time they read exactly as T07a, so clearing them on this evidence would clear T07a and undo the refusal of a built task. The refusal is said aloud and BUILT_OK briefs the task."
+    },
+    {
+     "id": "T22-f the finding-key sibling filed as T50",
+     "summary": "A key PASS before its line was filed is still read as built; filed as T50, before T46, not fixed here.",
+     "class": "within",
+     "why": "The task line asks only about a named repair, in own_repairs; the key is separate evidence. It is recorded as a task with a place in the order, not dropped."
     }
    ]
   }

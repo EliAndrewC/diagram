@@ -138,6 +138,12 @@ fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_
     let (dir, root, _) = filed("brief-built-open");
     let common = common_of(&root);
     put(&root, "rust/x/owed.rs", "fn owed() {}\n");
+    // 501 T22: the feature's tasks name r429 as it is handed in, so only the readings here clear or keep it
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [ ] T40 the fix (repair r429)\n",
+    );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the fix-up"]);
     let fixup = git(&root, &["rev-parse", "HEAD"]);
@@ -223,6 +229,52 @@ fn the_2026_12_16_case_a_line_that_names_a_repair_only_as_its_evidence_is_no_evi
     ] {
         assert!(
             matches!(refused("485", "T77", line), Some(Err(w)) if w.contains(&format!("names repair {r}"))),
+            "{line}"
+        );
+    }
+    drop(dir);
+}
+
+// 501 T22: a repair the line's head names as the incident behind it is no evidence of being built. 477 T381 (r450) and 469 T14
+// (r130) were filed once their repair was handed in - its done commit's own tree names it nowhere in the feature's tasks; 495 T29 was
+// filed 17 minutes before r643, a taking of main, was. 481 T07a's words, a note under T07 as r341 was handed in and a box an hour
+// later, stay evidence, as does a line that will `fix` a taking of main its feature named by then.
+#[test]
+fn the_2026_12_19_case_a_repair_named_as_the_incident_behind_a_line_is_no_evidence() {
+    use super::super::built::refusal;
+    let (dir, root, _) = filed("brief-built-incident");
+    let common = common_of(&root);
+    let t29 = "- [ ] T29 [bugfix] [kind: mechanism/tooling] an ident says once why a whole test file cites no rule of it, not once a test (trial 6, 495 T23, and repair r643, 2026-12-19): citing one function put 75 entries into one file";
+    let fix = "- [ ] T31 the take, broken: fix r643 so main lands";
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        &format!("- [ ] T07 the ident\n      folded in: T07's rebuild (repair r341) extends it, never creates it [late: b1 held T07]\n{t29}\n{fix}\n"),
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the hand-ins"]);
+    let done = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let line = |detail: &str, r: &str| {
+        serde_json::json!({"event": "done", "detail": detail, "commit": done, "repair_of": r})
+            .to_string()
+    };
+    let log = [
+        line("9001 T07", "r341"),
+        line("9001 T363", "r450"),
+        line("main r643", "r643"),
+    ];
+    put(&common, "builder-pool.log", &(log.join("\n") + "\n"));
+    let refused = |t: &str, line: &str| {
+        let t = t.to_owned();
+        refusal(&root, &common, "9001", &[(&t, line.to_owned())], true, "")
+    };
+    let t381 = "- [ ] T381 [kind: local/tooling] archive/index.json lists a part no such file holds (119 listed, 118 on disk, found by T363's repair r450)";
+    assert_eq!((refused("T381", t381), refused("T29", t29)), (None, None));
+    let t07a = "- [ ] T07a T07's rebuild (repair r341) extends it, never creates it";
+    for (t, line, r) in [("T07a", t07a, "r341"), ("T31", fix, "r643")] {
+        assert!(
+            matches!(refused(t, line), Some(Err(w)) if w.contains(&format!("names repair {r}"))),
             "{line}"
         );
     }
