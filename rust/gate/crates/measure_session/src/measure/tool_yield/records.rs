@@ -103,15 +103,31 @@ pub fn jsonl(path: &Path) -> Vec<Row> {
     out
 }
 
-// Every guard-log firing tallied as its file is read, in the directory's order (`guard_rows`).
+// Every guard-log firing tallied as its file is read, in the directory's order (`guard_rows`), then every one the host's nightly tidy
+// packed into the log's `archive/` (483 T66: the directory holds only today's), an archived entry still in the directory read there.
 pub fn tally_guards(t: &mut Tools, guard_log: &Path) {
+    let mut live = HashSet::new();
     for p in ending(guard_log, ".json") {
+        live.extend(p.file_name().map(|n| n.to_string_lossy().into_owned()));
         let Ok(bytes) = std::fs::read(&p) else {
             continue;
         };
-        if let Ok(Value::Object(row)) = serde_json::from_str(&String::from_utf8_lossy(&bytes)) {
-            tally_guard(t, &row);
-        }
+        tally_bytes(t, &bytes);
+    }
+    crate::measure::guard_log::each_archived(
+        guard_log,
+        |_| true,
+        &live,
+        |_, bytes| {
+            tally_bytes(t, bytes);
+        },
+    );
+}
+
+// One guard-log entry's bytes tallied where they are a JSON object.
+fn tally_bytes(t: &mut Tools, bytes: &[u8]) {
+    if let Ok(Value::Object(row)) = serde_json::from_str(&String::from_utf8_lossy(bytes)) {
+        tally_guard(t, &row);
     }
 }
 

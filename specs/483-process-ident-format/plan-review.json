@@ -942,6 +942,62 @@
     "quiz": "/diagram/.worktrees/coordinator/docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-13T12-11-49Z/summary.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T66": {
+   "section_sha256": "1b33ac045a3a801336243fd14b42876ddb05d20c333e79b66552933ed561e09e",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T66-reader",
+     "summary": "One reader of the packed days, guard_log::each_archived in measure_session's guard_log/archive.rs, hands each archived .json entry whole by name with its bytes, on the days its caller keeps; an entry still in the live directory is passed over (counted once, from the directory).",
+     "class": "within",
+     "why": "The task line offers 'read archive.rs's rows, or move it to core for them'; keeping the reader in archive.rs is the first of the two. Passing over an entry present in both places is what makes 'count every firing' count each once. Nothing the GM asked or the spec settles is narrowed."
+    },
+    {
+     "id": "T66-in-memory-tar",
+     "summary": "The archive is read in memory (gzip -dc to a pipe, tar blocks walked: pax path=, GNU long names, ustar prefix read; every other entry kind passed over), and T62's own unpack switches to it.",
+     "class": "within",
+     "why": "A choice of mechanism. Passing over non-regular entry kinds drops no firing: the archive layout is flat <name>.json files (checked: tar -tzf over all 30 archives lists 172,439 names, every one .json, on 2026-12-21). Moving T62's unpack onto the same reader changes how make guard-log reads, not what it shows; under the GM's 2026-11-18 rule a different route to the same output is not a regression."
+    },
+    {
+     "id": "T66-readers-covered",
+     "summary": "Readers taught the archives: make audit's guard section (audit.rs guard_rows), tool-yield and fix-yield (records.rs tally_guards, fix_yield through collect_keeping), step-back (stepback_bundle.rs refusals, window's days only).",
+     "class": "within",
+     "why": "These are the readers that the defect left counting 0 archived firings. Each one now counts them, which is the whole of the fix."
+    },
+    {
+     "id": "T66-readers-left",
+     "summary": "audit/runs.rs, pages' escape_log.rs and checks' tool_signals.rs, all named on the task line, are left unchanged because they do not read the guard log (runs.rs reads event logs, escape_log.rs writes entries, tool_signals.rs searches source text for the word).",
+     "class": "within",
+     "why": "The GM's request and the spec name none of these files; the list is the session's task line. If the plan's premise is right, a file that does not read the log cannot show the defect (counting 0 archived firings), so leaving it alone leaves no defect and narrows nothing. That premise is the plan's factual claim, and the bundle gives no way to check it against the repository. The code review should confirm it."
+    },
+    {
+     "id": "T66-bad-entry",
+     "summary": "Each reader keeps its own handling of a bad entry: audit passes over an empty archived entry and raises a bad one as it does a live one; archived rows are read first.",
+     "class": "within",
+     "why": "Keeps existing behavior for malformed input, applied the same way to archived entries; nothing asked is narrowed."
+    },
+    {
+     "id": "T66-tally-as-read",
+     "summary": "tool-yield tallies each archived firing as it is read and keeps no record past its tally (497 T18's rule); audit's guard section keeps only the five fields it reads (GUARD_FIELDS) to bound memory.",
+     "class": "within",
+     "why": "Memory-shape choices that keep an existing project rule; every firing is still counted."
+    },
+    {
+     "id": "T66-stepback-window",
+     "summary": "step-back reads only the archives of its window's days, then sorts them with the directory's entries.",
+     "class": "within",
+     "why": "step-back's refusals are already scoped to its window; an archive outside the window holds no firing step-back would count, so nothing is dropped."
+    },
+    {
+     "id": "T66-exits-done",
+     "summary": "Green: each reader's test counts an archived firing next to a live one, once each, and the tar walk's test reads pax, GNU and ustar archives written by tar. Done: builder-checks green, plus live runs of audit guards and tool-yield --kind guard reaching back to 2026-11-21.",
+     "class": "within",
+     "why": "Tests and measurements that enforce the fix. They are verification of what the task asks for, not added scope."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -5823,6 +5879,64 @@
      "why": "These are tests that enforce the decided routes and that the guard's other refusals still hold. That is verification, not new behavior."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T66 (the guard log's other readers saw only today once the host's nightly claude-tidy packed each past day, T62's finding)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T66-reader",
+     "summary": "One reader of the packed days, guard_log::each_archived in measure_session's guard_log/archive.rs, hands each archived .json entry whole by name with its bytes, on the days its caller keeps; an entry still in the live directory is passed over (counted once, from the directory).",
+     "class": "within",
+     "why": "The task line offers 'read archive.rs's rows, or move it to core for them'; keeping the reader in archive.rs is the first of the two. Passing over an entry present in both places is what makes 'count every firing' count each once. Nothing the GM asked or the spec settles is narrowed."
+    },
+    {
+     "id": "T66-in-memory-tar",
+     "summary": "The archive is read in memory (gzip -dc to a pipe, tar blocks walked: pax path=, GNU long names, ustar prefix read; every other entry kind passed over), and T62's own unpack switches to it.",
+     "class": "within",
+     "why": "A choice of mechanism. Passing over non-regular entry kinds drops no firing: the archive layout is flat <name>.json files (checked: tar -tzf over all 30 archives lists 172,439 names, every one .json, on 2026-12-21). Moving T62's unpack onto the same reader changes how make guard-log reads, not what it shows; under the GM's 2026-11-18 rule a different route to the same output is not a regression."
+    },
+    {
+     "id": "T66-readers-covered",
+     "summary": "Readers taught the archives: make audit's guard section (audit.rs guard_rows), tool-yield and fix-yield (records.rs tally_guards, fix_yield through collect_keeping), step-back (stepback_bundle.rs refusals, window's days only).",
+     "class": "within",
+     "why": "These are the readers that the defect left counting 0 archived firings. Each one now counts them, which is the whole of the fix."
+    },
+    {
+     "id": "T66-readers-left",
+     "summary": "audit/runs.rs, pages' escape_log.rs and checks' tool_signals.rs, all named on the task line, are left unchanged because they do not read the guard log (runs.rs reads event logs, escape_log.rs writes entries, tool_signals.rs searches source text for the word).",
+     "class": "within",
+     "why": "The GM's request and the spec name none of these files; the list is the session's task line. If the plan's premise is right, a file that does not read the log cannot show the defect (counting 0 archived firings), so leaving it alone leaves no defect and narrows nothing. That premise is the plan's factual claim, and the bundle gives no way to check it against the repository. The code review should confirm it."
+    },
+    {
+     "id": "T66-bad-entry",
+     "summary": "Each reader keeps its own handling of a bad entry: audit passes over an empty archived entry and raises a bad one as it does a live one; archived rows are read first.",
+     "class": "within",
+     "why": "Keeps existing behavior for malformed input, applied the same way to archived entries; nothing asked is narrowed."
+    },
+    {
+     "id": "T66-tally-as-read",
+     "summary": "tool-yield tallies each archived firing as it is read and keeps no record past its tally (497 T18's rule); audit's guard section keeps only the five fields it reads (GUARD_FIELDS) to bound memory.",
+     "class": "within",
+     "why": "Memory-shape choices that keep an existing project rule; every firing is still counted."
+    },
+    {
+     "id": "T66-stepback-window",
+     "summary": "step-back reads only the archives of its window's days, then sorts them with the directory's entries.",
+     "class": "within",
+     "why": "step-back's refusals are already scoped to its window; an archive outside the window holds no firing step-back would count, so nothing is dropped."
+    },
+    {
+     "id": "T66-exits-done",
+     "summary": "Green: each reader's test counts an archived firing next to a live one, once each, and the tar walk's test reads pax, GNU and ustar archives written by tar. Done: builder-checks green, plus live runs of audit guards and tool-yield --kind guard reaching back to 2026-11-21.",
+     "class": "within",
+     "why": "Tests and measurements that enforce the fix. They are verification of what the task asks for, not added scope."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -6470,6 +6584,18 @@
   },
   "### T64 Approach (checklist part A)": {
    "sha256": "d6de438501243f72f465beb9df1b49a6f18cd545d29e3a4e62eef9ad6f02fe77",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T66 (the guard log's other readers saw only today once the host's nightly claude-tidy packed each past day, T62's finding)": {
+   "sha256": "4dbcbcd52a9afc93442524730a3bd5baf5d1be286cd081fa41463a4a342c8d1e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "7fcdeacd046616a665b70795df1b7ede1876b37d5a6be7b88020c6c6b8763641",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"

@@ -10,6 +10,7 @@
 // no recipe printed. The guard firings leave out, since 451 T444, the test fixtures' rows content tells apart (`fixtures.rs`), and
 // say how many.
 
+use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -185,13 +186,54 @@ fn io<E: std::fmt::Display>(e: E) -> String {
 fn load(files: &[PathBuf]) -> Result<Vec<Value>, String> {
     files
         .iter()
-        .map(|f| {
-            let bytes = std::fs::read(f).map_err(io)?;
-            let text = String::from_utf8(bytes)
-                .map_err(|e| format!("UnicodeDecodeError: {}: {e}", f.display()))?;
-            serde_json::from_str(&text).map_err(|e| format!("json.decoder.JSONDecodeError: {e}"))
-        })
+        .map(|f| parse(f, std::fs::read(f).map_err(io)?))
         .collect()
+}
+
+// One entry's bytes read as JSON text, `f` the file it came from.
+fn parse(f: &Path, bytes: Vec<u8>) -> Result<Value, String> {
+    let text = String::from_utf8(bytes)
+        .map_err(|e| format!("UnicodeDecodeError: {}: {e}", f.display()))?;
+    serde_json::from_str(&text).map_err(|e| format!("json.decoder.JSONDecodeError: {e}"))
+}
+
+// The guard log's entries the host's nightly tidy packed into its `archive/`, oldest day first (483 T66: the directory holds only
+// today's), an empty one passed over as `guard_files` passes it and one still in the directory (`files`) read from there.
+fn archived(dir: &Path, files: &[PathBuf]) -> Result<Vec<Value>, String> {
+    let live: HashSet<String> = files
+        .iter()
+        .filter_map(|f| Some(f.file_name()?.to_string_lossy().into_owned()))
+        .collect();
+    let mut rows = Vec::new();
+    let mut failed = None;
+    super::guard_log::each_archived(
+        dir,
+        |_| true,
+        &live,
+        |n, bytes| {
+            if failed.is_none() && !bytes.is_empty() {
+                match parse(&dir.join("archive").join(n), bytes.to_vec()) {
+                    Ok(row) => rows.push(guard_fields(row)),
+                    Err(why) => failed = Some(why),
+                }
+            }
+        },
+    );
+    failed.map_or(Ok(rows), Err)
+}
+
+// The fields the guard section and its fixture tally read of a firing (`guards`, `fixtures.rs`), the rest dropped: an archived day's
+// rows are many (167,878 rows over 30 days on 2026-12-21, 575 MB resident kept whole). A row that is no object is kept as it is.
+const GUARD_FIELDS: [&str; 5] = ["utc", "guard", "event", "rule", "detail"];
+
+fn guard_fields(row: Value) -> Value {
+    match row {
+        Value::Object(mut m) => {
+            m.retain(|k, _| GUARD_FIELDS.contains(&k.as_str()));
+            Value::Object(m)
+        }
+        other => other,
+    }
 }
 
 // A directory's names as `os.scandir` lists them, the hidden ones dropped as `glob` drops them.
@@ -408,10 +450,10 @@ fn guard_files(dir: &Path) -> Vec<PathBuf> {
 fn guard_rows(dir: &Path, cwd: &Path) -> Result<(Vec<Value>, fixtures::LeftOut), String> {
     let mut left = fixtures::LeftOut::new(runs::Runs::read(cwd));
     let specs = cwd.join("specs");
-    let rows = load(&guard_files(dir))?
-        .into_iter()
-        .filter(|r| !left.take(r, &specs))
-        .collect();
+    let files = guard_files(dir);
+    let mut rows = archived(dir, &files)?;
+    rows.extend(load(&files)?);
+    let rows = rows.into_iter().filter(|r| !left.take(r, &specs)).collect();
     Ok((rows, left))
 }
 

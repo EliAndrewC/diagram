@@ -168,3 +168,20 @@ fn the_logs_are_tallied_across_their_files() {
     // run a ended; run b has no end, its outcome an intervention
     assert_eq!((lint.uses.len(), lint.hits), (2, 1));
 }
+
+// The days the host's nightly tidy packed are tallied beside today's (483 T66), an entry in both read once.
+#[test]
+fn the_archived_days_firings_are_tallied_too() {
+    let r = crate::checks::scratch("ty-archive");
+    let row = "{\"guard\": \"g\", \"utc\": \"1970-01-01T00:00:10Z\", \"event\": \"blocked\"}";
+    put(&r, "logs/f.json", row);
+    crate::measure::guard_log::testkit::pack(
+        &r.join("logs"),
+        "1970-01-01",
+        &[("f.json", row), ("a.json", row), ("b.json", "[1]")],
+    );
+    let mut t = Tools::new();
+    tally_guards(&mut t, &r.join("logs"));
+    let g = &t[&("guard".to_owned(), "g".to_owned())];
+    assert_eq!((g.uses.len(), g.hits), (2, 2));
+}

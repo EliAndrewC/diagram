@@ -268,5 +268,10 @@ pub fn cli(args: &[String], home: &Path) -> crate::Reply {
 
 mod archive;
 
+pub use archive::each_archived;
+
+#[cfg(test)]
+pub mod testkit;
+
 #[cfg(test)]
 mod tests;

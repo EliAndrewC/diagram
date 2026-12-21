@@ -773,3 +773,70 @@ fn the_runs_are_read_from_the_working_directory_s_repository_alone() {
     let runs = super::runs::Runs::read(&dir);
     assert_eq!(runs.first.as_deref(), Some("2026-11-20T10:00:00"));
 }
+
+// `log`'s `archive/<day>.tar.gz` of `entries`, packed as the host's nightly tidy packs a day.
+fn pack(log: &Path, day: &str, entries: &[(&str, &str)]) {
+    let src = scratch("audit-day");
+    for (n, text) in entries {
+        put(&src, n, text);
+    }
+    std::fs::create_dir_all(log.join("archive")).unwrap();
+    let names: Vec<&str> = entries.iter().map(|(n, _)| *n).collect();
+    let done = std::process::Command::new("tar")
+        .arg("-czf")
+        .arg(log.join(format!("archive/{day}.tar.gz")))
+        .arg("-C")
+        .arg(&src)
+        .args(&names)
+        .status()
+        .unwrap();
+    assert!(done.success());
+}
+
+// The days the host's nightly tidy packed are counted beside today's (483 T66), an entry in both once and an empty one passed over;
+// an archived entry that is not JSON raises as a live one does.
+#[test]
+fn the_archived_days_firings_are_counted_too() {
+    let dir = scratch("audit-archive");
+    let log = dir.join("guard-log");
+    let today =
+        r#"{"utc": "2026-11-02T10:00:00Z", "guard": "g", "event": "blocked", "detail": ""}"#;
+    put(&log, "2.json", today);
+    pack(
+        &log,
+        "2026-11-01",
+        &[
+            (
+                "1.json",
+                r#"{"utc": "2026-11-01T10:00:00Z", "guard": "g", "event": "blocked", "detail": ""}"#,
+            ),
+            ("2.json", today),
+            ("empty.json", ""),
+        ],
+    );
+    let said = run(&["guards"], &dir, &log);
+    assert!(
+        said.stdout
+            .contains("  g            blocked=2   escape rate 0%\n"),
+        "{}",
+        said.stdout
+    );
+    assert!(said
+        .stdout
+        .contains("  2 entries, 2026-11-01T10:00:00Z to 2026-11-02T10:00:00Z\n"));
+    pack(
+        &log,
+        "2026-10-31",
+        &[("0.json", "nope"), ("00.json", "nope")],
+    );
+    let raised = run(&["guards"], &dir, &log);
+    assert_eq!(raised.code, 1);
+    assert!(
+        raised.stderr.contains("JSONDecodeError"),
+        "{}",
+        raised.stderr
+    );
+    // a row that is no object is kept whole, and raises as a live one does
+    pack(&log, "2026-10-31", &[("0.json", "[1]")]);
+    assert_eq!(run(&["guards"], &dir, &log).code, 1);
+}

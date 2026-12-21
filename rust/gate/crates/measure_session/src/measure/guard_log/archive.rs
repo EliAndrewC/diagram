@@ -12,12 +12,12 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
-use l7r_base::tempdir::TempDir;
 use serde_json::Value;
 
 use super::Indexed;
+
+mod tar;
 
 const DIR: &str = "archive";
 const INDEX: &str = "guard-log-archive-index.v1.jsonl";
@@ -41,23 +41,46 @@ fn archives(dir: &Path, since: Option<&str>) -> Vec<(String, PathBuf)> {
     found
 }
 
-// The entries an archive holds, by file name: unpacked into a scratch directory, removed after; none where `tar` fails.
+// The entries an archive holds, by file name, read in memory (`tar.rs`); none where it does not decompress, and an entry that is
+// not JSON passed over.
 fn unpack(archive: &Path) -> HashMap<String, Value> {
-    let scratch = TempDir::new("guard-log-archive");
-    let ok = Command::new("tar")
-        .arg("-xzf")
-        .arg(archive)
-        .arg("-C")
-        .arg(scratch.path())
-        .status()
-        .is_ok_and(|s| s.success());
-    if !ok {
-        return HashMap::new();
+    let mut found = HashMap::new();
+    tar::files(archive, |name, bytes| {
+        if let Some(row) = json(name, bytes) {
+            found.insert(name.to_owned(), row);
+        }
+    });
+    found
+}
+
+// An archived entry's firing: a `.json` file's bytes read as JSON text.
+fn json(name: &str, bytes: &[u8]) -> Option<Value> {
+    let text = std::str::from_utf8(bytes).ok()?;
+    name.ends_with(".json")
+        .then(|| serde_json::from_str(text).ok())?
+}
+
+// Every archived entry of `dir`'s guard log whose archive's day `day` keeps, by file name with its bytes, the names in `live` passed
+// over (an entry still in the directory is read from there) - for the log's other readers (483 T66: `make audit`, `tool-yield`,
+// `fix-yield`, `step-back`), which read each entry whole and so not through the index. The archives oldest first, each read in
+// memory, one at a time.
+pub fn each_archived(
+    dir: &Path,
+    day: impl Fn(&str) -> bool,
+    live: &HashSet<String>,
+    mut f: impl FnMut(&str, &[u8]),
+) {
+    for (key, path) in archives(dir, None) {
+        let name = key.split(".tar.gz").next().unwrap_or_default();
+        if !day(name) {
+            continue;
+        }
+        tar::files(&path, |n, bytes| {
+            if n.ends_with(".json") && !live.contains(n) {
+                f(n, bytes);
+            }
+        });
     }
-    super::names(scratch.path())
-        .into_iter()
-        .filter_map(|n| Some((n.clone(), super::entry(scratch.path(), &n)?)))
-        .collect()
 }
 
 // The archived firings on or after `since`'s day, but those named in `live` (an entry still in the directory is read from there).

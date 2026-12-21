@@ -1,10 +1,8 @@
 // The tidy's archives read beside today's entries (483 T62): a day packed away is still listed, by its `--since`, in full, once
 // unpacked, and gone with its archive.
 
-use std::path::Path;
-use std::process::Command;
-
 use serde_json::{json, Value};
+use std::path::Path;
 
 use super::super::cli;
 
@@ -22,21 +20,9 @@ fn log(live: &[(&str, Value)], days: &[(&str, &[(&str, Value)])]) -> l7r_base::t
 }
 
 fn pack(dir: &Path, day: &str, rows: &[(&str, Value)]) {
-    let src = crate::checks::scratch("guard-log-day");
-    for (n, r) in rows {
-        std::fs::write(src.join(n), r.to_string()).unwrap();
-    }
-    let out = dir.join("archive").join(format!("{day}.tar.gz"));
-    let names: Vec<&str> = rows.iter().map(|(n, _)| *n).collect();
-    let done = Command::new("tar")
-        .arg("-czf")
-        .arg(&out)
-        .arg("-C")
-        .arg(src.path())
-        .args(&names)
-        .status()
-        .unwrap();
-    assert!(done.success());
+    let texts: Vec<(&str, String)> = rows.iter().map(|(n, r)| (*n, r.to_string())).collect();
+    let entries: Vec<(&str, &str)> = texts.iter().map(|(n, t)| (*n, t.as_str())).collect();
+    super::super::testkit::pack(dir, day, &entries);
 }
 
 fn firing(utc: &str, guard: &str, command: &str) -> Value {
@@ -162,4 +148,40 @@ fn an_unreadable_archive_lists_nothing_of_its_own() {
     std::fs::write(d.join("archive").join("2026-12-18.tar.gz"), "not gzip").unwrap();
     std::fs::write(d.join("archive").join("notes.txt"), "not an archive").unwrap();
     assert_eq!(ask(&d, &[]), "(no matching firings)\n");
+}
+
+// The log's other readers (483 T66) are handed each archived `.json` entry whole, by name, on the days they keep, a live one and
+// any other file passed over; the listing reads past an entry that is not JSON text.
+#[test]
+fn each_archived_hands_on_the_kept_days_entries_but_the_live_ones() {
+    let d = log(&[], &[]);
+    super::super::testkit::pack(
+        &d,
+        "2026-12-19",
+        &[("a.json", "{}"), ("t.json", "old"), ("notes.txt", "x")],
+    );
+    super::super::testkit::pack(&d, "2026-12-20", &[("b.json", "\u{fffd}")]);
+    std::fs::write(d.join("archive").join("2026-12-20.tar.gz.part"), "").unwrap();
+    let live: std::collections::HashSet<String> = ["t.json".to_owned()].into();
+    let mut got = Vec::new();
+    super::each_archived(
+        &d,
+        |_| true,
+        &live,
+        |n, b| got.push(format!("{n}={}", b.len())),
+    );
+    assert_eq!(got, ["a.json=2", "b.json=3"]);
+    got.clear();
+    super::each_archived(
+        &d,
+        |day| day >= "2026-12-20",
+        &live,
+        |n, _| got.push(n.to_owned()),
+    );
+    assert_eq!(got, ["b.json"]);
+    // the listing passes over the entry that is not JSON, the text file and bytes that are not UTF-8
+    std::fs::write(d.join("archive").join("2026-12-20.tar.gz"), "").unwrap();
+    super::super::testkit::pack(&d, "2026-12-21", &[("c.json", "\u{0}")]);
+    assert!(ask(&d, &[]).ends_with("\n1 firing(s)\n"));
+    assert!(super::json("c.json", &[0xff]).is_none() && super::json("c.txt", b"{}").is_none());
 }

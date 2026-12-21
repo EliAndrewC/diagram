@@ -13,6 +13,7 @@
 //
 // `l7r-gate measure step-back <trigger> [--root <clone>] [--transcript <jsonl>] [--since <ISO>] [--until <ISO>] [--out <dir>]`.
 
+use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -134,12 +135,22 @@ pub fn dispatches(events: &[Row], since: f64, until: f64) -> Result<Vec<String>,
     Ok(out)
 }
 
-// One line per guard refusal of these sessions in the window (the guard log: a file per firing, named by its UTC time); no session
-// named, every refusal.
+// One line per guard refusal of these sessions in the window (the guard log: a file per firing, named by its UTC time, and the days
+// the host's nightly tidy packed into its `archive/`, 483 T66); no session named, every refusal.
 #[must_use]
 pub fn refusals(sids: &[String], since: f64, until: f64, log: &Path) -> Vec<String> {
     let (lo, hi) = (compact(since), compact(until + 1.0));
-    let mut names: Vec<String> = std::fs::read_dir(log)
+    window_entries(log, &lo, &hi)
+        .into_iter()
+        .filter_map(|(name, text)| refusal(sids, &name, &text?))
+        .collect()
+}
+
+// Each entry named in the window `lo`..=`hi`, by name, with its text (none where it cannot be read): the directory's, then the
+// archived days' the directory does not hold, sorted together.
+fn window_entries(log: &Path, lo: &str, hi: &str) -> Vec<(String, Option<String>)> {
+    let within = |name: &str| (lo..=hi).contains(&head(name, 15));
+    let live: HashSet<String> = std::fs::read_dir(log)
         .into_iter()
         .flatten()
         .flatten()
@@ -147,42 +158,48 @@ pub fn refusals(sids: &[String], since: f64, until: f64, log: &Path) -> Vec<Stri
         // `glob("*.json")`: the suffix as written, case and all, a bare `.json` too
         .filter(|n| n.as_bytes().ends_with(b".json"))
         .collect();
-    names.sort();
-    let mut out = Vec::new();
-    for name in names {
-        let stamp = head(&name, 15);
-        if !(lo.as_str() <= stamp && stamp <= hi.as_str()) {
-            continue;
+    let mut found: Vec<(String, Option<String>)> = live
+        .iter()
+        .filter(|n| within(n))
+        .map(|n| (n.clone(), super::events::read_text(&log.join(n)).ok()))
+        .collect();
+    let days = |day: &str| (&lo[..8]..=&hi[..8]).contains(&day.replace('-', "").as_str());
+    super::guard_log::each_archived(log, days, &live, |n, bytes| {
+        if within(n) {
+            found.push((n.to_owned(), String::from_utf8(bytes.to_vec()).ok()));
         }
-        let Ok(text) = super::events::read_text(&log.join(&name)) else {
-            continue;
-        };
-        let Ok(Value::Object(r)) = serde_json::from_str::<Value>(&text) else {
-            continue;
-        };
-        let event = r.get("event").and_then(Value::as_str);
-        let mine = |k: &str| {
-            r.get(k)
-                .and_then(Value::as_str)
-                .is_some_and(|s| sids.iter().any(|x| x == s))
-        };
-        // `refused` too: the pair guard's hour refusal logs so (the round arbiter's tooling fix on hour:385-approach-checklist@10)
-        if matches!(event, Some("blocked" | "refused"))
-            && (sids.is_empty() || mine("session") || mine("sid"))
-        {
-            let part = |a: usize| name.chars().skip(a).take(2).collect::<String>();
-            let detail = or_text(r.get("detail").unwrap_or(&Value::Null), "");
-            out.push(format!(
-                "- {}:{} {}: {} - {}",
-                part(9),
-                part(11),
-                r.get("guard").map_or_else(|| "None".to_owned(), py_str),
-                or_text(r.get("rule").unwrap_or(&Value::Null), ""),
-                head(&detail, 200)
-            ));
-        }
+    });
+    found.sort();
+    found
+}
+
+// A refusal's line where the entry `text` named `name` is one of these sessions' (`refused` too: the pair guard's hour refusal logs
+// so, the round arbiter's tooling fix on hour:385-approach-checklist@10).
+fn refusal(sids: &[String], name: &str, text: &str) -> Option<String> {
+    let Ok(Value::Object(r)) = serde_json::from_str::<Value>(text) else {
+        return None;
+    };
+    let event = r.get("event").and_then(Value::as_str);
+    let mine = |k: &str| {
+        r.get(k)
+            .and_then(Value::as_str)
+            .is_some_and(|s| sids.iter().any(|x| x == s))
+    };
+    if !(matches!(event, Some("blocked" | "refused"))
+        && (sids.is_empty() || mine("session") || mine("sid")))
+    {
+        return None;
     }
-    out
+    let part = |a: usize| name.chars().skip(a).take(2).collect::<String>();
+    let detail = or_text(r.get("detail").unwrap_or(&Value::Null), "");
+    Some(format!(
+        "- {}:{} {}: {} - {}",
+        part(9),
+        part(11),
+        r.get("guard").map_or_else(|| "None".to_owned(), py_str),
+        or_text(r.get("rule").unwrap_or(&Value::Null), ""),
+        head(&detail, 200)
+    ))
 }
 
 // Every session that worked the feature in the window, busiest first: the `sid`s of its events there - EVERY ONE, NOT THE BUSIEST

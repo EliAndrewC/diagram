@@ -487,3 +487,41 @@ fn the_clone_s_sessions_are_counted_as_read() {
     );
     assert!(clone_sessions(Some(g), &[], t(0), t(60)).is_err());
 }
+
+// A window on a day the host's nightly tidy packed reads its archive (483 T66), and only the archives of the window's days; an entry
+// still in the directory is read there.
+#[test]
+fn the_refusals_of_a_packed_day_are_read_from_its_archive() {
+    let r = crate::checks::scratch("sb-refusals-archive");
+    let log = r.join("guard-log");
+    put(
+        &log,
+        "20261101T080010-a.json",
+        r#"{"event": "blocked", "guard": "live", "session": "s1"}"#,
+    );
+    let packed = r#"{"event": "blocked", "guard": "packed", "session": "s1"}"#;
+    crate::measure::guard_log::testkit::pack(
+        &log,
+        "2026-11-01",
+        &[
+            (
+                "20261101T080010-a.json",
+                r#"{"event": "blocked", "guard": "stale"}"#,
+            ),
+            ("20261101T080011-a.json", packed),
+            ("20261101T080012-a.json", "\u{0}"),
+            ("20261101T090000-a.json", packed),
+        ],
+    );
+    crate::measure::guard_log::testkit::pack(
+        &log,
+        "2026-10-31",
+        &[("20261101T080013-a.json", packed)],
+    );
+    std::fs::write(log.join("archive/2026-11-02.tar.gz"), "not read").unwrap();
+    let sids = ["s1".to_owned()];
+    assert_eq!(
+        refusals(&sids, t(0), t(60), &log),
+        ["- 08:00 live:  - ", "- 08:00 packed:  - "]
+    );
+}
