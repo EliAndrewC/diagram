@@ -391,7 +391,7 @@ fn a_red_a_later_snapshot_superseded_no_longer_stands() {
         snapshot("2026-12-21T12:00:00Z", "check-3479"),
         run("2026-12-21T12:36:04Z", "check-3479", &["rust-changed"]),
     ];
-    assert_eq!(tier_red(&lines).unwrap().since, at("2026-12-21T10:51:28Z"));
+    assert!((tier_red(&lines).unwrap().since - at("2026-12-21T10:51:28Z")).abs() < f64::EPSILON);
     lines.push(snapshot("2026-12-21T12:42:54Z", "check-3480"));
     assert_eq!(tier_red(&lines), None);
     let lane = Lane {
