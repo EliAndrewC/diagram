@@ -143,7 +143,9 @@ Then read `history.md` once more, entry by entry, for a seventh (495 T34):
 
 The builder hands in with `make builder-done` once its source notes are written, MSG's body carrying `Leaves open: <task>`:
 the hand-in's own tick (486 T05, `hand_in/own_tick.rs`) refuses a procedure task until its close-out is recorded, so its box is
-left open and the close-out ticks it after `make procedure-close` (485 T75; 485 T57 found it). The close-out is the session's one
+left open and the close-out ticks it after `make procedure-close` (485 T75; 485 T57 found it). A filed task the conversion
+builds whole is named on the same command as `ALSO=T<n>`: its box waits with the task's, and the close-out's `make tick` of
+the task ticks it after, built inside it (495 T73). The close-out is the session's one
 run of the saved `close-out` workflow, its dispatches being ones a builder may not make (483 T36's line). A change to this procedure the run shows is needed is filed
 (`make task-add`) for the session to write, never made in the hand-in, and the run's figures are the session's too:
 `make procedure-close`'s scope (`procedure/close/scope.rs`) refuses `docs/process/procedures/` and
@@ -203,4 +205,4 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file>
   TRIAGE=<the claims-triaged reply>` (485 T04) checks each, and the task's diff against the opening check's scope, and
   writes the task's row into `plan-review.json` as the plan review's verdict is written, `as: procedure`; a refusal names the
-  evidence missing, with no escape. Then `make tick F=<feature> T=<task>` ticks the box the hand-in left open (485 T75).
+  evidence missing, with no escape. Then `make tick F=<feature> T=<task>` ticks the box the hand-in left open (485 T75), and each task its hand-in named under `ALSO=` after it (495 T73).

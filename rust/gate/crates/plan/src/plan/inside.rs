@@ -165,16 +165,47 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
 // section named T441 and T442 only mid-line, so their ticks at promotion (check-2464, 2026-12-13) found no host and were refused
 // for their unfilled stubs, owed again at every promotion.
 fn carried_by(dir: &Path, task: &str) -> Option<String> {
-    let name = dir.file_name()?.to_string_lossy();
-    let number = name.split('-').next()?;
-    let common = l7r_base::layout::common_dir(dir)?;
+    also_lines(dir)
+        .into_iter()
+        .rev()
+        .find_map(|(carrier, also)| also.iter().any(|t| t == task).then_some(carrier))
+}
+
+// THE TASKS `host`'S HAND-INS CARRIED UNDER `make builder-done ALSO=` (495 T73): each task of `dir`'s feature the `also` list of a
+// `done` line whose carrier ([`carried_by`]'s reading) is `host` names, in the log's order, once each. `make tick` of the host ticks
+// those still open after it: a procedure task's hand-in leaves its own box open for its close-out, and what it built with ALSO=
+// waits with it (the land crate's `hand_in/own_tick.rs`). WHY: 495 T68's hand-in on 2026-12-20 was refused for ALSO=T05, its tick
+// finding no host - the `done` line is written after the tick - and asking T05's own unfilled section; the session withdrew T05.
+#[must_use]
+pub fn carried(dir: &Path, host: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let lines = also_lines(dir)
+        .into_iter()
+        .filter(|(carrier, _)| carrier == host);
+    for t in lines.flat_map(|(_, also)| also) {
+        if !out.contains(&t) && t != host {
+            out.push(t);
+        }
+    }
+    out
+}
+
+// Each `done` line of the pool's log with an `also` list, in order: (its carrier, the first of its tasks of `dir`'s feature; the
+// tasks of that feature its `also` names), its ids bare. A line carrying no task of the feature is none.
+fn also_lines(dir: &Path) -> Vec<(String, Vec<String>)> {
+    let Some(name) = dir.file_name().map(|n| n.to_string_lossy().into_owned()) else {
+        return Vec::new();
+    };
+    let number = name.split('-').next().unwrap_or_default();
+    let Some(common) = l7r_base::layout::common_dir(dir) else {
+        return Vec::new();
+    };
     let log = common.join(l7r_base::names::POOL_LOG);
     let lines = l7r_lane::lane_log::lines_with(&log, &["\"also\""]);
     lines
         .iter()
-        .rev()
         .filter(|l| l["event"] == "done")
-        .find_map(|l| {
+        .filter_map(|l| {
             let (feature, tasks) = l["detail"].as_str()?.split_once(' ')?;
             let own = |t: &str| {
                 let (f, t) = l7r_base::names::own(feature, t);
@@ -184,10 +215,10 @@ fn carried_by(dir: &Path, task: &str) -> Option<String> {
                 .as_array()?
                 .iter()
                 .filter_map(serde_json::Value::as_str);
-            also.filter_map(own)
-                .any(|t| t == task)
-                .then(|| tasks.split(',').find_map(own))?
+            let also: Vec<String> = also.filter_map(own).collect();
+            Some((tasks.split(',').find_map(own)?, also))
         })
+        .collect()
 }
 
 // What `make decide` says of each `Built here:` line of `section`, the plan of `members`: (its span, why it does not stand). A line

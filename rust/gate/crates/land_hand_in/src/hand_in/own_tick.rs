@@ -67,6 +67,7 @@ pub(super) fn in_commit(
             &closing_report::write,
             &|name, at| hand.f.part(name, at),
         )
+        .map(|said| said + &waiting_said(hand.f.feature(), hand.f.tasks(), message))
     };
     stepped(hand.f, "tick", began, i32::from(ticks.is_err()));
     let said_ticks = match ticks {
@@ -90,6 +91,7 @@ pub(super) fn in_commit(
 
 // The tasks a hand-in of `tasks` under `feature` with commit message `message` ticks, as `(feature, task)` in the hand-in's order
 // then the message's: those its message completes, then each it builds inside it; task ids alone (a lane repair's `r<n>` is none).
+// What it builds inside a hand-in that completes none of its own tasks is none ([`waiting`]).
 pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     let mut add = |f: &str, t: &str| {
@@ -98,14 +100,51 @@ pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(S
             out.push(pair);
         }
     };
-    for t in completes::ticked(feature, tasks, message) {
-        let (f, id) = own(feature, &t);
+    let done = completes::ticked(feature, tasks, message);
+    for t in &done {
+        let (f, id) = own(feature, t);
         add(f, id);
     }
-    for (f, t, _) in on_main::inside(feature, message) {
-        add(&f, &t);
+    if !waits(tasks, &done) {
+        for (f, t, _) in on_main::inside(feature, message) {
+            add(&f, &t);
+        }
     }
     out
+}
+
+// WHAT WAITS FOR ITS HOST'S TICK (495 T73): each task `message` builds inside a hand-in of `tasks` that completes none of them - a
+// procedure task's, whose `Leaves open:` keeps its box for its close-out - as `(feature, task)`; `make tick` of the host ticks them
+// after it (`l7r_gate_task_tick::tick`'s `carried`, from the `done` line's `also`). WHY: their tick asks the host's close-out, which
+// runs after the hand-in, so 495 T68's hand-in on 2026-12-20 was refused for ALSO=T05 and the session withdrew T05 by hand.
+pub(super) fn waiting(feature: &str, tasks: &[String], message: &str) -> Vec<(String, String)> {
+    if !waits(tasks, &completes::ticked(feature, tasks, message)) {
+        return Vec::new();
+    }
+    let inside = on_main::inside(feature, message).into_iter();
+    inside.map(|(f, t, _)| (f, t)).collect()
+}
+
+// The line the hand-in says of what [`waiting`] leaves to the host's tick, or "" where nothing waits.
+pub(super) fn waiting_said(feature: &str, tasks: &[String], message: &str) -> String {
+    let left = waiting(feature, tasks, message);
+    if left.is_empty() {
+        return String::new();
+    }
+    let named: Vec<String> = left.iter().map(|(f, t)| format!("{f} {t}")).collect();
+    format!(
+        "hand-in: {} not ticked - built here, it waits for its host, which this hand-in leaves open: `make tick F={feature} T=<host>` ticks it after the host\n",
+        named.join(", ")
+    )
+}
+
+// Whether a hand-in of `tasks` completing `done` leaves what it builds inside it to its host's tick: it holds a task and completes
+// none of them.
+fn waits(tasks: &[String], done: &[String]) -> bool {
+    done.is_empty()
+        && tasks
+            .iter()
+            .any(|t| l7r_base::py_text::is_task(own("", t).1))
 }
 
 // Each of `pairs` still open in `tree` ticked there, feature by feature, the tick's own lines returned; `Err` the first refusal,

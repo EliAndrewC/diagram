@@ -18,6 +18,7 @@
 // tick's last step alone (feature 449 T142).
 
 pub mod briefed;
+mod carried;
 mod late;
 pub mod refusal;
 pub mod text;
@@ -653,7 +654,12 @@ pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
     }
     // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
     // 486 T06: no hand tick waits on the lane (477 T450's refusal went with the lane's owed tick: the lane ticks nothing)
-    tick(&Ask::with_env(&root, &dir, task, note, env), boxes, landing)
+    let said = tick(&Ask::with_env(&root, &dir, task, note, env), boxes, landing);
+    // 495 T73: what its hand-ins built with it under ALSO=, left open for this tick, ticked after it (`make land` ticks its own list)
+    if landing {
+        return said;
+    }
+    carried::after(&root, &dir, task, note, env, said)
 }
 
 #[cfg(test)]

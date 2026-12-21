@@ -300,3 +300,32 @@ fn a_built_here_mid_line_is_flagged_with_the_own_line_form() {
     ];
     assert_eq!(placed, want, "{report}");
 }
+
+// 495 T73: the tasks a host's hand-ins carried under ALSO=, read back from the pool's `done` lines - every such line of the host,
+// in order, once each, its other feature's entries and another host's lines none; a log with no such line, or no git directory,
+// none.
+#[test]
+fn a_host_s_also_tasks_are_read_back_from_its_done_lines() {
+    let root = scratch("carried-also");
+    let r = root.path();
+    let d = r.join("specs").join("495-x");
+    std::fs::create_dir_all(&d).unwrap();
+    assert!(super::carried(&d, "T68").is_empty());
+    std::fs::create_dir_all(r.join(".git")).unwrap();
+    assert!(super::carried(&d, "T68").is_empty());
+    let log = [
+        r#"{"event":"done","detail":"495 T68","commit":"a","also":["T05","481:T09"]}"#,
+        r#"{"event":"done","detail":"495 T69","commit":"b","also":["T06"]}"#,
+        r#"{"event":"done","detail":"495 T68","commit":"c","also":["T05","T07"]}"#,
+        r#"{"event":"done","detail":"481 T68","commit":"d","also":["T08"]}"#,
+        r#"{"event":"brief","detail":"495 T68","also":["T09"]}"#,
+    ];
+    std::fs::write(
+        r.join(".git").join("builder-pool.log"),
+        log.join("\n") + "\n",
+    )
+    .unwrap();
+    assert_eq!(super::carried(&d, "T68"), ["T05", "T07"]);
+    assert_eq!(super::carried(&d, "T69"), ["T06"]);
+    assert!(super::carried(&d, "T05").is_empty());
+}

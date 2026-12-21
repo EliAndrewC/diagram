@@ -878,6 +878,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T73 (495 T68's hand-in refused for ALSO=T05 on 2026-12-20, seen in its builder's transcript)": {
+   "sha256": "2c2b1e2035f77ca0fc1317f7c3bfebc942cd8c0d918e1c8c7d0cd2edf3f78fea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Approach (checklist part A)": {
+   "sha256": "24cdc3d9cfb19eaf56ee7ca48aab722c3a122189a4e94d67fc21c2397b4cc2c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3118,6 +3130,58 @@
      "summary": "Tests (harness, passes, ledger_passes, trace, rounds, pre_review, reads, prompt_head) are written with the code, the fault having been seen in trial 7's run.",
      "class": "within",
      "why": "The task line asks for tests of a transcript opening with the harness line and one without; harness::tests and the passes/pre_review/reads tests carry both. Red-first ordering is process, not a narrowing of what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T73 (495 T68's hand-in refused for ALSO=T05 on 2026-12-20, seen in its builder's transcript)",
+    "### T73 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T73-waits",
+     "summary": "A task a hand-in carries under ALSO= is not ticked at a hand-in that completes none of its own tasks (own_tick.rs 'waiting'), said in one 'hand-in: ... not ticked' line - the rule section_built.rs already holds under 'Leaves open:'",
+     "class": "within",
+     "why": "The task line asks that a procedure task can close a task it absorbs; deferring the absorbed task to its host's close-out is how it closes, and keeps it on the host's close-out row (485 T102) instead of skipping the only review its work gets. Where a hand-in does complete its own tasks the behavior is unchanged."
+    },
+    {
+     "id": "T73-tick-carries",
+     "summary": "make tick of a task then ticks each open task its hand-ins carried under ALSO=, read from the pool log's done lines' 'also' (plan inside::carried, task_tick carried.rs), by the ordinary tick: built inside the host, held on its close-out row",
+     "class": "within",
+     "why": "This is the goal itself - the absorbed task closes with its procedure host, no hand withdrawal. The task line's suggested source ('the procedure task's report or hand-in message') is the session's build, not the GM's words; the done line's 'also' is the hand-in message's ALSO= as recorded, so the record read differs in form, not in what is asked."
+    },
+    {
+     "id": "T73-refusal-after-host",
+     "summary": "A carried task refused at that tick is reported after the host's tick, which stands, with exit 2",
+     "class": "within",
+     "why": "Error-reporting design inside the fix; it neither drops the absorbed task's check nor undoes the host's close-out."
+    },
+    {
+     "id": "T73-land-unchanged",
+     "summary": "make land ticks its own list and is not changed",
+     "class": "within",
+     "why": "The fault and the task line concern a procedure task's hand-in and close-out; leaving an unrelated path as it is does not narrow what was asked, and no defect in make land is named or left."
+    },
+    {
+     "id": "T73-checklist-text",
+     "summary": "process-decision-conversion.md's working checklist and close-out name ALSO= and the tick",
+     "class": "within",
+     "why": "The task line asks to 'name the way in the working checklist'."
+    },
+    {
+     "id": "T73-no-red-first",
+     "summary": "Three named tests; no red-first run, the fault having been seen happen in 495 T68's transcript",
+     "class": "within",
+     "why": "The tests enforce the requested behavior (absorbed task ticked after the host's close-out row stands and not before; hand-in leaves it and says so). The fault's occurrence is observed, not assumed; nothing of the request is dropped."
+    },
+    {
+     "id": "T73-order-exits",
+     "summary": "Ordered after 495 T68 and before the next conversion trial that absorbs a task; green on the named tests and builder-checks over plan, task_tick, land_hand_in; one landing",
+     "class": "within",
+     "why": "Matches the GM's standing 'one at a time, the fixes in between' for the trials; scheduling and exits settle nothing the request leaves to him."
     }
    ]
   }

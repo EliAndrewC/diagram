@@ -1,4 +1,4 @@
-use super::{tasks_of, ticked};
+use super::{tasks_of, ticked, waiting, waiting_said};
 
 fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
     list.iter()
@@ -129,4 +129,34 @@ fn a_tick_refused_refuses_them_with_its_words() {
     assert!(why.starts_with("9001 T05's tick refused:\n"), "{why}");
     // 477 T623: each part it ran timed, the hand-in's `tick:<part>` lines
     assert_eq!(*marked.borrow(), ["root", "report", "tick"]);
+}
+
+// 495 T73: a hand-in that leaves every task of its own open - a procedure task's, its box kept for its close-out - ticks nothing it
+// built inside it: those wait for the host's `make tick`, said in one line; a hand-in completing one of its tasks ticks them, and
+// nothing waits; a repair's id alone leaves nothing waiting.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+#[test]
+fn what_a_hand_in_leaving_its_tasks_open_builds_waits_for_its_host() {
+    let message = "495 T68: converted\n\nBuilt here: T05 - built in full by this hand-in (make builder-done ALSO=)\n\nLeaves open: T68\n";
+    let own = tasks(&["T68"]);
+    assert_eq!(tasks_of("495", &own, message), pairs(&[]));
+    assert_eq!(waiting("495", &own, message), pairs(&[("495", "T05")]));
+    let said = waiting_said("495", &own, message);
+    let named = said.starts_with("hand-in: 495 T05 not ticked") && said.contains("T=<host>");
+    assert!(named, "{said}");
+    let both = tasks(&["T68", "T69"]);
+    let one_done = "495 T68: x\n\nBuilt here: T05 - y\n\nCompletes: T69\nLeaves open: T68\n";
+    assert_eq!(
+        tasks_of("495", &both, one_done),
+        pairs(&[("495", "T69"), ("495", "T05")])
+    );
+    assert_eq!(waiting_said("495", &both, one_done), "");
+    assert_eq!(
+        waiting(
+            "main",
+            &tasks(&["r12"]),
+            "main r12: x\n\nBuilt here: T05 - y\n\nLeaves open: r12\n"
+        ),
+        pairs(&[])
+    );
 }
