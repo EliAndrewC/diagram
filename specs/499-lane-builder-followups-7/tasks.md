@@ -47,6 +47,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T63 [kind: docs/tooling] recount the parts of a task line left unsaid once 494 T42's NOT BUILT report field has run (scripts/container/builder-report-format.md): redraw 40 landed code tasks as 489 T92 did (docs/records/measurements/2026-12-18/489-t92-left-undone/, 5 of 40 tasks and 8 of 112 parts silent before it) and decide whether a gate at the hand-in is owed
       research: rendering
+- [ ] T64 [kind: local/tooling] finished-run Stop guard: a make run descended from one of the session's own harness-tracked background tasks, whose end already wakes the session, passes as a tracked run and not an unwatched one - the stand-in dispatcher's builder-briefs fired the block at every turn's end, 2026-12-20 (the GM: 'Why do I keep seeing' it)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
