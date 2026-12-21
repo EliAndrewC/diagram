@@ -1194,9 +1194,18 @@ procedure-close: ## [project] record a procedure task's close-out as the plan re
 	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(FORMAT)" ] || [ -z "$(TRIAGE)" ]; then printf 'make procedure-close: F=, T=, FORMAT= and TRIAGE= are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-close "$(F)" "$(T)" "$(abspath $(FORMAT))" "$(abspath $(TRIAGE))" $(if $(RULED),"$(RULED)")
 
-procedure-take: ## [project] the close-out's tree takes the task it closes (485 T76): where the tree (the coordinator's) lacks a commit carrying the task that staging holds, staging's tip taken in by scripts/take-tip.sh, its uncommitted edits kept or the take refused, nothing moved; a commit carrying the task that staging lacks named, not taken - the close-out cycle's first step   F=485 T=T57
+procedure-take: ## [project] the close-out's tree takes the task it closes (485 T76): a pool tree it runs in held first, as make procedure-hold does (500 T06); where the tree (the coordinator's) lacks a commit carrying the task that staging holds, staging's tip taken in by scripts/take-tip.sh, its uncommitted edits kept or the take refused, nothing moved; a commit carrying the task that staging lacks named, not taken - the close-out cycle's first step   F=485 T=T57
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make procedure-take: F= and T= are required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree close-out "$(F)" "$(T)"
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-take "$(F)" "$(T)"
+
+procedure-hold: ## [project] a close-out holds the pool tree it runs in from its take to its record (500 T06): kept beside the pool's registry (close-out-holds.json), whoever holds the tree there - a handout passes it over, a release leaves it where it stands, the shed keeps it; a tool's tree or one no pool entry names holds nothing, said; a second close-out's ask refused   F=500 T=T04
+	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make procedure-hold: F= and T= are required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree close-out "$(F)" "$(T)"
+
+procedure-free: ## [project] the close-out's hold of its tree dropped (500 T06), the close-out workflow's last step after its filing; the pool's own hold of the tree, if any, stands   F=500 T=T04
+	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make procedure-free: F= and T= are required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree close-out-free "$(F)" "$(T)"
 
 procedure-apply: ## [project] the verdict-apply kind's opening check (485 T132, docs/process/procedures/verdict-apply.md): the process-format verdict names the ident with a rule BROKEN and docs/process/<IDENT>/ is in the new layout, else refused naming a fix-round builder; prints the directory's files, the apply's scope, and each finding with where it was placed and the code file its FIX asks a rule's citation in, where one PROCESS: comment line may be added (495 T34) - the verdict-apply agent's first step   IDENT=<the ident> VERDICT=<verdict file>
 	@if [ -z "$(IDENT)" ] || [ -z "$(VERDICT)" ]; then printf 'make procedure-apply: IDENT= and VERDICT= are required\n' >&2; exit 2; fi

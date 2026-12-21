@@ -31,15 +31,9 @@
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   },
-  "### T06 (<why: the finding or measurement that files it>)": {
-   "sha256": "2b0727f2d82b6348cb14456a23896ac85953fac7ea5ab295eea863bc0ac7612a",
-   "verdict": "BLOCKED",
-   "reviewed": "2026-12-21",
-   "declared": "spec-fidelity"
-  },
   "### T06 Approach (checklist part A)": {
-   "sha256": "dedac66040703d2e10d7511e914f77f3349f0f56b0f0c07069ab462395b9229c",
-   "verdict": "BLOCKED",
+   "sha256": "7a7b350efa2070bc599934531a54dcdf07dbfe263b5aa8a9f20ba80096de5048",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   },
@@ -165,6 +159,12 @@
   },
   "### T03 (495 T97 stop 5: HOUSE_STYLE_CORRECTED why.md:46's curly-quoted name read as a British word in the process claims record)": {
    "sha256": "23d7186b09317231667b738ae341666f7fc624b97d79aa7306a8a970d18aa5f6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T06 (a pool handout evicted a running close-out: light2, 2026-12-21T04:11Z)": {
+   "sha256": "fd0b6d50cd8298b5ef1f30906f25b879fac82ccfde1b44d56a298fe43574fc08",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
@@ -905,6 +905,158 @@
      "summary": "Deletes the T03 block, an unfilled template placeholder (heading '<why: ...>', Approach '<what changes, where...>', a header-only table with no rows) that carried no task, scope or decision.",
      "class": "within",
      "why": "The removed text held no requirement, no task content and no decision, only the template's placeholders. Removing it narrows nothing in request.md (the trials-first priority, three clean trials in a row, procedure-fix definition) or in FR-001..FR-003, which hold 500's filed tasks and add no requirement; a stub with no task is not one of them. Its earlier BLOCKED verdict was on that empty placeholder, and deleting it answers that."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T06 (a pool handout evicted a running close-out: light2, 2026-12-21T04:11Z)",
+    "### T06 Approach (checklist part A)",
+    "(removed) ### T06 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T06-removed-template",
+     "summary": "The unfilled template block '### T06 (<why: ...>)' (placeholders and an empty table) is deleted, replaced by the filled section.",
+     "class": "within",
+     "why": "It held no decision, only placeholders; its removal narrows nothing."
+    },
+    {
+     "id": "T06-mechanism",
+     "summary": "A close-out holds its pool tree in the registry under a hold of its own, taken by a new task_tree verb that make procedure-take asks before its take; take's passed_over skips a held tree unchanged; the workflow frees it as step 9 after the filing; a refused free stops the workflow.",
+     "class": "within",
+     "why": "This is the task line's fix as written: a close-out holds its tree from take to record, and a handout does not take it."
+    },
+    {
+     "id": "T06-D1-hold-word",
+     "summary": "The hold word is close-out-<task>, not the task's id, so a landing of the closed task does not free the close-out's tree and holding() does not route the task's asks to it.",
+     "class": "within",
+     "why": "A choice of name that makes the hold last from take to record, as asked."
+    },
+    {
+     "id": "T06-order",
+     "summary": "The hold is taken before the take; the free comes after make file-staged, the last step working in the tree.",
+     "class": "within",
+     "why": "Exactly 'from take to record'."
+    },
+    {
+     "id": "T06-D2a-tool-tree",
+     "summary": "A tool's tree (the coordinator's) is left as it is, not held by the close-out.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan's constraint is that a tool's tree is never handed out nor held by a task, so no handout can evict a close-out there and the purpose of the fix (no running close-out evicted) is untouched; holding it would wrongly give a tool's tree a task hold."
+    },
+    {
+     "id": "T06-D2b-tree-held-by-another-task",
+     "summary": "A tree already held under another hold - named: 'a held close-out's own task tree' and the session's interim hold under another task - is left under that hold; the close-out takes no hold of its own there, relying on the other hold to keep handouts off.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line says a close-out holds its tree from take to record; this case relies instead on a hold that can END before the record. The plan's own D1 says the closed task 'may land while the close-out runs', and a landing frees the trees its landed tasks hold - so a close-out running in its own task's tree has its tree freed mid-run and a handout can take it, the exact eviction T06 files (trial 13). The same holds whenever the session releases an interim hold during a close-out. The stated reason (taking over another's hold would free it at our end) is a design difficulty, not an impossibility: the close-out can record its own hold alongside or after the other (e.g. take the tree over when the other hold ends, restore the prior hold at its free, or have a landing/release leave a tree a running close-out occupies). Fix: the close-out's tree stays held from take to record in these cases too, and Done, measured gains the case 'a close-out in its own task's held tree; that task lands; a take passes the tree over'."
+    },
+    {
+     "id": "T06-D3-free-and-stopped",
+     "summary": "The free is the existing make builder-tree-release, run only when the close-out took the hold; a stopped close-out keeps its hold for its resume; an abandoned one is freed by hand; no new make target.",
+     "class": "within",
+     "why": "Holding until the record (a stopped close-out has not recorded) is what the task line asks; the choice of target is design."
+    },
+    {
+     "id": "T06-D4-verb-location",
+     "summary": "The hold is a task_tree verb asked by the Makefile, not a call inside plan's procedure-take.",
+     "class": "within",
+     "why": "Architecture only; the behavior asked for is unchanged."
+    },
+    {
+     "id": "T06-found-and-left-T16",
+     "summary": "Because every close-out in a pool tree is now held, T16's fault (a held tree's make task-add CLOSE_OUT= kept uncommitted as a held builder's filing, never reaching staging) now meets every such close-out's fix-round filing; not fixed here, filed as T16, 'lands before T22'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a defect this task's own change spreads from the session's interim holds to every close-out in a pool tree: a close-out's fix-round filing stays uncommitted in a tree that step 9 then frees, so the next handout can park it - the same loss of a close-out's work T06 exists to stop, so leaving it defeats the task's purpose. The only reason given ('a different mechanism') is not one, and 'lands before T22' lets T06 land and the trials - the GM's top priority (2026-12-21 ~06:30Z), whose close-outs carry fix rounds - run with every fix-round filing lost. Fix: fix it here, or make T16 land before (or with) T06, said so in this section."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T06 (a pool handout evicted a running close-out: light2, 2026-12-21T04:11Z)",
+    "### T06 Approach (checklist part A)",
+    "(removed) ### T06 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T06-D1-hold-beside-registry",
+     "summary": "The close-out's hold is kept in <git common dir>/close-out-holds.json beside the pool registry, under the registry's turn, named in the pool's log, rather than as a holder in the registry.",
+     "class": "within",
+     "why": "The task line asks that a close-out hold its tree in the pool from take to record and that a handout refuse it. A hold kept under the pool's own lock, read by the handout, release and shed, is that hold. Where it is stored is a mechanism choice. The plan's reason holds: a registry hold can end at the task's landing before the record, and keeping the hold beside the registry is what makes it last from take to record."
+    },
+    {
+     "id": "T06-D2-every-tree-held",
+     "summary": "The hold applies whoever the registry says holds the tree, including a held close-out's own task tree and the session's interim hold under another task (replaces round 1's carve-out D2b).",
+     "class": "within",
+     "why": "This is the task line's rule with no exception: every close-out's tree is held from take to record. It removes the carve-out round 1 ruled NOT LEGITIMATE."
+    },
+    {
+     "id": "T06-D3-release-and-shed-leave-it",
+     "summary": "While a close-out holds a tree, a release (a landing's or a hand-in's) leaves it as it stands, HEAD detached at its commit and never parked or pre-warmed, and the shed never drops it.",
+     "class": "within",
+     "why": "A tree held from take to record that a landing could park or the shed could drop is not held. Trial 13's failure was a parking of the uncommitted record, and a release's park would do the same thing. Without this the request's purpose would fail, so it serves the request."
+    },
+    {
+     "id": "T06-D4-free-stays-free-filings-to-staging",
+     "summary": "A tree free in the registry stays free there while held, so a close-out's filing in it goes onto staging as any released tree's does, and the counts, idle rule and watchdog read it as before.",
+     "class": "within",
+     "why": "It keeps the existing behavior the task line does not ask to change. Its effect is that the new hold adds no new path for T16's fault."
+    },
+    {
+     "id": "T06-D5-tool-tree-unregistered",
+     "summary": "A tool's tree (the coordinator's) or a worktree no pool entry names holds nothing, said; no handout takes it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's hold is 'in the pool'. These trees are outside it, and the plan states that no handout takes them. The purpose, that no handout evicts a running close-out, is therefore met there without a hold. The plan says so rather than silently skipping them. Round 1 ruled the same case LEGITIMATE."
+    },
+    {
+     "id": "T06-D6-second-close-out-refused",
+     "summary": "A second close-out's ask of a tree a close-out already holds is refused (exit 1).",
+     "class": "within",
+     "why": "This is the task line's 'refuses a tree a close-out holds' applied to the other way a tree is taken. Without it a second close-out would mix its work into the first close-out's record, which is the eviction the fix exists to stop."
+    },
+    {
+     "id": "T06-D7-verb-in-task-tree",
+     "summary": "The hold is an l7r-gate builder-tree verb in task_tree asked by the Makefile (procedure-hold, procedure-free, and procedure-take asking it before its take), not a call inside plan's procedure-take.",
+     "class": "within",
+     "why": "Architecture placement. It does not change what is held or when."
+    },
+    {
+     "id": "T06-D8-workflow-step0-to-step9",
+     "summary": "The close-out workflow holds the tree at step 0 in both modes (procedure-take, or procedure-hold for a held task's tree) and drops the hold at step 9 after its filing (make file-staged); a refused drop stops it there.",
+     "class": "within",
+     "why": "This is the task line's 'from take to record'. The hold is taken before the take so nothing is handed out in between, and it ends after the last step that works in the tree."
+    },
+    {
+     "id": "T06-D9-stopped-keeps-abandoned-by-hand",
+     "summary": "A stopped close-out keeps its hold so its resume finds the tree; an abandoned one is dropped by make procedure-free by hand.",
+     "class": "within",
+     "why": "A stopped close-out has not reached its record, so keeping the hold is the literal rule. Dropping an abandoned close-out's hold by hand narrows nothing."
+    },
+    {
+     "id": "T06-found-and-left-T16",
+     "summary": "T16's fault (a fix-round filing in a tree the registry holds for another task, kept uncommitted as that task's filing) is not fixed here; filed as T16, lands before T22.",
+     "class": "within",
+     "why": "Round 1 ruled this NOT LEGITIMATE because that plan spread T16's fault to every held close-out. This plan's hold leaves a free tree free in the registry (D4), so T06 adds no new case of the fault. What remains is the existing T16 case, a separate defect the task line does not ask T06 to fix. It is filed with its own task and scheduled before T22, so no defect is dropped."
+    },
+    {
+     "id": "T06-found-and-left-T26",
+     "summary": "builder_tree::tests::shed's floor case fails wherever L7R_BUILDER_POOL is set; not fixed here, filed as T26, lands before T22.",
+     "class": "within",
+     "why": "This is a test-isolation defect that has nothing to do with the close-out hold. It is filed and scheduled. T06's task line does not reach it."
+    },
+    {
+     "id": "T06-removed-template-block",
+     "summary": "The unfilled template block '### T06 (<why: ...>)' is removed.",
+     "class": "within",
+     "why": "It was a leftover placeholder with no content and decided nothing. Removing it narrows nothing."
     }
    ]
   }

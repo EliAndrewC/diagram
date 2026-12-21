@@ -268,3 +268,5 @@
 {"target":"paperwork-tree-drop","reason":"removes a paperwork dispatch's worktree once it has reported (477 T656), no figure"}
 {"target":"paperwork-trees","reason":"lists the paperwork dispatches' trees standing, each with its dispatch and since when (477 T656), no figure of work"}
 {"target": "process-untested-fold", "reason": "rewrites one ident's untested_by_design list and says how many entries it folded; no figure of the project's or the engine's work"}
+{"target":"procedure-hold","reason":"holds the pool tree a close-out runs in, beside the registry (500 T06), no figure"}
+{"target":"procedure-free","reason":"drops a close-out's hold of its pool tree (500 T06), no figure"}

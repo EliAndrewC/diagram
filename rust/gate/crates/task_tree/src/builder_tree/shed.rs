@@ -43,6 +43,8 @@ fn past(p: &Pool, trees: &[Tree], env: &Env) -> Vec<Tree> {
         .filter(|t| !t.reserved() && !t.light() && t.tree.is_dir())
         .skip(env.cap)
         .filter(|t| t.free() && clean(&t.tree))
+        // 500 T06: a tree a close-out holds stays
+        .filter(|t| super::close_out::holding(&p.common, &t.tree).is_none())
         .filter(|t| {
             !cwd_in(&env.proc, &t.tree)
                 && !cwd_in(&env.proc, &builder_pool::cache(&env.cache, &t.tree))

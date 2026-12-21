@@ -46,6 +46,8 @@
 //   holding no tree is a quiet exit 0, and `landed` exits 0 whatever happens, saying so - a release never fails a landing. A tree
 //   whose every holding task is ticked in its feature's `tasks.md` (or archived in `tasks-done.md`) is named with its release at
 //   each handout and left held, never freed under a working builder (468 T172).
+// - `close-out <feature> <task>` and `close-out-free` (`make procedure-hold`, `procedure-free`; 500 T06, `close_out.rs`): the pool tree a
+//   close-out runs in held from its take to its record beside the registry - no handout takes it, no release parks it, no shed drops it.
 // - `list` (`make builder-trees`): each tree, who holds it, since when, its cache's size, and `LANDED` beside a held tree whose
 //   work `origin/main` holds (461 T174).
 // - `pushed` (`scripts/sync-with-main.sh done`, after its push; 461 T174, `pushed.rs`): each builder's tree whose work the push
@@ -86,7 +88,7 @@ pub use l7r_gate_task_base::place::feature_key;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | layout check [trees|cutover|park] | pause | unpause\n";
+const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | close-out <feature> <task> | close-out-free <feature> <task> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | layout check [trees|cutover|park] | pause | unpause\n";
 const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_base::names::POOL_LOG;
@@ -563,6 +565,17 @@ fn passed_over(
         let _ = writeln!(notes, "builder-tree: {} is in the pool and gone from disk - make builder-tree-drop TREE={} REASON=\"<why>\"", t.tree.display(), t.tree.display());
         return true;
     }
+    // 500 T06: a free tree a close-out holds is passed over
+    if let Some(h) = close_out::holding(&p.common, &t.tree) {
+        let _ = writeln!(
+            notes,
+            "builder-tree: {} is free but held by {} since {} - passed over (500 T06)",
+            t.tree.display(),
+            h.holder(),
+            h.since
+        );
+        return true;
+    }
     // 477 T693: a free tree the runner's launched builder still works in is passed over
     if let Some(w) = launched::working(&p.common, &env.proc, &t.tree) {
         notes.push_str(&w);
@@ -767,8 +780,16 @@ fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (Reply, Vec<Pa
         t.since.clone_from(&env.now);
         let gone = !t.tree.is_dir();
         let mut stood = None;
+        // 500 T06: a tree a close-out holds is left where it stands, its HEAD detached at its commit, unparked and unwarmed
+        let closing = close_out::holding(&p.common, &t.tree).map(|h| h.holder());
         let (lost, parked) = if gone {
             (Vec::new(), None)
+        } else if let Some(h) = &closing {
+            stood = task_branch::detached(&t.tree);
+            (
+                Vec::new(),
+                Some(format!("left where it stands, held by {h} (500 T06)")),
+            )
         } else {
             stopped_merge::put_back(&t.tree);
             stood = task_branch::detached(&t.tree);
@@ -790,7 +811,7 @@ fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (Reply, Vec<Pa
             )
         };
         let _ = writeln!(said, "builder-tree: {} is free ({was} released), the tree and its build cache left in place, {state}", t.tree.display());
-        if !gone && lost.is_empty() {
+        if !gone && lost.is_empty() && closing.is_none() {
             idle.push(t.tree.clone());
         }
     }
@@ -885,6 +906,13 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             }
             r
         }
+        // 500 T06: a close-out's tree held from its take to its record
+        ("close-out", f) if !f.is_empty() && !arg(2).is_empty() => {
+            close_out::hold(&p, &feature_key(f), arg(2), env)
+        }
+        ("close-out-free", f) if !f.is_empty() && !arg(2).is_empty() => {
+            close_out::free(&p, &feature_key(f), arg(2), env)
+        }
         ("list", _) => list(&p, env),
         ("pushed", _) => pushed::pushed(&p),
         ("drop", t) if !t.is_empty() => drop_tree(&p, t, env),
@@ -903,6 +931,7 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
 mod back;
 mod base;
 mod check;
+pub mod close_out;
 mod cold;
 pub mod count;
 pub(crate) mod credentials;

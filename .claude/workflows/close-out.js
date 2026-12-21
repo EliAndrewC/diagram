@@ -191,7 +191,8 @@ const said = r => {
 
 // 0. the task taken into the tree, and the reply directory
 phase('Format')
-const takeCmd = HELD ? '' : `Run: cd ${TREE} && make procedure-take F=${F} T=${T} - its last line in line; its exit code alone says ok (0 is ok, whatever its words; 500 T20).\n`
+// 500 T06: a held task's tree takes nothing, but its close-out holds it all the same - a landing of the task frees the task's own hold
+const takeCmd = HELD ? `Run: cd ${TREE} && make procedure-hold F=${F} T=${T}\n` : `Run: cd ${TREE} && make procedure-take F=${F} T=${T} - its last line in line; its exit code alone says ok (0 is ok, whatever its words; 500 T20).\n`
 const take = await run('take', `${takeCmd}Run: cd ${TREE} && scripts/gates/l7r-gate.sh layout common - its path in path.`, 'Format')
 if (failed(take)) return stopped(0, said(take))
 const OUT = `${take.path}/l7r-close-out`
@@ -695,4 +696,9 @@ const records = await run('records', `Run: cd ${TREE} && git add -- ${RECORDS} &
 if (failed(records)) return stopped(8, said(records))
 const filed = await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line. Where it exits non-zero, return ok false, the line that says it STOPPED or refused in line, and every reason it printed in text.`, 'Record')
 if (failed(filed)) return stopped(8, said(filed))
+// 9. THE TREE FREED (500 T06): make procedure-take (or procedure-hold) held the pool tree it ran in for this close-out
+// (builder_tree/close_out.rs), so no handout took it and no release parked it mid-run; filed, the hold is dropped. A tree it never
+// held (the coordinator's) gives a quiet line; the pool's own hold of the tree, a held task's, stands.
+const freed = await run('free', `Run: cd ${TREE} && make procedure-free F=${F} T=${T}\nReturn its last line in line.`, 'Record')
+if (failed(freed)) return stopped(9, said(freed))
 return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${[...new Set(filedCode.map(refOf))].join(' ') || 'none'}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; closing run ${closed}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${filed.line}; fallback ${fallbackLine()}`

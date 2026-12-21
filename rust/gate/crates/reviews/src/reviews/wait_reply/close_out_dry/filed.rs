@@ -61,8 +61,8 @@ fn the_records_are_committed_before_the_filing_and_a_second_run_is_clean() {
     let (_, calls) = dry_run(&json!({"tree": at}), "");
     let order = labels(&calls);
     assert_eq!(
-        order[order.len() - 2..],
-        ["runner records", "runner filing"]
+        order[order.len() - 3..],
+        ["runner records", "runner filing", "runner free"]
     );
     let step = prompt_of(&calls, "runner records");
     let cmd = step.lines().find_map(|l| l.strip_prefix("Run: ")).unwrap();
@@ -70,4 +70,33 @@ fn the_records_are_committed_before_the_filing_and_a_second_run_is_clean() {
     assert_eq!(sh("git status --porcelain"), " M other\n");
     sh(cmd);
     assert_eq!(sh("git rev-list --count HEAD"), "2\n");
+}
+
+// 500 T06: make procedure-take (procedure-hold in a held task's tree) holds the pool tree the close-out runs in (task_tree's
+// `builder_tree/close_out.rs`), so the close-out's last step drops the hold, after its filing - a handout evicted 495 T97's close-out
+// from light2 at 04:11Z on 2026-12-21. Catches a hold left after the record, one dropped before the filing, a held task's tree left
+// unheld, or a refused free said recorded.
+#[test]
+fn the_close_out_s_hold_is_dropped_after_its_filing_and_a_refused_free_stops_it() {
+    let (result, calls) = dry_run(&json!({}), "");
+    ends(&result, "; fallback none");
+    let free = prompt_of(&calls, "runner free");
+    let frees = free.contains("\nRun: cd /t && make procedure-free F=485 T=T136\n");
+    assert!(frees, "{free}");
+    let take = prompt_of(&calls, "runner take");
+    assert!(take.contains("make procedure-take F=485 T=T136"), "{take}");
+    // a held task's tree takes nothing but is held, and freed the same
+    let (_, held) = dry_run(&json!({"held": true}), "");
+    let take = prompt_of(&held, "runner take");
+    let holds = take.contains("Run: cd /t && make procedure-hold F=485 T=T136\n")
+        && !take.contains("procedure-take");
+    assert!(holds, "{take}");
+    assert_eq!(labels(&held).last(), Some(&"runner free".to_owned()));
+    // a free refused stops the close-out at its step
+    let no =
+        json!({"runner": {"free": [{"ok": false, "line": "procedure-free: refused", "text": ""}]}});
+    let (result, _) = scene_run(&json!({}), "", &no);
+    let stop =
+        result.starts_with("close-out 485 T136: STOPPED at step 9 - procedure-free: refused");
+    assert!(stop, "{result}");
 }
