@@ -201,7 +201,7 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
-      "name": "485 T148"
+      "name": "490 T16"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-07/479-t39-reviewer-calibration/calibration.txt",
@@ -291,6 +291,22 @@
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "rule": "REVIEWER_CALIBRATION.unread_said"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration/tests.rs",
+      "rule": "REVIEWER_CALIBRATION.min_runs"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration/tests.rs",
+      "rule": "REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration/tests.rs",
+      "rule": "REVIEWER_CALIBRATION.too_lenient"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration/tests.rs",
       "rule": "REVIEWER_CALIBRATION.unread_said"
     }
   ]

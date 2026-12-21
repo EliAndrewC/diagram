@@ -156,6 +156,8 @@ fn clone(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     d
 }
 
+// Each fixture counted to its reviewer: wording-only fixes, capped rounds by their ruling, regression marks tied to a passing run.
+// Asserts REVIEWER_CALIBRATION.too_harsh and REVIEWER_CALIBRATION.too_lenient.
 #[test]
 fn each_fixture_is_counted_to_its_reviewer() {
     let d = clone("calibration-fixtures");
@@ -200,6 +202,7 @@ fn each_fixture_is_counted_to_its_reviewer() {
 // counted silent, never as an overturn.
 const UPHELD: &str = include_str!("upheld.jsonl");
 
+// Asserts REVIEWER_CALIBRATION.too_harsh.
 #[test]
 fn an_accept_that_upheld_its_reviewer_is_not_an_overturn() {
     let d = ledger_of("calibration-upheld");
@@ -223,6 +226,7 @@ fn an_accept_that_upheld_its_reviewer_is_not_an_overturn() {
 
 // Since 479 T29 a round's accept names whether it upheld its reviewer: the overturn share is read from that field alone, over the
 // rulings that carry it, and past `HARSH_OVERTURNED` reads as too harsh.
+// Asserts REVIEWER_CALIBRATION.too_harsh and REVIEWER_CALIBRATION.unread_said.
 #[test]
 fn a_ruling_that_says_its_reviewer_was_overturned_is_counted() {
     let d = ledger_of("calibration-overturned");
@@ -264,7 +268,7 @@ fn a_ruling_that_says_its_reviewer_was_overturned_is_counted() {
     ));
 }
 
-// A ledger of 20"reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | overturned of those that say | regressions passed | reading\n"each for modal-depiction and modal-form, every one a finding fixed.
+// A ledger of 20 rows each for modal-depiction and modal-form, every one a finding fixed.
 fn ledger_of(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     let ledger: String = ["modal-depiction", "modal-form"]
@@ -290,6 +294,8 @@ fn ledger_of(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     d
 }
 
+// A paperwork finding is a wording-only fix by its `acted on` words, unsure where they say neither.
+// Asserts REVIEWER_CALIBRATION.too_harsh.
 #[test]
 fn a_paperwork_finding_is_a_wording_fix_by_its_acted_on() {
     assert_eq!(wording("paperwork", "reworded"), Some(Some(true)));
@@ -302,6 +308,8 @@ fn a_paperwork_finding_is_a_wording_fix_by_its_acted_on() {
     assert_eq!(wording("judgment", "fixed"), None);
 }
 
+// Each reading from its GUESS lines: too few runs, within, too harsh, too lenient and both.
+// Asserts REVIEWER_CALIBRATION.min_runs, REVIEWER_CALIBRATION.too_harsh and REVIEWER_CALIBRATION.too_lenient.
 #[test]
 fn the_reading_follows_the_guessed_lines() {
     let f = |runs, passes, findings, wording, accepts, regressions: usize| Figures {
@@ -323,6 +331,8 @@ fn the_reading_follows_the_guessed_lines() {
     assert_eq!(f(100, 95, 5, 5, 0, 1).reading(), Reading::Both);
 }
 
+// The table, and what the records cannot give printed with its count.
+// Asserts REVIEWER_CALIBRATION.unread_said.
 #[test]
 fn the_report_names_what_the_records_cannot_give() {
     let d = clone("calibration-report");
@@ -346,6 +356,7 @@ fn the_report_names_what_the_records_cannot_give() {
 }
 
 // A reviewer known only from the arbiter's rounds has no pass rate, and an empty list says none.
+// Asserts REVIEWER_CALIBRATION.unread_said.
 #[test]
 fn a_reviewer_with_no_runs_and_no_marks() {
     let d = dir("calibration-empty");
@@ -368,6 +379,8 @@ fn a_reviewer_with_no_runs_and_no_marks() {
     assert!(out.ends_with(": none\nMarks whose tag cannot be read: none\n"));
 }
 
+// Each reading prints its words.
+// Asserts REVIEWER_CALIBRATION.min_runs, REVIEWER_CALIBRATION.too_harsh and REVIEWER_CALIBRATION.too_lenient.
 #[test]
 fn each_reading_has_its_words() {
     let words: Vec<String> = [
@@ -431,6 +444,7 @@ fn the_command_line() {
 }
 
 // 489 T88: a CLEAR row written from its reply before T88 carries class `judgment`; its run passed all the same.
+// Asserts REVIEWER_CALIBRATION.too_lenient.
 #[test]
 fn a_clear_row_written_as_judgment_is_a_run_passed() {
     let d = dir("calibration-clear");
@@ -446,6 +460,7 @@ fn a_clear_row_written_as_judgment_is_a_run_passed() {
 
 // 490 T66: the rows above the measured table are counted - a table's header and rule are no rows - and where the ledger has no
 // measured heading, every row is above it.
+// Asserts REVIEWER_CALIBRATION.unread_said.
 #[test]
 fn the_rows_above_the_measured_table_are_counted() {
     assert_eq!(super::above(&format!("{OLD}\n{HEAD}| a | b |\n")), 2);
