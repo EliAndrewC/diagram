@@ -19,6 +19,7 @@
 // without its commit, stopped or not; each of those paths is put back as HEAD has it - absent where HEAD lacks it - and the rest is
 // compiled and committed as a stopped pick's is. WHY: the fix-up is never built on (468 T176), so a pick that went through laid its
 // file into a directory only the held change made, a crate with no `Cargo.toml` that every cargo call of the gate refuses (r674's red).
+// A bisection's prefix leaves out so what it lacks (501 T29).
 
 use std::path::Path;
 use std::process::Command;
@@ -93,12 +94,8 @@ fn carried(leaving: bool, ask: &mut impl FnMut(Do) -> Result<Outcome, Do>) -> Re
 
 // The fix-up `fix` picked onto `tree`'s HEAD and committed under its own message, each conflicted path taken hunk by hunk (the
 // module's doc), as [`next`] decides. False, the tree back at HEAD, where the pick fails with no conflict, the result does not compile
-// ([`compiles`]) or cannot be committed.
-pub fn carry(tree: &Path, fix: &str) -> bool {
-    carry_leaving(tree, fix, &[])
-}
-
-// [`carry`] with each of `left`, paths of the fix-up's change, put back as HEAD has them (the module's doc, 499 T59).
+// ([`compiles`]) or cannot be committed. Each of `left`, paths of the fix-up's change, is put back as HEAD has it (the module's doc,
+// 499 T59).
 pub fn carry_leaving(tree: &Path, fix: &str, left: &[String]) -> bool {
     let at = head(tree);
     let leaving = !left.is_empty();

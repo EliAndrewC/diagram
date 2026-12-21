@@ -411,7 +411,7 @@ fn the_fix_up_rides_with_each_hunk_that_applies_and_compiles() {
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the set"]);
     let set = git(&w.root, &["rev-parse", "HEAD"]);
-    assert!(hunks::carry(&w.root, &fix));
+    assert!(hunks::carry_leaving(&w.root, &fix, &[]));
     assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), set);
     let read = |p: &str| std::fs::read_to_string(w.root.join(p)).unwrap();
     assert_eq!(read("m.txt"), ten("1 mended", "9 theirs"));
@@ -420,11 +420,11 @@ fn the_fix_up_rides_with_each_hunk_that_applies_and_compiles() {
     assert!(!w.root.join("f.txt").exists());
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
     let (fix, set) = crate_carry(&w, "@exit 1");
-    assert!(!hunks::carry(&w.root, &fix));
+    assert!(!hunks::carry_leaving(&w.root, &fix, &[]));
     assert_eq!(git(&w.root, &["rev-parse", "HEAD"]), set);
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
     let (fix, set) = crate_carry(&w, "@printf '%s\\n' '$(CRATE)' >> ../checked");
-    assert!(hunks::carry(&w.root, &fix));
+    assert!(hunks::carry_leaving(&w.root, &fix, &[]));
     assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), set);
     let checked = std::fs::read_to_string(w.root.join("../checked")).unwrap();
     assert_eq!(checked, "rust/c\n");
@@ -439,6 +439,27 @@ fn the_fix_up_rides_with_each_hunk_that_applies_and_compiles() {
     at(&w.root, "prefix.txt", "p\n");
     super::super::bisect::ride(&w.root, Some(&fix));
     assert_eq!(git(&w.root, &["show", "HEAD:fixed.txt"]), "fixed");
+    // 501 T29: a prefix without the change that made `n/` (held out, or later in the chain) takes the fix-up without the file it adds
+    // there, though its pick goes through; one that holds the change takes it whole
+    reset(&w, &w.y);
+    let maker = at(&w.root, "n/made.txt", "made\n");
+    put(&w.root, "n/fixed.txt", "fixed\n");
+    let fix = at(&w.root, "g.txt", "g\n");
+    reset(&w, &w.y);
+    super::super::bisect::ride(&w.root, Some(&fix));
+    assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), w.y);
+    let laid = |of: &str| {
+        git(
+            &w.root,
+            &["show", "--no-renames", "--format=", "--name-only", of],
+        )
+    };
+    assert_eq!(laid("HEAD"), "g.txt");
+    assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
+    reset(&w, &maker);
+    at(&w.root, "beside.txt", "b\n");
+    super::super::bisect::ride(&w.root, Some(&fix));
+    assert_eq!(laid("HEAD"), "g.txt\nn/fixed.txt");
     // 499 T59: a path left out that HEAD holds stays HEAD's, the rest of the fix-up rides in one commit
     reset(&w, &w.y);
     put(&w.root, "f.txt", "left\n");

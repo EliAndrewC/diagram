@@ -210,6 +210,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T29 (a bisection's prefix takes the batch's fix-up whole where its pick goes through, though the prefix lacks the directory the fix-up's file lies in)": {
+   "sha256": "1e47fc0e81a8ae210edb67c5fbc09078d8f6225045d17037c081ff393c33b0c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "8b6deaa92b1ee795f697e3260c53e4077acacb813ace54b423f08e3182a56d4d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1431,6 +1443,46 @@
      "why": "The task line asks only about a named repair, in own_repairs; the key is separate evidence. It is recorded as a task with a place in the order, not dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T29 (a bisection's prefix takes the batch's fix-up whole where its pick goes through, though the prefix lacks the directory the fix-up's file lies in)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The paths left out are read by what the prefix lacks (the fix-up's parent tree holds it, HEAD does not), not by the held changes' files as the task line words it",
+     "class": "within",
+     "why": "Covers the task line's case (a directory only a held change made) and the same fault from any later change of the chain a prefix lacks; wider than the line's reading, never less, and it serves the line's purpose that a prefix's red is its own."
+    },
+    {
+     "id": "D2",
+     "summary": "ride uses hunks::carry_leaving: lacked paths put back as HEAD has them, the fix-up's crates compiled, then committed; a prefix lacking nothing takes the fix-up whole",
+     "class": "within",
+     "why": "It is the treatment 499 T59 gave hold_out, which the task line asks for here; the rest of the fix-up still rides."
+    },
+    {
+     "id": "D3",
+     "summary": "hunks::carry is removed, left with no caller",
+     "class": "within",
+     "why": "Dead code after the change the task asks for; no behavior is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "The carried batch's fix-up (fixup.rs Fix::top through make carry) is not fixed here; filed as T52, to land before T48",
+     "class": "within",
+     "why": "The task line names the bisection's ride alone, so another road is outside what it asks; the defect is filed with its place in the order, not dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "Shown by a red-first e2e case: the prefix's commit lists g.txt alone, one that holds n/ lists both",
+     "class": "within",
+     "why": "A test whose only effect is to hold the requested behavior in place."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1481,6 +1533,44 @@
      "summary": "If the ready list cannot be read, the Stop does not refuse, because the reading is only a notice",
      "class": "within",
      "why": "The request asks only for a notice when a task is ready. Refusing turns because state could not be read would be blocking behavior that nobody asked for. In the normal case every ready task is still named."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T29": {
+   "section_sha256": "ae050a8f2d5a03c224998eefd2eae208b1b4ed284085c7507995ccba26b42a98",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The paths left out are read by what the prefix lacks (the fix-up's parent tree holds it, HEAD does not), not by the held changes' files as the task line words it",
+     "class": "within",
+     "why": "Covers the task line's case (a directory only a held change made) and the same fault from any later change of the chain a prefix lacks; wider than the line's reading, never less, and it serves the line's purpose that a prefix's red is its own."
+    },
+    {
+     "id": "D2",
+     "summary": "ride uses hunks::carry_leaving: lacked paths put back as HEAD has them, the fix-up's crates compiled, then committed; a prefix lacking nothing takes the fix-up whole",
+     "class": "within",
+     "why": "It is the treatment 499 T59 gave hold_out, which the task line asks for here; the rest of the fix-up still rides."
+    },
+    {
+     "id": "D3",
+     "summary": "hunks::carry is removed, left with no caller",
+     "class": "within",
+     "why": "Dead code after the change the task asks for; no behavior is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "The carried batch's fix-up (fixup.rs Fix::top through make carry) is not fixed here; filed as T52, to land before T48",
+     "class": "within",
+     "why": "The task line names the bisection's ride alone, so another road is outside what it asks; the defect is filed with its place in the order, not dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "Shown by a red-first e2e case: the prefix's commit lists g.txt alone, one that holds n/ lists both",
+     "class": "within",
+     "why": "A test whose only effect is to hold the requested behavior in place."
     }
    ],
    "verdict": "CLEAR"

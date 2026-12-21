@@ -234,11 +234,13 @@ fn brought(
 // THE FIX-UP RIDES THE PREFIX (464 T82; `fixup`'s doc, "the commit RIDES every later set of the batch"): the batch's fix-up `fix`
 // picked onto the prefix just brought, where the prefix does not hold it already (a revert made after it on the candidate); a pick
 // that stops (the prefix lacks a file the fix-up edits) takes each hunk that applies (468 T119, [`hunks`]). WHY: batch lane-26
-// (2026-11-30) bisected with the fix-up left off every prefix, each red again in the lint it had fixed.
+// (2026-11-30) bisected with the fix-up left off every prefix, each red again in the lint it had fixed. Its paths on what the prefix
+// lacks - a file or a directory a held or later change made - are left out though the pick goes through (501 T29,
+// `out::rests::lacked`): laid, they are a crate directory with no `Cargo.toml`, the prefix red for no change of its own.
 pub(super) fn ride(tree: &Path, fix: Option<&str>) {
     // each hunk that applies (468 T119, [`hunks`]); none applying, the prefix gated as it stands
     if let Some(fix) = riding(fix, &|c| holds(tree, "HEAD", c)) {
-        let _ = hunks::carry(tree, fix);
+        let _ = hunks::carry_leaving(tree, fix, &out::rests::lacked(tree, fix));
     }
 }
 
