@@ -24,4 +24,5 @@
 class measurement note=the GM 2026-12-16: "I would want measurement tasks to happen as the next priority down, even in advance of other bug fixes or tooling tasks or process improvements"
 class perf note=the GM 2026-11-20: "can we in general priotitize performance improvements going forward?"
 class bugfix note=the GM 2026-11-28: "performance fixes and process-based bugfixes get priority over everything else regardless of what feature they are attached to"
+500 first note=the GM 2026-12-21: the process decision conversion trials and their procedure fixes first; "catastrophic fixes that are kind of blocking everything should actually come before things that I have said should be our top priority"
 491 first note=the GM 2026-12-16: "making our tests faster is going to yield such enormous speed up on all of our ability to iterate on everything, that that should be our primary focus at the moment"
