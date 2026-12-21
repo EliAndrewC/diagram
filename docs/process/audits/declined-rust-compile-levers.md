@@ -95,3 +95,14 @@ Nothing is decided here. The levers are filed: 499 T55 (the recompiled crates an
 (the handout's pre-warm builds the tool profile too, 6,661 s a day at most), T57 (a trial giving a builder's gate build the pool's
 tokens first, 33,675 s a day at most, moved from other compiles) and T58 (why a manifest edit rebuilds crates outside its
 closure).
+
+499 T58 answered that (`docs/records/measurements/2026-12-20/499-t58-manifest-rebuilds/results.md`, 2026-12-20). No manifest
+caused it.
+- **The census's builds.** All 60 crates past the content in the census's builds were crates whose files the tree's checkouts had
+  rewritten since its previous build. Each build ran inside a hand-in, which checks the task out laid on `staging`'s tip.
+- **Probed with cargo's fingerprint log.** A comment or a `[package.metadata]` edit to a crate's `Cargo.toml` recompiled no crate.
+  A `touch` of the manifests built nothing.
+- **T50's base-move figures are wrong.** Its `builds.py` read UTC times as local, five hours late, so the base move went unseen.
+  They are owed 499 T69's re-run.
+
+Nothing is decided here. The lever is the base move's, T56 and its price after T69.

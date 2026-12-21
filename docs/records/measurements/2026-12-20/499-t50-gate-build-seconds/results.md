@@ -5,6 +5,12 @@ The question (`specs/499-lane-builder-followups-7/tasks.md`, T50): 499 T32 (`../
 the rest of the seconds go? For each build: the crates cargo recompiled, the jobs it got, its wait for a slot, and whether the tree's
 cargo state was older than its last served binary.
 
+**Corrected by 499 T58** (`../499-t58-manifest-rebuilds/results.md`):
+- `builds.py`'s `ts()` reads the Phase lines' UTC times as local (`TZ=America/New_York`), 18,000 s late. `heads.py` so took each
+  tree's HEAD five hours after its build.
+- Wrong until 499 T69's re-run: the classes by base move, the base-move seconds (1,573 s, 6,661 s) and the 9,239 s split.
+- The census's crates past the content were the hand-ins' moves onto `staging`'s tip, not the manifests.
+
 ## Method
 
 Nothing compiles in this tree. Every figure is read from the logs, copied first to `/tmp/499-t50-logs/` (the event logs
