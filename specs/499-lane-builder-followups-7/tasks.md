@@ -38,8 +38,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
-- [ ] T42 [kind: local/tooling] the flow test drives the landing tier's bisection: a case where a validation batch's red is searched only at a repair chain's ends and a part's first-pass refusal on a file reads as its red (499 T35, lane_batch/src/run/snapshot/red/bisect/chains.rs); the flow world (rust/gate/crates/lane/src/flow/tests.rs) drives the correctness tier's promotion (promote_by) but no landing-tier runner, so T35 is pinned by unit and seam tests alone
-      research: rendering
 - [ ] T43 [kind: local/tooling] a red cut over a whole repair chain ejects the chain's last commit's change (499 T35, bisect/step.rs ends): lane-628's chain 22..113 (495 T77, r663, menders 770b8aab7c, c28b1759c6, 2311233f66) would eject 495 T85 for a red r663 laid; read the red on the chain's changes - its repair first, or each change of the chain - rather than on whichever commit closes it
       research: rendering
 - [ ] T47 [kind: local/tooling] a runner stopped by 499 T36's repeat or bar is restarted by its supervisor up to restart-max, each restart stopping at once with no gate run (rust/gate/crates/lane_runner/src/runner/supervise.rs lane_work reads the open batch as work waiting; lane_batch/src/run/repeat.rs): read a batch whose last owed line carries refused-and-unchanged or bar as no work, so the supervisor ends instead of restarting to its gave-up line

@@ -150,6 +150,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T42 (499 T35 changed the landing tier's bisection with no flow case: the flow world drove the correctness tier's promotion alone)": {
+   "sha256": "44fa0d71e1c7d33d6dcc81f23b2045b08c875b71434035faaec8cbd99fc9d76d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "30f902ac5463e8610c16f5744e4f0bb91fa9ed8ca4be536a09a7282f3c7b7275",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1157,6 +1169,52 @@
      "summary": "499 T38 and T40's trailing clauses, previously read as none, are now held by the same reading; T41's mid-line quote stays prose.",
      "class": "within",
      "why": "A consequence of the fix applied uniformly; no defect left unfixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T42 (499 T35 changed the landing tier's bisection with no flow case: the flow world drove the correctness tier's promotion alone)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42-test-only",
+     "summary": "A test only: a new flow case (flow/tests/bisect.rs) runs the landing tier's runner in the flow world; no engine or lane code changed.",
+     "class": "within",
+     "why": "The task line asks for exactly this: the flow test to drive the landing tier's bisection, which until now only unit and seam tests pinned. Adding no behavior is the task's own scope."
+    },
+    {
+     "id": "T42-world",
+     "summary": "The world: a stand-in Makefile on main/staging/develop (land refused on a file row while the bad change is held without the later one, else red in a test; done and rust-recheck red likewise), a review-tier builder and the lane tree; a develop chain A, its revert, repair hand-in T03 with mender T04, bad T05, then T06, written as lane_batch's own world writes them.",
+     "class": "within",
+     "why": "Test design choosing the inputs that exercise both behaviors the task line names - a repair chain searched only at its ends (T03 with mender T04) and a part's first-pass refusal on a file read as its red (T05). Nothing the task asks for is dropped."
+    },
+    {
+     "id": "T42-assertions",
+     "summary": "The case asserts the four attempts' sets, the refusal taken as the part's red unit, no stopped owed line, T05 alone ejected with why red, and origin/main holding T06's file and not T05's; the prefix-of-4 attempt pins the chain (a chain-less search would probe the prefix of 3).",
+     "class": "within",
+     "why": "Enforcement of the behavior the task line names: each assertion fails only when 499 T35's chain or refusal-as-red rule is absent. Values come from a recorded run (2026-12-20, make rust-test ONLY=flow::tests::bisect::), a one-shot label."
+    },
+    {
+     "id": "T42-index-row",
+     "summary": "The lane crate's CLAUDE.md index gains the new file's row.",
+     "class": "within",
+     "why": "Housekeeping for the file the task adds; no scope change."
+    },
+    {
+     "id": "T42-order",
+     "summary": "After 499 T35 (on develop); before T43, which changes the chain's blame and may extend this case.",
+     "class": "within",
+     "why": "Sequencing only; T43's possible extension is T43's own scope, nothing of T42's task is deferred to it."
+    },
+    {
+     "id": "T42-exits",
+     "summary": "Green: the case passes in make builder-checks for the lane crate; red: recorded, set down, a cannot-be-done claim ruled through make arbiter-ask. Done measured as the case green with its asserted sets those of the run.",
+     "class": "within",
+     "why": "Standard exits; no narrowing of what the task asks."
     }
    ]
   }

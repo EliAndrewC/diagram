@@ -16,6 +16,7 @@ use l7r_gate_core::Reply;
 use crate::snapshot::{self, Tier};
 
 mod archive_rollover;
+mod bisect;
 mod briefing;
 mod cut_call;
 mod dispatch;

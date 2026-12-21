@@ -1,0 +1,192 @@
+// THE LANDING TIER'S BISECTION (499 T42, of 499 T35; spec US3 scenario 7's flow test): the lane's runner itself
+// (`l7r_gate_lane_batch::run::step`) over `develop`'s snapshot, in the flow's world with a stand-in `make` in the lane's tree - its
+// `land` and `done` red in a test while the tree holds the bad change's file, and the first pass refused on a row naming a file while
+// the tree holds that file without the change after it. The chain: A (a change repair r ejected), its revert, r's hand-in (900 T03,
+// `repair_of`), the commit that mends it (900 T04, rewriting r's line), the bad change (900 T05) and one after it (900 T06). Its repair
+// chain runs from A to the mender, so the search cuts only at its end (a prefix of 4) or past it: no prefix of 1 to 3, the cut
+// lane-628 took inside its chain. The prefix of 5 is refused on its file: that is its red, never the runner's stop it was before 499
+// T35, and the bad change is ejected; the prefix of 4 lands green.
+
+use std::cell::RefCell;
+use std::fmt::Write as _;
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_lane::tiers::{set, By, REVIEW_TIER};
+use serde_json::{json, Value};
+
+use super::{World, DEVELOP, FEATURE, STAGING};
+use crate::run::{step, Lane};
+
+// The bad change's file, and the one after it.
+const BAD: &str = "notes/q.txt";
+const AFTER: &str = "notes/d.txt";
+
+// The stand-in `make` of the lane's tree: `land` refused on a row naming a file while the tree holds [`BAD`] without [`AFTER`], else
+// red in a test while it holds [`BAD`], else pushed; `done` (a prefix gated alone) red as `land` is; `rust-recheck` (`staging`'s tip
+// asked again) red while the tip holds [`BAD`].
+const MAKEFILE: &str = concat!(
+    "BAD = @if [ -f notes/q.txt ]; then echo \"bad: notes/q.txt\"; echo \"thread 'bad' panicked at gate/bad/src/lib.rs:1:1:\"; exit 1; fi\n",
+    "land:\n",
+    "\t@if [ -f notes/q.txt ] && [ ! -f notes/d.txt ]; then echo 'land: refused before anything ran - nothing landed, nothing ticked. Every refusal:'; echo '  push-checks: /specs/900-flow/archive/rows.md:3: task id T05 is taken (030-T05-T05.md:3)'; exit 1; fi\n",
+    "\t$(BAD)\n",
+    "\tgit push -q origin HEAD:main\n",
+    "done:\n",
+    "\t$(BAD)\n",
+    "rust-recheck:\n",
+    "\t@test ! -f notes/q.txt\n",
+);
+
+// The flow's world under the stand-in: [`MAKEFILE`] on `main`, `staging` and `develop`, the review tier the builder's (no tier review
+// asked of the snapshot), and the lane's tree made.
+fn world() -> World {
+    let w = World::new("flow-bisect");
+    put(&w.root, "Makefile", MAKEFILE);
+    git(&w.root, &["add", "Makefile"]);
+    git(&w.root, &["commit", "-qm", "the stand-in make"]);
+    git(&w.root, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+    git(&w.root, &["fetch", "-q", "origin"]);
+    for r in [STAGING, DEVELOP] {
+        git(&w.root, &["update-ref", r, "origin/main"]);
+    }
+    let by = By {
+        why: "the flow test's snapshot asks no tier review",
+        who: "t",
+        utc: "2026-12-20T00:00:00Z",
+    };
+    set(&w.coordinator, REVIEW_TIER, "builder", by).unwrap();
+    w.lane();
+    w
+}
+
+// One commit on `develop`'s tip writing `files` (or reverting `revert`), `staging` and `develop` moved to it: its sha.
+fn commit(w: &World, files: &[(&str, &str)], revert: Option<&str>, msg: &str) -> String {
+    let tree = w.root.parent().unwrap().join("scratch");
+    let at = tree.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, DEVELOP],
+    );
+    for (file, text) in files {
+        put(&tree, file, text);
+    }
+    match revert {
+        Some(sha) => git(&tree, &["revert", "--no-edit", sha]),
+        None => {
+            git(&tree, &["add", "-A"]);
+            git(&tree, &["commit", "-qm", msg])
+        }
+    };
+    let sha = git(&tree, &["rev-parse", "HEAD"]);
+    for r in [STAGING, DEVELOP] {
+        git(&w.root, &["update-ref", r, &sha]);
+    }
+    git(&w.root, &["worktree", "remove", "--force", &at]);
+    sha
+}
+
+// [`commit`] as feature 900's `task`'s staged hand-in that passed the correctness tier: its done ref and its pool `done` line, the
+// repair it answers named.
+fn handed(w: &World, task: &str, files: &[(&str, &str)], repair_of: Option<&str>) -> String {
+    let sha = commit(w, files, None, &format!("{FEATURE} {task}: work"));
+    let done = format!("refs/l7r/done/{FEATURE}-{task}");
+    git(&w.root, &["update-ref", &done, &sha]);
+    let mut line = json!({"utc": "2026-12-20T00:00:01Z", "event": "done", "handed_in": true, "base": "staged",
+        "detail": format!("{FEATURE} {task}"), "commit": sha});
+    if let Some(r) = repair_of {
+        line["repair_of"] = json!(r);
+    }
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let mut text = std::fs::read_to_string(&log).unwrap_or_default();
+    let _ = writeln!(text, "{line}");
+    std::fs::write(&log, text).unwrap();
+    sha
+}
+
+fn lines(w: &World, event: &str) -> Vec<Value> {
+    let all = crate::log::read(&w.common).to_vec();
+    all.into_iter().filter(|x| x["event"] == event).collect()
+}
+
+fn env(name: &str) -> Option<String> {
+    // the stream read at the gate's end alone (lane_batch's `quiet_env`, 485 T143)
+    (name == "L7R_LANE_STREAM_S").then(|| "86400".to_owned())
+}
+
+#[test]
+fn a_bisection_cuts_only_at_a_repair_chain_s_ends_and_a_part_refused_on_a_file_is_its_red() {
+    let w = world();
+    // A, ejected by repair r and reverted; r's hand-in lays its line again and a later hand-in mends it
+    let ejected = commit(&w, &[("notes/r.txt", "a\n")], None, "900 T02: work");
+    let entry = crate::repairs::Entry {
+        feature: "900-flow".to_owned(),
+        tasks: vec!["T02".to_owned()],
+        kind: "fix".to_owned(),
+        ejected: vec![ejected.clone()],
+        batch: "check-1".to_owned(),
+        why: "red".to_owned(),
+        units: vec!["notes/r.txt".to_owned()],
+        attempt: String::new(),
+    };
+    let r = crate::repairs::file_with(&w.common, "2026-12-20T00:00:00Z", &entry, &[]).unwrap();
+    let revert = commit(&w, &[], Some(&ejected), "");
+    let fields = json!({"reverted": ejected, "to": revert, "batch": "check-1"});
+    crate::log::append(&w.common, "2026-12-20T00:00:00Z", "revert", &fields).unwrap();
+    let repair = handed(&w, "T03", &[("notes/r.txt", "r\n")], Some(&r));
+    let mender = handed(&w, "T04", &[("notes/r.txt", "m\n")], None);
+    let bad = handed(&w, "T05", &[(BAD, "q\n")], None);
+    let after = handed(&w, "T06", &[(AFTER, "d\n")], None);
+    let moved = RefCell::new(None);
+    let l = Lane {
+        common: &w.common,
+        now: &|| 1000.0,
+        env: &env,
+        moved: &moved,
+    };
+    let stepped = step(&l);
+    let log = crate::log::read(&w.common).to_vec();
+    assert_eq!(stepped, Ok(true), "{log:#?}");
+    // the runs' sets, each change by its short sha: the whole, then the search's parts, then the rest after the ejection
+    let short = |c: &str| c[..10].to_owned();
+    let runs: Vec<(Vec<String>, Value)> = lines(&w, "run")
+        .iter()
+        .map(|x| {
+            let set = x["set"].as_array().unwrap().iter();
+            (
+                set.map(|c| c.as_str().unwrap().to_owned()).collect(),
+                x["red"].clone(),
+            )
+        })
+        .collect();
+    let whole = [&repair, &mender, &bad, &after].map(|c| short(c));
+    assert_eq!(runs[0].0, whole, "{log:#?}");
+    // the first part is the prefix of 4, A to the mender, landed whole: a cut inside the chain (1 to 3) would land r's hand-in alone
+    assert_eq!(runs[1].0, [short(&repair), short(&mender)], "{log:#?}");
+    assert_eq!(runs[1].1, json!([]));
+    // the second the prefix of 5, refused on its file: that is its red, read as the part's (499 T35)
+    assert_eq!(runs[2].0, [short(&bad)], "{log:#?}");
+    let red = runs[2].1[0].as_str().unwrap_or_default();
+    assert!(
+        red.starts_with("first-pass push-checks: /specs/900-flow/archive/rows.md"),
+        "{red}"
+    );
+    assert_eq!(runs.len(), 4, "{log:#?}");
+    // so the runner never stopped, and the bad change is ejected
+    let stopped = lines(&w, "owed");
+    assert!(stopped.iter().all(|x| x["stopped"] != true), "{stopped:?}");
+    let gone: Vec<Value> = lines(&w, "eject")
+        .iter()
+        .map(|x| x["change"].clone())
+        .collect();
+    assert_eq!(gone, [json!(bad)], "{log:#?}");
+    let landed: Vec<Value> = lines(&w, "landed")
+        .iter()
+        .flat_map(|x| x["landed"].as_array().cloned().unwrap_or_default())
+        .collect();
+    for c in [&repair, &mender, &after] {
+        assert!(landed.contains(&json!(c)), "{c}: {landed:?}");
+    }
+    git(&w.root, &["fetch", "-q", "origin"]);
+    let main = git(&w.root, &["ls-tree", "-r", "--name-only", "origin/main"]);
+    assert!(main.lines().any(|p| p == AFTER), "{main}");
+    assert!(!main.lines().any(|p| p == BAD), "{main}");
+}
