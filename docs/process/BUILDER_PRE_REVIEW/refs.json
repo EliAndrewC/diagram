@@ -46,7 +46,7 @@
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.set_to_builder"
     },
     {
-      "file": "scripts/container/builder/common.md",
+      "file": "scripts/container/builder/common-end.md",
       "citation": "<!-- PROCESS: BUILDER_PRE_REVIEW.kind_tagged -->"
     }
   ],
@@ -80,7 +80,7 @@
     "rust/gate/crates/task_add/src/task_add/kind.rs",
     "rust/guard/shared/base/src/change_kind.rs",
     "rust/guard/shared/lane/src/tiers.rs",
-    "scripts/container/builder/common.md",
+    "scripts/container/builder/common-end.md",
     "tests/hooks/test-sync-with-main.sh"
   ],
   "names": [
@@ -263,7 +263,7 @@
       "rule": "BUILDER_PRE_REVIEW.set_to_builder"
     },
     {
-      "file": "scripts/container/builder/common.md",
+      "file": "scripts/container/builder/common-end.md",
       "rule": "BUILDER_PRE_REVIEW.kind_tagged"
     }
   ]
