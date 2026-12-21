@@ -14,7 +14,7 @@ The reviewer's look: whether a new decision or knob made before the extraction c
 A count or toggle is a setting the orchestrator changes on the GM's word, never a task (the GM, 2026-12-21):
 
 <!-- item: RN-222 -->
-The GM's words: `specs/499-lane-builder-followups-7/request.md`, "2026-12-21: a count or toggle is a setting the orchestrator changes, never a task (RN-222)", whole.
+The GM's words: `specs/499-lane-builder-followups-7/request.md`, "2026-12-21: a count or toggle is a setting the orchestrator changes, never a task (RN-222)", from "Then this is something that I see you say a lot".
 
 He saw a task filed each time a count changed (the doc slots, 499 T80; the builders, the compiler slots before) and calls it a red flag. What he expects:
 - every integer count or toggle of how much runs at once (builders, doc slots, compiler tokens, the quick compiler lanes and the like) is a setting in a config file the orchestrator changes directly when he asks, no task filed;
