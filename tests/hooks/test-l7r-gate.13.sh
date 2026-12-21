@@ -34,7 +34,7 @@ case "$* " in *"--bin hamlet "*) bins+=" hamlet:phases" ;; *"--bin l7r-embed "*)
 for b in $bins; do echo "${tree##*/} ${b%%:*}" >> "$CALLS"; done
 [ -z "${HOLD:-}" ] || for _ in $(seq 600); do [ -e "$HOLD" ] && break; sleep 0.05; done
 [ -z "${MID:-}" ] || eval "$MID"
-[ -z "${BREAK:-}" ] || { echo "error: $BREAK" >&2; exit 101; }
+[ -z "${BREAK:-}" ] || { echo "error: $BREAK" >&2; [ -z "${AT:-}" ] || echo "  --> $AT:1:1" >&2; exit 101; }
 mkdir -p "$CARGO_TARGET_DIR/tool"; cd "$CARGO_TARGET_DIR/tool" || exit 1
 for b in $bins; do
   n=${b%%:*}; also=; [ "$n" = l7r-embed ] && also=" $tree/rust/embed/src/../../../scripts/container/onnxruntime.pin"
@@ -182,6 +182,22 @@ again; run "$A" x > /dev/null; is "a kept build's line names no reason" "served 
 again; RUSTFLAGS=-g guard "$A" > /dev/null
 is "the guard under a flag: the store is not asked" no "$([ -e "$TMP/tools/store/asks.log" ] && echo yes || echo no)"
 again; BREAK=x run "$A" x > /dev/null; is "a failed build: refused" "1 l7r-gate failed" "$? $(last)"
+# A FAILED BUILD SAYS WHY (499 T29: 70 `failed` lines to 2026-12-21 named none): cargo's exit and the first file it names; the guard's
+# exit or its limit; the refresh's own reason
+is "the gate's failure: cargo's exit" "failed cargo exit 101" "$(why)"
+again; BREAK=x AT=gate/src/main.rs run "$A" x > /dev/null; is "and the first file cargo names" "failed cargo exit 101: rust/gate/src/main.rs" "$(why)"
+again; BREAK=x guard "$A" > /dev/null; is "the guard's failure: cargo's exit" "l7r-guard failed,failed cargo exit 101" "$(last),$(why)"
+again; rm -f "$TMP/go"
+HOLD="$TMP/go" L7R_GUARD_TARGET="$TMP/t-a" L7R_GUARD_BUILD_SECS=1 L7R_GUARD_DETACHED_SECS=1 "$A/scripts/hooks/l7r-guard.sh" x > /dev/null 2>&1 < /dev/null
+for _ in $(seq 200); do grep -q failed "$TMP/tools/store/asks.log" 2>/dev/null && break; sleep 0.05; done
+is "the guard past its limit: said so" "failed limit 1 s" "$(why)"
+again; BREAK=x bash "$B/scripts/hooks/lib/tool-source.sh" refresh "$B" "$sha" > /dev/null 2>&1
+is "the refresh's failure: its reason, on each of the three" "3 did not build (cargo exit 101; $TMP/tools/build.log)" \
+  "$(grep -c failed "$TMP/tools/store/asks.log") $(cut -f8 "$TMP/tools/store/asks.log" | sort -u)"
+# A BUILD THAT OUTLIVES ITS CALLER (499 T29): from `/` and with the tools' own temporary directory, never the caller's, which a hooks
+# suite removes when it ends
+got=$(cd "$TMP/a" && . "$B/scripts/hooks/lib/tool-source.sh"; TOOLS=$TMP/tools TMPDIR=$TMP/gone tools_detached bash -c 'echo "$PWD $TMPDIR"')
+is "a detached build: from /, in the tools' own temporary directory" "/ $TMP/tools/tmp" "$got"
 
 # 8. a kept binary cut short (a container killed mid-write) is built again; past the count the least used go; a fixture asks no store
 again; run "$A" x > /dev/null; built > /dev/null; : > "$(ls -d "$TMP"/tools/store/l7r-gate.*/)l7r-gate"

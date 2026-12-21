@@ -570,9 +570,9 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   [ -n "$PREWARM" ] || BUILD_SLOT_KEPT_WHY=${TOOLS_BESIDE_WHY:-} BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then
-    tool_store_fail
     # cargo's `  --> guard/src/x.rs:36:18`: relative to the workspace, rust/; an absolute path (a registry crate's) is kept as it is
     files=$(sed -n 's/^ *--> \([^:]*\):[0-9].*/\1/p' "$err" | awk '!seen[$0]++ { print (substr($0, 1, 1) == "/" ? $0 : "rust/" $0) }' | paste -sd, - | sed 's/,/, /g')
+    tool_store_fail "cargo exit $rc${files:+: ${files%%, *}}"  # the first file cargo named, for the store's log (499 T29)
     rm -f "$err"
     if [ -n "$files" ]; then
       case $files in *", "*) verb="do not compile" them=them ;; *) verb="does not compile" them=it ;; esac

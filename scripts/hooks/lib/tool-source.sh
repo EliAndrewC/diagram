@@ -155,6 +155,7 @@ tools_holds() {
 # in the foreground, under the lock, for the runners' query.
 tools_check() {
   local clone=$1 lib=${BASH_SOURCE[0]}
+  [[ $lib == /* ]] || lib=$PWD/$lib  # run from `/` when detached (`tools_detached`)
   tools_develop "$clone"
   tools_first "$TOOLS/on"
   if [ -z "$TOOLS_WANT" ]; then
@@ -178,9 +179,19 @@ tools_check() {
   if [ -n "${2:-}" ]; then
     L7R_TOOLS_DIR="$TOOLS" flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT" >> "$TOOLS/build.log" 2>&1
   else
-    L7R_TOOLS_DIR="$TOOLS" setsid flock -n "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT" < /dev/null >> "$TOOLS/build.log" 2>&1 &
+    L7R_TOOLS_DIR="$TOOLS" tools_detached setsid flock -n "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT" < /dev/null >> "$TOOLS/build.log" 2>&1 &
   fi
   return 0
+}
+
+# tools_detached <command>...: <command> run as a build that outlives its caller: from `/` and with its own temporary directory,
+# `$TOOLS/tmp`, never the caller's. WHY (499 T29): staging's c76a8b5e1b refresh, started at 2026-12-21T19:47:57Z by a call inside a
+# hooks suite, compiled in that suite's working directory and `TMPDIR`; the suite ended and removed both, so rustc stopped on
+# "couldn't create a temp dir ... /tmp/l7r-hooks-suite-l7r-gate.sh-p3648486.FHwFO5/rustchwWzuO" (build.log) and sh on `getcwd()`,
+# the store logged three `failed`, and `staging/at` stood `failed` for code that compiles, each tree there building its own
+tools_detached() {
+  mkdir -p "$TOOLS/tmp" 2>/dev/null
+  ( cd / && TMPDIR=$TOOLS/tmp exec "$@" )
 }
 
 # tools_staging_owed <clone>: TOOLS_REF, staging's tip, and true where no look has settled it: it is not develop's own tip (TOOLS_WANT,
@@ -199,12 +210,13 @@ tools_staging_owed() {
 # never on the critical slot a caller may hold; with `wait`, in the foreground, behind the one running if there is one
 tools_staging() {
   local lib=${BASH_SOURCE[0]} dir="$TOOLS/staging"
+  [[ $lib == /* ]] || lib=$PWD/$lib  # run from `/` when detached (`tools_detached`)
   tools_staging_owed "$1" || return 0
   mkdir -p "$dir" || return 0
   if [ -n "${2:-}" ]; then
     L7R_TOOLS_DIR="$TOOLS" setsid -w flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$dir/lock" bash "$lib" staging "$1" < /dev/null >> "$TOOLS/build.log" 2>&1
   else
-    env -u L7R_BUILD_CRITICAL L7R_TOOLS_DIR="$TOOLS" setsid flock -n "$dir/lock" bash "$lib" staging "$1" < /dev/null >> "$TOOLS/build.log" 2>&1 &
+    tools_detached env -u L7R_BUILD_CRITICAL L7R_TOOLS_DIR="$TOOLS" setsid flock -n "$dir/lock" bash "$lib" staging "$1" < /dev/null >> "$TOOLS/build.log" 2>&1 &
   fi
   return 0
 }
@@ -717,7 +729,7 @@ tools_compile() {
       [ -z "$TOOLS_WHY" ] || break
     done
   fi
-  [ -z "$TOOLS_WHY" ] || { tool_store_fail; return 1; }
+  [ -z "$TOOLS_WHY" ] || { tool_store_fail "$TOOLS_WHY"; return 1; }
 }
 
 # tools_build <clone> <sha> <branch> <dir> [critical]: <branch>'s <sha> checked out into <dir>/src, built in <dir>/target, checked and

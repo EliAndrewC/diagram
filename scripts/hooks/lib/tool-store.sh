@@ -25,7 +25,8 @@
 #
 # `store/asks.log` has a line an ask: time, tree, binary, key, `served`, `waited`, `built`, `unkept`, `unserved` or `failed`, the
 # outermost make's goal (`L7R_MAKE_GOAL`, the Makefile's; `-` where no make ran it), the tree's task (`tool_store_task`) - the last two
-# since 499 T33 - and why, for `unkept` (`tool_store_why`) and `unserved` (a kept build not copied out), `-` on every other line. WHY
+# since 499 T33 - and why, for `unkept` (`tool_store_why`), `unserved` (a kept build not copied out) and `failed` (the launcher's
+# reason, 499 T29), `-` on every other line. WHY
 # (499 T86): test-l7r-gate.13.sh's refresh case went red twice under the lane's load (2026-12-21 03:27Z and 05:02Z), its guard's build
 # unkept or unserved, and the log could not say which: 221 runs of it here (101 whole, 120 of that case alone, up to 24 at once
 # at load 40, 2026-12-21) never failed.
@@ -109,11 +110,12 @@ tool_store_kept() {
 
 # tool_store_log <binary> <outcome> [why]: the ask's line; the file moved aside past 1 MiB
 tool_store_log() {
-  local f=$STORE/asks.log
+  local f=$STORE/asks.log why=${3:-}
+  why=${why//[$'\t\n']/ }  # one field: a tab or a line break in a launcher's reason would split the line
   # PROCESS: GUESS - the log's size, about a week of asks
   [ "$(stat -c %s "$f" 2>/dev/null || echo 0)" -lt 1048576 ] || mv -f "$f" "$f.1"
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$STORE_TREE" "$1" "${STORE_KEYS[$1]}" "$2" "${L7R_MAKE_GOAL:--}" \
-    "$(tool_store_task "$STORE_TREE")" "${3:--}" >> "$f"
+    "$(tool_store_task "$STORE_TREE")" "${why:--}" >> "$f"
 } 2>/dev/null
 
 # tool_store_task <tree>: the task the tree is held for, read from its branch as the ask stood - `task/<feature>-<tasks>` (a pool tree's,
@@ -255,11 +257,13 @@ tool_store_free() {
   unset "STORE_FDS[$1]"
 }
 
-# tool_store_fail: this call's build failed: each lock it holds let go, so a waiting call builds and prints its own errors
+# tool_store_fail <why>: this call's build failed, <why> the launcher's reason (`cargo exit 101: rust/x.rs`, `limit 600 s`), logged on each
+# binary's `failed` line (499 T29: 70 such lines to 2026-12-21 named none); each lock it holds let go, so a waiting call builds and prints
+# its own errors
 tool_store_fail() {
   local b
   for b in "${STORE_MINE[@]}"; do
-    [ -z "$STORE_ON" ] || [ -n "${STORE_DONE[$b]:-}" ] || tool_store_log "$b" failed
+    [ -z "$STORE_ON" ] || [ -n "${STORE_DONE[$b]:-}" ] || tool_store_log "$b" failed "${1:-}"
     tool_store_free "$b"
   done
 }

@@ -297,7 +297,8 @@ detached_build() {
     gate=$TARGET/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate
   fi
   [ -n "$served" ] || build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
-  [ "$rc" -eq 0 ] || tool_store_fail
+  # the store's log says which (499 T29): the build's limit, or cargo's exit
+  if [ "$rc" -eq 124 ]; then tool_store_fail "limit $secs s"; elif [ "$rc" -ne 0 ]; then tool_store_fail "cargo exit $rc"; fi
   if [ "$rc" -eq 124 ]; then
     echo "l7r-guard: the build passed its $secs s limit; the next call carries it on" >&2
   elif [ "$rc" -ne 0 ]; then

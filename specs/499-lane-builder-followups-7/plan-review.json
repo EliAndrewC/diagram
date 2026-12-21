@@ -666,6 +666,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T29 (the tool store's `failed` rows named no reason: 13 on 2026-12-20, 10 of them the landing tree's between 20:49Z and 21:04Z, 2 in b4)": {
+   "sha256": "6cab2f66396998eac1a3e32feb6fcb6547547bb1b4ade29a3d0d2bbd4a493ba2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "8d82c3050150e3e7ed03ed0e9d43c143a07692613e0e4fe1a0ce200e79564d5d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4687,6 +4699,100 @@
      "summary": "spared.rs on check-3378's shape (a breaking change, then a change of its hook): hook change spared, breaking change ejected; a red absent before still charges the hook change; a develop red ejects nothing and owes repair; plus named, suites and test-parts.3.sh cases",
      "class": "within",
      "why": "Is the task line's 'Red-first on that snapshot's shape: a docs change that breaks a suite, then a change that touches its hook', with cases that enforce the asked behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T29 (the tool store's `failed` rows named no reason: 13 on 2026-12-20, 10 of them the landing tree's between 20:49Z and 21:04Z, 2 in b4)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T29-reason-field",
+     "summary": "tool_store_fail <why> writes the launcher's reason in field 8 of each failed row (gate: cargo exit <rc>[: first file]; guard: limit <secs> s or cargo exit <rc>; refresh: TOOLS_WHY), tabs/newlines become spaces",
+     "class": "within",
+     "why": "The task line asks for exactly this: 'the log names no reason - add one'. Field 8 matches the existing unkept/unserved rows; 497 T90's kept/served behavior is unchanged."
+    },
+    {
+     "id": "T29-detached-clean-start",
+     "summary": "tools_detached starts develop's refresh (tools_check) and staging's look (tools_staging) from / with TMPDIR=$TOOLS/tmp, library path made absolute first",
+     "class": "within",
+     "why": "This fixes the one store fault the measurement found (staging's c76a8b5e1b refresh killed by a hooks suite removing its cwd and TMPDIR, which made every tree on staging build its own tools). That is the 'fix it' of the task line."
+    },
+    {
+     "id": "T29-premise-measured",
+     "summary": "The other 72 of 73 failed rows (landing tree's rust-compiles red, staging's own compile errors, pool trees mid-edit) are left as correct failures, not fixed",
+     "class": "within",
+     "why": "The task line's premise ('each failure is a build the store should have served or made') was measured and held for one row. A failed build of code that does not compile is a correct outcome, not a defect (part-2.md's defect definition). The new reason field now names these failures, which is what the task asked for them."
+    },
+    {
+     "id": "T29-guard-detached-left",
+     "summary": "The guard's own detached build (L7R_GUARD_DETACHED) still inherits its caller's TMPDIR; not fixed or filed",
+     "class": "within",
+     "why": "The task is about the failed rows the store logged. No failure of this path shows in the logs, and its target is the tree's own, not a shared stamp that pushes the build onto every tree. Under the GM's 2026-11-19 definition it is not a known defect, so leaving it narrows nothing that was asked."
+    },
+    {
+     "id": "T29-order",
+     "summary": "Built after 499 T86 on staging's tip (ONTO_STAGING=1); fields 6-7 (T33) and 8 (T86) keep their places",
+     "class": "within",
+     "why": "Sequencing and compatibility with existing fields. This settles nothing the request or the spec leaves open."
+    },
+    {
+     "id": "T29-no-red-first",
+     "summary": "Tests 'written and run with the code ... so no red-first run', justified by having seen both faults in the logs",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Spec FR-001 has each task 'worked as its own line ... say', and T29's line ends 'fix it with a test red first'. Dropping the red run narrows that. The justification does not meet the bar. A red run is not impossible: the new test-l7r-gate.13.sh cases can be run cheaply against HEAD's scripts/gates/l7r-gate.sh, scripts/hooks/l7r-guard.sh and scripts/hooks/lib/tool-*.sh (the change is still uncommitted). Nothing in the GM's words implies skipping it. Seeing the fault in the logs proves the FAULT happened, not that these TESTS catch it, and catching it is the whole point of red-first. This matters most for the TMPDIR/cwd case: a test that checks the env var without reproducing the caller's removed directory could pass against the old code. Fix: run the new cases against the pre-change scripts, record which fail (each one should), and change the Tests line and checklist item 6/9 to say so."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T29 (the tool store's `failed` rows named no reason: 13 on 2026-12-20, 10 of them the landing tree's between 20:49Z and 21:04Z, 2 in b4)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T29-reason-field8",
+     "summary": "tool_store_fail <why> writes the launcher's reason in field 8 of each failed row (gate: cargo exit <rc>[: first file]; guard: limit <secs> s or cargo exit <rc>; refresh: TOOLS_WHY); tabs and line breaks become spaces",
+     "class": "within",
+     "why": "The task line says the log names no reason and to add one; field 8 is the place unkept and unserved already use (499 T86), so no field moves."
+    },
+    {
+     "id": "T29-detached-clean",
+     "summary": "tools_detached starts develop's refresh and staging's look from / with TMPDIR=$TOOLS/tmp, the library path made absolute first",
+     "class": "within",
+     "why": "This fixes the one store fault the reading found (staging's c76a8b5e1b refresh failing on its caller's removed cwd and TMPDIR). That is the 'fix it' the task line asks for."
+    },
+    {
+     "id": "T29-premise-measured",
+     "summary": "Of the 73 failed rows, only one was a store fault; the rest are builds of code that did not compile (landing tree's rust-compiles red, staging's own compile errors, pool trees mid-edit) and are left as failures",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's premise was that each failure was a build the store should have served or made. The plan measured that premise (awk by tree, build.log, Phase events) and found it false for 72 rows. No store can serve or make a build of code that does not compile, so fixing those rows is physically impossible. The new reason field is what makes those rows read as what they are, so the purpose ('find why') is met."
+    },
+    {
+     "id": "T29-red-first",
+     "summary": "The new test-l7r-gate.13.sh cases were run over HEAD's scripts in a scratch copy: all 6 new cases FAIL ('failed -' for each reason, nothing from tools_detached), 56 others ok; then green over the change, 62 ok",
+     "class": "within",
+     "why": "Addresses round 1's NOT LEGITIMATE T29-no-red-first. The task line asks for a test red first, and the plan now records that red run, its failure mode and the green run after the change."
+    },
+    {
+     "id": "T29-guard-detached-left",
+     "summary": "The guard's own detached build (L7R_GUARD_DETACHED) also inherits its caller's TMPDIR; not changed and not filed",
+     "class": "within",
+     "why": "Its target is the tree's own build, not a shared one, and the logs show no failure of it. Under the defect definition it is not a known wrong outcome, and the task covers the store's failed rows, which this change does address. Leaving it is no narrowing."
+    },
+    {
+     "id": "T29-order-exits",
+     "summary": "Built on staging's tip after 499 T86; exits: shard red over HEAD then green, make builder-checks green; one landing; no map changes",
+     "class": "within",
+     "why": "Sequencing and done-measures for the asked fix. They add no scope and narrow nothing."
     }
    ]
   }
