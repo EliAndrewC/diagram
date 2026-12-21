@@ -213,3 +213,56 @@ fn a_critical_build_asking_for_more_is_asked_for_until_it_ends() {
     drop(critical);
     assert!(soon(|| !wide(&dir).asked()));
 }
+
+extern "C" {
+    fn flock(fd: i32, operation: i32) -> i32;
+}
+
+// A builder's gate build's mark `name` (499 T57) as `build-slot.sh` holds it: a shared lock on the file beside the tokens, held while
+// the file returned is.
+fn gate_mark(dir: &Path, name: &str) -> File {
+    use std::os::unix::io::AsRawFd as _;
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(dir.join(name))
+        .unwrap();
+    // SAFETY: flock(2) on a descriptor this process holds open touches no memory; 1 is LOCK_SH
+    assert_eq!(unsafe { flock(file.as_raw_fd(), 1) }, 0);
+    file
+}
+
+// Catches a test, lint or pre-warm build growing by a token freed while a builder's `l7r-gate` build is short of one (499 T57: 200 of
+// 2026-12-20's 208 ran beside other compiles at 3.5 to 4.8 times the rate of the 8 alone), and a critical build held back by it.
+#[test]
+fn a_builder_gate_build_short_of_a_token_stops_every_growth_but_a_critical_ones() {
+    let dir = scratch("borrow-gate-more");
+    let (long, mut l) = joined(&wide(&dir));
+    let mark = gate_mark(&dir, "token-want-gate-more");
+    assert!(nothing(&mut l), "the long build grew past the gate build");
+    assert!(
+        wide(&dir).asked(),
+        "a pre-warm reads the gate build as asked"
+    );
+    let (critical, mut c) = joined(&Pool::of(&none, &dir, true).unwrap());
+    assert_eq!(one_byte(&mut c), Some(b'+'));
+    drop(mark);
+    assert_eq!(one_byte(&mut l), Some(b'+'));
+    drop((long, critical));
+    assert!(comes_to(&dir, 8, 0));
+}
+
+// Catches a long build taking its first token while a builder's `l7r-gate` build waits for its own (499 T57), and a short build's held
+// back by it.
+#[test]
+fn a_builder_gate_build_waiting_for_its_first_holds_back_a_long_builds_first_alone() {
+    let dir = scratch("borrow-gate-first");
+    let mark = gate_mark(&dir, "token-want-gate");
+    assert!(wide(&dir).take_first(None).0.is_none());
+    assert!(wide(&dir).lane().take_first(None).0.is_some());
+    drop(mark);
+    // soon: a child another test forks holds a copy of the mark until its exec (`ahead.rs`' `look`)
+    assert!(soon(|| wide(&dir).take_first(None).0.is_some()));
+}

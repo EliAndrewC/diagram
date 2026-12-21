@@ -531,6 +531,48 @@ for _ in $(seq 100); do [ "$(more)" = held ] && break; sleep 0.05; done
 fresh; : > "$JOBSLOG"
 PROBE_GROW=1 PROBE_TOKEN=2 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 is "critical grows first: an ordinary build starts, and does not grow" "mark=1 " "$(last "$CALLS" | cut -d' ' -f1) $(jobs_of grown)"
+# A BUILDER'S GATE BUILD GOES FIRST (499 T57, a trial): a builder tree's l7r-gate build waiting for its first token marks
+# `token-want-gate`, which a long build's first gives way to; short of a further token it holds `token-want-gate-more`, which no other
+# build but a critical one grows past; `off` in `gate-first` backs it out. Catches the builder's build sharing the pool evenly
+B="$TMP/.worktrees/b1"; mkdir -p "$TMP/.worktrees"; rm -rf "$B"; cp -r "$C" "$B"
+mark_of() { [ ! -e "$SLOTS/$1" ] || flock -n "$SLOTS/$1" true 2>/dev/null && echo free || echo held; }
+release; fresh; : > "$JOBSLOG"; hold token-2 token-3 token-4 token-5 token-6 token-7
+( lent "$B/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1 ) & gatew=$!
+for _ in $(seq 60); do [ "$(mark_of token-want-gate)" = held ] && break; sleep 0.05; done
+is "gate first: a builder's gate build waiting for its first says so" held "$(mark_of token-want-gate)"
+kill "$HELD_token_7"; wait "$gatew"
+is "gate first: and says so no more once it ended" free "$(mark_of token-want-gate)"
+release; fresh; : > "$JOBSLOG"; hold token-0 token-1 token-2 token-3 token-5 token-6 token-7
+( PROBE_GROW=1 PROBE_TOKEN=5 lent "$B/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1 ) & gatew=$!
+for _ in $(seq 60); do [ "$(mark_of token-want-gate-more)" = held ] && break; sleep 0.05; done
+is "gate first: short of a token, a builder's gate build says so" held "$(mark_of token-want-gate-more)"
+kill "$HELD_token_5"; wait "$gatew"
+is "gate first: the token freed is its own" "grown=token-5:held" "$(jobs_of grown)"
+is "gate first: and it says so no more once it ended" free "$(mark_of token-want-gate-more)"
+release; echo off > "$SLOTS/gate-first"; fresh; : > "$JOBSLOG"; hold token-0 token-1 token-2 token-3 token-5 token-6 token-7
+( PROBE_GROW=1 PROBE_TOKEN=5 lent "$B/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1 ) & gatew=$!
+sleep 1
+is "gate first, off: a builder's gate build marks nothing" free "$(mark_of token-want-gate-more)"
+kill "$HELD_token_5"; wait "$gatew"; rm -f "$SLOTS/gate-first"
+release
+bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-gate-more" & wanting=$!
+for _ in $(seq 100); do [ "$(mark_of token-want-gate-more)" = held ] && break; sleep 0.05; done
+fresh; : > "$JOBSLOG"
+PROBE_GROW=1 PROBE_TOKEN=2 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "gate first: an ordinary build starts, and does not grow" "mark=1 " "$(last "$CALLS" | cut -d' ' -f1) $(jobs_of grown)"
+fresh; : > "$JOBSLOG"
+PROBE_GROW=1 PROBE_TOKEN=5 lent "$B/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "gate first: another builder's gate build grows" "grown=token-5:held" "$(jobs_of grown)"
+release
+bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-gate" & wanting=$!
+for _ in $(seq 100); do [ "$(mark_of token-want-gate)" = held ] && break; sleep 0.05; done
+fresh; rm -f "$TMP/long-ended"
+( lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1; echo done > "$TMP/long-ended" ) & longw=$!
+sleep 1
+is "gate first: a long build takes no first token while a builder's gate build waits" "" "$(cat "$TMP/long-ended" 2>/dev/null)"
+kill "$wanting"; wait "$longw"
+is "gate first: and goes on once none does" done "$(cat "$TMP/long-ended" 2>/dev/null)"
+release
 release; fresh; hold token-4 token-5 token-6 token-7
 out=$(L7R_BUILD_SLOT_NOTICE=100000 timeout 2 env -u L7R_BUILD_TOKENS_EXPRESS "$C/scripts/gates/l7r-gate.sh" x 2>&1 > /dev/null)
 has "tokens: a waiter's line says which tokens it means" "all 4 of the 8 that it may start on held (477 T707): tree (pid " "$out"

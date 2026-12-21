@@ -52,6 +52,14 @@
 // build grows meanwhile. A FIRST token does not give way: critical builds ran for 830 of 1,440 min to 2026-12-20T11:45Z, and
 // ordinary ones would have stood still through them.
 //
+// A BUILDER'S GATE BUILD GOES FIRST (499 T57, a trial; `docs/records/measurements/2026-12-20/499-t50-gate-build-seconds/results.md`):
+// a builder waits on its tree's `l7r-gate` build, and 200 of 2026-12-20's 208 ran beside other compiles at 3.5 to 4.8 times the rate
+// of the 8 alone, holding a mean 2.9 tokens. So that build (`build-slot.sh`'s `_build_slot_gate`, the shell's alone) marks its wait for
+// a first token on [`GATE`], which a long build's first gives way to as to a short one's, and while it is short of a further token it
+// holds [`GATE_MORE`], which every build's growth here gives way to - a critical build's alone excepted, which still grows first. A
+// pre-warm reads both as asked ([`Pool::asked`]). The count stands; a token given there is one another compile waits for.
+// Its back-out: `echo off > ~/.cache/l7r-build-slots/gate-first`.
+//
 // THE WAITER FIRST: a call waiting for its first token holds a shared lock on each of `WANTS` whose tokens it may take, for the wait, and
 // no broker takes a further token of that kind meanwhile, so every call runs one rustc before any runs a second. (One mark for all
 // three, as before T22 and at `places`, stops every build's growth while one long build waits, the tokens it may not take idle.) A wait is the slot's: booked as
@@ -100,6 +108,11 @@ const WANTS: [&str; 3] = ["token-want", "token-want-lane", "token-want-critical"
 // The file a critical build that is building holds a shared lock on while it is short of a token (497 T91).
 // PROCESS: NONE
 const MORE: &str = "token-want-more";
+// A builder's gate build's marks (499 T57): its wait for a first token, and its want of a further one; `build-slot.sh` takes both.
+// PROCESS: NONE
+const GATE: &str = "token-want-gate";
+// PROCESS: NONE
+const GATE_MORE: &str = "token-want-gate-more";
 // A lane build's rank among them, and a critical one's; a long build's is 0.
 // PROCESS: NONE
 const LANE: usize = 1;
@@ -215,12 +228,12 @@ impl Pool {
 
     // A further token free at this instant for a build already running: a common one, else one lent - each kind only while no call
     // that may take it waits for its first.
-    // None for an ordinary build while a critical one is short of one (497 T91).
+    // None for an ordinary build while a critical one or a builder's gate build is short of one (497 T91, 499 T57).
     fn grown(&self) -> Option<File> {
         let Some((own, common)) = self.lent else {
             return (!self.wanted()).then(|| self.take_free()).flatten();
         };
-        if self.rank() != CRITICAL && self.waited_on(MORE) {
+        if self.rank() != CRITICAL && (self.waited_on(MORE) || self.waited_on(GATE_MORE)) {
             return None;
         }
         let count = self.counted();
@@ -271,9 +284,13 @@ impl Pool {
     }
 
     // A call's first token free at this instant: a common one, else one of the lane's own, else the ninth.
-    // None for a long build while a short or critical one waits for its own, where tokens are lent (494 T22).
+    // None for a long build while a short or critical one, or a builder's gate build, waits for its own, where tokens are lent (494 T22,
+    // 499 T57).
     fn first_free(&self) -> Option<File> {
-        if self.lent.is_some() && self.rank() == 0 && self.waited_on(WANTS[LANE]) {
+        if self.lent.is_some()
+            && self.rank() == 0
+            && (self.waited_on(WANTS[LANE]) || self.waited_on(GATE))
+        {
             return None;
         }
         self.take_free()
@@ -309,9 +326,10 @@ impl Pool {
             .flatten()
     }
 
-    // Whether a build anyone waits for asks for a token: a call for its first, or a critical one that is building for a further one.
+    // Whether a build anyone waits for asks for a token: a call for its first, or a critical one or a builder's gate build that is
+    // building for a further one.
     pub(in crate::rustc) fn asked(&self) -> bool {
-        self.wanted() || self.waited_on(MORE)
+        self.wanted() || self.waited_on(MORE) || self.waited_on(GATE_MORE)
     }
 
     fn waited_on(&self, want: &str) -> bool {

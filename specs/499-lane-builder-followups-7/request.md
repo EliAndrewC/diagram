@@ -77,3 +77,24 @@ are done; nothing is moved.
 > Is there some kind of structural change that we should make? So that this stops happening?
 
 (the GM, 2026-12-21T00:56Z by the session's transcript, the first line above his paste of the Stop's `A MAKE RUN THIS SESSION STARTED IS STILL RUNNING` block over `make builder-brief` pid 2479074, the second below it)
+
+## The GM's words 499 T57's trial keeps, carried from 477, 489 and 494 (499 T57)
+
+A builder's l7r-gate build goes ahead of test, lint and pre-warm builds, but not of a short build's first token nor of a build on the
+promotion's critical path: these are the GM's words those two rules stand on, copied verbatim from the request files named.
+
+> Can we reserve a builder slot for the promotion queue?
+
+(the GM, 2026-12-17 ~01:2xZ, as `specs/477-lane-builder-followups/request.md` quotes him for 477 T676)
+
+> one commit promoting since 12:11 ... more than half an hour to promote one single commit ... something has become extremely broken about our promotion process in a way that is grinding things nearly to a halt
+
+(the GM, 2026-12-17, as `specs/477-lane-builder-followups/request.md` quotes him for 477 T706, an ellipsis where it cuts his words)
+
+> And then as for the builders spending a lot of their time waiting for build slots, then I agree that that is a problem. And, uh, in general, I guess in queuing theory, this is a well-known problem where if you have some things that are very slow and some things that are expected to be very fast, then you can have a queue really, really build up because the queue is just constantly waiting on the slow things, and then the general solution is to have, like, two queues. You know, this is like the express lane at the grocery store. And so is that kind of what you were proposing when you mentioned making it so that a 0.1-second test does not need to wait nine minutes on a really slow compile? Because if so, then yeah, that sounds good.
+
+(the GM, 2026-12-17, as `specs/489-lane-builder-followups-2/request.md` quotes him for 489 T47)
+
+> Please make sure you evaluate those questions around whether we need "build slots" at all, vs just using the compiler limits, with the ability to designate priority (short) compiles, etc.  That sounds like the key to unlock a major performance improvement, and if we run another 5 hour task overnight that should only be 50 minutes then that will be quite disappoiting.
+
+(the GM, 2026-12-19, at about 22:27 EST, as `specs/494-lane-builder-followups-5/request.md` quotes him for 494 T22)

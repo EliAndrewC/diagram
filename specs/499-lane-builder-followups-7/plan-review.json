@@ -222,6 +222,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T57 (499 T50's census: a builder's l7r-gate build crowded to 3.5-4.8 times T32's rate, the builds alone at 1.14)": {
+   "sha256": "c5964b9afdf33c09edc8290831f5b990a30e36b372f3eebeb3a34e90b4cd119c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
+  },
+  "### T57 Approach (checklist part A)": {
+   "sha256": "2526b8d337d6adca3efa17f14be8869db0e630e4798b2199016ea173cea93956",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
+  },
+  "### T57 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "eee7a9c736a038faf450c3a5df9ffffebf96d583e06b69c29002f3ce7e1dd5b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -1663,6 +1681,184 @@
      "why": "Outside T66's ask (another crate's display wording, not the member set or the brief); filed as its own task rather than dropped, and nothing in T66's goal depends on it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T57 (499 T50's census: a builder's l7r-gate build crowded to 3.5-4.8 times its rate alone)",
+    "### T57 Approach (checklist part A)",
+    "### T57 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T57-default-on",
+     "summary": "The trial lands on by default; back-out by ~/.cache/l7r-build-slots/gate-first = off or L7R_BUILD_GATE_FIRST=off on one run",
+     "class": "within",
+     "why": "The task line asks for a trial of the gate build taking tokens ahead; a trial that runs by default with a switch to stop it is that trial."
+    },
+    {
+     "id": "T57-path-naming",
+     "summary": "A builder tree is named by its path .worktrees/b<N>, not by the registry",
+     "class": "within",
+     "why": "How a builder tree is recognized is mechanism; the line asks for a builder's gate build and this names one, narrowing nothing."
+    },
+    {
+     "id": "T57-marks-shell-only",
+     "summary": "The two marks (token-want-gate, token-want-gate-more) are set by build-slot.sh alone; pool.rs only obeys them",
+     "class": "within",
+     "why": "Where the marks are set is placement. It rests on the premise that every l7r-gate tool build goes through build-slot.sh, which the plan asserts and the bundle does not show; if a gate build bypassed it, that build would simply not get the trial's priority, which is a reach gap for T68's day to show, not a narrowing of what the line asks."
+    },
+    {
+     "id": "T57-long-first-yields",
+     "summary": "A long build's first token gives way to a gate build waiting for its first (pool.rs first_free, _build_slot_first)",
+     "class": "within",
+     "why": "Carries the line's 'ahead of test, lint and pre-warm builds' for the first token, on the plan's reading that those are the long builds."
+    },
+    {
+     "id": "T57-growth-yields",
+     "summary": "Every other build's growth gives way to a gate build short of a further token, critical builds and other builders' gate builds excepted",
+     "class": "within",
+     "why": "Carries the line's 'ahead of' for further tokens, where T50's crowding lives (a mean 2.9 tokens held while running beside a median 4.4 other compiles). It reaches past the three named kinds (a short lane build's growth yields too); that is wider than the line, not narrower, and the line's own words count a token given here as one taken from another compile."
+    },
+    {
+     "id": "T57-prewarm-asked",
+     "summary": "A pre-warm reads the gate mark as asked (Pool::asked)",
+     "class": "within",
+     "why": "Pre-warm is one of the three kinds the line names; this makes it give way."
+    },
+    {
+     "id": "T57-count-stands",
+     "summary": "The gate build is not critical, its tokens lent, and the pool's count (477 T700) stands: no compile added, only who takes the next token",
+     "class": "within",
+     "why": "The line asks for priority over the pool's tokens, not more tokens; keeping the count is the line as written."
+    },
+    {
+     "id": "T57-other-gate-builds",
+     "summary": "Another builder's gate build does not yield to the mark (it grows past it)",
+     "class": "within",
+     "why": "A gate build is step tool-build, none of test, lint or pre-warm, so the line asks no priority over it."
+    },
+    {
+     "id": "T57-short-first-stands",
+     "summary": "A short (lane) build's first token does not give way to a waiting gate build; 494 T22's short-first rule stands",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line promises the gate build tokens ahead of test, lint and pre-warm builds; the mechanism speaks of short, long and critical builds and the plan never maps one onto the other, so whether a lane's test or lint build is a 'short' build is a premise nobody stated or measured, and if it is, this carve-out keeps the gate's first token behind exactly the kind the line names. The ground given, that 494 T22's rule stands, is preserving existing behavior, which by itself makes nothing legitimate; it is not physically required, not implied by any GM words (request.md has none on T57), and the line applied literally would not defeat its own purpose. It is not purpose-fatal (short builds' growth still yields, where T50's crowding lives), but it still needs a ground. To clear: the plan states, with its source, that a short (lane) build is none of test, lint or pre-warm (then this is within), or drops the carve-out, or the task line is restated to name the exception and why."
+    },
+    {
+     "id": "T57-critical-first-stands",
+     "summary": "A critical build still goes first, on the first token and on growth (497 T91)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Excepted on both paths, so the short-first argument that growth still yields does not carry over. Whether a critical build can be a test, lint or pre-warm build is not stated in the plan or anywhere in the bundle; if it can, the gate build never goes ahead of it, against the line. The only ground given is that 497 T91 stands, which is preserving existing behavior; it is not physically required and not implied by any GM words in request.md. To clear: the plan states, with its source, that a critical build is none of test, lint or pre-warm (then this is within), or the task line is restated to name the exception and why."
+    },
+    {
+     "id": "T57-measure-in-T68",
+     "summary": "The landing does not measure the gain; T68 measures a day after it lands against T50's day and adopts or backs it out",
+     "class": "within",
+     "why": "The line calls it 'a ceiling the trial measures'; a day's measurement after landing cannot happen inside the landing, so handing it to a follow-up is the trial's shape, not a narrowing. T68's line is not in the bundle, so its existence is the plan's word, unverified here."
+    }
+   ],
+   "tasks": [
+    "T57"
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T57 (499 T50's census: a builder's l7r-gate build crowded to 3.5-4.8 times T32's rate, the builds alone at 1.14)",
+    "### T57 Approach (checklist part A)",
+    "### T57 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T57-trial-backout",
+     "summary": "The gate-first order ships as a trial with a back-out (gate-first file 'off', or L7R_BUILD_GATE_FIRST=off on one run); T68 measures a day against T50's day and adopts it or backs it out",
+     "class": "within",
+     "why": "The task line asks for a trial; a back-out switch and a later measurement are what a trial is."
+    },
+    {
+     "id": "T57-marks-shell-only",
+     "summary": "The two marks (token-want-gate, token-want-gate-more) are set by build-slot.sh alone; pool.rs only obeys them",
+     "class": "within",
+     "why": "Implementation placement. Every l7r-gate tool build goes through build-slot.sh, and the task line names both files."
+    },
+    {
+     "id": "T57-tree-by-path",
+     "summary": "A builder tree is recognized by its path (.worktrees/b<N>), not by the registry",
+     "class": "within",
+     "why": "Implementation detail of 'a builder's l7r-gate build'. It narrows nothing the task line asks."
+    },
+    {
+     "id": "T57-long-first-gives-way",
+     "summary": "A long build's first token gives way to a gate build waiting for its first",
+     "class": "within",
+     "why": "This is the task line's 'ahead of test, lint and pre-warm builds' carried out for the first token."
+    },
+    {
+     "id": "T57-growth-gives-way",
+     "summary": "Every other build's growth gives way to a gate build short of a further token",
+     "class": "within",
+     "why": "This is the task line carried out for further tokens. The two builds it exempts are ruled on separately below."
+    },
+    {
+     "id": "T57-other-gate-build-grows",
+     "summary": "Another builder's gate build's growth does not give way to the mark",
+     "class": "within",
+     "why": "A gate build is not one of the 'test, lint and pre-warm builds' the task line puts it ahead of, so leaving gate builds equal among themselves narrows nothing."
+    },
+    {
+     "id": "T57-prewarm-reads-as-asked",
+     "summary": "A pre-warm reads the mark as asked (Pool::asked)",
+     "class": "within",
+     "why": "The task line names pre-warm builds among those the gate build goes ahead of."
+    },
+    {
+     "id": "T57-count-stands",
+     "summary": "The pool's token count is unchanged; only who takes the next token moves",
+     "class": "within",
+     "why": "The task line asks only about who takes the pool's tokens, and its own text says 'a token given here is one taken from another builder's compile'. Holding the count is what it asks."
+    },
+    {
+     "id": "T57-short-first-stands",
+     "summary": "A short build's first token (a test build or lint pass told to compile its crate alone, the small lane) does not give way to a waiting gate build",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "request.md holds no GM words for T57, so the rule being narrowed is T57's task line (reached through FR-001: each task worked as its line says), and that line puts the gate build ahead of 'test, lint and pre-warm builds' without exception. This block keeps the round-1 mechanism that was ruled NOT LEGITIMATE and only adds a justification: 'the GM's own words' in 489 T47 and 494 T22, described by the author and pointed at in slot/pool.rs and slot/policy.rs. Neither the GM's words nor any ruling is in the bundle: request.md has no such section, and spec-cited.md and rulings.md are empty. The author's paraphrase cannot establish that the exception is implied by the GM's words, so the presumption against it stands. Its premise is not measured either: 'a gate build waiting on a short build's first waits seconds' carries no figure. Nothing shows how many of the median 4.4 compiles beside a gate build are short ones, so the block has not shown that the trial still measures what it sets out to after this carve-out. To clear it: the GM's words for 489 T47 and 494 T22 verbatim in this feature's request.md (or an arbiter ruling cited by ask:), plus a measured wait for a short build's first token."
+    },
+    {
+     "id": "T57-critical-first-stands",
+     "summary": "A critical build (the correctness tier's and landing gate's makes, a make a repair promotion waits on, develop's tool refresh; slot/critical.rs MARK) goes before the gate build on both the first token and growth",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "As with the short carve-out, the baseline is T57's task line, because request.md holds no GM words for T57. The justification is the author's description of 477 T676 (a slot reserved for the promotion queue) and 477 T706 (one slow promotion). Neither is quoted in the bundle, and spec-cited.md and rulings.md are empty, so the presumption stands. One argument here covers four unlike members, so each was checked on its own. (a) Develop's tool refresh is not on its face a test, lint or pre-warm build, so keeping it ahead may narrow nothing. (b) The make a repair promotion waits on is the member the described promotion-queue asks could reach, once verified. (c) The correctness tier's makes and (d) the landing gate's makes are test builds, which the task line puts the gate build ahead of. The described asks (a reserved promotion slot, one slow promotion) do not on their face cover the correctness tier or the landing gate unless those run as the promotion. The block does not say they do, and it does not show that a reserved slot implies first place on growth as well as on the first token. Nothing measures how much of the crowding is critical builds either. To clear it: the GM's words for 477 T676 and 477 T706 verbatim in request.md (or an arbiter ruling cited by ask:), with each critical member tied to those words, or the carve-out narrowed to the members they reach."
+    }
+   ],
+   "tasks": [
+    "T57"
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T57 (499 T50's census: a builder's l7r-gate build crowded to 3.5-4.8 times T32's rate, the builds alone at 1.14)",
+    "### T57 Approach (checklist part A)",
+    "### T57 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:499-lane-builder-followups-7#T57@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T57's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T57"
+   ]
   }
  ],
  "tasks": {
@@ -1777,6 +1973,89 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T57": {
+   "section_sha256": "0ec4951a35c599bd4cc01c44c841fbdf985965f2478431958220932dc557bdb1",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:499-lane-builder-followups-7#T57@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T57's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "393165e5265a5219f68ee156253a576218a92d88fa91bbf5518e162672ac2927",
+    "reviewed": "2026-12-21",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "T57-trial-backout",
+      "summary": "The gate-first order ships as a trial with a back-out (gate-first file 'off', or L7R_BUILD_GATE_FIRST=off on one run); T68 measures a day against T50's day and adopts it or backs it out",
+      "class": "within",
+      "why": "The task line asks for a trial; a back-out switch and a later measurement are what a trial is."
+     },
+     {
+      "id": "T57-marks-shell-only",
+      "summary": "The two marks (token-want-gate, token-want-gate-more) are set by build-slot.sh alone; pool.rs only obeys them",
+      "class": "within",
+      "why": "Implementation placement. Every l7r-gate tool build goes through build-slot.sh, and the task line names both files."
+     },
+     {
+      "id": "T57-tree-by-path",
+      "summary": "A builder tree is recognized by its path (.worktrees/b<N>), not by the registry",
+      "class": "within",
+      "why": "Implementation detail of 'a builder's l7r-gate build'. It narrows nothing the task line asks."
+     },
+     {
+      "id": "T57-long-first-gives-way",
+      "summary": "A long build's first token gives way to a gate build waiting for its first",
+      "class": "within",
+      "why": "This is the task line's 'ahead of test, lint and pre-warm builds' carried out for the first token."
+     },
+     {
+      "id": "T57-growth-gives-way",
+      "summary": "Every other build's growth gives way to a gate build short of a further token",
+      "class": "within",
+      "why": "This is the task line carried out for further tokens. The two builds it exempts are ruled on separately below."
+     },
+     {
+      "id": "T57-other-gate-build-grows",
+      "summary": "Another builder's gate build's growth does not give way to the mark",
+      "class": "within",
+      "why": "A gate build is not one of the 'test, lint and pre-warm builds' the task line puts it ahead of, so leaving gate builds equal among themselves narrows nothing."
+     },
+     {
+      "id": "T57-prewarm-reads-as-asked",
+      "summary": "A pre-warm reads the mark as asked (Pool::asked)",
+      "class": "within",
+      "why": "The task line names pre-warm builds among those the gate build goes ahead of."
+     },
+     {
+      "id": "T57-count-stands",
+      "summary": "The pool's token count is unchanged; only who takes the next token moves",
+      "class": "within",
+      "why": "The task line asks only about who takes the pool's tokens, and its own text says 'a token given here is one taken from another builder's compile'. Holding the count is what it asks."
+     },
+     {
+      "id": "T57-short-first-stands",
+      "summary": "A short build's first token (a test build or lint pass told to compile its crate alone, the small lane) does not give way to a waiting gate build",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "request.md holds no GM words for T57, so the rule being narrowed is T57's task line (reached through FR-001: each task worked as its line says), and that line puts the gate build ahead of 'test, lint and pre-warm builds' without exception. This block keeps the round-1 mechanism that was ruled NOT LEGITIMATE and only adds a justification: 'the GM's own words' in 489 T47 and 494 T22, described by the author and pointed at in slot/pool.rs and slot/policy.rs. Neither the GM's words nor any ruling is in the bundle: request.md has no such section, and spec-cited.md and rulings.md are empty. The author's paraphrase cannot establish that the exception is implied by the GM's words, so the presumption against it stands. Its premise is not measured either: 'a gate build waiting on a short build's first waits seconds' carries no figure. Nothing shows how many of the median 4.4 compiles beside a gate build are short ones, so the block has not shown that the trial still measures what it sets out to after this carve-out. To clear it: the GM's words for 489 T47 and 494 T22 verbatim in this feature's request.md (or an arbiter ruling cited by ask:), plus a measured wait for a short build's first token."
+     },
+     {
+      "id": "T57-critical-first-stands",
+      "summary": "A critical build (the correctness tier's and landing gate's makes, a make a repair promotion waits on, develop's tool refresh; slot/critical.rs MARK) goes before the gate build on both the first token and growth",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "As with the short carve-out, the baseline is T57's task line, because request.md holds no GM words for T57. The justification is the author's description of 477 T676 (a slot reserved for the promotion queue) and 477 T706 (one slow promotion). Neither is quoted in the bundle, and spec-cited.md and rulings.md are empty, so the presumption stands. One argument here covers four unlike members, so each was checked on its own. (a) Develop's tool refresh is not on its face a test, lint or pre-warm build, so keeping it ahead may narrow nothing. (b) The make a repair promotion waits on is the member the described promotion-queue asks could reach, once verified. (c) The correctness tier's makes and (d) the landing gate's makes are test builds, which the task line puts the gate build ahead of. The described asks (a reserved promotion slot, one slow promotion) do not on their face cover the correctness tier or the landing gate unless those run as the promotion. The block does not say they do, and it does not show that a reserved slot implies first place on growth as well as on the first token. Nothing measures how much of the crowding is critical builds either. To clear it: the GM's words for 477 T676 and 477 T706 verbatim in request.md (or an arbiter ruling cited by ask:), with each critical member tied to those words, or the carve-out narrowed to the members they reach."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  }
 }
