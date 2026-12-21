@@ -79,3 +79,9 @@ The session's answer, summarized: two things are kept apart. A PROCEDURE is the 
 > I'll count general things the conversions would keep hitting as a procedure fix, FWIW.
 
 So a trial fails only on a fix to the conversion procedure or to a general fault every conversion would keep meeting (a close-out stopped at a task cap with no successor, a check that refuses what conversions write); faults in the converted decision's own code or sites are the trial working. Read that way, trials 8 to 12 each needed such a fix (12: the task-cap stop and the house-style check reading a generated record's quotation), so the count of two or three clean in a row starts at trial 13 (500 T04).
+
+## 2026-12-21: no most trials - one at a time until three clean in a row, then ask
+
+(the GM, 2026-12-21, about 04:30Z)
+
+> I think that we already have, like, 20 maximum trial conversions of doing one at a time before we, like, stop and reassess or something. But I think we should remove that as the maximum, and we should just kind of say that we will keep doing one trial conversion at a time sequentially until we get three in a row where there are no process improvements that we need to make to the conversion process itself, which includes things that lots and lots of process conversions would hit over and over again in an annoying or expensive way, even if they're not specific to the process conversions. And then once we've had three in a row, then we stop doing more trial conversions, and then you ask me whether or not we should proceed with the rollout.
