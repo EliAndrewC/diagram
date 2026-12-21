@@ -71,8 +71,10 @@ use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Asked,
 
 mod alone;
 mod asked;
+mod claims_owed;
 mod filings;
 mod out;
+pub use claims_owed::held as claims_held;
 pub(crate) use out::{held_all, HELD_OUT};
 pub use out::{hold_out, HeldOut};
 mod pending;
@@ -492,11 +494,9 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             todo.retain(|h| !out.gone.contains(&h.commit));
             continue;
         }
-        // A TICK A FIX PENDING ELSEWHERE HOLDS (477 T196, [`pending`]): held out before the gate, as a first-pass filing hold is
-        let waits = pending::held(&tree, &set);
-        if !waits.is_empty() {
-            let new = pending_hold(l, id, &waits)?;
-            let waiting: Vec<usize> = waits.iter().map(|(i, _)| *i).collect();
+        // A TICK A FIX PENDING ELSEWHERE HOLDS (477 T196, [`pending`]), A CLAIM STILL OWED (497 T59, [`claims_owed`]): held out
+        // before the gate, as a first-pass filing hold is
+        if let Some((waiting, new)) = before_gate(l, id, &tree, &set)? {
             held_out(
                 l,
                 id,
@@ -670,21 +670,51 @@ fn left_out(
     *hold = Some(Held { changes, ..new });
 }
 
-// The hold [`pending::held`]'s `waits` make before batch `id`'s gate: their rows, no command (the fix lands with its task's batch),
-// and an attempt file of its own holding the rows, `<id>.pending-<k>.log`, the k-th such of the batch.
-fn pending_hold(l: &Lane, id: &str, waits: &[(usize, String)]) -> Result<Held, String> {
+// The changes of batch `id`'s `set` held out before its gate, by their indices, and their hold: a tick a fix pending elsewhere holds
+// ([`pending::held`]) first, else a claim still owed ([`claims_owed::held`]); none where neither holds one.
+fn before_gate(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    set: &[&HandIn],
+) -> Result<Option<(Vec<usize>, Held)>, String> {
+    let (waits, kind, commands) = match pending::held(tree, set) {
+        w if !w.is_empty() => (w, "pending", Vec::new()),
+        _ => (
+            claims_owed::held(tree, set),
+            "claims",
+            claims_owed::COMMANDS.map(str::to_owned).to_vec(),
+        ),
+    };
+    if waits.is_empty() {
+        return Ok(None);
+    }
+    let new = pre_gate_hold(l, id, &waits, kind, commands)?;
+    Ok(Some((waits.iter().map(|(i, _)| *i).collect(), new)))
+}
+
+// The hold `waits` make before batch `id`'s gate: their rows, the `commands` that clear them (none for a pending fix, which lands
+// with its task's batch; the claims round's for an owed claim), and an attempt file of its own holding the rows,
+// `<id>.<kind>-<k>.log`, the k-th such of the batch.
+fn pre_gate_hold(
+    l: &Lane,
+    id: &str,
+    waits: &[(usize, String)],
+    kind: &str,
+    commands: Vec<String>,
+) -> Result<Held, String> {
     let rows: Vec<String> = waits.iter().map(|(_, r)| r.clone()).collect();
     let dir = l.common.join(log::DIR).join(super::ATTEMPTS);
     let k = (1..=usize::MAX)
-        .find(|k| !dir.join(format!("{id}.pending-{k}.log")).exists())
+        .find(|k| !dir.join(format!("{id}.{kind}-{k}.log")).exists())
         .unwrap_or(1);
-    let attempt = dir.join(format!("{id}.pending-{k}.log"));
+    let attempt = dir.join(format!("{id}.{kind}-{k}.log"));
     std::fs::create_dir_all(&dir)
         .and_then(|()| std::fs::write(&attempt, rows.join("\n") + "\n"))
         .map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
     Ok(Held {
         rows,
-        commands: Vec::new(),
+        commands,
         changes: Vec::new(),
         attempt: attempt.to_string_lossy().into_owned(),
     })

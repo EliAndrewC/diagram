@@ -1054,6 +1054,7 @@ version = "0.1.0"
 dependencies = [
  "l7r_base",
  "l7r_gate_checks",
+ "l7r_gate_claims",
  "l7r_gate_core",
  "l7r_gate_land",
  "l7r_gate_land_base",
@@ -1108,6 +1109,7 @@ name = "l7r_gate_lane_batch"
 version = "0.1.0"
 dependencies = [
  "l7r_base",
+ "l7r_gate_claims",
  "l7r_gate_core",
  "l7r_gate_land_base",
  "l7r_gate_land_carry",

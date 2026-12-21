@@ -6,6 +6,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
+l7r_gate_claims = { path = "../claims" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }

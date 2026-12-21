@@ -798,6 +798,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T59 (lane-621: 496 T12 handed in owing impl-drift on 2 claims, said only in its report, and the batch's first attempt met them at claims-gate.sh after 14.3 minutes with 11 changes in it, observed 2026-12-20, method: lane.jsonl lines 37502-37537)": {
+   "sha256": "656be86c1e2545a524bb124137d72b10c75599ced642af15307fda2f47fe14d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "21b44d1fe90d4823f9f2613520529a1099aa6948e413286fda528821e09aa565",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -5667,6 +5679,175 @@
      "why": "Could in principle give a line to the wrong account, so this is ruled rather than taken on the author's 'not a defect' label. What separates it from round 1's NOT LEGITIMATE item: that misread's precondition, cross-filing into the other account's hook file, is shown in the log in both directions (406 and 566 lines), and a log-derived mechanism could avoid it, which this plan now uses. This residual needs a week whose reset is not 7 days after any known week of its account while both or neither account has a week running; no such week is in the log (two weeks in all). A reading carries only a percentage and a reset time, and the hook names only the login, so the repo's reader has no signal to decide that case: knowing it is not possible from inside the repo. The real fix is the hook, filed as 499 T71 with a landing bound."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T59 (lane-621: 496 T12 handed in owing impl-drift on 2 claims, said only in its report, and the batch's first attempt met them at claims-gate.sh after 14.3 minutes with 11 changes in it, observed 2026-12-20, method: lane.jsonl lines 37502-37537)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 no hold while any claims check is in flight",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "summary": "The pre-gate hold applies only while claims_flight.live is false; with ANY claims check in flight no change is held, whatever claims that check covers.",
+     "why": "The task line (the operative ask via FR-001; request.md holds no GM words on claims or hand-ins) is 'a batch passes over a change whose claims are still owed before its gate runs rather than at it'. Split at the seam: (a) the in-flight check covers this change's owed claims - holding would hold out the very change the session's round is curing, which the gate would wait for and land; not holding is LEGITIMATE (literal holding defeats the purpose of saving the attempt). (b) the in-flight check covers OTHER claims - this change's claims stay owed, no round for them runs, and the block does not say what the gate does after its wait; if it refuses then (claims_cure 'stops at once only with none in flight'), the attempt is spent at the gate, the exact outcome the task line and part A item 1 ('a lane batch never spends an attempt to meet those claims at its gate') name. The exception rests on a fact the plan does not state, so it does not overcome the presumption. The block must hold a change whose owed claims no in-flight check covers, or state, measured, that an in-flight check cannot be told by its claims (and what the gate does with case b after its wait)."
+    },
+    {
+     "id": "D2 a claim is a change's by its unit's file; page-moved claims left to the gate",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "summary": "Owed claims are attributed to a change only by the unit's file; a claim owed because a research page the change edited moved is not attributed - the hand-in writes no owed line for it (tests: 'documents alone ... owe nothing') and the batch leaves it to the gate 'as before'.",
+     "why": "Judged per caller. Hand-in: the task line asks builder-done to write 'the claims owed as a line due at once'; a hand-in whose page edit makes a claim owed still tells the session only in its report - the bug, kept for that class. Batch: 'left to the gate as before' spends an attempt at the gate on a claim known owed - the wrong outcome the block itself names (Performance work? line). The grounds given are consistency with the lane's existing attribution and 'as before', neither of which makes an exception legitimate, and the block itself says the change edited the page, so attribution is not impossible. 'Found and left? none' also sits beside this stated leaving. The block must attribute a page-moved owed claim to the change that edited the page (in both callers), or show measured that such a claim cannot be traced to a change."
+    },
+    {
+     "id": "D3 one owed reading per batch attempt, split by change",
+     "class": "within",
+     "summary": "The owed claims are read once over every change's files together, then split by change.",
+     "why": "How the asked pre-gate pass-over is computed; changes nothing the task line asks."
+    },
+    {
+     "id": "D4 owed line written only after the keep holds; an unwritable line said in the notice",
+     "class": "within",
+     "summary": "The hand-in's owed line follows a successful keep; a failure to write it is told to the builder, who names the claims in FOR THE SESSION.",
+     "why": "The line is still written at the hand-in as asked; a failed hand-in writing no 'handed in' line is correctness, and the unwritable case still reaches the session."
+    },
+    {
+     "id": "D5 a line names 3 claims and counts the rest (NAMED, GUESS)",
+     "class": "within",
+     "summary": "The owed line names up to three claims and a count of the rest, keeping one line.",
+     "why": "The line still says the change owes claims and gives the round's commands, which reach every owed claim; presentation of the asked line."
+    },
+    {
+     "id": "D6 the hand-in tells, never refuses",
+     "class": "within",
+     "summary": "builder-done writes the owed line and a notice; it does not refuse the hand-in.",
+     "why": "The task line asks for a line due at once, not a refusal; and a builder dispatches no claims round (the STOP POINT)."
+    },
+    {
+     "id": "D7 hold through held_out (with changes built on the held one), kept on staging/develop for the next snapshot",
+     "class": "within",
+     "summary": "The claims hold reuses 468 T176's hold-out, after the pending-fix hold, its commands and rows recorded.",
+     "why": "'Passes over a change' carried by the lane's existing pass-over; the rest still land."
+    },
+    {
+     "id": "D8 committed split by its steps",
+     "class": "within",
+     "summary": "committed past the function-length bar is split into unmarked/written/first_asked/made/kept.",
+     "why": "The GM's 2026-12-19 words (T37): a function too long is split up."
+    },
+    {
+     "id": "D9 tests with the code, no red-first run",
+     "class": "within",
+     "summary": "Unit and flow tests enforce the asked line and hold; no red-first run as the bug was observed in lane-621.",
+     "why": "Tests enforce the asked behavior; the red-first choice is process, not scope."
+    },
+    {
+     "id": "D10 order after 497 T62",
+     "class": "within",
+     "summary": "Worked after T62, whose hold-out it reuses.",
+     "why": "Sequencing; narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T59 (lane-621: 496 T12 handed in owing impl-drift on 2 claims, said only in its report, and the batch's first attempt met them at claims-gate.sh after 14.3 minutes with 11 changes in it, observed 2026-12-20, method: lane.jsonl lines 37502-37537)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1a uncovered owed claim holds its change though other checks are in flight",
+     "summary": "A claim no in-flight check judges holds its change whatever other claims checks are live.",
+     "class": "within",
+     "why": "The task line's 'a batch passes over a change whose claims are still owed before its gate runs rather than at it', and the fix of round 1's D1: the hold no longer lapses because some unrelated check is live."
+    },
+    {
+     "id": "D1b a claim an in-flight check judges does not hold its change",
+     "summary": "A change whose owed claim is named by a live claims bundle (units.json / triage.json) is not held; the gate's claims_wait waits for that check.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the task line's 'rather than at it': the hold moves the gate's refusal forward, and with a check judging that very claim in flight the gate does not refuse it - it waits for the check, which may record it - so the attempt is not spent on it. Holding would hold the change the round is answering. Narrow: decided per claim from the bundle's own keys."
+    },
+    {
+     "id": "D1c unknown coverage (a live bundle naming no claim that reads) holds nothing",
+     "summary": "If any live claims bundle names no readable claim key, coverage is unknown and no change is held; 'the gate's refusal stands behind it'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "By the block's own reading of claims_wait.rs, the gate loops while any check is in flight until its deadline and then refuses with the claim still owed - so when the unreadable bundle does not in fact judge the owed claim, the batch spends its whole attempt (plus the wait) at the gate: lane-621 exactly, against checklist item 1's 'a lane batch never spends an attempt to meet those claims at its gate'. Holding is not impossible, only uncertain, and its cost when the bundle does cover the claim is one snapshot's delay of a change that stays on staging/develop - not a wrong outcome - while the carve-out's cost is the defect T59 fixes. 'The gate's refusal stands behind it' is round 1's rejected D1 justification, now behind a blanket that again switches off every hold in the batch. Should say: a live bundle whose claim keys cannot be read covers no claim (or covers nothing it does not name), so an owed claim not named by a readable bundle still holds its change; the test 'unknown coverage holds nothing' becomes 'unknown coverage still holds an owed claim'."
+    },
+    {
+     "id": "D2 a claim is a change's by unit file or by a question page its check reads that the change edited",
+     "summary": "Attribution at hand-in and batch alike reaches page-moved claims (bundle::read_pages), with page tests in owed_in and snapshot tests.",
+     "class": "within",
+     "why": "Answers round 1's D2: a claim owed because its page moved is still owed, and the task line covers every owed claim of the hand-in, not only code-moved ones."
+    },
+    {
+     "id": "D3 owed claims read once per batch attempt over all changes' files, split by change",
+     "summary": "One owed_in reading per attempt.",
+     "class": "within",
+     "why": "Implementation of the same hold; holds every change the per-change reading would."
+    },
+    {
+     "id": "D4 hand-in owed line written after the keep holds; unwritable line said in the notice",
+     "summary": "No owed line for a failed hand-in; a write failure is told to the builder to put in FOR THE SESSION.",
+     "class": "within",
+     "why": "The task line's 'make builder-done writes the claims owed as a line due at once' for a hand-in that happened; the fallback still reaches the session."
+    },
+    {
+     "id": "D5 owed line names 3 claims and counts the rest (NAMED, GUESS knob)",
+     "summary": "Keeps the owed line one line.",
+     "class": "within",
+     "why": "Every owed claim is still counted and the round's commands given; presentation only."
+    },
+    {
+     "id": "D6 hand-in tells, never refuses",
+     "summary": "A NOTICE and an owed line, no refusal, because a builder dispatches no claims round.",
+     "class": "within",
+     "why": "The task line asks for a line due at once, not a refusal."
+    },
+    {
+     "id": "D7 committed split by its steps",
+     "summary": "committed past the function-length bar split into unmarked/written/first_asked/made/kept.",
+     "class": "within",
+     "why": "The GM's 2026-12-19 'When we have a function which is too long, shouldn't we split it up' (T37's procedure)."
+    },
+    {
+     "id": "D8 claims hold after the pending-fix hold, through the same held_out, change kept on staging/develop",
+     "summary": "Ordering and mechanism reuse 477 T196 / 468 T176 / 497 T62.",
+     "class": "within",
+     "why": "Mechanism of the requested pass-over; held changes stay for the next snapshot."
+    },
+    {
+     "id": "D9 no red-first run",
+     "summary": "The bug was observed in lane-621's run and held-out lines.",
+     "class": "within",
+     "why": "Process choice on evidence already observed; narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T59 (lane-621: 496 T12 handed in owing impl-drift on 2 claims, said only in its report, and the batch's first attempt met them at claims-gate.sh after 14.3 minutes with 11 changes in it, observed 2026-12-20, method: lane.jsonl lines 37502-37537)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T59@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T59's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T59"
+   ]
   }
  ],
  "tasks": {
@@ -6643,6 +6824,19 @@
      "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T21@3",
      "class": "within",
      "summary": "the round arbiter accepted T21's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T59": {
+   "section_sha256": "fe71b6396ca27ef438f61a0daad1118c897ce1f4dfd2a312012aaaab59223acf",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T59@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T59's section as it stands"
     }
    ],
    "verdict": "CLEAR"
