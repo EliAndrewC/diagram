@@ -180,6 +180,22 @@ fn the_loop_samples_until_its_hours_are_up_and_removes_its_pid_file() {
     );
 }
 
+// Would catch the hours asked before the size bound: check-3476's red, the run test's first sample over its 2 s on a loaded runner
+// (499 T93). Here the clock reads :00 at the start, :10 at the one sample and :20 after it, the 20 s hours up and the file past
+// its bound together.
+#[test]
+fn a_file_past_its_bound_is_said_even_when_its_hours_are_up_too() {
+    let (_dir, mut env) = world("both");
+    env.max_s = 20;
+    env.max_bytes = 1;
+    let why = looped(&env, &mut |_| ());
+    assert_eq!(
+        why,
+        "the samples file is past its size bound - the next start begins a new one"
+    );
+    assert_eq!(lines(&env.samples()).len(), 1);
+}
+
 #[test]
 fn the_loop_ends_at_the_size_bound_and_when_the_pid_file_names_another() {
     let (_dir, mut env) = world("bound");

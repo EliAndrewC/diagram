@@ -396,6 +396,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T93 (check-3476's two reds on the bisect prefix p14, 79c7656407: a dead research pointer and the sampler run test's end reason)": {
+   "sha256": "aa2bcaf202298b4e066974828fa46fa72151db5a091d9f86946ff6952811729f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "6d07ce81afd97fdf8a14e4ae040fa5d46de3c14de78f3575cae26bba48ee6595",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2991,6 +3003,40 @@
      "summary": "No map changes: only prose lines quoting a page name change.",
      "class": "within",
      "why": "Factual scope statement consistent with the 2026-12-21 hold on map and research work; nothing in the request is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T93 (check-3476's two reds on the bisect prefix p14, 79c7656407: a dead research pointer and the sampler run test's end reason)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T93-1 pointer",
+     "summary": "The dead pointer (497's archived plan line, and T93's own task line quoting it) is reworded to the bare file name 0027-dike.html, which is not a pointer form, so research-pointers is exit 0; the check itself is unchanged.",
+     "class": "within",
+     "why": "The task line asks that the research_pointers red be cleared and confirmed on staging's tip; it fixes no method. The check is left as it is (a check that refuses correct work is not claimed), and the archive line is a record of finished work: it no longer offers a path to a file that does not exist, which is what the check guards against. Writing the missing question file would be research work, on hold by the GM's 2026-12-21 words."
+    },
+    {
+     "id": "T93-2 cause",
+     "summary": "Neither candidate commit (40c2e15688, 4e6ec47eb3) touches the sampler; the cause is the gate host's load ending the run test on hours before the size bound is asked.",
+     "class": "within",
+     "why": "The task line asks to find which commit or the runner's environment makes it so; this answers that question, by git show --stat and reading the loop's order."
+    },
+    {
+     "id": "T93-3 order",
+     "summary": "work() in sampler.rs asks the size bound before the hours, so a file past its bound is reported whatever the clock; end-reason wording unchanged; pinned by a fake-clock test where both have passed.",
+     "class": "within",
+     "why": "The task line says 'fix the test or the code'. Fixing the code removes the test's dependence on host speed, the defect behind the flaky red; the reasons' wording is kept and the new test only fails if the order regresses - enforcement of the fix, not new scope."
+    },
+    {
+     "id": "T93-A exits",
+     "summary": "Done when make builder-checks on measure_time is clean and the pointer check exit 0; red is recorded and set down, a cannot-be-done claim goes through make arbiter-ask.",
+     "class": "within",
+     "why": "Exactly the two reds the task names, no wider verification."
     }
    ]
   }

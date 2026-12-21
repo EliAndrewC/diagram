@@ -592,11 +592,13 @@ pub fn work(
         if read(&pid) != mine {
             break "the pid file no longer names it (stopped, or another sampler took its place)";
         }
-        if at.saturating_sub(first) >= env.max_s {
-            break "its hours are up (L7R_SAMPLE_MAX_H)";
-        }
+        // the size bound before the hours: a file past it is said whatever the clock, so a slow sample (a loaded host) never hides it
+        // (499 T93)
         if size(&env.samples()) >= env.max_bytes {
             break "the samples file is past its size bound - the next start begins a new one";
+        }
+        if at.saturating_sub(first) >= env.max_s {
+            break "its hours are up (L7R_SAMPLE_MAX_H)";
         }
         if let Some(exe) = rebuilt(env) {
             // returns only where the re-run failed (a build mid-write): sample on in this code, and ask again at the next sample
