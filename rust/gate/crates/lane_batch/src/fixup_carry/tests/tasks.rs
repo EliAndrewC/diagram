@@ -1,169 +1,169 @@
 // 468 T174: a fix-up carry onto `staging` meeting a conflict in a feature's `tasks.md` takes the union, never a stop - lane-174's
 // r231 (64585bd5df) edited 468 T165's open box where `staging` had archived it (the tick, `make land`), and lane-172's r229
 // (5405ca032a) edited 470 T122's where `staging` had filed others beside it: each kept at `refs/l7r/fixup-ended/` for a hand carry.
+// Here (491 T17) the conflicts' decider on outcomes as given; the union's own rules are `land_carry`'s tests, and a union carried
+// against a repository is [`super::e2e`]'s.
 
-use std::path::Path;
+use crate::run::snapshot::red::hunks::Taken;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
-
-use super::super::{Ended, STAGING};
+use super::super::conflicts::{next, Conflicts, Edit, Outcome, Step};
+use super::super::onto::Stop;
 
 const TASKS: &str = "specs/468-x/tasks.md";
 
-// The tasks.md of three open boxes, each with its research line.
-fn three() -> String {
-    ["T1", "T2", "T3"]
-        .iter()
-        .flat_map(|t| {
-            [
-                "- [ ] ",
-                *t,
-                " the task ",
-                *t,
-                "\n      research: rendering\n",
-            ]
-        })
-        .collect()
+// Path `p`'s stop at `stage`, its blob `b<stage>`.
+fn stop(p: &str, stage: &str) -> Stop {
+    (
+        "100644".to_owned(),
+        format!("b{stage}"),
+        stage.to_owned(),
+        p.to_owned(),
+    )
 }
 
-// A repository whose `staging` wrote `ours` over [`three`] (and `rust/b.rs` where `code`), and a fix-up on the base writing
-// `theirs` and `rust/b.rs` (its own text): the repository and the fix-up.
-fn world(tag: &str, ours: &str, theirs: &str, code: bool) -> (l7r_base::tempdir::TempDir, Ended) {
-    let dir = repo(tag);
-    let p: &Path = dir.path();
-    put(p, "rust/b.rs", "b\n");
-    commit(p, TASKS, &three());
-    let base = git(p, &["rev-parse", "HEAD"]);
-    if code {
-        put(p, "rust/b.rs", "b staging\n");
-    }
-    commit(p, TASKS, ours);
-    git(p, &["update-ref", STAGING, "HEAD"]);
-    git(p, &["checkout", "-q", "--detach", &base]);
-    put(p, "rust/b.rs", "b mended\n");
-    commit(p, TASKS, theirs);
-    let fix = Ended {
-        commit: git(p, &["rev-parse", "HEAD"]),
-        repair: "r231".to_owned(),
-        dropped: false,
-    };
-    (dir, fix)
+// Path `p`'s three stages.
+fn three(p: &str) -> Vec<Stop> {
+    ["1", "2", "3"].iter().map(|s| stop(p, s)).collect()
 }
 
-// r231's case: `staging` archived T2 and filed T4 where the fix-up edited T2's open box and filed T5 - the union: T2's archive over
-// its edit, both filed boxes, the fix-up's code carried; with no `hunks` (a carry of the whole fix-up), no compile check.
+// The text `t` staged at path `p`.
+fn stage(p: &str, t: &str) -> Step {
+    let (path, mode, text) = (p.to_owned(), "100644".to_owned(), t.as_bytes().to_vec());
+    Step::Do(Edit::Stage { path, mode, text })
+}
+
+// The tree read into the scratch index.
+fn read() -> Vec<Outcome> {
+    vec![Outcome::Done(true)]
+}
+
+// The tree read, then the outcomes `then`, in order.
+fn after(then: Vec<Outcome>) -> Vec<Outcome> {
+    read().into_iter().chain(then).collect()
+}
+
+// r231's case: the union of a tasks.md's three sides is staged and the index written - no path taken hunk by hunk, so no compile check.
 #[test]
 fn a_tasks_md_conflict_is_carried_as_the_union() {
-    let ours = three().replace("- [ ] T2 the task T2\n      research: rendering\n", "")
-        + "- [ ] T4 filed on staging\n      research: rendering\n";
-    let theirs = three().replace("the task T2", "the task T2, restated by the fix-up")
-        + "- [ ] T5 filed by the fix-up\n      research: rendering\n";
-    let (dir, fix) = world("lane-end-carry-tasks", &ours, &theirs, false);
-    let p: &Path = dir.path();
-    let quiet = || ();
-    let to = super::super::put(p, &fix, &fix.commit, false, "lane-174", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["rev-parse", STAGING]), to);
-    let want = ours + "- [ ] T5 filed by the fix-up\n      research: rendering\n";
-    assert_eq!(git(p, &["show", &format!("{to}:{TASKS}")]) + "\n", want);
-    assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
+    let stops = three(TASKS);
+    let c = Conflicts::new(&stops, false);
+    assert_eq!(next(&c, &[]), Step::Do(Edit::ReadTree));
+    let mut done = read();
+    let union = Edit::Union {
+        blobs: ["b1".to_owned(), "b2".to_owned(), "b3".to_owned()],
+    };
+    assert_eq!(next(&c, &done), Step::Do(union));
+    done.push(Outcome::Union(Ok("the union\n".to_owned())));
+    assert_eq!(next(&c, &done), stage(TASKS, "the union\n"));
+    done.push(Outcome::Done(true));
+    assert_eq!(next(&c, &done), Step::Do(Edit::Write));
+    done.push(Outcome::Written(Some(0), "tree\n".to_owned()));
+    assert_eq!(next(&c, &done), Step::End(Ok(("tree".to_owned(), false))));
 }
 
-// A tick on `staging` wins over the fix-up's edit of the open box; two edits of one task's box stop, the path named with why; a
-// tasks.md taken beside a code file in conflict stops naming only the code file where no `hunks` are taken.
+// Two edits of one task's box stop, the path named with why; a tasks.md taken beside a code file in conflict stops naming only the
+// code file where no `hunks` are taken.
 #[test]
 fn a_tasks_md_the_union_cannot_settle_stops_naming_it() {
-    let quiet = || ();
-    let ticked = three().replace("- [ ] T2", "- [x] T2");
-    let edited = three().replace("the task T2", "the task T2, edited");
-    let (dir, fix) = world("lane-end-carry-tick", &ticked, &edited, false);
-    let p: &Path = dir.path();
-    let to = super::super::put(p, &fix, &fix.commit, false, "lane-174", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["show", &format!("{to}:{TASKS}")]) + "\n", ticked);
-    let other = three().replace("the task T2", "the task T2, edited on staging");
-    let (dir, fix) = world("lane-end-carry-two-edits", &other, &edited, false);
-    let p: &Path = dir.path();
-    let why = super::super::put(p, &fix, &fix.commit, false, "lane-174", "t", &quiet).unwrap_err();
-    assert!(
-        why.starts_with(&format!(
-            "its carry onto staging stops in conflict on {TASKS} ("
-        )),
-        "{why}"
-    );
-    let (dir, fix) = world("lane-end-carry-tasks-code", &ticked, &edited, true);
-    let p: &Path = dir.path();
-    let why = super::super::put(p, &fix, &fix.commit, false, "lane-174", "t", &quiet).unwrap_err();
-    assert_eq!(why, "its carry onto staging stops in conflict on rust/b.rs");
+    let stops = three(TASKS);
+    let c = Conflicts::new(&stops, false);
+    let mut done = read();
+    done.push(Outcome::Union(Err("two edits of T2".to_owned())));
+    let why = format!("{TASKS} (two edits of T2)");
+    assert_eq!(next(&c, &done), Step::End(Err(why)));
+    let stops = [three(TASKS), three("rust/b.rs")].concat();
+    let c = Conflicts::new(&stops, false);
+    let mut done = read();
+    done.push(Outcome::Union(Ok("u".to_owned())));
+    done.push(Outcome::Done(true));
+    assert_eq!(next(&c, &done), Step::End(Err("rust/b.rs".to_owned())));
 }
 
-// A tasks.md `staging` deleted where the fix-up edited it has no union to take: the carry stops naming it.
+// A tasks.md `staging` deleted where the fix-up edited it has no union to take: the carry stops naming it, no union asked.
 #[test]
 fn a_tasks_md_one_side_deleted_stops() {
-    let edited = three().replace("the task T2", "the task T2, edited");
-    let ours = three() + "- [ ] T4 filed on staging\n";
-    let (dir, fix) = world("lane-end-carry-tasks-gone", &ours, &edited, false);
-    let p: &Path = dir.path();
-    let tip = git(p, &["rev-parse", STAGING]);
-    git(p, &["checkout", "-q", "--detach", &tip]);
-    git(p, &["rm", "-q", TASKS]);
-    git(p, &["commit", "-qm", "gone"]);
-    git(p, &["update-ref", STAGING, "HEAD"]);
-    let quiet = || ();
-    let why = super::super::put(p, &fix, &fix.commit, false, "lane-174", "t", &quiet).unwrap_err();
-    assert_eq!(
-        why,
-        format!("its carry onto staging stops in conflict on {TASKS}")
-    );
+    let stops = [stop(TASKS, "1"), stop(TASKS, "3")];
+    let c = Conflicts::new(&stops, false);
+    assert_eq!(next(&c, &read()), Step::End(Err(TASKS.to_owned())));
 }
 
 // 468 T177 (f242): with `hunks` (an ejected change's partial carry), a tasks.md the union cannot settle is taken hunk by hunk as
-// before 468 T174, never a stop - two edits of one box take `staging`'s side, and a tasks.md `staging` deleted stays absent.
+// before 468 T174, never a stop - its text staged with `staging`'s mode - and a tasks.md `staging` deleted stays absent.
 #[test]
 fn with_hunks_a_tasks_md_the_union_cannot_settle_is_taken_hunk_by_hunk() {
-    let quiet = || ();
-    let edited = three().replace("the task T2", "the task T2, edited");
-    let other = three().replace("the task T2", "the task T2, edited on staging");
-    let (dir, fix) = world("lane-end-carry-hunks-two-edits", &other, &edited, false);
-    let p: &Path = dir.path();
-    let to = super::super::put(p, &fix, &fix.commit, true, "lane-174", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["rev-parse", STAGING]), to);
-    assert_eq!(git(p, &["show", &format!("{to}:{TASKS}")]) + "\n", other);
-    assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
-    let ours = three() + "- [ ] T4 filed on staging\n";
-    let (dir, fix) = world("lane-end-carry-hunks-gone", &ours, &edited, false);
-    let p: &Path = dir.path();
-    let tip = git(p, &["rev-parse", STAGING]);
-    git(p, &["checkout", "-q", "--detach", &tip]);
-    git(p, &["rm", "-q", TASKS]);
-    git(p, &["commit", "-qm", "gone"]);
-    git(p, &["update-ref", STAGING, "HEAD"]);
-    let to = super::super::put(p, &fix, &fix.commit, true, "lane-174", "t", &quiet).unwrap();
-    let names = git(p, &["ls-tree", "-r", "--name-only", &to]);
-    assert!(!names.lines().any(|l| l == TASKS), "{names}");
-    assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
+    let stops = three(TASKS);
+    let c = Conflicts::new(&stops, true);
+    let mut done = read();
+    done.push(Outcome::Union(Err("two edits of T2".to_owned())));
+    let blobs = [
+        Some("b1".to_owned()),
+        Some("b2".to_owned()),
+        Some("b3".to_owned()),
+    ];
+    assert_eq!(next(&c, &done), Step::Do(Edit::Take { blobs }));
+    done.push(Outcome::Taken(Some(Taken::Text(b"staging's\n".to_vec()))));
+    assert_eq!(next(&c, &done), stage(TASKS, "staging's\n"));
+    done.push(Outcome::Done(true));
+    done.push(Outcome::Written(Some(0), "tree\n".to_owned()));
+    assert_eq!(next(&c, &done), Step::End(Ok(("tree".to_owned(), true))));
+    let stops = [stop(TASKS, "1"), stop(TASKS, "3")];
+    let c = Conflicts::new(&stops, true);
+    let blobs = [Some("b1".to_owned()), None, Some("b3".to_owned())];
+    assert_eq!(next(&c, &read()), Step::Do(Edit::Take { blobs }));
+    let mut done = read();
+    done.push(Outcome::Taken(Some(Taken::Absent)));
+    assert_eq!(
+        next(&c, &done),
+        Step::Do(Edit::Remove {
+            path: TASKS.to_owned()
+        })
+    );
+    // a text taken where `staging` lacks the path is removed as well
+    let mut done = read();
+    done.push(Outcome::Taken(Some(Taken::Text(b"t\n".to_vec()))));
+    assert_eq!(
+        next(&c, &done),
+        Step::Do(Edit::Remove {
+            path: TASKS.to_owned()
+        })
+    );
 }
 
-// Git's own failure is no conflict: a fix-up with no parent (its merge base `<commit>^` unread) is said as merge-tree's failure; a
-// tree the scratch index cannot read leaves every conflicted path to a hand.
+// Git's own failure leaves every conflicted path to a hand, each named once: a tree the scratch index cannot read, a hunk take or a
+// stage git fails, an index it cannot write - and an outcome of another edit than the one asked.
 #[test]
 fn a_merge_tree_or_index_git_refuses_is_said() {
-    let ours = three() + "- [ ] T4 filed on staging\n";
-    let theirs = three() + "- [ ] T5 filed by the fix-up\n";
-    let (dir, mut fix) = world("lane-end-carry-git-fails", &ours, &theirs, false);
-    let p: &Path = dir.path();
-    let tree = git(p, &["rev-parse", "HEAD^{tree}"]);
-    fix.commit = git(p, &["commit-tree", &tree, "-m", "root"]);
-    let quiet = || ();
-    let why = super::super::put(p, &fix, &fix.commit, false, "lane-177", "t", &quiet).unwrap_err();
-    assert!(why.starts_with("git merge-tree failed ("), "{why}");
-    let stop = |path: &str| {
-        (
-            "100644".to_owned(),
-            "0".repeat(40),
-            "2".to_owned(),
-            path.to_owned(),
-        )
-    };
-    let stops = [stop(TASKS), stop(TASKS), stop("rust/b.rs")];
-    let left = super::super::resolve(p, &"f".repeat(40), &stops, false).unwrap_err();
-    assert_eq!(left, format!("{TASKS}, rust/b.rs"));
+    let stops = [stop(TASKS, "2"), stop(TASKS, "3"), stop("rust/b.rs", "2")];
+    let all = Step::End(Err(format!("{TASKS}, rust/b.rs")));
+    let hunks = Conflicts::new(&stops, true);
+    let plain = Conflicts::new(&stops, false);
+    assert_eq!(next(&plain, &[Outcome::Done(false)]), all);
+    assert_eq!(
+        next(&plain, &[Outcome::Written(Some(0), String::new())]),
+        all
+    );
+    let fails = [
+        vec![Outcome::Taken(None)],
+        vec![Outcome::Done(true)],
+        vec![Outcome::Taken(Some(Taken::Absent)), Outcome::Done(false)],
+        vec![Outcome::Taken(Some(Taken::Absent)), Outcome::Taken(None)],
+    ];
+    for fail in fails {
+        let done = after(fail);
+        assert_eq!(next(&hunks, &done), all);
+    }
+    let three = three(TASKS);
+    let union = Conflicts::new(&three, false);
+    let asked = after(vec![Outcome::Done(true)]);
+    assert_eq!(next(&union, &asked), Step::End(Err(TASKS.to_owned())));
+    let removed = || [Outcome::Taken(Some(Taken::Absent)), Outcome::Done(true)];
+    let written = Outcome::Written(Some(128), String::new());
+    let done = after(
+        removed()
+            .into_iter()
+            .chain(removed())
+            .chain([written])
+            .collect(),
+    );
+    assert_eq!(next(&hunks, &done), all);
 }

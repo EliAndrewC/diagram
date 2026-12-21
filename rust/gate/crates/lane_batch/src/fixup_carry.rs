@@ -38,7 +38,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_base::builder_pool::Base;
-use l7r_gate_land_base::branches::{self, Swap, STAGING};
+use l7r_gate_land_base::branches::STAGING;
 
 use crate::run::fixup::{of_ended, Ended};
 
@@ -110,13 +110,24 @@ fn held_outside(
     files: &BTreeSet<String>,
 ) -> Option<Vec<String>> {
     let base = format!("--merge-base={commit}^");
-    let (rc, out) = git(clone, &["merge-tree", "--write-tree", &base, rev, commit]);
-    let tree = out
-        .lines()
-        .next()
-        .map(str::trim)
-        .filter(|_| matches!(rc, Some(0 | 1)))?;
-    let (rc, diff) = git(clone, &["diff-tree", "-r", "--name-only", rev, tree]);
+    let tree = merged_tree(git(
+        clone,
+        &["merge-tree", "--write-tree", &base, rev, commit],
+    ))?;
+    only_in(
+        git(clone, &["diff-tree", "-r", "--name-only", rev, &tree]),
+        files,
+    )
+}
+
+// The tree merge-tree wrote, from its exit code and stdout: None where git failed (a code past 1, or nothing written).
+fn merged_tree((rc, out): (Option<i32>, String)) -> Option<String> {
+    let tree = out.lines().next().map(str::trim)?;
+    matches!(rc, Some(0 | 1)).then(|| tree.to_owned())
+}
+
+// The paths diff-tree named, from its exit code and stdout, where there are some and each is one of `files`: else None.
+fn only_in((rc, diff): (Option<i32>, String), files: &BTreeSet<String>) -> Option<Vec<String>> {
     let paths: Vec<String> = diff.lines().map(str::to_owned).collect();
     (rc == Some(0) && !paths.is_empty() && paths.iter().all(|p| files.contains(p))).then_some(paths)
 }
@@ -149,48 +160,56 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
         held_outside(&clone, "origin/main", &fix.commit, &files)
     };
     let road = road(!landed.is_empty(), fix.dropped, ejected, mend);
-    let words = taken(common, &clone, &fix, (id, lines), road);
+    let keep = keeper(&clone);
+    let at = At {
+        clone: &clone,
+        keep: &keep,
+    };
+    let words = taken(common, &at, &fix, (id, lines), road, || {
+        on_staging(&clone, &fix)
+    });
     format!("lane: batch {id} ended{words}")
 }
 
-// The fix-up `fix` of batch `id` (its `lines`) taken down `road`: the words the `owed` line adds.
+// The fix-up `fix` of batch `id` (its `lines`) taken down `road`, `on` reading whether `staging` holds it (asked but for a
+// [`Road::Mend`]): the words the `owed` line adds.
 fn taken(
     common: &Path,
-    clone: &Path,
+    at: &At,
     fix: &Ended,
     (id, lines): (&str, &[serde_json::Value]),
     road: Road,
+    on: impl FnOnce() -> bool,
 ) -> String {
     let keeps = match &road {
         Road::Dropped | Road::Outside => Some(id),
         Road::Carry(_) | Road::Mend(_) => None,
     };
     if let Some(said) = (!matches!(road, Road::Mend(_)))
-        .then(|| standing(clone, fix, keeps))
+        .then(|| standing(at, fix, keeps, on()))
         .flatten()
     {
         return said;
     }
     match road {
-        Road::Dropped => keep(clone, fix, id, "a run of the batch dropped it"),
-        Road::Outside => outside_carry(common, clone, fix, id, &ejected_files(clone, lines)),
-        Road::Carry(how) => carry(common, clone, fix, id, how),
+        Road::Dropped => keep(at, fix, id, "a run of the batch dropped it"),
+        Road::Outside => outside_carry(common, at, fix, id, &ejected_files(at.clone, lines)),
+        Road::Carry(how) => carry(common, at, fix, id, how),
         Road::Mend(mend) => {
             let kept = format!("{KEPT}{id}");
-            let _ = git(clone, &["update-ref", &kept, &fix.commit]);
+            (at.keep)(&kept, &fix.commit);
             mend_kept(fix, &kept, &mend)
         }
     }
 }
 
 // THE FIX-UP `staging` HOLDS ALREADY (497 T48), merged there by its own hand-in: nothing to carry - [`put`] would lay an empty commit
-// - so its words alone, the commit kept for the batch `keeps` names where another repair may read it.
-fn standing(clone: &Path, fix: &Ended, keeps: Option<&str>) -> Option<String> {
-    let args = ["merge-base", "--is-ancestor", fix.commit.as_str(), STAGING];
-    (git(clone, &args).0 == Some(0)).then(|| {
+// - so its words alone where it is `on` `staging`, the commit kept for the batch `keeps` names where another repair may read it.
+fn standing(at: &At, fix: &Ended, keeps: Option<&str>, on: bool) -> Option<String> {
+    on.then(|| {
         let kept = keeps.map_or_else(String::new, |id| {
             let name = format!("{KEPT}{id}");
-            let _ = git(clone, &["update-ref", &name, &fix.commit]);
+            (at.keep)(&name, &fix.commit);
             format!(", the commit kept at {name}")
         });
         format!(
@@ -199,6 +218,26 @@ fn standing(clone: &Path, fix: &Ended, keeps: Option<&str>) -> Option<String> {
             short(&fix.commit)
         )
     })
+}
+
+// WHERE AN ENDED FIX-UP IS TAKEN (491 T17, plan D1): its tree `clone`, and `keep`, the actor keeping a ref at a commit - [`keeper`] in
+// use, a test's record of the refs on values - so the words and the refs kept are decided with no git.
+struct At<'a> {
+    clone: &'a Path,
+    keep: &'a dyn Fn(&str, &str),
+}
+
+// The actor keeping ref `name` at `commit` in `clone`: `git update-ref`, its failure unsaid as before.
+fn keeper(clone: &Path) -> impl Fn(&str, &str) + '_ {
+    move |name, commit| {
+        let _ = git(clone, &["update-ref", name, commit]);
+    }
+}
+
+// Whether `staging` holds the fix-up `fix` (497 T48): its commit an ancestor of `staging`.
+fn on_staging(clone: &Path, fix: &Ended) -> bool {
+    let args = ["merge-base", "--is-ancestor", fix.commit.as_str(), STAGING];
+    git(clone, &args).0 == Some(0)
 }
 
 // Where an ended batch's fix-up goes, `origin/main` lacking its delta.
@@ -261,11 +300,16 @@ pub fn carried(common: &Path, lines: &[serde_json::Value], id: &str, trigger: &s
         return String::new();
     };
     let clone = tree_of(common);
-    if let Some(said) = standing(&clone, &fix, None) {
+    let keep = keeper(&clone);
+    let at = At {
+        clone: &clone,
+        keep: &keep,
+    };
+    if let Some(said) = standing(&at, &fix, None, on_staging(&clone, &fix)) {
         return said;
     }
     let how = format!("by make lane-end on the round arbiter's ruling {trigger}");
-    carry(common, &clone, &fix, id, &how)
+    carry(common, &at, &fix, id, &how)
 }
 
 // The tree the carry runs in: the layout resolver's carry tree (463 T049), the coordinator's - the registry's entry, never the
@@ -275,15 +319,15 @@ fn tree_of(common: &Path) -> std::path::PathBuf {
 }
 
 // The fix-up `fix` of batch `id`, ended `how`, carried onto `staging` or kept: the words the `owed` line adds.
-fn carry(common: &Path, clone: &Path, fix: &Ended, id: &str, how: &str) -> String {
-    match to_staging(common, clone, fix, &fix.commit, false, id, how) {
+fn carry(common: &Path, at: &At, fix: &Ended, id: &str, how: &str) -> String {
+    match to_staging(common, at.clone, fix, &fix.commit, false, id, how) {
         Ok(to) => format!(
             "; its fix-up {} ({}) carried onto staging as {}",
             fix.repair,
             short(&fix.commit),
             short(&to)
         ),
-        Err((why, tried)) => kept_or_filed(common, clone, fix, &fix.commit, id, &why, tried),
+        Err((why, tried)) => kept_or_filed(common, at, fix, &fix.commit, id, &why, tried),
     }
 }
 
@@ -308,7 +352,7 @@ fn to_staging(
 }
 
 // Where a stopped carry's delta is kept for its repair's handout to pick, the batch's id after it (477 T29): its own ref, beside
-// [`KEPT`]'s whole commit, so a delta made in the object store alone ([`outside`]) is not pruned before its builder takes it.
+// [`KEPT`]'s whole commit, so a delta made in the object store alone ([`scratch::outside`]) is not pruned before its builder takes it.
 pub const CARRY: &str = "refs/l7r/fixup-carry/";
 
 // The fix-up `fix` of batch `id` not carried for `why`: kept, and where a carry onto `staging` was `tried` and stopped (a conflict,
@@ -320,29 +364,19 @@ pub const CARRY: &str = "refs/l7r/fixup-carry/";
 // shape): the queue offers it to the next free builder; an entry the filing cannot write keeps the hand words, with why.
 fn kept_or_filed(
     common: &Path,
-    clone: &Path,
+    at: &At,
     fix: &Ended,
     delta: &str,
     id: &str,
     why: &str,
     tried: bool,
 ) -> String {
-    let kept = keep(clone, fix, id, why);
+    let kept = keep(at, fix, id, why);
     if !tried {
         return kept;
     }
-    let at = format!("{CARRY}{id}");
-    let _ = git(clone, &["update-ref", &at, delta]);
-    let entry = crate::repairs::Entry {
-        feature: String::new(),
-        tasks: Vec::new(),
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
-        ejected: vec![delta.to_owned()],
-        batch: format!("ended-{id}"),
-        why: l7r_queue::builder_queue::repairs::staged::WHY_ENDED.to_owned(),
-        units: vec![why.to_owned()],
-        attempt: at,
-    };
+    let entry = filing(delta, id, why);
+    (at.keep)(&entry.attempt, delta);
     let now = l7r_gate_core::record::repo::utc_now();
     let (head, _) = kept.split_once(HAND).unwrap_or((&kept, ""));
     match crate::repairs::file(common, &now, &entry) {
@@ -359,13 +393,28 @@ fn kept_or_filed(
     }
 }
 
+// The integrate repair a stopped carry of batch `id`'s `delta` is filed as, stopped for `why`: its attempt the ref [`CARRY`] keeps the
+// delta at.
+fn filing(delta: &str, id: &str, why: &str) -> crate::repairs::Entry {
+    crate::repairs::Entry {
+        feature: String::new(),
+        tasks: Vec::new(),
+        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        ejected: vec![delta.to_owned()],
+        batch: format!("ended-{id}"),
+        why: l7r_queue::builder_queue::repairs::staged::WHY_ENDED.to_owned(),
+        units: vec![why.to_owned()],
+        attempt: format!("{CARRY}{id}"),
+    }
+}
+
 // The hand step a kept fix-up's words end with.
 const HAND: &str = " - carry it onto staging by hand, then make file-staged";
 
 // The fix-up `fix` of batch `id` kept at [`KEPT`], not carried for `why`: the words the `owed` line adds.
-fn keep(clone: &Path, fix: &Ended, id: &str, why: &str) -> String {
+fn keep(at: &At, fix: &Ended, id: &str, why: &str) -> String {
     let kept = format!("{KEPT}{id}");
-    let _ = git(clone, &["update-ref", &kept, &fix.commit]);
+    (at.keep)(&kept, &fix.commit);
     format!(
         "; its fix-up {} ({}) is kept at {kept}, not carried: {why}{HAND}",
         fix.repair,
@@ -373,329 +422,18 @@ fn keep(clone: &Path, fix: &Ended, id: &str, why: &str) -> String {
     )
 }
 
-// The fix-up's delta committed on `staging`'s tip and `staging` moved there, the batch ended `how`: the new tip, or why not.
-// `between` runs after each commit and before its swap (a test's other hand-in, a lost swap's stand-in; a no-op in use).
-#[cfg(test)]
-fn onto(
-    clone: &Path,
-    fix: &Ended,
-    id: &str,
-    how: &str,
-    between: &dyn Fn(),
-) -> Result<String, String> {
-    put(clone, fix, &fix.commit, false, id, how, between)
-}
-
-// [`onto`] with the delta of `delta` (the fix-up's commit, or one on its parent holding part of it, [`outside`]); with `hunks`, a
-// path in conflict (a tasks.md by its union first, 468 T174) resolved to `staging`'s side hunk by hunk as a cut takes the fix-up
-// (468 T119's `hunks::take`), never a stop - and
-// the tree so resolved committed only where it compiles ([`builds`], 468 T126), else why, for the fix-up to be kept.
-fn put(
-    clone: &Path,
-    fix: &Ended,
-    delta: &str,
-    hunks: bool,
-    id: &str,
-    how: &str,
-    between: &dyn Fn(),
-) -> Result<String, String> {
-    let subject = git(clone, &["log", "-1", "--format=%s", &fix.commit]).1;
-    let message = format!(
-        "lane-end: batch {id}'s fix-up {} {} - {}\n\nThe batch ended {how}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
-        fix.repair,
-        // 477 T40: the mark a hand-in's listing and the routine moot read the carry by
-        l7r_gate_task_base::carried::mark(&fix.commit),
-        subject.trim()
-    );
-    let base = format!("--merge-base={delta}^");
-    for _ in 0..TRIES {
-        let tip =
-            branches::tip(clone, STAGING)?.ok_or_else(|| format!("{STAGING} does not exist"))?;
-        // 468 T265, T270: a hunk the tip already holds at its place, or whole items anywhere, left out of the delta, never laid twice
-        let (delta, left) = stands::narrowed(clone, &tip, delta);
-        let delta = delta.as_str();
-        let message = if left.is_empty() {
-            message.clone()
-        } else {
-            format!(
-                "{message}Left out, staging already holding them at their place or as whole items (468 T265, T270): hunks of {}.\n",
-                left.join(", ")
-            )
-        };
-        let (rc, out) = git(clone, &["merge-tree", "--write-tree", &base, &tip, delta]);
-        let mut said = out.lines();
-        let mut tree = said.next().unwrap_or_default().trim().to_owned();
-        // the conflicted file info: `<mode> <blob> <stage>\t<path>`, up to the blank line
-        let stops: Vec<(String, String, String, String)> = said
-            .take_while(|l| !l.is_empty())
-            .filter_map(|l| {
-                let (m, p) = l.split_once('\t')?;
-                let m: Vec<&str> = m.split_whitespace().collect();
-                Some((
-                    (*m.first()?).to_owned(),
-                    (*m.get(1)?).to_owned(),
-                    (*m.get(2)?).to_owned(),
-                    p.to_owned(),
-                ))
-            })
-            .collect();
-        if rc != Some(0) {
-            // a conflict (code 1) resolved where its rules reach (468 T174: a tasks.md always, the rest with `hunks`); git's own
-            // failure, or what they leave, stops
-            (rc == Some(1))
-                .then_some(())
-                .ok_or_else(|| format!("git merge-tree failed ({rc:?})"))?;
-            let (resolved, took) = resolve(clone, &tree, &stops, hunks)
-                .map_err(|left| format!("its carry onto staging stops in conflict on {left}"))?;
-            if took {
-                builds(clone, &resolved, delta)?;
-            }
-            tree = resolved;
-        }
-        let (rc, new) = git(clone, &["commit-tree", &tree, "-p", &tip, "-m", &message]);
-        let new = new.trim().to_owned();
-        if rc != Some(0) || new.is_empty() {
-            return Err("git commit-tree failed".to_owned());
-        }
-        between();
-        if let Swap::Moved = branches::advance(clone, STAGING, &new, &tip)? {
-            return Ok(new);
-        }
-    }
-    Err(format!("{STAGING} moved under each of {TRIES} swaps"))
-}
-
-// `git -C dir args` against the index file `index` (a scratch index, so no work tree or real index moves): the exit code and stdout.
-fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, String) {
-    l7r_gate_core::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(dir)
-            .env("GIT_INDEX_FILE", index)
-            .args(args),
-    )
-    .map_or((None, String::new()), |o| {
-        (
-            o.status.code(),
-            String::from_utf8_lossy(&o.stdout).into_owned(),
-        )
-    })
-}
-
-// Merge-tree's `tree` (its conflicted paths written with markers) with each of `stops` (mode, blob, stage, path) resolved: a feature's
-// tasks.md as the UNION of its sides by the carry's own rules (`l7r_gate_land_carry::tasks_union`, 468 T174), whatever `hunks`
-// says; with `hunks`, any other path - and a tasks.md the union cannot settle or with a side missing (468 T177) - taken hunk by
-// hunk: `staging`'s side where the two conflict, the fix-up's where only it changed, a path `staging` lacks left absent. The tree
-// and whether a path was taken hunk by hunk (owing [`builds`]), or the paths left to a hand: without `hunks`, each tasks.md the
-// union cannot settle with its why and each other path; every path where one cannot be taken hunk by hunk or git fails.
-fn resolve(
-    clone: &Path,
-    tree: &str,
-    stops: &[(String, String, String, String)],
-    hunks: bool,
-) -> Result<(String, bool), String> {
-    let mut paths: Vec<&str> = stops.iter().map(|s| s.3.as_str()).collect();
-    paths.dedup();
-    let all = || paths.join(", ");
-    let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-hunks");
-    let index = dir.path().join("index");
-    (indexed(clone, &index, &["read-tree", tree]).0 == Some(0))
-        .then_some(())
-        .ok_or_else(all)?;
-    // the text written as a blob at `p` in the scratch index, with `mode`
-    let stage = |p: &str, mode: &str, text: &[u8]| -> bool {
-        let at = dir.path().join("blob");
-        std::fs::write(&at, text).is_ok() && {
-            let sha = git(clone, &["hash-object", "-w", &at.to_string_lossy()]).1;
-            let info = format!("{mode},{},{p}", sha.trim());
-            indexed(
-                clone,
-                &index,
-                &["update-index", "--add", "--cacheinfo", &info],
-            )
-            .0 == Some(0)
-        }
-    };
-    let mut left: Vec<String> = Vec::new();
-    let mut took = false;
-    for &p in &paths {
-        let side = |n: &str| stops.iter().find(|s| s.3 == p && s.2 == n);
-        let blob = |n: &str| side(n).map(|s| s.1.as_str());
-        if l7r_gate_land_carry::tasks_md(p) {
-            let text = |n: &str| blob(n).map(|b| git(clone, &["cat-file", "blob", b]).1);
-            let union = match (text("1"), text("2"), text("3"), side("2")) {
-                (Some(base), Some(ours), Some(theirs), Some(mine)) => {
-                    l7r_gate_land_carry::tasks_union(clone, &base, &ours, &theirs)
-                        .map(|union| (union, mine))
-                        .map_err(|why| format!("{p} ({why})"))
-                }
-                _ => Err(p.to_owned()),
-            };
-            match union {
-                Ok((union, mine)) => {
-                    stage(p, &mine.0, union.as_bytes())
-                        .then_some(())
-                        .ok_or_else(all)?;
-                    continue;
-                }
-                // 468 T177: with `hunks`, a tasks.md the union cannot settle (or a side missing) is taken hunk by hunk below, as
-                // before 468 T174, never a stop
-                Err(why) if !hunks => {
-                    left.push(why);
-                    continue;
-                }
-                Err(_) => {}
-            }
-        }
-        if !hunks {
-            left.push(p.to_owned());
-            continue;
-        }
-        took = true;
-        let taken = crate::run::snapshot::red::hunks::take(clone, blob("1"), blob("2"), blob("3"))
-            .ok_or_else(all)?;
-        let done = match (taken, side("2")) {
-            (crate::run::snapshot::red::hunks::Taken::Text(text), Some(mine)) => {
-                stage(p, &mine.0, &text)
-            }
-            _ => indexed(clone, &index, &["update-index", "--force-remove", "--", p]).0 == Some(0),
-        };
-        done.then_some(()).ok_or_else(all)?;
-    }
-    left.is_empty()
-        .then_some(())
-        .ok_or_else(|| left.join(", "))?;
-    let (rc, out) = indexed(clone, &index, &["write-tree"]);
-    (rc == Some(0))
-        .then(|| (out.trim().to_owned(), took))
-        .ok_or_else(all)
-}
-
-// The paths of a carried tree a compile check reads: the Makefile's `rust-compiles`, the script it runs and the build slot that script
-// takes (497 T54), the crates, and the pins `rust/embed` compiles in.
-const CHECKED: [&str; 5] = [
-    "Makefile",
-    "rust",
-    "scripts/container",
-    "scripts/gates/rust-compiles.sh",
-    "scripts/hooks/lib/build-slot.sh",
-];
-
-// A CARRY TAKEN HUNK BY HUNK MUST COMPILE (468 T126, as the lane's cut carry since 468 T124): `tree`'s [`CHECKED`] paths checked out
-// in a scratch repository named `<clone>-carry` (so its `rust-compiles` keeps one cargo target of its own, its dependencies warm from
-// the last check), and the crates of `delta`'s `.rs` files checked there by `make rust-compiles`: Ok where they build or there are
-// none, else why, for the fix-up to be kept. WHY: the carry works in git's object store with no work tree, so a fix-up whose
-// conflicted hunks were left `staging`'s side could reach `staging` half-applied and turn the correctness tier red there.
-fn builds(clone: &Path, tree: &str, delta: &str) -> Result<(), String> {
-    use crate::run::snapshot::red::hunks::{crates_of, rust_compiles};
-    let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-compiles");
-    let name = clone
-        .file_name()
-        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    let root = dir.path().join(format!("{name}-carry"));
-    let index = dir.path().join("index");
-    let ready = std::fs::create_dir_all(&root).is_ok()
-        && git(&root, &["init", "-q"]).0 == Some(0)
-        && CHECKED.iter().all(|p| checked_in(clone, &index, tree, p))
-        && indexed(
-            clone,
-            &index,
-            &[
-                "checkout-index",
-                "-a",
-                &format!("--prefix={}/", root.display()),
-            ],
-        )
-        .0 == Some(0);
-    let files = git(
-        clone,
-        &["diff-tree", "--no-commit-id", "--name-only", "-r", delta],
-    )
-    .1;
-    let crates = crates_of(&root, &files);
-    if ready && rust_compiles(&root, &crates, clone) {
-        return Ok(());
-    }
-    Err(format!(
-        "its carry onto staging, taken hunk by hunk, does not compile (make rust-compiles CRATE=\"{}\")",
-        crates.join(" ")
-    ))
-}
-
-// `tree`'s path `p` (a directory or a file) put in the scratch `index`: true where it is, or `tree` has no such path.
-fn checked_in(clone: &Path, index: &Path, tree: &str, p: &str) -> bool {
-    let at = format!("{tree}:{p}");
-    match git(clone, &["cat-file", "-t", &at]).1.trim() {
-        "tree" => {
-            let prefix = format!("--prefix={p}/");
-            indexed(clone, index, &["read-tree", &prefix, &at]).0 == Some(0)
-        }
-        "blob" => {
-            let entry = git(clone, &["ls-tree", tree, "--", p]).1;
-            let m: Vec<&str> = entry.split_whitespace().collect();
-            m.len() > 2 && {
-                let info = format!("{},{},{p}", m[0], m[2]);
-                indexed(
-                    clone,
-                    index,
-                    &["update-index", "--add", "--cacheinfo", &info],
-                )
-                .0 == Some(0)
-            }
-        }
-        _ => true,
-    }
-}
-
-// The fix-up `commit`'s delta with `files` taken out (468 T123): a commit on its parent whose tree is the commit's but for `files`,
-// which are the parent's - None where nothing is left outside them or git fails.
-fn outside(clone: &Path, commit: &str, files: &[String]) -> Option<String> {
-    let parent = format!("{commit}^");
-    let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-outside");
-    let index = dir.path().join("index");
-    (indexed(clone, &index, &["read-tree", commit]).0 == Some(0)).then_some(())?;
-    for f in files {
-        let entry = git(clone, &["ls-tree", &parent, "--", f]).1;
-        let rc = match entry
-            .split_once('\t')
-            .map(|(m, _)| m.split_whitespace().collect::<Vec<_>>())
-        {
-            Some(m) if m.len() == 3 => {
-                let info = format!("{},{},{f}", m[0], m[2]);
-                indexed(
-                    clone,
-                    &index,
-                    &["update-index", "--add", "--cacheinfo", &info],
-                )
-                .0
-            }
-            _ => indexed(clone, &index, &["update-index", "--force-remove", "--", f]).0,
-        };
-        (rc == Some(0)).then_some(())?;
-    }
-    let (rc, tree) = indexed(clone, &index, &["write-tree"]);
-    let tree = tree.trim();
-    let was = git(clone, &["rev-parse", &format!("{parent}^{{tree}}")]).1;
-    (rc == Some(0) && tree != was.trim()).then_some(())?;
-    let (rc, made) = git(
-        clone,
-        &["commit-tree", tree, "-p", &parent, "-m", "outside"],
-    );
-    (rc == Some(0)).then(|| made.trim().to_owned())
-}
-
 // A batch that landed nothing having ejected a change (468 T123; 465 T19's keep restated): the fix-up `fix`'s hunks outside the
 // ejected changes' `files` carried onto `staging` (a path in conflict taken hunk by hunk, `staging`'s side where the two conflict),
 // the commit kept whole at [`KEPT`] for the ejected change's repair to read its mend: the words the `owed` line adds.
 fn outside_carry(
     common: &Path,
-    clone: &Path,
+    at: &At,
     fix: &Ended,
     id: &str,
     files: &BTreeSet<String>,
 ) -> String {
     let changed = git(
-        clone,
+        at.clone,
         &[
             "diff-tree",
             "--no-commit-id",
@@ -711,9 +449,23 @@ fn outside_carry(
         .filter(|p| files.contains(*p))
         .map(str::to_owned)
         .collect();
+    outside_carry_on(common, at, fix, id, &mend, |mend| {
+        scratch::outside(at.clone, &fix.commit, mend)
+    })
+}
+
+// [`outside_carry`] on the `mend` read, the fix-up's changed files among the ejected ones, `outside` making its delta but for them.
+fn outside_carry_on(
+    common: &Path,
+    at: &At,
+    fix: &Ended,
+    id: &str,
+    mend: &[String],
+    outside: impl FnOnce(&[String]) -> Option<String>,
+) -> String {
     let how = "by the lane's runner having landed nothing and ejected a change, its fix-up carried but for that change's files (468 T123)";
     if mend.is_empty() {
-        return carry(common, clone, fix, id, how);
+        return carry(common, at, fix, id, how);
     }
     let kept = format!("{KEPT}{id}");
     let named = format!("{} ({})", fix.repair, short(&fix.commit));
@@ -721,25 +473,30 @@ fn outside_carry(
         "the commit kept at {kept} holds the ejected change's mend ({}), kept for the ejected change's repair to read",
         mend.join(", ")
     );
-    let Some(delta) = outside(clone, &fix.commit, &mend) else {
-        let _ = git(clone, &["update-ref", &kept, &fix.commit]);
+    let Some(delta) = outside(mend) else {
+        (at.keep)(&kept, &fix.commit);
         return format!(
             "; its fix-up {named} mends only the ejected change's files - {holds}, no carry owed"
         );
     };
-    match to_staging(common, clone, fix, &delta, true, id, how) {
+    match to_staging(common, at.clone, fix, &delta, true, id, how) {
         Ok(to) => {
-            let _ = git(clone, &["update-ref", &kept, &fix.commit]);
+            (at.keep)(&kept, &fix.commit);
             format!(
                 "; its fix-up {named} carried onto staging as {} but for the ejected change's files - {holds}",
                 short(&to)
             )
         }
-        Err((why, tried)) => kept_or_filed(common, clone, fix, &delta, id, &why, tried),
+        Err((why, tried)) => kept_or_filed(common, at, fix, &delta, id, &why, tried),
     }
 }
 
+mod conflicts;
+mod onto;
+mod scratch;
 mod stands;
+
+use onto::put;
 
 #[cfg(test)]
 mod tests;

@@ -20,7 +20,7 @@
 
 use std::path::Path;
 
-use super::{git, indexed};
+use super::{git, scratch::indexed};
 
 // The base lines either side of a hunk read as its place (a GUESS knob: git's default context, 3 lines).
 const NEAR: usize = 3;

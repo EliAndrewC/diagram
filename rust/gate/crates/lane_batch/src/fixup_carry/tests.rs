@@ -1,64 +1,27 @@
-// The carry of an ended batch's fix-up onto `staging` (464 T69 (4)) where it cannot be made: no `staging`, a commit git refuses,
-// and a swap lost on every try.
+// The carry of an ended batch's fix-up onto `staging` (464 T69 (4)), its decisions on values already read (491 T17, plan D1): the
+// road, the words, what `origin/main` holds but for the ejected files, the repair a stopped carry files. The carry's own steps are
+// `put`'s ([`put`]) and the conflicts' ([`conflicts`]); what stays end to end is [`e2e`].
 
-use std::cell::Cell;
-use std::path::Path;
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeSet;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use super::Ended;
 
-use super::{onto, Ended, STAGING, TRIES};
-
-// A repository with `staging` at its first commit and the fix-up one commit past it.
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, Ended) {
-    let dir = repo(tag);
-    commit(dir.path(), "rust/a.rs", "a\n");
-    git(dir.path(), &["update-ref", STAGING, "HEAD"]);
-    commit(dir.path(), "rust/fix.rs", "the fix-up's lines\n");
-    let commit = git(dir.path(), &["rev-parse", "HEAD"]);
-    let fix = Ended {
-        commit,
+// A fix-up `r34` of commit `c0ffee`, not dropped.
+fn fix() -> Ended {
+    Ended {
+        commit: "c0ffee".to_owned(),
         repair: "r34".to_owned(),
         dropped: false,
-    };
-    (dir, fix)
+    }
 }
 
-#[test]
-fn a_swap_lost_on_every_try_gives_up_naming_the_tries() {
-    let (dir, fix) = world("lane-end-carry-lost");
-    let p: &Path = dir.path();
-    let moves = Cell::new(0);
-    // another hand-in moves staging between each commit and its swap
-    let other = || {
-        moves.set(moves.get() + 1);
-        let tip = git(p, &["rev-parse", STAGING]);
-        let tree = git(p, &["rev-parse", &format!("{tip}^{{tree}}")]);
-        let next = git(
-            p,
-            &["commit-tree", &tree, "-p", &tip, "-m", "another hand-in"],
-        );
-        git(p, &["update-ref", STAGING, &next]);
-    };
-    let why = onto(p, &fix, "lane-13", "t", &other).unwrap_err();
-    assert_eq!(why, format!("{STAGING} moved under each of {TRIES} swaps"));
-    assert_eq!(moves.get(), TRIES);
-}
-
-#[test]
-fn no_staging_and_a_commit_git_refuses_are_said() {
-    let (dir, fix) = world("lane-end-carry-refused");
-    let p: &Path = dir.path();
-    let quiet = || ();
-    // the carry made once, staging moved onto it
-    let made = onto(p, &fix, "lane-13", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["rev-parse", STAGING]), made);
-    // an empty committer name: git's commit-tree refuses it
-    git(p, &["config", "user.name", ""]);
-    let why = onto(p, &fix, "lane-13", "t", &quiet).unwrap_err();
-    assert_eq!(why, "git commit-tree failed");
-    git(p, &["update-ref", "-d", STAGING]);
-    let why = onto(p, &fix, "lane-13", "t", &quiet).unwrap_err();
-    assert_eq!(why, format!("{STAGING} does not exist"));
+// The lines of batch `lane-13` asking fix-up `r34`, its commit arriving with exit `code`.
+fn asked(code: i32) -> Vec<serde_json::Value> {
+    vec![
+        serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
+        serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": "c0ffee", "code": code}),
+    ]
 }
 
 // 463 T049: the ended batch's fix-up is carried in the coordinator's tree - in the develop branch layout the registry's entry,
@@ -74,270 +37,171 @@ fn the_fix_up_is_carried_in_the_coordinator_s_tree() {
 }
 
 // 468 T111: the fix-up's delta held on a rev but for the named files is read so, those files named; one the rev lacks elsewhere, or
-// holds whole, is not.
+// holds whole, is not - on merge-tree's and diff-tree's answers as git 2.53.0 gave them (2026-12-20).
 #[test]
 fn a_fix_up_held_but_for_the_ejected_files_names_only_those() {
-    use std::collections::BTreeSet;
-    let (dir, fix) = world("lane-end-carry-outside");
-    let p: &Path = dir.path();
     let files = |f: &[&str]| {
         f.iter()
             .map(|x| (*x).to_owned())
             .collect::<BTreeSet<String>>()
     };
-    // staging lacks rust/fix.rs: held but for it, not held but for another file
-    let got = super::held_outside(p, STAGING, &fix.commit, &files(&["rust/fix.rs"]));
+    let tree = "9ff50c54b358627ae3cc2253580ff4a691afdd7c";
+    let conflicted = format!(
+        "{tree}\n100644 1191247b6d9a206f6ba3d8ac79e26d041dd86941 1\tm.txt\n\nAuto-merging m.txt\n"
+    );
+    assert_eq!(
+        super::merged_tree((Some(1), conflicted)),
+        Some(tree.to_owned())
+    );
+    assert_eq!(
+        super::merged_tree((Some(0), format!("{tree}\n"))),
+        Some(tree.to_owned())
+    );
+    // git's own failure, or nothing written
+    assert_eq!(super::merged_tree((Some(128), format!("{tree}\n"))), None);
+    assert_eq!(super::merged_tree((None, String::new())), None);
+    // the rev lacks rust/fix.rs: held but for it, not held but for another file
+    let diff = |d: &str| (Some(0), d.to_owned());
+    let got = super::only_in(diff("rust/fix.rs\n"), &files(&["rust/fix.rs"]));
     assert_eq!(got, Some(vec!["rust/fix.rs".to_owned()]));
     assert_eq!(
-        super::held_outside(p, STAGING, &fix.commit, &files(&["rust/a.rs"])),
+        super::only_in(diff("rust/fix.rs\n"), &files(&["rust/a.rs"])),
         None
     );
-    // the fix-up's own commit holds it whole: nothing differs, so nothing is named
-    assert_eq!(
-        super::held_outside(p, &fix.commit, &fix.commit, &files(&["rust/fix.rs"])),
-        None
-    );
+    // the rev holds it whole: nothing differs, so nothing is named; diff-tree's failure names nothing
+    assert_eq!(super::only_in(diff(""), &files(&["rust/fix.rs"])), None);
+    let failed = (Some(128), "rust/fix.rs\n".to_owned());
+    assert_eq!(super::only_in(failed, &files(&["rust/fix.rs"])), None);
 }
 
-// Ten numbered lines, line `at` replaced by `with` where given.
-fn ten(edits: &[(usize, &str)]) -> String {
-    (1..=10)
-        .map(|i| {
-            edits
-                .iter()
-                .find(|(at, _)| *at == i)
-                .map_or_else(|| format!("{i}\n"), |(_, t)| format!("{t}\n"))
-        })
-        .collect()
-}
-
-// 468 T123: a carry with `hunks` takes each hunk of the fix-up that applies and leaves `staging`'s side where the two conflict, a
-// path `staging` deleted left absent; without `hunks` the same carry stops naming the paths. The ejected files are taken out of the
-// delta first ([`super::outside`]): a file the fix-up added as the parent's absence, one it changed as the parent's text.
+// 468 T123: a file the fix-up's parent holds is put back as its mode and blob; one it lacks is removed (None), as `ls-tree` names it.
 #[test]
-fn a_carry_outside_the_ejected_files_takes_the_fix_up_hunk_by_hunk() {
-    let dir = repo("lane-end-carry-hunks");
-    let p: &Path = dir.path();
-    commit(p, "m.txt", &ten(&[]));
-    commit(p, "gone.txt", "g\n");
-    commit(p, "x.txt", "x\n");
-    let base = git(p, &["rev-parse", "HEAD"]);
-    // staging: line 9 changed, gone.txt deleted
-    commit(p, "m.txt", &ten(&[(9, "9 staging")]));
-    git(p, &["rm", "-q", "gone.txt"]);
-    git(p, &["commit", "-qm", "gone"]);
-    git(p, &["update-ref", STAGING, "HEAD"]);
-    // the fix-up on the batch: lines 1 and 9 of m.txt, gone.txt, the ejected x.txt and a new ejected y.txt
-    git(p, &["checkout", "-q", "--detach", &base]);
-    std::fs::write(p.join("m.txt"), ten(&[(1, "1 mended"), (9, "9 mended")])).unwrap();
-    std::fs::write(p.join("gone.txt"), "g mended\n").unwrap();
-    std::fs::write(p.join("x.txt"), "x mended\n").unwrap();
-    std::fs::write(p.join("y.txt"), "y\n").unwrap();
-    git(p, &["add", "-A"]);
-    git(p, &["commit", "-qm", "the fix-up"]);
-    let fix = Ended {
-        commit: git(p, &["rev-parse", "HEAD"]),
-        repair: "r9".to_owned(),
-        dropped: false,
-    };
-    let ejected = ["x.txt".to_owned(), "y.txt".to_owned()];
-    let delta = super::outside(p, &fix.commit, &ejected).unwrap();
-    let names = git(p, &["diff", "--name-only", &format!("{delta}^"), &delta]);
-    assert_eq!(names, "gone.txt\nm.txt");
-    // nothing outside: none
+fn an_ejected_file_is_put_back_as_the_parent_holds_it() {
+    let entry = "100644 blob 1191247b6d9a206f6ba3d8ac79e26d041dd86941\tx.txt\n";
+    let info = super::scratch::restored(entry, "x.txt");
     assert_eq!(
-        super::outside(
-            p,
-            &fix.commit,
-            &[
-                "gone.txt".to_owned(),
-                "m.txt".to_owned(),
-                "x.txt".to_owned(),
-                "y.txt".to_owned()
-            ]
-        ),
+        info.as_deref(),
+        Some("100644,1191247b6d9a206f6ba3d8ac79e26d041dd86941,x.txt")
+    );
+    assert_eq!(super::scratch::restored("", "y.txt"), None);
+    assert_eq!(
+        super::scratch::restored("100644 blob\tz.txt\n", "z.txt"),
         None
     );
-    let quiet = || ();
-    let why = super::put(p, &fix, &delta, false, "lane-9", "t", &quiet).unwrap_err();
-    assert_eq!(
-        why,
-        "its carry onto staging stops in conflict on gone.txt, m.txt"
-    );
-    let to = super::put(p, &fix, &delta, true, "lane-9", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["rev-parse", STAGING]), to);
-    assert_eq!(
-        git(p, &["show", &format!("{to}:m.txt")]) + "\n",
-        ten(&[(1, "1 mended"), (9, "9 staging")])
-    );
-    let files = git(p, &["ls-tree", "--name-only", "-r", &to]);
-    let gone = files.contains("gone.txt") || files.contains("y.txt");
-    assert!(!gone, "{files}");
-    assert_eq!(git(p, &["show", &format!("{to}:x.txt")]), "x");
 }
 
-// 468 T123: an outside carry that cannot be made (here no `staged` setting) keeps the fix-up whole and says why, as any carry does.
+// `f` run where the fix-up is taken in a directory with no repository, each ref it keeps recorded, no git asked: what `f` returned, and
+// each ref kept as `<name> <commit>`.
+fn recorded<T>(f: impl FnOnce(&super::At) -> T) -> (T, Vec<String>) {
+    let dir = l7r_base::tempdir::TempDir::new("lane-end-recorded");
+    let refs = RefCell::new(Vec::new());
+    let keep = |name: &str, commit: &str| refs.borrow_mut().push(format!("{name} {commit}"));
+    let got = f(&super::At {
+        clone: dir.path(),
+        keep: &keep,
+    });
+    (got, refs.into_inner())
+}
+
+// 468 T123: an outside carry is made of the fix-up's files among the ejected ones; one that cannot be made (here no `staged` setting)
+// keeps the fix-up whole and says why, as any carry does; one whose delta is nothing but those files is kept, owing no carry; one
+// mending none of them is carried whole.
 #[test]
 fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
-    use std::collections::BTreeSet;
-    let (dir, _) = world("lane-end-carry-outside-kept");
-    let p: &Path = dir.path();
-    std::fs::write(p.join("rust/a.rs"), "a mended\n").unwrap();
-    std::fs::write(p.join("rust/fix.rs"), "mended too\n").unwrap();
-    git(p, &["commit", "-qam", "the fix-up"]);
-    let fix = Ended {
-        commit: git(p, &["rev-parse", "HEAD"]),
-        repair: "r9".to_owned(),
-        dropped: false,
+    let fix = fix();
+    let mend = ["rust/a.rs".to_owned()];
+    let asked = Cell::new(Vec::new());
+    let made = |m: &[String]| {
+        asked.set(m.to_vec());
+        Some("de17a".to_owned())
     };
-    let files: BTreeSet<String> = ["rust/a.rs".to_owned()].into();
-    let said = super::outside_carry(&p.join(".git"), p, &fix, "lane-9", &files);
-    let kept = git(p, &["rev-parse", "refs/l7r/fixup-ended/lane-9"]);
-    assert_eq!(kept, fix.commit);
-    assert!(said.ends_with("not carried: hand-in-base is not staged - carry it onto staging by hand, then make file-staged"), "{said}");
+    let tail = "is kept at refs/l7r/fixup-ended/lane-9, not carried: hand-in-base is not staged - carry it onto staging by hand, then make file-staged";
+    let kept = vec!["refs/l7r/fixup-ended/lane-9 c0ffee".to_owned()];
+    let (said, refs) =
+        recorded(|at| super::outside_carry_on(at.clone, at, &fix, "lane-9", &mend, made));
+    assert_eq!(asked.take(), mend);
+    assert!(said.ends_with(tail), "{said}");
+    assert_eq!(refs, kept);
+    let (said, refs) =
+        recorded(|at| super::outside_carry_on(at.clone, at, &fix, "lane-9", &mend, |_| None));
+    let only = "mends only the ejected change's files - the commit kept at refs/l7r/fixup-ended/lane-9 holds the ejected change's mend (rust/a.rs)";
+    assert!(said.contains(only), "{said}");
+    assert_eq!(refs, kept);
+    let (said, refs) =
+        recorded(|at| super::outside_carry_on(at.clone, at, &fix, "lane-9", &[], |_| None));
+    assert!(said.ends_with(tail), "{said}");
+    assert_eq!(refs, kept);
 }
-
-// A crate `rust/c` whose file the fix-up mends at lines 1 and 9: with `conflict`, `staging` rewrote line 9 (so the carry stops on
-// it and is taken hunk by hunk); without, `staging` changed only an unrelated `notes.txt` (so the fix-up is carried whole). The
-// carried tree's `make rust-compiles` as `rule` gives it: the repository and the fix-up.
-fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_base::tempdir::TempDir, Ended) {
-    let dir = repo(tag);
-    let p: &Path = dir.path();
-    l7r_gate_core::ci::fixtures::put(p, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
-    l7r_gate_core::ci::fixtures::put(p, "Makefile", &format!("rust-compiles:\n\t{rule}\n"));
-    l7r_gate_core::ci::fixtures::put(p, "scripts/gates/rust-compiles.sh", "g\n");
-    l7r_gate_core::ci::fixtures::put(p, "scripts/hooks/lib/build-slot.sh", "s\n");
-    commit(p, "rust/c/src/lib.rs", &ten(&[]));
-    let base = git(p, &["rev-parse", "HEAD"]);
-    if conflict {
-        commit(p, "rust/c/src/lib.rs", &ten(&[(9, "9 staging")]));
-    } else {
-        commit(p, "notes.txt", "n\n");
-    }
-    git(p, &["update-ref", STAGING, "HEAD"]);
-    git(p, &["checkout", "-q", "--detach", &base]);
-    commit(
-        p,
-        "rust/c/src/lib.rs",
-        &ten(&[(1, "1 mended"), (9, "9 mended")]),
-    );
-    let fix = Ended {
-        commit: git(p, &["rev-parse", "HEAD"]),
-        repair: "r9".to_owned(),
-        dropped: false,
-    };
-    (dir, fix)
-}
-
-// 468 T126: a carry onto `staging` taken hunk by hunk is committed only where the crates of the fix-up's `.rs` files compile in the
-// carried tree (`make rust-compiles`, as the lane's cut carry since 468 T124): a red one leaves `staging` where it was and says why,
-// for the fix-up to be kept; a green one is carried, each crate checked once; a carry with no stop is not checked.
-#[test]
-fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
-    let quiet = || ();
-    let (dir, fix) = crate_carry("lane-end-carry-red", "@exit 1", true);
-    let p: &Path = dir.path();
-    let tip = git(p, &["rev-parse", STAGING]);
-    let why = super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap_err();
-    assert_eq!(
-        why,
-        "its carry onto staging, taken hunk by hunk, does not compile (make rust-compiles CRATE=\"rust/c\")"
-    );
-    assert_eq!(git(p, &["rev-parse", STAGING]), tip);
-    let checked = l7r_gate_core::ci::fixtures::scratch("lane-end-carry-checked");
-    let out = checked.path().join("checked");
-    // what the check runs under one build slot (497 T54) stands in the scratch repository, and its line is booked to the lane's tree
-    let rule = format!(
-        "@cat scripts/gates/rust-compiles.sh scripts/hooks/lib/build-slot.sh >> '{0}'; printf '%s\\n' '$(CRATE)' \"$$L7R_COMPILES_ROOT\" >> '{0}'",
-        out.display()
-    );
-    let (dir, fix) = crate_carry("lane-end-carry-green", &rule, true);
-    let p: &Path = dir.path();
-    let to = super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["rev-parse", STAGING]), to);
-    assert_eq!(
-        std::fs::read_to_string(&out).unwrap(),
-        format!("g\ns\nrust/c\n{}\n", p.display())
-    );
-    // no stop: the fix-up whole, never checked
-    let (dir, fix) = crate_carry("lane-end-carry-whole", "@exit 1", false);
-    let p: &Path = dir.path();
-    let to = super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap();
-    assert_eq!(git(p, &["rev-parse", STAGING]), to);
-}
-
-mod stands;
-mod tasks;
 
 // 477 T29: a stopped carry whose repair entry cannot be written (here the lane's directory a file) is kept with the hand words and
-// says why, its delta still kept at its ref; one never tried files nothing.
+// says why, its delta still kept at its ref; one never tried files nothing and keeps no delta. The entry filed: an integrate repair
+// `why` `ended` whose attempt is the ref keeping the delta.
 #[test]
 fn a_stopped_carry_that_cannot_be_filed_keeps_the_hand_words() {
-    let (dir, fix) = world("lane-end-carry-unfiled");
-    let p: &Path = dir.path();
+    let fix = fix();
     let common = l7r_gate_core::ci::fixtures::scratch("lane-end-carry-unfiled-common");
     std::fs::write(common.path().join("l7r-lane"), "not a directory").unwrap();
-    let said = super::kept_or_filed(
-        common.path(),
-        p,
-        &fix,
-        &fix.commit,
-        "lane-9",
-        "it stops",
-        true,
-    );
+    let file = |id, why, tried| {
+        recorded(|at| super::kept_or_filed(common.path(), at, &fix, "de17a", id, why, tried))
+    };
+    let (said, refs) = file("lane-9", "it stops", true);
     let hand = said.contains("carry it onto staging by hand")
         && said.contains("its repair could not be filed");
     assert!(hand, "{said}");
     assert_eq!(
-        git(p, &["rev-parse", "refs/l7r/fixup-carry/lane-9"]),
-        fix.commit
+        refs,
+        [
+            "refs/l7r/fixup-ended/lane-9 c0ffee",
+            "refs/l7r/fixup-carry/lane-9 de17a"
+        ]
     );
-    let said = super::kept_or_filed(
-        common.path(),
-        p,
-        &fix,
-        &fix.commit,
-        "lane-8",
-        "dropped",
-        false,
-    );
+    let (said, refs) = file("lane-8", "dropped", false);
     let tail = "not carried: dropped - carry it onto staging by hand, then make file-staged";
-    let ends = said.ends_with(tail);
-    assert!(ends, "{said}");
+    assert!(said.ends_with(tail), "{said}");
+    assert_eq!(refs, ["refs/l7r/fixup-ended/lane-8 c0ffee"]);
+    let entry = super::filing("de17a", "lane-9", "it stops");
+    assert_eq!(entry.attempt, "refs/l7r/fixup-carry/lane-9");
+    assert_eq!(entry.ejected, ["de17a"]);
+    assert_eq!(entry.batch, "ended-lane-9");
+    assert_eq!(entry.units, ["it stops"]);
+    assert_eq!(
+        entry.why,
+        l7r_queue::builder_queue::repairs::staged::WHY_ENDED
+    );
+    assert_eq!(entry.kind, l7r_queue::builder_queue::repairs::INTEGRATE);
 }
 
 // `make lane-end`'s words of an ended batch's fix-up: none where none was asked, and where no `staged` setting lets it be carried,
 // the commit kept and said.
 #[test]
 fn an_ended_batch_s_fix_up_is_said_and_one_never_asked_is_not() {
-    let (dir, fix) = world("lane-end-carried");
-    let common = dir.path().join(".git");
-    assert_eq!(super::carried(&common, &[], "lane-13", "ask:lane-13"), "");
-    let lines = [
-        serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
-        serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
-    ];
-    let said = super::carried(&common, &lines, "lane-13", "ask:lane-13");
-    assert!(said.contains("hand-in-base is not staged"), "{said}");
-    let kept = git(dir.path(), &["rev-parse", "refs/l7r/fixup-ended/lane-13"]);
-    assert_eq!(kept, fix.commit);
+    let dir = l7r_base::tempdir::TempDir::new("lane-end-carried");
+    assert_eq!(
+        super::carried(dir.path(), &[], "lane-13", "ask:lane-13"),
+        ""
+    );
+    let fix = fix();
+    let (said, refs) = recorded(|at| super::carry(at.clone, at, &fix, "lane-13", "on a ruling"));
+    let kept = "is kept at refs/l7r/fixup-ended/lane-13, not carried: hand-in-base is not staged";
+    assert!(said.contains(kept), "{said}");
+    assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
 }
 
 // 465 T19 (lane-54's r94): a fix-up a run of the batch dropped, the batch having landed nothing, is kept at the batch's end and said,
-// never carried.
+// never carried. The batch's end read against a repository is `e2e`'s.
 #[test]
 fn a_dropped_fix_up_is_kept_at_its_batch_s_end_and_said() {
-    let (dir, fix) = world("lane-end-dropped");
-    let common = dir.path().join(".git");
-    let lines = [
-        serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
-        serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 2}),
-    ];
-    let said = super::at_end(&common, &lines, "lane-13");
+    let fix = Ended {
+        dropped: true,
+        ..fix()
+    };
+    let road = super::road(false, fix.dropped, false, || None);
+    let (said, refs) =
+        recorded(|at| super::taken(at.clone, at, &fix, ("lane-13", &asked(2)), road, || false));
     let words =
         "is kept at refs/l7r/fixup-ended/lane-13, not carried: a run of the batch dropped it";
     assert!(said.contains(words), "{said}");
+    assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
 }
 
 // THE ROAD OF AN ENDED BATCH'S FIX-UP (491 T11): a batch that landed nothing keeps a dropped one (465 T19), carries it but for the ejected
@@ -367,113 +231,54 @@ fn an_ended_batch_s_fix_up_goes_by_what_landed_and_what_was_ejected() {
     assert_eq!(reads.get(), 1);
 }
 
-// Each road's words at the batch's end, on a bare directory where no git answers: kept, never said carried.
+// Each road's words, where no `staged` setting lets the fix-up be carried: kept, never said carried - a mend main lacks kept whole.
 #[test]
 fn each_road_s_words_name_the_fix_up_and_where_it_is_kept() {
-    use serde_json::json;
-    let dir = l7r_base::tempdir::TempDir::new("lane-end-road");
-    let fix = Ended {
-        commit: "c0ffee".to_owned(),
-        repair: "r34".to_owned(),
-        dropped: false,
-    };
-    let mut lines = vec![
-        json!({"event": "batch", "batch": "lane-13", "changes": ["a", "b"]}),
-        json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
-        json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
-    ];
-    for ejected in [false, true] {
-        if ejected {
-            lines.push(json!({"event": "eject", "batch": "lane-13", "change": "a"}));
-        }
-        let said = super::at_end(dir.path(), &lines, "lane-13");
-        assert!(said.starts_with("lane: batch lane-13 ended; its fix-up r34 (c0ffee)"));
-        assert!(said.contains("hand-in-base is not staged"), "{said}");
-    }
-    let road = super::Road::Mend(vec!["x.txt".to_owned()]);
-    let said = super::taken(dir.path(), dir.path(), &fix, ("lane-13", &lines), road);
+    let fix = fix();
+    let lines = asked(0);
+    let take =
+        |road| recorded(|at| super::taken(at.clone, at, &fix, ("lane-13", &lines), road, || false));
+    let (said, refs) = take(super::Road::Carry("ended"));
+    let head =
+        said.starts_with("; its fix-up r34 (c0ffee) is kept at refs/l7r/fixup-ended/lane-13");
+    assert!(head, "{said}");
+    assert!(said.contains("hand-in-base is not staged"), "{said}");
+    assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
+    let (said, refs) = take(super::Road::Mend(vec!["x.txt".to_owned()]));
     let named = said.contains("kept at refs/l7r/fixup-ended/lane-13");
     assert!(named, "{said}");
     let named = said.contains("the ejected change's mend (x.txt), no carry owed");
     assert!(named, "{said}");
+    assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
 }
 
-// Under the `staged` setting the fix-up is carried onto `staging`: whole, or but for the ejected change's files (468 T123), the commit
-// then kept for that change's repair; one that mends only those files is kept and owes no carry.
-#[test]
-fn under_the_staged_setting_a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
-    let staged = r#"{"hand-in-base": {"state": "staged"}}"#;
-    let kept = "refs/l7r/fixup-ended/lane-13";
-    let (dir, fix) = world("lane-end-staged");
-    let p: &Path = dir.path();
-    let common = p.join(".git");
-    put(p, "docs/settings/switches.json", staged);
-    let lines = [
-        serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
-        serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
-    ];
-    let mends = ["rust/fix.rs".to_owned()].into();
-    let was = git(p, &["rev-parse", STAGING]);
-    let said = super::outside_carry(&common, p, &fix, "lane-13", &mends);
-    let only = "mends only the ejected change's files";
-    assert!(said.contains(only), "{said}");
-    assert_eq!(git(p, &["rev-parse", kept]), fix.commit);
-    assert_eq!(git(p, &["rev-parse", STAGING]), was);
-
-    let said = super::carried(&common, &lines, "lane-13", "ask:lane-13");
-    let tip = git(p, &["rev-parse", STAGING]);
-    let to = format!("carried onto staging as {}", &tip[..10]);
-    assert!(said.contains(&to), "{said}");
-    let text = git(p, &["show", &format!("{tip}:rust/fix.rs")]);
-    assert_eq!(text, "the fix-up's lines");
-
-    // a fix-up of two files, one of them the ejected change's
-    put(p, "rust/mine.rs", "kept out\n");
-    put(p, "rust/other.rs", "carried\n");
-    git(p, &["add", "rust"]);
-    git(p, &["commit", "-qm", "the second fix-up"]);
-    let two = Ended {
-        commit: git(p, &["rev-parse", "HEAD"]),
-        ..fix
-    };
-    let mends = ["rust/mine.rs".to_owned()].into();
-    let said = super::outside_carry(&common, p, &two, "lane-13", &mends);
-    let but = "but for the ejected change's files";
-    assert!(said.contains(but), "{said}");
-    let held = git(p, &["ls-tree", "--name-only", "-r", STAGING]);
-    assert!(held.contains("rust/other.rs") && !held.contains("rust/mine.rs"));
-    assert_eq!(git(p, &["rev-parse", kept]), two.commit);
-}
-
-// 497 T48: a fix-up its own hand-in merged into `staging` is not carried there again, whichever road its batch ended by: no empty
-// commit, the words say it stands there, and a fix-up another repair reads is still kept.
+// 497 T48: a fix-up its own hand-in merged into `staging` is not carried there again, whichever road its batch ended by: no carry, the
+// words say it stands there, and a fix-up another repair reads is still kept; one `staging` lacks is said nothing of here.
 #[test]
 fn a_fix_up_staging_holds_already_is_not_carried_again() {
     use super::Road;
-    let (dir, fix) = world("lane-end-on-staging");
-    let p: &Path = dir.path();
-    let common = p.join(".git");
-    let staged = r#"{"hand-in-base": {"state": "staged"}}"#;
-    put(p, "docs/settings/switches.json", staged);
-    let kept = "refs/l7r/fixup-ended/lane-13";
-    git(p, &["update-ref", STAGING, &fix.commit]);
-    let lines = [
-        serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
-        serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
-    ];
-    let said = super::carried(&common, &lines, "lane-13", "ask:lane-13");
-    assert_eq!(git(p, &["rev-parse", STAGING]), fix.commit, "{said}");
-    let words = "is on staging already, merged there by its hand-in";
-    assert!(said.contains(words), "{said}");
+    let fix = fix();
+    let words = "its fix-up r34 (c0ffee) is on staging already, merged there by its hand-in (497 T48): no carry owed";
+    let (said, refs) = recorded(|at| super::standing(at, &fix, None, true));
+    assert_eq!(said, Some(format!("; {words}")));
+    assert!(refs.is_empty());
+    let (said, refs) = recorded(|at| super::standing(at, &fix, Some("lane-13"), false));
+    assert_eq!((said, refs), (None, Vec::new()));
     for (road, keeps) in [
         (Road::Carry("ended"), false),
         (Road::Dropped, true),
         (Road::Outside, true),
     ] {
-        let said = super::taken(&common, p, &fix, ("lane-13", &lines), road);
+        let (said, refs) =
+            recorded(|at| super::taken(at.clone, at, &fix, ("lane-13", &asked(0)), road, || true));
         assert!(said.contains(words), "{said}");
-        assert_eq!(said.contains(kept), keeps, "{said}");
-        assert_eq!(git(p, &["for-each-ref", kept]).is_empty(), !keeps);
+        let named = said.contains("refs/l7r/fixup-ended/lane-13");
+        assert_eq!(named, keeps, "{said}");
+        assert_eq!(refs.len(), usize::from(keeps));
     }
-    assert_eq!(git(p, &["rev-parse", STAGING]), fix.commit);
 }
+
+mod e2e;
+mod put;
+mod stands;
+mod tasks;

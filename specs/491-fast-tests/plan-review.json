@@ -240,6 +240,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T17 (the lane_batch crate's fix-up carry onto staging, its 18 unit tests that need git, observed 2026-12-20, method: 491 T16's census)": {
+   "sha256": "a2c756da5938b2b3f937b428be88725e150eb3c88bcfdcf39ce1a7aabc111acf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "6a46ac021781412540ab9353867830ba81d759553e081ea7b25aad7647219282",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1490,6 +1502,166 @@
      "summary": "Not performance work beyond the tests' serial seconds T09's record takes; not decided by a measurement.",
      "class": "within",
      "why": "FR-006's record is taken by T09; no requirement narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T17 (the lane_batch crate's fix-up carry onto staging, its 18 unit tests that need git, observed 2026-12-20, method: 491 T16's census)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T17-split",
+     "summary": "The carry split by D1 into onto.rs (put's next/act loop), conflicts.rs (resolve's loop) and scratch.rs (the git plumbing moved whole, restored split out as a value).",
+     "class": "within",
+     "why": "D1's reader/decider/actor seam applied to the task line's module; FR-001 asks exactly that each decision be split from its git reading and acting."
+    },
+    {
+     "id": "T17-read-then-decide",
+     "summary": "held_outside, standing, outside_carry and kept_or_filed's filing made read-then-pure-function (merged_tree/only_in on git's answers, on_staging/taken as a value) rather than a next() loop.",
+     "class": "within",
+     "why": "FR-001 asks that decisions be made on a description of the repository's state; a single read feeding a pure function is that, and D1's loop shape is the plan's own decision, not the GM's or the spec's words."
+    },
+    {
+     "id": "T17-other-modules-as-outcomes",
+     "summary": "land_carry's tasks.md union and red::hunks' hunk take are run by the actor and read as outcomes; their own tests stay theirs.",
+     "class": "within",
+     "why": "They are other modules' computations; FR-001 binds the refactored module's decisions, and D1 already reads other code's results as outcomes."
+    },
+    {
+     "id": "T17-two-loops",
+     "summary": "Two structs-and-loops (put's and the conflicts' per-path walk), not one.",
+     "class": "within",
+     "why": "A design choice inside D1; it removes nothing FR-001 or FR-004 asks for."
+    },
+    {
+     "id": "T17-kept-refs",
+     "summary": "update-ref of KEPT and CARRY stay single actor calls with no decision; their words and entry are the tested values; the staged kept test reads the ref git wrote.",
+     "class": "within",
+     "why": "D1's actor holds no decision; the deciding part (words, entry) is unit-tested on values."
+    },
+    {
+     "id": "T17-kept-e2e",
+     "summary": "Four of the 18 kept whole in fixup_carry::tests::e2e (staged carry whole and outside; hunk-by-hunk carry outside the ejected files; the compile check; the tasks.md union), each with its reason in tests/e2e.rs.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Keeping real-git tests narrows FR-001 and is allowed by FR-003/D4 only for tests each NAMED with its reason (SC-002), at most KEPT_E2E (5). The block's own figures do not reconcile with four: checklist item 4 says 33 pass with git off PATH and e2e:: skipped, and 'all 38 passing with git' - 38 - 33 = 5 tests under e2e:: (or otherwise left out of the no-git run), not the 4 named. Every other count reconciles (11+2+5=18; 6+2+2+4+4=18; 25+9+2=36). Either a figure is wrong (correct it, from a re-run with the same fixup_carry:: filter for both counts) or a fifth test sits under e2e:: unnamed (name it with its reason, and account for it in the Map). Same pass: the Map's 5 tests checked 'their words on values in a directory no git answers' (outside_carry_that_cannot_be_made, stopped_carry_that_cannot_be_filed, ended_batch_s_fix_up_is_said, dropped_fix_up, staging_holds_already) read as tests that still CALL git and read its failure outside a repository - which passes the git-off-PATH census (the spawn fails) but runs a git subprocess whenever git is on PATH, contrary to FR-001's 'its unit tests run no git or make subprocess'. State that these tests spawn no subprocess (the words decided on values handed in), or make it so; if any does call git, it is a kept test and counts toward KEPT_E2E with its reason."
+    },
+    {
+     "id": "T17-map",
+     "summary": "The Map names the 18 against what now checks each, partly by group ('stands 2', 'tasks 4 but the union', 'no_staging...'), the 14 rewritten under the same names in the new files.",
+     "class": "within",
+     "why": "Line 26 says each failing name was found in the new files, so each removed git-world test is checked by its own rewritten test (FR-004/SC-002); grouping by file is shorthand for same-named tests. Its accounting of the e2e four depends on the kept-count fix above."
+    },
+    {
+     "id": "T17-found-left-repeat",
+     "summary": "run/repeat/tests.rs's a_refusal_writes_its_line_and_content_is_none_outside_a_repository needs git; not fixed here, filed as T20 to land before T09.",
+     "class": "within",
+     "why": "Outside fixup_carry (the task line's module); filed with an order (before T09) that keeps SC-001's run whole. Not a defect left in this step."
+    },
+    {
+     "id": "T17-found-left-snapshot",
+     "summary": "run/snapshot/out/tests.rs's git_reads_a_pick_as_its_commit needs git; not fixed here, filed as T20 to land before T09.",
+     "class": "within",
+     "why": "Same as above, adjudicated separately: another module, filed and ordered before T09."
+    },
+    {
+     "id": "T17-measure-in-T09",
+     "summary": "The landing's serial-seconds figure left to T09's record ('Performance work? No').",
+     "class": "within",
+     "why": "FR-006's before/after record is kept by the plan's record task; nothing here waives it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T17 (the lane_batch crate's fix-up carry onto staging, its 18 unit tests that need git, observed 2026-12-20, method: 491 T16's census)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-split-onto",
+     "summary": "put becomes a loop of decider next(&Carry,&[Outcome]) -> Step and actor act in fixup_carry/onto.rs, every rule put held moved into the decider; merge-tree stdout read by merged, tested on git 2.53.0's captured output.",
+     "class": "within",
+     "why": "D1's reader/decider/actor seam applied as written; FR-001's purpose (decisions on a description, tests with no git) and FR-004 (behavior unchanged: every rule kept)."
+    },
+    {
+     "id": "T17-split-conflicts",
+     "summary": "conflicts.rs: resolve as the same loop over the scratch index's edits, the decider holding the tasks.md union, a missing side, the hunk take, the mode, an absent side and git's failure.",
+     "class": "within",
+     "why": "D1 applied to the per-path walk; no rule dropped."
+    },
+    {
+     "id": "T17-two-loops",
+     "summary": "Two structs-and-loops, not one: the conflicts' per-path walk its own loop, the merge's resolution one actor call of the carry.",
+     "class": "within",
+     "why": "A design choice inside D1 (what another computation does is read as an outcome); narrows nothing the GM or the spec asked."
+    },
+    {
+     "id": "T17-other-modules-outcomes",
+     "summary": "land_carry's union and red::hunks's take are run by the actor and read as outcomes, not re-tested here.",
+     "class": "within",
+     "why": "D1 says so in terms: what another module computes is run by the actor, its result an outcome, its own tests stay its own."
+    },
+    {
+     "id": "T17-scratch-plumbing",
+     "summary": "scratch.rs takes the git plumbing whole (indexed, builds, checked_in, outside), with restored split out as a value.",
+     "class": "within",
+     "why": "The actor side of D1; restored as a value is more of FR-001, not less."
+    },
+    {
+     "id": "T17-fixup_carry-rs-values",
+     "summary": "held_outside decides by merged_tree/only_in on git's answers; standing takes on_staging as a value (taken asks lazily); outside_carry hands outside_carry_on the mend and the delta's maker; kept_or_filed's repair entry a value (filing).",
+     "class": "within",
+     "why": "Each moves a decision onto values already read (FR-001, D1); behavior kept (FR-004)."
+    },
+    {
+     "id": "T17-kept-refs-actor",
+     "summary": "Every ref an ended fix-up keeps (KEPT, CARRY) written by one injected actor, At's keep (keeper: git update-ref in use, a recorded '<name> <commit>' in a test), so taken, standing, carry, kept_or_filed, keep and outside_carry_on decide words and refs with no git.",
+     "class": "within",
+     "why": "The closure receives only a write whose name and commit are the decision's output; it answers no state the code branches on, so it is D1's actor in a struct, not a stand-in for git's answers (not the letter-but-not-spirit move of the GM's 2026-12-17 paragraph). It replaces the earlier text's tests 'on values in a directory no git answers', which still spawned git that failed - an FR-001 breach - with tests that spawn none and assert each ref kept."
+    },
+    {
+     "id": "T17-kept-e2e",
+     "summary": "Four of the 18 kept whole in fixup_carry::tests::e2e, each with its reason in tests/e2e.rs: (a) the staged setting's carry whole and outside, now also asking at_end on a dropped fix-up; (b) the hunk-by-hunk carry outside the ejected files; (c) the compile check (make rust-compiles in a scratch checkout); (d) the tasks.md union.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A carve-out from FR-001's no-git, so presumed wrong and ruled per test. Cap: with T16's stands one, fixup_carry:: holds 5 kept (item 4: 33 + 4 + 1 = 38), at, not over, D4's KEPT_E2E 5. Each named with a reason (D4, FR-003). Per case: (a) the only test of the actor's real git writes and reads end to end - the kept refs git wrote and, new this round, at_end's reads of origin/main and staging on a dropped fix-up, which the earlier text left checked by nothing once dropped_fix_up moved to values; (b) merge-tree's stages and git merge-file's take are git's and red::hunks's computations (D1: another module's, read as an outcome), the decider's hunk arm on outcomes in tests/put.rs; (c) the compile check is a make call, its decider arm on outcomes; (d) the union is land_carry by git merge-file, another module's (D1), the decider's union-first and why arms on outcomes in tests/tasks.rs. FR-004 'no case is lost': walking the Map's 18, the earlier text's gap - the refs the five words tests wrote and at_end's reads - is closed this round by the recorded keeper on values and at_end in kept test (a); nothing a removed test checked against a repository is left unchecked. The changes bearing on this unchanged sentence are the keep actor and the at_end addition, which are what make it hold now."
+    },
+    {
+     "id": "T17-no-git-spy",
+     "summary": "Each of the 33 tests outside e2e:: run alone with git and make stand-ins that log and fail; none called either; the stand-ins shown to log by one e2e:: test.",
+     "class": "within",
+     "why": "Enforcement of FR-001/SC-001: delete 'no git or make subprocess' and the check has nothing to check."
+    },
+    {
+     "id": "T17-map",
+     "summary": "Each of the 18 named against what now checks it: deciders on outcomes, merged_tree/only_in on git's answers, words and recorded refs on values (at_end also in the staged kept test), the 4 kept in e2e.",
+     "class": "within",
+     "why": "FR-004 and SC-002 as written; sums close (8 + 1 + 5 + 4 = 18)."
+    },
+    {
+     "id": "T17-coverage-at-T09",
+     "summary": "Item 9: coverage is the landing tier's (489 T69: a builder never runs it); every arm of the two deciders has a test on outcomes; D5's branch figure is the module record's, taken by T09's item (3), not here.",
+     "class": "within",
+     "why": "Places D5's measured branch figure in the module's record task rather than dropping it; FR-002/SC-001's measured coverage still owed and still recorded per module. This class rests on T09 actually recording the fixup_carry deciders' branch figure (T09's line is not in this bundle): if it does not, the figure is dropped, not moved, and that would be a narrowing NOT LEGITIMATE against FR-002's 'measured'."
+    },
+    {
+     "id": "T17-T20-filed",
+     "summary": "Two more unit tests needing git (run/repeat and run/snapshot/out, added by r675 since T16's census) are not fixed here, filed as T20, landing before T09.",
+     "class": "within",
+     "why": "Outside the fixup_carry module this task covers; not left - filed to land before T09's SC-001 run, so no known defect is carried past the step."
+    },
+    {
+     "id": "T17-order-exits",
+     "summary": "After T16, before T09 beside T18-T20; green the census's 18 gone and builder-checks clean, red recorded and ruled through arbiter-ask; one landing.",
+     "class": "within",
+     "why": "Sequencing and exits only; narrows nothing."
     }
    ]
   }
