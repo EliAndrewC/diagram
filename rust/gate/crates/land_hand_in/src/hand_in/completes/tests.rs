@@ -2,6 +2,7 @@
 // its window NOT LIKE.
 
 use super::refusal_of;
+use l7r_queue::builder_queue::policy::completes::Task;
 
 fn tasks(t: &[&str]) -> Vec<String> {
     t.iter().map(|s| (*s).to_owned()).collect()
@@ -11,7 +12,7 @@ const M: &str = "measurement";
 
 #[test]
 fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
-    let open = |t: &str| t == "T206";
+    let open = |(_, t): &Task| t == "T206";
     let both = tasks(&["T92", "T148"]);
     // the 2026-11-29 message: a Decisions list and no account - refused, naming both
     let bare = refusal_of(
@@ -109,7 +110,7 @@ fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
 // answers with a `Completes:` line.
 #[test]
 fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
-    let open = |t: &str| t == "T32" || t == "T39";
+    let open = |(_, t): &Task| t == "T32" || t == "T39";
     let t05 = tasks(&["T05"]);
     let said = "484 T05: 18 over-bar .md split; the 15 whose readers need more filed as T32-T39\n\nDecisions:\n- one";
     let why = refusal_of("fix", "461", &t05, said, &open).unwrap();
@@ -143,8 +144,47 @@ fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
         "462",
         &tasks(&["T5", "464:T5"]),
         "s\n\nCompletes: T5",
-        &str::is_empty,
+        &|_: &Task| false,
     )
     .unwrap();
     assert!(said.contains("accounts for no task of 464:T5"), "{said}");
+}
+
+// 499 T49 on 497 T51's shape (2026-12-20): its rest filed in the successor feature, as `make task-add` prints it (`499 T46`) or
+// prefixed (`499:T46`), is looked for open in 499's tasks.md, never 497's; one open in 497's alone is refused.
+#[test]
+fn a_rest_filed_in_another_feature_is_read_open_in_its_tasks_md() {
+    let t = l7r_base::tempdir::TempDir::new("completes-successor");
+    l7r_gate_core::ci::fixtures::put(
+        &t,
+        "specs/497-x/tasks.md",
+        "# Tasks\n\n- [ ] T51 the measure\n- [ ] T47 other\n",
+    );
+    l7r_gate_core::ci::fixtures::put(
+        &t,
+        "specs/499-y/tasks.md",
+        "# Tasks\n\n- [ ] T46 the rest\n",
+    );
+    let t51 = tasks(&["T51"]);
+    let said = |line: &str| format!("s\n\nLeaves open: T51 -> {line}");
+    let (fine, refused) = (
+        ["499 T46", "499:T46"].map(said),
+        ["499 T47", "T46"].map(said),
+    );
+    let asked = |message| super::super::Asked {
+        tree: &t,
+        base: "",
+        feature: "497",
+        tasks: &t51,
+        note: "",
+        message,
+        kind: M,
+        staged: false,
+    };
+    for m in &fine {
+        assert_eq!(super::refusal(&asked(m)), None, "{m}");
+    }
+    for m in &refused {
+        assert!(super::refusal(&asked(m)).is_some(), "{m}");
+    }
 }

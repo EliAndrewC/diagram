@@ -109,13 +109,28 @@ pub type Task = (String, String);
 
 // The task ids of `text` as [`ids`] reads them, each with its own feature ([`l7r_base::names::own`]; a bare id `feature`'s).
 // GUARD_EDIT_OK: feature 477 T275 - made public for the hand-in's account check, which reads the same way
+// GUARD_EDIT_OK: feature 499 T49 - a `499 T46` id read as 499's, as `make task-add` prints a successor's filing; no guard loosened
+// A bare id standing right after a feature number of its own (`-> 499 T46`, a word of three digits or more, a space between) is that
+// feature's. Why (499 T49): `make task-add` files a capped feature's rest in its successor and says `499 T46`; read bare, 497 T51's
+// `Leaves open: T51 -> 499 T46` was looked for as 497's T46 and refused.
 #[must_use]
 pub fn owned(text: &str, feature: &str) -> Vec<Task> {
-    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == ':'))
-        .map(|w| l7r_base::names::own(feature, w))
-        .filter(|(_, t)| l7r_base::py_text::is_task(t))
-        .map(|(f, t)| (f.to_owned(), t.to_owned()))
-        .collect()
+    let mut out = Vec::new();
+    let mut number: Option<&str> = None;
+    for chunk in text.split_whitespace() {
+        let words = chunk
+            .split(|c: char| !(c.is_ascii_alphanumeric() || c == ':'))
+            .filter(|w| !w.is_empty());
+        for (i, w) in words.enumerate() {
+            let (f, t) = l7r_base::names::own(feature, w);
+            let f = number.filter(|_| i == 0 && !w.contains(':')).unwrap_or(f);
+            if l7r_base::py_text::is_task(t) {
+                out.push((f.to_owned(), t.to_owned()));
+            }
+        }
+        number = (chunk.len() >= 3 && chunk.bytes().all(|b| b.is_ascii_digit())).then_some(chunk);
+    }
+    out
 }
 
 #[cfg(test)]

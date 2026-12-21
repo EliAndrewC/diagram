@@ -588,6 +588,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T49 Approach (checklist part A)": {
+   "sha256": "fa776014ea368dec202efc06acf47469adfc44c4d829bcea43a22cc25d6c30ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4185,6 +4191,46 @@
      "summary": "Green: an_attached_terminal_holds_the_restart red on the old code, green with the hold; done as the respawn tests 6 of 6 and make builder-checks on lane_dispatch",
      "class": "within",
      "why": "The task line's 'a test of the refusal, red first'; a test that fails only when the requested hold is absent is enforcement of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T49 (497 T51's hand-in, 2026-12-20: `Leaves open: T51 -> 499 T46` refused, its rest filed in the successor feature)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T49-1",
+     "summary": "policy::completes::owned, the one shared reader of Completes:/Leaves open:, reads a bare id right after a feature number (`499 T46`) as that feature's, as `499:T46` already was",
+     "class": "within",
+     "why": "The task line's own fix: 'Read a feature-numbered id against that feature's tasks.md'. 497 T51's refused hand-in wrote exactly `499 T46`; the colon form was already read so."
+    },
+    {
+     "id": "T49-2",
+     "summary": "A feature number is a whitespace word of three digits or more, the task id the first word of the next",
+     "class": "within",
+     "why": "How the reader recognizes the form the task line names; narrows nothing the task or request asks for - every feature number in use is three digits."
+    },
+    {
+     "id": "T49-3",
+     "summary": "The shared reader's change reaches rests and closed_rests (the lane's and builder-next's owed tick) as well as the hand-in",
+     "class": "within",
+     "why": "Same mis-reading in the same function; the goal (point 1) is that the landing's and the lane's ticks read the rest as 499's. Leaving the tick readers on the wrong feature would leave the filed rest never ticked, defeating the task."
+    },
+    {
+     "id": "T49-4",
+     "summary": "land_hand_in's completes.rs takes (feature, task) pairs from owned and reads each open in that feature's tasks.md, each feature read once",
+     "class": "within",
+     "why": "The task line names this file and this lookup as the defect."
+    },
+    {
+     "id": "T49-5",
+     "summary": "Two named tests (temp tree with two features' tasks.md: `499 T46` and `499:T46` pass, `499 T47` and bare `T46` refused; id-after-feature-number reader test) plus make builder-checks as the green exit",
+     "class": "within",
+     "why": "Tests that only fail when the requested reading is absent: enforcement of the request, not unrequested scope."
     }
    ]
   }

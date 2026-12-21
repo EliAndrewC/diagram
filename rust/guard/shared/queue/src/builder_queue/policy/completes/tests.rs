@@ -73,3 +73,31 @@ fn a_spanning_hand_in_s_bare_id_is_its_own_feature_s() {
         tasks(&["464:T5"])
     );
 }
+
+// 499 T49: `make task-add` files a capped feature's rest in its successor and prints `499 T46`; 497 T51's `Leaves open: T51 -> 499
+// T46` read that id as 497's own. A feature number standing alone before an id (three digits or more, a space between) is its
+// feature; a short number, a prefixed id or a later word of the same chunk is not.
+#[test]
+fn an_id_after_its_feature_number_is_that_feature_s() {
+    let at = |f: &str, t: &str| (f.to_owned(), t.to_owned());
+    assert_eq!(
+        super::owned(
+            "T51 -> 499 T46, T47 (case 3) T9 12 T8 499 461:T2 499 T3a/T4",
+            "497"
+        ),
+        [
+            at("497", "T51"),
+            at("499", "T46"),
+            at("497", "T47"),
+            at("497", "T9"),
+            at("497", "T8"),
+            at("461", "T2"),
+            at("499", "T3a"),
+            at("497", "T4")
+        ]
+    );
+    assert_eq!(
+        super::rests("s\n\nLeaves open: T51 -> 499 T46", "497"),
+        [(vec![at("497", "T51")], vec![at("499", "T46")])]
+    );
+}
