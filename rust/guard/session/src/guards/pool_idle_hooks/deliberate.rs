@@ -18,6 +18,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use l7r_base::builder_pool;
 use l7r_base::state::field;
 use l7r_lane::deliberate;
 use l7r_lane::lane_hold::{self, Standing};
@@ -35,15 +36,31 @@ pub(super) fn read(
     lane_hold::standing_in(read?, now)
 }
 
-// The reminder of the hold `s` under `clone` (its git common directory `common`), once it is due: `stale` the stale-hold bound,
-// none under a pool pause.
+// Whether the session standing in the tree `here` is the coordinator's under the git common directory `common`: where the pool
+// names the coordinator's tree, `here` is that tree; a pool naming none keeps every session's Stop as it was. The session's clone
+// cannot tell it, as in the develop branch layout it answers the coordinator's tree from every tree (495 T75).
+// GUARD_EDIT_OK: feature 495 T75 - fixing a guard that fires on wrong work: the reminder read for the coordinator's tree alone
+// PROCESS: `LANE_HOLD_RELEASED.reminded_once`
+pub(super) fn coordinators(common: &Path, here: Option<&Path>) -> bool {
+    let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    builder_pool::read_all(common)
+        .iter()
+        .find(|t| t.coordinator())
+        .is_none_or(|c| here.is_some_and(|h| real(h) == real(&c.tree)))
+}
+
+// The reminder of the hold `s` under `clone` (its git common directory `common`), once it is due, to the session standing in `here`
+// where it is the coordinator's ([`coordinators`]), so no other session is held or uses it up: `stale` the stale-hold bound, none
+// under a pool pause.
 // PROCESS: `LANE_HOLD_RELEASED.reminded_once`
 pub(super) fn remind(
     clone: &Path,
     common: &Path,
+    here: Option<&Path>,
     s: &Standing,
     stale: Option<f64>,
 ) -> Option<String> {
+    coordinators(common, here).then_some(())?;
     let due = deliberate::due(s, deliberate::bound(&l7r_base::env::opt), stale);
     deliberate::remind_once(common, clone, s, due).map(|r| format!("pool-idle: {r}"))
 }

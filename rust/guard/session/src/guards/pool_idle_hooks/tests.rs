@@ -216,12 +216,15 @@ fn a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due(
     assert_eq!(read(&stop("done"), None, HELD_AT), None);
     let common = clone.join(".git");
     // young, and stale only where the stale bound is read: no reminder under a pause's silence, one once read
-    assert_eq!(super::deliberate::remind(&clone, &common, &s, None), None);
-    let said = super::deliberate::remind(&clone, &common, &s, Some(600.0)).unwrap();
+    assert_eq!(
+        super::deliberate::remind(&clone, &common, Some(&clone), &s, None),
+        None
+    );
+    let said = super::deliberate::remind(&clone, &common, Some(&clone), &s, Some(600.0)).unwrap();
     let want = format!("pool-idle: a deliberate stop has stood past its reminder bound: the lane is HELD (12 min, by the tree c: the hand landing of T101), 1 hand-in(s) waiting under it - no runner starts until: make -C {} lane-release. Said once: if it is over, release it; if not, end the turn again\n", clone.display());
     assert_eq!(said, want);
     assert_eq!(
-        super::deliberate::remind(&clone, &common, &s, Some(600.0)),
+        super::deliberate::remind(&clone, &common, Some(&clone), &s, Some(600.0)),
         None
     );
     std::fs::remove_file(clone.join(".git/l7r-lane/hold.json")).unwrap();

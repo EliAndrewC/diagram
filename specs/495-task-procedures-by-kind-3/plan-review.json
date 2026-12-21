@@ -927,6 +927,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T75 (process-drift in 495 T68's close-out: LANE_HOLD_RELEASED's reminder read any session's Stop as the coordinator's)": {
+   "sha256": "fbb3fb6760b7308e844fb706ef241742c39541ecd7030c84fb2854de2ab97ce9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "838babfcb3fe29b20adee9ae372e5e730b23ffc8008ec38bb5ed6bdf9bd585db",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3373,6 +3385,53 @@
      "summary": "After 495 T68, before T70 (the audit's and Makefile's stale lines); one landing; exits green on builder-checks and process-idents, red recorded and ruled through arbiter-ask",
      "class": "within",
      "why": "Sequencing and exits settle nothing the request or task line leaves to the GM; T70's stale lines are another task's, not left out of this one."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T75 (process-drift in 495 T68's close-out: LANE_HOLD_RELEASED's reminder read any session's Stop as the coordinator's)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T75-D1",
+     "summary": "remind is judged on the session's own tree `here` (the work tree its cwd stands in, a suite's its named clone), computed once in decide and shared with the handover note, instead of session.clone_dir() which answers the coordinator's tree from every tree",
+     "class": "within",
+     "why": "This is the code fix that task line item (2) asks for. It carries LANE_HOLD_RELEASED's 'the first Stop of the coordinator' and its 'read the coordinator's session alone', which the decision text states and the task says stands. Reusing the reading the handover note already makes is an implementation choice."
+    },
+    {
+     "id": "T75-D2",
+     "summary": "remind says nothing unless deliberate::coordinators(common, here) holds; a Stop outside the coordinator's tree is neither held nor records the reminder as said, so the coordinator's own Stop still gets its one reminder",
+     "class": "within",
+     "why": "This is the effect the task line names: another session's Stop must no longer use up the one reminder. It is the decision's rule applied as written."
+    },
+    {
+     "id": "T75-D3",
+     "summary": "where the pool names no coordinator's tree, the rule stays as it was (any non-excluded session's Stop may be reminded)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The fix narrows the reminder to the coordinator's tree, and when the pool names no such tree there is nothing to identify the coordinator by, so 'read the coordinator's session alone' cannot be applied in that case. The only alternative is to remind nobody, which would defeat the purpose of LANE_HOLD_RELEASED.reminded_once (a due hold's one reminder holds the coordinator). The defect the task names is specifically the develop layout, where clone_dir answers the coordinator's tree from every tree, and the plan fixes that wherever the coordinator's tree is known. A pool that names none is a case where the general rule cannot be applied, not a case carved out against it."
+    },
+    {
+     "id": "T75-D4",
+     "summary": "keep the existing exclusions of subagents (agent_id) and runner-started or child sessions (headless_here, 500 T29)",
+     "class": "within",
+     "why": "These are existing exclusions of sessions that are not the coordinator. Keeping them is consistent with 'the coordinator's session alone' and narrows nothing that was asked."
+    },
+    {
+     "id": "T75-D5",
+     "summary": "mend the module doc's pause paragraph (lines 24-25): under make pool-pause only the stale bound is unread and the standing bound still holds the Stop",
+     "class": "within",
+     "why": "This is task line item (1)'s doc defect. It brings the doc in line with standing_bound ('paused or not') and with the code, and changes no behavior."
+    },
+    {
+     "id": "T75-D6",
+     "summary": "a test showing that a session outside the coordinator's tree is not reminded and leaves the reminder to the coordinator, seen red on the old code and green with the fix; exits are the pool-idle suite and make builder-checks; one landing; ordered beside 495 T74 and after 500 T29",
+     "class": "within",
+     "why": "The test only enforces the fix that was asked for. The exits, budget and ordering are scheduling, and none of them changes what is built."
     }
    ]
   }

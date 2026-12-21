@@ -63,6 +63,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED`"
     },
     {
@@ -145,6 +149,7 @@
     "rust/guard/session/src/guards/pool_idle_hooks.rs",
     "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs",
     "rust/guard/session/src/guards/pool_idle_hooks/tests.rs",
+    "rust/guard/session/src/guards/pool_idle_hooks/tests/deliberate.rs",
     "rust/guard/shared/lane/src/deliberate.rs",
     "rust/guard/shared/lane/src/deliberate/tests.rs",
     "rust/guard/shared/lane/src/lane_hold.rs",
@@ -411,6 +416,10 @@
       "rule": "LANE_HOLD_RELEASED.stale_bound"
     },
     {
+      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "rule": "LANE_HOLD_RELEASED.standing_bound"
+    },
+    {
       "file": "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs",
       "rule": "LANE_HOLD_RELEASED.reminded_once"
     },
@@ -421,6 +430,10 @@
     {
       "file": "rust/guard/session/src/guards/pool_idle_hooks/tests.rs",
       "rule": "LANE_HOLD_RELEASED.stale_bound"
+    },
+    {
+      "file": "rust/guard/session/src/guards/pool_idle_hooks/tests/deliberate.rs",
+      "rule": "LANE_HOLD_RELEASED.reminded_once"
     },
     {
       "file": "rust/guard/shared/lane/src/deliberate.rs",

@@ -108,3 +108,35 @@ fn a_subagent_s_stop_says_nothing_of_a_deliberate_stop() {
     l7r_base::env::unset("POOL_IDLE_PROC");
     l7r_base::env::unset("POOL_IDLE_ROOT");
 }
+
+// RED FIRST (495 T75; found by process-drift in 495 T68's close-out, never seen in a run): the reminder was judged on the session's
+// clone, which in the develop branch layout answers the coordinator's tree from every tree - so a Stop of a session standing in
+// another tree (a review's, a builder's by hand) was held with it, and, the reminder recorded once a hold for the whole checkout,
+// the coordinator was then never held. Now a session outside the tree the pool names the coordinator's is neither held nor uses it
+// up; the coordinator's own Stop is held once.
+// Asserts COORDINATOR_KEPT_AWAKE.coordinator_alone.
+// Asserts LANE_HOLD_RELEASED.reminded_once.
+#[test]
+fn a_session_outside_the_coordinator_s_tree_is_not_reminded_and_leaves_the_reminder_to_it() {
+    l7r_base::log::quiet();
+    let (dir, clone) = super::hold_world("elsewhere", true);
+    let proc = clone.join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    let pool = |coordinator: &std::path::Path| {
+        let trees = json!({"trees": [{"tree": coordinator, "feature": "", "tasks": ["coordinator"], "since": ""}]});
+        put(&clone.join(".git/builder-pool.json"), &trees.to_string());
+    };
+    pool(&dir.join("coordinator"));
+    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_base::env::set("POOL_IDLE_PROC", &proc);
+    let other = ask("done");
+    pool(&clone);
+    let own = ask("done");
+    let again = ask("done");
+    l7r_base::env::unset("POOL_IDLE_PROC");
+    l7r_base::env::unset("POOL_IDLE_ROOT");
+    assert!(!other.contains("past its reminder bound"), "{other}");
+    assert!(own.contains("past its reminder bound"), "{own}");
+    assert!(own.contains("\"decision\":\"block\""), "{own}");
+    assert!(!again.contains("past its reminder bound"), "{again}");
+}

@@ -21,8 +21,9 @@
 // (468 T78: its environment marker, `l7r_lane::lane_wake::agent`); in a session whose tree has no clone.
 // GUARD_EDIT_OK: feature 477 T633 - the module's doc: the pool rule's Stop demand retired, its count and where it moved
 //
-// THE POOL'S PAUSE (468 T140; `l7r_lane::pool_hold::paused`): while `make pool-pause REASON=` stands the coordinator's Stop is not held
-// by the hold rule, the pass recorded (`pool-paused`); the lane rule, every wake layer, still holds it (477 T400). WHY: from
+// THE POOL'S PAUSE (468 T140; `l7r_lane::pool_hold::paused`): while `make pool-pause REASON=` stands the hold rule's stale bound is not
+// read, the pass recorded (`pool-paused`) - its standing bound still holds the coordinator's Stop, paused or not (495 T75,
+// `LANE_HOLD_RELEASED.standing_bound`); the lane rule, every wake layer, still holds it (477 T400). WHY: from
 // 15:40Z on 2026-12-03, the run stopped, each newly filed task held a Stop once, ~10 forced turns of the coordinator's whole context.
 // The coordinator's Stop is still noted for `make coordinator-handover` under it (`handover`; its hold retired by 477 T269).
 // GUARD_EDIT_OK: feature 477 T633 - the module's doc: the pause silences the hold rule, the pool rule gone
@@ -41,7 +42,10 @@
 // hand-ins wait under it past `LANE_HOLD_STALE_S` (30 minutes, a GUESS knob; not read under the pool's pause), or it has stood
 // `DELIBERATE_STOP_REMIND_S` (two hours, a GUESS knob), the Stop is held ONCE a hold with a reminder naming it and `make
 // lane-release`, so a hold placed for a hand landing is not forgotten once the landing ends; no escape is asked (477 T750 retired
-// 461 T152's `LANE_HOLD_OK`, a block every Stop). The standing hold is also named at the PROMPT, once (`clone-sync-hooks`).
+// 461 T152's `LANE_HOLD_OK`, a block every Stop). The reminder is for the session standing in the coordinator's tree alone (495
+// T75, `deliberate::coordinators`): another session's Stop is not held by it and does not use it up. The standing hold is also
+// named at the PROMPT, once (`clone-sync-hooks`).
+// GUARD_EDIT_OK: feature 495 T75 - the module's doc: the reminder read for the coordinator's tree alone, the pause's bound named
 // GUARD_EDIT_OK: feature 477 T750 - the module's doc: a recorded hold is a deliberate stop, its stale rule a reminder said once
 //
 // AN OWED REVIEW DISPATCH (464 T66; FR-012 as amended 2026-11-29): while the lane's open batch awaits a tier review or a fix-up
@@ -127,13 +131,9 @@ fn reason(escape: &Regex, message: &str) -> Option<String> {
 
 // The coordinator's Stop noted for `make coordinator-handover` (470 T59; its hold retired by 477 T269). (Out of `decide`, which
 // outgrew clippy's line bar: lane-161's fix-up r210.)
-fn handover_stop(event: &Event, root: Option<&Path>, clone: Option<&Path>) {
+// `here` the session's own tree ([`decide`]'s reading).
+fn handover_stop(event: &Event, here: Option<&Path>, clone: Option<&Path>) {
     let now = l7r_base::iso::now();
-    // GUARD_EDIT_OK: feature 470 T88 - the session's own tree, the work tree its `cwd` stands in (a suite's: its named clone): in the
-    // new layout `clone_dir` answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session
-    let here = root
-        .map(Path::to_path_buf)
-        .or(own_tree(field(&event.input, "cwd")));
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -142,7 +142,7 @@ fn handover_stop(event: &Event, root: Option<&Path>, clone: Option<&Path>) {
     note_stop(
         &event.input,
         clone.map(common_of).as_deref(),
-        here.as_deref(),
+        here,
         now as u64,
     );
 }
@@ -220,15 +220,24 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         // GUARD_EDIT_OK: feature 477 T385 - open owed items with no wake source recorded as held
         Lane::Unwoken { ids, .. } => log("blocked", &format!("{ids:?}"), "owed-unwoken"),
     }
-    part("handover", || handover_stop(event, root.as_deref(), clone));
+    // GUARD_EDIT_OK: feature 470 T88 - the session's own tree, the work tree its `cwd` stands in (a suite's: its named clone): in the
+    // new layout `clone_dir` answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session
+    // GUARD_EDIT_OK: feature 495 T75 - read once, for the handover note and the hold's reminder alike
+    let here = root
+        .clone()
+        .or_else(|| own_tree(field(&event.input, "cwd")));
+    part("handover", || handover_stop(event, here.as_deref(), clone));
     // GUARD_EDIT_OK: feature 477 T750 - the stale-hold rule (461 T152) gives way to a reminder said once a hold, no LANE_HOLD_OK
     // asked; its stale bound unread under a pause, which silences that rule (468 T140)
+    // GUARD_EDIT_OK: feature 495 T75 - the reminder for the session in the coordinator's tree alone, as the handover note
     // PROCESS: `LANE_HOLD_RELEASED.reminded_once`
     let reminder = held
         .as_ref()
         .zip(clone)
         .zip(read.as_ref())
-        .and_then(|((s, c), r)| deliberate::remind(c, r.common(), s, ruled.map(|_| stale_s())));
+        .and_then(|((s, c), r)| {
+            deliberate::remind(c, r.common(), here.as_deref(), s, ruled.map(|_| stale_s()))
+        });
     if let Some(r) = &reminder {
         log("blocked", r, "lane-held-remind");
     }

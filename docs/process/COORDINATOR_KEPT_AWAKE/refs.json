@@ -1264,6 +1264,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/pool_idle_hooks/tests/deliberate.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
+    },
+    {
+      "file": "rust/guard/session/src/guards/pool_idle_hooks/tests/deliberate.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.deliberate_stop"
     },
     {
