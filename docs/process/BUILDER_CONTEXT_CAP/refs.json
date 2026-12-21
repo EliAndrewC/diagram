@@ -93,6 +93,8 @@
   "named_by": [
     "Makefile",
     "docs/process/audits/builders-context-cap.md",
+    "docs/process/audits/citation-trials.md",
+    "docs/process/claims-index.json",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-decisions/part-3.md",
     "docs/process/process-decisions/part-7.md",
@@ -102,6 +104,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+    "docs/records/review-ledger/2026-12-48.md",
     "rust/gate/crates/reviews/src/reviews/coverage.rs",
     "rust/guard/run_state/src/guards/context_cap_hooks.rs",
     "rust/guard/run_state/src/guards/context_cap_hooks/band.rs",
@@ -905,6 +909,42 @@
     {
       "file": "Makefile",
       "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.builders_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.handoff_exit"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.idle_shared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.no_sub_agent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.own_iteration"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.resume_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
       "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",

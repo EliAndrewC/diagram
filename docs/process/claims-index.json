@@ -25865,5 +25865,632 @@
   },
   "research": "94d63b22acbdda24",
   "verdict": "IN-STEP"
+ },
+ "Makefile::context-ok#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "# PROCESS: BUILDER_CONTEXT_CAP.cap",
+  "code": "0cd487dbdfdb1f05",
+  "note": "grants the per-agent permit `make context-ok AID WHY` that `cap` names as its escape",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks.rs::seat#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit",
+  "code": "3fc1b88256b743f5",
+  "note": "the session's tree, not the cwd's",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/queue/src/guards/set_down_hooks/stalls.rs::Stall#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.idle_shared",
+  "code": "3380ee013ceb7017",
+  "note": "capped read against the shared cap, for a fresh dispatch",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/context.rs::CAP_TOKENS#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.cap",
+  "code": "b771bfa7dce2121d",
+  "note": "300,000, matches ident.json",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/context.rs::headless#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.builders_only",
+  "code": "197e9bcba01241d5",
+  "note": "the lane marker, no agent_id, a BUILDER-BRIEF first prompt",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks/named.rs::named#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit",
+  "code": "184c4d7374c122f9",
+  "note": "handoffs the brief names, in the handoff dir",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks.rs::resume#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.resume_refused",
+  "code": "639fc1482765134b",
+  "note": "refused past cap or task landed; no task passes under cap only; escape in summary",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks.rs::is_handoff#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit",
+  "code": "9bada190c74dd322",
+  "note": "a name ending `<agent id>.md` in the handoff dir",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks/band.rs::CEILING_TOKENS#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band",
+  "code": "34b64a3c25e612e7",
+  "note": "340,000 as decided, a GUESS",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks.rs::CONTEXT_CAP_TOKENS#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.cap",
+  "code": "07cc96bf5c94deb8",
+  "note": "the shared CAP_TOKENS, 300,000",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks/own.rs::of#BUILDER_CONTEXT_CAP@2": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit",
+  "code": "0925764d61df12b6",
+  "note": "the handoff name's task from the brief, else the runner's marker",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/context.rs::usage_of#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.own_iteration",
+  "code": "5398922437888fa3",
+  "note": "the last own `message` iteration, advisor's left out",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/context.rs::CAP_TOKENS#BUILDER_CONTEXT_CAP@2": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.idle_shared",
+  "code": "b771bfa7dce2121d",
+  "note": "one value shared with the idle check",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks/split.rs::is_code#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split",
+  "code": "b33c93145b043e58",
+  "note": "a STOP POINT line; the claims round's dispatch never held",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks/split.rs::spawn#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent",
+  "code": "889a2e194cd3810f",
+  "note": "any sub-agent but a defined check of its tree",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks/split.rs::TOKEN#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split",
+  "code": "e26151d72d9c5127",
+  "note": "SPLIT_OK as decided",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks.rs::builder_of#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.builders_only",
+  "code": "8dbf22ff5f84287e",
+  "note": "main session and defined agents pass; headless builder read",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks/band.rs::judge#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band",
+  "code": "bc2094d31e0d706d",
+  "note": "reads, the plan review, its own plan section and stop-point Bash pass; other calls refused",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/context_cap_hooks/own.rs::of#BUILDER_CONTEXT_CAP": {
+  "checked": "2026-12-21",
+  "claim": "// PROCESS: BUILDER_CONTEXT_CAP.resume_refused",
+  "code": "0925764d61df12b6",
+  "note": "the task from the brief's marker (resume passes no lane)",
+  "pages": {
+   "BUILDER_CONTEXT_CAP": {
+    "blocks": [
+     "49a48f86fe0a346a",
+     "a53d03a1094c9edf",
+     "82114a720a6c5ca6",
+     "1b4d64c131c8f06e",
+     "4be0d4013e2a05c3",
+     "195247e14b6730f2",
+     "564eaffc96e69b55",
+     "b1211789fa743d1c",
+     "dad341ef3b99a1e4",
+     "b2a7cc352fd8f88a",
+     "db3cd05a4bb250b1",
+     "becb5ea11974f806",
+     "d3f3967ab71fb493",
+     "4707a75e75b52185",
+     "3c636e7cd7fabaaa",
+     "34fcf0754f72f931",
+     "919a6e5391772716",
+     "6d0ac9dad4efcad6"
+    ],
+    "ident": "46044c45d341be54"
+   }
+  },
+  "research": "e2b57a2040377a48",
+  "verdict": "IN-STEP"
  }
 }
