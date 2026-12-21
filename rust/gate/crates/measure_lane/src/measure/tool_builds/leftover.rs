@@ -9,6 +9,10 @@
 // the newest `KEEP` begun by then, so it stood (unexplained); every one begun before was older than those, so `tools_prune` had
 // removed it (a build a live tree pins is kept besides: the log does not say which, so this is an upper bound on the pruned); or
 // every one began building after this build began (the log stamps a build's start alone: its finish is later still).
+//
+// THE LAUNCHER'S OWN REASON (499 T84): a build whose Phase line says why no kept build ran (`kept_why`, `tool-source.sh`'s
+// `tools_beside`) is tabled under its class and that reason, so a class the log cannot explain (a kept build stood) is split by the ask
+// that failed: the tree's own paths edited, none of the kept builds standing holding HEAD's, the tree on no task branch or off develop.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -134,10 +138,14 @@ pub fn why(
 // The leftover rows by class: D's and E's builds, seconds building and waiting, and `LATER`'s span of lateness.
 #[must_use]
 pub fn table(classed: &[(&Row, &'static str, Option<f64>)]) -> String {
-    let mut tab: BTreeMap<&str, [(usize, f64, f64); 2]> = BTreeMap::new();
+    let mut tab: BTreeMap<String, [(usize, f64, f64); 2]> = BTreeMap::new();
     let mut late: Vec<f64> = Vec::new();
     for (r, why, after) in classed {
-        let t = &mut tab.entry(why).or_default()[usize::from(r.kind == 'E')];
+        let key = match r.build.kept_why.as_str() {
+            "" => (*why).to_owned(),
+            said => format!("{why} - the launcher: {said}"),
+        };
+        let t = &mut tab.entry(key).or_default()[usize::from(r.kind == 'E')];
         t.0 += 1;
         t.1 += r.build.secs();
         t.2 += r.build.wait;

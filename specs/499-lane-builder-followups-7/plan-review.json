@@ -348,6 +348,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T84 (499 T79's `make tool-builds` of 2026-12-19T22:29:01Z to 2026-12-20T22:29:01Z: 25 of the day's 33 builds with only a built-on crate edited, D 9, 1,529 s, E 16, 2,063 s, built though the tools' build log held a kept build of their develop HEAD among the newest 8, and no log said which of `tools_beside`'s other asks had failed, measured 2026-12-20 (make tool-builds over that window, 499 T79))": {
+   "sha256": "299e8549ed997110df5e096a1448e0ee12fbe0b54f41b2864a3045591cf68ed7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "d285c799396168a8d4c86f6c1d7e80a1ebbfb7d4a9b1c255a6022700ecd4ffbb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2670,6 +2682,64 @@
      "summary": "Tests in policy/early/tests.rs, policy/tests/early.rs, tests/kept.rs, dispatch/run/early/tests.rs, dispatch/run/tests/early.rs.",
      "class": "within",
      "why": "The task line asks 'with a test'; each tests the requested hold or its lifting."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T84 (499 T79's `make tool-builds` of 2026-12-19T22:29:01Z to 2026-12-20T22:29:01Z: 25 of the day's 33 builds with only a built-on crate edited, D 9, 1,529 s, E 16, 2,063 s, built though the tools' build log held a kept build of their develop HEAD among the newest 8, and no log said which of `tools_beside`'s other asks had failed, measured 2026-12-20 (make tool-builds over that window, 499 T79))",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T84-D1",
+     "summary": "tools_beside sets TOOLS_BESIDE_WHY before each ask, five reasons (no task branch, HEAD off develop, stamp unwritable, own paths edited, no kept build held HEAD's paths - pinned or not)",
+     "class": "within",
+     "why": "The task line asks the launcher to say which of tools_beside's asks failed; one reason per ask is that. Pinned and pruned fold into 'no kept build standing holds them' because T78's rule already treats a pinned kept build as eligible, so the reason still names the failing ask; no T78/489 rule changes."
+    },
+    {
+     "id": "T84-D2",
+     "summary": "The launcher adds three reasons for cases that never reach tools_beside: tools off, own build asked, no kept-build rule",
+     "class": "within",
+     "why": "Serves the task's aim of classing every build a kept build could have stood in for; it reports, it changes no build decision."
+    },
+    {
+     "id": "T84-D3",
+     "summary": "Reason carried BUILD_SLOT_KEPT_WHY -> --kept-why -> kept_why on the build's own Phase line only (not the slot-wait line); an older gate binary refusing the flag falls back to the existing retry without the build's fields",
+     "class": "within",
+     "why": "The task line names a Phase line or build.log as the carrier; the Phase line is one of the two named. The fallback is 499 T55's existing behavior, unchanged."
+    },
+    {
+     "id": "T84-D4",
+     "summary": "make tool-builds reads kept_why; the leftover table splits each class by the reason; the TSV's last column is the reason, '-' where absent",
+     "class": "within",
+     "why": "Exactly 'so make tool-builds classes them'."
+    },
+    {
+     "id": "T84-D5",
+     "summary": "Tests: gate shard 6 case 11 asserting six reasons on the Phase line; phase tests for field placement; tool_builds tests for read, split and column",
+     "class": "within",
+     "why": "Enforcement of the requested behavior only (GM 2026-09-20); no refusing or blocking behavior added."
+    },
+    {
+     "id": "T84-D6",
+     "summary": "Found-and-left: T62's and T68's (waits: ...) clauses, which spec-lint refused and which waited on nothing, rewritten to end (waits: T55 lands) / (waits: T72 lands), other words kept",
+     "class": "within",
+     "why": "A defect fix in the feature's own task files (a lint red stopping builder-checks, a waits clause no tool read); it narrows nothing asked and the waited-on tasks are the ones the clauses already named in words."
+    },
+    {
+     "id": "T84-D7",
+     "summary": "Found-and-left: a flaky measure_lane tool_builds test race (task_files reading no commit of the scratch repo) not fixed here, filed as T92, landing before T65",
+     "class": "within",
+     "why": "Outside T84's task line and its touched code (git.rs); not a narrowing of anything T84 asks. The known defect is filed and ordered, not dropped."
+    },
+    {
+     "id": "T84-D8",
+     "summary": "Done measured as a later make tool-builds over a day showing leftover rows split by the launcher's reason; classed not-a-defect, measurement gap; no map moves",
+     "class": "within",
+     "why": "Matches the task's stated purpose; tooling only."
     }
    ]
   }

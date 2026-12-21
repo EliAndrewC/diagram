@@ -380,3 +380,32 @@ fn a_target_with_no_name_is_a_question_mark() {
 {"reason":"compiler-artifact","target":{"kind":["lib"]},"fresh":false}"#;
     assert_eq!(super::rebuilt(text), ["?/build", "?"]);
 }
+
+// 499 T84: `--kept-why` names on the build's own line - the call's last - why no kept build ran in its place; the slot-wait line
+// before it carries none.
+#[test]
+fn the_build_line_names_why_no_kept_build_ran() {
+    let d = crate::checks::scratch("measure-phase-door-kept-why");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let root = d.display().to_string();
+    let env = Rooted::with(".", &[]);
+    let call = [
+        "--root",
+        &root,
+        "--src",
+        "rust",
+        "--make",
+        "x",
+        "--kept-why",
+        "own paths edited",
+        "slot-wait:1:2:0",
+        "tool-build:2:3:0:l7r-rust",
+    ];
+    assert_eq!(super::cli(&args(&call), env.reader()).code, 0);
+    let got = lines(&d);
+    let why = |step: &str| got.iter().find(|l| l["step"] == step).unwrap()["kept_why"].clone();
+    assert_eq!(
+        (why("slot-wait"), why("tool-build")),
+        (Value::Null, Value::from("own paths edited"))
+    );
+}

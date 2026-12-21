@@ -382,6 +382,21 @@ develop v31 rust/gate/crates/core/lib.rs v31; refresh; btree "$dev30"; shared_ed
 is "a tree behind develop: its own commit's kept build" "develop v30 l7r-rust y" "$(lgate rust y)"
 btree "$dev30"; shared_edit; rm -rf "$TOOLS/good.$dev30"
 is "its commit's build not kept: its own, not a newer develop's" "own y" "$(lgate rust y)"
+# WHY NO KEPT BUILD RAN (499 T84): the build's Phase line names the ask that failed, as `--kept-why`, for `make tool-builds`
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@" > "%s/phase-args"\n' "$TMP" > "$TMP/phase-gate"; chmod +x "$TMP/phase-gate"
+why() { rm -f "$TMP/phase-args"; L7R_TOOL_PHASE_GATE="$TMP/phase-gate" lgate "$@" > /dev/null; sed -n '/^--kept-why$/{n;p}' "$TMP/phase-args" 2>/dev/null; }
+btree "$dev30"; shared_edit
+is "the Phase line: no kept build held HEAD's paths" "no kept build held HEAD's paths" "$(why rust y)"
+btree; shared_edit; echo n > "$L/rust/gate/crates/core/new.rs"
+is "the Phase line: own paths edited" "own paths edited" "$(why rust y)"
+tree; shared_edit
+is "the Phase line: no task branch" "no task branch" "$(why rust y)"
+btree; echo c > "$L/docs/x.md"; git -C "$L" commit -qam docs; shared_edit
+is "the Phase line: HEAD off develop" "HEAD off develop" "$(why rust y)"
+btree; shared_edit
+is "the Phase line: the tree's own build asked" "own build asked" "$(L7R_GATE_OWN_BUILD=1 why rust y)"
+btree; shared_edit
+is "the Phase line: a command with no kept-build rule" "no kept-build rule" "$(why x)"
 # 12. A COMMAND WHOSE CRATES THE BUILDER DID NOT EDIT (489 T64): a builder's tree that edited another crate runs a kept build that holds
 # the command's own crates and all they build on - 23 rebuilds, 1,857 s, 2026-12-17 and 18 - silently, being the same code. The crates
 # are those the gate's dispatch runs for it: a task command the lane's, every command the dispatch, the close check's cohort and claims

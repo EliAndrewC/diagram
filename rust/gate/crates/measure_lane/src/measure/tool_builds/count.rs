@@ -28,7 +28,8 @@ const WAIT_BEFORE: f64 = 1.5;
 const WAIT_AFTER: f64 = 5.0;
 
 // One tool build: its `t0` as written, its span in epoch seconds, its tree (`b<N>`) and clone path, the binary, the make that asked
-// it, the feature and task it ran for, its exit code and the slot wait paired to it.
+// it, the feature and task it ran for, its exit code, the slot wait paired to it and why the launcher ran no kept build in its place
+// (its line's `kept_why`, 499 T84; empty on a line written before it).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Build {
     pub t0: String,
@@ -42,6 +43,7 @@ pub struct Build {
     pub task: String,
     pub code: Option<i64>,
     pub wait: f64,
+    pub kept_why: String,
 }
 
 impl Build {
@@ -141,6 +143,7 @@ pub fn read(logs: &[(String, String)], (lo, hi): (f64, f64)) -> Vec<Build> {
                     task: text(&r, "task").to_owned(),
                     code: r["code"].as_i64(),
                     wait: 0.0,
+                    kept_why: text(&r, "kept_why").to_owned(),
                 });
             }
         }

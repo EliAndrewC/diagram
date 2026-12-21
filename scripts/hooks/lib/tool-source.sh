@@ -337,17 +337,26 @@ tools_beside_kept() {
 # (`docs/records/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md`). Within the ruling's bound, the own crate judged by
 # its own code: the builder's edits of the built-on crates already differ from every kept build, so an older commit's differ only by
 # develop's own moves between it and HEAD. Never a newer develop's, whose moves HEAD lacks, and never staging's.
+# WHY IT FOUND NONE (499 T84): TOOLS_BESIDE_WHY names the ask that failed - `no task branch`, `HEAD off develop`, `stamp unwritable`,
+# `own paths edited` (HEAD's <own path>s edited, uncommitted or untracked) or `no kept build held HEAD's paths` (none of the kept
+# builds standing, pinned or not, holds them: one pruned or never kept) - and the launcher puts it on the build's Phase line as
+# `kept_why`, which `make tool-builds` classes by. WHY: 25 of 2026-12-19/20's 33 such builds (D 9, 1,529 s; E 16, 2,063 s) built
+# though the build log held a kept build of their HEAD among the newest 8, and no log said which of these asks had failed.
 tools_beside() {
   local tree=$1 name=$2 stamp=$3 own=() d sha head kept=()
   shift 3
   while [ "$1" != -- ]; do own+=("$1"); shift; done
   shift
-  TOOLS_BIN= TOOLS_OLDER=
+  TOOLS_BIN= TOOLS_OLDER= TOOLS_BESIDE_WHY="no task branch"
   tools_builder_tree "$tree" || return 1
+  TOOLS_BESIDE_WHY="HEAD off develop"
   head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null || return 1
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
+  TOOLS_BESIDE_WHY="stamp unwritable"
   mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null || return 1
+  TOOLS_BESIDE_WHY="own paths edited"
   if tools_unedited "$tree" HEAD "${own[@]}"; then
+    TOOLS_BESIDE_WHY="no kept build held HEAD's paths"
     while IFS= read -r d; do
       tools_first "${d%/}/commit"; sha=$TOOLS_LINE
       [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] || continue

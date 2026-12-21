@@ -628,7 +628,8 @@ _build_slot_broker() {
 # before the word refuses the call whole, writing nothing, and is asked again without it.
 # WHAT IT COMPILED AND THE TOKENS IT HAD (499 T55): BUILD_SLOT_CARGO_JSON, the launcher's file of cargo's JSON lines, as `--cargo-json`
 # and BUILD_SLOT_LENT, the drop's count, as `--tokens-lent`, on the build's own line (`rebuilt`, `tokens_lent`); a gate binary built
-# before them is asked again with `--wide` alone, then with neither.
+# before them is asked again with `--wide` alone, then with neither. WHY NO KEPT BUILD RAN (499 T84): BUILD_SLOT_KEPT_WHY, the launcher's
+# reason (`tool-source.sh`'s `tools_beside`), as `--kept-why`, the line's `kept_why`, asked with them.
 build_slot_phase() {
   local gate=$1 root=$2 t0=$3 code=$4 name=$5 owner=${6:-} task=${7:-} step=${8:-tool-build} spans=() nested=()
   [ -n "$gate" ] && [ -x "$gate" ] || return 0
@@ -641,6 +642,7 @@ build_slot_phase() {
   [ -n "${BUILD_SLOT_WHY:-}" ] && wide=(--wide "$BUILD_SLOT_WHY")
   [ -n "${BUILD_SLOT_CARGO_JSON:-}" ] && built=(--cargo-json "$BUILD_SLOT_CARGO_JSON")
   [ -n "${BUILD_SLOT_LENT:-}" ] && built+=(--tokens-lent "$BUILD_SLOT_LENT")
+  [ -n "${BUILD_SLOT_KEPT_WHY:-}" ] && built+=(--kept-why "$BUILD_SLOT_KEPT_WHY")
   [ "${#built[@]}" -gt 0 ] \
     && "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" "${wide[@]}" "${built[@]}" < /dev/null > /dev/null 2>&1 && return 0
   [ "${#wide[@]}" -gt 0 ] \

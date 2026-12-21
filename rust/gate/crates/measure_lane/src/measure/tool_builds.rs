@@ -88,10 +88,11 @@ fn leftovers<'a>(
         .collect()
 }
 
-// One row per D and E build, its leftover class beside (`-` for none).
+// One row per D and E build, its leftover class beside (`-` for none), and last why the launcher ran no kept build (499 T84, `-` for a
+// line that does not say).
 #[must_use]
 pub fn tsv(rows: &[Row], left: &[(&Row, &'static str, Option<f64>)]) -> String {
-    let mut out = "kind\twhy\tleftover\tt0\ttree\tmake\tfeature\ttask\tbuild_s\tslot_wait_s\tcode\thead\ton_develop\ttask_crates\n".to_owned();
+    let mut out = "kind\twhy\tleftover\tt0\ttree\tmake\tfeature\ttask\tbuild_s\tslot_wait_s\tcode\thead\ton_develop\ttask_crates\tkept_why\n".to_owned();
     for r in rows {
         let found = left
             .iter()
@@ -100,7 +101,7 @@ pub fn tsv(rows: &[Row], left: &[(&Row, &'static str, Option<f64>)]) -> String {
         let b = &r.build;
         let _ = writeln!(
             out,
-            "{}\t{}\t{found}\t{}\t{}\t{}\t{}\t{}\t{:.1}\t{:.1}\t{}\t{}\t{}\t{}",
+            "{}\t{}\t{found}\t{}\t{}\t{}\t{}\t{}\t{:.1}\t{:.1}\t{}\t{}\t{}\t{}\t{}",
             r.kind,
             r.why,
             b.t0,
@@ -113,7 +114,12 @@ pub fn tsv(rows: &[Row], left: &[(&Row, &'static str, Option<f64>)]) -> String {
             b.code.map_or("-".to_owned(), |c| c.to_string()),
             r.head.as_deref().map_or("", |h| h.get(..10).unwrap_or(h)),
             r.on_develop.map_or("-", |d| if d { "yes" } else { "no" }),
-            r.crates.iter().cloned().collect::<Vec<_>>().join(",")
+            r.crates.iter().cloned().collect::<Vec<_>>().join(","),
+            if b.kept_why.is_empty() {
+                "-"
+            } else {
+                &b.kept_why
+            }
         );
     }
     out

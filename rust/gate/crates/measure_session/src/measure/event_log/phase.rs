@@ -8,7 +8,7 @@
 //
 // ```text
 // l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>]
-//     [--cargo-json <file>] [--tokens-lent <n>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
+//     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
 // ```
 //
 // `t0` and `t1` are UTC seconds since the epoch (`date +%s.%N`, bash's `$EPOCHREALTIME`); `--make` defaults to the outermost make above
@@ -30,6 +30,9 @@
 // compiler tokens the build's jobserver broker held past its first at once. WHY: 499 T50 had to estimate both for the 208 builder-tree
 // l7r-gate builds of 2026-12-20 (44,208 s) from reflogs, task diffs and a one-hour census that saw 9 of them
 // (`docs/records/measurements/2026-12-20/499-t50-gate-build-seconds/results.md`).
+// `--kept-why <why>` goes on the LAST line alone too, as `kept_why` (499 T84): why the launcher ran no kept build in place of this one
+// (`tool-source.sh`'s `tools_beside`), which `make tool-builds` classes its leftovers by. WHY: 25 of 2026-12-19/20's 33 builds with only
+// a built-on crate edited built though a kept build of their HEAD stood, and no log said which ask had failed.
 
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -42,7 +45,7 @@ use super::super::reply;
 use crate::Reply;
 
 // The usage.
-pub const USAGE: &str = "usage: l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
+pub const USAGE: &str = "usage: l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
 
 // A span read: its step, start, end, exit code, name and kept log.
 type Span = (String, SystemTime, SystemTime, i32, String, String);
@@ -68,7 +71,7 @@ fn span(word: &str) -> Option<Span> {
 pub fn cli(args: &[String], env: &Reader) -> Reply {
     let (mut root, mut src, mut make, mut feature, mut task, mut spans) =
         (None, None, None, None, None, Vec::new());
-    let (mut wide, mut cargo_json, mut lent) = (None, None, None);
+    let (mut wide, mut cargo_json, mut lent, mut kept_why) = (None, None, None, None);
     let mut nested = false;
     let mut findings: Vec<Value> = Vec::new();
     let mut it = args.iter();
@@ -93,6 +96,7 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
             "--wide" => &mut wide,
             "--cargo-json" => &mut cargo_json,
             "--tokens-lent" => &mut lent,
+            "--kept-why" => &mut kept_why,
             word => {
                 let Some(s) = span(word) else {
                     return reply(
@@ -110,9 +114,10 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
     let (Some(root), Some(src)) = (root, src) else {
         return reply(String::new(), USAGE.to_owned(), 2);
     };
-    let Some(build) = build_fields(cargo_json.as_deref(), lent.as_deref()) else {
+    let Some(mut build) = build_fields(cargo_json.as_deref(), lent.as_deref()) else {
         return reply(String::new(), USAGE.to_owned(), 2);
     };
+    build.extend(kept_why.map(|w| ("kept_why".to_owned(), Value::from(w))));
     let make = make.unwrap_or_else(|| {
         l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id()).unwrap_or_default()
     });

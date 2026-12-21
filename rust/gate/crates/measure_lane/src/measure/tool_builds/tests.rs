@@ -749,3 +749,38 @@ fn a_row_of_the_table_carries_its_leftover_class() {
     let classed = super::tsv(&rows, &[(&rows[0], leftover::NEVER, None)]);
     holds(&classed, leftover::NEVER);
 }
+
+// 499 T84: a build line's `kept_why` - why the launcher ran no kept build in its place - is read, splits its leftover class in the table
+// (a line without one keeps the class alone) and is the table's last column, `-` where the line does not say.
+#[test]
+fn the_launchers_reason_splits_a_leftover_class() {
+    let said = phase(
+        "tool-build",
+        B1,
+        "10:00:10",
+        "10:01:50",
+        r#","name":"l7r-rust","make":"rust-test","kept_why":"own paths edited""#,
+    );
+    let builds = count::read(
+        &[("499".to_owned(), said)],
+        (t("2026-12-20T00:00:00Z"), t("2026-12-21T00:00:00Z")),
+    );
+    assert_eq!(builds[0].kept_why, "own paths edited");
+    let mut r1 = row('E', Some("h2"), 0.0);
+    r1.build.kept_why = "own paths edited".to_owned();
+    let r2 = row('E', Some("h2"), 0.0);
+    let table = leftover::table(&[(&r1, leftover::STOOD, None), (&r2, leftover::STOOD, None)]);
+    holds(
+        &table,
+        "a kept build of HEAD stood (unexplained) - the launcher: own paths edited",
+    );
+    holds(
+        &table,
+        "a kept build of HEAD stood (unexplained)            0      0      0    1",
+    );
+    let rows = [r1, r2];
+    let tsv = super::tsv(&rows, &[]);
+    holds(&tsv, "\ttask_crates\tkept_why\n");
+    holds(&tsv, "\town paths edited\n");
+    assert!(tsv.lines().last().unwrap().ends_with("\t-"));
+}

@@ -421,6 +421,11 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
         kept=("this command runs" "the crates it builds on" T65)
       fi
       mine() { tools_command_same "$TREE" "$SHARED" "$cmd" "$TARGET/tool" "$@"; }
+      # WHY NO KEPT BUILD RAN (499 T84): the build's Phase line names it as `kept_why` - the tools off for this clone, the tree's own
+      # build asked, a command with no kept-build rule, or `tools_beside`'s own TOOLS_BESIDE_WHY - so `make tool-builds` classes it
+      TOOLS_BESIDE_WHY=; [ -n "$stamp" ] || TOOLS_BESIDE_WHY="no kept-build rule"
+      [ -n "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ] && TOOLS_BESIDE_WHY="own build asked"
+      [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] || TOOLS_BESIDE_WHY="tools off"
       if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ]; then
         if mine kept; then how=mine
         elif [ -n "$stamp" ] && tools_beside_kept "$TREE" "$SHARED" "$stamp" "${own[@]}"; then how=beside
@@ -562,7 +567,7 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   fi
   # none under a pre-warm, whose own `prewarm` line books the build (499 T56); what cargo compiled, its JSON lines on stdout (the
   # diagnostics still rendered to stderr), on the Phase line as `rebuilt` (499 T55)
-  [ -n "$PREWARM" ] || BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
+  [ -n "$PREWARM" ] || BUILD_SLOT_KEPT_WHY=${TOOLS_BESIDE_WHY:-} BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then
     tool_store_fail
