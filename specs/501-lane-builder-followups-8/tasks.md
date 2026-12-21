@@ -23,3 +23,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T13 [kind: mechanism/tooling] A process reviewer's notes part written with a trailing blank line reaches develop unchecked: RN-228's commit 102ac8f8b6 left docs/process/reviewer-notes/part-18.md ending in a blank line, and land_carry's every_current_notes_part_merged_with_itself_is_itself went red on develop 9dfc7d1157 (repair r687). Have the notes part's writer, or a check that compiles nothing, refuse or trim a part not ending at one line end
       research: rendering
+- [ ] T14 [kind: local/tooling] make guard-messages under the brief's `timeout 170 make ...` is killed with nothing to follow it (Makefile:490, 'Terminated'): in b1 on 2026-12-21 (497 T64) `timeout 170 make guard-messages SUITE=last-run-hooks` ended at 170 s, its suite's build lost, the background run then green in its own time; add it to scripts/gates/last-run.sh GOALS and last_run_hooks.rs SLOW as 497 T64 did decide and plan-delta, or name its wait in scripts/container/builder/common.md
+      research: rendering

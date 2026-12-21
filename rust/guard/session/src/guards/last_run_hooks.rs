@@ -14,8 +14,13 @@
 //
 // A HAND-IN IS RUN SO TOO ([`HAND_IN`], 497 T14): 495 T29's was cut twice by its call's limit. It is followed, never answered from a
 // kept output. Its release takes the tree from the registry, so its tree is then the brief's: the next ask is told how it ended.
+//
+// SO ARE THE PLAN REVIEW'S TWO ASKS, `decide` AND `plan-delta` (497 T64): each builds the tree's own `l7r-gate` first, and in b6 on
+// 2026-12-20 (495 T59) four `timeout 170` calls of them, up to 172 s, were killed while it built, nothing carrying the build on. They
+// write nothing the key reads (their bundles go under `/tmp/l7r-check`), so the same words on the same plan are answered as a check's.
 // GUARD_EDIT_OK: 489 T86 - adding a guard, a slow check asked again answered from its last output
 // GUARD_EDIT_OK: 497 T14 - a hand-in outlives its call as a check does, no refusal changed
+// GUARD_EDIT_OK: 497 T64 - make decide and make plan-delta outlive their call as a check does, no refusal changed
 
 use std::path::Path;
 
@@ -39,7 +44,14 @@ pub const GUARD: Guard = Guard {
 };
 
 // The make targets run so: `last-run.sh`'s GOALS.
-pub(crate) const SLOW: [&str; 4] = ["builder-checks", "crate-checks", "rust-test", HAND_IN];
+pub(crate) const SLOW: [&str; 6] = [
+    "builder-checks",
+    "crate-checks",
+    "rust-test",
+    HAND_IN,
+    "decide",
+    "plan-delta",
+];
 
 // The hand-in's target.
 const HAND_IN: &str = "builder-done";

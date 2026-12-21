@@ -300,4 +300,5 @@ fn a_crate_the_check_does_not_read_stops_no_run() {
 }
 
 mod hand_in;
+mod plan_review;
 mod unread;

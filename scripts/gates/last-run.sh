@@ -41,10 +41,13 @@
 # once; a hand-in keeps its words. Nor does it on what the launcher exports of its own binary, which each `l7r-gate.sh` call sets anew.
 # THE LAST ONE KEPT (497 T38): `last-run.sh --last <epoch s>` says the tree's last kept check since then, for the brief of the builder
 # after (`dispatch/run/resume/last_check.rs`), from what the run wrote beside its output, `<key>.ran`.
+# THE PLAN REVIEW'S ASKS ARE CHECKS TOO (497 T64): `decide` and `plan-delta` build the tree's own `l7r-gate` before they answer, and
+# four `timeout 170` calls of them were killed in that build on 2026-12-20 (495 T59, tree b6), nothing carrying it on. Their plan is
+# beside the code, so an edit of it is a new key; DEFER_FORM_OK, the escape they read from the environment, is one of the knobs.
 # MAKE ITSELF: FRESH= (a new run asked for by name); a goal beside GOALS, which may write; a flag but for -C, -j and those that change
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
-GOALS=' builder-checks crate-checks rust-test builder-done '
+GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta '
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 WATCH=${L7R_LAST_RUN_WATCH_S:-30}  # PROCESS: GUESS - the seconds between a run's looks at whether a call follows it or its code stands
 
@@ -187,7 +190,7 @@ side() { (cd "$at" && beside "$own"); }
 knobs() {
   local none='L7R_GATE_(BUILD|FRESH|KEPT|STARTED|TREE)'
   [ -n "${L7R_RUST_FRESH:-}" ] || none="$none|L7R_RUST_FRESH"
-  compgen -e | grep -E '^(BUILDER_.*|CRATE|ONLY|RUST_OWN|L7R_(RUST|TESTS|GATE)_.*)$' | grep -vxE "$none" | sort
+  compgen -e | grep -E '^(BUILDER_.*|CRATE|ONLY|RUST_OWN|DEFER_FORM_OK|L7R_(RUST|TESTS|GATE)_.*)$' | grep -vxE "$none" | sort
 }
 # The crates $1 names, sorted, each once; as typed for a hand-in, or where make works the value out.
 in_order() {
@@ -207,7 +210,7 @@ command_asked() {
 
 # A hand-in's own words, of those on stdin: its directory, what it was asked with and the names exported for it, no knob of a check.
 # Another version of this script wrote some of what is read here, its knobs among them: what is kept must stay as it is said.
-hand_words() { grep -vE '^(BUILDER_[A-Z0-9_]*|CRATE|ONLY|RUST_OWN|L7R_(RUST|TESTS|GATE)_[A-Z0-9_]*)='; }
+hand_words() { grep -vE '^(BUILDER_[A-Z0-9_]*|CRATE|ONLY|RUST_OWN|DEFER_FORM_OK|L7R_(RUST|TESTS|GATE)_[A-Z0-9_]*)='; }
 # The words, the directory and the knobs, with the code and the files beside it they ran on: the key's parts.
 asked=$(
   printf '%q\n' "$PWD"
