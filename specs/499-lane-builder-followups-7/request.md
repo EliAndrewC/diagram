@@ -136,3 +136,9 @@ Held the same hour by make pool-hold, every open task of the research and map fe
 (the GM, 2026-12-21, about 05:06Z, of the status line's queued count, as 499 T85's task line quotes it)
 
 > I've stopped seeing the number of queued tasks
+
+## 2026-12-21: the pool's tree limit the builder limit plus three (499 T89)
+
+(the GM, 2026-12-21, about 06:05Z, as 499 T89's task line quotes it)
+
+> the tree limit should effectively be the builder limit plus three ... two repairs and one fix-up running while all builders were active

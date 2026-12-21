@@ -76,7 +76,7 @@ fn a_release_drops_the_free_clean_trees_past_the_count_the_longest_idle_first() 
     let order: Vec<&str> = gone.iter().map(|d| d.0.as_str()).collect();
     assert_eq!(order, ["b4", "b5", "b3"]);
     assert!(
-        gone[0].1.contains("past the builder count of 2")
+        gone[0].1.contains("past the pool's cap of 2")
             && gone[0].1.contains("since 2026-12-19T01:00:00Z"),
         "{gone:?}"
     );
@@ -131,16 +131,16 @@ fn a_tree_git_will_not_remove_stays_with_its_cache() {
 // Asserts BUILDER_TREES_FROM_POOL.shed_past_count.
 #[test]
 fn the_floor_s_ask_drops_what_is_past_the_count_and_nothing_without_a_cache_named() {
-    let (dir, root, e) = pool("pool-shed-floor", 5, 5);
-    release(&root, "T05", &e);
+    let (dir, root, e) = pool("pool-shed-floor", 8, 8);
+    release(&root, "T08", &e);
     assert_eq!(shed::for_floor(&root, &|_| None), Vec::<PathBuf>::new());
-    assert_eq!(names(&root).len(), 5);
+    assert_eq!(names(&root).len(), 8);
     // a runner's environment names HOME alone (the live one's, 2026-12-19), its cache under it
     let home = dir.path().to_string_lossy().into_owned();
     let var = |k: &str| (k == "HOME").then(|| home.clone());
-    let cached = dir.join(".cache/l7r-cargo-target/b5");
+    let cached = dir.join(".cache/l7r-cargo-target/b8");
     std::fs::create_dir_all(cached.join("debug")).unwrap();
-    // a count the runner's environment names stands over the default: 9 keeps all five (500 T23)
+    // a count the runner's environment names stands over the default: 9 keeps all eight (500 T23)
     let nine = |k: &str| match k {
         "HOME" => Some(home.clone()),
         "L7R_BUILDER_POOL" => Some("9".to_owned()),
@@ -148,11 +148,11 @@ fn the_floor_s_ask_drops_what_is_past_the_count_and_nothing_without_a_cache_name
     };
     assert_eq!(shed::for_floor(&root, &nine), Vec::<PathBuf>::new());
     // the count recorded nowhere here and named by no environment but the process's (a builder's own L7R_BUILDER_POOL), so the
-    // pool's own default, 4, stands
-    assert_eq!(builder_pool::CAP, 4);
-    let b5 = dir.join("repo/.worktrees/b5");
-    assert_eq!(shed::for_floor(&root, &var), [b5.clone()]);
-    assert!(!b5.exists() && !cached.exists());
+    // pool's own default, 4 builders and 3 spare trees (499 T89), stands
+    assert_eq!((builder_pool::CAP, builder_pool::SPARE), (4, 3));
+    let b8 = dir.join("repo/.worktrees/b8");
+    assert_eq!(shed::for_floor(&root, &var), [b8.clone()]);
+    assert!(!b8.exists() && !cached.exists());
     // none left past the count; no repository, nothing dropped
     assert_eq!(shed::for_floor(&root, &var), Vec::<PathBuf>::new());
     assert_eq!(shed::for_floor(dir.path(), &var), Vec::<PathBuf>::new());
@@ -199,4 +199,48 @@ fn a_light_tree_is_never_dropped_and_takes_no_place_of_the_count() {
     release(&root, "T02", &e);
     assert_eq!(names(&root), ["light1", "b1"]);
     assert!(light.is_dir());
+}
+
+// 499 T89 (the GM 2026-12-21 ~06:05Z: "the tree limit should effectively be the builder limit plus three ... two repairs and one
+// fix-up running while all builders were active"): with every builder of the recorded count at work, the three trees two repairs
+// and a fix-up took are released and none is dropped - each builder keeps a warm tree and the spare ones keep their caches, at a
+// release and at the floor; the clone's `tree-spare` set to 0, read at the next ask with no rebuild, drops them as before.
+// Asserts BUILDER_TREES_FROM_POOL.shed_past_count.
+#[test]
+fn the_trees_a_repair_or_fix_up_took_past_the_builder_count_stay_warm() {
+    let (dir, root, mut e) = pool("pool-shed-spare", 7, 7);
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    let record = |body: &str| std::fs::write(root.join(l7r_lane::switches::FILE), body).unwrap();
+    record(r#"{"builders": {"state": "4"}}"#);
+    assert_eq!(l7r_lane::tiers::builders_at(&root), Some(4));
+    let cap = || {
+        builder_pool::cap(
+            "",
+            l7r_lane::tiers::builders_at(&root),
+            l7r_lane::tiers::tree_spare_at(&root),
+        )
+    };
+    assert_eq!(cap(), 7);
+    e.cap = cap();
+    // b5 and b6 two repairs', b7 a fix-up's, released while T01 to T04's builders still work in b1 to b4
+    for task in ["T05", "T06", "T07"] {
+        release(&root, task, &e);
+    }
+    let home = dir.path().to_string_lossy().into_owned();
+    let var = |k: &str| (k == "HOME").then(|| home.clone());
+    for n in 5..=7 {
+        std::fs::create_dir_all(dir.join(format!(".cache/l7r-cargo-target/b{n}/debug"))).unwrap();
+    }
+    assert_eq!(shed::for_floor(&root, &var), Vec::<PathBuf>::new());
+    assert_eq!(names(&root), ["b1", "b2", "b3", "b4", "b5", "b6", "b7"]);
+    assert_eq!(dropped(&root), []);
+    for n in 1..=7 {
+        assert!(e.cache.join(format!("b{n}/debug")).is_dir(), "b{n}");
+    }
+    // no spare recorded: the cap is the builder count, and the floor drops the three
+    record(r#"{"builders": {"state": "4"}, "tree-spare": {"state": "0"}}"#);
+    assert_eq!(cap(), 4);
+    let gone = shed::for_floor(&root, &var);
+    assert_eq!(gone.len(), 3, "{gone:?}");
+    assert_eq!(names(&root), ["b1", "b2", "b3", "b4"]);
 }

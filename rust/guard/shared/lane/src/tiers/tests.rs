@@ -16,6 +16,8 @@ use super::{
     LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
 use super::{whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
+// 499 T89: the pool's spare trees
+use super::{tree_spare_at, TREE_SPARE};
 // GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob
 use super::{run_dispatches, RUN_DISPATCH};
 // GUARD_EDIT_OK: feature 486 T12 - the dead runner's restart knobs
@@ -90,6 +92,7 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "0",
             "develop-to-main",
             "4",
+            "3",
             "fresh",
             "session",
             "off",
@@ -213,7 +216,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account");
 }
 
 #[test]
@@ -302,14 +305,14 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added; 477 T416 run-dispatch (GUARD_EDIT_OK: 477 T416)
-    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work; 489 T08: validation; 494 T91: session-restart; 499 T20: builder-read-bar; 499 T26: builder-account
-    assert_eq!(lines.len(), 49);
+    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work; 489 T08: validation; 494 T91: session-restart; 499 T20: builder-read-bar; 499 T26: builder-account; 499 T89: tree-spare
+    assert_eq!(lines.len(), 51);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
     );
     assert_eq!(
-        lines[17],
+        lines[19],
         "  builder-reuse      fresh                  (default)"
     );
     assert_eq!(
@@ -429,8 +432,9 @@ fn a_worktree_s_common_directory_is_found_from_its_git_file_and_commondir() {
     assert_eq!(review_tier_at(&tree), ReviewTier::Builder);
 }
 
-// 461 T161: the builder count is a knob of the record - the settled count by default, the pool's cap the same - read from any tree
-// of the clone; a count it does not take, or a tree with no git directory, reads none, so each reader keeps its own default.
+// 461 T161: the builder count is a knob of the record - the settled count by default, the pool's cap that plus its spare trees
+// (499 T89) - read from any tree of the clone; a count it does not take, or a tree with no git directory, reads none, so each reader
+// keeps its own default.
 #[test]
 fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     let k = knob(BUILDER_COUNT).unwrap();
@@ -462,6 +466,28 @@ fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     let done = set(t.path(), BUILDER_COUNT, "5", BY).unwrap();
     assert_eq!((done.from.as_str(), done.to.as_str()), ("4", "5"));
     assert_eq!(builders_at(t.path()), Some(5));
+}
+
+// 499 T89: the pool's spare trees are a knob of the record - 3 by default, the pool's own `SPARE`, 0 taken - read from any tree of
+// the clone, and none where the record does not read, so the pool keeps its default.
+#[test]
+fn the_pools_spare_trees_are_a_knob_of_the_record() {
+    let k = knob(TREE_SPARE).unwrap();
+    assert_eq!(
+        k.default.parse::<usize>(),
+        Ok(l7r_base::builder_pool::SPARE)
+    );
+    assert_eq!((k.takes("0"), k.takes("5")), (Ok(()), Ok(())));
+    assert!(k.takes("-1").is_err() && k.takes("three").is_err());
+    let (t, _common) = recorded("tiers-spare", &json!({}));
+    assert_eq!(tree_spare_at(t.path()), Some(3));
+    assert_eq!(tree_spare_at(&t.checkout.join(".worktrees/b1")), Some(3));
+    let done = set(t.path(), TREE_SPARE, "0", BY).unwrap();
+    assert_eq!((done.from.as_str(), done.to.as_str()), ("3", "0"));
+    assert_eq!(tree_spare_at(t.path()), Some(0));
+    write(t.path(), &json!({TREE_SPARE: {"state": "x"}}).to_string());
+    assert_eq!(tree_spare_at(t.path()), None);
+    assert_eq!(tree_spare_at(TempDir::new("tiers-spare-none").path()), None);
 }
 
 // 462 T588 (the GM 2026-11-28, late evening): a builder kept warm across tasks or a fresh one a task is one recorded setting -

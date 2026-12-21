@@ -474,6 +474,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T89 Approach (checklist part A)": {
+   "sha256": "5a85f1e8588e8e6091a94a4f7f4793dbcd5cf97075736fb7580d61e650b79635",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3481,6 +3487,71 @@
      "summary": "A new test for the no-run-list count; the old 'no run list: none' assertion removed; not red-first, the fault was seen",
      "class": "within",
      "why": "The test enforces the requested behavior; the removed assertion pinned the very behavior the GM reported as wrong."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T89 (the pool's tree cap is the builder count plus three: a repair's or fix-up's tree was dropped cold at its first release)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T89-cap-formula",
+     "summary": "builder_pool::cap answers the recorded builder count (else CAP 4) plus a spare (else SPARE 3)",
+     "class": "within",
+     "why": "The GM's words verbatim: 'the tree limit should effectively be the builder limit plus three'; the cap is derived from the count, so it follows the builders as they change."
+    },
+    {
+     "id": "T89-env-override-whole",
+     "summary": "L7R_BUILDER_POOL, where it names a number, stays the whole cap (not count plus spare)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "When set, the tree limit is the operator's own number and not builders+3, which narrows the literal rule. Legitimate because it carves no case out of the derivation the GM named: it applies only when someone pins the cap by hand, and every unset run (the live pool, the lane and tier runners) gets builders+3. Removing an existing hand override would be scope the GM did not ask for, and his RN-222 words ask that counts like this be settable by the orchestrator without a task. The purpose, warm trees for two repairs and a fix-up while every builder works, holds by default. Rests on the override being unset on the live paths, which the task line's account of the cap (the count was in force when b4 was dropped) supports."
+    },
+    {
+     "id": "T89-spare-knob",
+     "summary": "the 3 is a new tiers knob tree-spare (default 3, make tiers SET=tree-spare=<n>) in the existing knob record, since 499 T83's settings file is not built yet",
+     "class": "within",
+     "why": "The task line puts the 3 under T83's knobs and the GM's RN-222 asks such counts be settings changed without a task; the existing knob record, where the builder count already lives and which T83 folds in, does that now. Setting it to 0 is a hand setting, not a carve-out."
+    },
+    {
+     "id": "T89-both-readers",
+     "summary": "both readers of the cap pass the spare: the handout's Env (cap refusal, cold count, make builder-trees, shed on release) and shed::for_floor (the lane and tier runners' disk-floor ask)",
+     "class": "within",
+     "why": "The task line: 'the cap and shed read builders + 3 ..., the lane and tier runners included'."
+    },
+    {
+     "id": "T89-count-gate-untouched",
+     "summary": "470 T66's builder-count gate on handouts is unchanged: plain builders stop at the count, repairs and fix-ups go past it",
+     "class": "within",
+     "why": "The GM's case is 'two repairs and one fix-up running while all builders were active'; the extra three trees are for them, and the builder limit itself was not asked to change."
+    },
+    {
+     "id": "T89-disk-floor-stays",
+     "summary": "the disk floor (L7R_DISK_FLOOR_GB) still drops past-cap trees; 494 T61's shed still frees clean trees past the new cap",
+     "class": "within",
+     "why": "The task line: 'the disk floor (L7R_DISK_FLOOR_GB) stays the guard'."
+    },
+    {
+     "id": "T89-constants",
+     "summary": "CAP keeps its value and MEASURED_MAX_BUILDERS citation as the default builder count; SPARE = 3 labeled PROCESS: GUESS",
+     "class": "within",
+     "why": "The default spare is the GM's three; the label is bookkeeping, not a change of what was asked."
+    },
+    {
+     "id": "T89-sweep-left-to-T96",
+     "summary": "the cache sweep's kept count (scratch_sweep_hooks evict.rs) stays the builder count in T89, filed as T96 to land before T83",
+     "class": "within",
+     "why": "The GM's words are about the tree limit, which T89 fixes whole: no tree past the count is dropped. The sweep's profile budget is a separate mechanism in another crate family; it is not left unfixed but filed in this feature as T96, so nothing of the request is dropped, only sequenced."
+    },
+    {
+     "id": "T89-done-test",
+     "summary": "done: a test with 4 builders recorded and 7 trees held, the three past the count released and asked at the floor, none dropped; tree-spare 0 drops the three",
+     "class": "within",
+     "why": "Enforces the requested behavior (the task line's 'a test that a fix's tree leaves every builder a warm tree'); verification of what was asked."
     }
    ]
   }

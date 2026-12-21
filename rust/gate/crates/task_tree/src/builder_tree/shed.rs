@@ -5,16 +5,18 @@
 // WHEN: as a tree comes free ([`super::release`]: a hand-in's, a landing's or a hand release), and before a lane or tier runner stops
 // at the floor ([`for_floor`], the lane_batch crate's `run/disk_floor.rs`), which then asks the floor again.
 //
-// WHAT: each tree past the count - past the first `env.cap` builders' trees on disk in the registry's order, held or free, the
-// count `make builders-set` records with `L7R_BUILDER_POOL` over it, as the cache's budget keeps trees by position
-// (`scratch_sweep_hooks/sweep/evict.rs`, 451 T526): a handout takes the first free tree in that order - that is free, not a tool's,
-// and CLEAN: no uncommitted or untracked path, its HEAD a commit `staging` or `develop` holds, no process standing in it or its build
-// cache and no builder the runner launched there alive. The longest idle goes first. The count is the recorded one, never the
-// sampler's stepped one: a step down is minutes long, a dropped tree cold for 14 to 30 (2026-11-26).
+// WHAT: each tree past the pool's cap - past the first `env.cap` builders' trees on disk in the registry's order, held or free, the
+// cap the count `make builders-set` records plus its `tree-spare` trees (499 T89), `L7R_BUILDER_POOL` over both, as the cache's
+// budget keeps trees by position (`scratch_sweep_hooks/sweep/evict.rs`, 451 T526): a handout takes the first free tree in that order
+// - that is free, not a tool's, and CLEAN: no uncommitted or untracked path, its HEAD a commit `staging` or `develop` holds, no
+// process standing in it or its build cache and no builder the runner launched there alive. The longest idle goes first. The count
+// is the recorded one, never the sampler's stepped one: a step down is minutes long, a dropped tree cold for 14 to 30 (2026-11-26).
 //
-// THE COST, accepted by the task's line: a tree past the count, which a repair's or fix-up's builder takes (468 T219), is made cold the
-// next time one is needed. A tree released by its own builder has that builder's shell standing in it, so it goes at the next release
-// or at the floor, never under its builder. A repair's re-handout (`rehand.rs`) frees and takes in one step and drops nothing.
+// THE SPARE TREES (499 T89): the cap stands `tree-spare` (3) trees past the builder count, so the trees a repair's or fix-up's builder
+// takes (468 T219) while every builder is at work stay warm; at a cap of the count alone such a tree was dropped at its first release
+// and made cold the next time one was needed (b4, four times on 2026-12-21). A tree released by its own builder has that builder's
+// shell standing in it, so it goes at the next release or at the floor, never under its builder. A repair's re-handout (`rehand.rs`)
+// frees and takes in one step and drops nothing.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -71,7 +73,7 @@ pub(super) fn shed(p: &Pool, env: &Env) -> (String, Vec<PathBuf>) {
         }
         trees.retain(|x| x.tree != t.tree);
         let why = format!(
-            "free and clean past the builder count of {}, idle since {} (494 T61)",
+            "free and clean past the pool's cap of {}, idle since {} (494 T61)",
             env.cap, t.since
         );
         let cache = standing::forget(p, env, &t.tree, &why);
@@ -106,6 +108,7 @@ pub fn for_floor(at: &Path, var: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf
         cap: builder_pool::cap(
             &set("L7R_BUILDER_POOL").unwrap_or_default(),
             l7r_lane::tiers::builders_at(at),
+            l7r_lane::tiers::tree_spare_at(at),
         ),
         ..Env::at(at)
     };

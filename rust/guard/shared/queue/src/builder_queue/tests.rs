@@ -472,15 +472,15 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     .unwrap();
     assert_eq!(builders(Some(t.path())), 6);
     assert_eq!(
-        l7r_base::builder_pool::cap("", l7r_lane::tiers::builders_at(t.path())),
-        6
+        l7r_base::builder_pool::cap("", l7r_lane::tiers::builders_at(t.path()), None),
+        6 + l7r_base::builder_pool::SPARE
     );
     assert_eq!(
-        l7r_base::builder_pool::cap("", None),
-        l7r_base::builder_pool::CAP
+        l7r_base::builder_pool::cap("", None, None),
+        l7r_base::builder_pool::CAP + l7r_base::builder_pool::SPARE
     );
     assert_eq!(
-        l7r_base::builder_pool::cap("7", l7r_lane::tiers::builders_at(t.path())),
+        l7r_base::builder_pool::cap("7", l7r_lane::tiers::builders_at(t.path()), Some(1)),
         7
     );
     assert_eq!(l7r_base::env::count("3", Some(6), 9), 3);
@@ -502,8 +502,8 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     std::fs::write(common.join(l7r_lane::builder_auto::FILE), r#"{"count": 3}"#).unwrap();
     assert_eq!(builders(Some(t.path())), 3);
     assert_eq!(
-        l7r_base::builder_pool::cap("", l7r_lane::tiers::builders_at(t.path())),
-        6
+        l7r_base::builder_pool::cap("", l7r_lane::tiers::builders_at(t.path()), None),
+        6 + l7r_base::builder_pool::SPARE
     );
     std::fs::write(common.join(l7r_lane::builder_auto::FILE), r#"{"count": 9}"#).unwrap();
     assert_eq!(builders(Some(t.path())), 6);

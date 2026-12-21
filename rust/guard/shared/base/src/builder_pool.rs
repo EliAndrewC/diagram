@@ -22,16 +22,28 @@ use serde_json::{json, Value};
 
 // The registry's file, in the git common directory.
 pub const FILE: &str = "builder-pool.json";
-// The most trees a clone's pool holds unless `L7R_BUILDER_POOL` says otherwise. GUESS: the largest count of builders at once that
-// was ever run (four, 2026-11-26's comment batches), each tree's cache about 9 GB; the count worth running is 451 T284's to measure.
+// The builder count the pool's cap is built on where the clone records none (499 T89: the cap is this plus [`SPARE`]). GUESS: the
+// largest count of builders at once that was ever run (four, 2026-11-26's comment batches), each tree's cache about 9 GB; the count
+// worth running is 451 T284's to measure.
 // PROCESS: `MEASURED_MAX_BUILDERS`
 pub const CAP: usize = 4;
 
+// GUARD_EDIT_OK: feature 499 T89 - the pool's cap derived as the builder count plus its spare trees
+// THE TREES PAST THE BUILDER COUNT (499 T89; the GM 2026-12-21 ~06:05Z: "the tree limit should effectively be the builder limit plus
+// three ... two repairs and one fix-up running while all builders were active") where the clone records no `tree-spare`
+// (`l7r_lane::tiers::TREE_SPARE`). At a cap of the builder count alone, a repair's or fix-up's tree stood past it and `task_tree`'s
+// `shed.rs` dropped it with its build cache at its first release: b4 four times on 2026-12-21 (02:16, 05:22, 05:43, 05:56Z), 14 to 30
+// minutes of compiling each. The GM's three, unmeasured; the disk floor (`L7R_DISK_FLOOR_GB`) stays the guard on the caches' space.
+// PROCESS: GUESS
+pub const SPARE: usize = 3;
+
 // The pool's cap: `var` (`L7R_BUILDER_POOL`'s value) where it names a number, else the builder count `recorded` in the clone (`make
-// builders-set`, 461 T161; `l7r_lane::tiers::builders_at`, read by the caller), else [`CAP`].
+// builders-set`, 461 T161; `l7r_lane::tiers::builders_at`, read by the caller; else [`CAP`]) plus the `spare` trees it records
+// (`l7r_lane::tiers::tree_spare_at`, read by the caller; else [`SPARE`]).
 #[must_use]
-pub fn cap(var: &str, recorded: Option<usize>) -> usize {
-    crate::env::count(var, recorded, CAP)
+pub fn cap(var: &str, recorded: Option<usize>, spare: Option<usize>) -> usize {
+    var.parse()
+        .unwrap_or_else(|_| recorded.unwrap_or(CAP) + spare.unwrap_or(SPARE))
 }
 
 // THE LANE'S RESERVED HOLDER (feature 461 T13, plan D1): the landing lane's tree, `<clone>-land`, is in the registry held by this one
@@ -723,10 +735,13 @@ mod tests {
         );
     }
 
+    // 499 T89: past the variable, the cap is the builder count plus the spare trees, each the recorded one else its default.
     #[test]
     fn the_cap_is_the_variable_s_else_the_recorded_count_else_the_default() {
-        assert_eq!(cap("6", Some(2)), 6);
-        assert_eq!(cap("x", Some(2)), 2);
-        assert_eq!(cap("", None), CAP);
+        assert_eq!(cap("6", Some(2), Some(5)), 6);
+        assert_eq!(cap("x", Some(2), None), 2 + SPARE);
+        assert_eq!(cap("", Some(6), Some(0)), 6);
+        assert_eq!(cap("", None, None), CAP + SPARE);
+        assert_eq!(CAP + SPARE, 7);
     }
 }

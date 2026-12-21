@@ -129,8 +129,12 @@ impl Env {
                 "L7R_BUILDER_CACHE",
                 &format!("{}/.cache/l7r-cargo-target", var("HOME")),
             )),
-            // the clone's recorded count (make builders-set, 461 T161) under both, the environment over it
-            cap: builder_pool::cap(&var("L7R_BUILDER_POOL"), l7r_lane::tiers::builders_at(cwd)),
+            // the clone's recorded count (make builders-set, 461 T161) plus its spare trees (499 T89), the environment over both
+            cap: builder_pool::cap(
+                &var("L7R_BUILDER_POOL"),
+                l7r_lane::tiers::builders_at(cwd),
+                l7r_lane::tiers::tree_spare_at(cwd),
+            ),
             builders: l7r_queue::builder_queue::builders(Some(cwd)),
             lights: builder_pool::lights(),
             now: crate::utc_text(crate::now_secs()),

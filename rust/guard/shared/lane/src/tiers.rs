@@ -67,8 +67,13 @@ pub const LAND_TIER_WAIT_S: &str = "land-tier-wait-s";
 // PROCESS: BUILDER_PRE_REVIEW.set_to_builder
 pub const REVIEW_TIER: &str = "review-tier";
 
-// The builders at once (461 T161): the pool's cap and the count the queue, the pool-idle guard and the cache sweep read.
+// The builders at once (461 T161): the count the queue, the pool-idle guard and the cache sweep read, and with [`TREE_SPARE`]
+// beside it the pool's cap.
 pub const BUILDER_COUNT: &str = "builders";
+
+// GUARD_EDIT_OK: feature 499 T89 - adding an operation, the pool's spare trees past the builder count
+// The trees the pool holds past the builder count (499 T89): its cap is [`BUILDER_COUNT`] plus this, read by [`tree_spare_at`].
+pub const TREE_SPARE: &str = "tree-spare";
 
 // Whether the session keeps a builder warm across tasks or dispatches a fresh one a task (462 T588): [`Reuse`].
 pub const BUILDER_REUSE: &str = "builder-reuse";
@@ -149,7 +154,7 @@ pub const BUILDER_ACCOUNT: &str = "builder-account";
 pub const INHERIT: &str = "inherit";
 
 // The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 24] = [
+pub const KNOBS: [Knob; 25] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -204,7 +209,16 @@ pub const KNOBS: [Knob; 24] = [
         name: BUILDER_COUNT,
         takes: Takes::Count,
         default: "4",
-        sets: "the builders at once: the trees the pool holds (its cap), the count make builder-next and the pool-idle guard keep filled, and the trees the cache sweep keeps warm; L7R_BUILDER_POOL and L7R_BUILDERS still over it (make builders-set N=)",
+        sets: "the builders at once: the count make builder-next and the pool-idle guard keep filled, the trees the cache sweep keeps warm and, with tree-spare added, the trees the pool holds (its cap); L7R_BUILDERS still over the count and L7R_BUILDER_POOL over the cap (make builders-set N=)",
+    },
+    // 499 T89, the GM 2026-12-21 ~06:05Z: "the tree limit should effectively be the builder limit plus three ... two repairs and
+    // one fix-up running while all builders were active"; at a cap of the builder count alone a repair's or fix-up's tree was the
+    // seventh, dropped with its build cache at its first release (b4, four times on 2026-12-21). The disk floor stays the guard.
+    Knob {
+        name: TREE_SPARE,
+        takes: Takes::Whole,
+        default: "3",
+        sets: "the trees the pool holds past the builder count, for the repairs and fix-ups that run while every builder is at work: the pool's cap is builders plus this, and a free clean tree past it is dropped with its build cache at a release or the disk floor (L7R_BUILDER_POOL over the cap)",
     },
     // 462 T588, the GM 2026-11-28 (late evening, 461 request.md): "the fact that warm builders can make use of cached context maybe
     // does imply that it would be better to use them sometimes, but again, that's the kind of thing that a process reviewer should
@@ -670,6 +684,14 @@ pub fn whole(common: &Path, name: &str) -> Result<u64, String> {
 pub fn builders_at(at: &Path) -> Option<usize> {
     let common = common_of(at)?;
     value(&clone_of(&common), BUILDER_COUNT).ok()?.parse().ok()
+}
+
+// THE POOL'S SPARE TREES RECORDED IN THE CLONE HOLDING `at` (499 T89, [`TREE_SPARE`]), read as [`builders_at`] reads its count:
+// None where `at` is in no git tree or the record does not read, the caller keeping `builder_pool::SPARE`.
+#[must_use]
+pub fn tree_spare_at(at: &Path) -> Option<usize> {
+    let common = common_of(at)?;
+    value(&clone_of(&common), TREE_SPARE).ok()?.parse().ok()
 }
 
 // A checks knob's make targets, in order ([`CHECK_TIER_CHECKS`], [`LAND_TIER_CHECKS`]).
