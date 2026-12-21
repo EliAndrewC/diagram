@@ -92,3 +92,9 @@ The GM's words this feature comes from.
 > Does our porject not already have project guidelines around this? I thought we'd discussed these exact 1ms / 10ms / 100ms thresaholds before.
 
 (the GM, 2026-12-21, about 13:45-14:00Z, on 491 T24: the crates whose test runs take minutes)
+
+## 2026-12-21: no test takes gigabytes; heavy integration tests are one-offs (RN-225)
+
+> Yikes. Yeah, I mean, like, we've been talking about time as a measure of, uh, tests, but, uh, obviously no test should be taking up multiple gigabytes of, uh, of space. I mean, that's not a unit test anyway. I mean, there might be certain types of integration tests that can only be run when taking up that much space, but those are certainly not the types of integration tests that should be running on builds or kind of at promotion or even on validation. You know, that should be like a one-off thing, right? I assume that our project guidelines and what have you distinguish between, like, unit tests and integration tests of that sort, but, uh, what do you think?
+
+(the GM, 2026-12-21, about 15:10Z, on memguard's kill of 499 T25's builder's 4.7 GB `script` capture of a live `claude attach`)
