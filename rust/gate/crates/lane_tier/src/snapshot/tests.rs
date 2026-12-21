@@ -825,6 +825,7 @@ mod rest;
 mod reverts;
 mod review;
 mod settled;
+mod spared;
 mod stuck;
 mod taken;
 mod timed;

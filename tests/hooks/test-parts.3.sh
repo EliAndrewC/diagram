@@ -56,7 +56,7 @@ mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing
 # wordings were never rendered (lane-168's fix-up r218, 2026-12-05 02:16Z: 10 failed, green alone). This suite runs under both (above).
 # Nor the outer run's SUITE (484 T12): a `make hooks-test SUITE=<name>` leaves `SUITE=parts.3` in this shard's environment, and the
 # fixture's `make guard-messages` then asked for that suite in a tree that has none (2 of 49 failed, green run alone).
-mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u L7R_LANE_ATTEMPT -u L7R_KEPT_ACROSS make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
+mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u HOOKS_NAMED -u L7R_LANE_ATTEMPT -u L7R_KEPT_ACROSS make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
 runs() { if [ -f "$1/runs-$2" ]; then wc -l < "$1/runs-$2"; else echo 0; fi; }
 owed() { printf '%s\n' "$1" | grep -c "NOT REVIEWED: $2 "; }
 
@@ -218,6 +218,13 @@ check "the tier runs a changed suite whose only green stamp is from outside the 
 check "... while a suite whose hook did not change, which it never runs, still stands on that stamp (464 T65's hooks stamp)" '[ "$(runs "$A" state-sync)" = "$s0" ] && case $out in *" 1 guard suites green, 15 unchanged since"*) true ;; *) echo "$out"; false ;; esac'
 out=$(mk "$A" hooks-test HOOKS_OWN=HEAD)
 check "... and holds it on its own green at that key" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] || { echo "$out"; false; }'
+# 499 T04: A SUITE THE TIER NAMES RUNS THOUGH ITS HOOK DID NOT CHANGE. check-3378 (2026-12-20) was red in sync-with-main.sh's suite
+# over a stale list an earlier close-out wrote, and its bisection's prefixes ran that suite only where 496 T20 changed the script, so
+# T20 was ejected; the tier's prefix runs now name the red suites (HOOKS_NAMED, comma-separated), each run where its hook is unchanged.
+out=$(mk "$A" hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=state-sync.sh,no-such-guard.sh)
+check "a suite HOOKS_NAMED names runs in a tier run though its hook did not change" '[ "$(runs "$A" state-sync)" = $((s0 + 1)) ] || { echo "$out"; false; }'
+check "... beside the changed suite, held on its own green as before" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] || { echo "$out"; false; }'
+s0=$(runs "$A" state-sync)
 mk "$A" hooks-test > /dev/null
 check "... which every other run counts as green too" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ]'
 # 477 T182: `make hooks-test SUITE=<guard>` RUNS THAT ONE SUITE. hooks-test took no SUITE=, so 484 T28's builder, briefed to run it,

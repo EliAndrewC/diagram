@@ -75,5 +75,25 @@ pub fn cases(output: &str) -> Vec<Case> {
     out
 }
 
+// The red suites `output` names (499 T04), each its unit `hooks <guard file>` once, in its order: a suite red with no `FAIL` line its
+// case reads is red all the same.
+#[must_use]
+pub fn suites(output: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for line in plain(output).lines() {
+        let Some((_, job)) = line.split_once(SUITE) else {
+            continue;
+        };
+        let unit = format!(
+            "hooks {}",
+            suite_of(job.split_whitespace().next().unwrap_or_default())
+        );
+        if !out.contains(&unit) {
+            out.push(unit);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests;

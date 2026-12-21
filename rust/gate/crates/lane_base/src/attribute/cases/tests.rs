@@ -46,3 +46,15 @@ fn a_red_check_s_finding_at_a_file_and_line_is_a_case_of_its_unit() {
     assert!(!read[0].is_of("scripts/hooks/lib/b.sh named by pipe-race"));
     assert!(cases(&output.replace("FAILED: pipe-race", "FAILED: x.sh")).is_empty());
 }
+
+// 499 T04: the correctness tier asks which suites a prefix run was red in - each once, a shard's under its guard, one with no case too
+#[test]
+fn each_red_suite_is_read_once_as_its_unit() {
+    assert_eq!(
+        super::suites(OUTPUT),
+        ["hooks l7r-gate.sh", "hooks other-hooks.sh"]
+    );
+    let twice = "HOOK TESTS FAILED: test-sync-with-main.sh\nHOOK TESTS FAILED: sync-with-main.sh.2 (whole log kept: /y)\n";
+    assert_eq!(super::suites(twice), ["hooks sync-with-main.sh"]);
+    assert!(super::suites("hooks-test FAILED: pipe-race\n").is_empty());
+}

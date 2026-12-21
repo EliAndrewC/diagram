@@ -280,17 +280,31 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         owe_develop(t, snap, o)?;
     }
     let mine = |u: &String| own.as_ref().is_some_and(|o| o.units.contains(u));
+    let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane);
+    // 499 T04: a suite's red the record placed but that stands before its change is bisected for, that change not ejected
+    let mut spared: Vec<String> = Vec::new();
     if let Verdict::Placed(placed) = verdict {
-        let mut moved = false;
-        for (i, units) in placed {
-            let units: Vec<String> = units.into_iter().filter(|u| !mine(u)).collect();
-            // one that waits for a repair the snapshot lacks is charged with nothing (497 T61, `red/on_top.rs`)
-            let waits = held.iter().any(|(c, _)| *c == snap.chain[i]);
-            if !units.is_empty() && !waits {
-                moved |= one(t, snap, &hand_ins, &snap.chain[i], &units, snap.d)?;
+        let placed = placed
+            .into_iter()
+            .map(|(i, units)| (i, units.into_iter().filter(|u| !mine(u)).collect()))
+            .collect();
+        let (moved, before) = charge(t, snap, (&lane, &hand_ins, &repairs), &held, placed)?;
+        if moved || before.is_empty() {
+            return Ok(moved);
+        }
+        for u in before.iter().flat_map(|(_, u)| u) {
+            if !spared.contains(u) {
+                spared.push(u.clone());
             }
         }
-        return Ok(moved);
+        // a bisection rests on a green develop: the suites asked of it too, where no change spared them at it already
+        let on_develop = match before.iter().find(|(i, _)| *i == 0) {
+            Some((_, units)) => units.clone(),
+            None => bisect::stands_before(t, snap, (&lane, &hand_ins, &repairs), 0, &spared)?,
+        };
+        if !on_develop.is_empty() {
+            return develop_suites(t, snap, &on_develop).map(|()| false);
+        }
     }
     // a bisection rests on a green develop: with develop red in the snapshot's red unit it would charge the chain's first change
     if own.is_some() {
@@ -304,7 +318,11 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         return on_top::held(t, snap, &held).map(|()| false);
     }
     // 497 T78: one mended on `staging` since the snapshot was cut is the next snapshot's, nothing bisected
-    let units: Vec<String> = reds.iter().map(|r| r.unit.clone()).collect();
+    let units: Vec<String> = if spared.is_empty() {
+        reds.iter().map(|r| r.unit.clone()).collect()
+    } else {
+        spared
+    };
     if let Some(f) = fixed::on_staging(t.common, snap, &units) {
         return fixed::said(t, snap, &f).map(|()| false);
     }
@@ -312,8 +330,56 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if unplaced {
         unnamed::said(t, snap)?;
     }
-    let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane);
     bisect::bisect(t, snap, &lane, &hand_ins, &repairs, &units)
+}
+
+// STEP 1's CHARGE: each change the record `placed` its units on ejected for them (`one`), but one that waits for a repair the snapshot
+// lacks (497 T61, `red/on_top.rs`), and a hook suite's red that stands on the prefix before its change too, each suite run by name
+// (499 T04, `named.rs`): that unit spared, a `spared` line saying so, and the change ejected for its other units alone. Whether
+// `staging` moved, and the spared units by their change's chain index.
+fn charge(
+    t: &Tier,
+    snap: &Snap,
+    ctx: (&[Value], &[log::HandIn], &[Repair]),
+    held: &[(String, String)],
+    placed: Vec<(usize, Vec<String>)>,
+) -> Result<(bool, Vec<(usize, Vec<String>)>), String> {
+    let mut moved = false;
+    let mut spared = Vec::new();
+    for (i, mut units) in placed {
+        let waits = held.iter().any(|(c, _)| *c == snap.chain[i]);
+        if units.is_empty() || waits {
+            continue;
+        }
+        let before = bisect::stands_before(t, snap, ctx, i, &units)?;
+        if !before.is_empty() {
+            line(
+                t.common,
+                "spared",
+                &json!({"id": snap.id, "snapshot": snap.s, "change": snap.chain[i], "units": before, "k": i,
+                        "attempt": bisect::before_attempt(snap, i).to_string_lossy()}),
+            )?;
+            units.retain(|u| !before.contains(u));
+            spared.push((i, before));
+        }
+        if !units.is_empty() {
+            moved |= one(t, snap, ctx.1, &snap.chain[i], &units, snap.d)?;
+        }
+    }
+    Ok((moved, spared))
+}
+
+// A suite's red that stands on `develop` itself, the chain's first change spared it (499 T04): develop's own red (step 4), owed as its
+// one repair, nothing ejected or bisected.
+fn develop_suites(t: &Tier, snap: &Snap, units: &[String]) -> Result<(), String> {
+    let own = Own {
+        units: units.to_vec(),
+        attempt: bisect::before_attempt(snap, 0)
+            .to_string_lossy()
+            .into_owned(),
+        stands: stands::on(t.common, snap.tree, snap.s, DEVELOP_RED, units),
+    };
+    owe_develop(t, snap, &own)
 }
 
 // A red found on `develop` alone (step 4): its units, the probe's output, and the `develop` repair it attaches to ([`stands`]).
@@ -723,6 +789,7 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
 mod bisect;
 mod fixed;
 mod hand_ins;
+mod named;
 mod on_top;
 mod stands;
 pub(crate) mod stuck;

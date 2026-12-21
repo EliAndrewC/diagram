@@ -10,6 +10,7 @@ use l7r_gate_land_filing::fast_track::{promote, Unmoved};
 use serde_json::{json, Value};
 
 use super::fixed::{self, Fixed};
+use super::named;
 use super::{
     ejectable, git, hand_ins, inside, is_merge, one, spans, stuck, Repair, Snap, Span, Tier,
     REPORTED,
@@ -37,13 +38,14 @@ fn wanting(repairs: &[Repair], last: usize) -> Vec<&Repair> {
         .collect()
 }
 
-// The fixed parts a prefix is run with: the chain's spans, its `[blocking]` cures, its dependents' repairs, and the red units a fix on
-// `staging` may name.
+// The fixed parts a prefix is run with: the chain's spans, its `[blocking]` cures, its dependents' repairs, the red units a fix on
+// `staging` may name and whose suites it runs by name (499 T04, `named.rs`), and the checks it runs.
 struct With<'a> {
     spans: &'a [Span],
     cures: &'a [(usize, String)],
     repairs: &'a [Repair],
     units: &'a [String],
+    checks: &'a [String],
 }
 
 // `develop` as the search moves it: its tip, and the last green prefix it took, which a spec-only filing put onto develop may leave
@@ -69,6 +71,7 @@ pub(super) fn bisect(
         cures: &cures,
         repairs,
         units,
+        checks: t.checks,
     };
     let mut develop = Develop {
         tip: snap.d.to_owned(),
@@ -102,7 +105,7 @@ fn search(
     let mut repaired_at: HashMap<usize, Vec<String>> = HashMap::new();
     let mut mended = None;
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
-        let (green, tree, repaired) = match prefix(t, snap, with, k, false) {
+        let (green, tree, repaired) = match prefix(t, snap, with, k, Run::Search) {
             Ok(ran) => ran,
             Err(End::Failed(e)) => return Err(e),
             Err(End::Fixed(f)) => {
@@ -139,7 +142,7 @@ fn search(
             cures: &[],
             ..*with
         };
-        if prefix(t, snap, &alone, found + 1, true)?.0 {
+        if prefix(t, snap, &alone, found + 1, Run::Alone)?.0 {
             return Ok((found, Some(cure.clone())));
         }
     }
@@ -217,7 +220,7 @@ fn red_repair<'a>(
             ..*with
         };
         if !repaired_at.get(&(found + 1)).is_some_and(|r| r.contains(c))
-            || !prefix(t, snap, &only, k, true)?.0
+            || !prefix(t, snap, &only, k, Run::Alone)?.0
         {
             return Ok(Some(c));
         }
@@ -241,21 +244,21 @@ fn lacking(cures: &[(usize, String)], k: usize) -> Vec<&(usize, String)> {
     cures.iter().filter(|(i, _)| *i >= k).collect()
 }
 
-// One prefix of length `k` run (step 2), each repair it wants applied (step 2b) and each cure it lacks (step 2a; `alone`, the
-// first red prefix's run again without them, or a repair's run alone, its attempt file `-alone`): whether it was green, the tier's
-// tree, left clean at the prefix, and the repairs applied. Length 0 is `develop`, run with every repair `with` holds.
+// One prefix of length `k` run (step 2), each repair it wants applied (step 2b) and each cure it lacks (step 2a), as `run` says
+// ([`Run`]): whether it was green, the tier's tree, left clean at the prefix, and the repairs applied. Length 0 is `develop`, run with
+// every repair `with` holds.
 fn prefix(
     t: &Tier,
     snap: &Snap,
     with: &With,
     k: usize,
-    alone: bool,
+    run: Run,
 ) -> Result<(bool, PathBuf, Vec<String>), End> {
     let With {
         spans,
         cures,
         repairs,
-        units,
+        ..
     } = *with;
     let began = (t.now)();
     let p = k.checked_sub(1).map_or(snap.d, |l| snap.chain[l].as_str());
@@ -294,24 +297,67 @@ fn prefix(
             let _ = git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", done]);
         }
     }
-    let name = if alone {
-        format!("{}-p{k}-alone.log", snap.id)
-    } else {
-        format!("{}-p{k}.log", snap.id)
-    };
-    let attempt = snap.attempt.with_file_name(name);
+    let attempt = attempt_of(snap, k, run);
     std::fs::File::create(&attempt).map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
+    let (code, red, ran) = checked(t, snap, with, &tree, &attempt)?;
+    let _ = git(&tree, &["reset", "-q", "--hard"]);
+    let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
+    line(
+        t.common,
+        "run",
+        &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes, "checks": ran,
+                "attempt": attempt.to_string_lossy(), "reverted": applied, "repaired": repaired, "cured": picked,
+                "alone": run == Run::Alone, "before": run == Run::Before}),
+    )?;
+    Ok((code == 0, tree, repaired))
+}
+
+// Which run of a prefix: the search's; one again without its cures, or with a repair alone (step 2a, 2b; its attempt file `-alone`);
+// or the one before a change the record placed a suite's red on (499 T04, [`stands_before`]; `-before`).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Run {
+    Search,
+    Alone,
+    Before,
+}
+
+// The attempt file of the prefix of length `k` run before a placed change ([`stands_before`]).
+pub(super) fn before_attempt(snap: &Snap, k: usize) -> PathBuf {
+    attempt_of(snap, k, Run::Before)
+}
+
+// The attempt file of the `run` of the prefix of length `k`.
+fn attempt_of(snap: &Snap, k: usize, run: Run) -> PathBuf {
+    let tail = match run {
+        Run::Search => "",
+        Run::Alone => "-alone",
+        Run::Before => "-before",
+    };
+    snap.attempt
+        .with_file_name(format!("{}-p{k}{tail}.log", snap.id))
+}
+
+// `with`'s checks run in `tree`, their output to `attempt`, each hook suite of its units by name (499 T04, `named.rs`): the first red
+// check's exit (0 for none), the red checks, as `with` holds them, and each check run with its exit and minutes (501 T04).
+fn checked(
+    t: &Tier,
+    snap: &Snap,
+    with: &With,
+    tree: &Path,
+    attempt: &Path,
+) -> Result<(i32, Vec<String>, Vec<Value>), End> {
     let mut red = Vec::new();
     let mut code = 0;
     // 501 T04: each check of the prefix named with its exit and minutes, as the snapshot's own run line names them
     let mut ran = Vec::new();
-    for target in t.checks {
+    for target in with.checks {
         // 497 T78: the red mended on `staging` meanwhile ends the search, the tree left clean
-        if let Some(f) = fixed::on_staging(t.common, snap, units) {
-            let _ = git(&tree, &["reset", "-q", "--hard"]);
+        if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
+            let _ = git(tree, &["reset", "-q", "--hard"]);
             return Err(End::Fixed(f));
         }
-        let (c, said) = crate::snapshot::timed(t, &tree, target, &attempt);
+        let (c, said) =
+            crate::snapshot::timed(t, tree, &named::target(target, with.units), attempt);
         ran.push(said);
         // a reported check's red turns no prefix red (464 T150): the bisection would charge it to the first change that runs it
         if c != 0 && !REPORTED.contains(&target.as_str()) {
@@ -321,15 +367,51 @@ fn prefix(
             }
         }
     }
-    let _ = git(&tree, &["reset", "-q", "--hard"]);
-    let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
-    line(
-        t.common,
-        "run",
-        &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes, "checks": ran,
-                "attempt": attempt.to_string_lossy(), "reverted": applied, "repaired": repaired, "cured": picked, "alone": alone}),
-    )?;
-    Ok((code == 0, tree, repaired))
+    Ok((code, red, ran))
+}
+
+// THE PREFIX BEFORE A PLACED CHANGE (499 T04, `named.rs`): the suite units among `units` that are red on the prefix of length `k` -
+// the one ending just before the change the record charged them to, `develop` for 0 - its hook checks alone run, each suite by name,
+// with the chain's spans, cures and the `repairs` its prefix wants, as the bisection runs one. None where no check runs suites, no
+// unit is a suite's, or a fix on `staging` mends the red meanwhile (the record's charge then stands as before).
+pub(super) fn stands_before(
+    t: &Tier,
+    snap: &Snap,
+    (lane, hand_ins, repairs): (&[Value], &[log::HandIn], &[Repair]),
+    k: usize,
+    units: &[String],
+) -> Result<Vec<String>, String> {
+    let hooks: Vec<String> = t
+        .checks
+        .iter()
+        .filter(|c| named::runs_hooks(c))
+        .cloned()
+        .collect();
+    let suites: Vec<String> = units
+        .iter()
+        .filter(|u| named::is_suite(u))
+        .cloned()
+        .collect();
+    if hooks.is_empty() || suites.is_empty() {
+        return Ok(Vec::new());
+    }
+    let spans = spans(snap.chain, lane);
+    let cures = cures(snap, lane, hand_ins);
+    let with = With {
+        spans: &spans,
+        cures: &cures,
+        repairs,
+        units: &suites,
+        checks: &hooks,
+    };
+    match prefix(t, snap, &with, k, Run::Before) {
+        Ok(_) => {}
+        Err(End::Fixed(_)) => return Ok(Vec::new()),
+        Err(End::Failed(e)) => return Err(e),
+    }
+    let output = std::fs::read_to_string(attempt_of(snap, k, Run::Before)).unwrap_or_default();
+    let red = crate::attribute::suites(&output);
+    Ok(suites.into_iter().filter(|u| red.contains(u)).collect())
 }
 
 // A pick that stopped undone: the tree back at the prefix of length `k`, its spans' reverts and the repairs `repaired` applied

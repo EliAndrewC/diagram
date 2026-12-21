@@ -147,11 +147,17 @@ fn answered(common: &Path, merge: &str, after: &[String]) -> Option<String> {
         .map(str::to_owned)
 }
 
-// The red targets of the first red prefix's run (length `k`, not run alone) of snapshot `id`, from its `run` line.
+// The red targets of the first red prefix's run (length `k`, not run alone nor before a placed change, 499 T04) of snapshot `id`, from its `run` line.
 fn targets(lane: &[Value], id: &str, k: usize) -> Vec<String> {
     lane.iter()
         .rev()
-        .find(|l| l["event"] == "run" && l["id"] == id && l["k"] == k && l["alone"] != true)
+        .find(|l| {
+            l["event"] == "run"
+                && l["id"] == id
+                && l["k"] == k
+                && l["alone"] != true
+                && l["before"] != true
+        })
         .map(|l| {
             l["red"]
                 .as_array()

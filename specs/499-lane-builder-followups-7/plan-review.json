@@ -660,6 +660,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "3d3a5732b4a6e867eeccfb4b02119a166d31fb6deb28ab53b04d5adb01f50527",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4629,6 +4635,58 @@
      "summary": "The flaky crate_split test (it reads the live slot library's token count and failed once under load) is left untouched here and filed as 501 T35, landing before 501 T06.",
      "class": "within",
      "why": "The test is outside T46's code and outside what T46 asks. The defect is not ignored: it is filed and ordered. T46 does not narrow its own request by leaving it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T04 (check-3378 ejected 496 T20 for a suite red an earlier close-out caused)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach part 1 / D3",
+     "summary": "make hooks-test takes HOOKS_NAMED=<guard>[,...], added to hooks-changed's HOOKS_OWN pick only; full hooks-test unchanged",
+     "class": "within",
+     "why": "The task line asks that a prefix run the red suite by name whether or not its hook changed; a name added to the changed-suite pick is the mechanism for that, and the full hooks-test already runs every moved suite, so leaving it as is drops nothing asked."
+    },
+    {
+     "id": "Approach part 2",
+     "summary": "each bisection prefix asks hooks-changed with HOOKS_NAMED= the suites among the red units",
+     "class": "within",
+     "why": "Is the task line's 'A prefix of the bisection runs the suite that was red by name, whether or not its hook changed there' as written."
+    },
+    {
+     "id": "Approach part 3 (record's charge)",
+     "summary": "before the record's charge ejects a change for a suite unit, the prefix just before it is run with the suites named; a suite red there spares the change (a new 'spared' lane line), which is ejected for its other units alone",
+     "class": "within",
+     "why": "The incident (check-3378, attribute how=record) ejected T20 by the record, not a bisection, so the task line's 'where the red stands on the prefix before the blamed change that change is not ejected' is unreachable unless the probe also stands at the record's charge; ejecting for other red units keeps every red the change does own charged. Extends the mechanism to where the named failure happened; narrows nothing."
+    },
+    {
+     "id": "D1",
+     "summary": "the prefix-before probe runs only for a suite unit (a crate's red keeps step 4's probe) and only the hook targets among check-tier-checks; with none it runs nothing",
+     "class": "within",
+     "why": "The task is wholly about hook suites charged by their hook's change; crate reds and non-hook checks are outside what the task line names, so limiting the probe to them leaves nothing asked undone."
+    },
+    {
+     "id": "D2",
+     "summary": "a spared suite (with nothing else ejected) is asked of develop before its bisection; red there it is develop's own red (owe_develop, nothing ejected), else the bisection runs over it and charges the breaking change",
+     "class": "within",
+     "why": "Carries the plan's goal 'the change that broke the suite is charged, or develop's own red is owed', which the task line's 'promotion blames the change that made a hook suite run, not the one that broke it' asks for; without it first_red would charge the chain's first change, another wrong charge. It matches the incident too, where the breaking close-out may already stand on develop. Deferring when something else is ejected only leaves the red for the next run, and the change spared is still not ejected."
+    },
+    {
+     "id": "D4",
+     "summary": "the probe's red is read per suite from its attempt's HOOK TESTS FAILED lines, not its exit status",
+     "class": "within",
+     "why": "Makes the spare answer the task line's question (does THIS red stand on the prefix before?) rather than spare a change for some other suite's red; it narrows nothing asked."
+    },
+    {
+     "id": "Exits / Done",
+     "summary": "spared.rs on check-3378's shape (a breaking change, then a change of its hook): hook change spared, breaking change ejected; a red absent before still charges the hook change; a develop red ejects nothing and owes repair; plus named, suites and test-parts.3.sh cases",
+     "class": "within",
+     "why": "Is the task line's 'Red-first on that snapshot's shape: a docs change that breaks a suite, then a change that touches its hook', with cases that enforce the asked behavior."
     }
    ]
   }

@@ -33,7 +33,7 @@ use l7r_base::names::LANE_LOG;
 // GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the gave-up event of a runner's supervisor past its cap
 // GUARD_EDIT_OK: feature 499 T34 - adding an operation, the whole event of a snapshot batch red in no unit
-pub const EVENTS: [&str; 55] = [
+pub const EVENTS: [&str; 56] = [
     "start",
     "stop",
     "batch",
@@ -185,6 +185,11 @@ pub const EVENTS: [&str; 55] = [
     // a snapshot batch red in no unit ended with ONE repair on the whole candidate, not bisected (499 T34, the lane's
     // `lane_batch/src/run/snapshot/red.rs`, `whole`): `batch`, `snapshot`, `repair` - no snapshot batch forms until that repair is on develop
     "whole",
+    // GUARD_EDIT_OK: feature 499 T04 - a new operation, a suite's red the record placed on a change but standing before it
+    // a hook suite's red the correctness tier's record placed on a change, red on the prefix before it too, that suite run by name
+    // (499 T04, the lane's `lane_tier/src/snapshot/red.rs`, `charge`): `id`, `snapshot`, `change`, `units`, `k` (the prefix's length),
+    // `attempt` - the change is not ejected for those units, which are bisected for, or owed as develop's red where `develop` shows them
+    "spared",
 ];
 
 // The repairs' file, in the lane's directory.
