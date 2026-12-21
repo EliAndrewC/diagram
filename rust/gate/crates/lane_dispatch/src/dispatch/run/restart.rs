@@ -32,18 +32,19 @@ pub mod over;
 
 // The reviewer's agent type.
 pub const AGENT: &str = "restart-review";
-// The move a review started logs.
-pub const ASKED: &str = "restart-review";
+// The move a review started logs. It, the three below and the verdicts are the queue crate's names, which its held-idle read
+// shares (497 T21).
+pub const ASKED: &str = l7r_queue::handout::idle::REVIEW;
 // The move its verdict logs, once a stop.
-pub const VERDICT: &str = "restart-verdict";
+pub const VERDICT: &str = l7r_queue::handout::idle::VERDICT;
 // The move the session's override of a verdict logs.
-pub const OVERRIDE: &str = "restart-override";
+pub const OVERRIDE: &str = l7r_queue::handout::idle::OVERRIDE;
 // The move a CONTINUE or an override logs once carried out, or found impossible.
-pub const BRIEFED: &str = "restart-brief";
+pub const BRIEFED: &str = l7r_queue::handout::idle::BRIEFED;
 // The verdicts a reviewer gives, and the one written where it gave none.
-pub const CONTINUE: &str = "CONTINUE";
-pub const SPLIT: &str = "SPLIT";
-pub const STOP: &str = "STOP";
+pub const CONTINUE: &str = l7r_queue::handout::idle::CONTINUE;
+pub const SPLIT: &str = l7r_queue::handout::idle::SPLIT;
+pub const STOP: &str = l7r_queue::handout::idle::STOP;
 pub const NONE: &str = "NONE";
 // The bundles' directory, in the lane's.
 pub const DIR: &str = "restarts";

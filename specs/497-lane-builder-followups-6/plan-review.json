@@ -762,6 +762,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T21 (the runner briefed a sixth builder into the place of a tree whose restart was under review, 2026-12-19 22:08Z)": {
+   "sha256": "77a561efa512946bfe1bb3d3de76f8f95d1a48fef3105555be26de9ce819955b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "57783c404a925311711175fb78633b7cad58cacc58c6fd7c797325aba4c7edc6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -5285,6 +5297,162 @@
      "why": "the task line itself sequences the mend after this change: 'then, from the next failure, the cause is found and mended: NOT known today'. That failure can only be logged after this landing, so the mend cannot be done inside it - the physical-impossibility ground, read from the line's own words. The work is filed, not dropped (499 T60, as the GM's 2026-12-19 cap rule routes new filings to the successor while 497 is at 100), and the block states the cause as a lead, not an established defect left unfixed, so the line's purpose - failures explained and mended - survives intact."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T21 (the runner briefed a sixth builder into the place of a tree whose restart was under review, 2026-12-19 22:08Z)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T21-restarting-rule",
+     "summary": "idle::restarting: the ended builder's last restart move (restart-review, restart-verdict, restart-override, restart-brief, each naming it as `of`) decides; a review asked, a CONTINUE, or an override not yet briefed keeps the held tree counted (its place not given away)",
+     "class": "within",
+     "why": "This is the task line's own fix - the place of a held tree stays its own while its restart is reviewed - and serves the GM's 2026-12-19 18:08Z words that `7 / 6 builders active` looks wrong; keeping the place through a CONTINUE or override until the resume is briefed is the same rule carried to the moves that lead to that resume."
+    },
+    {
+     "id": "T21-none-verdict-frees-the-place",
+     "summary": "A restart review that gives no verdict (NONE) leaves the tree held idle, its place free for the runner to fill",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line keeps the place 'the runner filling it only on a verdict of STOP or SPLIT'; NONE is a third case added to the freeing set. It is legitimate only if, after a NONE, the ended builder can never be resumed onto that tree; the bundle does not show that (the Approach's '(or gives none)' restates the plan, and nothing in blocks.md or task-lines.md says what the runner does after a NONE). If a resume or a later restart-brief can follow a NONE, the runner will have filled the place meanwhile and the resume makes seven - the 22:08:07Z-22:08:38Z fault this task exists to end, and the GM's '7 / 6 ... looks wrong'; the last-move rule counting the hold again once that brief lands does not undo the fill. The premise deciding this case's scope is unmeasured. Required: the block states, read from the code with its place named, what the runner does after a NONE verdict, and shows no resume can land on a filled place; failing that, a NONE keeps the place held (counted) until the task is set down or handed out again through the counted handout."
+    },
+    {
+     "id": "T21-failed-restart-brief-frees-the-place",
+     "summary": "A restart brief after a CONTINUE or override that did not start leaves the tree held idle, its place free for the runner to fill",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Unlike STOP and SPLIT, this case follows a verdict that the builder comes back; the task line frees the place only on STOP or SPLIT. It is legitimate only if a brief that did not start is final - not retried, and the task not resumed onto the tree outside the counted handout. The bundle does not say what follows a failed brief. If it is retried, the place has been filled in between and the retry makes seven, the very fault the task fixes. Required: the block states, read from the code with its place named, what follows a restart brief that did not start (retried, or the task set down / re-queued through the counted handout), and shows no later resume lands on a filled place; failing that, the place stays held until that outcome is recorded."
+    },
+    {
+     "id": "T21-held-idle-in-reads-the-moves",
+     "summary": "held_idle_in reads the same four restart moves",
+     "class": "within",
+     "why": "Makes the pool-idle reading agree with the handout's, part of 'the status line and the runner read one count'."
+    },
+    {
+     "id": "T21-move-names-shared",
+     "summary": "The lane's restart.rs takes the restart move names from the queue crate so writer and reader cannot drift",
+     "class": "within",
+     "why": "Implementation means of the requested fix; adds no behavior."
+    },
+    {
+     "id": "T21-status-line-leaves-out-held-idle",
+     "summary": "The status line (segment/active.rs) leaves out held-idle trees as the handout does, so it and the runner read one count",
+     "class": "within",
+     "why": "Directly the task line's 'the status line and the runner read one count', and the GM's '7 / 6 ... looks wrong'."
+    },
+    {
+     "id": "T21-tests",
+     "summary": "Three tests: restart under review keeps its place until a verdict gives it away; the count holds a tree under review and frees it on STOP; the status line counts a tree under restart review and not a held-idle one",
+     "class": "within",
+     "why": "Enforcement of the requested behavior (the task line's two named test cases, carried at unit scale); a test that fails only when the requested thing is absent."
+    },
+    {
+     "id": "T21-exits-order-budget",
+     "summary": "Order after 497 T08; green on tests and make builder-checks; red recorded and a cannot-be-done claim ruled through make arbiter-ask; one landing",
+     "class": "within",
+     "why": "Process framing that narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T21 (the runner briefed a sixth builder into the place of a tree whose restart was under review, 2026-12-19 22:08Z)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T21-last-restart-move-decides",
+     "summary": "idle::restarting: the last restart-* move naming the ended builder as `of` decides whether a held tree with no brief since its end stays counted",
+     "class": "within",
+     "why": "The mechanism by which the place of a held tree stays its own while its restart is reviewed (task line; the GM's '7 / 6 builders active which looks wrong')."
+    },
+    {
+     "id": "T21-review-open-holds",
+     "summary": "A restart review asked and not yet answered keeps the hold counted",
+     "class": "within",
+     "why": "The task line's core: the place stays its own while the restart is reviewed."
+    },
+    {
+     "id": "T21-continue-override-unbriefed-holds",
+     "summary": "A CONTINUE or override not yet briefed keeps the hold counted",
+     "class": "within",
+     "why": "The restart is still under way and the builder comes back into this place; holding can never put a builder past the count."
+    },
+    {
+     "id": "T21-stop-split-frees",
+     "summary": "A STOP or SPLIT verdict leaves the tree held idle, its place free",
+     "class": "within",
+     "why": "Verbatim the task line: the runner fills the place only on a verdict of STOP or SPLIT."
+    },
+    {
+     "id": "T21-none-verdict-holds",
+     "summary": "A NONE verdict (review not started or no verdict in its form) now keeps the place; the session's make restart-override alone briefs again",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE item reversed: NONE is not STOP or SPLIT, and holding keeps the count. The claim that the runner resumes nothing by itself after NONE is the block's dated code reading, taken as stated (a bundle review reads no repository)."
+    },
+    {
+     "id": "T21-failed-restart-brief-holds",
+     "summary": "A restart-brief with started:false now keeps the place (owed_briefs counts it carried out; only make restart-override briefs again)",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE item reversed: a brief again that did not start is not STOP or SPLIT, and holding keeps the count. The owed_briefs reading is taken as stated from the block's code reading."
+    },
+    {
+     "id": "T21-started-brief-without-brief-line-idle",
+     "summary": "A restart-brief with started:true and no `brief` line yet reads as held idle (test 9: 'a brief that started with no brief line yet: idle')",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line lets the runner fill the place only on STOP or SPLIT; a started brief again is neither, and in this state a restarted builder is in the tree while the plan reads its place free - the block's own standard, 'a place filled meanwhile would make a builder past the count', is the GM's '7 / 6 ... looks wrong'. The Approach covers it only by asserting '(whose brief line counts the tree)' and never says what stops the runner's walk, the handout or the pool-idle Stop from reading the gap between restart-brief and the brief line. Holding in this state costs nothing (restarting matters only while no brief follows the end, so no double count). To be within: keep the hold on a started restart-brief until the brief line counts the tree, and test that state as held; or state from the code that the brief line is always written before the restart-brief (so no reader can see the state) and drop it from the tests' idle list."
+    },
+    {
+     "id": "T21-held-idle-in-reads-moves",
+     "summary": "held_idle_in reads the same four restart moves",
+     "class": "within",
+     "why": "Makes every reader of held-idle trees (handout count, pool-idle Stop, runner walk) honor the same hold: one count, as the task line asks."
+    },
+    {
+     "id": "T21-move-names-shared",
+     "summary": "The lane's restart.rs takes the move names from the queue crate so the writer and reader cannot drift",
+     "class": "within",
+     "why": "Enforcement of the requested rule staying true; adds no behavior."
+    },
+    {
+     "id": "T21-status-line-one-count",
+     "summary": "The status line (segment/active.rs) leaves out held-idle trees as the handout does",
+     "class": "within",
+     "why": "The task line's 'the status line and the runner read one count', serving the GM's '7 / 6 builders active which looks wrong'."
+    },
+    {
+     "id": "T21-tests-and-exits",
+     "summary": "Tests named in item 9, builder-checks clean, red exit through make arbiter-ask, one landing",
+     "class": "within",
+     "why": "Tests enforce the requested behavior (GM 2026-09-20); the idle-list entry for a started brief is ruled in its own decision above."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T21 (the runner briefed a sixth builder into the place of a tree whose restart was under review, 2026-12-19 22:08Z)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T21@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T21's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T21"
+   ]
   }
  ],
  "tasks": {
@@ -6248,6 +6416,19 @@
      "summary": "A whole-set process-idents refusal on a new batch and the 476 rollover's dead rows (497 T71 item 4) are not addressed. The budget is one landing.",
      "class": "within",
      "why": "The ruling itself puts both outside this fix ('this ruling does not cover it'; 'is not part of this fix')."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T21": {
+   "section_sha256": "293ee93843186f36c5e1add8dfe539cb2c3d150fafa61d44769139ac8e79e8d8",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T21@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T21's section as it stands"
     }
    ],
    "verdict": "CLEAR"

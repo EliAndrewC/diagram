@@ -216,3 +216,108 @@ fn the_pool_idle_stop_s_count_leaves_a_held_idle_tree_out() {
     assert_eq!(crate::builder_queue::held_at(&read, &trees, 2), None);
     assert_eq!(crate::builder_queue::held_at(&read, &trees, 1), Some(1));
 }
+
+// A restart move of the builder whose output is `/l/a.log` (497 T21), as the lane's runner writes it.
+fn restart(m: &str, utc: &str, verdict: Option<&str>) -> Value {
+    let mut l =
+        json!({"utc": utc, "event": "move", "move": m, "task": "497 T07", "of": "/l/a.log"});
+    if let Some(v) = verdict {
+        l["verdict"] = json!(v);
+    }
+    l
+}
+
+// 497 T21: on 2026-12-19 at 22:08:07Z 497 T07's builder ended a fourth time, its restart review began with b7 held, and 31 s later
+// the runner briefed a sixth builder into the place b7's idle hold left. A restart under review keeps its place until its verdict
+// is STOP or SPLIT; a NONE or a brief again that did not start leaves it to the session's override, and keeps it.
+#[test]
+fn a_restart_under_review_keeps_its_place_until_its_verdict_gives_it_away() {
+    let t = tree("/p/b7", &["T07"], "2026-12-19T17:57:00Z");
+    let pool = [brief("2026-12-19T17:57:00Z", "/p/b7")];
+    let base = vec![
+        moved(
+            DISPATCHED,
+            "2026-12-19T21:11:27Z",
+            "477 T07",
+            "/l/a.log",
+            "/p/b7",
+        ),
+        restart(REVIEW, "2026-12-19T22:08:07Z", None),
+        json!({"utc": "2026-12-19T22:08:07Z", "event": "move", "move": ENDED, "agent_log": "/l/a.log"}),
+    ];
+    let with = |more: &[Value]| [base.as_slice(), more].concat();
+    // its review open: held, no place free
+    assert_eq!(ended(&base, &pool, &t), None);
+    // CONTINUE, its brief again not yet made: still its own
+    let go = restart(VERDICT, "2026-12-19T22:10:00Z", Some(CONTINUE));
+    assert_eq!(ended(&with(&[go.clone()]), &pool, &t), None);
+    // the session's override of a STOP, not yet briefed: its own
+    let stop = restart(VERDICT, "2026-12-19T22:10:00Z", Some("STOP"));
+    let over = restart(OVERRIDE, "2026-12-19T22:12:00Z", None);
+    assert_eq!(ended(&with(&[stop.clone(), over]), &pool, &t), None);
+    // STOP or SPLIT: the place is another's
+    for v in [STOP, SPLIT] {
+        let given = with(&[restart(VERDICT, "2026-12-19T22:10:00Z", Some(v))]);
+        let got = ended(&given, &pool, &t);
+        assert_eq!(got.as_deref(), Some("2026-12-19T22:08:07Z"), "{v}");
+    }
+    // NONE (no review given): the session's to override, its place kept
+    let none = restart(VERDICT, "2026-12-19T22:10:00Z", Some("NONE"));
+    assert_eq!(ended(&with(&[none]), &pool, &t), None);
+    // a CONTINUE briefed again, started or not: kept (the session's override, or the resume's own place)
+    for started in [false, true] {
+        let tried = json!({"utc": "2026-12-19T22:10:01Z", "event": "move", "move": BRIEFED, "of": "/l/a.log", "started": started});
+        let got = ended(&with(&[go.clone(), tried]), &pool, &t);
+        assert_eq!(got, None, "{started}");
+    }
+    // another builder's review leaves this end idle
+    let mut other = restart(REVIEW, "2026-12-19T22:08:07Z", None);
+    other["of"] = json!("/l/z.log");
+    assert!(ended(&[base[0].clone(), base[2].clone(), other], &pool, &t).is_some());
+}
+
+// The handout's count read from the logs (`builder_queue::held_at`): six held with one under review is the count reached, and its
+// STOP frees a place (497 T21's test: no new brief while it is reviewed, the place filled on a STOP).
+#[test]
+fn the_count_holds_a_tree_under_review_and_frees_it_on_a_stop() {
+    let t = TempDir::new("handout-idle-restart");
+    let common = t.path().join(".git");
+    let trees: Vec<Tree> = (2..8)
+        .map(|i| {
+            tree(
+                &format!("/p/b{i}"),
+                &[&format!("T0{i}")],
+                "2026-12-19T17:57:00Z",
+            )
+        })
+        .collect();
+    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    std::fs::create_dir_all(lane.parent().unwrap()).unwrap();
+    let mut lines = vec![
+        moved(
+            DISPATCHED,
+            "2026-12-19T21:11:27Z",
+            "477 T07",
+            "/l/a.log",
+            "/p/b7",
+        ),
+        restart(REVIEW, "2026-12-19T22:08:07Z", None),
+        json!({"utc": "2026-12-19T22:08:07Z", "event": "move", "move": ENDED, "agent_log": "/l/a.log"}),
+    ];
+    let write = |lines: &[Value]| {
+        let text = lines.iter().fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "{l}");
+            folded
+        });
+        std::fs::write(&lane, text).unwrap();
+    };
+    write(&lines);
+    let count = || {
+        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        crate::builder_queue::held_at(&read, &trees, 6)
+    };
+    assert_eq!(count(), Some(6));
+    lines.push(restart(VERDICT, "2026-12-19T22:10:00Z", Some("STOP")));
+    write(&lines);
+    assert_eq!(count(), None);
+}

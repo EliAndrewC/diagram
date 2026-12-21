@@ -31,6 +31,10 @@
 // the count bounds ([`Active`]). A repair the runner gave back to the session counts as any. One a stage's phrase names as running
 // has no mark (489 T87, `segment.rs`'s EACH THING IS SAID ONCE), nor has one whose brief is still under way (497 T08): its tree is
 // being made ready, no builder in it yet.
+//
+// ONE COUNT WITH THE RUNNER'S (497 T21): a tree HELD IDLE (`l7r_queue::handout::idle`: its run-list builder ended, briefed no more, no
+// review of its restart open) is no builder active, as the handout's count leaves it out - on 2026-12-19 at 22:08Z the line read
+// `7 / 6` with six builders alive, b7's builder ended minutes before and its tree still writing recent lines.
 
 use std::collections::BTreeSet;
 use std::io::{Read as _, Seek as _, SeekFrom};
@@ -113,6 +117,12 @@ pub(super) fn count(
     let recent = recent_lines(&events_dir(common), since);
     let cwds = cwds(proc);
     held.retain(|t| live(t, &recent) || cwds.iter().any(|c| c.starts_with(&t.tree)));
+    // 497 T21: a held-idle tree (its builder ended, no review of its restart open) is no place, as the runner's count reads it
+    let idle: Vec<PathBuf> = l7r_queue::handout::idle::held_idle_in(common, proc, &held)
+        .into_iter()
+        .map(|(t, _)| t.tree.clone())
+        .collect();
+    held.retain(|t| !idle.contains(&t.tree));
     let outside = repairs::runner_held_for(logs, &held);
     // a light task's repair holds a light tree: outside the count by its mark, never a light builder as well (497 T07)
     let light = |t: &&Tree| t.light() && !outside.iter().any(|(o, _)| o.tree == t.tree);

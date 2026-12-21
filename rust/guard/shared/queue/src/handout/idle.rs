@@ -11,6 +11,17 @@
 // `run-ended` of the hold's own builder - the only end the logs record; a session's hand-dispatched builder leaves none, so its
 // hold counts as before.
 // GUARD_EDIT_OK: feature 477 T698 - adding an operation: the held-idle trees the handout's count and the pool-idle Stop pass over
+//
+// A RESTART UNDER REVIEW KEEPS ITS PLACE (497 T21): an end whose restart the runner is reviewing (489 T98: its review asked, no
+// verdict yet) is no recorded wait ([`restarting`]); the place stays its task's until the review's verdict is STOP or SPLIT. A
+// CONTINUE or an override, briefed or not yet (a brief's `brief` line counts the tree besides), keeps it too, and so do a
+// verdict of NONE and a brief again that did not start: after either the runner resumes nothing by itself and wakes the session,
+// whose `make restart-override` alone briefs it again in the tree (`lane_dispatch`'s `restart.rs`: `read`, `owed_briefs`), so a
+// place filled meanwhile would make a builder past the count. WHY: on 2026-12-19 at
+// 22:08:07Z 497 T07's builder ended a fourth time and its review began, b7 held; at 22:08:38Z the runner briefed 495 T31 into the
+// place b7's idle hold left, six builders alive and the status line at `7 / 6`, and T07's resume on CONTINUE made seven.
+// DECISION (497 T21, unmeasured): the restart's own moves decide, the last of them standing.
+// GUARD_EDIT_OK: feature 497 T21 - a tree whose restart is under review counts as held, so no task takes its place
 
 use std::path::Path;
 
@@ -24,6 +35,33 @@ pub const DISPATCHED: &str = "run-dispatch";
 pub const ENDED: &str = "run-ended";
 // The field of a run-list dispatch naming the tree its builder works in (the lane's `dispatch::builder::FIELD`).
 pub const TREE: &str = "builder";
+// The restart's moves, each naming the ended builder's output as its `of` (the lane's `dispatch::run::restart`, which writes them by
+// these names): its review asked, the verdict, the session's override and the brief again it came to.
+pub const REVIEW: &str = "restart-review";
+pub const VERDICT: &str = "restart-verdict";
+pub const OVERRIDE: &str = "restart-override";
+pub const BRIEFED: &str = "restart-brief";
+// The verdicts a reviewer gives (the lane's `restart::CONTINUE`, `SPLIT`, `STOP`): the last two give the place away.
+pub const CONTINUE: &str = "CONTINUE";
+pub const SPLIT: &str = "SPLIT";
+pub const STOP: &str = "STOP";
+
+// Whether the end of the builder whose output is `log` holds its place by the lane's log `lane` (the module's doc): a restart move
+// of it stands, and its last is no STOP or SPLIT verdict (a brief again that started is counted by its `brief` line as well).
+#[must_use]
+pub fn restarting(lane: &[Value], log: &Value) -> bool {
+    let is = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
+    let last = lane
+        .iter()
+        .filter(|l| {
+            l["of"] == *log
+                && [REVIEW, VERDICT, OVERRIDE, BRIEFED]
+                    .iter()
+                    .any(|m| is(l, m))
+        })
+        .last();
+    last.is_some_and(|l| !(is(l, VERDICT) && [STOP, SPLIT].iter().any(|v| l["verdict"] == *v)))
+}
 
 // The time (as written) of the end that makes the hold `t` held idle by the lane's log `lane` and the pool's log `pool`: its
 // run-list builder's last `run-ended` at or after its `since`, with no `brief` line of its tree at or after that end; none where
@@ -49,9 +87,13 @@ pub fn ended(lane: &[Value], pool: &[Value], t: &Tree) -> Option<String> {
             lane.iter()
                 .find(|e| is(e, ENDED) && e["agent_log"] == d["agent_log"])
         })
-        .filter_map(|e| Some((at(e)?, e["utc"].as_str()?.to_owned())))
-        .filter(|(when, _)| *when >= since)
+        .filter_map(|e| Some((at(e)?, e["utc"].as_str()?.to_owned(), &e["agent_log"])))
+        .filter(|(when, ..)| *when >= since)
         .max_by(|a, b| a.0.total_cmp(&b.0))?;
+    // 497 T21: a restart under review keeps its place
+    if restarting(lane, end.2) {
+        return None;
+    }
     let briefed = pool.iter().any(|l| {
         l["event"] == "brief" && l["tree"] == tree.as_str() && at(l).is_some_and(|b| b >= end.0)
     });
@@ -77,7 +119,7 @@ pub fn held_idle<'a>(
 }
 
 // [`held_idle`] over the logs read afresh under `common`, only the lines it reads parsed (`lane_log::lines_with`): the lane's
-// (`l7r-lane/lane.jsonl`) run-list moves and the pool's (`builder-pool.log`) briefs - a Stop's `lane_wake::Reading` keeps neither.
+// (`l7r-lane/lane.jsonl`) run-list and restart moves and the pool's (`builder-pool.log`) briefs - a Stop's `lane_wake::Reading` keeps neither.
 #[must_use]
 pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree, String)> {
     if trees.iter().all(Tree::free) {
@@ -85,7 +127,14 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
     }
     let lane = l7r_lane::lane_log::lines_with(
         &l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG),
-        &["\"run-dispatch\"", "\"run-ended\""],
+        &[
+            "\"run-dispatch\"",
+            "\"run-ended\"",
+            "\"restart-review\"",
+            "\"restart-verdict\"",
+            "\"restart-override\"",
+            "\"restart-brief\"",
+        ],
     );
     let pool =
         l7r_lane::lane_log::lines_with(&common.join(l7r_base::names::POOL_LOG), &["\"brief\""]);

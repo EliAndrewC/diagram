@@ -192,3 +192,36 @@ fn a_held_tree_is_active_where_a_live_process_works_in_it() {
     cwd("13", &root.join("b20"));
     assert_eq!(now(root), 1);
 }
+
+// 497 T21: on 2026-12-19 at 22:08Z the line read `7 / 6` with six builders alive: b7's builder had ended and its tree still wrote
+// recent lines. The line counts as the runner does - a tree whose restart is under review is its task's place, one held idle (its
+// review's STOP) none.
+#[test]
+fn a_tree_under_restart_review_is_counted_and_one_held_idle_is_not() {
+    let dir = repo("lane-segment-active-restart");
+    let root = dir.path();
+    let registry = json!({"trees": [
+        {"tree": format!("{}/b1", root.display()), "feature": "470", "tasks": ["T1"], "since": "2026-12-19T17:00:00Z"},
+        {"tree": format!("{}/b7", root.display()), "feature": "497", "tasks": ["T07"], "since": "2026-12-19T17:57:00Z"},
+    ]});
+    put(root, ".git/builder-pool.json", &format!("{registry:#}"));
+    events(root, "470-x.jsonl", &line("T1", 5));
+    events(root, "497-y.jsonl", &line("T07", 5));
+    let b7 = format!("{}/b7", root.display());
+    let mut lane = vec![
+        json!({"utc": "2026-12-19T21:11:27Z", "event": "move", "move": "run-dispatch", "task": "497 T07", "agent_log": "/l/a.log", "builder": b7}),
+        json!({"utc": "2026-12-19T22:08:07Z", "event": "move", "move": "restart-review", "task": "497 T07", "of": "/l/a.log"}),
+        json!({"utc": "2026-12-19T22:08:07Z", "event": "move", "move": "run-ended", "task": "497 T07", "agent_log": "/l/a.log"}),
+    ];
+    let write = |lane: &[serde_json::Value]| {
+        let text: String = lane.iter().map(|l| l.to_string() + "\n").collect();
+        put(root, ".git/l7r-lane/lane.jsonl", &text);
+    };
+    write(&lane);
+    // its review open: b7 is a builder's place
+    assert_eq!(now(root), 2);
+    // its review's STOP: held idle, no builder active, as the runner fills the place
+    lane.push(json!({"utc": "2026-12-19T22:10:00Z", "event": "move", "move": "restart-verdict", "verdict": "STOP", "of": "/l/a.log"}));
+    write(&lane);
+    assert_eq!(now(root), 1);
+}
