@@ -245,10 +245,6 @@ pub(crate) fn judge_at(
     if let Some(commit) = handed_in(&tree, &feature, &task, &since) {
         return Said::Passed("handed-in", format!("{feature} {task}: {commit}"));
     }
-    // GUARD_EDIT_OK: 497 T03 - a task handed in since its start passes: the hand-in's tick judged its section
-    if let Some(commit) = handed_in(&tree, &feature, &task, &since) {
-        return Said::Passed("handed-in", format!("{feature} {task}: {commit}"));
-    }
     if let Some(review) = review_in_flight(&own) {
         return Said::Passed(
             "review-in-flight",

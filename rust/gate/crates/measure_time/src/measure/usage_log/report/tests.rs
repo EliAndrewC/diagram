@@ -445,3 +445,20 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
     let got = cli(&["--root".to_owned(), none.display().to_string()], NOW);
     assert!(got.stderr.contains("is in no repository"), "{}", got.stderr);
 }
+
+#[test]
+fn a_window_read_in_by_nobody_names_the_account_last_read_before_it() {
+    let at = |utc: &'static str, account: &'static str| Reading {
+        utc,
+        account,
+        resets: "R",
+        percent: 1.0,
+    };
+    let readings = [
+        at("2026-12-19T10:00:00Z", "Julie"),
+        at("2026-12-19T11:00:00Z", "Eli"),
+        at("2026-12-19T15:00:00Z", "Kim"),
+    ];
+    let window = ("2026-12-19T12:00:00Z", "2026-12-19T13:00:00Z");
+    assert_eq!(accounts(&readings, window), ["Eli"]);
+}
