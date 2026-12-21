@@ -17,7 +17,7 @@ Part 1 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | A9 | 28-31 | landing, gate, lane, first and second tier | HOLDS | Makefile:799; docs/process/process-decisions.md:170 | |
 | A10 | 30 | process-decisions.md has "Two tiers of checking" | HOLDS | docs/process/process-decisions.md:170 | |
 | A11 | 32-33 | the hooks are the guard, rust/guard/ | HOLDS | rust/guard/ | |
-| A12 | 33 | one hook writes the event log (section 5) | HOLDS | rust/guard/shared/queue/src/guards/event_log_hooks.rs | |
+| A12 | 33 | one hook writes the event log (section 5) | HOLDS | rust/guard/shared/event_log/src/guards/event_log_hooks.rs | |
 | A13 | 34 | make task-time and make land are root Makefile targets | HOLDS | Makefile:653,799 | |
 | A14 | 34-35 | targets run l7r-gate through scripts/gates/l7r-gate.sh | HOLDS | Makefile:30-42 | |
 | A15 | 36-37 | every clone shares /diagram/.git | HOLDS | /diagram/.git | |

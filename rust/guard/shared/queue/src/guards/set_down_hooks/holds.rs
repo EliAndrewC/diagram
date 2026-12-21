@@ -107,6 +107,6 @@ pub fn named(root: &Path, feature: &str) -> Vec<String> {
     NAMED_HOLD
         .captures_iter(field(&newest, "what"))
         .map_while(Result::ok)
-        .flat_map(|c| super::builders::task_ids(&c[1]))
+        .flat_map(|c| l7r_event_log::agents::task_ids(&c[1]))
         .collect()
 }

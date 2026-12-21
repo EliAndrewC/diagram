@@ -60,10 +60,10 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use l7r_event_log::guards::event_log_hooks::now_stamp;
 use l7r_gate_land_base::branches::{self, DEVELOP, STAGING};
 use l7r_gate_land_carry::take_main::{take_main, Took};
 use l7r_gate_land_filing::fast_track::{promote, Unmoved};
-use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use crate::log;

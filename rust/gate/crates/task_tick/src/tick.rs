@@ -552,7 +552,7 @@ fn inside_written(ask: &Ask, host: &l7r_gate_plan::plan::Host) -> Raise<String> 
     let row = json!({"ev": "TaskBuiltInside", "src": "tick", "task": task, "host": host.task, "what": host.what});
     let row = row.as_object().cloned().unwrap_or_default();
     if let Some(log) =
-        l7r_queue::guards::event_log_hooks::append_row_with(ask.root, Some(&name), row, ask.env)
+        l7r_event_log::guards::event_log_hooks::append_row_with(ask.root, Some(&name), row, ask.env)
     {
         let _ = write!(said, "; recorded in {}", log.display());
     }

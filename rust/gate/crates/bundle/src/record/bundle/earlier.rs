@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::env::Rooted;
-use l7r_queue::guards::event_log_hooks::verdict_of;
+use l7r_event_log::guards::event_log_hooks::verdict_of;
 use l7r_records::checks::arbiter as core;
 use l7r_records::checks::rounds::{notes_of_manifest, subjects_of_manifest, PAGE_CHECKS};
 use l7r_records::checks::{load, reply, state_path};

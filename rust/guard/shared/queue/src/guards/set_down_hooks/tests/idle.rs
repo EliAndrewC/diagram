@@ -276,9 +276,9 @@ fn only_the_session_s_own_dispatch_is_session_dispatched() {
     agent(&tr, "s1", 1, "building-review: the plan");
     agent(&tr, "b1", 2, "building-review: a builder's");
     let dir = tr.with_extension("").join("subagents");
-    assert!(super::super::session_dispatched(&dir, "s1"));
-    assert!(!super::super::session_dispatched(&dir, "b1"));
-    assert!(!super::super::session_dispatched(&dir, "none"));
+    assert!(l7r_event_log::agents::session_dispatched(&dir, "s1"));
+    assert!(!l7r_event_log::agents::session_dispatched(&dir, "b1"));
+    assert!(!l7r_event_log::agents::session_dispatched(&dir, "none"));
 }
 
 // The wait is the knob's: seven seconds asked of the clock, once, before the block is said - and the clock, unless a test's table

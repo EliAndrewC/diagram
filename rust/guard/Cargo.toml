@@ -37,6 +37,7 @@ l7r_records = { path = "shared/records" }
 l7r_hooks = { path = "shared/hooks" }
 l7r_lane = { path = "shared/lane" }
 l7r_queue = { path = "shared/queue" }
+l7r_event_log = { path = "shared/event_log" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking: the one crate phase 1 adds)
 serde = "1"
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)

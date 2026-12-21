@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use super::super::builders::builder_brief;
+use super::builder_brief;
 
 fn ids(from: &str, to: u32) -> Vec<String> {
     let start: u32 = from.parse().unwrap();

@@ -605,7 +605,7 @@ fn returned(event: &Event, clone: &Path) {
             .map(Path::to_path_buf)
             .unwrap_or_default(),
     };
-    if l7r_queue::guards::set_down_hooks::session_dispatched(&dir, id) {
+    if l7r_event_log::agents::session_dispatched(&dir, id) {
         write_fields(clone, &[("out", String::new())]);
     }
 }

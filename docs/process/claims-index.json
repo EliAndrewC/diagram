@@ -22331,7 +22331,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/queue/src/guards/event_log_hooks.rs::append#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/event_log/src/guards/event_log_hooks.rs::append#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "a99358bb2ec7dd3f",
@@ -22368,7 +22368,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/queue/src/guards/event_log_hooks.rs::append#ROUND_ARBITER_RULES_AT_TRIPWIRE@2": {
+ "rust/guard/shared/event_log/src/guards/event_log_hooks.rs::append#ROUND_ARBITER_RULES_AT_TRIPWIRE@2": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "a99358bb2ec7dd3f",
@@ -22405,7 +22405,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/queue/src/guards/event_log_hooks/reversal.rs::CHUNK#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal.rs::CHUNK#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "84ad8265cb27f0c6",
@@ -22442,7 +22442,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index.rs::STALE#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs::STALE#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "9fef89c1f461f609",
@@ -22479,7 +22479,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index.rs::SWEEP_AGE#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs::SWEEP_AGE#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "9f40a36b01698457",
@@ -22516,7 +22516,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index.rs::WINDOW#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs::WINDOW#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "b541d5d4d67ad6b4",

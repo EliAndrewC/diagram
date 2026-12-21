@@ -1,5 +1,5 @@
-# One of the five crates `l7r_shared` was split into (494 T40, by 494 T16's module graph): the builders' queue and its policy, the handout, the event log's
-# guard and the set-down's.
+# One of the five crates `l7r_shared` was split into (494 T40, by 494 T16's module graph): the builders' queue and its policy, the handout
+# and the set-down's guard; the event log's guard moved to `l7r_event_log` (497 T93).
 # WHY FIVE: the one crate's test harness compiled at 1.45 GB, and a commit to it compiled 32 crates on average
 # (docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md). A dependent names the pieces it uses, with no crate
 # re-exporting them: one that did would be rebuilt by each of the five and rebuild every dependent in turn.
@@ -27,6 +27,8 @@ l7r_base = { path = "../base" }
 l7r_records = { path = "../records" }
 l7r_hooks = { path = "../hooks" }
 l7r_lane = { path = "../lane" }
+# the event log's agent readers, which the set-down guard reads a running builder by (497 T93: moved there with the event log)
+l7r_event_log = { path = "../event_log" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking); `derive` for the pool-idle Stop's ranking kept
 # across Stops (477 T335, `builder_queue::policy::kept`), its macro crate already in the lock as `serde`'s own
 serde = { version = "1", features = ["derive"] }

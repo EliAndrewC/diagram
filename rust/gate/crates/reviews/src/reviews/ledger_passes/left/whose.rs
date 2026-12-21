@@ -38,9 +38,9 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::layout::common_git_dir;
+use l7r_event_log::agents::builder_brief;
+use l7r_event_log::guards::event_log_hooks::{started, starts, Start};
 use l7r_gate_core::spec_dir;
-use l7r_queue::guards::event_log_hooks::{started, starts, Start};
-use l7r_queue::guards::set_down_hooks::builder_brief;
 use serde_json::Value;
 
 use super::super::settle::Transcripts;

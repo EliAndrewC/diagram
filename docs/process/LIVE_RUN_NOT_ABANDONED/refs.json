@@ -264,10 +264,6 @@
     },
     {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/briefs.rs"
-    },
-    {
-      "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
       "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/gm_wait.rs"
     },
     {

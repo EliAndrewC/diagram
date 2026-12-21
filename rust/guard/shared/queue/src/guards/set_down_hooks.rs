@@ -235,7 +235,7 @@ fn alive(
     if read.ids.contains_key(id) {
         return runs(read, dir, id, known);
     }
-    let Some(parent) = builders::parent_of(dir, id) else {
+    let Some(parent) = l7r_event_log::agents::parent_of(dir, id) else {
         return Ok(false);
     };
     let own = dir.join(format!("agent-{parent}.jsonl"));
@@ -280,11 +280,6 @@ fn subagents(path: &Path) -> PathBuf {
     path.with_extension("").join("subagents")
 }
 
-// A builder's brief: the description of an agent the session dispatched (its meta's `spawnDepth` 1) opening with its feature number
-// ([`builder_brief`]; 449 T268 dropped the `T<n>` it had to follow, so a bundle's brief is one).
-static BRIEF: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(\d{3})\b"));
-// A task id in a brief, or a range of them (`T289-T300`, 451 T156): the first id's number and letter, the last's.
-static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\bT(\d+)([a-z]?)(?:-T(\d+)([a-z]?))?\b"));
 // A task its line says it comes after (`after T86`).
 static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (T\d+[a-z]?)\b"));
 // An open task's line saying it lands before another (`lands before T22`): that other waits on its landing.
@@ -959,11 +954,10 @@ mod idle;
 mod last_words;
 mod set_down_since;
 mod stalls;
-pub use builders::{
-    agent_builder, builder_brief, page_session_brief, page_session_listed, session_dispatched,
-};
+// the agent readers moved to the event log's crate (497 T93): `l7r_event_log::agents`
 use builders::{asks_the_gm, runner_builds};
 pub use idle::{idle_check, idle_check_with, status, Procs};
+use l7r_event_log::agents::builder_brief;
 pub use set_down_since::set_down_since_start;
 
 #[cfg(test)]

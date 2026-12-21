@@ -26,7 +26,8 @@ use serde_json::Value;
 
 use super::last_words::kept_read; // GUARD_EDIT_OK: 477 T370 - the session transcript read by the kept fold
 use super::{
-    builders, holds, instant, landings, open_boxes, read_in_order, rows, subagents, waits, Lands,
+    builder_brief, holds, instant, landings, open_boxes, read_in_order, rows, subagents, waits,
+    Lands,
 };
 use l7r_base::state::field;
 
@@ -251,7 +252,7 @@ pub(super) fn stalled(
         if live.contains(id) {
             continue;
         }
-        let Some((number, tasks)) = builders::builder_brief(&dir, id) else {
+        let Some((number, tasks)) = builder_brief(&dir, id) else {
             continue;
         };
         // the open-task test before the builder's own transcript is read (477 T370: 37 of them read for 33 builders none in progress)

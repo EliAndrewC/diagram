@@ -97,7 +97,8 @@ impl World {
         .unwrap();
         // the gate names its run in the tree's git dir (`l7r-gate log run`); `report` reads only that (462 T598)
         std::fs::write(
-            l7r_queue::guards::event_log_hooks::own_git_dir(&self.clone).join("last-run-record"),
+            l7r_event_log::guards::event_log_hooks::own_git_dir(&self.clone)
+                .join("last-run-record"),
             log.join(name).display().to_string(),
         )
         .unwrap();
@@ -740,7 +741,7 @@ fn a_running_command_is_found_by_its_command_line() {
 fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let mut w = world("linked");
     let (clone, tree) = l7r_base::testkit::linked_worktree(&w.root.join("git"));
-    let own = l7r_queue::guards::event_log_hooks::own_git_dir(&tree);
+    let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&tree);
     w.clone = tree.clone();
     w.record("a.json", "2001-09-09T01:46:40Z", "green");
     assert!(report(&tree, true, 1_000_000_060).is_some());
@@ -763,7 +764,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     .unwrap();
     std::fs::write(log.join("b.json"), r#"{"result": "green"}"#).unwrap();
     std::fs::write(
-        l7r_queue::guards::event_log_hooks::own_git_dir(&clone).join("last-run-record"),
+        l7r_event_log::guards::event_log_hooks::own_git_dir(&clone).join("last-run-record"),
         log.join("b.json").display().to_string(),
     )
     .unwrap();
@@ -772,7 +773,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
         .contains("green"));
     assert_eq!(
         std::fs::read_to_string(
-            l7r_queue::guards::event_log_hooks::own_git_dir(&clone).join("finished-run.seen")
+            l7r_event_log::guards::event_log_hooks::own_git_dir(&clone).join("finished-run.seen")
         )
         .unwrap(),
         "b.json"
@@ -894,7 +895,7 @@ fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_c
     );
     w.clone = coordinator.clone();
     assert!(refused(&w.run("Stop")).contains("`make sleeper`"));
-    let own = l7r_queue::guards::event_log_hooks::own_git_dir(&coordinator);
+    let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&coordinator);
     assert_eq!(own, main.join(".git/worktrees/coordinator"));
     assert_eq!(
         std::fs::read_to_string(own.join("live-run.told")).unwrap(),

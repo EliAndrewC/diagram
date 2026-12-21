@@ -1,0 +1,10 @@
+39 commits since 2026-12-14 at develop
+== today
+   l7r_queue 37.3k
+   mean lines a commit: its own pieces 37.3k (largest 37.3k); with every crate built on them 633.6k
+== event log alone
+   l7r_event_log 7.7k, l7r_queue 29.6k
+   mean lines a commit: its own pieces 28.1k (largest 27.3k); with every crate built on them 571.8k
+== event log alone, set-down above
+   l7r_event_log 7.7k, l7r_queue 24.3k, l7r_set_down 5.3k
+   mean lines a commit: its own pieces 21.8k (largest 20.7k); with every crate built on them 569.3k

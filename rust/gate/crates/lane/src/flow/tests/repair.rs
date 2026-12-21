@@ -102,7 +102,7 @@ fn notes_red(w: &World, tree: &Path, target: &str) -> i32 {
         return 0;
     }
     if target == "rust-test" {
-        let at = l7r_queue::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+        let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
         let line = json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
             "clone": tree.to_string_lossy(), "crates": ["notes"]});
         l7r_gate_core::ci::fixtures::put(

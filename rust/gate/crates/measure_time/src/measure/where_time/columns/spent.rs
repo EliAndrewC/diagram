@@ -42,7 +42,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 use std::sync::LazyLock;
 
-use l7r_queue::guards::event_log_hooks::session_names;
+use l7r_event_log::guards::event_log_hooks::session_names;
 use serde_json::Value;
 
 use super::super::super::events::{fixed, get, hhmm, is, or_s, t_of, ts, Event, Raised};

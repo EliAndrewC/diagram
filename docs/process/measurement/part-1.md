@@ -85,7 +85,7 @@ session knows it:
 - a `Blocks: <feature> T<n>`, `Blocks: T<n>` or `Blocks: none` line in a dispatch's prompt or a page session's brief (parsed by
   `task_time/book/clue.rs`; a bare `T<n>` is read under the work's own feature);
 - an `L7R_BLOCKS=<feature>:T<n>` (or `none`) variable on a make command, which the event-log writer records as the line's `blocks`
-  field (`rust/guard/shared/queue/src/guards/event_log_hooks/fields.rs`).
+  field (`rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs`).
 
 Where none is given, stated **defaults** decide, each a GUESS held to the GM's "it doesn't have to be 100% exact" (`book.rs`): a main
 session's own turns and waits block the task its lines carry; a builder's time (its turns, foreground commands and the review agents
@@ -126,7 +126,7 @@ Every second of an actor's time is booked to a **category**, and categories are 
   Write, NotebookEdit and MultiEdit "writing code"; Bash "running a command (the model's turn)"; Agent and Task "dispatching an
   agent"; a gap ending at a `Stop` "writing its reply"; any other tool "other tools (<tool>)". The main session's and the builders'
   are kept apart ("main session: reading code", "builders: reading code"). A tool's own run joins its turn's category.
-- **A Bash run, by its make target**: the guard's table `BUCKETS` (`rust/guard/shared/queue/src/guards/event_log_hooks/buckets.rs`) puts
+- **A Bash run, by its make target**: the guard's table `BUCKETS` (`rust/guard/shared/event_log/src/guards/event_log_hooks/buckets.rs`) puts
   each target in one of seven buckets: `tests`, `gate`, `land`, `review`, `docs`, `feature step` and `other`. Where a command runs
   several targets, the first in `PRECEDENCE` (`where_time/columns.rs`: land, gate, tests, review, docs, feature step, other) wins.
   A run's own `Phase` lines then split out its compile, hook suites and map generation, and a landing's gate.

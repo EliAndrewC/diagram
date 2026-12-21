@@ -21,7 +21,7 @@ l7r_gate_tree = { path = "../tree" }
 l7r_gate_trials = { path = "../trials" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
-l7r_queue = { path = "../../../guard/shared/queue" }
+l7r_event_log = { path = "../../../guard/shared/event_log" }
 memchr = { workspace = true }
 serde_json = { workspace = true }
 

@@ -15,7 +15,7 @@ use std::process::{Command, Output};
 use l7r_base::iso;
 use l7r_base::log::civil;
 use l7r_base::py_text::{repr, strip};
-use l7r_queue::guards::event_log_hooks::read::{from_transcript, read_jsonl, universal};
+use l7r_event_log::guards::event_log_hooks::read::{from_transcript, read_jsonl, universal};
 use serde_json::{Map, Value};
 
 pub use l7r_gate_core::cohort::truthy;

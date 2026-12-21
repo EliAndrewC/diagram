@@ -41,11 +41,11 @@ use l7r_base::log::fire;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_base::tool::ask_gate_within;
+use l7r_event_log::agents::builder_brief;
 use l7r_guard_run_state::guards::context_cap_hooks::CONTEXT_CAP_TOKENS;
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane::context::{context, own_transcript};
-use l7r_queue::guards::set_down_hooks::builder_brief;
 
 // The guard.
 pub const GUARD: Guard = Guard {

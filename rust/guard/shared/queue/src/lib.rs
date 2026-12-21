@@ -10,6 +10,5 @@ pub mod sched_pass;
 
 // Each a guard of the guard's fixed order, which names it through its own `guards` module (451 T58).
 pub mod guards {
-    pub mod event_log_hooks;
     pub mod set_down_hooks;
 }

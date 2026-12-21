@@ -644,10 +644,10 @@ fn the_mark_of_each_dispatch_prompt_is_its_bundle_path_without_the_bundle_key() 
             .unwrap_or_default();
         assert!(prompt.contains("BUNDLE="), "{said}");
         let path = file.display().to_string();
-        let mark = l7r_queue::guards::event_log_hooks::review_bundle(prompt);
+        let mark = l7r_event_log::guards::event_log_hooks::review_bundle(prompt);
         assert_eq!(mark.as_deref(), Some(path.as_str()));
         assert!(path.ends_with(
-            &l7r_queue::guards::event_log_hooks::review_bundle(prompt).unwrap_or_default()
+            &l7r_event_log::guards::event_log_hooks::review_bundle(prompt).unwrap_or_default()
         ));
     }
 }

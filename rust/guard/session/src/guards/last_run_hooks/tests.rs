@@ -286,7 +286,7 @@ fn the_last_kept_check_is_told_with_its_command_its_exit_and_whether_the_code_st
     let away = format!("cd {}/specs && make -C .. rust-test", w.tree.display());
     shell(&w, "cd specs && make -C .. rust-test");
     assert_eq!(last(&w, "0")[0], "builder-checks");
-    let kept = l7r_queue::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run");
+    let kept = l7r_event_log::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run");
     let ran = std::fs::read_dir(kept).unwrap().flatten();
     let mut asked = ran
         .filter(|f| f.path().extension().is_some_and(|e| e == "ran"))
@@ -323,7 +323,7 @@ fn every_other_call_is_left_alone() {
     let bare = ask(&w, "PreToolUse", "a1", &format!("{CHECK} # LAST_RUN_OK"));
     assert!(matches!(bare[..], [Answer::Refuse(_)]));
     // a torn line says nothing
-    let kept = l7r_queue::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run");
+    let kept = l7r_event_log::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run");
     put(&kept.join("said-toolu_1"), "torn\n");
     assert!(ask(&w, "PostToolUse", "a1", CHECK).is_empty());
     // a tree from before the stand-in

@@ -10,8 +10,8 @@ use super::{
 };
 use l7r_base::session::Session;
 use l7r_base::tempdir::TempDir;
+use l7r_event_log::guards::event_log_hooks;
 use l7r_hooks::protocol::{run, Answer, Event};
-use l7r_queue::guards::event_log_hooks;
 
 const F: &str = "451-x";
 

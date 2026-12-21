@@ -181,7 +181,7 @@ fn a_green_gate_is_the_stamp_else_the_recorded_key() {
 fn in_a_linked_worktree_review_state_is_the_clones_and_the_trees_keys_are_its_own() {
     let d = clone("linked");
     let (main, tree) = l7r_base::testkit::linked_worktree(&d);
-    let own = l7r_queue::guards::event_log_hooks::own_git_dir(&tree);
+    let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&tree);
     assert_eq!(pairing_file(&tree), main.join(".git/pairing-state.json"));
     assert_eq!(record_dispatch(&tree, "m1", "k", 5, &[]), "");
     assert_eq!(

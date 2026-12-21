@@ -2,7 +2,7 @@
 // rules, first match first, are the table in `docs/process/measurement/part-2.md`, "What a turn was for"; a change here changes it.
 
 use l7r_base::make::invoked;
-use l7r_queue::guards::event_log_hooks::bucket_of;
+use l7r_event_log::guards::event_log_hooks::bucket_of;
 
 use super::super::task_time::book::FIRST_TIER;
 use super::super::task_time::program;

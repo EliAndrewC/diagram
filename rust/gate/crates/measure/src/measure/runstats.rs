@@ -11,7 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
-use l7r_queue::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
 
 use super::reply;
 

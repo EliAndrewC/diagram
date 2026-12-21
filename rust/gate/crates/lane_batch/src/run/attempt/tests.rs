@@ -410,7 +410,7 @@ fn a_wind_down_parks_the_open_batch_before_its_gate_and_a_plain_hold_parks_nothi
 #[test]
 fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_it() {
     use l7r_base::layout::log_path_in;
-    use l7r_queue::guards::event_log_hooks::{append_row_with, now_stamp, phase_row};
+    use l7r_event_log::guards::event_log_hooks::{append_row_with, now_stamp, phase_row};
     let b = bare("lane-attempt-filed");
     let own = b.common.join("worktrees/land");
     std::fs::create_dir_all(&own).unwrap();

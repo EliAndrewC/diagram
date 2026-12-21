@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Instant, SystemTime};
 
-use l7r_queue::guards::event_log_hooks::now_stamp;
+use l7r_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Map, Value};
 
 use super::super::{phase, World};

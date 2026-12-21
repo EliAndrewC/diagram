@@ -110,7 +110,7 @@ fn a_clean_landing_writes_each_step_in_order_and_its_end() {
     assert!(at(end, "t1") <= at(&all[5], "t0"));
     assert_eq!(
         at(end, "t0"),
-        l7r_queue::guards::event_log_hooks::now_stamp(began)
+        l7r_event_log::guards::event_log_hooks::now_stamp(began)
     );
     assert_eq!(end["tasks"], serde_json::json!(["T1"]));
     assert_eq!(end["landed"], true);

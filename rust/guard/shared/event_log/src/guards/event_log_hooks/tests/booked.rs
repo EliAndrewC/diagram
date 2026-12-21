@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 
 use super::super::append;
 use super::{clone, last_line, none, session_files};
-use crate::guards::set_down_hooks::{agent_builder, page_session_brief};
+use crate::agents::{agent_builder, page_session_brief};
 
 // A clone working 451-a, its mark naming T09; a bundle builder `abun` whose description names no task and whose prompt's first line
 // names T05 and T06; a review `arev` that builder launched; an agent `aloose` nothing names a task for.

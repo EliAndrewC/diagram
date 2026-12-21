@@ -94,8 +94,8 @@ use std::process::Command;
 use std::time::SystemTime;
 
 use l7r_base::layout::log_path_in;
+use l7r_event_log::guards::event_log_hooks::now_stamp;
 use l7r_gate_task_base::held::held_by;
-use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use crate::ask::{in_tree, outcome, ATTEMPTS};

@@ -479,7 +479,8 @@ impl ByFile {
             return 0;
         }
         if let Some((krate, common)) = &self.phase {
-            let at = l7r_queue::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+            let at =
+                l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
             let dir = common.join("l7r-events");
             std::fs::create_dir_all(&dir).unwrap();
             let line = serde_json::json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,

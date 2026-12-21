@@ -133,14 +133,14 @@ pub(crate) fn report(clone: &Path, mark: bool, now: i64) -> Option<String> {
     // its git dir (`last-run-record`, `l7r-gate log run`). A tree that names none is told of none: the store's newest is another
     // tree's run as often as not (462 T598: a fresh pool tree and the coordinating clone were told of the lane's `make done`)
     let last = std::fs::read_to_string(
-        l7r_queue::guards::event_log_hooks::own_git_dir(clone).join("last-run-record"),
+        l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("last-run-record"),
     )
     .ok()
     .map(|p| PathBuf::from(p.trim()))
     .filter(|p| p.is_file())?;
     let name = last.file_name()?.to_string_lossy().into_owned();
     // the TREE's mark (451 T441): the run log it names is this tree's, so a linked worktree keeps it in its own git dir
-    let seen = l7r_queue::guards::event_log_hooks::own_git_dir(clone).join("finished-run.seen");
+    let seen = l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("finished-run.seen");
     if std::fs::read_to_string(&seen).is_ok_and(|s| s == name) {
         return None;
     }
@@ -349,7 +349,7 @@ fn hold(
     fire: &dyn Fn(&str, &str, &str),
 ) -> Option<String> {
     // the TREE's mark (451 T441): the runs it lists are this tree's, and another tree's empty list would clear a shared one
-    let told = l7r_queue::guards::event_log_hooks::own_git_dir(clone).join("live-run.told");
+    let told = l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("live-run.told");
     let live = c.procs.live_runs(clone);
     if live.is_empty() {
         let _ = std::fs::remove_file(&told);

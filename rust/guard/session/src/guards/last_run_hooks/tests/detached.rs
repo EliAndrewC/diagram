@@ -89,7 +89,7 @@ fn within(done: impl Fn() -> bool) -> bool {
 
 // How many of the tree's runs came to their end: those whose worker wrote its `rc`.
 fn finished(w: &World) -> usize {
-    let live = l7r_queue::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run/live");
+    let live = l7r_event_log::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run/live");
     let dirs = std::fs::read_dir(live).into_iter().flatten().flatten();
     dirs.filter(|d| d.path().join("rc").is_file()).count()
 }

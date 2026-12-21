@@ -59,13 +59,13 @@ use l7r_base::layout::{common_git_dir, log_path_in};
 use l7r_base::log::fire;
 use l7r_base::session::Session;
 use l7r_base::state::field;
+use l7r_event_log::guards::event_log_hooks::filed_at;
+use l7r_event_log::guards::event_log_hooks::read::read_jsonl;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane::context::{builder_transcript, context, own_transcript};
 #[cfg(test)]
 use l7r_lane::context::{usage_of, TAIL_BYTES};
 use l7r_lane::lane_wake::agent::{started_by, ENV as LANE_ENV};
-use l7r_queue::guards::event_log_hooks::filed_at;
-use l7r_queue::guards::event_log_hooks::read::read_jsonl;
 use l7r_records::features::tasks::{all_text, archived};
 
 // The guard.

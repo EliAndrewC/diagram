@@ -744,10 +744,6 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/briefs.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/gm_wait.rs"
     },
     {

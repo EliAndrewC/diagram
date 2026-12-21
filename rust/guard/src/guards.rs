@@ -3,6 +3,7 @@
 
 #[cfg(test)]
 mod case_tables;
+pub use l7r_event_log::guards::event_log_hooks;
 pub use l7r_guard_run_state::guards::{
     agent_stall_hooks, blocked_fetch_hooks, builder_pool_hooks, clone_sync_hooks,
     context_cap_hooks, engine_freeze_hooks, finished_run_hooks, gate_hooks, gate_write_hooks,
@@ -22,4 +23,4 @@ pub use l7r_guard_tree_rules::guards::{
     research_switch_hooks, source_block_hooks, spec_commit_hooks, wakeup_hooks,
 };
 pub use l7r_hooks::guards::{conflict_marker_hooks, feature_approval_hooks, house_style_hooks};
-pub use l7r_queue::guards::{event_log_hooks, set_down_hooks};
+pub use l7r_queue::guards::set_down_hooks;

@@ -54,10 +54,6 @@
       "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/briefs.rs",
-      "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
-    },
-    {
       "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/gm_wait.rs",
       "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
     },

@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use l7r_base::make::{invoked, DEFAULT_GOAL};
-use l7r_queue::guards::event_log_hooks::{agent_category, bucket_of};
+use l7r_event_log::guards::event_log_hooks::{agent_category, bucket_of};
 
 use super::super::super::where_time::columns::{Run, PRECEDENCE};
 

@@ -31,7 +31,7 @@ fn make(
     std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();
     let red = tree.join("crate_b/broken.rs").exists();
     if target == "rust-test" && red {
-        let at = l7r_queue::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+        let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
         let dir = w.common.join("l7r-events");
         std::fs::create_dir_all(&dir).unwrap();
         let line = serde_json::json!({"ev": "Phase", "step": step, "code": 1, "t0": at, "t1": at,

@@ -852,6 +852,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T93 (six tool crates over 20k lines, measured 2026-12-21 (`rank.py`); the replay ranks l7r_queue first, and this hand-in cuts it)": {
+   "sha256": "74e3d0f954fe57c963d27cc84112a51a4fc062d7b39b404c3e16f45e71d54f70",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "7cbd9e1ff30bcc0323ab097f99403b1a1589c0ecce2cd03b509b58b533b4beea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6235,6 +6247,72 @@
      "summary": "489 T99's finding units and 497 T61's hold and cut are left unchanged",
      "class": "within",
      "why": "Preserves behavior the task does not ask to change; it narrows nothing the task asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T93 (six tool crates over 20k lines, measured 2026-12-21 (`rank.py`); the replay ranks l7r_queue first, and this hand-in cuts it)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T93-rank",
+     "summary": "The six crates over 20k ranked by rank.py's replay of develop's commits since 2026-12-14, shared crates weighed by dependents; l7r_queue first.",
+     "class": "within",
+     "why": "The task line asks for exactly this ranking (replay of the last week's commits, shared guard crates weighed by dependents), serving the GM's 2026-12-20 'prioritize the remaining crate splitting'."
+    },
+    {
+     "id": "T93-one-crate",
+     "summary": "This hand-in cuts l7r_queue alone; one hand-in a crate.",
+     "class": "within",
+     "why": "The task line's own 'taken in that order, one hand-in a crate'."
+    },
+    {
+     "id": "T93-cut",
+     "summary": "guards::event_log_hooks and the agent readers of set_down_hooks/builders.rs (with their tests) move whole into a new l7r_event_log crate, chosen from three replayed cuts by the module graph.",
+     "class": "within",
+     "why": "A split by the module graph, as the task line asks; files moved whole, no behavior change."
+    },
+    {
+     "id": "T93-no-facade",
+     "summary": "No re-exporting facade; each dependent names the crate it reads, manifests re-pointed (63 files).",
+     "class": "within",
+     "why": "Mechanical consequence of the split under the standing 494 T40 rule; adds no scope the request does not carry."
+    },
+    {
+     "id": "T93-guard-placement",
+     "summary": "MODULE_DIRS gains the new guard dir; l7r-guard.sh link heal, guard-deps refusal and guide row name the new crate.",
+     "class": "within",
+     "why": "Keeps the moved guard found by the tooling that already reads it; consequence of the move, not new behavior."
+    },
+    {
+     "id": "T93-process-cards",
+     "summary": "briefs.rs dropped from two cards' untested-by-design lists; three cards' refs.json regenerated.",
+     "class": "within",
+     "why": "Path bookkeeping the move forces; changes no rule."
+    },
+    {
+     "id": "T93-measure-lines",
+     "summary": "Done is measured as lines rebuilt per queue commit (636.0k -> 530.6k); compile memory and seconds not measured.",
+     "class": "within",
+     "why": "The task line ranks cuts by what a replay says each saves; the GM asked for no seconds or memory figure."
+    },
+    {
+     "id": "T93-queue-left-over-20k",
+     "summary": "l7r_queue stays at 29.4k, over the task's 10-20k; the further cut (moving items, dividing set_down_hooks.rs) is filed as 499 T90, landing before 499 T91.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "T93 alone does not bring the queue into 10-20k, a narrowing of the task line. But nothing of the GM's ask is dropped: the remainder is filed and ordered next, ahead of every other crate, so the priority the GM asked for ('prioritize the remaining crate splitting') holds; 497 is at its 100-task cap, and the GM's 2026-12-19 words send new work to the successor feature. An oversized crate is a build cost, not a wrong outcome, so no defect is carried past the step."
+    },
+    {
+     "id": "T93-five-to-499-T91",
+     "summary": "The other five crates (l7r_gate_checks, l7r_records, l7r_gate_lane_batch, l7r_guard_run_state, l7r_gate_measure_time) carried to 499 T91 in rank.txt's order.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "T93's line names six crates; this hand-in takes one. Implied by the GM's own words: the task line's 'one hand-in a crate' plus his 2026-12-19 ruling that a feature at its cap takes no more tasks and its successor files the overflow. The work and its order are carried whole, not narrowed away."
     }
    ]
   }

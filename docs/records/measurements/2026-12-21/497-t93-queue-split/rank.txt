@@ -1,0 +1,6 @@
+l7r_guard_run_state: 42.8k lines, 33 commits, own saved 0.92M lines, dependents 1.06M -> 1.06M (saved 0.00M), total saved 0.92M
+l7r_records: 40.9k lines, 27 commits, own saved 0.70M lines, dependents 18.78M -> 17.96M (saved 0.82M), total saved 1.52M
+l7r_gate_measure_time: 40.9k lines, 27 commits, own saved 0.70M lines, dependents 3.09M -> 3.09M (saved 0.00M), total saved 0.70M
+l7r_queue: 37.3k lines, 39 commits, own saved 0.87M lines, dependents 23.35M -> 19.69M (saved 3.66M), total saved 4.52M
+l7r_gate_checks: 37.6k lines, 84 commits, own saved 1.89M lines, dependents 12.45M -> 12.45M (saved 0.00M), total saved 1.89M
+l7r_gate_lane_batch: 35.7k lines, 55 commits, own saved 1.14M lines, dependents 1.07M -> 1.07M (saved 0.00M), total saved 1.14M

@@ -864,7 +864,6 @@ fn a_bundle_s_builder_is_read_once_for_all_its_tasks() {
     assert_eq!(brief("b4"), None);
 }
 
-mod briefs;
 mod gm_wait;
 mod idle;
 mod kept;

@@ -49,7 +49,7 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use super::{dispatches, feature_of, first_group, make_target, re, text_of, TASK, TASK_NAMED};
-use crate::guards::set_down_hooks::{agent_builder, page_session_brief, page_session_listed};
+use crate::agents::{agent_builder, page_session_brief, page_session_listed};
 use l7r_base::layout::common_git_dir;
 use l7r_base::layout::log_path_in;
 use l7r_base::shape::strip_heredocs;

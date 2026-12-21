@@ -14,8 +14,8 @@ use std::io::Read;
 use std::path::Path;
 
 use l7r_base::env::Reader;
-use l7r_queue::guards::event_log_hooks::read::{from_transcript, read_jsonl};
-use l7r_queue::guards::event_log_hooks::record_in;
+use l7r_event_log::guards::event_log_hooks::read::{from_transcript, read_jsonl};
+use l7r_event_log::guards::event_log_hooks::record_in;
 use serde_json::Value;
 
 use super::reply;

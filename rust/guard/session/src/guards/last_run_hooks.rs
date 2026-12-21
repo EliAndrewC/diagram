@@ -27,8 +27,8 @@ use l7r_base::log::fire;
 use l7r_base::make::invoked;
 use l7r_base::session::Session;
 use l7r_base::state::field;
+use l7r_event_log::guards::event_log_hooks::own_git_dir;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_queue::guards::event_log_hooks::own_git_dir;
 
 // The guard.
 pub const GUARD: Guard = Guard {

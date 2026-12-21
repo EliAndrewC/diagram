@@ -31,7 +31,7 @@ use std::time::SystemTime;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_queue::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
 use serde_json::{json, Value};
 
 use super::{shown, slot, Ran, World};

@@ -13,6 +13,6 @@ cadence-days: 30
 covers: STALE
 ---
 
-451 T443 (`rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index.rs`): the index is the READER's, never a writer's, and is
+451 T443 (`rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs`): the index is the READER's, never a writer's, and is
 rebuilt by a full scan on any mismatch, so a stale or lost index costs time, never a line. STALE is a GUESS knob chosen by T443's
 builder within the GM's go-ahead of 2026-11-27 ("go ahead and do all of the load-bearing ones").

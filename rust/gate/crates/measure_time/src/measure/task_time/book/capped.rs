@@ -4,7 +4,7 @@
 // blocking. WHY: on 2026-12-01 the cap stopped every dispatch from about 12:22Z to 13:12Z (the GM raised it to 80%), and the
 // hand-ins and the owed lane-66 fix-up check waiting across it were booked as ordinary blocking.
 //
-// THE WINDOW, from the event log's `Phase` lines of `src` `soft-cap` (`l7r_queue::guards::event_log_hooks`' `soft_cap.rs` writes
+// THE WINDOW, from the event log's `Phase` lines of `src` `soft-cap` (`l7r_event_log::guards::event_log_hooks`' `soft_cap.rs` writes
 // them): a session's `stop` (the wind-down note's time) to the first `cap` line after it whose cap is past the stop's, of the same
 // account where both name one; else the week's end the stop names (`resets`, when the cap lifts by itself); else the session's last
 // line. The session's own turns and runs inside it stay its own: it is told to finish the step in hand. The time is booked once, the

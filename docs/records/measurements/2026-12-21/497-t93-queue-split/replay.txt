@@ -1,0 +1,10 @@
+39 commits since 2026-12-14 at c55689f970; tree before the split
+   l7r_queue 37.3k
+   dependents (transitive, by manifests): l7r_queue 42
+   mean lines a commit: its own crates 37.3k (largest 37.3k); with every crate built on them 636.0k (median 685.9k)
+   commits touching each: l7r_queue 39
+39 commits since 2026-12-14 at c55689f970; tree after the split
+   l7r_queue 29.4k, l7r_event_log 7.9k
+   dependents (transitive, by manifests): l7r_queue 33, l7r_event_log 42
+   mean lines a commit: its own crates 28.0k (largest 27.2k); with every crate built on them 530.6k (median 546.4k)
+   commits touching each: l7r_event_log 8, l7r_queue 35

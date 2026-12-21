@@ -12,7 +12,7 @@ use std::fs::File;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_queue::guards::event_log_hooks::{append_row_with, blocks_line, phase_row};
+use l7r_event_log::guards::event_log_hooks::{append_row_with, blocks_line, phase_row};
 use serde_json::Value;
 
 use super::retry::{failed, far_reset, first_line, resume_command, wait_for, RESET_BOUND, RETRIES};

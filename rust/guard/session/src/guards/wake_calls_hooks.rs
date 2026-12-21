@@ -50,8 +50,8 @@ use crate::guards::escalation_hooks::promise::boundary;
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
+use l7r_event_log::guards::event_log_hooks::append_row_with;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_queue::guards::event_log_hooks::append_row_with;
 
 // The guard.
 pub const GUARD: Guard = Guard {

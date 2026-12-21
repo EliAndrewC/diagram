@@ -37,7 +37,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::make::DEFAULT_GOAL;
-use l7r_queue::guards::event_log_hooks::bucket_of;
+use l7r_event_log::guards::event_log_hooks::bucket_of;
 use serde_json::Value;
 
 use super::super::events::{

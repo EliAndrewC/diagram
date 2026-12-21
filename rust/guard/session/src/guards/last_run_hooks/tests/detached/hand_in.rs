@@ -97,7 +97,8 @@ fn a_hand_in_in_other_words_starts_none_beside_the_one_under_way() {
 fn a_hand_in_another_version_of_the_script_began_is_followed_by_the_same_words() {
     let w = handing("last-run-hand-version", "exit 0");
     let as_older = || {
-        let live = l7r_queue::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run/live");
+        let live =
+            l7r_event_log::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run/live");
         for at in std::fs::read_dir(&live).unwrap().flatten() {
             let (path, hand) = (at.path(), at.path().join("hand"));
             if hand.is_file() {

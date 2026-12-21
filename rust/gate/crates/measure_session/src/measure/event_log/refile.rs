@@ -67,7 +67,7 @@ use std::path::{Path, PathBuf};
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-use l7r_queue::guards::event_log_hooks::{self as writer, brief_feature, Start};
+use l7r_event_log::guards::event_log_hooks::{self as writer, brief_feature, Start};
 
 use super::reply;
 use crate::measure::events::ts;

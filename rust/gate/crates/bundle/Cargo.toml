@@ -14,7 +14,7 @@ l7r_gate_registry = { path = "../registry" }
 l7r_gate_research = { path = "../research" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
-l7r_queue = { path = "../../../guard/shared/queue" }
+l7r_event_log = { path = "../../../guard/shared/event_log" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

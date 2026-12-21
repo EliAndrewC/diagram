@@ -210,7 +210,7 @@ pub fn transcript_inputs(
             let Ok(bytes) = std::fs::read(&path) else {
                 continue;
             };
-            let text = l7r_queue::guards::event_log_hooks::read::universal(
+            let text = l7r_event_log::guards::event_log_hooks::read::universal(
                 &String::from_utf8_lossy(&bytes),
             );
             for line in text

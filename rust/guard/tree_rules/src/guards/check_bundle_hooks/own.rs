@@ -22,8 +22,8 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use l7r_base::state::field;
-use l7r_queue::guards::event_log_hooks::{started, starts};
-use l7r_queue::guards::set_down_hooks::{builder_brief, page_session_brief};
+use l7r_event_log::agents::{builder_brief, page_session_brief};
+use l7r_event_log::guards::event_log_hooks::{started, starts};
 
 // The task a check serves: its feature (a number or a `specs/` directory name, as `plan decided` resolves either) and its tasks (a
 // bundle's builder names each member; they share one section).

@@ -105,7 +105,7 @@ fn round_lines(
     missing: &mut Vec<String>,
 ) -> Result<Vec<String>, Fail> {
     let c = field(v, "check", "None");
-    let verdict = l7r_queue::guards::event_log_hooks::verdict_of(r);
+    let verdict = l7r_event_log::guards::event_log_hooks::verdict_of(r);
     let shown_verdict = if verdict.is_empty() {
         "no reply kept"
     } else {

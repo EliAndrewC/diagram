@@ -10,7 +10,7 @@ use serde_json::{json, Map, Value};
 use l7r_base::layout::common_git_dir;
 use l7r_base::sha256;
 use l7r_base::tool::{ask, ask_gate};
-use l7r_queue::guards::event_log_hooks::own_git_dir;
+use l7r_event_log::guards::event_log_hooks::own_git_dir;
 
 // A JSON object read from `p`, or an empty one (`except Exception: d = {}`).
 fn object(p: &Path) -> Map<String, Value> {

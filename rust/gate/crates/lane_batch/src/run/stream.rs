@@ -57,7 +57,7 @@ use std::time::{Duration, Instant, SystemTime};
 use super::seam::drive;
 use super::{change_of, fixup, HandIn, Lane};
 use l7r_base::layout::log_path_in;
-use l7r_queue::guards::event_log_hooks::now_stamp;
+use l7r_event_log::guards::event_log_hooks::now_stamp;
 
 mod root;
 mod step;

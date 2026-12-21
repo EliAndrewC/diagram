@@ -63,28 +63,28 @@
       "value": 256,
       "date": "2026-12-07",
       "measurement": 2,
-      "at": "rust/guard/shared/queue/src/guards/event_log_hooks/reversal.rs:CHUNK#1"
+      "at": "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal.rs:CHUNK#1"
     },
     {
       "name": "WINDOW",
       "value": 4096,
       "date": "2026-12-07",
       "measurement": 2,
-      "at": "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index.rs:WINDOW"
+      "at": "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs:WINDOW"
     },
     {
       "name": "STALE",
       "value": 1024,
       "date": "2026-12-07",
       "measurement": 2,
-      "at": "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index.rs:STALE#1"
+      "at": "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs:STALE#1"
     },
     {
       "name": "SWEEP_AGE",
       "value": 3600,
       "date": "2026-12-07",
       "measurement": 2,
-      "at": "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index.rs:SWEEP_AGE"
+      "at": "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs:SWEEP_AGE"
     },
     {
       "name": "ENDED_S",
@@ -111,7 +111,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/queue/src/guards/event_log_hooks.rs, event_log_hooks/reversal.rs and reversal/index.rs, checks/handle.rs, checks/arbiter.rs and arbiter/ended.rs cite it: the put-backs and their sweeps"
+      "what": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs, event_log_hooks/reversal.rs and reversal/index.rs, checks/handle.rs, checks/arbiter.rs and arbiter/ended.rs cite it: the put-backs and their sweeps"
     },
     {
       "kind": "tool",
@@ -242,71 +242,71 @@
       "why": "a rounded dispatch's reads: plumbing"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index/tests.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index/tests.rs",
       "why": "the reversal index answering as the full parse: the read's equivalence, a seam"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/tests.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/tests.rs",
       "why": "the event log's chunked read and screen, a seam; a_put_back_is_a_reversal_whatever_the_path asserts reversal_tripped - its rule comment waits on 485 T148"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
       "why": "the event log's lines and filing, HOOK_EVENTS_LOGGED's; its reversal tests moved to tests/reversal.rs, which cites reversal_tripped (477 T726)"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/background.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/background.rs",
       "why": "the event log's background-run lines, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/booked.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/booked.rs",
       "why": "the event log's booking of an edit to its brief, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/cost.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/cost.rs",
       "why": "the event log's agent costs, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/ended.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/ended.rs",
       "why": "an ended builder's reversal rows swept, reversal_tripped - its rule comments wait on 485 T148"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/layout.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/layout.rs",
       "why": "the event log's paths by tree, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/misfiled.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/misfiled.rs",
       "why": "the event log's filing of a start, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/named.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/named.rs",
       "why": "the tasks a call names, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/pool.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/pool.rs",
       "why": "the pool's lines filed by holder, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/renumbered.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/renumbered.rs",
       "why": "a builder's lines refiled under a corrected task, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/soft_cap.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/soft_cap.rs",
       "why": "the soft cap's lines, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/tree.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/tree.rs",
       "why": "a builder's lines carrying the tree its brief named, HOOK_EVENTS_LOGGED's (492 T02)"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/two_features.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/two_features.rs",
       "why": "one clone's lines filed under two features, HOOK_EVENTS_LOGGED's (split out of tests.rs, 477 T726)"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/verdict.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/verdict.rs",
       "why": "a reply's verdict read, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/writes.rs",
+      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/writes.rs",
       "why": "a call's writes named, HOOK_EVENTS_LOGGED's"
     },
     {

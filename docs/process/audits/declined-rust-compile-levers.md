@@ -56,6 +56,12 @@ The land's and task's splits, measured by 497 T92 (`docs/records/measurements/20
 a week, a commit's own crates recompile 26.1k lines on average against 72.2k, and with the lane and the binary built on them 133.8k
 against 186.9k. Compile memory and seconds were not measured.
 
+The queue's event log taken out, measured by 497 T93 (`docs/records/measurements/2026-12-21/497-t93-queue-split/results.md`,
+2026-12-21): `l7r_queue` (37.3k lines), ranked first of the six tool crates over 20k by a replay of the week's commits, gave its event
+log's guard and the agent readers it books by to `l7r_event_log` (7.9k), the one module outside the queue's knot of cycles. Over 39
+commits a queue commit rebuilds 530.6k lines with what is built on it against 636.0k, as 9 of its 42 dependents no longer build on
+it. The queue stays at 29.4k, its further cut filed as 499 T90. Compile memory and seconds were not measured.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

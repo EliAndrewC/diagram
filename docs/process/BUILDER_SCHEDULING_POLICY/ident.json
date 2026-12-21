@@ -201,10 +201,6 @@
       "why": "the set-down Stop's open-task and running-work tests, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's; asserts no rule of this card"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/briefs.rs",
-      "why": "a brief's task ids read (plumbing); asserts no rule of this card"
-    },
-    {
       "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/gm_wait.rs",
       "why": "a task a GM question names never the next, the set-down Stop's; asserts no rule of this card"
     },

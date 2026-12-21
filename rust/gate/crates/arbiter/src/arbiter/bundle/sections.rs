@@ -12,7 +12,7 @@ use l7r_base::layout::log_path_in;
 // the event log's one reader, the guard's since feature 449 T119 (`ask:449-T83-scope`): `make feature-report` reads through it too
 use l7r_base::log::civil;
 use l7r_base::py_text::strip;
-use l7r_queue::guards::event_log_hooks::read::{read_jsonl, reversals};
+use l7r_event_log::guards::event_log_hooks::read::{read_jsonl, reversals};
 use l7r_records::checks::rounds::ROUND_CAP;
 use l7r_records::checks::state_path;
 use serde_json::{json, Value};
