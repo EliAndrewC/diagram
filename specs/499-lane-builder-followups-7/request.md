@@ -110,3 +110,11 @@ promotion's critical path: these are the GM's words those two rules stand on, co
 (the GM, 2026-12-20, as 499 T39's task line quotes him, lane-628's first pass refusing and no builder started)
 
 > Are we able to structurally fix the scheduler to be able to run in this mode?
+
+## 2026-12-21: research and map work on hold while the work is tooling and process
+
+(the GM, 2026-12-21, about 06:25Z)
+
+> Yeah. So, like, we should consider all research tasks to currently be on hold, and any tasks related to the map and, like, mapping stuff itself, like the actual diagrams and whatnot, to be on hold, because we are currently entirely focused on our tooling and our processes and such. So, how does that affect things?
+
+Held the same hour by make pool-hold, every open task of the research and map features: 488, 487, 480 and 454 (research record), 452 (building plans), 417 and 444 (the hamlet's placement and work budgets) and 478 (the Rust port's map remainder) - 95 tasks, until he lifts it (make pool-hold CLEAR=1 TASKS=...).
