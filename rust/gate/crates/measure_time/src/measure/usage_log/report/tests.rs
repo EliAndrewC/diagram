@@ -270,7 +270,10 @@ fn each_hour_s_tokens_stand_by_source_beside_the_percentage_and_its_account() {
     let n = |fresh: i64| json!({"turns": 2, "fresh": fresh, "write_5m": 0, "write_1h": 0, "cache_read": 0, "output": 0});
     let m = 1_000_000;
     let hour = |at: u64, sources: Value| json!({"utc": utc(at + 3600), "hour": utc(at), "sources": sources});
-    let moved = |at: u64, percent: u64, name: &str| json!({"utc": utc(at), "percent": percent, "resets": "R", "account": {"name": name}});
+    let moved = |at: u64, percent: u64, name: &str| {
+        let resets = if name == "Julie" { "S" } else { "R" };
+        json!({"utc": utc(at), "percent": percent, "resets": resets, "account": {"name": name}})
+    };
     let log = rows(&[
         hour(
             NOW - 3600,
@@ -297,13 +300,14 @@ fn each_hour_s_tokens_stand_by_source_beside_the_percentage_and_its_account() {
         secs(NOW) + 16_200.0,
     );
     for want in [
-        "| 2026-12-19T14:00:00Z | 2.00 | 2.00 | 0.00 | 0.00 | 0.00 | 4.00 | unknown |\n",
-        "| 2026-12-19T15:00:00Z | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 60% Eli, 3% Julie |\n",
-        "| 2026-12-19T16:00:00Z | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 60% Eli |\n",
+        "| all | week used, Eli | week used, Julie |\n",
+        "| 2026-12-19T14:00:00Z | 2.00 | 2.00 | 0.00 | 0.00 | 0.00 | 4.00 | unknown | unknown |\n",
+        "| 2026-12-19T15:00:00Z | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 60% | 3% |\n",
+        "| 2026-12-19T16:00:00Z | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 60% | 3% |\n",
         "| coordinator | 2.00 | 50.0% | 2.00 | 4 | 2.00 | 0.00 | 0.00 | 0.00 |\n",
         "| builders | 2.00 | 50.0% | 4.00 | 2 | 4.00 | 0.00 | 0.00 | 0.00 |\n",
         "| other | 0.00 | 0.0% | 0.00 | 0 | 0.00 | 0.00 | 0.00 | 0.00 |\n",
-        "\nEli: 59% to 60% of the week that resets R.\nJulie: 3% to 3% of the week that resets R.\n",
+        "\nEli: 59% to 60% of the week that resets R.\nJulie: 3% to 3% of the week that resets S.\n",
         "still stand): 2026-12-19T17:00:00Z.\n",
         "Not finished, so not yet logged: 2026-12-19T18:00:00Z.\n",
         "No price is known for claude-new-9: weighed as claude-opus-5-5.\n",
@@ -311,6 +315,49 @@ fn each_hour_s_tokens_stand_by_source_beside_the_percentage_and_its_account() {
         assert!(out.contains(want), "{want}\n{out}");
     }
     assert!(!out.contains("T13:00") && !out.contains("12%"), "{out}");
+}
+
+#[test]
+fn each_account_s_column_holds_its_own_week_alone() {
+    // 2026-12-20T01:28Z as logged: Eli's file held Julie's week (resetting 12-21T04:00Z) turn about with his own (12-24T03:00Z)
+    let hour = |at: u64| json!({"utc": utc(at + 3600), "hour": utc(at), "sources": {}});
+    let read = |at: u64, percent: u64, name: &str, resets: &str| json!({"utc": utc(at), "percent": percent, "resets": resets, "account": {"name": name}});
+    let (his, hers) = ("2026-12-24T03:00:00Z", "2026-12-21T04:00:00Z");
+    let log = rows(&[
+        hour(NOW),
+        hour(NOW + 3600),
+        read(NOW - 7200, 85, "Julie", hers),
+        read(NOW - 7100, 86, "Julie", hers),
+        read(NOW - 7000, 87, "Julie", hers),
+        read(NOW + 100, 77, "Eli", his),
+        read(NOW + 110, 88, "Eli", hers),
+        read(NOW + 3700, 80, "Eli", his),
+        read(NOW + 3710, 88, "Eli", hers),
+        read(NOW + 3720, 81, "Eli", his),
+        // a week nobody else logged stays its own; one of no reset date is given to none
+        read(NOW + 3730, 5, "Kim", "unknown"),
+    ]);
+    let mut out = String::new();
+    week(
+        &mut out,
+        &log,
+        (secs(NOW), secs(NOW) + 7200.0),
+        secs(NOW) + 7200.0,
+    );
+    for want in [
+        "| all | week used, Eli | week used, Julie | week used, Kim |\n",
+        "| 2026-12-19T14:00:00Z | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 77% | 88% | unknown |\n",
+        "| 2026-12-19T15:00:00Z | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 81% | 88% | 5% |\n",
+        "\nEli: 77% to 81% of the week that resets 2026-12-24T03:00:00Z.\nJulie: 88% to 88% of the week that resets 2026-12-21T04:00:00Z.\n",
+    ] {
+        assert!(out.contains(want), "{want}\n{out}");
+    }
+    // a window with no reading at all: one column, unknown
+    let mut none = String::new();
+    let window = (secs(NOW), secs(NOW) + 3600.0);
+    week(&mut none, &rows(&[hour(NOW)]), window, secs(NOW) + 7200.0);
+    let one = none.contains("| all | week used |\n") && none.contains("| 0.00 | unknown |\n");
+    assert!(one, "{none}");
 }
 
 #[test]

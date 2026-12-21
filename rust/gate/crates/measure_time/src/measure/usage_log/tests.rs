@@ -3,6 +3,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_base::iso;
 use l7r_base::tempdir::TempDir;
 use serde_json::{json, Map, Value};
 
@@ -290,6 +291,55 @@ fn a_line_without_a_task_is_written_when_the_percentage_or_the_account_moves() {
     put(&common.join(FILE), &format!("{text}{pad}\n"));
     moved(&common, &homes, NOW);
     assert_eq!(percents().len(), 5);
+}
+
+#[test]
+fn a_reading_of_another_account_s_week_is_logged_as_that_account_s() {
+    // 2026-12-20T01:28Z: a session still on Julie's token filed her 88% under Eli's login, turn about with his own 77%
+    let dir = TempDir::new("usage-log-owner");
+    let (homes, common) = (homes(&dir), dir.join("git"));
+    let hers = RESETS - 3 * 86_400;
+    // the log before: her week logged as hers, the seed of the weeks
+    let before = json!({"utc": "x", "percent": 80, "resets": iso::utc(hers), "account": {"name": "Julie B", "id": "aa8548da"}});
+    super::append(&common.join(FILE), before.as_object().unwrap().clone());
+    let line = |i: usize| logged(&common)[i].clone();
+    login(&dir, "x", "eli-refresh");
+    for (t, percent, resets) in [
+        (0, 77, RESETS),
+        (10, 88, hers),
+        (20, 77, RESETS),
+        (30, 88, hers),
+    ] {
+        reading(&dir, percent, resets);
+        moved(&common, &homes, NOW + t);
+    }
+    // one line each, the 88 Julie's: the turn about moves neither account's figure
+    assert_eq!(logged(&common).len(), 3);
+    assert_eq!(
+        line(1)["account"],
+        json!({"name": "Eli C", "id": "10d9fc9e"})
+    );
+    assert_eq!(
+        line(2)["account"],
+        json!({"name": "Julie B", "id": "aa8548da"})
+    );
+    let theirs = (line(2)["percent"].clone(), line(2)["resets"].clone());
+    assert_eq!(theirs, (json!(88), json!(iso::utc(hers))));
+    // a task's line while the file holds her week: Eli's, with the 77% he last logged
+    finished(&common, ("497", &tasks(&["T47"])), &homes, NOW + 40);
+    let task = line(3);
+    assert_eq!(task["account"]["name"], "Eli C");
+    let said = (task["percent"].clone(), task["read"].clone());
+    assert_eq!(said, (json!(77), line(1)["read"].clone()));
+    assert_eq!(task["utc"], iso::utc(NOW + 40));
+    // his own week since reset: unknown; a log of no weeks gives a week to the login's account
+    assert_eq!(
+        super::own(&common, &homes, RESETS + 1)["percent"],
+        "unknown"
+    );
+    let bare = super::own(&dir.join("bare"), &homes, NOW);
+    let got = (bare["percent"].clone(), bare["account"]["name"].clone());
+    assert_eq!(got, (json!(88), json!("Eli C")));
 }
 
 #[test]

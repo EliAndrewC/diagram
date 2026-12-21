@@ -547,41 +547,78 @@ impl Week {
     }
 }
 
-// The percentage of each account read from `at` to `end`, else of the one last read before; `readings` in the order of time.
-fn used(readings: &[Reading], at: &str, end: &str) -> String {
-    let mut before = readings.iter().filter(|r| r.utc < end);
-    let within = before.clone().filter(|r| r.utc >= at);
-    let mut said: BTreeMap<&str, &Reading> = within.map(|r| (r.account, r)).collect();
-    if said.is_empty() {
-        said.extend(before.next_back().map(|r| (r.account, r)));
+// THE WEEK'S OWNER (497 T47): each week, known by when it resets, given to the account that logged it most, the first by name on a
+// tie. Before 497 T47 the hook's file of the login's account held another's week too, turn about, logged under the login's name:
+// 2026-12-19T20:00Z to 12-20T02:00Z's column read 70, 70, 88, 88, 77, 88, 80 percent, all as Eli, the 88 Julie's week.
+fn owned<'a>(readings: &mut [Reading<'a>]) {
+    let mut count: BTreeMap<(&'a str, &'a str), usize> = BTreeMap::new();
+    for r in readings.iter().filter(|r| r.resets != super::UNKNOWN) {
+        *count.entry((r.resets, r.account)).or_default() += 1;
     }
-    let said = said.values();
-    let said: Vec<String> = said
-        .map(|r| format!("{}% {}", r.percent, r.account))
-        .collect();
-    if said.is_empty() {
-        super::UNKNOWN.to_owned()
-    } else {
-        said.join(", ")
+    let mut owner: BTreeMap<&'a str, (usize, &'a str)> = BTreeMap::new();
+    for ((resets, account), n) in count {
+        let held = owner.entry(resets).or_insert((n, account));
+        if n > held.0 {
+            *held = (n, account);
+        }
+    }
+    for r in readings.iter_mut() {
+        if let Some((_, account)) = owner.get(r.resets) {
+            r.account = account;
+        }
     }
 }
 
-// The hours of `window`, each with its tokens by source, weighted by price, beside the weekly percentage and its account.
+// The accounts the column names: those read inside the window, else the one last read before it.
+fn accounts<'a>(readings: &[Reading<'a>], (lo, hi): (&str, &str)) -> Vec<&'a str> {
+    let before = readings.iter().filter(|r| r.utc < hi);
+    let mut named: BTreeSet<&str> = before
+        .clone()
+        .filter(|r| r.utc >= lo)
+        .map(|r| r.account)
+        .collect();
+    if named.is_empty() {
+        named.extend(before.last().map(|r| r.account));
+    }
+    named.into_iter().collect()
+}
+
+// `account`'s percentage last read before `end`; `readings` in the order of time.
+fn used(readings: &[Reading], account: &str, end: &str) -> String {
+    let mut before = readings
+        .iter()
+        .filter(|r| r.utc < end && r.account == account);
+    before
+        .next_back()
+        .map_or_else(|| super::UNKNOWN.to_owned(), |r| format!("{}%", r.percent))
+}
+
+// The hours of `window`, each with its tokens by source, weighted by price, beside the weekly percentage of each account.
 fn week(out: &mut String, rows: &[Row], window: (f64, f64), now: f64) {
     let _ = writeln!(
         out,
         "\n## What used the week: tokens weighted by price, in millions\n\nEach token weighed by its list price against a fresh \
          token of {BASE}, so a figure is that many of those. Hours are UTC and whole, the window's first and last among them. The \
-         percentage is the last read in or before the hour.\n"
+         percentage is the last read in or before the hour, a column for each account, each week given to the account that logged \
+         it most.\n"
     );
     let mut readings: Vec<Reading> = rows.iter().filter_map(reading).collect();
     readings.sort_by_key(|r| r.utc);
+    owned(&mut readings);
+    let named = accounts(&readings, (&utc_of(window.0), &utc_of(window.1)));
     let held = rows.iter().filter(|r| r.contains_key("hour"));
     let held: BTreeMap<&str, &Row> = held.map(|r| (text(r, "hour"), r)).collect();
-    let mut columns = vec!["hour"];
-    columns.extend(SOURCES);
-    columns.extend(["all", "week used"]);
-    head(out, &columns);
+    let mut columns: Vec<String> = ["hour"]
+        .into_iter()
+        .chain(SOURCES)
+        .chain(["all"])
+        .map(str::to_owned)
+        .collect();
+    columns.extend(named.iter().map(|a| format!("week used, {a}")));
+    if named.is_empty() {
+        columns.push("week used".to_owned());
+    }
+    head(out, &columns.iter().map(String::as_str).collect::<Vec<_>>());
     let mut all = Week::default();
     let mut hour = hour_of(window.0);
     while hour < window.1 {
@@ -589,10 +626,13 @@ fn week(out: &mut String, rows: &[Row], window: (f64, f64), now: f64) {
         hour += HOUR;
         if let Some(row) = held.get(at.as_str()) {
             let each = SOURCES.map(|name| all.source(row, name));
-            let used = used(&readings, &at, &end);
             let mut cells = vec![at];
             cells.extend(each.map(millions));
-            cells.extend([millions(each.iter().sum()), used]);
+            cells.push(millions(each.iter().sum()));
+            cells.extend(named.iter().map(|a| used(&readings, a, &end)));
+            if named.is_empty() {
+                cells.push(super::UNKNOWN.to_owned());
+            }
             line(out, &cells);
         } else if hour + QUIET_S <= now {
             all.missing.push(at);

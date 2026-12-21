@@ -19,7 +19,7 @@ use serde_json::{json, Map, Value};
 use super::super::events::{git, ts};
 use super::phases::{self, Phase};
 use super::read::{agents, number, written, Agent, Head, Index};
-use super::{append, fields, log, secs, sources, state, unknown_state, utc_of, Homes, FILE};
+use super::{append, fields, log, own, secs, sources, unknown_state, utc_of, Homes, FILE};
 use crate::Reply;
 
 // How long a task's transcripts stand still before what they hold is written. GUESS: a close-out's steps follow each other within
@@ -138,7 +138,7 @@ impl Pass<'_> {
         let mut with = if filled {
             unknown_state()
         } else {
-            state(self.homes, self.now)
+            own(self.common, self.homes, self.now)
         };
         with.insert("after".to_owned(), utc_of(last).into());
         if filled {

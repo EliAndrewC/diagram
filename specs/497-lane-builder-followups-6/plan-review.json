@@ -786,6 +786,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T47 (the week-used column of make task-time-turns-and-tokens jumped 70, 70, 88, 88, 77, 88, 80 percent, all as Eli, over 2026-12-19T20:00Z to 12-20T02:00Z)": {
+   "sha256": "2c1c844b21c3680ea00cb824509cdffa0017eec56d32d11a14b05cee48a3cb83",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Approach (checklist part A)": {
+   "sha256": "de9891130ed6d31e23caa6b80ba92e0761e4db8404aaf6b6e2ad3f86ba1e01cd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5509,6 +5521,150 @@
      "summary": "The section's archive, guessed as the cause in the task line, is ruled out by reproduction and not touched.",
      "class": "within",
      "why": "The task line marked it 'not looked into'; the plan measured it (an archived section passes). Not acting on a disproved guess narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T47 (the week-used column of make task-time-turns-and-tokens jumped 70, 70, 88, 88, 77, 88, 80 percent, all as Eli, over 2026-12-19T20:00Z to 12-20T02:00Z)",
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T47-diagnosis",
+     "summary": "The 88% is another account's (Julie's) reading filed under Eli's name by the user hook, not a stale file",
+     "class": "within",
+     "why": "The task line asks 'a stale file, or another account's reading given Eli's name - say which'; the block says which, with a method-labeled observation."
+    },
+    {
+     "id": "T47-fix-in-repo",
+     "summary": "The fix sits in usage_log.rs and usage_log/report.rs, reading around the hook rather than changing it",
+     "class": "within",
+     "why": "The task line names no place for the fix; its asks are the log's lines and the report's column, both repo code."
+    },
+    {
+     "id": "T47-fix-1-owner",
+     "summary": "state gives a reading in the login's file to the other account whose own file holds the same week",
+     "class": "within",
+     "why": "Carries 'log each line with its own account's live reading' for the observed case (Julie's 88 logged as Julie's). Its known failure case is a separate decision (T47-owner-misread-left)."
+    },
+    {
+     "id": "T47-fix-2-moved-per-account",
+     "summary": "moved compares with the last line of the same account, so the turn about writes one line an account",
+     "class": "within",
+     "why": "Follows from logging each line under its own account; it stops the alternation the task reported."
+    },
+    {
+     "id": "T47-fix-3-finished-line",
+     "summary": "A task's finished line keeps the login's account and, where the file holds another's week, the login's last logged reading, else unknown",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for each line's own account's LIVE reading. Where the only file the hook writes (the login's, per item 4) holds the other account's week, no live reading of the login's account exists anywhere the repo can read, and the block states that no session reads its token. So the literal ask is impossible there. The substitute never puts one account's figure under another's name, which is the task's purpose."
+    },
+    {
+     "id": "T47-fix-4-report-owned-columns",
+     "summary": "The report gives each week (reset time) to the account that logged it most, mending old lines, and shows a week-used column per account",
+     "class": "within",
+     "why": "Is the task line's 'have the column show one account's one week, a second account in a column of its own'."
+    },
+    {
+     "id": "T47-log-format-kept",
+     "summary": "494 T86's log line fields unchanged; account names whose reading it is",
+     "class": "within",
+     "why": "A constraint the task line does not touch; the account field's meaning is the one the task asks for."
+    },
+    {
+     "id": "T47-tests",
+     "summary": "Two tests replaying the 01:28Z turn about and the per-account column",
+     "class": "within",
+     "why": "They enforce the requested behavior and nothing beyond it (GM 2026-09-20)."
+    },
+    {
+     "id": "T47-hook-and-cap-left",
+     "summary": "The user's ~/.claude/hooks/usage_cap.py statusline and its cap command's per-account figures are left as they are, filed as 499 T71",
+     "class": "within",
+     "why": "The task line asks for the usage log's lines and the report's column; the hook's own cap figures are not in it. Filing them elsewhere drops nothing T47 asked for."
+    },
+    {
+     "id": "T47-owner-misread-left",
+     "summary": "owner's admitted misread (the other account's file last written by a session of the login's account) is left unfixed, filed with 499 T71",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block's own measurement shows the precondition occurs: 566 lines of Eli's 12-24 week were filed as Julie and 406 of Julie's week as Eli, so either account's file can end on the other's week. When it does, by fix (1)'s rule as written, every reading of the login's own week is given to the other account until that file is rewritten. That is a known wrong line against the clause 'log each line with its own account's live reading', and it reproduces the reported failure in reverse. It is not impossible in the repo: fix (4) already attributes a week by which account logged it most, with no change to the hook. The stated reasons (the hook is the user's; no session reads its token) explain why the hook is left, not why the repo's own new owner logic keeps a known misattribution. Filing it as 499 T71 is not a ground for leaving it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T47 (the week-used column of make task-time-turns-and-tokens jumped 70, 70, 88, 88, 77, 88, 80 percent, all as Eli, over 2026-12-19T20:00Z to 12-20T02:00Z)",
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T47-diagnosis",
+     "summary": "The 88% is another account's (Julie's) reading filed under Eli's name by the user hook's statusline naming the account from the shared credentials, not a stale file",
+     "class": "within",
+     "why": "The task line asks to find where the 88% comes from and say which of the two; the block says which, with the labeled log counts (both directions)."
+    },
+    {
+     "id": "T47-fix-in-log-reader",
+     "summary": "The fix lives in the repo's usage_log.rs, weeks.rs and report.rs, reading around the user's hook rather than changing it",
+     "class": "within",
+     "why": "The ask is about what the log and the column say; the repo's log reader is where the repo writes each line, and the fix attributes each line there."
+    },
+    {
+     "id": "T47-fix-1-weeks-map",
+     "summary": "state names a reading for the account whose week it is via weeks::owner, a map of week (reset time) to account at l7r-events/usage/weeks.json, never another account's hook file, seeded once from the whole log by majority per week",
+     "class": "within",
+     "why": "Carries 'log each line with its own account's live reading'. The majority seed matches the diagnosis on both observed weeks (Julie 1,063 to 406, Eli 3,158 to 566, labeled counts). This cures round 1's T47-owner-misread-left: ownership no longer trusts the other account's hook file, which the log shows does get cross-filed."
+    },
+    {
+     "id": "T47-new-week-chain",
+     "summary": "A week not yet in the map goes to the account of the week 7 days before it, else the login's account if it has no week running, else the one other account with none running, else the login's",
+     "class": "within",
+     "why": "The mechanism that keeps 'each line with its own account' true for weeks after the seed; the regular weekly reset is caught by the 7-day rule and a single idle account by the next two. The 7-day rule has never fired in the log (two weeks in all), but the fallbacks behind it still assign correctly whenever exactly one account has no week running. The residual case is ruled separately (T47-ambiguous-week-guess)."
+    },
+    {
+     "id": "T47-fix-2-moved-per-account",
+     "summary": "moved compares a reading with the last line of the same account, so the turn about writes one line per account, not one every 10 s",
+     "class": "within",
+     "why": "Needed for one account's one week per column; without it the per-account log still flaps."
+    },
+    {
+     "id": "T47-fix-3-finished-line",
+     "summary": "A task's finished line keeps the login's account and, where the live reading is another account's week, the login's own reading the log last said, else unknown",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Re-ruled on the changed wording ('the reading is' for 'the file holds'): it does not give that line a live reading, as the task line asks. Round 1's ground still holds under the weeks map. The line's account and reading stay one account's (494 T86's constraint: account names whose reading it is), the figure is a real reading of that account that only rises within its week, and unknown is given rather than a wrong figure. So no column shows a reading under the wrong name, which is the purpose of the ask. Not a defect by the GM's 2026-11-19 definition."
+    },
+    {
+     "id": "T47-fix-4-report-owned-columns",
+     "summary": "The report gives each week to the account that logged it most (owned, which mends the lines logged before the fix) and shows a 'week used, <name>' column per account",
+     "class": "within",
+     "why": "Directly the ask: 'the column show one account's one week, a second account in a column of its own'. Mending the old lines serves the same ask for the existing log."
+    },
+    {
+     "id": "T47-tests",
+     "summary": "Tests: the 01:28Z turn about logged per account, weeks/tests.rs for the seed and each new-week rule, and each account's column holding its own week alone",
+     "class": "within",
+     "why": "Enforcement of the requested behavior only (GM 2026-09-20): delete the fix and these tests have nothing left to check."
+    },
+    {
+     "id": "T47-hook-left-499-T71",
+     "summary": "The user's hook still files a session's reading under the login's account, and its cap command's per-account figures read those files; not fixed here, filed as 499 T71, which lands before 499 closes",
+     "class": "within",
+     "why": "The hook is the user's file outside the repo, and its cap command is not the column the task line names. The log now reads around it by the weeks map, so the asked outcome holds without it. The root cause is filed with a landing bound, not dropped."
+    },
+    {
+     "id": "T47-ambiguous-week-guess",
+     "summary": "A week the map has not met, when both accounts have no week running or both have one running, goes to the login's account: a guess, not a defect seen",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Could in principle give a line to the wrong account, so this is ruled rather than taken on the author's 'not a defect' label. What separates it from round 1's NOT LEGITIMATE item: that misread's precondition, cross-filing into the other account's hook file, is shown in the log in both directions (406 and 566 lines), and a log-derived mechanism could avoid it, which this plan now uses. This residual needs a week whose reset is not 7 days after any known week of its account while both or neither account has a week running; no such week is in the log (two weeks in all). A reading carries only a percentage and a reset time, and the hook names only the login, so the repo's reader has no signal to decide that case: knowing it is not possible from inside the repo. The real fix is the hook, filed as 499 T71 with a landing bound."
     }
    ]
   }

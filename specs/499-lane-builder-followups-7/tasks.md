@@ -53,6 +53,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T74 [detection] [kind: mechanism/tooling] a KIND=measurement builder in a held pool tree (499 T68, /diagram/.worktrees/b7, sid f84519a3, 2026-12-21T02:19Z) was refused a script over .git/l7r-events as the coordinating session's ('a figure computed from them is a measurement's, not the coordinating session's'), three times, from the tree and from /tmp; only one-line grep|tail reads passed - the guard (scripts/hooks/l7r-hook PreToolUse, the lane-log rule) does not know the measurement builder that the brief dispatched
       research: rendering
+- [ ] T71 [kind: local/tooling] the user-level usage hook ~/.claude/hooks/usage_cap.py statusline files a session's own 7-day reading (rate_limits, the token it holds) under the account of the shared ~/.claude/.credentials.json (_account, the last /login's), so a session still on the other account writes that account's week into the login's account-<uuid>.json: on 2026-12-20 01:28Z Eli's file alternated his 77% (resets 12-24T03:00Z) with Julie's 88% (12-21T04:00Z) every 10 s; the usage log (497 T47's owner) and the hook's own cap figures read it; key the reading by the session's own account (e.g. the account its first status line saw), the user's hook, outside the repo
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -36,6 +36,7 @@ mod phases;
 mod read;
 pub mod report;
 mod sources;
+mod weeks;
 
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
@@ -82,7 +83,7 @@ impl Homes {
 
 // A finished task's line: `tasks` of `feature` (its number, or `main` for a lane repair) as its hand-in ended, at `now`.
 pub fn finished(common: &Path, (feature, tasks): (&str, &[String]), homes: &Homes, now: u64) {
-    let mut row = state(homes, now);
+    let mut row = own(common, homes, now);
     row.insert("feature".to_owned(), feature.into());
     row.insert("tasks".to_owned(), json!(tasks));
     let spent = homes.projects.as_deref().and_then(|p| {
@@ -159,18 +160,55 @@ fn log(common: &Path) -> Vec<Map<String, Value>> {
     rows.filter_map(Result::ok).collect()
 }
 
-// The line without a task, where the percentage or its account is not the last line's that knew one; none while it is unknown.
+// The line without a task, where the percentage or its account is not the last line's of that account that knew one; none while it
+// is unknown. A reading of another account's week is logged as that account's ([`weeks`]), so the column of each stays its own.
 pub fn moved(common: &Path, homes: &Homes, now: u64) {
-    let row = state(homes, now);
+    let row = state(common, homes, now);
     let file = common.join(FILE);
     let what = |r: &Map<String, Value>| (r["percent"].clone(), r["account"]["id"].clone());
-    if row["percent"] != UNKNOWN && last(&file).is_none_or(|l| what(&l) != what(&row)) {
+    let id = row["account"]["id"].as_str().unwrap_or_default();
+    if row["percent"] != UNKNOWN && last(&file, id).is_none_or(|l| what(&l) != what(&row)) {
         append(&file, row);
     }
 }
 
-// The usage as it stands at `now`: the fields every line holds.
-fn state(homes: &Homes, now: u64) -> Map<String, Value> {
+// A task's line's usage at `now` (a hand-in's, or an `after` one's): the login's, and where the hook's file holds another account's
+// week, the login's own reading the log last said, or unknown (497 T47: a fix-up builder's lines carried another account's 88% under
+// Eli's name).
+fn own(common: &Path, homes: &Homes, now: u64) -> Map<String, Value> {
+    let file = &common.join(FILE);
+    let row = state(common, homes, now);
+    let login = account(homes).unwrap_or_default();
+    let id = short(
+        login
+            .get("uuid")
+            .and_then(Value::as_str)
+            .unwrap_or_default(),
+    );
+    if row["account"]["id"].as_str().is_none_or(|of| of == id) {
+        return row;
+    }
+    let mut mine = last(file, &id)
+        .filter(|l| {
+            l.get("resets")
+                .and_then(Value::as_str)
+                .and_then(iso::parse)
+                .is_some_and(|t| secs(now) <= t)
+        })
+        .map_or_else(unknown_state, |l| {
+            let keys = ["percent", "resets", "read"];
+            keys.iter()
+                .map(|k| ((*k).to_owned(), l[*k].clone()))
+                .collect()
+        });
+    mine.insert("utc".to_owned(), iso::utc(now).into());
+    mine.insert("account".to_owned(), named(&login, &id));
+    mine
+}
+
+// The usage as it stands at `now`: the fields every line holds, of the login's reading, named for the account whose week it is
+// ([`weeks`]).
+fn state(common: &Path, homes: &Homes, now: u64) -> Map<String, Value> {
     let account = account(homes).unwrap_or_default();
     let id = account.get("uuid").and_then(Value::as_str);
     let read = id
@@ -188,12 +226,21 @@ fn state(homes: &Homes, now: u64) -> Map<String, Value> {
     );
     row.insert("resets".to_owned(), when("seven_day_resets_at"));
     row.insert("read".to_owned(), when("at"));
-    let named = id.map_or(
-        UNKNOWN.into(),
-        |id| json!({"name": name(&account), "id": id.chars().take(8).collect::<String>()}),
-    );
+    let login = id.map_or(UNKNOWN.into(), |id| named(&account, &short(id)));
+    let whose = at(&read, "seven_day_resets_at").filter(|_| percent.is_some() && id.is_some());
+    let named = whose.map_or_else(|| login.clone(), |t| weeks::owner(common, t, &login, now));
     row.insert("account".to_owned(), named);
     row
+}
+
+// An account's id as a line writes it: its first 8 characters.
+fn short(id: &str) -> String {
+    id.chars().take(8).collect()
+}
+
+// An account as a line names it, `id` already [`short`].
+fn named(account: &Map<String, Value>, id: &str) -> Value {
+    json!({"name": name(account), "id": id})
 }
 
 // An account's name; unknown where it has none, or where the hook, finding none, wrote the opening of its email there.
@@ -229,8 +276,9 @@ fn account(homes: &Homes) -> Option<Map<String, Value>> {
         .find_map(|t| known.get(&sha256::hex(t.as_bytes()))?.as_object().cloned())
 }
 
-// The last line of the log that knew the percentage, and knew it then: a `filled` one says that of the line it replaces.
-fn last(file: &Path) -> Option<Map<String, Value>> {
+// The last line of the log of account `id` (as a line writes it) that knew the percentage, and knew it then: a `filled` one says
+// that of the line it replaces.
+fn last(file: &Path, id: &str) -> Option<Map<String, Value>> {
     let mut f = std::fs::File::open(file).ok()?;
     let from = f.metadata().ok()?.len().saturating_sub(TAIL);
     f.seek(SeekFrom::Start(from)).ok()?;
@@ -241,7 +289,8 @@ fn last(file: &Path) -> Option<Map<String, Value>> {
         .rev()
         .filter_map(|l| serde_json::from_str::<Map<String, Value>>(l).ok())
         .filter(|r| !r.contains_key("filled"))
-        .find(|r| r.contains_key("account") && r.get("percent").is_some_and(Value::is_number))
+        .filter(|r| r.get("account").and_then(|a| a["id"].as_str()) == Some(id))
+        .find(|r| r.get("percent").is_some_and(Value::is_number))
 }
 
 // `row` at the log's end in one write, its folder made.
