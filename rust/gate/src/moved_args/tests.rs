@@ -77,3 +77,21 @@ fn each_command_s_feature_and_tasks_are_read_where_the_task_moved() {
     assert_eq!(got(&["task-start", "477"]), None);
     assert_eq!(got(&[]), None);
 }
+
+// The binary's `cli` runs the command on the resolved words and says so first: a moved task's plan section asked by its old
+// reference is asked of its new feature (here one with no directory, so the plan's own refusal follows the line).
+#[test]
+fn the_binary_runs_the_resolved_command_and_says_what_it_read() {
+    let root = TempDir::new("gate-moved-cli");
+    std::fs::create_dir_all(root.join("specs")).unwrap();
+    std::fs::write(root.join(MAP), "477 T241\t999 T1\t2026-12-17\n").unwrap();
+    let reply = crate::cli_at(&words(&["plan", "section", "477", "T241"]), &root);
+    assert!(
+        reply
+            .stderr
+            .starts_with("plan: F=477 T=T241 moved (specs/task-map.tsv): read as F=999 T=T1\n"),
+        "{}",
+        reply.stderr
+    );
+    assert_ne!(reply.code, 0);
+}

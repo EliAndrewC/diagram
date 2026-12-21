@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tool-store.sh - ONE BUILD OF A TOOL SERVES EVERY TREE THAT NEEDS THE SAME ONE (feature 497 T90; the GM 2026-12-20: "we need to make
 # it so that tool builds can be skipped when a binary matching that code already exists"). Sourced by what runs `cargo build --profile
-# tool`: `scripts/gates/l7r-gate.sh` (its six programs, and l7r-gate's areas' since 499 T38), `scripts/hooks/l7r-guard.sh`'s detached build and `tool-source.sh`'s refresh.
+# tool`: `scripts/gates/l7r-gate.sh` (its six programs), `scripts/hooks/l7r-guard.sh`'s detached build and `tool-source.sh`'s refresh.
 #
 # WHY: each tree built its own. Of 414 tool builds from 2026-12-20T04:00Z to 11:40Z, 147 stood in the promotion's, validation's,
 # review and coordinator's trees at a commit, and 115 of them built content an earlier build of that night had; so did 18 of the shared
@@ -32,8 +32,6 @@ tool_store_list() {
   local tree=$1 crate also=rust/gate/crates/record/src/record/html5_entities.tsv  # the guard's base crate compiles it in
   case $2 in
     l7r-gate) crate=rust/gate ;; l7r-rust) crate=rust/gate/crates/rustc ;; l7r-guard) crate=rust/guard ;;
-    # each area's program of the gate (499 T38), keyed by its own crate's closure, so an edit of another area keeps its key
-    l7r-gate-*) crate=rust/gate/programs/${2#l7r-gate-} ;;
     l7r-mode-a) crate=rust/mode_a ;; hamlet) crate=rust/phases ;;
     l7r-browser) crate=rust/browser also=scripts/container/chromium.pin ;; l7r-embed) crate=rust/embed also=scripts/container/onnxruntime.pin ;;
     *) return 1 ;;

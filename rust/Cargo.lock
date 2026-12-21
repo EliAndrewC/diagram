@@ -684,25 +684,44 @@ dependencies = [
 name = "l7r_gate"
 version = "0.1.0"
 dependencies = [
+ "fancy-regex",
  "l7r_base",
+ "l7r_gate_arbiter",
  "l7r_gate_archive",
+ "l7r_gate_author",
+ "l7r_gate_bundle",
+ "l7r_gate_checks",
+ "l7r_gate_ci",
+ "l7r_gate_claims",
+ "l7r_gate_cohort",
  "l7r_gate_core",
+ "l7r_gate_diffrun",
+ "l7r_gate_downloads",
+ "l7r_gate_land",
  "l7r_gate_land_base",
  "l7r_gate_land_run",
+ "l7r_gate_lane",
+ "l7r_gate_lane_dispatch",
+ "l7r_gate_lane_runner",
+ "l7r_gate_measure",
  "l7r_gate_owed",
- "l7r_gate_program",
- "l7r_gate_program_checks",
- "l7r_gate_program_land",
- "l7r_gate_program_lane",
- "l7r_gate_program_measure",
- "l7r_gate_program_rest",
- "l7r_gate_program_reviews",
- "l7r_gate_program_task",
+ "l7r_gate_pages",
+ "l7r_gate_plan",
+ "l7r_gate_pool",
+ "l7r_gate_record",
  "l7r_gate_registry",
  "l7r_gate_research",
+ "l7r_gate_reviews",
+ "l7r_gate_rustc",
  "l7r_gate_task",
  "l7r_gate_task_base",
  "l7r_gate_task_tree",
+ "l7r_gate_tree",
+ "l7r_gate_trials",
+ "l7r_lane",
+ "l7r_records",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1343,147 +1362,6 @@ dependencies = [
  "l7r_base",
  "l7r_gate_core",
  "l7r_queue",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_program"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_gate_claims",
- "l7r_gate_cohort",
- "l7r_gate_core",
- "l7r_gate_owed",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_tree",
- "l7r_records",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_program_checks"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_checks",
- "l7r_gate_core",
- "l7r_gate_owed",
- "l7r_gate_program",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_tree",
-]
-
-[[package]]
-name = "l7r_gate_program_land"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_gate_core",
- "l7r_gate_land",
- "l7r_gate_land_base",
- "l7r_gate_land_run",
- "l7r_gate_owed",
- "l7r_gate_program",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_lane",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_program_lane"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_gate_archive",
- "l7r_gate_core",
- "l7r_gate_land",
- "l7r_gate_land_base",
- "l7r_gate_land_run",
- "l7r_gate_lane",
- "l7r_gate_lane_dispatch",
- "l7r_gate_lane_runner",
- "l7r_gate_owed",
- "l7r_gate_program",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_task",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_lane",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_program_measure"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_gate_measure",
- "l7r_gate_owed",
- "l7r_gate_program",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_tree",
-]
-
-[[package]]
-name = "l7r_gate_program_rest"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_gate_arbiter",
- "l7r_gate_archive",
- "l7r_gate_author",
- "l7r_gate_checks",
- "l7r_gate_ci",
- "l7r_gate_claims",
- "l7r_gate_cohort",
- "l7r_gate_core",
- "l7r_gate_diffrun",
- "l7r_gate_owed",
- "l7r_gate_pages",
- "l7r_gate_plan",
- "l7r_gate_pool",
- "l7r_gate_program",
- "l7r_gate_record",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_reviews",
- "l7r_gate_rustc",
- "l7r_gate_tree",
- "l7r_records",
-]
-
-[[package]]
-name = "l7r_gate_program_reviews"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_gate_owed",
- "l7r_gate_program",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_reviews",
-]
-
-[[package]]
-name = "l7r_gate_program_task"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_gate_core",
- "l7r_gate_owed",
- "l7r_gate_program",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_task",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
  "serde_json",
 ]
 
