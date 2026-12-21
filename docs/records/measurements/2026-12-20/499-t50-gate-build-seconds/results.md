@@ -8,7 +8,8 @@ cargo state was older than its last served binary.
 **Corrected by 499 T58** (`../499-t58-manifest-rebuilds/results.md`):
 - `builds.py`'s `ts()` reads the Phase lines' UTC times as local (`TZ=America/New_York`), 18,000 s late. `heads.py` so took each
   tree's HEAD five hours after its build.
-- Wrong until 499 T69's re-run: the classes by base move, the base-move seconds (1,573 s, 6,661 s) and the 9,239 s split.
+- Wrong, re-run by 499 T69 (`../499-t69-base-move-utc/results.md`): the classes by base move, the base-move seconds (1,573 s,
+  6,661 s; now 2,879 s and 11,625 s), the 9,239 s split (now 10,567 s) and the crowding price (33,675 s; now 33,453 s).
 - The census's crates past the content were the hand-ins' moves onto `staging`'s tip, not the manifests.
 
 ## Method

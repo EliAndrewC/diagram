@@ -1,0 +1,55 @@
+== T50's population 208 builds, cargo 44208 s
+class                   n   cargo median    p25    p75    wait  exp all exp edit   ratio
+same base              49    4638     52     23     84   10089     1543     1538    1.71
+base moved <25%        10     871     89     33    128     266      350      327    2.44
+base moved 25-75%      12    3309    289    204    316    1397      577      451    5.19
+base moved >75%       101   27902    244    150    365    7451     6165     3736    3.97
+served before           5    1212    264    143    278     416      270       66    4.38
+unknown base           21    4350     73     44    228     972     1027     1027    3.45
+failed                 10    1926    209     77    243     157      636      544    3.28
+modeled at -j 4: 10567 s, the edit alone 7688 s, the base move 2879 s
+over a quarter moved: 113 builds, 31211 cargo s; priced at the base move's share past the edit: 11625 s
+  of them builder-done: 53 builds
+== the whole day 218 builds, cargo 45532 s
+class                   n   cargo median    p25    p75    wait  exp all exp edit   ratio
+same base              49    4638     52     23     84   10089     1543     1538    1.71
+base moved <25%        11     985     92     33    128     311      411      388    2.27
+base moved 25-75%      13    3342    287    183    308    1397      598      466    5.13
+base moved >75%       108   29011    234    124    365    7603     6550     3930    3.72
+served before           5    1212    264    143    278     416      270       66    4.38
+unknown base           22    4419     71     44    228    1001     1028     1028    3.51
+failed                 10    1926    209     77    243     157      636      544    3.28
+modeled at -j 4: 11036 s, the edit alone 7960 s, the base move 3076 s
+over a quarter moved: 121 builds, 32353 cargo s; priced at the base move's share past the edit: 12366 s
+  of them builder-done: 57 builds
+== class, T50 -> re-run (the 208)
+base moved 25-75%    -> base moved 25-75%      1
+base moved 25-75%    -> base moved <25%        1
+base moved 25-75%    -> base moved >75%        5
+base moved <25%      -> base moved >75%        2
+base moved >75%      -> base moved 25-75%      6
+base moved >75%      -> base moved >75%       46
+base moved >75%      -> same base              9
+base moved >75%      -> unknown base           1
+failed               -> failed                10
+same base            -> base moved 25-75%      5
+same base            -> base moved <25%        9
+same base            -> base moved >75%       48
+same base            -> same base             40
+same base            -> unknown base           5
+served before        -> served before          5
+unknown base         -> unknown base          15
+== crowding, T50's population
+<1      8 cargo    529 exp    464 median ratio 1.02
+1-2    10 cargo   1058 exp    531 median ratio 1.80
+2-3    33 cargo   5048 exp   1628 median ratio 2.49
+3-4    35 cargo   6911 exp   1805 median ratio 3.52
+4+    122 cargo  30663 exp   6139 median ratio 4.15
+priced: 44208 - 1.02 x 10567 = 33453 s
+== crowding, the whole day
+<1      8 cargo    529 exp    464 median ratio 1.02
+1-2    14 cargo   1561 exp    730 median ratio 2.24
+2-3    36 cargo   5654 exp   1815 median ratio 2.46
+3-4    36 cargo   6980 exp   1806 median ratio 3.61
+4+    124 cargo  30809 exp   6222 median ratio 4.11
+priced: 45532 - 1.02 x 11036 = 34300 s

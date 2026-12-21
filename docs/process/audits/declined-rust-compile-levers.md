@@ -107,5 +107,15 @@ caused it.
 
 Nothing is decided here. The lever is the base move's, T56 and its price after T69.
 
+499 T69 re-ran T50's scripts with the times read as UTC (`docs/records/measurements/2026-12-20/499-t69-base-move-utc/results.md`,
+2026-12-20), on T50's 208 builds.
+- **The base move.** 113 builds found over a quarter of the binary to rebuild for it, not 69. Only 49 ran on an unchanged base,
+  not 107.
+- **Its price.** T56's lever comes to 11,625 s a day (194 min), not 6,661 s. The modeled 10,567 s splits into 7,688 s of edits
+  and 2,879 s of base move.
+- **Crowding.** T57's price is 33,453 s, not 33,675 s.
+
+Nothing is decided here. T65's before is now 113 builds and 11,625 s, read by T69's scripts.
+
 499 T68 read T57's trial (`docs/records/measurements/2026-12-21/499-t68-gate-first-trial/results.md`, 2026-12-21) 15 minutes after
 it landed, with no builder gate build under it yet. Nothing is decided. The trial stays on, and its day is measured by 499 T72.
