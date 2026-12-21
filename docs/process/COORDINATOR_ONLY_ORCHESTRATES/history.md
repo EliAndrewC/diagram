@@ -189,3 +189,16 @@
 - **Reopens**: a carry of other work made by merging it into `staging` or `develop` first, or a held file written unseen in a
   conflict's repair.
 - **Measurements**: none new; 483 T10's run (`measurements/results/2026-12-21T10-37-27Z/`).
+
+## A token no rule held the call for: an escape, or not (2026-12-21, 483 T65)
+
+- **Weighed**: recording `escaped` wherever a token stands, or only where a rule held the call it passed.
+- **Rejected**: wherever it stands: 80 of the 206 escapes 483 T64 replayed wrote only files already kept (28) or no tracked file
+  (52), so the count overstated the bypass; and a permit counted twice, at its opening and at each edit.
+- **Taken**: the call judged with its token left aside; not held, it is recorded `passed` (`escapes_separate`, why.md), as a
+  `SCRATCH_READ_OK` that opens a permit is. `make guard-log EVENT=passed` lists them.
+- **Rejected**: a notice to the session at each such token: the call is not wrong, and the count is what misled.
+- **Reopens**: a held write recorded `passed`.
+- **Measurements**: none new; 483 T64's replay (its plan section), whose 206 are the escapes 483 T10 counted as 215, the window
+  cut a little differently. Rows logged before this change keep `escaped`, so a count
+  across it starts at its landing.

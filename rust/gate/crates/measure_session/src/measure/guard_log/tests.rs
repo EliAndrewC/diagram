@@ -74,6 +74,11 @@ fn filters_by_guard_since_and_event() {
         "(no matching firings)"
     );
     assert_eq!(ask(&d, &["--event", "nope"]).code, 2);
+    // a pass is listed apart, never among the escapes (483 T65)
+    let row = |event: &str| json!({"utc": "2026-09-09", "guard": "coordinator", "event": event, "detail": "x"});
+    let d = log(&[row("passed"), row("escaped"), row("passed")]);
+    assert_eq!(last(&ask(&d, &["--event", "escaped"])), "1 firing(s)");
+    assert_eq!(last(&ask(&d, &["--event", "passed"])), "2 firing(s)");
 }
 
 #[test]

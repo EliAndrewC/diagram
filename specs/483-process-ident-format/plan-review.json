@@ -6023,6 +6023,52 @@
      "why": "The tests enforce the requested behavior; the fault was already seen red in T63's run. Nothing asked for is dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T65 (483 T64's replay: 80 of 206 escapes passed a token where no rule held the write)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T65-judge-first",
+     "summary": "The shell call is judged once with the token left aside (Held, Logs, Repair, Free); that judgment gives the refusal where no token stands and the log row where one does",
+     "class": "within",
+     "why": "The task line's cause and file; no refusal, permit or message changes."
+    },
+    {
+     "id": "T65-row-names",
+     "summary": "A held write or a log script is recorded escaped; a conflict repair and an unheld call are recorded passed, each under its own name",
+     "class": "within",
+     "why": "The task line asks for a token that passed nothing held to be recorded apart. A log script is held by the ident's own log_scripts rule, so it stays an escape."
+    },
+    {
+     "id": "T65-scratch-token",
+     "summary": "A SCRATCH_READ_OK that only opens a permit is recorded passed; the Read it lets through stays the escape",
+     "class": "within",
+     "why": "The same miscount in the same guard's other token, one escape logged twice; no reach beyond the log row."
+    },
+    {
+     "id": "T65-reader-event",
+     "summary": "make guard-log EVENT=escaped counts by event, so it counts held calls alone from the landing; EVENT=passed is accepted; the ident's trigger names EVENT=escaped",
+     "class": "within",
+     "why": "The task line asks that the count take only escapes that passed a held write; listing the rows set apart serves the same record."
+    },
+    {
+     "id": "T65-old-rows",
+     "summary": "Rows logged before the landing keep escaped; a count across the change starts at its landing, and history.md says so",
+     "class": "within",
+     "why": "Nothing in the request or spec asks for past log rows to be rewritten, and the limit is stated where the falsifier's reader looks."
+    },
+    {
+     "id": "T65-other-guards-T68",
+     "summary": "Eight guards in other crates with the same recording order are not fixed here; filed as T68, landing before T19",
+     "class": "within",
+     "why": "The task names this ident's guard alone and this falsifier counts none of the eight; the defect is filed with a landing place, not dropped."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -6706,6 +6752,18 @@
   },
   "### T67 Approach (checklist part A)": {
    "sha256": "6beba5e1281b645bb0aa9ced49719e6095a8a3b27eb5d6edd5ee464bba19aba6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T65 (483 T64's replay: 80 of 206 escapes passed a token where no rule held the write)": {
+   "sha256": "a415ea988067202b6ea6e61820defec8b391f6c01f572aaab8622924805af748",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "c2416e5fc276011c8f2d7d2e08145f21914cc4efad418a6615f33dfe56fa2cce",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
