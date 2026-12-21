@@ -2502,6 +2502,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T55 (the dead check read `l7r_lane::lane_log::ref_name` as dead: batch lane-603's gate red while its callers stood in the gate's crates)": {
+   "sha256": "faed4304837ee501c80ede845b4f4a3876898e76aab0808b579cb82c92dc37f6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "4c1a8365594680c42636cfaf0d0ebb7e60f7f429db0b60b4bc8b453c1f160156",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7455,6 +7467,64 @@
      "summary": "Unit test again::tests::a_second_watchdog_of_the_clone_is_refused_while_one_runs plus a suite case rendering the wording; exits make builder-checks and make guard-messages",
      "class": "within",
      "why": "Enforcement of the requested refusal (GM 2026-09-20), not unrequested scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T55 (the dead check read `l7r_lane::lane_log::ref_name` as dead: batch lane-603's gate red while its callers stood in the gate's crates)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T55-D1",
+     "summary": "dead_public counts a pub fn's uses over counted_dirs: its own family plus the family of every crate built on it by path, directly or transitively (a backward walk of the path-dependency graph).",
+     "class": "within",
+     "why": "The task line asks to 'count the uses over every crate that builds on the one checked'; a crate built on it through another still builds on it, so the transitive walk is that clause, not more."
+    },
+    {
+     "id": "T55-D2",
+     "summary": "The unit counted is a dependent's whole family (topmost packaged directory), not the dependent crate alone.",
+     "class": "within",
+     "why": "The dead check already counts at family granularity for the crate's own family; extending the same unit to dependents covers every crate the task line names and refuses no live function. It can read alive a name used only in a non-dependent sibling of a dependent crate - a looser count the existing check already has inside its own family, not a wrong outcome the task asked to fix."
+    },
+    {
+     "id": "T55-D3",
+     "summary": "The dead check's kept key (key_inputs) reads the same directories it counts, so an edit in a dependent family moves it.",
+     "class": "within",
+     "why": "Without it a cached verdict would stand after a dependent dropped or added the last call, and the fix would not keep holding; enforcement of the requested behavior."
+    },
+    {
+     "id": "T55-D4",
+     "summary": "dead_public takes the tree's root to list crates; manifests read once a call.",
+     "class": "within",
+     "why": "Mechanism needed to find the dependents the task line names; no scope change."
+    },
+    {
+     "id": "T55-D5",
+     "summary": "Test dead_across.rs: alive when called only in a dependent family, dead when named only in a non-dependent family, transitive dependent read, key moves with the dependent's file and not the non-dependent's.",
+     "class": "within",
+     "why": "A red-first test (the task line says Red-first) whose only effect is to enforce the requested counting and its key; the 'other' case guards that the change does not stop the check catching dead code."
+    },
+    {
+     "id": "T55-D6",
+     "summary": "Order: before 494 T40's split of the shared crate.",
+     "class": "within",
+     "why": "Restates the task line's own reason (T40 splits shared, so more functions meet this)."
+    },
+    {
+     "id": "T55-D7",
+     "summary": "Checks run on staging's tip (ONTO_STAGING=1) because a pre-warm ceiling test fails on the develop base and staging holds its fix (r673); nothing of this task's changes for it.",
+     "class": "within",
+     "why": "A procedural choice of base for running checks, not a narrowing of what T55 does; the failing test is another task's, already fixed on staging, and no known defect of T55's is carried forward."
+    },
+    {
+     "id": "T55-D8",
+     "summary": "Performance: the backward walk reading each manifest once was kept over asking kept::depended of every crate (50.7 s vs 80.3 s whole-tree, both labeled 2026-12-21 with method); no further performance work.",
+     "class": "within",
+     "why": "An implementation choice between two forms of the same requested count; cost is not a fidelity matter and nothing requested is dropped."
     }
    ]
   }

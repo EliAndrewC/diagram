@@ -6,16 +6,20 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::{family, re, rust_text};
+use super::{crates, family, kept, re, rust_text};
 
 static PUB_FN: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^\s*pub(?:\([^)]*\))?\s+(?:const\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)"));
 
 // Each `pub fn` of the crate nothing calls: rustc's `dead_code` sees only private items. A gate crate's function is called from the
-// other gate crates too, so the calls are counted over its family's sources (`family`), the names read from its own.
-pub(super) fn dead_public(manifest: &Path) -> Vec<String> {
+// other gate crates too, so the calls are counted over its family's sources (`family`) and the families built on it
+// ([`counted_dirs`]), the names read from its own.
+pub(super) fn dead_public(root: &Path, manifest: &Path) -> Vec<String> {
     let own = rust_text(&manifest.parent().unwrap_or(Path::new(".")).join("src"));
-    let uses = family_words(&family(manifest));
+    let counts: Vec<_> = counted_dirs(root, manifest, &crates(root, &[]))
+        .iter()
+        .map(|d| family_words(d))
+        .collect();
     let names: BTreeSet<String> = PUB_FN
         .captures_iter(&own)
         .map_while(Result::ok)
@@ -23,8 +27,52 @@ pub(super) fn dead_public(manifest: &Path) -> Vec<String> {
         .collect();
     names
         .into_iter()
-        .filter(|n| uses.get(n.as_str()) <= Some(&1))
+        .filter(|n| {
+            counts
+                .iter()
+                .filter_map(|c| c.get(n.as_str()))
+                .sum::<usize>()
+                <= 1
+        })
         .collect()
+}
+
+// The directories a crate's `pub fn` uses are counted over: its own family and the family of every crate of `all` built on it, directly
+// or through another (494 T55). Before it, the family alone: `rust/guard/shared`'s `lane_log::ref_name`, called at 6 places in the gate's
+// `land` and `task` crates and nowhere in the guard's, was read as dead, batch lane-603's gate red until a test of its own named it.
+//
+// Each manifest is read once a call and the crates built on it found by walking the path dependencies backward; `kept::depended` asked
+// of every crate read each manifest again for each: a whole-tree fresh dead run took 80.3 s (69.0 s user) over 59 crates that way, 50.7 s
+// (20.1 s user) over 68 this way, on a loaded machine (`time l7r-gate.sh rust dead`, 2026-12-21).
+pub(super) fn counted_dirs(root: &Path, manifest: &Path, all: &[PathBuf]) -> Vec<PathBuf> {
+    let texts: Vec<String> = all
+        .iter()
+        .map(|m| std::fs::read_to_string(m).unwrap_or_default())
+        .collect();
+    let names = |i: usize, dep: &Path| {
+        all[i].as_path() != dep
+            && texts[i].contains(&format!(
+                "\"{}\"",
+                kept::relative(
+                    dep.parent().unwrap_or(root),
+                    all[i].parent().unwrap_or(root)
+                )
+            ))
+    };
+    let mut reached: Vec<PathBuf> = vec![manifest.to_path_buf()];
+    let mut todo: Vec<PathBuf> = vec![manifest.to_path_buf()];
+    while let Some(dep) = todo.pop() {
+        for (i, m) in all.iter().enumerate() {
+            if !reached.contains(m) && names(i, &dep) {
+                reached.push(m.clone());
+                todo.push(m.clone());
+            }
+        }
+    }
+    let mut dirs: Vec<PathBuf> = reached.iter().map(|m| family(m)).collect();
+    dirs.sort();
+    dirs.dedup();
+    dirs
 }
 
 // Each word of a family's sources and how often it appears. One pass over the text's words, counted once: a Unicode `\b` search per
