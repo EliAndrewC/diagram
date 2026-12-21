@@ -204,6 +204,49 @@ fn a_red_on_no_change_begins_a_halving_whose_ejection_names_the_run_its_red_rest
     assert_eq!(of(1), (&json!("inferred"), &json!("/a/lane-1-1.log")));
 }
 
+// 499 T48: a red that names no unit (cargo's workspace load) is never halved: every change that ran filed as ONE integrate repair a
+// feature, `why` `unnamed`, each ejected, and the batch over with its one `owed` line.
+#[test]
+fn a_red_in_no_unit_is_one_integrate_repair_a_feature_never_a_halving() {
+    let b = bare("lane-sets-unnamed");
+    let mut all = hand_ins("ab");
+    all.push(hand_in("462", &["T01"], "c"));
+    let l = b.lane();
+    let mut s = sets(&b, &l, &all);
+    let red = Redden {
+        n: 3,
+        attempt: "/a/lane-1-3.log".to_owned(),
+        ..redden(&reds(&[], ""), &files(&["a.txt", "b.txt", "c.txt"]))
+    };
+    assert_eq!(
+        s.landed(&[0, 1, 2], false, Attempt::Red(red)),
+        Ok(Came::Over)
+    );
+    let entry = |r: &str, feature: &str, tasks: &[&str], of: &[HandIn]| {
+        let ejected: Vec<&str> = of.iter().map(|h| h.commit.as_str()).collect();
+        json!({"repair": r, "feature": feature, "tasks": tasks, "kind": "integrate", "ejected": ejected, "batch": ID,
+            "why": "unnamed", "units": [], "attempt": "/a/lane-1-3.log"})
+    };
+    let entries = [
+        entry("r1", "461-x", &["T01", "T02"], &all[..2]),
+        entry("r2", "462-y", &["T01"], &all[2..]),
+    ];
+    assert_eq!(b.entries(), entries);
+    s.ended(Fin::Ended {
+        landed: Vec::new(),
+        waited: Vec::new(),
+        runs: 3,
+    })
+    .unwrap();
+    assert_eq!(b.events(), ["eject", "eject", "eject", "landed", "owed"]);
+    let lines = b.lines();
+    assert!(lines[..3].iter().all(|x| x["why"] == "unnamed"));
+    assert_eq!(
+        lines[4]["line"],
+        "lane: batch lane-1 red at attempt 3 in no unit, so on no change: not halved (499 T48) - 461 T01 T02 filed as repair r1, 462 T01 filed as repair r2 (integrate, unnamed) - make builder-next hands it to a fresh builder: /a/lane-1-3.log"
+    );
+}
+
 #[test]
 fn a_pushed_set_a_rerun_and_an_end_on_no_change_s_files_write_nothing() {
     let b = bare("lane-sets-plain");

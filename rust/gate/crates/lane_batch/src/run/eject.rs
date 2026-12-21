@@ -1,6 +1,6 @@
 // A batch's EJECTIONS (feature 461 T15, T18, T19, T24; split out of `run.rs` at the 1,000-line bar): a red's changes filed as
 // repair entries before their `eject` lines (`file_groups`, which the halving's `red` and `inferred` ejections call too), the
-// tripwire's hold ([`trip`]), a green set whose push failed twice ([`integrate`]), and a change whose carry stopped in conflict
+// tripwire's hold ([`trip`]), a green set whose push failed twice ([`integrate`]), a red that names no unit ([`unnamed`], 499 T48), and a change whose carry stopped in conflict
 // ([`conflicted`], 461 T25).
 
 use std::path::Path;
@@ -14,10 +14,9 @@ use crate::repairs;
 use crate::tripwire::{self, Trip};
 
 // A GREEN SET WHOSE PUSH FAILED TWICE (461 T19, D7's table): every change of `todo` filed as ONE repair entry of kind `integrate`
-// A FEATURE (461 T101: a set may hold several features' changes, and an entry names one feature, whose queue its builder is handed
-// from), `why` `push` - `tasks` that feature's changes', `units` the landing's push line, `attempt` the second attempt's file, the
-// push's output - each before its `eject` lines (`repairs`' doc); the batch's one `owed` line, returned for the `landed` line to be
-// followed by. Never `stopped`: the fresh builder's hand-in supersedes the set (D7), and the lane goes on with the next batch.
+// A FEATURE ([`whole`]), `why` `push` - `units` the landing's push line, `attempt` the second attempt's file, the push's output; the
+// batch's one `owed` line, returned for the `landed` line to be followed by. Never `stopped`: the fresh builder's hand-in supersedes
+// the set (D7), and the lane goes on with the next batch.
 pub(super) fn integrate(
     l: &Lane,
     id: &str,
@@ -26,6 +25,45 @@ pub(super) fn integrate(
     push: &str,
     attempt: &str,
 ) -> Result<String, String> {
+    let filed = whole(l, (id, tree), todo, ("push", &[push.to_owned()], attempt))?;
+    Ok(format!(
+        "lane: batch {id} green but its push failed twice - {} (integrate, push: {push}) - make builder-next hands it to a fresh builder: {attempt}",
+        filed.join(", ")
+    ))
+}
+
+// The `why` of a carried batch's repair of a red that names no unit (499 T48, `red.rs`'s `Fin::Whole`).
+pub(super) const WHY_UNNAMED: &str = l7r_queue::builder_queue::repairs::staged::WHY_UNNAMED;
+
+// A RED THAT NAMES NO UNIT (499 T48, `red.rs`'s doc; 499 T34 the snapshot batch's): cargo's workspace load or a preflight failed, so
+// no change is named and a halving cannot find a fault no change holds alone - every change of `todo` filed as ONE repair entry of
+// kind `integrate` a feature ([`whole`]), `why` [`WHY_UNNAMED`], no units, `attempt` the red attempt's file, never halved; the batch's
+// one `owed` line, returned for the `landed` line to be followed by. Never `stopped`: the fresh builder's hand-in supersedes the set.
+pub(super) fn unnamed(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    todo: &[&HandIn],
+    red: &Redden,
+) -> Result<String, String> {
+    let filed = whole(l, (id, tree), todo, (WHY_UNNAMED, &[], &red.attempt))?;
+    Ok(format!(
+        "lane: batch {id} red at attempt {} in no unit, so on no change: not halved (499 T48) - {} (integrate, {WHY_UNNAMED}) - make builder-next hands it to a fresh builder: {}",
+        red.n,
+        filed.join(", "),
+        red.attempt
+    ))
+}
+
+// The whole of `todo` filed as ONE repair entry of kind `integrate` A FEATURE (461 T101: a set may hold several features' changes, and
+// an entry names one feature, whose queue its builder is handed from) - `tasks` that feature's changes', with `why`, `units` and
+// `attempt` - each before its `eject` lines (`repairs`' doc); what each filed, `<feature> <tasks> filed as repair <r>`.
+fn whole(
+    l: &Lane,
+    (id, tree): (&str, &Path),
+    todo: &[&HandIn],
+    (why, units, attempt): (&str, &[String], &str),
+) -> Result<Vec<String>, String> {
     let mut filed: Vec<String> = Vec::new();
     for feature in super::features(todo) {
         let own: Vec<&&HandIn> = todo.iter().filter(|h| h.feature == feature).collect();
@@ -36,23 +74,20 @@ pub(super) fn integrate(
             kind: "integrate".to_owned(),
             ejected: own.iter().map(|h| h.commit.clone()).collect(),
             batch: id.to_owned(),
-            why: "push".to_owned(),
-            units: vec![push.to_owned()],
+            why: why.to_owned(),
+            units: units.to_vec(),
             attempt: attempt.to_owned(),
         };
         let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
         for h in own {
             l.append(
                 "eject",
-                &json!({"batch": id, "change": h.commit, "repair": r, "why": "push"}),
+                &json!({"batch": id, "change": h.commit, "repair": r, "why": why}),
             )?;
         }
         filed.push(format!("{feature} {} filed as repair {r}", tasks.join(" ")));
     }
-    Ok(format!(
-        "lane: batch {id} green but its push failed twice - {} (integrate, push: {push}) - make builder-next hands it to a fresh builder: {attempt}",
-        filed.join(", ")
-    ))
+    Ok(filed)
 }
 
 // THE RULING'S REPAIR (461 T18, D7's table): each hold of a stopped batch whose ruling the clone's `specs/<spec>/arbiter.jsonl`

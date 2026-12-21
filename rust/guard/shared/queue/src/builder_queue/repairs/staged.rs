@@ -38,7 +38,7 @@ use serde_json::Value;
 use super::Repair;
 use l7r_base::names::STAGING;
 pub use l7r_lane::repair_type::{
-    MAIN_KEY, WHY_DEVELOP, WHY_ENDED, WHY_HAND_INS, WHY_HOLD, WHY_ON_TOP, WHY_SPENT,
+    MAIN_KEY, WHY_DEVELOP, WHY_ENDED, WHY_HAND_INS, WHY_HOLD, WHY_ON_TOP, WHY_SPENT, WHY_UNNAMED,
 }; // the branch a taking's conflict is closed by holding that tip of main
 
 // The branch a `with` entry's revert must be on before it is ready.

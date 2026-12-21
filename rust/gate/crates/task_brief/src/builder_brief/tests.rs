@@ -599,6 +599,14 @@ fn an_integrate_repair_s_line_names_its_push_or_its_carry() {
     let said = super::repair_line(&carry, std::path::Path::new("/nowhere"));
     assert!(said.contains("(batch 9001-2, integrate: carry failed): "));
     assert!(said.ends_with("Read first: the carry's log /l/9001-2-2.log"));
+    // 499 T48: a carried batch's red that names no unit, read from the gate's output
+    let unnamed = Repair {
+        why: "unnamed".to_owned(),
+        ..carry
+    };
+    let said = super::repair_line(&unnamed, std::path::Path::new("/nowhere"));
+    assert!(said.contains("(batch 9001-2, integrate: red in no unit): "));
+    assert!(said.ends_with("Read first: the gate's output /l/9001-2-2.log"));
 }
 
 // 464 T103: a develop red's ONE repair names every change ejected for it, and its builder fixes the cause, not their code.

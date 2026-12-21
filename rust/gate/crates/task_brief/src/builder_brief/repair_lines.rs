@@ -109,6 +109,8 @@ pub(super) fn repair_line(r: &Repair, tree: &Path) -> String {
         // longer wording, in the test)
         let how = match r.why.as_str() {
             "push" => "push failed twice",
+            // 499 T48: a carried batch's red that names no unit, never halved
+            repairs::staged::WHY_UNNAMED => "red in no unit",
             "conflict" => "carry in conflict",
             "with" => "carried back, it stops",
             _ => "carry failed",

@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use serde_json::json;
 
 use super::carry::carry;
+use super::eject::unnamed;
 use super::seam::drive;
 use super::{
     bring, eject, ended_batch, file_groups, fixup, held, integrate, land, log, red, Attempt, Group,
@@ -180,6 +181,11 @@ impl<'a> Sets<'a> {
             red::Fin::Record(green) => Came::Record(green),
             red::Fin::Eject(placed) => {
                 Came::Out(self.at(&eject(l, id, &self.tree, &todo, &out, &placed)?))
+            }
+            // 499 T48: a red that names no unit, never halved - the set ONE repair a feature, the batch over
+            red::Fin::Whole => {
+                self.said = Some(unnamed(l, id, &self.tree, &todo, &out)?);
+                Came::Over
             }
             red::Fin::Halve { named, riders, how } => {
                 let on: Vec<&str> = named.iter().map(|&i| todo[i].commit.as_str()).collect();

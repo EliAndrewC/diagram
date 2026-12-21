@@ -522,6 +522,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T48 (499 T34's plan review: T34 stopped the halving of a red that names no unit for the snapshot batch alone; the carried (origin) batch's red step still halved one over every change)": {
+   "sha256": "f8e6974d4876287a3cb6f3d7247274d90545befbe20114452f2f5d63a2cd6461",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T48 Approach (checklist part A)": {
+   "sha256": "2a6234b3106815cdc345d0ccb43a82433ff5435e5e65478f2716c4ca06ea0326",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3807,6 +3819,87 @@
      "summary": "A repeat's stop's owed line carries a new `repeat` field, written once, so the stop is told apart from a first-pass refusal (test a_repeat_stops_the_runner_saying_so_once)",
      "class": "within",
      "why": "This is the mechanism by which the log can tell 'refused-and-unchanged' apart from a first refusal. It adds no behavior beyond what the task line asks, and the stop's own owed line stays the one thing owed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T48 (499 T34's plan review: T34 stopped the halving of a red that names no unit for the snapshot batch alone; the carried (origin) batch's red step still halved one over every change)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T48-D1",
+     "summary": "placed() gives Fin::Whole, not Fin::Halve, for an unplaced carried-batch red that names no unit (Desc reads unnamed, as the snapshot step's since T34)",
+     "class": "within",
+     "why": "The task the GM's 2026-12-20 question ('Is there some kind of structural change that we should make? So that this stops happening?', 499 T34) asked for: the carried batch gets the same one-repair end T34 gave the snapshot batch."
+    },
+    {
+     "id": "T48-D2",
+     "summary": "Carve-out: 'outside a halving alone: a halving under way still records its set red' - a half that reds in no unit during a halving is still recorded as set red and halved further",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block's own goal (checklist 1) is 'never a halving over its changes' and its harm (checklist 12) is 'halved until every change was ejected one by one'; the carve-out keeps exactly that descent for any halving begun on a red that named a unit whose halves then red in no unit - the lane-628 shape (attempts 3 to 14 red in no unit, inside a splitting run) for all the block shows of attempts 1-2. No reason is given: it is not impossible to end a halving's unnamed half as one repair a feature, not implied by the GM's words, and applying the rule there serves rather than defeats the request's purpose. Either drop the carve-out (an unnamed red at any step ends as one repair a feature over the set that ran) or state, from a reading of the code, why a halving under way cannot descend change by change on halves red in no unit."
+    },
+    {
+     "id": "T48-D3",
+     "summary": "Fin::Whole carried out as one integrate repair a feature, why unnamed, no units, attempt the red attempt's file, every change ejected, the batch over with one owed line; the twice-failed push's filing shares the same whole",
+     "class": "within",
+     "why": "The one-repair end the request's question asks for, fitted to a batch that lands at origin (461 T19/D7 supersession, 461 T101 one entry a feature); differing from T34's develop why is a mechanism choice inside the task, with its reason stated."
+    },
+    {
+     "id": "T48-D4",
+     "summary": "New WHY_UNNAMED read by Repair::read, worded 'red in no unit' on the REPAIR line, held under its own feature as push is",
+     "class": "within",
+     "why": "The plumbing that makes the new repair readable by the builder; serves the same end."
+    },
+    {
+     "id": "T48-D5",
+     "summary": "Tests in red/tests.rs, sets/tests.rs, repair_type/tests.rs, builder_brief/tests.rs; done when builder-checks over the four crates are green",
+     "class": "within",
+     "why": "Enforcement of the requested behavior; fails only when the one-repair end is absent."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T48 (499 T34's plan review: T34 stopped the halving of a red that names no unit for the snapshot batch alone; the carried (origin) batch's red step still halved one over every change)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T48-D1",
+     "summary": "The carried batch's red step reads an unplaced red whose units are empty as 'unnamed' and placed() gives Fin::Whole for it instead of Fin::Halve over every change",
+     "class": "within",
+     "why": "This is the task itself: the GM's 'Is there some kind of structural change that we should make? So that this stops happening?' (2026-12-20, 499 T34) about lane-628 halving a red no change holds; T48 extends T34's structural fix from the snapshot batch to the carried (origin) batch."
+    },
+    {
+     "id": "T48-D2",
+     "summary": "Inside a halving too: next's halving arm passes a red in no unit by, so a half that reds in no unit ends in one repair over the half that ran; the batch's changes not in that half, neither landed nor ejected, form the next batch",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE carve-out ('outside a halving alone') is removed: the rule now holds in every state, so a halving can no longer descend on reds in no unit down to one change. Leaving the un-run half to the next batch neither lands nor drops any change and is not halving over them; it serves 'so that this stops happening'."
+    },
+    {
+     "id": "T48-D3",
+     "summary": "Fin::Whole is carried out as ONE integrate repair a feature (461 T101), why 'unnamed', no units, attempt the red attempt's file, each change ejected, batch over with one owed line; not T34's develop repair with nothing ejected, because a carried batch lands at origin where no develop repair answers it and un-ejected changes would re-form the same red batch",
+     "class": "within",
+     "why": "The mechanism by which the carried batch stops looping; it reuses the carried batch's existing one-repair end (the twice-failed push's integrate filing, made shared). Differing from T34's snapshot-batch form follows from the batch's different landing point and is required for the loop to stop, not a narrowing of what was asked."
+    },
+    {
+     "id": "T48-D4",
+     "summary": "New why l7r_lane::repair_type::WHY_UNNAMED read by Repair::read, worded 'red in no unit' on the builder's REPAIR line (task_brief repair_lines.rs), held under its own feature as push is",
+     "class": "within",
+     "why": "Plumbing so the new repair kind is read and shown to the builder who answers it; adds no behavior beyond the requested end."
+    },
+    {
+     "id": "T48-D5",
+     "summary": "Tests: red/tests.rs a_red_in_no_unit_is_one_repair_never_halved (a halving's red in no unit among its cases), sets/tests.rs a_red_in_no_unit_is_one_integrate_repair_a_feature_never_a_halving, and the why's reading and line in repair_type/tests.rs and builder_brief/tests.rs; done = make builder-checks over lane_batch, task_brief and the guard's lane and queue crates green",
+     "class": "within",
+     "why": "Enforcement of the requested behavior (GM 2026-09-20): each test fails only if a red in no unit is halved or misfiled; the halving case now covers the round-1 gap."
     }
    ]
   }

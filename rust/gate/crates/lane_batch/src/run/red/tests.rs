@@ -95,3 +95,30 @@ fn a_halving_reads_a_set_red_only_in_its_own_one_pass_reds_green_until_the_fix_u
     let elsewhere = not_owed(&redden(&reds(&[], &gap("z.txt")), &file));
     assert_eq!(next(&halving, &[elsewhere]), record(false));
 }
+
+// 499 T48: a red that names no unit is never halved: one repair over the set that ran, the batch ended - inside a halving too, whose
+// halves would be red in no unit again down to one change; a placed red is ejected as before.
+#[test]
+fn a_red_in_no_unit_is_one_repair_never_halved() {
+    let out = redden(&reds(&[], ""), &changes(&["a.txt", "b.txt"]));
+    assert!(out.units.is_empty());
+    assert_eq!(out.verdict, Verdict::Unplaced);
+    let unnamed = Desc {
+        unnamed: true,
+        ..batch(2)
+    };
+    let end = next(&unnamed, &[not_owed(&out)]);
+    assert_eq!(end, Action::End(Fin::Whole));
+    let halving = Desc {
+        halving: true,
+        ..unnamed.clone()
+    };
+    assert_eq!(next(&halving, &[not_owed(&out)]), Action::End(Fin::Whole));
+    let placed = Outcome::Fixup {
+        owed: false,
+        verdict: Verdict::Placed(vec![(1, strings(&["b.txt cover-run"]))]),
+        held: false,
+    };
+    let on = vec![(1, strings(&["b.txt cover-run"]))];
+    assert_eq!(next(&unnamed, &[placed]), Action::End(Fin::Eject(on)));
+}

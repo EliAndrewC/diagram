@@ -56,6 +56,11 @@ pub const WHY_HAND_INS: &str = "hand-ins";
 // change's red is fixed on top of `staging`'s tip, handed out there as develop's own red is. WHY: after 477 T580's comment sweep
 // (every `///` and `//!` to `//`, 2,905 files) the stacked revert of r554 (485 T76) would have touched 2,917 files.
 pub const WHY_ON_TOP: &str = "on-top";
+// GUARD_EDIT_OK: feature 499 T48 - a new operation, a carried batch's red that names no unit filed as one repair
+// The `why` of a carried batch's repair of a red that names no unit (499 T48, the lane's `lane_batch/src/run/eject.rs`, `unnamed`):
+// every change of the set ejected into ONE integrate entry a feature, held under its own feature as a failed push's is, read from the
+// gate's output. WHY: a halving cannot find a fault no change holds alone; lane-628 ran 15 attempts in two hours halving one.
+pub const WHY_UNNAMED: &str = "unnamed";
 // The `why` of a hold's entry (the lane's `snapshot::WHY_HOLD`: a copy, since this crate cannot build on the lane's).
 pub const WHY_HOLD: &str = "hold";
 
@@ -267,7 +272,8 @@ impl Repair {
             // 468 T156: a red of develop's own, read from the snapshot's output as a red merge's is
             // 477 T79: the hand-ins' red behind a red merge of main, read from the snapshot's output too
             // 477 T587: a fix on top where the revert reached past its files, its attempt opening with the red's output
-            WHY_DEVELOP | WHY_HAND_INS | WHY_ON_TOP => {
+            // GUARD_EDIT_OK: feature 499 T48 - a carried batch's red that names no unit, read from the gate's output
+            WHY_DEVELOP | WHY_HAND_INS | WHY_ON_TOP | WHY_UNNAMED => {
                 return format!("the gate's output {}", self.attempt)
             }
             // 468 T157: a spent fix-up's stopping findings, read from the findings log by their units
