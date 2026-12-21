@@ -17,8 +17,6 @@ use crate::sources::{link_target, not_read, Entry};
 use crate::{drop_all, re};
 use l7r_base::html_text::unescape;
 
-mod undated;
-
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 static TAG: LazyLock<Regex> = LazyLock::new(|| re(r"<[^>]+>"));
 // An original, as the notes' reader restores it: `<span class="orig">` around it, or a bare `original: 「...」`.
@@ -150,7 +148,7 @@ pub fn entry_refusals(key: &str, entry: &Entry, canon: &BTreeSet<String>) -> Vec
         out.push(format!("{place}: its citation line holds no URL - write the URL it was read at, or `URL: none - <why>` (doctrine row 19)"));
     }
     let dated = READ.is_match(&entry.line).unwrap_or(false);
-    if !dated && !not_read(&entry.line) && !undated::UNDATED.contains(&key) {
+    if !dated && !not_read(&entry.line) {
         out.push(format!("{place}: its citation line holds no READ date - add `<!-- READ <YYYY-MM-DD> -->`, the day its page was read (doctrine row 19)"));
     }
     if canon.contains(key) && !entry.line.contains(CANON_HOME) {

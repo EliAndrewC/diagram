@@ -155,10 +155,19 @@ fn an_entry_with_no_url_or_read_date_is_refused() {
     assert_eq!(neither.len(), 2, "{neither:?}");
     assert!(neither[0].contains("the registry entry `k`: its citation line holds no URL"));
     assert!(neither[1].contains("holds no READ date - add `<!-- READ <YYYY-MM-DD> -->`"));
+    // No key is let off (the list of 98 went with 496 T42); a day known only by its commit and a page never opened both say so.
     assert_eq!(
-        entry_refusals("aric-land-history", &entry("A (https://a.org)"), &canon),
-        Vec::<String>::new()
+        entry_refusals("aric-land-history", &entry("A (https://a.org)"), &canon).len(),
+        1
     );
+    for said in [
+        "A (https://a.org) READ by 2026-07-26, the date of c97ce3bb46, the commit that added the entry",
+        "A (https://a.org) READ 2026-08, by 2026-08-28, the date of d119e29f9e",
+        "A (https://a.org) unfetched: HTTP 403 on the one attempt",
+    ] {
+        let none = Vec::<String>::new();
+        assert_eq!(entry_refusals("k", &entry(said), &canon), none, "{said}");
+    }
 }
 
 #[test]

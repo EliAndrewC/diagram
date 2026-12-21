@@ -216,6 +216,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T42 (98 read registry entries held no READ date when 496 T26 made doctrine row 19 a refusal, and were let off by a list; measured 2026-12-21 (T26's probe))": {
+   "sha256": "9d13cef7acbf1ce5d3a922a43616e1bb7eab6e94dcbe657ebc36a7e5ee910648",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "7eefaffed53b16c46de42d60ff55071880b0daa6cc38f13f17fdcd1b6ef1b86e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1482,6 +1494,134 @@
      "summary": "The rendering-steps table is n/a: tooling and the record's notes, no map drawn.",
      "class": "within",
      "why": "True as stated. The task changes the record's build and notes, not a map."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T42 (98 read registry entries held no READ date when 496 T26 made doctrine row 19 a refusal, and were let off by a list; measured 2026-12-21 (T26's probe))",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42-D1",
+     "summary": "Delete the undated list and its exemption, so doctrine row 19 is asked of every registry entry",
+     "class": "within",
+     "why": "The task line's own end state. It removes a carve-out from a rule ruled still wanted (FR-003), and adds no behavior beyond that rule."
+    },
+    {
+     "id": "T42-D2",
+     "summary": "41 entries take the day of the earliest read in source-attempts.jsonl that says what it sought; 33 with none take the adding commit's date, written READ by <date> with the basis said",
+     "class": "within",
+     "why": "The two bases the task line names, in its order, each said as such; the day not being recorded is stated in the entry."
+    },
+    {
+     "id": "T42-D3",
+     "summary": "12 month-only entries keep the month with the adding commit's date beside it; 2 whose day is in a form the check does not read are reworded",
+     "class": "within",
+     "why": "Keeps the entry's own evidence and adds the task's second basis; no entry is let off."
+    },
+    {
+     "id": "T42-D4",
+     "summary": "5 entries never opened by their own words get unfetched: <why> instead of a READ date",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says each entry gets a READ date. No reading took place, so no true date exists, and a commit's date would claim a reading the entry itself denies, against the rule's purpose of saying when a page was read. All five are named, each with its ground, and stay under the check."
+    },
+    {
+     "id": "T42-D5",
+     "summary": "5 listed entries (dikepond-erosion-summary, gb50288, gd-fengshui-types, offtake-angle-studies, takayama-coverage-summary) are left without a date",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They already say they were not read, and the check passes them with the list emptied. Same impossibility as D4: there is no reading to date."
+    },
+    {
+     "id": "T42-D6",
+     "summary": "The archive's captured date and feature 288's 434 fill-pass rows are not used as reading dates",
+     "class": "within",
+     "why": "The task line asks for dates of reading; the plan gives measured grounds that neither records one. The entries concerned fall to the commit basis, so none goes undated."
+    },
+    {
+     "id": "T42-D7",
+     "summary": "The doctrine row and the crate's index are reworded, and a test pins that a once-listed key is refused and the READ by, month and unfetched forms pass",
+     "class": "within",
+     "why": "The documents follow the list's removal, and the test only enforces the rule asked for."
+    },
+    {
+     "id": "T42-D8",
+     "summary": "The fill-pass rows that make sources-consulted misread are not fixed here but filed as T43, to land before T24",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a tool answering wrongly, so a real defect, but in the reading log and its reader, which neither the request nor this task's line covers. It is scheduled in this same feature with an order set, not dropped, and no T42 date rests on those rows."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T42 (98 read registry entries held no READ date when 496 T26 made doctrine row 19 a refusal, and were let off by a list; measured 2026-12-21 (T26's probe))",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42-D1",
+     "summary": "41 entries take the day of the earliest logged read for their URL that says what it sought and is not logged as failed",
+     "class": "within",
+     "why": "The task line's first basis, the fetch record. Leaving out reads logged as failed (new this round) keeps the date true: a failed fetch is not a reading."
+    },
+    {
+     "id": "T42-D2",
+     "summary": "33 entries with no such read take the adding commit's date, written READ by <date> with the day said to be unrecorded",
+     "class": "within",
+     "why": "The task line's second basis, said as such."
+    },
+    {
+     "id": "T42-D3",
+     "summary": "12 month-only entries keep the month with the adding commit's date beside it; 2 whose day was in an unread form are reworded",
+     "class": "within",
+     "why": "Keeps what the entry already records and adds the task's basis; nothing is invented."
+    },
+    {
+     "id": "T42-D4",
+     "summary": "5 entries never opened by their own words get unfetched: <why> instead of a READ date",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says each entry gets a READ date, but a page nobody opened has none; writing one would be false and defeat the rule's purpose. Each of the five is named with its own ground, and the entry still comes off the list and passes the check on its own words."
+    },
+    {
+     "id": "T42-D5",
+     "summary": "5 listed entries that already say they were not read are left without a date",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same ground: there is no reading to date, the check already accepts them with the list emptied, and they come off the list with the rest."
+    },
+    {
+     "id": "T42-D6",
+     "summary": "The archive's captured date and feature 288's fill-pass rows are not used as read dates",
+     "class": "within",
+     "why": "The task line asks for the fetch record's date of a reading; a bulk copy and a citation-marking pass are not readings. Those entries are still dated from another basis."
+    },
+    {
+     "id": "T42-D7",
+     "summary": "The list and its exemption are deleted, the doctrine row and crate index reworded, and a test holds a once-listed key to the check",
+     "class": "within",
+     "why": "The task line's own end (list empty, delete it); the test only enforces that."
+    },
+    {
+     "id": "T42-D8",
+     "summary": "The fill-pass rows that make sources-consulted misread are not fixed here but filed as T43, to land before T24",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task asks for the registry's dates; the log and its reader are other work. The defect is filed with a named place in the order, not dropped, and no date in this task rests on those rows."
+    },
+    {
+     "id": "T42-D9",
+     "summary": "Every edit is inside a comment, so the shown record is unchanged (bernstein-fire-and-earth's shown date no longer moves)",
+     "class": "within",
+     "why": "Changed this round: it removes the one visible edit the earlier text made, which nothing asked for."
     }
    ]
   }
