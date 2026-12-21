@@ -55,6 +55,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T77 [detection] [kind: mechanism/tooling] a lane repair's hand-in (r673, T=T26,490:T49) was refused because task/497-T26 stood at the eject revert 5b8cb41753 (a staging commit), read as T26's done commit not carried, and its tick refused again where the tree's brief was written without REPAIR=r673; a restarted repair builder's task branch should never point at the lane's eject commit, and a re-brief of an ejected task's tree should carry its repair (rust/gate/crates/land_hand_in, rust/gate/crates/lane_tier, rust/gate/crates/task_tick); first filed as 499 T61 in r673's parked commit a01ace9bfa and as T70 in b1's uncommitted tree, lost with both
       research: rendering
+- [ ] T81 [bugfix] [kind: local/tooling] a lane repair briefed by hand (make builder-brief REPAIR=r<n>, with REPAIR_HAND_OK where its runner's builder is gone) is held as an ordinary builder's tree and counted among the six, while the same repair or a fix-up the lane's runner starts takes a tree outside the count (make builder-next: '+1 the lane's runners started, outside the count'): on 2026-12-21 r673 in b1 kept a sixth builder out for hours (the GM, ~04:55Z: repairs and fix-ups should not count against the builder total). Fix: a handout for an owed repair or fix-up, by hand or by the runner, is outside the count and so marked in the pool log, make builder-next's count line and the status line (the tree's role named, e.g. 'b1 repair r673'); a test pins both routes
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
