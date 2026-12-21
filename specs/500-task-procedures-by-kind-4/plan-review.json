@@ -24,6 +24,60 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T03 (<why: the finding or measurement that files it>)": {
+   "sha256": "a8b4490bd82beecbc8e53d0af5960259bfeacec0e0515530d50a90de8ef07cca",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "a8364e1706510af9fc51f191e2d403b611ec8e5bdcab9f3bf617098b4b9f0799",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T06 (<why: the finding or measurement that files it>)": {
+   "sha256": "2b0727f2d82b6348cb14456a23896ac85953fac7ea5ab295eea863bc0ac7612a",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "dedac66040703d2e10d7511e914f77f3349f0f56b0f0c07069ab462395b9229c",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T08 (<why: the finding or measurement that files it>)": {
+   "sha256": "ce00ee548c0c55ca004eca86cced2af07db1bd4ca9b2281ce6a09c80963cf856",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "7857e0a6393fccea8eddee3100aabd62a7c246f4dde9955105f0af4f5e849e53",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Filing checklist (in place of the plan review)": {
+   "sha256": "83d9d97d044bf25da5ed6c9f047e40979ef493349505dfd4dde23c4b04c02042",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T09 (500 T04's light-tree builder, 2026-12-21T04:36Z: `make guard-messages SUITE=` in light2 failed 119 of 128 context-cap-hooks cases on no guard binary and started a detached guard build there)": {
+   "sha256": "8a73833dc1114cb17dc2eb5da420a74de9019f37b26c34438393803f543219c9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "e6c04c886d3ae28ddd0fc9c647a30f1a53ccaeda8c5c798ddac9f3884423bc14",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -104,6 +158,100 @@
      "summary": "Exits and done-measure: two new tests red on old code and green after, earlier house-style tests still green, builder-checks and the guard-messages suite clean; red exit records and sets down, a cannot-be-done claim through arbiter-ask.",
      "class": "within",
      "why": "Verification that only fails when the requested fix is absent; enforces the task, adds no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T03 (<why: the finding or measurement that files it>)",
+    "### T03 Approach (checklist part A)",
+    "### T06 (<why: the finding or measurement that files it>)",
+    "### T06 Approach (checklist part A)",
+    "### T08 (<why: the finding or measurement that files it>)",
+    "### T08 Approach (checklist part A)",
+    "### T08 Filing checklist (in place of the plan review)",
+    "### T09 (500 T04's light-tree builder, 2026-12-21T04:36Z: `make guard-messages SUITE=` in light2 failed 119 of 128 context-cap-hooks cases on no guard binary and started a detached guard build there)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T03/T06/T08 Approach item 9",
+     "summary": "The T03, T06 and T08 Approach blocks, otherwise unfilled templates, each state as 'Done, measured' T09's own measurement: builder-checks over task_brief green (269 tests) and guard-messages SUITE=parts green with the light9 case.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Each block declares its task done by a measurement that cannot reach that task: T03's line asks for claims/index.rs save_store to write the claims record without ASCII escaping (or the record exempted); T06's for a close-out to hold its tree in the pool and a handout to refuse it; T08's for room made in common.md and three PROCESS citations added. task_brief's tests and the parts suite measure none of these, so the line narrows each task's done test to T09's work - read as written it lets T03, T06 and T08 be shown done with none of their fixes made. It is evidently T09's line pasted into every template's item 9; restore the placeholder '<...>' in those three blocks (or each task's own measurement once worked)."
+    },
+    {
+     "id": "T08 Filing item 3",
+     "summary": "Nothing waits on T08; the BUILDER_CONTEXT_CAP close-out may proceed with the three instruction sites noted uncited.",
+     "class": "within",
+     "why": "The task is still filed to add the three citations; the GM (2026-12-21 ~01:12Z) ruled a fix to the converted ident's own sites does not hold the next trial, and (04:25Z) that faults in the converted decision's own sites are the trial working."
+    },
+    {
+     "id": "T09 (1) light brief",
+     "summary": "first_tier takes is_light(tree); a light tree's CHECKS line names make builder-checks alone and lists guard messages among the landing tier's; a Rust tree's line unchanged.",
+     "class": "within",
+     "why": "The task line's 'or the light brief drop it'; the Rust-tree line kept is the existing behavior the line does not ask to change."
+    },
+    {
+     "id": "T09 (2) guard-messages in a light tree",
+     "summary": "Under SUITE= (no KEY=, no REHEAD=) in a tree named light<N> or <x>-light<N> (l7r-guard.sh's test), the recipe prints that the suite is the landing tier's, runs nothing, starts no build, and succeeds.",
+     "class": "within",
+     "why": "The task line's first half verbatim: 'in a light tree guard-messages should say the suite is the landing's ... and start no build'; it names the SUITE= form, the form the plan covers. Doing both halves the line offers as alternatives stays inside it."
+    },
+    {
+     "id": "T09 tests and no red-first",
+     "summary": "tests/light.rs asserts the new CHECKS line; test-parts.3.sh adds a light9 fixture worktree whose guard-messages exits green running no suite; no red-first run because the fault was observed in the task line's log.",
+     "class": "within",
+     "why": "Tests enforce the requested behavior; skipping a red-first run on an observed fault is method, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T09 (500 T04's light-tree builder, 2026-12-21T04:36Z: `make guard-messages SUITE=` in light2 failed 119 of 128 context-cap-hooks cases on no guard binary and started a detached guard build there)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T09-both-halves",
+     "summary": "Do both remedies the task line offers: the light brief's CHECKS line drops make guard-messages (naming make builder-checks alone and listing guard messages among the landing tier's), AND the guard-messages recipe under SUITE= in a light tree prints why and succeeds, running no suite and starting no build.",
+     "class": "within",
+     "why": "The task line names both outcomes ('guard-messages should say the suite is the landing's ... and start no build, or the light brief drop it'); doing both covers the brief and a builder running it by habit, and adds no behavior outside the fault the line records."
+    },
+    {
+     "id": "T09-light-detection",
+     "summary": "A tree is light when its name matches light<N> or <x>-light<N>, the same shell test scripts/hooks/l7r-guard.sh uses and builder_pool::is_light in Rust.",
+     "class": "within",
+     "why": "Reuses the existing definition of a light tree (497 T09); no new class of tree is carved out or left out."
+    },
+    {
+     "id": "T09-scope-SUITE-only",
+     "summary": "The no-op applies under SUITE= with no KEY= and no REHEAD=; Rust trees' brief and recipe are unchanged (470 T09's first-tier guard-messages kept).",
+     "class": "within",
+     "why": "The task line's fault and remedy are about make guard-messages SUITE=<guard> in a light tree; leaving Rust trees as they are preserves behavior the line does not ask to change."
+    },
+    {
+     "id": "T09-exit-green",
+     "summary": "In a light tree the recipe exits 0 with a message rather than failing.",
+     "class": "within",
+     "why": "The task line asks it to 'say the suite is the landing's ... and start no build'; a green exit with that message is that outcome."
+    },
+    {
+     "id": "T09-tests",
+     "summary": "tests/light.rs asserts the new light CHECKS line and no make guard-messages; tests/hooks/test-parts.3.sh adds a light9 fixture worktree whose guard-messages SUITE=fx-hooks exits green, runs no suite and says so; no red-first run because the fault was seen happening.",
+     "class": "within",
+     "why": "Tests enforce exactly the requested behavior (GM 2026-09-20: enforcement is not unrequested scope); the red-first waiver rests on the observed fault in the task line's log."
+    },
+    {
+     "id": "T09-checklist",
+     "summary": "Checklist part A: goal, constraints (light trees, Rust first tier kept, 2,000-character brief cap), order after 497 T09, exits, one landing, done measured (builder-checks over task_brief green 269 tests / 18 dependents, guard-messages SUITE=parts green 32.4 s, each dated 2026-12-21 with method).",
+     "class": "within",
+     "why": "Restates the task's own scope and its own measurements, each figure dated with its method; it narrows nothing the task line or 495's carried requirements ask (FR-001)."
     }
    ]
   }

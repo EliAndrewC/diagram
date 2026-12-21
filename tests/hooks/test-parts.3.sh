@@ -248,6 +248,12 @@ check "a roster name that is no file runs its suite" '[ "$(runs "$A" makefile-la
 check "a suite on no roster fails the run, named" '[ "$(runs "$A" stray)" = 0 ] && case $out in *"SUITE ON NO ROSTER: test-stray.sh"*"hooks-test FAILED:"*"suite-on-no-roster"*) true ;; *) echo "$out"; false ;; esac'
 rm "$A/tests/hooks/test-stray.sh"
 
+# A LIGHT TREE RUNS NO SUITE (500 T09): it builds no guard, so its run went red on every case and started a guard build there
+# (500 T04, 2026-12-21T04:36Z: 119 of 128 context-cap-hooks cases); its messages are the landing tier's, said, the run green
+git -C "$A" worktree add -q --detach "$D/light9" HEAD
+out=$(mk "$D/light9" guard-messages SUITE=fx-hooks); rc=$?
+check "a light tree's SUITE= runs nothing and says its messages are the landing tier's" '[ "$rc" = 0 ] && [ "$(runs "$D/light9" fx-hooks)" = 0 ] && case $out in *"a light tree"*"the landing tier"*) true ;; *) echo "$out"; false ;; esac'
+
 printf '#!/bin/sh\necho "case 3: FAILED"\nexit 1\n' > "$A/tests/hooks/test-fx-hooks.sh"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "a red suite fails the run with its log, nothing judged" '[ "$rc" != 0 ] && case $out in *"case 3: FAILED"*) true ;; *) echo "$out"; false ;; esac'
