@@ -37,6 +37,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T92 [kind: local/tooling] rust/gate/crates/measure_lane's tool_builds tests git_answers_the_history_and_the_entries and the_report_reads_every_source_and_the_door_says_how_to_use_it went red once under make builder-checks' whole-crate run (task_files read no commit of the scratch repo's 499 T7: (0, {}) for (1, {rust/gate/crates/lane/src/a.rs}); 2026-12-21, 499 T84's tree b2, kept log /diagram/.git/l7r-events/rust-failed/1797835027-rust-gate-crates-measure_lane-3080179.txt; an earlier red 1797828577 too) and green run alone and on the rerun: find what races Git::commits' git log --all --since in tool_builds/git.rs, and pin it
       research: rendering
+- [ ] T93 [kind: local/tooling] check-3476's two reds on the bisect prefix p14 (79c7656407): (1) checks research_pointers - specs/497-lane-builder-followups-6/plan.md:130 points to `research/questions/0027-dike.html`, no such question file - brought in by repair r673's commit 4e6ec47eb3 (staging's later archive of that plan may already clear it: confirm on staging's tip); (2) measure_time's sampler test run_is_the_loop_as_this_process_and_the_door_finds_the_common_directory (tests.rs:320) read 'its hours are up (L7R_SAMPLE_MAX_H)' where it expects 'the samples file is past its size bound' - find which of the prefix's commits (candidates 40c2e15688 499 T78, 4e6ec47eb3 r673) or the runner's environment makes it so, and fix the test or the code
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
