@@ -86,9 +86,10 @@ pub(super) fn shed(p: &Pool, env: &Env) -> (String, Vec<PathBuf>) {
     (said, gone)
 }
 
-// The runner's ask at the disk floor: [`shed`] in the pool of the coordinator's tree `at`, the trees gone. The build cache's root is
-// read from the runner's environment `var` alone, and where that names none nothing is dropped: a cache is named for its tree, so a
-// fixture's `b9` must never reach the machine's.
+// The runner's ask at the disk floor: [`shed`] in the pool of the coordinator's tree `at`, the trees gone. The build cache's root and
+// the count's `L7R_BUILDER_POOL` are read from the runner's environment `var` alone, and where that names no cache nothing is dropped:
+// a cache is named for its tree, so a fixture's `b9` must never reach the machine's, and a builder's own `L7R_BUILDER_POOL` never
+// moves a fixture's count (500 T23: 9 in 500 T16's builder kept the fixture's `b5`).
 #[must_use]
 pub fn for_floor(at: &Path, var: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf> {
     let set = |k: &str| var(k).filter(|v| !v.is_empty());
@@ -100,6 +101,10 @@ pub fn for_floor(at: &Path, var: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf
     };
     let env = Env {
         cache,
+        cap: builder_pool::cap(
+            &set("L7R_BUILDER_POOL").unwrap_or_default(),
+            l7r_lane::tiers::builders_at(at),
+        ),
         ..Env::at(at)
     };
     shed(&p, &env).1
