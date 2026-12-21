@@ -106,10 +106,16 @@ pub(super) fn alone(
     let mixed = super::mixed(todo);
     let calls = Calls {
         content: git(tree, &["rev-parse", "HEAD^{tree}"]).1.trim().to_owned(),
-        make: &|env| in_tree(tree, &["--no-print-directory", PHASE], env),
+        make: &|env| rerun(tree, env),
         changes: &|| todo.iter().map(|h| change_of(tree, h, mixed)).collect(),
     };
     alone_on(l, id, (tree, todo), out, &calls)
+}
+
+// The re-run's own call (491 T19: a function of its own, so the command it makes is asked of it with no `make` run): `make
+// hooks-test` in `tree` under `env`.
+fn rerun(tree: &Path, env: &[(&str, &str)]) -> Command {
+    in_tree(tree, &["--no-print-directory", PHASE], env)
 }
 
 // `make hooks-test` under an environment.

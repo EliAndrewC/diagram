@@ -194,21 +194,34 @@ fn read(l: &Lane, id: &str, d: &str, tree: &Path, r: &Redden) -> Result<Desc, St
         return Ok(Desc::default());
     }
     let tip = branches::tip(tree, STAGING)?;
-    let lines = log::read(l.common);
+    let back = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
+    Ok(described(&log::read(l.common), (id, d), check, tip, back))
+}
+
+// The description of batch `id`'s red at snapshot `d` from what git said (491 T19: decided on the values read): its run `check`,
+// `staging`'s `tip`, the tree's HEAD `back`, and the lane's log `lines` - the snapshot the batch first froze, and whether it re-checked
+// at that tip already.
+fn described(
+    lines: &[Value],
+    (id, d): (&str, &str),
+    check: Option<(String, Vec<String>)>,
+    tip: Option<String>,
+    back: String,
+) -> Desc {
     let frozen = lines
         .iter()
         .find(|x| x["event"] == "batch" && x["batch"] == id)
         .and_then(|x| x["snapshot"].as_str())
         .unwrap_or(d)
         .to_owned();
-    let done = asked(&lines, id, tip.as_deref());
-    Ok(Desc {
+    let done = asked(lines, id, tip.as_deref());
+    Desc {
         check,
         tip,
         snapshots: [d.to_owned(), frozen],
         done,
-        back: git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned(),
-    })
+        back,
+    }
 }
 
 // Whether batch `id` was re-checked at `tip` already: a tip `staging` moved to since is asked again (489 T77).
@@ -235,11 +248,7 @@ fn act(l: &Lane, on: &On, desc: &Desc, a: Do) -> Result<Outcome, String> {
     Ok(match a {
         Do::Tip(tip) => {
             let held = git(tree, &["checkout", "-q", "--detach", &tip]).0 == Some(0);
-            // the crates read on the tip itself: a file's crate is where the tip has it (465 T22)
-            Outcome::Tip(held.then(|| OnTip {
-                crates: (desc.check.as_ref()).and_then(|(_, paths)| crates_of(tree, paths)),
-                cover: cover_answers(tree, &r.units),
-            }))
+            Outcome::Tip(held.then(|| on_tip(tree, desc, &r.units)))
         }
         Do::Run { step, crates } => {
             let code = run(tree, on.id, on.set, &step, &crates, &on.kept)?;
@@ -261,6 +270,15 @@ fn act(l: &Lane, on: &On, desc: &Desc, a: Do) -> Result<Outcome, String> {
             Outcome::Line { code }
         }
     })
+}
+
+// The red's paths read on the tip checked out in `tree` (491 T19: the files alone, no git): the crates a file's crate is where the
+// tip has it (465 T22), and whether a `cover` run answers the red's `units` there (465 T23).
+fn on_tip(tree: &Path, desc: &Desc, units: &[String]) -> OnTip {
+    OnTip {
+        crates: (desc.check.as_ref()).and_then(|(_, paths)| crates_of(tree, paths)),
+        cover: cover_answers(tree, units),
+    }
 }
 
 // `make rust-recheck STEP= CRATE=` in `tree` (`cover` too, 465 T22), its output written to `kept`: its exit (-1 where it could not start or be kept).

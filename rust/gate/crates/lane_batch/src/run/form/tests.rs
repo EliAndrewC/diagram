@@ -252,38 +252,27 @@ fn a_decline_is_said_once_owed_once_past_its_bound_and_cleared() {
 }
 
 // 477 T175: a hand-in on the lane by its ref alone, built on an unanswered ejection, is said to wait and the step declines for it.
+// The refs are git's `for-each-ref` (491 T19): handed in as the values it reads.
 #[test]
 fn a_step_whose_one_hand_in_waits_on_an_ejection_says_so_and_forms_no_batch() {
-    use l7r_gate_core::ci::fixtures::git;
     let b = bare("lane-form-waits-step");
-    git(&b.clone, &["init", "-q"]);
-    git(&b.clone, &["config", "user.email", "t@t"]);
-    git(&b.clone, &["config", "user.name", "t"]);
-    let made = |subject: &str| {
-        git(&b.clone, &["commit", "-q", "--allow-empty", "-m", subject]);
-        git(&b.clone, &["rev-parse", "HEAD"])
-    };
-    let out = HandIn {
-        commit: made("one"),
-        ..hand_in("461", &["T01"], "a")
-    };
-    let on_it = HandIn {
-        commit: made("two"),
-        ..hand_in("461", &["T02"], "b")
-    };
+    let (out, on_it) = (hand_in("461", &["T01"], "a"), hand_in("461", &["T02"], "b"));
     b.handed_in(&out, &[]);
-    b.append("batch", &json!({"batch": ID, "changes": [out.commit]}));
-    let gone = json!({"batch": ID, "change": out.commit, "repair": "r1", "why": "refusal"});
-    b.append("eject", &gone);
-    let end = json!({"batch": ID, "landed": [], "ejected": [out.commit]});
-    b.append("landed", &end);
+    ejected(&b, "a");
     b.handed_in(&on_it, &[&out.commit]);
-    git(
-        &b.clone,
-        &["update-ref", "refs/l7r/done/461-T02", &on_it.commit],
-    );
     let l = b.lane();
-    assert_eq!(run_step(&l), Ok(false));
+    let refs = || vec![("refs/l7r/done/461-T02".to_owned(), on_it.commit.clone())];
+    // the step as `run::step` asks it: formed by the refs read, its decline said after
+    let step = || {
+        let mut asked = Asked {
+            current: true,
+            declined: None,
+        };
+        let ran = form_by(&l, &mut asked, &refs);
+        super::super::declines::after(&l, asked.declined.as_deref()).unwrap();
+        ran
+    };
+    assert_eq!(step(), Ok(false));
     assert_eq!(b.events()[3..], ["waits", "declines"]);
     let lines = b.lines();
     assert_eq!(
@@ -295,7 +284,7 @@ fn a_step_whose_one_hand_in_waits_on_an_ejection_says_so_and_forms_no_batch() {
     // the tree held by another: the same ref says a hand-in waits
     let held = tree_lock::take(&b.common, "a hand landing").unwrap();
     assert!(held.is_some());
-    assert_eq!(run_step(&l), Ok(false));
+    assert_eq!(step(), Ok(false));
     let last = b.lines().pop().unwrap();
     let why = "the lane's tree is held by a hand landing (461 T116)";
     assert_eq!(

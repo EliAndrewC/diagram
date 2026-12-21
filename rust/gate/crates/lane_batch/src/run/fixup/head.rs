@@ -136,11 +136,8 @@ fn indexed(tree: &Path, index: &Path, args: &[&str]) -> (bool, String) {
 }
 
 // What `tree`'s tracked files hold beyond `base`, as one commit on it (a scratch index, so the tree's own is untouched); none where
-// nothing changed or a step failed.
+// a step failed (nothing changed is the decider's, read at [`step::Do::Read`]).
 fn committed(tree: &Path, base: &str, message: &str) -> Option<String> {
-    if git(tree, &["diff", "--quiet", "HEAD"]).0 == Some(0) {
-        return None;
-    }
     let at = git(tree, &["rev-parse", "--git-path", "l7r-lint-fix.index"]).1;
     let index = tree.join(at.trim());
     let made =
@@ -261,6 +258,7 @@ impl Making<'_> {
                 let lines = log::read(l.common);
                 let here = |x: &Value| x["base"] == base.as_str() && x["ref"] == at;
                 Outcome::Read(Left {
+                    changed: git(tree, &["diff", "--quiet", "HEAD"]).0 != Some(0),
                     spaces: spaces_only(tree),
                     units: super::units_of(&entry()),
                     asked: super::asked(&lines, id).is_some_and(here),

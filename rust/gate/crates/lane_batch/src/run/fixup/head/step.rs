@@ -3,9 +3,10 @@
 //
 // 1. nothing where no crate is red in lint or format, or the tree holds uncommitted tracked changes;
 // 2. `make lint-fix` over each red crate up to the cap, one a call, a failing one named and the rest still run;
-// 3. the tree and the repair read, and whether the commit may be taken whole ([`Whole`]) - the landing's first pass asked only where
-//    every other condition holds and neither the tooling's crates nor whitespace alone settles it (468 T209);
-// 4. what changed committed, its message saying why where it is whole; nothing changed, no head start;
+// 3. the tree and the repair read - nothing changed, no head start (491 T19: decided here, not inside the commit's git calls) - and
+//    whether the commit may be taken whole ([`Whole`]) - the landing's first pass asked only where every other condition holds and
+//    neither the tooling's crates nor whitespace alone settles it (468 T209);
+// 4. what changed committed, its message saying why where it is whole;
 // 5. a whole one taken at the batch's ref - or held, beside the review (468 T207) - and any other the builder's first pick.
 
 use serde_json::{json, Value};
@@ -37,10 +38,12 @@ impl Desc {
     }
 }
 
-// What the fixes left: whether whitespace alone changed, the repair's units as its entry now holds them, and whether the batch's
+// What the fixes left: whether they changed any tracked file (491 T19: read here, so nothing changed ends the head start before a
+// commit is asked), whether whitespace alone changed, the repair's units as its entry now holds them, and whether the batch's
 // `fixup` line is at this base and its ref.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Left {
+    pub changed: bool,
     pub spaces: bool,
     pub units: Vec<String>,
     pub asked: bool,
@@ -174,6 +177,8 @@ pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Option<Made
             let c = now.get(outs.len()).cloned();
             Action::Do(c.map_or(Do::Read, Do::Fix))
         }
+        // nothing changed: no commit, and no first pass asked of it
+        Some(Outcome::Read(left)) if !left.changed => Action::End(None),
         Some(Outcome::Read(left)) if may(d, &failed(outs), left) == May::Ask => {
             Action::Do(Do::Pass(message(d, None)))
         }

@@ -18,11 +18,20 @@ use step::{Desc, Do};
 
 // [`step`]'s body: the batch formed and run where it can be, `asked` told why where it cannot.
 pub(super) fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
+    form_by(l, asked, &|| done_refs(l.common))
+}
+
+// The hand-in refs, name and commit each: git's `for-each-ref`, read where the step first needs them.
+type Refs<'a> = dyn Fn() -> Vec<(String, String)> + 'a;
+
+// [`form`], the hand-in refs read by `refs` (491 T19: the git call handed in, so a hand-in on the lane by its ref alone is tested on
+// the refs as values).
+fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
     let pid = std::process::id();
     let who = format!("the lane's runner (pid {pid}), forming a batch");
     let Some(mut held) = tree_lock::take(l.common, &who)? else {
         tree_held(l)?;
-        if waiting(l) {
+        if waiting(l, refs) {
             asked.decline(format!(
                 "the lane's tree is held by {} (461 T116)",
                 tree_lock::holder(l.common)
@@ -43,7 +52,7 @@ pub(super) fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
             || unowned::develop::poll(l, open)?
             || filed);
     }
-    let named = done_refs(l.common);
+    let named = refs();
     let refs: BTreeSet<String> = named.iter().map(|(_, s)| s.clone()).collect();
     let all = all_hand_ins(l.common);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
@@ -155,9 +164,9 @@ pub(super) fn chain_waits(
 }
 
 // Whether a hand-in waits on the lane: one of the pool's log still the lane's by a hand-in ref or a line of the log, as the
-// runner's loop reads them (477 T314: a held tree declines a batch only then).
-fn waiting(l: &Lane) -> bool {
-    let refs: BTreeSet<String> = done_refs(l.common).into_iter().map(|(_, s)| s).collect();
+// runner's loop reads them, the refs read by `refs` (477 T314: a held tree declines a batch only then).
+fn waiting(l: &Lane, refs: &Refs) -> bool {
+    let refs: BTreeSet<String> = refs().into_iter().map(|(_, s)| s).collect();
     !log::on_lane(all_hand_ins(l.common), &refs, &log::read(l.common)).is_empty()
 }
 

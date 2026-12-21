@@ -1,6 +1,7 @@
 // Which reds a re-check on `staging`'s tip answers (465 T20), and over which crates (465 T22).
 
 use super::*;
+use crate::run::seam::Action;
 use l7r_gate_core::ci::fixtures::{put, scratch};
 
 fn units(us: &[&str]) -> Vec<String> {
@@ -124,42 +125,10 @@ fn only_a_green_re_check_of_the_frozen_snapshot_waits() {
     assert!(!waits(&lane, "d3"));
 }
 
-// A clone at `base` holding the crate `rust/c`, with `staging` (where `staged`) one commit on, `f.txt` changed there.
-struct World {
-    _dir: l7r_base::tempdir::TempDir,
-    root: std::path::PathBuf,
-    common: std::path::PathBuf,
-    base: String,
-}
-
-fn world(tag: &str, staged: bool) -> World {
-    use l7r_gate_core::ci::fixtures::{commit, git as fx};
-    let dir = l7r_base::tempdir::TempDir::new(tag);
-    let root = dir.join("clone");
-    std::fs::create_dir_all(&root).unwrap();
-    fx(&root, &["init", "-q", "-b", "main"]);
-    fx(&root, &["config", "user.email", "t@t"]);
-    fx(&root, &["config", "user.name", "t"]);
-    commit(&root, "rust/c/Cargo.toml", "[package]\n");
-    commit(&root, "f.txt", "x\n");
-    let base = fx(&root, &["rev-parse", "HEAD"]);
-    if staged {
-        commit(&root, "f.txt", "y\n");
-        fx(&root, &["branch", "staging"]);
-        fx(&root, &["checkout", "-q", "--detach", &base]);
-    }
-    let common = root.join(".git");
-    World {
-        _dir: dir,
-        root,
-        common,
-        base,
-    }
-}
-
-fn lane(w: &World) -> Lane<'_> {
+// A lane whose log is under `common`, its clock and environment read by no re-check.
+fn lane_at(common: &std::path::Path) -> Lane<'_> {
     Lane {
-        common: &w.common,
+        common,
         now: &|| 0.0,
         env: &|_| None,
         moved: Box::leak(Box::default()),
@@ -180,119 +149,93 @@ fn red(units: &[&str], attempt: &str) -> Redden {
     }
 }
 
-fn head(w: &World) -> String {
-    l7r_gate_core::ci::fixtures::git(&w.root, &["rev-parse", "HEAD"])
-}
-
-fn rechecks(w: &World) -> Vec<Value> {
-    log::read(&w.common)
+fn rechecks(common: &std::path::Path) -> Vec<Value> {
+    log::read(common)
         .to_vec()
         .into_iter()
         .filter(|x| x["event"] == EVENT)
         .collect()
 }
 
+// 491 T19: the reader's decisions on what git said. No `staging` tip: the decider ends at once, nothing run or written.
 #[test]
 fn no_staging_branch_drops_nothing_and_runs_nothing() {
-    let w = world("lane-recheck-nostaging", false);
-    let l = lane(&w);
-    // the fixture's clock and environment, which no re-check reads
-    assert_eq!(((l.now)(), (l.env)("X")), (0.0, None));
-    let r = red(&["rust/c lint"], "/nowhere/lane-1-1.log");
-    let got = dropped(&l, "lane-1", &w.base, &w.root, &[], &r).unwrap();
-    assert_eq!(got, None);
-    assert!(rechecks(&w).is_empty());
+    let check = checkable(&units(&["rust/c lint"]));
+    let desc = described(&[], ("lane-1", "d1"), check.clone(), None, "c1".to_owned());
+    assert_eq!(desc.tip, None);
+    assert_eq!(step::next(&desc, &[]), Action::End(false));
+    // the snapshot the batch first froze, and its re-check at this tip already, read off the log
+    let lines = [
+        json!({"event": "batch", "batch": "lane-1", "snapshot": "d0"}),
+        json!({"event": EVENT, "batch": "lane-1", "staging": "s1"}),
+    ];
+    let desc = described(
+        &lines,
+        ("lane-1", "d1"),
+        check,
+        Some("s1".to_owned()),
+        "c1".to_owned(),
+    );
+    let want = (["d1".to_owned(), "d0".to_owned()], true, "c1".to_owned());
+    assert_eq!((desc.snapshots, desc.done, desc.back), want);
 }
 
+// 491 T19 (465 T22, T23): what the tip's files say - the red's crates there, none where a path is gone, and whether a `cover` run
+// answers its `test` units: a crate of unit tests alone, not one with an integration test (`tests/`), which a coverage build (`--lib`)
+// never runs.
 #[test]
-fn a_checkout_of_the_tip_that_fails_puts_head_back_and_drops_nothing() {
-    let w = world("lane-recheck-checkout", true);
-    // an uncommitted edit to the file the tip changes: git refuses the checkout
-    l7r_gate_core::ci::fixtures::put(&w.root, "f.txt", "dirty\n");
-    let r = red(&["rust/c lint"], "/nowhere/lane-1-1.log");
-    let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
-    assert_eq!(got, None);
-    assert_eq!(head(&w), w.base);
-    assert!(rechecks(&w).is_empty());
+fn a_crate_the_tip_lacks_or_more_than_unit_tests_is_read_off_the_tip_s_files() {
+    let d = tree("recheck-on-tip");
+    let desc = |paths: &[&str]| Desc {
+        check: Some(("cover".to_owned(), owned(paths))),
+        ..Desc::default()
+    };
+    let us = owned(&["rust/x cover-run", "rust/x/src/deep/a.rs test"]);
+    let unit = on_tip(d.path(), &desc(&["rust/x", "rust/x/src/deep/a.rs"]), &us);
+    let want = OnTip {
+        crates: Some(owned(&["rust/x"])),
+        cover: true,
+    };
+    assert_eq!(unit, want);
+    let gone = on_tip(d.path(), &desc(&["rust/gone"]), &owned(&["rust/gone lint"]));
+    assert_eq!(gone.crates, None);
+    put(d.path(), "rust/x/tests/it.rs", "#[test]\nfn t() {}\n");
+    assert!(!on_tip(d.path(), &desc(&["rust/x"]), &us).cover);
 }
 
-#[test]
-fn a_crate_the_tip_lacks_runs_nothing_and_drops_nothing() {
-    let w = world("lane-recheck-nocrate", true);
-    let r = red(&["rust/gone lint"], "/nowhere/lane-1-1.log");
-    let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
-    assert_eq!(got, None);
-    assert_eq!(head(&w), w.base);
-    assert!(rechecks(&w).is_empty());
-}
-
+// 491 T19: an attempt file that cannot be created is a run that could not start (-1), no `make` asked; its line says so.
 #[test]
 fn an_attempt_file_that_cannot_be_created_is_a_run_that_could_not_start() {
-    let w = world("lane-recheck-noattempt", true);
-    let attempt = w.root.join("no-such-dir").join("lane-1-1.log");
-    let r = red(&["rust/c lint"], &attempt.to_string_lossy());
-    let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
-    assert_eq!(got, None);
-    assert_eq!(head(&w), w.base);
-    let lines = rechecks(&w);
+    let d = tree("recheck-noattempt");
+    let kept = d.path().join("no-such-dir").join("lane-1-1.log");
+    let kept = kept.to_string_lossy().into_owned();
+    let crates = owned(&["rust/x"]);
+    assert_eq!(run(d.path(), "lane-1", &[], "lint", &crates, &kept), Ok(-1));
+    let l = lane_at(d.path());
+    // the fixture's clock and environment, which no re-check reads
+    assert_eq!(((l.now)(), (l.env)("X")), (0.0, None));
+    let check = checkable(&units(&["rust/x lint"]));
+    let desc = described(
+        &[],
+        ("lane-1", "d1"),
+        check,
+        Some("s1".to_owned()),
+        "c1".to_owned(),
+    );
+    let r = red(&["rust/x lint"], &kept);
+    let on = On {
+        id: "lane-1",
+        tree: d.path(),
+        set: &[],
+        r: &r,
+        kept: kept.clone(),
+    };
+    let said = act(&l, &on, &desc, Do::Line { code: -1, crates });
+    assert_eq!(said, Ok(Outcome::Line { code: -1 }));
+    let lines = rechecks(d.path());
     assert_eq!(lines.len(), 1);
-    assert_eq!(lines[0]["code"], -1);
-    assert_eq!(lines[0]["step"], "lint");
-}
-
-// A staged world whose crate `rust/c` holds the test file `src/t.rs` and one feature directory (a re-check's `SPECIFY_FEATURE`), and beside it `extra` (a path and its text) where given.
-fn world_with(tag: &str, extra: Option<(&str, &str)>) -> World {
-    use l7r_gate_core::ci::fixtures::{commit, git as fx};
-    let w = world(tag, false);
-    commit(&w.root, "rust/c/src/t.rs", "\n");
-    commit(&w.root, "specs/001-x/spec.md", "\n");
-    if let Some((path, text)) = extra {
-        commit(&w.root, path, text);
-    }
-    let base = fx(&w.root, &["rev-parse", "HEAD"]);
-    commit(&w.root, "f.txt", "y\n");
-    fx(&w.root, &["branch", "staging"]);
-    fx(&w.root, &["checkout", "-q", "--detach", &base]);
-    World { base, ..w }
-}
-
-// 465 T23 (lane-59's f98): a `test` unit is folded into `cover` only where its crate's `cargo test` is its unit tests alone
-// (`rustc`'s `unit_tests_only`), as the gate lets a green cover answer only there. A crate with an integration test (`tests/`), whose
-// `test` unit a coverage build (`--lib`) never runs, beside a `cover-run`: no re-check, the red goes on as before.
-#[test]
-fn a_test_of_a_crate_with_more_than_unit_tests_beside_a_cover_run_is_not_re_checked() {
-    let w = world_with(
-        "lane-recheck-notunit",
-        Some(("rust/c/tests/it.rs", "#[test]\nfn t() {}\n")),
-    );
-    let attempt = w.root.with_file_name("lane-1-1.log");
-    let r = red(
-        &["rust/c cover-run", "rust/c/src/t.rs test"],
-        &attempt.to_string_lossy(),
-    );
-    let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
-    assert_eq!(got, None);
-    assert_eq!(head(&w), w.base);
-    assert!(rechecks(&w).is_empty());
-}
-
-// 465 T23: the same red over a crate of unit tests alone is one `cover` re-check (red here: the fixture has no Makefile).
-#[test]
-fn a_test_of_a_unit_tests_only_crate_beside_a_cover_run_is_one_cover_re_check() {
-    let w = world_with("lane-recheck-unit", None);
-    let attempt = w.root.with_file_name("lane-1-1.log");
-    let r = red(
-        &["rust/c cover-run", "rust/c/src/t.rs test"],
-        &attempt.to_string_lossy(),
-    );
-    let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
-    assert_eq!(got, None);
-    assert_eq!(head(&w), w.base);
-    let lines = rechecks(&w);
-    assert_eq!(lines.len(), 1);
-    assert_eq!(lines[0]["step"], "cover");
-    assert_eq!(lines[0]["crates"], json!(["rust/c"]));
-    assert_ne!(lines[0]["code"], 0);
+    let got = (&lines[0]["code"], &lines[0]["step"], &lines[0]["staging"]);
+    assert_eq!(got, (&json!(-1), &json!("lint"), &json!("s1")));
 }
 
 // 489 T77 (lane-587): a red is asked again only where `staging` moved since the batch's re-check; another batch's re-check is not its own.
@@ -327,4 +270,80 @@ fn a_green_re_check_ends_the_batch_by_its_line_and_holds_its_frozen_tip() {
     let line = |code: i32| [json!({"event": EVENT, "code": code, "frozen": "d"})];
     assert!(waits(&line(0), "d"));
     assert!(!waits(&line(1), "d") && !waits(&line(0), "e"));
+}
+
+// KEPT END TO END (491 T19, plan D4): the re-check whole on a real clone - `staging`'s tip read by git and checked out, the run asked
+// and the tree put back by git - git's own work no description stands in for; its decisions are `step/tests.rs`'s and the tests
+// above.
+mod e2e {
+    use super::*;
+
+    // A clone at `base` holding the crate `rust/c` and `f.txt`.
+    struct World {
+        _dir: l7r_base::tempdir::TempDir,
+        root: std::path::PathBuf,
+        common: std::path::PathBuf,
+        base: String,
+    }
+
+    fn world(tag: &str) -> World {
+        use l7r_gate_core::ci::fixtures::{commit, git as fx};
+        let dir = l7r_base::tempdir::TempDir::new(tag);
+        let root = dir.join("clone");
+        std::fs::create_dir_all(&root).unwrap();
+        fx(&root, &["init", "-q", "-b", "main"]);
+        fx(&root, &["config", "user.email", "t@t"]);
+        fx(&root, &["config", "user.name", "t"]);
+        commit(&root, "rust/c/Cargo.toml", "[package]\n");
+        commit(&root, "f.txt", "x\n");
+        let base = fx(&root, &["rev-parse", "HEAD"]);
+        let common = root.join(".git");
+        World {
+            _dir: dir,
+            root,
+            common,
+            base,
+        }
+    }
+
+    fn lane(w: &World) -> Lane<'_> {
+        lane_at(&w.common)
+    }
+
+    fn head(w: &World) -> String {
+        l7r_gate_core::ci::fixtures::git(&w.root, &["rev-parse", "HEAD"])
+    }
+
+    // A world whose crate `rust/c` holds the test file `src/t.rs` and one feature directory (a re-check's `SPECIFY_FEATURE`), with
+    // `staging` one commit on, `f.txt` changed there.
+    fn world_with(tag: &str) -> World {
+        use l7r_gate_core::ci::fixtures::{commit, git as fx};
+        let w = world(tag);
+        commit(&w.root, "rust/c/src/t.rs", "\n");
+        commit(&w.root, "specs/001-x/spec.md", "\n");
+        let base = fx(&w.root, &["rev-parse", "HEAD"]);
+        commit(&w.root, "f.txt", "y\n");
+        fx(&w.root, &["branch", "staging"]);
+        fx(&w.root, &["checkout", "-q", "--detach", &base]);
+        World { base, ..w }
+    }
+
+    // 465 T23: the same red over a crate of unit tests alone is one `cover` re-check (red here: the fixture has no Makefile).
+    #[test]
+    fn a_test_of_a_unit_tests_only_crate_beside_a_cover_run_is_one_cover_re_check() {
+        let w = world_with("lane-recheck-unit");
+        let attempt = w.root.with_file_name("lane-1-1.log");
+        let r = red(
+            &["rust/c cover-run", "rust/c/src/t.rs test"],
+            &attempt.to_string_lossy(),
+        );
+        let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
+        assert_eq!(got, None);
+        assert_eq!(head(&w), w.base);
+        let lines = rechecks(&w.common);
+        assert_eq!(lines.len(), 1);
+        assert_eq!(lines[0]["step"], "cover");
+        assert_eq!(lines[0]["crates"], json!(["rust/c"]));
+        assert_ne!(lines[0]["code"], 0);
+    }
 }

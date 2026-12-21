@@ -264,6 +264,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T19 (the lane_batch crate's snapshot re-check and its run steps' unit tests that need git, 491 T16's census)": {
+   "sha256": "5db752887b84f96501eecb4aa40e19adb7038962e2fb31d92a80c759873eaee4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "9db4f09ea59d2f62bf2ee076913ab1e5f12b40788e23cd270b6658e2b70ff6f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1726,6 +1738,247 @@
      "summary": "Classed [perf] work for the builders' loop, no engine-speed answers owed",
      "class": "within",
      "why": "The feature's goal is test speed (the GM 2026-12-16); classification only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T19 (the lane_batch crate's snapshot re-check and its run steps' unit tests that need git, 491 T16's census)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T19-recheck-seam",
+     "summary": "snapshot/recheck.rs split into `described` (decisions on staging's tip and HEAD as read) and `on_tip` (the tip's crates and cover fold on files alone), the actor's checkout the one git call",
+     "class": "within",
+     "why": "D1's reader/decider/actor seam applied to the module, FR-001; behavior is stated unchanged (FR-004)."
+    },
+    {
+     "id": "T19-recheck-tests-map",
+     "summary": "recheck's 6 git tests 'become' 3 value tests and 1 kept e2e test, and 'the failed checkout's test goes'; none of the old tests is named, and the stated fates (3 + 1 + 1 = 5) do not account for 6",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-004 and SC-002 (accepted spec) require each removed git-world test to be NAMED in the plan's section against the test that now checks its decision, and D4 has the task write that map into its part. The block maps recheck's decisions in prose but names none of the six old tests and no new value test, and its count leaves one test with no stated fate, so whether a decision lost its test cannot be checked. Nothing makes naming them impossible. Fix: list the six old recheck tests by name, each against the new test (named) that checks its decision, the kept e2e test, or step/tests.rs's a_checkout_that_fails_puts_head_back_discarding_nothing_and_drops_nothing, so that the six are all accounted for."
+    },
+    {
+     "id": "T19-recheck-failed-checkout",
+     "summary": "recheck's failed-checkout test removed; its decision is step/tests.rs's a_checkout_that_fails_puts_head_back_discarding_nothing_and_drops_nothing",
+     "class": "within",
+     "why": "A removed test named against the test now checking its decision, as FR-004 asks (the block's words taken as stated; the bundle cannot show which step module holds it)."
+    },
+    {
+     "id": "T19-recheck-kept-e2e",
+     "summary": "one re-check test kept in tests::e2e: the whole re-check of a unit-tests-only crate on a clone, as the one run through reader's and actor's git calls",
+     "class": "within",
+     "why": "D4 and FR-003 allow up to KEPT_E2E (5) kept real-git tests a module with their reason; one, with a reason given."
+    },
+    {
+     "id": "T19-head-clean-tree-end",
+     "summary": "fixup/head.rs: 'the fixes changed nothing' moves from committed's git calls to Left::changed read at Do::Read; the decider ends with no head start (no first pass, no commit) for a tree with nothing changed, rather than a flag passed to committed",
+     "class": "within",
+     "why": "D1 requires the actor to hold no if over repository state, so the decision moves to the decider. The block states the same outcome as before (a clean tree ends with no commit). Even read as skipping a no-op pass, that leaves everything working and is no defect, so FR-004 is not narrowed."
+    },
+    {
+     "id": "T19-head-test-removed",
+     "summary": "fixes_that_changed_nothing_are_no_commit removed; step/tests.rs's nothing-made case asserts the calls stop at the read",
+     "class": "within",
+     "why": "Named against the test now checking its decision (FR-004)."
+    },
+    {
+     "id": "T19-flaky-rerun",
+     "summary": "flaky.rs: the re-run's make hooks-test becomes `rerun`; its test asks for the Command (program, words, directory, environment) and runs nothing; what it prints is alone_on's tests'",
+     "class": "within",
+     "why": "D1: the make call is the actor's, and the decision is checked on values, FR-001."
+    },
+    {
+     "id": "T19-form-closure",
+     "summary": "form.rs reads hand-in refs through a closure (form_by, waiting), form passing git's for-each-ref; the test passes the ref as a value",
+     "class": "within",
+     "why": "D1 seam, FR-001."
+    },
+    {
+     "id": "T19-map-no-row",
+     "summary": "none of the rewritten or removed tests is a row of plan/map-runner-run.tsv, so no row moves",
+     "class": "within",
+     "why": "A factual note on the existing tsv (checked by grep of the names). It does not replace the naming that T19-recheck-tests-map rules on."
+    },
+    {
+     "id": "T19-absorbs-T22",
+     "summary": "T22's two tests (snapshot/out git_reads_a_pick_as_its_commit; repeat's in-repository half as content_is_head_s_tree_in_a_repository) kept in their modules' e2e as git's own reading, T22 withdrawn",
+     "class": "within",
+     "why": "They broke SC-001's run; D4 allows kept real-git tests with a reason ('git's own reading'), one each, inside KEPT_E2E. Absorbing them leaves no known defect for a later step."
+    },
+    {
+     "id": "T19-exits-no-coverage",
+     "summary": "exits and 'Done, measured' are the census (9 gone, 45 left = T17's 18 + T18's 25 + T22's 2) and builder-checks; FR-002/SC-001's branch-coverage half is not named",
+     "class": "within",
+     "why": "The block claims only the git/make-free half of SC-001, which T09's item (3) runs, and waives nothing. The 45 left belong to the open tasks T17 and T18, not defects left."
+    },
+    {
+     "id": "T19-perf-to-T09",
+     "summary": "before/after serial seconds left to T09's record",
+     "class": "within",
+     "why": "FR-006's record is T09's by the block; not waived."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T19 (the lane_batch crate's snapshot re-check and its run steps' unit tests that need git, 491 T16's census)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-census-scope",
+     "summary": "The task's reach is taken from T16's census: the crate's test binary with git, make and git-* off PATH (--skip run::tests:: --skip e2e::), 54 failing, the task line's 9 plus two no task named.",
+     "class": "within",
+     "why": "SC-001 is exactly a run with git and make absent from PATH; the census carries its search space (the command and the binary it ran) and the 9 match the task line's 6+1+1+1."
+    },
+    {
+     "id": "T19-recheck-seam",
+     "summary": "recheck.rs: the reader's decisions are `described` on staging's tip and HEAD; the tip's crates and the cover fold are `on_tip` over the files alone; the actor's checkout is the one git call before it.",
+     "class": "within",
+     "why": "D1's reader/decider/actor seam, FR-001."
+    },
+    {
+     "id": "T19-recheck-tests-map",
+     "summary": "recheck's 6 git tests each named with its fate: 2 kept by name on values, 3 removed each against the named test(s) now checking its decision, 1 kept in recheck::tests::e2e.",
+     "class": "within",
+     "why": "FR-004 and SC-002: every removed test is named against its replacement; 2+3+1 = 6 accounts for the census's 6, resolving round 1's NOT LEGITIMATE finding."
+    },
+    {
+     "id": "T19-recheck-kept-e2e",
+     "summary": "One recheck test (a unit-tests-only crate beside a cover run, the whole re-check on a clone) is kept in e2e as the one run through the reader's and actor's git calls.",
+     "class": "within",
+     "why": "D4/FR-003: at most KEPT_E2E (5) a module, with its reason named (git's own work no description stands in for)."
+    },
+    {
+     "id": "T19-fixup-clean-tree-in-decider",
+     "summary": "'The fixes changed nothing' is read as Left::changed at Do::Read and the decider ends there, rather than a flag passed to committed; fixes_that_changed_nothing_are_no_commit removed for the named step test asserting the calls stop at the read.",
+     "class": "within",
+     "why": "D1 (the actor holds no if over the repository's state) and FR-004 (removed test named against its replacement); no commit of an unchanged tree, as before."
+    },
+    {
+     "id": "T19-flaky-rerun-command",
+     "summary": "flaky.rs's make hooks-test becomes `rerun`; its test reads the Command it builds (program, words, directory, environment) instead of running a stand-in make; the removed test named against the rerun test and the alone_on tests beside it.",
+     "class": "within",
+     "why": "FR-001 forbids a make subprocess in unit tests; FR-004's naming is given."
+    },
+    {
+     "id": "T19-form-closure",
+     "summary": "form.rs reads hand-in refs through a closure (form_by, waiting), form handing git's for-each-ref; the ejection test keeps its name and hands the ref as a value.",
+     "class": "within",
+     "why": "D1/FR-001; matches the task line's form/tests.rs 1 (a hand-in waiting on an ejection)."
+    },
+    {
+     "id": "T19-T22-absorbed",
+     "summary": "Two more git tests outside T17-T19 (snapshot/out git_reads_a_pick_as_its_commit; repeat's in-repository half, as content_is_head_s_tree_in_a_repository) are moved to their modules' e2e here, T22 withdrawn.",
+     "class": "within",
+     "why": "They broke SC-001's run; kept in e2e with a reason (git's own reading) under D4's per-module cap. Fixing a known defect of the step, not added scope."
+    },
+    {
+     "id": "T19-map-no-rows",
+     "summary": "No row of plan/map-runner-run.tsv moves, by grep of the test names.",
+     "class": "within",
+     "why": "A checked fact with its method; the module map is D4's, and these tests are not its rows."
+    },
+    {
+     "id": "T19-exits-and-done",
+     "summary": "Green: the 9 gone from the census and builder-checks clean; done measured as 475 passed / 45 failed, exactly T17's 18, T18's 25 and T22's 2, then T22's two moved.",
+     "class": "within",
+     "why": "SC-001's measure, stated with date and method; the remaining failures are owned by named tasks."
+    },
+    {
+     "id": "T19-no-perf-work",
+     "summary": "No performance figure moved beyond these tests' serial seconds, which T09's record takes.",
+     "class": "within",
+     "why": "FR-006's record is T09's; nothing narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T19 (the lane_batch crate's snapshot re-check and its run steps' unit tests that need git, 491 T16's census)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-census-first",
+     "summary": "The census (test binary with git, make and git-* off PATH, --skip run::tests:: --skip e2e::) is re-run first and again at done: 54 failing before, 45 after, the 45 exactly T17's 18, T18's 25 and the two T20 built",
+     "class": "within",
+     "why": "This is SC-001's own run (unit tests pass with git and make absent from PATH), used as the task's measure before and after."
+    },
+    {
+     "id": "T19-recheck-reader-decider",
+     "summary": "recheck.rs: the decisions are made on `described` (staging's tip and HEAD as git read them) and `on_tip` (the tip's crates and cover fold from the files alone); the actor's checkout is the one git call",
+     "class": "within",
+     "why": "D1's reader/decider/actor seam, FR-001."
+    },
+    {
+     "id": "T19-recheck-tests-map",
+     "summary": "recheck's 6 git tests each named with its fate: 2 kept by name on values, 3 removed against named value tests in recheck::tests and recheck::step::tests, 1 kept in recheck::tests::e2e with its reason",
+     "class": "within",
+     "why": "FR-004 and SC-002: each removed test named against the test that now checks its decision, the kept one named with its reason; 2+3+1 = 6, round 1's finding answered and unchanged since round 2's CLEAR."
+    },
+    {
+     "id": "T19-recheck-e2e-kept",
+     "summary": "One re-check test (unit-tests-only crate beside a cover run) kept in e2e as the one run through the reader's and actor's git calls",
+     "class": "within",
+     "why": "D4 and FR-003: one kept test with its reason, under KEPT_E2E (5)."
+    },
+    {
+     "id": "T19-fixup-clean-tree-in-decider",
+     "summary": "fixup/head.rs: 'the fixes changed nothing' becomes Left::changed read at Do::Read, the decider ending there, rather than a flag passed to committed; fixes_that_changed_nothing_are_no_commit removed for a named step test asserting the calls stop at the read",
+     "class": "within",
+     "why": "D1 says the actor holds no if over the repository's state; the removed test is named against its replacement (FR-004); behavior unchanged - no commit of a tree with nothing changed."
+    },
+    {
+     "id": "T19-flaky-rerun-command",
+     "summary": "flaky.rs: the re-run's make hooks-test becomes `rerun`, whose test reads the Command it builds (program, words, directory, environment) instead of running a stand-in make; the removed test named against that test and the alone_on tests",
+     "class": "within",
+     "why": "FR-001 (no make subprocess in unit tests) and FR-004 (removed test named against its replacements)."
+    },
+    {
+     "id": "T19-form-refs-closure",
+     "summary": "form.rs: hand-in refs read through a closure (form_by, waiting), form handing git's for-each-ref; the ejection test keeps its name and hands the ref as a value",
+     "class": "within",
+     "why": "D1 reader/decider split, FR-001; test kept by name."
+    },
+    {
+     "id": "T19-map-no-rows",
+     "summary": "None of the rewritten or removed tests is a row of plan/map-runner-run.tsv (grep of their names), so no row moves",
+     "class": "within",
+     "why": "D4's map is kept per module; the map for these is carried in the block itself, which SC-002 accepts (the plan's section names them)."
+    },
+    {
+     "id": "T19-T22-dropped-for-T20",
+     "summary": "The census's two other git tests (snapshot/out git_reads_a_pick_as_its_commit, repeat a_refusal_writes_its_line_and_content_is_none_outside_a_repository) were found built by 491 T20 on staging (0226ead86a, both kept in their modules' e2e); T22 is dropped as T20's duplicate and T20's files taken whole",
+     "class": "within",
+     "why": "Nothing of what was asked is left undone: the two tests still leave SC-001's run, by T20's work rather than T22's. Which task does it, and taking the landed version of the files rather than a duplicate, is sequencing, not a narrowing. The earlier text's halving of the repeat test is replaced by T20's keeping both in e2e; that choice is T20's block's, judged with it, and each module keeps 1 here, under KEPT_E2E."
+    },
+    {
+     "id": "T19-order",
+     "summary": "After T16; before T09, beside T17 and T18; one landing",
+     "class": "within",
+     "why": "Sequencing so T09's run with git and make off PATH holds; decides nothing about what is asked."
+    },
+    {
+     "id": "T19-exits-and-done",
+     "summary": "Green: the 9 gone from the census's failing list and builder-checks clean; red recorded and set down, a can't-be-done claim ruled through arbiter-ask; done measured by the census, the 45 left accounted to T17, T18 and the two T20 built",
+     "class": "within",
+     "why": "The exit is SC-001's run for this task's tests; the remainder is named to the tasks that own it, nothing left unowned."
+    },
+    {
+     "id": "T19-no-perf-claim",
+     "summary": "No performance work claimed beyond these tests' serial seconds, which T09's record takes",
+     "class": "within",
+     "why": "FR-006's record is T09's; this block claims no figure of its own."
     }
    ]
   }

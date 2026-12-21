@@ -3,7 +3,6 @@
 // (`run::tests::stream::e2e`).
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{commit, repo};
 use serde_json::json;
 
 use super::super::tests::{entry, lane, of as lines, strings};
@@ -121,11 +120,4 @@ fn a_take_where_the_ref_cannot_move_is_not_taken() {
     };
     let took = making.act(Do::Take("c0ffee".to_owned()));
     assert_eq!(took, Outcome::Took(false));
-}
-
-#[test]
-fn fixes_that_changed_nothing_are_no_commit() {
-    let t = repo("lane-head-clean");
-    commit(t.path(), "a.txt", "a\n");
-    assert_eq!(committed(t.path(), "HEAD", "m"), None);
 }

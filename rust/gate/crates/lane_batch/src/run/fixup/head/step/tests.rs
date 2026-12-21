@@ -38,6 +38,7 @@ fn well(units: &[&str]) -> World {
     World {
         fails: Vec::new(),
         left: Left {
+            changed: true,
             spaces: false,
             units: strings(units),
             asked: true,
@@ -58,7 +59,10 @@ fn walk(d: &Desc, w: &World) -> (Vec<Do>, Option<Made>) {
                 let ok = !w.fails.contains(&c.as_str());
                 Outcome::Fixed(c, ok)
             }
-            Do::Read => Outcome::Read(w.left.clone()),
+            Do::Read => Outcome::Read(Left {
+                changed: w.changed,
+                ..w.left.clone()
+            }),
             Do::Pass(_) => Outcome::Passed(w.clear),
             Do::Commit(_) => Outcome::Committed(w.changed.then(|| SHA.to_owned())),
             Do::Take(_) => Outcome::Took(w.moves),
@@ -91,7 +95,9 @@ fn nothing_is_made_with_no_red_crate_over_uncommitted_changes_or_where_the_fixes
         ..well(&["lib lint"])
     };
     let (did, made) = walk(&desc(&[("lint", TOOL)]), &clean);
-    assert_eq!((did.len(), made), (3, None));
+    // the fixes and the read alone: no first pass, no commit asked
+    assert_eq!(did, [Do::Fix(TOOL.to_owned()), Do::Read]);
+    assert_eq!(made, None);
 }
 
 #[test]
