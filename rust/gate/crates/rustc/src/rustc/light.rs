@@ -5,17 +5,19 @@
 
 use std::path::{Path, PathBuf};
 
-use super::{comments, fn_length, slot};
+use super::{comments, fn_length, slot, start};
 use crate::Reply;
 
 // The answer of a step that runs no check and needs neither a lock nor a world, `tree` naming the tree asked of: a delta's
 // comment-only reading (485 T58, `comments.rs`), clippy's function-length bar over the delta (477 T677, `fn_length.rs`), the
-// shell's tool builds' question (494 T58, `slot/critical.rs`); then the light tree's [`refusal`]. None: the step goes on.
+// shell's tool builds' question (494 T58, `slot/critical.rs`), the commit the delta is read from (490 T43, `start.rs`); then the
+// light tree's [`refusal`]. None: the step goes on.
 pub(super) fn unbuilt(tree: &dyn Fn() -> PathBuf, cmd: &str, args: &[String]) -> Option<Reply> {
     match cmd {
         comments::STEP => Some(comments::run(&tree(), args)),
         fn_length::STEP => Some(fn_length::run(&tree(), args)),
         slot::critical::STEP => Some(slot::critical::answer(&tree())),
+        start::STEP => Some(start::run(&tree(), args)),
         _ => refusal(&tree(), cmd),
     }
 }

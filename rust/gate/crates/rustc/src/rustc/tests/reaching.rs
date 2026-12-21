@@ -100,7 +100,7 @@ fn a_changed_function_runs_the_tests_that_reach_it_alone() {
     let (done, exes, compiled) = reaching(&root, &world, "rust/a");
     assert_eq!((done.code, compiled), (0, 0), "{}", done.stderr);
     assert_eq!(exes, ["a-lib tests::holds"]);
-    assert!(done.stdout.starts_with("rust-checks: test over the 1 crate(s) named, their own tests reaching what changed since develop's merge base (489 T80): held\nrust-checks: test on rust/a: 1 of 4 test(s) reach the change or read the tree - tests::holds\n"), "{}", done.stdout);
+    assert!(done.stdout.starts_with("rust-checks: test over the 1 crate(s) named, their own tests reaching what changed since the tree's own start, else develop's merge base (489 T80, 490 T43): held\nrust-checks: test on rust/a: 1 of 4 test(s) reach the change or read the tree - tests::holds\n"), "{}", done.stdout);
     assert!(!done.stdout.contains("NOT kept"), "{}", done.stdout);
 }
 
@@ -129,7 +129,7 @@ fn a_change_no_test_reaches_is_compiled_and_runs_none() {
     let (done, exes, compiled) = reaching(&root, &world, "rust/a");
     assert_eq!((done.code, compiled), (0, 1), "{}", done.stderr);
     assert!(exes.is_empty(), "{exes:?}");
-    assert!(done.stdout.contains("(489 T80): nothing a test can see\nrust-checks: test on rust/a: none of its 4 test(s) reaches the change, so it is compiled alone\n"), "{}", done.stdout);
+    assert!(done.stdout.contains("(489 T80, 490 T43): nothing a test can see\nrust-checks: test on rust/a: none of its 4 test(s) reaches the change, so it is compiled alone\n"), "{}", done.stdout);
 }
 
 #[test]

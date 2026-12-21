@@ -510,6 +510,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T43 (moved from 485 T71: in b3 on 2026-12-15, HEAD 2334061e9e, a 3-file change read `no file of the delta (155 named)` - builder-checks' delta readers read develop's merge base, not the tree's own start)": {
+   "sha256": "0ee4e9fc80c6ab6dad27aeed65855c1796cc2b958308fd20b864592879b1683c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "5561956708b799f7940e587cb0433c90367f81f0fbf1623d02b7ef5d6b72ff2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2799,6 +2811,46 @@
      "summary": "BUILDER_PRE_REVIEW and REVIEWER_CALIBRATION re-measures, now owed, are not done in this task.",
      "class": "within",
      "why": "The task is to make the trigger fire; the re-measures it then owes are process-owed's listing, not a defect of this fix carried forward."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T43 (moved from 485 T71: in b3 on 2026-12-15, HEAD 2334061e9e, a 3-file change read `no file of the delta (155 named)` - builder-checks' delta readers read develop's merge base, not the tree's own start)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T43-D1",
+     "summary": "A new light step `l7r-gate rust base` (start.rs) prints start::of: the tree's own start from the registry (comments::own_start), else develop's merge base, else an empty line.",
+     "class": "within",
+     "why": "The task line asks that each delta reader read the registry's recorded start where there is one, as comments.rs's own_start does; one shared function is that mechanism. The empty-line fallback goes to delta_base::named's existing 'empty base narrows nothing', so no check is weakened."
+    },
+    {
+     "id": "T43-D2",
+     "summary": "builder-checks computes b once from `rust base` (falling back to `git merge-base HEAD develop` if the step fails), hands it as L7R_DELTA_BASE to spec-lint --touched, process-idents --delta, comment-form --delta and file-scale --delta, and drops the two later recomputations from develop.",
+     "class": "within",
+     "why": "The task line names spec-lint --touched, process-idents --delta and file-scale --delta as readers to move to the tree's start. Handing file-scale a base it previously lacked is exactly that. comment-form --delta is another builder-checks delta reader under the task line's 'other delta readers'. The fallback keeps today's behavior only when the new step fails."
+    },
+    {
+     "id": "T43-D3",
+     "summary": "dependents::base_of, read by test --reaching and test --dependents, returns start::of (HEAD where neither).",
+     "class": "within",
+     "why": "The task line names test --dependents. test --reaching shares the same base_of, so it moves with it, and it is a builder-checks delta reader in the same way. Nothing the task asks for is narrowed."
+    },
+    {
+     "id": "T43-D4",
+     "summary": "`make comment-form-fix` reads the same base.",
+     "class": "within",
+     "why": "This is the fixer that goes with the comment-form --delta check. Giving it the check's base makes it act on the files the check names. It adds a little reach but narrows nothing the task asked for, so it needs no ruling."
+    },
+    {
+     "id": "T43-D5",
+     "summary": "Order and exits: rust base asked first in the recipe; green = builder-checks names only the tree's own files; done measured by start.rs tests (no start, recorded start, neither, usage error) and the b3 run (9 named, 2026-12-21).",
+     "class": "within",
+     "why": "The green exit and the tests check the task line's own outcome (the 155-for-3-files symptom). The b3 figure carries its date and method. Found-and-left is none, so no known defect is carried forward."
     }
    ]
   }

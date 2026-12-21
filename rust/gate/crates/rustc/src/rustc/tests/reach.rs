@@ -419,7 +419,7 @@ fn a_dependents_test_run_filters_each_reached_crate_to_its_reaching_tests() {
             vec!["test".to_owned(), "--crate".to_owned(), land]
         )]
     );
-    assert_eq!(done.stdout, "rust-checks: test over the 2 crate(s) built on rust/gate/crates/plan, their tests reaching what changed since develop's merge base (477 T326): held\nrust-checks: test on rust/gate: none of its tests reaches the change\nrust-checks: test on rust/gate/crates/land: 1 test(s) reach the change - tests::a_tick_refuses\nran\n");
+    assert_eq!(done.stdout, "rust-checks: test over the 2 crate(s) built on rust/gate/crates/plan, their tests reaching what changed since the tree's own start, else develop's merge base (477 T326, 490 T43): held\nrust-checks: test on rust/gate: none of its tests reaches the change\nrust-checks: test on rust/gate/crates/land: 1 test(s) reach the change - tests::a_tick_refuses\nran\n");
 }
 
 #[test]
@@ -453,7 +453,8 @@ fn no_change_and_no_dependent_run_nothing() {
     let (done, ran) = run_tested(&root, 0);
     assert!(ran.is_empty());
     assert!(
-        done.stdout.contains("(477 T326): nothing a test can see\n"),
+        done.stdout
+            .contains("(477 T326, 490 T43): nothing a test can see\n"),
         "{}",
         done.stdout
     );

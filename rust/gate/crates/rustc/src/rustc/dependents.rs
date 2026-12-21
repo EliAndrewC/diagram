@@ -121,14 +121,10 @@ pub(super) fn routed(
     Some(reply)
 }
 
-// The commit a builder's change is taken from: develop's merge base with HEAD, HEAD itself where there is no develop.
+// The commit a builder's change is taken from: the tree's own start, else develop's merge base with HEAD (`start::of`, 490 T43),
+// HEAD itself where there is neither.
 pub(super) fn base_of(root: &Path) -> String {
-    Some(crate::plan::git_line(
-        root,
-        &["merge-base", "develop", "HEAD"],
-    ))
-    .filter(|b| !b.is_empty())
-    .unwrap_or_else(|| "HEAD".to_owned())
+    super::start::of(root).unwrap_or_else(|| "HEAD".to_owned())
 }
 
 // Names on a run's line: the first three, and how many more.
@@ -143,7 +139,7 @@ pub(super) fn first_three(names: &[String]) -> String {
 }
 
 // THE DEPENDENTS' TESTS THE CHANGE REACHES (477 T326, `kept/reach.rs`): a `test --dependents` run - each crate built on a named one
-// runs, by libtest's name filters, the tests whose functions reach a function or item the delta since develop's merge base changed
+// runs, by libtest's name filters, the tests whose functions reach a function or item the delta since the tree's own start (`start::of`) changed
 // in a named crate (`part` gives the run's world with those filters), none where no test reaches it; every dependent whole where a
 // changed line names no function or item. `then` runs each.
 pub(super) fn tested(
@@ -199,7 +195,7 @@ pub(super) fn tested(
     };
     let _ = writeln!(
         reply.stdout,
-        "rust-checks: test over the {} crate(s) built on {shown}, their tests reaching what changed since develop's merge base (477 T326): {changed}",
+        "rust-checks: test over the {} crate(s) built on {shown}, their tests reaching what changed since the tree's own start, else develop's merge base (477 T326, 490 T43): {changed}",
         found.len()
     );
     let mut each = BTreeMap::new();

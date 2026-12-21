@@ -3,7 +3,7 @@
 // selection by reach was modeled to save 1,219 s and to miss none of the 29 real reds whose tests were found
 // (`docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
 //
-// Each named crate runs its tests that reach what the delta since develop's merge base changed (`kept/reach.rs`'s `own`: the
+// Each named crate runs its tests that reach what the delta since the tree's own start (else develop's merge base) changed (`kept/reach.rs`'s `own`: the
 // selection `test --dependents` makes for the crates built on it, 477 T326, here with the crate's test modules read too) and the
 // tests it declares read the tree (`readers`). A crate none of whose tests is either is compiled, as no other step builds it.
 //
@@ -168,7 +168,7 @@ pub(super) fn tested(
     } else {
         first_three(&names)
     };
-    let mut stdout = format!("rust-checks: test over the {} crate(s) named, their own tests reaching what changed since develop's merge base (489 T80): {names}\n", dirs.len());
+    let mut stdout = format!("rust-checks: test over the {} crate(s) named, their own tests reaching what changed since the tree's own start, else develop's merge base (489 T80, 490 T43): {names}\n", dirs.len());
     let (mut whole, mut some, mut none) = (Vec::new(), Vec::new(), Vec::new());
     let mut filters: BTreeSet<String> = BTreeSet::new();
     for (dir, pick) in dirs.into_iter().zip(picks) {
