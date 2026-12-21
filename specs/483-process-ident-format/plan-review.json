@@ -5731,6 +5731,46 @@
      "why": "Text identical to the version judged CLEAR (diff of earlier.md against blocks.md). D7's and D9's statements that citations carry the summary record what T03/T06 did before 2026-12-15 and are superseded in effect by D5/D6's amendment; they decide nothing against the 2026-12-15 request."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T62 (the guard log held only 2026-12-21's entries at 10:37Z, observed 2026-12-21, method: the task line's listing, so `make guard-log GUARD=coordinator` could not count over COORDINATOR_ONLY_ORCHESTRATES's window)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62-kept-record",
+     "summary": "Leave the host timer claude-tidy in place and have measure_session's guard-log reader read its daily archives beside today's entries",
+     "class": "within",
+     "why": "The task line offers two ways out: 'find what clears it and keep the window, or name a kept record as the reader'. This takes the second. The tidy is outside 483 and was set up at the GM's request, and the archive keeps all 30 days of the window. Re-measured 2026-12-21: 30 archives, 17M, 2026-12-20's holding 5,899 entries."
+    },
+    {
+     "id": "T62-since-scope",
+     "summary": "List every archive on or after --since's day, or every archive when --since is not given; --full unpacks an archived entry's day",
+     "class": "within",
+     "why": "This is how the reader covers the window. It drops none of the window and adds no unrequested behavior."
+    },
+    {
+     "id": "T62-index-cache",
+     "summary": "Unpack each archive once into a scratch directory and cache its rows in guard-log-archive-index.v1.jsonl, keyed by name and size and rewritten to the archives still present",
+     "class": "within",
+     "why": "This is how the reader stays fast, which is the plan's own constraint (477 T408's index). It is an implementation choice and narrows nothing that was asked."
+    },
+    {
+     "id": "T62-live-wins",
+     "summary": "An entry still in the directory wins over its archived copy",
+     "class": "within",
+     "why": "Deduplication. It loses nothing from the window."
+    },
+    {
+     "id": "T62-found-left-T66",
+     "summary": "make audit, measure tool-yield, fix-yield, stepback_bundle.rs, escape_log.rs and tool_signals.rs still read only today's entries. That is filed as T66, which lands before T63",
+     "class": "within",
+     "why": "T62's task line is the falsifier reader, make guard-log, and this block fixes it. The other readers' same defect is not left unfixed or carried past the tasks that depend on it: it is filed as T66 and ordered before T63, the first of the tasks that count escapes. This does not narrow T62's line."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -6356,6 +6396,18 @@
    "sha256": "a784fb4b1eab03066ea830bcb280acfbf2dc57b389f6b2c5ee8612105cdb49fd",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T62 (the guard log held only 2026-12-21's entries at 10:37Z, observed 2026-12-21, method: the task line's listing, so `make guard-log GUARD=coordinator` could not count over COORDINATOR_ONLY_ORCHESTRATES's window)": {
+   "sha256": "ac762740e93dcf331d1f155f1f2dc478e3c9c469a64ec23ea3a779f4dc036099",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "36e564cf16e0c5ada271ece0e2c896c170a6c47263780775e75a9666b19b115f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   }
  }

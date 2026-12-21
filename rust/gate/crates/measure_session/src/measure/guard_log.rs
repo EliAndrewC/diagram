@@ -3,7 +3,7 @@
 // WHY (GM 2026-09-07): "anytime we block a command invocation, we can see what specifically was happening and whether the command was
 // rewritable safely." A reader, not a report generator: filters and columns, nothing derived.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -23,7 +23,8 @@ const EVENTS: [&str; 4] = ["blocked", "rewrote", "escaped", "reminded"];
 // new file, the old one ignored.
 const INDEX: &str = "guard-log-index.v1.jsonl";
 
-// One firing as the index holds it: its file's name, its time, its guard and event where each is text, and its short line.
+// One firing as the index holds it: its file's name, its time, its guard and event where each is text, its short line, and for an
+// archived one the archive it is in (`archive.rs`, its `<name>:<size>`; absent from the live index's rows).
 #[derive(Serialize, Deserialize)]
 struct Indexed {
     n: String,
@@ -31,6 +32,8 @@ struct Indexed {
     g: Option<String>,
     e: Option<String>,
     l: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    a: Option<String>,
 }
 
 impl Indexed {
@@ -41,6 +44,7 @@ impl Indexed {
             g: row["guard"].as_str().map(str::to_owned),
             e: row["event"].as_str().map(str::to_owned),
             l: short(row),
+            a: None,
         }
     }
 }
@@ -49,8 +53,8 @@ fn entry(dir: &Path, name: &str) -> Option<Value> {
     serde_json::from_str(&std::fs::read_to_string(dir.join(name)).ok()?).ok()
 }
 
-// The firings in `dir`, by time: the index's rows for the entries it holds, the rest read and added to it.
-fn load(dir: &Path) -> Vec<Indexed> {
+// The entries' file names in `dir`, sorted.
+fn names(dir: &Path) -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
@@ -60,6 +64,21 @@ fn load(dir: &Path) -> Vec<Indexed> {
         .filter_map(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
         .collect();
     names.sort();
+    names
+}
+
+// The firings in `dir` and its archives on or after `since`'s day, by time.
+fn firings(dir: &Path, since: Option<&str>) -> Vec<Indexed> {
+    let mut rows = load(dir);
+    let live: HashSet<String> = rows.iter().map(|r| r.n.clone()).collect();
+    rows.extend(archive::rows(dir, since, &live));
+    rows.sort_by(|a, b| a.u.cmp(&b.u));
+    rows
+}
+
+// The firings in `dir`, by time: the index's rows for the entries it holds, the rest read and added to it.
+fn load(dir: &Path) -> Vec<Indexed> {
+    let names = names(dir);
     let index = dir.join(INDEX);
     let held = std::fs::read_to_string(&index).unwrap_or_default();
     let mut known: HashMap<String, Indexed> = held
@@ -182,8 +201,13 @@ fn short(r: &Value) -> String {
 // context (an entry gone unreadable since it was indexed keeps its short line).
 fn render(dir: &Path, rows: &[Indexed], full: bool) -> Vec<String> {
     let mut out = Vec::new();
+    let mut unpacked = archive::Unpacked::default();
     for ix in rows {
-        let Some(r) = full.then(|| entry(dir, &ix.n)).flatten() else {
+        let read = |unpacked: &mut archive::Unpacked| match &ix.a {
+            None => entry(dir, &ix.n),
+            Some(key) => unpacked.entry(dir, key, &ix.n),
+        };
+        let Some(r) = full.then(|| read(&mut unpacked)).flatten() else {
             out.push(ix.l.clone());
             continue;
         };
@@ -227,7 +251,7 @@ pub fn cli(args: &[String], home: &Path) -> crate::Reply {
         since: flag(args, "--since"),
         event,
     };
-    let rows: Vec<Indexed> = load(&dir)
+    let rows: Vec<Indexed> = firings(&dir, filter.since)
         .into_iter()
         .filter(|r| filter.matches(r))
         .collect();
@@ -241,6 +265,8 @@ pub fn cli(args: &[String], home: &Path) -> crate::Reply {
         0,
     )
 }
+
+mod archive;
 
 #[cfg(test)]
 mod tests;
