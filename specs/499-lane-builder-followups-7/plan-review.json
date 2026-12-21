@@ -456,6 +456,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T45 (497 T51's record: 38 one-crate builds and checks told wide on a path dependency's sources, 37 of 51 minutes, compiling their crate alone, measured 2026-12-20 (tell.py))": {
+   "sha256": "04c6d983bec34e1a0bfcea28293da8981b5f24ed6e269ae05f7d7642f4b3c692",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "5ef4b80025dcb7d0178ea77ecfdbe78810383914f17cb4e6ef07e30584779379",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3370,6 +3382,47 @@
      "summary": "The saving is measured as lines recompiled per checks commit (replay over 86 commits); compile seconds and memory not measured; adopted and recorded in declined-rust-compile-levers.md",
      "class": "within",
      "why": "The task line states the lever in lines saved by 497 T93's replay; the GM asked for the split, not a new timing study."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T45 (497 T51's record: 38 one-crate builds and checks told wide on a path dependency's sources, 37 of 51 minutes, compiling their crate alone, measured 2026-12-20 (tell.py))",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-cause",
+     "summary": "The task line's hypothesis (a build compiled the dependency without keeping its key; find it and keep its key) is answered 'none': the cause is the slot telling keying each crate built from by every file under its directory, so a dependency's test or notes edit moves every dependent's key.",
+     "class": "within",
+     "why": "The task line asked to find which build that was; finding there is none and naming the real cause from the event log is doing the task, and the fix still serves its purpose: stop one-crate builds being told wide."
+    },
+    {
+     "id": "T45-key",
+     "summary": "A dependency's part of the key is what a build compiles of it: Cargo.toml and its Rust files, less kept.tests and tests/, benches/, examples/; the crate built itself keeps its full own key as before.",
+     "class": "within",
+     "why": "The fix for the wrongly-wide telling the task names; it matches cargo's own judgment (dep-info) and the verdict key's existing drop of a dependency's test files (464 T65)."
+    },
+    {
+     "id": "T45-build-script",
+     "summary": "A dependency with a build script (build.rs or build = in its manifest) keeps every file in its key.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It leaves some wide tellings standing, so it narrows the fix, but which files a build script reads is not knowable from the tree (it is declared at build time), so dropping files from such a crate's key could tell a build small that must compile wide - defeating the telling's correctness constraint (451 T347) the task works under. Keeping every file is the old behavior, not a new harm."
+    },
+    {
+     "id": "T45-twenty",
+     "summary": "The 20 builds told wide that compiled nothing are attributed to the same cause (a dependency's test or notes moved) and fixed by the same change, with no separate work.",
+     "class": "within",
+     "why": "The task line names the 20 as part of the problem; the plan answers them with the same fix rather than dropping them. Nothing is deferred or carved out."
+    },
+    {
+     "id": "T45-done",
+     "summary": "Done is the new unit test plus the crate's builder-checks; the field re-run of tell.py after landing is left to the next measurement of the telling, not owed by this task; every kept key moves once on landing.",
+     "class": "within",
+     "why": "The task line asks for the fix, not a field re-measurement; the test exercises the exact case (a dependency's test files and notes move no dependent's telling). The one-time key move is a consequence of any key change, not a scope change."
     }
    ]
   }

@@ -75,6 +75,53 @@ fn a_dependency_another_crate_s_build_compiled_is_fresh_for_the_next_crate() {
     assert!(!told(&world, &c).alone());
 }
 
+// 499 T45: what only `b`'s own tests compile and its notes no crate built on it compiles, so their move leaves `a` nothing to
+// compile and `b` its own tests; a build script may read any file, so then every one counts.
+#[test]
+fn a_dependency_s_test_files_and_notes_move_no_dependent_s_telling() {
+    let (root, a) = fixture();
+    let b = root.join("rust/b/Cargo.toml");
+    for (path, text) in [
+        ("rust/b/src/lib.rs", "#[cfg(test)]\nmod tests;\n"),
+        ("rust/b/src/tests.rs", "#[test]\nfn t() {}\n"),
+        ("rust/b/tests/it.rs", "#[test]\nfn it() {}\n"),
+        ("rust/b/CLAUDE.md", "# b\n"),
+    ] {
+        std::fs::create_dir_all(root.join(path).parent().unwrap()).unwrap();
+        put(&root, path, text);
+    }
+    let dir = scratch("units-tests");
+    let world = lane_world(&root, "exit 0", &dir);
+    assert_eq!((build(&world, &a), build(&world, &b)), (0, 0));
+    assert!(!told(&world, &a).compiles() && !told(&world, &b).compiles());
+    let moved = |path: &str| std::fs::write(root.join(path), "// moved\n").unwrap();
+    for path in [
+        "rust/b/src/tests.rs",
+        "rust/b/tests/it.rs",
+        "rust/b/CLAUDE.md",
+    ] {
+        moved(path);
+    }
+    assert!(!told(&world, &a).compiles());
+    let own = told(&world, &b);
+    assert!(own.compiles() && own.alone());
+    // its library moved: `a`'s build compiles `b`
+    edit_b(&root, "#[cfg(test)]\nmod tests;\npub const M: u8 = 1;\n");
+    assert!(!told(&world, &a).alone());
+    // a build script, beside the manifest or named in it
+    for (path, text) in [
+        ("rust/b/build.rs", "fn main() {}\n"),
+        ("rust/b/Cargo.toml", "[package]\nbuild = \"gen.rs\"\n"),
+    ] {
+        put(&root, path, text);
+        assert_eq!(build(&world, &a), 0);
+        assert!(!told(&world, &a).compiles());
+        moved("rust/b/CLAUDE.md");
+        assert!(!told(&world, &a).alone());
+        let _ = std::fs::remove_file(root.join("rust/b/build.rs"));
+    }
+}
+
 // A crate of another family builds `b` with features of its own (the guard's `test-env`), so `a`'s build of `b` is not its.
 #[test]
 fn a_dependency_another_family_s_build_compiled_is_not_fresh() {

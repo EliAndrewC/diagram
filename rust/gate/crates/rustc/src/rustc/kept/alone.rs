@@ -5,7 +5,8 @@
 //
 // THE TELLING, two tests of each key, both needed:
 //
-// 1. THE KEY: the content id of every file of the crates this one builds from by path (and the files those compile in), the
+// 1. THE KEY: the content id of every file a build compiles of the crates this one builds from by path (`compiled`, 499 T45: their
+//    manifests and Rust files, not their tests or notes; and the files those compile in), the
 //    workspace's manifests, lockfile and `.cargo/config.toml`, the compiler, the build's words (its features) and the
 //    `RUSTFLAGS` it inherits - NOT what its tests read at run time. It is kept in the target directory the build
 //    writes (`<target>/l7r-alone/`), so a new or wiped one holds none and a cold build is never told small.
@@ -163,7 +164,7 @@ struct Tree<'a> {
     files: BTreeMap<String, Vec<(&'a str, &'a str)>>,
     // The crates each names by path, and each one's `Part`, read once.
     edges: RefCell<BTreeMap<PathBuf, Vec<PathBuf>>>,
-    own: RefCell<BTreeMap<PathBuf, Part>>,
+    own: RefCell<BTreeMap<(PathBuf, bool), Part>>,
 }
 
 impl<'a> Tree<'a> {
@@ -213,15 +214,17 @@ impl<'a> Tree<'a> {
         }
     }
 
-    fn own(&self, manifest: &Path) -> Part {
-        if let Some(part) = self.own.borrow().get(manifest) {
+    // The part of `manifest`'s crate a build compiles: its own test files with it where `tests`, the crate built and never one it
+    // builds from (`compiled`).
+    fn own(&self, manifest: &Path, tests: bool) -> Part {
+        let at = (manifest.to_path_buf(), tests);
+        if let Some(part) = self.own.borrow().get(&at) {
             return part.clone();
         }
-        let files = self.files.get(&rel_dir(manifest, self.root));
-        let part = self.part(files.map_or(&[], Vec::as_slice));
-        self.own
-            .borrow_mut()
-            .insert(manifest.to_path_buf(), part.clone());
+        let dir = rel_dir(manifest, self.root);
+        let files = self.files.get(&dir).map_or(&[][..], Vec::as_slice);
+        let part = self.part(&compiled(self.root, &dir, files, &self.kept.tests, tests));
+        self.own.borrow_mut().insert(at, part.clone());
         part
     }
 
@@ -264,6 +267,43 @@ fn entries(manifest: &Path, dev: bool) -> BTreeSet<String> {
         }
     }
     found
+}
+
+// WHAT A BUILD COMPILES OF A CRATE (499 T45): of `files`, the crate's under `dir`, its manifest and its Rust files - the files those
+// compile in are added by `Tree::part` - less those only its own tests compile (`kept.tests`, 464 T65's `test_only`, and its `tests/`,
+// `benches/` and `examples/`) but where `tests`. Its notes, guides and data files no rustc reads, and cargo judges a path crate by
+// the files rustc read (its dep-info), so their move left it fresh; a crate with a build script (`build.rs`, or a `build =` the
+// manifest names) keeps every file, which that script may read. WHY: 38 one-crate builds and checks waited 37 min in 15.92 h, told
+// wide because a path dependency's sources moved and compiling their own crate alone (2026-12-20,
+// `docs/records/measurements/2026-12-20/497-t51-wide-after/`): b2's build of `lane` at 09:10:54Z, after `lane_dispatch`'s test file
+// was mended past a red test at 09:08:55Z, named `lane_batch`, `lane_runner` and `lane_tier`, each built on `lane_dispatch`.
+fn compiled<'a>(
+    root: &Path,
+    dir: &str,
+    files: &[(&'a str, &'a str)],
+    tests: &BTreeSet<String>,
+    with_tests: bool,
+) -> Vec<(&'a str, &'a str)> {
+    let manifest = format!("{dir}Cargo.toml");
+    let scripted = files.iter().any(|(p, _)| *p == format!("{dir}build.rs"))
+        || std::fs::read_to_string(root.join(&manifest))
+            .unwrap_or_default()
+            .lines()
+            .any(|l| l.trim_start().starts_with("build ="));
+    let test_target = |p: &str| {
+        ["tests/", "benches/", "examples/"]
+            .iter()
+            .any(|t| p.strip_prefix(dir).is_some_and(|r| r.starts_with(t)))
+    };
+    files
+        .iter()
+        .filter(|(p, _)| {
+            scripted
+                || *p == manifest
+                || p.ends_with(".rs") && (with_tests || !tests.contains(*p) && !test_target(p))
+        })
+        .copied()
+        .collect()
 }
 
 fn modified(path: &Path) -> Option<SystemTime> {
@@ -320,7 +360,10 @@ impl Told {
         let tree = Tree::of(&world.root, kept);
         let base = base(world, &tree, args);
         let parts = |what: &str, of: &BTreeSet<PathBuf>| {
-            let parts: Vec<Part> = of.iter().map(|m| tree.own(m)).collect();
+            let parts: Vec<Part> = of
+                .iter()
+                .map(|m| tree.own(m, what == "own" && m == manifest))
+                .collect();
             Part::of(what, &parts.iter().collect::<Vec<_>>())
         };
         let path = relative(manifest, &world.root);
