@@ -149,7 +149,12 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
             .map_or(String::new(), |f| f.join(", "));
         let line = task_line(root, &dirs, feature, *n).map_or_else(
             || "no task line found".to_owned(),
-            |(file, line)| format!("{file}: {}", cut(&line)),
+            |(file, line)| {
+                format!(
+                    "{file}: {}",
+                    cut(&line.split_whitespace().collect::<Vec<_>>().join(" "))
+                )
+            },
         );
         let _ = writeln!(out, "- {id} ({files}): {line}");
     }

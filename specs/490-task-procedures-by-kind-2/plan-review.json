@@ -522,6 +522,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T41 (485 T60's run 2 on PLAN_REVIEWED_BEFORE_TICK could not check 8 history sources, observed 2026-12-21, method: T41's task line: its bundle cut 239 T17's line and held no plan decision)": {
+   "sha256": "3bb8b87394ee3a35843ee02ff4ac465d540616dfee24d913ef68a7ae517cc135",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "7cdb2b34fbffb6c37983e0541a987b105028ae6a2e0d4cc72912791cc30244b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2851,6 +2863,46 @@
      "summary": "Order and exits: rust base asked first in the recipe; green = builder-checks names only the tree's own files; done measured by start.rs tests (no start, recorded start, neither, usage error) and the b3 run (9 named, 2026-12-21).",
      "class": "within",
      "why": "The green exit and the tests check the task line's own outcome (the 155-for-3-files symptom). The b3 figure carries its date and method. Found-and-left is none, so no known defect is carried forward."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T41 (485 T60's run 2 on PLAN_REVIEWED_BEFORE_TICK could not check 8 history sources, observed 2026-12-21, method: T41's task line: its bundle cut 239 T17's line and held no plan decision)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T41-a whole task box",
+     "summary": "sources gives a cited task box whole, with the indented lines that wrap it; task_files also reads a split feature's tasks/ parts",
+     "class": "within",
+     "why": "Carries the task line's 'bundle each cited task line whole' (239 T17's line was cut) and 483 plan D16's 'the task's line from that feature's tasks.md or tasks-done.md'; reading tasks/ parts only makes the cited lines findable."
+    },
+    {
+     "id": "T41-b decision block lookup",
+     "summary": "each '<feature> D<n>' an entry names, in every written form, resolves to its block from plan.md, then plan-done.md, through the plan crate's own lookup (now exported), else from spec.md and its spec/ parts; the block is fenced and one not found is said so",
+     "class": "within",
+     "why": "Carries 'and plan D<n> block'. The spec.md fallback widens rather than narrows: 243 D1-D5, which the task line names among the 8 unchecked, are decisions in 243's spec.md, so without it the line's own listed sources stay unresolved. Saying 'not found' rather than dropping silently serves reasons_sourced."
+    },
+    {
+     "id": "T41-c done measure and tests",
+     "summary": "done when the live ident's bundle shows 0 'no task line found', 0 'no plan decision found' and 239 T17 whole, plus three capture.rs tests and the history_gaps flattening test",
+     "class": "within",
+     "why": "The tests only fail if what the task line asks for is missing, so they enforce the request and are not added scope."
+    },
+    {
+     "id": "T41-d order and exits",
+     "summary": "comes after 485 T131 and keeps it; red exit is a recorded failure with any cannot-be-done claim ruled through make arbiter-ask; budget is one landing",
+     "class": "within",
+     "why": "Sequencing and process; this narrows nothing that was asked."
+    },
+    {
+     "id": "T41-e found and left",
+     "summary": "research R<n>, a plan's amendment heading (375 Amendment 11, D60), a task's plan section (451 T84) and a brief (483 T33) stay unbundled; the agent says cannot-check for them as before; filed as 500 T36, to land before 500 closes",
+     "class": "within",
+     "why": "The task line's directive is limited to two forms, 'each cited task line whole and plan D<n> block'. 483 plan D16 names task lines, request.md sections and rulings, not research, amendment headings, plan sections or briefs. Leaving these four forms does not narrow what T41 was asked to do. It is a gap in coverage and not a defect, because the outcome is a cannot-check and never a wrong verdict. It is also not dropped: it is filed with a landing bound."
     }
    ]
   }

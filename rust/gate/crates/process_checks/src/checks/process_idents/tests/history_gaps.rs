@@ -53,7 +53,7 @@ fn each_id_its_citing_code_and_tests_name_and_its_history_does_not_is_listed() {
     put(
         &root,
         "specs/461-some-feature/tasks.md",
-        "- [x] T148 the wait widened to files\n- [ ] T255 open\n",
+        "- [x] T148 the wait widened\n      to files\n- [ ] T255 open\n",
     );
     // the uncited ident is no citer of this one
     ident(&root, "OTHER_RULE", GOOD);

@@ -97,15 +97,22 @@ pub(super) fn features(root: &Path) -> Vec<(String, String)> {
     dirs
 }
 
-// A feature directory's task files, as paths from `root`: `tasks.md`, `tasks-done.md`, then the archive's parts in order.
+// A feature directory's task files, as paths from `root`: `tasks.md`, `tasks-done.md`, the open tasks' parts under `tasks/` (a
+// split feature's open boxes stand there, 477 T330; read since 490 T41), then the archive's parts in order.
 fn task_files(root: &Path, dir: &str) -> Vec<String> {
     let mut out: Vec<String> = ["tasks.md", "tasks-done.md"]
         .iter()
         .map(|f| format!("{dir}/{f}"))
         .filter(|f| root.join(f).is_file())
         .collect();
-    let archive = format!("{dir}/archive/tasks-done");
-    let mut parts: Vec<String> = std::fs::read_dir(root.join(&archive))
+    out.extend(md_files(root, &format!("{dir}/tasks")));
+    out.extend(md_files(root, &format!("{dir}/archive/tasks-done")));
+    out
+}
+
+// The `.md` files directly under `sub`, as paths from `root`, sorted; none where it is no directory.
+fn md_files(root: &Path, sub: &str) -> Vec<String> {
+    let mut parts: Vec<String> = std::fs::read_dir(root.join(sub))
         .into_iter()
         .flatten()
         .flatten()
@@ -115,11 +122,10 @@ fn task_files(root: &Path, dir: &str) -> Vec<String> {
                 .extension()
                 .is_some_and(|e| e.eq_ignore_ascii_case("md"))
         })
-        .map(|f| format!("{archive}/{f}"))
+        .map(|f| format!("{sub}/{f}"))
         .collect();
     parts.sort();
-    out.extend(parts);
-    out
+    parts
 }
 
 // `history_on_change`: each ticked, marked task line whose task the marked ident's history.md does not name.
@@ -160,7 +166,9 @@ pub(super) fn check(root: &Path, problems: &mut Vec<String>) {
     }
 }
 
-// The task line of `feature`'s task `n`, with its file, from the first task file holding its box.
+// The task line of `feature`'s task `n`, with its file, from the first task file holding its box: the box's line and the
+// indented lines that wrap it, whole (490 T41: 239 T17's four-line box reached the bundle as its first line alone, its reason
+// cut off).
 pub(super) fn task_line(
     root: &Path,
     dirs: &[(String, String)],
@@ -170,15 +178,85 @@ pub(super) fn task_line(
     for (_, dir) in dirs.iter().filter(|(f, _)| f == feature) {
         for file in task_files(root, dir) {
             let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
-            if let Some(line) = text
+            let mut lines = text
                 .lines()
-                .find(|l| task_box(l).is_some_and(|(t, ..)| t == n))
-            {
-                return Some((file, line.to_owned()));
+                .skip_while(|l| !task_box(l).is_some_and(|(t, ..)| t == n));
+            if let Some(first) = lines.next() {
+                let wrapped =
+                    lines.take_while(|l| l.starts_with([' ', '\t']) && !l.trim().is_empty());
+                let whole = std::iter::once(first)
+                    .chain(wrapped)
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                return Some((file, whole));
             }
         }
     }
     None
+}
+
+// A feature's plan decisions named after its number, `243 D1, D2`, `243 D3 to D5`, `485 plan D2/D5`, `461 T136, D21`: the
+// feature and the list as written (490 T41).
+static DECISIONS: LazyLock<Regex> = LazyLock::new(|| {
+    l7r_base::regex::build(
+        r"\b(\d{3}) (?:plan )?(?:T\d+, )*(D\d+[a-z]?(?:(?:, and |, | and | to |-|/)D\d+[a-z]?)*)",
+    )
+    .unwrap_or_else(|e| unreachable!("{e}"))
+});
+
+// Each `<feature> D<n>` of `text`, in order, once each: the feature and the decision's id, a range `D3 to D5` or `D1-D5` read as
+// every decision in it.
+pub(super) fn decision_ids(text: &str) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::new();
+    for c in DECISIONS.captures_iter(text).map_while(Result::ok) {
+        let group = |i: usize| c.get(i).map_or("", |m| m.as_str());
+        let list = group(2).replace(" to ", "-");
+        for part in list.split([',', '/']).flat_map(|p| p.split(" and ")) {
+            let ids: Vec<&str> = part
+                .split('-')
+                .map(str::trim)
+                .filter(|d| !d.is_empty())
+                .collect();
+            let number = |d: &str| d.strip_prefix('D').and_then(|n| n.parse::<u32>().ok());
+            let expanded: Vec<String> = match ids.as_slice() {
+                [a, b] => match (number(a), number(b)) {
+                    (Some(x), Some(y)) if x <= y => (x..=y).map(|n| format!("D{n}")).collect(),
+                    _ => ids.iter().map(|d| (*d).to_owned()).collect(),
+                },
+                _ => ids.iter().map(|d| (*d).to_owned()).collect(),
+            };
+            for id in expanded {
+                if !out.iter().any(|(f, d)| f == group(1) && *d == id) {
+                    out.push((group(1).to_owned(), id));
+                }
+            }
+        }
+    }
+    out
+}
+
+// Decision `id`'s block in `feature`'s plan, as `make plan-section T=<id>` prints it, else in its spec (spec.md, then its parts
+// under spec/, in order; `243 D1` to `D5` are 243 spec.md's), with its file.
+fn decision(
+    root: &Path,
+    dirs: &[(String, String)],
+    feature: &str,
+    id: &str,
+) -> Option<(String, String)> {
+    dirs.iter()
+        .filter(|(f, _)| f == feature)
+        .find_map(|(_, dir)| {
+            l7r_gate_plan::plan::decision(&root.join(dir), id)
+                .map(|(file, block)| (format!("{dir}/{file}"), block))
+                .or_else(|| {
+                    std::iter::once(format!("{dir}/spec.md"))
+                        .chain(md_files(root, &format!("{dir}/spec")))
+                        .find_map(|file| {
+                            let text = std::fs::read_to_string(root.join(&file)).ok()?;
+                            l7r_gate_plan::plan::decision_in(&text, id).map(|block| (file, block))
+                        })
+                })
+        })
 }
 
 // The ruling recorded for `trigger` in a feature's `arbiter.jsonl`, with its file: its ruling, why and what.
@@ -203,8 +281,8 @@ fn ruling(root: &Path, dirs: &[(String, String)], trigger: &str) -> Option<(Stri
     None
 }
 
-// `reasons_sourced`'s bundle section: under each history.md entry's heading, the task line of each id it names and the
-// ruling of each trigger, or that none was found.
+// `reasons_sourced`'s bundle section: under each history.md entry's heading, the task line of each id it names, the block of
+// each plan decision (490 T41) and the ruling of each trigger, or that none was found.
 pub(super) fn sources(root: &Path, history: &str) -> String {
     let dirs = features(root);
     let mut entries: Vec<(&str, String)> = Vec::new();
@@ -227,6 +305,20 @@ pub(super) fn sources(root: &Path, history: &str) -> String {
                 }
                 None => {
                     let _ = writeln!(md, "- {id}: no task line found");
+                }
+            }
+        }
+        for (feature, id) in decision_ids(&whole) {
+            match decision(root, &dirs, &feature, &id) {
+                Some((file, block)) => {
+                    let _ = write!(
+                        md,
+                        "- {feature} {id} ({file}):\n\n{}",
+                        review::fenced(block.trim_end())
+                    );
+                }
+                None => {
+                    let _ = writeln!(md, "- {feature} {id}: no plan decision found");
                 }
             }
         }

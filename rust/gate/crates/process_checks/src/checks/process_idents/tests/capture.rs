@@ -161,3 +161,90 @@ fn a_trigger_with_capitals_and_underscores_resolves_to_its_ruling() {
     assert!(said.contains("- ask:444-T03-lane_wells-round-3 (specs/444-some-feature/arbiter.jsonl): continue - one more"), "{said}");
     assert!(!said.contains("the wrong one"), "{said}");
 }
+
+// A wrapped task box is its source whole (490 T41): run 2 on PLAN_REVIEWED_BEFORE_TICK could not check `239 T17`, the bundle
+// holding its first line alone and the ruling its entry cites on the lines after.
+#[test]
+fn a_wrapped_task_line_reaches_the_bundle_whole() {
+    let root = repo("pi-capture-wrapped");
+    put(
+        &root,
+        "specs/239-some-feature/tasks.md",
+        "- [x] T17 the cutoff was put to a check\n      after it shipped and ruled NOT LEGITIMATE.\n\n      not the task's\n- [x] T18 the next task\n",
+    );
+    let said = super::super::capture::sources(
+        &root,
+        "## A cutoff (2026-09-01, 239 T17)\n\n- **Rejected**: ruled out.\n",
+    );
+    assert!(said.contains("- 239 T17 (specs/239-some-feature/tasks.md): - [x] T17 the cutoff was put to a check\n      after it shipped and ruled NOT LEGITIMATE.\n"), "{said}");
+    assert!(
+        !said.contains("not the task's") && !said.contains("the next task"),
+        "{said}"
+    ); // a split feature's open box stands in its part under tasks/ (477 T330)
+    put(
+        &root,
+        "specs/490-split/tasks/03-t33-to-t49.md",
+        "- [ ] T41 an open task in its part\n",
+    );
+    let said = super::super::capture::sources(&root, "## Owed (2026-12-21, 490 T41)\n");
+    assert!(said.contains("- 490 T41 (specs/490-split/tasks/03-t33-to-t49.md): - [ ] T41 an open task in its part"), "{said}");
+}
+
+// Every form a history entry names a plan decision in (490 T41: `243 D1, D2`, `243 D3 to D5`, `485 plan D2, D5`, `461 plan D4`,
+// `385 T118, D137`), a range read as each decision in it, and a feature's T ids or a bare D alone naming no decision.
+#[test]
+fn a_history_entry_s_decision_ids_are_read_in_every_form() {
+    let ids = super::super::capture::decision_ids(
+        "(243 D1, D2) (243 D3 to D5) (243 D1-D5) (485 plan D2/D5, and D7) (461 plan D4) (385 T118, D137) (461 T136, D21 step 3) (243 D9-D8) (243 D3a and D2) 483 T06, D60 bare",
+    );
+    let said: Vec<String> = ids.iter().map(|(f, d)| format!("{f} {d}")).collect();
+    assert_eq!(
+        said,
+        [
+            "243 D1", "243 D2", "243 D3", "243 D4", "243 D5", "485 D2", "485 D5", "485 D7",
+            "461 D4", "385 D137", "461 D21", "243 D9", "243 D8", "243 D3a", "483 D60"
+        ]
+    );
+}
+
+// The block of each plan decision an entry names reaches the bundle fenced, as `make plan-section T=D<n>` prints it - from
+// plan.md, or plan-done.md for one plan.md does not hold, else from spec.md or a part under spec/ (`243 D1` is 243 spec.md's) -
+// and one it cannot find is said so (490 T41: run 2 on
+// PLAN_REVIEWED_BEFORE_TICK could not check `243 D1-D5`, `461 plan D4` or `485 plan D2/D5`).
+#[test]
+fn a_bundle_carries_each_named_plan_decision_s_block() {
+    let root = repo("pi-capture-decisions");
+    put(
+        &root,
+        "specs/243-some-feature/plan.md",
+        "# Plan\n\n### D1 - the reviewer judges every block\n\nWhy: the author's labels miss the decisions.\n\n### D2 - no script finds them\n\nThe second.\n",
+    );
+    put(
+        &root,
+        "specs/243-some-feature/plan-done.md",
+        "# Done\n\n**D3 - the push holds too** a draft plan is held.\n\n**D4 - the next one** not D3's.\n",
+    );
+    put(
+        &root,
+        "specs/243-some-feature/spec.md",
+        "# Spec\n\n**D1 - the spec's D1, never read** while the plan holds one.\n\n**D7 - the spec decides** the gate holds.\n",
+    );
+    put(
+        &root,
+        "specs/243-some-feature/spec/01-part.md",
+        "**D8 - a part decides** the push holds.\n",
+    );
+    let said = super::super::capture::sources(
+        &root,
+        "## The decisions (2026-09-13, 243 D1, D2)\n\n- **Taken**: every block (243 D1; 243 D3 and D6; 243 D7, D8).\n",
+    );
+    assert!(said.contains("- 243 D1 (specs/243-some-feature/plan.md):\n\n````text\n### D1 - the reviewer judges every block\n\nWhy: the author's labels miss the decisions.\n````\n"), "{said}");
+    assert!(said.contains("- 243 D2 (specs/243-some-feature/plan.md):\n\n````text\n### D2 - no script finds them\n\nThe second.\n````\n"), "{said}");
+    assert!(said.contains("- 243 D3 (specs/243-some-feature/plan-done.md):\n\n````text\n**D3 - the push holds too** a draft plan is held.\n````\n"), "{said}");
+    assert!(said.contains("- 243 D7 (specs/243-some-feature/spec.md):\n\n````text\n**D7 - the spec decides** the gate holds.\n````\n"), "{said}");
+    assert!(said.contains("- 243 D8 (specs/243-some-feature/spec/01-part.md):\n\n````text\n**D8 - a part decides** the push holds.\n````\n"), "{said}");
+    assert!(!said.contains("never read"), "{said}");
+    assert!(said.contains("- 243 D6: no plan decision found"), "{said}");
+    assert!(!said.contains("not D3's"), "{said}");
+    assert_eq!(said.matches("- 243 D1 ").count(), 1, "{said}");
+}

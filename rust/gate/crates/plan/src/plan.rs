@@ -34,6 +34,7 @@ pub use {
 };
 mod sections;
 mod show;
+pub use show::{decision, decision_in};
 mod split;
 mod status;
 mod task;

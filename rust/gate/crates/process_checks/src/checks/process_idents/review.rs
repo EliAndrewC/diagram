@@ -71,7 +71,7 @@ fn files(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 // A fence longer than any run of backticks in `text`.
-fn fenced(text: &str) -> String {
+pub(super) fn fenced(text: &str) -> String {
     let longest = text.split(|c| c != '`').map(str::len).max().unwrap_or(0);
     let fence = "`".repeat(longest.max(3) + 1);
     format!("{fence}text\n{text}\n{fence}\n")
@@ -193,7 +193,7 @@ fn bundle_with(
         };
         let _ = write!(
             md,
-            "\n## The sources history.md's entries name\n\nUnder each entry's heading, the task line of each `<feature> T<n>` it names and the ruling of each `ask:` trigger, for `reasons_sourced`{}.\n{listed}",
+            "\n## The sources history.md's entries name\n\nUnder each entry's heading, the task line of each `<feature> T<n>` it names, whole, the block of each `<feature> D<n>` plan decision and the ruling of each `ask:` trigger, for `reasons_sourced`{}.\n{listed}",
             if previous.is_some() { " - on a later run, the entries new or changed since alone" } else { "" }
         );
     }
