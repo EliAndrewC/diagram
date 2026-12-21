@@ -216,8 +216,9 @@ fn fixup(
 // The tasks an entry's ejected `changes` hand in, by their done lines, once each in order; the entry's own `tasks` where no done
 // line names them (moved out of `open` at clippy's 100-line bar, 2026-11-29). A change whose done line is of a feature other than
 // the entry's, `key`, names its tasks `<feature>:<task>` (464 T111): the entry is filed under its first change's feature, and a bare
-// id there named another feature's task as this one's (T90's case: 462 T621 and 464 T82, briefed `T=T621,T82 F=462`).
-fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str) -> Vec<String> {
+// id there named another feature's task as this one's (T90's case: 462 T621 and 464 T82, briefed `T=T621,T82 F=462`). A change
+// that is a lane repair's hand-in (`main r<n>`) gives r<n>'s own entry's tasks, read from `own` ([`members`], 499 T66).
+fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str, own: &Own) -> Vec<String> {
     let mut tasks: Vec<String> = Vec::new();
     for c in changes {
         let Some((feature, named)) = dones
@@ -227,8 +228,7 @@ fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str) -> Vec<S
         else {
             continue;
         };
-        let feature = key_of(feature);
-        for t in named {
+        for (feature, t) in members(key_of(feature), named, own) {
             let t = if feature == key {
                 t
             } else {
@@ -243,6 +243,44 @@ fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str) -> Vec<S
         tasks = strings(&e["tasks"]);
     }
     tasks
+}
+
+// Each entry's own tasks by its id: its feature's key and its `tasks` (499 T66).
+type Own = std::collections::BTreeMap<String, (String, Vec<String>)>;
+
+// The entries' own tasks by id, read once for [`tasks_of`] (499 T66).
+fn own_of(entries: &[Value]) -> Own {
+    entries
+        .iter()
+        .filter_map(|e| {
+            let id = e["repair"].as_str()?;
+            let key = key_of(e["feature"].as_str().unwrap_or_default());
+            Some((id.to_owned(), (key, strings(&e["tasks"]))))
+        })
+        .collect()
+}
+
+// GUARD_EDIT_OK: feature 499 T66 - a lane repair's hand-in joined to an entry gives its own entry's tasks, never `:r<n>`
+// The (feature key, task) members a done line's `named` tasks of the feature keyed `f` give an entry: each its own, but a lane
+// repair's hand-in (`main r<n>`, `f` empty) gives r<n>'s own entry's tasks (a `<feature>:<task>` of it in its own feature) - none
+// where that entry names none or no entry is r<n>. WHY (499 T66): r673 joined the ejected hand-in of r674 (`main r674`) and named
+// it `:r674`, a member `make builder-brief` refused (`` names no feature or task) while `REPAIR=r673` takes no other spelling, so
+// the run list's head could never be briefed and every builder start stalled behind it (0 of 6 from 8:06 PM ET 2026-12-20).
+fn members(f: String, named: Vec<String>, own: &Own) -> Vec<(String, String)> {
+    if !f.is_empty() {
+        return named.into_iter().map(|t| (f.clone(), t)).collect();
+    }
+    named
+        .iter()
+        .filter_map(|r| own.get(r))
+        .flat_map(|(k, ts)| {
+            ts.iter().map(move |t| match t.split_once(':') {
+                Some((other, id)) => (other.to_owned(), id.to_owned()),
+                None => (k.clone(), t.clone()),
+            })
+        })
+        .filter(|(k, _)| !k.is_empty())
+        .collect()
 }
 
 // GUARD_EDIT_OK: feature 468 T200 - one hand-in a task of a joined promotion repair
@@ -402,6 +440,15 @@ fn open_in(
     let mut out = Vec::new();
     let ejects_of = ejects_by_repair(lane);
     let batches = by_batch(lane);
+    let own = own_of(&entries);
+    let at = Reading {
+        common,
+        lane,
+        dones: &dones,
+        answers_of: &answers_of,
+        ejects_of: &ejects_of,
+        own: &own,
+    };
     for e in entries {
         if e["kind"] == FIXUP {
             out.extend(fixup(common, &e, lane, &batches, &dones));
@@ -426,82 +473,111 @@ fn open_in(
             out.extend(staged::hold_open(&known, &e, &answered));
             continue;
         }
-        let id = e["repair"].as_str().unwrap_or_default();
-        let ejects: Vec<&Value> = ejects_of.get(id).cloned().unwrap_or_default();
-        let changes: Vec<String> = ejects
-            .iter()
-            .filter_map(|l| l["change"].as_str().map(str::to_owned))
-            .collect();
-        if id.is_empty() || changes.is_empty() {
-            continue;
-        }
-        let feature = e["feature"].as_str().unwrap_or_default();
-        let key = key_of(feature);
-        // GUARD_EDIT_OK: feature 468 T200 - a joined entry answered task by task, the tasks its hand-ins left its tasks now
-        let answers = answers_of.get(id).map_or(&[][..], Vec::as_slice);
-        let Some(tasks) = unanswered(tasks_of(&changes, &dones, &e, &key), answers, &key) else {
-            continue;
-        };
-        // later than the ejected changes' own hand-ins, else than the last `eject` line where no done line names them (461 T26, D14):
-        // a hand-in of the task made while the batch was still open, before the eject, supersedes it as one made after does
-        let own = changes
-            .iter()
-            .filter_map(|c| dones.iter().find(|d| d["commit"] == c.as_str()))
-            .filter_map(|d| d["utc"].as_str())
-            .max();
-        let last = own.or_else(|| ejects.iter().filter_map(|l| l["utc"].as_str()).max());
-        let later = |d: &&&Value| {
-            d["handed_in"] == true
-                && d["utc"].as_str() > last
-                && !d["commit"]
-                    .as_str()
-                    .is_some_and(|c| changes.iter().any(|x| x == c))
-                && done_of(d).is_some_and(|(f, ts)| ts.iter().any(|t| names(&tasks, &key, f, t)))
-        };
-        if dones.iter().any(|d| later(&d)) {
-            continue;
-        }
-        // 4. LANDED (461 T79): every task ticked on `origin/main`, asked only of an entry rules 1-3 left open and no arbiter's, one
-        // git read a feature; a `<feature>:<task>` (464 T111) asked of its own feature's tasks
-        // 477 T264: nor of an entry whose eject found its tasks already ticked (`ticked`, `land`'s `eject_revert`): a box ticks at its
-        // promotion onto develop (477 T198), so a later eject of that work leaves the tick standing, which answers nothing
-        // GUARD_EDIT_OK: feature 477 T279 - a joined entry's eject line's `ticked` keeps it open too (a fix: rule 4 closed it wrongly)
-        // nor of one a later eject JOINED (468 T200) whose line found them ticked: a join writes no `ticked` to the entry
-        let some = |v: &Value| v["ticked"].as_str().is_some_and(|t| !t.is_empty());
-        let ticked_first = some(&e) || ejects.iter().any(|l| some(l));
-        if e["why"] != "arbiter" && !ticked_first && landed(ticks, &tasks, &key) {
-            continue;
-        }
-        // 468 T54 (r121, 2026-12-02): a TASKLESS entry - its change a session's hand carry, no done line naming it, the entry naming
-        // no task - is held as a `why` `main` entry is (`staged.rs`), its id its task and `main` its feature: its command printed
-        // `T= F=`, which cannot run, so every handout passed it on SCHED_OK
-        // 477 T108, T109 (r329): ...and any with no feature, its tasks a `main` repair's hand-in's - `F=` empty, no brief took it
-        let (key, tasks) = if key.is_empty() {
-            (staged::MAIN_KEY.to_owned(), vec![id.to_owned()])
-        } else {
-            (key, tasks)
-        };
-        let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
-        let mut r = Repair {
-            id: id.to_owned(),
-            tasks,
-            kind: e["kind"].as_str().unwrap_or("fix").to_owned(),
-            batch: text("batch"),
-            why: text("why"),
-            units: strings(&e["units"]),
-            attempt: text("attempt"),
-            changes,
-            key,
-            ..Repair::default()
-        };
-        if r.why == "arbiter" {
-            ruled(&mut r, common, lane, feature);
-        }
-        r.revert = staged::revert_of(&r, lane);
-        out.push(r);
+        out.extend(ejected_open(&at, ticks, &e));
     }
     // GUARD_EDIT_OK: feature 477 T426 - a taking of main a later open taking covers is closed
     staged::uncovered(out)
+}
+
+// What every ejected entry of one reading of the logs asks (499 T66: [`ejected_open`] out of [`open_in`] at the function-length
+// bar, by its steps).
+struct Reading<'a> {
+    common: &'a Path,
+    lane: &'a [Value],
+    dones: &'a [&'a Value],
+    answers_of: &'a std::collections::BTreeMap<&'a str, Vec<&'a Value>>,
+    ejects_of: &'a std::collections::BTreeMap<&'a str, Vec<&'a Value>>,
+    own: &'a Own,
+}
+
+// An ejected entry `e`, open by the module's rules 1-4, as the queue offers it; none where a rule closes it (499 T66: out of
+// [`open_in`], as it stood there).
+fn ejected_open(
+    at: &Reading,
+    ticks: &mut l7r_records::features::tasks::TextsAt,
+    e: &Value,
+) -> Option<Repair> {
+    let id = e["repair"].as_str().unwrap_or_default();
+    let ejects: Vec<&Value> = at.ejects_of.get(id).cloned().unwrap_or_default();
+    let changes: Vec<String> = ejects
+        .iter()
+        .filter_map(|l| l["change"].as_str().map(str::to_owned))
+        .collect();
+    if id.is_empty() || changes.is_empty() {
+        return None;
+    }
+    let feature = e["feature"].as_str().unwrap_or_default();
+    let key = key_of(feature);
+    // GUARD_EDIT_OK: feature 468 T200 - a joined entry answered task by task, the tasks its hand-ins left its tasks now
+    let answers = at.answers_of.get(id).map_or(&[][..], Vec::as_slice);
+    let tasks = unanswered(tasks_of(&changes, at.dones, e, &key, at.own), answers, &key)?;
+    if superseded(at.dones, &changes, &ejects, &tasks, &key) {
+        return None;
+    }
+    // 4. LANDED (461 T79): every task ticked on `origin/main`, asked only of an entry rules 1-3 left open and no arbiter's, one
+    // git read a feature; a `<feature>:<task>` (464 T111) asked of its own feature's tasks
+    // 477 T264: nor of an entry whose eject found its tasks already ticked (`ticked`, `land`'s `eject_revert`): a box ticks at its
+    // promotion onto develop (477 T198), so a later eject of that work leaves the tick standing, which answers nothing
+    // GUARD_EDIT_OK: feature 477 T279 - a joined entry's eject line's `ticked` keeps it open too (a fix: rule 4 closed it wrongly)
+    // nor of one a later eject JOINED (468 T200) whose line found them ticked: a join writes no `ticked` to the entry
+    let some = |v: &Value| v["ticked"].as_str().is_some_and(|t| !t.is_empty());
+    let ticked_first = some(e) || ejects.iter().any(|l| some(l));
+    if e["why"] != "arbiter" && !ticked_first && landed(ticks, &tasks, &key) {
+        return None;
+    }
+    // 468 T54 (r121, 2026-12-02): a TASKLESS entry - its change a session's hand carry, no done line naming it, the entry naming
+    // no task - is held as a `why` `main` entry is (`staged.rs`), its id its task and `main` its feature: its command printed
+    // `T= F=`, which cannot run, so every handout passed it on SCHED_OK
+    // 477 T108, T109 (r329): ...and any with no feature, its tasks a `main` repair's hand-in's - `F=` empty, no brief took it
+    let (key, tasks) = if key.is_empty() {
+        (staged::MAIN_KEY.to_owned(), vec![id.to_owned()])
+    } else {
+        (key, tasks)
+    };
+    let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
+    let mut r = Repair {
+        id: id.to_owned(),
+        tasks,
+        kind: e["kind"].as_str().unwrap_or("fix").to_owned(),
+        batch: text("batch"),
+        why: text("why"),
+        units: strings(&e["units"]),
+        attempt: text("attempt"),
+        changes,
+        key,
+        ..Repair::default()
+    };
+    if r.why == "arbiter" {
+        ruled(&mut r, at.common, at.lane, feature);
+    }
+    r.revert = staged::revert_of(&r, at.lane);
+    Some(r)
+}
+
+// Rule 3: a later hand-in of one of `tasks` supersedes the entry - later than the ejected `changes`' own hand-ins, else than the
+// last of its `ejects` lines where no done line names them (461 T26, D14): a hand-in of the task made while the batch was still
+// open, before the eject, supersedes it as one made after does (499 T66: out of [`open_in`], as it stood there).
+fn superseded(
+    dones: &[&Value],
+    changes: &[String],
+    ejects: &[&Value],
+    tasks: &[String],
+    key: &str,
+) -> bool {
+    let own = changes
+        .iter()
+        .filter_map(|c| dones.iter().find(|d| d["commit"] == c.as_str()))
+        .filter_map(|d| d["utc"].as_str())
+        .max();
+    let last = own.or_else(|| ejects.iter().filter_map(|l| l["utc"].as_str()).max());
+    dones.iter().any(|d| {
+        d["handed_in"] == true
+            && d["utc"].as_str() > last
+            && !d["commit"]
+                .as_str()
+                .is_some_and(|c| changes.iter().any(|x| x == c))
+            && done_of(d).is_some_and(|(f, ts)| ts.iter().any(|t| names(tasks, key, f, t)))
+    })
 }
 
 // Whether every one of `tasks` (a bare id of the feature `key`, or `<feature>:<task>`) is ticked on `origin/main` - [`open`]'s rule

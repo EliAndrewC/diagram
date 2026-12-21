@@ -52,3 +52,56 @@ fn a_feature_less_repair_is_briefed_by_repair_alone() {
     assert_eq!(pool_of(&root)[0].holder(), "main r329");
     drop(dir);
 }
+
+// 499 T66 (r673, 2026-12-20): a fix repair a later ejection JOINED (468 T200), the joined change a lane repair's hand-in (`main
+// r2`), read that change's task as the feature-less member `:r2`, which this brief refused (`` names no feature or task) while
+// `REPAIR=` takes the entry's set alone. The hand-in gives its own entry's tasks (r2 names none), so the brief is the fix's own.
+#[test]
+fn a_repair_joined_by_a_lane_repair_s_hand_in_is_briefed_by_repair_alone() {
+    let (dir, root) = world("brief-joined-lane");
+    let common = common_of(&root);
+    put(
+        &common,
+        "l7r-lane/repairs.jsonl",
+        concat!(
+            r#"{"utc":"2026-12-20T23:39:55Z","repair":"r1","feature":"9001-x","tasks":["T01"],"kind":"fix","ejected":["c1"],"batch":"check-1","why":"red","units":["rust-changed"],"attempt":"/a.log"}"#,
+            "\n",
+            r#"{"utc":"2026-12-20T23:59:43Z","repair":"r2","feature":"9001-x","tasks":[],"kind":"integrate","ejected":[],"batch":"whole-lane-1","why":"develop","units":[],"attempt":"/b.log"}"#,
+            "\n",
+        ),
+    );
+    put(
+        &common,
+        "l7r-lane/lane.jsonl",
+        concat!(
+            r#"{"utc":"2026-12-20T23:39:55Z","event":"eject","batch":"check-1","change":"c1","repair":"r1","why":"red"}"#,
+            "\n",
+            r#"{"utc":"2026-12-21T00:27:55Z","event":"eject","batch":"check-2","change":"c2","repair":"r1","why":"red"}"#,
+            "\n",
+        ),
+    );
+    put(
+        &common,
+        "builder-pool.log",
+        concat!(
+            r#"{"utc":"2026-12-20T23:00:00Z","event":"done","detail":"9001 T01","commit":"c1","handed_in":true}"#,
+            "\n",
+            r#"{"utc":"2026-12-21T00:12:49Z","event":"done","detail":"main r2","commit":"c2","repair_of":"r2","base":"staged"}"#,
+            "\n",
+        ),
+    );
+    let r = run(
+        &words(&["", "", "", "", "", "", "", "", "", "r1"]),
+        &root,
+        &env(&dir),
+        "",
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.contains("`make builder-done T=T01 F=9001 MSG="),
+        "{}",
+        r.stdout
+    );
+    assert_eq!(pool_of(&root)[0].holder(), "9001 T01");
+    drop(dir);
+}

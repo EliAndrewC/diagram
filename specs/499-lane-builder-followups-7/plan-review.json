@@ -210,6 +210,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T66 (r673 unbriefable: a joined lane repair's hand-in read as the feature-less member `:r674`)": {
+   "sha256": "7f13beea0c6a2e360e4fa345452bd17bc43a0955334d5f2b0e9a47fe392b498e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "eeff611833c6235764112d816caa12b422fa6b1e0e01d44205394a7afa57add3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1603,6 +1615,52 @@
      "summary": "Tests: the dispatcher's shape tracked, another session's left to it, a plain detached chain refused; done = make builder-checks CRATE=rust/guard/run_state green with the named test.",
      "class": "within",
      "why": "Enforcement of the requested behavior (GM 2026-09-20): each test fails only if the fix is absent or the existing refusal is lost."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T66 (r673 unbriefable: a joined lane repair's hand-in read as the feature-less member `:r674`)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T66-reading",
+     "summary": "Fix in repairs::tasks_of: a done line whose feature has no key (a lane repair's hand-in `main r<n>`) contributes that repair's own entry's tasks (a <feature>:<task> read in its own feature); an entry naming none, or no entry r<n>, contributes nothing; never `:r<n>`.",
+     "class": "within",
+     "why": "The task line's fix verbatim: 'a joined repair contributes its own member tasks, never :rNNN'. r674's entry names no task, so contributing nothing is its own member tasks, not a carve-out."
+    },
+    {
+     "id": "T66-brief-unchanged",
+     "summary": "builder-brief's task-line loop is left as is and takes the set as recorded, since the corrected set no longer holds a feature-less member.",
+     "class": "within",
+     "why": "'builder-brief accepts the recorded set': with the set fixed at its source, REPAIR=r673 briefs T26,490:T49,499:T55, which is the outcome asked for; the new featureless.rs test pins it."
+    },
+    {
+     "id": "T66-featureless-kept",
+     "summary": "A feature-less entry (477 T108's r329) still falls back to its own tasks and is held under main, featureless.rs unchanged.",
+     "class": "within",
+     "why": "Existing behavior outside the defect; the task asks only that a joined repair stop appearing as `:rNNN`, and keeping 477 T108's briefing by REPAIR= alone narrows nothing."
+    },
+    {
+     "id": "T66-mend-by-fix",
+     "summary": "r673's member list is mended by the fix itself, nothing edited by hand, because the set is computed at every read and no state file holds `:r674` (searched 2026-12-21).",
+     "class": "within",
+     "why": "'then mend r673's recorded member list': the premise that a stored list exists was measured and found false, so the computed list is the recorded list and the fix mends it; the done measure (builder-next naming r673 as 497 T26,490:T49,499:T55) checks it."
+    },
+    {
+     "id": "T66-tests",
+     "summary": "Tests joined_lane.rs (r673's shape, a lane repair naming tasks, a missing entry, no member opening with ':') and a featureless.rs case briefing REPAIR=r1, written with the code rather than red first.",
+     "class": "within",
+     "why": "'a test pins both': one pins the member set, one pins builder-brief accepting it. Test ordering is process, not fidelity."
+    },
+    {
+     "id": "T66-found-left-T67",
+     "summary": "lane_tier's owed line for r674's ejected hand-in names no feature or task; its wording is wrong but no repair is misread; filed as T67, not fixed here.",
+     "class": "within",
+     "why": "Outside T66's ask (another crate's display wording, not the member set or the brief); filed as its own task rather than dropped, and nothing in T66's goal depends on it."
     }
    ]
   }

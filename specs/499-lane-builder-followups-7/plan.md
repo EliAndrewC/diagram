@@ -62,14 +62,15 @@
 3. **What it must run before.** 69 of 208 builds, 6,661 s (2026-12-20)
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
-### T66 (<why: the finding or measurement that files it>)
+<!-- plan-archive: T66 to T66 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->
+### T67 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T66 Approach (checklist part A)
+### T67 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
