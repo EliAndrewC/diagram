@@ -8,6 +8,16 @@
   `resume_refused`, a builder serving one task (451 T13), with `make context-ok AID= WHY=` as the session's per-agent permit.
 - **Reopens**: on the data FR-004 collects moving the knob.
 
+## 2026-11-20: the read's 16 MiB (451 T12)
+
+- **Weighed**: how far back the transcript is read for the builder's last call (451 T12's plan, D9): no source names an option
+  weighed against the bound.
+- **Taken**: `TAIL_BYTES`, the tail read backwards in 64 KiB steps to at most 16 MiB, both GUESS, a builder whose last call lies
+  further back passing (`own_iteration`); the window's largest builder transcript, 50 MB scanned whole in 0.07 s (2026-11-20,
+  research R2), speaks to the read's cost, not to how far back a last call can sit (451 T12's plan review).
+- **Reopens**: if any builder's last call is counted further back than 16 MiB from its transcript's end (a count from the event
+  log the plan review asked for when the knob is retuned, not yet made).
+
 ## 2026-11-21: the handoff's directory and the advisor row (451 T60, T68)
 
 - **Weighed**: the call's working directory against the session's tree for the handoff's git directory, after T10's builder, its
@@ -20,9 +30,12 @@
 
 ## 2026-11-23: the cap shared with the idle check (451 T193)
 
-- **Weighed**: keeping the cap's value in the guard alone, against a shared constant the idle check reads, once T184's builder
-  waited about an hour on a watch that never fired while the idle check stayed silent (451 T193).
-- **Taken**: the shared constant (`idle_shared`), so a builder past the cap is named for a fresh dispatch, not a wake.
+- **Weighed**: keeping the cap's value in the guard alone, against a shared constant the idle check reads. 451 T193 made the
+  idle check name stalled builders with a wake; its plan's MODE 4 round (D10b) found a builder past the cap was told to be woken
+  by `SendMessage`, the resume FR-006 refuses (observed 2026-11-23 in the replay's two capped builders, 451 T51's and 449
+  T358's; 451 T193's plan section, its found-and-fixed item).
+- **Taken**: the shared constant (`idle_shared`, `CAP_TOKENS` moved to the shared crate), so a builder past the cap is named for a
+  fresh dispatch from its handoff, not a wake.
 
 ## 2026-11-25: the cap kept at 300k; the claims round split out (451 T237)
 
@@ -49,7 +62,8 @@
 - **Weighed**: an exit for names ending `<agent id>.md` alone against also the file the brief names, after a build half could not
   write `<task>-build.md` (451 T352).
 - **Taken**: the brief's names (`handoff_exit`), read from the brief rather than guessed from the task id.
-- **Reopens**: if a builder spends more than a few turns in the band, or a fresh builder is measured cheaper for the same steps.
+- **Reopens**: if a builder spends more than a few turns in the band (the `wrap-up` passes of one agent in `make guard-log
+  GUARD=context-cap`), or a fresh builder is measured cheaper for the same steps.
 
 ## 2026-11-30 to 12-02: the report file and the headless builder (464 T104, 468 T92)
 
@@ -71,7 +85,9 @@
 ## 2026-12-04: the `builder` agent (470 T103)
 
 - **Weighed**: builders launching as `general-purpose`, loading both `CLAUDE.md` files, against a defined `builder` agent that
-  omits them (470 T103), which the agent-file test would have read as a defined check and passed unread.
+  omits them (470 T103). Its commit (5411a52e04) gives the cap's part: the guards that tell a builder from a check by its agent
+  file, the context cap twice among them, ask one helper, `defined_check`, which never counts `builder` as a check; red first, the
+  context-cap test had passed a `builder`-typed agent as a check.
 - **Taken**: `builder` as a builder whatever its file (`builders_only`).
 
 ## 2026-12-07: the ident written (481 T15, T16, T25)
