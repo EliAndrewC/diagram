@@ -93,6 +93,7 @@
   "named_by": [
     "Makefile",
     "docs/process/audits/builders-context-cap.md",
+    "docs/process/claims-index.json",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-decisions/part-3.md",
     "docs/process/process-decisions/part-7.md",
@@ -905,6 +906,42 @@
     {
       "file": "Makefile",
       "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.builders_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.handoff_exit"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.idle_shared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.no_sub_agent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.own_iteration"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.resume_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
       "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",
