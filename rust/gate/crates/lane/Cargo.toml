@@ -44,8 +44,6 @@ l7r_gate_task_base = { path = "../task_base" }
 [dev-dependencies]
 # the process decisions' reviewer criteria a change cites, fed in the tier review's bundle (479 T11, plan D17)
 l7r_gate_checks = { path = "../checks" }
-# the claims round recorded in process by the flow test's owed-claims case (497 T59)
-l7r_gate_claims = { path = "../claims" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }

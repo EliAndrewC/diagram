@@ -98,7 +98,7 @@ fn a_pending_hold_writes_its_rows_to_a_file_of_its_own_or_names_the_one_it_canno
     let dir = TempDir::new("lane-pending-hold");
     let l = lane(dir.path());
     for k in 1..=2 {
-        let h = pre_gate_hold(&l, "lane-1", &waits, "pending", Vec::new()).unwrap();
+        let h = pending_hold(&l, "lane-1", &waits).unwrap();
         assert!(h.attempt.ends_with(&format!("lane-1.pending-{k}.log")));
         let text = std::fs::read_to_string(&h.attempt).unwrap();
         assert_eq!(text, "461 T01: tick held\n");
@@ -108,47 +108,10 @@ fn a_pending_hold_writes_its_rows_to_a_file_of_its_own_or_names_the_one_it_canno
     let at = bare.path().join(log::DIR).join(crate::ask::ATTEMPTS);
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     std::fs::write(&at, "").unwrap();
-    let err = pre_gate_hold(&lane(bare.path()), "lane-1", &waits, "pending", Vec::new())
+    let err = pending_hold(&lane(bare.path()), "lane-1", &waits)
         .err()
         .unwrap();
     assert!(err.contains("lane-1.pending-1.log"), "{err}");
-    // a claims hold's file is its own kind's, its commands the claims round's (497 T59)
-    let cmds = vec!["make claims-triage".to_owned()];
-    let h = pre_gate_hold(&l, "lane-1", &waits, "claims", cmds.clone()).unwrap();
-    assert!(h.attempt.ends_with("lane-1.claims-1.log"), "{}", h.attempt);
-    assert_eq!(h.commands, cmds);
-}
-
-// Before the gate a tick a fix pending elsewhere holds is held first, with no command; a candidate with neither a pending fix nor an
-// engine owing a claim holds nothing (497 T59).
-#[test]
-fn before_the_gate_a_pending_fix_holds_first_and_nothing_holds_where_neither_does() {
-    let dir = TempDir::new("lane-before-gate");
-    let l = lane(dir.path());
-    let tree = TempDir::new("lane-before-gate-tree");
-    let h = change("T01");
-    assert!(before_gate(&l, "lane-1", tree.path(), &[&h])
-        .unwrap()
-        .is_none());
-    let put = |p: &str, text: &str| {
-        let at = tree.path().join(p);
-        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-        std::fs::write(at, text).unwrap();
-    };
-    let ruling = serde_json::json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix"});
-    let row = serde_json::json!({"fix_of": "ask:x", "status": "pending", "note": "n", "test": "t", "task": "462 T02"});
-    put("specs/461-x/arbiter.jsonl", &format!("{ruling}\n{row}\n"));
-    put("specs/461-x/tasks.md", "- [ ] T01 one\n");
-    let (at, held) = before_gate(&l, "lane-1", tree.path(), &[&h])
-        .unwrap()
-        .unwrap();
-    assert_eq!(at, vec![0]);
-    assert!(
-        held.attempt.ends_with("lane-1.pending-1.log"),
-        "{}",
-        held.attempt
-    );
-    assert!(held.commands.is_empty());
 }
 
 fn commits(of: &[HandIn]) -> Vec<&str> {

@@ -428,7 +428,7 @@ mod seam;
 mod sets;
 pub(crate) mod snapshot;
 // the hold-out, which the lane's flow test drives in its own world (497 T62)
-pub use snapshot::{claims_held, hold_out, HeldOut};
+pub use snapshot::{hold_out, HeldOut};
 mod spec_taken;
 mod stream;
 mod unowned;
