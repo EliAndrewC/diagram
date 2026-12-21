@@ -270,6 +270,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T71 (the usage log's account file alternated two accounts' figures, 2026-12-20 01:28Z)": {
+   "sha256": "ca0ac55e767ce4aa09bcbc07f0442dce9f72d89ca667863a2e2f8b30a4f454de",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "a97607b98f7cfec7cf4dd85c01aec53e70d48d771de372ca7cb0b429c09eff37",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2001,6 +2013,52 @@
      "summary": "The T56 Approach checklist now describes the r677 repair (goal: staging promotes to develop again with rustc green under load; exits builder-checks on rustc; done measured 473 passed), replacing the pre-warm feature's checklist; Found-and-left becomes none because the ninth.rs race is mended here",
      "class": "within",
      "why": "The pre-warm work it described is already merged on staging (a388154731); what this block now plans is the repair of its red. Its measured after stays with T65, a task filed on its own, so the earlier CLEAR ruling T56-after-to-T65 is not undone by this text. The 'found and left' entry is resolved by mending, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T71 (the usage log's account file alternated two accounts' figures, 2026-12-20 01:28Z)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T71-key",
+     "summary": "A reading is keyed by the session's own account (its last reading's, latest-<sid>.json), replaced by the login's only when the session's own window shows its token changed (reset moved mid-week, or past the weekly reset moved to the login account's known window)",
+     "class": "within",
+     "why": "The task line asks to key the reading by the session's own account and gives 'the account its first status line saw' only as an example; tracking the last reading and following a /login made in the same session is that same fix, made to handle a session that changes its own login."
+    },
+    {
+     "id": "T71-first-reading",
+     "summary": "A first reading takes the login's account unless that account's known live window differs and exactly one other account's window matches",
+     "class": "within",
+     "why": "Decides how the session's own account is found when there is no earlier reading. That is a detail the task line leaves open, and it serves the line's goal: a session still on the old token is filed under its own account."
+    },
+    {
+     "id": "T71-consumers",
+     "summary": "The status line's name, the soft cap's account (latest-<sid>.json) and account-<uuid>.json (usage log, usage_log.rs, cap) all follow the new key",
+     "class": "within",
+     "why": "The task line names the usage log and the hook's own cap figures as readers of the mis-filed file; having them follow the corrected key is the fix reaching them."
+    },
+    {
+     "id": "T71-selftest",
+     "summary": "9 self-test cases added (alternation, account files, soft cap's account, first reading on old token, /login in session, both sides of a weekly reset)",
+     "class": "within",
+     "why": "These tests only enforce the requested keying and check nothing else. Re-run 2026-12-20: 151 passed, 0 failed, matching the plan."
+    },
+    {
+     "id": "T71-stale-case",
+     "summary": "The self-test's wind-down case expected the old words 'the task' where the message says 'a long task', red before the change; fixed here",
+     "class": "within",
+     "why": "A check that refuses correct output is a defect. Fixing it as it is found is the GM's fix-as-we-go rule, and the self-test has to be green for this task's exit."
+    },
+    {
+     "id": "T71-installed-sha",
+     "summary": ".installed.sha256 still names usage_cap.py's old hash; the installer is not in this container; left unfiled and named in the report",
+     "class": "within",
+     "why": "No wrong outcome has been observed and the installer cannot be reached from here. Under the GM's 2026-11-19 definition this is not a defect, and the plan tells the GM about it rather than hiding it."
     }
    ]
   }
