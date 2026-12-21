@@ -162,6 +162,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T55 (499 T50 had to estimate what each builder-tree l7r-gate build recompiled and how many compiler tokens it had)": {
+   "sha256": "09545ecd64c93fbc7db64bf553f1ef57711ad75256f870772a3a97c17f4eee7c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "6c86094e8cbe405bd2d75a04050b2bcb623b4cac53c0e9be143f724c0bd6f2f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1215,6 +1227,53 @@
      "summary": "Green: the case passes in make builder-checks for the lane crate; red: recorded, set down, a cannot-be-done claim ruled through make arbiter-ask. Done measured as the case green with its asserted sets those of the run.",
      "class": "within",
      "why": "Standard exits; no narrowing of what the task asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T55 (499 T50 had to estimate what each builder-tree l7r-gate build recompiled and how many compiler tokens it had)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T55-cargo-json",
+     "summary": "l7r-gate.sh build() asks cargo for --message-format=json-render-diagnostics, JSON lines appended to a scratch file named to the writer by BUILD_SLOT_CARGO_JSON, diagnostics still rendered to stderr so the stale-unit and does-not-compile readings of $err are unchanged",
+     "class": "within",
+     "why": "The task line names cargo --message-format=json in l7r-gate.sh build() as the source of the recompiled crates; keeping stderr rendering preserves existing behavior the task does not ask to change."
+    },
+    {
+     "id": "T55-broker-peak",
+     "summary": "The jobserver broker writes its highest count of tokens held at once to <fifo>.lent, read into BUILD_SLOT_LENT by build_slot_drop after the broker ends, then removed",
+     "class": "within",
+     "why": "The task line asks for 'the most compiler tokens its jobserver broker lent' from build-slot.sh's broker; a peak-held count is that figure. The broker serves every tool build, so every tool build's line gets tokens_lent, as the task line's 'each tool build' asks."
+    },
+    {
+     "id": "T55-fallback",
+     "summary": "build_slot_phase passes --cargo-json and --tokens-lent; refused by an older gate binary it retries with --wide alone, then with neither",
+     "class": "within",
+     "why": "Mechanism keeping the line written by an older binary (497 T46's fallback, a stated constraint); narrows nothing asked."
+    },
+    {
+     "id": "T55-rebuilt-shape",
+     "summary": "rebuilt = each compiler-artifact line with fresh false, once each, in order, a build script as <package dir>/build; [] when nothing compiled, no key when the file cannot be read; tokens_lent on the call's last line, the build's own, after slot-wait",
+     "class": "within",
+     "why": "Directly the task line's 'compiler-artifact lines with fresh false'; the empty-versus-absent distinction and placement are representation choices inside the ask."
+    },
+    {
+     "id": "T55-rebuilt-l7r-gate-only",
+     "summary": "Only the l7r-gate launcher's build gets rebuilt; the guard's tool build (l7r-guard.sh), develop's tools refresh (tool-source.sh) and callgrind.sh get tokens_lent but no rebuilt, filed as T62 to land before T58",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md holds no GM words on T55, so what was asked is the task line as filed (FR-001: each task worked as its own line says). That line opens 'each tool build's Phase line names the crates cargo recompiled', which the plan narrows; but its own parenthetical names exactly two sites - scripts/gates/l7r-gate.sh build() for the cargo JSON and scripts/hooks/lib/build-slot.sh _build_slot_join for the tokens - and the plan's coverage is exactly that: tokens_lent wherever the shared broker runs, rebuilt at the one named cargo call. The scope is thus implied by the line's own words, not by cost (the plan's cost reason alone would not carry it). Taken caller by caller: l7r-guard.sh's tool build, tool-source.sh's develop refresh and callgrind.sh are each a cargo call the line does not name, and none is among the 208 builder-tree l7r-gate builds T50 had to estimate, the line's stated purpose, which is fully covered. A line lacking rebuilt is a missing figure, not a wrong outcome, so no defect is carried; the rest is filed as T62, ordered before T58."
+    },
+    {
+     "id": "T55-not-a-defect",
+     "summary": "Checklist item 12: not a defect fix, new figures on a Phase line, no map moves; step table tooling only, no engine",
+     "class": "within",
+     "why": "Accurate classification of a tooling measurement addition; decides nothing the ask left open."
     }
    ]
   }
