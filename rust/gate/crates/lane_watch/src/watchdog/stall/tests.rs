@@ -377,3 +377,99 @@ fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
     assert!(stall.contains(named), "{stall}");
     assert!(!stall.contains("lane-569"), "{stall}");
 }
+
+// 501 T07: on 2026-12-21 check-3479 stood red from 10:51:28Z; check-3480's snapshot, taken at 12:42:54Z, superseded it, yet the
+// watch said check-3479 again at 13:12:42Z. A snapshot of another id settles the red; one of the red's own (its bisect) does not.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_red_a_later_snapshot_superseded_no_longer_stands() {
+    let snapshot =
+        |utc: &str, id: &str| json!({"utc": utc, "event": "snapshot", "tier": "check", "id": id});
+    let mut lines = vec![
+        snapshot("2026-12-21T10:24:57Z", "check-3479"),
+        run("2026-12-21T10:51:28Z", "check-3479", &["hooks-changed"]),
+        snapshot("2026-12-21T12:00:00Z", "check-3479"),
+        run("2026-12-21T12:36:04Z", "check-3479", &["rust-changed"]),
+    ];
+    assert_eq!(tier_red(&lines).unwrap().since, at("2026-12-21T10:51:28Z"));
+    lines.push(snapshot("2026-12-21T12:42:54Z", "check-3480"));
+    assert_eq!(tier_red(&lines), None);
+    let lane = Lane {
+        tier: lines.clone(),
+        ..Lane::default()
+    };
+    assert!(stalls(&lane, &[], at("2026-12-21T13:12:42Z"), &bounds()).is_empty());
+    // the new snapshot's own red stands from its run
+    lines.push(run("2026-12-21T13:35:45Z", "check-3480", &["rust-changed"]));
+    assert_eq!(tier_red(&lines).unwrap().id, "check-3480");
+}
+
+// 501 T07: the red of check-3479 at 12:12:04Z and 13:12:42Z on 2026-12-21, its repair task 501 T01 filed and the arbiter's ruling
+// `ask:check-3479-frozen` recorded, is placed and said no more; the queue's line still names it.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_red_an_open_task_or_a_ruling_names_is_placed_and_not_said() {
+    let lane = |placed: &[&str]| Lane {
+        tier: vec![run(
+            "2026-12-21T10:51:28Z",
+            "check-3479",
+            &["hooks-changed"],
+        )],
+        placed: placed.iter().map(|p| (*p).to_owned()).collect(),
+        ..Lane::default()
+    };
+    let now = at("2026-12-21T13:12:42Z");
+    let b = bounds();
+    assert_eq!(stalls(&lane(&[]), &[], now, &b).len(), 1);
+    assert_eq!(
+        stalls(&lane(&["- [ ] T09 check-34790 red"]), &[], now, &b).len(),
+        1
+    );
+    assert!(stalls(
+        &lane(&["- [ ] T01 promotion's reds check-3479 do not reproduce"]),
+        &[],
+        now,
+        &b
+    )
+    .is_empty());
+    assert!(stalls(&lane(&["ask:check-3479-frozen"]), &[], now, &b).is_empty());
+    let mut queued = lane(&["ask:check-3479-frozen"]);
+    queued.waiting = vec![hand_in("501", "T01", "abc", "2026-12-21T13:12:00Z")];
+    queued.unmoved = Some(("heartbeat: stalled".to_owned(), at("2026-12-21T12:00:00Z")));
+    let found = stalls(&queued, &[], now, &b);
+    assert_eq!(found.len(), 1, "{found:?}");
+    let names = "the correctness tier red since 2026-12-21T10:51:28Z (check-3479)";
+    assert_eq!(lacks(&found[0].line, &[names]), [""; 0]);
+}
+
+// 501 T07: the live reading reads what places a red from the coordinator's tree (here the common directory's parent) while a red
+// stands, and nothing while none does.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_live_reading_reads_the_placings_only_while_a_red_stands() {
+    let t = TempDir::new("lane-watchdog-stall-placed");
+    let common = t.path().join(".git");
+    let dir = l7r_base::names::lane_dir(&common);
+    std::fs::create_dir_all(&dir).unwrap();
+    let d = t.path().join("specs/9501-x");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(
+        d.join("tasks.md"),
+        "# Tasks\n\n- [ ] T01 check-3479's red\n",
+    )
+    .unwrap();
+    let red = run("2026-12-21T10:51:28Z", "check-3479", &["hooks-changed"]);
+    std::fs::write(dir.join(l7r_base::names::LANE_LOG), format!("{red}\n")).unwrap();
+    let now = at("2026-12-21T13:12:42Z");
+    assert_eq!(
+        read(&common, now, 1800.0).placed,
+        ["- [ ] T01 check-3479's red"]
+    );
+    let moved = json!({"utc": "2026-12-21T11:00:00Z", "event": "moved", "tier": "check"});
+    std::fs::write(
+        dir.join(l7r_base::names::LANE_LOG),
+        format!("{red}\n{moved}\n"),
+    )
+    .unwrap();
+    assert!(read(&common, now, 1800.0).placed.is_empty());
+}

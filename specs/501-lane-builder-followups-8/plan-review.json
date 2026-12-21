@@ -78,6 +78,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T07 (the watchdog said check-3479's red after it was placed)": {
+   "sha256": "a3334f9b04e8735c9bb93a72e0d6f33b62c0b0426ec55530a19560851f4ccd11",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "a1c7f3f2855ad479bd8c4ac5c7fc66a948ff2cc7a5e7566e0d033571c6853971",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -457,6 +469,58 @@
      "summary": "Green by tests ((all) row kept; launch found in tail, past it by whole read, stale log not read; two landed: conditions parse each log once); the world measure (prompt (all) p90, the two guards' slow-row counts) read from stop-timing.tsv after landing; red recorded and ruled via make arbiter-ask",
      "class": "within",
      "why": "The tests check the mechanisms. Whether the two guards are under 1 s is read in the world after landing, because no session's hook runs in this tree. The p90 and slow-row counts the task line asks for are measured at that point."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T07 (the watchdog said check-3479's red after it was placed)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-snapshot-supersedes",
+     "summary": "tier_red treats a tier snapshot line of another id as settling the red; a bisect's lines keep the red's own id so they do not",
+     "class": "within",
+     "why": "Carries the task line's 'whose snapshot is superseded by a running one' (check-3480's snapshot line at 12:42:54Z); excluding the bisect's own-id lines keeps a red still being worked from being settled by its own bisection."
+    },
+    {
+     "id": "T07-placed-by-open-task",
+     "summary": "new stall/placed.rs reads each feature's open '- [ ] ' boxes (tasks.md parts in place) from the coordinator's tree; a red an open task names is placed and not said",
+     "class": "within",
+     "why": "Carries 'a red whose repair task names it ... is not unplaced'. Reading only open boxes matches the purpose (wake only for an unplaced red): a ticked repair with the red still standing has not placed it, so waking then is the finding doing its job, not a narrowing."
+    },
+    {
+     "id": "T07-placed-by-ruling",
+     "summary": "a red named by the trigger of a recorded arbiter ruling (ask:check-3479-frozen) is placed",
+     "class": "within",
+     "why": "Carries 'whose arbiter ruling is recorded' from the task line verbatim in mechanism."
+    },
+    {
+     "id": "T07-whole-name-match",
+     "summary": "a red is matched only as a whole name (check-3479 matches ask:check-3479-frozen, never check-34790)",
+     "class": "within",
+     "why": "Correctness of the 'names it' test; without it an unplaced red could be silenced by a neighbouring id."
+    },
+    {
+     "id": "T07-read-only-while-red",
+     "summary": "the tasks and rulings are read only while a red stands",
+     "class": "within",
+     "why": "Cost choice; the placing only matters when a red would be said, so no case the task names is lost."
+    },
+    {
+     "id": "T07-queued-unmoved-kept",
+     "summary": "the queued-unmoved line still names the red among what the queue waits on; 477 T617's bound, hourly period and keys unchanged",
+     "class": "within",
+     "why": "The task asks only that the tier-red finding not fire for a placed red; leaving the other finding and the existing parameters as they are adds and removes nothing asked."
+    },
+    {
+     "id": "T07-tests",
+     "summary": "three named tests plus placed/tests.rs, rebuilt from 2026-12-21's lines, pin the superseded, open-task and ruling cases",
+     "class": "within",
+     "why": "Enforces the task line's 'pin each with a test'."
     }
    ]
   }

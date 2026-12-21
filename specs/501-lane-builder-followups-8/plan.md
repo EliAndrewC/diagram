@@ -196,3 +196,4 @@
 7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process/process-decisions.md
    or docs/process/audits/<slug>.md, naming each results file under docs/records/measurements/ - the push refuses one no entry names (451 T320)>
 
+<!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->

@@ -4,7 +4,9 @@
 // (464 T160) reaches the session at a prompt, never as a wake. So the watch finds, from the lane's own records, each of:
 //
 // - THE TIER RED ([`TIER_RED`]): a `run` of the correctness tier ended red and, since, no `moved` line of the tier (develop took a
-//   snapshot) and no `owed` line of the tier naming a `change` (an eject) or a `repair` (one filed), for [`TIER_RED_S`];
+//   snapshot) and no `owed` line of the tier naming a `change` (an eject) or a `repair` (one filed), for [`TIER_RED_S`]; a red a
+//   later snapshot superseded, or one an open task or a recorded ruling of the round arbiter names, is placed and not said
+//   (501 T07, [`placed`]);
 // - A HAND-IN WAITED ([`HAND_IN`]): the oldest hand-in waiting on the lane (`l7r_lane::lane_wake::Reading::waiting`, not on
 //   `develop` - 477 T744: work need only reach it, `origin/main` before) handed in [`HAND_IN_S`] ago or more;
 // - THE QUEUE UNMOVED ([`QUEUED`], the GM 2026-12-16 ~13:1xZ: "will that detect things like 'validation: 13 queued' with nothing
@@ -95,6 +97,8 @@ pub struct Lane {
     pub unmoved: Option<(String, f64)>,
     // The open repairs' ids.
     pub repairs: Vec<String>,
+    // What can place the tier's red (501 T07, [`placed::placings`]): read only while a red stands.
+    pub placed: Vec<String>,
     // A handout the memory refused within [`MEMORY_S`], said in a few words.
     pub memory: Option<String>,
 }
@@ -107,14 +111,19 @@ pub struct Red {
     pub attempt: String,
 }
 
-// The tier's red standing at the end of `tier`: the first red `run` since the last `moved`, eject or repair filed; none where none
-// stands. A line whose `utc` does not parse is passed over.
+// The tier's red standing at the end of `tier`: the first red `run` since the last `moved`, eject, repair filed or snapshot of
+// another id (501 T07: check-3480, taken at 12:42Z on 2026-12-21, superseded check-3479's red); none where none stands. A line whose
+// `utc` does not parse is passed over.
 #[must_use]
 pub fn tier_red(tier: &[Value]) -> Option<Red> {
     let mut red: Option<Red> = None;
     for l in tier {
         let settles = l["event"] == "moved"
-            || (l["event"] == "owed" && (l["repair"].is_string() || l["change"].is_string()));
+            || (l["event"] == "owed" && (l["repair"].is_string() || l["change"].is_string()))
+            || (l["event"] == "snapshot"
+                && red
+                    .as_ref()
+                    .is_some_and(|r| l["id"].as_str() != Some(r.id.as_str())));
         if settles {
             red = None;
             continue;
@@ -202,7 +211,10 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
         });
     };
     let red = tier_red(&lane.tier);
-    if let Some(r) = &red {
+    if let Some(r) = red
+        .as_ref()
+        .filter(|r| placed::by(&lane.placed, &r.id).is_none())
+    {
         let text = format!(
             "watchdog: the correctness tier has stood red {:.0} minutes (since {}, {}) with no change ejected and no repair filed - \
              make lane shows its state and {} its red; place it and file its repair (make task-add F=<feature> TITLE=\"<the red>\"), \
@@ -312,6 +324,11 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         .collect();
     let unmoved = heartbeat::stall_in(&r, now, queued_s).map(|s| (s.line(), s.quiet.since));
     let pool = crate::log::pool(common);
+    let placed = if tier_red(&tier).is_some() {
+        placed::placings(&l7r_base::layout::Layout::from_common(common).coordinator())
+    } else {
+        Vec::new()
+    };
     Lane {
         tier,
         waiting,
@@ -323,9 +340,12 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
             .into_iter()
             .map(|x| x.id)
             .collect(),
+        placed,
         memory: memory(&pool, now),
     }
 }
+
+pub mod placed;
 
 #[cfg(test)]
 mod tests;
