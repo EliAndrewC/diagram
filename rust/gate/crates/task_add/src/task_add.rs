@@ -372,6 +372,77 @@ fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
     }
 }
 
+// `title` with every mark a filing writes on its line, and the note a conversion's bare ident wrapped says; or the refusal, nothing
+// written (split out of `cli_into` for clippy's function length, 501 T23).
+fn marked(
+    title: &str,
+    root: &Path,
+    performance: bool,
+    env: Env,
+    need_kind: bool,
+) -> Result<(String, String), Reply> {
+    regresses(title, env)
+        .and_then(|m| kind::written(&m, env, need_kind))
+        .and_then(waits::read)
+        .and_then(|m| procedure::written(&m, root, env))
+        // 501 T23: a speed filing tagged [perf], a fix asked [blocking], [perf] or neither, before its benefit is asked
+        .and_then(|(m, note)| rank::asked(&m, performance, env, need_kind).map(|m| (m, note)))
+        .and_then(|(m, note)| benefit(&m, performance, env).map(|t| (t, note)))
+}
+
+// Where filing `title` under `feature` goes - the feature's directory and the SECTION= file's path, `cwd`'s `section` - or the
+// refusal of a filing that cannot go: a finding already carried, a trivial one, F=main, no such feature, no such file (split out of
+// `cli_into` for clippy's function length, 501 T23).
+fn placed(
+    root: &Path,
+    cwd: &Path,
+    feature: &str,
+    title: &str,
+    section: &str,
+    env: Env,
+) -> Result<(std::path::PathBuf, std::path::PathBuf), Reply> {
+    // a finding of a batch already carried as a task (468 T117): that line named, nothing written
+    if let Some(refused) = carried::refusal(root, title, env) {
+        return Err(refused);
+    }
+    // a lint, a wording, a doc line (468 T152): fixed in the filer's own commit, nothing written
+    if let Some(refused) = trivial::refusal(title, env) {
+        return Err(refused);
+    }
+    // 468 T153: a `why` `main` repair's builder is briefed `F=main`, which no specs directory holds - the feature to file under named
+    if feature == l7r_queue::builder_queue::repairs::staged::MAIN_KEY {
+        return Err(reply(String::new(), format!("task-add: F=main is a lane repair's holder, no feature of its own: file a defect of the lane, its repairs or the builders' tooling under F={LANE_FEATURE} (the follow-ups of 468, the landing lane's, closed), and one in a feature's own code under that feature (`git log -1 --format=%s -- <path>` names it)\n"), 2));
+    }
+    let Some(d) = spec_dir(root, feature).filter(|d| d.join("tasks.md").is_file()) else {
+        return Err(reply(
+            String::new(),
+            format!(
+                "task-add: no single feature {} with a tasks.md under {}\n",
+                feature,
+                root.display()
+            ),
+            2,
+        ));
+    };
+    let section_path = cwd.join(section);
+    if !section.is_empty() && !section_path.is_file() {
+        return Err(reply(
+            String::new(),
+            format!("task-add: SECTION={section} is not a file\n"),
+            2,
+        ));
+    }
+    Ok((d, section_path))
+}
+
+// `QUICK_OK`'s reason and make quick's check lines in `root`, or the refusal (split out of `cli_into` for clippy's function length,
+// 501 T23).
+fn quick_of(root: &Path, env: Env) -> Result<(String, Vec<String>), Reply> {
+    let quick_ok = quick_reason(env)?;
+    let lines = quick::lines(root).map_err(|why| reply(String::new(), format!("task-add: refused, nothing written - make quick's checks cannot be listed, so what it writes cannot be checked (feature 451 T19): {why}\nRun it from the repository, whose Makefile has `quick:`.\n"), 2))?;
+    Ok((quick_ok, lines))
+}
+
 // `cli_with`, what the filing wrote put into `wrote` ([`cli_wrote`]); `need_kind` where a box must carry its kind tag.
 fn cli_into(
     words: &[String],
@@ -388,47 +459,15 @@ fn cli_into(
         return reply(String::new(), USAGE.to_owned(), 2);
     }
     let root = repo_root(cwd);
-    let (estimated, wrapped) = match regresses(title, env)
-        .and_then(|m| kind::written(&m, env, need_kind))
-        .and_then(waits::read)
-        .and_then(|m| procedure::written(&m, &root, env))
-        .and_then(|(m, note)| benefit(&m, performance, env).map(|t| (t, note)))
-    {
+    let (estimated, wrapped) = match marked(title, &root, performance, env, need_kind) {
         Ok(t) => t,
         Err(refused) => return refused,
     };
     let title = estimated.as_str();
-    // a finding of a batch already carried as a task (468 T117): that line named, nothing written
-    if let Some(refused) = carried::refusal(&root, title, env) {
-        return refused;
-    }
-    // a lint, a wording, a doc line (468 T152): fixed in the filer's own commit, nothing written
-    if let Some(refused) = trivial::refusal(title, env) {
-        return refused;
-    }
-    // 468 T153: a `why` `main` repair's builder is briefed `F=main`, which no specs directory holds - the feature to file under named
-    if args[0] == l7r_queue::builder_queue::repairs::staged::MAIN_KEY {
-        return reply(String::new(), format!("task-add: F=main is a lane repair's holder, no feature of its own: file a defect of the lane, its repairs or the builders' tooling under F={LANE_FEATURE} (the follow-ups of 468, the landing lane's, closed), and one in a feature's own code under that feature (`git log -1 --format=%s -- <path>` names it)\n"), 2);
-    }
-    let Some(d) = spec_dir(&root, &args[0]).filter(|d| d.join("tasks.md").is_file()) else {
-        return reply(
-            String::new(),
-            format!(
-                "task-add: no single feature {} with a tasks.md under {}\n",
-                args[0],
-                root.display()
-            ),
-            2,
-        );
+    let (d, section_path) = match placed(&root, cwd, &args[0], title, &section, env) {
+        Ok(placed) => placed,
+        Err(refused) => return refused,
     };
-    let section_path = cwd.join(&section);
-    if !section.is_empty() && !section_path.is_file() {
-        return reply(
-            String::new(),
-            format!("task-add: SECTION={section} is not a file\n"),
-            2,
-        );
-    }
     // 489 T89: the filing checklist's first answers, written after the section as PERF=1's questions are
     let (into, list) = match fold::into::asked(env, &section, physical).and_then(|into| {
         checklist::asked((&root, &d), title, &section_path, env, need_kind).map(|l| (into, l))
@@ -436,13 +475,9 @@ fn cli_into(
         Ok(asked) => asked,
         Err(refused) => return refused,
     };
-    let quick_ok = match quick_reason(env) {
-        Ok(quick_ok) => quick_ok,
+    let (quick_ok, lines) = match quick_of(&root, env) {
+        Ok(read) => read,
         Err(refused) => return refused,
-    };
-    let lines = match quick::lines(&root) {
-        Ok(lines) => lines,
-        Err(why) => return reply(String::new(), format!("task-add: refused, nothing written - make quick's checks cannot be listed, so what it writes cannot be checked (feature 451 T19): {why}\nRun it from the repository, whose Makefile has `quick:`.\n"), 2),
     };
     let released = match tree_of(&root, &args[0], title) {
         Ok(released) => released,
@@ -889,6 +924,7 @@ mod kind;
 mod parents;
 mod procedure;
 mod quick;
+mod rank;
 mod released;
 pub mod task_move;
 pub mod trivial;

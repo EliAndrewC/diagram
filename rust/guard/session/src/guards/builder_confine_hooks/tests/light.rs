@@ -35,7 +35,10 @@ fn a_light_builder_s_builds_are_refused_and_a_rust_builder_s_pass() {
         let said = w.bash(cmd);
         let text = refusal(&said).unwrap_or_else(|| panic!("passed: {cmd}"));
         assert!(
-            text.contains(what) && text.contains("light1 is a light tree"),
+            text.contains(what)
+                && text.contains("light1 is a light tree")
+                // 501 T23: a measurement that needs a build is told its way out
+                && text.contains("or a measurement needs a build, run `make builder-done` as it stands"),
             "{text}"
         );
     }

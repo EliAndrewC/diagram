@@ -194,7 +194,7 @@ light=${TREE##*/}; case $light in light[0-9]*) ;; *-light[0-9]*) light=light${li
 case ${light#light} in *[!0-9]*) light= ;; esac
 if [ -n "$light" ] && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
   name=$SHARED
-  case $name in l7r-gate|l7r-rust) ;; *) echo "l7r-gate: refused - $name is built in the tree that runs it, and ${TREE##*/} is a light tree, where nothing compiles; a Rust builder runs it (497 T09)" >&2; exit 1 ;; esac
+  case $name in l7r-gate|l7r-rust) ;; *) echo "l7r-gate: refused - $name is built in the tree that runs it, and ${TREE##*/} is a light tree, where nothing compiles; a Rust builder runs it - a measurement that needs it hands in as it stands (make builder-done) and goes to one (497 T09, 501 T23)" >&2; exit 1 ;; esac
   . "$HERE/../hooks/lib/tool-source.sh"
   tools_at "$real"; tools_clone_of "$TREE"; TOOLS_BIN=
   if [ -n "$TOOLS_CLONE" ]; then

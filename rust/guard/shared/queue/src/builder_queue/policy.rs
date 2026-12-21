@@ -10,7 +10,7 @@
 // it (FR-011: "a change the GM directs changes the record"):
 //
 // ```text
-// class measurement note=<his words> a measurement, right after the showstoppers - the first class line or none (477 T649)
+// class measurement note=<his words> a measurement, right after a feature `first` - the first class line or none (477 T649, 501 T23)
 // class perf note=<his words>        performance work first, of any feature (451 FR-013's membership)
 // class bugfix note=<his words>      a process bugfix - a box tagged [bugfix] (make task-add BUGFIX=1), a defect's fix
 // <key> first note=<his words>       its every task after the showstoppers, ahead of every class and form (491 T01)
@@ -33,16 +33,17 @@
 //
 // THE MEASUREMENT CLASS (477 T649), a record line: where `class measurement` is the record's first class line, a measurement -
 // a box tagged [`l7r_base::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane::builder_brief::measurement`] reads as one, a queue entry briefed
-// KIND=measurement ([`measurement`]) - ranks right after blocking, ahead of a feature `first` and every other class (the GM
-// 2026-12-16, 489 request.md: "I would want measurement tasks to happen as the next priority down, even in advance of other bug
-// fixes or tooling tasks or process improvements"). Its place is fixed, so the line must stand first among the class lines; the
+// KIND=measurement ([`measurement`]) - ranks right after a feature `first`, ahead of every other class (the GM 2026-12-16, 489
+// request.md: "I would want measurement tasks to happen as the next priority down, even in advance of other bug fixes or tooling
+// tasks or process improvements"; 501 T23 put a `first` feature ahead of it, the GM 2026-12-21, 501 request.md: first "things that I
+// have said I want to come first", a compile-free measurement running at its rank in a light tree beside them). Its place is fixed, so the line must stand first among the class lines; the
 // default ranks it too, since his words set it as they set perf and bugfix (the plan review, 2026-12-17).
 //
 // THE RANK, the first difference decides ([`Ranked::key`]):
 // 0. AN OWED REPAIR OR FIX-UP of the lane (461 T234; its task line, 2026-11-30: "an owed fix-up or repair of an open batch is the
 //    batch's critical path and outranks every class, [blocking] included"): first of all, whatever its task's class, which it keeps
 //    and says beside (lane-34's fix-up r66 was refused at ~06:45Z as departing from the blocking pick 462 T614);
-// 1. THE CLASS: detection work first, then blocking, then measurement (477 T649); then a class line's work before any other, in the record's order of class lines - "priority over everything else
+// 1. THE CLASS: detection work first, then blocking, then a feature `first` (1d), then measurement (477 T649, 501 T23); then a class line's work before any other, in the record's order of class lines - "priority over everything else
 //    regardless of what feature they are attached to" (2026-11-28), so a class outranks every feature form;
 //    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
 //        <source>]` ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below as before;
@@ -50,7 +51,7 @@
 //    the bugfix class (where the record puts bugfix after perf), and a `[bugfix]` whose line names a stopped lane, runner or
 //    landing ([`stopped`]) ranks as blocking ([`ranks_blocking`]);
 //    1d. A FEATURE `first` (491 T01, plan D12; the GM 2026-12-16: "that should be our primary focus at the moment"): its every
-//        task ranks after the showstoppers (step 0, detection, blocking) and the measurement class (477 T649), and ahead of every
+//        task ranks after the showstoppers (step 0, detection, blocking) and ahead of the measurement class (501 T23), every
 //        other class the record names and every other form, in [`Class::First`], its own tasks in class perf's order (benefit, the
 //        larger first; PERF_OVER_BUGFIX_MIN unread);
 // 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
@@ -135,7 +136,7 @@ pub enum Class {
     Detection,
     // A task of a feature whose form is `first` (491 T01): after blocking, above every class the record names; a form, no class line.
     First,
-    // A measurement (477 T649), where the record's first class line names it: after blocking, ahead of a feature `first`.
+    // A measurement (477 T649), where the record's first class line names it: after a feature `first` (501 T23), ahead of perf.
     Measurement,
 }
 
@@ -204,7 +205,7 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
                 "perf" => Some(Class::Perf),
                 "bugfix" => Some(Class::Bugfix),
                 // GUARD_EDIT_OK: feature 477 T649 - the measurement class, its line the record's first class line
-                "measurement" if *classed => return Err("class measurement is the first class line: it ranks right after the showstoppers, ahead of every other class (477 T649)".to_owned()),
+                "measurement" if *classed => return Err("class measurement is the first class line: it ranks right after a feature `first`, ahead of every other class (477 T649, 501 T23)".to_owned()),
                 "measurement" => Some(Class::Measurement),
                 "none" => None,
                 "blocking" => return Err("class blocking is no record line: a [blocking] task ranks above every class by the GM's standing rule (461 T228), whatever the record says".to_owned()),
@@ -517,16 +518,17 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             .is_some_and(|(m, _)| benefit::under_line(*m));
     let at = |c: Class| p.classes.iter().position(|x| *x == c);
     // GUARD_EDIT_OK: feature 477 T626 - detection work ranks 1, blocking 2: the record's classes start at 3, so no slot moves
-    // 477 T649: a measurement ranks 2 where the record names the class (its first class line), a feature `first` 3, and the
-    // record's other classes from 4 (even), the slot after bugfix's (odd) a perf task under the line
+    // 501 T23 (the GM 2026-12-21, 501 request.md 'the default order of the builders' work'): a feature `first` ranks 2, its
+    // measurements among its tasks, and a measurement 3 where the record names the class (its first class line), behind it
+    // (477 T649 had it ahead); the record's other classes from 4 (even), the slot after bugfix's (odd) a perf task under the line
     let class = if w.detection {
         Some((0, Class::Detection))
     } else if w.blocking {
         Some((1, Class::Blocking))
-    } else if w.measurement && at(Class::Measurement).is_some() {
-        Some((2, Class::Measurement))
     } else if first {
-        Some((3, Class::First))
+        Some((2, Class::First))
+    } else if w.measurement && at(Class::Measurement).is_some() {
+        Some((3, Class::Measurement))
     } else {
         p.classes
             .iter()
@@ -595,7 +597,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         class: class.map(|(_, c)| c),
         form,
         key: (
-            // 0 an owed repair; 1 detection (477 T626); 2 blocking; 3 a measurement (477 T649); 4 a feature `first` (491 T01); 5,
+            // 0 an owed repair; 1 detection (477 T626); 2 blocking; 3 a feature `first` (491 T01); 4 a measurement (501 T23); 5,
             // 7.. the record's classes, the slot after bugfix's a perf task under the line (461 T248); then no class (461 T234)
             if owed.is_some() {
                 0

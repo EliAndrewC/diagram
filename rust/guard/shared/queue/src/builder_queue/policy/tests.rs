@@ -760,7 +760,7 @@ mod first;
 mod fix_wait;
 // 499 T73: a task its run-list builder found too early, passed over till its reason can have changed
 mod early;
-// 477 T649: class measurement ranks right after the showstoppers, ahead of a feature `first`
+// 477 T649, 501 T23: class measurement ranks right after a feature `first`, ahead of every other class
 mod measurement;
 // 477 T640: a rolled-over tasks.md's parts read by the ranking's preload, no git start a part
 mod parts;

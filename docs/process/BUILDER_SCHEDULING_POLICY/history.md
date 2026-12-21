@@ -135,3 +135,20 @@
 - **Taken**: the start accepts it, in `departure_refused` for the reason why.md gives.
 - **Rejected**: a mark at every dispatch: the last start of any tree is what the session's Stop reads as its work
   (`SESSION_SET_DOWN_CHECKED`), so every dispatch would turn the Stop to another feature.
+
+## A `first` feature ahead of measurement; a fix's rank asked at filing (2026-12-21, 501 T23)
+
+- **Weighed**: the GM's words of 2026-12-21 in 501's request ('the default order of the builders' work'): an owed repair and a
+  fault blocking all work first, ahead even of his named first; then his named first; then throughput work by its benefit;
+  then other bugfixes - against `rank_order` as 477 T649 left it, class measurement ahead of a `first` feature.
+- **Taken**: a `first` feature's every task, its measurements among them, ahead of class measurement, in `rank_order`;
+  measurement keeps its place ahead of perf and bugfix, his words of 2026-12-16, and a measurement takes a light tree
+  (497 T07's light builders), so its rank costs the Rust builders nothing.
+- **Rejected**: measurement after perf: his words of 2026-12-21 rank measurement "at a really high priority" off the Rust
+  builders' trees, and those of 2026-12-16 put it ahead of other work.
+- **Taken**: `make task-add` tags a KIND=speed/ filing `[perf]` (its benefit then asked) and asks it BLOCKING=1 or BLOCKING=0,
+  and asks a KIND=local/ or `[bugfix]` filing BLOCKING=1, PERF=1 or BLOCKING=0, in `perf_by_benefit`; 501 T09, T15 and T16
+  were filed speed/ and ranked as plain work until tagged by hand, and T15 and T16 blocked all work.
+- **Rejected**: a speed filing tagged `[perf]` with no question (the plan review of 2026-12-21): the next fault like T15 would
+  rank behind the `first` feature.
+- **Reopens**: the GM's word that measurement ranks below throughput work.

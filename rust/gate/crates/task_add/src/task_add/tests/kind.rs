@@ -90,10 +90,16 @@ fn make_task_add_s_own_filing_asks_every_box_its_kind() {
         "{}",
         r.stderr
     );
-    let r = add("[kind: speed/map] a slow page", &[]);
+    // 501 T23: a speed filing is [perf], its benefit asked
+    let r = add(
+        "[kind: speed/map] a slow page",
+        &[("TASK_BENEFIT", "2 min/day, GUESS"), ("TASK_BLOCKING", "0")],
+    );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        tasks().contains("- [ ] T02 [kind: speed/map] a slow page\n"),
+        tasks().contains(
+            "- [ ] T02 [perf] [kind: speed/map] [benefit: 2 min/day, GUESS] a slow page\n"
+        ),
         "{}",
         tasks()
     );

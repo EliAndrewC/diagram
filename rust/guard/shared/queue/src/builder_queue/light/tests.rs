@@ -19,11 +19,19 @@ fn a_line_is_light_by_its_tags_and_never_by_its_prose() {
     assert!(line(
         "- [ ] T2 [procedure: process-decision-conversion] convert `X`"
     ));
+    // 501 T23: a measurement, its kind tag the follow-up's, compiles nothing itself
+    assert!(line(
+        "- [ ] T7 [measurement] [kind: speed/tooling] the slot waits a day"
+    ));
+    assert!(line(
+        "- [ ] T8 [kind: local/tooling] measure which tier runs hold the crate"
+    ));
     for heavy in [
         "- [ ] T3 [kind: mechanism/tooling] a guard",
         "- [ ] T4 docs only, no Rust code",
         "- [ ] T5 [procedure: verdict-apply] apply it",
         "- [ ] T6 [kind: nonsense] docs",
+        "- [ ] T9 [kind: local/tooling] a check names a [measurement] tag",
     ] {
         assert!(!line(heavy), "{heavy}");
     }

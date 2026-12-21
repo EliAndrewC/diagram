@@ -71,11 +71,14 @@ fn a_filing_that_lands_code_says_so_and_any_other_kind_is_asked_nothing() {
     assert!(!tasks.contains("T02"), "{tasks}");
     // a fix is asked nothing; one its filer knows to land no code carries the answers given, all three or none
     let local = "[kind: local/tooling] the gate refuses";
-    let (said, _, plan) = filed(local, &[], "");
+    // 501 T23: a fix says its rank, here neither blocking nor perf
+    let neither = ("TASK_BLOCKING", "0");
+    let (said, _, plan) = filed(local, &[neither], "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!plan.contains("Filing checklist"), "{plan}");
-    assert!(filed(local, &ANSWERS, "").2.contains(BLOCK));
-    let (said, ..) = filed(local, &ANSWERS[..1], "");
+    let answers: Vec<(&str, &str)> = ANSWERS.iter().copied().chain([neither]).collect();
+    assert!(filed(local, &answers, "").2.contains(BLOCK));
+    let (said, ..) = filed(local, &[ANSWERS[0], neither], "");
     let words = "give POPULATION=\"<";
     assert!(said.stderr.contains(words), "{}", said.stderr);
 }

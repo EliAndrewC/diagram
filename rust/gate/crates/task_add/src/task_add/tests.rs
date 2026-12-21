@@ -589,6 +589,7 @@ mod md_size;
 mod one_writer;
 mod procedure;
 mod programs;
+mod rank;
 mod regresses;
 mod released;
 mod waits;

@@ -1,7 +1,7 @@
 // WHICH TASKS A LIGHT BUILDER TAKES (497 T07; the GM 2026-12-19, specs/497-lane-builder-followups-6/request.md, "builders set aside
-// that cannot compile"): one whose line says its change compiles nothing - the kind tag `docs` (`l7r_base::change_kind`) or the
-// process-decision conversion's `[procedure: ...]` tag (`l7r_records::procedure`) - and nothing read from the prose, so a line with
-// neither tag is a Rust builder's. A bundle is light where every one of its tasks is.
+// that cannot compile"): one whose line says its change compiles nothing - the kind tag `docs` (`l7r_base::change_kind`), the
+// process-decision conversion's `[procedure: ...]` tag (`l7r_records::procedure`) or a measurement (501 T23, [`line`]) - and nothing
+// else read from the prose, so a line with none of them is a Rust builder's. A bundle is light where every one of its tasks is.
 //
 // A TASK TURNED BACK STAYS BACK: a hand-in from a light tree that holds more than documents and comments is refused, and a
 // [`BACK`] line of the pool's log names its tasks; from then they are a Rust builder's, whatever their tags say.
@@ -28,11 +28,15 @@ pub const CONVERSION: &str = "process-decision-conversion";
 // The kind tag's word for documents and records.
 const DOCS: &str = "docs";
 
-// Whether a task's `line` says its change compiles nothing: its kind tag `docs`, or the conversion's procedure tag.
+// Whether a task's `line` says its change compiles nothing: its kind tag `docs`, the conversion's procedure tag, or a measurement
+// (501 T23, the GM 2026-12-21: "measurement tasks and documentation tasks don't require a compiler"; read as the policy's class reads
+// one and briefed KIND=measurement, `l7r_lane::builder_brief::measurement`), whatever its kind tag, which names the kind of its
+// follow-up's change: it runs develop's tools on records, and one that needs a build hands back and is turned back ([`BACK`]).
 #[must_use]
 pub fn line(line: &str) -> bool {
     let docs = matches!(l7r_base::change_kind::of(line), Some(Ok(t)) if t.kind.word == DOCS);
     docs || l7r_records::procedure::of(line) == Some(Ok(CONVERSION.to_owned()))
+        || l7r_lane::builder_brief::measurement(line).is_some()
 }
 
 // The tasks read, each feature's text once: a walk asks of many picks.

@@ -20,9 +20,11 @@ remember them. So the order is one written record, every handout reads it, and a
   starve it, which his floor of one builder rules out; the record is silent where both stand, and the guarantee is the
   stronger word. A queue's
   own order never lifts an entry above a class. A feature `first` ranks its every task after the showstoppers and above the
-  classes, since the GM made faster tests the primary focus. Its own tasks rank by benefit, as class perf's do. A measurement
-  ranks right after the showstoppers, ahead of that form and every other class, since the GM put measurement next after the
-  showstoppers, ahead of other bugfix, tooling and process work: a measurement is how the work that does the most good is found. A measurement is a box tagged
+  classes, measurement too, since the GM put what he named first right after the fixes that block everything, ahead of
+  everything else. Its own tasks rank by benefit, as class perf's do. A measurement ranks right after that form, ahead of every
+  other class, since the GM put measurement ahead of other bugfix, tooling and process work: a measurement is how the work
+  that does the most good is found, and one that compiles nothing runs in a light tree, beside the Rust builders' work rather
+  than for their trees. A measurement is a box tagged
   `[measurement]` or `[measure]`, a line the brief reads as one, or a queue entry briefed KIND=measurement. Its place is
   fixed, so its line must be the file's first class line: anywhere else it is refused as malformed, the file read as the
   default and the error said. The default ranks it too, as it ranks perf and bugfix. Under a `make pool-run`

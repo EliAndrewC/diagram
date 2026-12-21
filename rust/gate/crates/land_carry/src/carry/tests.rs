@@ -375,7 +375,7 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
 }
 
 // A task filed in `tree` by the real `make task-add` and committed: what it printed. Its title carries its own kind tag, which
-// `make task-add` asks of every box (477 T343).
+// `make task-add` asks of every box (477 T343): a mechanism, which is asked no rank (a speed or fix filing is, 501 T23).
 fn filed(tree: &Path, title: &str) -> String {
     let said = l7r_gate_task_add::task_add::cli(&["451".to_owned()], tree, title);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -417,11 +417,14 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
         })
         .collect();
     has(
-        &filed(&trees[0], "[kind: local/tooling] the first tree's find"),
+        &filed(&trees[0], "[kind: mechanism/tooling] the first tree's find"),
         "T10 filed",
     );
     has(
-        &filed(&trees[1], "[kind: local/tooling] the second tree's find"),
+        &filed(
+            &trees[1],
+            "[kind: mechanism/tooling] the second tree's find",
+        ),
         "T11 filed",
     );
     let (code, out, err) = carried(&root, &trees[0]);
@@ -434,7 +437,7 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
     );
     let tasks = std::fs::read_to_string(root.join(TASKS_MD)).unwrap();
     assert!(tasks.ends_with(
-        "- [ ] T9 nine\n- [ ] T10 [kind: local/tooling] the first tree's find\n      research: rendering\n- [ ] T11 [kind: local/tooling] the second tree's find\n      research: rendering\n"
+        "- [ ] T9 nine\n- [ ] T10 [kind: mechanism/tooling] the first tree's find\n      research: rendering\n- [ ] T11 [kind: mechanism/tooling] the second tree's find\n      research: rendering\n"
     ));
     let plan = std::fs::read_to_string(root.join("specs/451-x/plan.md")).unwrap();
     let stub = |t: &str| l7r_gate_plan::plan::template::TEMPLATE.replace("{T}", t);

@@ -90,6 +90,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T23 (the GM 2026-12-21, 501 request.md 'the default order of the builders' work': class measurement ranked ahead of his named first, and 501 T09, T15, T16, filed KIND=speed/, ranked as plain work until tagged [perf] by hand at 16:45Z)": {
+   "sha256": "18eab67bf7a81536645dd5acaa0e85107a30576b573f9b438296d355e7098c5b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "db0d1860ad83f3cfbfd2a34650ba1cb353e68b36fcdfbc422776900b168e5e86",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -521,6 +533,100 @@
      "summary": "three named tests plus placed/tests.rs, rebuilt from 2026-12-21's lines, pin the superseded, open-task and ruling cases",
      "class": "within",
      "why": "Enforces the task line's 'pin each with a test'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T23 (the GM 2026-12-21, 501 request.md 'the default order of the builders' work': class measurement ranked ahead of his named first, and 501 T09, T15, T16, filed KIND=speed/, ranked as plain work until tagged [perf] by hand at 16:45Z)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D-T23-1",
+     "summary": "Rank: owed repair/[detection]/[blocking] > a 'first' feature (2) > class measurement (3) > perf by benefit > bugfix > rest.",
+     "class": "within",
+     "why": "The GM 2026-12-21 puts catastrophic blocking fixes first, then what he named first, then throughput work, and measurement 'at a really high priority' off the Rust pool; his 2026-12-16 words (489 request.md) put measurement ahead of other bug fixes, tooling and process improvements. Measurement right after 'first' and ahead of perf and bugfix honors both."
+    },
+    {
+     "id": "D-T23-1a",
+     "summary": "A measurement of a 'first' feature ranks as that feature's task.",
+     "class": "within",
+     "why": "It is one of the things the GM said should come first, so it ranks with them, never below them."
+    },
+    {
+     "id": "D-T23-2",
+     "summary": "A measurement takes a light tree whatever its kind tag; one that needs a build is turned back by the hand-in to a Rust builder, the three light refusals naming that case.",
+     "class": "within",
+     "why": "The GM 2026-12-21: measurement tasks 'don't require a compiler' and run 'in a way that doesn't necessarily contend' with the Rust work. The hand-back for one that needs a build is the task line's ALSO clause."
+    },
+    {
+     "id": "D-T23-3",
+     "summary": "'A fix filing' is KIND=local/ or a [bugfix] box, which must answer BLOCKING=1, PERF=1 or BLOCKING=0; only make task-add's own entry asks, not the lane carry, FOLD_INTO= or CLOSE_OUT=.",
+     "class": "within",
+     "why": "The GM asked for a default order and named no filing mechanism. This is a reasonable reading of the task line's 'a fix filing', and it leaves out only the routes that are also not asked for a kind tag. None of the GM's named cases files through those routes."
+    },
+    {
+     "id": "D-T23-4",
+     "summary": "A KIND=speed/ filing is written [perf] without asking, so it is never asked whether it is [blocking].",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's own example of a catastrophic fix that must rank ahead of his named first 'without requiring me to rule' is 501 T15 and T16, and the heading says both were filed KIND=speed/. Under D-T23-4 the next such filing is tagged [perf] silently and ranks behind the 'first' feature. That is the misrank the GM described, and the task line rules it out: it says make task-add 'asks a speed/ or a fix filing whether it is [blocking] or [perf]'. Part A item 1 ('every speed or fix filing carries the mark that ranks it so') fails for a blocking speed fix. Defaulting a speed filing to [perf] is fine, but it must answer BLOCKING=1 or BLOCKING=0 the way a fix filing does, so its [blocking] answer is never silent. Hand tagging is not a remedy: these tasks were misranked because nobody tagged them by hand."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T23 (the GM 2026-12-21, 501 request.md 'the default order of the builders' work': class measurement ranked ahead of his named first, and 501 T09, T15, T16, filed KIND=speed/, ranked as plain work until tagged [perf] by hand at 16:45Z)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T23-1",
+     "summary": "Class measurement ranks right after a `first` feature (rank 3, first now 2), ahead of perf and bugfix; showstoppers stay ahead of both.",
+     "class": "within",
+     "why": "The GM 2026-12-21 orders catastrophic fixes, then his named first, then throughput, and says measurement tasks are scheduled 'at a really high priority' off the compiler trees; 2026-12-16 puts measurement 'even in advance of other bug fixes or tooling tasks or process improvements'. Behind first and the showstoppers, ahead of throughput and bugfix, honors both; the light tree (D-T23-2) carries the 'doesn't contend' half."
+    },
+    {
+     "id": "D-T23-2",
+     "summary": "A measurement task takes a light tree whatever its kind tag; one that needs a build is turned back by the light refusals to a Rust builder.",
+     "class": "within",
+     "why": "The GM 2026-12-21: measurement tasks 'don't require a compiler, so they have kind of their own trees' and run 'in a way that doesn't necessarily contend'. The kind tag names the follow-up's change, not the measurement's, so reading it would keep speed/-filed measurements off the light pool, against that purpose. The hand-back for one that needs a build is the task line's ALSO."
+    },
+    {
+     "id": "D-T23-3",
+     "summary": "'A fix filing' is KIND=local/ or a [bugfix] box, and must answer BLOCKING=1, PERF=1 or BLOCKING=0; only make task-add's own entry asks - the lane's carry, FOLD_INTO= and CLOSE_OUT= are asked nothing.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1, which did not rule it NOT LEGITIMATE. FOLD_INTO= adds to an existing box that keeps its own marks and CLOSE_OUT= files no rankable work, so neither is a filing the GM's order ranks. The tier review's carry files under its reviewed change's inherited kind, not one the finding chose: asking it [blocking]/[perf] by that kind would rank review findings as throughput or fault work by accident, which defeats the GM's purpose of ranking by what the work is; the kind tag is asked there on the same footing. The GM's words rank work, they name no filing entry, and the entry where speed/fix work is filed (the 501 T09/T15/T16 incident) is asked."
+    },
+    {
+     "id": "D-T23-4",
+     "summary": "A KIND=speed/ filing is written [perf] (BENEFIT= then asked) and must still answer BLOCKING=1 or BLOCKING=0; PERF=1 does not answer it.",
+     "class": "within",
+     "why": "Fixes round 1's NOT LEGITIMATE: a speed filing is now asked whether it is [blocking], so a catastrophic speed fault (501 T15, T16, which the GM ranked ahead of his named first) ranks first by default. Writing [perf] for 'the same outcome, faster' implements the GM's (3), throughput work 'by default ... scheduled pretty early', ranked within the class by its asked BENEFIT=."
+    },
+    {
+     "id": "D-found-1",
+     "summary": "A measurement of a `first` feature ranks as that feature's task (rank 2), not as class measurement (rank 3).",
+     "class": "within",
+     "why": "The GM: 'first things that I have said I want to come first'; a task of his named first feature ranking with that feature only moves it up, inside his order."
+    },
+    {
+     "id": "D-found-2",
+     "summary": "BLOCKING unset passes nothing to task-add (Makefile TASK_BLOCKING, no --blocking default), so a speed or fix filing without an answer is refused with nothing written.",
+     "class": "within",
+     "why": "The task line's 'make task-add asks'; a silent default would reproduce the untagged-by-default incident the GM's 2026-12-21 words answer."
+    },
+    {
+     "id": "D-found-3",
+     "summary": "The showstoppers ranked ahead of the named first are an owed repair, [detection] and [blocking], as the policy already held.",
+     "class": "within",
+     "why": "The GM 2026-12-21: catastrophic fixes 'should actually come before things that I have said should be our top priority'; 2026-12-16: showstoppers and critical errors 'should obviously always be in the front of the queue'. The existing showstopper class is kept, not widened."
     }
    ]
   }

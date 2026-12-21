@@ -22,6 +22,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/rank.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
     },
@@ -170,6 +174,8 @@
     "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
+    "rust/gate/crates/task_add/src/task_add/rank.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/rank.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
     "rust/gate/crates/task_brief/src/builder_brief/departure.rs",
@@ -300,6 +306,18 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "494 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "497 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "501 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "501 T23"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
@@ -841,6 +859,14 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/rank.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/rank.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {

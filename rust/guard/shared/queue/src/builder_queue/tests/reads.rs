@@ -124,7 +124,8 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
     assert_eq!(names("451"), both);
     // the Stop guard: nothing READY (T3 waits on the session), and still held, naming them
     let want = Idle {
-        tree: clone.join(".worktrees/b1"),
+        // 501 T23: the pick, a measurement, is a light builder's, so the tree named is the next light one
+        tree: clone.with_file_name("c-light1"),
         tasks: String::new(),
         command: String::new(),
         flag: String::new(),

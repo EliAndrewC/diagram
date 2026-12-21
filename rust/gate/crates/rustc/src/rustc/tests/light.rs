@@ -12,6 +12,10 @@ fn a_light_tree_refuses_every_step_but_the_format() {
         assert_eq!(said.code, 2);
         assert!(said.stderr.contains("/d/.worktrees/light2 is a light tree"));
         assert!(said.stderr.contains(&format!("`{step}` compiles")));
+        // 501 T23: a measurement that needs a build is told its way out
+        assert!(said
+            .stderr
+            .contains("or a measurement needs a build, hand in as it stands (make builder-done)"));
         assert!(refusal(Path::new("/d/.worktrees/b2"), step).is_none());
     }
     assert!(refusal(light, "format").is_none());

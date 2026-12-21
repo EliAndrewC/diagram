@@ -16,10 +16,12 @@ use l7r_base::shape::{strip_heredocs, strip_quotes};
 
 // The make targets that build: a recipe running a compiling step of `l7r-gate rust`, an engine, the hook suites or cargo itself, or a
 // target that runs one of those. `builder-checks` and `format` are none: the first compiles nothing over comments and documents.
-pub(crate) const BUILDS: [&str; 32] = [
+pub(crate) const BUILDS: [&str; 33] = [
     "building-programs",
     "closing-checks",
     "cohort",
+    // 501 T23: its recipe builds (477 T576's `make comment-form-fix`), the list's test red at staging's 27be25a95c
+    "comment-form-fix",
     "compound",
     "counters-inert",
     "crate-checks",
@@ -69,7 +71,7 @@ pub(crate) fn builds(cmd: &str) -> Option<String> {
 // The refusal of `what` in the light tree `tree`.
 pub(crate) fn refusal(what: &str, tree: &Path) -> String {
     format!(
-        "BLOCKED (builder-confine): `{what}` compiles, and {} is a light tree, where nothing does. Check documents and comments with `make builder-checks CRATE=\"<crate>\"`. Where the task needs code, run `make builder-done` as it stands: it keeps the work and gives the task to a Rust builder. A process-decision conversion instead files the code change with `make task-add` and leaves it out.",
+        "BLOCKED (builder-confine): `{what}` compiles, and {} is a light tree, where nothing does. Check documents and comments with `make builder-checks CRATE=\"<crate>\"`. Where the task needs code, or a measurement needs a build, run `make builder-done` as it stands: it keeps the work and gives the task to a Rust builder. A process-decision conversion instead files the code change with `make task-add` and leaves it out.",
         tree.display()
     )
 }

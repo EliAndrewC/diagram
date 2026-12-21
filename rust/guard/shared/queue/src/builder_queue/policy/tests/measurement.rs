@@ -2,7 +2,8 @@
 // to happen as the next priority down, even in advance of other bug fixes or tooling tasks or process improvements"): the record's
 // `class measurement` line ranks every measurement - a box tagged `[measurement]` or `[measure]`, a line read as a measurement
 // (`l7r_lane::builder_brief::measurement`), a queue entry briefed KIND=measurement - right after the showstoppers (an owed lane repair,
-// [detection], [blocking]), ahead of a feature `first`, class perf and class bugfix.
+// [detection], [blocking]) and a feature `first` (501 T23, the GM 2026-12-21, 501 request.md 'the default order of the builders'
+// work': first "things that I have said I want to come first"), ahead of class perf and class bugfix.
 
 use super::*;
 
@@ -67,11 +68,12 @@ fn measured(key: &str, task: &str) -> Work {
     }
 }
 
-// The task line's case: a measurement ranks above a [perf] task of a large benefit, a [bugfix] task and a feature `first`'s task,
-// and below a [blocking] task, a [detection] task and an owed repair; without the record's line it is plain work.
+// The task line's case: a measurement ranks above a [perf] task of a large benefit and a [bugfix] task, and below a feature
+// `first`'s task (501 T23: 477 T649 ranked it above), a [blocking] task, a [detection] task and an owed repair; without the record's
+// line it is plain work.
 // Asserts BUILDER_SCHEDULING_POLICY.rank_order.
 #[test]
-fn a_measurement_ranks_above_perf_and_bugfix_and_below_blocking() {
+fn a_measurement_ranks_above_perf_and_bugfix_and_below_first_and_blocking() {
     let w = || {
         vec![
             Work {
@@ -106,14 +108,16 @@ fn a_measurement_ranks_above_perf_and_bugfix_and_below_blocking() {
     );
     assert_eq!(
         names(&r),
-        ["462 T1", "477 T613", "464 T113", "461 T84", "491 T05", "477 T600", "477 T601"]
+        ["462 T1", "477 T613", "464 T113", "491 T05", "461 T84", "477 T600", "477 T601"]
     );
-    assert_eq!(r[3].class, Some(Class::Measurement));
+    assert_eq!(r[3].class, Some(Class::First));
+    assert_eq!(r[4].class, Some(Class::Measurement));
     assert_eq!(
-        r[3].why,
+        r[4].why,
         "class measurement first, then feature 461 (share)"
     );
-    // the default (the record absent or malformed) ranks the class as the line does (the plan review, 2026-12-17)
+    // the default (the record absent or malformed) ranks the class as the line does (the plan review, 2026-12-17); it names no
+    // feature `first`, so 491 T05 is perf work below it
     let r = rank(&Policy::default(), w(), &[], "");
     assert_eq!(
         names(&r)[..4],
@@ -165,4 +169,22 @@ fn a_kind_measurement_entry_below_another_is_no_departure() {
     assert!(departs(&r, &clone, "462", &["T533".to_owned()]).is_none());
     // a task on no such entry is read from its line alone: 461 T82, a bugfix, ranks below the measurement and departs
     assert!(departs(&r, &clone, "461", &["T82".to_owned()]).is_some());
+}
+
+// 501 T23: a measurement of a feature `first` ranks among that feature's tasks, not behind them in class measurement.
+// Asserts BUILDER_SCHEDULING_POLICY.rank_order.
+#[test]
+fn a_first_feature_s_measurement_ranks_as_first() {
+    let p = parse(&format!(
+        "class measurement{WORDS}\nclass perf{WORDS}\n500 first{WORDS}\n"
+    ))
+    .unwrap();
+    let r = rank(
+        &p,
+        vec![measured("461", "T84"), measured("500", "T15")],
+        &[],
+        "",
+    );
+    assert_eq!(names(&r), ["500 T15", "461 T84"]);
+    assert_eq!(r[0].class, Some(Class::First));
 }

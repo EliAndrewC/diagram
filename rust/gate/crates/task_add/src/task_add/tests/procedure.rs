@@ -66,6 +66,8 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
         &[
             ("TASK_KIND", "local/tooling"),
             ("TASK_PROCEDURE", "conversion"),
+            // 501 T23: a fix says its rank, here neither blocking nor perf
+            ("TASK_BLOCKING", "0"),
         ],
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
