@@ -434,7 +434,8 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
         exec "$TOOLS_BIN" "$@"
       elif [ "$how" = beside ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null); sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
-        L7R_GATE_KEPT="l7r-gate: ${kept[0]} develop's kept build, ${sha:0:10}, without this tree's edits of ${kept[1]}; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 ${kept[2]})"
+        older=; [ -n "${TOOLS_OLDER:-}" ] && older=" (of an older commit than this tree's ${TOOLS_OLDER:0:10}, its own crates the same)"
+        L7R_GATE_KEPT="l7r-gate: ${kept[0]} develop's kept build, ${sha:0:10}$older, without this tree's edits of ${kept[1]}; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 ${kept[2]})"
         [ -n "${L7R_GATE_KEPT_SAID:-}" ] || printf '%s\n' "$L7R_GATE_KEPT" >&2
         export L7R_GATE_BUILD L7R_GATE_KEPT L7R_GATE_TREE="$TREE"
         export L7R_GATE_STARTED="$TOOLS_BIN"

@@ -309,12 +309,13 @@ tools_same() {
 tools_builder_tree() { case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in task/*) return 0 ;; esac; return 1; }
 
 # tools_beside_kept <tree> <name> <stamp> <own path>...: TOOLS_BIN, the <name> of the kept build `tools_beside` matched before, true while that build
-# stands, the tree's HEAD is the one matched and no <own path> is newer than the stamp: one `git rev-parse` and one `find` a call.
+# stands, the tree's HEAD is the one matched and no <own path> is newer than the stamp: one `git rev-parse` and one `find` a call;
+# TOOLS_OLDER as `tools_beside` set it (the stamp's third line).
 tools_beside_kept() {
   local tree=$1 name=$2 stamp=$3 sha= head=
   shift 3
-  TOOLS_BIN=
-  [ -r "$stamp" ] && { read -r sha; read -r head; } < "$stamp"
+  TOOLS_BIN= TOOLS_OLDER=
+  [ -r "$stamp" ] && { read -r sha; read -r head; read -r TOOLS_OLDER; } < "$stamp"
   [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && [ "$(git -C "$tree" rev-parse HEAD 2>/dev/null)" = "$head" ] \
     && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] || return 1
   TOOLS_BIN=$TOOLS/good.$sha/$name
@@ -329,12 +330,19 @@ tools_beside_kept() {
 # (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE ALONE, read from its `task/` branch:
 # the check and lane trees stand detached, so what promotes or lands a hand-in is judged by the build of the tree that holds it. l7r-rust's
 # stamp is named `.tools-same.*`, so `tools_prune` keeps the build it names; a paperwork command's `.tools-closure.*`, one a crate, pins none.
+# AN OLDER DEVELOP BUILD OF THE SAME OWN CODE (499 T78): where no kept build holds HEAD's built-on paths too, the newest kept build of
+# a commit HEAD descends from whose <own path>s equal HEAD's runs, and TOOLS_OLDER says so for the launcher's line. WHY: of 29 builds
+# of rows D and E left in the day to 2026-12-20T22:29Z, 16 (2,513 s, 1,062 s waiting) stood on a develop commit the shared build had
+# skipped, develop having moved on first, and 10 (1,171 s, 857 s) began 64 to 1,272 s before HEAD's own was made
+# (`docs/records/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md`). Within the ruling's bound, the own crate judged by
+# its own code: the builder's edits of the built-on crates already differ from every kept build, so an older commit's differ only by
+# develop's own moves between it and HEAD. Never a newer develop's, whose moves HEAD lacks, and never staging's.
 tools_beside() {
-  local tree=$1 name=$2 stamp=$3 own=() d sha head
+  local tree=$1 name=$2 stamp=$3 own=() d sha head kept=()
   shift 3
   while [ "$1" != -- ]; do own+=("$1"); shift; done
   shift
-  TOOLS_BIN=
+  TOOLS_BIN= TOOLS_OLDER=
   tools_builder_tree "$tree" || return 1
   head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null || return 1
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
@@ -343,13 +351,24 @@ tools_beside() {
     while IFS= read -r d; do
       tools_first "${d%/}/commit"; sha=$TOOLS_LINE
       [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] || continue
-      git -C "$tree" diff --quiet "$sha" HEAD -- "${own[@]}" "$@" 2>/dev/null || continue
-      printf '%s\n%s\n' "$sha" "$head" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
-      TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
+      kept+=("$sha")
+      git -C "$tree" diff --quiet "$sha" HEAD -- "${own[@]}" "$@" 2>/dev/null && { tools_beside_take "$sha" "$head"; return 0; }
     done < <(printf '%s\n' "$TOOLS/good.$head"; ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
+    for sha in "${kept[@]}"; do
+      [ "$sha" != "$head" ] && git -C "$tree" merge-base --is-ancestor "$sha" HEAD 2>/dev/null \
+        && git -C "$tree" diff --quiet "$sha" HEAD -- "${own[@]}" 2>/dev/null || continue
+      TOOLS_OLDER=$head; tools_beside_take "$sha" "$head" "$head"; return 0
+    done
   fi
   rm -f "$stamp.new" "$stamp"
   return 1
+}
+
+# tools_beside_take <sha> <head> [<older>]: `tools_beside`'s answer - the stamp names the kept build, the HEAD it was matched at and,
+# for an older commit's build, that HEAD again
+tools_beside_take() {
+  printf '%s\n%s\n%s\n' "$1" "$2" "${3:-}" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
+  TOOLS_BIN=$TOOLS/good.$1/$name
 }
 
 # tools_paperwork <word>...: TOOLS_OWN, the crates (directories from the tree's root) an l7r-gate command line LIVES IN, where it is one of

@@ -210,3 +210,13 @@ Kept, 2026-12-21: part 2's 489 T65 and T66, counted again over the day after bot
 - 26 of the builds left found no kept build of their HEAD's develop commit. An older kept build holding the same own crates is the
   lever, filed.
 - Falsifier: T66's, read the same way.
+
+## An older develop build of the same own code (499 T78)
+
+Adopted 2026-12-20 within ruling `ask:t65-t66-kept-tool-build`'s bound (the own crate judged by its own code), on 497 T17's figures
+above: where no kept build holds a builder's HEAD over its own and built-on paths, `tools_beside` runs the newest kept build of a
+commit HEAD descends from whose own paths equal HEAD's, and the launcher's line says it is an older commit's. The 16 builds whose HEAD
+never had a kept build and the 10 that began before it was made (3,684 s building, 1,919 s waiting in the day) are what it serves.
+Never a newer develop's build, whose moves HEAD lacks. Price: the built-on crates are that older commit's, so develop's own moves of
+them since, like the builder's edits, are first met by the crates' tests or on staging. Falsifier: a promotion red traced to a tree
+that ran an older kept build, or rows D and E no fewer in the next like reading.

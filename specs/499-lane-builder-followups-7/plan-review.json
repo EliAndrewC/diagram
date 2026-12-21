@@ -294,6 +294,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "round-arbiter"
+  },
+  "### T78 (497 T17's day: 26 tool builds a builder's tree made with no kept build of its HEAD)": {
+   "sha256": "0b6246b3c421013f36153c6b82ffcbf7bf0a47b8634de5cb84b578b22cda80be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A)": {
+   "sha256": "1b45b4af3e38e1dd06160a7f50c1c9dd40ede29445b1fc021e4592aa015512a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2254,6 +2266,52 @@
    ],
    "tasks": [
     "T38"
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T78 (497 T17's day: 26 tool builds a builder's tree made with no kept build of its HEAD)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T78-older-build",
+     "summary": "Where no kept build equals HEAD over own and built-on paths, tools_beside runs the newest kept build of a commit HEAD descends from whose OWN paths equal HEAD's.",
+     "class": "within",
+     "why": "The task line asks exactly this decision ('decide whether an older kept develop build whose own paths equal HEAD's serves them') inside ruling ask:t65-t66-kept-tool-build's bound. Ruling (a) requires the kept build's sources for the command's crates to match the develop commit the tree stands on - the own paths are compared against HEAD, so they do; and the ruling's T65/T66 bounds already let a kept build run over a changed built-on crate (the own crate judged by its own code), so differing built-on crates add no case the ruling excluded. Where no such build exists it builds as today."
+    },
+    {
+     "id": "T78-order",
+     "summary": "Exact match first, unchanged; the older build only where it fails; never a newer develop's build, never staging's (ancestors of HEAD only).",
+     "class": "within",
+     "why": "Keeps the existing rule first and holds the fallback to ruling (a)'s 'match the develop commit the tree stands on': a newer or staging build would carry code HEAD lacks, and the plan refuses both."
+    },
+    {
+     "id": "T78-line",
+     "summary": "The kept line names the older build's sha and HEAD ('of an older commit than this tree's <head>, its own crates the same'); the stamp keeps a third line so tools_beside_kept's later calls say the same; L7R_GATE_OWN_BUILD=1 remains the way to run the tree's own build.",
+     "class": "within",
+     "why": "Carries ruling (b): one line naming the build's commit and the setting that runs the tree's own build, repeated on later calls, so a builder is never stuck."
+    },
+    {
+     "id": "T78-exits",
+     "summary": "Green is test-l7r-gate.6.sh case 14 (older build served, its line, kept again, make decide, own crates moved since -> the tree's own) with the whole shard; red is recorded and set down, a cannot-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Tests that enforce the decided behavior and its bound (own crates moved -> build as today); enforcement of what was asked."
+    },
+    {
+     "id": "T78-done",
+     "summary": "Done when the shard passes and rows D and E are counted again in a later like reading (the falsifier in part 3).",
+     "class": "within",
+     "why": "Follows the ruling's NEXT: re-run the row D/E classification after a day and withdraw the rule if promotion reds cost more than the builds saved."
+    },
+    {
+     "id": "T78-no-map",
+     "summary": "No map changes; tooling only; no found-and-left defects.",
+     "class": "within",
+     "why": "The task is builder tooling; nothing on a map is in scope and nothing is left unfixed."
+    }
    ]
   }
  ],

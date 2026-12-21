@@ -489,6 +489,24 @@ is "a paperwork command behind develop: its own commit's kept build" "develop v3
 btree "$dev32"; shared_edit; rm -rf "$TOOLS/good.$dev32"
 is "a paperwork command, its commit's build not kept: its own, not a newer develop's" "own plan decide" "$(lgate plan decide)"
 
+# 14. AN OLDER DEVELOP BUILD OF THE SAME OWN CODE (499 T78): a builder's tree on a develop commit the shared build skipped runs the newest
+# kept build of a commit it descends from whose own crates are HEAD's - 16 builds, 2,513 s, in the day to 2026-12-20T22:29Z - and the line
+# says it is an older commit's; one whose own crates differ, and a newer develop's (13, above), build the tree's own
+develop v34 rust/guard/shared/lib.rs v34; refresh; dev34=$(git -C "$C" rev-parse develop)
+develop v35 rust/guard/shared/lib.rs v35; dev35=$(git -C "$C" rev-parse develop)
+git -C "$C" rev-parse develop > "$TOOLS/failed"   # develop's tip never built: the build develop moved past
+older="develop's kept build, ${dev34:0:10} (of an older commit than this tree's ${dev35:0:10}, its own crates the same), without this tree's edits of"
+btree; shared_edit
+is "a skipped commit, a shared-crate edit: the older kept l7r-rust, none its own" "develop v34 l7r-rust y 0" "$(lgate rust y) $(owns)"
+is "its line names the older build and the tree's commit" "l7r-gate: l7r-rust is $older the crates it builds on (the checks it runs compile them); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 T66)" "$(said rust y)"
+is "kept again: the same build and line, none its own" "develop v34 l7r-rust y 0 l7r-gate: l7r-rust is $older" "$(lgate rust y) $(owns) $(said rust y | sed 's/ the crates it builds on.*//')"
+btree; shared_edit
+is "a skipped commit, make decide: the older kept build, the line" "develop v34 l7r-gate plan decide 0 l7r-gate: this command runs $older the crates it builds on; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 T65)" "$(lgate plan decide) $(owns) $(said plan decide)"
+develop v36 rust/gate/crates/core/lib.rs v36; git -C "$C" rev-parse develop > "$TOOLS/failed"; btree; shared_edit
+is "a skipped commit whose own crates moved since the older build (core, l7r-rust's own): its own" "own y" "$(lgate rust y)"
+btree; shared_edit
+is "the same commit, make decide, which only builds on core: the older build" "develop v34 l7r-gate plan decide" "$(lgate plan decide)"
+
 # what promotion runs is built from the hand-in: the commit that holds the edit, on staging and then on develop
 staging s5 rust/guard/shared/lib.rs s5; tree staging
 is "the hand-in on staging: its tree's l7r-rust is built from it" "develop s5 l7r-rust y" "$(lgate rust y)"
