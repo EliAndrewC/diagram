@@ -41,6 +41,7 @@ fn the_picks_start_at_the_first_held_commit_where_what_comes_before_it_merges_wi
         sha: sha(c),
         from: sha(c),
         held,
+        bare: false,
     };
     let chain = [
         link("a", false),

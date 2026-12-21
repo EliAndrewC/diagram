@@ -439,6 +439,16 @@ fn the_fix_up_rides_with_each_hunk_that_applies_and_compiles() {
     at(&w.root, "prefix.txt", "p\n");
     super::super::bisect::ride(&w.root, Some(&fix));
     assert_eq!(git(&w.root, &["show", "HEAD:fixed.txt"]), "fixed");
+    // 499 T59: a path left out that HEAD holds stays HEAD's, the rest of the fix-up rides in one commit
+    reset(&w, &w.y);
+    put(&w.root, "f.txt", "left\n");
+    let fix = at(&w.root, "kept.txt", "kept\n");
+    reset(&w, &w.y);
+    assert!(hunks::carry_leaving(&w.root, &fix, &["f.txt".to_owned()]));
+    assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), w.y);
+    assert_eq!(git(&w.root, &["show", "HEAD:f.txt"]), "y");
+    assert_eq!(git(&w.root, &["show", "HEAD:kept.txt"]), "kept");
+    assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
 }
 
 // KEPT: A HOLD-OUT MADE WHOLE (468 T176, 497 T62). Kept: the reader's chain is git's `rev-list` over real merges, its start a bringing
@@ -488,4 +498,21 @@ fn a_hold_out_whose_chain_stops_on_main_is_picked_onto_main_and_a_merge_bringing
     assert!(files.contains("a.txt") && files.contains("z.txt") && !files.contains("h.txt"));
     let said = git(&w.root, &["show", &format!("{}:p.txt", ref_of("lane-2"))]);
     assert_eq!(said, "main");
+    // 499 T59: the batch's fix-up whose pick goes through leaves out the file it adds into the directory the held change made, and
+    // keeps the rest of its change (lane-628's r671 touched 13 crates of 497 T92's split)
+    let made = on(&main, "n/T02.txt", "held\n");
+    put(&w.root, "n/fixed.txt", "fixed\n");
+    put(&w.root, "g.txt", "g\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the fix-up"]);
+    let fix_tip = git(&w.root, &["rev-parse", "HEAD"]);
+    git(&w.common, &["update-ref", &ref_of("lane-3"), &fix_tip]);
+    let held = [made];
+    let out = super::super::super::out::hold_out(&l, "lane-3", &w.root, &held, Some(&fix_tip));
+    assert_eq!(out.map(|m| m.dropped), Ok(false));
+    let files = git(
+        &w.root,
+        &["ls-tree", "-r", "--name-only", &ref_of("lane-3")],
+    );
+    assert!(files.contains("g.txt") && !files.contains("n/"), "{files}");
 }

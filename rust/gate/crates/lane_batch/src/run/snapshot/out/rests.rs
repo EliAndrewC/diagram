@@ -6,6 +6,10 @@
 // `Cargo.toml`, every cargo call of the lane's gate refused for the workspace's `gate/crates/*` member, a red that names no unit. So a
 // commit whose change touches a path a held change added, or a path under a directory it made, is BUILT ON it and leaves with it, as a
 // stopped pick's does - read before any pick, from the held changes' own diffs.
+//
+// THE BATCH'S OWN FIX-UP IS NEVER BUILT ON (468 T176), so its change on those paths is left out instead (499 T59; lane-628's fix-up
+// r671, e94df64aaa, touched 13 crates of 497 T92's split): a fix-up whose change touches them is never picked whole but taken hunk by
+// hunk (`red::hunks::carry_leaving`), those paths left as the candidate has them - absent - and the rest of it compiled and committed.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -64,10 +68,17 @@ fn changed(tree: &Path, from: &str, to: &str, filter: Option<&str>) -> Vec<Strin
 
 // Whether commit `c` touches, against its first parent, a path `made` holds or one under a directory it made.
 pub(super) fn rests_on(tree: &Path, c: &str, made: &Made) -> bool {
+    !under(tree, c, made).is_empty()
+}
+
+// The paths commit `c` changes against its first parent that `made` holds or that lie under a directory it made (499 T59: the batch's
+// fix-up takes its change without them).
+pub(super) fn under(tree: &Path, c: &str, made: &Made) -> Vec<String> {
     if made.paths.is_empty() {
-        return false;
+        return Vec::new();
     }
     changed(tree, &format!("{c}^1"), c, None)
-        .iter()
-        .any(|p| made.paths.contains(p) || dirs_of(p).any(|d| made.dirs.contains(d)))
+        .into_iter()
+        .filter(|p| made.paths.contains(p) || dirs_of(p).any(|d| made.dirs.contains(d)))
+        .collect()
 }

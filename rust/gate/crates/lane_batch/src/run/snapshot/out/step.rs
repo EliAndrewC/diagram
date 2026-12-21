@@ -5,7 +5,9 @@
 //    merge as what it changes against its first parent (497 T62);
 // 2. a pick that stops is read by whose commit it is: the batch's fix-up is taken hunk by hunk, dropped where it cannot be; a revert of an
 //    earlier ejection is passed by where its change left with the held ones, else made again, the hold-out's error where it cannot be;
-//    any other commit is BUILT ON the held changes and leaves with them.
+//    any other commit is BUILT ON the held changes and leaves with them;
+// 3. the fix-up whose change touches what a held change made (`bare`) is never picked whole: it is taken hunk by hunk at once, those
+//    paths left out (499 T59, `super::rests`).
 //
 // The chain is replayed over the outcomes at each call, so the decider keeps no state of its own.
 
@@ -19,6 +21,8 @@ pub(in crate::run) struct Link {
     pub sha: String,
     pub from: String,
     pub held: bool,
+    // the batch's fix-up whose change touches what a held change made: taken hunk by hunk, never picked whole (499 T59)
+    pub bare: bool,
 }
 
 // THE DESCRIPTION the reader reads before the first pick: the chain from that pick on.
@@ -74,13 +78,18 @@ pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Result<Made
             }
             continue;
         }
-        let stopped = match outs.next() {
-            Some(Outcome::Stopped(s)) => s,
-            Some(Outcome::Picked(copy)) => {
-                made.picked.push([c.sha.clone(), copy.clone()]);
-                continue;
+        // the bare fix-up asks no pick: it is read as stopped
+        let stopped = if c.bare {
+            &Stopped::Fix
+        } else {
+            match outs.next() {
+                Some(Outcome::Stopped(s)) => s,
+                Some(Outcome::Picked(copy)) => {
+                    made.picked.push([c.sha.clone(), copy.clone()]);
+                    continue;
+                }
+                _ => return Action::Do(Do::Pick(c.sha.clone())),
             }
-            _ => return Action::Do(Do::Pick(c.sha.clone())),
         };
         match stopped {
             Stopped::Fix => match outs.next() {

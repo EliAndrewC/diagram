@@ -14,6 +14,11 @@
 // `let` lines binding `dropped` (E0308 and 2x E0425 at red.rs:225/253/349); the candidate did not build, the bisection placed the red
 // on the take-main merge, and it was filed as integrate repair r182 on main. A whole pick (no stop) is not checked: it is the fix-up
 // as its builder's gate passed it.
+//
+// A CARRY THAT LEAVES PATHS OUT (499 T59, `out::rests`): a hold-out's fix-up whose change touches what a held change made is picked
+// without its commit, stopped or not; each of those paths is put back as HEAD has it - absent where HEAD lacks it - and the rest is
+// compiled and committed as a stopped pick's is. WHY: the fix-up is never built on (468 T176), so a pick that went through laid its
+// file into a directory only the held change made, a crate with no `Cargo.toml` that every cargo call of the gate refuses (r674's red).
 
 use std::path::Path;
 use std::process::Command;
@@ -25,12 +30,14 @@ use crate::run::seam::{drive, Action};
 // What the carry's actor does, one call each (491 T18, plan D1).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::run) enum Do {
-    // the fix-up picked whole
+    // the fix-up picked whole, or uncommitted where paths are left out
     Pick,
     // the paths its pick stopped on
     Stops,
     // one stopped path taken hunk by hunk ([`ours`])
     Ours(String),
+    // the paths left out put back as HEAD has them ([`leave`])
+    Leave,
     // its crates compiled ([`compiles`])
     Compiles,
     // committed under the fix-up's own message
@@ -47,30 +54,36 @@ pub(in crate::run) enum Outcome {
 }
 
 // THE DECIDER: the next call after `outs`, or whether the fix-up was carried (the module's doc): a whole pick stands; a stopped one is
-// taken path by path, compiled and committed, and anything short of that puts the tree back.
-pub(in crate::run) fn next(outs: &[Outcome]) -> Action<Do, bool> {
+// taken path by path, compiled and committed, and anything short of that puts the tree back. `leaving`: paths are left out, so even a
+// pick that goes through has them put back, and is compiled and committed.
+pub(in crate::run) fn next(leaving: bool, outs: &[Outcome]) -> Action<Do, bool> {
     let mut at = outs.iter().cloned();
     let mut ask = |d: Do| at.next().ok_or(d);
-    match carried(&mut ask) {
+    match carried(leaving, &mut ask) {
         Ok(end) => Action::End(end),
         Err(d) => Action::Do(d),
     }
 }
 
 // [`next`]'s calls in order: `ask` answers each made, and stops at the first not made yet.
-fn carried(ask: &mut impl FnMut(Do) -> Result<Outcome, Do>) -> Result<bool, Do> {
+fn carried(leaving: bool, ask: &mut impl FnMut(Do) -> Result<Outcome, Do>) -> Result<bool, Do> {
     let done = |o: Outcome| o == Outcome::Done(true);
-    if done(ask(Do::Pick)?) {
+    let picked = done(ask(Do::Pick)?);
+    if picked && !leaving {
         return Ok(true);
     }
-    let stops = match ask(Do::Stops)? {
-        Outcome::Stops(stops) => stops,
-        Outcome::Done(_) => Vec::new(),
-    };
-    let mut taken = !stops.is_empty();
-    for p in stops {
-        taken = taken && done(ask(Do::Ours(p))?);
+    let mut taken = picked;
+    if !picked {
+        let stops = match ask(Do::Stops)? {
+            Outcome::Stops(stops) => stops,
+            Outcome::Done(_) => Vec::new(),
+        };
+        taken = !stops.is_empty();
+        for p in stops {
+            taken = taken && done(ask(Do::Ours(p))?);
+        }
     }
+    taken = taken && (!leaving || done(ask(Do::Leave)?));
     taken = taken && done(ask(Do::Compiles)?) && done(ask(Do::Commit)?);
     if !taken {
         ask(Do::Undo)?;
@@ -82,15 +95,24 @@ fn carried(ask: &mut impl FnMut(Do) -> Result<Outcome, Do>) -> Result<bool, Do> 
 // module's doc), as [`next`] decides. False, the tree back at HEAD, where the pick fails with no conflict, the result does not compile
 // ([`compiles`]) or cannot be committed.
 pub(in crate::run) fn carry(tree: &Path, fix: &str) -> bool {
+    carry_leaving(tree, fix, &[])
+}
+
+// [`carry`] with each of `left`, paths of the fix-up's change, put back as HEAD has them (the module's doc, 499 T59).
+pub(in crate::run) fn carry_leaving(tree: &Path, fix: &str, left: &[String]) -> bool {
     let at = head(tree);
-    drive(&(), |(), outs| next(outs), |d| Ok(act(tree, fix, &at, d))).unwrap_or(false)
+    let leaving = !left.is_empty();
+    let on = (tree, fix, at.as_str(), left);
+    drive(&(), |(), outs| next(leaving, outs), |d| Ok(act(on, d))).unwrap_or(false)
 }
 
 // THE ACTOR: one call, its outcome; no `if` over the repository's state.
-fn act(tree: &Path, fix: &str, at: &str, d: Do) -> Outcome {
+fn act((tree, fix, at, left): (&Path, &str, &str, &[String]), d: Do) -> Outcome {
     let ok = |args: &[&str]| Outcome::Done(git(tree, args).0 == Some(0));
     match d {
-        Do::Pick => ok(&["cherry-pick", "--allow-empty", fix]),
+        Do::Pick if left.is_empty() => ok(&["cherry-pick", "--allow-empty", fix]),
+        Do::Pick => ok(&["cherry-pick", "--no-commit", fix]),
+        Do::Leave => Outcome::Done(left.iter().all(|p| leave(tree, at, p))),
         Do::Stops => {
             let stops = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
             Outcome::Stops(stops.lines().map(str::to_owned).collect())
@@ -103,6 +125,14 @@ fn act(tree: &Path, fix: &str, at: &str, d: Do) -> Outcome {
             ok(&["checkout", "-q", "--detach", at])
         }
     }
+}
+
+// Path `p` put back in the index and the tree as commit `at` has it: removed where `at` lacks it.
+fn leave(tree: &Path, at: &str, p: &str) -> bool {
+    if git(tree, &["cat-file", "-e", &format!("{at}:{p}")]).0 == Some(0) {
+        return git(tree, &["checkout", "-q", at, "--", p]).0 == Some(0);
+    }
+    git(tree, &["rm", "-q", "-f", "--ignore-unmatch", "--", p]).0 == Some(0)
 }
 
 // The crates of the `.rs` files `fix` changed ([`crates_of`]) checked in `tree` by [`rust_compiles`].

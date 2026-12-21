@@ -36,7 +36,7 @@ fn git_reads_a_pick_as_its_commit() {
 // path it added, rests on it; a file of a directory that stood before does not, and nothing rests on a hold that added nothing.
 #[test]
 fn a_commit_touching_what_a_held_change_made_rests_on_it() {
-    use super::super::rests::{made_by, rests_on};
+    use super::super::rests::{made_by, rests_on, under};
     let repo_dir = repo("lane-out-rests");
     let dir = repo_dir.path();
     made(dir, "old/a.txt", "base");
@@ -52,6 +52,11 @@ fn a_commit_touching_what_a_held_change_made_rests_on_it() {
     assert!(rests_on(dir, &added_in, &footprint));
     assert!(rests_on(dir, &edit, &footprint));
     assert!(!rests_on(dir, &beside, &footprint));
+    // 499 T59: the paths of a commit's change on what the held change made, those beside it left
+    put(dir, "new/deep/src/fix.rs", "fix\n");
+    let fix = made(dir, "old/c.txt", "a fix-up in the split and beside it");
+    assert_eq!(under(dir, &fix, &footprint), ["new/deep/src/fix.rs"]);
+    assert!(under(dir, &fix, &made_by(dir, &[])).is_empty());
     let none = made_by(dir, &[]);
     assert!(!rests_on(dir, &added_in, &none));
 }

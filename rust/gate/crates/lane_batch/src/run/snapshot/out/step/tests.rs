@@ -9,6 +9,7 @@ fn desc(names: &[&str], held: &[&str]) -> Desc {
         sha: (*n).to_owned(),
         from: (*n).to_owned(),
         held: held.contains(n),
+        bare: false,
     };
     Desc {
         chain: names.iter().map(link).collect(),
@@ -87,6 +88,17 @@ fn a_stopped_fix_up_is_taken_by_hunks_or_dropped() {
         assert_eq!((made.out.dropped, &made.picked), (of.is_none(), &picked));
         assert!(made.out.built_on.is_empty());
     }
+}
+
+// 499 T59: the fix-up whose change touches what a held change made asks no pick - its clean one would lay those paths - and goes
+// straight to its hunks, the commits after it picked as ever.
+#[test]
+fn a_bare_fix_up_is_taken_by_hunks_without_a_pick() {
+    let mut d = desc(&["a", "f", "z"], &["a"]);
+    d.chain[1].bare = true;
+    let (calls, made) = walk(&d, &[], (Some("f'"), true));
+    assert_eq!(calls, [Do::Hunks("f".to_owned()), pick("z")]);
+    assert_eq!(made.unwrap().picked, [pair("f", "f'"), pair("z", "z'")]);
 }
 
 // 468 T176: a stopped revert is passed by where its change left, held or built on a held one; else it is made again, and where it cannot
