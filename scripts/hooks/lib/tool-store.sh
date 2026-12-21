@@ -23,7 +23,8 @@
 # waits behind another that itself stands in line, for a slot or a token. A call in line leaves it when its binary is kept or begins to compile elsewhere
 # (`build_slot_take`'s BUILD_SLOT_STORE). Where that build fails, the waiting call builds and prints its own errors.
 #
-# `store/asks.log` has a line an ask: time, tree, binary, key and `served`, `waited`, `built`, `unkept` or `failed`.
+# `store/asks.log` has a line an ask: time, tree, binary, key, `served`, `waited`, `built`, `unkept` or `failed`, the outermost make's
+# goal (`L7R_MAKE_GOAL`, the Makefile's; `-` where no make ran it) and the tree's task (`tool_store_task`) - the last two since 499 T33.
 
 declare -F tools_closure > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
 
@@ -107,8 +108,19 @@ tool_store_log() {
   local f=$STORE/asks.log
   # PROCESS: GUESS - the log's size, about a week of asks
   [ "$(stat -c %s "$f" 2>/dev/null || echo 0)" -lt 1048576 ] || mv -f "$f" "$f.1"
-  printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$STORE_TREE" "$1" "${STORE_KEYS[$1]}" "$2" >> "$f"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$STORE_TREE" "$1" "${STORE_KEYS[$1]}" "$2" "${L7R_MAKE_GOAL:--}" \
+    "$(tool_store_task "$STORE_TREE")" >> "$f"
 } 2>/dev/null
+
+# tool_store_task <tree>: the task the tree is held for, read from its branch as the ask stood - `task/<feature>-<tasks>` (a pool tree's,
+# 463 T158) as `<feature>-<tasks>`, any other branch by its name, `-` for a detached HEAD. WHY (499 T33): 499 T31 joined the asks to their
+# tasks after the fact from holds.jsonl and the trees' reflogs, and 21 of 61 builds could not be read once their trees were gone
+tool_store_task() {
+  local b
+  b=$(git -C "$1" symbolic-ref --short -q HEAD 2>/dev/null) || b=
+  b=${b#task/}
+  printf '%s' "${b:--}"
+}
 
 # tool_store_serve <binary>: the kept build copied into the tree's own target, its time the look's; false where it is not kept or cannot
 # be copied, and then the store is off for this call

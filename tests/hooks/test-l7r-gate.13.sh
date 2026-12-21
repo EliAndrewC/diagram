@@ -56,6 +56,15 @@ is "the first tree builds" "l7r-gate of a" "$(run "$A" x)"
 is "the second runs that build" "l7r-gate of a" "$(run "$B" x)"
 is "one build" "a l7r-gate," "$(built)"
 is "the log says served" "l7r-gate served" "$(last)"
+# 1a. THE ASK'S MAKE GOAL AND TASK (499 T33): the outermost make's goal (`-` with none) and the tree's task from its branch, `task/`
+# dropped; another branch by its name, a detached HEAD `-`
+two() { tail -n 1 "$TMP/tools/store/asks.log" | cut -f6,7 | tr '\t' ' '; }
+is "no make, a plain branch: its name" "- $(git -C "$B" symbolic-ref --short HEAD)" "$(two)"
+a0=$(git -C "$A" symbolic-ref --short HEAD); git -C "$A" checkout -q -b task/499-T33; rm -rf "$TMP/t-a"; L7R_MAKE_GOAL=builder-checks run "$A" x > /dev/null
+is "a task branch under a make" "l7r-gate served builder-checks 499-T33" "$(last) $(two)"
+git -C "$A" checkout -q --detach; rm -rf "$TMP/t-a"; run "$A" x > /dev/null
+is "a detached HEAD" "- -" "$(two)"
+git -C "$A" checkout -q "$a0"; git -C "$A" branch -q -D task/499-T33
 is "its list names its own tree" "$TMP/b/rust/gate/src/main.rs" "$(cut -d' ' -f2 "$TMP/t-b/tool/l7r-gate.d")"
 is "its id names its own commit" "$(git -C "$B" rev-parse HEAD)" "$(sed 's/.*"commit": "\([0-9a-f]*\)".*/\1/' "$TMP/t-b/tool/l7r-gate.build.json")"
 n=$(wc -l < "$TMP/tools/store/asks.log"); run "$B" x > /dev/null

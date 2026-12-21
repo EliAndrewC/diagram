@@ -1973,6 +1973,11 @@ CPU_COUNT ?= $(shell nproc 2>/dev/null || echo 8)
 # (the default goal's name when none is given); `make -n` and `make -q` run nothing and record nothing. `make tool-yield` counts
 # a target's runs from these lines alone and reads their outcomes from the event log. The line is the gate's (`l7r-gate log goals`,
 # feature 449 T129), where a Python start on every parse was `usage_log.py`'s; a build the gate owes runs here first, as for any target.
+
+# THE OUTERMOST MAKE'S GOAL, FOR WHAT A RECIPE LOGS (499 T33): set by the first make and kept by every make under it (`?=` leaves the
+# environment's), so the tool store's asks.log (`scripts/hooks/lib/tool-store.sh`) names the target a build was asked for, which 499
+# T31 could join only from holds.jsonl after the fact.
+export L7R_MAKE_GOAL ?= $(firstword $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)))
 ifeq (,$(findstring n,$(filter-out --%,$(firstword $(MAKEFLAGS))))$(findstring q,$(filter-out --%,$(firstword $(MAKEFLAGS)))))
 _TOOL_YIELD_RAN := $(shell L7R_GATE_STALE_OK=1 "$(dir $(abspath $(firstword $(MAKEFILE_LIST))))scripts/gates/l7r-gate.sh" log goals $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)) >/dev/null 2>&1)
 endif

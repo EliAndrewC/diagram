@@ -594,6 +594,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T33 (499 T31's join of the tool store's asks to their tasks: 21 of 61 l7r-gate builds of 2026-12-20 12:16-21:27Z unreadable)": {
+   "sha256": "b14a4bcfdbfba6fc1b2467c090500b3df8cbac79c12b17168dc63e39c3220cb9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "4651504b45c32b7fc93b3c3d84be6fbaf300d4fc45b8a604314f780231ace170",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4231,6 +4243,46 @@
      "summary": "Two named tests (temp tree with two features' tasks.md: `499 T46` and `499:T46` pass, `499 T47` and bare `T46` refused; id-after-feature-number reader test) plus make builder-checks as the green exit",
      "class": "within",
      "why": "Tests that only fail when the requested reading is absent: enforcement of the request, not unrequested scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T33 (499 T31's join of the tool store's asks to their tasks: 21 of 61 l7r-gate builds of 2026-12-20 12:16-21:27Z unreadable)",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T33-columns-appended",
+     "summary": "The goal and task are two new columns appended after the outcome; existing columns keep their places for their readers (the suite's last/keyed apart, build-slot part-6's falsifier).",
+     "class": "within",
+     "why": "The task line asks that asks.log name the target and task beside each ask; appending does exactly that and removes nothing."
+    },
+    {
+     "id": "T33-goal-outermost-via-env",
+     "summary": "The target is the outermost make's goal, from L7R_MAKE_GOAL exported by the Makefile with ?= (inherited by nested makes and scripts), '-' when no make; not build-slot.sh's /proc walk.",
+     "class": "within",
+     "why": "Names the make target beside each ask as the task line asks; the outermost goal is what T31 had to reconstruct (which build an ask served). Mechanism choice, not a narrowing."
+    },
+    {
+     "id": "T33-task-from-branch",
+     "summary": "The task is read from the tree's branch at the ask: task/<feature>-<tasks> written <feature>-<tasks>, another branch by its name, detached HEAD '-'; not from builder-pool.json.",
+     "class": "within",
+     "why": "Every pool tree working a task stands on task/<feature>-<tasks>, so each task ask carries its task; trees with no task get their branch name or '-', which is more than nothing and drops no task ask."
+    },
+    {
+     "id": "T33-log-never-fails-build",
+     "summary": "A log write never fails a build; its stderr dropped as before.",
+     "class": "within",
+     "why": "Preserves existing behavior of the log writer; the task line asks nothing contrary."
+    },
+    {
+     "id": "T33-done-check",
+     "summary": "Done measured by test-l7r-gate.13.sh section 1a new cases (no make on plain branch, goal+task on task branch, detached HEAD) and make --eval.",
+     "class": "within",
+     "why": "Tests that only fail when the requested columns are absent or wrong: enforcement of the task line, not added scope."
     }
    ]
   }
