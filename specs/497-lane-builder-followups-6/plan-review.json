@@ -906,6 +906,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T89 (the status line's promotion counted commits: 26 promoting on 2026-12-20 at 11:25Z, 2 of them finished tasks)": {
+   "sha256": "a3d539fab92111c4ec6bfa629340c153f6320cb7081c8b31760cab8a8392a208",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T89 Approach (checklist part A)": {
+   "sha256": "8d99c66397df00d6bd45ae10d8fe2dd80313b375d88d1006083e3e7cd6dd862c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6589,6 +6601,59 @@
      "why": "Verification of the requested behavior only."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T89 (the status line's promotion counted commits: 26 promoting on 2026-12-20 at 11:25Z, 2 of them finished tasks)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T89-counts",
+     "summary": "Promotion's <n> becomes the hand-ins the open snapshot's changes names and <m> the hand-ins waiting on staging beyond it (all of them with no snapshot open), from make lane's one Reading via lane::stage_queues / Stages; filings, take-main merges, reverts and ejected hand-ins are not counted",
+     "class": "within",
+     "why": "The task line's own ask: both counts say the hand-ins a round would bring to develop, less those ejected, as validating does. Reading it from the one Reading validation already uses is how 'as validating does' is carried out."
+    },
+    {
+     "id": "T89-filings-only",
+     "summary": "A snapshot naming no hand-in reads 'filings promoting since H:MM (<state>)', never '0 promoting' nor the empty-queue words; promoting takes the word, no field added (499 T44)",
+     "class": "within",
+     "why": "The task line: 'a round of filings alone says so'. The wording keeps the existing format string's fields."
+    },
+    {
+     "id": "T89-held-stays-commits",
+     "summary": "waits::held's 'staging holds more' stays a commit count",
+     "class": "within",
+     "why": "It is a yes/no on whether the wait still holds anything back and is never displayed as a count; the task concerns the two counts the status line shows, and those both change."
+    },
+    {
+     "id": "T89-sha-match",
+     "summary": "Hand-ins are matched to the snapshot's changes by full sha, on the premise that a hand-in's commit is the one on staging (checked 2026-12-21 on the last five task tips)",
+     "class": "within",
+     "why": "An implementation premise, measured rather than assumed; it narrows nothing asked."
+    },
+    {
+     "id": "T89-no-red-run",
+     "summary": "Tests written with the code: no run of the shape test on the old code first, though the task line says 'Red-first on that snapshot's shape'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words in request.md say nothing about red-first for this task; it is the session's line, which FR-001 makes binding. What red-first is for is still done: the fault was seen in the world (the GM's 26-promoting reading, broken down 2/8/11/5), and the test builds that snapshot's shape in small and asserts the chain is 6 commits by git rev-list while expecting 2 promoting. The old code's n was the snapshot's commit count, so the test is shown in its own assertions to tell the old count from the new, and it replaces the test that pinned the old first-parent count. The test is still on that snapshot's shape, as the line asks."
+    },
+    {
+     "id": "T89-tests-split",
+     "summary": "segment/tests.rs (1,048 lines) split by its stuck-promotion group into segment/tests/stuck.rs (271; tests.rs 788)",
+     "class": "within",
+     "why": "Mechanical compliance with the file-scale bar; it changes no behavior and narrows nothing."
+    },
+    {
+     "id": "T89-state-tests",
+     "summary": "State tests whose snapshots name no hand-in now expect 'filings promoting'; rebuild and waits tests queue hand-ins",
+     "class": "within",
+     "why": "These follow from the requested behavior; the tests check exactly what was asked."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -7635,6 +7700,57 @@
      "summary": "Found and left: make guard-messages SUITE=last-run-hooks under timeout 170 has the same gap; not fixed here, filed as 501 T14, to land before 501 T11",
      "class": "within",
      "why": "New since round 1. The task line names two commands, decide and plan-delta, and both are still fully covered. The third command is outside the line, so leaving it out narrows nothing that was asked. It is a real defect, and it is not dropped: it is filed as its own task with an order, which is not a narrowing of this task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T89": {
+   "section_sha256": "1a7dc1e1c47130267e1d5d0cf9a9852920e489485cfafa4b61d5b519efbc9b7b",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T89-counts",
+     "summary": "Promotion's <n> becomes the hand-ins the open snapshot's changes names and <m> the hand-ins waiting on staging beyond it (all of them with no snapshot open), from make lane's one Reading via lane::stage_queues / Stages; filings, take-main merges, reverts and ejected hand-ins are not counted",
+     "class": "within",
+     "why": "The task line's own ask: both counts say the hand-ins a round would bring to develop, less those ejected, as validating does. Reading it from the one Reading validation already uses is how 'as validating does' is carried out."
+    },
+    {
+     "id": "T89-filings-only",
+     "summary": "A snapshot naming no hand-in reads 'filings promoting since H:MM (<state>)', never '0 promoting' nor the empty-queue words; promoting takes the word, no field added (499 T44)",
+     "class": "within",
+     "why": "The task line: 'a round of filings alone says so'. The wording keeps the existing format string's fields."
+    },
+    {
+     "id": "T89-held-stays-commits",
+     "summary": "waits::held's 'staging holds more' stays a commit count",
+     "class": "within",
+     "why": "It is a yes/no on whether the wait still holds anything back and is never displayed as a count; the task concerns the two counts the status line shows, and those both change."
+    },
+    {
+     "id": "T89-sha-match",
+     "summary": "Hand-ins are matched to the snapshot's changes by full sha, on the premise that a hand-in's commit is the one on staging (checked 2026-12-21 on the last five task tips)",
+     "class": "within",
+     "why": "An implementation premise, measured rather than assumed; it narrows nothing asked."
+    },
+    {
+     "id": "T89-no-red-run",
+     "summary": "Tests written with the code: no run of the shape test on the old code first, though the task line says 'Red-first on that snapshot's shape'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words in request.md say nothing about red-first for this task; it is the session's line, which FR-001 makes binding. What red-first is for is still done: the fault was seen in the world (the GM's 26-promoting reading, broken down 2/8/11/5), and the test builds that snapshot's shape in small and asserts the chain is 6 commits by git rev-list while expecting 2 promoting. The old code's n was the snapshot's commit count, so the test is shown in its own assertions to tell the old count from the new, and it replaces the test that pinned the old first-parent count. The test is still on that snapshot's shape, as the line asks."
+    },
+    {
+     "id": "T89-tests-split",
+     "summary": "segment/tests.rs (1,048 lines) split by its stuck-promotion group into segment/tests/stuck.rs (271; tests.rs 788)",
+     "class": "within",
+     "why": "Mechanical compliance with the file-scale bar; it changes no behavior and narrows nothing."
+    },
+    {
+     "id": "T89-state-tests",
+     "summary": "State tests whose snapshots name no hand-in now expect 'filings promoting'; rebuild and waits tests queue hand-ins",
+     "class": "within",
+     "why": "These follow from the requested behavior; the tests check exactly what was asked."
     }
    ],
    "verdict": "CLEAR"

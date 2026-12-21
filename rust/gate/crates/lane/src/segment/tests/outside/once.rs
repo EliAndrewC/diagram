@@ -7,7 +7,8 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{put, repo};
 use serde_json::{json, Value};
 
-use super::super::{pool_log, red5, tier5};
+use super::super::pool_log;
+use super::super::stuck::{red5, tier5};
 use super::{head, held, owed, validation_off, whole};
 
 // `more` written after the lane's log's lines.

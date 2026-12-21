@@ -49,10 +49,11 @@ pub(super) const YES: &str = "yes";
 // write, and flags ([`YES`]):
 // - `builders` the builders active the count bounds, `doc` the light builders, `fix` the builders outside the count (499 T81: the sum of `lr`, `fu`, `cr`, the lane repairs',
 //   fix-ups' and correctness-tier repairs' builders, each still a field), `max` the builders the system allows, `queued` the run list's tasks queued for one;
-// - `promoting` the open snapshot's changes, `promoting_since` its H:MM, `promoting_state` its state (`checking`, `rechecking`,
+// - `promoting` the open snapshot's hand-ins, `promoting_since` its H:MM, `promoting_state` its state (`checking`, `rechecking`,
 //   `stuck`), `promoting_run` its run past the first, `promoting_causes` a stuck one's causes, a list joined by `; `, each its
-//   cause and repair state (`develop red: r2 queued`) - these only while a snapshot is open - and `promotion_queued` staging's
-//   changes after it, or after `develop` with none open;
+//   cause and repair state (`develop red: r2 queued`) - these only while a snapshot is open - and `promotion_queued` the
+//   hand-ins on `staging` alone after it, or all of them with none open (497 T89: `promoting` too counts hand-ins, `filings` where
+//   the snapshot carries none);
 // - `promotion_stuck`, `promotion_stuck_repair`, `promotion_stuck_state` what holds promotion with no snapshot open (494 T52): the
 //   cause (`ejected change`), its repair and the repair's state (`running`), or `arbiter asked` with no repair;
 // - `promotion_rebuilding` the flag of its runner rebuilding its tools (470 T134), `promotion_rebuilding_since` the rebuild's H:MM;

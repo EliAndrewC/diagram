@@ -1,6 +1,7 @@
 // 501 T27: `promoting since` and `validating since` are the earliest entry standing of a change still in the stage, kept over a red
 // run and its re-snapshot (or a batch formed again on the same hand-ins), reset by an ejection alone. At 16:57Z 2026-12-21 the line
 // read `79 promoting since 11:57` (ET), check-3485's own time, though most of the 79 had promoted since check-3483 at 14:00Z.
+// Its snapshots name no hand-in, so they read `filings promoting` (497 T89).
 
 use serde_json::json;
 
@@ -24,7 +25,7 @@ fn a_red_run_then_a_re_snapshot_reads_promoting_since_the_first() {
         snapshot(AGAIN, "check-2", &["p", "q", "r"]),
     ];
     lines(root, &log);
-    let reads = |at: &str| format!("3 promoting since {} (checking) · ", local(at));
+    let reads = |at: &str| format!("filings promoting since {} (checking) · ", local(at));
     assert!(
         segment(root).starts_with(&reads(FIRST)),
         "{}",
@@ -40,7 +41,10 @@ fn a_red_run_then_a_re_snapshot_reads_promoting_since_the_first() {
         &["p", "q", "r"],
     ));
     lines(root, &log);
-    let after = format!("3 promoting since {} (rechecking run #2) · ", local(AGAIN));
+    let after = format!(
+        "filings promoting since {} (rechecking run #2) · ",
+        local(AGAIN)
+    );
     assert!(segment(root).starts_with(&after), "{}", segment(root));
 }
 

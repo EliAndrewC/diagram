@@ -5,8 +5,8 @@
 
 use serde_json::json;
 
-use super::{lines, local, segment};
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use super::{hand_in, lines, local, segment};
+use l7r_gate_core::ci::fixtures::{git, put, repo};
 
 const MOVED: &str = "2026-12-05T20:23:55Z";
 const REBUILD: &str = "2026-12-05T20:23:56Z";
@@ -30,9 +30,11 @@ fn a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuild
     let root = dir.path();
     let base = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", "refs/heads/develop", &base]);
-    for k in 0..5 {
-        commit(root, &format!("s{k}.txt"), "s\n");
-    }
+    // five hand-ins on staging (497 T89: promotion counts hand-ins)
+    super::queued::staged(root);
+    let five: Vec<String> = (0..5)
+        .map(|k| hand_in(root, &format!("470 T{k}")))
+        .collect();
     let s = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", "refs/heads/staging", &s]);
     let since = local(REBUILD);
@@ -98,12 +100,12 @@ fn a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuild
     lines(
         root,
         &[
-            json!({"utc": MOVED, "event": "snapshot", "tier": "check", "id": "check-1250", "snapshot": s, "changes": ["p", "q"]}),
+            json!({"utc": MOVED, "event": "snapshot", "tier": "check", "id": "check-1250", "snapshot": s, "changes": five}),
             runner("rebuild", true, &json!({})),
         ],
     );
     assert!(segment(root).starts_with(&format!(
-        "2 promoting since {} (checking; rebuilding tools since {since}) · ",
+        "5 promoting since {} (checking; rebuilding tools since {since}) · ",
         local(MOVED)
     )));
 }
@@ -171,7 +173,7 @@ fn a_conflict_beside_a_rebuild_leaves_promotion_its_own_words() {
     let said = segment(root);
     let at = local(MOVED);
     assert!(said.starts_with(&format!(
-        "1 promoting since {at} (checking; rebuilding tools since "
+        "filings promoting since {at} (checking; rebuilding tools since "
     )));
     assert!(said.contains(&format!(") · {waiting}")), "{said}");
     assert!(!said.contains("stuck"), "{said}");

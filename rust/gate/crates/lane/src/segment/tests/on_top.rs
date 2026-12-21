@@ -3,7 +3,8 @@
 
 use serde_json::json;
 
-use super::{lines, reads5, red5, repairs, segment, tier5};
+use super::stuck::{reads5, red5, repairs, tier5};
+use super::{lines, segment};
 use l7r_gate_core::ci::fixtures::repo;
 
 #[test]

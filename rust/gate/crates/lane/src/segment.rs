@@ -22,7 +22,7 @@
 //   state `checking`, `finding bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
 //   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
 //   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> queued` while
-//   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
+//   staging holds hand-ins no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
 //   <repair state>` (470 T130, [`stuck`]), that phrase alone whatever the state (489 T72);
 //   and a promotion held for an ejected change's repair says so the same way after its queue (494 T52, [`waits`]). Each stage names
 //   the repair that holds it: a conflict the lane declines to form a batch for is validation's to say, `validation: 10 queued (stuck -
@@ -62,12 +62,13 @@
 // should be obvious", and 470 T131, "I would like to see 12-hour time instead of 24-hour time" - `since 1:57`), no date, no am/pm,
 // left out where the line has none; so the line changes only when a count or a start changes, never with a clock.
 //
-// THE COUNTS ARE EACH STAGE'S OWN "CHANGES" (the task line): PROMOTION counts as the correctness runner does (`snapshot.rs`'s
-// `chain`), the first-parent chain - `<n>` the snapshot line's `changes` (`develop`..S), `<m>` `git rev-list --first-parent S..staging`
-// (`develop..staging` once develop moved or before any snapshot): a builder's hand-in is one commit, and a `make file-staged` filing,
-// a merge that took main into staging (its side's commits none) and an ejection's revert are one change each, as the snapshot
-// counts them. VALIDATION counts hand-ins alone, as the batch does (`lane_batch/src/run/snapshot.rs`, step 1): `<k>` the batch line's
-// `changes`, `<j>` `make lane`'s `<j> for validation` in every state (470 T162, `crate::lane::validation_queue`: the same reading of
+// THE COUNTS ARE HAND-INS IN BOTH STAGES (497 T89; until it PROMOTION counted the correctness runner's first-parent chain, every
+// commit: on 2026-12-20 at 11:25Z the line read `26 promoting`, of which 2 were finished tasks, 8 filings, 11 merges and carries and
+// 5 an ejected change with its revert, and the GM read it as 26 tasks soon on develop). PROMOTION's `<n>` is the hand-ins waiting
+// on `staging` alone that the snapshot line's `changes` names, `<m>` the rest of them (`crate::lane::Stages`, the reading
+// validation's `<j>` is read from: an ejected hand-in waits for no stage); a snapshot carrying no hand-in reads `filings promoting`
+// ([`FILINGS`]). VALIDATION counts hand-ins alone, as the batch does (`lane_batch/src/run/snapshot.rs`, step 1): `<k>` the batch line's
+// `changes`, `<j>` `make lane`'s `<j> for validation` in every state (470 T162, `crate::lane::stage_queues`: the same reading of
 // the pool's log, the hand-in refs, the lane's log, `origin/main` and `develop`) - filings, take-main merges, ejection
 // reverts and the batch's review-only integrate repairs are none. WHY: until 470 T162 `<j>` was the hand-in REFS develop held (a deliberate deviation, `make lane`'s
 // reading too slow for the redraw), and a promotion that moves develop leaves the hand-ins it carried with no ref - at ~03:45Z
@@ -181,10 +182,11 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
     let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
-    let queued = crate::lane::validation_queue(cwd, common);
+    let stages = crate::lane::stage_queues(cwd, common);
+    let queued = stages.validation;
     let mut said = Said::default();
     let mut f = Fields::default();
-    promotion(&lines, common, cwd, &mut said, &mut f);
+    promotion(&lines, (common, cwd), &stages.promotion, &mut said, &mut f);
     // 489 T08: validation switched off reads as off - a parked batch is no validating, the queue no wait on the lane's runner
     if l7r_lane::validation::off(common) {
         f.set("validation_off", &format::YES);
@@ -212,6 +214,24 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
     // the head last: its marks leave out the builders the phrases name
     head(common, cwd, &said, &mut f);
     f
+}
+
+// What `promoting` says of an open snapshot that carries no hand-in (497 T89): its changes are filings, take-main merges or an
+// ejection's revert alone.
+const FILINGS: &str = "filings";
+
+// PROMOTION COUNTS HAND-INS (497 T89, as validation does): of `queue`, the hand-ins waiting on `staging` alone (an ejected one is
+// none, [`crate::lane::Stages`]), those a snapshot's `changes` names and those it does not - promoting and queued.
+fn hand_ins(changes: &Value, queue: &[String]) -> (usize, usize) {
+    let named: Vec<&str> = changes
+        .as_array()
+        .map(|a| a.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default();
+    let promoting = queue
+        .iter()
+        .filter(|h| named.iter().any(|c| l7r_lane::lane_log::names(h, c)))
+        .count();
+    (promoting, queue.len() - promoting)
 }
 
 // Staging's changes after `from`, as the correctness runner counts them: its first-parent chain; none where either is missing.
@@ -321,8 +341,15 @@ fn tier_eject(v: &Value) -> bool {
 
 // PROMOTION (staging -> develop) from the lane's log read from its end (`lines`, newest first), the repairs under `common`. A
 // taking of main in conflict ([`stuck`]) holds no promotion and is put in `told` for the part that says it (494 T60), as are the
-// repairs read as running and the rebuild it says (489 T87). Its fields go in `f`.
-fn promotion(lines: &[&str], common: &Path, cwd: &Path, told: &mut Said, f: &mut Fields) {
+// repairs read as running and the rebuild it says (489 T87). `queue` the hand-ins on `staging` alone ([`crate::lane::Stages`]). Its
+// fields go in `f`.
+fn promotion(
+    lines: &[&str],
+    (common, cwd): (&Path, &Path),
+    queue: &[String],
+    told: &mut Said,
+    f: &mut Fields,
+) {
     let mut repairs = stuck::Repairs::new(common);
     match repairs.conflict(lines, cwd) {
         Some(stuck::Conflict::HoldsValidation(c)) => {
@@ -331,16 +358,16 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path, told: &mut Said, f: &mut
         Some(stuck::Conflict::MainWaits(c)) => told.main_waits = Some(MainWaits(c)),
         None => {}
     }
-    promotion_phrase(lines, cwd, &mut repairs, &mut told.rebuilding, f);
+    promotion_phrase(lines, (cwd, queue), &mut repairs, &mut told.rebuilding, f);
     told.running.append(&mut repairs.running);
 }
 
 // [`promotion`]'s fields over `repairs` into `f` - an open snapshot's `promoting`, `promoting_since` and `promoting_state`, else
 // what holds the queue ([`PROMOTION_HELD`]); `promotion_queued` either way, and a rebuild ([`PROMOTION_REBUILD`]) never beside
-// stuck - `rebuild` set to the runner whose rebuild it says.
+// stuck - `rebuild` set to the runner whose rebuild it says; its counts of `queue`, the hand-ins on `staging` alone ([`hand_ins`]).
 fn promotion_phrase(
     lines: &[&str],
-    cwd: &Path,
+    (cwd, queue): (&Path, &[String]),
     repairs: &mut stuck::Repairs<'_>,
     rebuild: &mut Option<u64>,
     f: &mut Fields,
@@ -392,9 +419,12 @@ fn promotion_phrase(
                 }
             };
             run_no(f, "promoting_run", runs);
-            let n = v["changes"].as_array().map_or(0, Vec::len);
-            let m = staged_after(cwd, v["snapshot"].as_str().unwrap_or("develop"));
-            f.set("promoting", &n);
+            let (n, m) = hand_ins(&v["changes"], queue);
+            // a round of filings alone says so (497 T89), never `0 promoting` nor an empty queue
+            match n {
+                0 => f.set("promoting", &FILINGS),
+                n => f.set("promoting", &n),
+            }
             // 501 T27: the earliest change's entry, kept over a red and its re-snapshot
             let since = entered::since(&ours, v, |x| x["event"] == "snapshot", tier_eject);
             f.maybe("promoting_since", since.and_then(|t| clock(t, None)));
@@ -403,7 +433,7 @@ fn promotion_phrase(
             return;
         }
     }
-    f.count("promotion_queued", staged_after(cwd, "develop"));
+    f.count("promotion_queued", queue.len());
     match wait {
         Some(h) => held_fields(f, PROMOTION_HELD, h),
         None => {

@@ -365,7 +365,7 @@ fn status(cwd: &Path) -> Reply {
 
 // WHAT `make lane` READS OF THE HAND-INS, from the clone `common` and its refs from `cwd`: the hand-ins on the lane, what
 // `origin/main` holds of them, the batches and every hand-in's subject. One reading for `make lane` and the status segment's
-// validation queue ([`validation_queue`], 470 T162), so the segment's `<m> queued` is `make lane`'s `<m> for validation`.
+// validation queue ([`stage_queues`], 470 T162, 497 T89), so the segment's `<m> queued` is `make lane`'s `<m> for validation`.
 struct Reading {
     tips: Tips,
     // The tools' branch as `make lane` names it, and its full ref.
@@ -462,13 +462,24 @@ impl Reading {
             l7r_lane::tiers::hand_in_base(common),
             Ok(l7r_base::builder_pool::Base::Staged)
         );
-        let promoted = staged.then(|| {
-            let held = l7r_gate_task_base::held::held_by(cwd, "refs/heads/develop", &commits);
-            commits.iter().filter(|c| held.contains(*c)).count()
-        });
+        let held =
+            staged.then(|| l7r_gate_task_base::held::held_by(cwd, "refs/heads/develop", &commits));
+        let promoted = held
+            .as_ref()
+            .map(|h| commits.iter().filter(|c| h.contains(*c)).count());
+        let on_staging = held
+            .map(|h| {
+                commits
+                    .iter()
+                    .filter(|c| !h.contains(*c))
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default();
         Queued {
             waiting: commits.len(),
             promoted,
+            on_staging,
         }
     }
 }
@@ -483,13 +494,25 @@ struct Queued {
     waiting: usize,
     // Those `develop` holds; none where the hand-ins pass no `staging`.
     promoted: Option<usize>,
+    // The commits of the rest, on `staging` alone (497 T89): promotion's; none where the hand-ins pass no `staging`.
+    on_staging: Vec<String>,
 }
 
-// The status segment's validation queue under `common`, its refs from `cwd` (470 T162): the hand-ins waiting that `develop` holds.
+// THE STATUS SEGMENT'S TWO QUEUES (470 T162, 497 T89), from one [`Reading`]: `validation` the hand-ins waiting that `develop` holds,
+// `promotion` the commits of those on `staging` alone - each a hand-in, never a filing, a merge or an ejection's revert.
+pub(crate) struct Stages {
+    pub(crate) validation: usize,
+    pub(crate) promotion: Vec<String>,
+}
+
+// The status segment's [`Stages`] under `common`, its refs from `cwd`.
 #[must_use]
-pub(crate) fn validation_queue(cwd: &Path, common: &Path) -> usize {
+pub(crate) fn stage_queues(cwd: &Path, common: &Path) -> Stages {
     let q = Reading::read(cwd, common).queued(cwd, common);
-    q.promoted.unwrap_or(q.waiting)
+    Stages {
+        validation: q.promoted.unwrap_or(q.waiting),
+        promotion: q.on_staging,
+    }
 }
 
 // `make lane`'s `<m> waiting`, and after it the stage each waits for where there are two: ` (1 for promotion, 3 for validation)`,

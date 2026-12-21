@@ -25,7 +25,12 @@ fn segment(dir: &Path) -> String {
 // there), its task branch, and its `done` line appended to the pool's log - `feature_task` as `470 T1`.
 pub(super) fn hand_in(root: &Path, feature_task: &str) -> String {
     let (feature, task) = feature_task.split_once(' ').unwrap();
-    put(root, &format!("{feature}-{task}.txt"), "h\n");
+    let head = git(root, &["rev-parse", "HEAD"]);
+    put(
+        root,
+        &format!("{feature}-{task}.txt"),
+        &format!("h {head}\n"),
+    );
     git(root, &["add", "-A"]);
     git(
         root,
@@ -100,8 +105,8 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
     // a builder in flight: its task branch at its base, on develop, is no hand-in
     git(root, &["update-ref", "refs/heads/task/470-T1", &b]);
     let c = hand_in(root, "463 T11");
-    // after the freeze: a hand-in and a filing, no task branch, each one of staging's changes waiting
-    commit(root, "d.txt", "d\n");
+    // after the freeze: a hand-in and a filing - the hand-in alone queued (497 T89)
+    hand_in(root, "463 T12");
     commit(root, "specs.txt", "filed\n");
     let e = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", "refs/heads/staging", &e]);
@@ -129,7 +134,7 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
     // 470 T129: no batch id, the state in parentheses - the gate beside the owed review runs with it; 494 T47: validation's
     // queue T10, on develop, alone - T11, still on staging, is promotion's
     let want = format!(
-        "1 promoting since {} (checking), 2 queued · 1 validating since {} (gate + review), 1 queued\n",
+        "1 promoting since {} (checking), 1 queued · 1 validating since {} (gate + review), 1 queued\n",
         local(AT),
         local(BATCH_AT)
     );
@@ -138,36 +143,78 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
     assert_eq!(segment(root), want);
 }
 
+// 497 T89: PROMOTION COUNTS HAND-INS, as validation does. On 2026-12-20 at 11:25Z the line read `26 promoting`: 2 finished tasks, 8
+// filings, 11 merges and carries and 5 an ejected change with its revert - the GM read it as 26 tasks soon on develop. Here that
+// shape in small: the snapshot holds 2 hand-ins, a filing, a merge that took main, and an ejected hand-in with its revert; after it
+// one hand-in and one filing wait. Promotion reads 2 and 1; a round of filings alone says so.
 #[test]
-fn promotion_waiting_counts_staging_first_parent_chain_a_merge_that_took_main_one() {
+fn promotion_counts_hand_ins_less_the_ejected_never_filings_merges_or_reverts() {
     let dir = repo("lane-segment-waiting");
     let root = dir.path();
+    queued::staged(root);
     let base = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", "refs/heads/develop", &base]);
     git(root, &["checkout", "-qb", "side"]);
     commit(root, "m1.txt", "1\n");
-    commit(root, "m2.txt", "2\n");
     git(root, &["checkout", "-q", "main"]);
-    commit(root, "s.txt", "s\n");
+    let a = hand_in(root, "463 T9");
+    commit(root, "filed.txt", "filed\n");
     git(root, &["merge", "-q", "--no-ff", "-m", "take main", "side"]);
+    let ejected = hand_in(root, "463 T10");
+    commit(root, "revert.txt", "reverted\n");
+    let b = hand_in(root, "463 T11");
     let s = git(root, &["rev-parse", "HEAD"]);
+    // no snapshot yet: the three hand-ins wait (staging's chain is six), the ejected one none once its `eject` line stands
     git(root, &["update-ref", "refs/heads/staging", &s]);
-    // no snapshot yet: staging's two changes wait (the merge is one, its side's commits none)
+    let chain: Vec<String> = git(
+        root,
+        &["rev-list", "--first-parent", &format!("{base}..{s}")],
+    )
+    .lines()
+    .map(str::to_owned)
+    .collect();
+    assert_eq!(chain.len(), 6);
     assert_eq!(
         segment(root),
-        "promotion: 2 queued · validation queue empty\n"
+        "promotion: 3 queued · validation queue empty\n"
     );
-    // a green move: develop at the snapshot, nothing waits
-    git(root, &["update-ref", "refs/heads/develop", &s]);
+    let snapshot = json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-2", "snapshot": s, "develop": base, "changes": chain});
+    // ejected by a batch of validation's, whose ejection holds no promotion
+    let eject = json!({"event": "eject", "batch": "lane-1", "change": ejected, "repair": "r1", "why": "red"});
+    lines(root, &[eject.clone(), snapshot.clone()]);
+    // after the freeze: a hand-in and a filing
+    let c = hand_in(root, "463 T12");
+    commit(root, "filed2.txt", "filed\n");
+    let tip = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", "refs/heads/staging", &tip]);
+    assert_eq!(
+        segment(root),
+        format!(
+            "2 promoting since {} (checking), 1 queued · validation queue empty\n",
+            local(AT)
+        )
+    );
+    assert!(chain.contains(&a) && chain.contains(&b) && !chain.contains(&c));
+    // a snapshot of the filing alone: filings promoting, the hand-in still queued after it
+    let filing = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", "refs/heads/develop", &c]);
+    let only = json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-3", "snapshot": filing, "develop": c, "changes": [filing]});
     lines(
         root,
         &[
-            json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-2", "snapshot": s, "changes": ["p", "q"]}),
-            json!({"event": "run", "tier": "check", "id": "check-2", "code": 0}),
+            eject,
+            snapshot,
             json!({"event": "moved", "tier": "check", "id": "check-2"}),
+            only,
         ],
     );
-    assert!(segment(root).starts_with("promotion queue empty · "));
+    assert_eq!(
+        segment(root),
+        format!(
+            "filings promoting since {} (checking) · validation: 3 queued\n",
+            local(AT)
+        )
+    );
 }
 
 #[test]
@@ -175,7 +222,7 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
     let dir = repo("lane-segment-tier");
     let root = dir.path();
     let tier = |id: &str, event: &str, code: i32| json!({"utc": AT, "event": event, "tier": "check", "id": id, "code": code, "changes": ["p", "q", "r"]});
-    let reads = |state: &str| format!("3 promoting since {} ({state}) · ", local(AT));
+    let reads = |state: &str| format!("filings promoting since {} ({state}) · ", local(AT));
     lines(
         root,
         &[
@@ -275,7 +322,7 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
         root,
         &[json!({"event": "snapshot", "tier": "check", "id": "check-3", "changes": ["p"]})],
     );
-    assert!(segment(root).starts_with("1 promoting (checking) · "));
+    assert!(segment(root).starts_with("filings promoting (checking) · "));
 }
 
 #[test]
@@ -292,7 +339,7 @@ fn a_promotion_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again(
     };
     let stop = json!({"event": "stop", "tier": "check", "pid": 9, "why": "make lane-stop NOW=1"});
     let start = json!({"event": "start", "tier": "check", "pid": 10, "why": "make lane-start"});
-    let reads = |state: &str| format!("1 promoting since {} ({state}) · ", local(AT));
+    let reads = |state: &str| format!("filings promoting since {} ({state}) · ", local(AT));
     // f257: a snapshot with no run or move of its own, then the runner's stop - nothing runs
     lines(root, &[tier("snapshot", json!({})), stop.clone()]);
     assert!(segment(root).starts_with(&reads("stopped")));
@@ -585,268 +632,10 @@ fn a_start_reads_in_the_zone_given_in_12_hour_form_with_no_date_or_am_pm_and_non
     assert_eq!(super::clock("not a time", None), None);
 }
 
-// 470 T130: the repair entries, one a line, `repair` and `why` each.
-fn repairs(dir: &Path, entries: &[(&str, &str)]) {
-    let text: String = entries
-        .iter()
-        .map(|(r, why)| json!({"repair": r, "kind": "integrate", "why": why}).to_string() + "\n")
-        .collect();
-    put(dir, ".git/l7r-lane/repairs.jsonl", &text);
-}
-
 // 470 T130: the pool's log, one line a value.
 fn pool_log(dir: &Path, lines: &[serde_json::Value]) {
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     put(dir, ".git/builder-pool.log", &text);
-}
-
-// A line of snapshot `check-5`'s, `event` with `extra`.
-fn tier5(event: &str, extra: &serde_json::Value) -> serde_json::Value {
-    let mut v =
-        json!({"utc": AT, "event": event, "tier": "check", "id": "check-5", "changes": ["p", "q"]});
-    for (k, x) in extra.as_object().into_iter().flatten() {
-        v[k] = x.clone();
-    }
-    v
-}
-
-// Snapshot `check-5` run red, then `more`.
-fn red5(more: &[serde_json::Value]) -> Vec<serde_json::Value> {
-    let mut v = vec![
-        tier5("snapshot", &json!({})),
-        tier5("run", &json!({"code": 1})),
-    ];
-    v.extend_from_slice(more);
-    v
-}
-
-fn reads5(state: &str) -> String {
-    format!("2 promoting since {} ({state}) · ", local(AT))
-}
-
-#[test]
-fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries() {
-    let dir = repo("lane-segment-stuck-cause");
-    let root = dir.path();
-    let owed = |extra: serde_json::Value| tier5("owed", &extra);
-    repairs(
-        root,
-        &[
-            ("r1", "main"),
-            ("r2", "develop"),
-            ("r3", "revert"),
-            ("r4", "hand-ins"),
-        ],
-    );
-    // the merge that took main found red by the bisection: its integrate entry's `why` main
-    lines(
-        root,
-        &red5(&[
-            tier5("attribute", &json!({})),
-            owed(json!({"why": "check-red", "repair": "r1"})),
-        ]),
-    );
-    assert!(segment(root).starts_with(&reads5("stuck - main merge red: r1 queued")));
-    // the hand-ins' red a red merge of main left behind (477 T79): its integrate entry's `why` hand-ins
-    lines(
-        root,
-        &red5(&[
-            tier5("attribute", &json!({})),
-            owed(json!({"why": "check-red", "repair": "r4"})),
-        ]),
-    );
-    assert!(segment(root).starts_with(&reads5("stuck - hand-ins red: r4 queued")));
-    // develop red alone: its probe, its one repair's `why` develop (a line that owes nothing, the repair already open, the same)
-    lines(
-        root,
-        &red5(&[
-            tier5("probe", &json!({"code": 1})),
-            owed(json!({"why": "check-red", "repair": "r2", "info": true})),
-        ]),
-    );
-    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued")));
-    // stuck on its re-check: the run ends the state
-    let mut rechecked = vec![
-        json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-4", "changes": ["o", "p", "q"]}),
-        json!({"event": "eject", "batch": "check-4", "change": "o", "why": "red"}),
-    ];
-    rechecked.extend(red5(&[
-        tier5("probe", &json!({"code": 1})),
-        owed(json!({"why": "check-red", "repair": "r2"})),
-    ]));
-    lines(root, &rechecked);
-    assert!(segment(root).starts_with(&reads5("stuck run #2 - develop red: r2 queued")));
-    // a revert that cannot be made: its `eject` line `why` revert ejects nothing - no recheck
-    let mut cannot = red5(&[
-        json!({"event": "eject", "batch": "check-5", "change": "p", "repair": "r3", "why": "revert"}),
-        owed(json!({"why": "check-red", "change": "p", "repair": "r3"})),
-    ]);
-    lines(root, &cannot);
-    assert!(segment(root).starts_with(&reads5("stuck - revert failed: r3 queued")));
-    // nor does it make the next snapshot a recheck
-    cannot.push(
-        json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-6", "changes": ["q"]}),
-    );
-    lines(root, &cannot);
-    assert!(segment(root).starts_with(&format!("1 promoting since {} (checking) · ", local(AT))));
-    // a task id taken twice (464 T131): the coordinator's to fix
-    lines(root, &red5(&[owed(json!({"why": "taken-ids"}))]));
-    assert!(segment(root).starts_with(&reads5("stuck - task ID clash: coordinator alerted")));
-    // a bisection ending on a change it cannot eject (468 T76): `stuck`, or a later snapshot's `sources`
-    lines(
-        root,
-        &red5(&[owed(
-            json!({"why": "check-red", "stuck": "p", "sources": []}),
-        )]),
-    );
-    assert!(segment(root).starts_with(&reads5("stuck - can't eject: arbiter asked")));
-    lines(
-        root,
-        &red5(&[owed(json!({"why": "check-red", "sources": ["x.rs:1"]}))]),
-    );
-    assert!(segment(root).starts_with(&reads5("stuck - can't eject: arbiter asked")));
-    // two causes of one snapshot: each once, in the order owed
-    lines(
-        root,
-        &red5(&[
-            owed(json!({"why": "taken-ids"})),
-            tier5("probe", &json!({"code": 1})),
-            owed(json!({"why": "check-red", "repair": "r2"})),
-            owed(json!({"why": "check-red", "repair": "r2", "info": true})),
-        ]),
-    );
-    assert!(segment(root).starts_with(&reads5(
-        "stuck - task ID clash: coordinator alerted; develop red: r2 queued"
-    )));
-    // a repair no entry holds, or an entry of no cause this names: stuck, no cause to name
-    repairs(root, &[("r8", "red")]);
-    for r in ["r9", "r8"] {
-        lines(
-            root,
-            &red5(&[owed(json!({"why": "check-red", "repair": r}))]),
-        );
-        assert!(segment(root).starts_with(&reads5("stuck")));
-    }
-}
-
-#[test]
-fn a_stuck_cause_reads_its_repair_queued_running_ended_or_handed_in_from_the_logs_and_the_registry()
-{
-    let dir = repo("lane-segment-stuck-repair");
-    let root = dir.path();
-    pool(root, "x");
-    repairs(root, &[("r2", "develop")]);
-    let tier = red5(&[
-        tier5("probe", &json!({"code": 1})),
-        tier5("owed", &json!({"why": "check-red", "repair": "r2"})),
-    ]);
-    lines(root, &tier);
-    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued")));
-    let b1 = root.join("b1").display().to_string();
-    let b3 = root.join("b3").display().to_string();
-    let brief = |tree: &str, at: &str| json!({"utc": at, "event": "brief", "tree": tree, "repair": "r2", "kind": "fix"});
-    // briefed into b1, which the registry holds
-    pool_log(root, &[brief(&b1, "2026-12-05T17:00:00Z")]);
-    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 running")));
-    // a brief whose tree is free again, nothing handed in: queued
-    pool_log(root, &[brief(&b3, "2026-12-05T17:00:00Z")]);
-    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued")));
-    // its builder ended with nothing handed in: the runner's `woke` move
-    pool_log(root, &[brief(&b1, "2026-12-05T17:00:00Z")]);
-    let mut woke = tier.clone();
-    woke.push(
-        json!({"utc": "2026-12-05T17:10:00Z", "event": "move", "move": "woke", "repair": "r2"}),
-    );
-    woke.push(
-        json!({"utc": "2026-12-05T17:11:00Z", "event": "move", "move": "woke", "repair": "r7"}),
-    );
-    lines(root, &woke);
-    assert!(segment(root).starts_with(&reads5(
-        "stuck - develop red: r2 ended, coordinator alerted"
-    )));
-    // briefed again after the alert: running
-    pool_log(
-        root,
-        &[
-            brief(&b1, "2026-12-05T17:00:00Z"),
-            brief(&b1, "2026-12-05T17:20:00Z"),
-        ],
-    );
-    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 running")));
-    // handed in: on staging, the next snapshot to come
-    pool_log(
-        root,
-        &[
-            brief(&b1, "2026-12-05T17:20:00Z"),
-            json!({"utc": "2026-12-05T17:30:00Z", "event": "done", "repair_of": "r2", "handed_in": true}),
-            json!({"utc": "2026-12-05T17:40:00Z", "event": "done", "repair_of": "r5"}),
-        ],
-    );
-    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 handed in")));
-}
-
-#[test]
-fn a_taking_of_main_in_conflict_reads_as_main_waiting_until_staging_holds_that_main_or_main_is_taken(
-) {
-    let dir = repo("lane-segment-conflict");
-    let root = dir.path();
-    let base = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/develop", &base]);
-    git(root, &["update-ref", "refs/heads/staging", &base]);
-    git(root, &["checkout", "-qb", "side"]);
-    commit(root, "m.txt", "m\n");
-    let main = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["checkout", "-q", "main"]);
-    let conflict =
-        json!({"event": "take-main", "main": main, "conflict": ["a.rs"], "repair": "r4"});
-    lines(root, std::slice::from_ref(&conflict));
-    assert_eq!(
-        segment(root),
-        "promotion queue empty · main change waiting on r4 (queued) · validation queue empty\n"
-    );
-    // a conflict line naming no repair
-    let unnamed = json!({"event": "take-main", "main": main, "conflict": ["a.rs"]});
-    lines(root, &[unnamed]);
-    assert!(segment(root)
-        .starts_with("promotion queue empty · main change waiting on its conflict's repair · "));
-    // beside a snapshot under way: promotion goes on, its own state said (494 T60)
-    lines(
-        root,
-        &[
-            conflict.clone(),
-            json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-7", "changes": ["p"]}),
-        ],
-    );
-    assert!(segment(root).starts_with(&format!(
-        "1 promoting since {} (checking) · main change waiting on r4 (queued) · ",
-        local(AT)
-    )));
-    // beside a stuck snapshot: no cause of its
-    repairs(root, &[("r2", "develop")]);
-    let mut both = vec![conflict.clone()];
-    both.extend(red5(&[tier5(
-        "owed",
-        &json!({"why": "check-red", "repair": "r2"}),
-    )]));
-    lines(root, &both);
-    assert!(segment(root).starts_with(&format!(
-        "2 promoting since {} (stuck - develop red: r2 queued) · main change waiting on r4 (queued) · ",
-        local(AT)
-    )));
-    // a later tip of main taken clean: the conflict no longer stands
-    lines(
-        root,
-        &[
-            conflict.clone(),
-            json!({"event": "take-main", "main": "x", "to": "y"}),
-        ],
-    );
-    assert!(segment(root).starts_with("promotion queue empty · "));
-    // the repair handed in: staging holds that tip of main, though no later take-main line was written
-    git(root, &["update-ref", "refs/heads/staging", &main]);
-    git(root, &["update-ref", "refs/heads/develop", &main]);
-    lines(root, &[conflict]);
-    assert!(segment(root).starts_with("promotion queue empty · "));
 }
 
 // A line of the tier review's replies (`l7r-lane/findings.jsonl`), not of the lane's log: marked by [`REPLY`].
@@ -993,6 +782,7 @@ mod queued;
 mod rebuild;
 mod script;
 mod slots;
+mod stuck;
 mod took;
 mod tree_hold;
 mod validation_off;

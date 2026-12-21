@@ -13,9 +13,9 @@
 #   builders, doc, fix          the builders active the count bounds; the light builders; those outside the count (499 T81: the
 #   lr, fu, cr                  sum of these three - the lane-repair, fix-up and correctness-repair builders, each still a field)
 #   max, queued                 the builders the system allows; the tasks queued for one: the run list's, or with none the ranking's ready tasks (499 T85)
-#   promoting, promoting_since, promoting_state   an open snapshot's changes, H:MM and state (`checking`, `rechecking`, `stuck`)
+#   promoting, promoting_since, promoting_state   an open snapshot's hand-ins (`filings` where it carries none), H:MM and state (`checking`, `rechecking`, `stuck`)
 #   promoting_run, promoting_causes   its run past the first; a stuck one's causes, a list (`develop red: r2 queued; ...`)
-#   promotion_queued            staging's changes after the snapshot, or after develop with none open
+#   promotion_queued            the hand-ins on staging alone after the snapshot, or all of them with none open
 #   promotion_stuck, promotion_stuck_repair, promotion_stuck_state   what holds promotion with none open: `ejected change`, `r634`,
 #                               `running` (or `arbiter asked`, no repair)
 #   promotion_rebuilding, promotion_rebuilding_since   its runner rebuilding its tools (a flag), and since when (H:MM)

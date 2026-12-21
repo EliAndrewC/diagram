@@ -5,18 +5,19 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{lines, pool_log, segment};
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use super::{hand_in, lines, segment};
+use l7r_gate_core::ci::fixtures::{git, put, repo};
 
 const CHANGE: &str = "cd9d5727f486198c3b6c70fb60aacc3d06a271b0";
 const ON: &str = "e01cbedf49b24e2e94a6a67d40b582e4fd27c0bb";
 
-// Two changes on `staging` past `develop`, and the tier's `waits` line of the first, waiting on `repair`, then `more` lines.
+// Two hand-ins on `staging` past `develop`, and the tier's `waits` line of the first, waiting on `repair`, then `more` lines.
 fn waiting(root: &Path, repair: &str, more: &[serde_json::Value]) {
     let d = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", "refs/heads/develop", &d]);
-    commit(root, "one.txt", &format!("1 {d}\n"));
-    commit(root, "two.txt", &format!("2 {d}\n"));
+    super::queued::staged(root);
+    hand_in(root, "494 T1");
+    hand_in(root, "494 T2");
     git(root, &["update-ref", "refs/heads/staging", "HEAD"]);
     let mut all = vec![
         json!({"utc": "2026-12-19T02:07:06Z", "event": "waits", "tier": "check", "change": CHANGE, "on": ON, "revert": "rev", "repair": repair, "cut": d}),
@@ -48,7 +49,10 @@ fn a_wait_names_its_repair_and_builder_on_the_status_line_and_in_make_lane() {
         json!({"trees": [{"tree": tree, "feature": "489", "tasks": ["T99"], "since": "x"}]});
     put(root, ".git/builder-pool.json", &registry.to_string());
     let brief = json!({"utc": "2026-12-19T01:56:45Z", "event": "brief", "tree": tree, "detail": "489 T99", "repair": "r634"});
-    pool_log(root, &[brief]);
+    // beside the hand-ins' own lines
+    let log = root.join(".git/builder-pool.log");
+    let done = std::fs::read_to_string(&log).unwrap();
+    put(root, ".git/builder-pool.log", &format!("{done}{brief}\n"));
     let said = segment(root);
     let want = "promotion: 2 queued (stuck - ejected change: r634 running) · ";
     assert!(said.starts_with(want), "{said}");
