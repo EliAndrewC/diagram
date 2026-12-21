@@ -963,6 +963,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T74 (process-drift in T68's close-out: LANE_HOLD_RELEASED's two DRIFTED claims on clone_sync_hooks.rs)": {
+   "sha256": "3cee17c4d2e94049f0f1a21ee325382bb6259173eb236c5734e7f00cd2965dc1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T74 Approach (checklist part A)": {
+   "sha256": "fbe85202cace354c97c13038ad7857b49e6a3eaf4cd88ca82ff25f1c8aa61790",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3560,6 +3572,40 @@
      "summary": "Done when git grep of LANE_HOLD_OK, lane-held-stale and 'every prompt' beside a hold finds none outside history, records and code comments that date the change.",
      "class": "within",
      "why": "The exclusions are records of the change as made, which describe the past correctly; the measure covers every current description the task is about."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T74 (process-drift in T68's close-out: LANE_HOLD_RELEASED's two DRIFTED claims on clone_sync_hooks.rs)",
+    "### T74 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T74-D1 coordinator's session by hook cwd",
+     "summary": "The coordinator's session is the one whose hook cwd stands in the coordinator's tree or under it (stands_in, canonical paths); a session with no cwd is no coordinator.",
+     "class": "within",
+     "why": "T74's line asks that claimed and the hold line read the coordinator's session alone, as the LANE_HOLD_RELEASED card says. The plan reports that no record names the coordinator's session id, so the tree the session stands in is the fact that identifies it. This is how the requested behavior is carried out. It does not carve any session out of the rule, and the no-cwd case refuses the hold to a session that cannot be shown to be the coordinator, which follows the rule."
+    },
+    {
+     "id": "T74-D2 one fix answers both claims",
+     "summary": "claimed returns the coordinator tree only to the coordinator's session (None otherwise); prompt's hold line stays gated by agent_id and now by claimed, so a second session of the layout gets no hold, release command or notice; the old clones shape is unchanged.",
+     "class": "within",
+     "why": "Claim (1) names claimed itself as the defect and claim (2) names the prompt's hold line. Both say fix: code. Narrowing claimed to the coordinator's session is the literal fix for both, and leaving the clones layout alone changes nothing the claims are about."
+    },
+    {
+     "id": "T74-D3 other callers of claimed follow",
+     "summary": "In the layout, a session read as no coordinator's is also given no tree at SessionStart (no settings ensured, no said-once record forgotten) or at its make run (no behind-main notice).",
+     "class": "within",
+     "why": "Claim (1) is against claimed's answer for any session id, and these callers read that same answer. A non-coordinator session not acting on or being told about the coordinator tree is the card's 'reads the coordinator's session alone'. It also stops a second session's SessionStart from clearing the coordinator's said-once record, which the task line names as needing to stay in step. The coordinator's own SessionStart, make run and prompt are unchanged, so no requested behavior is lost."
+    },
+    {
+     "id": "T74-D4 order, exits, proof",
+     "summary": "Test red on old code first, then the fix; done = the_hold_is_said_to_the_coordinators_session_alone green and the clone-sync suite and builder-checks clean; red exit sets the task down and goes through make arbiter-ask.",
+     "class": "within",
+     "why": "This is the procedure's own sequence plus a test that fails only when the requested behavior is missing. That is enforcement of the claim, not added scope."
     }
    ]
   }

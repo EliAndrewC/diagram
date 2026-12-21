@@ -253,7 +253,14 @@ impl World {
         })
     }
 
-    fn run(&self, name: &str, input: Value) -> Vec<Answer> {
+    // A session stands in the world's own tree unless its input names another `cwd` (495 T74: the layout's coordinator's session
+    // is the one standing in the coordinator's tree).
+    fn run(&self, name: &str, mut input: Value) -> Vec<Answer> {
+        if let Some(fields) = input.as_object_mut() {
+            fields
+                .entry("cwd")
+                .or_insert_with(|| json!(self.clone.to_string_lossy()));
+        }
         let session = self.session(&input);
         let event = Event {
             name: name.to_owned(),

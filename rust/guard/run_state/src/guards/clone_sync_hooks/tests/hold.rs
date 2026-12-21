@@ -4,6 +4,7 @@
 use serde_json::json;
 
 use super::World;
+use l7r_hooks::protocol::Answer;
 
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation: RED FIRST, a standing hold on the lane named at the prompt
 // GUARD_EDIT_OK: feature 468 T107 - RED FIRST: the hold named once until it changes (was at every prompt)
@@ -65,4 +66,39 @@ fn a_standing_hold_on_the_lane_is_named_once_until_it_changes() {
     )
     .unwrap();
     assert_eq!(w.prompt("s", ""), want);
+}
+
+// GUARD_EDIT_OK: 495 T74 - fixing a guard that fires on another session: the hold is the coordinator's session's alone
+// 495 T74 (process-drift in 495 T68's close-out): in the develop branch layout the hold is said to the coordinator's session alone -
+// the session standing in the coordinator's tree - never to another top-level session of the checkout (one in the main checkout, or
+// a briefed builder in a pool tree, even one whose claim names the coordinator's tree), which is told neither the hold nor its
+// release command, nor any unnamed-session notice; the coordinator's session, standing anywhere under its tree, is still told it.
+// Asserts LANE_HOLD_RELEASED.named_at_prompt.
+#[test]
+fn the_hold_is_said_to_the_coordinators_session_alone() {
+    let w = World::new("lane-hold-alone");
+    let lane = w.common.join("l7r-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    std::fs::write(
+        lane.join("hold.json"),
+        "{\"utc\": \"2999-01-01T00:00:00Z\", \"reason\": \"the cutover\", \"who\": \"the tree c\"}\n",
+    )
+    .unwrap();
+    let pool = w.main.join(".worktrees/b1");
+    std::fs::create_dir_all(&pool).unwrap();
+    w.claim("b", &w.clone);
+    for (sid, cwd) in [("m", &w.main), ("b", &pool)] {
+        let at = |source: &str| json!({"session_id": sid, "cwd": cwd.to_string_lossy(), "source": source});
+        assert!(w.run("UserPromptSubmit", at("")).is_empty(), "{sid}");
+        assert!(w.run("SessionStart", at("compact")).is_empty(), "{sid}");
+        assert!(w.run("UserPromptSubmit", at("")).is_empty(), "{sid}");
+    }
+    let sub = w.clone.join("scripts");
+    std::fs::create_dir_all(&sub).unwrap();
+    let mine = json!({"session_id": "s", "cwd": sub.to_string_lossy()});
+    let said = w.run("UserPromptSubmit", mine);
+    assert!(
+        matches!(&said[..], [Answer::Print(l)] if l.starts_with("lane: the lane is HELD")),
+        "{said:?}"
+    );
 }

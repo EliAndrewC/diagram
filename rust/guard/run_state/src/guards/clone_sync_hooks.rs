@@ -484,18 +484,39 @@ fn staged(cx: &Ctx) -> bool {
 }
 
 // The session's tree: the registry's coordinator tree where the main checkout's registry names one (the develop branch layout,
-// 463 D3), else the clone this session's claim names, or None for a session with neither.
+// 463 D3) and this is the coordinator's session ([`stands_in`]), else the clone this session's claim names, or None for a session
+// with neither.
+// GUARD_EDIT_OK: 495 T74 - fixing a guard that fires on another session: in the layout only the coordinator's session is given its tree
+// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`
 fn claimed(cx: &Ctx) -> Option<PathBuf> {
     let sid = cx.input("session_id");
     if sid.is_empty() {
         return None;
     }
-    if let Some(l) = Layout::of(&cx.main).filter(|l| l.shape() == Shape::Layout) {
-        return Some(l.coordinator());
+    if let Some(l) = layout(cx) {
+        let tree = l.coordinator();
+        return stands_in(cx, &tree).then_some(tree);
     }
     std::fs::read_to_string(cx.mapdir().join(sid))
         .ok()
         .map(PathBuf::from)
+}
+
+// The develop branch layout of the main checkout, where its registry names the coordinator's tree.
+fn layout(cx: &Ctx) -> Option<Layout> {
+    Layout::of(&cx.main).filter(|l| l.shape() == Shape::Layout)
+}
+
+// Whether the session stands in `tree` - its `cwd` there or under it - which in the layout makes it the coordinator's session.
+//
+// WHY (495 T74, process-drift in 495 T68's close-out): `claimed` gave every session of the checkout the coordinator's tree, so a
+// second top-level session - one in the main checkout, a briefed builder in a pool tree - was told at its prompt of a lane hold
+// that is not its to lift, and given its release command; `LANE_HOLD_RELEASED` reads the coordinator's session alone. No record
+// names that session's id; the tree it stands in does.
+fn stands_in(cx: &Ctx, tree: &Path) -> bool {
+    let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    let cwd = cx.input("cwd");
+    !cwd.is_empty() && real(Path::new(cwd)).starts_with(real(tree))
 }
 
 // Whether `tree` is a session's own tree: the coordinator's tree of its layout (463 T012, D2) - today's clone, the common
@@ -527,8 +548,13 @@ fn prompt(cx: &Ctx) -> Vec<String> {
     if sid.is_empty() {
         return Vec::new();
     }
+    // another session of the layout's checkout is told nothing: its name gives no clone there (463 T146) and the lane is not its (495 T74)
     let Some(clone) = claimed(cx) else {
-        return unnamed(cx, sid);
+        return if layout(cx).is_some() {
+            Vec::new()
+        } else {
+            unnamed(cx, sid)
+        };
     };
     // `home`, never `.git` as a directory alone (451 T441, 463 T012): a claim naming a pool tree is no session's clone
     if !home(&clone) {

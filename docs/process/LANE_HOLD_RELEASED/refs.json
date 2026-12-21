@@ -46,6 +46,10 @@
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`"
     },
     {
+      "file": "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`"
+    },
+    {
       "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`"
     },
