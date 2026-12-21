@@ -325,6 +325,15 @@ fn settled(path: Option<&str>, known: &Known, hint: &'static str, main: &str) ->
     }
 }
 
+// The start of a write the walk cannot place, absolute, up to the first part it cannot read, dots standing for the rest (495 T72):
+// `/tmp/f-...`. None for a placed write, and where nothing is known of the word or only its `/`.
+fn begins(path: Option<&str>, known: &Known) -> Option<String> {
+    match (path, known) {
+        (None, Known::Under(start)) if start != "/" => Some(format!("{start}...")),
+        _ => None,
+    }
+}
+
 // Where a `cd` leaves the shell, for the hint (451 T79's one rule for the shell's own place): where it resolves, under the start
 // the walk knows, or None - nothing known of it - which leaves the hint where the shell was last known (spec 204's D6).
 fn cd_class(eff: Option<&str>, known: Option<Known>, main: &str) -> Option<&'static str> {
@@ -636,6 +645,8 @@ pub struct Target {
     pub at: Option<String>,
     // Where else the write lands, had a `cd` before it failed and the shell stood elsewhere (477 T232, `unsure`).
     pub elsewhere: Vec<String>,
+    // Where a write the walk cannot place begins (`begins`; 495 T72): `path` is None beside it.
+    pub begun: Option<String>,
     // Whether it is where an `mv` puts what it moves, not a file it takes away (490 T82, `moves`).
     pub into: bool,
 }
@@ -691,11 +702,10 @@ fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, judge: Judge)
     for text in texts {
         let more = walk_of(&text);
         for t in more.targets {
-            if !walk
-                .targets
-                .iter()
-                .any(|w| (&w.path, w.class, w.how, w.into) == (&t.path, t.class, t.how, t.into))
-            {
+            if !walk.targets.iter().any(|w| {
+                (&w.path, &w.begun, w.class, w.how, w.into)
+                    == (&t.path, &t.begun, t.class, t.how, t.into)
+            }) {
                 walk.targets.push(t);
             }
         }
@@ -907,7 +917,8 @@ fn walk_text(
         place(&mut targets, writes, placing, &showing, hint, main);
         unsure::mark(&mut targets, own, &elsewhere, |at| {
             let found = writes_in(&seg, &programs, &env, home, Some(at));
-            found.into_iter().map(|(p, _, _)| p).collect()
+            let lands = |(p, _, known): Write| begins(p.as_deref(), &known).or(p);
+            found.into_iter().map(lands).collect()
         });
     }
     for t in targets.iter_mut().filter(|t| unread && t.how == "read") {
@@ -948,9 +959,12 @@ fn place(
     let blank = blanked(showing);
     let shown = HEREDOC_WORD.replace_all(bind::from_command(&blank), "<<BODY");
     for (k, (path, how, known)) in writes.into_iter().enumerate() {
+        let class = settled(path.as_deref(), &known, hint, main);
+        let begun = begins(path.as_deref(), &known);
         targets.push(Target {
-            class: settled(path.as_deref(), &known, hint, main),
+            class,
             path,
+            begun,
             how,
             segment: shown.chars().take(120).collect(),
             whole: shown.to_string(),

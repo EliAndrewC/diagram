@@ -245,6 +245,62 @@ fn a_directory_a_file_tool_names_is_a_write_and_the_place_a_make_runs_in_is_not(
     }
 }
 
+// 495 T72: 495 T68's builder's loop, its path built from `set --`'s words, and the other words the walk reads only in part, each
+// judged by its known start; one wholly unread names nothing.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+#[test]
+fn a_write_whose_path_is_known_in_part_is_judged_by_its_start() {
+    let w = world("begun", &["T06"], "");
+    let (clone, tree) = (w.clone.display(), w.tree.display());
+    let looped = |to: &str| {
+        format!("cd {tree}; for p in \"T1 461\" \"T7 477\"; do set -- $p; make x > {to}; done")
+    };
+    for (cmd, start) in [
+        (
+            looped("/tmp/470-t07-$2-$1.txt 2>&1"),
+            "/tmp/470-t07-...".to_owned(),
+        ),
+        (
+            looped(&format!("{clone}/docs/$1.md")),
+            format!("{clone}/docs/..."),
+        ),
+        // a relative word, where the shell stands; a file tool's; a name read from input; a substitution
+        (
+            "while read n; do rm notes-$n.md; done < l".to_owned(),
+            format!("{clone}/notes-..."),
+        ),
+        (
+            format!("cp a {clone}/rust/$(date +%s).rs"),
+            format!("{clone}/rust/..."),
+        ),
+        // what goes on the tree's own name may be another tree
+        (looped(&format!("{tree}$1/f")), format!("{tree}...")),
+    ] {
+        let said = w.bash(&cmd);
+        let text = refusal(&said).expect(&cmd);
+        assert!(text.contains(&start), "{cmd}: {text}");
+        assert!(!text.contains("A git write lands"), "{text}");
+    }
+    // after a `cd` that may fail a relative one is judged where the shell stood too, as a plain one is
+    let said = w.bash(&format!("cd {tree}; echo x > notes-$1.md"));
+    let stray = format!("{clone}/notes-...");
+    let text = refusal(&said).expect("refused");
+    assert!(text.contains(&stray), "{text}");
+    let said = w.bash(&looped(&format!("{clone}/docs/$1.md")));
+    let own = format!("-> write {tree}/docs/...");
+    assert!(refusal(&said).is_some_and(|t| t.contains(&own)), "{said:?}");
+    for cmd in [
+        looped("/tmp/470-t06-$2-$1.txt"),
+        looped(&format!("{tree}/docs/$1.md")),
+        format!("cd {tree} && echo x > docs-$1.md"),
+        looped("$1/x.md"),
+        // where a make or a Python program runs is no file it names
+        "make -C /srv/$1 x".to_owned(),
+    ] {
+        assert!(w.bash(&cmd).is_empty(), "{cmd}");
+    }
+}
+
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_tree_the_registry_no_longer_holds_for_the_task_is_not_its_own() {

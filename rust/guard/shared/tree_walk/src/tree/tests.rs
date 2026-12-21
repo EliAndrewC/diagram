@@ -486,6 +486,7 @@ fn a_rewrite_s_explanation_names_the_shape_the_clone_and_the_target() {
                 redirect: false,
                 at: None,
                 elsewhere: Vec::new(),
+                begun: None,
                 into: false,
             }],
             ..named.walk.clone()

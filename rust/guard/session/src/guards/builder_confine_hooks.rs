@@ -17,7 +17,7 @@
 //
 // WHAT IS REFUSED: its Edit, Write or `NotebookEdit` of a file, or a Bash command's write (`l7r_tree_walk::tree::written`, the coordinator
 // guard's reader: a redirect, `sed -i`, `tee`, `cp`, `mv`, a git write's files, a Python literal; and `stray.rs`, a directory a file
-// tool names, 490 T73), outside the places it may write:
+// tool names, 490 T73, and the known start of a path built from what the walk cannot read, 495 T72), outside the places it may write:
 // its tree; Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad); its own tasks' scratch, `/tmp/<feature>-t<n>-*`, the place its
 // brief names (497 T81: 87 of 93 refusals outside the tree over 60 tasks were of it, 494 T88), another task's refused; `/tmp/l7r-check`; `/dev` (`/dev/null`); and in the common
 // git directory, its handoff and report directories (`l7r-handoffs/`, `l7r-reports/`, which its brief names). The rest of the
@@ -407,15 +407,16 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
             session,
         );
     };
-    let (mut paths, strays) = if shell {
+    let (mut paths, (strays, begun)) = if shell {
         let dir = field(&event.input, "cwd");
         (written(cmd, dir, home), stray::stray(cmd, dir, home))
     } else {
-        (vec![file.to_owned()], Vec::new())
+        (vec![file.to_owned()], (Vec::new(), Vec::new()))
     };
     // 477 T232: a git write's place, and where a write lands had a `cd` before it failed
     let strayed = strays.iter().any(|p| !b.may(p, open));
-    for p in strays {
+    // 495 T72: and a write whose path is known only in part, by its start
+    for p in strays.into_iter().chain(begun) {
         if !paths.contains(&p) {
             paths.push(p);
         }

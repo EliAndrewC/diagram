@@ -206,7 +206,7 @@ pub(super) fn mark(
     let first = targets.len().saturating_sub(own);
     for place in places {
         for (t, path) in targets[first..].iter_mut().zip(at(place)) {
-            if let Some(path) = path.filter(|p| t.path.as_ref() != Some(p)) {
+            if let Some(path) = path.filter(|p| t.path.as_ref().or(t.begun.as_ref()) != Some(p)) {
                 if !t.elsewhere.contains(&path) {
                     t.elsewhere.push(path);
                 }
@@ -240,6 +240,11 @@ mod tests {
         assert_eq!(
             lands("cd /a && touch f\ntouch g"),
             [at("/a/f", &[]), at("/a/g", &["/s/g"])]
+        );
+        // a word read only in part, by its start in each place; an absolute one has the one place (495 T72)
+        assert_eq!(
+            lands("cd /a\ntouch g-$1 /b/h-$1"),
+            [at("", &["/s/g-..."]), at("", &[])]
         );
         // two cds: either may fail; a write after `||` runs where the failed cd left the shell
         let two = lands("cd /a && cd /b; touch g");

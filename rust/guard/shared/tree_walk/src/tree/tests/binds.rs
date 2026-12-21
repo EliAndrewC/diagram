@@ -562,3 +562,24 @@ fn a_binding_word_inside_quotes_binds_nothing() {
         );
     }
 }
+
+// 495 T72: a word the walk reads only in part keeps its known start beside the place it cannot give, each start of a loop its own;
+// a word placed whole, one wholly unread and one known only by its `/` keep none.
+#[test]
+fn a_write_the_walk_cannot_place_keeps_where_it_begins() {
+    let begun = |cmd: &str| -> Vec<Option<String>> {
+        let found = walk(cmd, Some("/w"), "/m", "/h").targets;
+        found.into_iter().map(|t| t.begun).collect()
+    };
+    let some = |s: &str| Some(s.to_owned());
+    assert_eq!(
+        begun("for p in 'a 1' 'b 2'; do set -- $p; make x > /s/f-$2-$1.txt; done"),
+        [None, some("/s/f-...")]
+    );
+    assert_eq!(
+        begun("for d in a b; do echo x > /s/$d/$(date); done"),
+        [some("/s/a/..."), some("/s/b/...")]
+    );
+    assert_eq!(begun("touch n-$1"), [some("/w/n-...")]);
+    assert_eq!(begun("touch /s/f $1/f /$1"), [None, None, None]);
+}

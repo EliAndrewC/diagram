@@ -19,7 +19,10 @@ decisions that hold the rest.
   inside a tree (`mktemp -p <tree>`) dirties that tree and is refused. The rest of the common git directory is written by the
   tooling's own commands (`make task-add`, `make builder-done`), whose writes a make recipe makes and no word of the command
   names, so they pass unseen. So does the place a `make` or a Python program runs in, which names no file, and a redirect onto a
-directory, which the shell refuses; a directory a file tool names (`rm -r`, a `cp` into it) is a write like a file. When it fires:
+directory, which the shell refuses; a directory a file tool names (`rm -r`, a `cp` into it) is a write like a file. A path
+  built from what the guard cannot read (a positional parameter, a name read from input, a substitution) is judged by the part
+  before it, since that part mostly says whose place it is, and a write let through there leaves a file the builder may not then
+  delete by its plain path; a path whose very start is unread passes, since nothing says where it lands. When it fires:
   write the same path in the builder's tree, which the refusal names, with `cd <tree> && <command>` in the same call. Its escape
   is for a job that truly lies outside the tree. The Edit and Write tools carry no command, so theirs stands in the brief, as the
   dispatching session's word that the job lies outside; that word covers the whole job, so a shell write under it passes with no

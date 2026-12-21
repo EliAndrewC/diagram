@@ -993,6 +993,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T72 (`builder-confine` passed a write whose path is built from shell variables; 495 T68's report, 2026-12-20)": {
+   "sha256": "033bc3f6e8d2f90b369c1338d933513d095ed31e642476d78342e984934cd476",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "687e7eb7076d7ec8c6ab9119f76f4a374d6a6529a1d2662017aae9c953b0320c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3744,6 +3756,113 @@
      "summary": "The gap is shown by the code read and a red test; no live wait was searched for in the logs",
      "class": "within",
      "why": "Stated openly; the task asks for a decision on a gap in the code, not for a measured count of waits"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T72 (`builder-confine` passed a write whose path is built from shell variables; 495 T68's report, 2026-12-20)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T72 D1",
+     "summary": "A write whose path is read only in part is judged by the start that was read, as a plain path is, rather than by teaching the walk to read `set --`.",
+     "class": "within",
+     "why": "The task line asks that the loop's write be judged as the plain one is; the start of T68's path is what decides that, and the same rule covers a `read` name and a `$(...)`, which are the same class of write."
+    },
+    {
+     "id": "T72 D2",
+     "summary": "A path whose very start is unread (`$X/f`, `/$X`) passes as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It leaves some variable-built writes unjudged, so it narrows the task's class; but nothing in the command says where such a write lands, so judging it as a plain path is impossible, not merely awkward, and refusing all of them would refuse correct work. T68's own case is not in it."
+    },
+    {
+     "id": "T72 D3",
+     "summary": "The refusal of the deletion is left as it is.",
+     "class": "within",
+     "why": "The task line offers two choices joined by `or`; D1 takes the first, so the second is not owed."
+    },
+    {
+     "id": "T72 D4",
+     "summary": "A start is shown with `...`, and counts as in the tree only past the tree's own `/`.",
+     "class": "within",
+     "why": "It keeps a sibling tree's path from being read as the builder's own, which is what judging it as a plain path requires."
+    },
+    {
+     "id": "T72 D5",
+     "summary": "For a partly read relative path, the place it would land had an earlier `cd` failed is not judged, though that reading exists for whole paths.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "As D5 words it, a whole path gets this reading and a partly read one does not, which is the fault T72 is filed to close (the plain spelling judged, the variable-built one passed), kept for one sub-case, and against the plan's own goal, `however its command spells the path`. Neither reason carries it: that `elsewhere` holds whole paths is the shape of existing code, not an impossibility, since the start is known there too; and `no such write into the clone has been seen` names no search, the replay described being of `stray` and `may` only. Clears by judging the start at that place too, or, if a plain relative write is not judged there by `builder-confine` either, by saying so, when nothing is narrowed."
+    },
+    {
+     "id": "T72 tests: `make -C /srv/$1` passes",
+     "summary": "A partly read `make -C` directory is not refused (stated only in the test list).",
+     "class": "within",
+     "why": "It is the directory a command runs in, not the path of a file written, so the task's `write whose path is built from shell variables` does not reach it."
+    },
+    {
+     "id": "T72 not run red",
+     "summary": "The new tests were not run against the unfixed guard; the fault is taken from T68's transcript.",
+     "class": "within",
+     "why": "How the fix is shown to work; nothing asked for is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T72 (`builder-confine` passed a write whose path is built from shell variables; 495 T68's report, 2026-12-20)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72 D1",
+     "summary": "A write whose path is read only in part is judged by the part read, not by teaching the walk to read `set --`.",
+     "class": "within",
+     "why": "The task asks that the loop's write be judged as the plain one is; the start gives the same refusal, escape and brief's grant, and covers `$2`, a `read` name and `$(...)` alike."
+    },
+    {
+     "id": "T72 D2",
+     "summary": "A path whose very start is unread (`$X/f`, `/$X`) passes as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's own case has a readable start and is covered. With no start read there is no place to judge, so the general rule cannot be applied, and refusing every such write would refuse correct work. It is stated in the plan and tested."
+    },
+    {
+     "id": "T72 D3",
+     "summary": "The deletion's refusal text is left as it is.",
+     "class": "within",
+     "why": "The task offers two choices joined by `or`, and the plan takes the first. The mismatch behind the second is gone too: a task's own scratch is open to both write and rm since 497 T81."
+    },
+    {
+     "id": "T72 D4",
+     "summary": "A start is shown with `...` and counts as in the tree only past the tree's own `/`.",
+     "class": "within",
+     "why": "It keeps `<tree>$n`, which may be another tree, from passing as the builder's own; it narrows nothing asked."
+    },
+    {
+     "id": "T72 D5",
+     "summary": "A partly read relative path after a `cd` that may fail is judged by its start where the shell stood too, as a plain one is.",
+     "class": "within",
+     "why": "This reverses the carve-out ruled NOT LEGITIMATE in round 1: the start now goes into `Target::elsewhere` beside the whole paths, with a guard case and a walk case, and the replay's four new refusals are of this form."
+    },
+    {
+     "id": "T72 constraint",
+     "summary": "No other guard's verdict changes: `path` and `class` stay as they were and the start is a new field.",
+     "class": "within",
+     "why": "The task names builder-confine alone."
+    },
+    {
+     "id": "T72 checks",
+     "summary": "Shown by tests and a replay over a sample of transcripts; the tests are not run red, the fault having been seen in the transcript.",
+     "class": "within",
+     "why": "It enforces the requested behavior and leaves out no part of it; the sample's cut and the unrun red are both stated."
     }
    ]
   }

@@ -6,7 +6,7 @@ reset shell needs:
 - `builder_confined`: a pool builder's Edit, Write, `NotebookEdit` or shell write outside the tree the pool's registry holds for
   its task, any path opening `/tmp/claude-`, its own tasks' scratch `/tmp/<feature>-t<n>-*`, `/tmp/l7r-check`, `/dev`, a fresh
   `mktemp` place in no git tree and the common git directory's `l7r-handoffs/` and `l7r-reports/`; a pool builder is a subagent whose brief holds `BUILDER-BRIEF`, or the lane
-  runner's headless builder;
+  runner's headless builder; a shell path the guard reads only in part (`<start>$2.txt`) is judged by its start;
 - `git_writes_placed`: a builder's git write judged where git runs, and a write after a `cd` the command does not stop on
   failure judged in the coordinator's tree too.
 

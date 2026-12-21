@@ -72,6 +72,18 @@
   scratchpad for every other `/tmp` path; a landing sweeps it as it does the scratchpad's.
 - **Reopens**: a builder's scratch refused still, or one task's files found written by another.
 
+## A path built from shell variables in a loop (2026-12-21, 495 T72)
+
+- **Weighed**: a write whose path goes on in what the guard cannot read, passed as before, against judged by its known start:
+  495 T68's builder wrote four files so on 2026-12-20, unrefused, and was refused their deletion by plain path.
+- **Rejected**: a line in the deletion's refusal saying where such a file goes: 497 T81 has since opened a task's own scratch, so
+  what is left to refuse is a write that should not have passed. Also a path wholly unread refused: nothing says it lies outside.
+- **Taken**: the known start judged as a plain path is, `builder_confined` (why.md). A replay of 19,639 builder shell calls
+  holding a `$` or a backtick (2026-12-12 to 2026-12-21) found 195 such writes: 189 pass and 6 are refused, one a git write in another
+  builder's tree, one in a `/tmp` directory outside the task's own scratch and four relative ones after a `cd` whose failure the
+  command does not stop.
+- **Reopens**: a builder's write in its own places refused by its start.
+
 ## One who-may-write-where decision, or three (2026-12-07, 481 T06, T09, T10, T20)
 
 - **Weighed**: the make-only, builder-tree and coordinator-edit guards as three idents, as 481 T02's sort gave them, against one

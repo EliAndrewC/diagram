@@ -16,8 +16,6 @@
 - `plan/18-t55-to-t57.md`
 - `plan/19-t58-to-t59.md`
 - `plan/20-t63-to-t68.md`
-- `plan/21-t69-to-t70.md`
-- `plan/22-t72-to-t74.md`
 - `plan/24-t78-to-t80.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
