@@ -9,3 +9,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T03 [kind: local/tooling] the correctness tier's bisection, when a prefix goes red on a different case of the same suite than the snapshot did, stops bisecting, re-runs the suite, and holds the batch only if the same case fails twice (the round arbiter, ask:check-3479-frozen, 2026-12-21: check-3479's hooks red on l7r-gate.sh case 1 and its prefix p56's on case 12 were both environmental, and bisecting them froze promotion about 8 hours)
       research: rendering
+- [ ] T04 [kind: speed/tooling] each correctness-tier run logs which checks it ran and each one's minutes (its run line in l7r-lane/lane.jsonl names only the red ones), so the rise in promotion's run times can be placed: daily median minutes over full runs went from about 1 (12-10 to 12-16) to 5.2 (12-20), the daily max from 35-50 to 69-73 (a measure-reader over lane.jsonl, 2026-12-21, 3649 runs); the backlogs of a frozen tier explain the largest, the rest needs the per-check figures
+      research: rendering
