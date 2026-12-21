@@ -324,6 +324,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T39 (the GM 2026-12-20: \"Are we able to structurally fix the scheduler to be able to run in this mode?\" - lane-628's refusals stopped every dispatch)": {
+   "sha256": "eeb91883e2fe8b89be119cab410e2d3d79ee595f3a56be44e036b17f171a49b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T39 Approach (checklist part A)": {
+   "sha256": "fb0af2def685302f180bcd5f9836ef5813f75c9ff35c7a3f01755a53ace413a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2428,6 +2440,58 @@
      "summary": "T38's Approach now describes the repair (goal: check-3475's reds mended with T38's split standing; done: base crate builder-checks green and shard 1 green under L7R_GATE_FRESH_ALL=1), with T38's original section archived",
      "class": "within",
      "why": "The repair's exits are the reds it mends; it does not withdraw any of T38's original requirements (seven-area split, dispatch, store keyed apart, red-first, T76 after-measurement), which stand in the archived section, and the snapshot check re-runs the full suites on landing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T39 (the GM 2026-12-20: \"Are we able to structurally fix the scheduler to be able to run in this mode?\" - lane-628's refusals stopped every dispatch)",
+    "### T39 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T39-park",
+     "summary": "A resume or step error at run-dispatch runner parks the batch (one parked move, an owed line unless one already says the error), the loop steps no batch while parked and holds its idle clock, and the runner lives on with its run-list sweeps",
+     "class": "within",
+     "why": "This is the structural fix the GM asked for ('structurally fix the scheduler to be able to run in this mode'): the failure measured in the lane's log is the runner ending on the step's Err and taking the beside-threads' dispatch with it; keeping the runner alive with the batch parked is what lets the run list's builders still be briefed while landings stop, the task line's 'stops landings, never dispatch'. Holding the idle clock is needed so the parked runner does not idle out and end dispatch the same way."
+    },
+    {
+     "id": "T39-move-line",
+     "summary": "parked/unparked are move lines, not a new lane-log event, so no guard edit",
+     "class": "within",
+     "why": "A choice of log representation; it changes nothing the GM asked for and the stated reason (no reader of a runner's end reads move lines) keeps the supervisor's judgment unchanged."
+    },
+    {
+     "id": "T39-run-dispatch-only",
+     "summary": "Parking only at run-dispatch runner; at the knob's default session the runner dispatches nothing and an error ends it as before",
+     "class": "within",
+     "why": "At session the runner carries no dispatch (the session dispatches), so a runner ending there stops landings and not dispatch already; the request's mode is the runner-dispatching one, where lane-628's refusals stopped every dispatch. Nothing the GM asked is left unreached."
+    },
+    {
+     "id": "T39-takeup",
+     "summary": "A parked batch is taken up by make lane-start over the live runner (resume.request naming its pid) or by a move of the coordinator's HEAD or staging, never by a timer",
+     "class": "within",
+     "why": "How landings resume is not something the request constrains; the measured log shows the supervisor's three timed restarts re-ran the same refusal, and the step's own lines already name make lane-start as the resume. Dispatch is unaffected either way, which is what was asked."
+    },
+    {
+     "id": "T39-tests-not-red-first",
+     "summary": "The parked tests and the flow case are not run red first; the fault was seen happen in the lane's log (common.md, Code)",
+     "class": "within",
+     "why": "The task line's 'red first' is the session's build, not the GM's words: request.md carries only 'Are we able to structurally fix the scheduler to be able to run in this mode?', and FR-001 has each task worked as its line AND its plan section say. The test the task line asks for - a stopped batch still dispatches - is kept (flow::tests::parked: the step fails, the batch parked, 900 T02 briefed and started), and its done-measure (one parked move, the loop ended only by the stop request) cannot hold on the pre-fix loop, which ended on the step's Err, so the test fails on the fault by construction. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T39-found-and-left-T88",
+     "summary": "The owed lines' 'the runner stopped, the batch open' wording and make lane-wait's stall line for a parked batch are left to T88, filed, ordered after T39 and before T53",
+     "class": "within",
+     "why": "The GM asked that builders be dispatched whatever the batch is doing; the wording of the step's owed lines and the wait's stall line is outside that request. It is filed as its own task and ordered to land right after, not dropped, so nothing asked is narrowed."
+    },
+    {
+     "id": "T39-order-budget-exits",
+     "summary": "Independent of the open tasks, one landing, green exit on the flow case plus crate tests, red exit through make arbiter-ask",
+     "class": "within",
+     "why": "Scheduling and exit criteria inside the task; the green exit is the very behavior asked for (a builder started with the batch parked)."
     }
    ]
   }

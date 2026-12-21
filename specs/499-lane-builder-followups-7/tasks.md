@@ -33,6 +33,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T87 [detection] [kind: local/tooling] test-l7r-gate.5.sh 'lent: then by the critical path's' flakes: wanted grown=token-0:held, got token-0:free; red 2026-12-20T15:54Z (l7r-hooks-failed/20261220T155425*) and in check-3475, green on a rerun 2026-12-21 (scripts/hooks/lib/build-slot.sh token lending)
       research: rendering
+- [ ] T88 [kind: local/tooling] a batch parked on its error (499 T39, lane_runner/src/runner/parked.rs) is still said in the step's own owed line as 'the runner stopped, the batch open' (lane_batch/src/run/attempt.rs, gate_lock.rs, disk_floor.rs, snapshot/alone.rs, snapshot/review.rs, unowned/develop.rs), and make lane-wait's stall line (lane_watch/src/wake/step.rs, STALL_S 45 min) says it again as silent: at run-dispatch=runner the runner lives on, so those lines should say the batch is parked, builders still dispatched, and the wait should read a parked move as it reads the validation switch's park
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

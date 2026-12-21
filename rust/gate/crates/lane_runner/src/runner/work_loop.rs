@@ -7,8 +7,34 @@ use std::path::Path;
 
 use serde_json::json;
 
+use super::parked::{self, park, unpark};
 use super::{moved_stop, remaining, requested, stop_path, Run, HELD};
 use crate::log::{self, Batch};
+
+// What a resume or a step came to (499 T39, [`parked`]): it went on with its value, the wind-down held it (477 T751), or the batch
+// was parked on its error at these heads.
+enum Went<T> {
+    On(T),
+    Held,
+    Parked(String),
+}
+
+// The resume's or step's result `r` of the runner `pid` read: a wind-down's park held; an error parked where the runner
+// dispatches ([`parked::parks`]: `parks`), else the runner's end.
+//
+// # Errors
+//
+// The error itself where the runner does not park it, or a line that could not be written.
+fn went<T>(common: &Path, pid: u32, parks: bool, r: Result<T, String>) -> Result<Went<T>, String> {
+    match r {
+        Ok(v) => Ok(Went::On(v)),
+        Err(e) if crate::run::park::parked(&e) => Ok(Went::Held),
+        Err(e) if parks => {
+            park(common, pid, &e, crate::dispatch::run::heads(common)).map(Went::Parked)
+        }
+        Err(e) => Err(e),
+    }
+}
 
 // The runner's loop, from its `start` line to its `stop` line: the why it stopped (`idle`, `make lane-stop`).
 //
@@ -42,10 +68,12 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     log::append(common, &stamp(), "start", &started)?;
     // 477 T751 (`run::park`): a resume or step parked for the wind-down ends the loop as the hold does, the batch left open
     let held = || end(HELD).map(|()| HELD.to_owned());
+    // 499 T39: a batch parked on its error, at these heads - no step runs while it stands, the runner dispatching on
+    let parks = parked::parks(common);
+    let mut stalled = None;
     if let Some(b) = open {
-        match (run.resume)(&b, &remaining(&b, &BTreeSet::new())) {
-            Err(e) if crate::run::park::parked(&e) => return held(),
-            r => r.map_err(fail)?,
+        if resumed(run, &b, parks, &mut stalled).map_err(fail)? {
+            return held();
         }
     }
     if let Some(why) = moved_stop(run, &end)? {
@@ -71,8 +99,16 @@ pub fn work(run: &mut Run) -> Result<String, String> {
             .then(last_open)
             .flatten();
         parked |= off;
+        // 499 T39: a parked batch taken up (`make lane-start`, the heads moved) is resumed as a start resumes it
+        let back = match back {
+            Some(b) => Some(b),
+            None => taken_up(common, pid, &mut stalled, off).map_err(fail)?,
+        };
         if let Some(b) = back {
-            (run.resume)(&b, &remaining(&b, &BTreeSet::new())).map_err(fail)?;
+            stalled = None;
+            if resumed(run, &b, parks, &mut stalled).map_err(fail)? {
+                return held();
+            }
             last = (run.now)();
         }
         let now_on = (run.hand_ins)();
@@ -84,11 +120,20 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         // recorded after LANE_IDLE_S is still taken at the next poll (lane-23 idled out 3600 s after its check was owed, 2026-11-29)
         // 477 T416: a run-list builder the runner started holds the clock too, so its end is read and said
         let run_builder = crate::dispatch::run::in_flight(common, Path::new("/proc"));
-        let stepped = match (run.step)() {
-            Err(e) if crate::run::park::parked(&e) => return held(),
-            r => r.map_err(fail)?,
+        let stepped = if stalled.is_some() {
+            false
+        } else {
+            match went(common, pid, parks, (run.step)()).map_err(fail)? {
+                Went::Held => return held(),
+                Went::Parked(at) => {
+                    stalled = Some(at);
+                    false
+                }
+                Went::On(s) => s,
+            }
         };
-        if stepped || awaits_session(common) || run_builder {
+        // 499 T39: a parked batch holds the clock too - the runner lives on for its sweeps until it is taken up or stopped
+        if stepped || awaits_session(common) || run_builder || stalled.is_some() {
             last = (run.now)();
         }
         if let Some(why) = moved_stop(run, &end)? {
@@ -100,6 +145,51 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         }
         (run.sleep)(run.poll_s);
     }
+}
+
+// Batch `b` resumed by `run` with the changes its lines leave: true where the wind-down held it; parked on its error where the
+// runner parks (`parks`), `stalled` then the heads it parked at.
+//
+// # Errors
+//
+// The resume's error where the runner does not park it, or a line that could not be written.
+fn resumed(
+    run: &mut Run,
+    b: &Batch,
+    parks: bool,
+    stalled: &mut Option<String>,
+) -> Result<bool, String> {
+    let r = (run.resume)(b, &remaining(b, &BTreeSet::new()));
+    match went(run.common, run.pid, parks, r)? {
+        Went::Held => Ok(true),
+        Went::Parked(at) => {
+            *stalled = Some(at);
+            Ok(false)
+        }
+        Went::On(()) => Ok(false),
+    }
+}
+
+// The open batch the runner `pid` parked at heads `stalled` takes up now ([`unpark`]), `stalled` cleared; none while it stands
+// or the switch `validation` is `off` (`off`: its own resume takes the batch up once the switch is `on`).
+//
+// # Errors
+//
+// A line that could not be written.
+fn taken_up(
+    common: &Path,
+    pid: u32,
+    stalled: &mut Option<String>,
+    off: bool,
+) -> Result<Option<Batch>, String> {
+    let Some(at) = stalled.as_deref().filter(|_| !off) else {
+        return Ok(None);
+    };
+    if unpark(common, pid, at, &crate::dispatch::run::heads(common))?.is_none() {
+        return Ok(None);
+    }
+    *stalled = None;
+    Ok(log::batches(&log::read(common)).pop().filter(Batch::open))
 }
 
 // Whether the lane's open batch waits on the session ([`log::BatchState::Fixing`], [`log::BatchState::Reviewing`]): read from the log as
