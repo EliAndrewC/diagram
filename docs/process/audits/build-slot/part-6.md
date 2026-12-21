@@ -14,6 +14,10 @@ compile itself is about as long joined, 347 s against 372 over four pairs.
 Price: a joined build asks the common tokens, not the short lane's, and tests of up to a quarter of the cores' number of crates run at
 once. Falsifier: the step's minutes, waits counted, not lower over a day, over the checks with five or more dependents.
 
+Read 2026-12-21 (497 T75): lower, so it stays. Over the day after it reached develop, 54 such steps took 19.7 s a crate against 72.5 over
+78 the day before, waits 2.0 s a crate against 30.8; T76's join and T96's ninth token share the fall
+(`docs/records/measurements/2026-12-21/497-t75-dependents-tests-after/results.md`).
+
 ## The dependents' compiles joined too (497 T76)
 
 Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`. `check --dependents`, the step before
