@@ -137,6 +137,7 @@
     "docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+    "docs/records/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/land/src/verbs.rs",
     "rust/gate/crates/land_carry/CLAUDE.md",
