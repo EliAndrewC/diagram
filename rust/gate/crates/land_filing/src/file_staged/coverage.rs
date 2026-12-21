@@ -14,7 +14,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_checks::checks::process_coverage::{judge, Tree, LEDGER, NOTES, PARTS};
+use l7r_gate_process_checks::checks::process_coverage::{judge, Tree, LEDGER, NOTES, PARTS};
 
 use super::super::unfinished::git;
 

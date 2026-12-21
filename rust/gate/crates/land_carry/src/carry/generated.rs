@@ -33,5 +33,5 @@ pub fn kept(root: &Path, before: &str, sha: &str, path: &str, held: &str) -> Res
     let (conflicts, merged) = git(root, &ask)?;
     let _ = std::fs::remove_dir_all(&scratch);
     Ok((conflicts == 0 && merged == held)
-        || l7r_gate_checks::checks::process_idents::refs_stand(root, name))
+        || l7r_gate_process_checks::checks::process_idents::refs_stand(root, name))
 }

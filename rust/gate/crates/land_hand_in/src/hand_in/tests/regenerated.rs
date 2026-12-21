@@ -24,7 +24,8 @@ fn a_refs_json_the_hand_in_regenerated_to_the_base_s_text_is_held_on_its_resume(
             ("docs/named.md", "under FLOW_RULE\n"),
         ],
     );
-    l7r_gate_checks::checks::process_idents::regenerate_refs(&root, &["FLOW_RULE"]).unwrap();
+    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&root, &["FLOW_RULE"])
+        .unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "its refs"]);
     handed_out(&root, &tree);

@@ -38,7 +38,7 @@ pub(super) fn new_layout(root: &Path, name: &str) -> bool {
 
 // The new-layout idents the delta's files touch, sorted, each once.
 fn owed(root: &Path) -> Vec<String> {
-    let mut names: Vec<String> = super::super::file_scale::delta_files(root)
+    let mut names: Vec<String> = super::super::delta_files(root)
         .iter()
         .filter_map(|f| {
             f.strip_prefix(&format!("{DIR}/"))?

@@ -48,8 +48,8 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_gate_checks::checks::process_idents::criteria;
 use l7r_gate_core::Reply;
+use l7r_gate_process_checks::checks::process_idents::criteria;
 use l7r_gate_reviews::reviews::tier_review::{
     self, Change, Class, Earlier, State, FINDING, VERDICT,
 };

@@ -10,7 +10,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use crate::checks::md_size::CAP;
+use crate::checks::MD_SIZE_CAP as CAP;
 
 // `text` cut into parts each at most `cap` bytes, joined back to `text`: each cut before the last `## ` heading within reach,
 // else after the last whole line, else at the last character boundary.

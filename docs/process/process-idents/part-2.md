@@ -114,7 +114,7 @@ by any other road is not counted: the lane's owed tick (`<feature> T<n> ticked (
 GUESS that these are rare now: on `origin/main` at 03faa3c7a9, read 2026-12-07 by `git log origin/main --format='%cs %s'`, its
 `%cs` at or after the day, the subjects `ticked (make land)`, `ticked (the lane`, `ticked (the direct route` and the other
 `T<n> ticked` forms numbered 123, 4, 4 and 11 since 2026-12-04, but 165, 51, 28 and 43 since 2026-12-01. The
-reader is `owed.rs` in `rust/gate/crates/checks/src/checks/process_idents/`, pinned by its test
+reader is `owed.rs` in `rust/gate/crates/process_checks/src/checks/process_idents/`, pinned by its test
 `landings_are_counted_from_main_s_tick_commits`. Once the ident is measured, the count runs from the `base` commit of its
 `measurements.jsonl`'s last line (`git log <base>..origin/main`), exact to the landing, so a measurement taken again clears the
 trigger on any day and its `since` stays the day it was measured (479 T40); the `since` day counts only before the first

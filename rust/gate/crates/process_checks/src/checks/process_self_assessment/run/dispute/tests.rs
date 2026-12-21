@@ -402,7 +402,7 @@ const SHIM: &str = "L7R_DISPUTE_TEST_SHIM_ARGS";
 
 // The gate binary as the real `make self-assessment-dispute`, `make arbiter-ask` and `make arbiter-ruled` recipes run it (the
 // lane's `tiers/tests.rs` precedent, 461 T161): this test binary, asked for this test alone with [`SHIM`] set by the stub
-// `scripts/gates/l7r-gate.sh`, runs `l7r-gate check ...` (this crate's command line) or `l7r-gate arbiter ...` (the arbiter crate's)
+// `scripts/gates/l7r-gate.sh`, runs `l7r-gate check process-self-assessment ...` (this crate's check) or `l7r-gate arbiter ...` (the arbiter crate's)
 // in its working directory, its stdout to fd 3 (the stub sends the harness's own lines to stderr), and exits with its code; any
 // other command (the Makefile's goal logging) does nothing. Run as a test of the suite, with no [`SHIM`], it does nothing.
 #[test]
@@ -413,7 +413,15 @@ fn the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it() {
     let args: Vec<String> = words.lines().map(str::to_owned).collect();
     let said = match args.first().map(String::as_str) {
         Some("arbiter") => l7r_gate_arbiter::arbiter::cli(&args[1..]),
-        Some("check") => crate::checks::cli(&args[1..], &std::env::current_dir().unwrap()),
+        // the recipes ask `check process-self-assessment` alone, this crate's own check (its own crate since 499 T91)
+        Some("check") if args.get(1).is_some_and(|a| a == "process-self-assessment") => {
+            let o = crate::checks::process_self_assessment::cli(&args[2..]);
+            l7r_gate_core::Reply {
+                stdout: o.stdout,
+                stderr: o.stderr,
+                code: o.code,
+            }
+        }
         _ => std::process::exit(0),
     };
     let mut out = std::fs::OpenOptions::new()

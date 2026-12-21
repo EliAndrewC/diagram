@@ -15,7 +15,7 @@
 
 use std::path::Path;
 
-use l7r_gate_checks::checks::process_idents::WRITTEN;
+use l7r_gate_process_checks::checks::process_idents::WRITTEN;
 
 use super::super::Land;
 use super::own_check;

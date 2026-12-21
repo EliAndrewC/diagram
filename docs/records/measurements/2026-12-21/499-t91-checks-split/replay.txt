@@ -1,0 +1,10 @@
+86 commits since 2026-12-14 at f0694f0c02; tree before the split
+   l7r_gate_checks 37.7k
+   dependents (transitive, by manifests): l7r_gate_checks 16
+   mean lines a commit: its own crates 37.7k (largest 37.7k); with every crate built on them 189.5k (median 200.9k)
+   commits touching each: l7r_gate_checks 86
+86 commits since 2026-12-14 at f0694f0c02; tree after the split
+   l7r_gate_checks 16.9k, l7r_gate_process_checks 20.7k
+   dependents (transitive, by manifests): l7r_gate_checks 13, l7r_gate_process_checks 17
+   mean lines a commit: its own crates 21.1k (largest 18.8k); with every crate built on them 153.9k (median 130.7k)
+   commits touching each: l7r_gate_checks 56, l7r_gate_process_checks 42

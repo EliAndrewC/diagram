@@ -8,6 +8,7 @@ publish = false
 [dependencies]
 l7r_gate_arbiter = { path = "../arbiter" }
 l7r_gate_checks = { path = "../checks" }
+l7r_gate_process_checks = { path = "../process_checks" }
 l7r_gate_claims = { path = "../claims" }
 l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_core = { path = "../core" }

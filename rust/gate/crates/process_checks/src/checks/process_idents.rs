@@ -53,7 +53,7 @@ pub use owed::landed;
 pub use refs::Refreshed;
 pub use untested::merged as merge_ident_json;
 
-pub(super) const USAGE_LOG_TOOL: &str = "check-process-idents";
+pub const USAGE_LOG_TOOL: &str = "check-process-idents";
 // Where the idents' directories live, beside the coverage ledger's files (plan D1, D10).
 pub const DIR: &str = "docs/process";
 // The coverage ledger, whose `COVERED` rows name the idents that cover them (479 T03).
@@ -353,7 +353,7 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // problem names the test file, not the code whose citation owes it, so it is read against the test files of the delta's files too
 // (489 T85): a citation added to a file, or taken out of one, is the delta's whichever test file it leaves unstated or unlisted.
 fn delta(root: &Path) -> Outcome {
-    let files = super::file_scale::delta_files(root);
+    let files = super::delta_files(root);
     let verdict = judge(root, &l7r_gate_core::record::bundle::today(), None);
     let tests = l7r_gate_core::test_files::of(root, &files);
     let stated = format::rule("tested_behaviors_stated");
@@ -407,7 +407,8 @@ const NAMED: [&str; 6] = [
 ];
 
 // `check process-idents [--owed | --delta | ...] [ROOT]`: its arguments read, then the mode run.
-pub(super) fn cli(args: &[String]) -> Outcome {
+#[must_use]
+pub fn cli(args: &[String]) -> Outcome {
     if let Some(m @ ("--format-owed" | "--format-bundle")) = args.first().map(String::as_str) {
         return review::cli(m, &args[1..]);
     }

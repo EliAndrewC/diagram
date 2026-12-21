@@ -62,6 +62,12 @@ log's guard and the agent readers it books by to `l7r_event_log` (7.9k), the one
 commits a queue commit rebuilds 530.6k lines with what is built on it against 636.0k, as 9 of its 42 dependents no longer build on
 it. The queue stays at 29.4k, its further cut filed as 499 T90. Compile memory and seconds were not measured.
 
+The process checks taken out, measured by 499 T91 (`docs/records/measurements/2026-12-21/499-t91-checks-split/results.md`,
+2026-12-21): `l7r_gate_checks` (37.7k lines), next in 497 T93's ranking, gave its four process checks to `l7r_gate_process_checks`
+(20.7k), keeping 16.9k; the shared `Outcome` and git readers went down to `tree`. Over 86 commits of a week a checks commit's own crates
+recompile 21.1k lines against 37.7k, and with what is built on them 153.9k against 189.5k. The other four crates are filed as 499 T97.
+Compile memory and seconds were not measured.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

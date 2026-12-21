@@ -12,10 +12,10 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_checks::checks::process_idents::{
+use l7r_gate_core::Reply;
+use l7r_gate_process_checks::checks::process_idents::{
     refresh_refs, refresh_since, regenerate_refs, Refreshed,
 };
-use l7r_gate_core::Reply;
 
 use super::common_dir;
 use super::must;

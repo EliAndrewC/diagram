@@ -115,7 +115,8 @@ pub(super) fn resolve_parts(
     names.sort_unstable();
     names.dedup();
     if !names.is_empty() {
-        let mut written = l7r_gate_checks::checks::process_idents::regenerate_refs(root, &names)?;
+        let mut written =
+            l7r_gate_process_checks::checks::process_idents::regenerate_refs(root, &names)?;
         written.extend(refs.iter().map(|(path, _)| (*path).clone()));
         written.sort();
         written.dedup();
@@ -186,7 +187,7 @@ pub fn clean_boxes(root: &Path, sha: &str, unmerged: &[String]) -> Result<Vec<St
 fn new_layout(root: &Path, name: &str) -> bool {
     use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
     let dir = root
-        .join(l7r_gate_checks::checks::process_idents::DIR)
+        .join(l7r_gate_process_checks::checks::process_idents::DIR)
         .join(name);
     NEW_LAYOUT.iter().all(|f| dir.join(f).exists())
         && !OLD_LAYOUT.iter().any(|f| dir.join(f).exists())

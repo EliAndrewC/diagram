@@ -321,7 +321,7 @@ const PAGE: &str = "docs/generated/make-targets.html";
 // The ident whose generated `docs/process/<IDENT>/refs.json` `path` is, where it is one: regenerated after a conflict from the merged
 // tree, never merged (483 T32 - the landing commits one on main and `make file-staged` on `staging`, so a take of main meets both).
 fn refs_ident(path: &str) -> Option<&str> {
-    use l7r_gate_checks::checks::process_idents::DIR;
+    use l7r_gate_process_checks::checks::process_idents::DIR;
     path.strip_prefix(DIR)?
         .strip_prefix('/')?
         .strip_suffix("/refs.json")
@@ -330,7 +330,7 @@ fn refs_ident(path: &str) -> Option<&str> {
 // The ident whose `docs/process/<IDENT>/ident.json` `path` is, where it is one: its list of untested tests is merged by whole entry,
 // the rest as text (495 T29), and its `refs.json`, which lists the paths it names, regenerated after.
 fn ident_json(path: &str) -> Option<&str> {
-    use l7r_gate_checks::checks::process_idents::DIR;
+    use l7r_gate_process_checks::checks::process_idents::DIR;
     path.strip_prefix(DIR)?
         .strip_prefix('/')?
         .strip_suffix("/ident.json")
@@ -545,7 +545,7 @@ fn ruled(
             added::held_only(&merge_file(root, &files)?).map(|(text, _)| text)
         };
         let sides = [&*sides[0], &*sides[1], &*sides[2]];
-        let text = l7r_gate_checks::checks::process_idents::merge_ident_json(sides, &rest)?;
+        let text = l7r_gate_process_checks::checks::process_idents::merge_ident_json(sides, &rest)?;
         return Ok((text, "the list of untested tests by entry"));
     }
     if let Some(kind) = prose {

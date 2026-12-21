@@ -124,3 +124,9 @@ Held the same hour by make pool-hold, every open task of the research and map fe
 (the GM, 2026-12-21, about 05:50Z, the status line's form for the fixes, as 499 T81's task line quotes it)
 
 > 5 + 3doc + 1fix / 6 builders
+
+## 2026-12-20: the remaining crate splitting first (499 T91)
+
+(the GM, 2026-12-20, as 497's request.md records it, the ask 499 T91's task line quotes)
+
+> We should prioritize the remaining crate splitting and the tool reuse, since those sound like really big levers.

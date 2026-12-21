@@ -20,10 +20,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_base::py_text::strip;
-use l7r_records::features::splitlines;
-
 use super::{files_in, re, read, rel, root};
+use crate::checks::frontmatter;
 
 pub(super) type Pinned = BTreeMap<String, BTreeMap<String, String>>;
 
@@ -106,18 +104,6 @@ fn session_pinned(pinned: &Pinned) -> Vec<String> {
 // files from 2026-09-20 until three runs a leg with and without, scored blind, found every recorded item without them (specs/383
 // research R14); the files cost it ~22k tokens written fresh at every dispatch (research R13).
 const KEEPS_CLAUDE_MD: [(&str, &str); 0] = [];
-
-// The frontmatter's `key: value` lines, split at the first colon, a later key overriding an earlier; None for a file with none.
-pub(crate) fn frontmatter(text: &str) -> Option<BTreeMap<String, String>> {
-    let caps = re(r"(?s)\A---\n(.*?)\n---").captures(text).ok()??;
-    Some(
-        splitlines(&caps[1])
-            .into_iter()
-            .filter_map(|line| line.split_once(':'))
-            .map(|(k, v)| (strip(k).to_owned(), strip(v).to_owned()))
-            .collect(),
-    )
-}
 
 // Each `*.md` of the agents directory by its stem, and a problem for each that has no frontmatter.
 pub(super) fn pinned(agents: &Path) -> (Pinned, Vec<String>) {
@@ -325,13 +311,7 @@ fn no_setting_puts_subagents_on_the_hour_long_cache() {
 }
 
 #[test]
-fn frontmatter_reads_both_keys_and_refuses_a_file_without_any() {
-    let fm = frontmatter("---\nname: x\nmodel: opus\neffort: high\ndescription: a: b\n---\nbody")
-        .unwrap();
-    assert_eq!(fm.get("model").map(String::as_str), Some("opus"));
-    assert_eq!(fm.get("effort").map(String::as_str), Some("high"));
-    assert_eq!(fm.get("description").map(String::as_str), Some("a: b"));
-    assert_eq!(frontmatter("no frontmatter here"), None);
+fn a_file_without_frontmatter_is_named_and_one_with_it_pinned() {
     let dir = crate::checks::scratch("agent-models");
     crate::checks::tests::put(&dir, "a.md", "---\nmodel: opus\n---\n");
     crate::checks::tests::put(&dir, "b.md", "no frontmatter");

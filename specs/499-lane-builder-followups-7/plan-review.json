@@ -450,6 +450,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "a6a5bea2afc6beb465c31de7b85d81e97f4f1a0c71da70cd1098a83eb1b1411a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3307,6 +3313,63 @@
      "summary": "after 494 T51 and 477 T591; green on the named tests and make builder-checks, red recorded and set down or ruled through arbiter-ask; one landing",
      "class": "within",
      "why": "Each named test pins one of the three parts the task line asks for ('a test for each')."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T91-order",
+     "summary": "l7r_gate_checks first of the five, in 497 T93's ranked order; the other four crates go to 499 T97 (one hand-in a crate), filed to land before T90",
+     "class": "within",
+     "why": "The GM asked to prioritize the remaining crate splitting; the task line itself fixes the ranked order and one hand-in a crate. Nothing is dropped: the four remaining crates are filed as T97 in the same feature, so the request is carried whole, only spread over hand-ins as the task line already said."
+    },
+    {
+     "id": "T91-cut",
+     "summary": "The process checks (process_idents, process_self_assessment, process_coverage, decision_quiz) become a new crate; l7r_gate_checks builds on it",
+     "class": "within",
+     "why": "This is the split the task asks for, chosen by the module graph (one cluster) and measured commit traffic; the four crates left over 20k are all other crates, so l7r_gate_checks is brought into the task line's band."
+    },
+    {
+     "id": "T91-shared",
+     "summary": "Outcome, git_z, delta_files, frontmatter and the md-size bar move to l7r_gate_tree::checks with their own tests; Outcome's fields and constructors made pub; the 20,000-byte bar moved unchanged with its PROCESS: GUESS label",
+     "class": "within",
+     "why": "Mechanics of the split under 494 T40's no-re-export rule; no value or behavior changed."
+    },
+    {
+     "id": "T91-visibility",
+     "summary": "The four checks' cli and USAGE_LOG_TOOL made pub so the command line still asks and records each by name; test helpers copied into the new crate's tests as 497 T92's repair did",
+     "class": "within",
+     "why": "Keeps the command line's behavior identical across the crate boundary; test scaffolding only."
+    },
+    {
+     "id": "T91-standin",
+     "summary": "The self-assessment dispute's stand-in gate answers only check process-self-assessment (the only check the Makefile asks of it) and no longer writes a run stamp there",
+     "class": "within",
+     "why": "A test stand-in, not the shipped gate: the real command line is unchanged; the stand-in is narrowed to what its callers ask so the new crate need not depend on the crate built on it. No requested behavior is removed."
+    },
+    {
+     "id": "T91-paths",
+     "summary": "Records and archived plans naming the old paths left as they stand; live files (ident.json, refs.json, process-idents/part-2.md, tool-source.sh, tool-registry.json, crate notes) re-pathed",
+     "class": "within",
+     "why": "Historical records are not rewritten; every live reference is moved, so nothing working points at a missing path."
+    },
+    {
+     "id": "T91-left",
+     "summary": "Four crates stay over 20k (l7r_records, l7r_gate_lane_batch, l7r_guard_run_state, l7r_gate_measure_time), named not a defect, filed as T97",
+     "class": "within",
+     "why": "Same work as T91-order: carried in a filed task of the same feature ahead of T90, not dropped; a build cost is not a defect under the GM's 2026-11-19 definition."
+    },
+    {
+     "id": "T91-measure",
+     "summary": "The saving is measured as lines recompiled per checks commit (replay over 86 commits); compile seconds and memory not measured; adopted and recorded in declined-rust-compile-levers.md",
+     "class": "within",
+     "why": "The task line states the lever in lines saved by 497 T93's replay; the GM asked for the split, not a new timing study."
     }
    ]
   }

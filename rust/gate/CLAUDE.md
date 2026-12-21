@@ -23,7 +23,8 @@ a new crate gets its row below and its own file.
 | [`pool`](crates/pool/CLAUDE.md) | the pool walk and the pool index, `l7r-gate pool`, and its own program `l7r-pool` | - |
 | [`tree`](crates/tree/CLAUDE.md) | the green-gate stamps (`stamp`), the delta (`delta`), `.git/verification-state.json` (`state`) | core |
 | [`downloads`](crates/downloads/CLAUDE.md) | `record downloads`, `record access-tags`, the archive's inbox | core |
-| [`checks`](crates/checks/CLAUDE.md) | `l7r-gate check <name>`: the text checks, the spec lint, the documents' and agent files' checks, the process checks | core, tree, downloads, registry, research, claims |
+| [`checks`](crates/checks/CLAUDE.md) | `l7r-gate check <name>`: the text checks, the spec lint, the documents' and agent files' checks; the process checks asked by name | core, tree, downloads, registry, research, process_checks |
+| [`process_checks`](crates/process_checks/CLAUDE.md) | the process checks (499 T91, out of `checks`): `check process-idents`, `process-coverage`, `process-self-assessment`, `decision-quiz` | core, tree, claims |
 | [`plan`](crates/plan/CLAUDE.md) | `l7r-gate plan <verb>`: sections and blocks, what a plan owes, a verdict, the review bundle, the plan lint | core, tree |
 | [`cohort`](crates/cohort/CLAUDE.md) | the landing cohort, `push-checks` and `push-gate`, `open-features` | core, tree, plan, reviews, research |
 | [`author`](crates/author/CLAUDE.md) | the authoring tools: `l7r-gate claim`, `trial-start`, `trial-review`, `patch` | core |
@@ -51,14 +52,14 @@ a new crate gets its row below and its own file.
 | [`task_add`](crates/task_add/CLAUDE.md) | the filings: `make task-add`, `task-move`, `task-tag`, `task-withdraw` | core, plan, reviews, task_base, task_tree, task_tick, task_brief |
 | [`task`](crates/task/CLAUDE.md) | the task gate's command line alone (`cli`, one arm a verb); what stood here is the five `task_*` crates (497 T92) | core, the five `task_*` |
 | [`land_base`](crates/land_base/CLAUDE.md) | what every crate of the landing reads (497 T92): git in a tree and what stands unfinished there, the two branches, a filing's ids | core, ci, plan |
-| [`land_carry`](crates/land_carry/CLAUDE.md) | a builder's commit carried, main taken into `staging`, a landed change taken back out | core, plan, reviews, claims, cohort, checks, land_base, task_base |
-| [`land_filing`](crates/land_filing/CLAUDE.md) | the filings onto `staging` and `develop`, the crates' row index rolled | core, reviews, claims, cohort, checks, arbiter, land_base, land_carry, task_base, task_tick |
+| [`land_carry`](crates/land_carry/CLAUDE.md) | a builder's commit carried, main taken into `staging`, a landed change taken back out | core, plan, reviews, claims, cohort, process_checks, land_base, task_base |
+| [`land_filing`](crates/land_filing/CLAUDE.md) | the filings onto `staging` and `develop`, the crates' row index rolled | core, reviews, claims, cohort, checks, process_checks, arbiter, land_base, land_carry, task_base, task_tick |
 | [`land_run`](crates/land_run/CLAUDE.md) | `l7r-gate land`: the landing itself, its first pass, its long runs, its push | core, reviews, claims, cohort, land_base, land_carry, land_filing, task_base, task_tree, task_tick |
-| [`land_hand_in`](crates/land_hand_in/CLAUDE.md) | the hand-in, `make builder-done`'s, which asks the landing's first pass | core, plan, reviews, claims, cohort, checks, arbiter, measure_time, land_base, land_carry, land_filing, land_run, task_base, task_tree, task_tick, task_brief, task_add |
+| [`land_hand_in`](crates/land_hand_in/CLAUDE.md) | the hand-in, `make builder-done`'s, which asks the landing's first pass | core, plan, reviews, claims, cohort, checks, process_checks, arbiter, measure_time, land_base, land_carry, land_filing, land_run, task_base, task_tree, task_tick, task_brief, task_add |
 | [`land`](crates/land/CLAUDE.md) | the landing's command line alone (`cli`, `verbs.rs`, the flow test's doors); what stood here is the five `land_*` crates (497 T92) | core, task_base, the five `land_*` |
 | [`lane`](crates/lane/CLAUDE.md) | `l7r-gate lane`: the landing lane's command line, status segment, hold, a batch ended by hand, the flow test | the six `lane_*`, core, land, land_run, reviews, task_base |
 | [`lane_base`](crates/lane_base/CLAUDE.md) | what every lane crate reads (494 T35): the log, the locks, a batch's lines, a red's attribution | core, land_base, rustc, task_base |
-| [`lane_dispatch`](crates/lane_dispatch/CLAUDE.md) | the agents the lane starts, the run list's picks, a repair's moot, the tier review's bundle | lane_base, core, checks, land_base, land_carry, reviews, task_base, task_tree, task_brief, task_add |
+| [`lane_dispatch`](crates/lane_dispatch/CLAUDE.md) | the agents the lane starts, the run list's picks, a repair's moot, the tier review's bundle | lane_base, core, process_checks, land_base, land_carry, reviews, task_base, task_tree, task_brief, task_add |
 | [`lane_watch`](crates/lane_watch/CLAUDE.md) | the lane's wakes and its watchdog | lane_base, lane_dispatch, core, task_tree |
 | [`lane_tier`](crates/lane_tier/CLAUDE.md) | the correctness tier's snapshot of `staging`, the branches' knobs | lane_base, lane_dispatch, core, land_base, land_carry, land_filing, land_hand_in, reviews, rustc, task_base, task_tree |
 | [`lane_batch`](crates/lane_batch/CLAUDE.md) | the batch step: formed, gated, attributed, fixed up, landed | lane_base, lane_dispatch, lane_tier, core, land_base, land_carry, land_hand_in, land_run, reviews, rustc (`unit_tests_only`, the snapshot re-check's fold of a test into cover, 465 T23), task_base, task_tree, tree |

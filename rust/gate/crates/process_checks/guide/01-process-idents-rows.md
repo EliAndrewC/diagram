@@ -1,8 +1,8 @@
-Load this file when: working on the `checks` crate's `process_idents` modules (`process_idents.rs`, `process_idents/`).
+Load this file when: working on the `process_checks` crate's `process_idents` modules (`process_idents.rs`, `process_idents/`).
 
-# `rust/gate/crates/checks/` - the `process_idents` rows
+# `rust/gate/crates/process_checks/` - the `process_idents` rows
 
-These rows of the `checks` crate's table were moved out of `CLAUDE.md` by its roll-over at make quick's md-size bar (477 T423);
+These rows of the `process_checks` crate's table (the `checks` crate's until 499 T91) were moved out of `CLAUDE.md` by its roll-over at make quick's md-size bar (477 T423);
 [`../CLAUDE.md`](../CLAUDE.md) is the index and lists this part. A path a row names bare is under the crate's `src/` unless it
 says otherwise; one entry a line, as there.
 

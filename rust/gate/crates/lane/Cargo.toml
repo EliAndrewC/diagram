@@ -44,7 +44,7 @@ l7r_gate_task_base = { path = "../task_base" }
 [dev-dependencies]
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 # the process decisions' reviewer criteria a change cites, fed in the tier review's bundle (479 T11, plan D17)
-l7r_gate_checks = { path = "../checks" }
+l7r_gate_process_checks = { path = "../process_checks" }
 # the claims round recorded in process by the flow test's owed-claims case (497 T59)
 l7r_gate_claims = { path = "../claims" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }

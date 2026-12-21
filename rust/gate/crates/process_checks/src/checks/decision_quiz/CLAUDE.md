@@ -1,7 +1,7 @@
-# `rust/gate/crates/checks/src/checks/decision_quiz/` - the decision quiz
+# `rust/gate/crates/process_checks/src/checks/decision_quiz/` - the decision quiz
 
-The `checks` crate's rows for `decision_quiz.rs` and `decision_quiz/`, split out of `rust/gate/crates/checks/CLAUDE.md` (483 T18)
-when that file passed md-size's 20,000-byte bar; the crate's other rows stay there. A path a row names bare is under the crate's
+The `process_checks` crate's rows for `decision_quiz.rs` and `decision_quiz/` (the `checks` crate's until 499 T91), split out of `rust/gate/crates/checks/CLAUDE.md` (483 T18)
+when that file passed md-size's 20,000-byte bar; the crate's other rows are `rust/gate/crates/process_checks/CLAUDE.md`'s. A path a row names bare is under the crate's
 `src/checks/`.
 
 One entry a line (468 T03): add an entry as its own row, never inside another's.

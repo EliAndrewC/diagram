@@ -56,7 +56,7 @@ mod trace;
 
 use runs::owed;
 
-pub(super) const USAGE_LOG_TOOL: &str = "check-decision-quiz";
+pub const USAGE_LOG_TOOL: &str = "check-decision-quiz";
 
 // The defined agent types the quiz's roles are dispatched as (483 T18), each a file of `.claude/agents/` with its tools and model:
 // the question-writer and the grader judge, on the session's model (`documents/agent_models.rs`' `SESSION_TIER`); every reader
@@ -509,7 +509,8 @@ fn default_out(root: &Path, ident: &str) -> Result<PathBuf, String> {
 const USAGE: &str = "usage: l7r-gate check decision-quiz <IDENT> <ROOT> [--readers \"reader [no-history] [full-source]\"] [--agents \"<role>=<agent id> ...\"] [--writer <agent id>] [--out <dir>] [--transcripts <dir>]\n";
 
 // `check decision-quiz <IDENT> <ROOT> ...`.
-pub(super) fn cli(args: &[String]) -> Outcome {
+#[must_use]
+pub fn cli(args: &[String]) -> Outcome {
     let mut words: Vec<&str> = Vec::new();
     let (mut agents, mut readers, mut writer, mut out, mut transcripts) =
         (None, None, None, None, None);

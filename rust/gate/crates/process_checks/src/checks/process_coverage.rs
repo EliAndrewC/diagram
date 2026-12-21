@@ -21,7 +21,7 @@ pub(super) mod ledger;
 mod notes;
 mod ratchet;
 
-pub(super) const USAGE_LOG_TOOL: &str = "check-process-coverage";
+pub const USAGE_LOG_TOOL: &str = "check-process-coverage";
 // The notes, the one place a new note for the process reviewer is written (plan D5): this head and its [`PARTS`] (484 T34).
 pub const NOTES: &str = "docs/process/reviewer-notes.md";
 // The notes' parts (484 T34): `<PARTS>/part-1.md`, `part-2.md` and on, read after the head to the first number absent - the
@@ -141,7 +141,8 @@ fn base_ledger(root: &Path) -> Option<String> {
 }
 
 // `check process-coverage [ROOT]`.
-pub(super) fn cli(args: &[String]) -> Outcome {
+#[must_use]
+pub fn cli(args: &[String]) -> Outcome {
     if args.len() > 1 || args.first().is_some_and(|a| a.starts_with("--")) {
         return Outcome::usage("usage: l7r-gate check process-coverage [ROOT]\n");
     }

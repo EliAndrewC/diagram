@@ -1,14 +1,17 @@
 // The checks the gate runs over text (feature 449 T065, from `scripts/gates/check-*.py`; `ask:449-T065-scope` says which of the twelve are here). `l7r-gate check <name> ...`; each is one module and records its run.
 
 use std::path::Path;
-use std::process::Command;
 
 pub use l7r_gate_tree::checks::*;
+
+// The process checks, their own crate since 499 T91 (`l7r_gate_process_checks`): asked by name here, as every check is.
+use l7r_gate_process_checks::checks::{
+    decision_quiz, process_coverage, process_idents, process_self_assessment,
+};
 
 mod audit_register;
 mod comment_form;
 mod conflict;
-mod decision_quiz;
 #[cfg(test)]
 mod documents;
 mod file_scale;
@@ -20,9 +23,6 @@ mod measurement_doc;
 mod partial_citations;
 mod pipe_race;
 mod procedures;
-pub mod process_coverage;
-pub mod process_idents;
-pub mod process_self_assessment;
 mod question_size;
 mod research_pointers;
 mod run_plausible;
@@ -31,67 +31,6 @@ mod spec_figures;
 mod spec_lint;
 mod stale_dirs;
 mod tool_signals;
-
-// What a check answered.
-#[derive(Debug, PartialEq, Eq)]
-pub struct Outcome {
-    stdout: String,
-    stderr: String,
-    code: i32,
-}
-
-impl Outcome {
-    // A self-test's verdict.
-    fn selftest(passed: bool, ok: &str, failed: String) -> Self {
-        if passed {
-            Self::out(ok.to_owned())
-        } else {
-            Self::refuse(failed)
-        }
-    }
-
-    fn out(stdout: String) -> Self {
-        Self {
-            stdout,
-            stderr: String::new(),
-            code: 0,
-        }
-    }
-
-    fn usage(stderr: &str) -> Self {
-        Self {
-            stdout: String::new(),
-            stderr: stderr.to_owned(),
-            code: 2,
-        }
-    }
-
-    fn refuse(stderr: String) -> Self {
-        Self {
-            stdout: String::new(),
-            stderr,
-            code: 1,
-        }
-    }
-}
-
-// `git <args>`'s NUL-separated output, or None where git cannot answer (not a repository).
-fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .ok()
-        .filter(|o| o.status.success())?;
-    Some(
-        String::from_utf8_lossy(&done.stdout)
-            .split('\0')
-            .filter(|p| !p.is_empty())
-            .map(str::to_owned)
-            .collect(),
-    )
-}
 
 // `text` with each match of `pattern` overwritten by as many spaces as it has characters.
 fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {

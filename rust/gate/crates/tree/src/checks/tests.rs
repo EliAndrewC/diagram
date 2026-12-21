@@ -160,3 +160,52 @@ fn at_a_hand_in_a_row_is_started_by_the_work_on_the_base_it_names() {
     put(&dir, "scripts/a.py", "");
     assert_eq!(at(&|| needs("function-cap", &dir)), 0);
 }
+
+// The shared items the text checks and the process checks both read (moved here by 499 T91).
+
+#[test]
+fn an_outcome_answers_each_way_and_a_self_test_by_its_verdict() {
+    use super::Outcome;
+    let ok = Outcome::selftest(true, "fine", "bad".to_owned());
+    assert_eq!(
+        (ok.stdout.as_str(), ok.stderr.as_str(), ok.code),
+        ("fine", "", 0)
+    );
+    let bad = Outcome::selftest(false, "fine", "bad".to_owned());
+    assert_eq!(
+        (bad.stdout.as_str(), bad.stderr.as_str(), bad.code),
+        ("", "bad", 1)
+    );
+    let usage = Outcome::usage("usage: x");
+    assert_eq!(
+        (usage.stdout.as_str(), usage.stderr.as_str(), usage.code),
+        ("", "usage: x", 2)
+    );
+}
+
+#[test]
+fn the_delta_holds_the_changed_and_the_untracked_and_git_z_is_none_outside_a_repository() {
+    let dir = repo("tree-delta-files");
+    put(&dir, "a.md", "a\n");
+    put(&dir, "b.md", "b\n");
+    commit(&dir);
+    based(&dir);
+    put(&dir, "a.md", "a2\n");
+    put(&dir, "new.md", "n\n");
+    let mut got = super::delta_files(&dir);
+    got.sort();
+    assert_eq!(got, ["a.md", "new.md"]);
+    let nowhere = l7r_gate_core::checks::scratch("tree-not-a-repo");
+    assert_eq!(super::git_z(&nowhere, &["status", "-z"]), None);
+}
+
+#[test]
+fn frontmatter_reads_both_keys_and_refuses_a_file_without_any() {
+    let fm =
+        super::frontmatter("---\nname: x\nmodel: opus\neffort: high\ndescription: a: b\n---\nbody")
+            .unwrap();
+    assert_eq!(fm.get("model").map(String::as_str), Some("opus"));
+    assert_eq!(fm.get("effort").map(String::as_str), Some("high"));
+    assert_eq!(fm.get("description").map(String::as_str), Some("a: b"));
+    assert_eq!(super::frontmatter("no frontmatter here"), None);
+}

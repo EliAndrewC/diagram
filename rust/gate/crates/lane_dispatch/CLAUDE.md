@@ -17,7 +17,7 @@ with when to load it - a new entry goes in its topic's part:
 
 | crate | look here when | builds on |
 |---|---|---|
-| `lane_dispatch` | the agents the lane starts (`dispatch.rs`), the pick a free tree is offered (`offer.rs`), the sweep between batches (`moves.rs`), a repair answered moot (`moot.rs`), the tier review's bundle and record (`review.rs`); | core, lane_base, checks, land, reviews, task |
+| `lane_dispatch` | the agents the lane starts (`dispatch.rs`), the pick a free tree is offered (`offer.rs`), the sweep between batches (`moves.rs`), a repair answered moot (`moot.rs`), the tier review's bundle and record (`review.rs`); | core, lane_base, process_checks, land, reviews, task |
 |  | `review.rs` and `review/` (the tier review's carry: its filings, their commit, the fold of a trivial finding): `src/review/CLAUDE.md` |  |
 |  | `moot/on_main.rs` (477 T115, r329): an open, ejected repair whose every change stands on `origin/main` (`moot.rs`'s `on_base`: its patch there, its added code lines standing) closed as `make repair-moot` closes it, its reason `moves.rs`'s `ON_MAIN_REASON` - by the runner's sweep after every step (a `move` line `moot`) and by `make builder-next` before it reads the queue (`moves::before_next`, `src/lib.rs`'s `task_verb`); an entry a pool tree holds, an arbiter's ruling asking work, a fix-up, an unejected entry or a change on `staging` alone left |  |
 |  | `moot.rs`'s `filed` (477 T127, folded): an ended batch's fix-up whose stopped carry `lane_batch/src/fixup_carry.rs`'s `kept_or_filed` files as an integrate repair answered moot by that filing, its done refs parked at `refs/l7r/fixup-ended/<id>` - lane-280's r331 stayed for a hand `make repair-moot` beside r333 |  |

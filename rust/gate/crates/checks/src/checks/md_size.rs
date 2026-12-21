@@ -19,9 +19,8 @@ use super::rust_tooling::fnmatches;
 use super::{git_text, git_z, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-md-size";
-// PROCESS: GUESS
-// The GM's bar (484 request.md, "The size bar": "Something like 20 KB?"), read as 20,000 bytes as the research record's page bar is.
-pub(super) const CAP: usize = 20_000;
+// The GM's bar, 20,000 bytes (`l7r_gate_tree::checks::MD_SIZE_CAP`, moved there by 499 T91 so the decision quiz reads it too).
+use super::MD_SIZE_CAP as CAP;
 // One row `{"file","bytes"}` per .md over the bar when the check arms (484 T08 records it); beside its twin [`ROLLING`] in
 // `docs/settings/`, where 484 T03 put `dev/`'s settings (484 T04).
 pub(super) use l7r_records::features::archive::size_row::BASELINE;

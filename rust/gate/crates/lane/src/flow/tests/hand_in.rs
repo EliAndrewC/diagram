@@ -93,7 +93,8 @@ fn a_hand_in_refused_after_regenerating_a_refs_json_resumes_and_commits() {
     put(&w.root, "docs/process/FLOW_RULE/CLAUDE.md", "the summary\n");
     put(&w.root, "docs/process/FLOW_RULE/why.md", "Why.\n");
     put(&w.root, "docs/named.md", "under FLOW_RULE\n");
-    l7r_gate_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"]).unwrap();
+    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"])
+        .unwrap();
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the ident"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
@@ -143,7 +144,8 @@ fn a_hand_in_writing_a_first_refs_json_hands_in_the_lists_it_names_whole() {
     put(&w.root, &format!("{own}/history.md"), "## Of NEW_RULE\n");
     put(&w.root, "docs/process/NEW_RULE/CLAUDE.md", "the new\n");
     put(&w.root, "docs/process/NEW_RULE/why.md", "Why.\n");
-    l7r_gate_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"]).unwrap();
+    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"])
+        .unwrap();
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the idents"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
@@ -202,7 +204,8 @@ fn a_hand_in_that_first_names_an_ident_in_an_unstated_test_file_is_refused() {
     let tests = "rust/a/src/q/tests.rs";
     let older = "#[test]\nfn an_older_case() {}\n";
     put(&w.root, tests, older);
-    l7r_gate_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"]).unwrap();
+    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"])
+        .unwrap();
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the ident"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
@@ -326,7 +329,8 @@ fn with_checks(tag: &str, tool: &str) -> World {
     let manifest = "[package]\nname = \"l7r_gate_checks\"\n";
     put(&w.root, "rust/gate/crates/checks/Cargo.toml", manifest);
     l7r_gate_core::write_executable(&w.root.join(super::TOOL), tool);
-    l7r_gate_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"]).unwrap();
+    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"])
+        .unwrap();
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the ident and the checks"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
@@ -684,7 +688,8 @@ fn a_conversion_s_hand_in_out_of_its_scope_is_refused_by_name() {
     put(&w.root, "docs/process/FLOW_RULE/why.md", "Why.\n");
     put(&w.root, "docs/process/FLOW_RULE/ident.json", "{}\n");
     put(&w.root, tests, "// a case\n#[test]\nfn a_case() {}\n");
-    l7r_gate_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"]).unwrap();
+    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"])
+        .unwrap();
     put(&w.root, code, "fn far() {}\n");
     put(&w.root, &tagged, &format!("{tasks}\n"));
     git(&w.root, &["add", "-A"]);

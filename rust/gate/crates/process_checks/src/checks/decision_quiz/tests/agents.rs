@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use super::super::{Reader, GRADER, READER, WRITER};
-use crate::checks::documents::agent_models::frontmatter;
+use crate::checks::frontmatter;
 
 // The repository the test reads, as the documents checks find it.
 fn agents() -> PathBuf {
