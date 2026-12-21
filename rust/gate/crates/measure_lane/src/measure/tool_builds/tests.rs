@@ -570,13 +570,16 @@ fn a_reflog_gives_head_at_a_time_and_a_subject_its_task() {
     assert!(!of_task("499T7", "499", "T7"));
 }
 
-// A scratch repository: develop with one commit of feature 499's T7 (a lane source), a side branch with T8's, b1's reflog.
+// A scratch repository: develop with one commit of feature 499's T7 (a lane source), a side branch with T8's, b1's reflog; each
+// commit dated 2001 (1,000,000,000 s), long before the test runs, so a since read as now finds none (499 T92).
 fn repo(dir: &Path) -> (String, String) {
     let git = |args: &[&str]| {
         let done = std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .env("GIT_AUTHOR_DATE", "@1000000000 +0000")
+            .env("GIT_COMMITTER_DATE", "@1000000000 +0000")
             .args(args)
             .output()
             .unwrap();
@@ -608,7 +611,7 @@ fn repo(dir: &Path) -> (String, String) {
 fn git_answers_the_history_and_the_entries() {
     let dir = crate::checks::scratch("tool-builds-git");
     let (dev, side) = repo(&dir);
-    let g = Git::new(&dir.join(".git"), "@0");
+    let g = Git::new(&dir.join(".git"), 0.0);
     assert_eq!(g.head_at("b1", 200.0).as_deref(), Some(dev.as_str()));
     assert_eq!(g.head_at("b1", 400.0).as_deref(), Some(side.as_str()));
     assert_eq!(g.head_at("b9", 400.0), None);
@@ -624,6 +627,17 @@ fn git_answers_the_history_and_the_entries() {
         );
     }
     assert_eq!(g.task_files("499", "T9").0, 0);
+    // 499 T92: since is epoch seconds, a commit before it left out (2002 is after the commits' 2001)
+    assert_eq!(
+        Git::new(&dir.join(".git"), 1.02e9)
+            .task_files("499", "T7")
+            .0,
+        0
+    );
+    assert_eq!(
+        Git::new(&dir.join(".git"), -5.0).task_files("499", "T7").0,
+        1
+    );
     let paths = vec!["rust/gate/crates/lane".to_owned()];
     let (d, s) = (g.entries(&dev, &paths), g.entries(&side, &paths));
     let named = d
@@ -653,7 +667,7 @@ fn the_report_reads_every_source_and_the_door_says_how_to_use_it() {
         build_log: dir.join("build.log"),
         projects: dir.join("projects"),
     };
-    let g = Git::new(&common, "@0");
+    let g = Git::new(&common, 0.0);
     let (out, tsv) = report(&input, (0.0, 1000.0), &g, &g);
     holds(&out, "== the builder trees' tool builds\nall");
     holds(&out, "E  only a crate it builds on edited");

@@ -194,9 +194,7 @@ pub fn cli(args: &[String], root: &Path, home: &Path, now: f64) -> Reply {
         build_log: or("--build-log", home.join(".cache/l7r-tools/build.log")),
         projects: or("--projects", home.join(".claude/projects")),
     };
-    // git reads `@<seconds>` as a time
-    let since = format!("@{:.0}", (from - TASK_REACH).max(0.0));
-    let g = git::Git::new(&common, &since);
+    let g = git::Git::new(&common, from - TASK_REACH);
     let (out, table) = report(&input, (from, to), &g, &g);
     match p.text("--tsv", "") {
         "" => reply(out, String::new(), 0),

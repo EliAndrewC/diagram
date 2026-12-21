@@ -51,10 +51,10 @@ pub fn of_task(subject: &str, feature: &str, task: &str) -> bool {
 
 type TaskFiles = (usize, BTreeSet<String>);
 
-// git over the common directory `dir`, the commits since `since` (git's date form) read for the tasks.
+// git over the common directory `dir`, the commits since `since` (epoch seconds) read for the tasks.
 pub struct Git {
     dir: PathBuf,
-    since: String,
+    since: u64,
     log: OnceCell<Vec<(String, String)>>,
     reflogs: RefCell<HashMap<String, Vec<(f64, String)>>>,
     develop: RefCell<HashMap<String, bool>>,
@@ -64,10 +64,12 @@ pub struct Git {
 
 impl Git {
     #[must_use]
-    pub fn new(dir: &Path, since: &str) -> Self {
+    pub fn new(dir: &Path, since: f64) -> Self {
         Self {
             dir: dir.to_path_buf(),
-            since: since.to_owned(),
+            // a time before 1970 is 1970 itself
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            since: since.max(0.0) as u64,
             log: OnceCell::new(),
             reflogs: RefCell::default(),
             develop: RefCell::default(),
@@ -91,10 +93,11 @@ impl Git {
         })
     }
 
-    // Every branch's commits since `since`: each one's id and subject.
+    // Every branch's commits since `since`: each one's id and subject. `--max-age` takes the seconds exactly, where `--since=@<n>`
+    // is read as now for any n under nine digits (git's approxidate; 499 T92: `@0` made the scratch tests race the clock).
     fn commits(&self) -> &[(String, String)] {
         self.log.get_or_init(|| {
-            let since = format!("--since={}", self.since);
+            let since = format!("--max-age={}", self.since);
             let (_, out) = self.git(&["log", "--all", &since, "--format=%H\t%s"]);
             out.lines()
                 .filter_map(|l| l.split_once('\t'))

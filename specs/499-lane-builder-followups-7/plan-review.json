@@ -360,6 +360,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T92 (measure_lane's tool_builds git tests red once in a whole-crate run, green alone: 499 T84's tree b2, 2026-12-21, kept log rust-failed/1797835027)": {
+   "sha256": "6c89dc29a60215b087175f786961e8ca942d344d88c44a888a7e386d814d2a72",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T92 Approach (checklist part A)": {
+   "sha256": "da547a65218c01b1ea4552fac87b948dc8b5d43d9eeb05c702943418f09e61c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2740,6 +2752,46 @@
      "summary": "Done measured as a later make tool-builds over a day showing leftover rows split by the launcher's reason; classed not-a-defect, measurement gap; no map moves",
      "class": "within",
      "why": "Matches the task's stated purpose; tooling only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T92 (measure_lane's tool_builds git tests red once in a whole-crate run, green alone: 499 T84's tree b2, 2026-12-21, kept log rust-failed/1797835027)",
+    "### T92 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T92-cause",
+     "summary": "The race is git's approxidate reading `--since=@<n>` below nine digits as now (measured by hand 2026-12-21), so the tests' `@0` passed only when commits and log fell in the same second.",
+     "class": "within",
+     "why": "The task line asks to find what races Git::commits' git log --all --since and pin it; naming the cause from a dated by-hand measurement is that finding, not a scope decision."
+    },
+    {
+     "id": "T92-max-age",
+     "summary": "Git::new takes epoch seconds (f64, clamped at 0) and commits passes `--max-age=<secs>` instead of `--since=@<secs>`; tool_builds.rs passes `from - TASK_REACH` rather than formatting `@<secs>`.",
+     "class": "within",
+     "why": "This pins the race at its mechanism (the date parse) rather than masking it in the tests, which is what 'pin it' asks; the constraint 'T79's report unchanged otherwise' keeps it to that."
+    },
+    {
+     "id": "T92-1970-window",
+     "summary": "The same change fixes make tool-builds counting no task commits over a window starting within 7 days of 1970 (the .max(0.0) clamp hit the same misreading).",
+     "class": "within",
+     "why": "Same defect through the same function (a wrong outcome: commits not counted), fixed by the same one change; fixing a known defect found in the step is owed, not added scope."
+    },
+    {
+     "id": "T92-tests-2001",
+     "summary": "The scratch repo's commits are dated 2001 so a since read as now fails on every run; git_answers_the_history_and_the_entries adds a since after the commits (none) and one before 1970 (the T7 commit).",
+     "class": "within",
+     "why": "Tests whose only effect is to make the pinned behavior hold and catch its return deterministically are enforcement of the task, not unrequested scope (GM 2026-09-20)."
+    },
+    {
+     "id": "T92-exits",
+     "summary": "Green exit is make builder-checks on measure_lane green; red is recorded and set down, a cannot-be-done claim ruled via make arbiter-ask; one landing, no order.",
+     "class": "within",
+     "why": "Process exits for the one task; they narrow nothing asked."
     }
    ]
   }
