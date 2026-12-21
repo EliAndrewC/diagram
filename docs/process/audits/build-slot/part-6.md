@@ -1,0 +1,99 @@
+# build-slot - part 6 of 6
+
+Part 6 of [build-slot.md](../build-slot.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
+
+## The dependents' tests in one run, their builds joined (497 T67)
+
+Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t67-joined-dependents/results.md`; it replaces 494 T92's decline ([part-4.md](part-4.md))
+for `test --dependents` alone. `make builder-checks` ran each crate built on a changed one by a run of its own: 1,325 s over r659's 26,
+a quarter of it the tool reading the tree again before each crate and 8% waiting for a token a crate. Now one run takes them all: the
+tree is read once, the test binaries still owed build in one cargo call a family, and the tests run side by side, each crate's filters and
+its kept pass its own (`rustc/kept/joined.rs`). T92's reason, the queue for a wide place, went with the places (494 T22's entry, [part-5.md](part-5.md)); the
+compile itself is about as long joined, 347 s against 372 over four pairs.
+
+Price: a joined build asks the common tokens, not the short lane's, and tests of up to a quarter of the cores' number of crates run at
+once. Falsifier: the step's minutes, waits counted, not lower over a day, over the checks with five or more dependents.
+
+## The dependents' compiles joined too (497 T76)
+
+Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`. `check --dependents`, the step before
+the tests, made one `cargo check` a crate, each with its own wait: over a day 228 steps took 66,456 s, 40,843 of them waiting. One call a
+family now compiles what is owed, then each crate's own check runs and compiles nothing, so a crate is still judged and named alone. Four
+pairs under one hold took 112.5 s joined, those own checks counted, against 134.9.
+
+Price: a joined call asks the common tokens, not the short lane's, and a step of nine crates or so compiles no faster. Falsifier: the
+step's minutes, waits counted, not lower over a day, over the checks with five or more dependents (`steps.py` of that record).
+
+## A lane build gives up no token yet (497 T94)
+
+Measured 2026-12-20, nothing built; left for more data. The GM: "are we sure that our quick builds are no longer queued behind slow builds?" They
+still are. Of the quick builds in the short lane from 05:25Z to 11:40Z, 62 of 812 waited past 30 s, and the tokens they could have started on were held
+most often by what running builds had grown by (the most in 43 waits), then by a long build's first token (19). The task's own guess, a lane
+build whose one crate compiles long, was the main holder in none (`holders.py 2026-12-20T05:25:00Z 2026-12-20T11:40:00Z`,
+`docs/records/measurements/2026-12-20/497-t94-quick-waits/results.md`).
+
+So the mend is 497 T96's ninth token, which no build grows by. Weighed and not built: a lane build that compiles long trades its first token for
+the next one freed. Without the ninth it answers a holder that was never the main one. With it, a replay that flatters both leaves 11 late
+waits where the ninth is held to the build's end and 2 where it is given up after 30 s, so it is filed to follow (499 T02).
+
+Reopened by: T96's live figures, where quick waits past 30 s stay and a long lane build held the ninth.
+
+## One build of a tool for every tree that needs it (497 T90)
+
+Adopted 2026-12-20 (the GM: "we need to make it so that tool builds can be skipped when a binary matching that code already exists"). A
+finished tool is kept under the hash of what it was built from, and a launcher in any tree copies it in place of a build, or waits for the
+tree that is compiling it (`scripts/hooks/lib/tool-store.sh`, whose header holds the key and what is never kept). It covers all seven
+programs and the shared copies; until now only `l7r-gate` and `l7r-rust` were shared, and by commit. Measured: of 147 builds of a night
+in trees standing at a commit, 115 made content already built, and 18 of the shared copies' 65
+(`docs/records/measurements/2026-12-20/497-t90-tool-store/results.md`).
+
+Price: about 1.3 GB of disk, a fifth of a second to hash the sources before a build, and a panic's message naming the tree that built.
+Falsifier: a `built` line in `~/.cache/l7r-tools/store/asks.log` whose key an earlier line of the day has, or a tool that behaves
+otherwise than its own tree's build.
+
+## A fix-up on the critical slot, its lint fix joined (497 T98)
+
+Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t98-joined-lint/results.md`. Lane-626 held 43 changes while r662's builder
+fixed the lint of 14 crates one after another, 46 minutes for reds in 5, its builds waiting 945 s for slots in the hour.
+
+- The critical slot: a batch's fix-up now counts beside the repairs of part 2's "A repair promotion waits for" (`promotion.rs`'s `asks`),
+  from its batch's `fixup` line until the batch takes it or ends, with validation switched on.
+- The lint: the crates the repair's gate found red go first, then the others, and in each group a family's fixes, format and strict lint
+  are one cargo call a pass under one hold of a slot (`rustc/lint/joined.rs`). Each crate's own strict lint still judges it, and where the
+  joined one passed it compiles nothing and takes no slot. One pair over six crates took 552 s joined against 935.
+
+Price: the landing gate, still running when a fix-up is asked early, shares the one critical slot with it; and where a joined fix breaks
+one crate's build the family is put back and fixed crate by crate, the call's time lost. Falsifier: the lane's own slot wait rising while
+a fix-up builds, or the next five fix-ups of five or more crates taking as long a crate in `lint --fix`, waits counted, as r662's.
+
+## An outside crate any build of the family compiled, measured after (497 T51)
+
+Kept, 2026-12-20, on `docs/records/measurements/2026-12-20/497-t51-wide-after/results.md` (the telling of part 1's 497 T46 entry, over
+06:00Z to 21:55Z with it in the pool trees): 98 one-crate builds and checks told wide, 51 minutes waited, 6.2 and 3.2 min an hour against
+108.6 and 66.4 before. 38 of them, 37 minutes, were told wide on a path dependency's moved sources that cargo found built (499 T45). 1 of
+3,166 builds told short compiled more than one crate: 0.03%, against the 5% that reopens it. Falsifier: part 1's, read the same way.
+
+## The kept tool build after a day (497 T17)
+
+Kept, 2026-12-21: part 2's 489 T65 and T66, counted again over the day after both reached develop (2026-12-19T22:29Z to
+12-20T22:29Z), in `docs/records/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md`.
+
+- Row D (a paperwork command, only a crate it builds on edited): 11 builds, 1,942 s, 625 s waiting. T62's window, read the same way,
+  gives 32.8 builds, 3,222 s and 969 s a day.
+- Row E (`l7r-rust`): 21 builds, 2,475 s, 1,678 s waiting, against 69.5, 3,513 s and 3,079 s a day.
+- The kept builds served 144 make calls in 23 tasks, at least 45 builds and 5,193 s.
+- None of the day's 7 promotion reds came from a tree that ran a kept build, so they cost 0 minutes. 451 T41's rule does not stand
+  again.
+- 26 of the builds left found no kept build of their HEAD's develop commit. An older kept build holding the same own crates is the
+  lever, filed.
+- Falsifier: T66's, read the same way.
+
+## An older develop build of the same own code (499 T78)
+
+Adopted 2026-12-20 within ruling `ask:t65-t66-kept-tool-build`'s bound (the own crate judged by its own code), on 497 T17's figures
+above: where no kept build holds a builder's HEAD over its own and built-on paths, `tools_beside` runs the newest kept build of a
+commit HEAD descends from whose own paths equal HEAD's, and the launcher's line says it is an older commit's. The 16 builds whose HEAD
+never had a kept build and the 10 that began before it was made (3,684 s building, 1,919 s waiting in the day) are what it serves.
+Never a newer develop's build, whose moves HEAD lacks. Price: the built-on crates are that older commit's, so develop's own moves of
+them since, like the builder's edits, are first met by the crates' tests or on staging. Falsifier: a promotion red traced to a tree
+that ran an older kept build, or rows D and E no fewer in the next like reading.

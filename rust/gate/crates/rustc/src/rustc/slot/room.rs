@@ -24,7 +24,7 @@
 // and the room slots stay further builds'); and since 489 T74 the shell's tool builds. A hold's start mark says `room`, or `room-2`
 // past the first (`mark.rs`), so each trial counts its takes.
 //
-// THE FOURTH PLACE'S FALSIFIER is the audit's (`docs/process/audits/build-slot/part-2.md`): `L7R_BUILD_SLOTS_ROOM=1` ends it.
+// THE FOURTH PLACE'S FALSIFIER is the audit's (`docs/process/audits/build-slot/part-4.md`): `L7R_BUILD_SLOTS_ROOM=1` ends it.
 //
 // THE TRIAL'S FALSIFIER (472 T11's task line): over one working window, `make task-time`'s waiting-on-a-build-slot plus compile minutes not
 // lower than 2026-11-30's 289.4 + 284.4, an anon sample over 9 GiB, or a CPU pressure share median over 0.5 with three held - each

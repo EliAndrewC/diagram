@@ -151,7 +151,7 @@ pub(super) const DEFAULT: usize = l7r_base::mem_limit::WIDE;
 // THE LANE'S WIDTH (a knob for RN-208's reviewer: `L7R_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two, by the
 // module's figures (489 T57). What would move it (GUESS thresholds) is the audit's: back to one on an OOM kill or a sample over 7 GiB anonymous with two
 // `slot-small` builds running, to three where takers finding both places held reach the 18% that earned the second
-// (`docs/process/audits/build-slot/part-2.md`).
+// (`docs/process/audits/build-slot/part-3.md`).
 pub(super) const SMALL_DEFAULT: usize = 2;
 // THE CEILING (GUESS, a knob: `L7R_BUILD_SLOT_CEILING` seconds): past it the call runs without a slot - since 477 T628 only where
 // no holder is a live compile of another process (`hung.rs`), so a full pool of live compiles is waited out. Fifteen minutes outlasts the
