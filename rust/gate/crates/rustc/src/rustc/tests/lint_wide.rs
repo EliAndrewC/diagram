@@ -42,6 +42,13 @@ fn lines(path: &Path) -> Vec<String> {
         .collect()
 }
 
+// The start marks of the marks' file at `path`, its `Token` lines (499 T30) passed over.
+fn holds(path: &Path) -> Vec<String> {
+    let mut marks = lines(path);
+    marks.retain(|m| m.contains("\"ev\":\"Hold\""));
+    marks
+}
+
 // `world` with the knob `L7R_LINT_WIDE` set to `width` (the default is none since 468 T256).
 fn wide(world: Held<World>, root: &Path, width: &str) -> Held<World> {
     world.map(|w| World {
@@ -97,7 +104,7 @@ fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the
         assert_eq!(held, "1", "{line}");
     }
     // one wide slot's mark, the lint's, naming both crates; no lane taken, a lint line a crate
-    let marks = lines(&dir.join(FILE));
+    let marks = holds(&dir.join(FILE));
     assert_eq!(marks.len(), 1, "{marks:?}");
     let mark: serde_json::Value = serde_json::from_str(&marks[0]).unwrap();
     assert_eq!(mark["slot"], "wide");
@@ -121,7 +128,7 @@ fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the
     );
     assert_eq!(lines(&world.target.join("seen")).len(), 4);
     // nothing owed takes no slot: the all-kept run writes no second mark (468 T233)
-    assert_eq!(lines(&dir.join(FILE)).len(), 1);
+    assert_eq!(holds(&dir.join(FILE)).len(), 1);
 }
 
 #[test]
@@ -193,7 +200,7 @@ fn a_wide_lint_with_no_knob_set_keeps_the_lane() {
         "{steps:?}"
     );
     // the lane's own marks, never the wide slot's
-    let marks = lines(&dir.join(FILE));
+    let marks = holds(&dir.join(FILE));
     let slots: Vec<serde_json::Value> = marks
         .iter()
         .map(|m| serde_json::from_str::<serde_json::Value>(m).unwrap()["slot"].clone())

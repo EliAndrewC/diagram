@@ -7,10 +7,12 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 
+use super::pool::pooled;
 use super::slot::{quick, quiet};
 use super::{two_crates, world_with, World};
 use crate::checks::scratch;
-use crate::rustc::slot::mark::{step_of, FILE, OLD, ROTATE_BYTES};
+use crate::rustc::slot::mark::{step_of, token_name, FILE, OLD, ROTATE_BYTES};
+use crate::rustc::slot::pool::QUICK;
 use crate::rustc::slot::{around, around_as, around_every, around_small, take, Slots, SMALL};
 
 fn marks(dir: &Path) -> Vec<Value> {
@@ -173,4 +175,52 @@ fn a_call_of_no_words_names_no_step() {
     assert_eq!(step_of(&words(&["clippy"])), "lint");
     assert_eq!(step_of(&words(&["test", "--no-run"])), "build");
     assert_eq!(step_of(&[]), "");
+}
+
+// THE TOKEN A HOLD STARTED ON (499 T30): a call joined to the pool names its first token by a `Token` line after its start mark.
+// Catches: a hold whose first token no line names, so a take of the ninth (`token-quick`) cannot be read from the marks.
+#[test]
+fn a_call_joined_to_the_pool_names_its_first_token_after_its_start_mark() {
+    let dir = scratch("hold-mark-token");
+    let (root, a, _) = two_crates();
+    let world = world_with(&root, "exit 0").map(|w| World {
+        slots: pooled(&dir, 1),
+        ..w
+    });
+    let build = words(&[
+        "test",
+        "--no-run",
+        "--manifest-path",
+        &a.display().to_string(),
+    ]);
+    let held = around(&world, &build, &mut BTreeMap::new());
+    assert!(held.is_some());
+    let got = marks(&dir);
+    assert_eq!(got.len(), 2, "{got:?}");
+    assert_eq!(got[0]["ev"], "Hold");
+    let t = &got[1];
+    assert_eq!(t["ev"], "Token");
+    assert_eq!(t["src"], "rust");
+    assert_eq!(t["pid"], got[0]["pid"]);
+    assert_eq!(t["make"], "static");
+    assert_eq!(t["clone"], root.display().to_string());
+    assert!(
+        t["t0"].as_str().unwrap() >= got[0]["t0"].as_str().unwrap(),
+        "{got:?}"
+    );
+    // the pool's first common token is past the reserve of two
+    let name = t["token"].as_str().unwrap();
+    let i: usize = name.strip_prefix("token-").unwrap().parse().unwrap();
+    assert!((2..8).contains(&i), "{name}");
+    drop(held);
+}
+
+// Catches: the ninth token named as anything but its own file, so its takes are miscounted
+#[test]
+fn a_token_is_named_by_its_file_the_ninth_too() {
+    let dir = scratch("hold-mark-token-name");
+    for name in [QUICK, "token-0"] {
+        let file = std::fs::File::create(dir.join(name)).unwrap();
+        assert_eq!(token_name(&file).as_deref(), Some(name));
+    }
 }

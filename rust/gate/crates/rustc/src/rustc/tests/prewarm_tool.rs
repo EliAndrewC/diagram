@@ -131,17 +131,16 @@ fn a_launcher_still_building_when_the_ceiling_passes_says_its_time_past_it() {
     // the launcher waits for `go`, laid once the ceiling has passed with it in its build
     let (root, from, world) = tree("until [ -e go ]; do sleep 0.02; done");
     // the ceiling counts from the run's start, so it leaves the two test builds room under load: at 300 ms check-3460's loaded run passed
-    // it in them and never asked the launcher (r677). `go` is timed from the launcher seen asked, which is after the run's start: timed
-    // from before the run's thread was spawned, a loaded start more than 100 ms late saw the launcher end inside the ceiling (check-3429)
+    // it in them and never asked the launcher (r677). That start is after the run's own setup, not the spawn, so `go` is laid a ceiling
+    // after the launcher is asked, which is past it: counted from the spawn, 9 runs on 2026-12-21 laid it 0.1-0.2 s early (499 T30)
     let ceiling = Duration::from_secs(5);
     let done = std::thread::scope(|s| {
         let going = s.spawn(|| run(&world, &since(&from), &knobs(5_000)));
         while asked(&world).len() < 3 && !going.is_finished() {
             std::thread::sleep(Duration::from_millis(5));
         }
-        let seen = std::time::Instant::now();
         assert_eq!(asked(&world).len(), 3, "{:?}", asked(&world));
-        std::thread::sleep((ceiling + Duration::from_millis(100)).saturating_sub(seen.elapsed()));
+        std::thread::sleep(ceiling + Duration::from_millis(100));
         std::fs::write(root.join("go"), "").unwrap();
         going.join().unwrap()
     });

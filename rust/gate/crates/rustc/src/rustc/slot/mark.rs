@@ -13,11 +13,21 @@
 // `name`) whose `t1` is at or after the mark's `t0`; a mark no such line closes is a holder killed, or one still running. A call
 // that holds no slot (past the ceiling, no slots, under a holder's mark) writes none: the mark is a hold's, not a compile's.
 //
+// THE TOKEN A HOLD STARTED ON (499 T30): the start mark is written before the call's first compiler token is taken (`pool.rs`), so it
+// cannot name it, and the 2026-12-20 after-measure of the ninth token (497 T96) could not say whether any build had run on `token-quick`.
+// So each FIRST token a call joins the pool on writes a second line, `{"ev": "Token", "src", "t0", "clone", "make", "pid", "token"}`,
+// to the `FILE` of the tokens' directory (the machine's, wherever the slots are), `token` the file's name - `token-quick` or
+// `token-<i>` - read back from the open file; a token whose name cannot be read writes none. It follows its hold's mark, the same
+// `pid`, which is the join: a hold's token is the first `Token` line of its pid at or after its `t0`. The shell's tool builds write
+// the same line (`build-slot.sh`'s `_build_slot_join`). A token a running build grew by writes none: the question is what it started on.
+//
 // THE FILE'S SIZE (GUESS, a knob in this constant): past 4 MiB, about 20,000 marks of about 200 bytes - five days at the 4,000
 // holds a day of 2026-12-01 (T45's 3,939 spans of 20 s or more) - the writer moves it aside to `holds.1.jsonl` over the last such
 // file and begins again, so a reader has the last five to ten days. Never a refusal: a mark that cannot be written is skipped.
 
+use std::fs::File;
 use std::io::Write as _;
+use std::os::unix::io::AsRawFd as _;
 use std::path::Path;
 use std::time::SystemTime;
 
@@ -67,6 +77,28 @@ pub(in crate::rustc) fn held(world: &World, dir: &Path, slot: &str, step: &str, 
         "slot": slot,
     });
     append(dir, &format!("{row}\n"));
+}
+
+// The first token a call took, `first`, named by one `Token` line in `dir`'s `FILE` (499 T30); none where its name cannot be read.
+pub(in crate::rustc) fn token(world: &World, dir: &Path, first: &File) {
+    if let Some(name) = token_name(first) {
+        let row = json!({
+            "ev": "Token",
+            "src": "rust",
+            "t0": now_stamp(SystemTime::now()),
+            "clone": world.root.display().to_string(),
+            "make": world.make,
+            "pid": std::process::id(),
+            "token": name,
+        });
+        append(dir, &format!("{row}\n"));
+    }
+}
+
+// The name of the token file `file` holds open (`token-quick`, `token-3`), read from this process's descriptor table.
+pub(in crate::rustc) fn token_name(file: &File) -> Option<String> {
+    let path = std::fs::read_link(format!("/proc/self/fd/{}", file.as_raw_fd())).ok()?;
+    path.file_name()?.to_str().map(str::to_owned)
 }
 
 // `line` appended to `dir`'s `FILE`, the file moved aside first where it has passed `ROTATE_BYTES`; nothing said where it fails.

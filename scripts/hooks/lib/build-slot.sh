@@ -148,7 +148,7 @@ build_slot_take() {
   local gate=; [ -z "$critical" ] && _build_slot_gate "$tokens" "$tree" "$name" "$step" && gate=1
   if ! mkdir -p "$dir" 2>/dev/null; then
     echo "l7r-tools: no build slot to take (cannot make $dir) - this tool build runs without one (feature 461 T207)" >&2
-    _build_slot_join "$tokens" "$critical" "$gate"; return 0
+    _build_slot_join "$tokens" "$critical" "$gate" "$tree"; return 0
   fi
   local files=() crit=0 wfd= open
   # THE CRITICAL SLOT (477 T706): a build on the critical path - `L7R_BUILD_CRITICAL`, the correctness tier's makes, `slot/critical.rs`'s
@@ -190,7 +190,7 @@ build_slot_take() {
         [ -n "$afd" ] && exec {afd}>&-
         [ -n "$wfd" ] && exec {wfd}>&-
         echo "l7r-tools: no build slot to take (cannot open $dir/$f) - this tool build runs without one (feature 461 T207)" >&2
-        _build_slot_join "$tokens" "$critical" "$gate"; return 0
+        _build_slot_join "$tokens" "$critical" "$gate" "$tree"; return 0
       fi
       if flock -n "$fd" 2>/dev/null; then
         [ -n "$afd" ] && exec {afd}>&-
@@ -204,7 +204,7 @@ build_slot_take() {
         if [ "$place" = slot ] && [ "${f#slot-}" -ge "$wide" ]; then place=room; [ "${f#slot-}" -gt "$wide" ] && place=room-2; fi
         [ -n "${BUILD_SLOT_STORE:-}" ] || _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
         [ -n "$BUILD_SLOT_T0" ] && BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
-        _build_slot_join "$tokens" "$critical" "$gate"
+        _build_slot_join "$tokens" "$critical" "$gate" "$tree"
         [ -n "${BUILD_SLOT_STORE:-}" ] || return 0
         if [ -n "${BUILD_SLOT_OUT:-}" ] || ! tool_store_claim; then build_slot_drop; BUILD_SLOT_OUT=1; return 0; fi
         _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
@@ -225,7 +225,7 @@ build_slot_take() {
       [ -n "$wfd" ] && exec {wfd}>&-
       BUILD_SLOT_T1=$(_build_slot_s "$now")
       echo "l7r-tools: waited $(((now - began) / 1000000)) s on a build slot, the ceiling - this tool build runs without one; held by: $(_build_slot_holders "$dir" "${files[@]}")${behind:+; waiting ahead: $(_build_slot_holders "$dir" ahead)}" >&2
-      _build_slot_join "$tokens" "$critical" "$gate"
+      _build_slot_join "$tokens" "$critical" "$gate" "$tree"
       return 0
     fi
     if [ $((now - began)) -ge "$next" ]; then
@@ -383,7 +383,7 @@ _build_slot_word() {
   _BUILD_SLOT_WORD=${word//[[:space:]]/}
 }
 
-# _build_slot_join <dir> [critical]: THE BUILD JOINS THE TOKEN POOL (477 T707) as `slot/pool.rs`'s `take_first` and `join` join a
+# _build_slot_join <dir> [critical [gate [tree]]]: THE BUILD JOINS THE TOKEN POOL (477 T707) as `slot/pool.rs`'s `take_first` and `join` join a
 # cargo - its first token taken (`token-<from>` on; `from` 0 for a critical build, else past the reserve and the lane's own tokens,
 # which a build of the lane's class, `L7R_TOOL_BUILD_SLOT=small`, may take for its first alone, 489 T47), waited for while every
 # one is held (a shared lock on each `token-want*` whose tokens it may take held for the wait, `pool.rs`' `WANTS`, said each minute, no ceiling, booked in BUILD_SLOT_T0/T1 as the slot's
@@ -452,6 +452,8 @@ _build_slot_join() {
     _build_slot_set CARGO_BUILD_JOBS 1; return 0
   fi
   BUILD_SLOT_TOKEN=$_BUILD_SLOT_TOKEN
+  # the token it started on named beside its start mark (499 T30, `slot/mark.rs`' `token`)
+  _build_slot_token_mark "$dir" "$_BUILD_SLOT_TOKEN_NAME" "${4:-}"
   # PROCESS: NONE - a counter naming this shell's next fifo apart from its last, no setting (477 T718)
   _BUILD_SLOT_FIFO_N=$((${_BUILD_SLOT_FIFO_N:-0} + 1))
   fifo=$dir/jobserver-$me-$_BUILD_SLOT_FIFO_N
@@ -508,7 +510,7 @@ _build_slot_token() {
   local i fd
   for ((i = $2; i < $3; i++)); do
     { exec {fd}<> "$1/token-$i"; } 2>/dev/null || return 2
-    if flock -n "$fd" 2>/dev/null; then _BUILD_SLOT_TOKEN=$fd; return 0; fi
+    if flock -n "$fd" 2>/dev/null; then _BUILD_SLOT_TOKEN=$fd _BUILD_SLOT_TOKEN_NAME=token-$i; return 0; fi
     exec {fd}>&-
   done
   return 1
@@ -527,7 +529,7 @@ _build_slot_ninth() {
   # PROCESS: GUESS - `mem_limit.rs`' `QUICK_ROOM_MIB`
   [ -n "$_BUILD_SLOT_LIMIT" ] && [ $((used / 1048576 + 2171)) -le "$_BUILD_SLOT_LIMIT" ] || return 1
   { exec {fd}<> "$1/token-quick"; } 2>/dev/null || return 1
-  if flock -n "$fd" 2>/dev/null; then _BUILD_SLOT_TOKEN=$fd; return 0; fi
+  if flock -n "$fd" 2>/dev/null; then _BUILD_SLOT_TOKEN=$fd _BUILD_SLOT_TOKEN_NAME=token-quick; return 0; fi
   exec {fd}>&-
   return 1
 }
@@ -667,6 +669,17 @@ _build_slot_mark() {
   printf '{"ev":"Hold","src":"rust","t0":"%s","clone":"%s","make":"%s","step":"%s","name":"%s","pid":%s,"slot":"%s","who":"%s"}\n' \
     "$t0" "$(_build_slot_json "$4")" "$(_build_slot_json "$make")" "$(_build_slot_json "$6")" "$(_build_slot_json "$5")" "$$" "$slot" "$(_build_slot_json "$3")" \
     >> "$file" 2>/dev/null || true
+}
+
+# _build_slot_token_mark <dir> <token> [<tree>]: the first token a build took, `token-quick` or `token-<i>`, named by one `Token` line in <dir>'s
+# holds.jsonl, as `slot/mark.rs`' `token` writes it (499 T30: the start mark comes before the token, so it cannot name it); joined to its
+# hold by `pid`, the first such line at or after the hold's `t0`
+_build_slot_token_mark() {
+  local file=$1/holds.jsonl t0 us=${EPOCHREALTIME/[.,]/} make
+  TZ=UTC printf -v t0 '%(%Y-%m-%dT%H:%M:%S)T.%03dZ' "$((us / 1000000))" "$(((us % 1000000) / 1000))"
+  make=$(_build_slot_make)
+  printf '{"ev":"Token","src":"rust","t0":"%s","clone":"%s","make":"%s","pid":%s,"token":"%s"}\n' \
+    "$t0" "$(_build_slot_json "${3:-}")" "$(_build_slot_json "$make")" "$$" "$2" >> "$file" 2>/dev/null || true
 }
 
 # _build_slot_json <text>: the text as a JSON string's inside (its backslashes, quotes and line ends escaped)

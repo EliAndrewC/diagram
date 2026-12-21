@@ -408,6 +408,11 @@ pub(in crate::rustc) struct Joined {
 }
 
 impl Joined {
+    // The first token the call joined on, which its start mark's `Token` line names (499 T30, `mark::token`).
+    pub(in crate::rustc) const fn first(&self) -> &File {
+        &self._first
+    }
+
     // A token held with no fifo: a call whose fifo could not be made runs at -j 1 on it (`jobs::joined_on`).
     pub(in crate::rustc) fn alone(first: File) -> Self {
         Self {

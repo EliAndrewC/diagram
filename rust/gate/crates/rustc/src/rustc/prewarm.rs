@@ -822,6 +822,10 @@ fn spare_slot(world: &World, manifest: &Path, words: &[String]) -> Result<Spare,
         "prewarm",
         &crates,
     );
+    // and the token its build starts on, beside its mark (499 T30)
+    if let (Some(t), Some(p)) = (&token, &world.slots.pool) {
+        slot::mark::token(world, &p.dir, t);
+    }
     Ok((Some(hold), token))
 }
 

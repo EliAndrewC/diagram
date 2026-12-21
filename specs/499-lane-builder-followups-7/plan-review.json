@@ -534,6 +534,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T30 (the 2026-12-20 after-measure of the ninth token, 497 T96, could not say whether any build took `token-quick`: `holds.jsonl` names the slot class alone)": {
+   "sha256": "dedea52dd116b4e67c7d4dc8d24bfbd77ebbcc0f19d76074d03b3ca736459b6f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "ece832b3a43ffd4d0d1c84a91dd21a2ea666aa7a69b60fdecf41159837ac3e36",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3900,6 +3912,71 @@
      "summary": "Tests: red/tests.rs a_red_in_no_unit_is_one_repair_never_halved (a halving's red in no unit among its cases), sets/tests.rs a_red_in_no_unit_is_one_integrate_repair_a_feature_never_a_halving, and the why's reading and line in repair_type/tests.rs and builder_brief/tests.rs; done = make builder-checks over lane_batch, task_brief and the guard's lane and queue crates green",
      "class": "within",
      "why": "Enforcement of the requested behavior (GM 2026-09-20): each test fails only if a red in no unit is halved or misfiled; the halving case now covers the round-1 gap."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T30 (the 2026-12-20 after-measure of the ninth token, 497 T96, could not say whether any build took `token-quick`: `holds.jsonl` names the slot class alone)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T30-token-line",
+     "summary": "The token is recorded on a second holds.jsonl line ({ev: Token, ..., pid, token}) joined to the Hold by pid, not on the Hold line itself",
+     "class": "within",
+     "why": "The task line asks that each hold record which token it took; the Hold mark is written at the take, before the token is known, so a companion line keyed by pid carries it. The reader can count builds per token and join each to its hold, which is what the after-measure lacked. Mechanism, not scope."
+    },
+    {
+     "id": "T30-hold-unchanged",
+     "summary": "The Hold line and its t0 are kept as they are; the Hold/Phase join and its killed-holder census are untouched",
+     "class": "within",
+     "why": "Preserves 470 T49's start mark rather than moving t0 past the token wait; the task asks for an added record, not a change to the existing one."
+    },
+    {
+     "id": "T30-first-token-only",
+     "summary": "Only the FIRST token a call joins the pool on is recorded; tokens a running build grows by write no line",
+     "class": "within",
+     "why": "The task line asks for 'which token it took (token-quick or a numbered one)', singular, to answer whether any quick build ran on the ninth token - i.e. what a build started on. The first token is that record; growth tokens were never asked for."
+    },
+    {
+     "id": "T30-every-path",
+     "summary": "The Token line is written on every joined path: wide take, lane, critical slot, around_every, prewarm spare_slot, and the shell's _build_slot_token/_build_slot_ninth via _build_slot_join",
+     "class": "within",
+     "why": "'Each hold' - covering every path that takes a token is the task's full reach, not an addition."
+    },
+    {
+     "id": "T30-name-from-fd",
+     "summary": "The token's name is read back from the open file's /proc/self/fd link (mark::token_name)",
+     "class": "within",
+     "why": "Implementation of naming the token by its file (token-quick or token-<i>), as the task line names them."
+    },
+    {
+     "id": "T30-readers-kept-to-hold",
+     "summary": "Readers that took the last or every line as a Hold mark (lint_wide.rs holds, test-l7r-gate.5.sh lasthold and its ceiling count) are filtered to Hold lines",
+     "class": "within",
+     "why": "Necessary consequence of adding a second event type to the same file, so existing consumers keep working."
+    },
+    {
+     "id": "T30-skip-unwritable",
+     "summary": "A mark that cannot be written is skipped, never a refusal",
+     "class": "within",
+     "why": "Matches the existing start mark's behavior; a measurement record does not gate builds, and the task asks for no refusal."
+    },
+    {
+     "id": "T30-not-red-first",
+     "summary": "The task line says 'a test red first'; the plan does not write the test red first, citing the fault as seen in 497 T96's after-measure (common.md, Code)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "'Red first' is the session's own wording on its task line, not the GM's (request.md carries no words on T30). The red state it exists to show - that holds.jsonl cannot say which token a build took - was observed directly in the 2026-12-20 after-measure, which is the standing project allowance the plan cites; and the tests assert a Token line the old code never writes, so they cannot pass against the code before the change. The request's purpose (being able to read whether token-quick was taken) is not touched by this."
+    },
+    {
+     "id": "T30-prewarm-race-fix",
+     "summary": "Found and left: the prewarm_tool ceiling test's race (red in 9 runs on 2026-12-21) fixed here as 501:T05 by laying go a ceiling after the launcher is asked",
+     "class": "within",
+     "why": "A test that fails on correct work is a defect under fix-as-we-go; it is filed as its own task (501 T05) and narrows nothing of T30."
     }
    ]
   }

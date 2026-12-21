@@ -820,6 +820,9 @@ fn joined(
 ) -> Option<Hold> {
     let began = SystemTime::now();
     let (join, waited) = jobs::bound(env, slots);
+    if let (Some(j), Some(p)) = (&join, &slots.pool) {
+        mark::token(world, &p.dir, j.first());
+    }
     if waited.is_some() {
         let none: [&Path; 0] = [];
         super::phase::wrote(world, STEP, &none, began, i32::from(join.is_none()));

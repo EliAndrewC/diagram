@@ -56,6 +56,8 @@ export L7R_BUILD_TOKENS_EXPRESS=0
 mkdir -p "$TMP/cgroup"; limit() { echo "$(($1 << 30))" > "$TMP/cgroup/memory.max"; }; limit 10
 gate() { "$C/scripts/gates/l7r-gate.sh" "$@" 2> "$TMP/err"; }
 last() { tail -n 1 "$1" 2>/dev/null; }
+# the last start mark of a holds.jsonl, its `Token` lines passed over (499 T30)
+lasthold() { grep '"ev":"Hold"' "$1" 2>/dev/null | tail -n 1; }
 fresh() { rm -rf "$TMP/target" "$CALLS" "$PHASES"; }
 # hold <file>...: each slot file locked by a holder in the background until `release`
 # (each holder execs into its sleep, so the pid killed is the one holding the lock; HELD_<file> names it)
@@ -73,7 +75,7 @@ has "gate build: the line's code and name" ":0:l7r-gate" "$(last "$PHASES")"
 case $(last "$PHASES") in *--feature*) is "gate build: a tree's own build names no owner (470 T74)" none named ;; *) is "gate build: a tree's own build names no owner (470 T74)" 1 1 ;; esac
 case $(last "$PHASES") in *slot-wait*) is "gate build: no wait, no slot-wait line" none waited ;; *) is "gate build: no wait, no slot-wait line" 1 1 ;; esac
 # its hold's start mark beside the slots, written at the take (470 T49): a killed build writes no Phase line, the mark stays
-m=$(last "$SLOTS/holds.jsonl")
+m=$(lasthold "$SLOTS/holds.jsonl")
 has "gate build: its start mark, a Hold of step tool-build" '"ev":"Hold","src":"rust","t0":"' "$m"
 has "gate build: the mark's tree" "\"clone\":\"$C\",\"make\":\"" "$m"
 has "gate build: the mark's step and name" '"step":"tool-build","name":"l7r-gate","pid":' "$m"
@@ -117,7 +119,7 @@ release
 fresh; rm -f "$SLOTS/holds.jsonl"; hold small-0 slot-0 slot-1
 L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
 is "ceiling: built without the mark" "mark= small-0:held slot-0:held slot-1:held" "$(last "$CALLS")"
-is "ceiling: no hold, no start mark" 0 "$(grep -c . "$SLOTS/holds.jsonl" 2>/dev/null || echo 0)"
+is "ceiling: no hold, no start mark" 0 "$(cat "$SLOTS/holds.jsonl" 2>/dev/null | grep -c '"ev":"Hold"')"
 has "ceiling: said on stderr" "runs without one" "$(cat "$TMP/err")"
 w=$(last "$PHASES"); w=${w#*slot-wait:}; w=${w%% *}
 is "ceiling: the slot-wait span's code" 1 "${w##*:}"
@@ -152,7 +154,7 @@ echo '{}' | L7R_GUARD_BUILD_SECS=20 guard Stop > /dev/null 2>&1
 is "guard build: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 has "guard build: its Phase line names l7r-guard" ":0:l7r-guard" "$(last "$PHASES")"
 has "guard build: its line says it is never told" "--wide the guard's build is never told" "$(last "$PHASES")"
-has "guard build: its start mark, rooted at the tree and named l7r-guard" '"step":"tool-build","name":"l7r-guard"' "$(last "$SLOTS/holds.jsonl")"
+has "guard build: its start mark, rooted at the tree and named l7r-guard" '"step":"tool-build","name":"l7r-guard"' "$(lasthold "$SLOTS/holds.jsonl")"
 # every slot held: a call with a good binary waits its own limit (1 s), not the slot's, and the build carries on detached
 touch "$C/rust/guard/lib.rs"; sleep 1.1; touch "$C/rust/guard/lib.rs"
 hold small-0 slot-0 slot-1
@@ -251,7 +253,7 @@ cases() { L7R_GUARD_TARGET="$TMP/ctarget" L7R_GUARD_CARGO="$TMP/cargo" "$C/tests
 fresh
 cases
 is "guard cases: their cargo under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
-has "guard cases: their start mark names its own step" '"step":"guard-cases","name":"l7r_guard"' "$(last "$SLOTS/holds.jsonl")"
+has "guard cases: their start mark names its own step" '"step":"guard-cases","name":"l7r_guard"' "$(lasthold "$SLOTS/holds.jsonl")"
 fresh; hold small-0 slot-0 slot-1
 ( sleep 0.6; kill "$HELD_slot_0" ) &
 cases
@@ -338,7 +340,7 @@ release
 # 18. THE ROOM SLOTS TAKE A TOOL BUILD (489 T74): a tool build took the counted wide slots alone, so it waited with the room slot free.
 #     The room slots past the count (`slot-2`, `slot-3`; `L7R_BUILD_SLOTS_ROOM`, 2) are its own too, after the counted ones, its
 #     start mark naming the place (`room`, `room-2`) as slot.rs's does; none at `0`; and a build behind one waiting ahead takes one
-marked() { last "$SLOTS/holds.jsonl" | sed 's/.*"slot":"\([^"]*\)".*/\1/'; }
+marked() { lasthold "$SLOTS/holds.jsonl" | sed 's/.*"slot":"\([^"]*\)".*/\1/'; }
 roomy() { L7R_BUILD_SLOTS_ROOM=${1-} L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null; }
 fresh; roomy
 is "room: a counted slot free is taken first" "mark=1 wide" "$(last "$CALLS" | cut -d' ' -f1) $(marked)"
@@ -606,7 +608,7 @@ release
 crit_free() { flock -s -n "$SLOTS/critical-wait" true 2>/dev/null && echo free || echo held; }
 fresh; rm -f "$JOBSLOG"; : > "$SLOTS/critical-0"; hold slot-0 slot-1
 L7R_BUILD_CRITICAL=1 gate x > /dev/null
-has "critical: built in critical-0 with every wide slot held" "\"slot\":\"critical\"" "$(last "$SLOTS/holds.jsonl")"
+has "critical: built in critical-0 with every wide slot held" "\"slot\":\"critical\"" "$(lasthold "$SLOTS/holds.jsonl")"
 has "critical: critical-0 signed by the build" "tree (pid " "$(cat "$SLOTS/critical-0")"
 is "critical: no wait" none "$(case $(last "$PHASES") in *slot-wait:*) echo waited ;; *) echo none ;; esac)"
 is "critical: on the reserved token-0, no fixed -j" "token-0=held cargo-jobs=unset" "$(jobs_of token-0) $(jobs_of cargo-jobs)"
@@ -682,7 +684,10 @@ ninth() {
   case $(last "$PHASES") in *slot-wait*) NINTH=waited ;; *) NINTH=none ;; esac
   kill "$freer" 2>/dev/null; wait "$freer" 2>/dev/null; release
 }
+rm -f "$SLOTS/holds.jsonl"
 aged; used 7168; ninth; is "ninth: every other token held: a short build starts at once" none "$NINTH"
+# its Token line names the ninth (499 T30): catches a take of `token-quick` the marks cannot tell from the eight
+has "ninth: its Token line names token-quick" '"ev":"Token"' "$(grep '"token":"token-quick"' "$SLOTS/holds.jsonl")"
 is "ninth: on a token of its own, freed once it ended" free "$([ -e "$SLOTS/token-quick" ] && flock -n "$SLOTS/token-quick" true && echo free)"
 aged; used 8070; ninth; is "ninth: the memory in use near the kill line: left" waited "$NINTH"
 aged; used 7168; touch -d '-5 minutes' "$SLOTS/mem-used"; ninth; is "ninth: a stale figure: left" waited "$NINTH"
