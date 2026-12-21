@@ -2,6 +2,24 @@ A hold is placed for work by hand on the lane, and while it stands no hand-in is
 so the failure is a hold outliving it: hand-ins queue under it, and nothing on the lane looks wrong. The rules put the hold in front of
 the one session that can lift it, at the moments it reads, and no more often than it changes.
 
+- **`runner_held`: a hand-in starts the runner, so only a hold every runner reads keeps the lane quiet.** Each hand-in from the
+  staged base starts a runner, and on 2026-11-28 a stop by hand was undone that way three times under one hand landing, a batch
+  landing under the hand landing's gate and refusing its push. So the hold is read at each start, at each runner's coming up and
+  at each tick between batches, and asks the stop itself: a stop request names one pid and the next runner drops it. The start is
+  asked again after its build, which takes minutes, so a hold placed meanwhile gets no runner. The batch in flight finishes, as a
+  plain stop leaves it; the correctness tier's runner is not the lane's and runs on.
+- **`wind_down_parks`: a wind-down wants quiet, which a finished batch does not give.** A batch finishing under a hold goes on
+  dispatching builders and compiling the workspace, as it did under a filesystem cutover on 2026-12-17, about 10 minutes after the
+  hold. A hold for a landing by hand waits only for the tree, so it still lets the batch finish; under the pool's pause the run is
+  stopped, so any hold winds down.
+- **`release_starts_runner`: the hand-ins queued under a hold started nothing.** Without a start at the release they lie unserved
+  until the next hand-in, and the lane's wait reads the unserved hand-ins as a dead runner 30 seconds on.
+- **`hand_landing_holds`: a landing by hand needs the lane quiet for its whole run, and a hold placed by hand can be forgotten
+  either way.** Placed and lifted by the landing itself, neither the placing nor the lifting is a step to forget. A hold standing
+  before it was placed on purpose by someone else, who lifts it. A landing ended by its stop exits without reaching its end, so the
+  stop lifts the hold once that landing has ended, and only one a hand landing of its own tree placed.
+- **`unparsed_is_hold`: the hold is the safer reading.** A damaged file read as free would start a runner under the landing it was
+  placed for; read as a hold it costs at most a reminder, and `make lane-release` removes it either way.
 - **`named_at_prompt`: the prompt is where the model reads it.** The line
   is keyed on the hold's time, holder and reason, not on its age or its count of hand-ins, which move without anything to decide. A
   compaction forgets what was said, so the line is said again to a context that lacks it. A subagent places and lifts no hold of the

@@ -125,6 +125,7 @@ const STOP_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
 // stopped has ended, `hold`'s [`super::HandHold::lift_stopped`] - the hold a hand landing placed (461 T186: the handler exits 143 past `main_held`'s lift, so the hold
 // stood until the pool-idle Stop rule named it at `LANE_HOLD_STALE_S`). Lifting is the stop's, outside the handler: a release writes
 // the lane's log and may start its runner, no work for a signal handler.
+// PROCESS: `LANE_HOLD_RELEASED.hand_landing_holds`
 //
 // # Errors
 // A landing that ended between the look and the signal, as `os.kill` raised `ProcessLookupError`.

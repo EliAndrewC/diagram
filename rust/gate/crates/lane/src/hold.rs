@@ -10,15 +10,18 @@
 // THE HOLD ASKS THE STOP ITSELF: a caller runs no `make lane-stop` beside it (a decision; a stop request names one pid and is
 // dropped by the next runner, where the hold is read by every runner at every tick), and the batch in flight finishes first, as
 // `make lane-stop` leaves it. `make lane-stop NOW=1` still ends that batch at once; it is resumed after the release.
+// PROCESS: `LANE_HOLD_RELEASED.runner_held`
 //
 // A WIND-DOWN PARKS THE BATCH INSTEAD (477 T751, [`hold_as`]): `make lane-hold WIND_DOWN=1`, or any hold standing under the pool's
 // pause (`lane_hold::winding`), has the runner park its batch in flight before its next gate attempt and start no builder
 // (`lane_batch/src/run/park.rs`), the batch left open for the release's resume - a plain hold, for a landing by hand, still lets it finish.
+// PROCESS: `LANE_HOLD_RELEASED.wind_down_parks`
 //
 // THE RELEASE STARTS THE RUNNER where work waits for one (a decision): from phase 2's base, an open batch or a waiting hand-in.
 // The hand-ins made under the hold started no runner, so without it they would lie unserved until the next hand-in, and `make
 // lane-wait` would call it a fault thirty seconds later. A hold left standing over waiting work wakes `make lane-wait` once
 // at `LANE_HOLD_STALE_S` (`wake::held_stale`).
+// PROCESS: `LANE_HOLD_RELEASED.release_starts_runner`
 //
 // A HAND LANDING HOLDS THE LANE ITSELF (461 T160, [`Hand`]): `make land` let through outside the lane's tree (`LAND_HERE_OK`, the land
 // crate's `route.rs`) places the hold at its start where none stands, through [`hold`] (so it waits for the runner's batch in flight
@@ -28,6 +31,7 @@
 // end, so `make land-stop`, once the landing it stopped has ended, lifts a hold standing whose reason is a hand landing's and whose
 // holder is its own tree (461 T186, `lift_stopped`: before it the hold stood until the pool-idle Stop rule named it stale); a TERM
 // sent another way still leaves it to that rule.
+// PROCESS: `LANE_HOLD_RELEASED.hand_landing_holds`
 
 use std::cell::RefCell;
 use std::fmt::Write as _;

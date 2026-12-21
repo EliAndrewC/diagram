@@ -63,6 +63,7 @@ fn a_hold_that_cannot_be_written_or_removed_names_its_file() {
     assert!(said.starts_with(&format!("lane: {}: ", path(t.path()).display())));
 }
 
+// Asserts LANE_HOLD_RELEASED.unparsed_is_hold.
 #[test]
 fn a_file_that_does_not_parse_is_a_hold_all_the_same() {
     let t = TempDir::new("lane-hold-torn");
@@ -134,6 +135,7 @@ fn the_stop_rule_reads_the_hand_ins_waiting_under_the_hold_and_its_bound() {
 // THE WIND-DOWN (477 T751): a hold written with it reads it back and is said by `winding`; a plain hold is no wind-down unless the
 // pool is paused beside it; a pause with no hold winds nothing down; a hold's file without the field (every hold before T751) a
 // plain one.
+// Asserts LANE_HOLD_RELEASED.wind_down_parks.
 #[test]
 fn a_wind_down_is_a_hold_that_says_so_or_one_standing_under_the_pool_s_pause() {
     let t = TempDir::new("lane-hold-wind-down");

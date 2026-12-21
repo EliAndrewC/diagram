@@ -20,6 +20,7 @@
 // lane-release` after, a forgotten hold caught only by the pool-idle Stop rule past `LANE_HOLD_STALE_S` and a forgotten placing by
 // nothing. A hold already standing (placed by hand, on purpose) is left standing. The hold's writers are the lane crate's, which builds
 // on this one, so the binary hands them in.
+// PROCESS: `LANE_HOLD_RELEASED.hand_landing_holds`
 
 use std::path::{Path, PathBuf};
 

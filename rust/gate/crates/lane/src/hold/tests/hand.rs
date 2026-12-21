@@ -42,6 +42,7 @@ fn events(common: &Path) -> Vec<String> {
         .collect()
 }
 
+// Asserts LANE_HOLD_RELEASED.hand_landing_holds.
 #[test]
 fn a_hand_landing_places_the_hold_where_none_stands_and_lifts_it_starting_the_runner_where_work_waits(
 ) {
@@ -89,6 +90,7 @@ fn a_hand_landing_places_the_hold_where_none_stands_and_lifts_it_starting_the_ru
     assert_eq!(calls.get(), 1);
 }
 
+// Asserts LANE_HOLD_RELEASED.hand_landing_holds.
 #[test]
 fn a_hold_placed_by_hand_survives_the_hand_landing() {
     let dir = repo("lane-hand-hold-kept");
@@ -113,6 +115,7 @@ fn a_hold_placed_by_hand_survives_the_hand_landing() {
     ));
 }
 
+// Asserts LANE_HOLD_RELEASED.hand_landing_holds.
 #[test]
 fn a_hold_that_replaced_the_landing_s_own_stands_and_one_lifted_already_is_said() {
     let dir = repo("lane-hand-hold-replaced");
@@ -146,6 +149,7 @@ fn a_hold_that_replaced_the_landing_s_own_stands_and_one_lifted_already_is_said(
         .ends_with("lane: the hold this hand landing placed was lifted already\n"));
 }
 
+// Asserts LANE_HOLD_RELEASED.hand_landing_holds.
 #[test]
 fn nothing_is_held_outside_a_repository_or_where_the_placing_failed() {
     let dir = repo("lane-hand-hold-none");
@@ -168,6 +172,7 @@ fn nothing_is_held_outside_a_repository_or_where_the_placing_failed() {
 
 // `make land-stop`'s lift (461 T186): the hold a hand landing of this tree placed is released, starting the runner where work waits;
 // a hold of another reason or another tree stands, said; nothing standing, or no repository, says nothing.
+// Asserts LANE_HOLD_RELEASED.hand_landing_holds.
 #[test]
 fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
     let dir = repo("lane-hand-hold-stopped");

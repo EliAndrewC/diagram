@@ -915,6 +915,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "round-arbiter"
+  },
+  "### T69 (495 T68's conversion found the hold's own effects on the lane named by no process decision)": {
+   "sha256": "d9ffbd01ac5ad5281d8785cbf2ddc329081cd8b992661e12e1435201eb16f477",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Approach (checklist part A)": {
+   "sha256": "057640853deb052ccdc074da2760212527cc8836e81cab0e5d52ac6488edaa73",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3304,6 +3316,64 @@
    ],
    "tasks": [
     "T49"
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T69 (495 T68's conversion found the hold's own effects on the lane named by no process decision)",
+    "### T69 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T69-owner",
+     "summary": "The hold's effects are owned by the existing LANE_HOLD_RELEASED ident (history.md weighing it against a new ident, LANE_STOPPED_BY_COMMAND and LANDING_ONLY_IN_LANE) rather than a new ident",
+     "class": "within",
+     "why": "The task line says 'name the owning ident or make one'; choosing an existing owner is one of the two outcomes it names, and the alternatives are weighed in history.md."
+    },
+    {
+     "id": "T69-rules",
+     "summary": "Five rules runner_held, wind_down_parks, release_starts_runner, hand_landing_holds, unparsed_is_hold, each with a why.md bullet",
+     "class": "within",
+     "why": "One rule for each of the five effects the task line lists (no runner under lane-hold while hand-ins queue, lane-release starts the runner, a hand landing places and lifts its hold, the wind-down's park, an unparsable hold file is a hold); none dropped, none added."
+    },
+    {
+     "id": "T69-summary",
+     "summary": "Card summary widened to 108 characters, under the check's 120 cap",
+     "class": "within",
+     "why": "Format detail inside the process-format constraint; narrows nothing asked."
+    },
+    {
+     "id": "T69-sites",
+     "summary": "PROCESS citations at lane/src/hold.rs (four), lane_base/src/hold.rs, lane_batch/src/run/park.rs, land_run/src/route.rs, land_run/src/stop.rs, lane_runner/src/runner.rs, and rust/guard/shared/lane/src/lane_hold.rs (two)",
+     "class": "within",
+     "why": "Covers every site the task line names (its land/src/land/route.rs and stop.rs given at land_run/src/, the plan stating each rule was read off the code header at those files) and adds the guard's lane_hold.rs, which widens rather than narrows the citing the goal asks for."
+    },
+    {
+     "id": "T69-tests",
+     "summary": "The 16 tests that check a rule carry an Asserts line; the 43 that check none are listed untested_by_design by file or name",
+     "class": "within",
+     "why": "What process-idents requires of tests at cited sites; the tests that assert a rule are all named, so no requested enforcement is withheld."
+    },
+    {
+     "id": "T69-card-size",
+     "summary": "Card grows to 2,266 bytes past terse_card's about 1.5 KB rather than splitting into a second ident",
+     "class": "within",
+     "why": "A format convention traded against the task's own 'name the owning ident or make one'; nothing the GM or the task asked is narrowed, and the trade is recorded in history.md."
+    },
+    {
+     "id": "T69-scope",
+     "summary": "Comments and documents only; no code behavior changed; no defect found",
+     "class": "within",
+     "why": "The task is kind docs/tooling and asks only that the effects be owned by a decision; the effects already work as stated, so leaving behavior unchanged is what was asked."
+    },
+    {
+     "id": "T69-order",
+     "summary": "After 495 T68, before T70 (the audit's and Makefile's stale lines); one landing; exits green on builder-checks and process-idents, red recorded and ruled through arbiter-ask",
+     "class": "within",
+     "why": "Sequencing and exits settle nothing the request or task line leaves to the GM; T70's stale lines are another task's, not left out of this one."
+    }
    ]
   }
  ]

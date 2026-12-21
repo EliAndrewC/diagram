@@ -211,6 +211,7 @@ fn a_hold_with_no_moot_of_its_own_refuses_it_naming_the_command() {
     );
 }
 
+// Asserts LANE_HOLD_RELEASED.hand_landing_holds.
 #[test]
 fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_green() {
     let fx = fx("route-hold");

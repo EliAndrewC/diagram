@@ -1,6 +1,6 @@
 {
   "label": "CONVENTION",
-  "summary": "A lane hold is not left standing over waiting hand-ins: the coordinator is told of it once, and reminded once",
+  "summary": "A lane hold stops the lane's runner and is not left standing over waiting hand-ins: told once, reminded once",
   "values": [
     {
       "name": "LANE_HOLD_STALE_S (minutes)",
@@ -31,6 +31,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/session/src/guards/pool_idle_hooks.rs holds the Stop once a hold that is due, as rust/guard/shared/lane/src/deliberate.rs reads the two bounds"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane/src/hold.rs and rust/gate/crates/lane_runner/src/runner.rs start no lane runner under a hold, park the batch under a wind-down (rust/gate/crates/lane_batch/src/run/park.rs) and start it at the release; rust/gate/crates/land_run/src/route.rs and stop.rs place and lift a hand landing's hold"
     }
   ],
   "self_assessment": [
@@ -62,11 +66,39 @@
     },
     {
       "tests": "rust/guard/shared/lane/src/lane_hold/tests.rs",
-      "why": "the hold's own file - written, read back, removed, its words and its wind-down - which the rules read; asserts no rule of this card"
+      "why": "the hold's own file - written, read back, removed, its words - which the rules read; asserts no rule of this card but unparsed_is_hold and wind_down_parks, which its tests name"
     },
     {
       "tests": "rust/guard/shared/lane/src/deliberate/tests.rs",
       "why": "what a recorded hold silences, COORDINATOR_KEPT_AWAKE.deliberate_stop's; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/route/tests.rs",
+      "why": "the landing's route and its escape, LANDING_ONLY_IN_LANE's, and a seam's moot; asserts no rule of this card but hand_landing_holds, which its test names"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/stop/tests.rs",
+      "why": "make land-stop's TERM to the landing and its groups, and a seam's moot; asserts no rule of this card but hand_landing_holds, which its test names"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/hold/tests.rs",
+      "why": "the hold's verbs - its record and holder, a second hold refused, a write that fails, make lane's line; asserts no rule of this card but runner_held and release_starts_runner, which its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/hold/tests/hand.rs::the_seam_s_moot_is_make_repair_moot_s_and_outside_a_repository_an_error",
+      "why": "the hand-in's seam answering a repair moot; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_base/src/hold/tests.rs",
+      "why": "the words each verb says of a standing hold; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_runner/src/runner/tests.rs",
+      "why": "the runner's start, lock, stop, idle clock, resume and build, the lane's own and LANE_STOPPED_BY_COMMAND's; asserts no rule of this card, whose hold cases are the lane crate's hold tests"
+    },
+    {
+      "tests": "rust/gate/crates/lane_runner/src/runner/tests/",
+      "why": "the runner's start, lock, stop, idle clock, resume and build, the lane's own and LANE_STOPPED_BY_COMMAND's; asserts no rule of this card, whose hold cases are the lane crate's hold tests"
     }
   ]
 }

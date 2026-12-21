@@ -14,6 +14,7 @@
 //
 // A FILE THAT DOES NOT PARSE IS A HOLD ALL THE SAME ([`read`]): the hold is the wider, safer state, and a lane read as free over a
 // damaged hold file would start a runner under the hand landing it was placed for. `make lane-release` removes it either way.
+// PROCESS: `LANE_HOLD_RELEASED.unparsed_is_hold`
 //
 // NAMED AT THE PROMPT, HELD AT A STOP ONCE STALE ([`standing`]): a standing hold is named in one line ([`Standing::line`]) at
 // the coordinator's next prompt, once until it changes (468 T107; `clone-sync-hooks`, beside the lane's unread lines), so it is
@@ -101,6 +102,7 @@ pub fn read(common: &Path) -> Option<Hold> {
 // hold stands or it is a plain hold with no pause. Under it the lane's runner parks its batch in flight at its next safe point (no
 // new gate attempt, no builder launched) rather than finishing it, as a plain hold lets it (the lane crate's `lane_batch/src/run/park.rs`).
 // The pause alone winds nothing down: the lane, unheld, still lands what the pool handed in.
+// PROCESS: `LANE_HOLD_RELEASED.wind_down_parks`
 #[must_use]
 pub fn winding(common: &Path) -> Option<String> {
     let h = read(common)?;

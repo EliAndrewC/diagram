@@ -12,6 +12,7 @@ use super::{fake_exe, words};
 use crate::log;
 use crate::runner;
 
+// Asserts LANE_HOLD_RELEASED.wind_down_parks.
 #[test]
 fn a_wind_down_hold_is_recorded_and_says_the_runner_parks_its_batch_in_flight() {
     let dir = repo("lane-hold-wind-down");
@@ -60,6 +61,7 @@ fn a_wind_down_hold_is_recorded_and_says_the_runner_parks_its_batch_in_flight() 
 
 // A step or resume parked for the wind-down (`lane_batch/src/run/park.rs`) ends the runner's loop as the hold itself does: its `stop` line
 // `why` `make lane-hold`, never an `error:` the supervisor would restart; any other error is still the step's error.
+// Asserts LANE_HOLD_RELEASED.wind_down_parks.
 #[test]
 fn a_parked_step_or_resume_ends_the_runner_as_the_hold_does() {
     use std::cell::Cell;

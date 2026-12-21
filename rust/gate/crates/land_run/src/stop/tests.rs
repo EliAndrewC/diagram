@@ -288,6 +288,7 @@ fn a_held_member_the_first_term_missed_is_ended_with_the_landing() {
 }
 
 // A stopped landing still running past the wait keeps its hold (461 T186): its `/proc` entry's state is running, never zombie.
+// Asserts LANE_HOLD_RELEASED.hand_landing_holds.
 #[test]
 fn a_landing_not_ended_in_the_wait_keeps_its_hold() {
     let dir = scratch("stop-slow");

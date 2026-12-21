@@ -27,6 +27,7 @@
 // THE HOLD (461 T152, `crate::hold`, `l7r_lane::lane_hold`): while `l7r-lane/hold.json` stands, [`start`] starts no runner and is
 // refused naming it, a hand-in ([`on_hand_in`]) is told it is queued, a runner coming up leaves before its lock ([`work_cli`]) and
 // the loop ends between batches, its `stop` line `why` [`HELD`] - the hold asks that stop itself, with no stop request.
+// PROCESS: `LANE_HOLD_RELEASED.runner_held`
 //
 // THE RUNNER IS THE BUILD OF THE TREE IT SERVES (461 T153): the lane's tree moves under a live runner - a start that could not
 // bring it (a hand landing held it), every batch's reset to `origin/main`, a landed batch that changed the lane's own code - and

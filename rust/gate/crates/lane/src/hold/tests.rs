@@ -169,6 +169,7 @@ fn a_hold_or_a_release_that_cannot_be_written_is_an_error_naming_the_file() {
     assert!(said.stderr.starts_with("lane: "));
 }
 
+// Asserts LANE_HOLD_RELEASED.runner_held.
 #[test]
 fn a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch() {
     let dir = repo("lane-hold-runner");
@@ -211,6 +212,7 @@ fn a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch() {
     )));
 }
 
+// Asserts LANE_HOLD_RELEASED.runner_held.
 #[test]
 fn under_a_hold_a_hand_in_queues_with_one_line_and_a_start_is_refused() {
     let dir = repo("lane-hold-start");
@@ -269,6 +271,7 @@ fn under_a_hold_a_hand_in_queues_with_one_line_and_a_start_is_refused() {
 
 // A hold placed while the start builds: the launcher's build (which here places the hold, as a hand landing would meanwhile) is
 // followed by no spawn.
+// Asserts LANE_HOLD_RELEASED.runner_held.
 #[test]
 fn a_hold_placed_while_the_start_builds_gets_no_runner() {
     let dir = repo("lane-hold-build");
@@ -300,6 +303,7 @@ fn idle_step() -> Result<bool, String> {
     Ok(false)
 }
 
+// Asserts LANE_HOLD_RELEASED.runner_held.
 #[test]
 fn a_runner_reads_the_hold_between_batches_and_one_coming_up_under_it_leaves() {
     let dir = scratch("lane-hold-work");
@@ -441,6 +445,7 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     assert_eq!(standing(&common), None);
 }
 
+// Asserts LANE_HOLD_RELEASED.release_starts_runner.
 #[test]
 fn a_release_starts_the_runner_where_a_hand_in_or_an_open_batch_waits_from_phase_2_s_base() {
     let dir = repo("lane-hold-release");

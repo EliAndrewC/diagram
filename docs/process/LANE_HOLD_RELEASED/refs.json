@@ -2,6 +2,42 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/land_run/src/route.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.hand_landing_holds`"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/stop.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.hand_landing_holds`"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.hand_landing_holds`"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.release_starts_runner`"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.runner_held`"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.wind_down_parks`"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/hold.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.runner_held`"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/park.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.wind_down_parks`"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.runner_held`"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`"
     },
@@ -64,6 +100,14 @@
     {
       "file": "rust/guard/shared/lane/src/lane_hold.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.stale_bound`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_hold.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.unparsed_is_hold`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_hold.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.wind_down_parks`"
     }
   ],
   "named_by": [
@@ -85,6 +129,17 @@
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
     "docs/records/review-ledger/2026-12-46.md",
+    "rust/gate/crates/land_run/src/route.rs",
+    "rust/gate/crates/land_run/src/route/tests.rs",
+    "rust/gate/crates/land_run/src/stop.rs",
+    "rust/gate/crates/land_run/src/stop/tests.rs",
+    "rust/gate/crates/lane/src/hold.rs",
+    "rust/gate/crates/lane/src/hold/tests.rs",
+    "rust/gate/crates/lane/src/hold/tests/hand.rs",
+    "rust/gate/crates/lane/src/hold/tests/wind.rs",
+    "rust/gate/crates/lane_base/src/hold.rs",
+    "rust/gate/crates/lane_batch/src/run/park.rs",
+    "rust/gate/crates/lane_runner/src/runner.rs",
     "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
     "rust/guard/run_state/src/guards/clone_sync_hooks/tests/hold.rs",
     "rust/guard/session/src/guards/pool_idle_hooks.rs",
@@ -103,7 +158,15 @@
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/history.md",
+      "name": "docs/process/audits/lane-hold.md"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/history.md",
       "name": "461 T152"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/history.md",
+      "name": "461 T160"
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/history.md",
@@ -119,6 +182,10 @@
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/history.md",
+      "name": "477 T751"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/history.md",
       "name": "481 T09"
     },
     {
@@ -127,11 +194,59 @@
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/history.md",
+      "name": "495 T69"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/history.md",
       "name": "495 T74"
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/history.md",
       "name": "495 T75"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/land_run/src/route.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/land_run/src/route/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/land_run/src/stop/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/lane/src/hold.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/lane/src/hold/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/lane/src/hold/tests/hand.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/lane_base/src/hold/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/park.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/tests"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/tests.rs"
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
@@ -220,6 +335,66 @@
       "rule": "LANE_HOLD_RELEASED.standing_bound"
     },
     {
+      "file": "rust/gate/crates/land_run/src/route.rs",
+      "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/route/tests.rs",
+      "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/stop.rs",
+      "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/stop/tests.rs",
+      "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold.rs",
+      "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold.rs",
+      "rule": "LANE_HOLD_RELEASED.release_starts_runner"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold.rs",
+      "rule": "LANE_HOLD_RELEASED.runner_held"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold.rs",
+      "rule": "LANE_HOLD_RELEASED.wind_down_parks"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold/tests.rs",
+      "rule": "LANE_HOLD_RELEASED.release_starts_runner"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold/tests.rs",
+      "rule": "LANE_HOLD_RELEASED.runner_held"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold/tests/hand.rs",
+      "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/hold/tests/wind.rs",
+      "rule": "LANE_HOLD_RELEASED.wind_down_parks"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/hold.rs",
+      "rule": "LANE_HOLD_RELEASED.runner_held"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/park.rs",
+      "rule": "LANE_HOLD_RELEASED.wind_down_parks"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner.rs",
+      "rule": "LANE_HOLD_RELEASED.runner_held"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
       "rule": "LANE_HOLD_RELEASED.named_at_prompt"
     },
@@ -280,12 +455,28 @@
       "rule": "LANE_HOLD_RELEASED.stale_bound"
     },
     {
+      "file": "rust/guard/shared/lane/src/lane_hold.rs",
+      "rule": "LANE_HOLD_RELEASED.unparsed_is_hold"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_hold.rs",
+      "rule": "LANE_HOLD_RELEASED.wind_down_parks"
+    },
+    {
       "file": "rust/guard/shared/lane/src/lane_hold/tests.rs",
       "rule": "LANE_HOLD_RELEASED.named_at_prompt"
     },
     {
       "file": "rust/guard/shared/lane/src/lane_hold/tests.rs",
       "rule": "LANE_HOLD_RELEASED.stale_bound"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_hold/tests.rs",
+      "rule": "LANE_HOLD_RELEASED.unparsed_is_hold"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_hold/tests.rs",
+      "rule": "LANE_HOLD_RELEASED.wind_down_parks"
     },
     {
       "file": "tests/hooks/test-pool-idle-hooks.sh",

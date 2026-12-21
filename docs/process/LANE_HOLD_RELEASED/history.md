@@ -57,3 +57,18 @@
 - **Taken**: the text stands and the code is to follow, filed as 495 T74, 495 T75.
 - **Rejected**: the text brought to the code: it would accept what the faults do: another session of the checkout is told at its prompt of a hold that is not its to lift; a second, non-coordinator session is told of the hold and given its release command; another session's Stop can use up the one reminder; another session's Stop under a due hold is held, and since the reminder is recorded once a hold for the whole checkout, the coordinator is then never held for it.
 - **Reopens**: a fault of 495 T74, 495 T75 that cannot be mended without refusing correct work.
+
+## The hold's own effects on the lane named here (2026-12-20, 495 T69)
+
+- **Weighed**: the hold's effects on the lane - no runner under it (461 T152), the release's start (461 T152), a hand landing's own
+  hold and its lift after `make land-stop` (461 T160, T186), the wind-down's park (477 T751) and a file that does not parse read as
+  a hold (461 T152) - which stood in code comments and `docs/process/audits/lane-hold.md` alone, found by 495 T68: named on this
+  card, against an ident of their own, `LANE_STOPPED_BY_COMMAND` or `LANDING_ONLY_IN_LANE`.
+- **Taken**: `runner_held`, `wind_down_parks`, `release_starts_runner`, `hand_landing_holds` and `unparsed_is_hold` on this card,
+  its summary widened to say the hold stops the runner; the label stays `CONVENTION`, no ruling of the GM's being on these effects.
+- **Rejected**: an ident of its own: the effects and the reminder are of one file and one pair of verbs, and the reminder exists
+  because of what the hold stops. `LANE_STOPPED_BY_COMMAND`: its rule is the runner's stop command and a hand kill refused, where
+  the hold ends no runner by its pid and every runner reads it. `LANDING_ONLY_IN_LANE`: its rule is where a landing runs, and a
+  hand landing's hold is one effect of the hold among five.
+- **Reopens**: the hold's effects on the lane and its reminder changed apart, by different tasks, twice in the last 50 landed
+  tasks that changed either (a GUESS), which would make them two decisions.
