@@ -252,6 +252,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T74 (499 T68's measurement builder refused its log scripts as the coordinator's, 2026-12-21T02:19Z)": {
+   "sha256": "7f0f545aa04b8f5adb45e2ff1dc3c7c9610bce45f3c8b1b0f130af2fd0dfdc18",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T74 Approach (checklist part A)": {
+   "sha256": "f4b4f0882a33a72386db1c9630161347e1ec6e6712621abf5503a2b809078de6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1909,6 +1921,46 @@
      "summary": "Green when the settled cases and the crate's first tier pass. Red means the failure is recorded and the task set down, and any claim that it cannot be done goes to the arbiter. The budget is one landing.",
      "class": "within",
      "why": "These are the ordinary exits and budget. They take nothing away from the task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T74 (499 T68's measurement builder refused its log scripts as the coordinator's, 2026-12-21T02:19Z)",
+    "### T74 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T74-exit",
+     "summary": "A new briefed_session exit in coordinator_hooks::judge, after the agent_id exit: a call whose own transcript's first prompt (read by l7r_lane::context::brief) parses as a BUILDER-BRIEF passes the guard.",
+     "class": "within",
+     "why": "The task line names exactly this failure: the guard does not know the measurement builder the brief dispatched and refused its scripts over .git/l7r-events as the coordinator's. Recognising a briefed builder so the coordinator-only rule stops applying to it is the fix the task asks for, and the rule (COORDINATOR_ONLY_ORCHESTRATES.main_session_alone) holds the main session alone."
+    },
+    {
+     "id": "T74-all-rules",
+     "summary": "The briefed exit passes every rule of the guard (a code write as well as a log script), as a subagent builder already does, not the lane-log rule alone.",
+     "class": "within",
+     "why": "The guard's rules all bind the coordinating session only; a builder is not that session whichever rule it trips. Treating a top-level briefed builder as the guard already treats a subagent builder restores the guard's own scope rather than widening any exemption; nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T74-first-prompt-only",
+     "summary": "Only the FIRST prompt counts; a brief pasted in a later prompt (as the coordinator might) does not exempt, and a missing or absent transcript stays refused.",
+     "class": "within",
+     "why": "Keeps the coordinator-only rule (the GM 2026-11-30, quoted in logs.rs) whole for the coordinating session; it restricts the new exit, not the rule."
+    },
+    {
+     "id": "T74-tests",
+     "summary": "Tests in coordinator_hooks/tests/briefed.rs: a briefed top-level session's log script and code write pass; later-prompt brief, missing transcript and no transcript are refused.",
+     "class": "within",
+     "why": "Enforcement of the fix and of the rule's remaining reach; verification of what the task asks, not new behavior."
+    },
+    {
+     "id": "T74-T75-deferred",
+     "summary": "The same top-level-builder gap in builder_confine_hooks and context_cap_hooks (it runs unconfined and past the context cap) is not fixed here but filed as T75, landing before T43.",
+     "class": "within",
+     "why": "The task line asks about the lane-log refusal only; the other guards are separate behavior, and the plan does not leave the defect unowned - it files it as its own task in the same feature, ordered before T43. Nothing the task or the GM asked for is dropped from this task."
     }
    ]
   }

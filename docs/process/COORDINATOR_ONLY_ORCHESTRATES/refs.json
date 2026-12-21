@@ -111,6 +111,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
     },
     {
@@ -293,6 +297,7 @@
     "rust/guard/session/src/guards/coordinator_hooks/scratch/tests.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/archive_merge.rs",
+    "rust/guard/session/src/guards/coordinator_hooks/tests/briefed.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/doc.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/plan_dir.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs",
@@ -1672,6 +1677,10 @@
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/tests/archive_merge.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/tests/briefed.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/tests/doc.rs",

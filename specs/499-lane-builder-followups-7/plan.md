@@ -89,14 +89,15 @@
 3. **What it must run before.** nothing waits; it waits a full day of T57's trial (landed 2026-12-21T02:03:12Z)
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
-### T74 (<why: the finding or measurement that files it>)
+<!-- plan-archive: T74 to T74 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->
+### T75 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T74 Approach (checklist part A)
+### T75 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

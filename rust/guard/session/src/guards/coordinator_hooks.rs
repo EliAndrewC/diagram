@@ -17,7 +17,8 @@
 //
 // WHO IS THE COORDINATOR (`COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`, `COORDINATOR_ONLY_ORCHESTRATES.pool_required`):
 // a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no session
-// the lane's runner started (468 T81: its environment marker, `l7r_lane::lane_wake::agent`), in a clone
+// the lane's runner started (468 T81: its environment marker, `l7r_lane::lane_wake::agent`) and from no session whose own first
+// prompt holds a `BUILDER-BRIEF` marker (499 T74: a builder dispatched as a top-level session, `briefed_session`), in a clone
 // that resolves and HAS A BUILDER POOL (`l7r_base::builder_pool`'s registry). In the develop branch layout (feature 463) the clone is
 // the layout resolver's coordinator tree (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its
 // common directory the checkout's `.git` (`common_of`), and the coordinator's own registry entry is no pool. A subagent's every call, a session whose clone does
@@ -314,6 +315,18 @@ fn grant(clone: &Path, at: f64, why: &str) {
     let _ = std::fs::write(store, format!("{}\n", json!({"at": at, "reason": why})));
 }
 
+// Whether the call is a top-level session's (no `agent_id`) whose own first prompt holds the `BUILDER-BRIEF` marker (499 T74): a
+// builder the coordinating session dispatched as a session of its own (an sdk-cli child on the API keys while the lane's runner is
+// stopped), whose payload carries no `agent_id` and whose process no runner marked. WHY: on 2026-12-21 499 T68's measurement
+// builder, in its held pool tree, was refused its scripts over `.git/l7r-events` as the coordinator's three times, and 499 T74's
+// fix builder its one-line `ls` of the same directory. The coordinator's own first prompt is the GM's, never a brief.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
+fn briefed_session(input: &Value) -> bool {
+    let own = field(input, "transcript_path");
+    !own.is_empty()
+        && l7r_lane::builder_brief::parse(&l7r_lane::context::brief(Path::new(own))).is_some()
+}
+
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // a suite names its clone; a session's is the one it resolves to (said eagerly, as pool-idle's)
     let root = l7r_base::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
@@ -346,6 +359,10 @@ pub(crate) fn judge(
     }
     if !field(&event.input, "agent_id").is_empty() {
         return unbriefed::judge(event, session, clone, at);
+    }
+    // GUARD_EDIT_OK: feature 499 T74 - fixing a guard that fires on correct work: a briefed top-level builder session passes
+    if briefed_session(&event.input) {
+        return Vec::new();
     }
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.pool_required`
     // `COORDINATOR_ONLY_ORCHESTRATES.pool_required`: a session whose tree does not resolve has no pool (the registry's exit below)

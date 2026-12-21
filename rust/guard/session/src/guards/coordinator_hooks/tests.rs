@@ -898,6 +898,8 @@ fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
 }
 
 mod archive_merge;
+// 499 T74: a builder dispatched as a top-level session, its own module (the file-scale bar)
+mod briefed;
 mod doc;
 mod plan_dir;
 // GUARD_EDIT_OK: feature 485 T143 - the unbriefed subagent's cases, their own module (the file-scale bar)
