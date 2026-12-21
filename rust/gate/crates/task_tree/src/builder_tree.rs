@@ -935,8 +935,8 @@ pub use back::turned_back;
 pub use base::record_crates;
 use cold::{make_cold, NO_CACHE};
 use standing::{adopt, drop_tree, lane_start, list};
-pub use start::staging_start_waiting;
 use start::{landed_held, start_of};
+pub use start::{staging_start_waiting, CLOSE_OUT_START};
 // 477 T556: public, so the lane's runner launches a builder into a pool tree under the registry's turn
 use turn::briefing_turn;
 pub use turn::{lock, Lock};

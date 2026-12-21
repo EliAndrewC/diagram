@@ -19,11 +19,11 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 
-use super::{spec_of, task_line};
+use super::{spec_of, task_line, STAGING};
 use crate::builder_tree::Env;
 
 // The field of a `brief` line of the pool's log naming the procedure task whose close-out briefed it.
@@ -82,6 +82,60 @@ pub fn asked(
     }
     let _ = writeln!(notes, "builder-brief: {key} {task} is {named}'s close-out fix round (CLOSE_OUT={close}): briefed past the scheduling policy's pick and the builder count, its tree held for the close-out");
     Ok(true)
+}
+
+// THE CLOSE-OUT'S OWN COMMITS FILED FIRST (500 T19): the close-out briefs its round from its own tree `cwd`, where verdict-apply
+// committed the findings it applied. Where that tree is not the clone (a pool tree the session holds for the close-out, 500 T06's
+// practice), no handout files it - `builder_tree/base.rs` files the clone's HEAD alone - so 500 T04's round (trial 13,
+// 2026-12-21T06:12Z) got a tree from `staging` lacking them, redid those findings, and its hand-in conflicted when the close-out
+// took it in. So at `staged` such a tree's HEAD, where `staging` lacks it, is filed onto `staging` by the held tree's door (`land
+// --file-onto-staging HEAD`, 464 T130) before the tree is taken, and the round's tree starts at `staging`'s tip
+// (`builder_tree/start.rs`'s `CLOSE_OUT_START`). Returned: what the door said, or the refusal where it could not file (the brief
+// takes no tree then: a round built without its close-out's commits is the fault).
+pub fn filed(cwd: &Path, clone: &Path, env: &Env) -> Result<String, String> {
+    let git = |args: &[&str]| {
+        std::process::Command::new("git")
+            .args(args)
+            .current_dir(cwd)
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+    };
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let top = git(&["rev-parse", "--show-toplevel"]).map(PathBuf::from);
+    if !env.staged || top.is_none_or(|t| canon(&t) == canon(clone)) {
+        return Ok(String::new());
+    }
+    if git(&["merge-base", "--is-ancestor", "HEAD", STAGING]).is_some() {
+        return Ok(String::new());
+    }
+    let ran = env.land.split_first().map(|(exe, first)| {
+        std::process::Command::new(exe)
+            .args(first)
+            .args(["--file-onto-staging", "HEAD"])
+            .current_dir(cwd)
+            .output()
+    });
+    match ran {
+        Some(Ok(o)) if o.status.success() => Ok(format!(
+            "builder-brief: the close-out's own commits in {} filed onto staging before its round's tree is taken (500 T19): {}",
+            cwd.display(),
+            String::from_utf8_lossy(&o.stdout)
+        )),
+        other => {
+            let said = match other {
+                Some(Ok(o)) => format!(
+                    "{}{}",
+                    String::from_utf8_lossy(&o.stdout),
+                    String::from_utf8_lossy(&o.stderr)
+                ),
+                Some(Err(e)) => format!("the gate binary could not run: {e}\n"),
+                None => "the gate binary is not known, so its land door cannot run\n".to_owned(),
+            };
+            Err(format!("builder-brief: refused - the close-out's own commits in {} are not on staging, and its round's tree would be built without them (500 T19); filing them failed: {said}Commit or set aside what stands uncommitted there, then run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD, and brief the round again\n", cwd.display()))
+        }
+    }
 }
 
 // The environment a brief takes its tree under: a close-out's round passes the count (`builder_tree`'s `over_cap`, `count.rs`).

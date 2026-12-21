@@ -41,6 +41,13 @@ pub const STAGING: &str = "refs/heads/staging";
 // a brief's `WAITS=` beside a queue entry's `waits=` (477 T169).
 pub use l7r_queue::builder_queue::staging_start::staging_start_waiting;
 
+// WHY A CLOSE-OUT'S FIX ROUND STARTS AT `staging`'S TIP (500 T19): its close-out's own commits - verdict-apply's, made in the
+// close-out's tree - are filed onto `staging` before its brief takes a tree (`task_brief`'s `builder_brief/close_out.rs`, `filed`),
+// and `develop` lacks them till a promotion. 500 T04's close-out (trial 13, 2026-12-21T06:12Z) handed its round a tree lacking
+// them: the round's builder redid those findings, and taking its hand-in into the close-out's tree conflicted, merged by hand.
+pub const CLOSE_OUT_START: &str =
+    "a close-out's fix round, built on the commits its close-out filed onto staging, 500 T19";
+
 // The start `at` asks for `tasks` of `feature`: for none, `develop`'s tip where the knob says so - `staging`'s where
 // [`staging_start_waiting`] gives a reason (the brief's `WAITS=` read too) - else the clone's HEAD; else the commit that ref names
 // (a fix-up's batch, whatever the knob says), or the refusal where it names none.
@@ -54,7 +61,9 @@ pub(super) fn start_of(
     let Some(name) = at else {
         if env.develop {
             let sha = super::base::develop_tip(p).map_err(refused)?;
-            let Some(why) = staging_start_waiting(&p.clone, feature, tasks, &env.waits) else {
+            let why = staging_start_waiting(&p.clone, feature, tasks, &env.waits)
+                .or_else(|| env.close_out.then(|| CLOSE_OUT_START.to_owned()));
+            let Some(why) = why else {
                 return Ok(Start {
                     sha,
                     name: "develop's tip".to_owned(),

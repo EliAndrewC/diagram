@@ -716,6 +716,13 @@ pub(crate) fn hinted(
         Err(why) => return refused(why),
     };
     let env = &close_out::env(env, closing);
+    // 500 T19: ...its close-out's own commits filed onto staging first, where they stand in a tree no handout files
+    if closing {
+        match close_out::filed(cwd, &clone, env) {
+            Ok(note) => notes.push_str(&note),
+            Err(why) => return refused(why),
+        }
+    }
     // 485 T03 (plan D3, D4): the procedure a task line's tag names, its opening check run before the tree is taken
     let ran = if a.kind != repairs::FIXUP && !main {
         let of = procedure::Of {
@@ -756,7 +763,8 @@ pub(crate) fn hinted(
     // 464 T144: a line read from `staging` that the tree's start, `develop`, lacks yet - the builder told where to read it; none
     // where the tree starts at `staging`'s tip, which holds it (468 T49)
     let at_staging = env.develop
-        && builder_tree::staging_start_waiting(&clone, &key, &bundle, &env.waits).is_some();
+        && (closing
+            || builder_tree::staging_start_waiting(&clone, &key, &bundle, &env.waits).is_some());
     // 468 T186: ...and a task, no repair, whose tree would start at `develop` lacking its line is refused, its wait named, as the
     // ranking passes it over - on 2026-12-05 468 T184 and 463 T163 were briefed so and released by hand; 477 T155: so is one whose
     // line names a target only staging holds, its wait that hand-in's promotion (a target handed in is no new mechanism)

@@ -5,7 +5,7 @@
 // that task's round, and its brief line holds the tree for the close-out: any other brief of its task (the runner's ordinary brief
 // of a run-list follow-up among them) is refused while that tree is held, one builder per task kept.
 
-use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, pool_of, run, words, world};
 use crate::builder_tree::Env;
@@ -144,4 +144,174 @@ fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
     let held = "builder-brief: refused - 9002 T06 is held for 9001 T05's close-out fix round in ";
     assert!(other.stderr.starts_with(held), "{}", other.stderr);
     assert_eq!(ask("T06", "9001:T05").code, 0);
+}
+
+// 500 T19 (500 T04's close-out, trial 13, 2026-12-21T06:12Z): the close-out briefed its round from a pool tree the session held for
+// it, where verdict-apply had committed the findings it applied; the round's tree came from `staging` without them, its builder
+// redid them and its hand-in conflicted in the close-out's tree. The closed-out tree's world at start-base `develop`: the round
+// filed and promoted, `staging` one commit ahead of `develop`, the clone on `develop`'s line; the land doors a script that logs
+// each ask (its words and where it was asked) and exits `code`.
+fn staged_world(tag: &str, code: u8) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, Env) {
+    let (dir, root) = world(tag);
+    closing(&root);
+    git(&root, &["add", "-A"]);
+    git(
+        &root,
+        &["commit", "-qm", "file-staged: T05 and its round T06 filed"],
+    );
+    git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
+    git(&root, &["checkout", "-q", "--detach"]);
+    put(
+        &root,
+        "docs/applied.md",
+        "a finding another hand-in applied\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(
+        &root,
+        &["commit", "-qm", "another hand-in, on staging alone"],
+    );
+    let tip = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/staging", &tip]);
+    git(&root, &["checkout", "-q", "main"]);
+    let doors = dir.path().join("land-doors");
+    let log = dir.path().join("doors.log");
+    l7r_gate_core::write_executable(
+        &doors,
+        &format!(
+            "#!/bin/sh\necho \"$* in $(pwd)\" >> {}\necho the door said so\nexit {code}\n",
+            log.display()
+        ),
+    );
+    let mut e: Env = env(&dir);
+    e.staged = true;
+    e.develop = true;
+    e.land = vec![doors.to_string_lossy().into_owned(), "land".to_owned()];
+    (dir, root, e)
+}
+
+fn doors_asked(dir: &l7r_base::tempdir::TempDir) -> String {
+    std::fs::read_to_string(dir.path().join("doors.log")).unwrap_or_default()
+}
+
+// The round's tree starts at `staging`'s tip, which its line alone would not ask (its procedure task's hand-in is on `develop`); a
+// plain brief of the same feature still starts at `develop`'s.
+#[test]
+fn a_close_out_s_round_starts_at_staging_s_tip_where_its_line_alone_would_start_at_develop() {
+    let (dir, root, mut e) = staged_world("brief-close-out-start", 2);
+    let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
+    let r = run(&ask("T06", "fix", "T05"), &root, &e, "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let said = format!("{}{}", r.stdout, r.stderr);
+    let at = format!(
+        "the tree stands at staging's tip {} ({}",
+        &tip[..10],
+        crate::builder_tree::CLOSE_OUT_START
+    );
+    assert!(said.contains(&at), "{said}");
+    // asked from the clone, whose HEAD staging holds: no door asked
+    assert_eq!(doors_asked(&dir), "");
+    e.sched = "a test's plain brief".to_owned();
+    e.cap = 2;
+    let plain = run(&ask("T01", "fix", ""), &root, &e, "");
+    assert_eq!(plain.code, 0, "{}", plain.stderr);
+    assert!(
+        !format!("{}{}", plain.stdout, plain.stderr).contains("staging's tip"),
+        "{}",
+        plain.stderr
+    );
+}
+
+// Asked from a tree that is not the clone, holding commits `staging` lacks (verdict-apply's): they are filed onto `staging` by the
+// held tree's door, asked there, before the round's tree is taken; a door that fails refuses the brief, no tree taken; a tree
+// whose HEAD `staging` holds asks no door.
+#[test]
+fn a_close_out_s_own_commits_in_its_tree_are_filed_onto_staging_before_its_round_s_tree_is_taken() {
+    let (dir, root, e) = staged_world("brief-close-out-filed", 0);
+    let tree = dir.path().join("close-out-tree");
+    let at = tree.to_string_lossy().into_owned();
+    git(
+        &root,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &at,
+            "refs/heads/staging",
+        ],
+    );
+    // on staging's tip: nothing to file, no door asked
+    let r = run(&ask("T06", "fix", "T05"), &tree, &e, "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(doors_asked(&dir), "");
+    put(
+        &tree,
+        "docs/process/X/CLAUDE.md",
+        "a verdict-apply finding applied\n",
+    );
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "verdict-apply: round 1"]);
+    let r = run(&ask("T06", "fix", "T05"), &tree, &e, "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let canon = std::fs::canonicalize(&tree).unwrap();
+    assert_eq!(
+        doors_asked(&dir),
+        format!("land --file-onto-staging HEAD in {}\n", canon.display())
+    );
+    let note = format!("builder-brief: the close-out's own commits in {} filed onto staging before its round's tree is taken (500 T19): the door said so\n", tree.display());
+    assert!(r.stderr.contains(&note), "{}", r.stderr);
+}
+
+#[test]
+fn a_close_out_s_round_is_refused_where_its_own_commits_cannot_be_filed() {
+    let (dir, root, mut e) = staged_world("brief-close-out-unfiled", 1);
+    let tree = dir.path().join("close-out-tree");
+    let at = tree.to_string_lossy().into_owned();
+    git(
+        &root,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &at,
+            "refs/heads/staging",
+        ],
+    );
+    put(
+        &tree,
+        "docs/process/X/CLAUDE.md",
+        "a verdict-apply finding applied\n",
+    );
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "verdict-apply: round 1"]);
+    let head = format!("builder-brief: refused - the close-out's own commits in {} are not on staging, and its round's tree would be built without them (500 T19); filing them failed: ", tree.display());
+    let route = "Commit or set aside what stands uncommitted there, then run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD, and brief the round again\n";
+    let gone = dir
+        .path()
+        .join("no-such-gate")
+        .to_string_lossy()
+        .into_owned();
+    for (land, said) in [
+        (e.land.clone(), "the door said so\n".to_owned()),
+        (vec![gone], "the gate binary could not run: ".to_owned()),
+        (
+            Vec::new(),
+            "the gate binary is not known, so its land door cannot run\n".to_owned(),
+        ),
+    ] {
+        e.land = land;
+        let r = run(&ask("T06", "fix", "T05"), &tree, &e, "");
+        assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
+        assert!(
+            r.stderr.starts_with(&format!("{head}{said}")),
+            "{}",
+            r.stderr
+        );
+        assert!(r.stderr.ends_with(route), "{}", r.stderr);
+    }
+    assert!(pool_of(&root)
+        .iter()
+        .all(l7r_base::builder_pool::Tree::free));
 }
