@@ -939,6 +939,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T55 (three texts process-drift of 2026-12-19 found against REVIEW_OWED_ON_OCCASION, whose decision stands)": {
+   "sha256": "30b66a9b5a73a3aa5c19dac0b395ebd1d2918933332882b034509afca9495c2c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "72610c4a12c826560af14f142b8ba5a1f38818bf45cafb8a2a24850600d98a69",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3432,6 +3444,58 @@
      "summary": "a test showing that a session outside the coordinator's tree is not reminded and leaves the reminder to the coordinator, seen red on the old code and green with the fix; exits are the pool-idle suite and make builder-checks; one landing; ordered beside 495 T74 and after 500 T29",
      "class": "within",
      "why": "The test only enforces the fix that was asked for. The exits, budget and ordering are scheduling, and none of them changes what is built."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T55 (three texts process-drift of 2026-12-19 found against REVIEW_OWED_ON_OCCASION, whose decision stands)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T55-1",
+     "summary": "Wording alone: the three texts are brought to the standing decision, with no tool's behavior or message changed",
+     "class": "within",
+     "why": "The task line names these three texts and says none changes what a tool refuses; the decision itself is left standing."
+    },
+    {
+     "id": "T55-2",
+     "summary": "glyph-check.md names a glyph redrawn by changed engine code among what the delta shows",
+     "class": "within",
+     "why": "Item (1) of the task line."
+    },
+    {
+     "id": "T55-3",
+     "summary": "The new-diagram checklist says size-audit stands on its occasion (a sized kind new to the pool, or a declared new-program), not every feature of every new sheet",
+     "class": "within",
+     "why": "Item (2) of the task line. It restates an occasion the standing decision already sets; this plan does not itself reduce any audit."
+    },
+    {
+     "id": "T55-4",
+     "summary": "The same checklist line's packing sweep is named building-review's",
+     "class": "within",
+     "why": "Not on the task line, but a correction of attribution in the very line being edited; it drops no check and changes no behavior."
+    },
+    {
+     "id": "T55-5",
+     "summary": "review-gate.sh's header drops the mechanical sweep as a REVIEW_GATE_OK case, keeps a change another task declared as one, and names Mode A sheets beside Mode B maps",
+     "class": "within",
+     "why": "Item (3) of the task line; a comment only, so what the gate refuses is unchanged."
+    },
+    {
+     "id": "T55-6",
+     "summary": "The gate's printed refusal, which still offers the mechanical sweep, is left to T76",
+     "class": "within",
+     "why": "The task line asks for the header comment, not the printed message. The finding is disclosed and filed as its own task rather than dropped, so nothing asked for is narrowed."
+    },
+    {
+     "id": "T55-7",
+     "summary": "Done is the three texts reread against the card, make builder-checks clean, and a tree search for the phrase, the printed refusal excepted",
+     "class": "within",
+     "why": "Verifies only what was asked, and states its one known exception openly."
     }
    ]
   }
