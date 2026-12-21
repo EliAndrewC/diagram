@@ -229,3 +229,43 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T78 repair r682 (check-3476 red: a research pointer to a page that never existed)
+
+- **Approach**: check-3476 (2f3b95a75c) was red in two places. (1) `checks::research_pointers`' real-tree test refused a
+  pointer to a question page `0027-dike.html` (no such file under `research/questions`). Repair r673's plan text quoted that
+  missing name to say why 497 T59's test was changed; the archive moved that text to
+  `specs/497-lane-builder-followups-6/archive/plan-done/092-T26-T92.md:56`, and 499 T93's task line quoted it again
+  (`specs/499-lane-builder-followups-7/tasks.md:38`). The test was red on staging's tip 2aa8645038 before the fix, observed
+  2026-12-21 (`make rust-test CRATE=rust/gate/crates/checks ONLY="checks::research_pointers"`, both lines named). Both lines now
+  name the page without its repository path, so they quote it but no longer point at it, and the test is green, observed
+  2026-12-21 (the same command). This is part (1) of T93; its part (2), the measure_time sampler test, stays open there.
+  (2) `test-l7r-gate.5.sh`'s "lent: then by the critical path's" is the flake already filed as T87 (red before this batch, on
+  2026-12-20T15:54Z). It passed 3 of 3 runs here, observed 2026-12-21 (`bash tests/hooks/test-l7r-gate.5.sh`, its lent cases ok
+  each time). T78's change touches only the kept-build line of `l7r-gate.sh`, not the token lending the case tests. Nothing is
+  reverted: T78's change stays.
+
+**Found and left?** Not fixed here: the token-lending flake, a timing race in `scripts/hooks/lib/build-slot.sh`'s broker that
+needs its own look. Filed as T87; lands before T91.
+
+### T78 Approach (checklist part A, repair r682)
+
+1. **The goal, in the world.** The correctness tier's batch goes green past `checks::research_pointers` with T78's change kept,
+   so develop moves again.
+2. **The constraints.** The repair's brief: fix the red on top of staging, one commit, nothing reverted; a pointer to the
+   research names a file that exists (features 301, 303).
+3. **Where each comes from.** G: the brief of repair r682. O: the gate's output `check-3476.log` and the test's own run here.
+4. **Do they describe the world here?** Yes: the same test, red on staging's tip 2aa8645038 with both lines named, measured
+   2026-12-21 (`make rust-test CRATE=rust/gate/crates/checks ONLY="checks::research_pointers"`).
+5. **The order.** Both quoted lines reworded; no code and no test change.
+6. **The exits.** Green: the pointer test passes in this tree. Red: what failed recorded and the task set down, a claim that it
+   cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** The pointer test green, observed 2026-12-21 (the command of item 4), and `make builder-checks` green.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** No map changes: prose lines quote a page name.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.

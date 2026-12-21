@@ -384,6 +384,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "round-arbiter"
+  },
+  "### T78 repair r682 (check-3476 red: a research pointer to a page that never existed)": {
+   "sha256": "5f0ead9c2765ba0e473bb4b22e5c5a04ee29b897ef7aa13479bbd649c1aaf0c7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A, repair r682)": {
+   "sha256": "8877d481c0cc35e0566059f5c0dbabe90cb3b0ab6c0858726d96b8b02c9cc6a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2934,6 +2946,52 @@
    ],
    "tasks": [
     "T81"
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T78 Approach (checklist part A, repair r682)",
+    "### T78 repair r682 (check-3476 red: a research pointer to a page that never existed)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r682-reword",
+     "summary": "Repair the research_pointers red by rewording the two prose lines (497 archive plan-done 092-T26-T92.md:56 and 499 tasks.md:38, T93's line) to name 0027-dike.html without its repository path, so they quote the name but no longer point at a missing page; no code or test change.",
+     "class": "within",
+     "why": "The repair brief is to fix the red on top of staging without reverting; the standing rule (features 301, 303) is that a research pointer names a file that exists. Both lines are the session's own text, not the GM's words, so rewording them changes no requirement and is the narrowest fix that satisfies the rule rather than weakening the test."
+    },
+    {
+     "id": "r682-t93-part1",
+     "summary": "The reword counts as part (1) of 499 T93; T93's part (2), the measure_time sampler test, stays open in T93.",
+     "class": "within",
+     "why": "FR-001: each task is worked as its own line says; the repair completes only what it touched and leaves the rest of T93 with its own task rather than dropping it."
+    },
+    {
+     "id": "r682-flake-left-to-T87",
+     "summary": "The second red, test-l7r-gate.5.sh's lent/critical-path case, is not fixed here: it is the token-lending flake already filed as T87 (red before this batch), passed 3 of 3 runs here, untouched by T78's kept-build line change; T87 lands before T91.",
+     "class": "within",
+     "why": "The defect is not dropped: it is already filed as its own task with an ordering, and the repair shows by measurement (3/3 runs, and a red predating the batch) that T78's change does not cause it. Per FR-001 each task is worked as its own line says; working T87 inside T78's repair would merge tasks, not honor a request."
+    },
+    {
+     "id": "r682-nothing-reverted",
+     "summary": "T78's change is kept; nothing is reverted.",
+     "class": "within",
+     "why": "Stated in the repair brief (one commit on top of staging, nothing reverted)."
+    },
+    {
+     "id": "r682-exits-done",
+     "summary": "Done is the pointer test green in this tree plus make builder-checks green; red exit records what failed and sets the task down, an impossibility claim ruled through make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "Restates the brief's goal (the batch goes green past research_pointers) and the project's standing exits; it narrows nothing asked."
+    },
+    {
+     "id": "r682-no-map",
+     "summary": "No map changes: only prose lines quoting a page name change.",
+     "class": "within",
+     "why": "Factual scope statement consistent with the 2026-12-21 hold on map and research work; nothing in the request is narrowed."
+    }
    ]
   }
  ],
