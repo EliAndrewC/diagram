@@ -10,10 +10,10 @@
 // child that finds it held exits: the holder pushes a tip at least as new) and never `.worktrees/.sync.lock`, main's push lock; asks
 // [`due`] again under it; pushes `git push origin <sha>:refs/heads/<branch>` - never forced, so origin refuses anything but a
 // fast-forward; keeps the push's time and commit in `l7r-lane/backup-push.json`; and writes one `backup-push` line on the lane's log
-// (`branch`, `commit`, `ok`, `seconds`, and on a failure `last`, the push's last line). A failed push is that bound's push like any
-// other: the next comes after another bound's worth - [`STAGE_BACKUP_S`] since it, or more than [`STAGE_BACKUP_COMMITS`] commits
-// added since its commit. It holds no hand-in and no tier and wakes nobody. The entry is cleared once `origin/main` holds the
-// branch; origin's copy is left standing, an ancestor of main.
+// (`branch`, `commit`, `ok`, `seconds`, and on a failure `last`, the push's line that names its cause, [`cause_line`]). A failed
+// push is that bound's push like any other: the next comes after another bound's worth - [`STAGE_BACKUP_S`] since it, or more
+// than [`STAGE_BACKUP_COMMITS`] commits added since its commit. It holds no hand-in and no tier and wakes nobody. The entry is
+// cleared once `origin/main` holds the branch; origin's copy is left standing, an ancestor of main.
 //
 // THE PUSH'S CREDENTIAL (464 T136): an https `origin` is pushed with the project's token (`l7r-gate github-token`, the secrets
 // file's `[github] codebuild_pat`) handed to git through `scripts/git-askpass-token.sh` and the environment, as `sync-with-main.sh`
@@ -350,12 +350,7 @@ pub fn push_with(
     write_state(&common, &state)?;
     let mut fields = json!({"branch": branch, "commit": commit, "ok": ok, "seconds": seconds});
     if !ok {
-        let last = out
-            .lines()
-            .rev()
-            .find(|l| !l.trim().is_empty())
-            .unwrap_or("");
-        fields["last"] = Value::from(last.trim());
+        fields["last"] = Value::from(cause_line(&out, &token));
     }
     write::append(&common, utc, "backup-push", &fields)?;
     Ok(Pushed::Tried {
@@ -363,6 +358,51 @@ pub fn push_with(
         ok,
         seconds,
     })
+}
+
+// The line of a failed push's output `out` that names its cause, for the log line's `last` (497 T27): git's last line is "error:
+// failed to push some refs to ..." whatever the cause, and five failures of 2026-12-19 could not be told apart by it. The first
+// `! [rejected]` or `! [remote rejected]` line, else the first `fatal:` line, else the first `remote:` line with words after it,
+// else the last non-empty line; with no credential - a URL's `user:secret@` and the push's `token` masked.
+#[must_use]
+pub fn cause_line(out: &str, token: &str) -> String {
+    let lines: Vec<&str> = out
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    let first = |pick: &dyn Fn(&str) -> bool| lines.iter().copied().find(|l| pick(l));
+    let line = first(&|l| l.starts_with("! [rejected]") || l.starts_with("! [remote rejected]"))
+        .or_else(|| first(&|l| l.starts_with("fatal:")))
+        .or_else(|| {
+            first(&|l| {
+                l.strip_prefix("remote:")
+                    .is_some_and(|r| !r.trim().is_empty())
+            })
+        })
+        .or_else(|| lines.last().copied())
+        .unwrap_or("");
+    masked(line, token)
+}
+
+// `line` with every URL's `user:secret@` written `***@` and `token`, where one is given, written `***`.
+fn masked(line: &str, token: &str) -> String {
+    let mut text = if token.is_empty() {
+        line.to_owned()
+    } else {
+        line.replace(token, "***")
+    };
+    let mut from = 0;
+    while let Some(at) = text[from..].find("://").map(|i| from + i + 3) {
+        let host_end = text[at..]
+            .find(|c: char| c.is_whitespace() || c == '/' || c == '\'' || c == '"')
+            .map_or(text.len(), |i| at + i);
+        if let Some(i) = text[at..host_end].rfind('@') {
+            text.replace_range(at..at + i, "***");
+        }
+        from = at;
+    }
+    text
 }
 
 // `l7r-gate backup-push <staging|develop>`, the detached child, from any tree of the clone.

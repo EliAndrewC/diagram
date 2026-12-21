@@ -43,6 +43,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T59 [kind: mechanism/tooling] A batch's fix-up whose pick or hunk carry goes through onto a candidate without a held change can still lay a file into a directory only that change made (rust/gate/crates/lane_batch/src/run/snapshot/out.rs hold_out, red/hunks.rs carry): repair r674's rests rule reads changes alone, the fix-up never built on (468 T176); lane-628's fix-up r671 e94df64aaa touched 13 crates of 497 T92's split - read its hunks under held-made paths as not taken
       research: rendering
+- [ ] T60 [kind: local/tooling] the backup push's failures found and mended from their cause (after 497 T27): since 497 T27 the backup-push line's last keeps git's cause line (! [rejected], ! [remote rejected], fatal:, remote:) in place of 'error: failed to push some refs'; failures went on 2026-12-20 (07:50, 10:39, 10:56, 11:56 staging, 14:33Z develop; 0.84-7.46 s), and the clone's origin/staging and origin/develop are not ancestors of the tips pushed (fc05d29fa0, 64363f8888), so a non-fast-forward of a rebuilt branch is a lead beside two pushes at once; read the next failing lines of .git/l7r-lane/lane.jsonl and mend the cause in rust/gate/crates/land_base/src/backup.rs
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

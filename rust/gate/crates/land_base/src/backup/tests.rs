@@ -176,7 +176,9 @@ fn a_failing_origin_writes_one_line_holds_nothing_and_is_that_bound_s_push() {
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0]["ok"], false);
     let last = lines[0]["last"].as_str().unwrap_or_default().to_owned();
-    assert!(last.contains("failed to push"), "{last}");
+    // the line that names the cause, not git's last "failed to push" (497 T27)
+    assert!(last.starts_with("! [remote rejected]"), "{last}");
+    assert!(last.contains("pre-receive hook declined"), "{last}");
     // that bound's push: no retry until another bound's worth
     assert_eq!(push(&root, "staging", late + 60, "u"), Ok(Pushed::NotDue));
     assert_eq!(log_lines(&root).len(), 1);
@@ -560,5 +562,78 @@ fn a_git_that_does_not_start_is_said() {
     assert_eq!(
         super::spawn_failed(std::io::Error::other("gone")),
         "git: gone"
+    );
+}
+
+#[test]
+fn an_origin_that_refuses_a_non_fast_forward_is_logged_with_the_rejected_line() {
+    let (_dir, root, origin) = with_origin("backup-nonff");
+    // origin's staging moved where the clone's never goes: a commit of a side branch
+    git(&root, &["checkout", "-q", "-b", "side"]);
+    put(&root, "side.txt", "side\n");
+    git(&root, &["add", "side.txt"]);
+    git(&root, &["commit", "-q", "-m", "side"]);
+    git(&root, &["push", "-q", "origin", "side:refs/heads/staging"]);
+    git(&root, &["checkout", "-q", "main"]);
+    let t = now_s();
+    let tip = ahead(&root, 1);
+    let late = t + STAGE_BACKUP_S + 5;
+    assert_eq!(tried(push(&root, "staging", late, "u")), (tip, false));
+    assert_ne!(origin_has(&origin), None);
+    let last = log_lines(&root)[0]["last"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    assert!(last.starts_with("! [rejected]"), "{last}");
+    assert!(!last.contains("failed to push"), "{last}");
+}
+
+#[test]
+fn the_cause_line_is_the_rejected_then_fatal_then_remote_then_the_last() {
+    let failed = "error: failed to push some refs to 'https://github.com/o/r'";
+    let rejected = format!(
+        "To https://github.com/o/r\n ! [rejected]        a -> staging (fetch first)\n{failed}\nhint: Updates were rejected\n"
+    );
+    assert_eq!(
+        super::cause_line(&rejected, ""),
+        "! [rejected]        a -> staging (fetch first)"
+    );
+    let remote = format!(
+        "remote:\nremote: error: GH006: Protected branch update failed\n ! [remote rejected] a -> staging (protected branch hook declined)\n{failed}"
+    );
+    assert_eq!(
+        super::cause_line(&remote, ""),
+        "! [remote rejected] a -> staging (protected branch hook declined)"
+    );
+    let fatal = format!("remote: busy\nfatal: unable to access 'https://github.com/o/r/': Could not resolve host\n{failed}");
+    assert!(super::cause_line(&fatal, "").starts_with("fatal: unable to access"));
+    // an empty `remote:` is passed over for one with words
+    assert_eq!(
+        super::cause_line(&format!("remote:   \nremote: try later\n{failed}"), ""),
+        "remote: try later"
+    );
+    assert_eq!(super::cause_line(&format!("\n{failed}\n\n"), ""), failed);
+    assert_eq!(super::cause_line("", ""), "");
+}
+
+#[test]
+fn the_cause_line_carries_no_credential() {
+    let out = "fatal: unable to access 'https://x-access-token:s3cret@github.com/o/r/': The requested URL returned error: 403";
+    let line = super::cause_line(out, "");
+    assert_eq!(
+        line,
+        "fatal: unable to access 'https://***@github.com/o/r/': The requested URL returned error: 403"
+    );
+    // the push's token masked wherever it stands; a URL with no user left as it is
+    assert_eq!(
+        super::cause_line(
+            "remote: bad token tok123 for https://github.com/o/r",
+            "tok123"
+        ),
+        "remote: bad token *** for https://github.com/o/r"
+    );
+    assert_eq!(
+        super::cause_line("fatal: https://u:p@h:1/a https://v@w", ""),
+        "fatal: https://***@h:1/a https://***@w"
     );
 }

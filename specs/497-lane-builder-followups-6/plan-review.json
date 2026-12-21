@@ -750,6 +750,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T27 (a failed backup push's log line names its cause: five failures of 2026-12-19 and five more of 2026-12-20 logged only \"error: failed to push some refs to ...\")": {
+   "sha256": "16a29f8c8f62715c69dc86832ae066e6ee97c71cb88578ae7d132cbd6dbcdf64",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "0cf3f629a0d37a44a38065a9a602b28fd642fbfbbd117943907ecdf198524869",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5218,6 +5230,59 @@
      "summary": "The finding the fix breaks is attempt 24's observed red in its log and the lane's log, so no separate red-first is run.",
      "class": "within",
      "why": "A process-evidence choice the request does not speak to; the defect is observed and the two new tests cover it. Nothing asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T27 (a failed backup push's log line names its cause: five failures of 2026-12-19 and five more of 2026-12-20 logged only \"error: failed to push some refs to ...\")",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-precedence",
+     "summary": "cause_line picks the first '! [rejected]'/'! [remote rejected]' line, else the first 'fatal:', else the first 'remote:' line, else the last non-empty line",
+     "class": "within",
+     "why": "request.md holds no GM words on backup pushes; T27 enters through FR-001 (tasks worked as their own line says), so the task line is what was asked. It names this set of lines and the last line only where none exists; it fixes no order among them, and the order chosen keeps every named kind ahead of the fallback."
+    },
+    {
+     "id": "T27-remote-words",
+     "summary": "a 'remote:' line counts only with words after it",
+     "class": "within",
+     "why": "an empty 'remote:' line names no cause; skipping it serves the line's 'the line of git that names the cause'."
+    },
+    {
+     "id": "T27-masking",
+     "summary": "every URL's user:secret@ masked as ***@ and the push's token as ***",
+     "class": "within",
+     "why": "enforces the task line's 'no credential' (and 464 T136); the mask's form is a means, not a scope change."
+    },
+    {
+     "id": "T27-quiet-flag",
+     "summary": "git push keeps -q, which still prints the ref status table on an error",
+     "class": "within",
+     "why": "implementation premise, pinned by the two refusing-origin fixtures that must see the '!' lines; decides nothing the task line left open."
+    },
+    {
+     "id": "T27-fixtures",
+     "summary": "pre-receive fixture now logs '! [remote rejected] ... (pre-receive hook declined)'; a new non-fast-forward fixture logs '! [rejected]'; order and masking pinned on git's texts",
+     "class": "within",
+     "why": "carries 'Pinned by a test on an origin that refuses'; tests enforcing the requested behavior serve the request."
+    },
+    {
+     "id": "T27-path",
+     "summary": "the change is in rust/gate/crates/land_base/src/backup.rs, not the task line's rust/gate/crates/land/src/land/backup.rs",
+     "class": "within",
+     "why": "location only: the same push_with code where it now lives; no scope change."
+    },
+    {
+     "id": "T27-mend-to-499-T60",
+     "summary": "finding and mending the backup pushes' cause is not done in T27; filed as 499 T60, landing after T27, with non-fast-forward beside two pushes at once named only as a lead",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the task line itself sequences the mend after this change: 'then, from the next failure, the cause is found and mended: NOT known today'. That failure can only be logged after this landing, so the mend cannot be done inside it - the physical-impossibility ground, read from the line's own words. The work is filed, not dropped (499 T60, as the GM's 2026-12-19 cap rule routes new filings to the successor while 497 is at 100), and the block states the cause as a lead, not an established defect left unfixed, so the line's purpose - failures explained and mended - survives intact."
     }
    ]
   }
