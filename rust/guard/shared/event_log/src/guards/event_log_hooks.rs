@@ -653,7 +653,7 @@ fn bg_end(
     row.insert("sid".into(), sid);
     row.insert("ev".into(), Value::from("BgEnd"));
     row.append(&mut end);
-    let to = match launch_line(logs, &id) {
+    let to = match launch::launch_line(logs, &id, SystemTime::now()) {
         Some((_, launch)) if launch.get("tool") == Some(&Value::from("Agent")) => return,
         Some((log, launch)) => {
             for key in ["make", "cat", "task", "fallback"] {
@@ -677,41 +677,6 @@ fn bg_end(
         }
     };
     let _ = write_line(&to, row);
-}
-
-// The launching call's line for tool-use id `id` and its log: the `PreToolUse` (its start), else the `PostToolUse`, in the first of the
-// logs under `dir` that holds one, the most recently written first (the launch is recent). Each log is scanned for the id's text before
-// any line of it is parsed.
-fn launch_line(dir: &Path, id: &str) -> Option<(PathBuf, Map<String, Value>)> {
-    let needle = format!("\"id\":{}", Value::from(id));
-    let mut logs: Vec<(SystemTime, PathBuf)> = std::fs::read_dir(dir)
-        .ok()?
-        .filter_map(Result::ok)
-        .map(|e| e.path())
-        .filter(|p| p.extension().is_some_and(|x| x == "jsonl"))
-        .map(|p| {
-            let at = p
-                .metadata()
-                .and_then(|m| m.modified())
-                .unwrap_or(UNIX_EPOCH);
-            (at, p)
-        })
-        .collect();
-    logs.sort_by(|a, b| b.0.cmp(&a.0));
-    logs.into_iter().find_map(|(_, log)| {
-        let text = std::fs::read_to_string(&log).ok()?;
-        let hits: Vec<Map<String, Value>> = text
-            .lines()
-            .filter(|l| l.contains(&needle))
-            .filter_map(|l| serde_json::from_str::<Map<String, Value>>(l).ok())
-            .filter(|e| e.get("id") == Some(&Value::from(id)))
-            .collect();
-        ["PreToolUse", "PostToolUse"]
-            .iter()
-            .find_map(|ev| hits.iter().find(|e| e.get("ev") == Some(&Value::from(*ev))))
-            .cloned()
-            .map(|e| (log.clone(), e))
-    })
 }
 
 // One line appended to a log, its directory made.
@@ -843,6 +808,7 @@ mod buckets;
 mod dispatches;
 mod fields;
 mod filed;
+mod launch; // GUARD_EDIT_OK: 501 T08 - the launch line's search moved to its own module, bounded
 pub mod read;
 mod reversal;
 mod soft_cap;

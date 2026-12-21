@@ -378,3 +378,35 @@ fn every_form_the_refusal_names_parses_a_slashed_ref_and_a_short_or_full_sha_amo
         }
     }
 }
+
+// 501 T08: the owed list's prompt asks each open item's condition in turn; its `landed:` items read the pool's and the lane's logs
+// once between them while neither file moves, and again once one does.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn landed_conditions_read_each_log_once_while_it_stands() {
+    let t = TempDir::new("wait-for-read-once");
+    let (tree, common) = repo(&t);
+    let a = commit(&tree, &[], "477 T397: a");
+    let b = commit(&tree, &[], "477 T398: b");
+    set(&tree, "refs/remotes/origin/main", &b);
+    let pool_log = common.join(l7r_base::names::POOL_LOG);
+    std::fs::write(&pool_log, done_line(&a, "477 T397")).unwrap();
+    lane(&common, &[json!({"event": "eject", "change": "0000"})]);
+    let lane_log = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let parses = |of: &Path| {
+        crate::lane_log::PARSED.with_borrow(|p| p.iter().filter(|f| f.as_path() == of).count())
+    };
+    let one = parse("landed:477 T397").unwrap().unwrap();
+    let other = parse("landed:477 T398").unwrap().unwrap();
+    assert!(holds(&common, &one).unwrap().is_some());
+    assert_eq!(holds(&common, &other).unwrap(), None);
+    assert!(holds(&common, &parse("batch:lane-1").unwrap().unwrap())
+        .unwrap()
+        .is_none());
+    assert_eq!((parses(&pool_log), parses(&lane_log)), (1, 1));
+    // the pool's log grown: read again, the lane's kept
+    let more = done_line(&a, "477 T397") + &done_line(&b, "477 T398");
+    std::fs::write(&pool_log, more).unwrap();
+    assert!(holds(&common, &other).unwrap().is_some());
+    assert_eq!((parses(&pool_log), parses(&lane_log)), (2, 1));
+}

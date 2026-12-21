@@ -72,6 +72,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "e8c8197d8df7fe35bd7a2dde0589ffc9949ab715f7cee9d66bc3d76cf37c9d48",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -392,6 +398,65 @@
      "summary": "Green on make builder-checks for task_tree; one landing; done when a take with a code commit in the clone exits 0 with the one line.",
      "class": "within",
      "why": "The done measure is the task line's outcome, and nothing is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T08 (the prompt hook still slow after 494 T93 and unmeasurable: 189 slow guard rows, median 1.72 s, p90 3.79 s, no whole-call row, measured 2026-12-21 (a measure-reader over stop-timing*.tsv, 2026-12-20T05:00Z to 12-21 13:40Z, owed #431))",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T08-1 prompt (all) row",
+     "summary": "timing.rs keeps the (all) row (every guard's seconds summed) on every UserPromptSubmit call, beside its guards' slow rows, so stop-timing.tsv gives the prompt count and whole-call p90",
+     "class": "within",
+     "why": "Carries the task line's first half, 'record every prompt-hook call's whole time (count and p90)'. The (all) row is the whole-call row the project already keeps for Stops (477 T258), so using it for the prompt is the plain reading of 'whole time'."
+    },
+    {
+     "id": "T08-2 other events unchanged",
+     "summary": "477 T258/T284/T648 rows unchanged for Stops and other events; the owed list's due rule unchanged",
+     "class": "within",
+     "why": "The task is about the prompt hook only. Leaving everything else as it is keeps the change inside what the task asked for."
+    },
+    {
+     "id": "T08-3 launch search moved and bounded",
+     "summary": "launch_line moves to event_log_hooks/launch.rs: logs not written within FRESH_SECS are skipped, the last TAIL_BYTES of each are searched first (memmem, only hits parsed), and a log is read whole only when no tail holds the start",
+     "class": "within",
+     "why": "Carries 'bring event-log-hooks on the prompt under 1 s'. It is the mechanism, measured against the 81 logs / 756 MB the plan names as the cost."
+    },
+    {
+     "id": "T08-4 launches older than FRESH_SECS not found",
+     "summary": "A launch in a log not written within FRESH_SECS (a background agent running past it) is not found, so its BgEnd is filed beside the prompt instead of beside its launch; bounded by the harness's ceiling on a shell's background run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows 451 T04's 'BgEnd filed beside its launch' (constraint 2), so it is ruled on. It holds for two reasons. (a) A launch line is written to its log when the launch happens, so a shell run the harness stops at its ceiling always sits in a fresh log while FRESH_SECS is at or above that ceiling: no shell BgEnd that 451 T04 files is lost. (b) The only case it gives up, a background agent running past the bound, was already skipped before this change (the block: 'an agent's would have been skipped'), so no behavior that worked is lost. Searching stale logs whole for such a launch would put back the whole-log read of every log the task exists to remove, on exactly the prompts that are slow, which would defeat the task's purpose. Point (a) only holds if FRESH_SECS is set at or above the harness's shell background ceiling. The GUESS value must keep that bound, and a value below it would make this NOT LEGITIMATE."
+    },
+    {
+     "id": "T08-5 escalation-hooks read once",
+     "summary": "wait_for.rs keeps each log's read for the process while its size and mtime stand (read_once); landed reads the lane's landed and eject lines once, so a prompt reads each log once",
+     "class": "within",
+     "why": "Carries 'bring escalation-hooks on the prompt under 1 s', aimed at the measured cost: 6 landed: items, each reading the pool log once and the lane log three times. The owed rule is unchanged."
+    },
+    {
+     "id": "T08-6 other slow prompt guards left, filed T20",
+     "summary": "clone-sync-hooks, agent-stall-hooks and scratch-sweep-hooks stay slow on the prompt; filed as T20, landing before T15",
+     "class": "within",
+     "why": "The task line measures these three but asks only for event-log-hooks and escalation-hooks to be brought under 1 s. Leaving the other three out matches the task's scope and narrows nothing."
+    },
+    {
+     "id": "T08-7 two new knobs FRESH_SECS and TAIL_BYTES as GUESS",
+     "summary": "Two new constants, each labeled GUESS where it stands",
+     "class": "within",
+     "why": "These are inner tuning for one guard's search, not a count of things allowed to run of the kind RN-222 makes settings. They need no ruling beyond T08-4's bound on FRESH_SECS."
+    },
+    {
+     "id": "T08-8 exits and done measure",
+     "summary": "Green by tests ((all) row kept; launch found in tail, past it by whole read, stale log not read; two landed: conditions parse each log once); the world measure (prompt (all) p90, the two guards' slow-row counts) read from stop-timing.tsv after landing; red recorded and ruled via make arbiter-ask",
+     "class": "within",
+     "why": "The tests check the mechanisms. Whether the two guards are under 1 s is read in the world after landing, because no session's hook runs in this tree. The p90 and slow-row counts the task line asks for are measured at that point."
     }
    ]
   }

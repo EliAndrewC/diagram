@@ -18,6 +18,7 @@
 use std::fmt;
 use std::path::Path;
 use std::process::Command;
+use std::rc::Rc;
 
 use serde_json::Value;
 
@@ -213,17 +214,65 @@ fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<S
     }))
 }
 
-// The lane log's lines that hold one of `tokens`.
-fn lane_lines(common: &Path, tokens: &[&str]) -> Vec<Value> {
+// GUARD_EDIT_OK: 501 T08 - the logs' reads kept for the process while the file is unchanged, every condition read the same
+// THE LOGS READ ONCE A CALL (501 T08): a `landed:` condition reads the pool's log (6.9 MB) and the lane's (15 MB, 2026-12-21), and
+// the owed list's prompt line and Stop ask every open item's condition in turn, so each read is kept ([`read_once`]) for the
+// process while its file's size and time stand. WHY: each `landed:` item read the pool's log once and the lane's three times - six
+// such items on 2026-12-21, some 130 MB a prompt - and escalation-hooks' prompt took 1.0 to 4.2 s (82 rows from 2026-12-20T05:00Z
+// to 12-21 13:40Z).
+thread_local! {
+    // PROCESS: NONE - one process's reads, each with its file's size and time when it was read.
+    static READ: std::cell::RefCell<Vec<Kept>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+// One read kept: its file, its tokens, the file's size and time when read, and the lines it gave.
+struct Kept {
+    file: std::path::PathBuf,
+    tokens: Vec<String>,
+    stamp: Option<(u64, std::time::SystemTime)>,
+    lines: Rc<Vec<Value>>,
+}
+
+// `file`'s lines holding one of `tokens` (`lane_log::lines_with`), read again only where the file's size or time moved since this
+// process last read them.
+fn read_once(file: &Path, tokens: &[&str]) -> Rc<Vec<Value>> {
+    let meta = std::fs::metadata(file).ok();
+    let stamp = meta.and_then(|m| Some((m.len(), m.modified().ok()?)));
+    let same = |k: &Kept| {
+        k.file == file
+            && k.tokens
+                .iter()
+                .map(String::as_str)
+                .eq(tokens.iter().copied())
+    };
+    READ.with_borrow_mut(|kept| {
+        if let Some(k) = kept.iter().find(|k| same(k) && k.stamp == stamp) {
+            return Rc::clone(&k.lines);
+        }
+        let lines = Rc::new(crate::lane_log::lines_with(file, tokens));
+        kept.retain(|k| !same(k));
+        kept.push(Kept {
+            file: file.to_path_buf(),
+            tokens: tokens.iter().map(|t| (*t).to_owned()).collect(),
+            stamp,
+            lines: Rc::clone(&lines),
+        });
+        lines
+    })
+}
+
+// The lane log's lines a `landed` condition reads: its `landed` and `eject` lines.
+fn lane_lines(common: &Path) -> Rc<Vec<Value>> {
     let log = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
-    crate::lane_log::lines_with(&log, tokens)
+    read_once(&log, &["\"landed\"", "\"eject\""])
 }
 
 // The lane log's `landed` lines.
 fn landed_lines(common: &Path) -> Vec<Value> {
-    lane_lines(common, &["\"landed\""])
-        .into_iter()
+    lane_lines(common)
+        .iter()
         .filter(|l| field(l, "event") == "landed")
+        .cloned()
         .collect()
 }
 
@@ -232,7 +281,7 @@ fn landed_lines(common: &Path) -> Vec<Value> {
 // (489 T54).
 // GUARD_EDIT_OK: feature 489 T54 - an ejected hand-in is not read as landed
 fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
-    let pool = crate::lane_log::lines_with(&common.join(l7r_base::names::POOL_LOG), &["\"done\""]);
+    let pool = read_once(&common.join(l7r_base::names::POOL_LOG), &["\"done\""]);
     let hand_ins = crate::lane_log::hand_ins(&pool);
     let listed: Vec<String> = landed_lines(common)
         .iter()
@@ -240,7 +289,7 @@ fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<Strin
         .flatten()
         .filter_map(|v| v.as_str().map(str::to_owned))
         .collect();
-    let log = lane_lines(common, &["\"landed\"", "\"eject\""]);
+    let log = lane_lines(common);
     let mut said = Vec::new();
     for t in tasks {
         let commits: Vec<&str> = hand_ins

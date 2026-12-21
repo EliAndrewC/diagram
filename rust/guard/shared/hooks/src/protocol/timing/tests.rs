@@ -37,13 +37,31 @@ fn every_event_outside_a_suite_is_timed() {
 fn another_events_guard_keeps_its_row_only_past_the_slow_bar() {
     let timings = [("fast-hooks", SLOW_SECS - 0.001), ("slow-hooks", SLOW_SECS)];
     assert_eq!(kept("PreToolUse", &timings), [("slow-hooks", SLOW_SECS)]);
-    assert_eq!(kept("UserPromptSubmit", &timings[..1]), []);
+    assert_eq!(kept("Notification", &timings[..1]), []);
     let total = (TOTAL, timings[0].1 + timings[1].1);
     assert_eq!(kept("Stop", &timings), [timings[0], timings[1], total]);
     assert_eq!(
         kept("SubagentStop", &timings),
         [timings[0], timings[1], total]
     );
+}
+
+// A prompt keeps its total row on every call, its fast guards counted in it though their own rows are not kept, and a part's row
+// counted once, in its guard's (501 T08: 189 slow guard rows said no prompt count and no whole call's p90).
+#[test]
+fn a_prompt_keeps_its_total_beside_its_slow_guards_alone() {
+    let fast = [
+        ("fast-hooks", 0.25),
+        ("fast-hooks/read", 0.2),
+        ("quick-hooks", 0.5),
+    ];
+    assert_eq!(kept("UserPromptSubmit", &fast), [(TOTAL, 0.75)]);
+    let slow = [("fast-hooks", 0.25), ("slow-hooks", SLOW_SECS)];
+    assert_eq!(
+        kept("UserPromptSubmit", &slow),
+        [("slow-hooks", SLOW_SECS), (TOTAL, 0.25 + SLOW_SECS)]
+    );
+    assert_eq!(kept("UserPromptSubmit", &[]), []);
 }
 
 #[test]

@@ -4,10 +4,11 @@
 // a Stop against 1.2 s for the other six only by timing each guard by hand.
 //
 // A SLOW GUARD OF ANY OTHER EVENT, A ROW TOO (477 T284): every event's guards are timed, and a guard of a `PreToolUse`, a prompt or
-// any other event leaves its row in the same file at or past [`SLOW_SECS`] alone. WHY: a `git commit`'s `PreToolUse` took 9-14 s
-// (the GM, 2026-12-09) and no row named the two guards that spent it - feature-approval-hooks reading the whole 763 MB transcript
-// (4.2-6.9 s) and ledger-hooks rebuilding a stale gate (up to 49.9 s) - found only by timing each guard by hand. A row for every
-// guard of every tool call would be some 60 rows a call; the slow ones are the ones read.
+// any other event leaves its row in the same file at or past [`SLOW_SECS`] alone (a prompt its [`TOTAL`] too, 501 T08). WHY: a
+// `git commit`'s `PreToolUse` took 9-14 s (the GM, 2026-12-09) and no row named the two guards that spent it -
+// feature-approval-hooks reading the whole 763 MB transcript (4.2-6.9 s) and ledger-hooks rebuilding a stale gate (up to 49.9 s) -
+// found only by timing each guard by hand. A row for every guard of every tool call would be some 60 rows a call; the slow ones
+// are the ones read.
 //
 // A suite's run (`L7R_MESSAGE_CORPUS` named, `tests/hooks/hookrun.sh`) leaves none: not every suite names its own guard log, and its
 // rows beside a session's would read as the session's Stops. A row that cannot be written is dropped: timing never costs the Stop
@@ -37,6 +38,13 @@ pub const SLOW_SECS: f64 = 1.0;
 
 // The events whose every guard keeps its row (477 T258).
 const STOPS: [&str; 2] = ["Stop", "SubagentStop"];
+
+// GUARD_EDIT_OK: 501 T08 - adding an operation: each prompt's total row, its slow guards' rows kept as before
+// EACH PROMPT'S WHOLE TIME, A ROW (501 T08): a prompt (`UserPromptSubmit`) keeps its [`TOTAL`] row on every call, beside its guards'
+// rows at or past [`SLOW_SECS`], so its count and p90 can be read from the file. WHY: after 494 T93 the prompt hook still felt slow,
+// and its 189 slow guard rows (2026-12-20T05:00Z to 12-21 13:40Z, median 1.72 s, p90 3.79 s) could not say how many prompts there
+// were or how long a whole call took.
+const WHOLE: [&str; 3] = ["Stop", "SubagentStop", "UserPromptSubmit"];
 
 // A GUARD'S OWN PARTS, A ROW EACH TOO (477 T627): a guard times the parts of its decision with [`part`], and each part leaves a row
 // beside the guard's own, named `<guard>/<part>` and kept by the same rule. WHY: on 2026-12-16 the coordinator's Stop took 14.3 s
@@ -78,20 +86,21 @@ pub fn timed() -> bool {
 // PROCESS: NONE - the GM's figure, not a knob.
 pub const STOP_BUDGET_SECS: f64 = 1.0;
 
-// The row that ends a Stop's rows, its guards' seconds summed (477 T648): each turn end's whole time in one row, read against
+// The row that ends a Stop's rows (and a prompt's, 501 T08), its guards' seconds summed (477 T648): each turn end's whole time in one row, read against
 // [`STOP_BUDGET_SECS`], where its guards' rows had to be added by hand. A part's row (`<guard>/<part>`) is within its guard's and
 // counts once.
 pub const TOTAL: &str = "(all)";
 
-// The rows `event` keeps of `timings`: a Stop's every guard and its [`TOTAL`], another event's at or past [`SLOW_SECS`].
+// The rows `event` keeps of `timings`: a Stop's every guard, another event's at or past [`SLOW_SECS`], and a Stop's or a prompt's
+// [`TOTAL`] of every guard timed (501 T08).
 fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
     let mut out: Vec<(&'a str, f64)> = timings
         .iter()
         .filter(|(_, took)| STOPS.contains(&event) || *took >= SLOW_SECS)
         .copied()
         .collect();
-    if STOPS.contains(&event) && !out.is_empty() {
-        let guards = out.iter().filter(|(name, _)| !name.contains('/'));
+    if WHOLE.contains(&event) && !timings.is_empty() {
+        let guards = timings.iter().filter(|(name, _)| !name.contains('/'));
         out.push((TOTAL, guards.map(|(_, took)| took).sum()));
     }
     out
