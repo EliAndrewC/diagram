@@ -26,7 +26,8 @@
 //    `GUARD=`) - NOT `Found::unready`'s last ask, a done commit of the tasks not yet carried: a `revert` entry is held under the
 //    failing change's task, whose done ref stands uncarried (its own repair builds on it), and the tree never built on it;
 // 4. no first pass ([`super::pass`] needs a spec directory a `main` entry has none of, and its review-again rule reads a revert's
-//    record, put back unchanged, as a section owing its review): only the commit message's Decisions list (`decisions::refusal`),
+//    record, put back unchanged, as a section owing its review): only the commit message's Decisions list (`decisions::refusal`)
+//    and the rule a changed exit owes (`process_exits.rs`, 483 T19),
 //    which the develop-to-main promotion's review reads (464 T28: the snapshot batch lists such a commit under `review_only`, so its
 //    bundle shows it) - a decision, the record silent, the staged hand-in's own asks less the two that do not fit;
 // 5. committed (`git commit-tree`, the parents named), `staging` moved by the swap; a LOST swap carries the commit onto the tip that
@@ -51,7 +52,9 @@ use super::super::carry::apply::{apply, Applied};
 use super::super::keep;
 use super::super::unfinished::{git, git_dir, lines};
 use super::staged::{between, HAND_IN_TRIES};
-use super::{crossed, decisions, io, lined, must, said, scratch_ref, stepped, Asked};
+use super::{
+    crossed, decisions, io, lined, must, process_exits, said, scratch_ref, stepped, Asked,
+};
 
 // The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "l7r-integrate-message";
@@ -148,9 +151,14 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
             kind: &kind,
             staged: true,
         };
-        let Some(why) = decisions::refusal(&asked) else {
+        let mut whys: Vec<String> = decisions::refusal(&asked).into_iter().collect();
+        // 483 T19: and which rule the repair's own work changes, a merge's what neither parent holds
+        let main = Some(r.main.as_str()).filter(|m| !m.is_empty());
+        whys.extend(process_exits::merged(&asked, main));
+        if whys.is_empty() {
             return Ok(Ok(()));
-        };
+        }
+        let why = whys.join("\n  ");
         must(tree, &["reset", "-q"])?;
         Ok(Err(said(format!("hand-in: refused - nothing committed, the work left in {at} uncommitted; answer it, then run it again ({again}):\n  {why}\n"), 2)))
     })?;

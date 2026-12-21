@@ -81,14 +81,20 @@ pub fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
     )
 }
 
+// The commit [`delta_files`] reads the delta from.
+#[must_use]
+pub fn delta_base(root: &Path) -> String {
+    let merge = || git_z(root, &["merge-base", "HEAD", "origin/main"]).map(|v| v.concat());
+    l7r_gate_core::delta_base::named(root)
+        .or_else(merge)
+        .map_or_else(|| "HEAD".to_owned(), |b| b.trim().to_owned())
+}
+
 // The files the tree's delta names: changed against the base its landing is judged from (a hand-in's named base, else the merge
 // base with origin/main, else HEAD), and those not yet tracked (`check file-scale`'s, which the process idents' review reads too).
 #[must_use]
 pub fn delta_files(root: &Path) -> Vec<String> {
-    let merge = || git_z(root, &["merge-base", "HEAD", "origin/main"]).map(|v| v.concat());
-    let base = l7r_gate_core::delta_base::named(root)
-        .or_else(merge)
-        .map_or_else(|| "HEAD".to_owned(), |b| b.trim().to_owned());
+    let base = delta_base(root);
     let mut files = git_z(root, &["diff", "-z", "--name-only", &base]).unwrap_or_default();
     files.extend(
         git_z(root, &["ls-files", "-z", "--others", "--exclude-standard"]).unwrap_or_default(),

@@ -1,0 +1,82 @@
+// WHICH RULE DOES THIS CHANGE? (483 T19; the GM 2026-12-12, 477 request.md: "is this kind of task something that will automatically
+// do that going forward?"). A hand-in whose work adds or changes an exit, a refusal or a setting a new-layout process decision
+// governs (`check process-idents`' `exits.rs` says which) is refused until the work answers for each decision: its history.md in the
+// same work, naming the task, or the message's line `Rule unchanged: <IDENT> - <why>`. WHY: in the 7 days to 2026-12-21, 53 of the
+// 68 commits touching a refusal line of a file citing such a decision changed no history.md, and nothing asked whether one was owed
+// (method: `git show -U0` of the 689 commits of develop under the tooling, by the refusal's words). A lane's repair and a
+// fix-up are asked of what their own delta changes, an entry of any task their answer; a merge, of what neither parent holds. The
+// lane's own lint fixes (no task, no builder: `lane_pass`) are not asked: a machine fix keeps what the code does.
+
+use l7r_gate_core::delta_base::with;
+use l7r_gate_process_checks::checks::process_idents::exits_owed;
+
+use super::Asked;
+
+// A refusal for each decision the work changes and does not answer for.
+pub(super) fn refusals(asked: &Asked) -> Vec<String> {
+    merged(asked, None)
+}
+
+// [`refusals`] of a merge whose other parent is `tip`, where one is named.
+pub(super) fn merged(asked: &Asked, tip: Option<&str>) -> Vec<String> {
+    if asked.tasks.is_empty() {
+        return Vec::new();
+    }
+    let (tasks, feature) = (asked.tasks.iter(), asked.feature);
+    let tasks: Vec<String> = tasks.filter(|t| t.starts_with('T')).cloned().collect();
+    with(asked.base, || {
+        exits_owed(asked.tree, tip, feature, &tasks, asked.message)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use l7r_gate_core::ci::fixtures::put;
+
+    use super::super::tests::pool;
+    use super::{refusals, Asked};
+
+    // Would catch a changed refusal handed in with its decision's files untouched and nothing said, a history.md entry or the
+    // message's line not taken as the answer, a fix-up or a lane's repair not asked, or the lane's own lint fixes
+    // asked.
+    #[test]
+    fn a_changed_refusal_is_handed_in_only_with_its_decision_answered_for() {
+        let (_dir, _root, tree) = pool("hand-in-process-exits");
+        let own = "docs/process/NEW_RULE";
+        put(
+            &tree,
+            &format!("{own}/CLAUDE.md"),
+            "The rule.\n\n- `bites`: it bites.\n",
+        );
+        put(&tree, &format!("{own}/why.md"), "Why.\n");
+        let code = format!(
+            "// {}: NEW_RULE.bites\nfn f() {{\n    refuse(1);\n}}\n",
+            "PROCESS"
+        );
+        put(&tree, "rust/gate/new.rs", &code);
+        let ask = |tasks: &[&str], message: &str, kind: &str| {
+            let tasks: Vec<String> = tasks.iter().map(|t| (*t).to_owned()).collect();
+            refusals(&Asked {
+                tree: &tree,
+                base: "HEAD",
+                feature: "901",
+                tasks: &tasks,
+                note: "the work",
+                message,
+                kind,
+                staged: true,
+            })
+        };
+        let why = ask(&["T01"], "the work", "fix").concat();
+        assert!(why.contains("rust/gate/new.rs:3 (`f`)"), "{why}");
+        assert!(why.contains("a history.md entry naming 901 T01"), "{why}");
+        let none: Vec<String> = Vec::new();
+        assert_eq!(ask(&["r12"], "the work", "fixup").len(), 1);
+        assert_eq!(ask(&[], "the work", "fixup"), none);
+        let said = "the work\n\nRule unchanged: NEW_RULE - its message reworded alone";
+        assert_eq!(ask(&["T01"], said, "fix"), none);
+        put(&tree, &format!("{own}/history.md"), "## A bite (901 T01)\n");
+        assert_eq!(ask(&["T01"], "the work", "fix"), none);
+        assert_eq!(ask(&["r12"], "the work", "fixup"), none);
+    }
+}

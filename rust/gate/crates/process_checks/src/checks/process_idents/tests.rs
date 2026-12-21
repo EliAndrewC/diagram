@@ -507,6 +507,7 @@ fn a_bad_argument_is_a_usage_error() {
 mod capture;
 mod criteria;
 mod delta;
+mod exits;
 mod expand;
 mod format;
 mod history_gaps;

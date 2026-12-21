@@ -334,9 +334,12 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     land.pending_message.replace(asked.message.to_owned());
     // a batch's fix-up: the delta-wide part alone, no task's rows (461 T155)
     if asked.kind == repairs::FIXUP {
-        return land
+        let mut reasons = land
             .fixup_refusals(&d, asked.base)
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")]);
+        // ...and what its own delta refuses otherwise than before (483 T19)
+        reasons.extend(process_exits::refusals(asked));
+        return reasons;
     }
     // AT `staged` NO FIRST PASS (462 T592, the GM 2026-11-29: "the claims gate should most certainly not be run at this builder
     // stage"): the push table, the claims gate, the record step, the task rows and the review, plan and entry gates move to the
@@ -369,6 +372,8 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
         // ...and the process idents over the work and the refs.json the hand-in wrote, seconds (489 T85)
         reasons.extend(process_idents::refusal(own, asked));
     }
+    // ...and which rule of its process decision a changed refusal or setting adds or changes (483 T19)
+    reasons.extend(process_exits::refusals(asked));
     reasons.extend(record_refusal(asked));
     // ...and its message accounts for each task it names, completed or left open to a filed task (464 T69 (3))
     reasons.extend(completes::refusal(asked));
@@ -894,6 +899,7 @@ mod light;
 mod page;
 pub(super) mod plan;
 mod procedure;
+mod process_exits;
 mod process_idents;
 mod record;
 use record::{record_refusal, RECORDS};

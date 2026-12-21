@@ -857,3 +857,31 @@ fn a_carried_repair_that_would_not_compile_on_the_tip_is_refused_until_it_does()
     assert_eq!(parents(&root, &tip(&root)), [other]);
     answered(&root, "r1");
 }
+
+// 483 T19: would catch a repair that changes a refusal handed in with its decision's files untouched and nothing said.
+#[test]
+fn a_repair_that_changes_a_refusal_answers_for_its_decision() {
+    let code = format!(
+        "// {}: NEW_RULE.bites\nfn f() {{\n    refuse(1);\n}}\n",
+        "PROCESS"
+    );
+    let decision = |tree: &Path| {
+        let own = "docs/process/NEW_RULE";
+        put(
+            tree,
+            &format!("{own}/CLAUDE.md"),
+            "The rule.\n\n- `bites`: it bites.\n",
+        );
+        put(tree, &format!("{own}/why.md"), "Why.\n");
+    };
+    let (_dir, root, tree, staging, _main) = main_world("integrate-exits", false);
+    decision(&tree);
+    put(&tree, "rust/gate/fix.rs", &code);
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    has(&said.stderr, "rust/gate/fix.rs:3 (`f`)");
+    assert_eq!(tip(&root), staging);
+    let msg = "the repair\n\nDecisions: none\nRule unchanged: NEW_RULE - the red's own mend alone";
+    let said = said_as(&tree, "r1", "main", msg);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+}

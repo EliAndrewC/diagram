@@ -20,6 +20,7 @@
 // (`format.rs`), the judged ones bundled for the `process-format` agent by `--format-owed` and `--format-bundle` (`review.rs`).
 // The capture rules (483 T29, plan D16): a ticked task line marked `changes <IDENT>.<rule>` refused where the ident's history.md
 // does not name its task, and each bundle carrying the text its history.md's entries name (`capture.rs`).
+// A changed exit is written into its decision (483 T19): the delta form refuses its bare citation, the hand-in asks its rule (`exits.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -31,6 +32,7 @@ mod capture;
 mod checklist;
 mod cite;
 pub mod criteria;
+mod exits;
 mod expand;
 mod format;
 pub(in crate::checks) mod history;
@@ -50,6 +52,7 @@ mod tested;
 mod untested;
 mod view;
 
+pub use exits::owed as exits_owed;
 pub use landed::landed;
 pub use refs::Refreshed;
 pub use untested::merged as merge_ident_json;
@@ -353,22 +356,31 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // whose directory holds one refuse; the rest are counted, the landing's, and nothing owed is listed. A `tested_behaviors_stated`
 // problem names the test file, not the code whose citation owes it, so it is read against the test files of the delta's files too
 // (489 T85): a citation added to a file, or taken out of one, is the delta's whichever test file it leaves unstated or unlisted.
+// Of the delta alone (483 T19, `exits.rs`): an exit or setting it changes citing a new-layout ident bare is refused, and a clean run
+// says which decisions the hand-in will ask a rule of.
 fn delta(root: &Path) -> Outcome {
     let files = super::delta_files(root);
     let verdict = judge(root, &l7r_gate_core::record::bundle::today(), None);
+    // 483 T19: an exit or setting the delta changes citing a new-layout ident bare
+    let exits = exits::changed(root);
+    let bare = exits::bare(root, &exits);
     let tests = l7r_gate_core::test_files::of(root, &files);
     let stated = format::rule("tested_behaviors_stated");
-    let (mine, rest): (Vec<&String>, Vec<&String>) = verdict
+    let (mut mine, rest): (Vec<&String>, Vec<&String>) = verdict
         .problems
         .iter()
         .partition(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)));
+    mine.extend(&bare);
     let counts = format!(
         "in the delta's {} file(s); {} elsewhere, the landing's",
         files.len(),
         rest.len()
     );
     if mine.is_empty() {
-        return Outcome::out(format!("check-process-idents: no problem {counts}\n"));
+        return Outcome::out(format!(
+            "check-process-idents: no problem {counts}\n{}",
+            exits::notice(root, &exits)
+        ));
     }
     let mut refused: Vec<String> = mine
         .iter()

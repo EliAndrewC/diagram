@@ -128,12 +128,16 @@ for want of a reason and a scope. Each is judged on every new, rewritten or chan
 each says what breaks it.
 
 - `history_on_change` (judged): every change to a rule's behavior adds a `history.md` entry weighing it, naming the task that
-  made it. Two parts are mechanical: with the roll-out, a cited exit's rule must stand on the card (483 T19); and now
+  made it. Two parts are mechanical: a changed exit names its rule, and the hand-in asks for the entry (483 T19, below); and
   `check process-idents` refuses a ticked task line of a `specs/*/tasks.md`, `tasks-done.md` or its `archive/tasks-done/` parts
   that carries the marker `` changes `<IDENT>.<rule>` `` of a new-layout ident unless that ident's `history.md` names its
   `<feature> T<n>`, the refusal naming this rule. A task line changing a rule carries the marker; a line that only mentions a
   rule owes no entry, since `history.md` records decisions weighed, never what was done. Scenario: a task widens a rule's exit
   to a new path and its entry is never written; the agent names the rule whose behavior the files and the code no longer share (US8 scenario 5).
+  Two more read the work itself (483 T19), a changed EXIT: a refusal, its condition or a numeric setting the delta adds, changes or takes out in
+  tooling. `check process-idents --delta` refuses one citing a new-layout ident bare - it names `<IDENT>.<rule>`, on the card - and
+  `make builder-done` refuses the work until, for each decision whose exits it changes, `history.md` changes with it, naming the
+  task, or MSG says `Rule unchanged: <IDENT> - <why>` (`process_idents/exits.rs` in `rust/gate/crates/process_checks/`).
 - `reasons_sourced` (judged): each entry's reasons are taken from the source it names - the feature and task, the ruling, the
   GM's words by feature and task - never restated from memory. The bundle carries, under each entry's heading, the task line of
   each `<feature> T<n>` it names and the ruling of each `ask:` trigger (or that none was found), and the agent judges each reason

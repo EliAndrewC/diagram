@@ -998,6 +998,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T19": {
+   "section_sha256": "24139ecad5ce03b89e935ce2276a22d74f1e76a3deb3dbfc30f8ee7001038bd0",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:483-process-ident-format#T19@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T19's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -6069,6 +6082,183 @@
      "why": "The task names this ident's guard alone and this falsifier counts none of the eight; the defect is filed with a landing place, not dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T19 (a change to what tooling refuses is written into its process decision, enforced: the GM's question of 2026-12-12, 477 request.md)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T19-exit-definition",
+     "summary": "An exit is a Rust function's refusing line or a Makefile/script `exit 1`/`exit 2`; changed where the delta adds it or a line of its nearest condition; a line only moved left is not a change.",
+     "class": "within",
+     "why": "The task line names a new or changed exit or refusal and leaves its recognition to the plan; moving a line left changes no behavior."
+    },
+    {
+     "id": "T19-not-seen",
+     "summary": "Refusals are found by a stated word list, its limits written in exits.rs (NOT SEEN), so a refusal changed through a distant helper or in other words is not caught.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No reading of a delta's text can decide in general whether a line changes what is refused, so a complete detector is impossible; the limit is declared, and it exempts no kind of work."
+    },
+    {
+     "id": "T19-governing-idents",
+     "summary": "The idents governing an exit are its own citations', else the file's opening comments', else, in a Rust file, any the file cites.",
+     "class": "within",
+     "why": "How an exit is tied to its decision; the fallbacks widen the reach past exits that carry a citation."
+    },
+    {
+     "id": "T19-new-layout-delta-only",
+     "summary": "Only new-layout idents are held to it, and only a delta: nothing standing is refused.",
+     "class": "within",
+     "why": "The task line says 'for a new-layout ident' and 'new or changed'; FR-001 keeps the old-layout idents out until the roll-out reaches them."
+    },
+    {
+     "id": "T19-bare-refused",
+     "summary": "check process-idents --delta refuses a changed exit or setting citing a new-layout ident bare; rules.rs refuses `<IDENT>.<rule>` until the rule is on the card.",
+     "class": "within",
+     "why": "The task line's first clause."
+    },
+    {
+     "id": "T19-builder-done-asks",
+     "summary": "Of 'builder-done or the plan review', builder-done asks, and --delta says beforehand what will be asked.",
+     "class": "within",
+     "why": "The task line offers either one."
+    },
+    {
+     "id": "T19-question-on-exits",
+     "summary": "The hand-in's question is asked of decisions whose exits the work changes; a changed setting is held by the citation check alone.",
+     "class": "within",
+     "why": "The task line's second clause asks of a delta that changes 'such an exit'; the plan follows it."
+    },
+    {
+     "id": "T19-history-answers",
+     "summary": "The question is met when the decision's history.md changes in the same work naming the task.",
+     "class": "within",
+     "why": "FR-032's history_on_change (D16) is that every change to a rule's behavior adds a history.md entry; the rule itself is held to the card by rules.rs."
+    },
+    {
+     "id": "T19-rule-unchanged",
+     "summary": "The question is also met by a message line `Rule unchanged: <IDENT> - <why>`.",
+     "class": "within",
+     "why": "The hand-in asks which rule the work changes; where a changed line alters no rule, 'none, because' is the only true answer, given per ident with its reason. It is an answer to the question, not a way past being asked."
+    },
+    {
+     "id": "T19-repairs-not-asked",
+     "summary": "A lane's repair or fix-up is not asked, since its work's own hand-in was.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks of 'a delta that adds or changes such an exit', with no kind of work left out, and the GM's question was itself about a fix: 'in general, is this kind of task something that will automatically do that going forward?' The stated reason fails on the case that matters: the first hand-in was asked about the exits it changed then, not about one the repair or fix-up adds or changes afterwards, which reaches its decision's files only if somebody remembers. That defeats the block's own goal (item 1: 'in the commit that changes it, with nobody remembering to ask') and FR-032's 'every change to a rule's behavior'. Nothing makes asking impossible: a repair that changes no such exit is asked nothing, and one that changes no rule says `Rule unchanged`. What it should say: a repair or fix-up is asked of the exits its own delta changes, a decision the work's earlier hand-in already answered for the same exit not asked again."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T19 (a change to what tooling refuses is written into its process decision, enforced: the GM's question of 2026-12-12, 477 request.md)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T19-removed-lines-not-a-change",
+     "summary": "An exit is changed only where the delta ADDS its line or a line of the nearest condition around it, so a delta that only REMOVES a condition line, or the refusal itself, is asked nothing.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Two cases, each judged. (a) A line deleted from a multi-line condition changes what the exit refuses, and the task line asks of a delta that 'adds or changes such an exit': squarely covered, and missed. (b) A refusal deleted whole is 'a change to a guard's or tool's behavior', which the task line says is written into its decision, enforced; the card would keep a rule nothing refuses any more. A diff shows removed lines as it shows added ones, so it is not impossible, and the block gives no reason. It defeats item 1's own goal, that a changed refusal reaches its decision's files with nobody remembering. Fix: count a removed (not moved) refusing line, and a removed line of the nearest condition, as a change for part (2)'s question; part (1) has nothing to refuse there. This text stood in round 1 too and was not raised there."
+    },
+    {
+     "id": "T19-not-seen",
+     "summary": "Refusals are found by a stated word list and exit 1 or exit 2, limits written in exits.rs (NOT SEEN), so a refusal changed through a distant helper or in other words is not caught.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As ruled in round 1: a line reader cannot recognize every wording or follow every helper, and the limit is stated. It does not cover removed lines, ruled apart."
+    },
+    {
+     "id": "T19-governing-idents",
+     "summary": "The idents governing an exit are those its own citations name, else its file's opening comments', else, in a Rust file, any the file cites; an exit none of these reaches is asked nothing.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The question must name a decision and its files, and with no citation there is none to name. In a Makefile or script a citation further off belongs to another target or part, so taking every one would ask about decisions the exit does not belong to. The task line itself ties the duty to a cited ident."
+    },
+    {
+     "id": "T19-lint-fixes-not-asked",
+     "summary": "The lane's own machine lint fixes are the one hand-in not asked.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request is about a change to a guard's or tool's behavior; a machine lint fix keeps what the code does, so there is no change to write down. It covers only the lane's machine fixes, not a repair or a fix-up."
+    },
+    {
+     "id": "T19-repairs-asked",
+     "summary": "A lane's repair and a fix-up are asked of the exits and settings their own delta changes; an entry the delta carries answers whichever task it names, and an answer given only in the first message is given again.",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE item (T19-repairs-not-asked): both are now asked. An entry carried in the same delta is the decision's file in the same hand-in."
+    },
+    {
+     "id": "T19-merge-own-resolution",
+     "summary": "A merge is asked of the exits neither parent holds, its own resolution's.",
+     "class": "within",
+     "why": "What a parent already holds is not this work's change; what the resolution writes is asked."
+    },
+    {
+     "id": "T19-moved-line",
+     "summary": "A line moved unchanged is no change.",
+     "class": "within",
+     "why": "The text of the refusal is the same; an edited condition around it is still asked."
+    },
+    {
+     "id": "T19-bare-citation",
+     "summary": "check process-idents --delta refuses a changed exit citing a new-layout ident bare; rules.rs refuses DECISION.rule until the rule is on the card.",
+     "class": "within",
+     "why": "The task line's first half; new-layout idents only is its own words and FR-001's."
+    },
+    {
+     "id": "T19-builder-done",
+     "summary": "The question is asked by builder-done, not the plan review.",
+     "class": "within",
+     "why": "The task line offers either."
+    },
+    {
+     "id": "T19-answers",
+     "summary": "The question is answered by the decision's history.md changing in the same work and naming the task, or by a Rule unchanged line with its why.",
+     "class": "within",
+     "why": "The task line has the hand-in ask which rule changes; that none does, with the reason, is an answer to it, and the files are named as owed."
+    },
+    {
+     "id": "T19-settings",
+     "summary": "Settings, as settings.rs finds them, are asked in both parts as exits are.",
+     "class": "within",
+     "why": "The task line names settings beside exits and refusals."
+    },
+    {
+     "id": "T19-delta-only",
+     "summary": "Nothing standing is refused, only a delta.",
+     "class": "within",
+     "why": "The task line speaks of new or changed exits and of a delta."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T19 (a change to what tooling refuses is written into its process decision, enforced: the GM's question of 2026-12-12, 477 request.md)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:483-process-ident-format#T19@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T19's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T19"
+   ]
   }
  ],
  "blocks": {
@@ -6767,6 +6957,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T19 (a change to what tooling refuses is written into its process decision, enforced: the GM's question of 2026-12-12, 477 request.md)": {
+   "sha256": "80a0d4be07834ee9f93496d5be7f04646117e2e63085ca28a7475a36be80f2eb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "a79d6f8a1f6c684c126b188c2e0c33ffdc3c355f6d050ddcd8895db6f2ca62c7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
   }
  }
 }

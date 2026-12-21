@@ -70,7 +70,6 @@ static AT_NAME: LazyLock<Regex> =
     LazyLock::new(|| build(r"^(?:[A-Za-z_][A-Za-z0-9_]*\.)*[A-Z_][A-Z0-9_]*$"));
 
 // One setting where it stands.
-#[derive(Debug)]
 pub(super) struct Setting {
     pub file: String,
     pub line: usize,
@@ -82,6 +81,8 @@ pub(super) struct Setting {
     // Its numeric literals' texts, in reading order.
     pub literals: Vec<String>,
     pub cited: bool,
+    // Its citations, their lines counted from its first comment (483 T19, `exits.rs`).
+    pub by: Vec<cite::Citation>,
     // Uncited, a marker standing mid-line in its comments: its line and the line of its own that would cite (477 T126).
     pub stray: Option<(usize, String)>,
 }
@@ -97,7 +98,12 @@ type Key = (String, String, String);
 
 // Whether `lines` hold a citation in the comment form of a file at `like`.
 fn cites(like: &str, lines: &[&str]) -> bool {
-    !cite::of(like, &lines.join("\n")).is_empty()
+    !citing(like, lines).is_empty()
+}
+
+// The citations `lines` hold, in the comment form of a file at `like`.
+fn citing(like: &str, lines: &[&str]) -> Vec<cite::Citation> {
+    cite::of(like, &lines.join("\n"))
 }
 
 // The first marker among `lines` (each with its line's number) standing mid-line, after a comment's words, which `cite.rs` counts
@@ -358,7 +364,8 @@ fn constants(
         let span: Vec<(usize, &str)> = (top..last.min(lines.len()))
             .map(|i| (i + 1, lines[i]))
             .collect();
-        let cited = cites("x.rs", &span.iter().map(|s| s.1).collect::<Vec<_>>());
+        let by = citing("x.rs", &span.iter().map(|s| s.1).collect::<Vec<_>>());
+        let cited = !by.is_empty();
         out.push(Setting {
             file: path.to_owned(),
             line: first,
@@ -367,6 +374,7 @@ fn constants(
             init,
             literals: found,
             cited,
+            by,
             stray: if cited { None } else { stray("x.rs", &span) },
         });
     }
@@ -386,7 +394,8 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
             .checked_sub(1)
             .map(|p| lines[p])
             .filter(|l| l.trim_start().starts_with('#'));
-        let cited = cites("x.sh", &[above.unwrap_or_default(), line]);
+        let by = || citing("x.sh", &[above.unwrap_or_default(), line]);
+        let cited = !by().is_empty();
         let span: Vec<(usize, &str)> = above
             .map(|a| (n, a))
             .into_iter()
@@ -405,6 +414,7 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
                 if let Some(&at) = defaults.get(&(name.clone(), value.clone())) {
                     let had: &mut Setting = &mut out[at];
                     had.cited |= cited;
+                    had.by.extend(by());
                     had.stray = had.stray.take().or_else(|| marked.clone());
                     continue;
                 }
@@ -418,6 +428,7 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
                 init: value.clone(),
                 literals: vec![value],
                 cited,
+                by: by(),
                 stray: marked.clone(),
             });
         }
@@ -450,8 +461,18 @@ pub(super) fn read(root: &Path) -> Vec<Setting> {
     out
 }
 
+// Whether `path` is a file whose settings and exits are read: no test file.
+pub(super) fn read_here(path: &str) -> bool {
+    if Path::new(path).extension().is_some_and(|e| e == "rs") {
+        RUST.iter().any(|d| path.starts_with(&format!("{d}/")))
+            && !TEST_FILE.is_match(path).unwrap_or(true)
+    } else {
+        path == MAKEFILE || path.starts_with(&format!("{SCRIPTS}/"))
+    }
+}
+
 // The settings of one file's text at `path`, a test file's none.
-fn of_file(path: &str, text: &str, out: &mut Vec<Setting>) {
+pub(super) fn of_file(path: &str, text: &str, out: &mut Vec<Setting>) {
     if Path::new(path).extension().is_some_and(|e| e == "rs") {
         if !TEST_FILE.is_match(path).unwrap_or(true) {
             rust_settings(path, text, out);
