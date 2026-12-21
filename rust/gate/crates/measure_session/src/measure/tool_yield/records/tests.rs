@@ -116,12 +116,16 @@ fn each_object_hands_on_a_line_at_a_time() {
         Err("stop".to_owned())
     });
     assert_eq!((stopped, seen), (Err("stop".to_owned()), 1));
-    assert!(each_object(&r, |_| Ok(())).is_ok());
-    std::fs::set_permissions(&path, std::os::unix::fs::PermissionsExt::from_mode(0o000)).unwrap();
-    assert!(each_object(&path, |_| Ok(()))
+    // a fold that keeps nothing (no capture, so Copy), its body run by this first read
+    let skip = |_: Row| -> Result<(), Raised> { Ok(()) };
+    assert!(each_object(&path, skip).is_ok());
+    assert!(each_object(&r, skip).is_ok());
+    // a file whose read fails, whoever runs the test (a mode-0 file is read by root): page 0 of a process's memory is unmapped
+    let unreadable = Path::new("/proc/self/mem");
+    assert!(each_object(unreadable, skip)
         .unwrap_err()
         .starts_with("OSError: "));
-    assert!(jsonl(&path).is_empty());
+    assert!(jsonl(unreadable).is_empty());
 }
 
 // The usage logs and the event logs are tallied across their files as the whole vectors were: the earliest usage time is when
