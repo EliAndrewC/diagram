@@ -303,13 +303,16 @@ fn prefix(
     std::fs::File::create(&attempt).map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
     let mut red = Vec::new();
     let mut code = 0;
+    // 501 T04: each check of the prefix named with its exit and minutes, as the snapshot's own run line names them
+    let mut ran = Vec::new();
     for target in t.checks {
         // 497 T78: the red mended on `staging` meanwhile ends the search, the tree left clean
         if let Some(f) = fixed::on_staging(t.common, snap, units) {
             let _ = git(&tree, &["reset", "-q", "--hard"]);
             return Err(End::Fixed(f));
         }
-        let c = (t.make)(&tree, target, &attempt);
+        let (c, said) = crate::snapshot::timed(t, &tree, target, &attempt);
+        ran.push(said);
         // a reported check's red turns no prefix red (464 T150): the bisection would charge it to the first change that runs it
         if c != 0 && !REPORTED.contains(&target.as_str()) {
             red.push(target.clone());
@@ -323,7 +326,7 @@ fn prefix(
     line(
         t.common,
         "run",
-        &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes,
+        &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes, "checks": ran,
                 "attempt": attempt.to_string_lossy(), "reverted": applied, "repaired": repaired, "cured": picked, "alone": alone}),
     )?;
     Ok((code == 0, tree, repaired))

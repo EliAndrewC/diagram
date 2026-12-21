@@ -83,6 +83,7 @@
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/settled.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/stuck.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/taken.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/timed.rs", "why": "the promotion's run lines timing each check (501 T04); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/task_brief/src/builder_queue/tests.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task_brief/src/builder_queue/tests/amend.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},

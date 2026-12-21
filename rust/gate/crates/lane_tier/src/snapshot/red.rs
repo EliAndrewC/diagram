@@ -346,15 +346,17 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
             None => tree.insert((t.tree)(snap.d)?).clone(),
         };
         // a crate the change itself makes is no red of develop's
-        let code = if here.join(dir).is_dir() {
-            (t.make)(&here, &format!("rust-test CRATE={dir}"), &attempt)
+        // 501 T04: the probe timed as a check is
+        let (code, minutes) = if here.join(dir).is_dir() {
+            let (c, said) = super::timed(t, &here, &format!("rust-test CRATE={dir}"), &attempt);
+            (c, said["minutes"].clone())
         } else {
-            0
+            (0, Value::from(0.0))
         };
         line(
             t.common,
             "probe",
-            &json!({"id": snap.id, "develop": snap.d, "crate": dir, "code": code, "attempt": at}),
+            &json!({"id": snap.id, "develop": snap.d, "crate": dir, "code": code, "minutes": minutes, "attempt": at}),
         )?;
         if code != 0 {
             red.push(dir);

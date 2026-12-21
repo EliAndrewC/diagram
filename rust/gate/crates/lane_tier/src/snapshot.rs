@@ -322,8 +322,12 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
     let mut red = Vec::new();
     let mut reported = Vec::new();
     let mut code = 0;
+    // 501 T04: the minutes before the first check (the tree brought, the chain read, a review owed) and each check's own
+    let setup = minutes_since(t, began);
+    let mut ran = Vec::new();
     for target in t.checks {
-        let exit = (t.make)(&tree, target, &attempt);
+        let (exit, said) = timed(t, &tree, target, &attempt);
+        ran.push(said);
         if exit != 0 && REPORTED.contains(&target.as_str()) {
             reported.push(target.clone());
         } else if exit != 0 {
@@ -370,7 +374,8 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
     line(
         t.common,
         "run",
-        &json!({"id": id, "snapshot": s, "code": code, "red": red, "reported": reported, "minutes": minutes, "attempt": at}),
+        &json!({"id": id, "snapshot": s, "code": code, "red": red, "reported": reported, "minutes": minutes,
+                "setup_minutes": setup, "checks": ran, "attempt": at}),
     )?;
     if !taken.is_empty() {
         let said = format!(
@@ -468,6 +473,22 @@ fn moved_to(
             branches::short(&stands)
         )),
     }
+}
+
+// ONE CHECK TIMED (501 T04): `target` run by the tier's `make` in `tree` into `attempt` - its exit, and the entry a `run` line's
+// `checks` names it by: the target, its exit and its minutes to the hundredth. Why: a `run` line named only its red checks and the
+// whole run's minutes, so the rise of the promotion's daily median from about 1 minute (12-10 to 12-16) to 5.2 (12-20) could not be
+// placed on any check (a measure-reader over lane.jsonl, 2026-12-21, 3649 runs).
+pub(crate) fn timed(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> (i32, Value) {
+    let began = (t.now)();
+    let exit = (t.make)(tree, target, attempt);
+    let said = json!({"target": target, "code": exit, "minutes": minutes_since(t, began)});
+    (exit, said)
+}
+
+// The minutes from `began` to the tier's clock now, to the hundredth.
+pub(crate) fn minutes_since(t: &Tier, began: f64) -> f64 {
+    (((t.now)() - began) / 0.6).round() / 100.0
 }
 
 // The production check run (the module's doc, step 3): `make --no-print-directory check-tier <target>` in `tree`, its standard

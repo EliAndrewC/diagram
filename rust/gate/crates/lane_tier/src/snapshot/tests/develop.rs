@@ -120,6 +120,8 @@ fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
         .as_str()
         .unwrap()
         .ends_with("check-1-develop.log"));
+    // 501 T04: each probe timed as a check is (the clock here stands still)
+    assert!(probes.iter().all(|p| p["minutes"] == 0.0), "{probes:?}");
     // the queue offers it, held under main, briefed with its crate
     let open = l7r_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open.len(), 1, "{open:?}");
