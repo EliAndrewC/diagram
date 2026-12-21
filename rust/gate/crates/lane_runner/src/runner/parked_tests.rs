@@ -9,9 +9,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::parked::{
-    ask, park, parked_in, resume_path, unpark, ASKED, MOVED, PARKED, UNPARKED, WHY,
-};
+use super::parked::{ask, park, resume_path, unpark, ASKED, MOVED, PARKED, UNPARKED, WHY};
 use super::{log, stop_path, work, Run};
 
 // The clone's `run-dispatch` knob set to `to`.
@@ -233,23 +231,6 @@ fn a_parked_batch_is_taken_up_by_its_runner_s_request_or_moved_heads() {
     std::fs::write(&bad, "").unwrap();
     assert!(unpark(&bad, 7, "a", "b").is_err());
     assert!(park(&bad, 7, "e", String::new()).is_err());
-}
-
-// Parked is the runner's newest park, move or start: a later start, or an unpark, ends it; another pid's lines are not its.
-#[test]
-fn parked_reads_the_runner_s_newest_park_unpark_or_start() {
-    let park_l = json!({"event": "move", "move": PARKED, "pid": 7});
-    let unpark_l = json!({"event": "move", "move": UNPARKED, "pid": 7});
-    let start = json!({"event": "start", "pid": 7});
-    let other = json!({"event": "start", "pid": 8});
-    assert!(parked_in(
-        &[start.clone(), park_l.clone(), other.clone()],
-        7
-    ));
-    assert!(!parked_in(&[park_l.clone(), unpark_l], 7));
-    assert!(!parked_in(&[park_l.clone(), start], 7));
-    assert!(!parked_in(&[park_l], 8));
-    assert!(!parked_in(&[other], 7));
 }
 
 // `make lane-start` over a live runner asks its parked batch up, and only a parked one.

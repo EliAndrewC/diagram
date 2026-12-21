@@ -63,3 +63,40 @@ fn the_landed_line_names_the_ejected_and_sums_every_gate() {
     let want = json!({"batch": "lane-1", "landed": ["bbb"], "ejected": ["aaa"], "runs": 2, "minutes": 11.3});
     assert_eq!(line, want);
 }
+
+// Parked is the runner's newest park, move or start: a later start, or an unpark, ends it; another pid's lines are not its.
+#[test]
+fn parked_reads_the_runner_s_newest_park_unpark_or_start() {
+    let park_l = json!({"event": "move", "move": PARKED, "pid": 7});
+    let unpark_l = json!({"event": "move", "move": UNPARKED, "pid": 7});
+    let start = json!({"event": "start", "pid": 7});
+    let other = json!({"event": "start", "pid": 8});
+    assert!(parked_in(
+        &[start.clone(), park_l.clone(), other.clone()],
+        7
+    ));
+    assert!(!parked_in(&[park_l.clone(), unpark_l], 7));
+    assert!(!parked_in(&[park_l.clone(), start], 7));
+    assert!(!parked_in(&[park_l], 8));
+    assert!(!parked_in(&[other], 7));
+}
+
+// 499 T88: the wait asks the NEWEST runner's park - a park by a runner since replaced is no park, a batch's own `start` names no
+// runner, and a log with no runner start has none.
+#[test]
+fn the_newest_runner_s_park_is_the_lane_s() {
+    let start = |pid: u32| json!({"event": "start", "pid": pid});
+    let park = |pid: u32| json!({"event": "move", "move": PARKED, "pid": pid});
+    let batch_start = json!({"event": "start", "pid": 9, "batch": "lane-1"});
+    assert!(runner_parked(&[start(7), park(7)]));
+    assert!(runner_parked(&[start(7), park(7), batch_start]));
+    // the runner of the park replaced by a newer one
+    assert!(!runner_parked(&[start(7), park(7), start(8)]));
+    assert!(!runner_parked(&[start(7)]));
+    assert!(!runner_parked(&[park(7)]));
+    // a start whose pid is not a pid
+    assert!(!runner_parked(&[
+        json!({"event": "start", "pid": "x"}),
+        park(7)
+    ]));
+}

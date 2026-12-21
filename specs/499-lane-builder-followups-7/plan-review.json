@@ -408,6 +408,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T88 (the task line: 499 T39 parks a failed batch at run-dispatch=runner, yet the step's owed line said the runner stopped and the wait said its silence as a stall)": {
+   "sha256": "c67beec92e4edb896eb43ae51c7f510e49aba410dfc8c1c5f4645584c65844b4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Approach (checklist part A)": {
+   "sha256": "8675df6a529d4df2cfd1f58f87f106a8bfcdf0e6ca2ff24fe5d2b30f9d0cd8e0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3037,6 +3049,58 @@
      "summary": "Done when make builder-checks on measure_time is clean and the pointer check exit 0; red is recorded and set down, a cannot-be-done claim goes through make arbiter-ask.",
      "class": "within",
      "why": "Exactly the two reds the task names, no wider verification."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T88 (the task line: 499 T39 parks a failed batch at run-dispatch=runner, yet the step's owed line said the runner stopped and the wait said its silence as a stall)",
+    "### T88 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-sites",
+     "summary": "One reading, attempt.rs's said, is applied by every writer of a runner-stop owed line: stopped's callers (the six files the task line names, plus fixup/step.rs and eject.rs) and repeat.rs's guard and refusal, which unowned.rs's refusal goes through. The sites come from a stated grep of 'runner stopped' over lane_batch/src.",
+     "class": "within",
+     "why": "The task line asks that 'those lines' say parked at run-dispatch=runner. Reaching every writer of the same line, found by a stated search, carries out that ask. It adds no new behavior."
+    },
+    {
+     "id": "T88-knob-scoped",
+     "summary": "The wording changes only where l7r_lane::tiers::run_dispatches holds. The default 'session' keeps every line as it was.",
+     "class": "within",
+     "why": "This is exactly the task line's condition, 'at run-dispatch=runner the runner lives on', and the mode 499 T39 (the GM's 'run in this mode') built."
+    },
+    {
+     "id": "T88-one-text",
+     "summary": "The owed line and the step's error stay one text, so parked::park still writes no second owed line.",
+     "class": "within",
+     "why": "The plan keeps T39's existing behavior unchanged. It is the mechanism, and it narrows nothing that was asked."
+    },
+    {
+     "id": "T88-move-reading",
+     "summary": "The park reading (PARKED, UNPARKED, parked_in) moves to lane_base/src/lines.rs, with a new runner_parked for the newest runner start's pid, re-exported by lane_runner's parked.rs.",
+     "class": "within",
+     "why": "This is code placement so that lane_watch can read the park. It is a design choice, not scope."
+    },
+    {
+     "id": "T88-wait-no-stall",
+     "summary": "wake/step.rs reads a live runner's park the way it reads the validation switch's park: no stall and no fix-up wait said.",
+     "class": "within",
+     "why": "The task line says this in so many words: 'the wait should read a parked move as it reads the validation switch's park'."
+    },
+    {
+     "id": "T88-silence-from-unpark",
+     "summary": "wake.rs's stalled counts silence from an unparked move the same as from a start.",
+     "class": "within",
+     "why": "This keeps the stall line from counting the parked time as silence once the batch resumes. That is the same false stall the task fixes. STALL_S itself is unmoved and the stall rule is not narrowed."
+    },
+    {
+     "id": "T88-exits-done",
+     "summary": "Green exit: builder-checks over the four crates. Red exit: the failure recorded, plus an arbiter-ask. Done means three named tests green. One landing.",
+     "class": "within",
+     "why": "Tests that enforce the requested wording and the no-stall reading serve the request. The budget and exits decide no scope."
     }
    ]
   }

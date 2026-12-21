@@ -19,6 +19,7 @@ use super::{
     quiet, secs, settling, stalled, stalled_line, unread_owed, unserved, unserved_line, Wait, DEAD,
     HOLD, STALLED,
 };
+use crate::lines::runner_parked;
 use crate::log;
 use crate::offer;
 use crate::tier::lane_only;
@@ -125,7 +126,9 @@ impl Waiter {
             }
             // 489 T23: the switch `validation` off parks an open batch (489 T08), its silence by design - lane-571, parked, woke the
             // session as stalled - so neither its silence nor its fix-up's wait is said while it stands
-            let parked = l7r_lane::validation::off(w.common);
+            // 499 T88: so does the live runner's park on an error at `run-dispatch` `runner` (499 T39), the runner living on to
+            // dispatch builders - its batch's silence said 45 minutes on as a stall, the park's own `owed` line already told it
+            let parked = l7r_lane::validation::off(w.common) || (alive && runner_parked(&all));
             if owed_now::gave_up_or_awaiting(w, &full, &all, parked)? {
                 continue;
             }

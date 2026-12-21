@@ -178,7 +178,32 @@ fn a_make_killed_or_refused_by_the_floor_stops_the_runner_and_ejects_nothing() {
     }
 }
 
-const HELD: &str = "held by T09 [bugfix] a test that never ends  <- started (make task-start), its edit of f/T01.txt in this push: land it with make land F=461 T=T09 - and T01 cannot land beside it (451 T101): f/T01.txt in the delta holds T09's edit of 2026-11-28T11:49:10.260Z, not theirs - land them together (make land F=461 T=\"T01 T09\")";
+// 499 T88: at `run-dispatch` `runner` the runner parks the batch a stop leaves and lives on (499 T39), so the stop's `owed` line
+// and its error say the batch parked and builders still dispatched - never that the runner stopped; at the session's dispatch, as
+// ever. Would catch: a stop line telling the session to start a runner that lives, as lane-628's did on 2026-12-20.
+#[test]
+fn a_stop_at_the_runner_s_dispatch_says_the_batch_parked_and_the_runner_on() {
+    for (knob, says, never) in [
+        (Some("runner"), PARKED_OPEN, OPEN),
+        (Some("session"), OPEN, PARKED_OPEN),
+        (None, OPEN, PARKED_OPEN),
+    ] {
+        let b = bare("lane-attempt-parked");
+        if let Some(to) = knob {
+            std::fs::create_dir_all(b.clone.join("docs/settings")).unwrap();
+            let record = json!({"run-dispatch": {"state": to, "why": "a test", "who": "t", "utc": "2026-12-21T00:00:00Z"}});
+            std::fs::write(b.clone.join(l7r_lane::switches::FILE), record.to_string()).unwrap();
+        }
+        let err = ended(&b, -1, false, "", None).err().unwrap();
+        assert!(err.contains(says) && !err.contains(never), "{err}");
+        assert_eq!(b.lines()[1]["line"], err);
+        // a line with no such words is said as written
+        let l = lane(&b.common);
+        assert_eq!(said(&l, "lane: other".to_owned()), "lane: other");
+    }
+}
+
+const HELD: &str ="held by T09 [bugfix] a test that never ends  <- started (make task-start), its edit of f/T01.txt in this push: land it with make land F=461 T=T09 - and T01 cannot land beside it (451 T101): f/T01.txt in the delta holds T09's edit of 2026-11-28T11:49:10.260Z, not theirs - land them together (make land F=461 T=\"T01 T09\")";
 
 #[test]
 fn a_hold_leaves_the_changes_it_names_waiting_with_the_commands_that_end_it() {

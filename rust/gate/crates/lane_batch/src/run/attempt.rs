@@ -439,11 +439,28 @@ pub(super) fn read_refusal(
 // The runner stopped with batch `id` open: its own `owed` line, `"stopped": true` so no death line follows it (`wake::dead`), and
 // the line as the step's error.
 pub(super) fn stopped<T>(l: &Lane, id: &str, line: String) -> Result<T, String> {
+    let line = said(l, line);
     l.append(
         "owed",
         &json!({"batch": id, crate::lines::STOPPED: true, "line": line}),
     )?;
     Err(line)
+}
+
+// How a stop's line says what the runner left (461 T15): the runner stopped, the batch open.
+pub(super) const OPEN: &str = "the runner stopped, the batch open";
+// How it says it where the runner parks the batch and lives on (499 T88): at `run-dispatch` `runner` a failed step parks the batch
+// (`lane_runner/src/runner/parked.rs`, 499 T39), so a line that said the runner stopped told the session to start one that lives.
+pub(super) const PARKED_OPEN: &str =
+    "the batch parked, the runner on and builders still dispatched";
+
+// A stop's `line` as the runner of `l` says it: [`OPEN`] read [`PARKED_OPEN`] where it parks the batch (499 T88), as written.
+pub(super) fn said(l: &Lane, line: String) -> String {
+    if l7r_lane::tiers::run_dispatches(l.common) {
+        line.replace(OPEN, PARKED_OPEN)
+    } else {
+        line
+    }
 }
 
 #[cfg(test)]

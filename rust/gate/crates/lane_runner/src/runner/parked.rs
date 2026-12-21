@@ -20,15 +20,13 @@
 
 use std::path::{Path, PathBuf};
 
-use serde_json::{json, Value};
+use serde_json::json;
 
 use crate::log;
 
-// The `move` line a parked batch's error is written by (a `move` of the lane's log, `lane_dispatch/src/moves.rs`, so no new
-// event is owed `data-model.md`).
-pub const PARKED: &str = "parked";
-// The `move` line a parked batch is taken up again by.
-pub const UNPARKED: &str = "unparked";
+// The `move` lines a parked batch is written and taken up by, and the reading of them, live in `lane_base` (499 T88), where
+// `make lane-wait` reads them too.
+pub use l7r_gate_lane_base::lines::{parked_in, PARKED, UNPARKED};
 // The `why` of the `owed` line [`park`] writes for an error no `owed` line said.
 pub const WHY: &str = "parked";
 // The request file `make lane-start` writes for a live runner's parked batch, under the lane's directory.
@@ -105,18 +103,6 @@ pub fn unpark(
         &json!({"move": UNPARKED, "pid": pid, "why": why}),
     )?;
     Ok(Some(why))
-}
-
-// Whether the runner of `pid` has a batch parked in `lines`: its newest [`PARKED`] line after its newest `start` with no
-// [`UNPARKED`] after it.
-#[must_use]
-pub fn parked_in(lines: &[Value], pid: u32) -> bool {
-    lines
-        .iter()
-        .rev()
-        .filter(|l| l["pid"] == pid && l["batch"].is_null())
-        .find(|l| l["event"] == "start" || [PARKED, UNPARKED].iter().any(|m| l["move"] == *m))
-        .is_some_and(|l| l["move"] == PARKED)
 }
 
 // `make lane-start` over the live runner `pid`: where it has a batch parked, the request [`unpark`] reads written and the line

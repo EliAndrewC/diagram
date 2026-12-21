@@ -25,6 +25,38 @@ pub const TOOK: &str = "took";
 // The field of the runner's own `owed` line that says it stopped with its batch open (461 T15), so no death line follows it.
 pub const STOPPED: &str = "stopped";
 
+// The `move` line the runner parks its batch by on an error, where `run-dispatch` is `runner` (499 T39, `lane_runner/src/runner/
+// parked.rs`; a `move` of the lane's log, `lane_dispatch/src/moves.rs`, so no new event is owed `data-model.md`).
+pub const PARKED: &str = "parked";
+
+// The `move` line a parked batch is taken up again by.
+pub const UNPARKED: &str = "unparked";
+
+// Whether the runner of `pid` has a batch parked in `lines`: its newest [`PARKED`] line after its newest `start` with no
+// [`UNPARKED`] after it.
+#[must_use]
+pub fn parked_in(lines: &[Value], pid: u32) -> bool {
+    lines
+        .iter()
+        .rev()
+        .filter(|l| l["pid"] == pid && l["batch"].is_null())
+        .find(|l| l["event"] == "start" || [PARKED, UNPARKED].iter().any(|m| l["move"] == *m))
+        .is_some_and(|l| l["move"] == PARKED)
+}
+
+// Whether the newest runner of `lines` (its newest `start` with no batch) has its batch parked (499 T88): `make lane-wait` reads a
+// parked batch as it reads the switch `validation`'s park, its silence by design - the runner lives on, dispatching builders.
+#[must_use]
+pub fn runner_parked(lines: &[Value]) -> bool {
+    lines
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "start" && l["batch"].is_null())
+        .and_then(|l| l["pid"].as_u64())
+        .and_then(|p| u32::try_from(p).ok())
+        .is_some_and(|pid| parked_in(lines, pid))
+}
+
 // The lane log's event of a change asked ejected by hand.
 pub const EVENT: &str = "eject-asked";
 

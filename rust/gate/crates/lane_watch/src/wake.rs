@@ -88,7 +88,7 @@ use l7r_lane::lane_wake::{heartbeat, INFO};
 use l7r_lane::owed_due;
 use serde_json::json;
 
-use crate::lines::STOPPED;
+use crate::lines::{STOPPED, UNPARKED};
 use crate::locks::DEAD_GRACE_S;
 use crate::log::{self, Batch, HandIn};
 use crate::tier::lane_only;
@@ -199,7 +199,8 @@ pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
 // parse, or a clock behind it, is quiet. WHY the `start`: a batch left open by a runner that stopped or died (a refusal before the
 // ticks after a green gate stops it so, 461 T109) is resumed by the next runner, which writes no line of the batch until its carries
 // end, so a batch that lay stopped past the bound read as stalled at the resume's first tick, and the line told the coordinator to
-// end a healthy run (found at T107's repair, 2026-11-28, read from `lane_batch/src/run.rs`'s `resume`).
+// end a healthy run (found at T107's repair, 2026-11-28, read from `lane_batch/src/run.rs`'s `resume`). A parked batch taken up
+// again (an [`UNPARKED`] move, 499 T88) is counted from that move as from a `start`: the live runner resumes it as a new one would.
 #[must_use]
 pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64)> {
     let at = |l: &serde_json::Value| l7r_base::iso::parse(l["utc"].as_str()?);
@@ -208,7 +209,10 @@ pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batc
     let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
     let open = Some(open).filter(|b| b.state != log::BatchState::Reviewing)?;
     let last = open.lines.iter().rposition(|l| l["event"] != "owed")?;
-    let started = lane.iter().rev().find(|l| l["event"] == "start");
+    let started = lane
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "start" || l["move"] == UNPARKED);
     let from = at(&open.lines[last])?.max(started.and_then(at).unwrap_or(f64::MIN));
     let told = open.lines[last..]
         .iter()

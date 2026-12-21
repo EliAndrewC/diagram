@@ -424,3 +424,59 @@ fn a_batch_awaiting_its_tier_review_is_neither_dead_nor_stalled() {
     assert!(dead(&lane[..1]).is_some());
     assert!(super::super::stalled(&lane[..1], 1.0e12, 1.0).is_some());
 }
+
+// RED FIRST (499 T88): at `run-dispatch` `runner` a failed step parks the batch and the runner lives on (499 T39), its own `owed`
+// line saying so; the wait read its silence as a stall 45 minutes on, as it read lane-571's under the switch `validation` (489 T23).
+// It reads the live runner's park as that switch's: quiet while it stands, and its silence counted from the `unparked` move once
+// taken up, as from a runner's `start`. Would catch: a parked batch said again as a stall, or a batch taken up said stalled at once.
+#[test]
+fn a_batch_the_live_runner_parked_is_no_stall_and_its_silence_counts_from_its_unpark() {
+    let t = TempDir::new("lane-wake-runner-park");
+    let c = &t.path().join(".git");
+    std::fs::create_dir_all(c).unwrap();
+    let sentinel = |n: usize| {
+        if n == 3 {
+            owed(c, "lane: sentinel");
+        }
+    };
+    let at = l7r_base::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
+    line(
+        c,
+        "batch",
+        &json!({"batch": "lane-628", "changes": ["bf68e5b8d8"]}),
+    );
+    line(
+        c,
+        "carry",
+        &json!({"batch": "lane-628", "code": 0, "conflict": []}),
+    );
+    line(
+        c,
+        "move",
+        &json!({"move": crate::lines::PARKED, "pid": 7, "why": "error: refused"}),
+    );
+    // silent 50 minutes, parked: quiet
+    assert_eq!(
+        run_live_at(c, at + 3000.0, &sentinel).unwrap(),
+        ["lane: sentinel"]
+    );
+    // taken up at 03:50Z: silent 10 minutes since, quiet; 50 minutes since, said
+    let up = "2026-11-28T03:50:00Z";
+    log::append(
+        c,
+        up,
+        "move",
+        &json!({"move": crate::lines::UNPARKED, "pid": 7, "why": "make lane-start"}),
+    )
+    .unwrap();
+    assert_eq!(
+        run_live_at(c, at + 3600.0, &sentinel).unwrap(),
+        ["lane: sentinel"]
+    );
+    let got = run_live_at(c, at + 6000.0, &sentinel).unwrap();
+    assert!(
+        got[0].starts_with("lane: batch lane-628 has written no line for 50 minutes"),
+        "{got:?}"
+    );
+}

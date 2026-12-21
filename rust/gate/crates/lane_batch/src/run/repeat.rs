@@ -253,6 +253,7 @@ pub(super) fn guard(
             (line, Some(bar))
         }
     };
+    let line = super::said(l, line);
     let last = lines
         .iter()
         .rfind(|x| x["event"] == "owed" && x["batch"] == id);
@@ -294,6 +295,7 @@ fn refusal<T>(
     line: String,
     mut more: Value,
 ) -> Result<T, String> {
+    let line = super::said(l, line);
     more["batch"] = json!(id);
     more[crate::lines::STOPPED] = json!(true);
     more["line"] = json!(line);
