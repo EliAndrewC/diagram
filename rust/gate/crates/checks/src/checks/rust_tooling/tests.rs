@@ -1,7 +1,7 @@
 // Every reader of source and every Python-only recipe has its row.
 
 use super::super::tests::{commit, put, repo};
-use super::{cli, fnmatches, keys, problems, tool_targets, unproven, INVENTORY};
+use super::{cli, fnmatches, keys, problems, tool_targets, unproven, INVENTORY, PROVEN};
 
 const ROW: &str = "| check | today | rust | fate | keys |\n|---|---|---|---|---|\n";
 
@@ -149,4 +149,23 @@ fn the_detector_finds_a_real_reader_on_the_real_tree() {
         .iter()
         .any(|f| f == "tests/hooks/test-make-only-hooks.sh");
     assert!(pinned, "{found:?}");
+}
+
+// 500 T13: the "Proven on the fixture" table stands in the inventory's part, read after it; a row proven there alone clears it,
+// and with the part gone the row is unproven again.
+#[test]
+fn the_proven_table_is_read_from_the_inventory_s_part() {
+    let dir = repo("part");
+    put(
+        &dir,
+        INVENTORY,
+        &format!("{ROW}| one | b | c | one for one | `k` |\n"),
+    );
+    put(&dir, PROVEN, "| row | proof |\n|---|---|\n| one | yes |\n");
+    put(&dir, "rust/a.rs", "fn f() {}\n");
+    commit(&dir);
+    assert_eq!(say(&dir), Vec::<String>::new());
+    std::fs::remove_file(dir.join(PROVEN)).unwrap();
+    assert!(say(&dir)[0]
+        .contains("the row `one` of docs/guidance/engine/rust-tooling.md is not proven"));
 }

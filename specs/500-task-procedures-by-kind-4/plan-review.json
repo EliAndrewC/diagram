@@ -228,6 +228,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T13 (docs/guidance/engine/rust-tooling.md stood at 19,704 bytes, measured 2026-12-21 (wc -c), past the ~15,000 the conversion rollout needs; left by 500 T12)": {
+   "sha256": "f514974ce2abd8835dcb2f2a43b4e935828b5c15ec37a94a29a767e71811039a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "ed240348ab3fbf5fe37c5e445d07d6f819d045d1e1b57361702a34d856eac2eb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1307,6 +1319,46 @@
      "why": "A factual premise with its source named; it is what makes 'no refusal of the coordinator weakened' hold, and it decides no scope."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T13 (docs/guidance/engine/rust-tooling.md stood at 19,704 bytes, measured 2026-12-21 (wc -c), past the ~15,000 the conversion rollout needs; left by 500 T12)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T13-split",
+     "summary": "The 'Proven on the fixture' table and 'Not yet proven' move whole to docs/guidance/engine/rust-tooling/proven.md; the inventory keeps a pointer line (10,809 bytes from 19,704, wc -c 2026-12-21)",
+     "class": "within",
+     "why": "Exactly the task line: split the file below about 15,000 bytes by moving the Proven table and Not yet proven to a part such as rust-tooling/proven.md. Nothing is dropped, only moved."
+    },
+    {
+     "id": "T13-reader",
+     "summary": "rust_tooling.rs problems() reads INVENTORY with the part (PROVEN) appended, so keys() and unproven() see the same text as before; the unproven refusal names the part as where to add a row",
+     "class": "within",
+     "why": "The task line's 'teach it to read a part'. The check refuses the same rows as before (FR-011's hold on an unproven row kept, not loosened); the refusal pointing to where a row now lives follows the move."
+    },
+    {
+     "id": "T13-test",
+     "summary": "Test the_proven_table_is_read_from_the_inventory_s_part: a row proven in the part alone clears it; with the part removed it is unproven again",
+     "class": "within",
+     "why": "Enforces the requested reading of the part; a test that fails only when the requested behavior is absent."
+    },
+    {
+     "id": "T13-dup-archive",
+     "summary": "Staging's duplicate archive parts of 499 T45 (tasks-done/064-T45-T45.md, plan-done/067-T45-T45.md, byte-identical below their headers to 062 and 065) removed, with index.json and INDEX.md, because spec-lint refused every builder-checks on them",
+     "class": "within",
+     "why": "Not a narrowing of anything asked: it adds a repair of a check refusing work (a defect under fix-as-we-go), needed for this task's own green exit (make builder-checks). The removed files duplicate kept ones, so no record is lost."
+    },
+    {
+     "id": "T13-exits",
+     "summary": "Green exit: checks crate tests pass and the inventory under 15,000 bytes; red: recorded, task set down, a cannot-be-done claim through make arbiter-ask; map table n/a (tooling)",
+     "class": "within",
+     "why": "The task line's target ('below about 15,000') taken as stated; no map is touched."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1402,6 +1454,44 @@
      "summary": "Green on make builder-checks process-idents; red recorded and set down, impossibility ruled through arbiter-ask; ordered after T12, before BUILDER_CONTEXT_CAP's close-out",
      "class": "within",
      "why": "Ordinary exits and ordering for the task; a fault in a converted ident's own sites is the trial working and holds no trial (GM 2026-12-21), which this ordering respects."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T13": {
+   "section_sha256": "d5307fcc0542969b12d4e652243e612147d9ed3bf484659dc34fb39781549bf9",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T13-split",
+     "summary": "The 'Proven on the fixture' table and 'Not yet proven' move whole to docs/guidance/engine/rust-tooling/proven.md; the inventory keeps a pointer line (10,809 bytes from 19,704, wc -c 2026-12-21)",
+     "class": "within",
+     "why": "Exactly the task line: split the file below about 15,000 bytes by moving the Proven table and Not yet proven to a part such as rust-tooling/proven.md. Nothing is dropped, only moved."
+    },
+    {
+     "id": "T13-reader",
+     "summary": "rust_tooling.rs problems() reads INVENTORY with the part (PROVEN) appended, so keys() and unproven() see the same text as before; the unproven refusal names the part as where to add a row",
+     "class": "within",
+     "why": "The task line's 'teach it to read a part'. The check refuses the same rows as before (FR-011's hold on an unproven row kept, not loosened); the refusal pointing to where a row now lives follows the move."
+    },
+    {
+     "id": "T13-test",
+     "summary": "Test the_proven_table_is_read_from_the_inventory_s_part: a row proven in the part alone clears it; with the part removed it is unproven again",
+     "class": "within",
+     "why": "Enforces the requested reading of the part; a test that fails only when the requested behavior is absent."
+    },
+    {
+     "id": "T13-dup-archive",
+     "summary": "Staging's duplicate archive parts of 499 T45 (tasks-done/064-T45-T45.md, plan-done/067-T45-T45.md, byte-identical below their headers to 062 and 065) removed, with index.json and INDEX.md, because spec-lint refused every builder-checks on them",
+     "class": "within",
+     "why": "Not a narrowing of anything asked: it adds a repair of a check refusing work (a defect under fix-as-we-go), needed for this task's own green exit (make builder-checks). The removed files duplicate kept ones, so no record is lost."
+    },
+    {
+     "id": "T13-exits",
+     "summary": "Green exit: checks crate tests pass and the inventory under 15,000 bytes; red: recorded, task set down, a cannot-be-done claim through make arbiter-ask; map table n/a (tooling)",
+     "class": "within",
+     "why": "The task line's target ('below about 15,000') taken as stated; no map is touched."
     }
    ],
    "verdict": "CLEAR"

@@ -11,6 +11,9 @@ use super::{git_text, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-rust-tooling";
 const INVENTORY: &str = "docs/guidance/engine/rust-tooling.md";
+// The inventory's part holding the "Proven on the fixture" table, moved out of it to keep it under the size bar (500 T13); read as the
+// inventory's continuation.
+const PROVEN: &str = "docs/guidance/engine/rust-tooling/proven.md";
 // What holds records and texts, no tool: `docs/` beside `dev/`, whose records 484 T10 on moves there.
 const SKIP: [&str; 6] = [
     "specs/",
@@ -160,7 +163,9 @@ pub(super) fn fnmatches(text: &str, glob: &str) -> bool {
 fn problems(root: &Path) -> Vec<String> {
     let listed = git_text(root, &["ls-files"]);
     let files: Vec<&str> = listed.split_whitespace().collect();
-    let inventory = std::fs::read_to_string(root.join(INVENTORY)).ok();
+    let inventory = std::fs::read_to_string(root.join(INVENTORY))
+        .ok()
+        .map(|own| own + &std::fs::read_to_string(root.join(PROVEN)).unwrap_or_default());
     let have = inventory.as_deref().map(keys).unwrap_or_default();
     let paths: Vec<&String> = have.iter().filter(|k| !k.starts_with("make ")).collect();
     let targets: BTreeSet<String> = have
@@ -172,7 +177,7 @@ fn problems(root: &Path) -> Vec<String> {
         .iter()
         .any(|f| f.starts_with("rust/") && super::has_ext(f, "rs"))
     {
-        out.extend(inventory.as_deref().map(unproven).unwrap_or_default().into_iter().map(|r| format!("a Rust phase is in the tree, and the row `{r}` of {INVENTORY} is not proven - prove it on the phase (its check refuses a copy written to break it), then name it in the \"Proven on the fixture\" table")));
+        out.extend(inventory.as_deref().map(unproven).unwrap_or_default().into_iter().map(|r| format!("a Rust phase is in the tree, and the row `{r}` of {INVENTORY} is not proven - prove it on the phase (its check refuses a copy written to break it), then name it in the \"Proven on the fixture\" table of {PROVEN}")));
     }
     if let Ok(makefile) = std::fs::read_to_string(root.join("Makefile")) {
         out.extend(tool_targets(&makefile).into_iter().filter(|t| !targets.contains(t)).map(|t| format!("make {t}: its recipe runs a Python-only or Rust tool, and no row of {INVENTORY} names it")));
