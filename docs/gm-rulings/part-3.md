@@ -52,11 +52,11 @@ The GM, 2026-09-07 (moved here by 484 T06 from `docs/process/feature-work/part-2
 
 ## A bundle of small tasks pays the fixed cost once (2026-11-25)
 
-The GM, 2026-11-25 (moved here by 484 T06 from `docs/process/feature-work/part-3.md`, "A bundle of small tasks pays the fixed cost once", which applies it): *"if our plan review takes, let's say, 4 minutes, then we could probably just do the first 4 minutes of implementation ... and then we can adjust"*
+The GM, 2026-11-25 (moved here by 484 T06 from `docs/process/feature-work/part-3.md`, now `part-4.md` (500 T10), "A bundle of small tasks pays the fixed cost once", which applies it): *"if our plan review takes, let's say, 4 minutes, then we could probably just do the first 4 minutes of implementation ... and then we can adjust"*
 
 ## A decision is recorded where it is made (2026-11-26)
 
-The GM, 2026-11-26 (moved here by 484 T06 from `docs/process/feature-work/part-3.md`, "A decision is recorded where it is made", which applies it): *"the stuff that we have decided not to do ... is getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening"*
+The GM, 2026-11-26 (moved here by 484 T06 from `docs/process/feature-work/part-3.md`, now `part-4.md` (500 T10), "A decision is recorded where it is made", which applies it): *"the stuff that we have decided not to do ... is getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening"*
 
 ## Several sessions at once rely on make done finishing fast (2026-09-07)
 
