@@ -87,7 +87,7 @@ const TICK: Duration = Duration::from_millis(100);
 // The attempt being watched: batch `id`'s attempt `n` of `todo` in `tree`, its output `attempt`, begun at `t0` (the event log's
 // stamp), its Phase lines filed under `spec`; `mixed` a set of several features; `also` the units a fix-up owed now answers beside
 // the gate's reds (a red tier review's, 468 T25).
-pub(super) struct Watch<'a> {
+pub struct Watch<'a> {
     pub id: &'a str,
     pub tree: &'a Path,
     pub todo: &'a [&'a HandIn],
@@ -118,7 +118,7 @@ fn seconds(l: &Lane, knob: &str, default: f64) -> f64 {
 // # Errors
 //
 // The wait's own.
-pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<ExitStatus> {
+pub fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<ExitStatus> {
     let began = Instant::now();
     drive(&described(l, w), step::next, |a| {
         let what = act(l, w, (&mut child, began), a)?;
@@ -200,7 +200,7 @@ fn say(l: &Lane, w: &Watch, held: &Held) -> Result<(), String> {
 // whether `origin/main` holds every change of `todo` by the lane's one rule of carried (`builder_done::held_by`, as a batch awaiting
 // its fix-up is read superseded, `fixup/stuck.rs`) - fetched first in `fetch` where one is given, since the runner, inside the gate,
 // fetches nothing else meanwhile. None of an empty set.
-pub(super) fn overtaken(l: &Lane, todo: &[&HandIn], fetch: Option<&Path>) -> bool {
+pub fn overtaken(l: &Lane, todo: &[&HandIn], fetch: Option<&Path>) -> bool {
     if let Some(tree) = fetch {
         let _ = super::git(tree, &["fetch", "-q", "origin", "main"]);
     }
@@ -228,7 +228,7 @@ fn stop(pid: u32) {
 // At rust-only make done keeps static's output until the tests end, so a cover red's files reached the attempt's file only then
 // (lane-71.beside-2.log: `== static ==` after `hooks-test` and `counters-inert`); a crate's lint and format lines were the event
 // log's already as each crate ended.
-pub(super) fn steps(
+pub fn steps(
     common: &Path,
     events: &[serde_json::Value],
     span: (&str, &str),

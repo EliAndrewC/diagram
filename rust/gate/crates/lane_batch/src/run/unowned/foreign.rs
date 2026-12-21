@@ -20,7 +20,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::super::snapshot::HELD_OUT;
+use super::super::snapshot_base::HELD_OUT;
 use super::super::{fixup, git, Lane, Redden};
 use super::past::{self, Stop, STALE};
 use super::{by_files, develop, of_batch, paths};
@@ -85,7 +85,7 @@ fn added(tree: &Path, sha: &str, file: &str) -> String {
 // # Errors
 //
 // `develop` unreadable, or a line that could not be written.
-pub(in crate::run) fn ended(
+pub fn ended(
     l: &Lane,
     (id, d): (&str, &str),
     tree: &Path,
@@ -110,7 +110,7 @@ pub(in crate::run) fn ended(
 }
 
 // Whether the bisection batch `id` is in is of such a red: its `red` [`STALE`] line, no change held out of its candidate since.
-pub(super) fn halved(lines: &[Value], id: &str) -> bool {
+pub fn halved(lines: &[Value], id: &str) -> bool {
     let marked = |x: &Value| x["event"] == STALE && x["red"] == true;
     let of = |x: &&Value| x["batch"] == id && (marked(x) || x["event"] == HELD_OUT);
     lines.iter().rfind(of).is_some_and(marked)

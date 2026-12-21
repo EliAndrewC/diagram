@@ -34,7 +34,7 @@ pub fn parked(e: &str) -> bool {
 // # Errors
 //
 // The park, or a line that could not be written.
-pub(super) fn before(l: &Lane, what: &str) -> Result<(), String> {
+pub fn before(l: &Lane, what: &str) -> Result<(), String> {
     let Some(why) = l7r_lane::lane_hold::winding(l.common) else {
         return Ok(());
     };

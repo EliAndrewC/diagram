@@ -24,13 +24,13 @@ const GATE_LOCK_POLL_S: f64 = 1.0;
 
 // The seconds git is asked again for a tree's git dir before the runner says it could not answer (a GUESS knob: a git that fails
 // under load answers on the next try, measured in 462 T637; a minute of a stopped runner costs more than thirty seconds of asking).
-pub(super) const GIT_DIR_WAIT_S: f64 = 30.0;
+pub const GIT_DIR_WAIT_S: f64 = 30.0;
 
 // The `why` of the `again` line a waited-out gate writes.
 pub const WHY: &str = "gate";
 
 // The refusal's line in a gate's `output`, where the gate lock refused it.
-pub(super) fn refusal(output: &str) -> Option<&str> {
+pub fn refusal(output: &str) -> Option<&str> {
     output
         .lines()
         .map(str::trim)
@@ -39,19 +39,12 @@ pub(super) fn refusal(output: &str) -> Option<&str> {
 
 // The refused gate of attempt `n` (its file `at`) of batch `id` answered: the live holder of `tree`'s gate lock waited out, its
 // `again` line written, Ok - the caller runs the gate again; with no live holder, the runner stopped with the batch open.
-pub(super) fn wait(
-    l: &Lane,
-    id: &str,
-    n: usize,
-    tree: &Path,
-    line: &str,
-    at: &str,
-) -> Result<(), String> {
+pub fn wait(l: &Lane, id: &str, n: usize, tree: &Path, line: &str, at: &str) -> Result<(), String> {
     wait_within(l, id, n, tree, line, at, GIT_DIR_WAIT_S)
 }
 
 // [`wait`], git asked for the tree's git dir for up to `wait_s`.
-pub(super) fn wait_within(
+pub fn wait_within(
     l: &Lane,
     id: &str,
     n: usize,
@@ -96,7 +89,7 @@ fn held(
 }
 
 // A gate's live `holder` waited out: asked every `poll` seconds until there is none.
-pub(super) fn gone(holder: &dyn Fn() -> Option<u64>, poll: f64) {
+pub fn gone(holder: &dyn Fn() -> Option<u64>, poll: f64) {
     while holder().is_some() {
         std::thread::sleep(std::time::Duration::from_secs_f64(poll));
     }
@@ -112,7 +105,7 @@ pub(super) fn gone(holder: &dyn Fn() -> Option<u64>, poll: f64) {
 // # Errors
 //
 // Git gave no answer within `wait_s`: what it last said.
-pub(super) fn git_dir(
+pub fn git_dir(
     tree: &Path,
     wait_s: f64,
     ask: &dyn Fn() -> (Option<i32>, String, String),

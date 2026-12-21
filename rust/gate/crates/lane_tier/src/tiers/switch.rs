@@ -14,7 +14,7 @@
 // the branches or the runners (D24: "refuses nothing"). What `staging` and `develop` hold still reaches main, but not through the
 // develop-to-main snapshot: at `origin` the lane batches every hand-in still waiting by its done ref, a staged one the correctness
 // tier has not yet run among them, and the correctness tier then takes main into `staging` and moves `develop` until all three
-// hold the same hand-ins (`lane_batch/src/run/tests/switch.rs`, the way back end to end).
+// hold the same hand-ins (`lane_snapshot/src/run/tests/switch.rs`, the way back end to end).
 //
 // A RECORD ALREADY PART-WAY is met as it stands: a knob that already has its value is left alone and said to be, and only the
 // other is set (the live clone's record read `hand-in-base` staged, set by hand 2026-11-28, while `start-base` was still `origin`).

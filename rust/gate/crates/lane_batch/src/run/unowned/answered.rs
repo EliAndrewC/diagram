@@ -57,12 +57,7 @@ fn still(code: i32, reds: &[Red], checks: &[String], changes: &[Change]) -> bool
 // # Errors
 //
 // The lane's tree could not be brought, the first pass not started, or a line that could not be written.
-pub(in crate::run) fn waits(
-    l: &Lane,
-    lane: &[Value],
-    d: &str,
-    set: &[HandIn],
-) -> Result<Option<String>, String> {
+pub fn waits(l: &Lane, lane: &[Value], d: &str, set: &[HandIn]) -> Result<Option<String>, String> {
     let Some(end) = ended(lane) else {
         return Ok(None);
     };

@@ -45,7 +45,7 @@ fn unbriefed<'a>(l: &Lane, b: &'a Batch) -> Option<(&'a Value, &'a str)> {
 // # Errors
 //
 // The `owed` line that could not be written.
-pub(in crate::run) fn brief(l: &Lane, b: &Batch) -> Result<bool, String> {
+pub fn brief(l: &Lane, b: &Batch) -> Result<bool, String> {
     let Some((line, r)) = unbriefed(l, b) else {
         return Ok(false);
     };
@@ -65,7 +65,7 @@ pub(in crate::run) fn brief(l: &Lane, b: &Batch) -> Result<bool, String> {
 
 // Whether the gate that owed the early `fixup` line `early` has ended among `lines`: a `beside` or `run` line naming its attempt
 // file.
-pub(super) fn ended(lines: &[Value], early: &Value) -> bool {
+pub fn ended(lines: &[Value], early: &Value) -> bool {
     early["attempt"].is_string()
         && lines.iter().any(|x| {
             ENDS.contains(&x["event"].as_str().unwrap_or_default())

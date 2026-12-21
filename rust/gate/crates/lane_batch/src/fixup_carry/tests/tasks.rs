@@ -4,7 +4,7 @@
 // Here (491 T17) the conflicts' decider on outcomes as given; the union's own rules are `land_carry`'s tests, and a union carried
 // against a repository is [`super::e2e`]'s.
 
-use crate::run::snapshot::red::hunks::Taken;
+use crate::run::snapshot_base::hunks::Taken;
 
 use super::super::conflicts::{next, Conflicts, Edit, Outcome, Step};
 use super::super::onto::Stop;

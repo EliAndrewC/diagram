@@ -14,7 +14,7 @@ use l7r_lane::lane_wake::INFO;
 // hold's recheck held again). Its minutes are the batch's gate minutes - the sum of its `run` and `beside` lines (470 T137), an
 // earlier runner's too - never the time since this runner took it up, which read 0.1 for a batch of 12.9 run minutes once resumed
 // (461 T99).
-pub(super) fn ended_batch(
+pub fn ended_batch(
     l: &Lane,
     id: &str,
     changes: &[HandIn],
@@ -64,8 +64,8 @@ pub(super) fn ended_batch(
     // 468 T144: a red merge's repair whose builder the runner started (moved: no wake), or whose own line asks it (owes nothing)
     let has = |w: &str| said.as_deref().is_some_and(|s| s.contains(w));
     let (moved, apart) = (
-        has(super::snapshot::red::STARTED),
-        has(super::snapshot::red::APART),
+        has(super::snapshot_base::STARTED),
+        has(super::snapshot_base::APART),
     );
     let words = said.unwrap_or_else(|| {
         let on: Vec<&HandIn> = changes

@@ -28,7 +28,7 @@ const ROW: &str = "a question for the GM in this push is still owed escalation-c
 const ROWS: &str = "gm-review.jsonl";
 
 // Whether `row` is the gm-questions row.
-pub(super) fn is_row(row: &str) -> bool {
+pub fn is_row(row: &str) -> bool {
     row.contains(ROW)
 }
 
@@ -48,7 +48,7 @@ fn owed(r: &Value) -> bool {
 
 // THE READING (the module's doc): true where the prefix at `tree`'s HEAD holds a question owed in a feature whose rows it changed
 // against `origin/main`, and every such question is held settled by the candidate at `at`.
-pub(super) fn settled_later(tree: &Path, at: &str) -> bool {
+pub fn settled_later(tree: &Path, at: &str) -> bool {
     let base = git(tree, &["merge-base", "HEAD", "origin/main"]).1;
     let changed = git(tree, &["diff", "--name-only", base.trim(), "HEAD"]).1;
     let read: Vec<Option<bool>> = changed

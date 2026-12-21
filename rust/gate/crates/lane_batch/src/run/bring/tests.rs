@@ -123,23 +123,3 @@ fn the_compare_is_asked_with_the_runner_s_id_and_a_moved_tool_is_kept_for_the_lo
     // the compare reads no clock: the lane's own is the one handed in
     assert!(((l.now)() - 1000.0).abs() < f64::EPSILON);
 }
-
-// A RESUME WHOSE RUNNER'S TOOL MOVED (461 T153; 491 T15, from `run::tests::outrun`'s real-git resume): it resumes nothing - no
-// attempt, no line - and the batch stays open for the tree's build.
-#[test]
-fn a_resume_whose_runner_s_tool_moved_runs_nothing_and_leaves_the_batch_open() {
-    let b = bare("lane-bring-resume");
-    let one = super::super::bare::sha("a");
-    b.append("batch", &json!({"batch": ID, "changes": [one]}));
-    let batch = crate::log::batches(&b.lines()).pop().unwrap();
-    let asked = std::cell::Cell::new(0);
-    let outran = |_: &Lane, id: &str| {
-        assert_eq!(id, ID);
-        asked.set(asked.get() + 1);
-        Ok(true)
-    };
-    super::super::resumed(&b.lane(), &batch, &[one], &outran).unwrap();
-    assert_eq!(asked.get(), 1);
-    assert_eq!(b.events(), ["batch"]);
-    assert!(crate::log::batches(&b.lines())[0].open());
-}

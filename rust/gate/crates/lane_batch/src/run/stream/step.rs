@@ -12,15 +12,15 @@ use crate::attribute::{self, Change, Red, Verdict};
 use crate::run::seam::Action;
 
 // A later reading's words for a red read while the gate runs.
-pub(in crate::run) const RUNNING: &str = "its gate still running";
+pub const RUNNING: &str = "its gate still running";
 // Its words for a red read at the gate's end.
-pub(in crate::run) const AT_END: &str = "read at its gate's end";
+pub const AT_END: &str = "read at its gate's end";
 
 // THE DESCRIPTION the reader reads before the gate is waited on: the seconds between two readings, those a wake is held, those
 // between two looks at main (infinite where none is taken), and whether the attempt is read at all - not under a halving, nor once
 // the batch's one fix-up was asked before it.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(in crate::run) struct Desc {
+pub struct Desc {
     pub every: f64,
     pub hold: f64,
     pub main: f64,
@@ -29,7 +29,7 @@ pub(in crate::run) struct Desc {
 
 // THE WAKE HELD (468 T37): the reds appended to repair `repair` since its last wake, and `how` the last of them came.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(in crate::run) struct Held {
+pub struct Held {
     pub repair: String,
     pub units: Vec<String>,
     pub how: &'static str,
@@ -37,7 +37,7 @@ pub(in crate::run) struct Held {
 
 // What the actor does, one call each.
 #[derive(Debug, Clone, PartialEq)]
-pub(in crate::run) enum Do {
+pub enum Do {
     // the gate waited on until its end or this second of the clock, whichever comes first
     Watch(f64),
     // main fetched and read (468 T166)
@@ -54,7 +54,7 @@ pub(in crate::run) enum Do {
 
 // What each call returned.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum What {
+pub enum What {
     // the gate ended, or the second waited for came with it still running
     Ended,
     Due,
@@ -73,7 +73,7 @@ pub(in crate::run) enum What {
 
 // An outcome, stamped with the clock's second at which its call returned.
 #[derive(Debug, Clone, PartialEq)]
-pub(in crate::run) struct Outcome {
+pub struct Outcome {
     pub at: f64,
     pub what: What,
 }
@@ -200,7 +200,7 @@ impl Now {
 }
 
 // THE DECIDER: the next call after `outs`, or the watch's end (the module's doc).
-pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, ()> {
+pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, ()> {
     let n = Now::of(d, outs);
     let last = outs.last().map(|o| &o.what);
     match last {
@@ -225,7 +225,7 @@ fn owes(r: &Red, changes: &[Change]) -> bool {
 
 // The units the fix-up is owed for at the reading `reds`, the units `also` (a red tier review's, 468 T25) after them; none where no
 // red owes it.
-pub(in crate::run) fn owing(reds: &[Red], changes: &[Change], also: &[String]) -> Vec<String> {
+pub fn owing(reds: &[Red], changes: &[Change], also: &[String]) -> Vec<String> {
     let own = reds.iter().filter(|r| owes(r, changes));
     let own: Vec<String> = own.map(|r| r.unit.clone()).collect();
     if own.is_empty() {
@@ -238,16 +238,13 @@ pub(in crate::run) fn owing(reds: &[Red], changes: &[Change], also: &[String]) -
 // too, since the fix-up answers each wherever the record places it (`fixup::owed`'s doc) - never a first-pass row: its whole text,
 // which its unit cuts, is the brief's only at the asking (462 T627), and the attempt's end routes it to the fix-up already
 // (`read_refusal`).
-pub(in crate::run) fn joining(reds: &[Red]) -> Vec<String> {
+pub fn joining(reds: &[Red]) -> Vec<String> {
     let joins = reds.iter().filter(|r| r.one_pass() && !r.is_row());
     joins.map(|r| r.unit.clone()).collect()
 }
 
 // Whether main, holding `held` of them, holds every one of `commits`; none of an empty set.
-pub(in crate::run) fn takes_all(
-    commits: &[String],
-    held: &std::collections::BTreeSet<String>,
-) -> bool {
+pub fn takes_all(commits: &[String], held: &std::collections::BTreeSet<String>) -> bool {
     !commits.is_empty() && commits.iter().all(|c| held.contains(c))
 }
 

@@ -346,7 +346,7 @@ fn a_with_entry_waits_until_its_failing_change_s_revert_is_on_develop() {
     assert!(o.passed[0].1.starts_with(said), "{:?}", o.passed);
 }
 
-// RED FIRST (464 T07): the develop-to-main tier's hold entry (the lane's `lane_batch/src/run/snapshot.rs`, `why` `hold`, batch
+// RED FIRST (464 T07): the develop-to-main tier's hold entry (the lane's `lane_snapshot/src/run/snapshot.rs`, `why` `hold`, batch
 // `hold-<first batch>`) is filed with no `eject` line by design - the held change failed nothing and stays in the chain - so rule 1
 // never offered it and the fresh agent D22 names was never briefed. Open while no done line answers it and its held change is not
 // on `origin/main`; its tasks the entry's, read from the first pass's output with the rows and the commands they name.
@@ -428,7 +428,7 @@ fn commit_tree(clone: &std::path::Path, tree: &str, parents: &[&str], m: &str) -
     String::from_utf8(o.stdout).unwrap().trim().to_owned()
 }
 
-// RED FIRST (464 T51): the lane's `unmerged` (`lane_batch/src/run/snapshot/red.rs`: develop's snapshot does not merge clean with
+// RED FIRST (464 T51): the lane's `unmerged` (`lane_snapshot/src/run/snapshot/red.rs`: develop's snapshot does not merge clean with
 // `origin/main`) filed r39 as `why` `main`, batch `main-<snapshot>-<main>`, no units and no attempt - and no `take-main` line, so
 // `main_open` never closed it though staging took that main 76 s before (b76f3ebcec, parents the snapshot and that tip), and it was
 // briefed as a red merge with no gate output ("the gate's output "). Closed once staging holds both ends; read as the conflict.

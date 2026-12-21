@@ -52,7 +52,7 @@ fn ended(text: &str) -> (bool, bool) {
 
 // The early `fixup` line of batch `b` whose attempt a runner other than `me` started and left (the module's doc), among the whole
 // lane log `all`, with that runner's pid (0 where no `start` line names one) and whether its gate was beside the review.
-pub(super) fn orphan(all: &[Value], b: &Batch, me: u32) -> Option<(Value, u64, bool)> {
+pub fn orphan(all: &[Value], b: &Batch, me: u32) -> Option<(Value, u64, bool)> {
     let i = all
         .iter()
         .rposition(|l| l["event"] == fixup::KIND && l["batch"] == b.id.as_str())?;
@@ -92,7 +92,7 @@ pub(super) fn orphan(all: &[Value], b: &Batch, me: u32) -> Option<(Value, u64, b
 // # Errors
 //
 // The lane's tree's git directory that cannot be named, or a line or the fix-up's end that could not be written.
-pub(super) fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
+pub fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
     let Some((line, by, beside)) = orphan(&log::read(l.common), b, me) else {
         return Ok(false);
     };

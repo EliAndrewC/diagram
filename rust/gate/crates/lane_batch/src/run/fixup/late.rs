@@ -51,7 +51,7 @@ fn arrived_at(l: &Lane, b: &Batch, line: &Value, commit: &str) -> Result<bool, S
     if line[EARLY] != true {
         return Ok(false);
     }
-    let units = super::super::snapshot::review::reply_units(l.common, b);
+    let units = super::super::snapshot_base::reply_units(l.common, b);
     let r = line["repair"].as_str().unwrap_or_default();
     let has = super::units_of(&super::entry_of(l, r));
     if units.iter().all(|u| has.contains(u)) {
@@ -130,7 +130,7 @@ fn put(l: &Lane, fields: &Value) -> Result<(), String> {
 // # Errors
 //
 // [`settle`]'s.
-pub(in crate::run) fn fresh(l: &Lane, b: &Batch) -> Result<Option<Batch>, String> {
+pub fn fresh(l: &Lane, b: &Batch) -> Result<Option<Batch>, String> {
     settle(l, b).map(|wrote| after(l, b, wrote))
 }
 

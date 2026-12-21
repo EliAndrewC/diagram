@@ -14,7 +14,7 @@ use crate::attribute::Verdict;
 // THE DESCRIPTION the reader reads before the step: a halving under way, the batch's one fix-up spent, how many changes ran, and
 // whether the red names no unit (499 T48).
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-pub(super) struct Desc {
+pub struct Desc {
     pub halving: bool,
     pub spent: bool,
     pub changes: usize,
@@ -23,7 +23,7 @@ pub(super) struct Desc {
 
 // What the actor does, one call each.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Do {
+pub enum Do {
     Flaky,
     OwnRed,
     Fixup,
@@ -31,7 +31,7 @@ pub(super) enum Do {
 
 // What each call returned.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum Outcome {
+pub enum Outcome {
     // the re-run green
     Flaky(bool),
     // the fix-up's commit dropped for its own red
@@ -46,7 +46,7 @@ pub(super) enum Outcome {
 
 // How the step ends.
 #[derive(Debug, PartialEq, Eq)]
-pub(super) enum Fin {
+pub enum Fin {
     // nothing more: the set runs again, or the run ends for its fix-up
     Done,
     // the halving under way told its set was green or red
@@ -64,7 +64,7 @@ pub(super) enum Fin {
 }
 
 // THE DECIDER: the next call after `outs`, or the step's end.
-pub(super) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
+pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     let Some(last) = outs.last() else {
         return Action::Do(Do::Flaky);
     };
@@ -103,7 +103,7 @@ fn placed(verdict: &Verdict, d: &Desc) -> Fin {
 // # Errors
 //
 // A call's own.
-pub(super) fn red(
+pub fn red(
     l: &Lane,
     id: &str,
     tree: &Path,

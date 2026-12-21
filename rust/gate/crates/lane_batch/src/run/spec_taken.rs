@@ -115,7 +115,7 @@ fn alike(tree: &Path, a: &str, b: &str, p: &str) -> bool {
 // row of `rows` the candidate at the ref holds some part the row names otherwise than `tree` does, or settles every question the
 // gm-questions row refused on (468 T118, [`super::gm_later`]) - a later commit of the chain fixed it, so the row is no red of the
 // prefix.
-pub(super) fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> bool {
+pub fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> bool {
     if frozen(&log::read(l.common), id).is_none() {
         return false;
     }
@@ -125,7 +125,7 @@ pub(super) fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> b
             "rev-parse",
             "-q",
             "--verify",
-            &super::snapshot::red::ref_of(id),
+            &super::snapshot_base::ref_of(id),
         ],
     )
     .1;
@@ -224,7 +224,7 @@ fn frozen(lines: &[Value], id: &str) -> Option<String> {
 // # Errors
 //
 // `staging` unreadable, or the line that could not be written.
-pub(super) fn took(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> Result<bool, String> {
+pub fn took(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> Result<bool, String> {
     let wanted = frozen(&log::read(l.common), id).zip(state::parts(rows));
     let Some((d, parts)) = wanted else {
         return Ok(false);
@@ -235,7 +235,7 @@ pub(super) fn took(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> Result<b
 
 // THE READER: `staging`'s tip, whether it holds the frozen tip `d`, whether `tree` stands at batch `id`'s ref, and each part.
 fn read(l: &Lane, id: &str, tree: &Path, (d, parts): (&str, &[String])) -> Result<Desc, String> {
-    let name = super::snapshot::red::ref_of(id);
+    let name = super::snapshot_base::ref_of(id);
     let at = git(l.common, &["rev-parse", "-q", "--verify", &name]).1;
     let head = git(tree, &["rev-parse", "HEAD"]).1;
     let staging = branches::tip(tree, STAGING)?.unwrap_or_default();
@@ -295,7 +295,7 @@ fn ended(
         return Ok(false);
     };
     let head = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
-    let name = super::snapshot::red::ref_of(id);
+    let name = super::snapshot_base::ref_of(id);
     let _ = git(l.common, &["update-ref", &name, &head]);
     l.append(
         TOOK,

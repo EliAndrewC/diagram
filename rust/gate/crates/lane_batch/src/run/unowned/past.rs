@@ -37,19 +37,19 @@ pub const STALE: &str = "stale-stop";
 
 // What stopped a batch at an attempt: the `rows` naming no change that refused its first pass, or the `red` on content no change of
 // it wrote, with its attempt file.
-pub(super) struct Stop<'a> {
+pub struct Stop<'a> {
     rows: &'a [String],
     at: &'a str,
     red: bool,
 }
 
 impl<'a> Stop<'a> {
-    pub(super) fn row(rows: &'a [String], at: &'a str) -> Self {
+    pub fn row(rows: &'a [String], at: &'a str) -> Self {
         let red = false;
         Self { rows, at, red }
     }
 
-    pub(super) fn red(rows: &'a [String], at: &'a str) -> Self {
+    pub fn red(rows: &'a [String], at: &'a str) -> Self {
         let red = true;
         Self { rows, at, red }
     }
@@ -78,7 +78,7 @@ fn landed(lines: &[Value], id: &str) -> Vec<String> {
 // # Errors
 //
 // The line that could not be written.
-pub(super) fn ended(
+pub fn ended(
     l: &Lane,
     (id, d, n): (&str, &str, usize),
     stop: &Stop,
@@ -137,7 +137,7 @@ fn end(
 // # Errors
 //
 // `develop` unreadable.
-pub(super) fn past(l: &Lane, d: &str) -> Result<Option<String>, String> {
+pub fn past(l: &Lane, d: &str) -> Result<Option<String>, String> {
     let holds = |t: &str| git(l.common, &["merge-base", "--is-ancestor", d, t]).0 == Some(0);
     let tip = branches::tip(&l.coordinator_tree(), DEVELOP)?;
     Ok(moved(tip, d, &holds))
@@ -154,7 +154,7 @@ fn moved(tip: Option<String>, d: &str, holds: &dyn Fn(&str) -> bool) -> Option<S
 // # Errors
 //
 // `develop` unreadable, or a line that could not be written.
-pub(in crate::run) fn at_resume(l: &Lane, b: &Batch) -> Result<bool, String> {
+pub fn at_resume(l: &Lane, b: &Batch) -> Result<bool, String> {
     let Some(stop) = stop_of(b) else {
         return Ok(false);
     };

@@ -39,7 +39,7 @@ const CHECKED: [&str; 5] = [
 // none, else why, for the fix-up to be kept. WHY: the carry works in git's object store with no work tree, so a fix-up whose
 // conflicted hunks were left `staging`'s side could reach `staging` half-applied and turn the correctness tier red there.
 pub(super) fn builds(clone: &Path, tree: &str, delta: &str) -> Result<(), String> {
-    use crate::run::snapshot::red::hunks::{crates_of, rust_compiles};
+    use crate::run::snapshot_base::hunks::{crates_of, rust_compiles};
     let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-compiles");
     let name = clone
         .file_name()

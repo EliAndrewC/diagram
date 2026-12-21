@@ -82,8 +82,10 @@
 // carrying the hold and one `owed` line a hold naming the waiters and the row's `make land` commands; the runner goes on, and its
 // step puts the waiters off until `origin/main` moves or their recheck is due ([`held`], 461 T123).
 //
-// UNDER THE STAGED SETTING (464 T01, [`snapshot`]): once no hand-in made at `origin` waits, the step's batch is `develop`'s frozen
-// snapshot, landed from its candidate (origin/main with `develop`'s tip merged in) rather than carried; its resume is the snapshot's.
+// UNDER THE STAGED SETTING (464 T01, `l7r_gate_lane_snapshot`'s `run::snapshot`): once no hand-in made at `origin` waits, the step's
+// batch is `develop`'s frozen snapshot, landed from its candidate (origin/main with `develop`'s tip merged in) rather than carried;
+// its resume is the snapshot's. THE STEP ITSELF - a batch formed, a resume, a fix-up's or review's poll - is that crate's `run`
+// (499 T99): this module is the run it drives, and [`snapshot_base`] the snapshot's parts read here.
 //
 // THE TRIPWIRE BY TASK (461 T18, `crate::tripwire`): an ejection that pins a task a second time files no repair - the change held by
 // its `eject` line, the arbiter asked, the batch's `stop` line, the runner stopped ([`trip`]) - and each step first files the repair
@@ -101,9 +103,9 @@ use serde_json::{json, Value};
 use crate::ask::{in_tree, outcome, ATTEMPTS};
 use crate::attribute::{self, Change, Refusal, Verdict};
 use crate::lines::landed_line;
-use crate::log::{self, Batch, HandIn};
-use crate::{batch, tree_lock};
-use bring::{bring, outrun};
+use crate::log::{self, HandIn};
+
+pub use bring::{bring, outrun};
 
 // What a batch run reads: the clone's git common directory and the clock (seconds since the epoch), for a run's minutes.
 pub struct Lane<'a> {
@@ -122,11 +124,11 @@ impl Lane<'_> {
     // The clone - the coordinator's tree, as the layout resolver names it (463 T050, `l7r_base::layout`): the registry's
     // coordinator entry (where `specs/`, its rulings and its `origin/main` are read), never the common directory's parent, which
     // is the main checkout.
-    fn coordinator_tree(&self) -> PathBuf {
+    pub fn coordinator_tree(&self) -> PathBuf {
         l7r_base::layout::Layout::from_common(self.common).coordinator()
     }
 
-    fn append(&self, event: &str, fields: &Value) -> Result<(), String> {
+    pub fn append(&self, event: &str, fields: &Value) -> Result<(), String> {
         log::append(
             self.common,
             &l7r_gate_core::record::repo::utc_now(),
@@ -137,7 +139,7 @@ impl Lane<'_> {
 }
 
 // `git -C dir args`: its exit, stdout and stderr.
-fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
+pub fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
     l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).map_or(
         (None, String::new(), String::new()),
         |o| {
@@ -152,7 +154,7 @@ fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
 
 // The hand-in refs' full names and commits, one a ref: the done refs and the task branches (463 T155,
 // [`l7r_lane::task_refs::read`]), none where the read failed, as before.
-pub(crate) fn done_refs(common: &Path) -> Vec<(String, String)> {
+pub fn done_refs(common: &Path) -> Vec<(String, String)> {
     let mut refs: Vec<(String, String)> = l7r_lane::task_refs::read(common)
         .unwrap_or_default()
         .into_iter()
@@ -163,152 +165,17 @@ pub(crate) fn done_refs(common: &Path) -> Vec<(String, String)> {
 }
 
 // Every hand-in of the pool's log.
-fn all_hand_ins(common: &Path) -> Vec<HandIn> {
+pub fn all_hand_ins(common: &Path) -> Vec<HandIn> {
     log::hand_ins(&crate::log::pool(common))
 }
 
-// THE BATCH STEP: where no batch is open, D5's batch formed, its `batch` line written and the batch run; true where one ran.
-// First the lane's tree's lock (461 T113, [`crate::tree_lock`]), tried: a hand landing holding the tree puts the whole step off to
-// the next poll (false), so no batch is formed, no `batch` line sits open and the tree is not brought under it; held, it names the
-// batch it runs for a hand landing's wait to say.
-//
-// # Errors
-//
-// The run's own (the module's doc), a line that could not be written, or the lock's file that cannot be opened.
-pub fn step(l: &Lane) -> Result<bool, String> {
-    // 489 T08: validation switched off (`l7r_lane::validation`) - no batch formed, run or resumed, no fix-up's commit or tier
-    // review's reply taken, and no `declines` line, whose `owed` line would wake the session over a deliberate stop; an open batch
-    // is parked as it stands, the next step after the switch is `on` again taking it up
-    if l7r_lane::validation::off(l.common) {
-        return Ok(false);
-    }
-    // 477 T314: the runner's build asked against the tools' ref as the step begins ([`bring::current`]), and the state that
-    // declined the batch said ([`declines`])
-    let mut asked = Asked {
-        current: bring::current(l),
-        declined: None,
-    };
-    let ran = form(l, &mut asked)?;
-    declines::after(l, asked.declined.as_deref())?;
-    // 477 T732: the step's parsed logs freed, their pages given back (`lane_base/src/arena.rs`)
-    crate::arena::trim();
-    Ok(ran)
-}
-
-// What a step reads once and its callees share (477 T314): whether the runner was the tools' ref's build as the step began, and
-// why the step declined to form a batch with hand-ins waiting, where it did.
-pub(super) struct Asked {
-    pub(super) current: bool,
-    pub(super) declined: Option<String>,
-}
-
-impl Asked {
-    // The step declines for `why`.
-    pub(super) fn decline(&mut self, why: impl Into<String>) {
-        self.declined = Some(why.into());
-    }
-}
-
-// The `why` of a step whose runner's build is behind the tree's tool (461 T153).
-pub(super) const MOVED: &str = "the runner's build is behind the lane's tree's tool - it starts again on that build (461 T153)";
-
-// RECOVERY's run (data-model.md): the open batch `b` of a killed or stopped runner, its `remaining` changes run as a new attempt on
-// the tree brought to `origin/main` again - once the lane's tree's lock is had (461 T113): WAITED for, not tried, as the batch is
-// open and only this resume runs it (the step passes an open batch by) - but a change a later hand-in of its task superseded
-// (`log::superseded`, 461 T77), dropped from the batch: that hand-in is the fix that answers the stop, and the next batch takes it.
-// A batch left with none ends with its `landed` line, nothing landed (462-2 ran 0075e5fa37 three times more after cf6a3887ee
-// superseded it, 2026-11-28).
-//
-// # Errors
-//
-// A remaining change no hand-in of the pool's log names, the run's own, or the lock's file that cannot be opened.
-pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
-    resumed(l, b, remaining, &|l, id| outrun(l, id, false))
-}
-
-// [`resume`], its runner's compare with the tree's tool given as `outran` (491 T15: the actor's call, so its early return is
-// tested on its answer).
-fn resumed(
-    l: &Lane,
-    b: &Batch,
-    remaining: &[String],
-    outran: &dyn Fn(&Lane, &str) -> Result<bool, String>,
-) -> Result<(), String> {
-    let who = format!(
-        "the lane's batch {}, resumed (runner pid {})",
-        b.id,
-        std::process::id()
-    );
-    // a red reply after the fix-up's commit owes it again, and the second is squashed, before any attempt (468 T40)
-    // a batch `settle` has just written is read again; were none read (a log `lane_log::lines_of` cannot read gives no line), stop:
-    // the batch as it was lacks the lines settle wrote, and would run the attempt the re-owed fix-up must wait for (lane-77 f125)
-    let Some(b) = fixup::late::fresh(l, b)? else {
-        return Ok(());
-    };
-    let b = &b;
-    // an attempt a killed runner left, its end written first, under the tree's lock (477 T646, `orphan`): the step's poll after
-    // reads the batch as it then stands
-    let me = std::process::id();
-    if orphan::orphan(&log::read(l.common), b, me).is_some() {
-        let _held = tree_lock::wait(l.common, &who)?;
-        if orphan::adopt(l, b, me)? {
-            return Ok(());
-        }
-    }
-    if fixup::waits(l, b) || snapshot::review::waits(l.common, b) {
-        return Ok(());
-    }
-    let _held = tree_lock::wait(l.common, &who)?;
-    if outran(l, &b.id)? {
-        return Ok(());
-    }
-    // A BATCH WAITING ON DEVELOP (477 T151, `unowned::develop`) runs no attempt: re-checked once develop's tip is past its snapshot
-    if unowned::develop::held(b) {
-        return unowned::develop::poll(l, b).map(|_| ());
-    }
-    // A STOP ON A STALE SNAPSHOT develop has since moved past (477 T579, `unowned::past`): ended, its snapshot never run again
-    if unowned::past::at_resume(l, b)? {
-        return Ok(());
-    }
-    again(l, b, remaining)
-}
-
-// [`resume`]'s run, the lane's tree's lock the caller's: the batch's `remaining` changes found in the pool's log and run.
-fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
-    if snapshot::is_snapshot(b) {
-        return snapshot::again(l, b, remaining);
-    }
-    let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
-    let changes = kept(&b.id, remaining, &all_hand_ins(l.common), &pool)?;
-    run_batch(l, &b.id, &changes)
-}
-
-// What a resume of batch `id` runs of its `remaining` changes, found among `all`, every hand-in of the pool's log: each but one a
-// later hand-in of its task superseded - which stays where a later change of the batch is built on it (477 T175: it was carried
-// ahead of that change, [`batch::chained`]), as the pool's lines `pool` name them.
-fn kept(
-    id: &str,
-    remaining: &[String],
-    all: &[HandIn],
-    pool: &[Value],
-) -> Result<Vec<HandIn>, String> {
-    let find = |c: &String| {
-        let h = all.iter().find(|h| log::names(&h.commit, c)).cloned();
-        h.ok_or_else(|| format!("lane: batch {id}'s change {c} is no hand-in of the pool's log"))
-    };
-    let changes = remaining.iter().map(find).collect::<Result<Vec<_>, _>>()?;
-    let ahead = batch::carried_ahead(&changes, |c| crate::snapshot::waits::built_on(pool, c));
-    let stays = |h: &HandIn| !log::superseded(h, all) || ahead.contains(&h.commit);
-    Ok(changes.into_iter().filter(stays).collect())
-}
-
 // The short sha a `run` or `push` line's `set` holds.
-fn short(sha: &str) -> String {
+pub fn short(sha: &str) -> String {
     sha.chars().take(10).collect()
 }
 
 // The feature's spec directory's name in `tree`, as a repair entry names its feature.
-fn spec_of(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
+pub fn spec_of(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
     l7r_gate_task_base::place::spec_dir(tree, feature)
         .and_then(|d| Some(d.file_name()?.to_string_lossy().into_owned()))
         .ok_or_else(|| {
@@ -323,7 +190,7 @@ fn spec_of(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
 // GNU make ends 2 for any recipe that failed, so the landing's own exit 3 (pushed, other sessions' edits merged) arrives as 2.
 // EJECTED BEFORE LANDED (461 T136, plan D21's table): held by the ref and not ejected (`lane_log::less_ejected`, over `log`, the
 // lane's) - under the staged setting an ejected change and its revert both reach main.
-fn on_origin(tree: &Path, shas: &[&str], log: &[Value]) -> bool {
+pub fn on_origin(tree: &Path, shas: &[&str], log: &[Value]) -> bool {
     let _ = git(tree, &["fetch", "-q", "origin", "main"]);
     let wanted: Vec<String> = shas.iter().map(|s| (*s).to_owned()).collect();
     let held = held_by(tree, "refs/remotes/origin/main", &wanted);
@@ -348,12 +215,12 @@ pub const BEFORE_PUSH: &str = "land: refused before the push - ";
 pub const BEFORE_TICKS: &str = "land: refused before the ticks - ";
 
 // Is `line` the landing's refusal before the push, in either wording?
-fn before_push(line: &str) -> bool {
+pub fn before_push(line: &str) -> bool {
     line.contains(BEFORE_PUSH) || line.contains(BEFORE_TICKS)
 }
 
 // How an attempt ended (step 3).
-enum Attempt {
+pub enum Attempt {
     // Refused by a first-pass hold (461 T109): the changes held, by their indices in the set, the hold's rows, the `make land`
     // commands they name, and the attempt file.
     Held {
@@ -384,64 +251,58 @@ enum Attempt {
 }
 
 // A red attempt, as its ejection reads it.
-struct Redden {
-    n: usize,
-    attempt: String,
-    units: Vec<String>,
+pub struct Redden {
+    pub n: usize,
+    pub attempt: String,
+    pub units: Vec<String>,
     // Those of `units` one pass of a fix-up builder fixes (461 T120, `attribute::Red::one_pass`).
-    one_pass: Vec<String>,
-    verdict: Verdict,
+    pub one_pass: Vec<String>,
+    pub verdict: Verdict,
     // The tier review's units of `units` (464 T20, T32: a red review the snapshot gated alone, `snapshot::review`), each with the
     // index among the set of the change its finding names, where the set holds it; empty outside a red review.
-    review: Vec<(Option<usize>, String)>,
+    pub review: Vec<(Option<usize>, String)>,
     // Those of `units` the batch's fix-up's own delta names and no change does, and the first-pass rows naming a file of it (461
     // T156, T168, `fixup::own`).
-    own: Vec<String>,
+    pub own: Vec<String>,
     // The verdict on the reds no fix-up answers alone (461 T165, `fixup::stray`).
-    stray: Verdict,
+    pub stray: Verdict,
     // Its red `lint` and `format` lines, their crates each once (468 T73, `attribute::Red::lint_crates`): what the lane's lint fix
     // runs over before it asks the fix-up - and their units, which say whether its head start may be the fix-up whole (468 T93).
-    lint: fixup::head::Lint,
+    pub lint: fixup::head::Lint,
 }
 
-mod again;
-mod attempt;
-mod bring;
-mod carry;
+pub mod again;
+pub mod attempt;
+pub mod bring;
+pub mod carry;
 pub mod declines;
-mod disk_floor;
-mod eject;
-pub(crate) mod fixup;
-mod flaky;
-mod form;
-mod gate_lock;
-mod gm_later;
-mod held;
-mod landed;
-mod last_wrote;
-mod names;
-mod orphan;
+pub mod disk_floor;
+pub mod eject;
+pub mod fixup;
+pub mod flaky;
+pub mod gate_lock;
+pub mod gm_later;
+pub mod held;
+pub mod landed;
+pub mod last_wrote;
+pub mod names;
+pub mod orphan;
 pub mod park;
-mod red;
-mod repeat;
+pub mod red;
+pub mod repeat;
 // whether a batch stands stopped at its repeat or its bar, read by the lane runner's supervisor (499 T47)
 pub use repeat::stopped_before;
-mod seam;
-mod sets;
-pub(crate) mod snapshot;
-// the hold-out, which the lane's flow test drives in its own world (497 T62)
-pub use snapshot::{claims_held, hold_out, HeldOut};
-mod spec_taken;
-mod stream;
-mod unowned;
-use attempt::{attempt_file, attempt_named, land, read_refusal, said, stopped, LandArgs};
-use eject::{conflicted, eject, file_groups, file_ruled, integrate, Group, REFUSAL};
-use form::form;
-use landed::ended_batch;
-use names::{change_of, features, mixed, named, ticked, tokens};
-use sets::run_batch;
+pub mod seam;
+pub mod sets;
+pub mod snapshot_base;
+pub mod spec_taken;
+pub mod stream;
+pub mod unowned;
+pub use attempt::{attempt_file, attempt_named, land, read_refusal, said, stopped, LandArgs};
+pub use eject::{conflicted, eject, file_groups, file_ruled, integrate, Group, REFUSAL};
+pub use landed::ended_batch;
+pub use names::{change_of, features, mixed, named, ticked, tokens};
 
-#[cfg(test)]
-mod bare;
-#[cfg(test)]
-mod tests;
+// the run's test lane and hand-ins, for this crate's tests and the snapshot crate's (499 T99)
+#[cfg(any(test, feature = "testkit"))]
+pub mod bare;

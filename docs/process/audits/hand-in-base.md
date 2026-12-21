@@ -21,7 +21,7 @@ refuse every handout while a batch stood staged); the lane's tip (work the lane 
 
 THE SWITCH (464 T05, 461 plan D24): `make tiers-staged` sets this knob to `staged` first and `start-base` to `develop` after
 (the set refuses `develop` beside `origin`), and `make tiers-origin` sets `start-base` back first and this knob last, so a
-handout never starts on `develop` while its hand-in would land on `origin/main`. The lane crate's `lane_batch/src/run/tests/switch.rs`
+handout never starts on `develop` while its hand-in would land on `origin/main`. The lane crate's `lane_snapshot/src/run/tests/switch.rs`
 holds both ways end to end on a scratch world: two trees in flight and a batch open at the switch, every hand-in on main at the
 end. Its finding on the way back, restated in the switch's doc and `make tiers-origin`'s help: at `origin` the lane batches every
 hand-in still waiting, a staged one the correctness tier has not run among them, so that one reaches main through the lane's

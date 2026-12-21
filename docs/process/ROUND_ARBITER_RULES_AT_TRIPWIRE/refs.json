@@ -207,7 +207,7 @@
     "rust/gate/crates/arbiter/src/arbiter/commands.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests/held.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
-    "rust/gate/crates/lane_batch/src/run/snapshot/pending/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/pending/tests.rs",
     "rust/gate/crates/reviews/src/reviews/closing.rs",
     "rust/gate/crates/reviews/src/reviews/closing/landing.rs",
     "rust/gate/crates/reviews/src/reviews/closing/landing/tests.rs",
@@ -701,7 +701,7 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/run/snapshot/pending/tests.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/pending/tests.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
     {

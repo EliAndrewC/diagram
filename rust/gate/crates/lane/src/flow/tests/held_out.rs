@@ -3,7 +3,8 @@
 // out. Before it, each filing was picked onto main again without that taking, stopped there, and was left off the candidate.
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_lane_batch::run::{hold_out, Lane};
+use l7r_gate_lane_batch::run::Lane;
+use l7r_gate_lane_snapshot::run::hold_out;
 
 use super::{handed, World, SPEC, STAGING, WORK};
 

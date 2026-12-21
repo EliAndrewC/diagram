@@ -20,7 +20,7 @@ use super::{asked, entry_of};
 use crate::log;
 
 // The units batch `id`'s fix-up fixed (the module's doc): none where no fix-up arrived or it was dropped.
-pub(in crate::run) fn units(l: &Lane, id: &str) -> Vec<String> {
+pub fn units(l: &Lane, id: &str) -> Vec<String> {
     let lines = log::batches(&log::read(l.common))
         .into_iter()
         .rev()
@@ -56,19 +56,13 @@ pub(in crate::run) fn units(l: &Lane, id: &str) -> Vec<String> {
 }
 
 // Whether the red `units` are all of the fix-up's `fixed` ones, and some.
-pub(in crate::run) fn only(fixed: &[String], units: &[String]) -> bool {
+pub fn only(fixed: &[String], units: &[String]) -> bool {
     !units.is_empty() && units.iter().all(|u| fixed.contains(u))
 }
 
 // THE SET'S RED THE FIX-UP FIXED (the module's doc): batch `id` red, its fix-up spent, only in units (`red`) its fix-up fixed - the batch's
 // end line, nothing ejected; none where the red holds any other unit.
-pub(in crate::run) fn unblamed(
-    l: &Lane,
-    id: &str,
-    d: &str,
-    red: &[String],
-    attempt: &str,
-) -> Option<String> {
+pub fn unblamed(l: &Lane, id: &str, d: &str, red: &[String], attempt: &str) -> Option<String> {
     only(&units(l, id), red).then(|| {
         format!(
             "lane: batch {id} (develop's snapshot {}) red only in what its fix-up fixed ({}) - no change is blamed and nothing ejected: the batch ends with what landed, and its fix-up is carried onto staging at its end where it can be, so develop's next snapshot holds it (468 T119): {attempt}",

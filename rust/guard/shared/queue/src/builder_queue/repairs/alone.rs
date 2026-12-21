@@ -1,5 +1,5 @@
 // A RED ALONE BATCH'S REPAIR, AS THE QUEUE READS IT (465 T03, lane-48's f83 on 464 T163): a batch of develop's own commits with
-// no hand-in (the lane's `lane_batch/src/run/snapshot/alone.rs`) that ends red - its tier review's findings, its gate's red, its push
+// no hand-in (the lane's `lane_snapshot/src/run/snapshot/alone.rs`) that ends red - its tier review's findings, its gate's red, its push
 // refused - files ONE `integrate` entry, `why` `review`, `red` or `push`, with NO `eject` line: nothing is ejected, the commits
 // stay on develop. Rule 1 of the module's doc therefore never offered it, and the tip stood held, said hourly, for a builder
 // nobody was told to send (its tests read `repairs.jsonl` back and never asked the queue).

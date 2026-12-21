@@ -28,7 +28,7 @@ pub const WHY: &str = "floor";
 pub const FLOOR_REFUSED: &str = "free on the build cache's disk, below the";
 
 // The refusal's line in a gate's `output`, where the disk floor refused it.
-pub(super) fn refusal(output: &str) -> Option<&str> {
+pub fn refusal(output: &str) -> Option<&str> {
     output
         .lines()
         .map(str::trim)
@@ -38,7 +38,7 @@ pub(super) fn refusal(output: &str) -> Option<&str> {
 // The refused gate of attempt `n` (its file `at`) of batch `id` answered: the free clean trees past the builder count dropped, its
 // `again` line naming them, Ok - the caller runs the gate again; with none to drop, the runner stopped with the batch open, the
 // refusal's `line` named.
-pub(super) fn freed(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Result<(), String> {
+pub fn freed(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Result<(), String> {
     let gone = l7r_gate_task_tree::builder_tree::shed::for_floor(&l.coordinator_tree(), l.env);
     on(l, id, (n, line, at), &gone)
 }

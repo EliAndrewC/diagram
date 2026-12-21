@@ -31,24 +31,24 @@ use crate::left::same;
 // The red attempts a batch runs before the round arbiter is asked: a GUESS knob, the task line's start (lane-628's halving refused
 // from attempt 4).
 // PROCESS: GUESS
-pub(super) const RUNS: usize = 6;
+pub const RUNS: usize = 6;
 // The minutes from a batch's first red attempt before the round arbiter is asked: a GUESS knob, the task line's start.
 // PROCESS: GUESS
-pub(super) const MINUTES: f64 = 90.0;
+pub const MINUTES: f64 = 90.0;
 // A stop's `owed` line's field: the attempt a refusal stopped the runner at (no new event: the lane log's are the guard's
 // `lane_log/write.rs`).
-pub(super) const REFUSED: &str = "refused";
+pub const REFUSED: &str = "refused";
 // A refusal's field beside it where a runner started by hand answers it: the start it waits for.
-pub(super) const ANSWER: &str = "answer";
+pub const ANSWER: &str = "answer";
 // A stop's `owed` line's field: the bar it stopped at - runs, minutes, attempts and the arbiter's ask.
-pub(super) const BAR: &str = "bar";
+pub const BAR: &str = "bar";
 // A repeat's stop's `owed` line's field: the red attempt it would repeat, which the supervisor reads (T47, [`stopped_before`]).
-pub(super) const REPEAT: &str = "repeat";
+pub const REPEAT: &str = "repeat";
 // A red `run` line's field: its candidate's content.
-pub(super) const CONTENT: &str = "content";
+pub const CONTENT: &str = "content";
 
 // The candidate's content in the lane's `tree`: HEAD's tree, none where it cannot be read ([`content_of`] on git's reading).
-pub(super) fn content(tree: &Path) -> String {
+pub fn content(tree: &Path) -> String {
     let (code, out, _) = git(tree, &["rev-parse", "HEAD^{tree}"]);
     content_of(code, &out)
 }
@@ -65,7 +65,7 @@ fn content_of(code: Option<i32>, out: &str) -> String {
 
 // What an attempt meets before its gate.
 #[derive(Debug, PartialEq)]
-pub(super) enum Before {
+pub enum Before {
     Run,
     // its set on its content red at attempt `red`, then a refusal stopped the runner at attempt `refused`, one a hand start answers
     // where `by_hand`
@@ -113,7 +113,7 @@ fn runner_line(x: &Value) -> bool {
 }
 
 // Whether a runner was started by hand after `lines[at]`: a `start` line of the lane's runner no supervisor's `restart` led to.
-pub(super) fn answered(lines: &[Value], at: usize) -> bool {
+pub fn answered(lines: &[Value], at: usize) -> bool {
     let mut restarted = false;
     for x in lines.iter().skip(at + 1) {
         if x["event"] == "restart" && x["supervisor"] == "lane" {
@@ -150,7 +150,7 @@ fn standing(lines: &[Value], own: &[(usize, &Value)]) -> Option<(u64, bool)> {
 }
 
 // The decision before batch `id`'s attempt over `set` on `content`, at `now` (seconds since the epoch), from the lane's `lines`.
-pub(super) fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64) -> Before {
+pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64) -> Before {
     let own = window(lines, id);
     let runs: Vec<&Value> = own
         .iter()
@@ -213,7 +213,7 @@ pub fn stopped_before(lines: &[Value], id: &str) -> Option<&'static str> {
 }
 
 // The round arbiter's ask of a batch past its bar: its subject, why and files, to what its `make` answered.
-pub(super) type Asker<'a> = dyn Fn(&str, &str, &str) -> String + 'a;
+pub type Asker<'a> = dyn Fn(&str, &str, &str) -> String + 'a;
 
 // Before batch `id`'s attempt `n` over `shas` on `content`: run it, or stop the runner ([`before`]) - its `owed` line written unless
 // the batch's last one says it already - the arbiter asked by `asker` at the bar's first stop.
@@ -221,7 +221,7 @@ pub(super) type Asker<'a> = dyn Fn(&str, &str, &str) -> String + 'a;
 // # Errors
 //
 // The stop's line, or a line that could not be written.
-pub(super) fn guard(
+pub fn guard(
     l: &Lane,
     id: &str,
     n: usize,
@@ -292,7 +292,7 @@ pub(super) fn guard(
 // # Errors
 //
 // The stop's line, or a line that could not be written.
-pub(super) fn refused<T>(l: &Lane, id: &str, n: usize, line: String) -> Result<T, String> {
+pub fn refused<T>(l: &Lane, id: &str, n: usize, line: String) -> Result<T, String> {
     refusal(l, (id, n), line, json!({}))
 }
 
@@ -302,7 +302,7 @@ pub(super) fn refused<T>(l: &Lane, id: &str, n: usize, line: String) -> Result<T
 // # Errors
 //
 // The stop's line, or a line that could not be written.
-pub(super) fn answer_by_hand<T>(l: &Lane, id: &str, n: usize, line: String) -> Result<T, String> {
+pub fn answer_by_hand<T>(l: &Lane, id: &str, n: usize, line: String) -> Result<T, String> {
     refusal(l, (id, n), line, json!({ANSWER: "make lane-start"}))
 }
 

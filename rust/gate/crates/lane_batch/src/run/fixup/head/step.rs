@@ -19,7 +19,7 @@ use crate::run::short;
 // THE DESCRIPTION the reader reads before the fixes: the batch and its repair, the tree's uncommitted changes and its HEAD, the
 // attempt's red crates, the cap on them, whether no builder can be at work (`free`) and whether a whole commit is taken now or held.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) struct Desc {
+pub struct Desc {
     pub batch: String,
     pub repair: String,
     pub dirty: bool,
@@ -42,7 +42,7 @@ impl Desc {
 // commit is asked), whether whitespace alone changed, the repair's units as its entry now holds them, and whether the batch's
 // `fixup` line is at this base and its ref.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) struct Left {
+pub struct Left {
     pub changed: bool,
     pub spaces: bool,
     pub units: Vec<String>,
@@ -51,7 +51,7 @@ pub(in crate::run) struct Left {
 
 // What the actor does, one call each.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum Do {
+pub enum Do {
     // `make lint-fix` over this crate
     Fix(String),
     Read,
@@ -65,7 +65,7 @@ pub(in crate::run) enum Do {
 
 // What each call returned.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum Outcome {
+pub enum Outcome {
     // the crate, and whether its call exited 0
     Fixed(String, bool),
     Read(Left),
@@ -77,7 +77,7 @@ pub(in crate::run) enum Outcome {
 
 // What becomes of the commit: the builder's first pick, taken as the fix-up's, or held.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::run) enum End {
+pub enum End {
     Pick,
     Taken,
     Held,
@@ -85,7 +85,7 @@ pub(in crate::run) enum End {
 
 // A head start made.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) struct Made {
+pub struct Made {
     pub commit: String,
     pub failed: Vec<String>,
     pub end: End,
@@ -94,7 +94,7 @@ pub(in crate::run) struct Made {
 // Why a head start is taken whole ([`super`]'s doc): every crate the tooling's (468 T93), a format red alone fixed by whitespace alone
 // in any crate (468 T207), or the landing's first pass clear of the fixes (468 T209).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::run) enum Whole {
+pub enum Whole {
     Tooling,
     Spaces,
     Passed,
@@ -159,7 +159,7 @@ fn whole(d: &Desc, outs: &[Outcome]) -> Option<Whole> {
 }
 
 // THE DECIDER: the next call after `outs`, or the head start's end - none where none was made ([`super`]'s doc, 1 to 5 above).
-pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Option<Made>> {
+pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Option<Made>> {
     let (now, _) = d.split();
     let made = |commit: &str, end: End| {
         let commit = commit.to_owned();
@@ -224,7 +224,7 @@ fn message(d: &Desc, whole: Option<Whole>) -> String {
 }
 
 // The [`EVENT`] line of the head start `m`: naming the batch's ref where it was taken there, and the reds it answers where held.
-pub(in crate::run) fn fields(d: &Desc, m: &Made) -> Value {
+pub fn fields(d: &Desc, m: &Made) -> Value {
     let (now, left) = d.split();
     let mut fields = json!({"repair": d.repair, "batch": d.batch, "commit": m.commit, "base": d.base, "crates": now, "failed": m.failed, "left": left});
     match m.end {
@@ -239,7 +239,7 @@ pub(in crate::run) fn fields(d: &Desc, m: &Made) -> Value {
 }
 
 // The words the `owed` line adds for the head start `m`, its builder's first pick.
-pub(in crate::run) fn words(d: &Desc, m: &Made) -> String {
+pub fn words(d: &Desc, m: &Made) -> String {
     let (now, left) = d.split();
     let rest = if left.is_empty() {
         String::new()
@@ -258,7 +258,7 @@ pub(in crate::run) fn words(d: &Desc, m: &Made) -> String {
 // Where a held head start stands at the poll ([`super::held`]'s doc): none of the batch's, held still, or the `linted` line of one to
 // take now.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum Stand<'a> {
+pub enum Stand<'a> {
     None,
     Held,
     Take(&'a Value),
@@ -266,7 +266,7 @@ pub(in crate::run) enum Stand<'a> {
 
 // Batch `id`'s held head start among the lane's `lines`, `units` the units a repair's entry now holds and `reviewing` whether the
 // review's reply is still waited for.
-pub(in crate::run) fn stand<'a>(
+pub fn stand<'a>(
     lines: &'a [Value],
     id: &str,
     units: impl Fn(&str) -> Vec<String>,
@@ -293,7 +293,7 @@ pub(in crate::run) fn stand<'a>(
 }
 
 // The held line `kept` as one taken at the ref `at`: without its hold.
-pub(in crate::run) fn taken(kept: &Value, at: &str) -> Value {
+pub fn taken(kept: &Value, at: &str) -> Value {
     let mut fields = kept.clone();
     if let Some(m) = fields.as_object_mut() {
         m.retain(|k, _| !["utc", "event", HELD, "units"].contains(&k.as_str()));

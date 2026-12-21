@@ -861,7 +861,7 @@ pub fn tier_review_owed(
 // log reads `batch` a snapshot batch (`"mode": "snapshot"`, the develop-to-main tier's), ONE row while its review is owed
 // (`tier-review-owed`) or has findings open (`tier-review-red`, its units named) - "`main` moves only on a green batch, the review
 // included". Nothing otherwise: no batch named (a push by hand, a tooling landing), an `origin` batch, another tier. The lane's runner
-// asks the same state before it gates (`lane_batch::run::snapshot::review`), so this refuses only a push that went round it. At
+// asks the same state before it gates (`lane_snapshot::run::snapshot::review`), so this refuses only a push that went round it. At
 // `staged-to-develop` the review is the correctness tier's snapshot's that moved `develop` to the batch's tip ([`staged_review_owed`], 483 T55).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`

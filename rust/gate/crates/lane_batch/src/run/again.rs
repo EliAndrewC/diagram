@@ -23,13 +23,7 @@ pub const LEDGER: &str = "review passes with no ledger row";
 
 // The refusal before the push `line` of attempt `n` (its file `at`) of batch `id`: the ledger row's, the batch's first, run again;
 // any other, or the ledger row's met again, the runner stopped with the batch open.
-pub(super) fn before_ticks(
-    l: &Lane,
-    id: &str,
-    n: usize,
-    line: &str,
-    at: &str,
-) -> Result<Attempt, String> {
+pub fn before_ticks(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Result<Attempt, String> {
     let ran = log::batches(&log::read(l.common))
         .into_iter()
         .rev()
@@ -65,7 +59,7 @@ pub(super) fn before_ticks(
 // cure, is the session's to answer, no change's red - so the runner stops with batch `id` open at attempt `n` (its file `at`), its
 // `line` (what is owed) and the session's commands said, nothing halved, bisected or ejected. WHY: lane-348 attempt 1 (2026-12-08)
 // read its "did not finish in 20 min" as `red in ` and bisected it to 250701bec0, "a flaky red?".
-pub(super) fn claims_stopped(
+pub fn claims_stopped(
     l: &Lane,
     id: &str,
     n: usize,
@@ -84,7 +78,7 @@ pub(super) fn claims_stopped(
 // what the gates it ran left unstamped, no change's - so the runner stops with batch `id` open at attempt `n` (its file `at`),
 // nothing halved or ejected. WHY: lane-216 attempt 1 read it as a red the record does not hold, halved, and ejected 068f7e80e9
 // as r259, its hooks-test having kept 35 suites across a fix-up with no hooks stamp written.
-pub(super) fn stamp_refused(
+pub fn stamp_refused(
     l: &Lane,
     id: &str,
     n: usize,

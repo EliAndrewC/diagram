@@ -37,7 +37,7 @@ use crate::run::{short, Lane};
 
 // Each fix-up (`repair`, `batch`) among the lane's `lines` that the lane ended as superseded since the last fix-up it asked, not
 // folded yet: a `fixup` line of a batch not among them clears them (folded into that one, or ended before the fold was built).
-pub(super) fn pending(lines: &[Value]) -> Vec<(String, String)> {
+pub fn pending(lines: &[Value]) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     for (i, x) in lines.iter().enumerate() {
         if x["event"] == KIND && !out.iter().any(|(_, b)| x["batch"] == b.as_str()) {
@@ -118,7 +118,7 @@ impl Folded<'_> {
 // # Errors
 //
 // The entry or a line that could not be written.
-pub(super) fn fold(l: &Lane, r: &str, batch: &str) -> Result<String, String> {
+pub fn fold(l: &Lane, r: &str, batch: &str) -> Result<String, String> {
     let mut said = Vec::new();
     for (was, of) in pending(&log::read(l.common)) {
         let units: Vec<String> = entry_of(l, &was)["units"]

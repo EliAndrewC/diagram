@@ -428,7 +428,7 @@ fn await_verdict(transcript: &Path, file: &Path) -> Result<(String, i32), String
 
 // The bundle of `batch` written (the module's doc): its file, its changes, those with a Decisions list and those carried by reference
 // from an earlier review (464 T50, [`tier_review::earlier`]) - what the command and the snapshot batch's ask (464 T09,
-// `lane_batch::run::snapshot::review`) both say.
+// `lane_snapshot::run::snapshot::review`) both say.
 //
 // # Errors
 //

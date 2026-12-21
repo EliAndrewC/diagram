@@ -17,7 +17,7 @@ use crate::tripwire::{self, Trip};
 // A FEATURE ([`whole`]), `why` `push` - `units` the landing's push line, `attempt` the second attempt's file, the push's output; the
 // batch's one `owed` line, returned for the `landed` line to be followed by. Never `stopped`: the fresh builder's hand-in supersedes
 // the set (D7), and the lane goes on with the next batch.
-pub(super) fn integrate(
+pub fn integrate(
     l: &Lane,
     id: &str,
     tree: &Path,
@@ -33,13 +33,13 @@ pub(super) fn integrate(
 }
 
 // The `why` of a carried batch's repair of a red that names no unit (499 T48, `red.rs`'s `Fin::Whole`).
-pub(super) const WHY_UNNAMED: &str = l7r_queue::builder_queue::repairs::staged::WHY_UNNAMED;
+pub const WHY_UNNAMED: &str = l7r_queue::builder_queue::repairs::staged::WHY_UNNAMED;
 
 // A RED THAT NAMES NO UNIT (499 T48, `red.rs`'s doc; 499 T34 the snapshot batch's): cargo's workspace load or a preflight failed, so
 // no change is named and a halving cannot find a fault no change holds alone - every change of `todo` filed as ONE repair entry of
 // kind `integrate` a feature ([`whole`]), `why` [`WHY_UNNAMED`], no units, `attempt` the red attempt's file, never halved; the batch's
 // one `owed` line, returned for the `landed` line to be followed by. Never `stopped`: the fresh builder's hand-in supersedes the set.
-pub(super) fn unnamed(
+pub fn unnamed(
     l: &Lane,
     id: &str,
     tree: &Path,
@@ -95,7 +95,7 @@ fn whole(
 // held change naming it (`of_batch`, `crate::tripwire`'s doc) and one `owed` line; true where one was filed. A kill between the entry
 // and its lines files it again under the same id (`repairs::file`). The clone is the coordinator's tree ([`Lane::coordinator_tree`], 463
 // T050), never the common directory's parent, which in the develop branch layout is the main checkout.
-pub(super) fn file_ruled(l: &Lane) -> Result<bool, String> {
+pub fn file_ruled(l: &Lane) -> Result<bool, String> {
     let mut filed = false;
     for h in crate::tripwire::awaiting(&log::read(l.common)) {
         let dir = l7r_gate_core::spec_dir::dir(&l.coordinator_tree(), &h.spec);
@@ -141,7 +141,7 @@ pub(super) fn file_ruled(l: &Lane) -> Result<bool, String> {
 // file. The ejected commits, returned. A group a task of which this ejection pins a SECOND time (461 T18, `crate::tripwire`) files no
 // repair: once every other group is filed, [`trip`] holds it for the round arbiter and stops the runner. A red the record cannot
 // place is halved, never ejected here (461 T24).
-pub(super) fn eject(
+pub fn eject(
     l: &Lane,
     id: &str,
     tree: &Path,
@@ -167,7 +167,7 @@ pub(super) fn eject(
 // Each of `groups` filed as a repair entry of its own before its `eject` lines, one `owed` line an entry, its red read in `red`
 // (the attempt it rests on); a group a task of which this ejection pins a SECOND time (461 T18) is held by [`trip`] once the others
 // are filed. The ejected commits, returned.
-pub(super) fn file_groups(
+pub fn file_groups(
     l: &Lane,
     id: &str,
     tree: &Path,
@@ -259,10 +259,10 @@ fn filed(
 
 // The `why` of a change a first-pass row names (461 T109): routed to its builder with the row, whole, for its command; not in
 // [`tripwire::PINS`], so it pins nothing and trips nothing.
-pub(super) const REFUSAL: &str = "refusal";
+pub const REFUSAL: &str = "refusal";
 
 // An ejection's group: its changes, its units and its `why`.
-pub(super) type Group<'a> = (Vec<&'a HandIn>, Vec<String>, &'static str);
+pub type Group<'a> = (Vec<&'a HandIn>, Vec<String>, &'static str);
 
 // A group's `<why>: <units>`, or that the record names none.
 fn said(group: &Group) -> String {
@@ -280,7 +280,7 @@ fn said(group: &Group) -> String {
 // the lane's own tree (Decision 4), `why` `carry`, `units` the carry's own stop lines - `attempt` the carry's own output kept as
 // `attempts/<batch>-carry-<sha>.log`; then its `eject` line (neither `why` pins: `tripwire::PINS`) and one `owed` line. Never
 // `stopped`: the fresh builder's hand-in supersedes the change, and the batch goes on.
-pub(super) fn conflicted(
+pub fn conflicted(
     l: &Lane,
     id: &str,
     tree: &Path,

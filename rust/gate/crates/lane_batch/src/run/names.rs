@@ -17,7 +17,7 @@ use super::{git, HandIn};
 use crate::snapshot::direct;
 
 // The features of `set`, each once, in the order their first change stands: the features the hand-ins were handed in under.
-pub(super) fn features(set: &[&HandIn]) -> Vec<String> {
+pub fn features(set: &[&HandIn]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for h in set {
         if !out.contains(&h.feature) {
@@ -29,7 +29,7 @@ pub(super) fn features(set: &[&HandIn]) -> Vec<String> {
 
 // The features `set`'s landing names (464 T129): [`features`], then each task's own feature where a hand-in names another's, each
 // once, in the order it first stands.
-pub(super) fn landing(set: &[&HandIn]) -> Vec<String> {
+pub fn landing(set: &[&HandIn]) -> Vec<String> {
     let mut out = features(set);
     for (f, _) in set.iter().flat_map(|h| h.owned()) {
         if !out.contains(&f) {
@@ -40,12 +40,12 @@ pub(super) fn landing(set: &[&HandIn]) -> Vec<String> {
 }
 
 // Whether `set`'s landing names several features: its tasks are then named `<feature>:<task>` ([`tokens`]).
-pub(super) fn mixed(set: &[&HandIn]) -> bool {
+pub fn mixed(set: &[&HandIn]) -> bool {
     landing(set).len() > 1
 }
 
 // The tasks of `set` as a status line names them: each feature and its tasks, the features in order (`461 T01 T02, 462 T05`).
-pub(super) fn named(set: &[&HandIn]) -> String {
+pub fn named(set: &[&HandIn]) -> String {
     let owned: Vec<(String, String)> = set.iter().flat_map(|h| h.owned()).collect();
     let of = |f: &String| {
         let tasks: Vec<&str> = owned
@@ -62,7 +62,7 @@ pub(super) fn named(set: &[&HandIn]) -> String {
 // A change's tasks as the landing's `T=` names them and its first-pass rows name them back (461 T101): bare in a set of one
 // feature, as before, and `<feature>:<task>` where the set holds several (`mixed`), so 461's T101 and 462's T101 are two tasks -
 // each under its own feature (464 T129).
-pub(super) fn tokens(h: &HandIn, mixed: bool) -> Vec<String> {
+pub fn tokens(h: &HandIn, mixed: bool) -> Vec<String> {
     let token = |(f, t): (String, String)| if mixed { format!("{f}:{t}") } else { t };
     h.owned().into_iter().map(token).collect()
 }
@@ -73,7 +73,7 @@ pub(super) fn tokens(h: &HandIn, mixed: bool) -> Vec<String> {
 // (461 T262): `F=` the set's first feature alone (the filing one, whose spec directory the landing runs under) and `T=` empty, which
 // `make land` takes under `L7R_LANE_BATCH` - the work lands, nothing is ticked. WHY: T250 fell back to the done lines' tasks here,
 // so a batch of measurements that completed nothing ticked every task their messages left open.
-pub(super) fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<String>) {
+pub fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<String>) {
     let narrowed: Vec<HandIn> = set.iter().map(|h| direct::completed(tree, h)).collect();
     ticked_of(set, &narrowed)
 }
@@ -96,7 +96,7 @@ fn ticked_of(set: &[&HandIn], narrowed: &[HandIn]) -> (Vec<String>, bool, Vec<St
 
 // A change as attribution reads it: the paths its commit touches against its parent, and its tasks as the landing was given them
 // ([`tokens`]).
-pub(super) fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> crate::attribute::Change {
+pub fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> crate::attribute::Change {
     let files = git(
         tree,
         &[

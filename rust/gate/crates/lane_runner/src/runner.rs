@@ -587,43 +587,16 @@ fn keep_logs(gate: Option<&Path>, enable: impl Fn()) {
     }
 }
 
-// [`work_cli`] with its `exec` ([`Exec`]).
+// [`work_cli`] with its `exec` ([`Exec`]): its knobs and the clone read ([`ready`]), the lock taken ([`taken`]), the loop run
+// ([`work`]) and its end said ([`ended`]).
 fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec) -> Reply {
-    let knobs = knob(env, "LANE_IDLE_S", LANE_IDLE_S)
-        .and_then(|idle| Ok((idle, knob(env, "LANE_POLL_S", POLL_S)?)));
-    let (idle_s, poll_s) = match knobs {
+    let (idle_s, poll_s) = match ready(common, env) {
         Ok(k) => k,
-        Err(e) => return reply(String::new(), e, 2),
+        Err(r) => return r,
     };
-    if !common.is_dir() {
-        return reply(
-            String::new(),
-            format!("lane: {} is no git directory\n", common.display()),
-            1,
-        );
-    }
-    // THE HOLD (461 T152): a runner spawned as a hold was placed leaves before its lock, its `start` line and any resume
-    if crate::hold::standing(common).is_some() {
-        return reply(
-            format!("lane: the runner stopped ({HELD})\n"),
-            String::new(),
-            0,
-        );
-    }
-    let taken = match adopt(common, env) {
-        Some(f) => Ok(Some(f)),
-        None => flock_within(&lock_path(common), TAKE_S),
-    };
-    let mut lock = match taken {
-        Ok(Some(f)) => f,
-        Ok(None) => return reply(String::new(), String::new(), 0),
-        Err(e) => {
-            return reply(
-                String::new(),
-                format!("lane: {}: {e}\n", lock_path(common).display()),
-                1,
-            )
-        }
+    let mut lock = match taken(common, env) {
+        Ok(f) => f,
+        Err(r) => return r,
     };
     let pid = std::process::id();
     let _ = lock
@@ -647,8 +620,11 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
     };
     let built = built_from(&env(l7r_gate_core::build::ENV).unwrap_or_default());
     let asked = || moved.borrow().as_ref().map(|m: &Moved| m.why.clone());
-    let mut resume = |b: &Batch, r: &[String]| run::resume(&lane, b, r);
-    let mut step = check::revive::with(common, || crate::moves::after(common, run::step(&lane)));
+    // the step and its resume, `l7r_gate_lane_snapshot`'s since 499 T99
+    let mut resume = |b: &Batch, r: &[String]| l7r_gate_lane_snapshot::run::resume(&lane, b, r);
+    let mut step = check::revive::with(common, || {
+        crate::moves::after(common, l7r_gate_lane_snapshot::run::step(&lane))
+    });
     let mut run = Run {
         common,
         pid,
@@ -663,13 +639,62 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
         moved: &asked,
     };
     let done = crate::dispatch::run::with_beside(common, poll_s, || work(&mut run));
-    // THE RUNNER GOES ON AS ITS TREE'S TOOL (461 T153; the module's doc): where the loop ended on the move - not on a stop request
-    // read with it (`moved_stop`) - this process is replaced by the tree's launcher, the lock never let go: its descriptor is
-    // left open across the `exec` and named to the new image. An `exec` that fails is a second `stop` line saying so, which
-    // `make lane-wait`'s dead-runner line quotes, and the runner's end.
-    let on = moved
-        .take()
-        .filter(|m| done.as_ref().is_ok_and(|why| *why == m.why));
+    ended(common, (lock, pid), moved.take(), done, exec)
+}
+
+// The runner's knobs (`LANE_IDLE_S`, `LANE_POLL_S`), read where the clone is a git directory and no hold stands (461 T152: a runner
+// spawned as a hold was placed leaves before its lock, its `start` line and any resume); else the reply it ends on.
+fn ready(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f64), Reply> {
+    let knobs = knob(env, "LANE_IDLE_S", LANE_IDLE_S)
+        .and_then(|idle| Ok((idle, knob(env, "LANE_POLL_S", POLL_S)?)));
+    let k = knobs.map_err(|e| reply(String::new(), e, 2))?;
+    if !common.is_dir() {
+        return Err(reply(
+            String::new(),
+            format!("lane: {} is no git directory\n", common.display()),
+            1,
+        ));
+    }
+    if crate::hold::standing(common).is_some() {
+        return Err(reply(
+            format!("lane: the runner stopped ({HELD})\n"),
+            String::new(),
+            0,
+        ));
+    }
+    Ok(k)
+}
+
+// The runner's lock, adopted from the runner it replaces or taken within `TAKE_S`; else the reply it ends on (none where another
+// runner holds it).
+fn taken(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<std::fs::File, Reply> {
+    let taken = match adopt(common, env) {
+        Some(f) => Ok(Some(f)),
+        None => flock_within(&lock_path(common), TAKE_S),
+    };
+    match taken {
+        Ok(Some(f)) => Ok(f),
+        Ok(None) => Err(reply(String::new(), String::new(), 0)),
+        Err(e) => Err(reply(
+            String::new(),
+            format!("lane: {}: {e}\n", lock_path(common).display()),
+            1,
+        )),
+    }
+}
+
+// THE RUNNER GOES ON AS ITS TREE'S TOOL (461 T153; the module's doc): where the loop ended on the move - not on a stop request
+// read with it (`moved_stop`) - this process is replaced by the tree's launcher, the lock never let go: its descriptor is
+// left open across the `exec` and named to the new image. An `exec` that fails is a second `stop` line saying so, which
+// `make lane-wait`'s dead-runner line quotes, and the runner's end. Else the lock is let go and the loop's end said.
+fn ended(
+    common: &Path,
+    (lock, pid): (std::fs::File, u32),
+    moved: Option<Moved>,
+    done: Result<String, String>,
+    exec: Exec,
+) -> Reply {
+    let on = moved.filter(|m| done.as_ref().is_ok_and(|why| *why == m.why));
     if let Some(m) = on {
         use std::os::fd::AsRawFd as _;
         let fd = lock.as_raw_fd();

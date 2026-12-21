@@ -68,7 +68,7 @@ fn depends(tree: &Path, dir: &str) -> BTreeSet<String> {
 
 // The one red crate of `units` every other red crate builds on, where there are two or more red crates and such a one exists.
 // At most one can: two such would build on each other.
-pub(super) fn of(tree: &Path, units: &[String]) -> Option<String> {
+pub fn of(tree: &Path, units: &[String]) -> Option<String> {
     let red = crates(tree, units);
     if red.len() < 2 {
         return None;

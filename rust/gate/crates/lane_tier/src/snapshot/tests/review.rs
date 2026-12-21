@@ -1,5 +1,5 @@
 // 483 T55, RED FIRST: at `review-tier` `staged-to-develop` the correctness tier asks each snapshot's tier review (the snapshot
-// batch's `lane_batch/src/run/snapshot/review.rs` asks it at `develop-to-main` alone) - its bundle and ONE `owed` line at the snapshot, its
+// batch's `lane_snapshot/src/run/snapshot/review.rs` asks it at `develop-to-main` alone) - its bundle and ONE `owed` line at the snapshot, its
 // checks run beside it, `develop` held until the reply is recorded green; a red reply ejects the change a finding names, and a
 // finding on a commit no ejection takes out files one repair.
 

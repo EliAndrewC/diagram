@@ -84,7 +84,7 @@ fn kept(l: &Lane, brief: Option<&Value>) -> String {
 // # Errors
 //
 // A line that could not be written.
-pub(super) fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
+pub fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
     superseded_after(l, b, None)
 }
 
@@ -94,11 +94,7 @@ pub(super) fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
 // # Errors
 //
 // A line that could not be written.
-pub(in crate::run) fn superseded_after(
-    l: &Lane,
-    b: &Batch,
-    gate: Option<f64>,
-) -> Result<bool, String> {
+pub fn superseded_after(l: &Lane, b: &Batch, gate: Option<f64>) -> Result<bool, String> {
     let changes = crate::left::remaining(b, &std::collections::BTreeSet::new());
     if changes.is_empty() {
         return Ok(false);
@@ -226,7 +222,7 @@ fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<(String, bo
 // # Errors
 //
 // A knob that is no number, or a line that could not be written.
-pub(super) fn reowe(l: &Lane, b: &Batch) -> Result<(), String> {
+pub fn reowe(l: &Lane, b: &Batch) -> Result<(), String> {
     reowe_in(l, b, Path::new("/proc"))
 }
 

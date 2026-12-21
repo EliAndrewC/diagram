@@ -1,5 +1,5 @@
 // `make lane-end BATCH= REASON=` (feature 464 T44): the verb that ENDS AN OPEN BATCH, nothing landed and nothing ejected. Why it
-// exists: a snapshot batch's resume reruns the tip it last froze (`lane_batch::run::snapshot::again`), so a red its one fix-up cannot
+// exists: a snapshot batch's resume reruns the tip it last froze (`lane_snapshot::run::snapshot::again`), so a red its one fix-up cannot
 // answer - lane-13's duplicate task row from the session's hand carries, 2026-11-29 - stops the runner on every start, and the round
 // arbiter's ruling `ask:lane-13-t25` ("End batch lane-13 and eject nothing") had no command to carry it out.
 //

@@ -5,6 +5,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+[features]
+# the run's test lane and hand-ins (`run::bare`), for `l7r_gate_lane_snapshot`'s tests (499 T99)
+testkit = []
+
 [dependencies]
 l7r_gate_claims = { path = "../claims" }
 l7r_gate_core = { path = "../core" }
@@ -31,6 +35,7 @@ l7r_gate_task_tree = { path = "../task_tree" }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }
+l7r_gate_lane_batch = { path = ".", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }

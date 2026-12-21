@@ -68,7 +68,7 @@ pub fn standing(lane: &[Value]) -> Option<&Value> {
 // # Errors
 //
 // A line that could not be written.
-pub(super) fn after(l: &Lane, why: Option<&str>) -> Result<(), String> {
+pub fn after(l: &Lane, why: Option<&str>) -> Result<(), String> {
     let lane = log::read(l.common);
     let now = (l.now)();
     let Some(why) = why else {

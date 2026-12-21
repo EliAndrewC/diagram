@@ -4,7 +4,7 @@
 // once the claims round is recorded.
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_lane_batch::run::claims_held;
+use l7r_gate_lane_snapshot::run::claims_held;
 use l7r_lane::lane_log::HandIn;
 
 use super::{handed, World, FEATURE, STAGING};

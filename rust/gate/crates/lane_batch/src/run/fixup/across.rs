@@ -52,17 +52,17 @@ const CRATE_CHECKS: &[&str] = &["test", "test-counters", "cover"];
 const LINT_CHECKS: &[&str] = &["test", "test-counters", "cover", "hooks"];
 
 // The fourth word of [`ACROSS`]: the keep holds only in the crates the fix-up's commit does not touch (`rustc/across.rs` reads it).
-pub(in crate::run) const UNTOUCHED: &str = "untouched";
+pub const UNTOUCHED: &str = "untouched";
 
 // The fourth word of [`ACROSS`] at `land-tier-checks` `fixup-partial` (468 T203): the keep holds only where the fix-up's commit does
 // not reach - a crate none of whose kept key's inputs it changes (`rustc/across.rs`), a guard suite its paths do not select
 // (`tests/hooks/hookrun.sh`, `make hooks-test`'s `deps --own` over its files).
-pub(in crate::run) const REACH: &str = "reach";
+pub const REACH: &str = "reach";
 
 // Every check a fix-up's attempt keeps at `fixup-partial`, whatever its reds' classes (468 T203), at the least in the scope
 // [`REACH`] ([`partial`]): the crate checks the rust-checks mark at an attempt, the lint, dead code and format among them, and the
 // guard suites.
-pub(in crate::run) const PARTIAL: &[&str] = &[
+pub const PARTIAL: &[&str] = &[
     "test",
     "test-counters",
     "cover",
@@ -80,7 +80,7 @@ pub(in crate::run) const PARTIAL: &[&str] = &[
 // touches - 468 T19's task line, "a fix-up that changes code to answer a test or coverage red re-runs those units in its crates" -
 // so those crates run again and the rest keep (468 T23). Not in the table, so keeping nothing: a build red, a first-pass row and a
 // guard message.
-pub(in crate::run) const KEEPS: [(&str, &[&str], bool); 4] = [
+pub const KEEPS: [(&str, &[&str], bool); 4] = [
     ("lint", LINT_CHECKS, false),
     ("format", LINT_CHECKS, false),
     ("test", CRATE_CHECKS, true),
@@ -116,7 +116,7 @@ fn class(unit: &str) -> Option<&'static (&'static str, &'static [&'static str], 
 }
 
 // Whether a fix-up answering `units` keeps only in the crates its commit does not touch: some red's class says so.
-pub(in crate::run) fn untouched(units: &[String]) -> bool {
+pub fn untouched(units: &[String]) -> bool {
     units
         .iter()
         .any(|u| class(u).is_some_and(|(.., only)| *only))
@@ -124,7 +124,7 @@ pub(in crate::run) fn untouched(units: &[String]) -> bool {
 
 // The checks a fix-up answering every red of `units` keeps: those every red's class keeps, in [`KEEPS`]'s order; none where a red
 // is of no class, or there is none.
-pub(in crate::run) fn keeps(units: &[String]) -> Vec<&'static str> {
+pub fn keeps(units: &[String]) -> Vec<&'static str> {
     let classes: Option<Vec<&[&str]>> = units
         .iter()
         .map(|u| class(u).map(|(_, kept, _)| *kept))
@@ -142,7 +142,7 @@ pub(in crate::run) fn keeps(units: &[String]) -> Vec<&'static str> {
 // The checks a fix-up answering every red of `units` keeps at `fixup-partial` (review f261), each `<check>:<scope>` in
 // [`PARTIAL`]'s order: one the class table keeps ([`keeps`]) at the class's scope - `untouched` where [`untouched`], else none, and
 // then the bare check - and every other in [`REACH`].
-pub(in crate::run) fn partial(units: &[String]) -> Vec<String> {
+pub fn partial(units: &[String]) -> Vec<String> {
     let class = keeps(units);
     let own = if untouched(units) { UNTOUCHED } else { "" };
     PARTIAL
@@ -158,7 +158,7 @@ pub(in crate::run) fn partial(units: &[String]) -> Vec<String> {
 // The reds the fix-up of `fixup` line `line` answered, first and appended (468 T222): the line's own units, then each its repair
 // `entry` gained since (the reds appended to the one fix-up are amended into that entry in place, `fixup::amend`); none where the
 // line names no units.
-pub(in crate::run) fn answered(line: &Value, entry: &Value) -> Option<Vec<String>> {
+pub fn answered(line: &Value, entry: &Value) -> Option<Vec<String>> {
     let strings = |v: &Value| -> Vec<String> {
         v.as_array()
             .into_iter()
@@ -182,7 +182,7 @@ pub(in crate::run) fn answered(line: &Value, entry: &Value) -> Option<Vec<String
 // (the module's doc) and its reds' classes keep a check
 //   - or, `partial` (`land-tier-checks` `fixup-partial`, 468 T203), every check of [`PARTIAL`], each at its own scope
 //     ([`partial`]); else none.
-pub(in crate::run) fn kept(
+pub fn kept(
     (id, line, units): (&str, &Value, &[String]),
     (commit, partial): (&str, bool),
     (then, now): (&str, &str),
@@ -218,7 +218,7 @@ pub(in crate::run) fn kept(
 
 // [`ACROSS`]'s value for attempt over `shas` of batch `id` in `tree`, read from the lane's log and its fix-up's repair entry:
 // [`kept`] of its fix-up over every red it answered ([`answered`]), none where the batch asked none.
-pub(in crate::run) fn of(l: &Lane, id: &str, tree: &Path, shas: &[&str]) -> Option<String> {
+pub fn of(l: &Lane, id: &str, tree: &Path, shas: &[&str]) -> Option<String> {
     let lines = log::read(l.common);
     let line = asked(&lines, id)?;
     let entry = line["repair"]
@@ -249,7 +249,7 @@ pub(in crate::run) fn of(l: &Lane, id: &str, tree: &Path, shas: &[&str]) -> Opti
 // batch's review - its red attempt - marked no green, and the attempt after its fix-up stood on nothing (batch lane-196,
 // 2026-12-05: 0 checks kept across a one-file fix-up of rust/gate/crates/measure, 36 guard suites run again). The gate beside the
 // review shares its number with the next attempt (468 T25), so its marks are the ones that attempt's `fixup` line names.
-pub(in crate::run) fn told(
+pub fn told(
     l: &Lane,
     id: &str,
     tree: &Path,

@@ -8,7 +8,7 @@
 
 // What the decider says: do `A` and come back with its outcome, or end the step with `F`.
 #[derive(Debug, PartialEq, Eq)]
-pub(in crate::run) enum Action<A, F> {
+pub enum Action<A, F> {
     Do(A),
     End(F),
 }
@@ -18,7 +18,7 @@ pub(in crate::run) enum Action<A, F> {
 // # Errors
 //
 // The first call of `act` that failed, as it said.
-pub(in crate::run) fn drive<D, A, O, F>(
+pub fn drive<D, A, O, F>(
     desc: &D,
     next: impl Fn(&D, &[O]) -> Action<A, F>,
     mut act: impl FnMut(A) -> Result<O, String>,

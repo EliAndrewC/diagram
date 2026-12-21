@@ -15,7 +15,7 @@ covers: HOLD_RECHECK_S
 covers: HOLD_WAIT_S
 ---
 
-464 T01, recorded by 464 T08 (`rust/gate/crates/lane_batch/src/run/snapshot.rs`: `HOLD_RECHECK_S`, the quiet rule `quiet`, and
+464 T01, recorded by 464 T08 (`rust/gate/crates/lane_snapshot/src/run/snapshot.rs`: `HOLD_RECHECK_S`, the quiet rule `quiet`, and
 `HOLD_WAIT_S`, `ended_by_hold`). Both are GUESS knobs: no record states either figure, so each is a goal and a knob to move, never a
 target to defend.
 

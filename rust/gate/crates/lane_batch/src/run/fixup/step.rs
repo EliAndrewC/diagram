@@ -28,7 +28,7 @@ use crate::run::{stopped, HandIn, Lane, Redden};
     clippy::struct_excessive_bools,
     reason = "four independent facts the reader found, no state among them"
 )]
-pub(in crate::run) struct Desc {
+pub struct Desc {
     pub early: bool,
     pub halving: bool,
     pub spent: bool,
@@ -59,7 +59,7 @@ impl Desc {
 // A fix-up owed while the gate ran: its repair, whether the runner holds its builder's brief (468 T93), and whether the runner's
 // builder started at the early red (468 T227).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) struct Early {
+pub struct Early {
     pub repair: String,
     pub free: bool,
     pub started: bool,
@@ -67,7 +67,7 @@ pub(in crate::run) struct Early {
 
 // A fix-up asked now: its repair, the ref's name and its builder's brief.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) struct Asked {
+pub struct Asked {
     pub repair: String,
     pub name: String,
     pub brief: String,
@@ -75,7 +75,7 @@ pub(in crate::run) struct Asked {
 
 // Which fix-up a head start is made for.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum For {
+pub enum For {
     Early(Early),
     Asked(Asked),
 }
@@ -99,7 +99,7 @@ impl For {
 
 // What the actor does, one call each.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum Do {
+pub enum Do {
     // the early `fixup` line written again, the attempt's whole red on it
     Again,
     // the fix-up asked: its ref, entry and `fixup` line
@@ -116,7 +116,7 @@ pub(in crate::run) enum Do {
 
 // What each call returned.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum Outcome {
+pub enum Outcome {
     Again(Early),
     // none where the ref cannot be kept
     Asked(Option<Asked>),
@@ -126,7 +126,7 @@ pub(in crate::run) enum Outcome {
 
 // How the step ends, as the run reads it.
 #[derive(Debug, PartialEq, Eq)]
-pub(in crate::run) enum Fin {
+pub enum Fin {
     // the run ends, the batch open for its fix-up
     Wait,
     // the red goes on by the rules before the fix-up, with this verdict
@@ -136,7 +136,7 @@ pub(in crate::run) enum Fin {
 }
 
 // THE DECIDER: the next call after `outs`, or the step's end (the module's doc, 1 to 5).
-pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
+pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     let Some(last) = outs.last() else {
         return first(d);
     };
@@ -198,7 +198,7 @@ fn first(d: &Desc) -> Action<Do, Fin> {
 
 // The units of `one_pass` the fix-up answers wherever the record places them, read by their unit's form: the owed guard messages
 // (464 T142, `Red::rides`) and the first-pass rows a fix-up fixes (462 T627, only those of the rows are one-pass).
-pub(in crate::run) fn riding(one_pass: &[String]) -> Vec<&String> {
+pub fn riding(one_pass: &[String]) -> Vec<&String> {
     let rides =
         |u: &&String| u.starts_with(attribute::MESSAGE_UNIT) || u.starts_with(attribute::ROW_UNIT);
     one_pass.iter().filter(rides).collect()
@@ -219,12 +219,7 @@ fn unplaced_messages(one_pass: &[String], verdict: &Verdict) -> Vec<String> {
 
 // Whether a first-pass refusal whose rows naming no change are `rows` is the one fix-up's ([`super::refused`]'s doc): there are some,
 // each and every other red of `units` is one pass's, and the fix-up is not `spent`.
-pub(in crate::run) fn fixes(
-    rows: &[String],
-    units: &[String],
-    one_pass: &[String],
-    spent: bool,
-) -> bool {
+pub fn fixes(rows: &[String], units: &[String], one_pass: &[String], spent: bool) -> bool {
     let one = |u: &String| one_pass.contains(u);
     !spent && !rows.is_empty() && rows.iter().all(one) && units.iter().all(one)
 }
@@ -296,7 +291,7 @@ fn spent_on_messages(id: &str, out: &Redden, messages: &[String], tree: &Path) -
 //
 // The entry or a line that could not be written; a set whose filing feature has no spec directory in the tree (`spec_of`); the
 // runner's stop on owed guard messages.
-pub(in crate::run) fn owed(
+pub fn owed(
     l: &Lane,
     id: &str,
     tree: &Path,

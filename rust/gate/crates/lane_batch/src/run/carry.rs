@@ -46,7 +46,7 @@ impl Picked {
 // # Errors
 //
 // A carry that stopped on the lane's own tree, after its line, the batch left open; a line that could not be written.
-pub(super) fn carry<'h>(
+pub fn carry<'h>(
     l: &Lane,
     id: &str,
     tree: &Path,

@@ -12,7 +12,7 @@
 use std::path::Path;
 use std::slice::Iter;
 
-use crate::run::snapshot::red::hunks::{self, Taken};
+use crate::run::snapshot_base::hunks::{self, Taken};
 
 use super::git;
 use super::onto::Stop;

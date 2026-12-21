@@ -18,7 +18,7 @@ use std::collections::BTreeSet;
 
 use serde_json::{json, Value};
 
-use super::snapshot::HOLD_RECHECK_S;
+use super::snapshot_base::HOLD_RECHECK_S;
 use super::{git, named, Lane};
 use crate::log::HandIn;
 
@@ -33,15 +33,15 @@ fn main_of(l: &Lane) -> String {
 
 // The hold's rows, the `make land` commands they name and the attempt's file.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-pub(super) struct Words {
-    pub(super) rows: Vec<String>,
-    pub(super) commands: Vec<String>,
-    pub(super) attempt: String,
+pub struct Words {
+    pub rows: Vec<String>,
+    pub commands: Vec<String>,
+    pub attempt: String,
 }
 
 // The shas the step puts off (the module's doc): those the last `landed` line holding them holds at today's `origin/main`, its recheck
 // not due.
-pub(super) fn put_off(l: &Lane, lane: &[Value]) -> BTreeSet<String> {
+pub fn put_off(l: &Lane, lane: &[Value]) -> BTreeSet<String> {
     off(lane, &main_of(l), (l.now)())
 }
 
@@ -72,11 +72,7 @@ fn off(lane: &[Value], main: &str, now: f64) -> BTreeSet<String> {
 }
 
 // The `hold` a batch's `landed` line carries, where a hold left changes waiting; none where none did.
-pub(super) fn record(
-    l: &Lane,
-    lane: &[Value],
-    (waited, words): (&[&HandIn], &Words),
-) -> Option<Value> {
+pub fn record(l: &Lane, lane: &[Value], (waited, words): (&[&HandIn], &Words)) -> Option<Value> {
     if waited.is_empty() {
         return None;
     }
@@ -97,7 +93,7 @@ pub(super) fn record(
 }
 
 // The hold's coordinator line, once a hold (the module's doc).
-pub(super) fn say(
+pub fn say(
     l: &Lane,
     id: &str,
     (waited, words): (&[&HandIn], &Words),

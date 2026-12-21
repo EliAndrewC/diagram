@@ -34,7 +34,7 @@ pub const MAIN_KEY: &str = "main";
 // with no `eject` line and no task, held and briefed as a red merge's `why` `main` entry is.
 pub const WHY_DEVELOP: &str = "develop";
 // The `why` of a snapshot batch's repair of the stopping tier review findings its spent fix-up left on a commit no ejection takes
-// out (468 T157, the lane's `lane_batch/src/run/snapshot/spent.rs`): filed with no `eject` line and no task, held and briefed as a red
+// out (468 T157, the lane's `lane_snapshot/src/run/snapshot/spent.rs`): filed with no `eject` line and no task, held and briefed as a red
 // merge's `why` `main` entry is, open until a done line answers it.
 pub const WHY_SPENT: &str = "spent";
 // GUARD_EDIT_OK: feature 477 T29 - a new operation, an ended batch's stopped fix-up carry offered as a repair

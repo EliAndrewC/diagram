@@ -1,5 +1,5 @@
 // THE LANDING TIER'S BISECTION (499 T42, of 499 T35; spec US3 scenario 7's flow test): the lane's runner itself
-// (`l7r_gate_lane_batch::run::step`) over `develop`'s snapshot, in the flow's world with a stand-in `make` in the lane's tree - its
+// (`l7r_gate_lane_snapshot::run::step`) over `develop`'s snapshot, in the flow's world with a stand-in `make` in the lane's tree - its
 // `land` and `done` red in a test while the tree holds the bad change's file, and the first pass refused on a row naming a file while
 // the tree holds that file without the change after it. The chain: A (a change repair r ejected), its revert, r's hand-in (900 T03,
 // `repair_of`), the commit that mends it (900 T04, rewriting r's line), the bad change (900 T05) and one after it (900 T06). Its repair
@@ -15,7 +15,8 @@ use l7r_lane::tiers::{set, By, REVIEW_TIER};
 use serde_json::{json, Value};
 
 use super::{World, DEVELOP, FEATURE, STAGING};
-use crate::run::{step, Lane};
+use crate::run::Lane;
+use l7r_gate_lane_snapshot::run::step;
 
 // The bad change's file, and the one after it.
 const BAD: &str = "notes/q.txt";

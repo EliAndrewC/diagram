@@ -75,6 +75,13 @@ record checks' rounds to `l7r_check_rounds` (11.2k), keeping 14.9k. Over 27 comm
 so 65 to 67 crates still build on each. The other three crates of 499 T97's line are filed as their own task. Compile memory and seconds
 were not measured.
 
+The lane's batch crate cut in two, measured by 499 T99 (`docs/records/measurements/2026-12-21/499-t99-lane-batch-split/results.md`,
+2026-12-21): `l7r_gate_lane_batch` (37.4k lines) gave the batch step, its resume and the develop-to-main tier's snapshot batch to
+`l7r_gate_lane_snapshot` (15.3k), keeping the run they drive (22.2k, over the 20k aim: what more would come out is under the run's own
+knot of mutual calls). Over 66 commits of a week a batch commit's own crates recompile 29.2k lines against 37.4k, and with what is built
+on them 52.4k against 57.4k; most commits touched both halves. The other two crates are filed as their own task. Compile memory and
+seconds were not measured.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

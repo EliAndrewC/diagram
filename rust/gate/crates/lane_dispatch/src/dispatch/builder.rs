@@ -568,7 +568,7 @@ pub fn descendants(proc: &Path, pid: u32) -> Vec<u32> {
 // `pids` sent TERM, the first's process group with them (the runner starts each agent leading a group of its own), by `kill(2)`
 // itself, no process started. WHY (468 T188): the `kill` program it started before failed to start where the container stood at its
 // process limit (`pids.max` 2,048, reached 587 times by 2026-12-05) - three starts in 150 ms, then nothing sent and nothing said -
-// so the builder at work ran on beside the one restarted in its tree (`lane_batch::run::tests::stream`'s restart test red at its
+// so the builder at work ran on beside the one restarted in its tree (`lane_snapshot::run::tests::stream`'s restart test red at its
 // 5 s wait for the old builder's end, in a whole-crate run beside other builds). Each target is held by `l7r_base::signal` to a
 // pid above 1 (468 T190: a 1 first in the list was kill(-1), every process; a 0 the runner's own group).
 pub fn stop(pids: &[u32]) {

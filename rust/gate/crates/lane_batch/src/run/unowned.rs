@@ -65,7 +65,7 @@ const CLOSING: &str = "a feature this push closes owes what closing owes";
 // The paths `text` names (ANSI taken out; a leading `/` and a `:<line>` cut): each a file of `tree`, or under `specs/<feature>/`;
 // and, in the push's closing row ([`CLOSING`]), each feature its reasons name, as `specs/<feature>/` (477 T35: lane-254's row named
 // 449's closing, a filing on `develop`, by `449-rust-codebase` alone, so it named no file and the runner stopped).
-pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
+pub fn paths(tree: &Path, text: &str) -> Vec<String> {
     let text = attribute::plain(text);
     let mut out: Vec<String> = Vec::new();
     let split = |c: char| c.is_whitespace() || "|()[],;`'\"".contains(c);
@@ -281,7 +281,7 @@ fn frozen(lines: &[Value], id: &str) -> Option<String> {
 }
 
 // Whether a batch frozen at `d` ended so (the module's doc): no batch forms again there.
-pub(super) fn waits(lane: &[Value], d: &str) -> bool {
+pub fn waits(lane: &[Value], d: &str) -> bool {
     lane.iter().any(|x| x["event"] == EVENT && x["frozen"] == d)
 }
 
@@ -291,7 +291,7 @@ pub(super) fn waits(lane: &[Value], d: &str) -> bool {
 // # Errors
 //
 // [`refused`]'s own.
-pub(super) fn read(
+pub fn read(
     l: &Lane,
     (id, tree): (&str, &Path),
     n: (usize, bool),
@@ -532,7 +532,7 @@ fn at_develop(rows: &[&str]) -> Option<(usize, usize)> {
 // # Errors
 //
 // The line that could not be written.
-pub(super) fn quiet_end(l: &Lane, id: &str, runs: usize) -> Result<(), String> {
+pub fn quiet_end(l: &Lane, id: &str, runs: usize) -> Result<(), String> {
     let lines = log::batches(&log::read(l.common))
         .into_iter()
         .rev()
@@ -542,10 +542,10 @@ pub(super) fn quiet_end(l: &Lane, id: &str, runs: usize) -> Result<(), String> {
     l.append("landed", &fields)
 }
 
-pub(super) mod answered;
-pub(super) mod develop;
-pub(super) mod foreign;
-pub(super) mod past;
+pub mod answered;
+pub mod develop;
+pub mod foreign;
+pub mod past;
 
 #[cfg(test)]
 mod tests;

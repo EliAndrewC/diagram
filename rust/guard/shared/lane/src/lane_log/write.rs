@@ -114,11 +114,11 @@ pub const EVENTS: [&str; 57] = [
     "restart",
     // GUARD_EDIT_OK: feature 468 T157 - a new operation, a snapshot batch ended on its spent fix-up's stopping findings
     // a snapshot batch ended on stopping findings its spent fix-up left that no ejection takes out (468 T157, the lane's
-    // `lane_batch/src/run/snapshot/spent.rs`): `batch`, `snapshot`, `repair` - no snapshot batch forms until that repair is on `develop`
+    // `lane_snapshot/src/run/snapshot/spent.rs`): `batch`, `snapshot`, `repair` - no snapshot batch forms until that repair is on `develop`
     "spent",
     // GUARD_EDIT_OK: feature 468 T164 - a new operation, a snapshot batch formed again without the changes an ordering hold names
     // a snapshot batch's first pass held changes on an ordering row alone - a tick refused while the round arbiter's tooling fix is
-    // open (468 T164, the lane's `lane_batch/src/run/snapshot/out.rs`): `batch`, `held`, `built_on` (those whose pick stopped without them),
+    // open (468 T164, the lane's `lane_snapshot/src/run/snapshot/out.rs`): `batch`, `held`, `built_on` (those whose pick stopped without them),
     // `candidate` (the batch's new tip, on `origin/main`), `at` - the rest run in the same batch
     "held-out",
     // a runner's ask of its tree's tools build begun (470 T134, the lane's `lane_batch/src/built.rs`, `tool_moved_said`): `pid`, and `tier`
@@ -165,7 +165,7 @@ pub const EVENTS: [&str; 57] = [
     // `snapshot/kept.rs`): `id`, `snapshot`, `stands`, `why` - the promotion is tried again on the same run once `develop` moves
     "kept",
     // GUARD_EDIT_OK: feature 477 T476 - a new operation, a said stalled taking's repair found held
-    // a stalled taking's repair the lane said found held by a builder (477 T476, the lane's `lane_batch/src/run/snapshot/stalled.rs`): `repair`
+    // a stalled taking's repair the lane said found held by a builder (477 T476, the lane's `lane_snapshot/src/run/snapshot/stalled.rs`): `repair`
     // - its unheld spell ended, so found unheld again it is said again
     "stalled-held",
     // GUARD_EDIT_OK: feature 477 T500 - a new operation, the correctness tier carried past a commit on the arbiter's ruling
@@ -183,7 +183,7 @@ pub const EVENTS: [&str; 57] = [
     "park",
     // GUARD_EDIT_OK: feature 499 T34 - a new operation, the end of a snapshot batch red in no unit, not bisected
     // a snapshot batch red in no unit ended with ONE repair on the whole candidate, not bisected (499 T34, the lane's
-    // `lane_batch/src/run/snapshot/red.rs`, `whole`): `batch`, `snapshot`, `repair` - no snapshot batch forms until that repair is on develop
+    // `lane_snapshot/src/run/snapshot/red.rs`, `whole`): `batch`, `snapshot`, `repair` - no snapshot batch forms until that repair is on develop
     "whole",
     // GUARD_EDIT_OK: feature 499 T04 - a new operation, a suite's red the record placed on a change but standing before it
     // a hook suite's red the correctness tier's record placed on a change, red on the prefix before it too, that suite run by name

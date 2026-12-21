@@ -1,6 +1,6 @@
 // THE TIER REVIEW ASKED BY THE CORRECTNESS TIER (483 T55; FR-012 as amended 2026-11-28, late evening; 483 T51 refused the knob's
 // value while no tier asked it): at `review-tier` `staged-to-develop` each snapshot is reviewed before it moves `develop`, as the
-// snapshot batch's `lane_batch/src/run/snapshot/review.rs` reviews a batch before it moves main at `develop-to-main`.
+// snapshot batch's `lane_snapshot/src/run/snapshot/review.rs` reviews a batch before it moves main at `develop-to-main`.
 //
 // - THE OWED LINE ([`owe`]): at the snapshot's `snapshot` line, before its checks, its bundle (`crate::review::write_bundle` over
 //   the chain's changes less the merges that took main and the tier's own reverts, [`reviewed`]) and ONE `owed` line of the tier

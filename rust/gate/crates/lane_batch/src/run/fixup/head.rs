@@ -61,9 +61,9 @@ use step::{Desc, Do, End, Left, Outcome, Stand};
 // clippy passes and a format in the small lane (0.08-0.66 GiB a pass alone, `docs/records/measurements/2026-11-27/lint-memory/`), run one
 // after another, so the cap bounds the lane's minutes, not its memory; lane-84 to lane-93 were red in 1 to 6 crates. What would
 // move it: a batch red in more crates than this, or a run whose minutes hold the lane up.
-pub(in crate::run) const CAP: usize = 8;
+pub const CAP: usize = 8;
 // The environment's word for [`CAP`], a count; unset or unread, [`CAP`].
-pub(in crate::run) const CAP_KNOB: &str = "L7R_LANE_LINT_CAP";
+pub const CAP_KNOB: &str = "L7R_LANE_LINT_CAP";
 
 // THE CRATES WHOSE HEAD START MAY BE TAKEN WHOLE (a GUESS knob, 468 T93): the tooling's, each a directory and every crate under it.
 // WHY not the engine's: an engine edit owes what the fix-up builder's hand-in asks its first pass for (an owed research claim, a
@@ -71,11 +71,11 @@ pub(in crate::run) const CAP_KNOB: &str = "L7R_LANE_LINT_CAP";
 // drops the commit and the red comes back with the one fix-up spent. Of the lane log's red `lint` lines to 2026-12-02, all but
 // `rust/mode_a`'s 4 were the tooling's. Since 468 T209 a crate outside it is taken whole too where the first pass is clear of the
 // fixes (the module's doc); the tooling's are taken without asking it.
-pub(in crate::run) const WHOLE: [&str; 2] = ["rust/gate", "rust/guard"];
+pub const WHOLE: [&str; 2] = ["rust/gate", "rust/guard"];
 
 // The red `lint` and `format` lines of an attempt (468 T73, T93): their crates, each once, in order, and their units.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(in crate::run) struct Lint {
+pub struct Lint {
     pub crates: Vec<String>,
     pub units: Vec<String>,
     // The units of `format` lines alone (468 T207).
@@ -83,7 +83,7 @@ pub(in crate::run) struct Lint {
 }
 
 // `reds`' red `lint` and `format` lines ([`Lint`]).
-pub(in crate::run) fn of(reds: &[Red]) -> Lint {
+pub fn of(reds: &[Red]) -> Lint {
     let mut out = Lint::default();
     for r in reds.iter().filter(|r| !r.lint_crates().is_empty()) {
         out.units.push(r.unit.clone());
@@ -101,7 +101,7 @@ pub(in crate::run) fn of(reds: &[Red]) -> Lint {
 
 // What the head start came to: the words its `owed` line adds ("" where none was made), or the commit taken whole as the fix-up's.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum Head {
+pub enum Head {
     Words(String),
     Taken,
     // Made beside the review and whole, its take held for the gate's end and the review's reply ([`beside`], [`held`]).
@@ -109,7 +109,7 @@ pub(in crate::run) enum Head {
 }
 
 // The [`EVENT`] line's field of a head start [`Head::Held`], beside its `units`, the reds it answers whole.
-pub(in crate::run) const HELD: &str = "held";
+pub const HELD: &str = "held";
 
 // Whether `tree`'s tracked changes against HEAD are whitespace alone, blank lines too (468 T207): none of them moves a token.
 fn spaces_only(tree: &Path) -> bool {
@@ -169,7 +169,7 @@ fn committed(tree: &Path, base: &str, message: &str) -> Option<String> {
 // # Errors
 //
 // The [`EVENT`] line that could not be written.
-pub(in crate::run) fn start(
+pub fn start(
     l: &Lane,
     (id, r): (&str, &str),
     (tree, lint): (&Path, &Lint),
@@ -294,7 +294,7 @@ fn put(common: &Path, id: &str, (base, sha): (&str, &str)) -> bool {
 // `TARGET`), so a later head start beside a review builds warm though the tree is made anew each time - once the scratch sweep keeps
 // that directory (its `BUILT_INTO`, 468 T243: until then it read it dead with its tree gone and removed it, and the next head start
 // built `l7r-gate` from nothing, 405 of lane-220's r264's 476 s).
-pub(in crate::run) const SIDE: &str = "land-head";
+pub const SIDE: &str = "land-head";
 
 // THE HEAD START BESIDE THE REVIEW (468 T207, review finding f262 of lane-215): a gate beside the owed tier review holds the lane's
 // tree to its end, and that end makes no head start (468 T206), so until here a lint or format red there always started a builder:
@@ -309,7 +309,7 @@ pub(in crate::run) const SIDE: &str = "land-head";
 // # Errors
 //
 // [`start`]'s.
-pub(in crate::run) fn beside(
+pub fn beside(
     l: &Lane,
     (id, r): (&str, &str),
     (tree, lint): (&Path, &Lint),
@@ -342,9 +342,9 @@ pub(in crate::run) fn beside(
 // # Errors
 //
 // The [`EVENT`] line that could not be written.
-pub(in crate::run) fn held(l: &Lane, b: &log::Batch) -> Result<bool, String> {
+pub fn held(l: &Lane, b: &log::Batch) -> Result<bool, String> {
     let lines = log::read(l.common);
-    let reviewing = super::super::snapshot::review::waits(l.common, b);
+    let reviewing = super::super::snapshot_base::waits(l.common, b);
     let units = |r: &str| super::units_of(&super::entry_of(l, r));
     let kept = match step::stand(&lines, &b.id, units, reviewing) {
         Stand::None => return Ok(false),

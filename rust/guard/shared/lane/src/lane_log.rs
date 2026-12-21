@@ -493,11 +493,11 @@ fn mentions(line: &Value, commit: &str) -> bool {
 }
 
 // The `owed` line's field that names the bundle of the tier review a snapshot batch waits for (464 T09, the lane crate's
-// `lane_batch::run::snapshot::review`): such a line holds the batch [`BatchState::Reviewing`].
+// `lane_snapshot::run::snapshot::review`): such a line holds the batch [`BatchState::Reviewing`].
 pub const REVIEW_FIELD: &str = "review";
 
 // The `stop` line's field, `true`, marking a stop that holds a change and not its batch (477 T244): a snapshot batch's change the
-// round arbiter holds (the lane crate's `lane_batch::run::snapshot::red`) leaves the batch and the rest runs again, its revert on the
+// round arbiter holds (the lane crate's `lane_snapshot::run::snapshot::red`) leaves the batch and the rest runs again, its revert on the
 // candidate made or held out (468 T176) - such a stop reads [`BatchState::Gating`], never [`BatchState::Stopped`].
 pub const OPEN_FIELD: &str = "open";
 
@@ -567,7 +567,7 @@ pub fn state_of(lines: &[Value]) -> BatchState {
             // way, not still awaiting the session (lane-26 read `awaiting its tier review` through its attempt's gate, and its runner
             // was killed as idle)
             // 477 T242: `revert`, a snapshot batch's ejected change reverted on its candidate and the rest run again - after the round
-            // arbiter's `stop` line too (`lane_batch::run::snapshot::red`), which held the change, not the batch: read stopped, its next
+            // arbiter's `stop` line too (`lane_snapshot::run::snapshot::red`), which held the change, not the batch: read stopped, its next
             // attempt's ledger ask was no longer the lane's (`left/lane.rs`) and refused it on the session's passes (lane-266,
             // lane-309, lane-354)
             "carry" | "eject" | "again" | "taken" | "revert" => BatchState::Gating(runs + 1),

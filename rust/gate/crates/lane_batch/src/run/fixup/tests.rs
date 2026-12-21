@@ -2,7 +2,6 @@
 // bare directory its git calls fail, and what it then writes is the case. The real-git tests these stand in for are the rows of
 // `specs/491-fast-tests/plan/map-runner-run.tsv`.
 
-use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use l7r_base::tempdir::TempDir;
@@ -11,86 +10,10 @@ use super::*;
 
 const ID: &str = "lane-9";
 
-fn no_env(_: &str) -> Option<String> {
-    None
-}
-
-// A lane whose common directory is `common`, its clock at `now`.
-pub(in crate::run) fn lane_at<'a>(common: &'a Path, now: &'a dyn Fn() -> f64) -> Lane<'a> {
-    Lane {
-        common,
-        now,
-        env: &no_env,
-        moved: Box::leak(Box::default()),
-    }
-}
-
-// [`lane_at`] with its clock at 0: no test of these reads it, so it is no closure of the crate's own, which would stand uncalled.
-pub(in crate::run) fn lane(common: &Path) -> Lane<'_> {
-    lane_at(common, &f64::default)
-}
-
-pub(in crate::run) fn strings(of: &[&str]) -> Vec<String> {
-    of.iter().map(|s| (*s).to_owned()).collect()
-}
-
-// A red Phase line of `step` over the crate `dir`, as the checks write it.
-pub(in crate::run) fn phase(step: &str, dir: &str) -> Value {
-    json!({"ev": "Phase", "src": "rust", "step": step, "t0": "2", "t1": "3", "code": 101, "clone": "/nonexistent", "crates": [dir]})
-}
-
-// The reds of an attempt whose Phase lines are `events` and output `text`, as the landing's reader reads them.
-pub(in crate::run) fn reds(events: &[Value], text: &str) -> Vec<Red> {
-    let place = Place {
-        tree: "/nonexistent".into(),
-        canon: "/nonexistent".into(),
-        clones: BTreeMap::new(),
-    };
-    attribute::reds(events, ("1", "9"), &place, text)
-}
-
-// The changes T01, T02, ... each writing its file of `files`.
-pub(in crate::run) fn changes(files: &[&str]) -> Vec<Change> {
-    let one = |(i, f): (usize, &&str)| Change {
-        files: strings(&[f]),
-        tasks: vec![format!("T{:02}", i + 1)],
-    };
-    files.iter().enumerate().map(one).collect()
-}
-
-// The red attempt `reds` makes over `changes`, as `attempt.rs`'s `reds_of` builds it.
-pub(in crate::run) fn redden(reds: &[Red], changes: &[Change]) -> Redden {
-    Redden {
-        n: 1,
-        attempt: "/a/lane-9-1.log".to_owned(),
-        units: reds.iter().map(|r| r.unit.clone()).collect(),
-        one_pass: one_pass(reds),
-        verdict: attribute::attribute(reds, changes),
-        review: Vec::new(),
-        own: Vec::new(),
-        stray: stray(reds, changes),
-        lint: head::of(reds),
-    }
-}
-
-pub(in crate::run) fn gap(file: &str) -> String {
-    format!("{file} - lines no test reaches: 3\n")
-}
-
-// A first pass refused with the one row `row`.
-pub(in crate::run) fn row(row: &str) -> String {
-    format!("land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  {row}\n")
-}
-
-// What the lane's log under `common` holds of `event`.
-pub(in crate::run) fn of(common: &Path, event: &str) -> Vec<Value> {
-    let own = |x: &Value| x["event"] == event;
-    log::read(common)
-        .iter()
-        .filter(|x| own(x))
-        .cloned()
-        .collect()
-}
+// the fix-up's test helpers, `bare`'s since the snapshot crate's tests read them too (499 T99)
+pub(in crate::run) use crate::run::bare::{
+    changes, gap, lane, lane_at, of, phase, redden, reds, row, strings,
+};
 
 // `lane` with batch lane-9's fix-up asked and its commit recorded by a `fixed` line.
 fn recorded(l: &Lane) {

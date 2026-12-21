@@ -1,6 +1,6 @@
 // THE RUNNER MOOTS ITS OWN DUPLICATE (feature 468 T141; lane-147's r197, r198 and r199, 2026-12-03): a merge that took main found
 // red is filed as a `why` `main` integrate entry by two runners - the correctness tier's bisection (`lane_tier/src/snapshot/red.rs`, `main_red`)
-// and the lane's batch (`lane_batch/src/run/snapshot/red.rs`, `main_red`) - and each snapshot after it that still holds the red files one
+// and the lane's batch (`lane_snapshot/src/run/snapshot/red.rs`, `main_red`) - and each snapshot after it that still holds the red files one
 // more. r197 (check-958), r198 (lane-147) and r199 (check-959) were one failing test (`rustc::tests::room`), each briefed to its own
 // builder (r198 by the session's hand, ~17 builder-minutes) and two mooted by hand.
 //

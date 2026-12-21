@@ -1,0 +1,44 @@
+# The batch step and the develop-to-main tier's snapshot batch (499 T99), cut from `l7r_gate_lane_batch`, which it builds on.
+[package]
+name = "l7r_gate_lane_snapshot"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+l7r_gate_claims = { path = "../claims" }
+l7r_gate_core = { path = "../core" }
+l7r_gate_lane_base = { path = "../lane_base" }
+l7r_gate_lane_batch = { path = "../lane_batch" }
+l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
+l7r_gate_lane_tier = { path = "../lane_tier" }
+l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_rustc = { path = "../rustc" }
+l7r_gate_tree = { path = "../tree" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
+l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_queue = { path = "../../../guard/shared/queue" }
+l7r_event_log = { path = "../../../guard/shared/event_log" }
+serde_json = { workspace = true }
+l7r_gate_land_base = { path = "../land_base" }
+l7r_gate_land_carry = { path = "../land_carry" }
+l7r_gate_land_run = { path = "../land_run" }
+l7r_gate_task_base = { path = "../task_base" }
+l7r_gate_task_tree = { path = "../task_tree" }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }
+l7r_gate_owed = { path = "../owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../registry", features = ["testkit"] }
+l7r_gate_research = { path = "../research", features = ["testkit"] }
+l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
+l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
+l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
+
+[lints]
+workspace = true

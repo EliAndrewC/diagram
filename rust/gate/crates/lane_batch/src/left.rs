@@ -11,7 +11,7 @@
 use std::collections::BTreeSet;
 
 use crate::log::Batch;
-use crate::run::snapshot::held_all;
+use crate::run::snapshot_base::held_all;
 
 // Two names of one commit: equal, or one a prefix of the other (a run's `set` holds short shas).
 #[must_use]

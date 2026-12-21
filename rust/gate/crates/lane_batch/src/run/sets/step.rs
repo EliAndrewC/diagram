@@ -9,7 +9,7 @@ use crate::halve::{Halving, Next, Why, LANE_RETRY};
 // THE DESCRIPTION: how many changes the batch has, its fix-up still awaited, and the runs and failed pushes its lines already hold (a
 // resumed batch's earlier runner's: 461 T19's second failed push is the second whichever runner ran the first).
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub(in crate::run) struct Desc {
+pub struct Desc {
     pub changes: usize,
     pub waiting: bool,
     pub runs: usize,
@@ -18,7 +18,7 @@ pub(in crate::run) struct Desc {
 
 // What the actor does, one call each.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum Do {
+pub enum Do {
     // a halving's ejection, its red resting on run `at`
     Eject {
         change: usize,
@@ -39,7 +39,7 @@ pub(in crate::run) enum Do {
 
 // What each call returned.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum Outcome {
+pub enum Outcome {
     Ejected(Vec<usize>),
     OnMain(Vec<usize>),
     Carried(Vec<usize>),
@@ -49,7 +49,7 @@ pub(in crate::run) enum Outcome {
 
 // How a set's attempt came back.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::run) enum Came {
+pub enum Came {
     Pushed,
     // the same set again: a ledger row's refusal, a gate's holder waited out, a suite that passed alone, a fix-up's own red
     Again,
@@ -74,7 +74,7 @@ pub(in crate::run) enum Came {
 
 // How the run ends.
 #[derive(Debug, PartialEq, Eq)]
-pub(in crate::run) enum Fin {
+pub enum Fin {
     Waiting,
     Ended {
         landed: Vec<usize>,
@@ -233,7 +233,7 @@ impl Book {
 
 // THE DECIDER: the next call after `outs`, or the run's end. Every red ejects a change, narrows a halving or - once on one content of
 // the tree - runs its set again (`flaky`, 461 T125), so the loop ends.
-pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
+pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     if d.waiting {
         return Action::End(Fin::Waiting);
     }

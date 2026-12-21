@@ -68,19 +68,17 @@ use crate::log::{self, Batch, BatchState};
 use crate::place::Place;
 use crate::repairs;
 
-pub(super) mod across;
-pub(super) mod fixed;
-mod fold;
-pub(super) mod head;
-pub(super) mod late;
-mod poll;
-mod state;
-mod step;
-pub(super) mod stuck;
-mod unbriefed;
+pub mod across;
+pub mod fixed;
+pub mod fold;
+pub mod head;
+pub mod late;
+pub mod state;
+pub mod step;
+pub mod stuck;
+pub mod unbriefed;
 
-pub(super) use poll::poll;
-pub(super) use step::owed;
+pub use step::owed;
 
 use state::asked;
 
@@ -93,14 +91,14 @@ const REFUSED: &str = l7r_queue::builder_queue::repairs::REFUSED;
 const NAMED: usize = 5;
 
 // The units of `reds` one pass fixes.
-pub(super) fn one_pass(reds: &[Red]) -> Vec<String> {
+pub fn one_pass(reds: &[Red]) -> Vec<String> {
     let fixed = reds.iter().filter(|r| r.one_pass());
     fixed.map(|r| r.unit.clone()).collect()
 }
 
 // THE VERDICT ON THE REDS NO FIX-UP ANSWERS (the module's doc, both kinds; 461 T165): `reds` less every one-pass red that names a change
 // of `changes`, attributed alone - a red of another kind, or a one-pass red placed on no change.
-pub(super) fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
+pub fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
     let placed =
         |r: &Red| attribute::attribute(std::slice::from_ref(r), changes) != Verdict::Unplaced;
     // an owed guard message is the fix-up's wherever it is placed (464 T142, `Red::rides`)
@@ -114,7 +112,7 @@ pub(super) fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
 
 // Whether the red attempt `out` is red only in one-pass reds each placed on a change of its set: a halving's run so red ejects
 // nothing - read green by the halving, its changes kept for the fix-up (461 T165 (d)).
-pub(super) fn held(out: &Redden) -> bool {
+pub fn held(out: &Redden) -> bool {
     let only = !out.units.is_empty() && out.units.iter().all(|u| out.one_pass.contains(u));
     only && (out.verdict != Verdict::Unplaced || !step::riding(&out.one_pass).is_empty())
 }
@@ -127,7 +125,7 @@ pub(super) fn held(out: &Redden) -> bool {
 // the fix-up with the rows whole in its entry. Any other such refusal stops the runner as before: a row no fix-up fixes, a red
 // of another kind beside it (the algorithmically easier route: no ejection is read past a refusal), a spent fix-up, a halving
 // (the caller's: a prefix's refusal is no red it seeks).
-pub(super) fn refused(l: &Lane, id: &str, rows: &[String], red: &Redden) -> bool {
+pub fn refused(l: &Lane, id: &str, rows: &[String], red: &Redden) -> bool {
     step::fixes(rows, &red.units, &red.one_pass, Fix::read(l, id).spent)
 }
 
@@ -146,13 +144,7 @@ fn rows_whole(tree: &Path, attempt: &str, units: &[String]) -> String {
 // THE FIX-UP'S OWN RED (the module's doc, 461 T156): the units of `reds` that the batch's fix-up's delta - its commit's files, where
 // the batch has one not dropped - names and no change of `changes` does, read as [`attribute::attribute`] places a red; and every
 // first-pass row naming a file of that delta, whatever change holds it too (461 T168, [`Red::row_naming`]).
-pub(super) fn own(
-    l: &Lane,
-    id: &str,
-    tree: &Path,
-    reds: &[Red],
-    changes: &[Change],
-) -> Vec<String> {
+pub fn own(l: &Lane, id: &str, tree: &Path, reds: &[Red], changes: &[Change]) -> Vec<String> {
     let Some(commit) = Fix::read(l, id).commit else {
         return Vec::new();
     };
@@ -179,7 +171,7 @@ fn owned(files: Vec<String>, reds: &[Red], changes: &[Change]) -> Vec<String> {
 
 // A batch's fix-up, as its run holds it.
 #[derive(Debug, Default)]
-pub(super) struct Fix {
+pub struct Fix {
     // A fix-up was asked for this batch: no second one.
     pub spent: bool,
     // Asked in this run: the run ends, the batch open.
@@ -207,7 +199,7 @@ fn arrived(common: &Path, line: &Value) -> Option<String> {
 }
 
 // Whether the open batch `b` still waits for its fix-up's commit: a resume passes it by.
-pub(super) fn waits(l: &Lane, b: &Batch) -> bool {
+pub fn waits(l: &Lane, b: &Batch) -> bool {
     let line = asked(&b.lines, &b.id).filter(|_| b.state == BatchState::Fixing);
     line.is_some_and(|x| state::commit(&b.lines, &b.id, x, &|x| at(l.common, x)).is_none())
 }
@@ -215,14 +207,14 @@ pub(super) fn waits(l: &Lane, b: &Batch) -> bool {
 // An ENDED batch's fix-up (464 T69 (4), `make lane-end`): the commit that arrived, its repair entry, and whether a run of the batch
 // dropped it (a `fixed` line, code not 0) - read before the batch's ref is deleted, since an arrival is read at the ref.
 #[derive(Debug)]
-pub(crate) struct Ended {
+pub struct Ended {
     pub commit: String,
     pub repair: String,
     pub dropped: bool,
 }
 
 // Batch `id`'s fix-up among its `lines`, where one was asked and its commit arrived.
-pub(crate) fn of_ended(common: &Path, lines: &[Value], id: &str) -> Option<Ended> {
+pub fn of_ended(common: &Path, lines: &[Value], id: &str) -> Option<Ended> {
     let line = asked(lines, id)?;
     let commit = state::commit(lines, id, line, &|x| at(common, x))?;
     Some(Ended {
@@ -234,7 +226,7 @@ pub(crate) fn of_ended(common: &Path, lines: &[Value], id: &str) -> Option<Ended
 
 // The batch's end: its fix-up, where one arrived and `origin/main` lacks its delta, carried onto `staging` or kept, said on one
 // `owed` line (464 T175, `crate::fixup_carry::at_end`: lane-45's r84 dropped with the ref) - then its ref deleted, where it had one.
-pub(super) fn ended(l: &Lane, id: &str) {
+pub fn ended(l: &Lane, id: &str) {
     let lines = log::batches(&log::read(l.common))
         .into_iter()
         .rev()
@@ -251,7 +243,7 @@ pub(super) fn ended(l: &Lane, id: &str) {
 
 impl Fix {
     // Batch `id`'s fix-up as the log and its ref have it: asked or not, and its commit where it arrived and no carry of it stopped.
-    pub(super) fn read(l: &Lane, id: &str) -> Self {
+    pub fn read(l: &Lane, id: &str) -> Self {
         state::fix(&log::read(l.common), id, &|x| at(l.common, x))
     }
 
@@ -261,7 +253,7 @@ impl Fix {
     // # Errors
     //
     // The line that could not be written.
-    pub(super) fn on_candidate(&self, l: &Lane, id: &str) -> Result<(), String> {
+    pub fn on_candidate(&self, l: &Lane, id: &str) -> Result<(), String> {
         let Some(commit) = &self.commit else {
             return Ok(());
         };
@@ -280,7 +272,7 @@ impl Fix {
     // # Errors
     //
     // The line that could not be written.
-    pub(super) fn drop_off(&mut self, l: &Lane, id: &str) -> Result<(), String> {
+    pub fn drop_off(&mut self, l: &Lane, id: &str) -> Result<(), String> {
         let Some(commit) = self.commit.take() else {
             return Ok(());
         };
@@ -294,7 +286,7 @@ impl Fix {
     // # Errors
     //
     // The line that could not be written.
-    pub(super) fn own_red(
+    pub fn own_red(
         &mut self,
         l: &Lane,
         id: &str,
@@ -315,7 +307,7 @@ impl Fix {
     // # Errors
     //
     // The line that could not be written; the lane's own stop.
-    pub(super) fn top(&mut self, l: &Lane, id: &str, tree: &Path) -> Result<(), String> {
+    pub fn top(&mut self, l: &Lane, id: &str, tree: &Path) -> Result<(), String> {
         let Some(commit) = self.commit.clone() else {
             return Ok(());
         };
@@ -359,7 +351,7 @@ impl Fix {
 }
 
 // The reds as the `owed` line names them: the first [`NAMED`], the rest counted.
-pub(super) fn shown(units: &[String]) -> String {
+pub fn shown(units: &[String]) -> String {
     let first = units[..units.len().min(NAMED)].join(", ");
     if units.len() <= NAMED {
         return first;
@@ -368,16 +360,16 @@ pub(super) fn shown(units: &[String]) -> String {
 }
 
 // The `fixup` line's field of a fix-up owed while the gate ran (468 T18, `stream`).
-pub(super) const EARLY: &str = "early";
+pub const EARLY: &str = "early";
 // The early `fixup` line's field holding the words its fold added (`fold::fold`), said again at the gate's end (468 T87, f168).
-pub(super) const FOLDED: &str = "folded";
+pub const FOLDED: &str = "folded";
 // The early `fixup` line's field naming its gate's start, that gate's `t0` (472 T39).
-pub(super) const T0: &str = "t0";
+pub const T0: &str = "t0";
 
 // Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, among the log of the clone's `common` directory: the line's
 // `attempt`, where it names one, that attempt's file `attempt` (468 T25: the gate beside a tier review shares its number with the
 // next attempt, which a fix-up owed beside it must not answer). The line names its repair, as [`ask`] writes every one.
-pub(super) fn early_at(common: &Path, id: &str, n: usize, attempt: &str) -> Option<Value> {
+pub fn early_at(common: &Path, id: &str, n: usize, attempt: &str) -> Option<Value> {
     let own = |x: &&Value| {
         x["event"] == KIND
             && x["batch"] == id
@@ -488,7 +480,7 @@ fn ask(
 // # Errors
 //
 // [`ask`]'s.
-pub(super) fn early(
+pub fn early(
     l: &Lane,
     (id, tree): (&str, &Path),
     todo: &[&HandIn],
@@ -558,7 +550,7 @@ fn owe_early(
 // # Errors
 //
 // The entry or the line that could not be written.
-pub(super) fn append(
+pub fn append(
     l: &Lane,
     id: &str,
     asked: &Value,
@@ -578,7 +570,7 @@ pub(super) fn append(
 // # Errors
 //
 // The entry that could not be written.
-pub(super) fn amend(l: &Lane, asked: &Value, units: &[String]) -> Result<Vec<String>, String> {
+pub fn amend(l: &Lane, asked: &Value, units: &[String]) -> Result<Vec<String>, String> {
     asked["repair"]
         .as_str()
         .map_or(Ok(Vec::new()), |r| repairs::amend(l.common, r, units))
@@ -591,7 +583,7 @@ pub(super) fn amend(l: &Lane, asked: &Value, units: &[String]) -> Result<Vec<Str
 // # Errors
 //
 // The line that could not be written.
-pub(super) fn wake(
+pub fn wake(
     l: &Lane,
     id: &str,
     r: &str,
@@ -646,7 +638,7 @@ pub(super) fn wake(
 }
 
 // The command that briefs repair `r`'s builder, from its entry as `repairs.jsonl` now holds it (461 T155: the queue's own wording).
-pub(super) fn brief_of(l: &Lane, r: &str) -> String {
+pub fn brief_of(l: &Lane, r: &str) -> String {
     let entry = entry_of(l, r);
     l7r_queue::builder_queue::repairs::Repair {
         id: r.to_owned(),
@@ -665,7 +657,7 @@ pub(super) fn brief_of(l: &Lane, r: &str) -> String {
 }
 
 // Repair `r`'s entry as `repairs.jsonl` now holds it (null where none).
-pub(super) fn entry_of(l: &Lane, r: &str) -> Value {
+pub fn entry_of(l: &Lane, r: &str) -> Value {
     repairs::read(l.common)
         .into_iter()
         .find(|e| e["repair"] == r)
@@ -679,7 +671,7 @@ fn strings(list: &Value) -> Vec<String> {
 }
 
 // The units of the repair entry, or of the `linted` line, `entry`.
-pub(super) fn units_of(entry: &Value) -> Vec<String> {
+pub fn units_of(entry: &Value) -> Vec<String> {
     strings(&entry["units"])
 }
 
@@ -692,7 +684,7 @@ pub(super) fn units_of(entry: &Value) -> Vec<String> {
 // # Errors
 //
 // [`append`]'s.
-pub(super) fn reply_after(l: &Lane, b: &Batch, units: &[String]) -> Result<(), String> {
+pub fn reply_after(l: &Lane, b: &Batch, units: &[String]) -> Result<(), String> {
     let Some(line) = asked(&b.lines, &b.id).filter(|x| x[EARLY] == true) else {
         return Ok(());
     };
@@ -710,4 +702,4 @@ pub(super) fn reply_after(l: &Lane, b: &Batch, units: &[String]) -> Result<(), S
 }
 
 #[cfg(test)]
-pub(super) mod tests;
+pub mod tests;

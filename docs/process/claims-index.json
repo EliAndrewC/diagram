@@ -5363,7 +5363,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/lane_batch/src/run/snapshot/pending.rs::(file)#TASK_TICK_BRANCH": {
+ "rust/gate/crates/lane_snapshot/src/run/snapshot/pending.rs::(file)#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing",
   "code": "82b6e5d89de05e95",

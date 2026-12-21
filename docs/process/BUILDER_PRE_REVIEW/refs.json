@@ -73,7 +73,7 @@
     "docs/records/review-ledger/2026-12-34.md",
     "docs/settings/switches.json",
     "rust/gate/crates/core/src/change_kind.rs",
-    "rust/gate/crates/lane_batch/src/run/snapshot/red/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests.rs",
     "rust/gate/crates/measure_session/CLAUDE.md",
     "rust/gate/crates/measure_session/src/measure/pre_review.rs",
     "rust/gate/crates/measure_session/src/measure/pre_review/kinds.rs",

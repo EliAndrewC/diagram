@@ -20,6 +20,8 @@ l7r_lane = { path = "../../../guard/shared/lane" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+# `testkit` as `l7r_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
+l7r_gate_lane_batch = { path = "../../crates/lane_batch", features = ["testkit"] }
 l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../../crates/owed", features = ["testkit"] }

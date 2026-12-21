@@ -1,0 +1,10 @@
+66 commits since 2026-12-14 at staging; tree before the split
+   l7r_gate_lane_batch 37.4k
+   dependents (transitive, by manifests): l7r_gate_lane_batch 4
+   mean lines a commit: its own crates 37.4k (largest 37.4k); with every crate built on them 57.4k (median 61.0k)
+   commits touching each: l7r_gate_lane_batch 66
+66 commits since 2026-12-14 at staging; tree after the split
+   l7r_gate_lane_batch 22.2k, l7r_gate_lane_snapshot 15.3k
+   dependents (transitive, by manifests): l7r_gate_lane_batch 5, l7r_gate_lane_snapshot 4
+   mean lines a commit: its own crates 29.2k (largest 20.8k); with every crate built on them 52.4k (median 61.1k)
+   commits touching each: l7r_gate_lane_batch 53, l7r_gate_lane_snapshot 49

@@ -23,7 +23,7 @@ use step::{Came, Desc, Do, Fin, Outcome};
 // # Errors
 //
 // A call's own: the tree not brought, a carry refused on the lane's own tree, the runner stopped, a line that could not be written.
-pub(super) fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
+pub fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
     let mut s = Sets::of(l, id, changes);
     let desc = s.desc();
     let fin = drive(&desc, step::next, |a| s.act(a))?;

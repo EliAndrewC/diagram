@@ -678,6 +678,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T99 Approach (checklist part A)": {
+   "sha256": "032548f89f5f283eef32ed89823140660e46e23fbc598c9a054850df97502e8d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4793,6 +4799,63 @@
      "summary": "Built on staging's tip after 499 T86; exits: shard red over HEAD then green, make builder-checks green; one landing; no map changes",
      "class": "within",
      "why": "Sequencing and done-measures for the asked fix. They add no scope and narrow nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T99 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T99-order-and-carry",
+     "summary": "Split l7r_gate_lane_batch first, as 497 T93 ranked it, after 499 T97; the other two crates (l7r_guard_run_state, l7r_gate_measure_time) carried whole to 501 T46 because 499 is at its 100-task cap, landing before T83.",
+     "class": "within",
+     "why": "The task line asks one hand-in per crate in the ranked order, and this plan keeps both. The two crates left over move whole to the successor feature, which is the overflow rule in the GM's words of 2026-12-19 (a full feature takes no more tasks and its successor takes the new ones). No crate is dropped, and the GM's ask to prioritize the remaining crate splitting (499 T91) is still carried out."
+    },
+    {
+     "id": "T99-two-crates",
+     "summary": "Two crates, not three: l7r_gate_lane_snapshot (15.3k) over l7r_gate_lane_batch (22.2k); a third cut needs run.rs's items moved below fixup, recorded in results.md's limits and named in 501 T46's line.",
+     "class": "within",
+     "why": "The task line asks for cohesive crates of about 10-20k lines by their module graphs. 15.3k and 22.2k fall within that 'about'. The size target is the session's, not the GM's, and the GM's words set no line count. The rest of the cut is named in 501 T46, so it is not dropped. A build cost that no reader sees is not a defect under the 2026-11-19 rule."
+    },
+    {
+     "id": "T99-visibility",
+     "summary": "The upper crate's run.rs reads the lower run::* by a private glob; the lower run's restricted items became pub so moved modules keep their super:: and crate::run:: paths.",
+     "class": "within",
+     "why": "Mechanical visibility needed for a split with no behavior change. The glob is private, and the snapshot re-imports with pub(in crate::run) use, so no crate re-exports another publicly and 494 T40's constraint holds."
+    },
+    {
+     "id": "T99-snapshot-base",
+     "summary": "What the lower modules read of the snapshot (hold-out line, held_all, origin_of, recheck, the constants HOLD_RECHECK_S/HELD_OUT/STARTED/APART unchanged, red/hunks, red/onto, review/step) moved down to lane_batch's run/snapshot_base.rs, re-imported under their old names.",
+     "class": "within",
+     "why": "This placement is what makes the requested cut possible. The constants and labels are unchanged, so behavior does not change."
+    },
+    {
+     "id": "T99-testkit",
+     "summary": "Test helpers the upper tests read go behind lane_batch's testkit feature; bring's one test of resumed moves to lane_snapshot's run/tests/resumed.rs.",
+     "class": "within",
+     "why": "This keeps every crate's tests green across the split, which the constraints require. No test is dropped."
+    },
+    {
+     "id": "T99-work-cli-with-split",
+     "summary": "lane_runner's work_cli_with, at 102 lines after the re-path, split by its steps (ready, taken, ended) per 497 T37.",
+     "class": "within",
+     "why": "The re-path forces this under the standing fn-length check. Splitting by steps changes no behavior."
+    },
+    {
+     "id": "T99-repath",
+     "summary": "Live pointers to moved files re-pathed (comments, crate notes, gate index, process docs); guide/02-run-snapshot-rows.md moved to lane_snapshot/guide/; records, measurements and archived specs left as they stand.",
+     "class": "within",
+     "why": "Housekeeping that follows from the move. Records and archived specs are historical and are rightly left alone."
+    },
+    {
+     "id": "T99-done-measure",
+     "summary": "Done is measured by replay.py's lines recompiled (29.2k vs 37.4k own; 52.4k vs 57.4k with dependents over 66 commits); compile memory and seconds not measured; the cut recorded in declined-rust-compile-levers.md beside 499 T97's entry.",
+     "class": "within",
+     "why": "The task line chose the replay's recompiled lines as its measure, following 497 T93 and 499 T97. It asks for no memory or seconds figure, so leaving those out narrows nothing."
     }
    ]
   }

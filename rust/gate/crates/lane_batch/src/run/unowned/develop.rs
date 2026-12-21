@@ -32,7 +32,7 @@ use l7r_gate_land_base::branches::{self, short, DEVELOP};
 use l7r_gate_land_run::FIRST_PASS;
 use serde_json::{json, Value};
 
-use super::super::snapshot::red::onto_main;
+use super::super::snapshot_base::onto::onto_main;
 use super::super::{
     all_hand_ins, attempt_named, bring, ended_batch, fixup, stopped, Attempt, HandIn, LandArgs,
     Lane,
@@ -55,7 +55,7 @@ fn check_of(unit: &str) -> &str {
 }
 
 // Whether batch `id` is the one the snapshot batch before it re-formed ([`REFORMED`]): it is not re-formed again.
-pub(super) fn rebuilt(lines: &[Value], id: &str) -> bool {
+pub fn rebuilt(lines: &[Value], id: &str) -> bool {
     let snapshots: Vec<&str> = lines
         .iter()
         .filter(|x| x["event"] == "batch" && x["mode"] == crate::lines::MODE)
@@ -75,7 +75,7 @@ pub(super) fn rebuilt(lines: &[Value], id: &str) -> bool {
 // # Errors
 //
 // The stop's own, or a line that could not be written.
-pub(in crate::run) fn waits(
+pub fn waits(
     l: &Lane,
     (id, d, n): (&str, &str, usize),
     rows: &[String],
@@ -111,7 +111,7 @@ fn state(b: &Batch) -> Option<&Value> {
 }
 
 // Whether open batch `b` waits on `develop`: no attempt of it runs.
-pub(in crate::run) fn held(b: &Batch) -> bool {
+pub fn held(b: &Batch) -> bool {
     state(b).is_some()
 }
 
@@ -121,7 +121,7 @@ pub(in crate::run) fn held(b: &Batch) -> bool {
 // # Errors
 //
 // `develop` unreadable, the re-check's own, the stop, or a line that could not be written.
-pub(in crate::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
+pub fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     let Some(wait) = state(b).filter(|x| x["state"] != ANSWERED) else {
         return Ok(false);
     };
@@ -231,7 +231,7 @@ fn recheck(
 }
 
 // [`recheck`]'s first pass at `tip`: its exit code, -1 where none ran to its end, its reds and its attempt file.
-pub(super) fn asked_at(
+pub fn asked_at(
     l: &Lane,
     (id, tree): (&str, &Path),
     tip: &str,

@@ -9,13 +9,13 @@ use super::{Fix, CARRY_REFUSED, KIND};
 
 // What the batch's ref holds: its tip and that commit's first parent, each "" where there is none.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-pub(in crate::run) struct At {
+pub struct At {
     pub tip: String,
     pub parent: String,
 }
 
 // The last `fixup` line of batch `id` among `lines`.
-pub(in crate::run) fn asked<'a>(lines: &'a [Value], id: &str) -> Option<&'a Value> {
+pub fn asked<'a>(lines: &'a [Value], id: &str) -> Option<&'a Value> {
     let own = |l: &&Value| l["event"] == KIND && l["batch"] == id;
     lines.iter().rev().find(own)
 }
@@ -28,21 +28,21 @@ fn logged(lines: &[Value], id: &str) -> Option<String> {
 }
 
 // Whether a run of batch `id` dropped its fix-up: a `fixed` line, code not 0.
-pub(in crate::run) fn dropped(lines: &[Value], id: &str) -> bool {
+pub fn dropped(lines: &[Value], id: &str) -> bool {
     lines
         .iter()
         .any(|l| l["event"] == "fixed" && l["batch"] == id && l["code"] != 0)
 }
 
 // The fix-up's commit, where it arrived: the ref's tip, its parent the `fixup` line `line`'s `base` (the module's doc of [`super`]).
-pub(in crate::run) fn taken(line: &Value, at: At) -> Option<String> {
+pub fn taken(line: &Value, at: At) -> Option<String> {
     (at.parent == line["base"].as_str()? && !at.tip.is_empty()).then_some(at.tip)
 }
 
 // Batch `id`'s fix-up commit asked by `line`: the last `fixed` line's where one records it (464 T21: a snapshot batch's ref moves
 // once a revert or a cut re-forms its candidate, so a later run of the batch reads the commit from here), else the one the ref `at`
 // holds, where it arrived.
-pub(in crate::run) fn commit(
+pub fn commit(
     lines: &[Value],
     id: &str,
     line: &Value,
@@ -52,7 +52,7 @@ pub(in crate::run) fn commit(
 }
 
 // Batch `id`'s fix-up as its lines and its ref have it: asked or not, and its commit where it arrived and no run dropped it.
-pub(in crate::run) fn fix(lines: &[Value], id: &str, at: &dyn Fn(&Value) -> Option<At>) -> Fix {
+pub fn fix(lines: &[Value], id: &str, at: &dyn Fn(&Value) -> Option<At>) -> Fix {
     let line = asked(lines, id);
     Fix {
         spent: line.is_some(),
@@ -65,7 +65,7 @@ pub(in crate::run) fn fix(lines: &[Value], id: &str, at: &dyn Fn(&Value) -> Opti
 
 // What a carry of the fix-up's commit came to.
 #[derive(Debug, PartialEq, Eq)]
-pub(in crate::run) enum Carry {
+pub enum Carry {
     Carried,
     // stopped on the lane's own tree, no conflict: the runner's stop, the commit kept (461 T156)
     Stopped,
@@ -74,7 +74,7 @@ pub(in crate::run) enum Carry {
 }
 
 // The reading of a carry that ended `code` with `output`, the tree's unmerged paths `conflict`.
-pub(in crate::run) fn carried(code: i32, output: &str, conflict: &str) -> Carry {
+pub fn carried(code: i32, output: &str, conflict: &str) -> Carry {
     let refused = code == -1 || output.contains(CARRY_REFUSED);
     match code {
         0 => Carry::Carried,

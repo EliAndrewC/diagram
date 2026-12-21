@@ -42,7 +42,7 @@
 // ("if there are e.g. test failures, future runs will catch them", 461 T232). The cost: check-1504 (2026-12-06 23:49:57Z) picked
 // 477 T22 onto main as dd2ebaec16 with `features/tasks.rs` line 110 uncovered, and every batch after it went red in its cover-run
 // (lane-253 landed nothing; 477 T28 covered the line). The later run that catches such a red is the next batch's gate, which since
-// 477 T30 names it the base's (`lane_batch/src/run/snapshot/red.rs`'s `base_red`: one repair keyed `main-<tip>`, no batch blamed). Gating the route
+// 477 T30 names it the base's (`lane_snapshot/src/run/snapshot/red.rs`'s `base_red`: one repair keyed `main-<tip>`, no batch blamed). Gating the route
 // on coverage would be the GM's to rule, as it reverses that acceptance: a coverage run of the picked changes' crates on the pick,
 // before the push, at each blocking hand-in's cost in minutes.
 

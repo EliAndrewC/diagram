@@ -42,6 +42,8 @@ l7r_gate_land_run = { path = "../land_run" }
 l7r_gate_task_base = { path = "../task_base" }
 
 [dev-dependencies]
+# `testkit` as `l7r_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
+l7r_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 # the process decisions' reviewer criteria a change cites, fed in the tier review's bundle (479 T11, plan D17)
 l7r_gate_process_checks = { path = "../process_checks" }
@@ -58,6 +60,8 @@ l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
 l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
 l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
 l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
+# the batch step and the hold-out the flow test drives, out of `l7r_gate_lane_batch` (499 T99)
+l7r_gate_lane_snapshot = { path = "../lane_snapshot" }
 l7r_gate_land_carry = { path = "../land_carry" }
 l7r_gate_land_filing = { path = "../land_filing" }
 l7r_gate_task_add = { path = "../task_add" }

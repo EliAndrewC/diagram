@@ -95,7 +95,7 @@ fn kept(output: &str, suites: &[String]) -> Vec<String> {
 // # Errors
 //
 // A `flaky` line that could not be written; a set whose filing feature has no spec directory in the tree (`spec_of`).
-pub(super) fn alone(
+pub fn alone(
     l: &Lane,
     id: &str,
     tree: &Path,

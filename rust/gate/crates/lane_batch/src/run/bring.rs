@@ -21,7 +21,7 @@ const GATE_POLL_S: f64 = 1.0;
 // refused (`GATE REFUSED: a make done is already running`), the refusal read as a red placed on no change and bisected, and the old
 // gate's lint of a tree moved under it was read as the prefixes' reds. Waited, not killed: the gate ends by itself and no output of
 // it is read; the wait is minutes, the cost of a restart mid-attempt.
-pub(super) fn gate_left(l: &Lane, id: &str, wait_s: f64) -> Result<(), String> {
+pub fn gate_left(l: &Lane, id: &str, wait_s: f64) -> Result<(), String> {
     let Some((t, dir)) = lane_tree(l, id, wait_s)? else {
         return Ok(());
     };
@@ -50,11 +50,7 @@ fn left(
 // # Errors
 //
 // The tree's git directory that git could not name.
-pub(super) fn lane_tree(
-    l: &Lane,
-    id: &str,
-    wait_s: f64,
-) -> Result<Option<(PathBuf, PathBuf)>, String> {
+pub fn lane_tree(l: &Lane, id: &str, wait_s: f64) -> Result<Option<(PathBuf, PathBuf)>, String> {
     let Some(t) = l7r_base::builder_pool::read_all(l.common)
         .into_iter()
         .find(l7r_base::builder_pool::Tree::lane)
@@ -72,7 +68,7 @@ pub(super) fn lane_tree(
 
 // The tree brought to `origin/main` for batch `id` (T13's `builder-tree lane`), nothing built - once no killed runner's gate holds
 // it ([`gate_left`]).
-pub(super) fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
+pub fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
     gate_left(l, id, super::gate_lock::GIT_DIR_WAIT_S)?;
     let brought =
         l7r_gate_task_tree::builder_tree::cli(&["lane".to_owned()], &l.coordinator_tree());
@@ -94,7 +90,7 @@ pub(super) fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
 // # Errors
 //
 // The tree could not be brought, or its tool did not build.
-pub(super) fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> {
+pub fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> {
     if current {
         return Ok(false);
     }
@@ -125,7 +121,7 @@ fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
 // compare found the tool moved and the runner started again, its step's reading thrown away - six restarts in a row, until
 // lane-369 formed at 15:56:17Z in a stretch with no promotion. Asked at the step's start, the window is the seconds between a
 // restart and its first step, not a step's minutes.
-pub(super) fn current(l: &Lane) -> bool {
+pub fn current(l: &Lane) -> bool {
     let own = (l.env)(l7r_gate_core::build::ENV);
     let tip = || {
         let (_, rev) = crate::built::tools_ref(l.common);
@@ -148,7 +144,7 @@ fn is_tip(own: Option<&str>, tip: &dyn Fn() -> String) -> bool {
 }
 
 // The tree brought to `origin/main` for batch `id` ([`reset`]) and its tool built.
-pub(super) fn bring(l: &Lane, id: &str) -> Result<PathBuf, String> {
+pub fn bring(l: &Lane, id: &str) -> Result<PathBuf, String> {
     let tree = reset(l, id)?;
     // THE BUILD AT THE RESET (461 T54): the reset moved the tree's sources; where nothing is carried after it, no `make` of the
     // batch runs the launcher, and the next start's build (T51) waited out the whole move in a hand-in's foreground - up to 112 s

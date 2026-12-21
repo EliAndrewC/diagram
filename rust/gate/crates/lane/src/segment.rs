@@ -67,7 +67,7 @@
 // 5 an ejected change with its revert, and the GM read it as 26 tasks soon on develop). PROMOTION's `<n>` is the hand-ins waiting
 // on `staging` alone that the snapshot line's `changes` names, `<m>` the rest of them (`crate::lane::Stages`, the reading
 // validation's `<j>` is read from: an ejected hand-in waits for no stage); a snapshot carrying no hand-in reads `filings promoting`
-// ([`FILINGS`]). VALIDATION counts hand-ins alone, as the batch does (`lane_batch/src/run/snapshot.rs`, step 1): `<k>` the batch line's
+// ([`FILINGS`]). VALIDATION counts hand-ins alone, as the batch does (`lane_snapshot/src/run/snapshot.rs`, step 1): `<k>` the batch line's
 // `changes`, `<j>` `make lane`'s `<j> for validation` in every state (470 T162, `crate::lane::stage_queues`: the same reading of
 // the pool's log, the hand-in refs, the lane's log, `origin/main` and `develop`) - filings, take-main merges, ejection
 // reverts and the batch's review-only integrate repairs are none. WHY: until 470 T162 `<j>` was the hand-in REFS develop held (a deliberate deviation, `make lane`'s

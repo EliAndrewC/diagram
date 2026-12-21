@@ -58,11 +58,11 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/run/form.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/form.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/run/snapshot/pending.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/pending.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
@@ -164,13 +164,13 @@
     "rust/gate/crates/land_run/src/tests/untick.rs",
     "rust/gate/crates/land_run/src/ticked.rs",
     "rust/gate/crates/land_run/src/ticks.rs",
-    "rust/gate/crates/lane_batch/src/run/form.rs",
-    "rust/gate/crates/lane_batch/src/run/snapshot/pending.rs",
-    "rust/gate/crates/lane_batch/src/run/tests.rs",
-    "rust/gate/crates/lane_batch/src/run/tests/fixup/e2e.rs",
-    "rust/gate/crates/lane_batch/src/run/tests/snapshot.rs",
-    "rust/gate/crates/lane_batch/src/run/tests/snapshot/review.rs",
-    "rust/gate/crates/lane_batch/src/run/tests/world.rs",
+    "rust/gate/crates/lane_snapshot/src/run/form.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/pending.rs",
+    "rust/gate/crates/lane_snapshot/src/run/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/tests/fixup/e2e.rs",
+    "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs",
+    "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/review.rs",
+    "rust/gate/crates/lane_snapshot/src/run/tests/world.rs",
     "rust/gate/crates/lane_tier/src/snapshot.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/promoted.rs",
@@ -368,19 +368,19 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/form/tests.rs"
+      "name": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/snapshot/pending/tests.rs"
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/pending/tests.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot.rs"
+      "name": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/snapshot/review.rs"
+      "name": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/review.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1057,31 +1057,31 @@
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/run/form.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/form.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/run/snapshot/pending.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/pending.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/run/tests.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/tests.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/run/tests/fixup/e2e.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/tests/fixup/e2e.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/run/tests/snapshot.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/run/tests/snapshot/review.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/review.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/run/tests/world.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/tests/world.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {

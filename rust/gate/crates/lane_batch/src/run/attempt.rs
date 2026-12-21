@@ -11,7 +11,7 @@ use super::{
 use crate::place::Place;
 
 // The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
-pub(super) fn note_of(tree: &Path, id: &str, shas: &[&str]) -> String {
+pub fn note_of(tree: &Path, id: &str, shas: &[&str]) -> String {
     let mut args = vec!["log", "--no-walk=unsorted", "--format=%s"];
     args.extend(shas.iter().copied());
     note(id, &git(tree, &args).1)
@@ -27,7 +27,7 @@ fn note(id: &str, subjects: &str) -> String {
 }
 
 // Attempt `n`'s own file of batch `id`, created: its path and two handles on it, the landing's stdout and stderr.
-pub(super) fn attempt_file(
+pub fn attempt_file(
     l: &Lane,
     id: &str,
     n: usize,
@@ -37,7 +37,7 @@ pub(super) fn attempt_file(
 
 // The attempts directory's file `name`, created, as [`attempt_file`] - for a gate whose file is named otherwise (468 T224: the gate
 // beside a fix-up's check, `snapshot::review::beside_gate`).
-pub(super) fn attempt_named(
+pub fn attempt_named(
     l: &Lane,
     name: &str,
 ) -> Result<(PathBuf, std::fs::File, std::fs::File), String> {
@@ -65,7 +65,7 @@ fn bar_asker<'a>(
 // failed after a green gate (`"failed": true`, 461 T19: no red to read, so no attribution); a red attempt read against the gate's
 // record (`attribute`, T15) and handed back for its ejection. `took`: the `n` of the green gate beside the review it stands on, named
 // on its `run` line (468 T215).
-pub(super) fn land(
+pub fn land(
     l: &Lane,
     id: &str,
     tree: &Path,
@@ -233,20 +233,20 @@ fn ended_as(
 // A GATE REFUSED BEFORE IT JUDGED ANYTHING, no change's red: by the tree's gate lock (464 T88, [`gate_lock`]) or the build cache's
 // disk floor (477 T664 r604, [`disk_floor`]), each with its line.
 #[derive(Debug, PartialEq, Eq)]
-pub(super) enum Stop<'a> {
+pub enum Stop<'a> {
     Lock(&'a str),
     Floor(&'a str),
 }
 
 // The refusal a gate's `output` holds, the lock's first.
-pub(super) fn stop_of(output: &str) -> Option<Stop<'_>> {
+pub fn stop_of(output: &str) -> Option<Stop<'_>> {
     let floor = || disk_floor::refusal(output).map(Stop::Floor);
     gate_lock::refusal(output).map(Stop::Lock).or_else(floor)
 }
 
 // Attempt `n` (its file `at`) of batch `id` so refused: the lock's holder waited out, the attempt run again; at the floor, run
 // again where free trees past the builder count gave space (494 T61), else the runner stopped, the batch open.
-pub(super) fn stopped_by(
+pub fn stopped_by(
     l: &Lane,
     (id, tree): (&str, &Path),
     n: usize,
@@ -292,19 +292,19 @@ fn reds_of(
 }
 
 // `make land`'s arguments over `todo`, as step 3 runs it in `tree` (and the snapshot's gated attempt its first pass, 464 T67).
-pub(super) struct LandArgs {
+pub struct LandArgs {
     // The filing feature's spec directory's name: every feature of the set has its spec directory in the tree, asked before
     // anything runs; the first is the filing feature.
-    pub(super) spec: String,
+    pub spec: String,
     // The set holds several features' changes (461 T101).
-    pub(super) mixed: bool,
-    pub(super) f_arg: String,
-    pub(super) t_arg: String,
-    pub(super) note: String,
+    pub mixed: bool,
+    pub f_arg: String,
+    pub t_arg: String,
+    pub note: String,
 }
 
 impl LandArgs {
-    pub(super) fn of(tree: &Path, id: &str, todo: &[&HandIn]) -> Result<Self, String> {
+    pub fn of(tree: &Path, id: &str, todo: &[&HandIn]) -> Result<Self, String> {
         // the features and tasks it ticks, each hand-in's its message completes (461 T250): the first feature is the filing one
         let (features, mixed, tasks) = ticked(tree, todo);
         let specs = features
@@ -322,7 +322,7 @@ impl LandArgs {
     }
 
     // `make land` in `tree` for batch `id`, its environment the module's doc's and `more`.
-    pub(super) fn command(&self, tree: &Path, id: &str, more: &[(&str, &str)]) -> Command {
+    pub fn command(&self, tree: &Path, id: &str, more: &[(&str, &str)]) -> Command {
         let spec_dir = l7r_gate_core::spec_dir::rel(tree, &self.spec);
         let mut env = vec![
             ("SPECIFY_FEATURE", self.spec.as_str()),
@@ -345,7 +345,7 @@ impl LandArgs {
 
 // A red attempt's first-pass refusal and its landing's output read for the road it takes (the module's doc, 461 T15, T109): the
 // runner stopped, a hold's wait, a refusal routed, or a red for its ejection.
-pub(super) fn read_refusal(
+pub fn read_refusal(
     l: &Lane,
     (id, tree): (&str, &Path),
     (n, halving): (usize, bool),
@@ -438,7 +438,7 @@ pub(super) fn read_refusal(
 
 // The runner stopped with batch `id` open: its own `owed` line, `"stopped": true` so no death line follows it (`wake::dead`), and
 // the line as the step's error.
-pub(super) fn stopped<T>(l: &Lane, id: &str, line: String) -> Result<T, String> {
+pub fn stopped<T>(l: &Lane, id: &str, line: String) -> Result<T, String> {
     let line = said(l, line);
     l.append(
         "owed",
@@ -448,14 +448,13 @@ pub(super) fn stopped<T>(l: &Lane, id: &str, line: String) -> Result<T, String> 
 }
 
 // How a stop's line says what the runner left (461 T15): the runner stopped, the batch open.
-pub(super) const OPEN: &str = "the runner stopped, the batch open";
+pub const OPEN: &str = "the runner stopped, the batch open";
 // How it says it where the runner parks the batch and lives on (499 T88): at `run-dispatch` `runner` a failed step parks the batch
 // (`lane_runner/src/runner/parked.rs`, 499 T39), so a line that said the runner stopped told the session to start one that lives.
-pub(super) const PARKED_OPEN: &str =
-    "the batch parked, the runner on and builders still dispatched";
+pub const PARKED_OPEN: &str = "the batch parked, the runner on and builders still dispatched";
 
 // A stop's `line` as the runner of `l` says it: [`OPEN`] read [`PARKED_OPEN`] where it parks the batch (499 T88), as written.
-pub(super) fn said(l: &Lane, line: String) -> String {
+pub fn said(l: &Lane, line: String) -> String {
     if l7r_lane::tiers::run_dispatches(l.common) {
         line.replace(OPEN, PARKED_OPEN)
     } else {
