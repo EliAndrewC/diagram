@@ -49,6 +49,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T65 [kind: speed/tooling] (waits: T56 lands) 499 T56's after: over one working day after the pre-warm builds the tree's own l7r-gate (rust/gate/crates/rustc/src/rustc/prewarm/tool.rs), the builder-tree l7r-gate tool-build Phase lines that found over a quarter of the binary to rebuild for a base move since the tree's last green build, their cargo seconds times the base move's share, by 499 T50's scripts (docs/records/measurements/2026-12-20/499-t50-gate-build-seconds/), beside T50's before (69 of 208 builds, 6,661 s); and the pre-warm's own l7r-gate lines (prewarm Phase lines naming rust/gate): how many built, their seconds. Not lower: L7R_PREWARM_TOOL=0 becomes the default
       research: rendering
+- [ ] T66 [blocking] [bugfix] [kind: local/tooling] A repair that joins another repair lists it as a featureless member (r673 reads `T26,490:T49,:r674,499:T55`), which make builder-brief refuses (`` names no feature or task) while REPAIR=r673 refuses any other spelling - so the run list's head can never be briefed and every builder start stalls behind it (0 of 6 from 8:06 PM ET 2026-12-20). Fix: a joined repair contributes its own member tasks, never `:rNNN`; builder-brief accepts the recorded set; a test pins both; then mend r673's recorded member list.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
