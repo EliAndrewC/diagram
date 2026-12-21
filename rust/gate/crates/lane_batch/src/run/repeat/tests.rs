@@ -1,9 +1,12 @@
 // 499 T36: no refused set run again on the same content, and a batch past its bar stops with the round arbiter asked once.
+// The content's decision is tested here on values; its reading from a repository is `e2e`'s (491 T20).
 
 use std::cell::Cell;
 
 use super::super::bare::bare;
 use super::*;
+
+mod e2e;
 
 // A `run` line of lane-1's attempt `n` over `set`, red on `content` where given, at `utc`.
 fn run(n: u64, set: &[&str], content: Option<&str>, utc: &str) -> Value {
@@ -288,7 +291,7 @@ fn a_stop_after_green_gates_names_its_answer_and_its_repeat_the_hand_start() {
 }
 
 #[test]
-fn a_refusal_writes_its_line_and_content_is_none_outside_a_repository() {
+fn a_refusal_writes_its_line() {
     let b = bare("lane-repeat-refused");
     let err = refused::<()>(&b.lane(), "lane-1", 4, "stop".to_owned()).unwrap_err();
     let line = b.lines().pop().unwrap();
@@ -297,28 +300,13 @@ fn a_refusal_writes_its_line_and_content_is_none_outside_a_repository() {
         ("stop", &json!("owed"), &json!(4))
     );
     assert_eq!(line[crate::lines::STOPPED], true);
-    assert_eq!(content(&b.tree), "");
-    let git = |args: &[&str]| {
-        let ok = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&b.tree)
-            .args(args)
-            .output()
-            .unwrap();
-        assert!(ok.status.success(), "{ok:?}");
-        String::from_utf8(ok.stdout).unwrap()
-    };
-    git(&["init", "-q"]);
-    std::fs::write(b.tree.join("f.txt"), "x").unwrap();
-    git(&["add", "f.txt"]);
-    git(&[
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "commit",
-        "-qm",
-        "x",
-    ]);
-    assert_eq!(content(&b.tree), git(&["rev-parse", "HEAD^{tree}"]).trim());
+}
+
+// 491 T20: git's reading of HEAD's tree decided on values - a tree read is the content, trimmed; a failed or unstarted git none.
+#[test]
+fn content_is_the_tree_read_and_none_where_git_failed() {
+    let tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+    assert_eq!(content_of(Some(0), &format!("{tree}\n")), tree);
+    assert_eq!(content_of(Some(128), "fatal: not a git repository\n"), "");
+    assert_eq!(content_of(None, ""), "");
 }

@@ -252,6 +252,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T20 (T17's census of 2026-12-20: lane_batch unit tests still calling git)": {
+   "sha256": "81217d46d73a52b64d1cfcb1fff5b9d4708622f6ae6f1c89e163f978eec7ad19",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "db4ba0bcf156c4864e22153add28d26cde411272f5d3871744446c50ac8e4ed5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1662,6 +1674,58 @@
      "summary": "After T16, before T09 beside T18-T20; green the census's 18 gone and builder-checks clean, red recorded and ruled through arbiter-ask; one landing.",
      "class": "within",
      "why": "Sequencing and exits only; narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T20 (T17's census of 2026-12-20: lane_batch unit tests still calling git)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-repeat-split",
+     "summary": "repeat::content split into its git actor (rev-parse HEAD^{tree}) and content_of(code, out), the decision tested on values; the refusal's line kept as a git-free unit test; the reading from a repository moved to run/repeat/tests/e2e.rs with a header saying why it is kept",
+     "class": "within",
+     "why": "Exactly D1's reader/decider/actor seam and D4's kept real-git reading in the module's own e2e with its reason; the task line's 'each decision onto values ... or the test moved to its module's e2e with its reason'. Serves FR-001/FR-003; one kept test per module, under KEPT_E2E."
+    },
+    {
+     "id": "T20-out-pick-moved",
+     "summary": "snapshot::out's git_reads_a_pick_as_its_commit moved whole to run/snapshot/out/tests/e2e.rs, its decision (same_by) already tested on values by T16, its header naming git's reading of author, time and subject as what it alone shows",
+     "class": "within",
+     "why": "The task line's second branch verbatim (the test moved to its module's e2e with its reason) and D4's kept-test rule; FR-004's map is carried by naming the value test (T16's a_pick_is_its_commit_and_another_commit_is_not) that checks its decision."
+    },
+    {
+     "id": "T20-map",
+     "summary": "The removed test named against its replacements (content_is_the_tree_read_and_none_where_git_failed, a_refusal_writes_its_line, the e2e reading) and the table of each step's value test and e2e last resort",
+     "class": "within",
+     "why": "FR-004/SC-002: each removed git-world test named against the test that now checks its decision, each kept test with its reason."
+    },
+    {
+     "id": "T20-no-behavior-change",
+     "summary": "Restated as test placement; content's output unchanged",
+     "class": "within",
+     "why": "FR-004: the module's behavior is unchanged."
+    },
+    {
+     "id": "T20-goal-and-done",
+     "summary": "Goal: no lane_batch unit test outside an e2e module calls git; done: both modules' tests clean (16 ran) with the git readings under e2e::, which the census skips",
+     "class": "within",
+     "why": "Serves FR-001/SC-001 for the two tests the census named; nothing narrowed. The done measure is the targeted test run plus placement under e2e:: rather than a re-run of the census with git absent from PATH - a method choice, not a narrowing of what was asked."
+    },
+    {
+     "id": "T20-order",
+     "summary": "After T17, before T09; one landing",
+     "class": "within",
+     "why": "The task line says it lands before T09; ordering is not a scope change."
+    },
+    {
+     "id": "T20-perf-kind",
+     "summary": "Classed [perf] work for the builders' loop, no engine-speed answers owed",
+     "class": "within",
+     "why": "The feature's goal is test speed (the GM 2026-12-16); classification only."
     }
    ]
   }

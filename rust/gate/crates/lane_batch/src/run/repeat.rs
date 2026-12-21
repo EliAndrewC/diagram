@@ -45,9 +45,15 @@ pub(super) const BAR: &str = "bar";
 // A red `run` line's field: its candidate's content.
 pub(super) const CONTENT: &str = "content";
 
-// The candidate's content in the lane's `tree`: HEAD's tree, none where it cannot be read.
+// The candidate's content in the lane's `tree`: HEAD's tree, none where it cannot be read ([`content_of`] on git's reading).
 pub(super) fn content(tree: &Path) -> String {
     let (code, out, _) = git(tree, &["rev-parse", "HEAD^{tree}"]);
+    content_of(code, &out)
+}
+
+// The content `git rev-parse HEAD^{tree}` read, exiting `code` with `out` (491 T20: the decision on values, no git): its tree
+// trimmed, none where it failed or could not start.
+fn content_of(code: Option<i32>, out: &str) -> String {
     if code == Some(0) {
         out.trim().to_owned()
     } else {
