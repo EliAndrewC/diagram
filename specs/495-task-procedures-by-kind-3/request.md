@@ -63,3 +63,9 @@ The session's answer, summarized: two things are kept apart. A PROCEDURE is the 
 > Can you kick off trial 12 using Julie's API key, since it seems ready to go?  I'm okay spending that much on it
 
 (the GM, 2026-12-20, at about 21:35Z, of a $200 API key given that afternoon for "a few small tasks" while the weekly soft cap stood; 495#1)
+
+## 2026-12-20: which fixes come in between
+
+> I thought we only blocked on fixes to the process decision conversion procedure itself, not general fixes.
+
+(the GM, 2026-12-21, at about 01:12Z) A trial waits only on fixes to the conversion procedure the trials before it found; a fix to the converted ident's own sites or any other tooling does not hold the next trial.
