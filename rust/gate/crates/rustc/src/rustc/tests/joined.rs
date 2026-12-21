@@ -199,10 +199,19 @@ fn a_fresh_run_joins_nothing() {
 // `check --dependents`, the step before the tests (497 T76): a day's steps waited 40,843 s for tokens, crate by crate.
 const CHECK: (&str, &str) = ("check", "check --all-targets");
 
+// `plan` with a function added that no dependent's test reaches: a change to `held` is reached by every dependent's test, whose
+// step's build compiles them, so the check leaves them all to it (501 T06, `dependents.rs`'s `untested`).
+fn unreached(root: &Path) {
+    plan(
+        root,
+        &format!("{PLAN}\npub fn unread() -> u8 {{\n    1\n}}\n"),
+    );
+}
+
 #[test]
 fn a_family_s_compiles_are_one_call_and_each_crate_s_own_after_it_has_nothing_to_compile() {
     let (root, world) = shape();
-    plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
+    unreached(&root);
     let (done, compiles, _) = asked(&root, &world, false, CHECK);
     assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
     // catches a crate left to its own wait, and a pass taken from its family's call alone
@@ -230,7 +239,7 @@ fn a_family_s_compiles_are_one_call_and_each_crate_s_own_after_it_has_nothing_to
 #[test]
 fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
     let (root, world) = shape();
-    plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
+    unreached(&root);
     std::fs::write(world.target.join("red"), "lane").unwrap();
     let (done, compiles, _) = asked(&root, &world, false, CHECK);
     assert_eq!((done.code, compiles.len()), (1, 4), "{compiles:?}");
@@ -245,7 +254,7 @@ fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
 #[test]
 fn a_fresh_run_s_compiles_are_not_joined() {
     let (root, world) = shape();
-    plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
+    unreached(&root);
     let (_, compiles, _) = asked(&root, &world, true, CHECK);
     assert!(!compiles.iter().any(|c| c.contains('+')), "{compiles:?}");
     assert_eq!(compiles.len(), 3);

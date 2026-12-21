@@ -52,3 +52,58 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-21 -->
+### T06 (builders' checks rose in builder tree time, and the dependents' compile is their largest part)
+
+- **Approach**: split `make builder-checks`' time into its parts, then cut the largest one that is pure repetition. The reader:
+  every `Phase` line with `make` = `builder-checks` in a pool tree (`clone` under `/diagram/.worktrees/b*`) in
+  `/diagram/.git/l7r-events/*.jsonl`, read by a one-off Python script (`/tmp/501-t06-*.py`, not kept), on 2026-12-21.
+  - since 12-18, by step, measured 2026-12-21 (the Phase-line reader above): `build` 95.4 h (median 9.7 s, p90 105 s), `slot-wait` 71.0 h inside the builds and checks (median 8.5 s, p90 78 s), `check` (the dependents' compile) 36.6 h, `test` 28.2 h (median 4.2 s, p90 35 s), `tool-build` 9.3 h.
+    No hook suite ran in a builder's tree (the task line's own finding), so the "checks and hooks" time here is builder-checks.
+  - by day, measured 2026-12-21 (the Phase-line reader above): `test` alone rose, 4.7 h (12-18), 6.3, 8.2, then 9.0 h (12-21, part of a day), while `build` and `slot-wait` fell after 12-19 (497 T76's joined compiles).
+    On 12-21, measured 2026-12-21 (the Phase-line reader above), test runs filtered to more than 100 names (a change to a widely built crate: `rust/guard/shared/base` reached 3,126 tests) took 297 of the day's 552 test minutes.
+  - runs since 12-20, measured 2026-12-21 (the Phase-line reader above), one run from its `format` line to its last `Phase` line: 991 runs, median 134 s, p90 1,051 s.
+    The 164 runs at or past 600 s hold 5,570 of the 7,435 wall minutes (75%), measured 2026-12-21 (the Phase-line reader above), and in them `slot-wait` took 1,174 min, the named crates' test builds 886, the dependents' test builds 867, the dependents' `check` 655, their tests 436, the named crates' tests 286.
+    The long runs are compile, not tests: the dependents' check and test build together, 1,522 min (measured 2026-12-21 (the Phase-line reader above)), are the largest part.
+  - repeats, measured 2026-12-21 (the Phase-line reader above): re-runs of a passed test set with the same filters and no compile between them took 76 of 1,161 test minutes (21 of them `make under-load`'s own repeats).
+    The filtered runs already keep their result under their words (489 T61), so a cached pass would save little.
+  - THE CUT, measured 2026-12-21 (the Phase-line reader above): of the 875 minutes of `check` lines since 12-20, 375 were on crates that the same run then test-built in `test --dependents` (1,771 crates).
+    That build, `cargo test --no-run`, compiles the library, every binary and every test, which is everything `check --all-targets` reads (no crate under `rust/` has a bench or an example, and none sets `test = false`).
+    So the check of those crates finds no red that the build after it would miss.
+    `check --dependents` now leaves to `test --dependents` every dependent with a test that reaches the change, and every dependent where the change cannot be followed (the test step runs them all whole).
+    It still checks the others (`dependents.rs`' `untested`, over `kept::reached`, the selection the test step makes), and says which it left.
+    Modeled saving, measured 2026-12-21 (the Phase-line reader above): up to 375 of 875 check minutes, about 4 h a day of builder tree time at 12-20's load, an upper bound, because a family's joined check call is split evenly over its crates.
+  - Pinned by `reach.rs`' `a_dependents_check_leaves_the_crates_their_tests_step_builds`: a reached `land` is left, the unreached gate binary is checked, an unfollowable change checks none, and no change checks both.
+    `joined.rs`' check tests now change a function no test reaches, so their dependents are still checked.
+
+### T06 Approach (checklist part A)
+
+1. **The goal, in the world.** A builder's `make builder-checks` compiles each dependent crate once, not twice: by its test build
+   where its tests reach the change, by `cargo check` where they do not.
+2. **The constraints.** 477 T281 (every dependent compiled, so a caller's E0308 is caught before staging), 477 T326 (the
+   dependents' reaching tests run), 497 T76 (a family's checks joined).
+3. **Where each comes from.** O: the `Phase` lines measured above. G: the task line ("cut the largest - fewer re-runs, the
+   delta's suites alone, or a cached pass").
+4. **Do they describe the world here?** The test build's targets were read from `kept.rs`' `binary_args` (`test --no-run`).
+   A search of every `Cargo.toml` under `rust/` found no `[[bench]]`, `[[example]]`, `test = false` or `harness = false`.
+5. **The order.** `make builder-checks` asks `check --dependents` then `test --dependents`, both always, so every crate left by
+   the check is built by the next step of the same run. `check --dependents` has no other caller (searched in the Makefile,
+   `scripts/` and `rust/`).
+6. **The exits.** Green: the rustc crate's tests and `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** The pinning test. After landing, the `check` lines' minutes per builder-checks run fall (the same reader
+   as above, over runs after the landing).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect: a speed change. A builder's checks catch the same reds, compiled once.
+
+**Found and left?**
+- not a defect: the wait for one of the two wide build slots shared across the machine, `slot-wait`, 71 h since 12-18 (measured 2026-12-21 (the Phase-line reader above)), is the largest part left. It is a wait, not a wrong outcome. Whether a third slot fits the containers' memory needs T12's per-builder memory figures, so T18 decides it from them.
+
+**Performance work?** yes - it makes the builders' loop faster (the dependents' compile once, not twice).
+
+**Decided by a measurement?** yes - adopted: the check leaves the crates the tests' step builds, on the 375-of-875-minute
+figure above. The figures and how they were read stand in this section, and no results file is saved.
+
+

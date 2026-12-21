@@ -24,6 +24,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T06 (builders' checks rose in builder tree time, and the dependents' compile is their largest part)": {
+   "sha256": "41a6fc43c8165e9720666e38e5239205fe61cc0ac75088cc4606490c0ac33bfd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "97555294b363235d5a4dc143defb8b83995c193e6db3fe12c08685881bf2d3d0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -128,6 +140,52 @@
      "summary": "Item 12 and the trailer: not a map defect but a gap in the tier's record; nothing found and left; counted as performance work (a measurement), no engine-speed answers owed; not decided by a measurement.",
      "class": "within",
      "why": "Classification of the work, consistent with the task line's kind speed/tooling; leaves nothing asked undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T06 (builders' checks rose in builder tree time, and the dependents' compile is their largest part)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T06-scope-builder-checks",
+     "summary": "Measure and cut make builder-checks rather than split the hook suites into crates, because no hook suite ran in a builder's tree and a builder already runs only a changed guard's own suite.",
+     "class": "within",
+     "why": "The GM's split was conditional ('Are the hooks all part of the same crate or something? ... split them up if so') and its purpose was not rerunning every hook test when one hook changes; the task line's code reading and the 2026-12-21 Phase-line measurement show that condition does not hold, so the time the GM asked about lives in builder-checks, which the plan measures and cuts."
+    },
+    {
+     "id": "T06-the-cut",
+     "summary": "check --dependents leaves to test --dependents every dependent whose tests reach the change (and all of them on an unfollowable change), because cargo test --no-run compiles every target check --all-targets reads; it still checks the rest and names what it left.",
+     "class": "within",
+     "why": "It is the 'fewer re-runs' cut the task line names, aimed at the long runs' compile it says to start with. Every dependent is still compiled in the same run (step 5: both steps always run, no other caller), so 477 T281's every-dependent-compiled constraint holds; no crate goes uncompiled and no red is dropped."
+    },
+    {
+     "id": "T06-no-cached-pass",
+     "summary": "No cached pass for repeated test sets: repeats took 76 of 1,161 test minutes and filtered runs already keep their result (489 T61).",
+     "class": "within",
+     "why": "The task line offers a cached pass as one option among alternatives ('fewer re-runs, the delta's suites alone, or a cached pass'); choosing the measured largest cut over a small one is inside it."
+    },
+    {
+     "id": "T06-slot-wait-to-T18",
+     "summary": "slot-wait (71 h since 12-18) is left to T18, which decides a third slot from T12's memory figures.",
+     "class": "within",
+     "why": "The task line asks to split the checks-and-hooks category into its check parts (hook suites, crate tests, static checks, repeats) and cut the largest; a wait for a shared build slot is not one of those parts, and the GM's words ask about hook suites, not build slots. It is a speed matter carried by another open task, not a defect left behind."
+    },
+    {
+     "id": "T06-joined-tests-retargeted",
+     "summary": "joined.rs' check tests now change a function no test reaches, so they still exercise the dependents' check.",
+     "class": "within",
+     "why": "It keeps the existing tests checking what they checked before under the new selection; it enforces the change and adds no behavior."
+    },
+    {
+     "id": "T06-done-measure",
+     "summary": "Done is the pinning test plus the check lines' minutes per builder-checks run falling after the landing, read by the same reader; one landing.",
+     "class": "within",
+     "why": "It verifies the requested speed-up; no requested behavior narrowed."
     }
    ]
   }

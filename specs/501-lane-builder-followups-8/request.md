@@ -118,3 +118,9 @@ promotion's critical path: these are the GM's words those two rules stand on, co
 > Yeah. So, like, we should consider all research tasks to currently be on hold, and any tasks related to the map and, like, mapping stuff itself, like the actual diagrams and whatnot, to be on hold, because we are currently entirely focused on our tooling and our processes and such. So, how does that affect things?
 
 Held the same hour by make pool-hold, every open task of the research and map features: 488, 487, 480 and 454 (research record), 452 (building plans), 417 and 444 (the hamlet's placement and work budgets) and 478 (the Rust port's map remainder) - 95 tasks, until he lifts it (make pool-hold CLEAR=1 TASKS=...).
+
+## 2026-12-21: why the hook suites are slow in a builder (501 T06)
+
+(the GM, 2026-12-21, about 13:20Z, as 501 T06's task line quotes him)
+
+> why are hook suites so slow? Don't we only run them in a builder when the hooks get updated within that builder? Are the hooks all part of the same crate or something? We should probably split them up if so to make it so we don't need to rerun all of the hook tests when any single hook runs

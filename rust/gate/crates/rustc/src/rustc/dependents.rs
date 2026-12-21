@@ -4,7 +4,8 @@
 // staging and `l7r-gate` stopped building in every tree synced there.
 //
 // The crates are every crate under `rust/` that builds on a named one by path, directly or through another (`kept.rs`'s `depended`,
-// across the families: the guard's and the gate's alike), less those named, which their own tests build. Each is compiled, never
+// across the families: the guard's and the gate's alike), less those named, which their own tests build, and less those the tests'
+// step after it builds ([`untested`], 501 T06). Each is compiled, never
 // tested - `cargo check --all-targets`, so a caller in its tests is reached too - its result kept by the run's key of its sources and
 // the crates it builds from (`kept_reads`), so only a crate whose own code or a dependency's moved is checked again. None is no
 // work: a `--crate` list left empty would name every crate. A family's compiles are joined in one cargo call first (497 T76,
@@ -106,7 +107,23 @@ pub(super) fn routed(
             code: 0,
         });
     }
+    let (found, built) = untested(&world.root, &named, found);
     let mut said = String::new();
+    if !built.is_empty() {
+        let _ = writeln!(
+            said,
+            "rust-checks: check - {} crate(s) whose tests reach the change left to test --dependents, whose test build compiles every target of each (501 T06): {}",
+            built.len(),
+            first_three(&built)
+        );
+    }
+    if found.is_empty() {
+        return Some(Reply {
+            stdout: said,
+            stderr: String::new(),
+            code: 0,
+        });
+    }
     let _ = writeln!(
         said,
         "rust-checks: check over the {} crate(s) built on {shown} (477 T281): {}",
@@ -119,6 +136,30 @@ pub(super) fn routed(
     );
     reply.stdout.insert_str(0, &said);
     Some(reply)
+}
+
+// THE DEPENDENTS THE TESTS' STEP BUILDS ANYWAY (501 T06): `found` split into those `check --dependents` compiles and those it
+// leaves to `test --dependents`, which `make builder-checks` asks right after it - a crate with a test reaching the change, or
+// every one where the change cannot be followed (`tested` runs them whole). Their test build, `cargo test --no-run`, compiles the
+// library, every binary and every test, all a check's `--all-targets` reads (no crate under `rust/` has a bench or an example),
+// so a red the check would find is the build's. Measured 2026-12-21 over the pool trees' Phase lines since 12-20: of 875 min of
+// `check` lines, 375 were on crates the same run then test-built.
+fn untested(root: &Path, named: &[String], found: Vec<String>) -> (Vec<String>, Vec<String>) {
+    let reached = kept::reached(
+        root,
+        &crates(root, named),
+        &crates(root, &found),
+        &base_of(root),
+    );
+    let Ok(reached) = reached else {
+        return (Vec::new(), found);
+    };
+    let (built, left): (Vec<_>, Vec<_>) = found
+        .into_iter()
+        .zip(reached.each)
+        .partition(|(_, (_, tests))| !tests.is_empty());
+    let dirs = |v: Vec<(String, _)>| v.into_iter().map(|(d, _)| d).collect();
+    (dirs(left), dirs(built))
 }
 
 // The commit a builder's change is taken from: the tree's own start, else develop's merge base with HEAD (`start::of`, 490 T43),
