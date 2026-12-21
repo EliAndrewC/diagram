@@ -51,6 +51,10 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T73 [bugfix] [kind: local/tooling] The run list re-offers a task whose builder stopped before building because it is too early (499 T63 briefed three times in 7 minutes, 2026-12-21 02:07-02:15Z: its window had 8 of the 40 code tasks it recounts; 499 T65's working day had not passed; 499 T62 waits on repair r673): a report's 'stopped before building' with its reason should hold the task off the run list until that reason can have changed (a not-before time or the named task landing), shown by make builder-next as passed over and why, with a test
       research: rendering
+- [ ] T72 [kind: speed/tooling] (waits: a full day after T57 lands) 499 T57's trial measured over one working day from its landing (b1c93e0f38, 2026-12-21T02:03:12Z): the builder-tree l7r-gate tool-build Phase lines' cargo seconds and tokens held (T55's fields) against 2026-12-20's 44,208 s over 208 builds (median 173 s, mean 2.9 tokens held), and the seconds the test, lint and pre-warm builds lost beside them; adopt it, or back it out with 'off' in ~/.cache/l7r-build-slots/gate-first; T68 found 0 builder gate builds under it at 02:18Z (docs/records/measurements/2026-12-21/499-t68-gate-first-trial/results.md)
+      research: rendering
+- [ ] T74 [detection] [kind: mechanism/tooling] a KIND=measurement builder in a held pool tree (499 T68, /diagram/.worktrees/b7, sid f84519a3, 2026-12-21T02:19Z) was refused a script over .git/l7r-events as the coordinating session's ('a figure computed from them is a measurement's, not the coordinating session's'), three times, from the tree and from /tmp; only one-line grep|tail reads passed - the guard (scripts/hooks/l7r-hook PreToolUse, the lane-log rule) does not know the measurement builder that the brief dispatched
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

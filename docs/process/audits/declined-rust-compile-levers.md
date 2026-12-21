@@ -106,3 +106,6 @@ caused it.
   They are owed 499 T69's re-run.
 
 Nothing is decided here. The lever is the base move's, T56 and its price after T69.
+
+499 T68 read T57's trial (`docs/records/measurements/2026-12-21/499-t68-gate-first-trial/results.md`, 2026-12-21) 15 minutes after
+it landed, with no builder gate build under it yet. Nothing is decided. The trial stays on, and its day is measured by 499 T72.
