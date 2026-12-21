@@ -582,6 +582,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "fc7a159432f2187af94fbaf28ede331ace0bb3fae4a68bd59b4b741b97f3070f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4129,6 +4135,58 @@
      "why": "These are tests whose only job is to show the requested fix holds, so they enforce the task and add no scope (GM 2026-09-20)."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T25 (the GM, 2026-12-20, of a tab a watched restart closed: \"I don't want that to happen in the future\")",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-hold",
+     "summary": "A new hold attached(proc, home, job) in respawn.rs's look, beside unsafe_now, making and gm_lately: a live claude attach client of this session holds the restart",
+     "class": "within",
+     "why": "The task line's mechanism (a live attach client counts as unsafe and no restart is made while one stands), carried as one more hold of the same kind; it serves the GM's 'I don't want that to happen in the future' directly."
+    },
+    {
+     "id": "T25-argv-signal",
+     "summary": "The attach client is found by argv alone (claude attach <target>, the program by name or path); environment and the job's state.json carry nothing",
+     "class": "within",
+     "why": "The task line asks that how an attach client shows in /proc be read on a throwaway session; the plan read it there (2026-12-21, 2.1.353) and found argv the one signal. Matching the program by name or path widens, not narrows, what is caught."
+    },
+    {
+     "id": "T25-other-jobs",
+     "summary": "An attach client whose target is another job's id under ~/.claude/jobs does not hold; a name or partial id counts as this session's",
+     "class": "within",
+     "why": "The task line scopes the hold to 'a live attach client of the session'; a client attached to another job is not ended by this session's claude respawn, so the GM's terminal is not at risk from it. Ambiguous targets are resolved toward holding, which guards the GM's terminal more, not less."
+    },
+    {
+     "id": "T25-words-lift",
+     "summary": "making's /proc word reader lifted to a shared module fn words",
+     "class": "within",
+     "why": "Internal refactor in service of the hold; changes no requested behavior."
+    },
+    {
+     "id": "T25-decision-text",
+     "summary": "COORDINATOR_KEPT_AWAKE why.md (restart_on_update) names the hold and its limit",
+     "class": "within",
+     "why": "Records the hold in the decision the restart already stands on; no new behavior."
+    },
+    {
+     "id": "T25-switch-off",
+     "summary": "session-restart stays off until this is on develop and the GM says so",
+     "class": "within",
+     "why": "Verbatim from the task line."
+    },
+    {
+     "id": "T25-exits",
+     "summary": "Green: an_attached_terminal_holds_the_restart red on the old code, green with the hold; done as the respawn tests 6 of 6 and make builder-checks on lane_dispatch",
+     "class": "within",
+     "why": "The task line's 'a test of the refusal, red first'; a test that fails only when the requested hold is absent is enforcement of the request."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4419,6 +4477,56 @@
      "summary": "No constant's value moves. Each one is cited or covered as it stands. The step table is n/a, with nothing found and left.",
      "class": "within",
      "why": "The repair takes the narrowest form, citations and audit entries only. It neither departs from the GM's words nor narrows them. RN-222 (counts as settings) concerns tweakable counts and does not ask for these citations to be made differently."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T25": {
+   "section_sha256": "88260e388cfd8e08e209f8903fb79f8e4122ca2ec380de421fce635830238c42",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T25-hold",
+     "summary": "A new hold attached(proc, home, job) in respawn.rs's look, beside unsafe_now, making and gm_lately: a live claude attach client of this session holds the restart",
+     "class": "within",
+     "why": "The task line's mechanism (a live attach client counts as unsafe and no restart is made while one stands), carried as one more hold of the same kind; it serves the GM's 'I don't want that to happen in the future' directly."
+    },
+    {
+     "id": "T25-argv-signal",
+     "summary": "The attach client is found by argv alone (claude attach <target>, the program by name or path); environment and the job's state.json carry nothing",
+     "class": "within",
+     "why": "The task line asks that how an attach client shows in /proc be read on a throwaway session; the plan read it there (2026-12-21, 2.1.353) and found argv the one signal. Matching the program by name or path widens, not narrows, what is caught."
+    },
+    {
+     "id": "T25-other-jobs",
+     "summary": "An attach client whose target is another job's id under ~/.claude/jobs does not hold; a name or partial id counts as this session's",
+     "class": "within",
+     "why": "The task line scopes the hold to 'a live attach client of the session'; a client attached to another job is not ended by this session's claude respawn, so the GM's terminal is not at risk from it. Ambiguous targets are resolved toward holding, which guards the GM's terminal more, not less."
+    },
+    {
+     "id": "T25-words-lift",
+     "summary": "making's /proc word reader lifted to a shared module fn words",
+     "class": "within",
+     "why": "Internal refactor in service of the hold; changes no requested behavior."
+    },
+    {
+     "id": "T25-decision-text",
+     "summary": "COORDINATOR_KEPT_AWAKE why.md (restart_on_update) names the hold and its limit",
+     "class": "within",
+     "why": "Records the hold in the decision the restart already stands on; no new behavior."
+    },
+    {
+     "id": "T25-switch-off",
+     "summary": "session-restart stays off until this is on develop and the GM says so",
+     "class": "within",
+     "why": "Verbatim from the task line."
+    },
+    {
+     "id": "T25-exits",
+     "summary": "Green: an_attached_terminal_holds_the_restart red on the old code, green with the hold; done as the respawn tests 6 of 6 and make builder-checks on lane_dispatch",
+     "class": "within",
+     "why": "The task line's 'a test of the refusal, red first'; a test that fails only when the requested hold is absent is enforcement of the request."
     }
    ],
    "verdict": "CLEAR"

@@ -12,6 +12,17 @@
 - **Rejected**: left: no turn began by itself in any of the throwaway restarts; an `asyncRewake` hook's exit 2 began one in 4 of 4.
 - **Reopens**: a restart that cut work or lost something its start did not name, or one the session was never told of.
 
+## The restart held while a terminal is attached (2026-12-21, 499 T25)
+
+- **Weighed**: a restart that closes an attached terminal, put back by `claude attach`, against a restart held while one is
+  attached.
+- **Rejected**: the closed terminal: the GM, 2026-12-20, of a tab a watched restart closed: "I don't want that to happen in the
+  future".
+- **Taken**: a live `claude attach` client of the session holds `restart_on_update`. A throwaway session's client (2.1.353,
+  2026-12-21) showed only in its argv, the job's state file saying nothing of it, so a client naming a name, or part of one, is
+  counted as the session's; one naming another job's id is not.
+- **Reopens**: a terminal closed by a restart all the same, or an attach that shows some other way.
+
 ## A filing put off: owed like any promise, or refused (2026-12-19, 494 T51)
 
 - **Weighed**: a filing written to the owed list for later, against one refused there and held at the Stop.

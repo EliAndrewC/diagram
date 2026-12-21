@@ -160,3 +160,9 @@ The order: the compiler tokens 8 -> 12 first (L7R_BUILD_TOKENS in the stand-in's
 > This general process of noting the RAM bottleneck and adjusting builders after changes in build efficiency should go to our process reviewer notes
 
 (the GM, 2026-12-21, about 14:45-14:55Z, on the 8 compiler tokens - set from 477 T621's 12-16 memory fit, before the crate splits - and the steps to 12 tokens and 7 and 8 builders)
+
+## 2026-12-20: a terminal closed by the session's restart (499 T25)
+
+> I don't want that to happen in the future
+
+(the GM, 2026-12-20T20:35:16Z, of the terminal tab a watched `claude respawn` of the coordinating session closed)

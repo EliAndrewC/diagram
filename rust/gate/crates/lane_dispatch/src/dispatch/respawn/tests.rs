@@ -263,3 +263,27 @@ fn a_clone_with_no_coordinator_noted_is_left_alone() {
     assert_eq!(w.look(), None);
     assert!(!Path::new(&w.at("ran")).exists());
 }
+
+// Asserts COORDINATOR_KEPT_AWAKE.restart_on_update: a terminal attached to the session holds its restart, which would close it
+// (499 T25; the GM 2026-12-20 of a tab a restart closed: "I don't want that to happen in the future").
+#[test]
+fn an_attached_terminal_holds_the_restart() {
+    let w = World::new("respawn-attached");
+    // `claude attach <id>`, as a throwaway's client showed in /proc on 2026-12-21, by the program's name or its path; a name or
+    // part of one is counted as this session's
+    for argv in [
+        ["claude", "attach", "job1"],
+        ["/home/a/.local/bin/claude", "attach", "job1"],
+        ["claude", "attach", "coordinator"],
+    ] {
+        w.process(30, 1, &argv, "");
+        assert_eq!(w.look(), None, "{argv:?}");
+    }
+    assert_eq!(w.ran(), "");
+    // another session's client, another claude command and another program's `attach` hold nothing
+    w.process(30, 1, &["claude", "attach", "other"], "");
+    w.process(31, 1, &["claude", "agents"], "");
+    w.process(32, 1, &["tmux", "attach", "job1"], "");
+    w.process(33, 1, &[], "");
+    assert!(w.look().is_some());
+}

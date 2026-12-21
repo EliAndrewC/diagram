@@ -6,8 +6,8 @@
 //
 // DUE: `cliVersion` of the session's `~/.claude/jobs/<id>/state.json` differs from `claude --version`. The session is the one whose
 // last Stop the handover note names (`l7r_lane::handover::seen`), so no other is ever restarted.
-// SAFE ([`unsafe_now`], [`making`], [`gm_lately`]): its turn over, nothing in flight but background shells, no make run of its own,
-// nothing the GM wrote in [`QUIET_S`]. A state file, transcript or kind of task that does not read is not safe.
+// SAFE ([`unsafe_now`], [`attached`], [`making`], [`gm_lately`]): its turn over, nothing in flight but background shells, no
+// terminal attached (a restart closes it, 499 T25), no make run of its own, nothing the GM wrote in [`QUIET_S`]. A state file, transcript or kind of task that does not read is not safe.
 // ONE TRY AN UPDATE, recorded before it is made (`l7r_lane::respawn`); a failed one says so in an `owed` line that wakes no one.
 //
 // WHAT `claude respawn` KEEPS, seen on a throwaway session of 2.1.353 (2026-12-19, `docs/process/COORDINATOR_KEPT_AWAKE/history.md`):
@@ -86,6 +86,7 @@ pub fn look(ask: &Ask) -> Option<Value> {
         return None;
     }
     let busy = unsafe_now(&state)
+        || attached(ask.proc, ask.home, &job)
         || making(ask.proc, &seen.session)
         || gm_lately(Path::new(&seen.transcript), ask.now);
     if busy {
@@ -172,12 +173,7 @@ fn gm_lately(transcript: &Path, now: f64) -> bool {
 // wake-up (`make watchdog`, `make lane-wait`: started again after each wake) nor a child of a lane runner, which the session
 // started once and which outlives it.
 fn making(proc: &Path, session: &str) -> bool {
-    let words = |pid: &str, file: &str| -> Vec<String> {
-        let raw = std::fs::read(proc.join(pid).join(file)).unwrap_or_default();
-        raw.split(|b| *b == 0)
-            .map(|w| String::from_utf8_lossy(w).into_owned())
-            .collect()
-    };
+    let words = |pid: &str, file: &str| words(proc, pid, file);
     let parent = |pid: &str| -> Option<String> {
         let stat = std::fs::read_to_string(proc.join(pid).join("stat")).ok()?;
         let rest = stat.rsplit_once(") ")?.1;
@@ -197,6 +193,34 @@ fn making(proc: &Path, session: &str) -> bool {
                 && words(&pid, "environ").contains(&mark)
                 && !std::iter::successors(Some(pid), |p| parent(p)).any(|p| runner(&p))
         })
+}
+
+// The NUL-separated words of the process `pid`'s `file` under `proc` (its `cmdline` or `environ`), none where it cannot be read.
+fn words(proc: &Path, pid: &str, file: &str) -> Vec<String> {
+    let raw = std::fs::read(proc.join(pid).join(file)).unwrap_or_default();
+    raw.split(|b| *b == 0)
+        .map(|w| String::from_utf8_lossy(w).into_owned())
+        .collect()
+}
+
+// Whether a terminal is attached to the job `job` under `proc` (499 T25; the GM 2026-12-20 of a tab a restart closed: "I don't
+// want that to happen in the future"): a live `claude attach <id|name>` client, the form a throwaway session's client showed in
+// /proc on 2026-12-21 (its state file says nothing of it). A client naming another job of `home` by its id is that job's; any
+// other name is counted as this one's, since `claude attach` takes part of a name too and a closed terminal is the loss, a
+// restart put off a look none.
+fn attached(proc: &Path, home: &Path, job: &str) -> bool {
+    let jobs = home.join(".claude/jobs");
+    let mut pids = std::fs::read_dir(proc).into_iter().flatten().flatten();
+    pids.any(
+        |d| match words(proc, &d.file_name().to_string_lossy(), "cmdline").as_slice() {
+            [program, verb, target, ..] => {
+                program.rsplit('/').next() == Some("claude")
+                    && verb == "attach"
+                    && (target == job || !jobs.join(target).join("state.json").is_file())
+            }
+            _ => false,
+        },
+    )
 }
 
 #[cfg(test)]

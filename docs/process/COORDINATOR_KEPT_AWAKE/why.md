@@ -114,14 +114,15 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   ends whoever runs it from inside, so the lane's runner makes it, looking every 60 s (GUESS); with no runner alive none is made.
   It restarts only the session whose last Stop the handover note names. A restart keeps the conversation, the flags and background
   shells, and ends the watchdog and an attached terminal; an agent, a workflow or a monitor was never tried, so any of them in
-  flight, a question waiting on the GM, a queued message, or a state or transcript that does not read holds it. The lane's
+  flight, a question waiting on the GM, a queued message, a live `claude attach` client of the session, or a state or
+  transcript that does not read holds it. The lane's
   own `make` runs are the runner's and do not. The try is recorded before it is made, so a failed one is never repeated: a line
   that wakes no one says it and the command to run by hand. No turn starts by itself after a restart, so the start hook starts
   one, once, with both versions, the shells that go on and the line owed to the GM. The session comes back where it was first
   opened, no coordinator's tree, so the watchdog's start knows it by its id in the restart's record, and the end of that first
   turn starts the watchdog again with no act of the session's. Do instead: to
-  restart at another time, run `claude respawn <id>` from outside the session. Its limit: whether a terminal is attached is not
-  read, so one closes, and `claude attach <id>` opens it again.
+  restart at another time, run `claude respawn <id>` from outside the session. Its limit: a terminal is seen only as a
+  `claude attach` process, so a session the GM keeps attached is not restarted till he detaches.
 
 **The escape** is for a wake the hook cannot see. Over `lane_wait_running`'s stall (its heartbeat) it passes any reason while a
 wait or the watchdog runs, since that wakes the session each ceiling; with neither it passes only the GM's stop or the soft
