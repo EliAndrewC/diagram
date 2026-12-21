@@ -835,12 +835,6 @@
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   },
-  "### T26 repair r673 (snapshot check-3429 red in rust-changed and hooks-changed for T26; check-3430 red in `rustc` test for 490 T49; check-3436 red in hooks l7r-gate.sh for 499 T55)": {
-   "sha256": "b7e6a46611a8c621fd5076f26cc80306c10df1927d1ccc4595bcd9661f414c07",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-21",
-   "declared": "spec-fidelity"
-  },
   "### T44 (check-3344, 3345 and 3346 bisected 23 to 33 changes over 497 T30's `pipe-race` line, r656 open)": {
    "sha256": "c405ce9c9700131e9bc1ef11572ea25ed69621f88962c5fcbaddcadd6030e121",
    "verdict": "CLEAR",
@@ -861,6 +855,18 @@
   },
   "### T93 Approach (checklist part A)": {
    "sha256": "7cbd9e1ff30bcc0323ab097f99403b1a1589c0ecce2cd03b509b58b533b4beea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T20 (495 T45's hand-in put lines naming a `specs/` file back into `refs.json` lists by the coordinator's older writer, no check refusing it: 797 lines in 19 lists, observed 2026-12-19, method: the task line's reading of that hand-in's commit)": {
+   "sha256": "73ce0c763629ff10dc807c8a32ef9bf9d5f4f4c9dba00c0c1b669391fbca5fab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "a5cca99430d9e0bde48beeaa03c9b8b4cc2cdbbffdd79ecb78d477335eb18ebf",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
@@ -6313,6 +6319,59 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "T93's line names six crates; this hand-in takes one. Implied by the GM's own words: the task line's 'one hand-in a crate' plus his 2026-12-19 ruling that a feature at its cap takes no more tasks and its successor files the overflow. The work and its order are carried whole, not narrowed away."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T20 (495 T45's hand-in put lines naming a `specs/` file back into `refs.json` lists by the coordinator's older writer, no check refusing it: 797 lines in 19 lists, observed 2026-12-19, method: the task line's reading of that hand-in's commit)",
+    "### T20 Approach (checklist part A)",
+    "(removed) ### T26 repair r673 (snapshot check-3429 red in rust-changed and hooks-changed for T26; check-3430 red in `rustc` test for 490 T49; check-3436 red in hooks l7r-gate.sh for 499 T55)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-writer-in-checks",
+     "summary": "The idents' list writer becomes one function of the checks crate, process_idents::refresh_since, called whole by land_filing's process_refs::written and run by a new mode `l7r-gate check process-idents --refresh-work BASE [ROOT]` that names each file written on a `written:` line.",
+     "class": "within",
+     "why": "The mechanism by which the task line's 'the lists are written by the own build of the tree, as its checks are' is carried: the writer has to be reachable from the tree's own tool to be run there. It changes no outcome the task line fixes."
+    },
+    {
+     "id": "T20-trigger",
+     "summary": "own_check.rs's rule split into `source` (first source of the checks' closure the work changes in more than comments), shared by `tools` (495 T16) and new `writer`; the tree's own build is asked only when `writer` gives the tree's tools.",
+     "class": "within",
+     "why": "The task line's 'where the change of the hand-in edits a crate the writer builds on'; with the writer moved into checks, the checks closure is that set. Comment-only edits leave the writer's code unchanged, so excluding them (495 T35's rule) does not narrow what was asked; the task line's own test, 'one that does not, no second build', asks for exactly this."
+    },
+    {
+     "id": "T20-claims-rekey",
+     "summary": "Where `writer` gives the tree's tools, `claims rekey` is also run by the tree's own build (claims is in the same closure).",
+     "class": "within",
+     "why": "Same fault and same remedy as the task line names for generated.rs (a generated record a check compares, written by the coordinator's older tool), same trigger, no extra build. It narrows nothing; it is the task line's 'as its checks are' applied to the other writer generated.rs calls in process."
+    },
+    {
+     "id": "T20-failure",
+     "summary": "A tree tool that fails or cannot run is the hand-in's error, never an empty list.",
+     "class": "within",
+     "why": "Required for the task's outcome: an empty or skipped list would commit the stale lists the task exists to stop."
+    },
+    {
+     "id": "T20-elsewhere",
+     "summary": "When the work changes no such source, both writers run in process as before, nothing built.",
+     "class": "within",
+     "why": "The task line's 'otherwise as today' and its 'no second build' test, verbatim in substance."
+    },
+    {
+     "id": "T20-tests",
+     "summary": "Tests: generated.rs case for a work that changes the writer (tree tool asked, named file taken, failing/missing tool an error) and its first test (no change, tree tool never run); checks' refresh_work test; lane flow case on staging. Not red-first because the fault was seen happen.",
+     "class": "within",
+     "why": "The task line's two tests, plus tests that only fail when the requested behavior is absent - enforcement of the request, not scope."
+    },
+    {
+     "id": "T26-r673-removed",
+     "summary": "The T26 repair r673 section (CLEAR when last judged) removed from the open plan.",
+     "class": "within",
+     "why": "Its earlier text records the repair's mends made and its checks green, with its one found-and-left filed as 499 T77. Removing a finished section's text from the open plan changes no requirement, decision or task outcome; nothing of the GM's request or the spec is dropped."
     }
    ]
   }

@@ -13,7 +13,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_checks::checks::process_idents::{
-    refresh_refs, refresh_work, regenerate_refs, Refreshed,
+    refresh_refs, refresh_since, regenerate_refs, Refreshed,
 };
 use l7r_gate_core::Reply;
 
@@ -119,17 +119,13 @@ pub fn handed(tree: &Path, filing: &str) -> Result<(String, Option<String>), Str
     Ok((at, Some(said)))
 }
 
-// THE HAND-IN'S OWN (486 T10, plan D7): at hand-in the tree IS the commit - the work applied uncommitted on `base`, every file of it
+// THE HAND-IN'S OWN (486 T10, plan D7; `checks`' `refresh_since` whole since 497 T20, so a hand-in whose work changes that writer
+// asks the same of the tree's own build, `land_hand_in/src/hand_in/generated.rs`): at hand-in the tree IS the commit - the work applied uncommitted on `base`, every file of it
 // taken by the hand-in's one commit - so each ident the work touches (the tree against `base`, its untracked files too) has its
 // `refs.json` written from the working tree, none held, each list a written one moves too (495 T50), and left
 // uncommitted for that commit to carry; the files written. A landing writes none (spec FR-008: "promotion and landing write no tracked file of their own").
 pub fn written(tree: &Path, base: &str) -> Result<Vec<String>, String> {
-    let mut changed = lines(&must(tree, &["diff", "--name-only", "--no-renames", base])?);
-    changed.extend(lines(&must(
-        tree,
-        &["ls-files", "--others", "--exclude-standard"],
-    )?));
-    refresh_work(tree, &changed)
+    refresh_since(tree, base)
 }
 
 #[cfg(test)]

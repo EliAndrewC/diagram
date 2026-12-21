@@ -22,15 +22,40 @@ const CHECKS: &str = "rust/gate/crates/checks";
 // The tree's own tools where the work changes a source the checks are built from; none where the hand-in's answer is the same. A
 // test file counts, as everywhere the closure is read ([`runs_in`]): its name is no proof it is compiled for tests alone.
 pub fn tools(asked: &Asked) -> Option<Land> {
-    let linked = closure::reached(asked.tree, &[CHECKS]);
-    let dirs: Vec<String> = linked.iter().map(|d| format!("{d}/")).collect();
-    let table: Vec<&str> = linked.iter().map(String::as_str).collect();
-    let source = super::wording::changed(asked).into_iter().find(|p| {
-        dirs.iter().any(|d| p.starts_with(d)) && runs_in(p, &table) && !comments_alone(asked, p)
-    })?;
+    let source = source(asked)?;
     let own = Land::own_tools(asked.tree);
     own.warn(&format!("hand-in: the work changes what its checks are built from ({source}), so its tree's own build answers them, built first where stale (495 T16)"));
     Some(own)
+}
+
+// THE LISTS' WRITER BY THE SAME RULE (497 T20): the hand-in writes the touched idents' `refs.json` (`generated.rs`) with `checks`'
+// `refresh_since`, so where the work changes a source the checks are built from, the tree's own tools write them, as [`tools`]
+// asks its checks; none elsewhere, nothing built.
+pub fn writer(tree: &std::path::Path, base: &str) -> Option<Land> {
+    let asked = Asked {
+        tree,
+        base,
+        feature: "",
+        tasks: &[],
+        note: "",
+        message: "",
+        kind: "",
+        staged: false,
+    };
+    let source = source(&asked)?;
+    let own = Land::own_tools(tree);
+    own.warn(&format!("hand-in: the work changes what its refs.json lists are written by ({source}), so its tree's own build writes them, built first where stale (497 T20)"));
+    Some(own)
+}
+
+// The first source of the checks' closure the work changes but for its comments, none where there is none.
+fn source(asked: &Asked) -> Option<String> {
+    let linked = closure::reached(asked.tree, &[CHECKS]);
+    let dirs: Vec<String> = linked.iter().map(|d| format!("{d}/")).collect();
+    let table: Vec<&str> = linked.iter().map(String::as_str).collect();
+    super::wording::changed(asked).into_iter().find(|p| {
+        dirs.iter().any(|d| p.starts_with(d)) && runs_in(p, &table) && !comments_alone(asked, p)
+    })
 }
 
 // Is `path` a Rust source the base holds too, the same there once both sides' comments are taken out? A source that is new, gone or

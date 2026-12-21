@@ -1,4 +1,4 @@
-// `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --history-gaps IDENT | --fold-untested IDENT | --rule "IDENT[.rule] ..."] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
+// `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule "IDENT[.rule] ..."] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
 // SC-012; plan D8 to D12, D16): the process decisions' idents, their directories and every citation of them.
 //
 // WHY: a process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code
@@ -14,7 +14,8 @@
 // shrinks and `--seed` writes where none exists, and an ident's value matches the setting its `at` names (`settings.rs`). A run
 // is recorded by `usage_log` under `USAGE_LOG_TOOL`. `--view` (`make guards`, 481 T17, plan D20) prints what is enforced, each citing
 // file with its idents and what each `ident.json` gives, and judges nothing (`view.rs`); `--refs <IDENT>` (`make process-refs`, 483 T06, T07,
-// plan D10) writes one ident's generated `refs.json` - its citers, the files naming it and what its own files name - which the check refuses missing or stale for a new-layout ident (`refs.rs`).
+// plan D10) writes one ident's generated `refs.json` - its citers, the files naming it and what its own files name - which the check refuses missing or stale for a new-layout ident (`refs.rs`);
+// `--refresh-work BASE` writes those a hand-in's work moves ([`refresh_since`], 497 T20).
 // The GM's format standards (483 T14, plan D13), each a named rule of `docs/process/process-format.md`: the checked ones refused
 // (`format.rs`), the judged ones bundled for the `process-format` agent by `--format-owed` and `--format-bundle` (`review.rs`).
 // The capture rules (483 T29, plan D16): a ticked task line marked `changes <IDENT>.<rule>` refused where the ident's history.md
@@ -110,6 +111,54 @@ pub fn refresh_refs(root: &Path, changed: &[String]) -> Result<Refreshed, String
 // A `refs.json` that could not be written.
 pub fn refresh_work(root: &Path, changed: &[String]) -> Result<Vec<String>, String> {
     Ok(refs::refresh(root, changed, false)?.written)
+}
+
+// What `--refresh-work` says of each `refs.json` it wrote, one a line, the path after it.
+pub const WRITTEN: &str = "check-process-idents: written: ";
+
+// THE HAND-IN'S LISTS (486 T10; 497 T20): [`refresh_work`] over what `root` changes against `base` - its uncommitted work and its
+// untracked files, the tree being the hand-in's commit - and the files written. `land_filing`'s `process_refs::written` asks it in
+// process; a hand-in whose work changes this crate or one it links asks it of the tree's own build by `--refresh-work BASE`, so the
+// lists are written by the code the work carries, not the coordinator's older build (495 T45's hand-in, 2026-12-19: 797 lines naming
+// a `specs/` file put back into 19 lists, no check refusing it).
+//
+// # Errors
+// A base git cannot read, or a `refs.json` that could not be written.
+pub fn refresh_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
+    let mut changed = git_lines(root, &["diff", "--name-only", "--no-renames", base])?;
+    changed.extend(git_lines(
+        root,
+        &["ls-files", "--others", "--exclude-standard"],
+    )?);
+    refresh_work(root, &changed)
+}
+
+// `git <args>` in `root`, its output's lines; a failure is the error, git's own words in it.
+fn git_lines(root: &Path, args: &[&str]) -> Result<Vec<String>, String> {
+    let out = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()
+        .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
+    if !out.status.success() {
+        let why = String::from_utf8_lossy(&out.stderr);
+        return Err(format!("git {}: {}", args.join(" "), why.trim()));
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    Ok(text
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(str::to_owned)
+        .collect())
+}
+
+// `--refresh-work BASE [ROOT]`: [`refresh_since`], each file written said as a [`WRITTEN`] line.
+fn refreshed_since(root: &Path, base: &str) -> Outcome {
+    match refresh_since(root, base) {
+        Ok(written) => Outcome::out(written.iter().map(|p| format!("{WRITTEN}{p}\n")).collect()),
+        Err(e) => Outcome::refuse(format!("check-process-idents: {e}\n")),
+    }
 }
 
 // The `refs.json` of each of `names` that is a new-layout ident written again where it differs, from one scan of the tree - for a
@@ -332,7 +381,7 @@ fn delta(root: &Path) -> Outcome {
 }
 
 // The modes `cli` takes as its first argument (beside the review's `--format-owed` and `--format-bundle`).
-const MODES: [&str; 11] = [
+const MODES: [&str; 12] = [
     "--owed",
     "--prune",
     "--seed",
@@ -341,67 +390,96 @@ const MODES: [&str; 11] = [
     "--cite-all",
     "--delta",
     "--refs",
+    "--refresh-work",
     "--history-gaps",
     "--fold-untested",
     "--rule",
 ];
 
-// `check process-idents [--owed | --delta | ...] [ROOT]`.
+// The modes that take a name (an ident, a rule or a base) as their second argument.
+const NAMED: [&str; 6] = [
+    "--cite",
+    "--refs",
+    "--refresh-work",
+    "--history-gaps",
+    "--fold-untested",
+    "--rule",
+];
+
+// `check process-idents [--owed | --delta | ...] [ROOT]`: its arguments read, then the mode run.
 pub(super) fn cli(args: &[String]) -> Outcome {
     if let Some(m @ ("--format-owed" | "--format-bundle")) = args.first().map(String::as_str) {
         return review::cli(m, &args[1..]);
     }
+    let (mode, cited, root) = match parsed(args) {
+        Ok(p) => p,
+        Err(usage) => return usage,
+    };
+    if let Some(name) = cited {
+        return named_mode(mode, &root, name);
+    }
+    bare_mode(mode, &root).unwrap_or_else(|| judged(&root, mode == Some("--owed")))
+}
+
+// The mode, its name where it takes one, and the root; the usage where they do not parse.
+fn parsed(args: &[String]) -> Result<(Option<&str>, Option<&str>, PathBuf), Outcome> {
     let mode = args
         .first()
         .map(String::as_str)
         .filter(|a| MODES.contains(a));
-    let owed_flag = mode == Some("--owed");
     let mut rest = &args[usize::from(mode.is_some())..];
-    let named = matches!(
-        mode,
-        Some("--cite" | "--refs" | "--history-gaps" | "--fold-untested" | "--rule")
-    );
+    let named = mode.is_some_and(|m| NAMED.contains(&m));
     let mut cited = None;
     if named {
-        cited = rest.first().filter(|a| !a.starts_with("--"));
+        cited = rest
+            .first()
+            .filter(|a| !a.starts_with("--"))
+            .map(String::as_str);
         rest = rest.get(1..).unwrap_or_default();
     }
     if rest.len() > 1
         || rest.first().is_some_and(|a| a.starts_with("--"))
         || (named && cited.is_none())
     {
-        return Outcome::usage(
-            "usage: l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --history-gaps IDENT | --fold-untested IDENT | --rule \"IDENT[.rule] ...\"] [ROOT]\n",
-        );
+        return Err(Outcome::usage(
+            "usage: l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule \"IDENT[.rule] ...\"] [ROOT]\n",
+        ));
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
-    if let Some(name) = cited {
-        return match mode {
-            Some("--refs") => refs::run(&root, name),
-            Some("--history-gaps") => history_gaps::run(&root, name),
-            Some("--fold-untested") => untested::run(&root, name),
-            Some("--rule") => expand::run(&root, name),
-            _ => rewrite::run(&root, name),
-        };
+    Ok((mode, cited, root))
+}
+
+// A mode that takes a name, run on `name`.
+fn named_mode(mode: Option<&str>, root: &Path, name: &str) -> Outcome {
+    match mode {
+        Some("--refs") => refs::run(root, name),
+        Some("--refresh-work") => refreshed_since(root, name),
+        Some("--history-gaps") => history_gaps::run(root, name),
+        Some("--fold-untested") => untested::run(root, name),
+        Some("--rule") => expand::run(root, name),
+        _ => rewrite::run(root, name),
     }
-    if let Some(m @ ("--prune" | "--seed")) = mode {
-        return match settings::write(&root, m == "--seed") {
+}
+
+// A mode that writes or prints and judges nothing; none for the check itself (no mode, or `--owed`).
+fn bare_mode(mode: Option<&str>, root: &Path) -> Option<Outcome> {
+    Some(match mode? {
+        m @ ("--prune" | "--seed") => match settings::write(root, m == "--seed") {
             Ok(said) => Outcome::out(format!("check-process-idents: {said}\n")),
             Err(e) => Outcome::refuse(format!("check-process-idents: {e}\n")),
-        };
-    }
-    if mode == Some("--cite-all") {
-        return rewrite::run_all(&root);
-    }
-    if mode == Some("--view") {
-        return Outcome::out(view::print(&root));
-    }
-    if mode == Some("--delta") {
-        return delta(&root);
-    }
-    let figure = |target: &str| run_target(&root, target);
+        },
+        "--cite-all" => rewrite::run_all(root),
+        "--view" => Outcome::out(view::print(root)),
+        "--delta" => delta(root),
+        _ => return None,
+    })
+}
+
+// The check itself: what is owed and never due said, each problem refused; `owed_flag` runs the figure triggers' targets too.
+fn judged(root: &Path, owed_flag: bool) -> Outcome {
+    let figure = |target: &str| run_target(root, target);
     let verdict = judge(
-        &root,
+        root,
         &l7r_gate_core::record::bundle::today(),
         owed_flag.then_some(&figure as Figure<'_>),
     );

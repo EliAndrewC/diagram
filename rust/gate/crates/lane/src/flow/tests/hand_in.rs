@@ -370,6 +370,25 @@ fn a_hand_in_that_changes_a_check_is_refused_by_its_own_tree_s_build() {
     handed(&with_checks("flow-hand-in-no-check", REFUSES).hand_in());
 }
 
+// 497 T20: a hand-in whose work changes the lists' writer (a source of the `checks` crate) has its idents' `refs.json` written by
+// its own tree's build, and its commit carries them as that build wrote them - never as the hand-in's older writer would. Seen
+// wrong: 495 T45's hand-in (2026-12-19), 797 lines naming a `specs/` file put back into 19 lists by the coordinator's build.
+#[test]
+fn a_hand_in_that_changes_the_lists_writer_has_them_written_by_its_own_tree_s_build() {
+    let refs = "docs/process/FLOW_RULE/refs.json";
+    let tool = format!(
+        "#!/bin/sh\n[ \"$3\" = --refresh-work ] || exit 0\necho '{{\"by\": \"the own build\"}}' > \"$5/{refs}\"\necho 'check-process-idents: written: {refs}'\n"
+    );
+    let w = with_checks("flow-hand-in-own-writer", &tool);
+    put(&w.tree, CHECK, "fn writes_otherwise() {}\n");
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    let changed = w.changed(&tip);
+    assert!(changed.contains(&refs.to_owned()), "{changed:?}");
+    let held = git(&w.root, &["show", &format!("{tip}:{refs}")]);
+    assert_eq!(held, "{\"by\": \"the own build\"}");
+}
+
 // 495 T35: a hand-in that changes a check's source in its comments alone asks no build of its own tree, whose tool would refuse it:
 // the checks are the ones the hand-in's own reader holds.
 #[test]

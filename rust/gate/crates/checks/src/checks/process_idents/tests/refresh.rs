@@ -353,3 +353,29 @@ fn a_list_stands_only_as_its_generator_writes_it_and_the_read_writes_nothing() {
     assert_eq!(refs(&root, "NEW_RULE"), was);
     assert!(!refs_stand(&root, "NO_RULE"));
 }
+
+// 497 T20: `--refresh-work BASE` writes the lists the tree's change against BASE moves - its untracked files read too - and says each
+// written, so a hand-in can ask it of the tree's own build; a base git cannot read is a refusal, never an empty list.
+#[test]
+fn refresh_work_writes_the_lists_the_tree_moves_against_its_base_and_says_each() {
+    use super::super::WRITTEN;
+    let root = repo("pi-refresh-work");
+    new_ident(&root, "NEW_RULE");
+    commit(&root);
+    put(&root, "docs/a.md", "held by NEW_RULE.\n");
+    let out = super::run(&root, &["--refresh-work", "HEAD"]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert_eq!(out.stdout, format!("{WRITTEN}{}\n", path("NEW_RULE")));
+    assert!(refs(&root, "NEW_RULE").contains("\"docs/a.md\""));
+    // written once, nothing more to say
+    assert_eq!(super::run(&root, &["--refresh-work", "HEAD"]).stdout, "");
+    let bad = super::run(&root, &["--refresh-work", "no-such-base"]);
+    assert_eq!(bad.code, 1);
+    assert!(
+        bad.stderr.starts_with("check-process-idents: git diff"),
+        "{}",
+        bad.stderr
+    );
+    // no base named is the usage
+    assert_eq!(super::super::cli(&["--refresh-work".to_owned()]).code, 2);
+}
