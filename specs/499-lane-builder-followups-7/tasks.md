@@ -49,6 +49,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T68 [kind: speed/tooling] measure 499 T57's trial a day after it lands: a builder's l7r-gate build going first for compiler tokens (token-want-gate, token-want-gate-more; scripts/hooks/lib/build-slot.sh, rust/gate/crates/rustc/src/rustc/slot/pool.rs) - its builds' cargo seconds and tokens held (T55's Phase line) against 2026-12-20's 44,208 s over 208, and the seconds the test, lint and pre-warm builds lost; adopt it, or back it out with 'off' in ~/.cache/l7r-build-slots/gate-first
       research: rendering
+- [ ] T73 [bugfix] [kind: local/tooling] The run list re-offers a task whose builder stopped before building because it is too early (499 T63 briefed three times in 7 minutes, 2026-12-21 02:07-02:15Z: its window had 8 of the 40 code tasks it recounts; 499 T65's working day had not passed; 499 T62 waits on repair r673): a report's 'stopped before building' with its reason should hold the task off the run list until that reason can have changed (a not-before time or the named task landing), shown by make builder-next as passed over and why, with a test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
