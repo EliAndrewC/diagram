@@ -304,11 +304,12 @@ pub fn save_index(path: &Path, rows: &Index) -> Result<(), Fail> {
     )
 }
 
-// The snapshots, as `json.dumps(indent=0, sort_keys=True)` writes them.
+// The snapshots, as `json.dumps(indent=0, sort_keys=True, ensure_ascii=False)` writes them: a block's curly quotation kept as itself,
+// as the index's is, so the house-style delta check reads it as a quotation, not a `\u201c` beside a quoted British word (500 T03).
 pub fn save_store(path: &Path, store: &Store) -> Result<(), Fail> {
     write(
         path,
-        &(dumps(&sorted(&Value::Object(store.clone())), Some(0), true) + "\n"),
+        &(dumps(&sorted(&Value::Object(store.clone())), Some(0), false) + "\n"),
     )
 }
 
