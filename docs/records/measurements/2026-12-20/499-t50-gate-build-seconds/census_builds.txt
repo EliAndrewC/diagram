@@ -1,0 +1,37 @@
+b5 23:01:39-23:03:39  122 s seen  crates 30  jobs mean 2.8 max 6  all compilers mean 7.4  top: lane_batch 58s, checks 26s, land_filing 24s, l7r_gate 24s, land_carry 22s, measure_lane 22s
+b4 23:05:09-23:06:45   98 s seen  crates 28  jobs mean 3.2 max 6  all compilers mean 8.8  top: rustc 30s, plan 26s, measure_lane 24s, reviews 22s, measure_session 22s, land_filing 22s
+b2 23:07:17-23:08:27   72 s seen  crates 42  jobs mean 3.5 max 8  all compilers mean 7.1  top: l7r_queue 28s, l7r_records 20s, lane_batch 20s, task_brief 18s, measure_time 18s, checks 16s
+land 23:07:57-23:10:11  136 s seen  crates 41  jobs mean 4.2 max 7  all compilers mean 7.8  top: checks 52s, task 48s, l7r_records 46s, land 42s, claims 30s, measure_session 24s
+b4 23:07:59-23:09:05   68 s seen  crates 10  jobs mean 1.8 max 4  all compilers mean 8.0  top: lane_batch 48s, l7r_gate 16s, lane 14s, lane_dispatch 8s, measure 8s, record 6s
+b3 23:10:13-23:11:53  102 s seen  crates 37  jobs mean 3.8 max 7  all compilers mean 7.2  top: plan 32s, measure_time 32s, claims 26s, record 24s, task_tree 22s, lane_batch 20s
+land 23:13:29-23:14:55   88 s seen  crates  8  jobs mean 1.4 max 3  all compilers mean 7.3  top: l7r_records 46s, research 16s, l7r_queue 16s, l7r_lane 14s, l7r_mode_a 12s, l7r_hooks 10s
+b3 23:14:13-23:14:51   40 s seen  crates  9  jobs mean 1.5 max 2  all compilers mean 7.2  top: l7r_queue 16s, l7r_lane 10s, tree 6s, pool 6s, reviews 6s, plan 6s
+b7 23:15:19-23:16:33   76 s seen  crates  9  jobs mean 1.9 max 4  all compilers mean 6.2  top: rustc 52s, l7r_lane 24s, l7r_queue 22s, core 20s, l7r_hooks 10s, tree 6s
+b3 23:15:47-23:16:57   72 s seen  crates 28  jobs mean 3.8 max 7  all compilers mean 5.8  top: lane_dispatch 42s, measure_lane 40s, measure 30s, land_hand_in 20s, lane_watch 20s, lane_batch 16s
+b5 23:18:05-23:18:51   48 s seen  crates  5  jobs mean 1.0 max 1  all compilers mean 5.5  top: rustc 26s, l7r_queue 16s, l7r_lane 2s, tree 2s, l7r_rust 2s
+b3 23:18:49-23:19:19   32 s seen  crates 16  jobs mean 2.1 max 4  all compilers mean 4.5  top: lane_batch 12s, lane 12s, l7r_gate 12s, checks 4s, lane_runner 4s, task_base 2s
+land 23:19:05-23:19:17   14 s seen  crates  1  jobs mean 1.0 max 1  all compilers mean 4.7  top: l7r_rust 14s
+b7 23:23:02-23:24:02   62 s seen  crates  3  jobs mean 1.1 max 2  all compilers mean 4.3  top: reviews 36s, research 26s, registry 4s
+b7 23:26:44-23:26:56   14 s seen  crates  1  jobs mean 1.0 max 1  all compilers mean 6.0  top: reviews 14s
+b1 23:27:02-23:29:06  126 s seen  crates  8  jobs mean 1.0 max 1  all compilers mean 7.8  top: l7r_queue 42s, plan 38s, l7r_lane 12s, owed 12s, reviews 10s, l7r_hooks 8s
+b7 23:28:04-23:35:03  421 s seen  crates 41  jobs mean 4.4 max 7  all compilers mean 7.9  top: measure_time 180s, reviews 150s, checks 146s, claims 138s, plan 94s, lane_batch 84s
+check 23:30:48-23:31:22   36 s seen  crates  4  jobs mean 1.0 max 1  all compilers mean 8.0  top: l7r_lane 12s, l7r_mode_a 12s, l7r_queue 10s, pool 2s
+b1 23:31:36-23:32:14   40 s seen  crates  3  jobs mean 1.0 max 1  all compilers mean 8.2  top: plan 34s, claims 4s, trials 2s
+b2 23:33:26-23:34:45   81 s seen  crates  4  jobs mean 1.8 max 3  all compilers mean 7.7  top: l7r_guard_run_state 62s, l7r_guard_session 48s, l7r_guard 20s, l7r_guard_tree_rules 16s
+b1 23:34:09-23:35:13   66 s seen  crates 28  jobs mean 3.5 max 5  all compilers mean 7.8  top: checks 24s, lane_dispatch 22s, task_tree 18s, measure_time 18s, land_carry 18s, task_tick 16s
+land 23:35:01-23:37:35  156 s seen  crates 41  jobs mean 2.3 max 6  all compilers mean 7.1  top: task 50s, l7r_queue 30s, rustc 28s, land 26s, measure_time 18s, research 16s
+b2 23:35:25-23:36:55   92 s seen  crates 41  jobs mean 4.2 max 7  all compilers mean 7.7  top: lane_dispatch 52s, measure_lane 44s, lane_batch 30s, rustc 18s, plan 18s, measure_time 18s
+b1 23:36:57-23:39:21  146 s seen  crates 25  jobs mean 2.2 max 4  all compilers mean 5.8  top: lane_dispatch 58s, plan 54s, lane_batch 46s, claims 18s, cohort 18s, lane 14s
+b2 23:38:15-23:39:53  100 s seen  crates 41  jobs mean 2.6 max 7  all compilers mean 5.4  top: lane_batch 24s, rustc 22s, reviews 20s, trials 20s, bundle 18s, l7r_gate 18s
+land 23:39:51-23:40:05   16 s seen  crates  6  jobs mean 1.8 max 4  all compilers mean 4.9  top: l7r_queue 10s, l7r_mode_a 10s, core 2s, research 2s, registry 2s, pool 2s
+b6 23:40:15-23:41:43   90 s seen  crates  5  jobs mean 2.0 max 3  all compilers mean 6.3  top: l7r_guard_run_state 68s, l7r_guard_session 38s, l7r_queue 34s, l7r_lane 22s, l7r_guard_tree_rules 14s
+b2 23:41:19-23:42:55   98 s seen  crates 47  jobs mean 3.6 max 7  all compilers mean 6.7  top: lane_batch 28s, research 22s, measure 20s, reviews 18s, tree 16s, registry 16s
+b6 23:43:05-23:43:35   32 s seen  crates  3  jobs mean 1.3 max 2  all compilers mean 6.2  top: l7r_guard_session 20s, l7r_guard 16s, l7r_guard_run_state 6s
+land 23:43:35-23:44:13   40 s seen  crates  2  jobs mean 1.0 max 1  all compilers mean 7.9  top: l7r_embed 14s, l7r_rust 2s
+b4 23:48:51-23:52:03  194 s seen  crates 24  jobs mean 3.8 max 7  all compilers mean 5.5  top: l7r_records 144s, l7r_queue 134s, l7r_guard_run_state 106s, l7r_lane 104s, l7r_guard_tree_rules 64s, l7r_guard_session 54s
+b2 23:52:05-23:53:57  114 s seen  crates 40  jobs mean 2.2 max 3  all compilers mean 8.5  top: l7r_gate 28s, lane_batch 22s, checks 20s, task_brief 14s, research 10s, reviews 10s
+land 23:52:59-23:55:03  126 s seen  crates 39  jobs mean 2.4 max 6  all compilers mean 7.5  top: land 26s, record 24s, reviews 18s, lane_base 16s, measure 14s, diffrun 14s
+land 23:56:49-23:58:01   74 s seen  crates  6  jobs mean 1.2 max 3  all compilers mean 6.7  top: l7r_mode_a 32s, core 30s, l7r_queue 14s, registry 6s, pool 6s, research 4s
+b1 23:58:27-23:59:09   44 s seen  crates 21  jobs mean 3.6 max 6  all compilers mean 6.9  top: l7r_records 30s, l7r_queue 24s, l7r_lane 18s, research 18s, plan 8s, core 6s
+coordinator 23:59:03-00:01:39  158 s seen  crates 30  jobs mean 5.4 max 7  all compilers mean 7.0  top: rustc 98s, reviews 92s, plan 64s, measure_time 62s, l7r_queue 60s, trials 52s
+b1 00:00:53-00:01:39   48 s seen  crates  6  jobs mean 1.0 max 1  all compilers mean 8.2  top: l7r_queue 24s, trials 12s, claims 6s, plan 4s, pool 2s, reviews 2s

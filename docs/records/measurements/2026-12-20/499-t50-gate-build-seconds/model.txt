@@ -1,0 +1,26 @@
+class                   n    wall   exp all  exp edit x ratio
+same base             107   20033      3482      3471    5.16
+base moved >75%        62   15199      3838      2395    3.55
+unknown base           15    3963       833       833    3.45
+base moved 25-75%       7    1552       385       306    2.76
+failed                 10    1926       574       544    3.51
+served before           5    1212        70        66  264.23
+base moved <25%         2     323        57        52   11.16
+total 208 44208 9239 7666
+known 208 wall 44208 expected 9239 edit-only 7666
+ make builder-done 69 18634 wait 4789
+ make - 35 8185 wait 7970
+ make builder-checks 47 7313 wait 3239
+ make decide 30 5296 wait 2731
+ make process-refs 5 1659 wait 162
+ make claims-triage 2 545 wait 232
+ make plan-delta 5 533 wait 229
+ make guard-log 1 426 wait 145
+ make task-time 3 423 wait 150
+ make plan-verdict 2 337 wait 231
+ make wait-reply 3 285 wait 53
+ make claims-owed 1 204 wait 149
+ make switches 1 179 wait 54
+ make guard-messages 2 83 wait 191
+ make docs 1 54 wait 2
+ make claim 1 53 wait 422

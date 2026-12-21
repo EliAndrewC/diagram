@@ -1,0 +1,9 @@
+class                    n    sum s  median    p25    p75   wait   load  rustc
+same base              107    20033     124     38    272  13521   25.7    7.0
+base moved <25%          2      323     161     88    235     21   28.7    6.8
+base moved 25-75%        7     1552     175    115    371   1191   31.3    7.5
+base moved >75%         62    15199     218    106    316   4529   23.4    7.5
+served before            5     1212     264    143    278    416   28.4    7.0
+unknown base            15     3963     220     54    327    914   42.8    7.0
+failed                  10     1926     209     77    243    157   39.3    7.0
+all 208 44208 173 wait 20749

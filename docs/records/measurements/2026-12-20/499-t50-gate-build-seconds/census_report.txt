@@ -1,0 +1,259 @@
+looks: 1800, 2026-12-20T23:01:39Z to 2026-12-21T00:01:39Z
+
+| origin | compiler-looks | most at once | RSS max GiB | under a slot | episodes (tree: count, seconds each) |
+|---|---|---|---|---|---|
+| tool-rebuild | 4620 | 8 | 2.87 | no, yes | ?: 16, 2,2,26,130,42,20,42,2,2,14,20,24,114,28,90,10; b1: 6, 126,40,66,146,44,48; b2: 5, 72,92,100,98,114; b3: 4, 102,40,72,32; b4: 2, 98,68; b5: 2, 122,48; b7: 4, 76,62,14,421; check: 1, 36; coordinator: 1, 158; land: 9, 86,88,14,116,16,2,14,100,74 |
+| checks:test | 3233 | 8 | 2.23 | no, yes | ?: 7, 6,2,4,4,2,2,4; b1: 6, 84,73,50,34,8,104; b2: 9, 140,86,42,44,48,130,68,20,8; b3: 10, 40,8,150,78,30,66,76,36,16,64; b4: 5, 240,66,14,48,20; b5: 10, 130,24,156,28,30,32,44,12,12,28; b6: 8, 82,130,22,83,20,76,56,82; b7: 5, 78,26,64,40,16; check: 27, 12,78,42,76,36,90,67,6,10,14,36,6,16,41,36,14,82,28,48,42,16,38,120,70,46,8,34 |
+| checks:cover | 1784 | 8 | 2.38 | no, yes | ?: 3, 2,2,2; land: 4, 226,615,64,204 |
+| guard-rebuild | 780 | 8 | 1.88 | yes | ?: 1, 2; b2: 1, 81; b4: 1, 194; b6: 2, 90,32; land: 5, 46,229,32,62,24 |
+| checks:check | 643 | 6 | 1.34 | no, yes | ?: 1, 2; b1: 4, 68,74,22,14; b2: 3, 48,26,6; b3: 3, 40,57,20; b4: 1, 78; b5: 2, 40,48; b6: 2, 26,14; b7: 2, 18,24 |
+| prewarm | 359 | 8 | 1.77 | yes | b2: 4, 72,40,38,20; b4: 6, 14,12,108,32,12,22; b5: 2, 36,36; b6: 1, 20 |
+| gate | 279 | 1 | 0.65 | no | ?: 1, 562 |
+| checks:lint | 179 | 2 | 0.68 | no, yes | ?: 1, 2; land: 9, 78,10,10,16,86,48,4,58,34 |
+| checks:test-counters | 70 | 2 | 0.50 | yes | land: 2, 104,26 |
+| other | 12 | 2 | 0.00 | no | ?: 5, 14,2,2,2,2 |
+
+looks with an unslotted compile beside a slotted one: 311 of 1800; the most unslotted at once: 2 at 2026-12-20T23:03:15Z (6 compiler processes in all)
+
+l7r-* processes (every `lane` one, any other over 200 MB): pid, comm, args, first and last look, RSS MiB first / max / last
+  1244884 l7r-gate lane --supervise lane /diagram/.worktrees/land/scr 2026-12-20T23:01:39Z - 2026-12-20T23:58:55Z (1717 looks)  4 / 4 / 4
+  1244898 l7r-gate lane --work /diagram/.git 2026-12-20T23:01:39Z - 2026-12-20T23:58:55Z (1717 looks)  166 / 392 / 165
+  2609782 l7r-gate land 489 494 495 496 497 489:T73 494:T80 495:T30 4 2026-12-20T23:01:39Z - 2026-12-20T23:07:29Z (176 looks)  243 / 243 / 243
+  2953399 l7r-gate lane --supervise check /diagram/.worktrees/land/sc 2026-12-20T23:01:39Z - 2026-12-21T00:01:39Z (1800 looks)  4 / 4 / 4
+  2953404 l7r-gate lane --work --tier check /diagram/.git 2026-12-20T23:01:39Z - 2026-12-21T00:01:39Z (1800 looks)  288 / 472 / 464
+  3936144 l7r-gate lane segment --cached 2026-12-20T23:01:53Z - 2026-12-20T23:01:53Z (1 looks)  7 / 7 / 7
+  3942243 l7r-gate lane segment --refresh 2026-12-20T23:01:55Z - 2026-12-20T23:02:07Z (7 looks)  189 / 189 / 189
+  3951074 l7r-gate lane segment --refresh 2026-12-20T23:02:23Z - 2026-12-20T23:02:23Z (1 looks)  163 / 163 / 163
+  3954472 l7r-gate lane segment --refresh 2026-12-20T23:02:39Z - 2026-12-20T23:02:39Z (1 looks)  261 / 261 / 261
+  3956444 l7r-gate lane segment --refresh 2026-12-20T23:02:53Z - 2026-12-20T23:02:53Z (1 looks)  162 / 162 / 162
+  3962215 l7r-gate lane segment --refresh 2026-12-20T23:03:23Z - 2026-12-20T23:03:23Z (1 looks)  162 / 162 / 162
+  3964278 l7r-gate lane segment --refresh 2026-12-20T23:03:39Z - 2026-12-20T23:03:39Z (1 looks)  189 / 189 / 189
+  3967936 l7r-gate lane segment --refresh 2026-12-20T23:03:53Z - 2026-12-20T23:03:53Z (1 looks)  162 / 162 / 162
+  3972321 l7r-gate lane segment --refresh 2026-12-20T23:04:09Z - 2026-12-20T23:04:15Z (4 looks)  191 / 191 / 191
+  3980498 l7r-gate lane segment --refresh 2026-12-20T23:04:39Z - 2026-12-20T23:04:41Z (2 looks)  163 / 190 / 190
+  3982621 l7r-gate lane segment --refresh 2026-12-20T23:04:53Z - 2026-12-20T23:04:53Z (1 looks)  162 / 162 / 162
+  3988660 l7r-gate lane segment --refresh 2026-12-20T23:05:09Z - 2026-12-20T23:05:09Z (1 looks)  189 / 189 / 189
+  3992497 l7r-gate lane segment --refresh 2026-12-20T23:05:23Z - 2026-12-20T23:05:23Z (1 looks)  159 / 159 / 159
+  4064929 l7r-gate lane segment --refresh 2026-12-20T23:05:39Z - 2026-12-20T23:05:41Z (2 looks)  52 / 254 / 254
+  4090131 l7r-gate lane segment --refresh 2026-12-20T23:05:53Z - 2026-12-20T23:05:53Z (1 looks)  156 / 156 / 156
+  4101838 l7r-gate lane segment --refresh 2026-12-20T23:06:23Z - 2026-12-20T23:06:23Z (1 looks)  158 / 158 / 158
+  4106774 l7r-gate lane segment --refresh 2026-12-20T23:06:53Z - 2026-12-20T23:06:53Z (1 looks)  162 / 162 / 162
+  4135216 l7r-gate lane segment --refresh 2026-12-20T23:07:09Z - 2026-12-20T23:07:11Z (2 looks)  159 / 187 / 187
+  5606 l7r-gate lane segment --refresh 2026-12-20T23:07:23Z - 2026-12-20T23:07:23Z (1 looks)  160 / 160 / 160
+  15722 l7r-gate lane segment --refresh 2026-12-20T23:07:53Z - 2026-12-20T23:07:53Z (1 looks)  163 / 163 / 163
+  26616 l7r-gate lane segment --refresh 2026-12-20T23:08:23Z - 2026-12-20T23:08:23Z (1 looks)  163 / 163 / 163
+  38261 l7r-gate lane segment --refresh 2026-12-20T23:08:53Z - 2026-12-20T23:08:53Z (1 looks)  160 / 160 / 160
+  47944 l7r-gate lane segment --refresh 2026-12-20T23:09:23Z - 2026-12-20T23:09:23Z (1 looks)  160 / 160 / 160
+  76818 l7r-gate lane segment --refresh 2026-12-20T23:09:53Z - 2026-12-20T23:09:53Z (1 looks)  160 / 160 / 160
+  76659 l7r-gate land --hand-in T26 499 2026-12-20T23:10:15Z - 2026-12-20T23:11:03Z (25 looks)  231 / 236 / 236
+  86059 l7r-gate lane segment --refresh 2026-12-20T23:10:23Z - 2026-12-20T23:10:23Z (1 looks)  158 / 158 / 158
+  25532 l7r-gate land 489 494 495 496 497 489:T73 494:T80 495:T30 4 2026-12-20T23:10:35Z - 2026-12-20T23:34:31Z (718 looks)  197 / 316 / 304
+  91435 l7r-gate lane segment --refresh 2026-12-20T23:10:39Z - 2026-12-20T23:10:39Z (1 looks)  189 / 189 / 189
+  95521 l7r-gate lane segment --refresh 2026-12-20T23:10:53Z - 2026-12-20T23:10:53Z (1 looks)  160 / 160 / 160
+  105076 l7r-gate lane segment --refresh 2026-12-20T23:11:23Z - 2026-12-20T23:11:23Z (1 looks)  162 / 162 / 162
+  112604 l7r-gate lane segment --refresh 2026-12-20T23:11:39Z - 2026-12-20T23:11:39Z (1 looks)  191 / 191 / 191
+  114954 l7r-gate lane segment --refresh 2026-12-20T23:11:53Z - 2026-12-20T23:11:53Z (1 looks)  160 / 160 / 160
+  151963 l7r-gate lane segment --refresh 2026-12-20T23:12:23Z - 2026-12-20T23:12:23Z (1 looks)  159 / 159 / 159
+  160710 l7r-gate lane segment --refresh 2026-12-20T23:12:39Z - 2026-12-20T23:12:45Z (4 looks)  189 / 189 / 189
+  170227 l7r-gate lane segment --refresh 2026-12-20T23:13:09Z - 2026-12-20T23:13:09Z (1 looks)  163 / 163 / 163
+  163571 l7r-gate land --hand-in T36 499 2026-12-20T23:13:21Z - 2026-12-20T23:13:31Z (6 looks)  217 / 241 / 241
+  175127 l7r-gate lane segment --refresh 2026-12-20T23:13:23Z - 2026-12-20T23:13:23Z (1 looks)  160 / 160 / 160
+  167882 l7r-gate land --hand-in T26 497 2026-12-20T23:13:25Z - 2026-12-20T23:14:01Z (19 looks)  286 / 291 / 291
+  187830 l7r-gate lane segment --refresh 2026-12-20T23:13:53Z - 2026-12-20T23:13:53Z (1 looks)  159 / 159 / 159
+  195078 l7r-gate lane segment --refresh 2026-12-20T23:14:09Z - 2026-12-20T23:14:09Z (1 looks)  163 / 163 / 163
+  187708 l7r-gate builder-brief T49 490 fix 2026-12-20T23:14:15Z - 2026-12-20T23:14:23Z (5 looks)  196 / 196 / 196
+  236429 l7r-gate lane segment --refresh 2026-12-20T23:14:23Z - 2026-12-20T23:14:25Z (2 looks)  7 / 189 / 189
+  253353 l7r-gate lane segment --refresh 2026-12-20T23:14:53Z - 2026-12-20T23:14:53Z (1 looks)  162 / 162 / 162
+  257135 l7r-gate lane segment --refresh 2026-12-20T23:15:11Z - 2026-12-20T23:15:13Z (2 looks)  7 / 7 / 7
+  285277 l7r-gate lane segment --refresh 2026-12-20T23:15:41Z - 2026-12-20T23:15:45Z (3 looks)  158 / 163 / 163
+  281769 l7r-gate push-checks /diagram/.worktrees/land --every --ski 2026-12-20T23:15:57Z - 2026-12-20T23:16:57Z (31 looks)  320 / 320 / 282
+  273508 l7r-gate land --hand-in T92 497 2026-12-20T23:16:05Z - 2026-12-20T23:16:33Z (15 looks)  196 / 199 / 199
+  300561 l7r-gate lane segment --refresh 2026-12-20T23:16:11Z - 2026-12-20T23:16:11Z (1 looks)  190 / 190 / 190
+  307018 l7r-gate lane segment --refresh 2026-12-20T23:16:25Z - 2026-12-20T23:16:25Z (1 looks)  261 / 261 / 261
+  324541 l7r-gate lane segment --refresh 2026-12-20T23:16:55Z - 2026-12-20T23:16:55Z (1 looks)  236 / 236 / 236
+  337507 l7r-gate lane segment --refresh 2026-12-20T23:17:25Z - 2026-12-20T23:17:27Z (2 looks)  159 / 190 / 190
+  338324 l7r-rust test --dependents --crate rust/guard/shared/record 2026-12-20T23:17:35Z - 2026-12-20T23:18:29Z (28 looks)  313 / 346 / 342
+  341252 l7r-gate lane segment --refresh 2026-12-20T23:17:41Z - 2026-12-20T23:17:41Z (1 looks)  190 / 190 / 190
+  314912 l7r-gate land --hand-in T25 490 2026-12-20T23:17:53Z - 2026-12-20T23:18:21Z (15 looks)  284 / 289 / 289
+  348199 l7r-gate lane segment --refresh 2026-12-20T23:17:55Z - 2026-12-20T23:17:57Z (2 looks)  22 / 190 / 190
+  357867 l7r-gate lane segment --refresh 2026-12-20T23:18:11Z - 2026-12-20T23:18:13Z (2 looks)  205 / 205 / 193
+  373300 l7r-gate lane segment --refresh 2026-12-20T23:18:55Z - 2026-12-20T23:18:55Z (1 looks)  261 / 261 / 261
+  367372 l7r-gate builder-brief T58 495 fix 2026-12-20T23:19:05Z - 2026-12-20T23:19:11Z (4 looks)  195 / 196 / 196
+  394111 l7r-gate lane segment --refresh 2026-12-20T23:19:25Z - 2026-12-20T23:19:25Z (1 looks)  226 / 226 / 226
+  408633 l7r-gate lane segment --refresh 2026-12-20T23:19:41Z - 2026-12-20T23:19:41Z (1 looks)  196 / 196 / 196
+  424755 l7r-gate lane segment --refresh 2026-12-20T23:19:55Z - 2026-12-20T23:19:55Z (1 looks)  261 / 261 / 261
+  349408 l7r-gate land --hand-in T06 497 2026-12-20T23:20:09Z - 2026-12-20T23:20:35Z (14 looks)  231 / 231 / 229
+  390636 l7r-embed serve --cache /diagram/.tooling/model-cache 2026-12-20T23:20:15Z - 2026-12-20T23:20:23Z (5 looks)  373 / 671 / 649
+  451088 l7r-rust test --dependents --crate rust/guard/shared/record 2026-12-20T23:20:25Z - 2026-12-20T23:21:27Z (32 looks)  255 / 346 / 346
+  461144 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p39 2026-12-20T23:20:25Z - 2026-12-20T23:20:27Z (2 looks)  324 / 899 / 899
+  461659 l7r-gate lane segment --refresh 2026-12-20T23:20:25Z - 2026-12-20T23:20:25Z (1 looks)  165 / 165 / 165
+  465415 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p39 2026-12-20T23:20:29Z - 2026-12-20T23:20:35Z (4 looks)  278 / 927 / 927
+  471102 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p39 2026-12-20T23:20:37Z - 2026-12-20T23:20:39Z (2 looks)  465 / 697 / 697
+  473483 l7r-gate lane segment --refresh 2026-12-20T23:20:41Z - 2026-12-20T23:20:41Z (1 looks)  191 / 191 / 191
+  491939 l7r-gate lane segment --refresh 2026-12-20T23:20:55Z - 2026-12-20T23:20:57Z (2 looks)  261 / 261 / 189
+  515589 l7r-gate lane segment --refresh 2026-12-20T23:21:11Z - 2026-12-20T23:21:11Z (1 looks)  189 / 189 / 189
+  540031 l7r-gate lane segment --refresh 2026-12-20T23:21:25Z - 2026-12-20T23:21:25Z (1 looks)  261 / 261 / 261
+  565554 l7r-gate lane segment --refresh 2026-12-20T23:21:55Z - 2026-12-20T23:21:55Z (1 looks)  177 / 177 / 177
+  570109 l7r-rust test --dependents --crate rust/guard/shared/record 2026-12-20T23:22:05Z - 2026-12-20T23:29:36Z (226 looks)  287 / 401 / 376
+  543231 l7r-gate land --hand-in T49 490 2026-12-20T23:22:19Z - 2026-12-20T23:22:30Z (6 looks)  310 / 317 / 317
+  598365 l7r-gate lane segment --refresh 2026-12-20T23:22:25Z - 2026-12-20T23:22:25Z (1 looks)  262 / 262 / 262
+  616862 l7r-gate lane segment --refresh 2026-12-20T23:22:42Z - 2026-12-20T23:22:42Z (1 looks)  189 / 189 / 189
+  639146 l7r-gate lane segment --refresh 2026-12-20T23:22:56Z - 2026-12-20T23:22:56Z (1 looks)  193 / 193 / 193
+  649579 l7r-gate lane segment --refresh 2026-12-20T23:23:10Z - 2026-12-20T23:23:10Z (1 looks)  29 / 29 / 29
+  624881 l7r-gate builder-brief T16 491 fix 2026-12-20T23:23:18Z - 2026-12-20T23:23:22Z (3 looks)  196 / 196 / 196
+  655324 l7r-gate lane segment --refresh 2026-12-20T23:23:26Z - 2026-12-20T23:23:26Z (1 looks)  163 / 163 / 163
+  662102 l7r-gate lane segment --refresh 2026-12-20T23:23:40Z - 2026-12-20T23:23:40Z (1 looks)  21 / 21 / 21
+  666861 l7r-gate lane segment --refresh 2026-12-20T23:23:56Z - 2026-12-20T23:23:56Z (1 looks)  188 / 188 / 188
+  682945 l7r-gate lane segment --refresh 2026-12-20T23:24:26Z - 2026-12-20T23:24:26Z (1 looks)  189 / 189 / 189
+  690420 l7r-gate lane segment --cached 2026-12-20T23:24:40Z - 2026-12-20T23:24:40Z (1 looks)  7 / 7 / 7
+  695319 l7r-gate lane segment --refresh 2026-12-20T23:24:56Z - 2026-12-20T23:24:56Z (1 looks)  231 / 231 / 231
+  701367 l7r-gate lane segment --refresh 2026-12-20T23:25:10Z - 2026-12-20T23:25:16Z (4 looks)  22 / 196 / 196
+  710065 l7r-gate lane segment --cached 2026-12-20T23:25:40Z - 2026-12-20T23:25:40Z (1 looks)  2 / 2 / 2
+  710098 l7r-gate lane segment --refresh 2026-12-20T23:25:42Z - 2026-12-20T23:25:46Z (3 looks)  158 / 193 / 193
+  716890 l7r-gate lane segment --cached 2026-12-20T23:26:10Z - 2026-12-20T23:26:10Z (1 looks)  7 / 7 / 7
+  716895 l7r-gate lane segment --refresh 2026-12-20T23:26:12Z - 2026-12-20T23:26:16Z (3 looks)  159 / 189 / 189
+  723088 l7r-gate lane segment --refresh 2026-12-20T23:26:40Z - 2026-12-20T23:26:42Z (2 looks)  29 / 191 / 191
+  727141 l7r-gate lane segment --cached 2026-12-20T23:26:56Z - 2026-12-20T23:26:56Z (1 looks)  8 / 8 / 8
+  727186 l7r-gate lane segment --refresh 2026-12-20T23:26:56Z - 2026-12-20T23:27:00Z (3 looks)  22 / 193 / 193
+  746232 l7r-gate lane segment --refresh 2026-12-20T23:27:26Z - 2026-12-20T23:27:30Z (3 looks)  158 / 193 / 193
+  877054 l7r-gate lane segment --refresh 2026-12-20T23:27:56Z - 2026-12-20T23:28:02Z (4 looks)  155 / 193 / 193
+  1006179 l7r-gate lane segment --refresh 2026-12-20T23:28:26Z - 2026-12-20T23:28:26Z (1 looks)  162 / 162 / 162
+  1010363 l7r-gate lane segment --refresh 2026-12-20T23:28:40Z - 2026-12-20T23:28:40Z (1 looks)  104 / 104 / 104
+  1009967 l7r-gate builder-next 2026-12-20T23:28:48Z - 2026-12-20T23:28:50Z (2 looks)  206 / 206 / 206
+  1063637 l7r-gate lane segment --refresh 2026-12-20T23:28:56Z - 2026-12-20T23:28:58Z (2 looks)  135 / 261 / 261
+  1015303 l7r-embed serve --cache /diagram/.tooling/model-cache 2026-12-20T23:29:10Z - 2026-12-20T23:29:16Z (4 looks)  405 / 927 / 927
+  1125999 l7r-gate lane segment --refresh 2026-12-20T23:29:12Z - 2026-12-20T23:29:14Z (2 looks)  262 / 262 / 197
+  1159342 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p10 2026-12-20T23:29:20Z - 2026-12-20T23:29:38Z (10 looks)  283 / 935 / 935
+  1185819 l7r-gate lane segment --refresh 2026-12-20T23:29:26Z - 2026-12-20T23:29:34Z (5 looks)  158 / 192 / 192
+  1215965 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p10 2026-12-20T23:29:42Z - 2026-12-20T23:29:46Z (3 looks)  481 / 841 / 697
+  1233216 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p10 2026-12-20T23:29:50Z - 2026-12-20T23:30:08Z (10 looks)  381 / 934 / 693
+  1255187 l7r-gate lane segment --refresh 2026-12-20T23:29:56Z - 2026-12-20T23:30:08Z (7 looks)  30 / 262 / 189
+  1338500 l7r-gate lane segment --refresh 2026-12-20T23:30:26Z - 2026-12-20T23:30:30Z (3 looks)  158 / 260 / 188
+  1472812 l7r-gate lane segment --refresh 2026-12-20T23:30:56Z - 2026-12-20T23:31:00Z (3 looks)  158 / 191 / 191
+  1607076 l7r-gate lane segment --refresh 2026-12-20T23:31:26Z - 2026-12-20T23:31:34Z (5 looks)  159 / 190 / 190
+  1704418 l7r-gate lane segment --refresh 2026-12-20T23:31:56Z - 2026-12-20T23:31:58Z (2 looks)  160 / 197 / 197
+  1746259 l7r-gate lane segment --refresh 2026-12-20T23:32:10Z - 2026-12-20T23:32:16Z (4 looks)  155 / 261 / 189
+  1804651 l7r-gate lane segment --refresh 2026-12-20T23:32:40Z - 2026-12-20T23:32:46Z (4 looks)  22 / 189 / 189
+  1804839 l7r-rust test --dependents --crate rust/guard/shared/record 2026-12-20T23:32:46Z - 2026-12-20T23:32:54Z (5 looks)  293 / 341 / 341
+  1833197 l7r-gate lane segment --refresh 2026-12-20T23:33:10Z - 2026-12-20T23:33:18Z (5 looks)  158 / 197 / 197
+  1842741 l7r-gate lane segment --refresh 2026-12-20T23:33:41Z - 2026-12-20T23:33:47Z (4 looks)  154 / 189 / 189
+  1854907 l7r-gate lane segment --refresh 2026-12-20T23:34:11Z - 2026-12-20T23:34:15Z (3 looks)  158 / 257 / 197
+  1880748 l7r-gate lane segment --refresh 2026-12-20T23:34:41Z - 2026-12-20T23:34:45Z (3 looks)  190 / 192 / 192
+  1897014 l7r-gate lane segment --refresh 2026-12-20T23:35:11Z - 2026-12-20T23:35:23Z (7 looks)  29 / 205 / 191
+  1909767 l7r-gate lane segment --refresh 2026-12-20T23:35:41Z - 2026-12-20T23:35:41Z (1 looks)  190 / 190 / 190
+  1915552 l7r-gate lane segment --refresh 2026-12-20T23:35:55Z - 2026-12-20T23:35:57Z (2 looks)  160 / 190 / 190
+  1920738 l7r-gate lane segment --refresh 2026-12-20T23:36:11Z - 2026-12-20T23:36:15Z (3 looks)  166 / 190 / 190
+  1912716 l7r-gate land --hand-in T45 490 2026-12-20T23:36:41Z - 2026-12-20T23:37:33Z (27 looks)  271 / 293 / 293
+  1926880 l7r-gate lane segment --refresh 2026-12-20T23:36:41Z - 2026-12-20T23:36:41Z (1 looks)  190 / 190 / 190
+  1930061 l7r-gate lane segment --refresh 2026-12-20T23:36:55Z - 2026-12-20T23:36:55Z (1 looks)  162 / 162 / 162
+  1982323 l7r-gate lane segment --refresh 2026-12-20T23:37:11Z - 2026-12-20T23:37:15Z (3 looks)  165 / 190 / 190
+  2037462 l7r-gate lane segment --refresh 2026-12-20T23:37:41Z - 2026-12-20T23:37:41Z (1 looks)  189 / 189 / 189
+  2044318 l7r-gate lane segment --refresh 2026-12-20T23:37:55Z - 2026-12-20T23:37:55Z (1 looks)  159 / 159 / 159
+  1906907 l7r-gate land 489 494 495 489:T73 494:T80 495:T30 2026-12-20T23:37:57Z - 2026-12-20T23:52:27Z (424 looks)  207 / 285 / 275
+  2044070 l7r-embed serve --cache /diagram/.tooling/model-cache 2026-12-20T23:37:57Z - 2026-12-20T23:38:03Z (4 looks)  328 / 928 / 928
+  2063633 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p20 2026-12-20T23:38:07Z - 2026-12-20T23:38:13Z (4 looks)  357 / 1057 / 1057
+  2074856 l7r-gate lane segment --refresh 2026-12-20T23:38:11Z - 2026-12-20T23:38:11Z (1 looks)  190 / 190 / 190
+  2089425 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p20 2026-12-20T23:38:17Z - 2026-12-20T23:38:21Z (3 looks)  392 / 789 / 686
+  2115874 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p20 2026-12-20T23:38:23Z - 2026-12-20T23:38:27Z (3 looks)  285 / 909 / 909
+  2123443 l7r-gate lane segment --refresh 2026-12-20T23:38:25Z - 2026-12-20T23:38:25Z (1 looks)  158 / 158 / 158
+  2147947 l7r-gate lane segment --refresh 2026-12-20T23:38:41Z - 2026-12-20T23:38:45Z (3 looks)  158 / 190 / 190
+  2207771 l7r-gate lane segment --refresh 2026-12-20T23:39:11Z - 2026-12-20T23:39:13Z (2 looks)  189 / 189 / 189
+  2226636 l7r-gate lane segment --refresh 2026-12-20T23:39:25Z - 2026-12-20T23:39:25Z (1 looks)  163 / 163 / 163
+  2238529 l7r-gate lane segment --refresh 2026-12-20T23:39:55Z - 2026-12-20T23:39:55Z (1 looks)  160 / 160 / 160
+  2265381 l7r-gate lane segment --refresh 2026-12-20T23:40:25Z - 2026-12-20T23:40:29Z (3 looks)  119 / 190 / 190
+  2244831 l7r-gate builder-brief T26 497 fix r673 2026-12-20T23:40:55Z - 2026-12-20T23:40:59Z (3 looks)  205 / 212 / 212
+  2272328 l7r-gate lane segment --refresh 2026-12-20T23:40:55Z - 2026-12-20T23:40:55Z (1 looks)  162 / 162 / 162
+  2263331 l7r-gate push-checks /diagram/.worktrees/land --every --ski 2026-12-20T23:40:57Z - 2026-12-20T23:42:15Z (40 looks)  320 / 320 / 278
+  2286896 l7r-gate lane segment --refresh 2026-12-20T23:41:11Z - 2026-12-20T23:41:15Z (3 looks)  171 / 190 / 190
+  2298893 l7r-gate lane segment --refresh 2026-12-20T23:41:41Z - 2026-12-20T23:41:43Z (2 looks)  190 / 197 / 197
+  2302514 l7r-gate lane segment --cached 2026-12-20T23:41:57Z - 2026-12-20T23:41:57Z (1 looks)  7 / 7 / 7
+  2302585 l7r-gate lane segment --refresh 2026-12-20T23:41:59Z - 2026-12-20T23:41:59Z (1 looks)  190 / 190 / 190
+  2244980 l7r-gate land --hand-in T15 491 2026-12-20T23:42:03Z - 2026-12-20T23:42:43Z (21 looks)  251 / 273 / 273
+  2403740 l7r-gate lane segment --refresh 2026-12-20T23:42:25Z - 2026-12-20T23:42:27Z (2 looks)  164 / 190 / 190
+  2408413 l7r-gate lane segment --refresh 2026-12-20T23:42:41Z - 2026-12-20T23:42:43Z (2 looks)  193 / 197 / 197
+  2412912 l7r-gate lane segment --refresh 2026-12-20T23:42:55Z - 2026-12-20T23:42:55Z (1 looks)  164 / 164 / 164
+  2418340 l7r-gate lane segment --refresh 2026-12-20T23:43:11Z - 2026-12-20T23:43:11Z (1 looks)  190 / 190 / 190
+  2425745 l7r-gate lane tiers 2026-12-20T23:43:13Z - 2026-12-20T23:43:13Z (1 looks)  7 / 7 / 7
+  2438696 l7r-gate lane segment --refresh 2026-12-20T23:43:25Z - 2026-12-20T23:43:25Z (1 looks)  197 / 197 / 197
+  2445400 l7r-gate lane segment --refresh 2026-12-20T23:43:41Z - 2026-12-20T23:43:41Z (1 looks)  190 / 190 / 190
+  2466693 l7r-gate lane segment --refresh 2026-12-20T23:43:55Z - 2026-12-20T23:43:59Z (3 looks)  158 / 190 / 190
+  2447187 l7r-embed serve --cache /diagram/.tooling/model-cache 2026-12-20T23:44:17Z - 2026-12-20T23:44:35Z (10 looks)  302 / 1029 / 1029
+  2514479 l7r-gate lane segment --cached 2026-12-20T23:44:25Z - 2026-12-20T23:44:25Z (1 looks)  7 / 7 / 7
+  2516252 l7r-gate lane segment --refresh 2026-12-20T23:44:27Z - 2026-12-20T23:44:37Z (6 looks)  22 / 189 / 189
+  2542996 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p24 2026-12-20T23:44:39Z - 2026-12-20T23:44:51Z (7 looks)  351 / 898 / 898
+  2567191 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p24 2026-12-20T23:44:55Z - 2026-12-20T23:44:59Z (3 looks)  417 / 1005 / 1005
+  2569624 l7r-gate lane segment --refresh 2026-12-20T23:44:55Z - 2026-12-20T23:44:57Z (2 looks)  159 / 190 / 190
+  2578170 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p24 2026-12-20T23:45:03Z - 2026-12-20T23:45:07Z (3 looks)  341 / 924 / 924
+  2588386 l7r-gate lane segment --refresh 2026-12-20T23:45:11Z - 2026-12-20T23:45:15Z (3 looks)  263 / 263 / 194
+  2241347 l7r-gate land --hand-in T41 499 2026-12-20T23:45:21Z - 2026-12-20T23:50:01Z (140 looks)  202 / 223 / 222
+  2626848 l7r-gate lane segment --refresh 2026-12-20T23:45:41Z - 2026-12-20T23:45:45Z (3 looks)  190 / 190 / 190
+  2654851 l7r-gate lane segment --refresh 2026-12-20T23:46:11Z - 2026-12-20T23:46:15Z (3 looks)  190 / 190 / 190
+  2670518 l7r-gate lane segment --refresh 2026-12-20T23:46:41Z - 2026-12-20T23:46:51Z (6 looks)  22 / 163 / 163
+  2677877 l7r-gate lane segment --refresh 2026-12-20T23:47:11Z - 2026-12-20T23:47:13Z (2 looks)  190 / 199 / 199
+  2753832 l7r-gate lane segment --refresh 2026-12-20T23:47:25Z - 2026-12-20T23:47:37Z (7 looks)  14 / 236 / 190
+  2675977 l7r-gate builder-next 2026-12-20T23:47:35Z - 2026-12-20T23:47:41Z (4 looks)  205 / 205 / 205
+  2799845 l7r-gate lane segment --refresh 2026-12-20T23:47:55Z - 2026-12-20T23:48:19Z (12 looks)  159 / 261 / 189
+  2805752 l7r-gate lane segment --refresh 2026-12-20T23:48:41Z - 2026-12-20T23:48:41Z (1 looks)  261 / 261 / 261
+  2807852 l7r-gate lane segment --refresh 2026-12-20T23:48:55Z - 2026-12-20T23:48:57Z (2 looks)  22 / 189 / 189
+  2848233 l7r-gate lane segment --refresh 2026-12-20T23:49:11Z - 2026-12-20T23:49:11Z (1 looks)  159 / 159 / 159
+  2888035 l7r-gate lane segment --refresh 2026-12-20T23:49:27Z - 2026-12-20T23:49:27Z (1 looks)  163 / 163 / 163
+  2923413 l7r-gate lane segment --refresh 2026-12-20T23:49:41Z - 2026-12-20T23:49:47Z (4 looks)  126 / 197 / 197
+  2985480 l7r-gate lane segment --refresh 2026-12-20T23:50:05Z - 2026-12-20T23:50:11Z (4 looks)  158 / 189 / 189
+  3037296 l7r-gate lane segment --refresh 2026-12-20T23:50:25Z - 2026-12-20T23:50:29Z (3 looks)  149 / 189 / 189
+  2862370 l7r-gate land --hand-in T54 499 2026-12-20T23:50:53Z - 2026-12-20T23:51:37Z (23 looks)  283 / 304 / 304
+  3119215 l7r-gate lane segment --refresh 2026-12-20T23:50:55Z - 2026-12-20T23:51:01Z (4 looks)  7 / 261 / 189
+  2965957 l7r-gate land --hand-in T28 490 2026-12-20T23:51:13Z - 2026-12-20T23:51:59Z (24 looks)  235 / 248 / 248
+  3194045 l7r-gate lane segment --refresh 2026-12-20T23:51:25Z - 2026-12-20T23:51:29Z (3 looks)  58 / 189 / 189
+  3228532 l7r-gate lane segment --refresh 2026-12-20T23:51:41Z - 2026-12-20T23:51:41Z (1 looks)  160 / 160 / 160
+  3239177 l7r-gate lane segment --refresh 2026-12-20T23:51:55Z - 2026-12-20T23:51:55Z (1 looks)  158 / 158 / 158
+  3245643 l7r-gate lane segment --refresh 2026-12-20T23:52:11Z - 2026-12-20T23:52:11Z (1 looks)  190 / 190 / 190
+  3249742 l7r-gate lane segment --refresh 2026-12-20T23:52:25Z - 2026-12-20T23:52:25Z (1 looks)  158 / 158 / 158
+  3256023 l7r-gate lane segment --refresh 2026-12-20T23:52:41Z - 2026-12-20T23:52:41Z (1 looks)  192 / 192 / 192
+  3259413 l7r-gate lane segment --refresh 2026-12-20T23:52:55Z - 2026-12-20T23:52:55Z (1 looks)  159 / 159 / 159
+  3284990 l7r-gate lane segment --refresh 2026-12-20T23:53:11Z - 2026-12-20T23:53:11Z (1 looks)  189 / 189 / 189
+  3293382 l7r-gate lane segment --refresh 2026-12-20T23:53:25Z - 2026-12-20T23:53:27Z (2 looks)  158 / 191 / 191
+  3298485 l7r-gate lane segment --refresh 2026-12-20T23:53:41Z - 2026-12-20T23:53:45Z (3 looks)  67 / 190 / 190
+  3310400 l7r-gate lane segment --refresh 2026-12-20T23:54:11Z - 2026-12-20T23:54:11Z (1 looks)  253 / 253 / 253
+  3316906 l7r-gate lane segment --refresh 2026-12-20T23:54:25Z - 2026-12-20T23:54:27Z (2 looks)  158 / 190 / 190
+  3323387 l7r-gate lane segment --refresh 2026-12-20T23:54:41Z - 2026-12-20T23:54:41Z (1 looks)  192 / 192 / 192
+  3328389 l7r-gate lane segment --refresh 2026-12-20T23:54:55Z - 2026-12-20T23:54:55Z (1 looks)  158 / 158 / 158
+  3021519 l7r-gate land --hand-in T41 499 2026-12-20T23:55:09Z - 2026-12-20T23:56:03Z (28 looks)  196 / 227 / 227
+  3335218 l7r-gate lane segment --refresh 2026-12-20T23:55:11Z - 2026-12-20T23:55:11Z (1 looks)  190 / 190 / 190
+  3288821 l7r-gate land 489 T73 2026-12-20T23:55:19Z - 2026-12-20T23:58:55Z (92 looks)  270 / 270 / 233
+  3337283 l7r-gate lane segment --refresh 2026-12-20T23:55:25Z - 2026-12-20T23:55:25Z (1 looks)  158 / 158 / 158
+  3341406 l7r-gate lane segment --refresh 2026-12-20T23:55:41Z - 2026-12-20T23:55:43Z (2 looks)  159 / 189 / 189
+  3349451 l7r-gate lane segment --refresh 2026-12-20T23:55:55Z - 2026-12-20T23:55:55Z (1 looks)  160 / 160 / 160
+  3326574 l7r-gate land --hand-in T83 490 2026-12-20T23:56:07Z - 2026-12-20T23:57:37Z (46 looks)  315 / 330 / 327
+  3354229 l7r-gate lane segment --refresh 2026-12-20T23:56:11Z - 2026-12-20T23:56:11Z (1 looks)  190 / 190 / 190
+  3357929 l7r-gate lane segment --cached 2026-12-20T23:56:25Z - 2026-12-20T23:56:25Z (1 looks)  1 / 1 / 1
+  3358068 l7r-gate lane segment --refresh 2026-12-20T23:56:27Z - 2026-12-20T23:56:27Z (1 looks)  190 / 190 / 190
+  3360586 l7r-gate lane segment --refresh 2026-12-20T23:56:41Z - 2026-12-20T23:56:41Z (1 looks)  214 / 214 / 214
+  3364110 l7r-gate lane segment --refresh 2026-12-20T23:56:55Z - 2026-12-20T23:57:05Z (6 looks)  158 / 190 / 190
+  3394096 l7r-gate lane segment --cached 2026-12-20T23:57:25Z - 2026-12-20T23:57:25Z (1 looks)  2 / 2 / 2
+  3394523 l7r-gate lane segment --refresh 2026-12-20T23:57:27Z - 2026-12-20T23:57:27Z (1 looks)  189 / 189 / 189
+  3399961 l7r-gate lane segment --refresh 2026-12-20T23:57:41Z - 2026-12-20T23:57:41Z (1 looks)  190 / 190 / 190
+  3402098 l7r-gate lane segment --refresh 2026-12-20T23:57:55Z - 2026-12-20T23:57:55Z (1 looks)  159 / 159 / 159
+  3407076 l7r-gate lane segment --refresh 2026-12-20T23:58:11Z - 2026-12-20T23:58:11Z (1 looks)  197 / 197 / 197
+  3415962 l7r-gate push-checks /diagram/.worktrees/land --every --ski 2026-12-20T23:58:35Z - 2026-12-20T23:58:55Z (11 looks)  320 / 320 / 320
+  3421447 l7r-gate lane segment --refresh 2026-12-20T23:58:39Z - 2026-12-20T23:58:39Z (1 looks)  190 / 190 / 190
+  3424035 l7r-gate lane segment --refresh 2026-12-20T23:58:55Z - 2026-12-20T23:58:55Z (1 looks)  159 / 159 / 159
+  3427200 l7r-gate lane start 2026-12-20T23:59:01Z - 2026-12-20T23:59:03Z (2 looks)  8 / 113 / 113
+  3428888 l7r-gate lane --supervise lane /diagram/.worktrees/land/scr 2026-12-20T23:59:05Z - 2026-12-21T00:01:39Z (79 looks)  8 / 8 / 4
+  3428893 l7r-gate lane --work /diagram/.git 2026-12-20T23:59:05Z - 2026-12-21T00:01:39Z (79 looks)  299 / 391 / 258
+  3431157 l7r-gate lane segment --cached 2026-12-20T23:59:13Z - 2026-12-20T23:59:13Z (1 looks)  7 / 7 / 7
+  3431399 l7r-gate lane segment --refresh 2026-12-20T23:59:15Z - 2026-12-20T23:59:17Z (2 looks)  190 / 190 / 190
+  3437157 l7r-gate lane segment --refresh 2026-12-20T23:59:35Z - 2026-12-20T23:59:35Z (1 looks)  159 / 159 / 159
+  3402181 l7r-gate land --hand-in T83 490 2026-12-20T23:59:41Z - 2026-12-20T23:59:55Z (8 looks)  216 / 230 / 230
+  3441368 l7r-gate lane segment --refresh 2026-12-20T23:59:49Z - 2026-12-20T23:59:51Z (2 looks)  189 / 189 / 183
+  3442783 l7r-gate builder-brief r674 2026-12-20T23:59:59Z - 2026-12-21T00:00:27Z (15 looks)  197 / 210 / 210
+  3447600 l7r-gate lane segment --refresh 2026-12-21T00:00:03Z - 2026-12-21T00:00:03Z (1 looks)  159 / 159 / 159
+  3454574 l7r-gate lane segment --cached 2026-12-21T00:00:21Z - 2026-12-21T00:00:21Z (1 looks)  7 / 7 / 7
+  3454712 l7r-gate lane segment --refresh 2026-12-21T00:00:23Z - 2026-12-21T00:00:27Z (3 looks)  159 / 191 / 191
+  3455155 l7r-gate lane segment --refresh 2026-12-21T00:00:25Z - 2026-12-21T00:00:25Z (1 looks)  7 / 7 / 7
+  3460129 l7r-gate lane segment --refresh 2026-12-21T00:00:39Z - 2026-12-21T00:00:39Z (1 looks)  116 / 116 / 116
+  3464563 l7r-gate lane segment --refresh 2026-12-21T00:00:55Z - 2026-12-21T00:00:55Z (1 looks)  158 / 158 / 158
+  3442951 l7r-gate land --hand-in T16 491 2026-12-21T00:00:57Z - 2026-12-21T00:01:15Z (10 looks)  234 / 238 / 238
+  3469463 l7r-gate lane segment --refresh 2026-12-21T00:01:11Z - 2026-12-21T00:01:11Z (1 looks)  190 / 190 / 190
+  3476984 l7r-gate lane segment --refresh 2026-12-21T00:01:25Z - 2026-12-21T00:01:29Z (3 looks)  157 / 191 / 191
+  other l7r-* over 200 MB: 53 processes, RSS max 1057 MiB, median of their maxima 304 MiB
+  guard hook processes over 200 MB: at most 0 at one look, 0.00 GiB together; looks with any: 0 of 1800

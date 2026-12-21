@@ -1,0 +1,209 @@
+t0	tree	make	feature	task	code	wall_s	slot_wait_s	wide	class	base_rebuild_klines	edit_rebuild_klines	all_rebuild_klines	expected_j4_s	other_compiles	load1	rustc_machine
+2026-12-20T00:02:38.982Z	b6	builder-done	494	T70	0	300.2	136.8		same base	0.0	154.7	154.7	27.3	6.46	None	None
+2026-12-20T00:02:45.784Z	b1	plan-delta	495	T60	0	26.9	147.8		same base	0.0	301.0	301.0	52.1	6.43	None	None
+2026-12-20T00:03:40.510Z	b1	decide	495	T60	0	1.9	33.7		same base	0.0	301.0	301.0	52.1	7.00	None	None
+2026-12-20T00:04:28.389Z	b2	builder-done	497	T24	0	420.0	30.6		same base	0.0	368.8	368.8	63.6	6.05	None	None
+2026-12-20T00:28:00.735Z	b5	guard-messages	495	T19	0	39.2	51.2		base moved >75%	368.8	356.9	368.8	63.6	5.59	None	None
+2026-12-20T00:33:02.636Z	b1	builder-done	495	T60	0	680.4	94.6		same base	0.0	301.0	301.0	52.1	5.10	None	None
+2026-12-20T00:35:31.534Z	b5	builder-done	495	T19	0	319.8	73.9		same base	0.0	356.9	356.9	61.6	5.27	None	None
+2026-12-20T01:02:04.115Z	b2	decide	494	T84	0	604.8	387.6		base moved >75%	368.8	0.0	368.8	63.6	5.64	None	None
+2026-12-20T01:06:15.746Z	b6	builder-done	495	495:T45	0	233.9	9.6		base moved >75%	368.8	85.4	368.8	63.6	5.85	None	None
+2026-12-20T01:13:30.122Z	b4	builder-done	494	T67	0	326.8			unknown base		272.9		47.3	4.75	None	None
+2026-12-20T01:15:34.172Z	b2	decide	494	T84	0	48.3	19.9		same base	0.0	0.0	0.0	1.0	4.85	None	None
+2026-12-20T01:22:53.019Z	b3	decide	495	T56	0	357.6	15.9		base moved >75%	368.8	154.7	368.8	63.6	5.97	None	None
+2026-12-20T01:31:18.168Z	b3	builder-done	495	T56	0	728.5	64.2		same base	0.0	154.7	154.7	27.3	4.90	None	None
+2026-12-20T01:47:16.462Z	b3	builder-done	495	T56	0	307.8	194.0		same base	0.0	154.7	154.7	27.3	5.99	None	None
+2026-12-20T01:49:51.675Z	b7		497	T09	0	264.0	140.9		base moved >75%	368.8	368.8	368.8	63.6	7.47	None	None
+2026-12-20T01:54:16.281Z	b7		497	T09	0	1.4	405.9		same base	0.0	368.8	368.8	63.6	7.00	None	None
+2026-12-20T02:02:17.835Z	b7		497	T09	0	254.0	289.2		base moved >75%	368.8	368.8	368.8	63.6	7.21	None	None
+2026-12-20T02:10:16.852Z	b3	decide	495	T57	0	287.1	130.8		base moved >75%	356.9	154.7	356.9	61.6	5.93	None	None
+2026-12-20T02:15:22.848Z	b2	decide	495	T61	0	371.2	1011.2		base moved 25-75%	171.3	0.0	171.3	30.1	6.24	None	None
+2026-12-20T02:21:37.613Z	b3	builder-done	495	T57	0	361.6	352.6		same base	0.0	154.7	154.7	27.3	4.34	None	None
+2026-12-20T02:23:49.257Z	b7	builder-done	497	T09	0	38.5	52.7		same base	0.0	368.8	368.8	63.6	3.93	None	None
+2026-12-20T02:25:52.068Z	b9	builder-done	497	T12	0	228.5			unknown base		60.4		11.3	4.90	None	None
+2026-12-20T02:31:27.946Z	b6		494	T93	0	845.5	62.1		base moved >75%	284.1	2.1	285.2	49.4	8.98	None	None
+2026-12-20T02:33:40.129Z	b6		494	T93	0	713.3	180.9		same base	0.0	2.1	2.1	1.3	9.34	None	None
+2026-12-20T02:35:01.024Z	b3		497	T09	0	175.3	13.7		base moved 25-75%	154.7	368.8	368.8	63.6	7.74	None	None
+2026-12-20T02:38:06.923Z	b6		494	T93	0	446.6	460.9		same base	0.0	2.1	2.1	1.3	10.18	None	None
+2026-12-20T02:39:01.370Z	b6		494	T93	0	392.1	515.4		same base	0.0	2.1	2.1	1.3	10.36	None	None
+2026-12-20T02:45:33.567Z	b3		497	T09	0	13.7	645.1		same base	0.0	368.8	368.8	63.6	8.09	None	None
+2026-12-20T02:45:42.018Z	b6		494	T93	0	1.4	915.5		same base	0.0	2.1	2.1	1.3	9.00	None	None
+2026-12-20T02:48:14.770Z	b6		494	T93	0	0.3	1068.6		same base	0.0	2.1	2.1	1.3	2.62	None	None
+2026-12-20T02:55:34.267Z	b1	decide	496	T12	0	343.8	2.2		base moved >75%	368.8	368.8	368.8	63.6	7.41	None	None
+2026-12-20T02:59:19.059Z	b3	process-refs	497	T09	0	18.8	100.2		same base	0.0	368.8	368.8	63.6	6.62	None	None
+2026-12-20T03:03:28.379Z	b5	builder-done	494	T48	0	293.1	340.7		base moved >75%	356.9	272.9	356.9	61.6	6.76	None	None
+2026-12-20T03:17:12.117Z	b4	guard-messages	494	T64	0	43.6	139.4		unknown base		356.9		61.6	6.14	None	None
+2026-12-20T03:18:49.854Z	b4	builder-done	494	T64	0	316.6	17.3		unknown base		356.9		61.6	3.41	None	None
+2026-12-20T03:43:26.281Z	b3		497	T09	0	265.5	93.9		base moved >75%	284.1	368.8	368.8	63.6	7.25	None	None
+2026-12-20T03:47:40.080Z	b6		494	T93	0	586.6	69.3		base moved >75%	368.8	2.1	368.8	63.6	5.69	None	None
+2026-12-20T03:49:00.393Z	b6		494	T93	0	506.3	149.5		same base	0.0	2.1	2.1	1.3	5.49	None	None
+2026-12-20T03:56:17.635Z	b6		494	T93	0	69.1	575.1		same base	0.0	2.1	2.1	1.3	6.95	None	None
+2026-12-20T03:57:26.737Z	b6		494	T93	0	1.2	48.7		same base	0.0	2.1	2.1	1.3	6.00	None	None
+2026-12-20T03:58:16.596Z	b6		494	T93	0	0.7	118.8		same base	0.0	2.1	2.1	1.3	3.73	None	None
+2026-12-20T03:58:25.023Z	b6		494	T93	0	54.1	715.3		same base	0.0	2.1	2.1	1.3	4.88	None	None
+2026-12-20T03:58:42.855Z	b6		494	T93	0	36.3	732.8		same base	0.0	2.1	2.1	1.3	5.82	None	None
+2026-12-20T04:20:14.882Z	b7	builder-done	497	T40	0	505.6	119.7		base moved >75%	356.9	284.1	356.9	61.6	3.90	None	None
+2026-12-20T04:24:33.118Z	b1	plan-delta	496	T12	0	37.0	10.6		base moved >75%	356.9	368.8	368.8	63.6	4.87	None	None
+2026-12-20T04:26:41.450Z	b6	builder-checks	497	T49	0	163.3	49.6		same base	0.0	154.7	154.7	27.3	4.56	None	None
+2026-12-20T04:27:04.332Z	b6	plan-delta	497	T49	0	140.6	60.7		same base	0.0	154.7	154.7	27.3	4.65	None	None
+2026-12-20T04:28:48.285Z	b2		497	T46	0	105.8	22.0	newer: rust/gate/crates/lane/Cargo.toml	base moved >75%	356.9		356.9	61.6	4.56	None	None
+2026-12-20T04:29:45.181Z	b1	builder-done	496	T12	0	448.2	234.7		same base	0.0	368.8	368.8	63.6	4.00	None	None
+2026-12-20T04:32:11.973Z	b6	builder-done	497	T49	0	152.2	104.4		base moved >75%	356.9	154.7	356.9	61.6	4.76	None	None
+2026-12-20T04:47:43.879Z	b5	builder-done	494	494:T71	0	105.6	1.0		base moved >75%	356.9	1.0	356.9	61.6	3.93	None	None
+2026-12-20T04:48:07.432Z	b1	decide	497	T41	0	119.3	15.4	newer: rust/Cargo.toml	base moved >75%	284.1	272.9	284.1	49.2	3.56	None	None
+2026-12-20T04:50:34.457Z	b3	builder-done	497	T09	0	281.4	17.0	newer: rust/guard/session/Cargo.toml	base moved >75%	356.9	368.8	368.8	63.6	3.02	None	None
+2026-12-20T05:02:36.692Z	b1	decide	497	T41	0	87.1	43.0	newer: rust/guard/shared/queue/src/builder_queue/policy/held	same base	0.0	272.9	272.9	47.3	4.07	None	None
+2026-12-20T05:18:52.436Z	b2	builder-done	497	T31	0	175.3	16.5	newer: rust/guard/session/Cargo.toml	same base	0.0	284.1	284.1	49.2	7.73	None	None
+2026-12-20T05:24:07.836Z	b2	builder-done	497	T31	0	173.6	43.9	newer: rust/gate/crates/lane/src/segment/stuck.rs	same base	0.0	284.1	284.1	49.2	6.07	None	None
+2026-12-20T05:27:01.802Z	b1	builder-done	497	T41	0	212.8	61.6	newer: rust/guard/session/Cargo.toml	base moved >75%	356.9	272.9	356.9	61.6	5.07	None	None
+2026-12-20T05:50:22.919Z	b1	decide	495	T66	0	287.5	66.8	a listed source is gone	same base	0.0	154.7	154.7	27.3	4.25	None	None
+2026-12-20T05:54:32.997Z	b7	switches	496		0	178.9	53.6	newer: /home/agent/.rustup/settings.toml	base moved >75%	285.2		285.2	49.4	5.39	None	None
+2026-12-20T05:57:09.110Z	b3	builder-checks	494	T60	0	75.2	144.6	newer: /home/agent/.rustup/settings.toml	base moved 25-75%	273.9	356.9	356.9	61.6	7.22	None	None
+2026-12-20T05:57:32.712Z	b3	decide	494	T60	0	51.8	28.2	newer: /home/agent/.rustup/settings.toml	same base	0.0	356.9	356.9	61.6	7.32	None	None
+2026-12-20T05:58:24.968Z	b1	builder-done	495	T66	0	181.7	10.7	newer: rust/guard/session/Cargo.toml	same base	0.0	154.7	154.7	27.3	8.39	None	None
+2026-12-20T06:25:57.963Z	b2		497	T09	0	130.2	0.6	newer: rust/guard/session/Cargo.toml	base moved >75%	356.9	368.8	368.8	63.6	4.78	None	None
+2026-12-20T06:32:24.883Z	b7	decide	496		0	158.4	26.8	a listed source is gone	base moved >75%	356.9		356.9	61.6	4.74	None	None
+2026-12-20T06:32:25.411Z	b1	builder-checks	498	T02	0	315.8	35.5	newer: rust/guard/session/Cargo.toml	base moved >75%	356.9	356.9	356.9	61.6	4.51	None	None
+2026-12-20T06:48:36.058Z	b2	builder-done	497	T09	0	115.2	9.4	newer: rust/guard/session/Cargo.toml	base moved 25-75%	272.9	368.8	368.8	63.6	4.16	None	None
+2026-12-20T06:50:06.315Z	b3	builder-done	494	T60	0	109.0	113.2	a listed source is gone	base moved >75%	356.9	356.9	356.9	61.6	6.61	None	None
+2026-12-20T06:54:05.086Z	b6	decide	495	T59	0	1.4	39.7	no record of a green build	base moved >75%	356.9	154.7	356.9	61.6	6.00	None	None
+2026-12-20T06:55:03.583Z	b2	decide	497	T09	0	36.6	25.0	newer: rust/gate/crates/task/src/builder_brief.rs	same base	0.0	368.8	368.8	63.6	6.21	None	None
+2026-12-20T06:56:42.038Z	b6	builder-done	495	T59	0	186.4	3.2	newer: rust/guard/session/Cargo.toml	same base	0.0	154.7	154.7	27.3	4.44	None	None
+2026-12-20T06:58:39.461Z	b7	plan-delta	496		0	270.1	6.2	newer: rust/guard/session/Cargo.toml	base moved 25-75%	272.9		272.9	47.3	4.58	None	None
+2026-12-20T07:03:09.819Z	b6	builder-done	495	T59	0	92.3	42.8	newer: rust/gate/crates/land/src/land/carry/taken.rs	same base	0.0	154.7	154.7	27.3	4.32	None	None
+2026-12-20T07:20:01.011Z	b5	builder-checks	494	T75	0	181.6	3.8	newer: /home/agent/.rustup/settings.toml	base moved >75%	368.8		368.8	63.6	3.56	None	None
+2026-12-20T07:25:05.088Z	b5	process-refs	494	T75	0	75.6	0.6	newer: rust/guard/shared/lane/src/fix_task.rs	same base	0.0		0.0	1.0	3.97	None	None
+2026-12-20T07:50:49.385Z	b6		497	T54	0	20.7	8.3	a listed source is gone	same base	0.0	60.3	60.3	11.2	4.16	None	None
+2026-12-20T07:51:22.550Z	b6		497	T54	0	1.2	43.7	a listed source is gone	same base	0.0	60.3	60.3	11.2	3.97	None	None
+2026-12-20T07:57:31.136Z	b3	decide	496	T14	0	150.9	10.2	newer: rust/guard/session/Cargo.toml	base moved >75%	321.4	283.9	323.8	56.0	4.04	None	None
+2026-12-20T08:05:37.172Z	b6	decide	497	T54	0	115.6	10.2	newer: rust/guard/session/Cargo.toml	base moved >75%	368.8	60.3	368.8	63.6	2.26	None	None
+2026-12-20T08:08:55.140Z	b1	builder-done	498	T02	0	310.0	4.1	newer: rust/gate/crates/checks/src/checks/spec_lint.rs	same base	0.0	356.9	356.9	61.6	4.90	None	None
+2026-12-20T08:14:32.571Z	b3	builder-done	496	T14	0	258.7	53.9	newer: rust/gate/crates/checks/src/checks/house_style_delta.	same base	0.0	283.9	283.9	49.2	5.11	None	None
+2026-12-20T08:15:43.815Z	b2	decide	495	T71	0	306.7	99.5	newer: rust/guard/session/Cargo.toml	base moved >75%	368.8	301.0	368.8	63.6	5.08	None	None
+2026-12-20T08:16:37.515Z	b2	claims-triage	495	T71	0	253.0	18.8	newer: rust/guard/session/Cargo.toml	same base	0.0	301.0	301.0	52.1	5.18	None	None
+2026-12-20T08:27:24.354Z	b5	builder-done	494	T75	0	249.6	0.5	newer: rust/gate/crates/checks/src/checks/house_style_delta.	base moved >75%	368.8		368.8	63.6	4.12	None	None
+2026-12-20T08:31:34.154Z	b3	builder-checks	497	T16	0	84.1	213.5	newer: rust/gate/crates/checks/src/checks/house_style_delta.	same base	0.0	284.1	284.1	49.2	2.99	None	None
+2026-12-20T08:32:58.670Z	b5	builder-done	494	T75	0	59.7	23.6	newer: rust/gate/crates/lane_batch/src/fixup_carry.rs	same base	0.0		0.0	1.0	2.51	None	None
+2026-12-20T08:33:04.397Z	b2	builder-done	495	T71	0	262.9	3.8	newer: rust/gate/crates/checks/src/checks/house_style_delta.	base moved >75%	368.8	301.0	368.8	63.6	4.31	None	None
+2026-12-20T08:51:53.548Z	b3	builder-checks	497	T16	0	26.4	323.1	newer: rust/gate/crates/lane_dispatch/src/dispatch/run.rs	same base	0.0	284.1	284.1	49.2	4.00	None	None
+2026-12-20T08:52:26.449Z	b7	builder-checks	496	T16	0	403.4	1.1	a listed source is gone	base moved >75%	368.8	273.9	368.8	63.6	4.19	None	None
+2026-12-20T08:57:39.156Z	b2	builder-checks	489	T73	0	172.4	131.6	newer: rust/gate/crates/checks/src/checks/house_style_delta.	same base	0.0	272.9	272.9	47.3	4.84	None	None
+2026-12-20T09:03:30.723Z	b1	builder-done	495	T67	0	229.9	167.1	newer: rust/gate/crates/checks/src/checks/house_style_delta.	base moved >75%	368.8	219.7	368.8	63.6	5.44	None	None
+2026-12-20T09:06:59.805Z	b5	builder-checks	497	T71	0	191.5	227.9	a listed source is gone	same base	0.0		0.0	1.0	6.76	None	None
+2026-12-20T09:08:25.008Z	b5	decide	497	T71	0	106.4	197.8	a listed source is gone	same base	0.0		0.0	1.0	7.06	None	None
+2026-12-20T09:22:38.044Z	b5	decide	497	T71	0	83.4		newer: rust/gate/crates/land/src/land/file_staged/settled.rs	base moved >75%	368.8		368.8	63.6	7.09	None	None
+2026-12-20T09:30:45.584Z	b3	builder-done	497	T16	0	246.3		newer: rust/gate/crates/checks/src/checks/house_style_delta.	same base	0.0	284.1	284.1	49.2	4.97	None	None
+2026-12-20T09:38:42.978Z	b3	builder-done	497	T16	0	128.4	12.3	newer: rust/gate/crates/lane_dispatch/src/dispatch/run/refus	same base	0.0	284.1	284.1	49.2	5.07	None	None
+2026-12-20T09:40:26.621Z	b2	builder-done	489	T73	0	210.5	71.2	newer: rust/gate/crates/checks/src/checks/house_style_delta.	base moved >75%	368.8	272.9	368.8	63.6	3.37	None	None
+2026-12-20T09:53:34.191Z	b7	builder-done	496	T16	0	85.8	7.2	newer: rust/gate/crates/author/Cargo.toml	base moved >75%	368.8	273.9	368.8	63.6	4.57	None	None
+2026-12-20T10:00:44.168Z	b7	docs	496	T20	101	53.6	1.8	a listed source is gone	failed	0.0	368.8	368.8	63.6	4.54	None	None
+2026-12-20T10:03:54.806Z	b7		496	T20	0	257.9	1.5	a listed source is gone	base moved >75%	368.8	368.8	368.8	63.6	5.12	None	None
+2026-12-20T10:09:11.315Z	b5	decide	497	T71	0	91.4	140.4	newer: rust/gate/crates/land/src/land/file_staged/settled.rs	base moved >75%	368.8		368.8	63.6	4.14	None	None
+2026-12-20T10:16:47.410Z	b1	builder-checks	494	T81	0	418.1	115.2	a listed source is gone	base moved >75%	368.8	272.9	368.8	63.6	3.89	None	None
+2026-12-20T10:23:57.789Z	b5	builder-done	497	T71	0	250.4	27.0	a listed source is gone	base moved >75%	368.8		368.8	63.6	4.61	None	None
+2026-12-20T10:41:07.148Z	b2	builder-done	490	T82	0	667.1	137.3	a listed source is gone	base moved >75%	368.8	356.9	368.8	63.6	6.16	None	None
+2026-12-20T10:52:48.859Z	b3	builder-checks	497	T80	0	369.0	263.6	a listed source is gone	same base	0.0	154.7	154.7	27.3	5.46	None	None
+2026-12-20T11:05:46.084Z	b2	decide	495	T84	0	112.3	41.6	newer: rust/gate/crates/checks/src/checks/md_size.rs	base moved >75%	301.0	219.7	301.0	52.1	4.38	None	None
+2026-12-20T11:06:26.421Z	b1	builder-done	494	T81	0	831.4	33.2	a listed source is gone	base moved >75%	368.8	272.9	368.8	63.6	4.36	None	None
+2026-12-20T11:12:55.764Z	b5	claims-triage	497	T73	0	291.8	213.0	a listed source is gone	same base	0.0	301.0	301.0	52.1	4.27	None	None
+2026-12-20T11:20:19.617Z	b7	claim	496	T20	0	53.1	421.9	newer: rust/gate/crates/archive/src/ops.rs	base moved >75%	368.8	368.8	368.8	63.6	4.91	None	None
+2026-12-20T11:22:29.671Z	b5	builder-done	497	T73	0	718.0	257.0	a listed source is gone	same base	0.0	301.0	301.0	52.1	4.90	None	None
+2026-12-20T11:25:46.988Z	b2	builder-done	495	T84	0	158.8	184.8	newer: rust/gate/crates/land/src/land/carry.rs	base moved >75%	368.8	219.7	368.8	63.6	4.50	None	None
+2026-12-20T11:28:00.006Z	b3	builder-done	497	T80	0	918.5	249.4	newer: rust/gate/crates/checks/src/checks/md_size.rs	same base	0.0	154.7	154.7	27.3	4.38	None	None
+2026-12-20T11:30:17.251Z	b4	process-refs	495	T83	0	1325.6	52.3	no record of a green build	unknown base		85.4		15.5	4.16	None	None
+2026-12-20T11:31:58.275Z	b7	builder-done	496	T20	0	667.2	153.6	newer: rust/gate/crates/checks/Cargo.toml	same base	0.0	368.8	368.8	63.6	4.39	None	None
+2026-12-20T11:47:17.042Z	b5	task-time	494	T89	0	299.2	11.5	newer: rust/gate/crates/checks/src/checks/spec_figures.rs	base moved >75%	368.8	75.8	368.8	63.6	4.53	None	None
+2026-12-20T11:58:49.629Z	b5	task-time	494	T89	0	43.5	68.2	newer: rust/gate/crates/measure_time/src/measure/task_time/b	base moved >75%	368.8	75.8	368.8	63.6	4.67	None	None
+2026-12-20T12:04:50.169Z	b6	decide	495	T80	101	448.7	5.7	a listed source is gone	failed	368.8	368.8	368.8	63.6	2.94	None	None
+2026-12-20T12:09:06.335Z	b3		497	T91	0	182.9	5.8	a listed source is gone	same base	0.0	60.3	60.3	11.2	3.95	None	None
+2026-12-20T12:12:05.514Z	b7		497	T90	0	467.2	104.9	a listed source is gone	same base	0.0	0.0	0.0	1.0	2.37	None	None
+2026-12-20T12:12:45.582Z	b6	decide	495	T80	101	243.4	6.6	no record of a green build	failed	368.8	368.8	368.8	63.6	2.73	None	None
+2026-12-20T12:13:46.093Z	b5	task-time	494	T89	0	80.2	70.0	newer: rust/gate/crates/measure_time/src/measure/task_time/b	same base	0.0	75.8	75.8	13.9	3.00	None	None
+2026-12-20T12:17:24.848Z	b6	decide	495	T80	0	71.2	6.3	no record of a green build	base moved >75%	368.8	368.8	368.8	63.6	1.90	None	None
+2026-12-20T12:26:33.606Z	b6		495	T80	0	158.5	124.0	newer: rust/gate/crates/checks/src/checks/process_idents/tes	same base	0.0	368.8	368.8	63.6	2.32	None	None
+2026-12-20T12:29:33.669Z	b6	builder-checks	495	T80	0	6.9	354.2	newer: rust/gate/crates/checks/src/checks/process_idents/tes	same base	0.0	368.8	368.8	63.6	2.93	None	None
+2026-12-20T12:30:00.505Z	b5	decide	494	T89	0	479.5	201.3	a listed source is gone	same base	0.0	75.8	75.8	13.9	5.71	None	None
+2026-12-20T12:51:17.321Z	b2	claims-owed	497	T96	0	204.0	148.5	a listed source is gone	base moved >75%	368.8	368.8	368.8	63.6	3.52	None	None
+2026-12-20T12:59:30.213Z	b6		495	T80	0	513.0	33.0	a listed source is gone	base moved >75%	284.1	368.8	368.8	63.6	4.28	None	None
+2026-12-20T13:05:33.578Z	b7		497	T90	0	461.0	247.6	the last build was another tree's	served before	0.0	0.0	0.0	1.0	5.50	None	None
+2026-12-20T13:12:59.610Z	b6	builder-done	495	T80	0	120.0	190.9	newer: rust/gate/crates/checks/src/checks/process_idents/tes	same base	0.0	368.8	368.8	63.6	4.36	None	None
+2026-12-20T13:13:14.584Z	b2	builder-done	497	T96	0	364.7	128.5	a listed source is gone	same base	0.0	368.8	368.8	63.6	3.90	None	None
+2026-12-20T13:20:38.352Z	b6	builder-done	495	T80	0	282.3	106.5	newer: rust/gate/crates/checks/Cargo.toml	same base	0.0	368.8	368.8	63.6	2.67	36.489999999999995	6.0
+2026-12-20T13:22:37.890Z	b7		497	T90	0	278.4	51.0	the last build was another tree's	served before	0.0	0.0	0.0	1.0	2.77	29.58	7.0
+2026-12-20T13:25:09.527Z	b5	guard-log	497	T81	0	426.2	144.8	a listed source is gone	base moved >75%	368.8	284.1	368.8	63.6	2.98	21.34	7
+2026-12-20T13:27:16.459Z	b1	builder-done	494	494:T48	0	408.2	43.7	a listed source is gone	base moved >75%	368.8	272.9	368.8	63.6	2.98	19.19	7
+2026-12-20T13:27:17.630Z	b9		496	T20	0	631.5	63.8	no record of a green build	unknown base		368.8		63.6	3.87	14.65	7
+2026-12-20T13:32:15.852Z	b5	builder-checks	497	T81	0	4.5	359.1	a listed source is gone	same base	0.0	284.1	284.1	49.2	3.00	15.56	6
+2026-12-20T13:32:20.578Z	b9	builder-checks	496	T20	0	328.6	364.0	no record of a green build	unknown base		368.8		63.6	4.69	12.93	6.0
+2026-12-20T13:34:19.980Z	b5	builder-checks	497	T81	0	41.2	83.5	newer: rust/guard/shared/lane/src/builder_brief.rs	same base	0.0	284.1	284.1	49.2	4.99	13.995000000000001	7.0
+2026-12-20T13:55:36.484Z	b2	process-refs	495	T81	0	150.0	2.6	newer: rust/gate/crates/checks/Cargo.toml	same base	0.0	301.0	301.0	52.1	5.68	16.935000000000002	9.0
+2026-12-20T13:59:24.278Z	b7	plan-verdict	497	T90	0	264.2	116.7	the last build was another tree's	served before	0.0	0.0	0.0	1.0	6.16	33.11	7
+2026-12-20T14:02:43.382Z	b1	builder-checks	497	T85	0	540.8	16.8	a listed source is gone	same base	0.0	301.0	301.0	52.1	6.00	29.32	8.0
+2026-12-20T14:04:20.248Z	b2	builder-done	495	T81	0	271.9	73.7	newer: rust/gate/crates/checks/src/checks/process_idents/tes	same base	0.0	301.0	301.0	52.1	5.97	24.49	9
+2026-12-20T14:09:09.127Z	b3	builder-done	497	T98	0	374.2	192.6	newer: rust/gate/crates/checks/Cargo.toml	base moved >75%	368.8	284.1	368.8	63.6	4.82	67.37	8
+2026-12-20T14:14:36.097Z	b6	builder-checks	495	T92	0	160.6	36.9	newer: rust/gate/crates/checks/src/checks/process_idents/tes	same base	0.0	301.0	301.0	52.1	4.33	47.68	7.0
+2026-12-20T14:15:49.500Z	b5	builder-done	497	T81	0	222.2	65.2	newer: rust/gate/crates/checks/src/checks/process_idents/tes	base moved >75%	368.8	284.1	368.8	63.6	5.10	31.93	8
+2026-12-20T14:30:24.453Z	b5	builder-done	497	T81	0	182.1	11.0	newer: rust/gate/crates/rustc/src/rustc/kept/alone.rs	same base	0.0	284.1	284.1	49.2	3.17	52.68	7
+2026-12-20T14:34:55.428Z	b9	builder-done	496	T20	0	226.7		newer: rust/gate/crates/checks/Cargo.toml	unknown base		368.8		63.6	2.16	81.54	5
+2026-12-20T14:39:05.223Z	b2	builder-checks	495	T82	0	271.5	0.5	newer: rust/gate/crates/checks/src/checks/process_idents/tes	same base	0.0	85.4	85.4	15.5	4.17	42.055	6.0
+2026-12-20T14:40:28.263Z	b1	builder-done	497	T85	0	267.9	0.5	newer: rust/gate/crates/checks/src/checks/spec_figures.rs	same base	0.0	301.0	301.0	52.1	3.85	38.31	8
+2026-12-20T14:41:32.319Z	b6	builder-done	495	T92	0	319.8	64.8	newer: rust/gate/crates/checks/src/checks/spec_figures.rs	same base	0.0	301.0	301.0	52.1	3.29	36.705	8.0
+2026-12-20T14:54:40.195Z	b2	builder-done	495	T82	0	252.5	47.7	a listed source is gone	same base	0.0	85.4	85.4	15.5	4.82	16.95	8
+2026-12-20T14:56:14.658Z	b6	builder-done	495	T92	0	189.3	119.8	a listed source is gone	same base	0.0	301.0	301.0	52.1	4.96	17.81	8
+2026-12-20T15:06:24.583Z	b4	builder-checks	497	T92	101	138.3	17.4	a listed source is gone	failed		368.8		63.6	3.81	17.78	8
+2026-12-20T15:07:48.521Z	b7	process-refs	496		0	88.7	6.5	a listed source is gone	same base	0.0		0.0	1.0	3.32	17.96	7
+2026-12-20T15:08:17.516Z	b2	decide	495	T90	0	78.4	44.6	newer: rust/gate/crates/checks/Cargo.toml	same base	0.0	85.4	85.4	15.5	2.83	17.73	6
+2026-12-20T15:12:03.570Z	b2	builder-checks	495	T90	0	51.9	11.1	newer: rust/gate/crates/checks/src/checks/process_idents/tes	same base	0.0	85.4	85.4	15.5	2.64	82.54	7
+2026-12-20T15:14:40.083Z	b4	builder-checks	497	T92	0	219.6	7.9	a listed source is gone	unknown base		368.8		63.6	2.79	42.75	7.0
+2026-12-20T15:24:36.202Z	b2	builder-done	495	T90	0	143.5	0.5	the last build was another tree's	served before	0.0	85.4	85.4	15.5	4.70	27.24	7
+2026-12-20T15:24:47.570Z	b1	builder-checks	499	T11	0	204.1	6.8	a listed source is gone	base moved >75%	368.8	368.8	368.8	63.6	4.81	25.38	8
+2026-12-20T15:26:43.120Z	b7	builder-checks	496		0	155.9	2.6	newer: rust/gate/crates/core/src/comment_form/only.rs	same base	0.0		0.0	1.0	4.54	24.75	8
+2026-12-20T15:29:14.293Z	b4	decide	497	T92	0	53.8	106.5	newer: rust/gate/crates/task_brief/src/lib.rs	unknown base		368.8		63.6	3.37	31.45	8
+2026-12-20T15:33:23.257Z	b1	builder-checks	499	T11	0	68.8	0.5	newer: rust/guard/shared/base/src/pids.rs	same base	0.0	368.8	368.8	63.6	2.63	27.48	6.5
+2026-12-20T15:34:24.003Z	b2	builder-checks	495	T91	0	85.5	13.7	newer: rust/gate/crates/checks/Cargo.toml	same base	0.0	216.3	216.3	37.7	2.08	22.555	8.0
+2026-12-20T15:38:41.841Z	b4	plan-delta	497	T92	0	58.3	3.6	newer: rust/gate/crates/land_run/src/lib.rs	unknown base		368.8		63.6	2.98	80.73	7.5
+2026-12-20T15:40:39.881Z	b6	builder-checks	494	T96	0	243.6	5.3	newer: rust/gate/crates/checks/Cargo.toml	same base	0.0		0.0	1.0	4.68	40.49	7
+2026-12-20T15:42:59.510Z	b4	plan-verdict	497	T92	0	72.7	114.8	newer: rust/gate/crates/land_carry/src/carry.rs	unknown base		368.8		63.6	4.42	52.65	7
+2026-12-20T15:44:18.005Z	b4	wait-reply	497	T92	0	7.1	31.7	newer: rust/gate/crates/land_carry/src/carry.rs	unknown base		368.8		63.6	4.94	42.83	5
+2026-12-20T16:03:07.236Z	b2	builder-done	495	T91	0	96.8		newer: rust/gate/crates/checks/src/checks/file_scale.rs	same base	0.0	216.3	216.3	37.7	3.46	43.43	8
+2026-12-20T16:04:44.251Z	b1	builder-done	499	T11	0	158.9	5.7	newer: rust/gate/crates/checks/src/checks/process_idents/tes	base moved 25-75%	222.5	368.8	368.8	63.6	2.73	29.22	7
+2026-12-20T16:21:11.257Z	b4	decide	497	T92	0	89.4	6.9	newer: rust/Cargo.lock	unknown base		368.8		63.6	4.01	20.445	7.5
+2026-12-20T16:33:46.687Z	b2	wait-reply	497	T01	101	223.5	6.5	a listed source is gone	failed	368.8	284.1	368.8	63.6	3.78	45.52	7
+2026-12-20T16:38:03.559Z	b2	builder-done	497	T01	0	325.6	47.5	newer: rust/gate/crates/checks/Cargo.toml	base moved >75%	368.8	284.1	368.8	63.6	3.29	45.63	8
+2026-12-20T16:46:04.395Z	b4		497	T92	101	278.7	8.8	a listed source is gone	failed		368.8		63.6	3.96	39.57	7
+2026-12-20T16:48:19.890Z	b6	builder-checks	499	T20	0	97.7	74.3	newer: rust/gate/crates/checks/Cargo.toml	same base	0.0		0.0	1.0	4.65	39.57	8
+2026-12-20T16:58:00.041Z	b1	builder-checks	498	T04	0	411.2	36.9	a listed source is gone	same base	0.0	184.4	184.4	32.3	2.11	90.565	7.0
+2026-12-20T17:04:58.018Z	b2	builder-checks	498	T03	0	386.5		a listed source is gone	base moved 25-75%	272.9	301.0	321.4	55.6	3.61	33.32	8
+2026-12-20T17:17:47.475Z	b6	builder-checks	499	T20	0	69.6	53.4	newer: rust/guard/shared/lane/src/tiers.rs	base moved >75%	368.8		368.8	63.6	3.92	19.23	8
+2026-12-20T17:20:14.074Z	b4		497	T92	101	45.8	44.1	a listed source is gone	failed		368.8		63.6	3.07	39.33	8.0
+2026-12-20T17:24:12.163Z	b4	builder-checks	497	T92	101	223.6	48.6	a listed source is gone	failed		368.8		63.6	3.08	56.51	6
+2026-12-20T17:29:32.836Z	b4	builder-checks	497	T92	0	33.6	5.5	no record of a green build	unknown base		368.8		63.6	2.20	51.16	4
+2026-12-20T17:35:39.885Z	b1	decide	498	T04	0	70.6	7.2	newer: rust/gate/crates/task/src/tick.rs	same base	0.0	184.4	184.4	32.3	3.22	24.34	7.0
+2026-12-20T17:35:49.517Z	b6	builder-done	499	T20	0	88.0		newer: rust/gate/crates/land/src/land/hand_in.rs	base moved <25%	23.2		23.2	4.9	2.87	25.475	6.5
+2026-12-20T17:42:01.206Z	b2	wait-reply	498	T03	0	54.3	15.1	newer: rust/gate/crates/cohort/src/close_check.rs	base moved >75%	283.9	301.0	323.8	56.0	2.59	32.63	6
+2026-12-20T17:44:45.295Z	b1	decide	498	T04	0	37.6	0.2	newer: rust/gate/crates/task/src/tick.rs	same base	0.0	184.4	184.4	32.3	1.04	131.13	3
+2026-12-20T17:46:01.522Z	b2	builder-done	498	T03	0	234.7	21.4	a listed source is gone	base moved <25%	4.3	301.0	301.0	52.1	1.87	31.875	7.0
+2026-12-20T17:49:38.354Z	b1	builder-done	498	T04	0	233.6	22.8	a listed source is gone	same base	0.0	184.4	184.4	32.3	1.06	20.759999999999998	6.5
+2026-12-20T17:55:08.543Z	b1	builder-done	498	T04	0	124.3		newer: rust/gate/crates/arbiter/src/arbiter/bundle/reviews.r	same base	0.0	184.4	184.4	32.3	1.60	11.879999999999999	5.5
+2026-12-20T17:55:57.273Z	b4	builder-checks	497	T92	0	197.5	25.0	newer: rust/Cargo.lock	same base	0.0	368.8	368.8	63.6	0.93	12.31	7
+2026-12-20T18:11:44.497Z	b4	builder-checks	497	T92	0	64.9		newer: rust/Cargo.lock	base moved >75%	284.1	368.8	368.8	63.6	0.00	11.41	5
+2026-12-20T18:14:49.997Z	b4	builder-checks	497	T92	0	5.6		newer: rust/gate/crates/task_brief/src/builder_queue.rs	same base	0.0	368.8	368.8	63.6	0.00	6.65	2
+2026-12-20T18:42:02.334Z	b5	builder-done	489	489:T73	0	64.6		the last build was another tree's	served before	295.1	272.9	295.1	51.1	0.00	13.2	3.0
+2026-12-20T20:36:56.918Z	b1	builder-done	489	489:T73	0	70.1		a listed source is gone	same base	0.0	272.9	272.9	47.3	0.00	17.37	8
+2026-12-20T20:39:00.413Z	b1	builder-done	489	489:T73	0	5.6		newer: rust/gate/crates/measure_time/src/measure/task_time/t	same base	0.0	272.9	272.9	47.3	0.00	None	None
+2026-12-20T21:17:32.886Z	b3	builder-checks	492	T02	101	76.7	0.5	a listed source is gone	failed	368.8	272.9	368.8	63.6	1.04	13.01	4
+2026-12-20T21:19:00.147Z	b3	builder-checks	492	T02	0	8.1		no record of a green build	base moved >75%	368.8	272.9	368.8	63.6	1.00	12.16	3
+2026-12-20T21:30:54.863Z	b3	builder-done	492	T02	0	26.0	113.9	newer: rust/gate/crates/land_carry/src/carry/taken.rs	same base	0.0	272.9	272.9	47.3	0.87	11.735	4.0
+2026-12-20T21:50:33.161Z	b2	builder-checks	499	T34	0	1.9		a listed source is gone	base moved >75%	284.1	284.1	284.1	49.2	2.28	None	None
+2026-12-20T22:10:01.716Z	b6	builder-checks	499	T37	101	193.8	17.2	no record of a green build	failed	0.0	4.3	4.3	1.7	1.24	20.5	12.0
+2026-12-20T22:15:39.565Z	b6	builder-checks	499	T37	0	23.9	101.6	no record of a green build	same base	0.0	4.3	4.3	1.7	1.05	22.6	11
+2026-12-20T22:16:18.963Z	b2	builder-checks	499	T34	0	94.2		newer: rust/gate/crates/checks/src/checks/house_style_delta.	same base	0.0	284.1	284.1	49.2	0.69	22.115000000000002	10.0
+2026-12-20T22:20:04.342Z	b2	builder-checks	499	T34	0	46.6	15.2	newer: rust/gate/crates/lane_batch/src/run/snapshot/spent/st	same base	0.0	284.1	284.1	49.2	2.80	24.46	8
+2026-12-20T22:22:04.781Z	b4	builder-checks	499	T26	0	54.7		no record of a green build	same base	0.0	0.0	0.0	1.0	1.89	38.215	5.5
+2026-12-20T22:24:12.087Z	b4	builder-checks	499	T26	0	33.7	5.7	newer: rust/gate/crates/lane_dispatch/src/dispatch/account/s	same base	0.0	0.0	0.0	1.0	2.99	45.89	6
+2026-12-20T22:27:35.627Z	b4	builder-checks	499	T26	0	31.1	27.6	newer: rust/gate/crates/lane_dispatch/src/dispatch/account/s	same base	0.0	0.0	0.0	1.0	7.24	25.71	5
+2026-12-20T22:42:51.832Z	b6		497	T26	0	2.0	2.1	a listed source is gone	same base	0.0		0.0	1.0	3.00	None	None
+2026-12-20T22:44:45.856Z	b6		497	T26	0	22.7	7.2	newer: rust/gate/crates/measure_lane/src/measure/crate_split	same base	0.0		0.0	1.0	3.87	30.275	6.5
+2026-12-20T22:45:56.167Z	b5	builder-checks	499	T36	0	215.9	31.4	no record of a green build	same base	0.0	23.2	23.2	4.9	2.34	26.314999999999998	11.0
+2026-12-20T22:53:32.486Z	b2	builder-done	499	T34	0	32.7	1.6	newer: rust/Cargo.lock	same base	0.0	284.1	284.1	49.2	2.88	52.695	5.5
+2026-12-20T22:56:28.710Z	b3	builder-checks	497	T06	0	119.8	6.3	newer: rust/Cargo.lock	same base	0.0		0.0	1.0	2.27	27.63	7

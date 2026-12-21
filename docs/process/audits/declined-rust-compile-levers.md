@@ -77,3 +77,21 @@ one-line body edit of core, checks and land_hand_in. The binary's unit (`main.rs
 against 50.6 s, checks 23.8 s against 23.9 s). Its day re-priced at the measured link: 2,191 to 3,868 s saved (`cut`), 1,314 to
 2,317 s (`wired`), the shared copy no longer slower. 499 T37 and T38 stand. The gap between a one-line rebuild (5.2 to 56.4 s) and
 the builder trees' median 172 s is filed as 499 T50.
+
+Where a builder tree's l7r-gate build seconds go was measured by 499 T50
+(`docs/records/measurements/2026-12-20/499-t50-gate-build-seconds/results.md`, 2026-12-20). It read every builder-tree `l7r-gate`
+tool-build Phase line of the day and a one-hour compiler census.
+
+- **The day.** 208 builds took 44,208 s of cargo, median 173 s, plus 20,749 s of slot waits.
+- **The crates rebuilt.** Estimated from the trees' reflogs and the tasks' diffs, they cost 9,239 s at 499 T32's one-line `-j 4`
+  rate: the edit 7,666 s, the base move 1,573 s.
+- **Crowding.** The 8 builds that ran alone came in at 1.14 times that rate. The 200 that ran beside other compiles (a median 4.4)
+  came in at 3.5 to 4.8 times. The census saw a build hold a mean 2.9 jobs.
+- **Manifest edits.** In 4 of the census's 9 builds, cargo compiled 6 to 25 crates outside the changed files' closure, each after
+  a manifest edit.
+- **Served binaries.** Only 5 builds followed one, 1,212 s.
+
+Nothing is decided here. The levers are filed: 499 T55 (the recompiled crates and the tokens held, logged on the Phase line), T56
+(the handout's pre-warm builds the tool profile too, 6,661 s a day at most), T57 (a trial giving a builder's gate build the pool's
+tokens first, 33,675 s a day at most, moved from other compiles) and T58 (why a manifest edit rebuilds crates outside its
+closure).
