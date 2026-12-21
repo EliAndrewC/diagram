@@ -10,7 +10,8 @@
 // landed change as main holding it, and the landing's own carry finds it held), but the held changes. Where the chain before it does
 // not merge clean with main, every commit past main is picked onto main instead. A change whose pick stops
 // without them is BUILT ON THEM: its pick aborted, it is held out with them - the algorithmically easier reading of "built on" (a
-// later change resting on a held one's lines), measured by git rather than guessed. The batch's own commits are never built on
+// later change resting on a held one's lines), measured by git rather than guessed; so is one whose change touches a path a held change
+// added or a path under a directory it made, where git's pick goes through (`rests`, repair r674). The batch's own commits are never built on
 // (468 T176, as the cut's `red::reform` took them): its fix-up is taken hunk by hunk where its pick stops (`red::hunks::carry`;
 // one that cannot be is dropped, its review voided), and a revert of an earlier ejection is made again by `git revert`. A merge of
 // the chain is picked as what it changes against its first parent (497 T62): nothing for a taking of main, and for the clone's filing
@@ -45,6 +46,7 @@ use super::super::{git, named, HandIn, Lane};
 use super::red::ref_of;
 use crate::run::seam::drive;
 
+mod rests;
 mod step;
 
 use step::{Desc, Do, Link, Outcome, Stopped};
@@ -92,11 +94,19 @@ pub fn hold_out(
     let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
     // a copy an earlier hold-out of the batch picked is read as its change (468 T175): held by its change's sha, built on as it
     let lines = crate::log::read(l.common);
+    // a change on a held change's new paths is built on it though its pick would go through (repair r674, `rests`); the batch's own
+    // fix-up and reverts are never built on
+    let made = rests::made_by(tree, held);
+    let own = |c: &str| {
+        fix.is_some_and(|f| same(tree, c, f)) || reverted_by(&lines, id, tree, c).is_some()
+    };
     let link = |c: &str| {
         let from = origin_of(&lines, id, c);
         Link {
             sha: c.to_owned(),
-            held: held.contains(&from) || brings(tree, c, held),
+            held: held.contains(&from)
+                || brings(tree, c, held)
+                || (!own(c) && rests::rests_on(tree, c, &made)),
             from,
         }
     };

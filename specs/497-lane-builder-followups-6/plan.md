@@ -193,3 +193,50 @@
 
 **Decided by a measurement?** no - the figures re-measure 494 T41's; nothing is adopted or declined.
 
+
+### T92 repair r674 (lane-628's candidate held T92 out and kept a file of its new crate: every cargo call refused, a red naming no unit)
+
+- **The cause.** lane-628's recheck ejected T92 (`e669a92ae9`, the crate split) and held it out (`held-out` line at 20:49:22Z). The hold-out
+  then picked the next chain commit, `6fe654eb50` (fix-up r670 merged into `staging` on T92), as what it changes against its first
+  parent, onto T92's parent. The pick went through: git's rename detection laid r670's edits on the old `land/` paths, and the one file
+  r670 added there went in at its new path, `land_filing/src/fast_track/spec_files/rolled_parts/tests.rs`, alone in a directory with no
+  `Cargo.toml`. Attempt 24 (`lane-628-24.log`) built that candidate (`da4e5d3715`, its tree `e98f0d1d0a` in the `run` line's
+  `content`): cargo refused the workspace's `gate/crates/*` member, a red that names no unit. `develop` itself is not red here: its tree
+  holds the whole crate (`land_filing/Cargo.toml` at `6fe654eb50`, `develop`, `staging`), and check-3430's probe of `develop` was green.
+- **The mend** (`lane_batch/src/run/snapshot/out/rests.rs`, read in `out.rs`'s `hold_out`): what the held changes made - each path one
+  added and each directory it made, from its own diff without renames - is read before any pick, and a chain commit whose change touches
+  one of them is BUILT ON the held change and leaves with it, as a stopped pick's does. The batch's own fix-up and reverts are never
+  built on (468 T176), so the rule leaves them to the pick and hunk carry.
+- **Left**: the fix-up's own pick can lay a file under such a directory the same way (Found and left, below:
+  499 T59).
+- **Tests**: `out/tests.rs` `a_commit_touching_what_a_held_change_made_rests_on_it` (a file added into the held change's new directory,
+  an edit to a path it added, a file beside, an empty hold); `run/tests/snapshot/held_out.rs`
+  `a_change_adding_into_a_directory_a_held_change_made_leaves_with_it` (the lane's whole step: T03 adds `n/T03.txt` into T02's new
+  `n/`, T02 held by its filing row, T03 named built on it, T01 and T04 landed).
+
+### T92 Approach (checklist part A)
+
+1. **The goal, in the world.** A snapshot batch that holds a change out never builds a candidate holding part of that change's new
+   paths, so its gate reads the batch's own reds, and the snapshot batches form again.
+2. **The constraints.** 468 T164, T176 (a hold-out lands every change its hold does not touch; the batch's own commits never built on);
+   497 T62 (a merge picked against its first parent); no guard weakened.
+3. **Where each comes from.** O: `/diagram/.git/l7r-lane/attempts/lane-628-24.log`; the lane's log `lane.jsonl` (`held-out` at
+   20:49:22Z, `run` n 24 at 23:59:42Z); `git diff --no-renames e669a92ae9 6fe654eb50`, read 2026-12-20.
+4. **Do they describe the world here?** Yes: `git ls-tree` of `da4e5d3715` holds one file under `land_filing/`, measured 2026-12-20 (git ls-tree -r), and its tree is the one
+   attempt 24 ran, measured 2026-12-20 (git rev-parse da4e5d3715^{tree} against the run line's content).
+5. **The order.** On `staging`'s tip; before the next snapshot batch forms, which waits for this repair.
+6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/lane_batch"`, its tests and the crates built on it. Red: what
+   failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Observed 2026-12-21, method: `make builder-checks CRATE="rust/gate/crates/lane_batch"` in this tree: test clean
+   on `lane_batch` and the 3 crates built on it, check clean.
+10. **Before moving a constant.** n/a: none moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding it breaks: lane-628's attempt 24 red, seen in its log and the lane's log, so no red-first is owed.
+
+**Found and left?** Not fixed here: the batch's fix-up is never built on (468 T176), so its pick or hunk carry under a held change's new directory needs its own reading of what to take. Filed as 499 T59; lands before 499 T28.
+
+**Performance work?** no
+
+**Decided by a measurement?** no

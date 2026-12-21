@@ -41,6 +41,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T58 [kind: speed/tooling] [benefit: unknown, GUESS] measure why a manifest edit rebuilds gate crates its crate closure does not reach: 499 T50's census (docs/records/measurements/2026-12-20/499-t50-gate-build-seconds/results.md, 23:02Z-00:02Z 2026-12-20) saw 4 of 9 builder-tree l7r-gate builds, each told newer: rust/Cargo.lock or a crate's Cargo.toml, compile 6 to 25 crates outside the closure of what changed (b3's 497 T06, a checks edit, compiled 37 crates against 13)
       research: rendering
+- [ ] T59 [kind: mechanism/tooling] A batch's fix-up whose pick or hunk carry goes through onto a candidate without a held change can still lay a file into a directory only that change made (rust/gate/crates/lane_batch/src/run/snapshot/out.rs hold_out, red/hunks.rs carry): repair r674's rests rule reads changes alone, the fix-up never built on (468 T176); lane-628's fix-up r671 e94df64aaa touched 13 crates of 497 T92's split - read its hunks under held-made paths as not taken
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

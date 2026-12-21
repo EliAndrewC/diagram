@@ -704,9 +704,9 @@
    "declared": "spec-fidelity"
   },
   "### T92 Approach (checklist part A)": {
-   "sha256": "60b49bd62f74b7ad1de59d7330cdc1f89b01e31f9520e19d7e49daf442f26051",
+   "sha256": "37539839a0448b9810db8cc3520436d41e744e3673f4e139e3ae0b43ea7dcf08",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-20",
+   "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   },
   "### T26 (the crate-split scripts copied from task to task: 494 T16, T40 and T41, 461 T211's rule that a measurement's script becomes a tool)": {
@@ -743,6 +743,12 @@
    "sha256": "32f8cb8ecca067bd680eaf495b82afd5793b3a16b33b0230db9267d6bec7e131",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T92 repair r674 (lane-628's candidate held T92 out and kept a file of its new crate: every cargo call refused, a red naming no unit)": {
+   "sha256": "c64836074ceeefa9a4a46968fc6a82d82b45ffee54d0cbb33bbc306a324fdf5f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
   }
  },
@@ -5172,6 +5178,46 @@
      "summary": "After 489 T47's aho-corasick mend; one landing; done when the real-tree test is green today and red on the old aho-corasick line; a claim of impossibility goes through make arbiter-ask.",
      "class": "within",
      "why": "Sequencing and acceptance that test exactly the requested behavior; nothing narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T92 Approach (checklist part A)",
+    "### T92 repair r674 (lane-628's candidate held T92 out and kept a file of its new crate: every cargo call refused, a red naming no unit)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T92 repair r674: the mend",
+     "summary": "Before any pick, the hold-out reads what each held change made (each path it added and each directory it made, from its own diff without renames); a chain commit whose change touches one of them is built on the held change and leaves with it, as a stopped pick's does (rests.rs, read in out.rs hold_out).",
+     "class": "within",
+     "why": "A repair of a defect (a candidate holding part of a held change's new crate, which no cargo call can build, a red naming no unit) found while landing T92, the crate split the GM asked to prioritize (2026-12-20: 'We should prioritize the remaining crate splitting'). Fixing a defect as it is found narrows nothing asked, and a commit adding into a held change's new directory is a commit the hold touches, so 468 T164 (a hold-out lands every change its hold does not touch) still holds."
+    },
+    {
+     "id": "T92 repair r674: the batch's fix-up and reverts left to the pick and hunk carry",
+     "summary": "The rule never builds the batch's own fix-up or reverts on a held change (468 T176); the same hazard in the fix-up's pick is not fixed here and is filed as 499 T59, landing before 499 T28.",
+     "class": "within",
+     "why": "The GM's request asks for the crate split, not for this repair; the repair is fix-as-found, and the remaining case is filed as its own task with a stated order rather than dropped or ruled not a defect. Nothing the GM asked is narrowed by fixing the observed case here and the sibling case in a filed task."
+    },
+    {
+     "id": "T92 repair r674: tests",
+     "summary": "Unit test a_commit_touching_what_a_held_change_made_rests_on_it (file into the new directory, edit to an added path, file beside, empty hold) and lane-step test a_change_adding_into_a_directory_a_held_change_made_leaves_with_it.",
+     "class": "within",
+     "why": "Verification that only fails when the mend is absent: enforcement of the repair, not added scope."
+    },
+    {
+     "id": "T92 Approach: the block now states the repair's approach in place of the crate split's",
+     "summary": "Goal, constraints (468 T164, T176; 497 T62; no guard weakened), sources (attempt 24 log, lane.jsonl, the no-renames diff), order (on staging's tip, before the next snapshot batch forms), exits, done measured by builder-checks on lane_batch and its 3 dependent crates, performance work no, decided by a measurement no.",
+     "class": "within",
+     "why": "The crate split itself is not withdrawn or narrowed: the block's own cause section says develop and staging hold the whole land_filing crate, and the earlier text records the cut's measurement in the declined-compile-levers audit and its results record. The rewritten checklist describes the repair that lets snapshot batches form again, which serves landing the work the GM prioritized; no clause of the request is dropped."
+    },
+    {
+     "id": "T92 Approach item 12: no red-first owed",
+     "summary": "The finding the fix breaks is attempt 24's observed red in its log and the lane's log, so no separate red-first is run.",
+     "class": "within",
+     "why": "A process-evidence choice the request does not speak to; the defect is observed and the two new tests cover it. Nothing asked is narrowed."
     }
    ]
   }

@@ -24,3 +24,26 @@ fn the_held_changes_line_says_whether_the_batch_landed() {
     assert!(of(true).contains("batch lane-1 landed with "));
     assert!(of(false).contains("batch lane-1 ended, nothing landed, with "));
 }
+
+// Repair r674 (lane-628): a held change's new paths, read from its own diff - a file added into the directory it made, or an edit to a
+// path it added, rests on it; a file of a directory that stood before does not, and nothing rests on a hold that added nothing.
+#[test]
+fn a_commit_touching_what_a_held_change_made_rests_on_it() {
+    use super::rests::{made_by, rests_on};
+    let dir = repo("lane-out-rests");
+    made(&dir, "old/a.txt", "base");
+    let split = made(&dir, "new/deep/Cargo.toml", "the split");
+    let added_in = made(&dir, "new/deep/src/tests.rs", "a file in the split's crate");
+    let edit = made(
+        &dir,
+        "new/deep/Cargo.toml",
+        "an edit to the split's manifest",
+    );
+    let beside = made(&dir, "old/b.txt", "a file beside");
+    let footprint = made_by(&dir, &[split]);
+    assert!(rests_on(&dir, &added_in, &footprint));
+    assert!(rests_on(&dir, &edit, &footprint));
+    assert!(!rests_on(&dir, &beside, &footprint));
+    let none = made_by(&dir, &[]);
+    assert!(!rests_on(&dir, &added_in, &none));
+}
