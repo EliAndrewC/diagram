@@ -12,9 +12,9 @@
 - **Weighed**: every open box of a feature in progress holding its landing, a box let through by a `[lands-open]` mark or a
   plan's `**Lands open**:` line, against the feature's active task alone holding it while open (the GM's ruling of
   2026-10-20, named by 405 T32).
-- **Rejected**: the lands-open line and marks: a bookkeeping review the GM does not want ("that's going to slow things
-  down"), about 4 min of T12's landing with the step-back it ran into
-  (`specs/405-engine-findings-from-385/landing-analysis.md`, the GM's ruling of 2026-10-20); a `[lands-open]` mark is text since and `make tick` no longer refuses one.
+- **Rejected**: the lands-open line and marks: a bookkeeping review the GM ruled would slow landings (his ruling of
+  2026-10-20, as `specs/405-engine-findings-from-385/landing-analysis.md` records it), about 4 min of T12's landing with the
+  step-back it ran into; a `[lands-open]` mark is text since and `make tick` no longer refuses one.
 - **Taken**: `active_task_holds`, asked at the push before its slower checks (405 T34); `spec_claim_passes` kept beside it.
 - **Reopens**: the hold refuses the push of more than 2 of the last 100 handed-in tasks' lane batches (a GUESS).
 
