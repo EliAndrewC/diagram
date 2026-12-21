@@ -60,10 +60,10 @@
     "utc": "2026-12-05T12:54:17Z"
   },
   "check-tier-checks": {
-    "state": "rust-changed hooks-changed",
-    "why": "the GM's question 2026-12-05: lint-changed at promotion is report-only (464 T153) yet runs in sequence before develop moves - 955 s of 8,339 s over check-1101..1202 (11.5%, p90 23.8 s), 8 reported reds all mended later by the validation batch's lint fix-up (7 batches); blocking minutes with no benefit, the audit's own reopen condition (docs/process/audits/check-tier-checks.md)",
+    "state": "rust-changed",
+    "why": "ask:check-3479-frozen: hooks reds environmental, held until 501 T01 lands",
     "who": "Eli Courtwright",
-    "utc": "2026-12-05T17:40:33Z"
+    "utc": "2026-12-21T12:29:31Z"
   },
   "land-tier-checks": {
     "state": "fixup-partial",
