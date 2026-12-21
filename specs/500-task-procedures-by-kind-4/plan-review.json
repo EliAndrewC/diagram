@@ -240,6 +240,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T31 (trial 14, 500 T22, light1, 2026-12-21T12:49Z: the close-out took a light tree and stopped at step 5, make tick refused)": {
+   "sha256": "648a0bd60ee05be0cf02ddeff19df5290baf856477fe8ea55f1f37d32b06ad6d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "9851807cff41d73c94e72c4e2a17dd5e6abf924f6c7ae6948a960e69251713be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1357,6 +1369,46 @@
      "summary": "Green exit: checks crate tests pass and the inventory under 15,000 bytes; red: recorded, task set down, a cannot-be-done claim through make arbiter-ask; map table n/a (tooling)",
      "class": "within",
      "why": "The task line's target ('below about 15,000') taken as stated; no map is touched."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T31 (trial 14, 500 T22, light1, 2026-12-21T12:49Z: the close-out took a light tree and stopped at step 5, make tick refused)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T31-where",
+     "summary": "The pool-tree refusal stands in .claude/workflows/close-out.js itself, beside 500 T28's held refusal, so it holds whichever build the tree runs",
+     "class": "within",
+     "why": "The task line puts the refusal in the close-out workflow for exactly this reason (T21's refusal in make procedure-take is absent from develop's shared build a light tree runs). The GM counts a general fault every conversion would keep meeting - his own example is a stopped close-out - as a procedure fix (2026-12-21 ~04:25Z); fixing it where it holds for every tree serves that."
+    },
+    {
+     "id": "T31-detect",
+     "summary": "A pool tree is told by its directory name as builder_pool names them: b<N> or light<N>, optionally <clone>- before it; lightly, blight2x and paperwork trees run the plain close-out",
+     "class": "within",
+     "why": "An implementation choice of how to recognize the trees the task line names; the measured listing (ls on 2026-12-21) and the paperwork-tree naming show no close-out tree is caught and no pool tree missed. Role trees are not pool trees and the task line does not reach them."
+    },
+    {
+     "id": "T31-wording",
+     "summary": "The refusal names make paperwork-tree FOR=close-out-<feature>-<task>, as T21's does, and stops before step 0 with nothing taken",
+     "class": "within",
+     "why": "The task line states both: refuse before step 0 and name that command."
+    },
+    {
+     "id": "T31-test",
+     "summary": "Pinned by a close_out_dry dry-run test: three pool-tree forms refused with no dispatch, a paperwork tree, lightly and blight2x reach recorded",
+     "class": "within",
+     "why": "A test whose only effect is to make the requested refusal happen and keep happening, with near-miss names to show it refuses only what it should; enforcement of the request (GM 2026-09-20)."
+    },
+    {
+     "id": "T31-order",
+     "summary": "Ordered after the held refusal and before HEAD and every step; trial 15 (T33) waits on it",
+     "class": "within",
+     "why": "The GM holds the next trial on fixes to the conversion procedure including general faults every conversion meets (2026-12-21 ~01:12Z and ~04:25Z); a close-out stopped at step 5 in trials 13 and 14 is that, so the wait follows his rule rather than narrowing it."
     }
    ]
   }

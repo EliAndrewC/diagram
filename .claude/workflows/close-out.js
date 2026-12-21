@@ -26,6 +26,13 @@ const { tree: TREE, feature: F, task: T, ident: ID } = A
 // ground) both refuse there - it would stop at step 5 after make procedure-close's row, as trial 13 (500 T04, light2, 2026-12-21) did.
 // So `held` is refused before anything runs: the task hands in first and its close-out runs in a tree of its own.
 if (A.held) throw new Error(`close-out: held refused, nothing run (500 T28) - a held pool tree's record step is refused its make tick and make file-staged; hand ${A.feature} ${A.task} in, then run its close-out unheld in make paperwork-tree FOR=close-out-${A.feature}-${A.task}, its path as tree`)
+// A BUILDER'S POOL TREE IS REFUSED AS THE TREE (500 T31): 500 T21's refusal lives in make procedure-take, run by the tree's own
+// tool, and a light tree runs develop's shared build, which lacked T21 while it stood on staging alone - so trial 14 (500 T22,
+// light1, 2026-12-21T12:49Z) took the tree and stopped at step 5 with make tick refused, as trial 13 did. This script is read from
+// the coordinator's tree whatever build runs, so the rule stands here too, by the tree's directory name as the pool names it
+// (`l7r_base::builder_pool`: `b<N>` or `light<N>`, `<clone>-` before it beside an old clone); a script reaches no registry.
+const POOL_TREE = /(?:^|[/-])(?:b|light)\d+\/*$/
+if (POOL_TREE.test(String(TREE))) throw new Error(`close-out: tree ${TREE} refused, nothing run (500 T31) - it is a builder's pool tree, where the close-out's make tick and make file-staged are refused; run ${F} ${T}'s close-out in its own tree: make paperwork-tree FOR=close-out-${F}-${T}, its path as tree`)
 const HEAD = `CLOSE-OUT ${F} ${T} ${ID}`
 // A RESUME OF A RUN THAT FILED ITS FAULTS ONE A CLAIM (494 T62): `filed` names each fault a task holds already, `<feature> T<n> <claim>`,
 // so the rest alone are filed (490 T92's first stood as 490 T99). It is read at the filing, never in an earlier prompt, which would

@@ -109,3 +109,31 @@ fn a_held_close_out_is_refused_before_any_step_runs() {
     let (result, _) = dry_run(&json!({"held": false}), "");
     ends(&result, "; fallback none");
 }
+
+// 500 T31: a builder's pool tree is refused as the close-out's tree before step 0 - 500 T21's refusal stood in make procedure-take,
+// which a light tree ran from develop's shared build lacking it, so trial 14 (500 T22, light1, 2026-12-21T12:49Z) stopped at step 5.
+// Catches a pool tree (a Rust one, a light one, one beside an old clone) that dispatches anything, a refusal that does not name the
+// paperwork tree, or a paperwork or other tree refused.
+#[test]
+fn a_builder_s_pool_tree_is_refused_as_the_tree_before_any_step_runs() {
+    for tree in [
+        "/diagram/.worktrees/light1",
+        "/diagram/.worktrees/b12/",
+        "/w/diagram-b3",
+    ] {
+        let (result, calls) = dry_run(&json!({"tree": tree}), "");
+        assert!(calls.is_empty(), "{tree}: {calls:?}");
+        let want = format!("THREW Error: close-out: tree {tree} refused, nothing run (500 T31)");
+        let names = result.starts_with(&want)
+            && result.contains("make paperwork-tree FOR=close-out-485-T136, its path as tree");
+        assert!(names, "{result}");
+    }
+    for tree in [
+        "/diagram/.worktrees/paperwork-close-out-485-T136",
+        "/diagram/.worktrees/lightly",
+        "/diagram/.worktrees/blight2x",
+    ] {
+        let (result, _) = dry_run(&json!({"tree": tree}), "");
+        ends(&result, "; fallback none");
+    }
+}
