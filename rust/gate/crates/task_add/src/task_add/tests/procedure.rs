@@ -311,3 +311,48 @@ fn a_conversion_s_filing_queues_it_with_its_waits() {
         r.stderr
     );
 }
+
+// 499 T82: the queue line a conversion's filing writes is the filing's own text, so the coordinator's commit of its box takes it -
+// the whole file where the filing made it, its line alone where the queue stood; on 2026-12-21 495 T97's and 500 T04's lines stood
+// uncommitted in the coordinator's tree and kept it behind `staging`.
+#[test]
+fn a_conversion_s_queue_line_is_in_what_its_filing_wrote() {
+    let (_dir, root) = quick_repo("task-add-conversion-wrote");
+    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "docs/process/procedures/process-decision-conversion.md",
+        "## Opening check\n\nreplaces: plan review\n\n- a\n\n## Working checklist\n\n- b\n  - Pitfall: c\n\n## Close-out\n\n- make procedure-close\n",
+    );
+    put(
+        &root,
+        "docs/process/NO_POLLING/what.md",
+        "<!-- PROCESS: NO_POLLING -->\n",
+    );
+    landed(&root);
+    let env = env_of(&[
+        ("TASK_KIND", "docs/tooling"),
+        ("TASK_PROCEDURE", "process-decision-conversion"),
+    ]);
+    let queue = root.join("specs/9001-x/queue.txt");
+    let filed = |title: &str| {
+        let mut wrote = super::super::wrote::Wrote::default();
+        let r = super::super::cli_into(&words(&["9001"]), &root, title, &env, &mut wrote, true);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        let put: Vec<String> = wrote
+            .inserted
+            .iter()
+            .filter(|(p, _)| p.ends_with("queue.txt"))
+            .map(|(_, t)| t.clone())
+            .collect();
+        put
+    };
+    let first = filed("convert `NO_POLLING`");
+    assert_eq!(first, [std::fs::read_to_string(&queue).unwrap()]);
+    let second = filed("convert `NO_POLLING` once more");
+    assert_eq!(
+        second,
+        ["T03 fix crates=- files=docs/process/NO_POLLING procedure=process-decision-conversion\n"]
+    );
+}

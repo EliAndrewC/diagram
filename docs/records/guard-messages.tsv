@@ -99,6 +99,7 @@ key	verdict	chars	guard	kind	by	over	head
 35752aaead0bdfa9	PASS	387	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: <path> - the coordinating session's own code changes go to a
 358d467db25961a8	BASELINE	422	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (`licence` -> `license`).
 35d57f454d92fdf0	PASS	805	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a co-author trailer addressed to 'other@example.com'. The co-author address is <noreply@anthropic.com>.
+3638bb83b5aafc7b	PASS	431	escalation-hooks	refuse	a2bb6bd08caed3ed9		FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work
 36b624977e72b8cb	BASELINE	329	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a make driven by a named makefile. This project's targets are
 3798a4ec22a3cf50	BASELINE	144	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (make idle-tests; suspends N, deferrals
 386f9fb8c2dc7f36	BASELINE	412	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
@@ -133,6 +134,7 @@ key	verdict	chars	guard	kind	by	over	head
 47559d07daa05c57	BASELINE	329	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
 47792da72a670863	BASELINE	285	clone-sync-hooks	notice	unreviewed - stood before 451 T170		clone-sync: <path> is behind main, but a make runs in it -
 478880a785b1f386	PASS	1099	spec-commit-hooks	refuse	a641e4d18f33a16ec		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
+47a0c0c61072bd17	PASS	412	escalation-hooks	refuse	a3679f561430ab6fe		FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work
 484397276128e292	PASS	531	builder-brief-hooks	refuse	ab8919336752a44fa		BLOCKED (builder-brief): a note under N TN's block asks its builder for
 48b78ea5504e1615	PASS	901	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
 48fca3e12a239881	PASS	828	context-cap-hooks	refuse	ab68d9b26b82fb555		BLOCKED: resuming builder N: its task TN has landed or is ticked.
@@ -330,7 +332,6 @@ a0175bbdf73a33dc	BASELINE	419	house-style-hooks	notice	unreviewed - house-style'
 a0263dcbefc3495d	PASS	177	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: args is a JSON string - pass the object itself: args:
 a06738e311e2e4cb	PASS	725	pair-hooks	block	ace1afc5bc6430da1		BLOCKED: N dispatch(es) a guard refused this turn were neither sent again
 a097cfe0889f2c0a	BASELINE	474	static-runs-hooks	notice	unreviewed - stood before 451 T170		TN order (feature N): your last code edit not landed (Makefile, N-N-NTN:N:N.NZ)
-a09e96338c75c46c	PASS	409	escalation-hooks	refuse	message-check ad81503e771fdd654		FILINGS NOT FILED: the coordinator's tree holds work of yours that staging
 a0b06fbb8555f03d	PASS	462	builder-confine-hooks	refuse	message-check a15c3fbd32cf19a77		BLOCKED (builder-confine): `cargo` compiles, and <path> is a light tree, where nothing
 a0d01df662558f1e	PASS	1097	context-cap-hooks	refuse	a9e25ab6b4c6e7378		BLOCKED: this builder's context is N tokens, past the cap of N:
 a1b12c0f78c3ba0f	BASELINE	279	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
@@ -445,6 +446,7 @@ d2b8c5c05764077e	BASELINE	581	check-bundle-hooks	refuse	unreviewed - stood befor
 d2ec994be1acc437	PASS	377	pool-idle-hooks	refuse	a4ee1d0a8d42dc4ef		pool-idle: feature N already has a spec-cycle running (agent aNb, "N second
 d2f27e4150d4f0d3	BASELINE	494	agent-stall-hooks	notice	unreviewed - stood before 451 T170		agent-stall: STALLED stallN: transcript unchanged for Ns, last record a tool_result with
 d2f2ac540bd79524	PASS	665	claims-file-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: the research claims sheet is not opened by hand (Write). Ask
+d328f5f3a434f542	PASS	349	escalation-hooks	refuse	a3679f561430ab6fe		FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work
 d3f893dd51b68cd0	PASS	1246	spec-commit-hooks	refuse	a93719d50d6ccdf28		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
 d3fe49eefe1d84a7	PASS	477	house-style-hooks	refuse	a51c66292386230a1		BLOCKED: house style (`colour` [the GM own words - not corrected, only
 d5a7ebac6e5b532c	PASS	445	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: mine.txt A
@@ -463,7 +465,6 @@ db116a131ed264b2	PASS	71	clone-sync-hooks	notice	a20831df02fee8ad3		lane: batch 
 dbbb6a0e05562710	BASELINE	410	house-style-hooks	notice	unreviewed - house-style's both-spellings notice, a family of 2 keys: 20 shown a session, 8,300 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style, in this command payload: `—`. Not corrected for you: this
 dc3a6834e4478bf7	PASS	586	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read what `git update-ref --stdin` moves `staging`
 dc5aaee7a0e8ebb6	PASS	1263	main-tree-hooks	refuse	af2a3c05966af4e2f		BLOCKED: your shell is standing in <path>, inside <path> - the MIRROR
-dd076c92a0a4d9c7	PASS	382	escalation-hooks	refuse	message-check ad81503e771fdd654		FILINGS NOT FILED: the coordinator's tree holds work of yours that staging
 dd68e96b80c89769	PASS	163	builder-pool-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: LANE_KILL_OK with no reason given. Give one where the token is,
 de8addf365912b8f	PASS	568	conflict-marker-hooks	refuse	a8813ce23088ac10d		BLOCKED: this would stage or commit a file that still carries a
 dfce8f819719a384	PASS	989	context-cap-hooks	refuse	a9e25ab6b4c6e7378		BLOCKED: this builder's context is N tokens, past the cap of N:

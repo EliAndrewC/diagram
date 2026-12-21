@@ -360,6 +360,7 @@
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
     "rust/guard/shared/lane/src/wait_for/tests.rs",
+    "tests/hooks/test-escalation-hooks.sh",
     "tests/hooks/test-pool-idle-hooks.sh"
   ],
   "names": [
@@ -1363,6 +1364,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/wait_for/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {

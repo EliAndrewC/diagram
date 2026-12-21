@@ -38,6 +38,7 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
         out.push_str(&claims_accept(root, keys, t));
     }
     out.push_str(&owed_line(owed));
+    out.push_str(&super::filed::row_filed(&d, t)); // 499 T82: filed at once from the coordinator's tree
     ok(out)
 }
 
@@ -137,6 +138,13 @@ pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {
         )));
     }
     let _ = writeln!(out, "arbiter-ruled: the batch's {} triggers recorded (binding; each in arbiter.jsonl; a for_gm question goes to escalation-check: make gm-review)", rows.len());
+    // 499 T82: each feature's rows filed at once from the coordinator's tree, one filing a feature
+    let mut homes: Vec<&PathBuf> = rows.iter().map(|(_, d)| d).collect();
+    homes.sort();
+    homes.dedup();
+    for d in homes {
+        out.push_str(&super::filed::row_filed(d, "a batch"));
+    }
     ok(out)
 }
 

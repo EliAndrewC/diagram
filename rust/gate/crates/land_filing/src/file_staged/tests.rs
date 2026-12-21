@@ -743,6 +743,9 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
         "{}",
         said.stdout
     );
+    // 499 T82: the file that holds it named, with the filing that takes it
+    let filing = format!("the files that hold it: {SPEC_MD}; the session's own records, file them now, which moves it: make file-staged MSG=\"<subject>\" FILES=\"{SPEC_MD}\";");
+    assert!(said.stdout.contains(&filing), "{}", said.stdout);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s"]),
         "451: T10 filed"

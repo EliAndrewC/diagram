@@ -446,6 +446,7 @@ LANDING_OK: the runner goes on from it" || rc=$?
 
 echo "19. a FILING waits on nothing: make owe refuses one put off, and a Stop on unfiled filings is held (494 T51: 2026-12-19's fifteen minutes of held filings)"
 # GUARD_EDIT_OK: feature 494 T51 - new cases for the filing refusal and the unfiled Stop rule
+# Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 rc=0; out=$(owe_cmd owe "$FIX" "the runner resumed 496 T21 past its hold" "2026-12-19T02:05" "with no promotion check running: make task-add F=494 KIND=mechanism/tooling") || rc=$?
 [ "$rc" -eq 2 ] && seen out -qxF "  make task-add F=494 KIND=mechanism/tooling" && ok "a filing put off is refused, its command named" || no "a filing was owed" "(rc=$rc) $out"
 rc=0; out=$(owe_cmd owe "$FIX" "" "2026-12-19T02:05" "make task-add F=494" "its title waits on the GM") || rc=$?
@@ -478,6 +479,13 @@ UNFILED_OK:" || rc=$?
 rc=0; final_stop "Done.
 UNFILED_OK: the GM reads it first" || rc=$?
 [ "$rc" -eq 0 ] && grep -rlq "UNFILED_OK" "$GUARD_LOG_ROOT" && ok "...and with one passes, recorded" || no "the unfiled escape" "(rc=$rc)"
+# GUARD_EDIT_OK: feature 499 T82 - a tree left behind staging by an uncommitted file of its own, the file and its filing named
+gitc commit -qam "494 T05: its line"; H=$(gitc rev-parse HEAD); B=$(gitc rev-parse staging)
+gitc checkout -q --detach "$B"; echo x > "$FIX/other.md"; gitc add other.md; gitc commit -qm "another hand-in"; gitc cherry-pick "$B..$H" >/dev/null
+mkdir -p "$FIX/specs/500-y"; echo "T04 fix" > "$FIX/specs/500-y/queue.txt"; gitc add specs; gitc commit -qm "a queue line"
+gitc branch -f staging HEAD; gitc checkout -q --detach "$H"; mkdir -p "$FIX/specs/500-y"; echo "T04 fix" > "$FIX/specs/500-y/queue.txt"
+rc=0; final_stop "Done." || rc=$?
+[ "$rc" -eq 2 ] && grep -q "the tree is behind staging" "$HOOK_ERR" && grep -qF 'FILES="specs/500-y/queue.txt"' "$HOOK_ERR" && ok "a tree left behind names the file that holds it and its filing (499 T82)" || no "a tree left behind passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 
 echo "8. outside a work tree the hook does nothing"
 OUT=$(mktemp -d)

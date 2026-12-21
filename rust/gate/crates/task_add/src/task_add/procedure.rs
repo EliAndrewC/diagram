@@ -151,12 +151,15 @@ fn wrapped(line: &str, id: &str) -> String {
 // (`builder_brief::procedure`), and held a conversion behind every task touching one of them (490 T02, T03). The readers read the clone's
 // queue alone, so from any other tree the entry is not written and its command said for the clone. A line running anything else,
 // or a refused filing, passes as it is. `waits` (`make task-add WAITS=`, 477 T604) is the entry's `waits=`; a kept filing that
-// queues nothing says it went unused, with the `make queue-add` that queues it waiting.
+// queues nothing says it went unused, with the `make queue-add` that queues it waiting. THE LINE IS THE FILING'S OWN (499 T82): the
+// text it put into the feature's queue (the whole file where it made one) goes into `wrote`, so the coordinator's commit of the box
+// takes it too - on 2026-12-21 495 T97's and 500 T04's queue lines stood uncommitted in the coordinator's tree and kept it behind
+// `staging`, which had taken them by hand.
 pub(super) fn queued(
-    (root, _, feature): (&Path, &Path, &str),
+    (root, d, feature): (&Path, &Path, &str),
     (tid, waits): (&str, &str),
     line: &str,
-    mut said: Reply,
+    (mut said, wrote): (Reply, &mut super::wrote::Wrote),
 ) -> Reply {
     let conversion = matches!(of(line), Some(Ok(name)) if name == CONVERSION);
     let (true, 0, [id]) = (conversion, said.code, &backticked(line)[..]) else {
@@ -170,7 +173,14 @@ pub(super) fn queued(
     let args: Vec<String> = [tid, feature, "fix", "", "", "", &dir, waits, "", ""]
         .map(str::to_owned)
         .into();
+    let queue = d.join(l7r_base::names::QUEUE_FILE);
+    let before = std::fs::read_to_string(&queue).unwrap_or_default();
     let r = crate::builder_queue::run("queue-add", &args, root, "", 0);
+    let after = std::fs::read_to_string(&queue).unwrap_or_default();
+    if after != before {
+        let put = after.strip_prefix(before.as_str()).unwrap_or(&after);
+        wrote.inserted.push((queue, put.to_owned()));
+    }
     if r.code == 0 {
         let _ = write!(said.stdout, "task-add: {tid} queued - {}", r.stdout);
     } else {

@@ -248,3 +248,78 @@ fn a_running_agent_passes_its_own_work_alone() {
     assert_eq!(stop(&d, "Done.", &verdicts), "");
     assert!(!stop(&d, "Done.", &mine).is_empty());
 }
+
+// Writes `text` at `rel` on `staging` in the checkout `main`, committed as `subject`.
+fn on_staging(main: &Path, rel: &str, text: &str, subject: &str) {
+    git(main, &["checkout", "-q", "staging"]);
+    write(main, rel, text);
+    git(main, &["add", rel]);
+    git(main, &["commit", "-q", "-m", subject]);
+}
+
+// 499 T82, the 2026-12-21 case: `make file-staged` replayed the tree's box onto a `staging` that took another box beside it, so the
+// copy's context lines and git's patch id differ - the box is filed by content. A line the commit took out that `staging` still
+// holds is not filed.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn a_commit_replayed_beside_another_box_is_filed_by_content() {
+    let d = world("content", "staged");
+    commit(&d, "- [ ] T01 one\n- [ ] T02 two\n", "494 T02: its line");
+    let main = checkout(&d);
+    on_staging(
+        &main,
+        TASKS,
+        "- [ ] T01 one\n- [ ] T09 nine\n",
+        "another box",
+    );
+    assert!(idle(&d).contains("494 T02: its line"));
+    let replayed = "- [ ] T01 one\n- [ ] T09 nine\n- [ ] T02 two\n";
+    on_staging(&main, TASKS, replayed, "494 T02: its line, replayed");
+    assert_eq!(idle(&d), "");
+    // a removal staging does not hold
+    commit(&d, "- [ ] T02 two\n", "494 T01 withdrawn");
+    let got = idle(&d);
+    let named = got.contains("494 T01 withdrawn") && !got.contains("494 T02");
+    assert!(named, "{got}");
+    // a file the commit removed is filed where staging has none, and a file it wrote filed where staging's is the same
+    write(&d, "old.md", "x\n");
+    git(&d, &["add", "old.md"]);
+    git(&d, &["commit", "-q", "-m", "old.md written"]);
+    on_staging(&main, "old.md", "x\n", "old.md written, replayed");
+    git(&d, &["rm", "-q", "old.md"]);
+    write(&d, "a.md", "x\n");
+    git(&d, &["add", "a.md"]);
+    git(&d, &["commit", "-q", "-m", "a removal and a new file"]);
+    on_staging(
+        &main,
+        TASKS,
+        "- [ ] T09 nine\n- [ ] T02 two\n",
+        "494 T01 withdrawn, replayed",
+    );
+    assert!(idle(&d).contains("a removal and a new file"));
+    git(&main, &["rm", "-q", "old.md"]);
+    on_staging(&main, "a.md", "x\n", "a removal and a new file, replayed");
+    assert_eq!(idle(&d), "");
+}
+
+// 499 T82: a tree whose commits `staging` holds but which its filing could not move, uncommitted files of its own in the way, is held
+// naming them and the filing that takes them; with nothing in the way, or a held filing's place kept, it passes.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn a_tree_left_behind_names_the_files_that_hold_it_and_their_filing() {
+    let d = world("behind", "staged");
+    commit(&d, "- [ ] T01 one\n- [ ] T02 two\n", "494 T02: its line");
+    let main = checkout(&d);
+    let head = git_stdout(&d, &["rev-parse", "HEAD"]);
+    on_staging(&main, "other.md", "x\n", "another hand-in");
+    git(&main, &["cherry-pick", &head]);
+    on_staging(&main, "specs/500-y/queue.txt", "T04 fix\n", "a queue line");
+    assert_eq!(idle(&d), "");
+    write(&d, "specs/500-y/queue.txt", "T04 fix\n");
+    let got = idle(&d);
+    assert!(got.contains("the tree is behind staging"), "{got}");
+    let filing = "make file-staged MSG=\"<subject>\" FILES=\"specs/500-y/queue.txt\"";
+    assert!(got.contains(filing), "{got}");
+    git(&d, &["update-ref", KEPT, "HEAD"]);
+    assert_eq!(idle(&d), "");
+}

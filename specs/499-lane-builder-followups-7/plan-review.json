@@ -438,6 +438,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T82 (the unfiled Stop fired three times on 2026-12-21 ~04:50-05:05Z for commits staging already held)": {
+   "sha256": "f286df745312a11ebba7de8fd3ae61cbccefdde8b004f32f94d2170c4d85b31b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T82 Approach (checklist part A)": {
+   "sha256": "b143ea59d5fdaece5a3f60593f6a1d13c9ff4d947ff517ff101da09d3969ec2e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3199,6 +3211,102 @@
      "summary": "Green exit: make builder-checks on the checks and measure_lane crates; red: what failed recorded and the task set down, a cannot-be-done claim ruled through make arbiter-ask",
      "class": "within",
      "why": "Done is the named tests passing in a real run, the standard process exit; no check is skipped, scoped out or relaxed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T82 (the unfiled Stop fired three times on 2026-12-21 ~04:50-05:05Z for commits staging already held)",
+    "### T82 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T82-1 content rule",
+     "summary": "held.rs counts a commit the patch id misses as filed when staging holds its change by content: per path the same blob, or every added line present in staging's file and every removed line (not kept elsewhere) gone; a removed path absent",
+     "class": "within",
+     "why": "Task line part (1): 'counts a commit filed when staging holds its change (patch-id, or each path's content at staging)'. A whole-blob match alone cannot read the measured case (54113f13c3 vs its replay 541de74e12, same added lines, different context), so a per-line reading of the path's content is how that clause is met, not a narrowing of it."
+    },
+    {
+     "id": "T82-2 lines not reverse apply, chance matches accepted",
+     "summary": "the content rule reads lines rather than a reverse patch apply; an added line staging holds by chance elsewhere reads as filed (GUESS)",
+     "class": "within",
+     "why": "A choice of mechanism for part (1); the task line names no mechanism beyond 'each path's content at staging'. The accepted miss is a design risk with no measured case, not a defect left or a case of the request carved out. Aside: matching the added lines as one ordered run would close it while still reading the context-only replay."
+    },
+    {
+     "id": "T82-3 behind.rs and moved_plain name files and command",
+     "summary": "behind.rs names the uncommitted files that stop a checkout of staging's tip and the command make file-staged MSG FILES; file_staged/replay.rs's moved_plain note names them and that command",
+     "class": "within",
+     "why": "Task line part (2): 'file-staged and the hook name the uncommitted files that hold it and the command that files them (FILES=)'."
+    },
+    {
+     "id": "T82-4 hook holds only where files stop the move",
+     "summary": "the hook holds a Stop for a tree left behind only where uncommitted files stop its move; with none in the way the next filing moves it and no Stop is held",
+     "class": "within",
+     "why": "Part (2) asks the hook to name the files that hold a clone behind; where no file holds it there is nothing to name and the next filing moves it (477 T619), so the clause does not reach that case."
+    },
+    {
+     "id": "T82-5a no Stop where a held filing's kept ref stands",
+     "summary": "the behind-tree Stop is not held where a held filing's kept ref exists",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In that case the tree stands behind because a filing is held, not because uncommitted files hold it, and FILES= would not move it. Holding the Stop would name files as the cause and a command as the cure, both false. That defeats the clause's own purpose (name what holds the tree and what files it)."
+    },
+    {
+     "id": "T82-5b no Stop where the files in the way are all a running agent's",
+     "summary": "the behind-tree Stop is not held where every file in the way belongs to a running agent",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task exists because the coordinator's Stop was held for work it should not act on. Holding it on another agent's in-flight files would tell the coordinator to file half-written work it does not own, or would hold it stop after stop until that agent finishes: the same loop of three Stops the task is fixing. Applying the rule here defeats the request's purpose. The carve-out lapses as soon as any file is not a running agent's ('not all'), so the coordinator's own records are still caught."
+    },
+    {
+     "id": "T82-6 queue line writer is task-add's conversion",
+     "summary": "the queue lines' writer is make task-add's conversion queueing (procedure::queued), not builder-brief as the task line says",
+     "class": "within",
+     "why": "The task line asks to fix 'the tools that write ... a queue line'. Finding the real writer by measurement serves that clause rather than changing its target."
+    },
+    {
+     "id": "T82-7 queued in the filing's Wrote",
+     "summary": "task_add procedure::queued puts the conversion's queue line (or the whole file it created) into the filing's Wrote so 477 T542's at-once commit takes it with the box",
+     "class": "within",
+     "why": "Task line part (3): the tool that writes a queue line commits it with its own filing."
+    },
+    {
+     "id": "T82-8 arbiter files its row",
+     "summary": "arbiter/filed.rs files a ruling's arbiter.jsonl row written in the coordinator's tree at staged through land --file-staged with MSG and FILES; a failure names the command",
+     "class": "within",
+     "why": "Task line part (3): the tool that writes an arbiter ask (a kind:ask ruling row, by make arbiter-ruled) commits it with its own filing."
+    },
+    {
+     "id": "T82-9 file-staged door also takes kept files",
+     "summary": "the arbiter files through make file-staged's MSG/FILES door, which also commits the coordinator's own kept files standing changed",
+     "class": "within",
+     "why": "Using the existing filing door, whose behavior on kept files the unfiled rule already requires, is the mechanism for part (3). It is not new behavior beyond the request."
+    },
+    {
+     "id": "T82-10 batch ruling files once per feature",
+     "summary": "a batch ruling files once per feature, its MSG naming a batch",
+     "class": "within",
+     "why": "How part (3)'s filing groups a batch's rows. It decides nothing the request scopes."
+    },
+    {
+     "id": "T82-11 the two writers",
+     "summary": "part (3) changes the two writers whose records held the tree in the incident (27b402666f's hand commit): the arbiter row and the conversion's queue line",
+     "class": "within",
+     "why": "The task line's part (3) names those same two ('an arbiter ask, a queue line'). Part (2)'s naming of any file in the way covers a writer not named."
+    },
+    {
+     "id": "T82-12 builders' Stops on the coordinator's tree left to T95",
+     "summary": "the unfiled rule holding builders' Stops for the coordinator's tree is not fixed here; filed as T95, landing before T83",
+     "class": "within",
+     "why": "That is a different rule (whose Stop it judges) and is outside T82's three parts. It is filed and ordered, not dropped, so nothing the T82 task line asks is narrowed."
+    },
+    {
+     "id": "T82-13 order, exits, budget, tests",
+     "summary": "after 494 T51 and 477 T591; green on the named tests and make builder-checks, red recorded and set down or ruled through arbiter-ask; one landing",
+     "class": "within",
+     "why": "Each named test pins one of the three parts the task line asks for ('a test for each')."
     }
    ]
   }

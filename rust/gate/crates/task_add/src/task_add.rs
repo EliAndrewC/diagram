@@ -522,7 +522,7 @@ fn kept(
     let ended = fold::told(root, d, &filing.tid, title, env, ended);
     let ended = paused(root, d, &filing.tid, ended, env);
     let waits = env("TASK_WAITS").unwrap_or_default(); // 477 T604: `make task-add WAITS=`
-    procedure::queued(at, (&filing.tid, &waits), title, ended) // 485 T18: a conversion queued
+    procedure::queued(at, (&filing.tid, &waits), title, (ended, wrote)) // 485 T18: a conversion queued
 }
 
 // A filing's end under the tree's lock, after any hand-in that set it aside (468 T36), its in-flight mark removed by `unmark`: a

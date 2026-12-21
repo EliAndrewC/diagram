@@ -3,9 +3,12 @@
 // (`l7r_lane::coordinator`), and no filing runs. A filing waits on nothing, so the block names the `make file-staged` to run; a line
 // of the final message that STARTS `UNFILED_OK: <reason>`, two words or more, recorded, is the escape.
 //
-// WHAT IS UNFILED: a commit of `HEAD` whose change `staging` lacks (git's patch id, so one replayed onto `staging` is filed), merges
-// aside; and a changed tracked file `make file-staged` would commit as the coordinator's. Another file's edit is an agent's
-// draft, which the filing leaves where it stands. WHAT PASSES:
+// WHAT IS UNFILED: a commit of `HEAD` whose change `staging` lacks (git's patch id, or by content, [`held`], 499 T82, so one replayed
+// onto `staging` beside other boxes is filed), merges aside; and a changed tracked file `make file-staged` would commit as the
+// coordinator's. Another file's edit is an agent's draft, which the filing leaves where it stands. A TREE LEFT BEHIND (499 T82): with
+// none of those, a tree whose own commits `staging` holds but whose HEAD lacks `staging`'s tip - a filing that could not move it - is
+// held too where uncommitted files stop its checkout (`l7r_lane::behind`), naming them and the `make file-staged FILES=` that files
+// them. WHAT PASSES:
 // - a commit a filing HELD BACK, whose directory owes its FAITHFUL or its closing: the filing keeps the tree's place in [`KEPT`]
 //   (`land`'s `file_staged/kept_ref.rs`), so what that ref holds has been through a filing;
 // - a FILING RUNNING: a background shell of one of [`FILERS`], or another process holding the tree's commit lock ([`LOCK`]);
@@ -31,6 +34,7 @@ use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_base::tool;
 use l7r_hooks::protocol::Event;
+use l7r_lane::behind;
 use l7r_lane::builder_brief::live::prompt;
 use l7r_lane::coordinator;
 use l7r_lane::tiers;
@@ -119,9 +123,10 @@ fn commits(tree: &Path, agents: &[Agent]) -> Vec<String> {
     let out = git_stdout(tree, &args);
     out.split('\0')
         .filter_map(|one| one.split_once('\n'))
-        .filter(|(_, paths)| {
+        .filter(|(subject, paths)| {
             let mut each = paths.lines().filter(|p| !p.is_empty());
-            !each.all(|p| agents.iter().any(|a| a.owns(p)))
+            let sha = subject.split_whitespace().next().unwrap_or_default();
+            !each.all(|p| agents.iter().any(|a| a.owns(p))) && !held::held(tree, sha)
         })
         .map(|(subject, _)| format!("  {}", short(subject)))
         .collect()
@@ -134,6 +139,30 @@ fn edits(tree: &Path, agents: &[Agent]) -> Vec<String> {
         .filter(|p| coordinator::kept_path(p) && !agents.iter().any(|a| a.owns(p)))
         .map(|p| format!("  {p}"))
         .collect()
+}
+
+// A tree left behind `staging` (the module's doc): where `staging`'s tip is not under HEAD, HEAD has commits `staging` lacks by
+// ancestry, and no filing held a directory back ([`KEPT`]), the line naming the uncommitted files that stop its checkout and the
+// command that files them; none where no file stops it (the next filing moves it) or every one is a running agent's own.
+fn left_behind(tree: &Path, agents: &[Agent]) -> Option<(String, String)> {
+    let staging = "refs/heads/staging";
+    let ask = |args: &[&str]| git_stdout(tree, args);
+    if !ask(&["rev-parse", "--verify", "-q", KEPT]).is_empty()
+        || ask(&["rev-parse", "--verify", "-q", staging]).is_empty()
+        || ask(&["rev-list", "--count", &format!("{staging}..HEAD")]) == "0"
+        || ask(&["rev-list", "--count", &format!("HEAD..{staging}")]) == "0"
+    {
+        return None;
+    }
+    let stopping = behind::stopping(tree, staging);
+    if stopping.iter().all(|p| agents.iter().any(|a| a.owns(p))) {
+        return None;
+    }
+    let line = format!(
+        "  the tree is behind staging and these uncommitted files stop its move onto staging's tip: {}",
+        stopping.join(", ")
+    );
+    Some((line, behind::command(&stopping)))
 }
 
 // The rule, on one Stop of the coordinating session (`promise::stop` asks it beside the owed and landing rules).
@@ -161,12 +190,19 @@ pub(crate) fn rule(
     let agents: Vec<Agent> = each.collect();
     let (commits, edits) = (commits(&tree, &agents), edits(&tree, &agents));
     let mut open = commits;
-    let command = if edits.is_empty() {
-        "make file-staged COMMITTED=1"
+    let mut command = if edits.is_empty() {
+        "make file-staged COMMITTED=1".to_owned()
     } else {
-        "make file-staged MSG=\"<subject>\""
+        "make file-staged MSG=\"<subject>\" (it commits the files listed, then files every commit)"
+            .to_owned()
     };
     open.extend(edits);
+    if open.is_empty() {
+        if let Some((line, moves)) = left_behind(&tree, &agents) {
+            open.push(line);
+            command = moves;
+        }
+    }
     if open.is_empty() || locked(&tree) {
         return None;
     }
@@ -183,8 +219,10 @@ pub(crate) fn rule(
         Gate::Check => {}
     }
     log::fire("unfiled", "blocked", &hit.line, "unfiled", input, session);
-    Some(format!("FILINGS NOT FILED: the coordinator's tree holds work of yours that staging lacks, and no filing runs:\n{shown}\nA filing waits on nothing, a running check or gate included. Run it now: {command}\nMust it stay? A line of the final message starting `UNFILED_OK: <reason>` (two words or more)."))
+    Some(format!("FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work of yours to file:\n{shown}\nRun it now, without waiting for any check or gate: {command}\nMust it stay? A line of the final message starting `UNFILED_OK: <reason>` (two words or more)."))
 }
+
+mod held;
 
 #[cfg(test)]
 mod tests;

@@ -201,8 +201,10 @@ pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option
 
 // THE CLONE MOVED ONTO ITS FILING (477 T591): `tree` checked out at `to` where its HEAD still stands at `head` ([`super::under`]), by a plain
 // checkout, which carries uncommitted work that `to` does not change; where that checkout stops, the clone is left at `head` and
-// the note names the checkout to run once that work is committed. Nothing is laid on another writer's files ([`super::carried`] is the
-// pages tree's alone, where no session runs). A note, none where the clone moved.
+// the note names the files that stop it (`l7r_lane::behind`, 499 T82), the filing that takes them where they are the session's own
+// records, and the checkout to run once another writer's are committed. Nothing is laid on another writer's files ([`super::carried`] is
+// the pages tree's alone, where no session runs). A note, none where the clone moved. WHY (499 T82): on 2026-12-21 the clone stood
+// behind for ~15 minutes on an arbiter ruling and two queue lines a tool left uncommitted, the note naming no file and no filing.
 pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<String>, String> {
     if let Some(note) = under(tree, head, to)? {
         return Ok(Some(note));
@@ -211,8 +213,17 @@ pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<St
     if rc == 0 {
         return Ok(None);
     }
+    let files = l7r_lane::behind::stopping(tree, to);
+    let filing = (!files.is_empty()).then(|| {
+        format!(
+            " - the files that hold it: {}; the session's own records, file them now, which moves it: {};",
+            files.join(", "),
+            l7r_lane::behind::command(&files)
+        )
+    });
+    let filing = filing.unwrap_or_default();
     Ok(Some(format!(
-        "file-staged: the clone left at its commit {}: its checkout of {STAGING}'s {} stops on uncommitted work ({}) - once that is committed: git -C {} checkout --detach {STAGING}\n",
+        "file-staged: the clone left at its commit {}: its checkout of {STAGING}'s {} stops on uncommitted work ({}){filing} - another writer's, once that is committed: git -C {} checkout --detach {STAGING}\n",
         short(head),
         short(to),
         lines(&out).join(" | "),

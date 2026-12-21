@@ -1,6 +1,8 @@
 // The lane's log, wakes and holds, the tiers and switches, and the pool's hold (494 T40, one of the five crates `l7r_shared` was split
 // into), read by the lane, the hand-in and the Stop rules.
 
+// GUARD_EDIT_OK: feature 499 T82 - adding an operation, the files that keep the coordinator's tree behind staging
+pub mod behind;
 // GUARD_EDIT_OK: feature 470 T108 - adding an operation, the handout's base refusal recorded for the pool-idle Stop
 // GUARD_EDIT_OK: feature 461 T231 - adding an operation, the builder count the sampler steps
 pub mod builder_auto;
