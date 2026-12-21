@@ -143,7 +143,6 @@ amendment first.
 - `plan/20-t64-to-t66.md`
 - `plan/21-t67-to-t71.md`
 - `plan/22-t72-to-t73.md`
-- `plan/23-t74-to-t76.md`
 - `plan/24-t77-to-t79.md`
 - `plan/26-t84-to-t74.md`
 - `plan/27-t85-to-t87.md`
