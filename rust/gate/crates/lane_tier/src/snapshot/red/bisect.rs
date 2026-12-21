@@ -1,6 +1,8 @@
 // THE BISECTION OF A RED SNAPSHOT (feature 461 T137, plan D21 step 2; `red.rs`'s doc, steps 2 to 2c): the prefixes run, `develop`
 // moved on each green one outside a span, and the first red change charged. The search ends with nothing ejected as soon as a
 // hand-in on `staging` mends the red (497 T78, `fixed.rs`): asked before each check of a prefix, and once more before the charge.
+// It ends too, the snapshot's red checks run once more, where a prefix is red on another case of the snapshot's hook suite (501 T03,
+// `stray.rs`).
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -11,10 +13,12 @@ use serde_json::{json, Value};
 
 use super::fixed::{self, Fixed};
 use super::named;
+use super::stray::{self, Stray};
 use super::{
     ejectable, git, hand_ins, inside, is_merge, one, spans, stuck, Repair, Snap, Span, Tier,
     REPORTED,
 };
+use crate::attribute::cases;
 use crate::log;
 use crate::tier::line;
 
@@ -28,6 +32,13 @@ impl From<String> for End {
     fn from(e: String) -> Self {
         Self::Failed(e)
     }
+}
+
+// What a search found: the chain index of the first red prefix's last commit with the repair or cure charged in its place, or a prefix
+// red on another case of the snapshot's suite (501 T03, `stray.rs`).
+enum Found {
+    Red(usize, Option<String>),
+    Stray(Stray),
 }
 
 // The repairs the prefix ending at chain index `last` lacks while holding their dependents (step 2b).
@@ -78,7 +89,8 @@ pub(super) fn bisect(
         base: snap.d.to_owned(),
     };
     let (found, instead) = match search(t, snap, &with, &mut develop) {
-        Ok(red) => red,
+        Ok(Found::Red(found, instead)) => (found, instead),
+        Ok(Found::Stray(s)) => return stray::again(t, snap, &develop.tip, units, &s),
         Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| false),
         Err(End::Failed(e)) => return Err(e),
     };
@@ -94,16 +106,14 @@ pub(super) fn bisect(
     one(t, snap, hand_ins, sha, snap.red, d)
 }
 
-// The chain index of the first red prefix's last commit, and the repair or cure charged in its place (steps 2b and 2a).
-fn search(
-    t: &Tier,
-    snap: &Snap,
-    with: &With,
-    develop: &mut Develop,
-) -> Result<(usize, Option<String>), End> {
+// What the search found (steps 2b and 2a; [`Found`]).
+fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<Found, End> {
     // the repairs each prefix ran with, by its length: the first red one's read below (step 2b)
     let mut repaired_at: HashMap<usize, Vec<String>> = HashMap::new();
     let mut mended = None;
+    // 501 T03: the snapshot's failing cases, against which each red prefix's are read
+    let first = cases(&std::fs::read_to_string(snap.attempt).unwrap_or_default());
+    let mut strayed = None;
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
         let (green, tree, repaired) = match prefix(t, snap, with, k, Run::Search) {
             Ok(ran) => ran,
@@ -114,6 +124,15 @@ fn search(
             }
         };
         repaired_at.insert(k, repaired);
+        if !green {
+            let here = cases(
+                &std::fs::read_to_string(attempt_of(snap, k, Run::Search)).unwrap_or_default(),
+            );
+            if let Some(s) = stray::strayed(with.units, &first, &here, k) {
+                strayed = Some(s);
+                return Err(String::new());
+            }
+        }
         // 483 T55: at staged-to-develop a prefix has no review, so it moves no develop - the bisection only finds the red change
         if green
             && !crate::snapshot::review::asked_here(t.common)
@@ -128,13 +147,16 @@ fn search(
     if let Some(f) = mended {
         return Err(End::Fixed(f));
     }
+    if let Some(s) = strayed {
+        return Ok(Found::Stray(s));
+    }
     let found = found?;
     // asked once more since the last prefix ended
     if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
         return Err(End::Fixed(f));
     }
     if let Some(repair) = red_repair(t, snap, with, found, &repaired_at)? {
-        return Ok((found, Some(repair.clone())));
+        return Ok(Found::Red(found, Some(repair.clone())));
     }
     // step 2a: the first red prefix ran with a cure - run alone, green, the red is the cure's own with it
     if let Some((_, cure)) = lacking(with.cures, found + 1).first() {
@@ -143,10 +165,10 @@ fn search(
             ..*with
         };
         if prefix(t, snap, &alone, found + 1, Run::Alone)?.0 {
-            return Ok((found, Some(cure.clone())));
+            return Ok(Found::Red(found, Some(cure.clone())));
         }
     }
-    Ok((found, None))
+    Ok(Found::Red(found, None))
 }
 
 // `develop` moved to the green prefix of length `k`, run in `tree`; kept where it stands over a conflict (489 T99).

@@ -138,6 +138,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T03 (the round arbiter's tooling fix on ask:check-3479-frozen, 2026-12-21: check-3479's hooks red on l7r-gate.sh case 1 and its prefix p56's on case 12 were both environmental, and bisecting them froze promotion about 8 hours)": {
+   "sha256": "dfa25cd762c39cda4b844d50893c333def9e6fada9a1cf93a3d644df9e17e344",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "450c475cc60cff6c4a2ffe637e0cabff4219d0bf2dbd822570ac0e5226091a03",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -902,6 +914,77 @@
      "summary": "lane_batch red/bisect.rs unused-import warnings left to the batch's fix-up",
      "class": "within",
      "why": "Unused-import warnings are lint, not a wrong outcome (part-2.md's defect definition); routing them to the fix-up leaves no defect."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T03 (the round arbiter's tooling fix on ask:check-3479-frozen, 2026-12-21: check-3479's hooks red on l7r-gate.sh case 1 and its prefix p56's on case 12 were both environmental, and bisecting them froze promotion about 8 hours)",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T03-stray-trigger",
+     "summary": "The search ends (End::Stray) when a prefix is red in a hook suite the snapshot was red in, with none of the snapshot's failing cases of that suite and another of its own; a prefix also red on a snapshot case, or red in a suite the snapshot was not, is bisected as before.",
+     "class": "within",
+     "why": "The tooling fix's own trigger: 'a prefix goes red on a different case of the same suite than the snapshot's red'. A prefix that also fails the snapshot's case reproduces it, so it is not a different-case red, and a suite the snapshot was green in is not 'the same suite'."
+    },
+    {
+     "id": "T03-run-again-targets",
+     "summary": "The run again is of the snapshot's red check targets on the snapshot, not of one suite alone; one rerun line written.",
+     "class": "within",
+     "why": "'runs the suite once more': the tier runs make targets, and re-running the red targets includes the suite. It widens what is re-run and does not narrow it."
+    },
+    {
+     "id": "T03-same-case-twice",
+     "summary": "Held where a case of the snapshot's own failing cases fails again on the snapshot's run again; a run again green, or red only in yet another case, is not held.",
+     "class": "within",
+     "why": "The plain reading of the ruling: 'It reports that red [the snapshot's] as not reproducing and runs the suite once more; the batch is held only if the same case goes red twice' - the snapshot's case, red on the snapshot run and then on its rerun."
+    },
+    {
+     "id": "T03-held-meaning",
+     "summary": "'Held' is the existing hold of a red snapshot (not run again until staging moves) plus one owed line why=stray; nothing is ejected, the search does not go on, develop stays where the bisection left it.",
+     "class": "within",
+     "why": "'the batch is held' and 'stop bisecting': no change can be charged, so nothing is ejected."
+    },
+    {
+     "id": "T03-not-reproducing-green-path",
+     "summary": "A red that does not reproduce ends the snapshot through the green path (snapshot.rs's tail pulled out as green): a review owed at staged-to-develop still holds it, else develop moves.",
+     "class": "within",
+     "why": "'reports that red as not reproducing' and held 'only if' it repeats: otherwise the batch goes on as a green one does. Keeping the review hold is existing behavior that the ruling does not touch."
+    },
+    {
+     "id": "T03-other-red-holds",
+     "summary": "A run again red in anything that is not a case of the snapshot's red hook suites (a build, lint, Rust test, another suite, or a suite red with no case read) holds the snapshot.",
+     "class": "within",
+     "why": "The ruling's 'held only if' governs the suite's case. A red elsewhere that repeats is a red, and promoting it would be a defect, so holding it keeps develop safe and is not a narrowing of the request."
+    },
+    {
+     "id": "T03-hook-suites-only",
+     "summary": "The stray rule applies to hook suites alone; a Rust test failing on a different test in a prefix is bisected as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The ruling's own words imply it. Throughout, 'the suite' is the hooks/shell suite that reads the live check tree ('the environment-dependent suite', 'the hooks suites still run in full'), and it sets that suite against crates ('a red in a shell suite does not split by crate anyway'). The motivating failure, and the purpose the ruling states, is a hooks suite whose case moves between runs. Rust tests keep their existing bisection, so no hold the GM's arbiter asked for is lost."
+    },
+    {
+     "id": "T03-other-holds-stand",
+     "summary": "A run again green under a snapshot held for a taken id or a standing revert still holds it.",
+     "class": "within",
+     "why": "These holds are existing ones that the ruling does not address. The rerun only removes the stray red, not unrelated holds."
+    },
+    {
+     "id": "T03-case-name",
+     "summary": "lane_base's Case gains a name() accessor for the lines that name cases.",
+     "class": "within",
+     "why": "An implementation detail serving the rerun/owed lines' report."
+    },
+    {
+     "id": "T03-red-steps-stand",
+     "summary": "red.rs's steps 2 to 2c and fixed.rs (497 T78) stand as they were; order independent of 501 T01.",
+     "class": "within",
+     "why": "The ruling changes only the bisection's different-case path and leaves other steps alone. Its 'what' keeps 501 T01 going on separately."
     }
    ]
   }

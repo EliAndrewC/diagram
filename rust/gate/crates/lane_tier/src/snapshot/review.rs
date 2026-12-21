@@ -92,6 +92,13 @@ pub(super) fn owe(
     crate::dispatch::logged(t.common, id, sent.as_ref(), &at).map(|()| true)
 }
 
+// Whether snapshot `id`'s review was owed at its `snapshot` line ([`owe`]): an `owed` line of its id naming a bundle.
+pub(super) fn asked_for(common: &Path, id: &str) -> bool {
+    lines(common)
+        .iter()
+        .any(|l| l["event"] == "owed" && l["id"] == id && l[FIELD].is_string())
+}
+
 // Whether snapshot `id`'s review is green as it stands.
 pub(super) fn green(common: &Path, id: &str) -> bool {
     tier_review::standing(common, id) == State::Green

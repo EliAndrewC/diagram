@@ -8,6 +8,8 @@ const OUTPUT: &str = "\u{1b}[1mHOOK TESTS FAILED: l7r-gate.sh.4 (whole log kept:
 fn each_failing_case_is_read_once_under_its_suite_or_its_test_s_file() {
     let read = cases(OUTPUT);
     assert_eq!(read.len(), 3, "{read:?}");
+    assert_eq!(read[0].name(), "it waits, critical-0 never taken");
+    assert_eq!(read[2].name(), "thread 'a::b");
     let under = |unit: &str| read.iter().map(|c| c.is_of(unit)).collect::<Vec<_>>();
     assert_eq!(under("hooks l7r-gate.sh"), [true, false, false]);
     assert_eq!(under("hooks other-hooks.sh"), [false, true, false]);

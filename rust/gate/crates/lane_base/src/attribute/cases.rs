@@ -22,6 +22,12 @@ pub struct Case {
 }
 
 impl Case {
+    // The case's own words, or the failing test's name.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
     // Whether the red unit `unit` ([`super::Red::unit`], as a repair entry's `units` write it) holds this case: its suite's, its test
     // file's or that of a crate the file lies under.
     #[must_use]

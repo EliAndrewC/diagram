@@ -424,13 +424,31 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
         };
         return red::red(t, &snap);
     }
+    green(t, &tree, (&id, s, d), &changes, (minutes, &reported), asked)
+}
+
+// A GREEN SNAPSHOT'S END (step 4) of snapshot `id` (`s`, over `develop` `d`, its chain `changes`) in `tree`: held for its review where
+// one is owed and not yet green, else `develop` moved ([`moved_to`]); `asked`, its review owed already. Its checks' own run, or a red
+// run again green (501 T03, `red/stray.rs`): false, nothing to run again.
+//
+// # Errors
+//
+// The review's bundle or a line that could not be written, or [`moved_to`]'s.
+fn green(
+    t: &Tier,
+    tree: &Path,
+    (id, s, d): (&str, &str, &str),
+    changes: &[String],
+    (minutes, reported): (f64, &[String]),
+    asked: bool,
+) -> Result<bool, String> {
     // 483 T55: the knob read again before develop moves - a snapshot frozen before a switch to staged-to-develop owes its review now
-    let asked = asked || review::owe(t, &id, s, &tree, &changes)?;
+    let asked = asked || review::owe(t, id, s, tree, changes)?;
     // green checks wait for a review not yet green, develop left where it stands
-    if asked && !review::green(t.common, &id) {
-        return review::hold(t.common, &id, s).map(|()| false);
+    if asked && !review::green(t.common, id) {
+        return review::hold(t.common, id, s).map(|()| false);
     }
-    moved_to(t, &tree, (&id, s, d), (minutes, &reported), asked)
+    moved_to(t, tree, (id, s, d), (minutes, reported), asked)
 }
 
 // A GREEN SNAPSHOT'S MOVE (step 4) of snapshot `id` (`s`, over `develop` `d`) in `tree` - its run's `minutes` and `reported` checks

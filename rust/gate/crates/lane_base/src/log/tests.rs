@@ -40,8 +40,8 @@ fn a_line_is_appended_whole_and_a_torn_or_foreign_line_is_skipped_on_reading() {
         json!({"utc": "2026-11-28T03:02:00Z", "event": "start"})
     );
     // an event the data model does not name is refused, nothing written
-    let bad = append(common, "t", "rerun", &json!({})).unwrap_err();
-    assert!(bad.contains("no event rerun") && bad.contains("start, stop, batch"));
+    let bad = append(common, "t", "no-such-event", &json!({})).unwrap_err();
+    assert!(bad.contains("no event no-such-event") && bad.contains("start, stop, batch"));
     // a common directory that is a file cannot hold the lane's
     let file = common.join("plain");
     std::fs::write(&file, "").unwrap();

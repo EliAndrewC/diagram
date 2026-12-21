@@ -14,6 +14,8 @@
 //    (`git cherry-pick --no-commit` of the revert, else `git revert --no-commit` of the ejected commit), and `develop` is not moved
 //    there. The first red prefix's last commit is the failing change, ejected `why` `red`, its units the red targets.
 //    The search ENDS WITH NOTHING EJECTED as soon as a hand-in on `staging` that names the red mends it (497 T78, `red/fixed.rs`).
+//    It ENDS too where a prefix is red on another case of a hook suite the snapshot was red in (501 T03, `red/stray.rs`): the
+//    snapshot's red checks run once more, held only where a case fails twice, else ended as a green snapshot.
 //
 // 2b. A PREFIX BETWEEN A DEPENDENT AND ITS DEPENDENCY'S REPAIR (470 T63; `super::waits::repaired`): a hand-in built on a change
 //    ejected since waits for that change's repair (470 T36), but once the repair is on the chain a red for another change bisects
@@ -792,6 +794,7 @@ mod hand_ins;
 mod named;
 mod on_top;
 mod stands;
+mod stray;
 pub(crate) mod stuck;
 mod unnamed;
 
