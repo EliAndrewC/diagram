@@ -40,14 +40,14 @@
 3. **What it must run before.** the conversion rollout (the GM's go after three clean trials)
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
-### T12 (<why: the finding or measurement that files it>)
+### T16 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T12 Approach (checklist part A)
+### T16 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -68,21 +68,14 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T12 Filing checklist (in place of the plan review)
-
-1. **Every figure the line names.** each file's bytes before and its pieces' bytes after
-2. **The population and the share sampled.** the 19 non-frozen files within 1,000 bytes of the bar on 2026-12-21 05:30Z, these 5 of them
-3. **What it must run before.** the conversion rollout (the GM's go after three clean trials)
-4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
-
-### T16 (<why: the finding or measurement that files it>)
+### T13 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T16 Approach (checklist part A)
+### T13 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

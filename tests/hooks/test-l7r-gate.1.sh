@@ -12,6 +12,9 @@ set -uo pipefail
 # the suite's own builds start incremental: a session that exported CARGO_INCREMENTAL=0 (the work-around before 451 T142)
 # would otherwise hand it to every stub, and the stale-unit case's "one retry, incremental" read the session's value
 unset CARGO_INCREMENTAL
+# and an area's verb is its program's (499 T38): `make hooks-test` exports L7R_GATE_FRESH_ALL, which hands every verb to the run's fresh
+# l7r-gate, so the neighbor case's `plan` named l7r-gate under hooks-test and l7r-gate-rest alone (snapshot check-3475, repair r680)
+unset L7R_GATE_FRESH_ALL
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$HERE/../../scripts/gates/l7r-gate.sh"  # the Rust gate (a .py file's id its blob id since 449 T247 deleted codeid.py)
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
@@ -219,7 +222,7 @@ chmod +x "$TMP/cargo-broken"
 OUT=$(L7R_GATE_TARGET="$NT" L7R_GATE_CARGO="$TMP/cargo-broken" "$STAMP" plan decide 451 T41 2>&1); check "a neighbor's uncompiling file: refused" 1 $?
 case $OUT in *"stub "*) echo "FAIL  the binary built before the edit ran: $OUT"; FAILED=1 ;; esac
 case $OUT in *"--> guard/src/shared.rs:36:18"*) : ;; *) echo "FAIL  cargo's own report still shown: $OUT"; FAILED=1 ;; esac
-case $OUT in *"l7r-gate: rust/guard/src/shared.rs, /abs/rust/gate/crates/owed/src/lib.rs do not compile, so l7r-gate is not built and no command runs on the one built before them"*) : ;;
+case $OUT in *"l7r-gate: rust/guard/src/shared.rs, /abs/rust/gate/crates/owed/src/lib.rs do not compile, so l7r-gate-rest is not built and no command runs on the one built before them"*) : ;;
   *) echo "FAIL  the refusal names each file once, from the tree's root: $OUT"; FAILED=1 ;; esac
 case $OUT in *"l7r-gate: yours? fix what cargo names above. Not yours? another builder in this tree is mid-edit: leave it alone and re-run once it compiles"*) : ;;
   *) echo "FAIL  the refusal says what to do with a neighbor's file: $OUT"; FAILED=1 ;; esac

@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# test-l7r-gate.14.sh - the fourteenth shard of l7r-gate.sh's suite: ONE PROGRAM PER AREA (499 T38; the split 499 T31 measured,
+# scripts/gates/l7r-gate.sh's `gate_program`). A verb is handed to its area's program, built from that area's crates alone, so an edit
+# of one area's crate rebuilds that area's program and no other; the lane's verbs are its own program's; a verb no area takes, and
+# hooks-test's fresh l7r-gate, stay l7r-gate's.
+# Over a fake cargo that writes each binary with its `.d` as cargo does, as shard 13's.
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
+TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$TMP"' EXIT
+FAILED=0
+is() { # label wanted got
+  if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
+}
+for v in $(compgen -e | grep -E '^L7R_|^CARGO_|^RUST|^MAKE|^MFLAGS$'); do unset "$v"; done
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+
+cd "$TMP" || exit 1
+A="$TMP/a"; mkdir -p "$A/scripts/gates" "$A/scripts/hooks" "$A/.cargo"
+cp "$ROOT/scripts/gates/l7r-gate.sh" "$A/scripts/gates/"; cp -r "$ROOT/scripts/hooks/lib" "$A/scripts/hooks/"
+mkdir -p "$A/rust/gate/src" "$A/rust/guard/src"; : > "$A/rust/Cargo.lock"; : > "$A/.cargo/config.toml"; echo '[workspace]' > "$A/rust/Cargo.toml"
+echo gate > "$A/rust/gate/src/main.rs"; echo guard > "$A/rust/guard/src/lib.rs"; : > "$A/rust/guard/Cargo.toml"
+# three areas' crates and their programs, as the gate's: each program names its own crate by path, and the binary names both
+for c in checks measure lane; do
+  mkdir -p "$A/rust/gate/crates/$c/src" "$A/rust/gate/programs/$c/src"
+  echo "$c" > "$A/rust/gate/crates/$c/src/lib.rs"; printf '[package]\nname = "l7r_gate_%s"\n' "$c" > "$A/rust/gate/crates/$c/Cargo.toml"
+  echo "$c" > "$A/rust/gate/programs/$c/src/main.rs"
+  printf '[package]\nname = "l7r_gate_program_%s"\n[dependencies]\nl7r_gate_%s = { path = "../../crates/%s" }\n' "$c" "$c" "$c" > "$A/rust/gate/programs/$c/Cargo.toml"
+done
+printf '[package]\nname = "l7r_gate"\n[dependencies]\na = { path = "programs/checks" }\nb = { path = "programs/measure" }\nc = { path = "programs/lane" }\n' > "$A/rust/gate/Cargo.toml"
+git init -q "$A" && git -C "$A" add -A && git -C "$A" commit -qm base
+H="$TMP/home"; mkdir -p "$H/.rustup/update-hashes"; echo 1.87 > "$H/.rustup/settings.toml"; echo h > "$H/.rustup/update-hashes/x"
+# the fake cargo: the binary its package names, its `.d` listing the sources it was built from
+cat > "$TMP/cargo" <<'EOS'
+#!/usr/bin/env bash
+tree="$*"; tree=${tree#*--manifest-path }; tree=${tree%%/rust/Cargo.toml*}; bins=
+case "$* " in
+  *"-p l7r_gate "*) bins="l7r-gate:gate/src/main.rs:gate/crates/checks/src/lib.rs:gate/crates/measure/src/lib.rs" ;;
+  *"--bin l7r-gate-checks "*) bins="l7r-gate-checks:gate/programs/checks/src/main.rs:gate/crates/checks/src/lib.rs" ;;
+  *"--bin l7r-gate-lane "*) bins="l7r-gate-lane:gate/programs/lane/src/main.rs:gate/crates/lane/src/lib.rs" ;;
+  *"--bin l7r-gate-measure "*) bins="l7r-gate-measure:gate/programs/measure/src/main.rs:gate/crates/measure/src/lib.rs" ;;
+esac
+[ -n "$bins" ] || exit 101
+n=${bins%%:*}; echo "$n" >> "$CALLS"
+mkdir -p "$CARGO_TARGET_DIR/tool"; cd "$CARGO_TARGET_DIR/tool" || exit 1
+printf '#!/usr/bin/env bash\necho "%s $1"\n' "$n" > "$n"; chmod +x "$n"
+srcs=; IFS=: read -ra parts <<< "${bins#*:}"; for p in "${parts[@]}"; do srcs+=" $tree/rust/$p"; done
+echo "$PWD/$n:$srcs" > "$n.d"
+EOS
+chmod +x "$TMP/cargo"
+export CALLS="$TMP/calls" L7R_TOOLS_HOME="$H" L7R_TOOLS_DIR="$TMP/tools" L7R_GATE_CARGO="$TMP/cargo" L7R_TOOL_PHASE_GATE=/bin/true
+run() { L7R_GATE_TARGET="$TMP/target" "$A/scripts/gates/l7r-gate.sh" "$@" 2> "$TMP/err"; }
+built() { tr '\n' ',' < "$CALLS" 2>/dev/null; : > "$CALLS"; }
+
+# 1. each verb runs its area's program, built once
+is "check: the checks program" "l7r-gate-checks check" "$(run check)"
+is "measure: the measure program" "l7r-gate-measure measure" "$(run measure)"
+is "each built once" "l7r-gate-checks,l7r-gate-measure," "$(built)"
+is "fresh: none built again" "l7r-gate-checks check,l7r-gate-measure measure," "$(run check),$(run measure),$(built)"
+
+# 2. THE CASE (499 T38): an edit of the checks crate rebuilds the checks program alone; the measure program runs as it was built
+sleep 0.05; echo edit >> "$A/rust/gate/crates/checks/src/lib.rs"
+is "the other area's program: not built" "l7r-gate-measure measure," "$(run measure),$(built)"
+is "the edited area's program: built" "l7r-gate-checks check,l7r-gate-checks," "$(run check),$(built)"
+
+# 3. the lane's verbs, the steps the task and land programs ask among them, are the lane program's (D1 of T38's plan review)
+is "lane-step: the lane program" "l7r-gate-lane lane-step,l7r-gate-lane," "$(run lane-step),$(built)"
+is "lane: the lane program, built once" "l7r-gate-lane lane," "$(run lane),$(built)"
+
+# 4. a verb no area takes runs l7r-gate, and the run's fresh l7r-gate (hooks-test's) answers an area's verb itself
+is "a verb no area takes: l7r-gate" "l7r-gate x" "$(run x)"
+built > /dev/null
+is "the run's fresh l7r-gate takes an area's verb" "l7r-gate check," "$(L7R_GATE_FRESH_ALL=1 L7R_GATE_FRESH="$TMP/target/tool/l7r-gate" run check),$(built)"
+# a guard's ask after its first names the tree's own l7r-gate fresh (`l7r_base::tool`'s GATE_FRESH), which an edit since left stale:
+# the area's program answers, never that binary
+is "a guard's named l7r-gate: the area's program" "l7r-gate-checks check," "$(L7R_GATE_FRESH="$TMP/target/tool/l7r-gate" run check),$(built)"
+
+# 5. THE STORE KEYS EACH PROGRAM APART (scripts/hooks/lib/tool-store.sh): the builds above were kept, each under its own key, so a
+# fresh target at the commit, and a second tree, are served both programs, none built
+B="$TMP/b"; git clone -q "$A" "$B"; git -C "$A" checkout -q -- .; rm -rf "$TMP/target"; built > /dev/null
+run2() { L7R_GATE_TARGET="$TMP/target-${1##*/}" "$1/scripts/gates/l7r-gate.sh" "${@:2}" 2> "$TMP/err"; }
+run2 "$A" check > /dev/null; run2 "$A" measure > /dev/null
+is "the first tree is served both" "" "$(built)"
+is "the second is served both" "l7r-gate-checks check,l7r-gate-measure measure," "$(run2 "$B" check),$(run2 "$B" measure),$(built)"
+is "keyed apart" "3" "$(cut -f3 "$TMP/tools/store/asks.log" | sort -u | grep -c '^l7r-gate-')"
+
+[ "$FAILED" = 0 ] && echo "all green" || { echo "RED"; exit 1; }

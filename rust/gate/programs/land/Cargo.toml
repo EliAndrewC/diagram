@@ -1,0 +1,36 @@
+# The gate's program for the landing's verbs (499 T38, the split 499 T31 measured): `l7r-gate-land`, built from the land crates alone;
+# the lane's steps a hand-in owes (499 T37's `LaneSteps`) asked of `l7r-gate` through the tree's launcher, and a landing, which runs
+# under the lane's hold, handed to `l7r-gate` whole, so no lane crate is built here.
+[package]
+name = "l7r_gate_program_land"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_gate_core = { path = "../../crates/core" }
+l7r_gate_land = { path = "../../crates/land" }
+l7r_gate_land_base = { path = "../../crates/land_base" }
+l7r_gate_land_run = { path = "../../crates/land_run" }
+l7r_gate_program = { path = "../common" }
+l7r_lane = { path = "../../../guard/shared/lane" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_owed = { path = "../../crates/owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../../crates/registry", features = ["testkit"] }
+l7r_gate_research = { path = "../../crates/research", features = ["testkit"] }
+l7r_gate_task_base = { path = "../../crates/task_base", features = ["testkit"] }
+l7r_gate_task_tree = { path = "../../crates/task_tree", features = ["testkit"] }
+l7r_gate_land_base = { path = "../../crates/land_base", features = ["testkit"] }
+l7r_gate_land_run = { path = "../../crates/land_run", features = ["testkit"] }
+
+[[bin]]
+name = "l7r-gate-land"
+path = "src/main.rs"
+
+[lints]
+workspace = true

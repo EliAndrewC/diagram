@@ -78,6 +78,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T12 (the GM 2026-12-21 ~05:30Z: split every non-exempt file within a kilobyte of the 20,000-byte md-size bar before the conversion rollout)": {
+   "sha256": "451da0b40a25aaab9aa31a636243335b97ad817420a7bbf26a4c4e6243b17825",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "222d02607564f98a19e2898531f30cd494cf61d45d5c62b8c6b304c5a854ca27",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -254,6 +266,112 @@
      "why": "Restates the task's own scope and its own measurements, each figure dated with its method; it narrows nothing the task line or 495's carried requirements ask (FR-001)."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T12 (the GM 2026-12-21 ~05:30Z: split every non-exempt file within a kilobyte of the 20,000-byte md-size bar before the conversion rollout)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-rustc-01",
+     "summary": "rust/gate/crates/rustc/guide/01-rustc-rows.md split by its roll tool's rule (guides.rs: shed the largest topic one component deeper): rustc/slot rows into 02-rustc-slot-rows.md, listed in the crate's index; 01 at 13,213",
+     "class": "within",
+     "why": "The task line asks for each named file split by its own index or series rule, a part file rolling as its tool does, into pieces of about 15,000 bytes at most; this follows that rule and both pieces are under the bound."
+    },
+    {
+     "id": "T12-guard-02",
+     "summary": "rust/guard/guide/02-shared.md: pool, handout and queue rows into a new part 07-shared-queue.md named in rust/guard/CLAUDE.md, not into 05-shared-more.md (14,062 already)",
+     "class": "within",
+     "why": "The whole-line index rule is the file's own rule; choosing a new part over a near-full one keeps every piece under the 15,000 bound the line sets."
+    },
+    {
+     "id": "T12-guard-03",
+     "summary": "rust/guard/guide/03-guards.md: the fixed order's end (builder_brief_hooks to shell_check_hooks) into 08-guards-end.md; index rows and escalation-check.md's pointer followed",
+     "class": "within",
+     "why": "Split by whole lines into pieces under the bound, with every pointer to the moved block followed, as the task line asks."
+    },
+    {
+     "id": "T12-common",
+     "summary": "scripts/container/builder/common.md: the builder's end sections into common-end.md, named in common.md's opening (the brief's Read-first line names common.md alone), pointers in builder.md, builder-brief.md, scripts/CLAUDE.md, fix.md, closing-half.md followed; FOREGROUND stays in common.md because wait_reply/tests.rs reads it there",
+     "class": "within",
+     "why": "Split with every pointer followed; keeping a section a test reads in place is how the split is made without breaking a reader, not a narrowing of the split. Both pieces are under 15,000."
+    },
+    {
+     "id": "T12-order-T08",
+     "summary": "500 T08's three citations into common.md, in flight in light2: whichever lands second places them in common.md or common-end.md by where their rules now stand",
+     "class": "within",
+     "why": "Sequencing with an in-flight task; the task line itself expects T08 to cite common.md's sites after the split."
+    },
+    {
+     "id": "T12-rust-tooling-deferred",
+     "summary": "docs/guidance/engine/rust-tooling.md (19,704), named in the task line, is not split by T12: both its tables are read from the one file by checks/src/checks/rust_tooling.rs, so moving the proven table would make every proven row read unproven; the split is filed as T13, to land before the conversion rollout",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's purpose (rollout builders neither stop on the bar nor collide splitting the same file) is served only if the file is split before the rollout and its check still works. A docs-only split here would make make rust-tooling report every proven row unproven, a check refusing good work, which is a defect, so the literal split in this task would defeat the request. The split is not dropped: it moves to T13, which keeps the line's deadline (before the conversion rollout), and needs code a light tree cannot build. Condition: T13 must land before the session asks the GM to go ahead with the rollout; if it has not landed, the file is still owed and the rollout is not ready."
+    },
+    {
+     "id": "T12-exits",
+     "summary": "Green: every piece at most about 15,000 bytes (wc -c) and make builder-checks clean; red recorded and set down, a cannot-be-done claim through make arbiter-ask; frozen records left as they stand; escalation-check.md held within its 21,192 baseline row",
+     "class": "within",
+     "why": "The task line's own bound and its frozen-records clause; the baselined file is changed only by a followed pointer and stays inside its existing allowance."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T12": {
+   "section_sha256": "edbf5fb292272cf0351e92a08ea1443fce1f2d3a01e4913b5ebb4292ea914999",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T12-rustc-01",
+     "summary": "rust/gate/crates/rustc/guide/01-rustc-rows.md split by its roll tool's rule (guides.rs: shed the largest topic one component deeper): rustc/slot rows into 02-rustc-slot-rows.md, listed in the crate's index; 01 at 13,213",
+     "class": "within",
+     "why": "The task line asks for each named file split by its own index or series rule, a part file rolling as its tool does, into pieces of about 15,000 bytes at most; this follows that rule and both pieces are under the bound."
+    },
+    {
+     "id": "T12-guard-02",
+     "summary": "rust/guard/guide/02-shared.md: pool, handout and queue rows into a new part 07-shared-queue.md named in rust/guard/CLAUDE.md, not into 05-shared-more.md (14,062 already)",
+     "class": "within",
+     "why": "The whole-line index rule is the file's own rule; choosing a new part over a near-full one keeps every piece under the 15,000 bound the line sets."
+    },
+    {
+     "id": "T12-guard-03",
+     "summary": "rust/guard/guide/03-guards.md: the fixed order's end (builder_brief_hooks to shell_check_hooks) into 08-guards-end.md; index rows and escalation-check.md's pointer followed",
+     "class": "within",
+     "why": "Split by whole lines into pieces under the bound, with every pointer to the moved block followed, as the task line asks."
+    },
+    {
+     "id": "T12-common",
+     "summary": "scripts/container/builder/common.md: the builder's end sections into common-end.md, named in common.md's opening (the brief's Read-first line names common.md alone), pointers in builder.md, builder-brief.md, scripts/CLAUDE.md, fix.md, closing-half.md followed; FOREGROUND stays in common.md because wait_reply/tests.rs reads it there",
+     "class": "within",
+     "why": "Split with every pointer followed; keeping a section a test reads in place is how the split is made without breaking a reader, not a narrowing of the split. Both pieces are under 15,000."
+    },
+    {
+     "id": "T12-order-T08",
+     "summary": "500 T08's three citations into common.md, in flight in light2: whichever lands second places them in common.md or common-end.md by where their rules now stand",
+     "class": "within",
+     "why": "Sequencing with an in-flight task; the task line itself expects T08 to cite common.md's sites after the split."
+    },
+    {
+     "id": "T12-rust-tooling-deferred",
+     "summary": "docs/guidance/engine/rust-tooling.md (19,704), named in the task line, is not split by T12: both its tables are read from the one file by checks/src/checks/rust_tooling.rs, so moving the proven table would make every proven row read unproven; the split is filed as T13, to land before the conversion rollout",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's purpose (rollout builders neither stop on the bar nor collide splitting the same file) is served only if the file is split before the rollout and its check still works. A docs-only split here would make make rust-tooling report every proven row unproven, a check refusing good work, which is a defect, so the literal split in this task would defeat the request. The split is not dropped: it moves to T13, which keeps the line's deadline (before the conversion rollout), and needs code a light tree cannot build. Condition: T13 must land before the session asks the GM to go ahead with the rollout; if it has not landed, the file is still owed and the rollout is not ready."
+    },
+    {
+     "id": "T12-exits",
+     "summary": "Green: every piece at most about 15,000 bytes (wc -c) and make builder-checks clean; red recorded and set down, a cannot-be-done claim through make arbiter-ask; frozen records left as they stand; escalation-check.md held within its 21,192 baseline row",
+     "class": "within",
+     "why": "The task line's own bound and its frozen-records clause; the baselined file is changed only by a followed pointer and stays inside its existing allowance."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

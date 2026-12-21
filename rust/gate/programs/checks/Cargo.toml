@@ -1,0 +1,30 @@
+# the gate's program for the checks (499 T38, the split 499 T31 measured): `l7r-gate-checks`, built from its area's crates alone, so an edit outside them builds it
+# not again.
+[package]
+name = "l7r_gate_program_checks"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# What the tests read of the tree at run time: the tree, as the crate their verbs reach reads it (`top()`)
+[package.metadata.l7r]
+reads = ["."]
+
+[dependencies]
+l7r_gate_checks = { path = "../../crates/checks" }
+l7r_gate_core = { path = "../../crates/core" }
+l7r_gate_program = { path = "../common" }
+l7r_gate_tree = { path = "../../crates/tree" }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_owed = { path = "../../crates/owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../../crates/registry", features = ["testkit"] }
+l7r_gate_research = { path = "../../crates/research", features = ["testkit"] }
+[[bin]]
+name = "l7r-gate-checks"
+path = "src/main.rs"
+
+[lints]
+workspace = true
