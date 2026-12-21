@@ -186,6 +186,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T42 (a hand-in that no longer compiled on staging was filed onto it: 501 T07 onto 499 T97, and 499 T46 the same afternoon, 2026-12-21)": {
+   "sha256": "5022d8dde75479f42afc015d81400fe2c117ad97e7f56f78ab84c64d4e744013",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "496e9fa971bee57ba454d1c7758977cece56f9d1ac5310729dc390431eb2767e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1296,6 +1308,67 @@
      "summary": "classed a [perf] task of the builders' and session's loop, not engine speed, so no performance checklist",
      "class": "within",
      "why": "a classification of the asked work; it removes nothing asked"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T42 (a hand-in that no longer compiled on staging was filed onto it: 501 T07 onto 499 T97, and 499 T46 the same afternoon, 2026-12-21)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42-D1",
+     "summary": "The trigger is a crossed declaration (gone or altered on one side, newly named on the other), not the task line's 'changed a crate the hand-in's crates depend on'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 works the task as its line says, and this compiles fewer hand-ins than the line. But the line orders its trigger weighed against RN-232 with the measured cost, and assumes only a few hand-ins pay. The plan's replay finds 373 of 404 would pay, at a median of 2 crates and 48-76 s a crate cold. The GM's words in request.md: 'making every builder take minutes longer in order to save time in validation is almost never the right move'. The literal trigger would do that; the narrower one still catches both breaks that caused the task."
+    },
+    {
+     "id": "T42-D2",
+     "summary": "Shapes the token reading cannot see (a field used without naming its struct, a method whose module is unnamed in another crate, a macro, a glob or renamed import) are left to the correctness tier",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a hand-in can still leave staging not building, short of the block's own goal. Catching every such shape needs the compile on nearly every hand-in that RN-232's words rule out (D1). The gap is stated in the plan and in meet.rs, and a later tier that compiles still stands behind it."
+    },
+    {
+     "id": "T42-D3",
+     "summary": "Staging's other movers (make file-staged's replay, main or develop taken in, an ejection's revert, a batch's fix-up) are not checked here but filed as T48, to land before T17",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names make file-staged as the door, so leaving it out narrows the line. The pool log the plan cites shows T07 came in by the hand-in, which is the task's subject and is covered. The other movers are deferred to a filed task with a landing order, not dropped or excused. The ruling rests on T48 being filed as the plan says; the bundle does not show it."
+    },
+    {
+     "id": "T42-D4",
+     "summary": "Only the crates holding crossed code are compiled, on the tip, by rust-compiles.sh (cargo check --all-targets) under a build slot; a red refuses the hand-in with the errors, the work left applied for the builder to mend",
+     "class": "within",
+     "why": "The line's own remedy: cargo check on the tip, refuse with the error, the builder mends."
+    },
+    {
+     "id": "T42-D5",
+     "summary": "The compared base is the first scratch commit's parent, kept through stops, resumes, moved bases and a lost swap until a check passes",
+     "class": "within",
+     "why": "Keeps the check from being skipped on T07's own route, a conflict resolved on the tip."
+    },
+    {
+     "id": "T42-D6",
+     "summary": "An integrate repair carried off its base or by a lost swap asks the same check",
+     "class": "within",
+     "why": "The same fault in the same hand-in code; it enforces what the task asks and refuses nothing else."
+    },
+    {
+     "id": "T42-D7",
+     "summary": "The step is timed as a compile Phase line, and a refusal shows 5 errors",
+     "class": "within",
+     "why": "The line asks for the measured cost; the number shown changes no verdict."
+    },
+    {
+     "id": "T42-D8",
+     "summary": "comment_form::strip's panic on a source cut short inside an escaped character is fixed here with a test",
+     "class": "within",
+     "why": "A crash found by this task's own lexer test, fixed where found."
     }
    ]
   }
