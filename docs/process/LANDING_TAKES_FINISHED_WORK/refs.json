@@ -62,6 +62,7 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -222,6 +223,30 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_TAKES_FINISHED_WORK.landing_own_tasks"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_TAKES_FINISHED_WORK.spec_claim_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks"
+    },
     {
       "file": "rust/gate/crates/ci/src/ci/features.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
