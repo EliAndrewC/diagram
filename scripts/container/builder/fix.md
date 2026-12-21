@@ -9,6 +9,12 @@ A bug's fix holds a test that reproduces the bug, written and run with the fix. 
 transcript or a run, show that test failing on the old code first (`common.md`, Code; 494 T94).
 Work that lands NO CODE (documents and records alone) takes a filing checklist in place of the plan review: `make task-add` asked its first three items of a docs task, and `make decide` prints it where the section has none (489 T89).
 
+FIX THE CAUSE, NOT THE SYMPTOM (the GM, 2026-12-21, RN-229; PROCESS: GUESS): before the fix, name in your plan section (a) the
+cause - why the case failed, not only which input - and (b) every other site sharing that cause (`git grep` the pattern, the sibling
+inputs, the other callers), and fix and test the class, not the one case. Where you fix only the case, say why in one line. WHY: the
+conversion trials met the same faults again after their fixes landed - procedure-close's scope refusal fixed one input at a time eight
+times, a comment-only change compiled as code four times.
+
 Before any edit, check develop: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
 evidence>"`, the tree unchanged (`common-end.md`, A TASK FOUND ALREADY BUILT; 468 T104).
 

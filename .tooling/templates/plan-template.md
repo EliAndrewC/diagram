@@ -71,6 +71,9 @@ Each gate must be marked PASS, N/A (with one-line justification), or DEFERRED
 (with a Complexity Tracking entry). DEFERRED gates require explicit GM
 approval before the tasks are filed. Each gate names the file that holds its rule.
 
+- **A fix names its cause and the class it closes** (`specs/500-task-procedures-by-kind-4/request.md`, "2026-12-21: fix causes,
+  not symptoms"; RN-229; PROCESS: GUESS): a task that fixes a fault MUST state the cause, every other site that shares it, and the
+  test over the class - or one line on why only the one case is fixed.
 - **A changed page is looked at as the GM sees it** (`docs/guidance/engine/interactive-page.md`,
   "Look at a changed page as the GM sees it"): if the feature changes a page
   (a map's interactive page, the research site), the plan MUST list the look at
