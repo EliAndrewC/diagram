@@ -37,20 +37,36 @@ its size does not explain: a builder that met the context cap with nothing writt
 for one comment line (13.6 min, 1.1M tokens, T34), tools built for a read of the knobs (about 4.9 min, T35) and 75 repeated
 `untested_by_design` entries (22,689 bytes, T29). Not a success: the count of three starts at trial 7.
 
+Trials 8 to 12 below are restated under the GM's ruling of 2026-12-21 (`specs/500-task-procedures-by-kind-4/request.md`, 'what counts
+as a procedure fix'): a trial fails only on a fix to the conversion procedure or to a general fault every conversion would keep meeting;
+a fault in the converted decision's own code or sites is the trial working.
+
+Trial 8 (495 T52, PLAN_LINTED_BEFORE_REVIEW) - **adopted**: trial 9 runs after 495 T60 and T61. Not a success, both general faults: the
+scope check refused a test the conversion cited, and said so only after every review had passed (T60), and the conversion builder read
+so much before it wrote that it passed the 300,000-token cap (T61, trials 7 and 8 both).
+
 Trial 9 (495 T62, RUST_FORMATTED_ON_COMMIT; figures: `docs/records/measurements/2026-12-20/citation-trials/`) - **adopted**: trial 10 runs
-next. It took 43.5 working min, 96 turns and 6.6M tokens. Its close-out found no code fault and no drift in 12 claims, but its
-builder met two faults (495 T65, T66), so it is not a success.
+next. It took 43.5 working min, 96 turns and 6.6M tokens. Its close-out found no code fault and no drift in 12 claims. Not a success:
+its builder met two general faults, the pre-commit format hook finding no rustfmt off the PATH (495 T65) and the scope check misreading
+an extensionless script's comment form (T66).
 
 Trial 10 (495 T68, LANE_HOLD_RELEASED; figures: the same folder) - **adopted**: trial 11 runs after 495 T71. It took 35.3 working min,
 109 turns and 6.9M tokens, the first built by a light builder. Not a success: a light tree refused the conversion's `measurements.jsonl`
-(T71), and the drift check found the code reading any session as the coordinator's (T74, T75). The count of three starts at trial 11.
+(T71), a fault every conversion in a light tree would meet. The drift check's finding of the code reading any session as the
+coordinator's (T74, T75) is the trial working.
 
 Trial 11 (495 T77, SPEC_LINTED_BEFORE_REVIEW; figures: `docs/records/measurements/2026-12-20/citation-trials/`) - **adopted**: trial 12
 runs after 495 T87's dry run. It took about 101 working min, 219 turns and 13.5M tokens, of which the conversion alone 19.7, 36 and 7.1M
 (the record's 122.0 min is the wall clock, its tokens leave out the first close-out run). The rest is what went wrong: promotion ejected
 it over a test seed (repair r663, 495 T85), a light tree turned its fix round back (497 T73), so a second builder spent 35.4 min on the
-hand-in, and the close-out stopped twice (T84). Not a success: the checks' faults are T80, T84, T85 and 497 T85, and process-drift found
-the code beside its text in T81, T82 and T86. The count of three starts at trial 12.
+hand-in, and the close-out stopped twice (T84). Not a success: the general faults are T80, T84, T85 and 497 T85; process-drift's
+finding of the code beside its text (T81, T82, T86) is the trial working.
+
+Trial 12 (495 T97, HOUSE_STYLE_CORRECTED) - **adopted**: trial 13 (500 T04) runs next. Not a success, both general faults: the close-out
+stopped at 495's task cap with no successor feature to file in (500 opened as that successor), and at the house-style check reading a
+quotation in a generated record, the process claims record's escaped quotation marks (500 T03). The code and sites it found (495 T98,
+T99, 500 T01, T02) are the trial working. So none of trials 8 to 12 is clean, and the count of two or three clean in a row starts at
+trial 13.
 
 The tools run over all 88 unconverted decisions at once (495 T87, 2026-12-20;
 `docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md`) - **adopted**: three new faults, filed as 495 T90, T91 and
@@ -61,4 +77,4 @@ When the trials end (the GM, 2026-12-19: 'two or three successful conversions in
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
 session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the twentieth trial (ten until the GM raised it to fifteen on 2026-12-19 and twenty on 2026-12-20). Cost
 is no fixed bar (the GM, the same night: some conversions 'might be inherently more work'): each trial's minutes and tokens are read
-beside its decision's bytes, rules and sites cited, and time spent on what its size does not explain is a problem to fix. None of trials 1-6 counts toward the three.
+beside its decision's bytes, rules and sites cited, and time spent on what its size does not explain is a problem to fix. None of trials 1-12 counts toward the three.

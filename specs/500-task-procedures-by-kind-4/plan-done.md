@@ -56,3 +56,36 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-21 -->
+### T07 (the GM's ruling of 2026-12-21 on what counts as a procedure fix, request.md)
+
+- **Approach**: docs/process/audits/citation-trials.md alone: trials 8 to 12 restated by the ruling - a new trial 8 entry (495 T52; T60, T61), trials 9 to 11 rejudged with each named fault sorted as a general fault or the trial working, a new trial 12 entry (495 T97; the task-cap stop and 500 T03 failing it, 495 T98, T99, 500 T01, T02 the trial working), and the count of two or three clean in a row starting at trial 13 (500 T04), observed 2026-12-20, method: the audit and each trial's task lines read. No figure measured: each trial's figures stand as recorded; each fault's sorting is from its own task line (specs/495-task-procedures-by-kind-3/archive, specs/500-task-procedures-by-kind-4/tasks.md, read 2026-12-20); observed 2026-12-20, method: each trial's task lines read whole.
+
+### T07 Approach (checklist part A)
+
+1. **The goal, in the world.** The audit's trial entries judge success as the GM meant it, so the count toward the rollout starts at the right trial.
+2. **The constraints.** The GM's ruling of 2026-12-21 and his 2026-12-19 success test (490 request.md); the audit's existing figures kept.
+3. **Where each comes from.** G: specs/500-task-procedures-by-kind-4/request.md, 'what counts as a procedure fix'; O: each trial's task lines.
+4. **Do they describe the world here?** Each fault named was read from its task line; none of trials 8 to 12 is clean under the ruling, measured 2026-12-20 (each trial's task lines read in specs/495-task-procedures-by-kind-3/archive and 500 tasks.md).
+5. **The order.** Before trial 13's (500 T04) judgment.
+6. **The exits.** Green: the audit's entries for trials 8 to 12 read by the ruling, builder-checks clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** Trials 8 to 12 each have an entry naming their general faults apart from the trial working; the count starts at trial 13.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The audit counted code faults as trial failures against the GM's test (request.md 2026-12-21); a reader of the audit would miscount the trials toward the rollout.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T07 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** none new: each trial's fixes as already measured and filed
+2. **The population and the share sampled.** 5 trials (8 to 12) of the 12 run, every one re-read (observed 2026-12-20, method: the audit's entries and each trial's task lines read)
+3. **What it must run before.** the count toward the GM's rollout go (two or three clean in a row) and trial 13's close-out
+4. **What is left and where filed.** Nothing left.
+
