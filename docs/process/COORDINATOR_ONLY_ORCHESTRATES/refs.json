@@ -238,6 +238,10 @@
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
     },
     {
+      "file": "rust/guard/shared/lane/src/lane_wake/agent.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
+    },
+    {
       "file": "rust/guard/shared/records/src/tree/written.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`"
     },

@@ -151,7 +151,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no coordinator, as a
     // subagent is not: its Stop held over the lane or the heartbeat would hold the runner's own dispatch
     // PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`
-    if lane_wake::agent::started() {
+    if lane_wake::agent::headless_here() {
         return Vec::new();
     }
     // a suite names its clone; a session's is the one it resolves to

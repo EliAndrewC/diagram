@@ -354,7 +354,7 @@ pub(crate) fn judge(
     // GUARD_EDIT_OK: feature 468 T81 - adding an operation: a runner-started lane agent passes the thin coordinator's rules
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
     // `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`: these two exits, every rule but `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` passed
-    if l7r_lane::lane_wake::agent::started() {
+    if l7r_lane::lane_wake::agent::headless_here() {
         return Vec::new();
     }
     if !field(&event.input, "agent_id").is_empty() {

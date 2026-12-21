@@ -203,7 +203,7 @@ pub(crate) fn read(path: &str, asked: &str) -> Wake {
 fn coordinator(event: &Event, clone: Option<&Path>) -> bool {
     // GUARD_EDIT_OK: feature 468 T81 - a session the lane's runner started (its environment marker) is not counted
     field(&event.input, "agent_id").is_empty()
-        && !l7r_lane::lane_wake::agent::started()
+        && !l7r_lane::lane_wake::agent::headless_here()
         && clone.is_some_and(|c| {
             l7r_base::builder_pool::read_all(&common_of(c))
                 .iter()

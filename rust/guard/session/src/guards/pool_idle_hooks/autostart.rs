@@ -178,7 +178,7 @@ fn restarted(input: &Value) -> Option<String> {
 #[must_use]
 pub fn cli(stdin: &str) -> Reply {
     let input: Value = serde_json::from_str(stdin).unwrap_or_default();
-    let runner = lane_wake::agent::started();
+    let runner = lane_wake::agent::headless_here();
     // GUARD_EDIT_OK: feature 494 T91 - adding an operation: the restart said before any watchdog is started
     if let Some(said) = restarted(&input).filter(|_| !runner) {
         return answer(Some(0), &said);

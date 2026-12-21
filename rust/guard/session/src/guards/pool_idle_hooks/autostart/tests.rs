@@ -94,6 +94,11 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     assert_eq!(said.stderr, want);
     // a builder's session starts none
     assert_eq!(cli(&start(&builder).to_string()).code, 0);
+    // nor does a child session (`claude -p --agent builder`, 500 T29), even in the coordinator's tree
+    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    let child = cli(&start(&coord).to_string());
+    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    assert_eq!(child.code, 0, "{child:?}");
     // one runs already (its lock held past the stand-by's bound, 477 T569): none started
     l7r_base::env::set(STANDBY_VAR, "0.2");
     let lock = coord.join(".git").join(l7r_base::names::LANE_DIR);

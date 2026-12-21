@@ -707,7 +707,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
     // GUARD_EDIT_OK: feature 468 T81 - a session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`)
     // shares the clone's state but is not the session that talks to the GM: it neither arms nor disarms, and its Stop neither is
     // refused for the coordinator's returned review nor spends that one refusal
-    if l7r_lane::lane_wake::agent::started() {
+    if l7r_lane::lane_wake::agent::headless_here() {
         return Vec::new();
     }
     let Some(clone) = top_of(here) else {

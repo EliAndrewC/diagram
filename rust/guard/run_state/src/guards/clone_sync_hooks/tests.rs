@@ -790,5 +790,10 @@ fn a_session_the_lane_s_runner_started_takes_no_lane_line_at_its_prompt() {
     let said = w.prompt("s", "");
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     assert!(said.is_empty(), "{said}");
+    // 500 T29: nor does a child session (`claude -p --agent builder`), which carries no runner's marker
+    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    let child = w.prompt("s", "");
+    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    assert!(child.is_empty(), "{child}");
     assert!(w.prompt("s", "").contains("lane: for the coordinator"));
 }

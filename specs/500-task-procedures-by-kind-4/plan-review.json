@@ -216,6 +216,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T29 (a child-session builder read as the coordinator by the guards that tell it by no agent_id and no L7R_LANE_AGENT; observed 2026-12-21 in 500 T25's builder and in this builder's own transcript: a WAKE NOTICE and the `owed:` line at its prompts)": {
+   "sha256": "cabcddd0eb50671a9af63267a399dc077a9cfdc8b82fdbd27cf7b2beee79f733",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "a6e4718fe7e07a10aa52b6893d39313cc249db1fe53ed0014dc5123ddeef229f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1247,6 +1259,52 @@
      "summary": "Green exit: new tests (child-session stand-in, confinement and context-cap headless tests extended, a_runner_started_or_child_session_may_be_a_headless_builder_and_no_other) and make builder-checks on the touched crates; red exit recorded and ruled through make arbiter-ask; one landing, no ordering dependency.",
      "class": "within",
      "why": "Tests that fail only when the requested rewrite (and the restored guards) are absent enforce what was asked; no exactness standard or unrequested verification is added."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T29 (a child-session builder read as the coordinator by the guards that tell it by no agent_id and no L7R_LANE_AGENT; observed 2026-12-21 in 500 T25's builder and in this builder's own transcript: a WAKE NOTICE and the `owed:` line at its prompts)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T29-sites",
+     "summary": "The coordinator test is swapped at seven sites, the census from `grep -rn 'agent::started()' rust` outside tests: the task line's six plus set_down_hooks/idle.rs",
+     "class": "within",
+     "why": "The task line asks that the guards telling the coordinator by started() stop reading a child-session builder as the coordinator; the plan's list carries its search space and reaches one site the line did not name (idle.rs), which widens coverage of the same mechanism, not the scope. The block's phrase 'named by the task line' is loose (the line names six), but the grep is stated, so the census is checkable."
+    },
+    {
+     "id": "T29-predicate",
+     "summary": "headless_here() (L7R_LANE_AGENT or CLAUDE_CODE_CHILD_SESSION, 500 T25) reused at the coordinator sites rather than a second predicate; its doc updated",
+     "class": "within",
+     "why": "A choice of mechanism inside what the task asks; the goal (part A item 1) keeps 'the coordinator is judged as before', so the existing no-agent_id condition of started() must still hold - the green exit's per-guard tests carry that."
+    },
+    {
+     "id": "T29-hookrun",
+     "summary": "tests/hooks/hookrun.sh unsets CLAUDE_CODE_CHILD_SESSION beside L7R_LANE_AGENT so a suite run by a builder still reads its fixture session as the coordinator",
+     "class": "within",
+     "why": "Keeps the existing coordinator fixtures testing what they tested; enforcement of the fix, not new behavior."
+    },
+    {
+     "id": "T29-tests",
+     "summary": "Each guard's runner-marker test gains a child-session case asserting the coordinator's notice or hold absent; no red on the old code demonstrated, the fault having been observed in the builder's own transcript",
+     "class": "within",
+     "why": "Tests that only fail when the requested behavior is absent serve the task; the decision not to stage a red run is a verification-cost choice, not a narrowing of what is fixed."
+    },
+    {
+     "id": "T29-task-tree-left",
+     "summary": "task_tree's env.lane_agent (the pool count's exemption) left on L7R_LANE_AGENT alone",
+     "class": "within",
+     "why": "The task line covers the guards that identify the coordinating session via started(); the pool-count exemption is a different predicate with a different purpose (exempting the runner's brief), not one of the guards the line names, so leaving it is outside the task rather than a carve-out from it."
+    },
+    {
+     "id": "T29-premise",
+     "summary": "Premise that the coordinator never carries CLAUDE_CODE_CHILD_SESSION (GM's interactive session does not set it; the runner's restart strips it, respawn.rs OWN)",
+     "class": "within",
+     "why": "A factual premise with its source named; it is what makes 'no refusal of the coordinator weakened' hold, and it decides no scope."
     }
    ]
   }

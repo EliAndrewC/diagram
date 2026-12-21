@@ -177,7 +177,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     }
     // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no session of the clone:
     // its prompt takes none of the lane's lines, the coordinator's (`l7r_lane::lane_wake::agent`)
-    if cx.event.name == "UserPromptSubmit" && l7r_lane::lane_wake::agent::started() {
+    if cx.event.name == "UserPromptSubmit" && l7r_lane::lane_wake::agent::headless_here() {
         return Vec::new();
     }
     if cx.event.name == "UserPromptSubmit" {

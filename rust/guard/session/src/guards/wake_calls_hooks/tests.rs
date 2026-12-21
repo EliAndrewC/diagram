@@ -329,8 +329,14 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     let stop = json!({"transcript_path": path, "session_id": "s1", "cwd": clone});
     let stopped = ask(&clone, "Stop", &stop);
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
+    // 500 T29: nor is a child session (`claude -p --agent builder`), which carries no runner's marker
+    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    let (child, child_stop) = (pre(&clone, &path, "u6"), ask(&clone, "Stop", &stop));
+    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
     assert!(said.is_empty(), "{said:?}");
     assert!(stopped.is_empty(), "{stopped:?}");
+    assert!(child.is_empty(), "{child:?}");
+    assert!(child_stop.is_empty(), "{child_stop:?}");
     assert!(lines(&clone).is_empty());
 }
 

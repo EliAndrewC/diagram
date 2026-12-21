@@ -590,8 +590,14 @@ fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s
     l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
     let (its_stop, its_review) = (stop(&d), agent("building-review", "go", &d));
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
+    // 500 T29: nor does a child session (`claude -p --agent builder`), which carries no runner's marker
+    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    let (child_stop, child_review) = (stop(&d), agent("building-review", "go", &d));
+    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
     assert!(its_stop.is_empty(), "{its_stop:?}");
     assert!(its_review.is_empty(), "{its_review:?}");
+    assert!(child_stop.is_empty(), "{child_stop:?}");
+    assert!(child_review.is_empty(), "{child_review:?}");
     assert_eq!(armed(&d), "settlement-review");
     assert!(refused(&stop(&d), "FINDINGS UNFILTERED: settlement-review"));
 }

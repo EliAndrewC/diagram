@@ -318,6 +318,11 @@ fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
     let said = idle_check_with(&input, &table(&[&[]], &[]));
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     assert_eq!(said, None);
+    // 500 T29: nor is a child session (`claude -p --agent builder`), which carries no runner's marker
+    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    let child = idle_check_with(&input, &table(&[&[]], &[]));
+    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    assert_eq!(child, None);
 }
 
 // RED FIRST (470 T110): a headless `claude -p` session (`CLAUDE_CODE_ENTRYPOINT=sdk-cli`, probed 2026-12-04 on Claude Code 2.1.332:

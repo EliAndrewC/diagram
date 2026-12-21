@@ -142,7 +142,7 @@ pub fn idle_check(input: &Value) -> Option<String> {
 pub fn idle_check_with(input: &Value, procs: &dyn Procs) -> Option<String> {
     // GUARD_EDIT_OK: feature 468 T81 - a subagent, or a session the lane's runner started (its environment marker,
     // `l7r_lane::lane_wake::agent`), is no coordinator: its Stop wakes nobody
-    if !field(input, "agent_id").is_empty() || l7r_lane::lane_wake::agent::started() {
+    if !field(input, "agent_id").is_empty() || l7r_lane::lane_wake::agent::headless_here() {
         return None;
     }
     // GUARD_EDIT_OK: feature 470 T110 - a headless `claude -p` ends with its turn, so nothing is left to wake, and its process

@@ -66,7 +66,12 @@ pub fn headless_by(env: &dyn Fn(&str) -> Option<String>) -> bool {
     started_by(env(ENV).as_deref()) || started_by(env(CHILD_ENV).as_deref())
 }
 
-// The same, of this process's (a hook's) own environment.
+// The same, of this process's (a hook's) own environment - and so the test every guard that tells the coordinating session by a
+// payload with no `agent_id` reads (500 T29): neither variable set, it is the main session; either set, it is no coordinator.
+// WHY (500 T29, observed 2026-12-21 in 500 T25's and T29's own transcripts): those guards read only [`started`], so a child-session
+// builder was given the coordinator's WAKE NOTICE and owed line at its prompts. The runner's restart of the coordinator takes
+// [`CHILD_ENV`] off its command (`lane_dispatch/src/dispatch/respawn.rs`'s `OWN`), so the coordinator never carries it.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
 #[must_use]
 pub fn headless_here() -> bool {
     headless_by(&l7r_base::env::opt)
