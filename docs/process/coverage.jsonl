@@ -226,3 +226,5 @@
 {"id": "RN-226", "source": "docs/process/reviewer-notes.md", "anchor": "A builder's memory is logged and a per-builder cap set from the measurements", "status": "UNCOVERED", "returns": []}
 {"id": "RN-227", "source": "docs/process/reviewer-notes.md", "anchor": "The overhaul is a named category of work; why every conversion trial has needed a procedure fix", "status": "UNCOVERED", "returns": []}
 {"id": "RN-228", "source": "docs/process/reviewer-notes.md", "anchor": "Guess and check vs measure twice, cut once: a change sorted by its cost if wrong and its reversibility", "status": "UNCOVERED", "returns": []}
+{"id": "RN-229", "source": "docs/process/reviewer-notes.md", "anchor": "Fix the cause, not the symptom; a fix names its class and the sites sharing it", "status": "UNCOVERED", "returns": []}
+{"id": "RN-230", "source": "docs/process/reviewer-notes.md", "anchor": "The process tooling is an experiment; the reviewer judges over time whether it pays off against an outside framework", "status": "UNCOVERED", "returns": []}
