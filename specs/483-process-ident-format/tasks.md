@@ -16,17 +16,15 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 ## Tasks
 
-- [x] T13 FOLDED INTO T14 (its two checks are on T14's list; 2026-12-11) - [kind: local/tooling] with the roll-out (the GM, 2026-12-11, 483 request.md): escape tokens and idents kept apart - an escape is always written as a backticked literal token, and check-process-idents refuses an ident name ending in _OK (every escape ends so, no ident of 106 does); the roll-out's checklist in pilot.md gains the line Withdrawn 2026-12-21: already built - a2da7004e0 (483 T14, 'T13 folded in'): format.rs escapes_backticked and no_ok_ident, both named rules in docs/process/process-format.md; on develop and staging
-      research: rendering
 - [ ] T19 [kind: mechanism/tooling] with the roll-out (the GM, 2026-12-12, 477 request.md): a change to a guard's or tool's behavior is written into its process decision, enforced - a new or changed exit, refusal or setting in tooling cites DECISION.rule (never a bare ident) for a new-layout ident, so check-process-idents refuses it until the rule exists in that decision's CLAUDE.md; and builder-done or the plan review asks, of a delta that adds or changes such an exit, which rule it adds or changes, naming the decision's files as owed in the same hand-in
       research: rendering
 - [ ] T36 [kind: local/tooling] the pilot's decision quiz rerun with scenario questions (T30's last part, FR-031, SC-019; agent dispatches a builder may not make): make decision-quiz IDENT=COORDINATOR_ONLY_ORCHESTRATES asks the question-writer for about 14 scenario questions (at least 10, from Q15) beside the 14 history ones, then a reader-alone run (READERS=reader) and the grader; each confidently wrong answer: the pilot's files edited from the key's named source, make process-refs, a rerun, until the summary's bar reads PASS
       research: rendering
 - [ ] T53 [kind: local/tooling] the next single-decision trial (the GM, 2026-12-12): after 485 T01-T04 land, convert ONE new process decision with 485's conversion procedure (its source notes, cheap checks first, process-format, the quiz sample), measure wall clock by phase against 483 T33's 50.5 min, and report to the GM before any batch of five
       research: rendering
-- [ ] T63 [kind: structural/tooling] COORDINATOR_ONLY_ORCHESTRATES: the carries the tooling itself sends the coordinator to take CARRY_HERE_OK - 59 of the 462 escapes of 2026-12-12..21 a merge a tool's stop names (file-staged, sync-in, procedure-take), 39 a fast-forward or a tree brought to a tip, and 37 COORDINATOR_EDIT_OK repairs of those merges' conflicts (483 T10's run, measurements/results/2026-12-21T10-37-27Z/): give each its own pass in coordinator_hooks.rs so the escape count measures misuse again
-      research: rendering
 - [ ] T65 [kind: mechanism/tooling] COORDINATOR_ONLY_ORCHESTRATES: the guard records a COORDINATOR_EDIT_OK as escaped whether or not any rule held the write - 80 of the 215 own-record escapes of 2026-12-12..21 wrote only already-kept files (28) or no tracked file (52: git add, make targets, scratch; 483 T64's transcript replay) - record a token that passed nothing held apart (or say so to the session) and have make guard-log count only escapes that passed a held write, rust/guard/session/src/guards/coordinator_hooks.rs
+      research: rendering
+- [ ] T67 [kind: local/tooling] the test the_list_is_the_makefile_s (rust/guard/session/src/guards/builder_confine_hooks/tests/light.rs) is red on staging bf93bb72bc: BUILDS lists comment-form-fix, which the test's reading of the Makefile no longer finds as a build (Makefile:1943, its recipe a gate call) - the list or the reading made to agree; seen red in 483 T63's make builder-checks CRATE=rust/guard/session, 2026-12-21
       research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering

@@ -229,9 +229,10 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
 // The carry a walk target's command makes, by its name in a message: `make carry`, or (461 T148) `git merge` or `git cherry-pick`
 // of a revision - never their `--abort`, `--continue`, `--quit` or `--skip`, which name none.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`
-fn carry_of(head: &str) -> Option<&'static str> {
+// With it, whether it only takes an integration branch's tip (`takes::tip`, 483 T63).
+fn carry_of(head: &str) -> Option<(&'static str, bool)> {
     if l7r_base::make::targets(head).contains("carry") {
-        return Some("make carry");
+        return Some(("make carry", false));
     }
     let (sub, args) = l7r_tree_walk::tree::written::git_args(head)?;
     let valued = [
@@ -247,36 +248,32 @@ fn carry_of(head: &str) -> Option<&'static str> {
     ];
     let (ops, _) = l7r_tree_walk::tree::written::git_operands(&args, &valued);
     match sub.as_str() {
-        "merge" if !ops.is_empty() => Some("git merge"),
-        "cherry-pick" if !ops.is_empty() => Some("git cherry-pick"),
+        "merge" if !ops.is_empty() => Some(("git merge", takes::tip(&ops))),
+        "cherry-pick" if !ops.is_empty() => Some(("git cherry-pick", false)),
         _ => None,
     }
 }
 
-// The carry the command makes in the clone, if any: each carry of the walk where it runs; one the walk cannot place runs where
-// the call stands.
+// The carries the command makes in the clone, each with whether it only takes a tip: each carry of the walk where it runs; one
+// the walk cannot place runs where the call stands.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`
-fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Option<&'static str> {
+fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Vec<(&'static str, bool)> {
     if !["carry", "merge", "cherry-pick"]
         .iter()
         .any(|w| cmd.contains(w))
     {
-        return None;
+        return Vec::new();
     }
     let home = l7r_base::env::opt("HOME").unwrap_or_default();
     let start = Some(standing).filter(|c| !c.is_empty());
     let walk = l7r_tree_walk::tree::walk_judged(cmd, start, "", &home);
     let inside = |dir: &str| realpath(Path::new(dir)).starts_with(realpath(clone));
-    let carries: Vec<(&'static str, Option<&str>)> = walk
-        .targets
+    walk.targets
         .iter()
         .filter(|t| !t.redirect)
-        .filter_map(|t| carry_of(&t.head).map(|k| (k, t.path.as_deref())))
-        .collect();
-    carries
-        .into_iter()
-        .find(|(_, at)| at.map_or_else(|| inside(standing), inside))
-        .map(|(kind, _)| kind)
+        .filter(|t| t.path.as_deref().map_or_else(|| inside(standing), inside))
+        .filter_map(|t| carry_of(&t.head))
+        .collect()
 }
 
 // The time a permit is granted and judged at: `L7R_PERMIT_NOW` (the tests' seam, as `guard_file_hooks`'), else the clock.
@@ -415,6 +412,11 @@ pub(crate) fn judge(
             record("blocked", &rel, "archive-merge");
             return vec![Answer::Refuse(text)];
         }
+        // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`
+        if takes::repaired(std::slice::from_ref(&rel), clone) {
+            record("passed", &rel, "conflict-repair");
+            return Vec::new();
+        }
         // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`
         // `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` 477 T273: a small edit of a .md doc is the session's own, filed by make file-staged
         let doc = (rule != Rule::Spec)
@@ -460,7 +462,15 @@ pub(crate) fn judge(
         Escape::None => {
             // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
             // `COORDINATOR_ONLY_ORCHESTRATES.git_writes`: a git write's files are among the command's, judged as an Edit's
-            let hit = held_shell(cmd, standing, &home, clone);
+            let mut hit = held_shell(cmd, standing, &home, clone);
+            // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`
+            if let Some(rels) = hit
+                .as_ref()
+                .and_then(|_| takes::shell_repair(cmd, standing, &home, clone))
+            {
+                record("passed", &rels, "conflict-repair");
+                hit = None;
+            }
             if let Some((rule, rel)) = hit {
                 record("blocked", &rel, rule.name());
                 let doc = (rule != Rule::Spec)
@@ -478,7 +488,12 @@ pub(crate) fn judge(
             }
         }
     }
-    let Some(kind) = carries_here(cmd, standing, clone) else {
+    // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.tip_takes`
+    let carries = carries_here(cmd, standing, clone);
+    let Some(&(kind, _)) = carries.iter().find(|(_, tip)| !tip) else {
+        if !carries.is_empty() {
+            record("passed", cmd, "tip-take");
+        }
         return Vec::new();
     };
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`
@@ -558,8 +573,7 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`
 pub(crate) fn escape(shell: bool) -> String {
-    let own =
-        "truly the coordinator's (the repair of a conflict its own CARRY_HERE_OK carry left is)";
+    let own = "truly the coordinator's (a file a merge left conflicted passes without it)";
     if shell {
         format!("A write {own}:  {EDIT_TOKEN}=\"<why, two words or more>\" before the command")
     } else {
@@ -574,6 +588,7 @@ mod archive_merge;
 mod doc;
 mod logs;
 mod scratch;
+mod takes;
 mod unbriefed;
 
 #[cfg(test)]

@@ -40,7 +40,7 @@ check "a heredoc append to spec.md"      blocked "$(bash_ev $'cat >> specs/461-l
 check "a python edit of plan.md"         blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/plan.md\'\ns=open(p).read()\nopen(p,\'w\').write(s)\nPY')" 'specs/461-lane/plan.md'
 check "the refusal names a first spec and the Review history line as the agent's" blocked "$(bash_ev "echo '- 2026-11-28, round 2: FAITHFUL.' >> specs/461-lane/spec.md")" "a new feature's first spec and each Review history line"
 check "the dispatch it names carries the tree" blocked "$(edit_ev "$C/specs/461-lane/spec.md")" "prompt: \"TREE=$C FEATURE=461 "
-check "a conflict's repair is named as the escape's case" blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/plan.md\'\ns=open(p).read().replace(\'=======\',\'\')\nopen(p,\'w\').write(s)\nPY')" 'the repair of a conflict its own CARRY_HERE_OK carry left is'
+check "a merge's conflicted file is named as needing no escape" blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/plan.md\'\ns=open(p).read().replace(\'=======\',\'\')\nopen(p,\'w\').write(s)\nPY')" 'a file a merge left conflicted passes without it'
 
 echo
 echo "2. COORDINATOR_ONLY_ORCHESTRATES.code_writes THE MAIN SESSION'S WRITE OF CODE"

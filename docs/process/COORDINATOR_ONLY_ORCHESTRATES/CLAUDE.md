@@ -24,7 +24,10 @@ alone:
 
 - `small_doc_edits`: an Edit of a held `.md`, never a spec or plan nor `replace_all`, of at most `SMALL_LINES` lines and
   `SMALL_BYTES` bytes a side, no quotation changed or added, not a generated file, a pool map's notes or a test fixture;
-- `git_discards`: a git discard, the committed text put back, of a file `other_writes` holds.
+- `git_discards`: a git discard, the committed text put back, of a file `other_writes` holds;
+- `tip_takes`: a `git merge` whose every revision names `staging` or `develop` (bare, `heads/` or `refs/heads/`), a
+  fast-forward included: the tree taking a tip, recorded `passed`;
+- `conflict_repairs`: a write whose every held file git lists as unmerged in the tree, recorded `passed`.
 
 **Filed:**
 
