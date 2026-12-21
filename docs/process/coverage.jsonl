@@ -220,3 +220,4 @@
 {"id": "RN-220", "source": "docs/process/reviewer-notes.md", "anchor": "New tasks and features straight onto develop, each a file of its own", "status": "UNCOVERED", "returns": []}
 {"id": "RN-221", "source": "docs/process/reviewer-notes.md", "anchor": "Process decisions sorted for the factory's extraction - core, per-repository, or pulled in", "status": "UNCOVERED", "returns": []}
 {"id": "RN-222", "source": "docs/process/reviewer-notes.md", "anchor": "A count or toggle is a setting the orchestrator changes on the GM's word, never a task", "status": "UNCOVERED", "returns": []}
+{"id": "RN-223", "source": "docs/process/reviewer-notes.md", "anchor": "A unit test over 10 ms is rewritten: the GM's bars, set a second time", "status": "UNCOVERED", "returns": []}
