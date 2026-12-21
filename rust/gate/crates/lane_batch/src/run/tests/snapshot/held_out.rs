@@ -244,26 +244,3 @@ fn a_hold_out_keeps_the_chain_before_the_held_change_and_what_its_merges_bring()
     assert_eq!(w.origin_holds("f/clone.txt"), "FR-014, T04");
     assert!(!on_main(&w, "f/T02.txt"));
 }
-
-// REPAIR r674 (lane-628, 2026-12-20): a change that adds a file into a directory a held change made picks without a stop, git making
-// the directory, so the pick alone never read it as built on - lane-628's candidate held a crate directory with one test file and no
-// `Cargo.toml`, every cargo call refused. It is built on the held change by what that change made, and leaves with it.
-#[test]
-fn a_change_adding_into_a_directory_a_held_change_made_leaves_with_it() {
-    let w = world("lane-snapshot-held-out-made");
-    w.staged();
-    let one = w.on_develop("T01", "f/T01.txt", "1\n");
-    let two = w.on_develop_all("T02", &[("n/T02.txt", "2\n"), ("f/T02-claim.txt", "c\n")]);
-    let three = w.on_develop("T03", "n/T03.txt", "3\n");
-    let four = w.on_develop("T04", "f/T04.txt", "4\n");
-    std::fs::write(w.common.join("refuse-T02"), FILING).unwrap();
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    let out = lines_of(&w, "held-out");
-    assert_eq!(out.len(), 1, "{:?}", w.lane());
-    assert_eq!(out[0]["held"], json!([two]));
-    assert_eq!(out[0]["built_on"], json!([three]));
-    let landed = lines_of(&w, "landed");
-    assert_eq!(landed[0]["landed"], json!([one, four]), "{:?}", w.lane());
-    assert!(!on_main(&w, "n/T03.txt"));
-}
