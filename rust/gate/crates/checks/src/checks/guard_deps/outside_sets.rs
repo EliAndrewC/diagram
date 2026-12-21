@@ -14,7 +14,6 @@
 // with everything under it, built for the host with features of its own.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
 
 use serde_json::Value;
 

@@ -457,3 +457,15 @@ fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_
         .collect();
     assert_eq!(units, ["lib/two test"]);
 }
+
+// The bar's ask runs `make arbiter-ask` in the batch's tree (here one with no Makefile, so it fails at once) and keeps its output
+// beside the attempt's log, its reply the ask to make by hand.
+#[test]
+fn the_bar_s_ask_is_made_in_the_tree_and_its_output_kept_beside_the_attempt() {
+    let t = TempDir::new("lane-attempt-bar-ask");
+    let kept = t.path().join("lane-1-7.log").to_string_lossy().into_owned();
+    let said = bar_asker(t.path(), "489-x", &kept)("lane-1-bar", "past its bar", "a.log");
+    let by_hand = "make arbiter-ask SUBJECT=lane-1-bar";
+    assert!(said.contains(by_hand), "{said}");
+    assert!(std::path::Path::new(&format!("{kept}.arbiter.log")).is_file());
+}

@@ -16,6 +16,19 @@ fn a_program_that_is_no_launcher_builds_nothing() {
     assert_eq!(prebuild(Path::new("/no/such/l7r-gate")), Ok(()));
 }
 
+// The launcher is run before the spawn: a build that passes starts the runner, one that fails is refused with its exit and its words.
+#[test]
+fn the_launcher_s_build_passes_or_is_refused_with_its_exit_and_words() {
+    let dir = scratch("lane-prebuild");
+    let launcher = dir.path().join(LAUNCHER);
+    l7r_gate_core::write_executable(&launcher, "#!/bin/sh\nexit 0\n");
+    assert_eq!(prebuild(&launcher), Ok(()));
+    l7r_gate_core::write_executable(&launcher, "#!/bin/sh\necho 'error[E0425]' >&2\nexit 3\n");
+    let why = prebuild(&launcher).unwrap_err();
+    assert!(why.contains("could not be built (exit 3)"), "{why}");
+    assert!(why.contains("error[E0425]"), "{why}");
+}
+
 // The tree's launcher a script that prints `<tree>/tool`, whose id the case writes beside it.
 #[test]
 fn a_tool_with_no_id_is_unmoved_a_new_one_moved_and_a_launcher_that_cannot_start_an_error() {

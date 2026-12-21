@@ -79,3 +79,20 @@ fn the_landing_runs_in_the_lane_s_hold_then_both_runner_starts() {
         );
     }
 }
+
+// A hand-in reads whether it was asked only onto `staging` (494 T56) before the lane is asked whether it serves hand-ins; a bare
+// `--hand-in` is refused by its usage, so the lane's steps run on that refusal.
+#[test]
+fn a_hand_in_asks_its_onto_staging_variable_before_the_lane_s_steps() {
+    let (_dir, root) = l7r_gate_land_base::testkit::repo("land-lane-door-hand-in");
+    let args = ["--hand-in".to_owned()];
+    let lane = Asked {
+        serves: false,
+        said: RefCell::new(Vec::new()),
+    };
+    let r = land_or_hand_in(&args, &root, &lane);
+    let all = format!("{}{}", r.stdout, r.stderr);
+    assert!(all.contains("usage: make builder-done"), "{all}");
+    assert_eq!(lane.said.borrow()[0], "held");
+    assert!(lane.said.borrow().iter().any(|s| s == "lane false"));
+}

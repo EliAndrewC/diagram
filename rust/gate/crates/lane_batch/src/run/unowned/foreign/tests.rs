@@ -80,6 +80,13 @@ fn a_red_naming_its_units_is_not_read_as_foreign() {
     };
     let read = super::ended(&l, ("lane-1", "d"), t.path(), &r);
     assert_eq!(read, Ok(None));
+    // a red naming no unit whose output holds no refusal is not read either: it is bisected
+    let r = super::super::super::Redden {
+        units: Vec::new(),
+        attempt: t.path().join("no-such.log").to_string_lossy().into_owned(),
+        ..r
+    };
+    assert_eq!(super::ended(&l, ("lane-1", "d"), t.path(), &r), Ok(None));
     // the lane's seams as this test set them
     assert_eq!(((l.now)(), (l.env)("X")), (0.0, None));
 }

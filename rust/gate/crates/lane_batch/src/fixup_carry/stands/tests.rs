@@ -4,6 +4,7 @@
 // (`e2e`).
 
 use super::{at, hunks, unheld, whole, Hunk};
+use std::fmt::Write as _;
 
 mod e2e;
 
@@ -14,12 +15,10 @@ fn lines(a: usize, b: usize) -> String {
 
 // The hunks of `@@ <span> @@` headers, each `span` its `-a,b +c,d` as `git diff -U0` wrote it.
 fn diff(spans: &[&str]) -> Vec<Hunk> {
-    hunks(
-        &spans
-            .iter()
-            .map(|h| format!("@@ {h} @@\n"))
-            .collect::<String>(),
-    )
+    hunks(&spans.iter().fold(String::new(), |mut folded, h| {
+        let _ = writeln!(folded, "@@ {h} @@");
+        folded
+    }))
 }
 
 // [`unheld`] over the three texts, the fix-up's hunks `by_fix` and the tip's `by_tip`.

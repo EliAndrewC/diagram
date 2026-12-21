@@ -103,12 +103,12 @@ pub(super) fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> 
     moved(l, &ask)
 }
 
+// [`moved`]'s call: the tool's compare given the runner's own build id, its move or none.
+type Ask<'a> = dyn Fn(Option<&str>) -> Result<Option<crate::built::Moved>, String> + 'a;
+
 // [`outrun`]'s compare, its call `ask` given the runner's own build id (`L7R_GATE_BUILD` of [`Lane::env`]): its answer kept in
 // [`Lane::moved`], true where the tool moved (491 T15: the compare is the actor's call, tested on its answers).
-fn moved(
-    l: &Lane,
-    ask: &dyn Fn(Option<&str>) -> Result<Option<crate::built::Moved>, String>,
-) -> Result<bool, String> {
+fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
     let own = (l.env)(l7r_gate_core::build::ENV);
     let moved = ask(own.as_deref())?;
     let is = moved.is_some();

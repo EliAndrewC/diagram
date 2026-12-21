@@ -8,8 +8,17 @@ use super::{graph, problems, resolved, Pkg};
 // lock's graph keeps it for the platform.
 type Entry<'a> = (&'a str, Value, bool, bool, &'a [&'a str], Value, bool);
 
+// A seeded package: its name, directory (`None` an outside crate), proc macro, features and entries.
+type Package<'a> = (
+    &'a str,
+    Option<&'a str>,
+    bool,
+    &'a [(&'a str, &'a [&'a str])],
+    Vec<Entry<'a>>,
+);
+
 // Seeded metadata: each package its directory (`None` an outside crate), proc macro, features and entries.
-fn meta(pkgs: &[(&str, Option<&str>, bool, &[(&str, &[&str])], Vec<Entry>)]) -> Value {
+fn meta(pkgs: &[Package]) -> Value {
     let mut packages = Vec::new();
     let mut nodes = Vec::new();
     for (name, dir, proc_macro, features, entries) in pkgs {
@@ -219,8 +228,7 @@ fn a_dev_dependency_a_weak_feature_a_host_build_and_the_platform_are_followed_as
 
 #[test]
 fn more_than_three_roots_are_shown_as_three_and_a_host_split_is_named_so() {
-    let mut pkgs: Vec<(&str, Option<&str>, bool, &[(&str, &[&str])], Vec<Entry>)> =
-        vec![("s", None, false, &[("default", &[])], vec![])];
+    let mut pkgs: Vec<Package> = vec![("s", None, false, &[("default", &[])], vec![])];
     let names = ["c1", "c2", "c3", "c4", "c5"];
     let dirs = [
         "rust/gate/crates/c1",
@@ -247,14 +255,47 @@ fn more_than_three_roots_are_shown_as_three_and_a_host_split_is_named_so() {
     ), "{}", got[0]);
 }
 
+// An edge to a package the metadata does not list is passed over; a feature naming an optional dependency's feature (`z/q`, not
+// weak) turns on the dependency, its own feature of the same name where the package declares one, and the feature named.
+#[test]
+fn an_unlisted_edge_is_passed_over_and_an_optional_dependencys_own_feature_turned_on() {
+    let opt = ("z", Value::Null, true, false, &[][..], Value::Null, true);
+    let mut m = meta(&[
+        (
+            "strong",
+            None,
+            false,
+            &[("g", &["z/q"]), ("z", &["dep:z"])],
+            vec![opt],
+        ),
+        ("z", None, false, &[("q", &[])], vec![]),
+        (
+            "a",
+            Some("rust/gate/crates/a"),
+            false,
+            &[],
+            vec![plain("strong", &["g"])],
+        ),
+    ]);
+    m["resolve"]["nodes"][2]["deps"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"pkg": "nowhere", "dep_kinds": [{"kind": null, "target": null}]}));
+    let pkgs = graph(&m, "/top");
+    let a = resolved(&pkgs, 2);
+    let on = |u: (usize, bool)| a[&u].iter().map(String::as_str).collect::<Vec<_>>();
+    assert_eq!(on((0, false)), ["g", "z"]);
+    assert_eq!(on((1, false)), ["q"]);
+}
+
 #[test]
 fn every_test_build_of_the_gate_compiles_an_outside_library_with_one_feature_set() {
     let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../..")
         .canonicalize()
         .unwrap();
-    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
-    let rustc = std::path::Path::new(&cargo).with_file_name("rustc");
+    let cargo = env!("CARGO");
+    let rustc = std::path::Path::new(cargo).with_file_name("rustc");
     let version = std::process::Command::new(&rustc)
         .arg("-vV")
         .output()
@@ -264,7 +305,7 @@ fn every_test_build_of_the_gate_compiles_an_outside_library_with_one_feature_set
         .lines()
         .find_map(|l| l.strip_prefix("host: "))
         .unwrap();
-    let out = std::process::Command::new(&cargo)
+    let out = std::process::Command::new(cargo)
         .args([
             "metadata",
             "--offline",

@@ -107,7 +107,7 @@ pub fn parse(text: &str) -> Vec<(String, String)> {
 
 // One key account as the file gives it.
 struct Key {
-    key: String,
+    secret: String,
     workspace: String,
     budget: f64,
     before: f64,
@@ -139,7 +139,7 @@ fn key_of(vars: &[(String, String)], account: &str) -> Result<Key, Vec<String>> 
         .unwrap_or(0.0);
     match (key, workspace, budget) {
         (Some(key), Some(workspace), Some(budget)) => Ok(Key {
-            key,
+            secret: key,
             workspace,
             budget,
             before,
@@ -151,14 +151,19 @@ fn key_of(vars: &[(String, String)], account: &str) -> Result<Key, Vec<String>> 
     }
 }
 
+// The words a knob takes; none where it takes no words.
+fn words_of(takes: &l7r_lane::tiers::Takes) -> &'static [&'static str] {
+    match takes {
+        l7r_lane::tiers::Takes::Words(w) => w,
+        _ => &[],
+    }
+}
+
 // The accounts tried for `named`, in order: it, then the knob's other key accounts in their order.
 #[must_use]
 pub fn order(named: &str) -> Vec<String> {
     let words = l7r_lane::tiers::knob(l7r_lane::tiers::BUILDER_ACCOUNT)
-        .map(|k| match k.takes {
-            l7r_lane::tiers::Takes::Words(w) => w.to_vec(),
-            _ => Vec::new(),
-        })
+        .map(|k| words_of(&k.takes).to_vec())
         .unwrap_or_default();
     std::iter::once(named)
         .chain(
@@ -222,7 +227,7 @@ fn keyed(account: String, key: Key) -> Chosen {
     Chosen {
         name: account,
         env: vec![
-            (KEY_VAR.to_owned(), key.key),
+            (KEY_VAR.to_owned(), key.secret),
             (
                 HEADERS_VAR.to_owned(),
                 format!("anthropic-workspace-id: {}", key.workspace),

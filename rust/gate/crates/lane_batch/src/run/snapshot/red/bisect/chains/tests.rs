@@ -118,7 +118,7 @@ fn a_later_commit_mends_a_repair_where_it_rewrites_a_line_the_repair_wrote() {
             merge: k == 5,
         })
         .collect();
-    assert_eq!(menders(at, &chain, 1), [4]);
+    assert_eq!(menders_in(at)(&chain, 1), [4]);
     // the first commit wrote `one`, which no later commit rewrites
     assert!(menders(at, &chain, 0).is_empty());
     // a commit git cannot read touched nothing

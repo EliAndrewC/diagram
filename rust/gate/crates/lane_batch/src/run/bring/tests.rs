@@ -120,6 +120,8 @@ fn the_compare_is_asked_with_the_runner_s_id_and_a_moved_tool_is_kept_for_the_lo
     assert!(cell.borrow().is_none());
     let err = moved(&l, &|_| Err("did not build".to_owned()));
     assert_eq!(err, Err("did not build".to_owned()));
+    // the compare reads no clock: the lane's own is the one handed in
+    assert!(((l.now)() - 1000.0).abs() < f64::EPSILON);
 }
 
 // A RESUME WHOSE RUNNER'S TOOL MOVED (461 T153; 491 T15, from `run::tests::outrun`'s real-git resume): it resumes nothing - no

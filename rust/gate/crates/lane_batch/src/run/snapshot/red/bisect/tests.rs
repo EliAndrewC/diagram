@@ -65,6 +65,16 @@ fn a_chain_is_read_by_its_changes_merges_and_spans() {
     assert_eq!(d.fixed, ["x lint"]);
     // no change answers a repair: no chain
     assert!(d.chains.is_empty());
+    // a change answering a repair that ejected nothing, and that nothing mends, is a chain of one place: none
+    let mut lone = hand_ins("ab");
+    lone[0].repair_of = Some("r9".to_owned());
+    let todo: Vec<&HandIn> = lone.iter().collect();
+    let links = chains::Links {
+        todo: &todo,
+        ..links
+    };
+    let d = desc((&chain, &[sha("3")]), ID, strings(&["x lint"]), &links);
+    assert!(d.chains.is_empty());
 }
 
 #[test]

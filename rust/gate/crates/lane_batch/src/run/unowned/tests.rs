@@ -193,8 +193,10 @@ fn refused_at(
     };
     match refused(l, (id, l.common), n, &units, (text, "at"), &reads)? {
         Some(Attempt::Unowned(line)) => Ok(line),
-        None => Err(PART_RED.to_owned()),
-        Some(_) => Err("the refusal is not read as its rows'".to_owned()),
+        other => {
+            assert!(other.is_none(), "the refusal is not read as its rows'");
+            Err(PART_RED.to_owned())
+        }
     }
 }
 

@@ -73,14 +73,19 @@ pub(in crate::run) fn of(chain: &[Point], origin: &[String], links: &Links) -> V
             .collect();
         places.push(p);
         places.extend((links.mends)(chain, p));
-        let (first, last) = (places.iter().min(), places.iter().max());
-        if let (Some(&first), Some(&last)) = (first, last) {
-            if first < last {
-                out.push((first, last));
-            }
+        // `p` is among them, so the chain has a first and a last place
+        let first = places.iter().copied().min().unwrap_or(p);
+        let last = places.iter().copied().max().unwrap_or(p);
+        if first < last {
+            out.push((first, last));
         }
     }
     out
+}
+
+// [`menders`] in `tree`, the [`Links::mends`] a run hands in.
+pub(in crate::run) fn menders_in(tree: &Path) -> impl Fn(&[Point], usize) -> Vec<usize> + '_ {
+    move |chain, p| menders(tree, chain, p)
 }
 
 // The later places of `chain` in `tree` whose commit, a merge none, rewrites a line the commit at place `p` wrote, over the files that

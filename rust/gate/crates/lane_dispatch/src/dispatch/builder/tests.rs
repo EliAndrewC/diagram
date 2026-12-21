@@ -770,3 +770,21 @@ fn a_started_fix_up_s_builder_runs_while_its_process_lives() {
     fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p");
     assert!(super::running(&common, &proc));
 }
+
+// 499 T26: an account that refuses the start - a key account with no secrets file - briefs nothing, so no tree is taken.
+#[test]
+fn a_refused_account_briefs_nothing_and_starts_none() {
+    let (t, common, _) = repo("t26-send-account");
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    set(t.path(), l7r_lane::tiers::BUILDER_ACCOUNT, "eli", BY).unwrap();
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let marker = t.path().join("briefed");
+    let cmd = format!("touch {}; {}", marker.display(), block_of(&tree));
+    let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
+    assert!(l7r_lane::tiers::runner_dispatches(&common));
+    let refused = crate::dispatch::account::at_dispatch(&common, &env).unwrap_err();
+    assert!(refused.contains("builder-account is eli"), "{refused}");
+    assert_eq!(send(&common, &env, ("lane-9", "r7"), &cmd, &[]), Err(None));
+    assert!(!marker.exists());
+}
