@@ -571,14 +571,14 @@ fn owned<'a>(readings: &mut [Reading<'a>]) {
 
 // The accounts the column names: those read inside the window, else the one last read before it.
 fn accounts<'a>(readings: &[Reading<'a>], (lo, hi): (&str, &str)) -> Vec<&'a str> {
-    let before = readings.iter().filter(|r| r.utc < hi);
+    let mut before = readings.iter().filter(|r| r.utc < hi);
     let mut named: BTreeSet<&str> = before
         .clone()
         .filter(|r| r.utc >= lo)
         .map(|r| r.account)
         .collect();
     if named.is_empty() {
-        named.extend(before.last().map(|r| r.account));
+        named.extend(before.next_back().map(|r| r.account));
     }
     named.into_iter().collect()
 }

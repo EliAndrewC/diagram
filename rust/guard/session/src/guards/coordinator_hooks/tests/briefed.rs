@@ -3,6 +3,7 @@
 // `.git/l7r-events` as the coordinator's; these cases would catch that refusal coming back, and a coordinator that pastes a brief
 // later in its own conversation passing as a builder.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use serde_json::json;
@@ -17,11 +18,11 @@ const SCRIPT: &str = "python3 - <<'PY'\nimport json\nrows=[json.loads(l) for l i
 fn transcript(path: &Path, rows: &[&str]) {
     let mut text = String::new();
     for kind in ["agent-setting", "queue-operation"] {
-        text.push_str(&format!("{}\n", json!({ "type": kind })));
+        let _ = writeln!(text, "{}", json!({ "type": kind }));
     }
     for r in rows {
         let row = json!({"type": "user", "message": {"role": "user", "content": r}});
-        text.push_str(&format!("{row}\n"));
+        let _ = writeln!(text, "{row}");
     }
     put(path, &text);
 }
