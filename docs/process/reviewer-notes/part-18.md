@@ -1,4 +1,43 @@
-# Process reviewer notes, part 18 (the GM's notes of 2026-12-20, RN-221 on)
+# Process reviewer notes, part 18 (the GM's notes of 2026-12-19, RN-216 on)
+
+Small savings are taken, since they compound (the GM, 2026-12-19):
+
+<!-- item: RN-216 -->
+The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: small savings compound; ask first whether a hook is needed (494 T93, T94)", from "if we can save 3% here and 3% there".
+
+Said of the red-first run (RN-215), whose end saves 1 to 3% of builder time. For the reviewer: a saving of a few percent is not declined for its size alone; weigh it against what it costs to build and keep, and count a task's or a day's small savings together. The finding of this kind is easily lost: a review that ranks by size reports the largest and drops the rest, so what was measured and not taken stays listed with its figure.
+
+Before a hook is made faster, ask whether it is needed at all (the GM, 2026-12-19):
+
+<!-- item: RN-217 -->
+The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: small savings compound; ask first whether a hook is needed (494 T93, T94)", from "when evaluating hooks, sometimes there can be a tendency to hyper-optimize a hook".
+
+The incident: the prompt hook's tree sync dates from one clone a session. 477 T301 cut its time, 477 T184 logged its steps, 494 T45 took its GitHub fetch out, and the session filed 494 T93 to make it faster still; he asked whether it was needed, and it was not. Its setup also set his name, email and merge settings again at every prompt. For the reviewer: each hook and each step of one is asked, in this order, what would break without it, whether that reason still stands, whether something else does it already, whether it can run once or elsewhere, and only then how fast it is; a hook's speed task answers the first three before it measures.
+
+Builders set aside for work that compiles nothing, counted apart from the Rust ones (the GM, 2026-12-19):
+
+<!-- item: RN-218 -->
+The GM's words: `specs/497-lane-builder-followups-6/request.md`, "2026-12-19: builders set aside that cannot compile", from "I also have another question about ways of possibly increasing our throughput".
+
+The figures of the day, for the reviewer to test: one builder count of 6 for every kind of task; a builder's own process held 65 to 88 MB (six read, PSS, 2026-12-19 17:49Z) while the container stood at 5.7 GiB of its 10 GiB in anonymous memory and the load at 53 to 76 on 22 cores; of 542 task ids named by develop's commits in seven days, 386 changed Rust code and about 122 only documents, comments or scripts (read from the commits' files, filings not told apart, so a ceiling); six conversion trials took 65 minutes each on average, so some 92 decisions are about 99 builder hours in one line. For the reviewer: how many such builders, what else limits them (hand-in conflicts, the promotion's queue), whether the Rust count could rise once these leave it, and whether a kind of task rather than one number should set a builder count.
+
+Whether a repair made at validation comes back to develop the best way (the GM, 2026-12-19):
+
+<!-- item: RN-219 -->
+The GM's words: `specs/497-lane-builder-followups-6/request.md`, "2026-12-19: whether a validation repair should come back to develop this way (RN-219)", from "Also, just regarding that conflict".
+
+They ask for the practice of others to be researched: Gas Town, OpenAI, and what is becoming usual for this kind of flow.
+
+How it stands: a batch's fix-up is committed on the batch, lands on main, and only then is main merged into staging and develop; validation forms no batch until that merge is in, promotion goes on. The figures, for the reviewer to test: of the last 30 takings of main in the lane's log (2026-12-17T01:27Z to 12-20T01:30Z) 8 met a conflict and owed a repair; r653, one `if` condition both sides changed, held 10 changes back from 01:30Z for an hour and more, most of it waiting for a build slot (497 T31). The session's view, no source behind it: copying the fix onto staging does not clear the conflict, since git still sees two different changes of one line; a real merge of the batch's branch, fix and all, into staging does, and could be made as soon as the fix is written, while the batch is checked again, by the builder who wrote it. For the reviewer: that against today's order, against a fix made on staging first, and against no second long-lived branch at all; what each costs where the batch fails again.
+
+Looked at sooner, at the GM's word of the same day: 497 T42 measures and researches it and puts a recommendation to them; the reviewer reads its record.
+
+New tasks and features straight onto develop, each a file of its own (the GM, 2026-12-19):
+
+<!-- item: RN-220 -->
+The GM's words: `specs/497-lane-builder-followups-6/request.md`, "2026-12-19: new tasks straight onto develop (T45, RN-220)", from "I know we've gone back and forth".
+
+A spec-only filing goes onto develop at once where its text merges (468 T192); five of that evening's did not, each adding to the end of the same files, and waited over an hour. T45 mends that, 498 gives each task its file. For the reviewer: how many filings still wait, and does any filing need staging?
 
 Process decisions sorted for the factory's extraction - core, per-repository, or pulled in - with per-repository settings and tags (the GM, 2026-12-20):
 
@@ -10,3 +49,15 @@ For later, at the extraction of the process tooling into its own project (`docs/
 - numbers, counts and toggles now hard-coded in the decisions become settings per repository, or per user, not global;
 - process decisions carry a tag or label saying what kind they are (maps-specific, for one); which tags are useful is open, and he expects they will pay for themselves in several ways.
 The reviewer's look: whether a new decision or knob made before the extraction can be told core from repository-specific from what it already says, and where the tags would first earn their keep.
+
+A count or toggle is a setting the orchestrator changes on the GM's word, never a task (the GM, 2026-12-21):
+
+<!-- item: RN-222 -->
+The GM's words: `specs/499-lane-builder-followups-7/request.md`, "2026-12-21: a count or toggle is a setting the orchestrator changes, never a task (RN-222)", from "Then this is something that I see you say a lot".
+
+He saw a task filed each time a count changed (the doc slots, 499 T80; the builders, the compiler slots before) and calls it a red flag. What he expects:
+- every integer count or toggle of how much runs at once (builders, doc slots, compiler tokens, the quick compiler lanes and the like) is a setting in a config file the orchestrator changes directly when he asks, no task filed;
+- that this is a general rule for the knobs, toggles and settings of every process decision - itself a process decision, or folded into ones that exist;
+- the process reviewer holds it as a general part of every review.
+Filed at once, high priority: 499 T83 (the settings file and its one command), taking in 499 T80.
+The reviewer's look: each knob a decision names - is it changed by a setting, recorded with who asked and why, or does changing it still take code; and whether `make builders-set` (461 T161), the one count already so, is the shape the rest should take.

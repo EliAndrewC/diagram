@@ -55,7 +55,7 @@ pub struct Run {
     pub depth: BTreeMap<String, u64>,
     // The follow-ups that joined, in their order.
     pub joined: Vec<String>,
-    // How many follow-ups may join before the next one stops the run.
+    // How many follow-ups may join; past it the next is held as any filing and the run goes on, never stopped (490 T66).
     pub cap: u64,
     // The pause setting the run lifted, put back when `make pool-run CLEAR=1` ends it (a plan review of 477 T344: a run set over a
     // pause and cleared would else leave the pool handing out every open task); none where no pause stood.

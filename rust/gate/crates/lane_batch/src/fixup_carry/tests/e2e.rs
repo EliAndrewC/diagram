@@ -106,6 +106,40 @@ fn under_the_staged_setting_a_fix_up_is_carried_whole_or_but_for_the_ejected_fil
     );
 }
 
+// KEPT: the ejected change's files and the fix-up's own read by `diff-tree`, and `staging` read by `merge-base` - git's own answers.
+// A batch that landed nothing and ejected a change, its fix-up mending none of that change's files and no `staged` setting: kept whole
+// and said so, `staging` left where it was; once `staging` holds the fix-up, the batch ended on a ruling owes no carry.
+#[test]
+fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_carried() {
+    let kept = "refs/l7r/fixup-ended/lane-13";
+    let (dir, fix) = world("lane-end-outside");
+    let p: &Path = dir.path();
+    let common = p.join(".git");
+    let keep = super::super::keeper(p);
+    let at = super::super::At {
+        clone: p,
+        keep: &keep,
+    };
+    let base = git(p, &["rev-parse", STAGING]);
+    let lines = [
+        serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
+        serde_json::json!({"event": "eject", "batch": "lane-13", "change": base}),
+        serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
+    ];
+    let road = super::super::Road::Outside;
+    let said = super::super::taken(&common, &at, &fix, ("lane-13", &lines), road, || false);
+    let words = "is kept at refs/l7r/fixup-ended/lane-13, not carried: hand-in-base is not staged";
+    assert!(said.contains(words), "{said}");
+    assert_eq!(git(p, &["rev-parse", kept]), fix.commit);
+    assert_eq!(git(p, &["rev-parse", STAGING]), base);
+
+    git(p, &["update-ref", STAGING, &fix.commit]);
+    let said = super::super::carried(&common, &lines, "lane-13", "ask:lane-13");
+    let on = "; its fix-up r34 (";
+    let standing = ") is on staging already, merged there by its hand-in (497 T48): no carry owed";
+    assert!(said.starts_with(on) && said.ends_with(standing), "{said}");
+}
+
 // KEPT: merge-tree's conflicts as git stages them (a path `staging` deleted, a hunk each side changed) and `git merge-file`'s hunk take,
 // with the ejected files taken out of the delta in a scratch index - git's own reading of three sides.
 // 468 T123: a carry with `hunks` takes each hunk of the fix-up that applies and leaves `staging`'s side where the two conflict, a

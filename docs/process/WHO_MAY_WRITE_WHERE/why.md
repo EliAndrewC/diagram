@@ -33,12 +33,12 @@ directory, which the shell refuses; a directory a file tool names (`rm -r`, a `c
   after `if ! cd X; then exit 1; fi`, is placed in the coordinator's tree too though the command stops there: the safe write
   is refused, a gap filed to be closed, and the sure `cd` below passes. A git write here is one of these subcommands
   (`rust/guard/shared/records/src/tree/git.rs`, `GIT_WRITES`): `commit`, `add`, `merge`, `rebase`, `reset`, `checkout`, `restore`,
-  `rm`, `mv`, `apply`, `am`, `stash` but its `list` and `show`, `cherry-pick`, `push`, `pull`, `clean`, `tag`, and a `branch`
+  `rm`, `mv`, `apply`, `am`, `stash` but its `list` and `show`, `cherry-pick`, `revert`, `push`, `pull`, `clean`, `tag`, and a `branch`
   that writes; `worktree`, `init`, `switch`, `bisect`, `sparse-checkout`, `submodule`, `config` and the one that copies a
   repository are judged by their own arguments, where their form writes a tree or a file outside `.git`; `fetch`, `notes`, `update-ref` and
   `symbolic-ref` pass: they write `.git` alone, as `tag` and `branch` do, and why these four are open where those two are
-  judged is unexplained. A subcommand on neither list passes unseen: `revert`, which writes the tree, is
-  one, unexplained. It stops at what only reads, such as `log`, `diff` or `status`. Instead: give git
+  judged is unexplained. A subcommand on neither list passes unseen; `revert`, which writes the tree and commits, was one
+  until it joined the first list. It stops at what only reads, such as `log`, `diff` or `status`. Instead: give git
   `git -C <dir>`, and make a `cd` sure as `mkdir -p <dir> && cd <dir> || exit 1`. Its escape is `builder_confined`'s.
 - **`spec_commits_own_feature`: a spec agent's commit carries only its own feature's files.** `spec-amend` and `spec-cycle`
   commit in the coordinator's tree, where cycles run side by side; a plain `git commit` takes everything staged, so one

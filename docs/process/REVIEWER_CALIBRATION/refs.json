@@ -76,6 +76,10 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
       "citation": "// PROCESS: REVIEWER_CALIBRATION.unread_said"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
+      "citation": "// PROCESS: REVIEWER_CALIBRATION.unread_said"
     }
   ],
   "named_by": [
@@ -103,6 +107,7 @@
     "rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs",
     "rust/gate/crates/reviews/CLAUDE.md",
     "rust/gate/crates/reviews/src/reviews/calibration.rs",
+    "rust/gate/crates/reviews/src/reviews/calibration/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
   ],
   "names": [

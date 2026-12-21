@@ -11,6 +11,8 @@ Look here when you change how work is organized, a guard or check names an ident
 - `procedures/` - a kind of task's own procedure, one file a kind (opening check, working checklist, close-out; 485): when
   your task line carries `[procedure: <name>]`.
 - `conversion-sites.md` - how a conversion finds, cites and notes its decision's rule sites: at that procedure's site step.
+- `conversion-reading.md`, `conversion-content-rules.md`, `conversion-figures.md` - that procedure's reading rules, its content
+  check before the hand-in and the session's run figures, moved out of it whole (500 T10): at the step that names each.
 - `audits/` - the audit register: each adopted or declined decision, its falsifier and audit cadence (`make audits`).
 - `guards/` - what the guards enforce and where their rulings stand (its own index).
 - `reviewer-notes.md`, `coverage.jsonl`, `coverage-sources.md` - the process reviewer's notes and the ledger of what covers each.

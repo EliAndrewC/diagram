@@ -13,7 +13,7 @@ use super::HeldOut;
 use crate::run::seam::Action;
 
 // A commit of the candidate's chain: its sha, the change it is (or a copy of), and whether it is held: its change is, or it is a merge
-// that brings a held one.
+// that brings a held one, or it touches what a held one made (`super::rests`).
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Link {
     pub sha: String,

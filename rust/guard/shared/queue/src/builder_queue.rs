@@ -976,7 +976,7 @@ pub use idle::{
 
 // GUARD_EDIT_OK: feature 470 T158 - the SCHED_OK's pass kept until its pick changes, its own module, in sched-pass.json
 mod remember;
-use remember::{named, remember};
+use remember::named;
 
 #[cfg(test)]
 mod tests;

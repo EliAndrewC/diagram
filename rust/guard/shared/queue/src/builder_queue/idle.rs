@@ -133,14 +133,9 @@ fn walk_as<R>(
     // make queue-add command, by the one walk builder-done and builder-next share ([`unlisted`]; the pick since 461 T82 the policy's)
     // GUARD_EDIT_OK: feature 461 T82 - the pick is the scheduling policy's (FR-011), its one reader asked only past the cheap exits
     // above (72-79 ms on the live clone, a debug test build at load 34, 2026-11-28); LANE_REPAIR_FIRST retired with it (T81 D6)
-    // 470 T148: the ranking, and the SCHED_OK it remembers (470 T145), over the Stop's one reading of the logs
+    // 470 T148: the ranking over the Stop's one reading of the logs (the SCHED_OK it remembered, 470 T145, deleted by 490 T66)
     // GUARD_EDIT_OK: 477 T335 - the ranking kept at the last Stop served where no input it reads has changed
     let r = policy::kept::ranked(clone, read);
-    // GUARD_EDIT_OK: feature 470 T158 - the picks a SCHED_OK names kept until each changes, in sched-pass.json (never a pool-hold,
-    // which 470 T151 found read as held for the GM's go)
-    if !skip.is_empty() {
-        remember(&common, &r, skip, read);
-    }
     let work = unpassed(&r.work, skip);
     // GUARD_EDIT_OK: feature 477 T419 - the run list's picks the lane's runner takes passed over in the session's walk
     let work = if runner {

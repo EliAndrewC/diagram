@@ -27,10 +27,12 @@ work in; this index is attached with it. The lines and bytes are the rows' own i
 | part | look here when | its rows (lines, bytes) |
 |---|---|---|
 | [`guide/01-crate.md`](guide/01-crate.md) | the crate's surface (`src/lib.rs`: `guards()`, `cli`), the binary (`src/main.rs`), the suites' own tooling (`src/suite_tools/`) | 18, 141-147 (1,124) |
-| [`guide/02-shared.md`](guide/02-shared.md) | the five shared crates (`shared/<piece>/`, 494 T40): the hook protocol, the modules the guards and the gate share, `spelled`, `signal` | 19-63 (12,911) |
-| [`guide/03-guards.md`](guide/03-guards.md) | the guards (`<family>/src/guards/`, 494 T41), one module each, in the leaf's fixed order | 64-140 (17,608) |
+| [`guide/02-shared.md`](guide/02-shared.md) | the five shared crates (`shared/<piece>/`, 494 T40): the hook protocol, the modules the guards and the gate share, `spelled`, `signal` (`07-shared-queue.md` the pool, handout and queue rows) | 19-63 (12,911) |
+| [`guide/03-guards.md`](guide/03-guards.md) | the guards (`<family>/src/guards/`, 494 T41), one module each, in the leaf's fixed order to `agent_model_hooks` (`08-guards-end.md` the rest) | 64-140 (17,608) |
 | [`guide/05-shared-more.md`](guide/05-shared-more.md) | the shared crates' rows past `02-shared.md`'s bar: `procedure` (485 T02) | none before 485 T02 |
 | [`guide/06-guards-more.md`](guide/06-guards-more.md) | the guards' rows past `03-guards.md`'s bar: `coordinator_hooks/archive_merge.rs` (477 T451), `builder_confine_hooks/sleep.rs` (477 T413) | none before 477 T451 |
+| [`guide/07-shared-queue.md`](guide/07-shared-queue.md) | the shared crates' pool, handout and queue rows (`pool_hold`, `sched_pass`, `clone_refused`, `handout`, `owed_due`, `wait_for`, `builder_queue`), moved out of `02-shared.md` (500 T12) | 02's 53-71 before the move (7,898) |
+| [`guide/08-guards-end.md`](guide/08-guards-end.md) | the guards at the fixed order's end, `builder_brief_hooks` to `shell_check_hooks` (last), moved out of `03-guards.md` (500 T12) | 03's 68-95 before the move (5,628) |
 | [`guide/04-writing-a-guard.md`](guide/04-writing-a-guard.md) | writing or changing a guard: its message, its test companion, its hook entry, how it reads a command, its escape ("Writing a guard", moved from `docs/process/guards/` by 481 T05) | none (prose, no rows) |
 
 A new row goes into its area's part, in its place among that area's rows. A part that would pass 20,000 bytes is divided

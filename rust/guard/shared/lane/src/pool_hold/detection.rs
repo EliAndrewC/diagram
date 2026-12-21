@@ -34,7 +34,7 @@ pub fn filed(common: &Path) -> BTreeMap<String, String> {
 // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 // The detection task `name` (`477 T626`) of the kind `kind` (its tag's word, none for no tag), filed at `utc`: its time recorded
 // (a name filed before keeps its first), and under a run list it joins the list after its prioritized head and the detection tasks filed before it - its kind and that
-// kind's follow depth recorded, none for no kind - never held. Its line for the filing's reply.
+// kind's follow depth recorded, `run-follow-depth`'s for no kind (490 T66) - never held. Its line for the filing's reply.
 //
 // # Errors
 // The record's or the hold file's path and the write's error, where it cannot be written.
@@ -72,8 +72,12 @@ pub fn detected(
             .count();
         r.tasks.insert(at, name.to_owned());
         let k = kind.and_then(|w| l7r_base::change_kind::KINDS.iter().find(|k| k.word == w));
-        r.depth
-            .insert(name.to_owned(), k.map_or(0, |k| k.follow_depth));
+        // 490 T66: no kind takes run-follow-depth (the decision's default 2), as `make pool-run` gives a listed task of none
+        let depth = match k {
+            Some(k) => k.follow_depth,
+            None => crate::tiers::whole(common, crate::tiers::RUN_FOLLOW_DEPTH)?,
+        };
+        r.depth.insert(name.to_owned(), depth);
         if let Some(k) = k {
             r.kind.insert(name.to_owned(), k.word.to_owned());
         }

@@ -1,17 +1,15 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
-// A `SCHED_OK` REMEMBERED (468 T163; the GM 2026-12-05: "I keep seeing this stop hook error over and over again, which looks like it
-// is costing us a lot of extra turns and tokens"): a `SCHED_OK` satisfied one Stop only, so from ~04:10Z on 2026-12-05 463 T151
-// (repair r224) and 470 T115 were named at alternate Stops, each a forced turn of the coordinator's whole context. Each pick the line
-// names is kept with its state and passed over until it changes ([`remember`]) - since 470 T158 in a record of its own,
-// `crate::sched_pass` (`sched-pass.json`), never `make pool-hold`'s, whose entries read as held for the GM's go (470 T151 retired
-// the memory for that; the tier review of lane-221, finding f284, restored it outside the hold).
-// GUARD_EDIT_OK: feature 470 T158 - the SCHED_OK remembered for each pick it names, in sched-pass.json, not pool-hold.json
+// A `SCHED_OK` PASS'S STATE READ (468 T163, T173; 477 T18, T240): the readers a pass already kept in `crate::sched_pass`
+// (`sched-pass.json`) is held to - a task's state ([`HandIns`]) and what its line waits on ([`Waits`]) - so the policy passes its pick
+// over while it reads the same (`policy::passed`). NOTHING RECORDS A PASS NOW (490 T66, 490 T02's process-drift): the writer
+// `remember`, called by the Stop's walk for a `SCHED_OK` line, was reached by no live path once the turn-end demand retired
+// - every caller of the walk passed no line - and is deleted, as the decision says.
+// GUARD_EDIT_OK: feature 490 T66 - the dead writer of a SCHED_OK pass removed, its state readers kept
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use super::policy;
 use l7r_lane::lane_log;
 
 // Whether `skip` names `n` whole: `461 T8` passes over no `461 T83`.
@@ -28,50 +26,6 @@ fn word(line: &str, n: &str) -> bool {
         && line
             .match_indices(n)
             .any(|(i, _)| !line[..i].ends_with(edge) && !line[i + n.len()..].starts_with(edge))
-}
-
-// GUARD_EDIT_OK: feature 470 T158 - a SCHED_OK remembered for each pick it names, with its state, in its own record
-// A `SCHED_OK` REMEMBERED (468 T163, 470 T158): each piece of `r`'s work the line `skip` names whole kept in `crate::sched_pass`'s
-// record (`sched-pass.json`, never the pool's hold) with the line and its state - a repair by its id with its state and its feature's open
-// tooling fixes (`super::repairs::Aside::state`, 468 T173), a task by its name with its handout command and its hand-ins
-// ([`HandIns::state`], 468 T173) - so the policy passes it over at later Stops until it changes; unwritten, nothing kept
-// (a pass only silences a nudge).
-pub(super) fn remember(
-    common: &Path,
-    r: &policy::Ranking,
-    skip: &str,
-    read: &l7r_lane::lane_wake::Reading,
-) {
-    let mut picks = Vec::new();
-    let mut aside = super::repairs::Aside::new(common);
-    // 470 T145: the hand-ins' states over the Stop's one reading of the logs
-    let mut hand_ins = HandIns::new(common, read.hand_ins(), read.lane()); // GUARD_EDIT_OK: 477 T377
-                                                                           // GUARD_EDIT_OK: feature 477 T18 - a task's state names the owed repairs its line names, so the pass ends once they hold trees
-    let mut waits = Waits::new(common, &r.held);
-    for w in r.work.iter().filter(|w| named(skip, &w.work.name())) {
-        if let policy::Source::Repair(id) = &w.work.source {
-            if let Some(rep) = r.offered.ready.iter().find(|x| x.id == *id) {
-                picks.push((id.clone(), aside.state(rep)));
-            }
-        } else {
-            for t in &w.work.tasks {
-                picks.push((
-                    format!("{} {t}", w.work.key),
-                    hand_ins.state(&w.work.key, t, &w.work.command) + &waits.on(skip), // GUARD_EDIT_OK: feature 477 T18
-                ));
-            }
-        }
-    }
-    if picks.is_empty() {
-        return;
-    }
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "epoch seconds"
-    )]
-    let utc = l7r_base::iso::utc(l7r_base::iso::now() as u64);
-    let _ = crate::sched_pass::record(common, &picks, skip.trim(), &utc);
 }
 
 // GUARD_EDIT_OK: feature 477 T18 - a task's pass names the owed repairs its line names, so it ends once they hold their trees

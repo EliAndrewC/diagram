@@ -87,10 +87,11 @@ fi
 # or the shared build handed on) runs an area's verb itself. The shared
 # builds of develop and staging, the coordinator's and the scratch trees' are l7r-gate (`SHARED`): it answers an area's verb as its
 # program would, so where the arms below run a kept build they run it, compared over the area's closure (`SOURCES`).
-# gate_program <verb>: GATE_AREA, the area whose program answers <verb>; empty for a verb l7r-gate alone answers. Each arm's verbs
-# are its program's `VERBS` (`rust/gate/src/tests.rs` holds the two equal).
+# gate_program <verb>: GATE_AREA, the area whose program answers <verb>; empty for a verb l7r-gate alone answers; GATE_VERB, <verb>,
+# which a function's own `$1` is not (`own_detached`'s detached build asks for it; repair r680). Each arm's verbs are its program's
+# `VERBS` (`rust/gate/src/tests.rs` holds the two equal).
 gate_program() {
-  GATE_AREA=
+  GATE_AREA= GATE_VERB=$1
   case $1 in
     check) GATE_AREA=checks ;;
     measure|preflight|work-budget-bundle|budget-change) GATE_AREA=measure ;;
@@ -179,7 +180,7 @@ own_detached() {
     if flock -n 8; then
       # the build inherits fd 8 and so the lock, held to its end; its own launcher call, print-fresh, builds this tree's binary
       env -u L7R_GATE_STALE_OK -u L7R_GATE_NO_BUILD -u L7R_GATE_TOOLS -u L7R_GATE_FRESH L7R_GATE_PRINT_FRESH=1 \
-        setsid bash "$HERE/${BASH_SOURCE[0]##*/}" ${GATE_AREA:+"$1"} < /dev/null > /dev/null 2>> "$log" &
+        setsid bash "$HERE/${BASH_SOURCE[0]##*/}" ${GATE_AREA:+"$GATE_VERB"} < /dev/null > /dev/null 2>> "$log" &
       SAID="a build of it started detached (pid $!, log $log)"
     fi
     exec 8>&-
@@ -491,7 +492,7 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   # flags come from `.cargo/config.toml`, as outside a cover run.
   plain=(-u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS -u RUSTC_WORKSPACE_WRAPPER
     -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR)
-  build() { ( cd "$TREE" && env "${plain[@]}" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile tool --quiet --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err"; }
+  build() { ( cd "$TREE" && env "${plain[@]}" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile tool --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err" >> "$json"; }
   # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `../hooks/lib/build-slot.sh`): the build holds a wide slot, as
   # a check's build does (its census peak 2.54 GiB, past the small lane's class), and is booked as `tool-build` - a test's stand-in cargo (`build_slot_cargo`) takes the machine's slots
   # and writes a line only where it names its own (`L7R_BUILD_SLOT_DIR`, `L7R_TOOL_PHASE_GATE`)
@@ -521,7 +522,7 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   fi
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   build_slot_began "$BIN.began"
-  err=$(mktemp); build; rc=$?
+  err=$(mktemp) json=$(mktemp); build; rc=$?
   # A STALE INCREMENTAL UNIT (feature 451 T142): the tool profile is incremental release (T95), and rustc 1.87 can reuse one codegen unit's
   # post-ThinLTO object while the unit that defines a symbol it imports is rebuilt under a new `.llvm.<hash>` name: the crate's rlib then
   # holds an undefined hidden symbol no member defines, its fingerprint is fresh, and every incremental link fails on it until a source
@@ -559,8 +560,9 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   if [ -z "$phase_gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
     phase_gate=$TARGET/tool/l7r-gate; [ -x "$phase_gate" ] || phase_gate=${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}/good/l7r-gate
   fi
-  # none under a pre-warm, whose own `prewarm` line books the build (499 T56)
-  [ -n "$PREWARM" ] || build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"
+  # none under a pre-warm, whose own `prewarm` line books the build (499 T56); what cargo compiled, its JSON lines on stdout (the
+  # diagnostics still rendered to stderr), on the Phase line as `rebuilt` (499 T55)
+  [ -n "$PREWARM" ] || BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then
     tool_store_fail

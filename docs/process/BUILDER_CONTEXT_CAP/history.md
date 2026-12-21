@@ -30,10 +30,12 @@
 
 ## 2026-11-23: the cap shared with the idle check (451 T193)
 
-- **Weighed**: keeping the cap's value in the guard alone, against a shared constant the idle check reads. 451 T193 only made the
-  idle check name a stalled builder for a wake, once T184's builder waited about an hour on a watch that never fired while the
-  idle check stayed silent; why the cap's value is shared with it is recorded nowhere.
-- **Taken**: the shared constant (`idle_shared`), so a builder past the cap is named for a fresh dispatch, not a wake.
+- **Weighed**: keeping the cap's value in the guard alone, against a shared constant the idle check reads. 451 T193 made the
+  idle check name stalled builders with a wake; its plan's MODE 4 round (D10b) found a builder past the cap was told to be woken
+  by `SendMessage`, the resume FR-006 refuses (observed 2026-11-23 in the replay's two capped builders, 451 T51's and 449
+  T358's; 451 T193's plan section, its found-and-fixed item).
+- **Taken**: the shared constant (`idle_shared`, `CAP_TOKENS` moved to the shared crate), so a builder past the cap is named for a
+  fresh dispatch from its handoff, not a wake.
 
 ## 2026-11-25: the cap kept at 300k; the claims round split out (451 T237)
 
@@ -83,7 +85,9 @@
 ## 2026-12-04: the `builder` agent (470 T103)
 
 - **Weighed**: builders launching as `general-purpose`, loading both `CLAUDE.md` files, against a defined `builder` agent that
-  omits them (470 T103). No source records why `builders_only` takes `builder` as a builder.
+  omits them (470 T103). Its commit (5411a52e04) gives the cap's part: the guards that tell a builder from a check by its agent
+  file, the context cap twice among them, ask one helper, `defined_check`, which never counts `builder` as a check; red first, the
+  context-cap test had passed a `builder`-typed agent as a check.
 - **Taken**: `builder` as a builder whatever its file (`builders_only`).
 
 ## 2026-12-07: the ident written (481 T15, T16, T25)

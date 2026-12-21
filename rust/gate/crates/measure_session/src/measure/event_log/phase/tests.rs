@@ -278,3 +278,105 @@ fn wide_says_why_on_each_line() {
     got.sort_by_key(Value::is_null);
     assert_eq!(got, [Value::from("newer: a b"), Value::Null]);
 }
+
+// 499 T55: a tool build's own line - the call's last - names the targets cargo compiled (its JSON's `compiler-artifact` lines not
+// fresh, once each, a build script by its package's directory) and the most tokens its broker lent; the slot-wait line before it
+// carries neither, nor does a call without them.
+#[test]
+fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
+    let d = crate::checks::scratch("measure-phase-door-rebuilt");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let root = d.display().to_string();
+    let json = d.join("cargo.json");
+    let artifact = |name: &str, kind: &str, manifest: &str, fresh: bool| {
+        format!(
+            r#"{{"reason":"compiler-artifact","manifest_path":"{manifest}","target":{{"kind":["{kind}"],"name":"{name}"}},"fresh":{fresh}}}"#
+        )
+    };
+    let text = [
+        artifact("l7r_base", "lib", "/r/rust/base/Cargo.toml", true),
+        artifact(
+            "l7r_gate_core",
+            "lib",
+            "/r/rust/gate/crates/core/Cargo.toml",
+            false,
+        ),
+        artifact(
+            "build-script-build",
+            "custom-build",
+            "/r/rust/guard/Cargo.toml",
+            false,
+        ),
+        r#"{"reason":"build-script-executed","fresh":false}"#.to_owned(),
+        "not json".to_owned(),
+        artifact(
+            "l7r_gate_core",
+            "lib",
+            "/r/rust/gate/crates/core/Cargo.toml",
+            false,
+        ),
+        artifact("l7r-gate", "bin", "/r/rust/gate/Cargo.toml", false),
+        r#"{"reason":"build-finished","success":true}"#.to_owned(),
+    ]
+    .join("\n");
+    std::fs::write(&json, text).unwrap();
+    let env = Rooted::with(".", &[]);
+    let json = json.display().to_string();
+    let base = ["--root", &root, "--src", "rust", "--make", "x"];
+    let spans = ["slot-wait:1:2:0", "tool-build:2:3:0:l7r-gate"];
+    let with = [
+        &base[..],
+        &["--cargo-json", &json, "--tokens-lent", "5"],
+        &spans[..],
+    ]
+    .concat();
+    assert_eq!(super::cli(&args(&with), env.reader()).code, 0);
+    let got = lines(&d);
+    let wait = got.iter().find(|l| l["step"] == "slot-wait").unwrap();
+    assert_eq!(
+        (&wait["rebuilt"], &wait["tokens_lent"]),
+        (&Value::Null, &Value::Null)
+    );
+    let built = got.iter().find(|l| l["step"] == "tool-build").unwrap();
+    let want: Value = serde_json::json!(["l7r_gate_core", "guard/build", "l7r-gate"]);
+    assert_eq!(
+        (&built["rebuilt"], &built["tokens_lent"]),
+        (&want, &Value::from(5))
+    );
+}
+
+// 499 T55: a JSON file that cannot be read writes no `rebuilt`, one with nothing compiled an empty list; a count that is not one is
+// refused whole, nothing written.
+#[test]
+fn an_unread_file_writes_no_rebuilt_and_a_bad_count_is_refused() {
+    let d = crate::checks::scratch("measure-phase-door-rebuilt-none");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let root = d.display().to_string();
+    let env = Rooted::with(".", &[]);
+    let base = ["--root", &root, "--src", "rust", "--make", "x"];
+    let bad = [&base[..], &["--tokens-lent", "many", "tool-build:1:2:0"]].concat();
+    assert_eq!(super::cli(&args(&bad), env.reader()).code, 2);
+    assert!(!d.join(".git/l7r-events").exists());
+    let gone = [
+        &base[..],
+        &["--cargo-json", "/nonexistent/499-t55", "tool-build:1:2:0"],
+    ]
+    .concat();
+    assert_eq!(super::cli(&args(&gone), env.reader()).code, 0);
+    let empty = d.join("empty.json");
+    std::fs::write(&empty, "").unwrap();
+    let empty = empty.display().to_string();
+    let none = [&base[..], &["--cargo-json", &empty, "tool-build:3:4:0"]].concat();
+    assert_eq!(super::cli(&args(&none), env.reader()).code, 0);
+    let mut got: Vec<Value> = lines(&d).iter().map(|l| l["rebuilt"].clone()).collect();
+    got.sort_by_key(Value::is_null);
+    assert_eq!(got, [serde_json::json!([]), Value::Null]);
+}
+
+// A build script whose manifest path names no directory is named `?/build`; a target with no name `?`.
+#[test]
+fn a_target_with_no_name_is_a_question_mark() {
+    let text = r#"{"reason":"compiler-artifact","target":{"kind":["custom-build"]},"fresh":false}
+{"reason":"compiler-artifact","target":{"kind":["lib"]},"fresh":false}"#;
+    assert_eq!(super::rebuilt(text), ["?/build", "?"]);
+}

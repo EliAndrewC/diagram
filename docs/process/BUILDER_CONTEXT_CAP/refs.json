@@ -137,6 +137,10 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "451 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "451 T60"
     },
     {
@@ -878,6 +882,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
       "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
+      "name": "scripts/container/builder/common.md"
     }
   ],
   "rules": [

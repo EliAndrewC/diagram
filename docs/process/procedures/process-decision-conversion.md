@@ -57,20 +57,9 @@ with no bundle ever written for it, so its close-out judged the old text with th
   rereading a source only for what they lack.
   - Pitfall: reading sources took 15.0 of the trial's 50.5 min (30%), and its fix round 1 reread every source the conversion
     had read, 6 of its 14.7 min (477 T410's line).
-- Read less before you write (495 T61):
-  - A source or test file: `grep -n`, then about 15 lines around each hit (a GUESS); whole only where a rule cannot be stated
-    without it, and then once.
-  - No directory of another decision is read as a model: `docs/process/process-format.md` is the model.
-  - An old task: its line first, then of its plan section only the part that holds the reason
-    (`make plan-section T= F= | grep -n -A15 "<the reason's words>"`).
-  - A grep over the repository prints file names and counts first (`git grep -c`), then the lines of the files chosen.
-  - The source notes are begun with the first source read, and the card, `why.md` and `history.md` are written from them as each
-    rule is settled, so nothing is read twice.
-  - Pitfall: the builders of trials 7 and 8 passed the cap, 245,000 and 254,000 tokens of it used at their first write of
-    `CLAUDE.md`. They had read guard, tool and test source whole (27,000 and 35,000), other decisions' directories as models
-    (12,000 each, one of them four times in trial 7), greps over the repository and the rest (19,000 each) and old plan
-    sections whole (14,000 in two calls of trial 8); measured 2026-12-19 from their transcripts, the parts at four characters
-    a token. What reading less may lose is a behavior or a reason: the format review names it.
+- Read less before you write (495 T61): read `docs/process/conversion-reading.md` before the first source - how a source,
+  a test file, an old task and a repository grep are read, and when the source notes begin.
+  - Pitfall: the builders of trials 7 and 8 passed the 300,000-token cap, reading source, models and old plan sections whole.
 - Write each part of the directory as soon as its sources are read, a file a command, before opening the next part's sources
   (495 T25); each source is read once:
   1. `decision.md` and the rulings it cites: write `CLAUDE.md`, `why.md`, `history.md` and `ident.json` from them, delete
@@ -110,36 +99,10 @@ with no bundle ever written for it, so its close-out judged the old text with th
   - Pitfall: 485 T24's close-out ran `process-format` three times, 7, 7 and 13 BROKEN; 9 of the third run's 13 fell on text its
     fix rounds wrote, five of them statements of the gate-write guard's behavior, which no ident owns yet (485 T25).
 
-Before the hand-in, check the directory against the six content rules of `process-format.md` below: they drew 269 of the 520
-format findings on ten decisions (69% of those beside `tested_behaviors_stated`'s 131), and 65 of the third runs' 103 fell on
-text an earlier run had seen (485 T135). Each is judged on meaning, so the check is the builder's own read.
-
-- `history_on_change`: each `<feature> T<n>` the ident's citing code and tests name (`make process-history-gaps IDENT=`
-  lists those history.md lacks) that changed a rule's behavior has an entry weighing it; the notes call the rest no change.
-  - Pitfall: 64 findings, each a task the code credits with a change no entry names.
-- `reasons_sourced`: each entry's reason read against the line of the task it names; a figure or cause it lacks is cut.
-  - Pitfall: 59 findings, a reason restated in other words or a figure its source does not give.
-- `decisions_weighed`: each Taken or Rejected bullet holds the options, the choice and why; one recording what was done - a
-  test added, a suite's count, a red-first - is cut, and the GM's words are named by feature and task, never quoted.
-  - Pitfall: 54 findings, most a Taken bullet recording a check run.
-- `scope_and_reason`: each card rule says where it stops and the boundary's own reason from its source, or `why.md`
-  says it is unexplained.
-  - Pitfall: 42 findings, a boundary with no reason, or the rule's own reason given for it.
-- `rules_testable`: for each card rule the card and `why.md` alone answer "in this case, what fires, which escape with its
-  exact command, what do I do instead"; a rule with none says it has no escape.
-  - Pitfall: 27 findings, an escape named without its command (`OVER=` with no `make guard-messages`) or no "instead".
-- `quantities_stated`: each knob, cap or bound the card or `why.md` names carries its value and basis (GUESS, a measured
-  figure, a ruling) there too.
-  - Pitfall: 23 findings, a knob named bare (`LANE_HEARTBEAT_S`, `POLL_CHECK_S`).
-
-Then read `history.md` once more, entry by entry, for a seventh (495 T34):
-
-- `behavior_named`: each behavior an entry weighs that still stands has a rule on the card, the entry's Taken bullet and its
-  `why.md` paragraph name that rule, and `refs.json`'s `citations` (written by `make process-refs`) list a site citing
-  `<IDENT>.<rule>`; one lacking any of the three gets it before the hand-in. A behavior withdrawn since needs none, and a site
-  in a file with no comment form is noted as uncited (`docs/process/conversion-sites.md`).
-  - Pitfall: trial 6's history weighed what a push's escape skips and the card gave the escape as an unnamed line, cited
-    nowhere; the one comment line it lacked took a builder's round of 13.64 min and 1,142,036 tokens (495 T28).
+- Before the hand-in, check the directory against `process-format.md`'s six content rules and `behavior_named`, as
+  `docs/process/conversion-content-rules.md` sets them out, each read on meaning by the builder (485 T135, 495 T34).
+  - Pitfall: the six drew 269 of the 520 format findings on ten decisions, 65 of the third runs' 103 on text an earlier
+    run had seen.
 
 The builder hands in with `make builder-done` once its source notes are written, MSG's body carrying `Leaves open: <task>`:
 the hand-in's own tick (486 T05, `hand_in/own_tick.rs`) refuses a procedure task until its close-out is recorded, so its box is
@@ -192,16 +155,10 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
     `verdict-apply`, a builder taking what it leaves (490 T91), then the arbiter; effect `none` starts no second run.
 - The closing run (process-format.md's `closing_run`, 495 T22): what was written after the last format run judged once, on its
   diff; what is left goes to the arbiter as `<IDENT>-format-close`.
-- The run's figures (485 T23; the GM's gate of 2026-12-13: the citation trials' results go to him, and the rollout to the other
-  decisions waits on his go): the session writes `docs/records/measurements/<date>/citation-trials/<IDENT>.md` with the run's
-  wall-clock minutes and tokens (the builder's and each close-out dispatch's), the sites found, those left uncited (with why), the sites
-  missed (found later by a check or a review, each with what found it), the duplicates and how each was cited, and each change the run shows this
-  procedure needs, read from the source notes' site list and the hand-in. A run whose figures are missing is no trial result.
-  The session commits it and each procedure change apart from the hand-in (485 T32).
-  - The same commit adds the trial's line to `docs/process/audits/citation-trials.md`, the figures' directory named whole and the
-    trial's number the task line's own (495 T67); the session judges the trial there afterwards.
-  - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last,
-    and a site found after it is added to the file with what found it.
+- The run's figures (485 T23; the GM's gate of 2026-12-13): the session writes them after the close-out's checks, as
+  `docs/process/conversion-figures.md` sets them out - the file under `docs/records/measurements/<date>/citation-trials/`
+  and the trial's line in `docs/process/audits/citation-trials.md`, committed apart from the hand-in.
+  - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last.
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file>
   TRIAGE=<the claims-triaged reply>` (485 T04) checks each, and the task's diff against the opening check's scope, and
   writes the task's row into `plan-review.json` as the plan review's verdict is written, `as: procedure`; a refusal names the

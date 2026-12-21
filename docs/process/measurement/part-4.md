@@ -1,14 +1,82 @@
 # How the project measures its own work - part 4 of 4
 
-Part 4 of [measurement.md](../measurement.md), which lists every part; the end of section 6, moved here when part 2 passed the 20,000-byte bar.
+Part 4 of [measurement.md](../measurement.md), which lists every part; the end of section 6, moved here when part 2 passed the 20,000-byte bar, and its reports from Tokens, turns and tool calls on, moved when part 2 neared it again (500 T10).
 
 ## 6. The reports, continued
+
+**Tokens, turns and tool calls**
+
+| report | the question it answers | code |
+|---|---|---|
+| `make agent-census` | what each subagent check has cost, by agent type and model, from the session transcripts | `rust/gate/crates/trials/src/record/agent_census.rs` |
+| `make review-cost` | one finished review agent's wall time and tokens, the review ledger's cost cells | `rust/gate/crates/reviews/src/reviews/ledger.rs` |
+| `make subagent-cache` | what subagents write to the prompt cache fresh, per agent type, and the repeated text in their bundles | `rust/gate/crates/trials/src/measure/subagent_cache.rs` |
+| `make wave-report` | a workflow wave's cost (each agent's first-request cache read and write, the main session's wakes) against the last hand-launched wave | `rust/gate/crates/measure_session/src/measure/wave_report.rs` |
+| `make hook-output` | a session's hook-output firings and bytes per window: the notes added to prompts and the Stop holds (each an extra turn) | `rust/gate/crates/measure_session/src/measure/hook_output.rs` |
+| `make spent` | a pass's spent tokens, checked against its token budget: its transcripts' assistant records folded by message id, input, cache creation, cache read and output summed, one JSON line | `rust/gate/crates/measure_time/src/measure/spent.rs` |
+| `make prompt-head` | a transcript's path and its task's first two lines, past the workflow harness's frame (495 T51) | `rust/gate/crates/measure_time/src/measure/prompt_head.rs` |
+| `make reads` | the bytes builders' tool calls return from named files, by day; with `RANK=1`, every transcript's reads of every `.md` file ranked by token cost | `rust/gate/crates/measure_session/src/measure/reads.rs` |
+| `make tool-yield` | every tool of the project (guard, check, target, review, step): how often it runs, how often it changed something, its likely misfires | `rust/gate/crates/measure_session/src/measure/tool_yield.rs` |
+| `make guard-log` | the guard firings, listed and filtered | `rust/gate/crates/measure_session/src/measure/guard_log.rs` |
+| `make watchdog-report` | does the coordinator watchdog wake the session when it should: the share of its wakes the session acted on within `LANE_WATCHDOG_ACT_S` (an owed item closed, a builder briefed, a filing, or the owed dispatch made), by condition (477 T398) | `rust/gate/crates/lane_watch/src/watchdog/judge.rs` |
+| `make restart-reviews` | does the restart reviewer stop the right tasks: how many reviews of a run-list task's restart gave each verdict, how many the session overrode, and each one's reasons (489 T98) | `rust/gate/crates/lane_dispatch/src/dispatch/run/restart/over.rs` |
+| `make audit` | how the gate has actually been used: every gate run and bypass, the guard firings with their escape rates, the claimed feature numbers | `rust/gate/crates/measure/src/measure/audit.rs` |
+
+**Reviews and fixes**
+
+| report | the question it answers | code |
+|---|---|---|
+| `make review-census` | is each review check pulling its weight: the review ledger's totals by check | `rust/gate/crates/reviews/src/reviews/census.rs` |
+| `make review-yield` | each review check's passes, findings acted on, dismissed or deferred, findings its author missed, hours and tokens | `rust/gate/crates/measure_session/src/measure/review_yield.rs` |
+| `make reviewer-calibration` | each reviewer's calibration, one measure for every reviewer: runs, pass rate, wording-only fixes, capped rounds | `rust/gate/crates/reviews/src/reviews/calibration.rs` |
+| `make tier-findings` | the tier review's findings a class at a time, and how many a dependent had to change for | `rust/gate/crates/measure/src/measure/tier_findings.rs` |
+| `make pre-review-figures` | the builder pre-review trial's five figures over a window: follow-up tasks filed and tier-review findings a landed change, changes reaching main an hour, builder wall minutes and tokens a task | `rust/gate/crates/measure_session/src/measure/pre_review.rs` |
+| `make fix-yield` | is each tooling fix doing anything: its tools' uses, interventions and likely misfires since the fix was made, read as too new to say, doing something, no outcome record, record too new, or doing nothing | `rust/gate/crates/measure_session/src/measure/fix_yield.rs` |
+
+**Builds, tests, memory and the machine**
+
+| report | the question it answers | code |
+|---|---|---|
+| `make test-times` | each test of a crate timed alone, those over a tenth of a second listed | `rust/gate/crates/rustc/src/rustc/times.rs` |
+| `make cover-builds` | the workspace coverage builds of a window, each with its wall time, peak memory and tree, and the kills | `rust/gate/crates/measure_lane/src/measure/cover_builds.rs` |
+| `make holder-peaks` | each build-slot holder kind's memory over its base, read alone, beside no other wide holder, and as an upper bound | `rust/gate/crates/measure_lane/src/measure/holders.rs` |
+| `make census` | a live census of every compiler process for some seconds: each one's tree, profile, crate, build slot and origin | `rust/gate/crates/measure_lane/src/measure/census.rs` |
+| `make sampler`, `make sampler-start`, `make sampler-stop` | the one memory and load sampler: its state, start it (a JSON line every ten seconds into `<git common dir>/l7r-events/samples/`), stop it | `rust/gate/crates/measure_time/src/measure/sampler.rs` |
+| `make sampler-report` | the samples of a window as a table, a row for each count of pool trees held: memory, stalls, load, compilers, OOM kills | `rust/gate/crates/measure_time/src/measure/sampler.rs` (its `report`, `rust/gate/crates/measure_time/src/measure/sampler/report.rs`) |
+| `make callgrind` | a gate tool under valgrind's callgrind at a given commit: its total instructions | `scripts/measure/callgrind.sh` |
+| `make inline-census` | every inline Python site left under the hook scripts and tests, each under a named group | `scripts/measure/inline-census.sh` |
+
+**The engine's counted work and the maps**
+
+| report | the question it answers | code |
+|---|---|---|
+| `make work-budget` | the counted work of the reference hamlet per stage against its budget at 10, 20, 40 and 80 households | `rust/gate/crates/trials/src/measure/work_budget.rs` |
+| `make work-budget-review` | the push's ratchet: every accepted stage held to its accepted figure and to twice its budget | `rust/gate/crates/measure/src/measure/work_budget_review.rs` |
+| `make budget-sheets` | a building-plan stage's counted operations against its per-sheet budget, and those past twice it | `rust/gate/crates/trials/src/measure/budget_change/` |
+| `make fresh-tally` | seeds nobody has used: the failed share, by settlement form and by cause | `rust/gate/crates/measure_session/src/measure/fresh_tally.rs` |
+| `make maps-moved` | which live maps' drawings moved against HEAD's, else NOT COMPARED with why | `rust/gate/crates/measure/src/measure/maps_moved.rs` |
+
+**The docs tree**
+
+| report | the question it answers | code |
+|---|---|---|
+| `make docs-audit` | is each `docs/` path still live: one keep or delete verdict a path (a measurement unit or process ident folder as one), with its evidence - code, the Makefile, an agent, a reviewed doc or an open task's line naming it; a closed task's files and `docs/records/` are history | `rust/gate/crates/measure/src/measure/docs_audit.rs` |
+
+The report that re-runs recorded measurements, the targets that measure only beside their own work, and the helpers the reports share, are in [part-4.md](part-4.md).
 
 **Re-running recorded measurements**
 
 | report | the question it answers | code |
 |---|---|---|
 | `make figures` | re-run every recorded measurement (each feature's `measurements.json`) and report what moved: a moved count fails, a timing only reported | `rust/gate/crates/measure_time/src/measure/figures.rs` |
+
+**Splitting a crate**
+
+| report | the question it answers | code |
+|---|---|---|
+| `make crate-split-build` | what splitting a crate buys in compile memory and time: each workspace rustc's peak memory and wall, warm, clean and after one body edit, pass by pass | `rust/gate/crates/measure_lane/src/measure/crate_split.rs` `rust/gate/crates/measure_lane/src/measure/crate_split/build.rs` |
+| `make crate-split-report` | the same table again from a build's work directory's logs | `rust/gate/crates/measure_lane/src/measure/crate_split/build.rs` |
+| `make crate-split-replay` | what each past commit to a crate compiles before and after its split: the crates holding its files and every crate built on them, their mean count and lines | `rust/gate/crates/measure_lane/src/measure/crate_split/replay.rs` |
 
 `make figures` re-runs, among others, two commands no target runs directly: `l7r-gate measure push-check-times` (each of the push's
 checks timed, `rust/gate/crates/measure/src/measure/push_check_times.rs`) and `l7r-gate measure spec <feature> <name>` (the past

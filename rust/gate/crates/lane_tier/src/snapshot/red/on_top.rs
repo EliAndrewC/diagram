@@ -8,6 +8,10 @@
 // A CASE, not a unit: check-3359's unit `hooks l7r-gate.sh` named 497 T09, the one placeable change of that suite, while its one failing
 // case was 494 T22's. A unit with no case read, or with one the change's red did not show, is placed as before.
 //
+// A SHELL CHECK'S FINDING (497 T44, `lane_base`'s `attribute/cases.rs`) is a case at its file and line: check-3344 to 3346 held 497 T30's
+// `pipe-race` line that r656 was filed for and bisected 23 to 33 changes. Its summary line, which names a path but no line, is a unit of
+// that check with no case ([`by_check`]): it goes with the check's cases where they are all the change's.
+//
 // THE CHANGE'S CASES ([`cases_of`]) are read from the run that charged it - its own prefix's where a bisection ended on it, else the
 // snapshot's - and, where the record placed it, of its entry's units alone: a red snapshot's output holds other changes' cases too.
 //
@@ -77,11 +81,35 @@ pub(super) fn take<'a>(
             }
             !is_theirs
         });
+        by_check(&here, &mut units, reds);
         if !units.is_empty() {
             out.push((u, units));
         }
     }
     out
+}
+
+// The check a finding's unit names (`<file> named by <check>`), where it is no test's (`<file> test`).
+fn check_of(unit: &str) -> Option<&str> {
+    unit.rsplit_once(" named by ")
+        .map(|(_, c)| c)
+        .filter(|c| !c.ends_with(" test"))
+}
+
+// The units of `reds` with no case in `here` whose check one of `taken` names (the module's doc), moved into `taken`.
+fn by_check(here: &[Case], taken: &mut Vec<String>, reds: &mut Vec<Red>) {
+    let checks: Vec<String> = taken
+        .iter()
+        .filter_map(|t| check_of(t).map(str::to_owned))
+        .collect();
+    reds.retain(|r| {
+        let goes = check_of(&r.unit).is_some_and(|c| checks.iter().any(|x| x == c))
+            && !here.iter().any(|c| c.is_of(&r.unit));
+        if goes {
+            taken.push(r.unit.clone());
+        }
+        !goes
+    });
 }
 
 // Of the units [`take`] took, those whose repair the snapshot lacks: one line each that owes nothing (the module's doc).

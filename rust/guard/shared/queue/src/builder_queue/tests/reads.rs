@@ -585,10 +585,11 @@ fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
 // GUARD_EDIT_OK: feature 470 T158 - the pool-idle Stop's ranking and its remembered SCHED_OK read the Stop's one parse of the logs
 // 470 T148, T145: a pool-idle Stop reads the lane's log and the pool's log once (`lane_wake::Reading`) - its ranking
 // (`facts::Reads`) parsed both again, and a `SCHED_OK` remembered (`remember::on_lane`, in `sched-pass.json` since 470 T158),
-// written at one Stop and read by the ranking's `passed::held_over` at the next, parsed both a third time.
+// written at one Stop and read by the ranking's `passed::held_over` at the next, parsed both a third time. 490 T66: no Stop
+// remembers a `SCHED_OK` now, so the next Stop names the pick again, each log still parsed once.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
-fn a_pool_idle_stop_parses_each_log_once_its_sched_ok_remembered_and_read() {
+fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
     let (_dir, clone) = world("stop-reads", "T3 fix files=a\nT6 fix files=b\n", POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
@@ -609,17 +610,18 @@ fn a_pool_idle_stop_parses_each_log_once_its_sched_ok_remembered_and_read() {
         let _ = (read.lane().len(), read.pool().len());
         (v, count("lane.jsonl"), count(POOL_LOG))
     };
-    // the Stop that names the pick in a SCHED_OK remembers it
+    // the Stop that names the pick in a SCHED_OK passes it over
     let (v, lane, pool) = stop("451 T3 waits on its hand-in");
     assert!(
         matches!(&v, Verdict::Idle(i) if i.tasks == "451 T6"),
         "{v:?}"
     );
     assert_eq!((lane, pool), (1, 1));
-    // the next Stop passes it over, read from the remembered state
+    // the next Stop names it again: nothing was kept
+    assert!(!common.join(crate::sched_pass::FILE).exists());
     let (v, lane, pool) = stop("");
     assert!(
-        matches!(&v, Verdict::Idle(i) if i.tasks == "451 T6"),
+        matches!(&v, Verdict::Idle(i) if i.tasks == "451 T3"),
         "{v:?}"
     );
     assert_eq!((lane, pool), (1, 1));

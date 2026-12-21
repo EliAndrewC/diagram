@@ -37,18 +37,44 @@ pub(super) fn paths(text: &str, roots: &[PathBuf]) -> Vec<String> {
         .collect()
 }
 
-// The units of the red checks' findings in `text`, its colors taken out.
-pub(super) fn units(text: &str, roots: &[PathBuf], add: &mut impl FnMut(Red)) {
-    let red: BTreeSet<&str> = text
-        .lines()
+// The checks of `text`'s `hooks-test FAILED:` line this module reads, its colors taken out.
+fn red_checks(text: &str) -> BTreeSet<&str> {
+    text.lines()
         .filter_map(|l| l.strip_prefix(FAILED))
         .flat_map(str::split_whitespace)
         .filter(|c| !c.ends_with(".sh") && *c != MESSAGES)
-        .collect();
-    for (check, finding) in text.lines().filter_map(|l| l.split_once(": ")) {
-        if !red.contains(check) {
-            continue;
-        }
+        .collect()
+}
+
+// Each finding of a red check in `text`, its colors taken out: the check and the finding's words.
+fn red_findings(text: &str) -> impl Iterator<Item = (&str, &str)> {
+    let red = red_checks(text);
+    text.lines()
+        .filter_map(|l| l.split_once(": "))
+        .filter(move |(check, _)| red.contains(check))
+}
+
+// A red check's finding that opens with `<path>:<line>` (497 T44), as its unit and its place: `<file> named by <check>` and
+// `<file>:<line>`. One that opens with words names no line, and is no case.
+pub(super) fn located(text: &str) -> Vec<(String, String)> {
+    red_findings(text)
+        .filter_map(|(check, finding)| {
+            let mut parts = finding.split(':');
+            let opening = parts.next()?;
+            let file = paths(opening, &[])
+                .pop()
+                .filter(|f| opening.ends_with(f.as_str()) && !opening.contains(' '))?;
+            let line = parts
+                .next()
+                .filter(|l| !l.is_empty() && l.chars().all(|c| c.is_ascii_digit()))?;
+            Some((format!("{file} named by {check}"), format!("{file}:{line}")))
+        })
+        .collect()
+}
+
+// The units of the red checks' findings in `text`, its colors taken out.
+pub(super) fn units(text: &str, roots: &[PathBuf], add: &mut impl FnMut(Red)) {
+    for (check, finding) in red_findings(text) {
         let opening = finding.split([':', ' ']).next().unwrap_or_default();
         let mut files = paths(opening, roots);
         if files.is_empty() {

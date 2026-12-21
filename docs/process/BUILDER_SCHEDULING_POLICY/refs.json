@@ -142,6 +142,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/history/02.md",
     "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
     "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",
     "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-reader.md",
@@ -961,6 +962,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",

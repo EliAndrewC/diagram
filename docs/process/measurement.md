@@ -42,6 +42,6 @@ the reference table at the end names the module and a test for each concept.
 This file is split by its own headings into 4 parts, each within the 20,000-byte bar (484 T33); a section is read in the part that holds it, and the sections keep their numbers. A new line goes in its section's part, or in a new part listed here once that one would pass the bar.
 
 - [part-1.md](measurement/part-1.md): 1. Why we measure; 2. The units; 3. Minutes versus blocking minutes; 4. Categories
-- [part-2.md](measurement/part-2.md): 5. How the data is captured; 6. The reports
+- [part-2.md](measurement/part-2.md): 5. How the data is captured; 6. The reports (to Time and blocking)
 - [part-3.md](measurement/part-3.md): 7. What we use them for; 8. Known limits; 9. Porting to another workflow; Reference implementations
-- [part-4.md](measurement/part-4.md): 6. The reports, continued (targets that measure beside their own work, the shared helpers)
+- [part-4.md](measurement/part-4.md): 6. The reports, continued (Tokens, turns and tool calls on, moved here when part 2 neared the bar, 500 T10; targets that measure beside their own work, the shared helpers)

@@ -16,7 +16,7 @@ reading, the cap never saw it.
 either side of it, about twice its context: 33 of the cap's first 34 refusals read such rows at 151k to 290k. The read goes back
 `TAIL_BYTES`, 16 MiB of the transcript, a GUESS: the window's largest builder transcript, 50 MB, scanned whole in 0.07 s
 (measured 2026-11-20, research R2), shows a read of that size is cheap, but it does not measure how far back a last call can sit,
-and no source has counted that; a last call further back, or a transcript that will not read, passes, since a guard that cannot see the context does not guess it.
+and no source has counted that. A last call further back, or a transcript that will not read, passes, since a guard that cannot see the context does not guess it.
 
 `handoff_exit` takes the session's tree's git directory, not the call's working directory: a builder whose shell was reset to the
 mirror wrote its handoff in the mirror's `.git`. It takes the report file because a builder's full report is a file there, its
@@ -36,17 +36,21 @@ near 300k.
 ran builders out: six reached the cap and handed off in two days, each handoff 10 to 20 minutes of a fresh builder's re-reading.
 Instead the builder reports at its stop point and the session runs the claims round as its own dispatch, whose prompt opens `Run
 the claims round` and is never held. It holds a code builder alone, known by the `STOP POINT` line its brief carries; of the 12
-builders briefed so when it was built, none dispatched a claims agent. `no_sub_agent` holds the same builder to its own work: a
-fix-up that split its crates to two forks waited about 74 minutes and ended with 39 files uncommitted and nothing handed in. Instead
-of forking, the builder does the work itself, or reports so the session dispatches it. A defined check (the plan review, a
-`message-check`) passes; no source explains why the line falls there. `SPLIT_OK` has no settled case: the session decides, and it
-records the reason of a dispatch that must go ahead all the same.
+builders briefed so when it was built, none dispatched a claims agent. `no_sub_agent` holds the same code builder to its own work: a
+fix-up that split its crates to two forks waited about 74 minutes and ended with 39 files uncommitted and nothing handed in.
+Instead the builder works every crate itself, `make builder-checks` taking them all, and what it cannot do it reports or files for
+the session to dispatch. A defined check of its tree (the plan review's `spec-fidelity`, a `message-check`) passes because its stop
+point asks for one: the plan review is a step of the stop point, and a changed guard message is judged by a `message-check` in the
+first tier (`scripts/container/builder/common.md`). `SPLIT_OK` has no settled case in any source: it passes a dispatch the session
+or the GM has asked of that builder all the same (the guard's tests use "the GM asked for it"), the session deciding, its reason
+recorded.
 
 `resume_refused` holds that a builder serves one task: once that task has landed or been ticked, a resume would hand it other
 work, and a builder past the cap resumed would run on in the context `cap` ends; so the refusal names a fresh dispatch with the
 handoff. The task is the brief's marker alone, never a log line's or another tree's start: read otherwise, a repair's builder was
-refused as on a task it never served. A resume with no task found passes under the cap only, recorded. No
-source names the case for its `CONTEXT_OK` escape.
+refused as on a task it never served. A resume with no task found passes under the cap only, recorded.
+`CONTEXT_OK` in the `summary` has no settled case in any source; the guard's tests use a resume that asks a builder past the cap
+for the one pass that writes its handoff, not yet written. Any other resume is the session's to decide, its reason recorded.
 
 `idle_shared` keeps one value for the cap and the idle check, so the idle check tells a builder past it - which only a fresh
 dispatch resumes - from a stalled builder that a message would wake.

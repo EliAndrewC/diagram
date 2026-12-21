@@ -378,7 +378,13 @@ fn block(
     } else {
         listed.clone()
     };
-    let (first_tier, wait) = checks_line::first_tier(a.kind, tier.at_builder(), fixing, crates);
+    let (first_tier, wait) = checks_line::first_tier(
+        a.kind,
+        tier.at_builder(),
+        fixing,
+        crates,
+        builder_pool::is_light(tree),
+    );
     let (stop, checks) = match a.kind {
         // 461 T75: the tick at the landing asks every task's section, a measurement's too (462 T278's batch stopped there on its stub,
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing

@@ -13,7 +13,8 @@ A builder past 300,000 tokens of context is refused all but its handoff, after a
   `wrap-up`; code and any other dispatch are refused naming what is left. Escape as `cap`.
 - `stop_point_split`: a code builder (its brief has a line opening `STOP POINT`) is refused a `claims-triage` or `impl-drift`
   dispatch at any context. Escape: `SPLIT_OK="<reason>"` in the prompt.
-- `no_sub_agent`: a code builder (`STOP POINT` brief) may not fork or start a sub-agent other than a defined check of its tree. Escape: `SPLIT_OK`, as above.
+- `no_sub_agent`: a code builder (`STOP POINT` brief) may not fork or start a sub-agent other than a defined check of its tree (the
+  plan review, a `message-check`); it does the work itself. Escape: `SPLIT_OK`, as above.
 - `resume_refused`: a `SendMessage` to a builder past the cap, or whose brief's task has landed or been ticked since its dispatch,
   is refused naming a fresh dispatch with the handoff. Escape: `CONTEXT_OK="<reason>"` in its `summary`.
 - `idle_shared`: the idle check reads the same cap, naming a builder past it for a fresh dispatch, never a wake. No escape.

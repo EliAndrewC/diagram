@@ -14,6 +14,10 @@
 // still idles out. Every start and stop is a line of the lane's log, with `pid` and `why` and never a
 // `batch` field: `log::state_of` reads a `stop` naming a batch as that batch `stopped`, which Recovery skips.
 //
+// A FAILED STEP PARKS ITS BATCH (499 T39, [`parked`]): at `run-dispatch` `runner` a resume or step that fails ends no runner -
+// the batch is parked, no step runs while it stands, and the runner lives on for its run-list sweeps; `make lane-start` or a
+// move of the coordinator's `HEAD` or `staging` takes it up. At the knob's default an error ends the runner, as below.
+//
 // RECOVERY: at start the log's last batch, where open (neither `landed` nor `stopped`), is handed to the resume step with the
 // changes its own lines leave ([`remaining`]: not ejected); the production step asks `origin/main` too and runs them as a new attempt
 // on the tree brought to `origin/main` again ([`run::resume`], T14). Its `start` line says `resume <batch>`.
@@ -62,6 +66,8 @@ use crate::{ask, clone_of, run};
 
 // 489 T08: the runner's loop, its own file (`runner.rs` past the 1,000-line bar)
 mod work_loop;
+// 499 T39: a batch parked on its error, the runner dispatching on
+pub mod parked;
 pub use work_loop::work;
 pub mod check;
 mod settle;
@@ -309,8 +315,10 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
         return refused;
     }
     if let Some(pid) = holder(common) {
+        // 499 T39: a batch the live runner parked on its error is asked up (`parked::ask`)
+        let asked = parked::ask(common, pid).unwrap_or_default();
         return reply(
-            format!("lane: the runner already runs (pid {pid})\n"),
+            format!("lane: the runner already runs (pid {pid})\n{asked}"),
             String::new(),
             0,
         );
@@ -777,3 +785,6 @@ mod validation_tests;
 
 #[cfg(test)]
 pub(crate) mod exec_tests;
+
+#[cfg(test)]
+mod parked_tests;

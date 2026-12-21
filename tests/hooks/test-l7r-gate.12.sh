@@ -79,12 +79,14 @@ fresh; compiles; rc=$?
 is "rust-compiles: in the machine's pool" "0 $POOLED" "$rc $(ran)"
 is "rust-compiles: each crate checked, its tests too" "check --all-targets --quiet --manifest-path $C/rust/gate/Cargo.toml
 check --all-targets --quiet --manifest-path $C/rust/guard/Cargo.toml" "$(cat "$CALLS.words" 2>/dev/null)"
-line() { sed -E 's/check:[0-9.]+:[0-9.]+:/check:/' "$PHASES" 2>/dev/null; }
-is "rust-compiles: its Phase line" "measure event-log phase --root $C --src rust check:0:rust-compiles" "$(line)"
+# its hold's broker says the most tokens it lent (499 T55): how many it took before the stand-in cargo ended is the scheduler's, so
+# the count reads as `n`
+line() { sed -E 's/check:[0-9.]+:[0-9.]+:/check:/; s/--tokens-lent [0-9]+/--tokens-lent n/' "$PHASES" 2>/dev/null; }
+is "rust-compiles: its Phase line" "measure event-log phase --root $C --src rust check:0:rust-compiles --tokens-lent n" "$(line)"
 fresh; L7R_COMPILES_ROOT="$TMP/lane" compiles
-is "rust-compiles: its line and its start mark in the lane's tree" "measure event-log phase --root $TMP/lane --src rust check:0:rust-compiles 1" \
+is "rust-compiles: its line and its start mark in the lane's tree" "measure event-log phase --root $TMP/lane --src rust check:0:rust-compiles --tokens-lent n 1" \
   "$(line) $(grep -c "\"clone\":\"$TMP/lane\".*\"step\":\"check\",\"name\":\"rust-compiles\"" "$MACHINE/holds.jsonl" 2>/dev/null)"
 fresh; CARGO_EXIT=101 compiles; rc=$?
-is "rust-compiles: the first red ends it, red" "2 1 measure event-log phase --root $C --src rust check:101:rust-compiles" "$rc $(grep -c . "$CALLS" 2>/dev/null) $(line)"
+is "rust-compiles: the first red ends it, red" "2 1 measure event-log phase --root $C --src rust check:101:rust-compiles --tokens-lent n" "$rc $(grep -c . "$CALLS" 2>/dev/null) $(line)"
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.12.sh: all passed"
 exit "$FAILED"

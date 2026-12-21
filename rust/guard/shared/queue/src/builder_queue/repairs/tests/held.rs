@@ -112,10 +112,10 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1", "r2", "r3"]);
 }
 
-// 470 T158: a `SCHED_OK` naming a repair passes it over, the next pick named, kept by its id and state in `sched-pass.json` - a
-// later Stop with no line names the next again - and writes no hold.
+// 470 T158: a `SCHED_OK` naming a repair passes it over, the next pick named, and writes no hold; since 490 T66 it is kept nowhere -
+// no Stop records a pass now - so a walk with no line names the repair again.
 #[test]
-fn a_sched_ok_naming_a_repair_passes_it_over_until_it_changes() {
+fn a_sched_ok_naming_a_repair_passes_it_over_and_keeps_no_pass() {
     let (_dir, clone, common) = super::coordinator_with_queue("sched-repair");
     let pick = |skip: &str| match crate::builder_queue::idle_past(&clone, 3, skip) {
         crate::builder_queue::Verdict::Idle(i) => i.tasks,
@@ -126,7 +126,8 @@ fn a_sched_ok_naming_a_repair_passes_it_over_until_it_changes() {
         "461 T14 (repair r2), a FRESH builder"
     );
     assert!(!common.join("pool-hold.json").exists());
-    assert_eq!(pick(""), "461 T14 (repair r2), a FRESH builder");
+    assert!(!common.join(crate::sched_pass::FILE).exists());
+    assert_eq!(pick(""), "461 T13 (repair r1), a FRESH builder");
 }
 
 // 477 T352: the repair of the task that carries a tooling fix still open on `origin/main` - its landing ticked it on `develop` and

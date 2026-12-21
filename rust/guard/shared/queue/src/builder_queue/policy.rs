@@ -65,7 +65,7 @@
 //
 // THE DEFAULT, where [`FILE`] is absent: `class measurement` (477 T649), then `class perf`, then `class bugfix`, every feature `share` - the GM's standing rules
 // (performance first, 2026-11-20, 451 FR-013; process bugfixes with it, 2026-11-28; measurement ahead of both, 2026-12-16). It ranks as the tooling did before it but in
-// three ways: the bugfix class; a repair no longer first of all (step 5); and a listed performance entry before an unlisted
+// three ways: the bugfix class; an owed repair first of all, its own class kept beside (step 0, 461 T234); and a listed performance entry before an unlisted
 // performance task of its feature, where the Stop block named the unlisted one first. A malformed record reads as the default too, with its errors in [`Read::why`] for every reader
 // to say: a broken record never silently hands out by an order nobody wrote.
 // GUARD_EDIT_OK: feature 461 T81 - a new operation, the scheduling policy record and the one reader that ranks the READY work by it
@@ -863,7 +863,8 @@ fn unlisted_work(
     }
 }
 
-// The lane's ready repairs as work, each classed by its own tasks' boxes (FR-011: a repair ranks by its task's class and feature).
+// The lane's ready repairs as work, each classed by its own tasks' boxes - the class kept beside it, as it ranks first of all (step 0,
+// 461 T234; 490 T66: it ranked by that class and feature no more since).
 fn repairs_of(g: &Ground) -> Vec<Work> {
     let mut out = Vec::new();
     for r in &g.repairs {

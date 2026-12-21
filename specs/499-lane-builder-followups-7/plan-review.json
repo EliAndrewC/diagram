@@ -290,10 +290,10 @@
    "declared": "round-arbiter"
   },
   "### T38 Approach (checklist part A)": {
-   "sha256": "48639601bb6e944888edd312427bdcb955601b79005eea13a94702e3865050fc",
+   "sha256": "f9205b19c9c934ec28c2651c80afcc8c37daaaad68990d5f826d0b462250638d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
-   "declared": "round-arbiter"
+   "declared": "spec-fidelity"
   },
   "### T78 (497 T17's day: 26 tool builds a builder's tree made with no kept build of its HEAD)": {
    "sha256": "0b6246b3c421013f36153c6b82ffcbf7bf0a47b8634de5cb84b578b22cda80be",
@@ -303,6 +303,36 @@
   },
   "### T78 Approach (checklist part A)": {
    "sha256": "1b45b4af3e38e1dd06160a7f50c1c9dd40ede29445b1fc021e4592aa015512a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T79 (497 T17's three scripts made one measure subcommand, for 499 T66's falsifier to read again)": {
+   "sha256": "32f31f948610b968b5ccf16747a69d162d20f091287b9e6d30ba4004ea66ccfa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Approach (checklist part A)": {
+   "sha256": "0632e25dc126d6d8c8d665116f03f7ca966042a1e1e086c327f0b08bf300cde3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T38 repair r680 (snapshot check-3475 red in rust-changed and hooks-changed for T38)": {
+   "sha256": "2f5a08ed47115318b54d2122f88e55fbd0f2aa82a7e392a51be19ee52cd74efd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T39 (the GM 2026-12-20: \"Are we able to structurally fix the scheduler to be able to run in this mode?\" - lane-628's refusals stopped every dispatch)": {
+   "sha256": "eeb91883e2fe8b89be119cab410e2d3d79ee595f3a56be44e036b17f171a49b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T39 Approach (checklist part A)": {
+   "sha256": "fb0af2def685302f180bcd5f9836ef5813f75c9ff35c7a3f01755a53ace413a3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
@@ -2311,6 +2341,157 @@
      "summary": "No map changes; tooling only; no found-and-left defects.",
      "class": "within",
      "why": "The task is builder tooling; nothing on a map is in scope and nothing is left unfixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T79 (497 T17's three scripts made one measure subcommand, for 499 T66's falsifier to read again)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-home",
+     "summary": "The subcommand is `l7r-gate measure tool-builds` in rust/gate/crates/measure_lane (tool_builds.rs and five submodules) with a `make tool-builds [FROM=] [TO=] [TSV=]` target, where the task line named rust/gate/crates/measure/.",
+     "class": "within",
+     "why": "Which crate the one subcommand lives in is placement, not scope: it is still one measure subcommand of l7r-gate doing what the task line lists, and the split of l7r-gate by area is what the GM approved (499#0). The make target only runs the command the task asks for."
+    },
+    {
+     "id": "T79-live-sources",
+     "summary": "It reads the live event logs, git, tree reflogs, the tools' build log and transcripts, where T17's scripts read copies, over any window.",
+     "class": "within",
+     "why": "The task line asks for a window's reading made one subcommand that T66's falsifier can read again; reading live sources over a given window is what makes it repeatable."
+    },
+    {
+     "id": "T79-done-measure",
+     "summary": "Done when the live run over T17's day gives T17's output.txt figures for all builds, rows D and E, by binary and make (472 builds, 77,701 s / 35,312 s, D 11 and E 21 with their times, one-shot label 2026-12-21 and its command); green exit is the module's 14 tests and that run.",
+     "class": "within",
+     "why": "Checks that the port does its job, the requested reading, against the run it replaces. That is enforcement of the request, not added scope."
+    },
+    {
+     "id": "T79-classify-fix",
+     "summary": "classify.py's bug (a build line naming no task matched every commit of its feature) is fixed, so 3 D and 2 E builds move from 'own crate edited' to 'task has no commit'; the class split differs from T17's on purpose.",
+     "class": "within",
+     "why": "Fix as we go (GM 2026-11-18): a wrong classification is a wrong outcome, and fixing it while porting is expected, not a regression. The row D/E totals the task asks for still agree."
+    },
+    {
+     "id": "T79-wider-transcripts",
+     "summary": "The kept-build reading walks every transcript under ~/.claude/projects changed since the window began, subagents included, so it reads 189 tool results / 56 episodes where T17's list gave 162 / 45. Left as it is.",
+     "class": "within",
+     "why": "A difference from the Python, not a defect: the reading is wider and the task line asks for 'the kept-build lines the transcripts carry', which this reads more fully. Under the GM's 2026-11-19 rule, leaving it is within scope and needs no ruling."
+    },
+    {
+     "id": "T79-leftover-stood-deferred",
+     "summary": "The leftover reading (task line: 'why each leftover build found no kept build') reads staging's kept builds and the L7R_TOOLS_KEEP prune, and gives 0 never held, 3 later, 1 pruned, 25 stood, 3 no HEAD. For the 25 'stood' builds the logs cannot say which other launcher ask failed. That cause is not given here: a change to tool-source.sh so the launcher says why is filed as T84, landing before T78.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied literally, the task line wants a why for every leftover build. For 25 of them the why is not in any source the command can read, because the launcher never records it, so the full answer cannot be read out of the logs at all. This is impossibility, not awkwardness. The command still sorts every leftover build and names the stood ones. The rest is not dropped: it is filed as its own task (T84), ordered before T78, and that task changes the launcher, which is outside a measurement command. Nothing in the GM's request bears on T79 itself; the task line governs, and the gap is reported in the plan rather than hidden."
+    },
+    {
+     "id": "T79-perf-class",
+     "summary": "Marked a [perf] measurement task with no engine-speed step and no results file saved; step-table row n/a.",
+     "class": "within",
+     "why": "Bookkeeping that matches the task: it promotes a measurement's scripts and changes no engine step."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T38 Approach (checklist part A)",
+    "### T38 repair r680 (snapshot check-3475 red in rust-changed and hooks-changed for T38)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R1 base-crate test stub names l7r-gate-rest",
+     "summary": "tool::tests' hooks-gate-query test stubs tool/l7r-gate-rest (the program T38's launcher now runs lock and own-make as) and its wrapper unsets L7R_GATE_FRESH_ALL beside L7R_GATE_FRESH",
+     "class": "within",
+     "why": "Brings a test in line with the split the GM approved (499#0); the test still checks the same behavior (a stale binary is run, nothing built). No narrowing of the request."
+    },
+    {
+     "id": "R2 own_detached passes GATE_VERB",
+     "summary": "The launcher's detached build passed the function's own empty $1 and died under set -u, so no area program was built detached; gate_program records the verb as GATE_VERB and own_detached passes it",
+     "class": "within",
+     "why": "A defect fix in T38's own launcher (a tool that answered wrongly), carried with its test; it makes the approved split work as asked. Fixing a known defect is what FIX AS WE GO asks."
+    },
+    {
+     "id": "R3 shard 1 unsets L7R_GATE_FRESH_ALL",
+     "summary": "test-l7r-gate.1.sh unsets L7R_GATE_FRESH_ALL at its top because hooks-test's export hands every verb to l7r-gate and its fixtures name their own fresh binaries",
+     "class": "within",
+     "why": "Test isolation so the case checks the split's program name under the gate's own environment; it does not weaken what the case verifies (the refusal names each file once, now as l7r-gate-rest)."
+    },
+    {
+     "id": "R4 duplicate T76 section removed",
+     "summary": "T38's carried diff re-laid T76's filing stub in plan.md beside develop's copy in plan/28-t79-to-t76.md; the plan.md copy is removed",
+     "class": "within",
+     "why": "Housekeeping of a duplicated plan section; T76 (the after-measurement, ruled LEGITIMATE in round 1's D5) still stands once."
+    },
+    {
+     "id": "R5 shards 13 and 5 load reds filed as T86 and T87, landing before T76",
+     "summary": "Two hooks-test cases that fail only under load, with logged failures predating T38's commit and outside its files, are not fixed in this repair but filed as their own tasks ordered before T76",
+     "class": "within",
+     "why": "The GM's request for T38 is the l7r-gate split (499#0); these reds are pre-existing (shard 13 failed at 03:27Z before 7de3162d1d at 04:33Z; shard 5 on 2026-12-20) and outside the split's change. They are filed and ordered, not dropped, so no known defect is carried silently and no part of what was asked is narrowed."
+    },
+    {
+     "id": "A1 approach replaced by the repair's",
+     "summary": "T38's Approach now describes the repair (goal: check-3475's reds mended with T38's split standing; done: base crate builder-checks green and shard 1 green under L7R_GATE_FRESH_ALL=1), with T38's original section archived",
+     "class": "within",
+     "why": "The repair's exits are the reds it mends; it does not withdraw any of T38's original requirements (seven-area split, dispatch, store keyed apart, red-first, T76 after-measurement), which stand in the archived section, and the snapshot check re-runs the full suites on landing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T39 (the GM 2026-12-20: \"Are we able to structurally fix the scheduler to be able to run in this mode?\" - lane-628's refusals stopped every dispatch)",
+    "### T39 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T39-park",
+     "summary": "A resume or step error at run-dispatch runner parks the batch (one parked move, an owed line unless one already says the error), the loop steps no batch while parked and holds its idle clock, and the runner lives on with its run-list sweeps",
+     "class": "within",
+     "why": "This is the structural fix the GM asked for ('structurally fix the scheduler to be able to run in this mode'): the failure measured in the lane's log is the runner ending on the step's Err and taking the beside-threads' dispatch with it; keeping the runner alive with the batch parked is what lets the run list's builders still be briefed while landings stop, the task line's 'stops landings, never dispatch'. Holding the idle clock is needed so the parked runner does not idle out and end dispatch the same way."
+    },
+    {
+     "id": "T39-move-line",
+     "summary": "parked/unparked are move lines, not a new lane-log event, so no guard edit",
+     "class": "within",
+     "why": "A choice of log representation; it changes nothing the GM asked for and the stated reason (no reader of a runner's end reads move lines) keeps the supervisor's judgment unchanged."
+    },
+    {
+     "id": "T39-run-dispatch-only",
+     "summary": "Parking only at run-dispatch runner; at the knob's default session the runner dispatches nothing and an error ends it as before",
+     "class": "within",
+     "why": "At session the runner carries no dispatch (the session dispatches), so a runner ending there stops landings and not dispatch already; the request's mode is the runner-dispatching one, where lane-628's refusals stopped every dispatch. Nothing the GM asked is left unreached."
+    },
+    {
+     "id": "T39-takeup",
+     "summary": "A parked batch is taken up by make lane-start over the live runner (resume.request naming its pid) or by a move of the coordinator's HEAD or staging, never by a timer",
+     "class": "within",
+     "why": "How landings resume is not something the request constrains; the measured log shows the supervisor's three timed restarts re-ran the same refusal, and the step's own lines already name make lane-start as the resume. Dispatch is unaffected either way, which is what was asked."
+    },
+    {
+     "id": "T39-tests-not-red-first",
+     "summary": "The parked tests and the flow case are not run red first; the fault was seen happen in the lane's log (common.md, Code)",
+     "class": "within",
+     "why": "The task line's 'red first' is the session's build, not the GM's words: request.md carries only 'Are we able to structurally fix the scheduler to be able to run in this mode?', and FR-001 has each task worked as its line AND its plan section say. The test the task line asks for - a stopped batch still dispatches - is kept (flow::tests::parked: the step fails, the batch parked, 900 T02 briefed and started), and its done-measure (one parked move, the loop ended only by the stop request) cannot hold on the pre-fix loop, which ended on the step's Err, so the test fails on the fault by construction. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T39-found-and-left-T88",
+     "summary": "The owed lines' 'the runner stopped, the batch open' wording and make lane-wait's stall line for a parked batch are left to T88, filed, ordered after T39 and before T53",
+     "class": "within",
+     "why": "The GM asked that builders be dispatched whatever the batch is doing; the wording of the step's owed lines and the wait's stall line is outside that request. It is filed as its own task and ordered to land right after, not dropped, so nothing asked is narrowed."
+    },
+    {
+     "id": "T39-order-budget-exits",
+     "summary": "Independent of the open tasks, one landing, green exit on the flow case plus crate tests, red exit through make arbiter-ask",
+     "class": "within",
+     "why": "Scheduling and exit criteria inside the task; the green exit is the very behavior asked for (a builder started with the batch parked)."
     }
    ]
   }
