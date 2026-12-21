@@ -150,3 +150,25 @@ fn a_ninth_token_nobody_builds_on_is_found() {
     holder.wait().unwrap();
     assert!(found);
 }
+
+// A CRITICAL BUILD'S FIRST BEFORE A SHORT ONE'S (501 T37). Catches: a short build's first taken from the tokens a critical build
+// waiting for its own could start on - on the old rule the short build here took the one common token freed and the critical build
+// found none - and the ninth, which no critical build takes, kept from the short build meanwhile.
+#[test]
+fn a_critical_build_waiting_for_its_first_is_handed_the_next_token_freed_before_a_short_build() {
+    let (dir, cg) = machine("ninth-critical", 7);
+    let mut held = eight(&dir);
+    let critical = pool_in(&none, &dir, &cg, true);
+    let short = pool_in(&none, &dir, &cg, false).lane();
+    let want = critical.want();
+    drop(held.remove(5));
+    let ninth = first_in_time(&short);
+    assert!(ninth.is_some());
+    assert!(first(&short).is_none());
+    let next = first_in_time(&critical);
+    assert!(next.is_some());
+    drop((want, next));
+    // nobody critical waits: the short build starts on the token freed again
+    assert!(first_in_time(&short).is_some());
+    drop((ninth, held));
+}

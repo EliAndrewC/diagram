@@ -102,7 +102,7 @@ past rust/gate/src/lib.rs 'Some("builder-new")'; own "a command the older build 
 past rust/gate/src/lib.rs '"lane" "newverb"'; own "a second word the older build does not know" lane newverb
 past; own "a flag the older build does not know" builder-brief --newflag=1
 past Makefile "$(sed 's/"$(T)"/"$(T)" "$(NEW)"/' "$M/Makefile")"; own "a command whose recipe calls it another way now" builder-brief T1
-past rust/gate/crates/checks/src/checks/process_idents.rs new; own "a filing, the generated lists' writer changed" land --file-staged
+past rust/gate/crates/process_checks/src/checks/process_idents.rs new; own "a filing, the generated lists' writer changed" land --file-staged
 is "a brief beside it, which writes none: the kept build" "kept v1 builder-brief T1" "$(rm -rf "$TMP/target"; gate builder-brief T1)"
 past; export L7R_GATE_OWN_BUILD=1; own "L7R_GATE_OWN_BUILD=1" builder-brief T1; unset L7R_GATE_OWN_BUILD
 

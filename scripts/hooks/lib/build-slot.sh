@@ -328,11 +328,15 @@ _build_slot_gate() {
 # `L7R_BUILD_CRITICAL`, else `1` where the repair the tree's builder holds is one promotion waits for (494 T58), asked of develop's good
 # `l7r-rust` (`critical`; `slot/critical.rs` has the rule and its why). Never for a pre-warm's build (<command> `prewarm`) or under a
 # holder's mark, and empty where that build is missing or too old to know the word. The caller hands it to `build_slot_take` alone.
+# Off the critical path, a builder's tree's build yields the CPU (501 T37, `nice.rs`): the launcher ($$) lowered by `l7r-rust nice`,
+# its build inheriting it - asked only of a build that knows the word (its knob's name in the binary), never of an older one.
 build_slot_critical_of() {
   local ask=${L7R_TOOLS_DIR:-${real:-$HOME}/.cache/l7r-tools}/good/l7r-rust
   BUILD_SLOT_CRITICAL=${L7R_BUILD_CRITICAL:-}
-  [ -z "${BUILD_SLOT_CRITICAL//[[:space:]]/}" ] && [ "${2:-}" != prewarm ] && [ -z "${L7R_BUILD_SLOT_HELD:-}" ] && [ -x "$ask" ] || return 0
-  L7R_GATE_TREE=$1 "$ask" critical < /dev/null > /dev/null 2>&1 && BUILD_SLOT_CRITICAL=1
+  [ -z "${BUILD_SLOT_CRITICAL//[[:space:]]/}" ] && [ -z "${L7R_BUILD_SLOT_HELD:-}" ] && [ -x "$ask" ] || return 0
+  [ "${2:-}" != prewarm ] && L7R_GATE_TREE=$1 "$ask" critical < /dev/null > /dev/null 2>&1 && BUILD_SLOT_CRITICAL=1
+  [ -z "$BUILD_SLOT_CRITICAL" ] && grep -q L7R_BUILDER_NICE "$ask" 2>/dev/null \
+    && L7R_GATE_TREE=$1 "$ask" nice "$$" "${2:-tool-build}" < /dev/null > /dev/null 2>&1
   return 0
 }
 
@@ -422,6 +426,8 @@ _build_slot_join() {
   [ -n "$lent" ] || gate=
   local after=; [ -n "$lent" ] && [ "${#wants[@]}" -eq 1 ] && after=token-want-lane
   [ -n "$after" ] && { if [ -n "$gate" ]; then wants+=(token-want-gate); else after+=" token-want-gate"; fi; }
+  # a short build's first, but the ninth, waits while a critical one waits for its own (501 T37, `pool.rs`' `first_free`)
+  [ -n "$lent" ] && [ -z "$critical" ] && [ "${#wants[@]}" -eq 2 ] && after=token-want-critical
   _build_slot_first "$dir" "$own" "$from" "$count" "$after" "$ninth"; rc=$?
   if [ "$rc" -eq 1 ]; then
     began=${EPOCHREALTIME/[.,]/}
@@ -535,12 +541,13 @@ _build_slot_ninth() {
 }
 
 # _build_slot_first <dir> <own> <from> <count> [<after> [<ninth>]]: a build's first token, by _build_slot_token's codes - a common one, else
-# one of the lane's own, <own> to <from>, else with <ninth> the ninth; none while a call is marked waiting on a mark of <after>, a list
+# one of the lane's own, <own> to <from>, else with <ninth> the ninth; none but the ninth while a call is marked waiting on a mark of
+# <after>, a list
 _build_slot_first() {
-  local rc a
-  for a in ${5:-}; do _build_slot_wanted "$1" "$a" && return 1; done
-  _build_slot_token "$1" "$3" "$4"; rc=$?
-  [ "$rc" -eq 1 ] && [ "$2" -lt "$3" ] && { _build_slot_token "$1" "$2" "$3"; rc=$?; }
+  local rc=1 a marked=
+  for a in ${5:-}; do _build_slot_wanted "$1" "$a" && marked=1 && break; done
+  [ -z "$marked" ] && { _build_slot_token "$1" "$3" "$4"; rc=$?; }
+  [ "$rc" -eq 1 ] && [ "$2" -lt "$3" ] && [ -z "$marked" ] && { _build_slot_token "$1" "$2" "$3"; rc=$?; }
   [ "$rc" -eq 1 ] && [ -n "${6:-}" ] && { _build_slot_ninth "$1"; rc=$?; }
   return "$rc"
 }

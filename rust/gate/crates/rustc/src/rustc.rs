@@ -38,6 +38,7 @@ mod lint;
 mod manifests;
 mod map_work;
 mod named;
+mod nice;
 mod only;
 mod own_writes;
 mod phase;
@@ -717,6 +718,7 @@ fn world_here(make: String) -> World {
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let root = l7r_base::env::Rooted::process(tree.clone());
+    nice::at_start(&root, &make, 0, &|said| eprint!("{said}"));
     let [slots, small, critical] = slot::critical::sets(&root, &make, &home);
     World {
         slots,

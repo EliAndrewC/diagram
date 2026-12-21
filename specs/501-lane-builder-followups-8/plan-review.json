@@ -174,6 +174,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T37 (promotion's ~70-crate checks ran 73-88 min against a 27-min median at 8 builders, load ~44 on 22 cores, measured 2026-12-21 (a measure-reader over the lane's check logs))": {
+   "sha256": "2f64ab8181d8b9052b5ee4b649ede6a1a3dffa9a8b61861ad505fb6b47a04e35",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "ee20d7f2bdbb7383d2a21b240ecf6c617dc5cb3f783438a8718986471b8aa1ff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [

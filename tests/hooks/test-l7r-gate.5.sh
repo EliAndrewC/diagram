@@ -520,6 +520,17 @@ is "short first: a long build takes no first token while a short one waits" "" "
 kill "$wanting"; wait "$longw"
 is "short first: and goes on once none does" done "$(cat "$TMP/short-ended" 2>/dev/null)"
 release
+# A CRITICAL BUILD'S FIRST BEFORE A SHORT ONE'S (501 T37): catches a short build's first token taken while a critical build waits for its
+# own, the common and the lane's tokens free (no memory figure, so no ninth)
+bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-critical" & wanting=$!
+for _ in $(seq 100); do flock -n "$SLOTS/token-want-critical" true 2>/dev/null || break; sleep 0.05; done
+fresh; rm -f "$TMP/short-ended" "$SLOTS/mem-used"
+( L7R_TOOL_BUILD_SLOT=small lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1; echo done > "$TMP/short-ended" ) & longw=$!
+sleep 1
+is "critical first: a short build takes no first token while a critical one waits" "" "$(cat "$TMP/short-ended" 2>/dev/null)"
+kill "$wanting"; wait "$longw"
+is "critical first: and goes on once none does" done "$(cat "$TMP/short-ended" 2>/dev/null)"
+release
 # A CRITICAL BUILD GROWS FIRST (497 T91): short of a token it holds `token-want-more`, no other build growing meanwhile; the first one
 # freed is its own. Catches develop's refresh left on its first token while builders' builds took each one freed
 fresh; : > "$JOBSLOG"; hold token-1 token-2 token-3 token-4 token-5 token-6 token-7

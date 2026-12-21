@@ -45,6 +45,8 @@
 // longer than they ran. A replay gave this 0.8 of those minutes, too coarse to rank it, so it is judged live (the audit's entry).
 //
 // A SHORT BUILD FIRST (494 T22): a long build's first token is not taken while a lane or critical build waits for its own.
+// A CRITICAL BUILD'S FIRST BEFORE A SHORT ONE'S (501 T37): nor a lane build's, but the ninth, while a critical build waits for its own,
+// so the next token freed is the critical build's (promotion's checks spent a quarter of 73-88 min waiting on a token, 2026-12-21).
 //
 // A CRITICAL BUILD GROWS FIRST (497 T91): past its first token a critical build raced every other broker for each token freed, and
 // develop's refresh, which promotion waits for, compiled 13.2 min on 2026-12-20 while all eight were in use. So while it is short of a token
@@ -285,13 +287,15 @@ impl Pool {
 
     // A call's first token free at this instant: a common one, else one of the lane's own, else the ninth.
     // None for a long build while a short or critical one, or a builder's gate build, waits for its own, where tokens are lent (494 T22,
-    // 499 T57).
+    // 499 T57); and for a short one, but the ninth, which no critical build takes, while a critical one waits for its own (501 T37).
     fn first_free(&self) -> Option<File> {
-        if self.lent.is_some()
-            && self.rank() == 0
-            && (self.waited_on(WANTS[LANE]) || self.waited_on(GATE))
-        {
-            return None;
+        if self.lent.is_some() {
+            if self.rank() == 0 && (self.waited_on(WANTS[LANE]) || self.waited_on(GATE)) {
+                return None;
+            }
+            if self.rank() == LANE && self.waited_on(WANTS[CRITICAL]) {
+                return self.ninth_free();
+            }
         }
         self.take_free()
             .or_else(|| self.free_in(self.own()))
