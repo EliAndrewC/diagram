@@ -3,7 +3,7 @@
 
 mod doors;
 pub mod lane_door;
-mod verbs;
+pub mod verbs;
 
 pub use doors::{hand_in_with, land_with};
 

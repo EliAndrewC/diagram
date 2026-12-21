@@ -282,6 +282,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T38 (499 T31's measurement: one `l7r-gate` over every gate crate is built whole on any gate edit; split by area it would have saved 2,060-3,726 s of 2026-12-20's 10,380 s of builds, measured 2026-12-20 (T31's replay of the day's asks))": {
+   "sha256": "8929bad1dafe03588f41bce21884f2d1c598007b95868dd25ef92e836d3599a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
+  },
+  "### T38 Approach (checklist part A)": {
+   "sha256": "48639601bb6e944888edd312427bdcb955601b79005eea13a94702e3865050fc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -2061,6 +2073,188 @@
      "why": "No wrong outcome has been observed and the installer cannot be reached from here. Under the GM's 2026-11-19 definition this is not a defect, and the plan tells the GM about it rather than hiding it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T38 (499 T31's measurement: one `l7r-gate` over every gate crate is built whole on any gate edit; split by area it would have saved 2,060-3,726 s of 2026-12-20's 10,380 s of builds, measured 2026-12-20 (T31's replay of the day's asks))",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 lane program is the whole l7r-gate",
+     "summary": "Six programs, not seven: the lane area gets no program of its own; `lane`, `lane-step` and `land-held` run `l7r-gate`, which keeps every area's crates in process (item 12's 'deliberate deviation').",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM approved 'the whole thing' on 499#0, and the task line names it as seven areas each its own binary, lane among them. The block gives two grounds. The first is that the lane's closure is 89% of the binary, which is a cost/benefit argument. The second is that the runner, the guards and develop's shared build know the program by that name, which is consistency with existing code. Neither is physical impossibility, neither is implied by the GM's words, and neither shows that a lane-only program would defeat the request's purpose. A lane-only program would serve that purpose, though by little. The harm is concrete. The task and land programs now ask every lane step and every landing through `lane-step` and `land-held`, so in a builder tree those calls build a binary whose closure is every gate crate. An edit to any gate crate, including the 11% outside the lane's closure, then forces the monolith the heading calls the problem to be rebuilt. The block does not say what makes `l7r-gate` stale for a lane verb outside the shared arms. There are two ways to proceed. One: give lane, lane-step and land-held a lane-closure program (keeping a whole `l7r-gate` for compatibility is fine where it does not take these calls). Two: put the 'cannot or should not be done' claim to `make arbiter-ask`, as the block's own exit 6 provides."
+    },
+    {
+     "id": "D2 shared-build arms keep the whole l7r-gate",
+     "summary": "In develop's, staging's, the coordinator's, a light or scratch tree's and tools_command_same arms, the launcher does not dispatch to a program. It still runs and builds `l7r-gate` (SHARED), with staleness compared over the area's closure.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line has `l7r-gate.sh` dispatching a verb to its program, and goal 1 says an edit of one area's crate rebuilds that area's program and no other. In these arms, a verb whose area closure changed rebuilds the whole binary. Comparing over the area's closure reduces how often a rebuild happens, but not what each rebuild costs, and that cost is the saving T31 measured. The only ground given is that develop's shared build, the runner and the guards 'keep their one name', which is consistency with existing code. The block cites no measurement showing that these arms' builds fall outside T31's 2,060-3,726 s, and decision 4's 'Decided by a measurement? no' confirms that none was taken. A scope decided by an unmeasured premise is not a ruling-free carve-out. Either dispatch in these arms too (an exported whole `l7r-gate` may stay for hooks that need every verb), measure from T31's replay that these arms' builds carry no material share of the saving and restate this decision on that figure, or put it to `make arbiter-ask`."
+    },
+    {
+     "id": "D3 rest links the checks crate",
+     "summary": "`rest` takes every verb no other area takes, and depends on the checks crate because its `plan` lint reads it, so a checks edit also makes `l7r-gate-rest` stale.",
+     "class": "within",
+     "why": "A binary that calls a crate's code must rebuild when that crate changes. This is the crate graph, not a carve-out. Which area holds `plan` is a design choice inside T31's seven areas, and design is not a fidelity finding. Shard 14 asserts only that a `measure` call after a checks edit does not rebuild, and that still holds."
+    },
+    {
+     "id": "D4 a guard's cached tool/l7r-gate",
+     "summary": "The cached `tool/l7r-gate` no longer answers every verb, because the ask that cached it built an area's program. The hooks-test fresh build (`L7R_GATE_FRESH_ALL`) and an exported shared build still answer every verb.",
+     "class": "within",
+     "why": "The task line requires every make target and hook to keep working. The block's done item 9 holds this to shards 1-14, `test-l7r-guard.sh` and `test-makefile-layout.sh` green, and the paths that must answer every verb (hooks-test, an exported shared build) are kept doing so. This is within only as long as no hook calls the cached binary for another area's verb. Any hook that does is a defect under the task line, not an accepted change."
+    },
+    {
+     "id": "D5 after-measurement moved to T76",
+     "summary": "The task line's 'measured after as T31 was' becomes its own task, T76, ordered after T38. T38's own measurement is shard 14 red then green, plus the live runs.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "T31's method replays a day of real builds. A day of builds with the split on develop cannot exist before T38 lands, so measuring that day inside T38's one landing is physically impossible. The measurement is moved, not dropped (item 5 orders T38 before T76). This ruling rests on the block's statement that T76 is filed for it, because T76's line is not in the bundle."
+    },
+    {
+     "id": "D6 lane calls cut out through LaneSteps Remote and lane-step",
+     "summary": "The task and land programs answer T37's `LaneSteps` with a `Remote` that asks a lane step only where the lane would act, through `l7r-gate.sh lane-step <step> <reply file>`. The lane's own checks stay in `l7r-gate`.",
+     "class": "within",
+     "why": "This is the 'with the lane calls cut out' that 499#0 approved, built on T37's doors as the task line orders. Which program answers `lane-step` is decision D1's matter."
+    },
+    {
+     "id": "D7 programs/common, verbs.rs arm table, land-held verb",
+     "summary": "A shared crate holds the command line, moved_args, the close check and lane_ask. The land crate's verbs.rs becomes an arm table so that `is_verb` follows the same rules that run a verb. A landing goes whole to `land-held` under the lane's hold.",
+     "class": "within",
+     "why": "These are mechanism for building the split, and none narrows what was asked. Where `land-held` is answered is decision D1's matter."
+    },
+    {
+     "id": "D8 launcher map, tool store and red-first test",
+     "summary": "`gate_program` maps each verb to its program, with its arms held equal to each program's `VERBS` by a test. Each program is built with `SOURCES` set to its crate closure, and the tool store keys each `l7r-gate-<area>` by its own closure. Shard 14 was red on the old launcher and is green after.",
+     "class": "within",
+     "why": "This is what the task line asks: the launcher dispatching, the tool store keying and serving each program apart, and a red-first test that a change in one area rebuilds only that area's program."
+    },
+    {
+     "id": "D9 l7r-gate keeps every verb",
+     "summary": "`l7r-gate` still answers every verb, through the programs' own dispatch, so that names already in use keep working.",
+     "class": "within",
+     "why": "This adds compatibility and removes nothing that was asked. It is unobjectionable in itself. Where it stands in for the split it is decisions D1 and D2, which are ruled there."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T38 (499 T31's measurement: one `l7r-gate` over every gate crate is built whole on any gate edit; split by area it would have saved 2,060-3,726 s of 2026-12-20's 10,380 s of builds, measured 2026-12-20 (T31's replay of the day's asks))",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D-areas",
+     "summary": "Seven programs under rust/gate/programs/<area> (checks, measure, reviews, task, land, lane, rest), binary l7r-gate-<area>, each its area's crates, verbs a VERBS list moved from lib.rs's dispatch with their tests",
+     "class": "within",
+     "why": "The task line's seven areas, each its own binary."
+    },
+    {
+     "id": "D1",
+     "summary": "The lane is its own program, l7r-gate-lane (lane, lane-step), over the lane's crates and the task crate's door; shard 14's lane case builds and runs it",
+     "class": "within",
+     "why": "Cures round 1's NOT LEGITIMATE D1: the task line's lane area is now its own binary in the builders' trees. The task crate's door is the T37 interface the lane steps need, part of the lane area's closure."
+    },
+    {
+     "id": "D-rest-checks",
+     "summary": "rest carries the checks crate its plan lint reads",
+     "class": "within",
+     "why": "A dependency of a verb in that area; the area's crates, as the task line asks."
+    },
+    {
+     "id": "D-common",
+     "summary": "programs/common holds the command line, moved_args.rs, the close check and lane_ask (lane-step via the launcher, reply in a file)",
+     "class": "within",
+     "why": "Shared plumbing so the areas build apart; serves the split."
+    },
+    {
+     "id": "D-remote",
+     "summary": "task and land programs answer T37's LaneSteps with a Remote that asks the lane program only where the lane would act",
+     "class": "within",
+     "why": "'The lane calls cut out' - the scenario the GM approved on 499#0; T37's doors."
+    },
+    {
+     "id": "D-land-held",
+     "summary": "A landing (or its stop) runs whole in the lane program (land-held), since it holds the lane's Hand; land-stop's is_landing and lane_base's name check take l7r-gate-lane",
+     "class": "within",
+     "why": "The landing needs the lane's hold, so it runs where the lane is; the stop.rs/gate.rs name edits are what keeps make land-stop and the lane's own check working ('every make target and hook keeps working')."
+    },
+    {
+     "id": "D-land-verbs",
+     "summary": "land crate's verbs.rs rebuilt as an arm table so is_verb uses the same rules that run it",
+     "class": "within",
+     "why": "Implementation of the land area's dispatch; no scope change."
+    },
+    {
+     "id": "D-whole-kept",
+     "summary": "l7r-gate stays as a binary answering every verb with the lane in process (lane_steps.rs moved to the lane program)",
+     "class": "within",
+     "why": "Keeps the names the runner, guards and hooks-test use working ('every make target and hook keeps working'); adds, removes nothing asked. Where it is BUILT in place of the programs is D2, ruled there."
+    },
+    {
+     "id": "D-launcher-map",
+     "summary": "The launcher's gate_program maps a verb to its program, held equal to each program's VERBS by rust/gate/src/tests.rs; each program built from its directory with SOURCES its closure",
+     "class": "within",
+     "why": "'l7r-gate.sh dispatching a verb to its program'; the test enforces it."
+    },
+    {
+     "id": "D-store",
+     "summary": "The tool store keys l7r-gate-<area> by its own crate's closure",
+     "class": "within",
+     "why": "'the tool store keying and serving each program apart'."
+    },
+    {
+     "id": "D-fresh-all",
+     "summary": "hooks-test's exported fresh l7r-gate marked L7R_GATE_FRESH_ALL; a guard's cached tool/l7r-gate no longer answers every verb, since the ask that cached it built one area's program",
+     "class": "within",
+     "why": "Unchanged since round 1. Each guard asks the verb it cached for; the bundle shows no guard that a cached area program fails, and shards 1-14 and test-l7r-guard.sh are the exit, so it is read as keeping hooks working."
+    },
+    {
+     "id": "D2",
+     "summary": "The shared-build arms (develop's, staging's, the coordinator's, a light or scratch tree's, tools_command_same) and the runner's start from L7R_GATE_TOOLS still run and build the whole l7r-gate, not the area programs; justified by T31's figure that the shared copy's 17 builds (2,070 s) cost 71 s more under cut (143 s under wired)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Round 1 ruled this exact decision NOT LEGITIMATE. The plan now gives a new argument but not a ruling: rulings.md is empty, and request.md has no word of the GM's on shared builds. The decision was re-taken on the session's own reading, though item 6 names make arbiter-ask as the route. The figure meets none of the three grounds. (1) Splitting the shared copy is not impossible. (2) It is not implied by the GM's words: by the plan's own account, T31's cut scenario (the split by area with the lane calls cut out, 2,060-3,726 s) already modeled the shared copy split, -71 s included, and the GM approved 'the whole thing' on that figure. So the carve-out departs from the approved scenario. (3) It does not defeat the purpose: with the shared copy split, the literal plan still saves the 2,060-3,726 s the GM approved. A further 71 s (about 2-3% of the saving) makes the plan better, which is not a ground, and the GM approved the plan without it. Taking each arm separately: the figure is 'the shared copy's 17 builds', one copy. Nothing in the bundle shows it covers staging's build or the tools_command_same arm, and item 12 lists four arms, not block 1's five. The premise could not be re-run from the bundle: results.md is not in it. What would make this LEGITIMATE: the GM's word, or an arbiter ruling through make arbiter-ask, on keeping the shared builds whole. Otherwise the shared arms dispatch to the area programs as the task line says."
+    },
+    {
+     "id": "D5",
+     "summary": "The task line's 'measured after as T31 was' is its own task, T76, ordered after T38; T38's own measurement is shard 14 red then green plus the live runs",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1's LEGITIMATE. The measurement is still made, as T31 made it. It needs a day of builds with the split on develop, which cannot happen before T38 lands."
+    },
+    {
+     "id": "D-verify",
+     "summary": "Red-first shard 14 (with the lane case), shards 1-14, test-l7r-guard.sh, test-makefile-layout.sh, builder-checks; one landing",
+     "class": "within",
+     "why": "The task line's red-first test and 'every make target and hook keeps working', enforced."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T38 (499 T31's measurement: one `l7r-gate` over every gate crate is built whole on any gate edit; split by area it would have saved 2,060-3,726 s of 2026-12-20's 10,380 s of builds, measured 2026-12-20 (T31's replay of the day's asks))",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "ask:499-T38-shared-builds",
+     "class": "within",
+     "summary": "the round arbiter accepted T38's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T38"
+   ]
   }
  ],
  "tasks": {
@@ -2258,6 +2452,19 @@
     ],
     "verdict": "BLOCKED"
    }
+  },
+  "T38": {
+   "section_sha256": "cec85c5acf92bf5955fd7094ea445423f6d2994a61ab3158f921a293dca33827",
+   "reviewed": "2026-12-21",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "ask:499-T38-shared-builds",
+     "class": "within",
+     "summary": "the round arbiter accepted T38's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

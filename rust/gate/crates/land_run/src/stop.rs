@@ -85,7 +85,7 @@ fn stop_groups() {
     }
 }
 
-// This tree's running landings: the `l7r-gate land` processes whose working directory is `root`, never this one - nor the `sh -c`
+// This tree's running landings: the `l7r-gate land` processes ([`is_landing`]) whose working directory is `root`, never this one - nor the `sh -c`
 // recipe shell or `make` above it, whose command lines name the command too (405 T90: a SIGTERM aimed at the first process match hit
 // the recipe shell, so the landing's cleanup never ran and its gate ran on). `land.py` matched a python process running
 // `scripts/land.py`; the Rust land is the binary itself (`l7r-gate.sh` execs it), so it matches that (feature 449 T121).
@@ -107,14 +107,30 @@ pub(super) fn landing_pids(root: &Path, proc: &Path) -> Vec<i32> {
         let cwd = entry.path().join("cwd");
         let cwd = cwd.canonicalize().unwrap_or(cwd);
         let args: Vec<&[u8]> = cmdline.split(|b| *b == 0).collect();
-        let program = String::from_utf8_lossy(args[0]);
-        let is_gate = program.rsplit('/').next() == Some("l7r-gate");
-        if is_gate && args.get(1) == Some(&&b"land"[..]) && cwd == root {
+        if is_landing(&args) && cwd == root {
             out.extend(i32::try_from(pid));
         }
     }
     out.sort_unstable();
     out
+}
+
+// Whether the command line `args` runs a landing: `l7r-gate land ...`, or the lane program's step that runs one under the lane's hold
+// (499 T38: `l7r-gate-lane lane-step land-held <reply file>`, the land program's `make land` asking it, its own words on stdin).
+fn is_landing(args: &[&[u8]]) -> bool {
+    let name = |a: &[u8]| {
+        String::from_utf8_lossy(a)
+            .rsplit('/')
+            .next()
+            .map(str::to_owned)
+    };
+    match args {
+        [exe, verb, ..] if *verb == b"land" => name(exe).as_deref() == Some("l7r-gate"),
+        [exe, verb, step, ..] if *verb == b"lane-step" && *step == b"land-held" => {
+            matches!(name(exe).as_deref(), Some("l7r-gate" | "l7r-gate-lane"))
+        }
+        _ => false,
+    }
 }
 
 // How long `make land-stop` waits for the landings it sent TERM to end before it lifts their hold: the handler stops its groups and

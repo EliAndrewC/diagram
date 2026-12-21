@@ -1,0 +1,29 @@
+# What every program of the gate shares (499 T38, the split 499 T31 measured): the command line as the process gives it, make's task
+# arguments read through the task map, the state rule's close check, and a lane step asked of `l7r-gate` (`lane_ask`).
+[package]
+name = "l7r_gate_program"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[package.metadata.l7r]
+reads = ["scripts/gates/l7r-gate.sh"]
+
+[dependencies]
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_gate_claims = { path = "../../crates/claims" }
+l7r_gate_cohort = { path = "../../crates/cohort" }
+l7r_gate_core = { path = "../../crates/core" }
+l7r_gate_tree = { path = "../../crates/tree" }
+l7r_records = { path = "../../../guard/shared/records" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_owed = { path = "../../crates/owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../../crates/registry", features = ["testkit"] }
+l7r_gate_research = { path = "../../crates/research", features = ["testkit"] }
+
+[lints]
+workspace = true
