@@ -19,3 +19,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T16 [kind: local/tooling] a close-out's fix-round filing (make task-add CLOSE_OUT=) in its pool tree held by make pool-hold for another task (light2 under 500 T08, the 500 T06 practice) is kept uncommitted in that tree as a held builder's filing, so it never reaches staging and the close-out's make builder-brief refuses 'has no task T14' (500 T04's close-out, trial 13, 2026-12-21T05:48Z; refiled from the coordinator's tree as T15, T14's id burned): a pool-hold's tree with no builder brief should file onto staging as a released tree does, or the close-out file its round from the coordinator's tree
       research: rendering
+- [ ] T18 [kind: local/tooling] a light tree starts with develop's built binaries - the guard and l7r-gate of develop's tip, from the shared tool store - though it never runs the compiler, so make guard-messages and every check a light brief names run as in a builder tree (the GM, 2026-12-21 ~05:30Z; 500 T09 added only the detection): a test that guard-messages passes in a light tree with no build
+      research: rendering
