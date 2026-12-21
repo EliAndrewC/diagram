@@ -336,6 +336,7 @@ pub fn cli(verb: &str, args: &[String], stdin: &mut dyn Read, cwd: &Path) -> Rep
     }
 }
 
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 fn styled(value: &Value) -> Value {
     match value {
         Value::String(text) => Value::String(americanize(text)),

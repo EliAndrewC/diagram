@@ -24,8 +24,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T97 [procedure: process-decision-conversion] [kind: local/tooling] conversion trial 12 of at most twenty: `HOUSE_STYLE_CORRECTED` (the GM, 2026-12-20: up to twenty trials, one at a time, the fixes in between; success is 2-3 clean in a row, and the count of three starts with this trial; his go before any rollout): its old-layout decision converted to the new format by the conversion procedure, its rule sites cited in the bare rule form; filed once trial 11's fixes 495 T80, T84, T85 and 497 T85 were on develop; measured as trial 11 (T77) was, with its context at the first write of CLAUDE.md and at the hand-in; successful if it leaves no obvious problem to fix and no obvious improvement to make
       research: rendering
-- [ ] T98 [kind: local/tooling] HOUSE_STYLE_CORRECTED: the tools' house-style writers (house_style_hooks.rs americanize, americanize_within, americanize_record, americanize_json, british_outside_quotes; called from arbiter.rs, claims/reply.rs, owed/leaves.rs, owed/answers/cli.rs, plan/record.rs, record/apply_edits.rs, reviews/gm_review.rs, reviews/ledger_passes/rows.rs, spec_commit_hooks/style.rs; changed by 385 T78, 449 T81, T242, 477 T69, T512) are a behavior no card rule names: 495 T97 cited the five functions bare - name the rule on HOUSE_STYLE_CORRECTED's card (text a tool writes from an agent's reply or into a record follows the table, quotations held, a JSON record's straight quotes corrected) or rule it another ident's, and cite the callers
-      research: rendering
 - [ ] GM review (make gm-reviewed F=495) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

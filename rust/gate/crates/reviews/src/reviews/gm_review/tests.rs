@@ -179,6 +179,7 @@ fn accept_adds_a_row_and_the_gms_box_once() {
 
 #[test]
 fn a_question_is_written_owed_and_its_number_said() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let d = dir("gm-question");
     put(&d, "specs/510-q/tasks.md", "- [x] T01\n");
     let got = run(&d, &["question", "510", "three words only", "s"]);
@@ -252,6 +253,7 @@ fn questions(d: &Path) {
 
 #[test]
 fn escalation_checks_verdict_on_each_kind_of_row() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let d = dir("gm-escalated");
     questions(&d);
     let refused = |words: &[&str], why: &str| {

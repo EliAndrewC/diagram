@@ -275,6 +275,7 @@ fn a_dash_takes_the_whitespace_python_counts_around_it() {
 
 #[test]
 fn a_tool_s_text_is_americanized_its_quotations_held_out() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
     let (brit, us) = (format!("gr{}", "ey"), "gray");
     assert_eq!(
@@ -287,6 +288,7 @@ fn a_tool_s_text_is_americanized_its_quotations_held_out() {
 // (its words kept though the range holds no quote mark), one after it - so a word outside the range stays as written.
 #[test]
 fn a_range_is_americanized_in_place_the_text_s_quotations_held_out() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
     let (brit, us) = (format!("gr{}", "ey"), "gray");
     let text = format!("{brit} \"q {brit}\" \"a {brit}\" b {brit} c \u{2014} \"{brit}\" {brit}");
@@ -301,6 +303,7 @@ fn a_range_is_americanized_in_place_the_text_s_quotations_held_out() {
 // everywhere are kept.
 #[test]
 fn a_record_s_text_is_americanized_straight_quotes_too() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
     let brit = format!("behavio{}", "ur");
     assert_eq!(
@@ -313,6 +316,7 @@ fn a_record_s_text_is_americanized_straight_quotes_too() {
 
 #[test]
 fn a_json_value_is_americanized_its_keys_as_written() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let brit = format!("behavio{}", "ur");
     let got = super::americanize_json(&serde_json::json!({
         brit.clone(): [format!("a {brit}"), {"n": 3, "t": format!("\"{brit}\"")}], "b": null, "c": true
@@ -488,6 +492,7 @@ fn a_git_search_is_held_however_git_is_spelled() {
 
 #[test]
 fn british_outside_quotes_holds_a_quotation_and_the_gm_s_notes() {
+    // Asserts HOUSE_STYLE_CORRECTED.spec_commit_read.
     // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
     // 477 T512: the spec agents' commits are read so
     let upper = WORD.to_uppercase();
@@ -510,6 +515,7 @@ fn british_outside_quotes_holds_a_quotation_and_the_gm_s_notes() {
 // through - a reply's text, a record's and a range - as `quotations_held` says, and in an edit corrected beside it.
 #[test]
 fn the_gm_s_notes_keep_their_words_in_every_helper() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
     let notes = format!("<!-- SOURCE: GM NOTES -->\nthe {WORD} \"{WORD}\"\n<!-- END SOURCE -->");
     let text = format!("a {WORD}\n{notes}\nb {WORD}");

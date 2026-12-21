@@ -62,6 +62,7 @@ pub type Parsed = (HashMap<String, (String, String)>, Vec<(String, String)>);
 
 // The verdicts by key, and each UNCLAIMED (uid, decision), from a check's reply; the notes in the house style a JSON record takes, a
 // straight-quoted word corrected too (the claims index is no prose file to the delta check, feature 449 T242).
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 pub fn parse_reply(text: &str) -> Parsed {
     let mut verdicts = HashMap::new();
     let mut unclaimed = Vec::new();

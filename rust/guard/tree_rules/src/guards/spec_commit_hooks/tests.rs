@@ -320,6 +320,7 @@ fn british(stem: &str) -> String {
 
 // 477 T512: 488's pass copies were committed by a spec cycle with British spellings in its own prose (three, in pass notes), and
 // `make quick` failed lane-467 on them.
+// Asserts HOUSE_STYLE_CORRECTED.spec_commit_read.
 #[test]
 fn a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused() {
     let r = repo("style");

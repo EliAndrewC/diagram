@@ -368,6 +368,7 @@ fn the_verbs_are_reached_by_name() {
 
 #[test]
 fn every_string_is_styled_and_the_shape_is_kept() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let brit = format!("gr{}", "ey");
     let key = format!("col{}r", "ou");
     let body = format!(

@@ -16,6 +16,10 @@
     {
       "kind": "tool",
       "what": "l7r-gate check house-style-delta, run by make quick, fails on a British spelling in the delta"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/tree_rules/src/guards/spec_commit_hooks/style.rs refuses a spec agent's commit of a British spelling on a line it adds"
     }
   ],
   "self_assessment": [
@@ -25,10 +29,6 @@
     }
   ],
   "untested_by_design": [
-    {
-      "tests": "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs::a_json_value_is_americanized_its_keys_as_written",
-      "why": "plumbing: a JSON value's strings walked to any depth for the record writers' helper, a behavior no card rule names yet"
-    },
     {
       "tests": "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs::a_quote_nothing_closes_is_masked_in_time",
       "why": "a bound on the hook's work, not a rule: an unclosed quote is read within the CPU bound"
@@ -44,6 +44,79 @@
     {
       "tests": "rust/gate/crates/checks/src/checks/house_style_delta/tests.rs::a_line_past_the_regex_engine_s_backtrack_limit_is_scanned_to_its_end",
       "why": "a bound on the check's work, not a rule: a long line is scanned to its end"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/home.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/landing.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/plan_accept.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/reowed.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/reviewer.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/unowed.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/reply/tests.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/owed/src/record/leaves/tests.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/plan/src/plan/record/tests.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/plan/src/plan/record/tests/accept.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/record/src/record/apply_edits/tests.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {"tests": "rust/gate/crates/record/src/record/apply_edits/tests/", "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"},
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/rows/tests.rs",
+      "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
+    },
+    {
+      "tests": "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
+      "why": "the spec-commit guard's other behaviors, WHO_MAY_WRITE_WHERE's paths and ledger; its house-style read is asserted by the tests marked spec_commit_read"
+    },
+    {
+      "tests": "tests/hooks/test-spec-commit-hooks.sh",
+      "why": "the spec-commit guard's other behaviors, WHO_MAY_WRITE_WHERE's paths and ledger; its house-style read is asserted by the tests marked spec_commit_read"
     }
   ]
 }

@@ -49,6 +49,19 @@ both neighbors are asked, so a sentence opening on a British word is still repor
 which code changed, so a scan whose own code never changes still runs. Why it checks no dash is unexplained: no source gives a
 reason.
 
+A tool that writes an agent's words into a file - a reviewer's reply into a record, a ruling, an edit applied to a page - is no
+Edit, Write or Bash call, so the hook never sees it, yet the delta check reads what it wrote. The tool therefore writes in the
+house style itself, through the hook's own table and spans (`tool_writes_corrected`), and a recorded reply keeps a quotation's
+words as an edit would. A JSON record is no prose file, where the delta check holds a straight quote, so a straight-quoted
+British word in a record would turn `make quick` red: the record's strings are corrected inside straight quotes too, its keys
+left as written because they name a field rather than say anything. A tool's new words in a page that quotes a source carry
+no quote mark of their own, so only the written range is corrected and the quotations are read over the whole page.
+
+A shell copy into a spec agent's own directory passes the hook uncorrected, and its British word then fails `make quick` at
+the lane's first check, where a bisection may blame another task and land nothing. The commit is read where it is made
+instead (`spec_commit_read`): each line it adds, by the delta check's own spans, so the two agree on what is a quotation.
+Unlike the hook it refuses rather than corrects, since the commit is already staged and its text is the agent's to fix.
+
 An exemption widens what the hook leaves alone, so its effect on real commands is shown before it lands: `make hookbench`
 replays the frozen window of commands (`tests/hooks/fixtures/command-window-2026-09-13.json`) through the hook in process and
 prints the verdicts that change against `<ref>` (`exemption_replayed`). Nothing refuses an exemption change made without it.

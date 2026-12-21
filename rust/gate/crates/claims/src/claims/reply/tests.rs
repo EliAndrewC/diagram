@@ -10,6 +10,7 @@ fn obj(v: &Value) -> Map<String, Value> {
 
 #[test]
 fn a_reply_is_read_in_each_form() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let (v, u) = parse_reply("`VERDICT a::b#c IN-STEP - the colour [§1]`\nVERDICT `d::e#f` - DRIFTED: off\nUNCLAIMED a::b - a choice\nnoise");
     assert_eq!(
         v["a::b#c"],

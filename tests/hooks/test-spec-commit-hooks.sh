@@ -111,8 +111,9 @@ expect_allow 'the session after the command' '' "ls"
 expect_allow 'the session'"'"'s own edit, the command ended' '' "git -C $C add -A"
 seen_log=$(cat "$W"/log/* 2>/dev/null)
 seen seen_log -q '"another-agent-s-edit"' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a sweep refusal is not in the guard log"; }
-# 477 T512: a spec agent's commit of its own paths carries no British spelling outside a quotation (488's pass copies failed
+# --- 477 T512: a spec agent's commit of its own paths carries no British spelling outside a quotation (488's pass copies failed
 # lane-467's make quick); the word built here, so this file carries none bare
+# Asserts HOUSE_STYLE_CORRECTED.spec_commit_read.
 git -C "$C" reset -q --hard
 w="neighb""our"
 printf 'Records (named %s) were not opened. The source says "the %s".\n' "$w" "$w" > "$C/specs/467-guard-hook-correctness/spec.md"

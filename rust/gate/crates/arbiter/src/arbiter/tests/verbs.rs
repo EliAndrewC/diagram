@@ -9,6 +9,7 @@ use super::{clone_at, gm_rows, owe, python_tools, rows, run};
 
 #[test]
 fn every_verb_answers_on_a_clone() {
+    // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let root = clone_at("cli");
     assert_eq!(cli(&["bogus".to_owned()]).code, 2);
     assert_eq!(run(&root, &["bogus"]).code, 2);

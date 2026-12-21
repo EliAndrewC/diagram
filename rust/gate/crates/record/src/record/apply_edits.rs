@@ -246,6 +246,7 @@ fn replaced(text: &str, old: &str, new: &str, brk: bool) -> (String, usize, usiz
 }
 
 // `apply_edit`: one EDIT block applied, skipped as already applied, or refused with why.
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 fn apply_edit(root: &Path, b: &Edit, dry: bool, form: bool) -> Result<String, String> {
     let Edit {
         path,

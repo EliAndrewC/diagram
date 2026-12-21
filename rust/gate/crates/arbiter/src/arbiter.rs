@@ -754,6 +754,7 @@ fn py_repr(s: &str) -> String {
     out
 }
 
+// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 fn load_ruling(path: &str) -> Result<Value, Stop> {
     let body = std::fs::read_to_string(path).map_err(|e| Stop::Refused(e.to_string()))?;
     let parsed: Value = serde_json::from_str(&body).map_err(|e| Stop::Refused(e.to_string()))?;

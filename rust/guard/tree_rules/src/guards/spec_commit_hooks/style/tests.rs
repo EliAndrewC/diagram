@@ -11,6 +11,7 @@ fn word(stem: &str) -> String {
 
 #[test]
 fn the_gm_s_request_and_its_parts_are_never_read() {
+    // Asserts HOUSE_STYLE_CORRECTED.spec_commit_read.
     assert!(verbatim("specs/488-x/request.md"));
     assert!(verbatim("specs/488-x/request/01-first.md"));
     assert!(!verbatim("specs/488-x/request/01-first.txt"));
@@ -22,6 +23,7 @@ fn the_gm_s_request_and_its_parts_are_never_read() {
 
 #[test]
 fn a_diff_s_added_lines_are_numbered_per_path() {
+    // Asserts HOUSE_STYLE_CORRECTED.spec_commit_read.
     let diff = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1 +2,2 @@\n-old\n+one\n+two\n@@ -9,0 +12 @@\n+three\n\
                 +++ b/y\n@@ -0,0 +1 @@\n+four\n";
     assert_eq!(
@@ -34,6 +36,7 @@ fn a_diff_s_added_lines_are_numbered_per_path() {
 
 #[test]
 fn a_commit_of_the_request_alone_or_in_no_repository_finds_nothing() {
+    // Asserts HOUSE_STYLE_CORRECTED.spec_commit_read.
     let c = Commit {
         repo: "/no/such/repo".to_owned(),
         message: None,
@@ -45,6 +48,7 @@ fn a_commit_of_the_request_alone_or_in_no_repository_finds_nothing() {
 
 #[test]
 fn the_refusal_names_ten_words_and_counts_the_rest() {
+    // Asserts HOUSE_STYLE_CORRECTED.spec_commit_read.
     let w = word("col");
     let many: Vec<Hit> = (1..=12)
         .map(|n| {
