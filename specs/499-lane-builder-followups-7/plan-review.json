@@ -174,6 +174,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T56 (499 T50's measurement: 69 of 208 builder-tree `l7r-gate` builds on 2026-12-20 found over a quarter of the binary to rebuild for a base move, 6,661 s of cargo, observed 2026-12-20, method: 499 T50's results.md, from that day's Phase lines; the pre-warm warms the test profile alone)": {
+   "sha256": "a4350ad21a4f7d25df48648073628e9663900c8fd7932af5bc6234fa1e00d5ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "593cc6dad802d0642e4011ef81c0b91cb1a057adf7f91c7e3c63320ba6efcd30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "8d2921dad89eeead7f171b65e7448aa4dcbaaca608e1806612956f6fe4738e5e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1274,6 +1292,84 @@
      "summary": "Checklist item 12: not a defect fix, new figures on a Phase line, no map moves; step table tooling only, no engine",
      "class": "within",
      "why": "Accurate classification of a tooling measurement addition; decides nothing the ask left open."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T56 (499 T50's measurement: 69 of 208 builder-tree `l7r-gate` builds on 2026-12-20 found over a quarter of the binary to rebuild for a base move, 6,661 s of cargo, observed 2026-12-20, method: 499 T50's results.md, from that day's Phase lines; the pre-warm warms the test profile alone)",
+    "### T56 Approach (checklist part A)",
+    "### T56 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T56-launcher",
+     "summary": "The pre-warm's tool job runs scripts/gates/l7r-gate.sh in a pre-warm mode (L7R_GATE_PREWARM=1, print-fresh) rather than its own cargo build --profile tool",
+     "class": "within",
+     "why": "The task line asks that the pre-warm build the tool profile's l7r-gate; going through the launcher keeps its id, heal and instrumented-binary rules. A means, not a change of what is built."
+    },
+    {
+     "id": "T56-own-tree",
+     "summary": "The pre-warm mode builds the tree's own binary, skips the shared develop build and the tool store, and builds where the store served a binary (.served)",
+     "class": "within",
+     "why": "The task line's purpose is that the tree's own cargo state reach the handout's commit so the base move is compiled while the builder reads; a shared or stored copy would leave that state old and defeat it."
+    },
+    {
+     "id": "T56-gates",
+     "summary": "The job runs only where the tree has the launcher, where L7R_PREWARM_TOOL is not 0 (default on), and builds only where stale says so or .served",
+     "class": "within",
+     "why": "No launcher means nothing to build; a fresh binary has no base move to compile; the knob defaults to the requested behavior and only turns it off on request. None narrows the requested build where there is one to do."
+    },
+    {
+     "id": "T56-every-prewarm-no-base",
+     "summary": "Asked at every pre-warm, keeps no base of its own, does not hold back prewarm-built, ignored by advance",
+     "class": "within",
+     "why": "Design of the job's bookkeeping inside the pre-warm; the build the task line asks for happens at each handout."
+    },
+    {
+     "id": "T56-order",
+     "summary": "Queued after the test builds and before the coverage builds and lint passes",
+     "class": "within",
+     "why": "Ordering inside the pre-warm; the build still happens during the builder's reading minutes, as asked."
+    },
+    {
+     "id": "T56-takes",
+     "summary": "No run of the checks takes it, so it keeps running after the builder's first rust-test; said::going names it",
+     "class": "within",
+     "why": "Scheduling detail consistent with the pre-warm's existing rules; does not reduce what was asked."
+    },
+    {
+     "id": "T56-booking-cut",
+     "summary": "Run under the slot and compiler token spare_slot took, its own process group, killed by the same Cut as a test build; booked as one prewarm Phase line, no tool-build line; output to /dev/null",
+     "class": "within",
+     "why": "Applies the pre-warm's standing constraints (spare slot, yields to the critical path, booked apart from a builder's compile) to the new job; the requested build still runs."
+    },
+    {
+     "id": "T56-said-move",
+     "summary": "prewarm.rs's wording functions moved to prewarm/said.rs to keep the file's length",
+     "class": "within",
+     "why": "Code organization; no change to what is asked."
+    },
+    {
+     "id": "T56-after-to-T65",
+     "summary": "T56 measures no after; the one-day measured after its task line names is filed as T65, by T50's scripts",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line ends 'a measured after on one day as T50 measured'. A day of after data cannot exist before T56 lands, so measuring it inside a task that ends at its landing is physically impossible; the measurement is relocated to a filed task, not dropped. T65's existence is asserted by the block, not seen in this bundle."
+    },
+    {
+     "id": "T56-T65-may-default-off",
+     "summary": "T65 decides whether L7R_PREWARM_TOOL=0 becomes the default where nothing drops",
+     "class": "within",
+     "why": "Not a decision this plan makes: T56 ships the job on by default. Turning it off only where the measured after shows no saving serves the task's stated purpose (builder seconds saved) rather than gutting it, and T65's own plan is reviewed when it is worked."
+    },
+    {
+     "id": "T56-ninth-flake",
+     "summary": "rustc/tests/ninth.rs:43 red once and green on rerun; not fixed here, filed as 496 T41 to land before T65",
+     "class": "within",
+     "why": "T56's line does not ask for it, so leaving it out narrows nothing asked; it is routed to a filed task rather than left unrecorded."
     }
    ]
   }

@@ -62,6 +62,14 @@ n=$(wc -l < "$TMP/tools/store/asks.log"); run "$B" x > /dev/null
 is "fresh now: the store is not asked" "$n" "$(wc -l < "$TMP/tools/store/asks.log")"
 is "print-fresh names the tree's own binary" "$TMP/t-b/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 run "$B")"
 
+# 1b. A POOL TREE'S PRE-WARM (499 T56): its print-fresh call builds the tree's own binary where the store served it, since cargo's
+# state there is older than that binary, writes no Phase line (the pre-warm's own books it), and builds none once it is fresh
+built > /dev/null; P="$TMP/phase-gate"; printf '#!/bin/sh\necho phase >> "%s"\n' "$TMP/phases" > "$P"; chmod +x "$P"
+prewarm() { L7R_TOOL_PHASE_GATE="$P" L7R_GATE_PRINT_FRESH=1 L7R_GATE_PREWARM=1 run "$B"; }
+is "pre-warm: the served binary is built in its own tree" "$TMP/t-b/tool/l7r-gate,b l7r-gate," "$(prewarm),$(built)"
+is "its served mark gone, no Phase line" "no,no" "$([ -e "$TMP/t-b/tool/l7r-gate.served" ] && echo yes || echo no),$([ -e "$TMP/phases" ] && echo yes || echo no)"
+is "pre-warm: fresh, none built" "$TMP/t-b/tool/l7r-gate," "$(prewarm),$(built)"
+
 # 2. every program: an engine (with the file it compiles in from outside its crate), l7r-rust, the guard
 run "$A" hamlet x > /dev/null; run "$A" embed x > /dev/null; run "$A" rust x > /dev/null; guard "$A" > /dev/null; built > /dev/null
 is "the hamlet engine" "hamlet of a" "$(run "$B" hamlet x)"

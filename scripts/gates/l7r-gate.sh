@@ -19,6 +19,11 @@ case "$HERE" in */..*|[!/]*) HERE="$(cd "$HERE" && pwd)" ;; esac  # a hook reach
 # a hook's query (489 T01, `L7R_GATE_HOOK`, set by the guards' `tool.rs`): read here and passed no further, so a command the binary
 # runs in turn builds as it would
 HOOK=${L7R_GATE_HOOK:-}; unset L7R_GATE_HOOK
+# A POOL TREE'S PRE-WARM (499 T56, `rust/gate/crates/rustc/src/rustc/prewarm/tool.rs`): a print-fresh call with `L7R_GATE_PREWARM=1`
+# builds the tree's OWN binary where it is stale or the tool store served it - never develop's shared build or the store's copy, which
+# leave cargo's state here as old as it was - and writes no Phase line, the pre-warm's own `prewarm` line booking it; read here and
+# passed no further
+PREWARM=; [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && PREWARM=${L7R_GATE_PREWARM:-}; unset L7R_GATE_PREWARM
 TREE=${HERE%/scripts/gates}
 # the account's own home, read in this shell (a fixture may set HOME): `getent passwd "$(id -u)" | cut` cost three processes,
 # about 4.4 ms of every call (feature 449, observed 2026-11-12); getent stays the fallback for an account /etc/passwd does not hold
@@ -326,7 +331,7 @@ elif [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -x "$BIN" ]; then
   :
 elif [ -n "${L7R_GATE_NO_BUILD:-}" ] && [ ! -x "$BIN" ] && [ -z "$HOOK" ]; then
   echo "l7r-gate: not built, and L7R_GATE_NO_BUILD builds none" >&2; exit 1
-elif stale; then
+elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
   # A TREE THAT DID NOT EDIT THE TOOLS RUNS THEIR SHARED BUILD (feature 461 T213): a builder's, check or lane tree whose sources of
   # this binary (the walk's, above) equal a kept good build's commit - most trees, at each handout, carry and hand-in - would build
   # the same program again: those builds were 43.8% of the machine's compiler looks (T207's census, 2026-11-29). Asked only here,
@@ -335,7 +340,7 @@ elif stale; then
   # in `../hooks/lib/tool-source.sh`.
   # A PRINT-FRESH CALL (hooks-test's naming of the run's build) asks too and names the match (461 T215): its keys and the recorder's
   # c-tree lines are this tree's sources, whichever build of them runs.
-  if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } \
+  if [ -z "$PREWARM" ] && { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } \
     && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
     . "$HERE/../hooks/lib/tool-source.sh"
     tools_at "$real"; tools_clone_of "$TREE"
@@ -403,7 +408,7 @@ elif stale; then
   # tree's own target, so it is this tree's build from here on. A test's fixture (a seam and no `L7R_TOOLS_DIR`) asks no store.
   STORE_PLAIN=1  # PROCESS: NONE - the build below clears the compiler flags itself (`plain`)
   . "$HERE/../hooks/lib/tool-store.sh"
-  if [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; then
+  if [ -z "$PREWARM" ] && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
     tools_at "$real"; tool_store_open "$TREE" "${BIN%/*}" "${BIN##*/}"
     tool_store_serve "${BIN##*/}" && { build_id; run_it "$@"; }
   else tool_store_none "$TREE" "${BIN%/*}" "${BIN##*/}"; fi
@@ -505,7 +510,8 @@ elif stale; then
   if [ -z "$phase_gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
     phase_gate=$TARGET/tool/l7r-gate; [ -x "$phase_gate" ] || phase_gate=${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}/good/l7r-gate
   fi
-  build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"
+  # none under a pre-warm, whose own `prewarm` line books the build (499 T56)
+  [ -n "$PREWARM" ] || build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then
     tool_store_fail
