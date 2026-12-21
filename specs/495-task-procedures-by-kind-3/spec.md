@@ -6,6 +6,8 @@
 
 **Status**: Open
 
+**Successors**: 500
+
 **Affects**: tooling
 
 **Approved**: the GM, 2026-12-18, "yes I approve the creation of these new features"
