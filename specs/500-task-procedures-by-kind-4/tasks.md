@@ -3,8 +3,6 @@
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
 ## Tasks
-- [x] T30 [kind: local/tooling] check process-idents red on staging d3f126019b, outside any conversion: rust/guard/run_state/src/guards/scratch_sweep_hooks.rs:36's setting DAY (86_400.0) cites no process decision (PROCESS: <IDENT>, GUESS or NONE wanted), so make quick exits 2 in every tree; found by 500 T22's make quick, 2026-12-21; last touched by c3b9b76c44 (lane-620 fix-up r657) Withdrawn 2026-12-21: already built - e000194ec4 (499 T79 repair r684, on staging): DAY cites PROCESS: NONE; check process-idents exits 0 on staging tip 1c4fc83d40
-      research: rendering
 - [ ] T32 [kind: local/tooling] make builder-done asked under a builder's timeout 170 is cut with no output and no 'the hand-in goes on' line, so the builder asks again (trial 14, 500 T22, 2026-12-21: the first run printed nothing, the second handed in at once; 500 T04's and T09's reports met the same, T09's left unfiled): the hand-in follows itself from ask to ask as builder-checks does after 500 T25, or prints its goes-on line before any step a timeout can cut
       research: rendering
 - [ ] T33 [kind: local/tooling] [procedure: process-decision-conversion] conversion trial 15: `FEATURE_FILED_WITH_GM_APPROVAL` (the GM, 2026-12-21: no most trials, one at a time with the fixes in between, until three in a row need no fix to the conversion process; then he is asked about the rollout; the trials and their fixes before all other work): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was (waits: T31, T32 land)
