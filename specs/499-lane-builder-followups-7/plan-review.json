@@ -182,7 +182,7 @@
    "declared": "spec-fidelity"
   },
   "### T56 Approach (checklist part A)": {
-   "sha256": "593cc6dad802d0642e4011ef81c0b91cb1a057adf7f91c7e3c63320ba6efcd30",
+   "sha256": "354b31476320b9df912aa1ff174acb7fb24c85c2e80d75fbce3b2a3a1047a899",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
@@ -261,6 +261,12 @@
   },
   "### T74 Approach (checklist part A)": {
    "sha256": "f4b4f0882a33a72386db1c9630161347e1ec6e6712621abf5503a2b809078de6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T56 repair r677 (check-3460 red in rust-changed: rustc's tests timed too tightly for a loaded run, not T56's tool)": {
+   "sha256": "f2acb5d3d1ba747920d590d15eb91235263135db1da88d2d53920e2808ed8860",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
@@ -1961,6 +1967,40 @@
      "summary": "The same top-level-builder gap in builder_confine_hooks and context_cap_hooks (it runs unconfined and past the context cap) is not fixed here but filed as T75, landing before T43.",
      "class": "within",
      "why": "The task line asks about the lane-log refusal only; the other guards are separate behavior, and the plan does not leave the defect unowned - it files it as its own task in the same feature, ordered before T43. Nothing the task or the GM asked for is dropped from this task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T56 Approach (checklist part A)",
+    "### T56 repair r677 (check-3460 red in rust-changed: rustc's tests timed too tightly for a loaded run, not T56's tool)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T56-r677-prewarm-test-ceiling",
+     "summary": "prewarm_tool.rs's ceiling test moves its ceiling from 300 ms to 5 s, lays the launcher's go at start + ceiling + 100 ms, and bounds the wait for the third ask by the run's own end, then asserts, so a run that ends before the launcher fails at once naming its calls",
+     "class": "within",
+     "why": "A repair of a test that was red under load for a timing reason, not for the behavior it tests. The test still asks the same thing (a launcher still building when the ceiling passes reports time past it) and now fails faster and more legibly when that is absent; nothing it catches is given up. No GM words are narrowed."
+    },
+    {
+     "id": "T56-r677-ninth-test-mend",
+     "summary": "ninth.rs's eight-held test takes the tokens as they come free (up to 5 s) and takes the ninth the same way, instead of taking them all at once right after comes_to found none held",
+     "class": "within",
+     "why": "A transient lock held by a forked child's descriptor copy is correct kernel flock behavior the pool already treats as held, so the red was a test-side race and not a pool defect. The test still requires all eight held and the ninth used, and a genuinely leaked token still fails it at its bound. Mending this known red now rather than leaving it (earlier filed as 496 T41) is FIX AS WE GO, not unrequested scope."
+    },
+    {
+     "id": "T56-r677-no-product-code-change",
+     "summary": "Constraint: no code of the pool or the pre-warm changes, and no guard is weakened; the repair is confined to the two tests",
+     "class": "within",
+     "why": "The cause recorded for both reds is load timing in the tests, read from check-3460.log; neither is a wrong outcome of the pool or the pre-warm, so leaving their code alone leaves no defect behind."
+    },
+    {
+     "id": "T56-approach-rewritten-for-repair",
+     "summary": "The T56 Approach checklist now describes the r677 repair (goal: staging promotes to develop again with rustc green under load; exits builder-checks on rustc; done measured 473 passed), replacing the pre-warm feature's checklist; Found-and-left becomes none because the ninth.rs race is mended here",
+     "class": "within",
+     "why": "The pre-warm work it described is already merged on staging (a388154731); what this block now plans is the repair of its red. Its measured after stays with T65, a task filed on its own, so the earlier CLEAR ruling T56-after-to-T65 is not undone by this text. The 'found and left' entry is resolved by mending, not dropped."
     }
    ]
   }

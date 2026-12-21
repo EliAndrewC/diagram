@@ -36,16 +36,37 @@ fn pool_in(env: &dyn Fn(&str) -> Option<String>, dir: &Path, cg: &Path, critical
     slots.with_pool_limit(env, cg).pool.unwrap()
 }
 
-// Every token of the eight, held.
+// Every token of the eight, held - each one still locked elsewhere is waited for, up to 5 s. A child another test thread forks keeps a
+// copy of each descriptor open at its fork, so a lock this test let go (a look's, `comes_to`'s) stays held until that child's exec.
+// WHY: check-3460's run of the crate under load took 6 of the 8 here (r677).
 fn eight(dir: &Path) -> Vec<File> {
     let all = Pool::of(&none, dir, true).unwrap();
-    let held: Vec<File> = std::iter::from_fn(|| all.take_free()).collect();
-    assert_eq!(held.len(), 8);
+    let mut held = Vec::new();
+    let every = until(|| {
+        held.extend(std::iter::from_fn(|| all.take_free()));
+        held.len() == 8
+    });
+    assert!(every, "{} of the 8 taken", held.len());
     held
+}
+
+// Polls `done` up to 5 s, a look each 5 ms.
+fn until(done: impl FnMut() -> bool) -> bool {
+    l7r_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), done)
 }
 
 fn first(p: &Pool) -> Option<File> {
     p.take_first(None).0
+}
+
+// A first token, waited for up to 5 s for the same reason as `eight`'s.
+fn first_in_time(p: &Pool) -> Option<File> {
+    let mut got = None;
+    until(|| {
+        got = first(p);
+        got.is_some()
+    });
+    got
 }
 
 // Catches: a long or critical build on the ninth, and the ninth taken while one of the eight stands free
@@ -61,7 +82,8 @@ fn a_short_build_starts_on_the_ninth_with_all_eight_held_and_no_other_build_does
     assert!(first(&pool_in(&none, &dir, &cg, false)).is_none());
     let critical = pool_in(&none, &dir, &cg, true);
     assert!(first(&critical).is_none() && first(&critical.lane()).is_none());
-    let ninth = first(&short);
+    // the ninth, which `one` held: a forked child's copy of its descriptor may hold it for an instant
+    let ninth = first_in_time(&short);
     assert!(ninth.is_some());
     // there is one: the next short build waits as before
     assert!(first(&short).is_none());
