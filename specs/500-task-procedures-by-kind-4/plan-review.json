@@ -156,6 +156,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T19 (500 T04's close-out, trial 13, 2026-12-21T06:12Z: its fix round, briefed into a fresh tree from staging, lacked the close-out tree's verdict-apply commits)": {
+   "sha256": "b82e507e8ec6770572a97d0e79fd03051e223c635005ea336c758eda137ee5da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "72f10b92eef76ad8329fd815da1a6a806ada3892279a5a3e3d602e892dd70706",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -798,6 +810,46 @@
      "summary": "Green exit and done-measure: shed tests and task_tree's whole suite (231 of 231) green under L7R_BUILDER_POOL=9; red exit sets the task down via make arbiter-ask; one landing; found-and-left none",
      "class": "within",
      "why": "Standard exits and measure for the task as filed; leaves no known defect behind."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T19 (500 T04's close-out, trial 13, 2026-12-21T06:12Z: its fix round, briefed into a fresh tree from staging, lacked the close-out tree's verdict-apply commits)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-option",
+     "summary": "Of the task line's two remedies, file the close-out tree's commits onto staging before the round's brief; briefing the round into the close-out tree is not taken (that tree is held for another task whose hand-in a round's builder-done would release or commit).",
+     "class": "within",
+     "why": "The task line offers the two as alternatives ('brief the round into the close-out tree, or file the apply commits onto staging before the round's brief'); choosing the second is one of the named options, and the reason for passing over the first is stated."
+    },
+    {
+     "id": "T19-(1)-filed",
+     "summary": "builder_brief/close_out.rs filed: a close-out brief asked from a tree that is not the clone, whose HEAD staging lacks, at hand-in-base staged, files that HEAD onto staging by the held tree's door (land --file-onto-staging HEAD) before the round's tree is taken.",
+     "class": "within",
+     "why": "This is the line's second remedy carried out. Its conditions name the failing case (a pool-held close-out tree whose commits stay off staging; the clone case is already filed by base.rs's door) under the tiers in force, so it covers the fault the line describes and leaves out nothing the line asks for."
+    },
+    {
+     "id": "T19-(1)-refusal",
+     "summary": "Where the door fails to file, the brief is refused and no tree is taken.",
+     "class": "within",
+     "why": "It enforces the requested ordering ('file ... before the round's brief'). A round briefed without the commits would repeat the defect the line names, so refusing it is enforcement of the request, not new scope."
+    },
+    {
+     "id": "T19-(2)-start",
+     "summary": "builder_tree/start.rs CLOSE_OUT_START: at start-base develop a close-out's round always starts at staging's tip, not only where its line names a commit develop lacks.",
+     "class": "within",
+     "why": "Without it the filed commits would not reach the round's tree, because develop lacks them until a promotion. It is needed for the chosen remedy to give the outcome the line asks for (a round built on the apply commits), and it reaches only close-out rounds."
+    },
+    {
+     "id": "T19-exits-done",
+     "summary": "Green exit is the three named tests plus make builder-checks on task_tree and task_brief; red is recorded and set down, a can't-be-done claim going through make arbiter-ask; done means the round no longer redoes applied findings and its take no longer conflicts.",
+     "class": "within",
+     "why": "These verify the defect the line names and nothing beyond it."
     }
    ]
   }
