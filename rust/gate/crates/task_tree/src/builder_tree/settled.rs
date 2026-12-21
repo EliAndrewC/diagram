@@ -17,8 +17,8 @@ use crate::{git, reply};
 //
 // AT `staged` (464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?") the coordinator never pushes to main: its
 // commits go onto `staging` by `make file-staged`, which leaves the clone's HEAD under `staging`, and the tree starts at `develop`;
-// so the count is of the clone's commits `staging` lacks - its filings not yet filed - and the fix `make file-staged`. A clone ahead
-// of `origin/main` by filings is no refusal there.
+// so the count is of the clone's commits `staging` lacks - its filings not yet filed - and the fix `make file-staged`, off a
+// `develop` start alone (501 T16, [`unfiled`]). A clone ahead of `origin/main` by filings is no refusal there.
 pub(super) fn unpushed(p: &Pool, env: &Env) -> Option<String> {
     if !env.origin {
         return None;
@@ -86,19 +86,15 @@ fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
     why
 }
 
-// [`unpushed`] at `staged`: the clone's commits `refs/heads/staging` lacks, with `make file-staged` that files them.
+// [`unpushed`] at `staged`: the clone's commits `refs/heads/staging` lacks, with `make file-staged` that files them - off a
+// `develop` start alone.
 //
-// THE SYNC'S OWN MERGES ARE NO REFUSAL (464 T130): the prompt hook's `sync-in` (gone since 494 T93) merged `origin/main` into the clone each turn main
-// moved, a commit `staging` lacks, and every `make builder-brief` refused on it until the session ran `make file-staged` by hand
-// (2026-11-30: three times, ~07:40Z, ~09:00Z, ~09:35Z). So at a `develop` start the count is of the clone's OWN commits - those
-// neither `staging` nor `origin/main` holds, merges left out ([`own`]) - and a clone ahead of `staging` by merges alone is handed a
-// tree, the handout filing its HEAD onto `staging` from the held tree (`base.rs`, `land --file-onto-staging`). Off a `develop` start nothing files it, so every commit counts but a held spec draft ([`drafts`], 468 T43).
-//
-// NOR ARE THE CLONE'S SPEC-CYCLE COMMITS (468 T10): a spec-amend's or plan round's own commit (358's spec 126bd04cc7, 463's plan
-// 1269da7fd6 and 4f73097c8c, 2026-12-01) sat in the clone unfiled and refused every brief, a brief round each. An own commit
-// whose every path is a spec or coordinator file ([`fileable`]) is filed by that same filing, the clone's HEAD carrying it; only
-// one changing anything else counts, named with its paths beside the one command. Committed work alone: the filing runs in the
-// held tree, so the clone's uncommitted files - another agent's draft - are never read or touched.
+// AT A `develop` START NOTHING OF THE CLONE'S REFUSES A HANDOUT (501 T16): the tree is checked out at `develop`'s tip, or
+// `staging`'s (`base.rs`), never at the clone's HEAD, and the hand-in applies onto `staging`, so no commit the clone holds
+// unfiled reaches a builder's tree or its hand-in. Refusing on one stopped all dispatch for each coordinator commit until `make
+// file-staged` ended: on 2026-12-21 16:07-16:08Z it refused 501 T03, T09 and T12 with three trees free, for the coordinator's
+// 1c4fc83d40 (a builder doc and the plan template). So the handout goes ahead and [`filing`] says what of the clone it files.
+// Off a `develop` start the tree stands at the clone's HEAD, so every commit counts but a held spec draft ([`drafts`], 468 T43).
 fn unfiled(p: &Pool, env: &Env) -> Option<String> {
     let (rc, out) = git(
         &p.clone,
@@ -108,24 +104,42 @@ fn unfiled(p: &Pool, env: &Env) -> Option<String> {
     if rc != Some(0) {
         return Some(format!("builder-tree: refused - no tree handed out: refs/heads/staging cannot be read in {} (git rev-list refs/heads/staging..HEAD failed), and at hand-in-base staged a handout waits until staging holds the clone's HEAD: make tiers-init in the clone, then make builder-tree again\n", p.clone.display()));
     }
-    let (n, named) = match env.develop.then(|| own(p)).flatten() {
-        Some(own) => {
-            let kept: Vec<&Own> = own.iter().filter(|c| !c.fileable()).collect();
-            let named = kept
-                .iter()
-                .map(|c| format!("{} {}", c.short, c.code.join(" ")))
-                .collect::<Vec<_>>()
-                .join("; ");
-            (kept.len().to_string(), named)
-        }
-        None => (drafts(p).map_or(n, |left| left.to_string()), String::new()),
+    if env.develop {
+        return None;
+    }
+    let n = drafts(p).map_or(n, |left| left.to_string());
+    (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
+}
+
+// What a `develop` handout's filing of the clone's HEAD onto `staging` (`base.rs`) may carry: Ok with the count of the clone's
+// own commits it carries, or Err with the line saying it files nothing.
+//
+// THE SYNC'S OWN MERGES ARE FILED (464 T130): the prompt hook's `sync-in` (gone since 494 T93) merged `origin/main` into the clone
+// each turn main moved, a commit `staging` lacks, filed with the clone's HEAD from the held tree (`land --file-onto-staging`).
+// So are THE CLONE'S SPEC-CYCLE COMMITS (468 T10): a spec-amend's or plan round's own commit (358's spec 126bd04cc7, 463's plan
+// 1269da7fd6 and 4f73097c8c, 2026-12-01), every path a spec or coordinator file ([`fileable`]). A commit of the clone's OWN -
+// neither `staging` nor `origin/main` holds it, merges left out ([`own`]) - changing anything else is the session's to file with
+// its own subject, so the HEAD carrying it is not filed (501 T16: it no longer refuses the handout), named with its paths beside
+// the one command; nor where the clone's commits cannot be read. Committed work alone: the filing runs in the held tree, so the
+// clone's uncommitted files - another agent's draft - are never read or touched.
+pub(super) fn filing(p: &Pool) -> Result<usize, String> {
+    let file = format!(
+        "the tree stands at the tip without them (501 T16) - file them: make file-staged MSG=\"<subject>\" in {}\n",
+        p.clone.display()
+    );
+    let Some(own) = own(p) else {
+        return Err(format!("builder-tree: the clone's HEAD is not filed onto staging: its own commits cannot be read; {file}"));
     };
-    let named = if named.is_empty() {
-        String::new()
-    } else {
-        format!(" (each changes a file no handout files, only spec and coordinator files being filed for it: {named})")
-    };
-    (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks{named}, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
+    let kept: Vec<&Own> = own.iter().filter(|c| !c.fileable()).collect();
+    if kept.is_empty() {
+        return Ok(own.len());
+    }
+    let named = kept
+        .iter()
+        .map(|c| format!("{} {}", c.short, c.code.join(" ")))
+        .collect::<Vec<_>>()
+        .join("; ");
+    Err(format!("builder-tree: the clone's HEAD is not filed onto staging: it holds {} commit(s) of its own changing a file no handout files, only spec and coordinator files being filed for it ({named}); {file}", kept.len()))
 }
 
 // OFF A `develop` START, the count with HELD SPEC DRAFTS LEFT OUT (468 T43): at `hand-in-base` `staged` with `start-base` `origin` -
@@ -167,7 +181,7 @@ pub(super) struct Own {
 
 impl Own {
     // Whether the handout files it with the clone's HEAD (468 T10): every path it changes is a spec or coordinator file.
-    pub(super) fn fileable(&self) -> bool {
+    fn fileable(&self) -> bool {
         self.code.is_empty()
     }
 }
@@ -189,7 +203,7 @@ fn fileable(rel: &str) -> bool {
 // the clone's own under the draft stays unreachable from `staging` though its change is there; on reachability alone each one
 // changing a file outside the spec set refused every brief until the draft turned FAITHFUL. So a commit's paths outside the spec
 // set count only where `staging`'s content differs from that commit's ([`lacks`]).
-pub fn own(p: &Pool) -> Option<Vec<Own>> {
+fn own(p: &Pool) -> Option<Vec<Own>> {
     let (rc, out) = git(
         &p.clone,
         &[

@@ -47,6 +47,14 @@
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`"
     },
     {
@@ -151,6 +159,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.tip_takes`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`"
     },
     {
@@ -216,6 +228,22 @@
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/scratch.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/takes.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/takes.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/takes.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/takes.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.tip_takes`"
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs",
@@ -301,12 +329,14 @@
     "rust/guard/session/src/guards/coordinator_hooks/logs.rs",
     "rust/guard/session/src/guards/coordinator_hooks/scratch.rs",
     "rust/guard/session/src/guards/coordinator_hooks/scratch/tests.rs",
+    "rust/guard/session/src/guards/coordinator_hooks/takes.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/archive_merge.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/briefed.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/doc.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/plan_dir.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/records.rs",
+    "rust/guard/session/src/guards/coordinator_hooks/tests/takes.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs",
     "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs",
     "rust/guard/shared/lane/src/coordinator.rs",
@@ -1739,6 +1769,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.edit_permit"
     },
     {
@@ -1783,6 +1817,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.tip_takes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     },
     {
@@ -1820,6 +1858,14 @@
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/scratch/tests.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/takes.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/takes.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.tip_takes"
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/tests.rs",
@@ -1884,6 +1930,14 @@
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/tests/records.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/tests/takes.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/tests/takes.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.tip_takes"
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs",

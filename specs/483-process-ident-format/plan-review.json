@@ -5937,6 +5937,58 @@
      "why": "Tests and measurements that enforce the fix. They are verification of what the task asks for, not added scope."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T63 (483 T10's run: 135 of the coordinator guard's 462 escapes of 2026-12-12..21 were the tools' own routes)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T63-tip-takes",
+     "summary": "A git merge in the coordinator's tree whose every revision names staging or develop (bare, heads/, refs/heads/), fast-forwards included, passes by a new tip_takes rule instead of needing CARRY_HERE_OK.",
+     "class": "within",
+     "why": "Carries out the task line (the 59 tool-named merges and 39 fast-forwards get their own pass so the escape count measures misuse). The GM asked that the ident's Reopens trigger be a share of tasks (2026-12-11) and that the implementation reflect the card's rules; a trigger that counts the tools' own prescribed routes as escapes is a measure that cannot do its job, a defect, so fixing it is within."
+    },
+    {
+     "id": "T63-conflict-repairs",
+     "summary": "An Edit, Write or shell write passes by a new conflict_repairs rule only when every held file it names is listed unmerged by git ls-files -u; one clean held file beside them refuses the whole; a file once resolved is held again.",
+     "class": "within",
+     "why": "The task line's 37 COORDINATOR_EDIT_OK repairs of those merges' conflicts, given their own pass; the every-file condition is stricter than the task asks, not a narrowing of it."
+    },
+    {
+     "id": "T63-by-name",
+     "summary": "Tip takes are recognized by the revision's name, not by resolving its sha.",
+     "class": "within",
+     "why": "Mechanism choice; the routes print the names (archive_stop.rs, stopped.rs, sync-with-main.sh), so every route the task names is reached. Nothing asked is dropped."
+    },
+    {
+     "id": "T63-recorded-passed",
+     "summary": "Both passes are logged as passed with rule tip-take or conflict-repair, still counted apart from escaped.",
+     "class": "within",
+     "why": "Serves the task's stated goal, 'so the escape count measures misuse again', while keeping the tool routes countable."
+    },
+    {
+     "id": "T63-left-as-carry",
+     "summary": "A merge of origin/main (the arbiter's remedies, 2 rows), any other ref, a pick, and a tip beside another revision stay carries needing CARRY_HERE_OK; the archive's conflicts stay with archive_merge.",
+     "class": "within",
+     "why": "None of these is among the task line's 135 tool routes (59+39+37); keeping them as escapes is what makes the count measure the session's real exceptions. Not a narrowing of anything asked."
+    },
+    {
+     "id": "T63-escape-text",
+     "summary": "The escape text no longer sends a conflict's repair to COORDINATOR_EDIT_OK (the card's 'a carry's conflict repair states both' changes for tip takes).",
+     "class": "within",
+     "why": "The direct consequence of giving the repairs their own pass, which the task line asks; the GM's 2026-12-11 note on that card passage asked about rule idents, not that this behavior be kept."
+    },
+    {
+     "id": "T63-order",
+     "summary": "After 483 T10 and T64, before T65; one landing; exits as listed.",
+     "class": "within",
+     "why": "Ordering and budget; nothing narrowed."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -6596,6 +6648,18 @@
   },
   "### T66 Approach (checklist part A)": {
    "sha256": "7fcdeacd046616a665b70795df1b7ede1876b37d5a6be7b88020c6c6b8763641",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T63 (483 T10's run: 135 of the coordinator guard's 462 escapes of 2026-12-12..21 were the tools' own routes)": {
+   "sha256": "970534dd6df0cb33a59a806e9dc3e5f4c26f7bb8facac3ff72b2676d767f2676",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "3385d513eddb2a3c20588e232a2eb5f7cedb490f5e3072b4ec3843144a862570",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"

@@ -18,7 +18,6 @@
 - `plan/17-t47-to-t49.md`
 - `plan/18-t50-to-t48.md`
 - `plan/19-t52-to-t55.md`
-- `plan/22-t59-to-t60.md`
 - `plan/23-t62-to-t64.md`
 - `plan/24-t55.md`
 - `plan/25-t65-to-t69.md`

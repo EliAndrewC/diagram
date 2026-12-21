@@ -108,11 +108,18 @@ pub fn develop(
     // the clone's HEAD under staging (464 T130): the sync's merges of main, all `settled.rs` let through, filed from this tree -
     // at `staged` only (lane-40 f69): `develop` with `hand-in-base` `clone` is allowed, its HEAD routinely past staging, and the
     // door refuses off `staged`, which refused every handout there
-    if let Some(head) = env.staged.then(|| unfiled_head(p)).flatten() {
-        // the clone's own spec-cycle commits it carries (468 T10, `settled.rs` let them through), counted before staging holds
-        // them: said in the filing's one line
-        let carried =
-            super::settled::own(p).map_or(0, |o| o.iter().filter(|c| c.fileable()).count());
+    // - not where the clone holds a commit of its own changing anything else, said with the one command (501 T16, `settled.rs`'s
+    // `filing`): the tree is handed out at the tip all the same
+    let filed = env.staged.then(|| unfiled_head(p)).flatten();
+    let filed = filed.and_then(|head| match super::settled::filing(p) {
+        Ok(carried) => Some((head, carried)),
+        Err(left) => {
+            said.push_str(&left);
+            None
+        }
+    });
+    if let Some((head, carried)) = filed {
+        // the clone's own spec-cycle commits it carries (468 T10), counted before staging holds them: said in the filing's one line
         let (code, out, err) = door(env, tree, &["--file-onto-staging", &head]);
         if code != 0 {
             return Err(refused(

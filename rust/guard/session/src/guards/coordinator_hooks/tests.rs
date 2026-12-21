@@ -352,14 +352,14 @@ fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
     assert!(!spec.contains("(recorded)"));
     let code = refusal(Rule::Code, "scripts/x.sh", false, clone);
     assert!(code.contains("a builder.\n") && code.contains("true  then edit within 10 minutes"));
-    // both forms of both rules name the repair of a carry's conflict as the escape's case
+    // both forms of both rules say a merge's conflicted file needs no escape (483 T63)
     for said in [
         &spec,
         &code,
         &refusal(Rule::Spec, "specs/1-x/spec.md", false, clone),
         &refusal(Rule::Code, "rust/x.rs", true, clone),
     ] {
-        assert!(said.contains("(the repair of a conflict its own CARRY_HERE_OK carry left is)"));
+        assert!(said.contains("(a file a merge left conflicted passes without it)"));
     }
 }
 
@@ -551,7 +551,7 @@ fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
     let tree = pool_tree(&dir);
     let merge = bash(
         &clone,
-        "git merge --no-edit staging > .git/merge-staging.log 2>&1",
+        "git merge --no-edit task/461-T1 > .git/merge-task.log 2>&1",
     );
     assert!(refused(
         &merge,
@@ -572,11 +572,11 @@ fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
         "BLOCKED: git merge"
     ));
     // the edit's reason does not carry; the carry's does
-    let edit_only = "COORDINATOR_EDIT_OK=\"merging staging\" git merge --no-edit staging";
+    let edit_only = "COORDINATOR_EDIT_OK=\"merging the task\" git merge --no-edit task/461-T1";
     assert!(refused(&bash(&clone, edit_only), "BLOCKED: git merge"));
     assert!(bash(
         &clone,
-        "CARRY_HERE_OK=\"the bypass the GM gave\" git merge --no-edit staging"
+        "CARRY_HERE_OK=\"the bypass the GM gave\" git merge --no-edit task/461-T1"
     )
     .is_empty());
     for free in [
@@ -910,5 +910,7 @@ mod doc;
 mod plan_dir;
 // 483 T64: the session's own records, their own module (the file-scale bar)
 mod records;
+// 483 T63: the tooling's own carries, their own module (the file-scale bar)
+mod takes;
 // GUARD_EDIT_OK: feature 485 T143 - the unbriefed subagent's cases, their own module (the file-scale bar)
 mod unbriefed;

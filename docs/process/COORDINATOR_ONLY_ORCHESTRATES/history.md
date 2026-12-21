@@ -176,3 +176,16 @@
 - **Reopens**: a session record a procedure names refused again, or one of these three written by a builder's work.
 - **Measurements**: none new; 483 T64's replay of the same transcripts and window as 483 T10's run (its plan section): 206
   escapes found, 19 wrote only kept files and these routes', 28 only files already kept, 52 no tracked file (filed as 483 T65).
+
+## The tools' own carries and their repairs, passed by rule (2026-12-21, 483 T63)
+
+- **Weighed**: leaving the merges the tools' stops name, the fast-forwards to a tip and those merges' conflict repairs to
+  `CARRY_HERE_OK` and `COORDINATOR_EDIT_OK`, or giving each its own pass.
+- **Rejected**: leaving them: they were 135 of 462 escapes of 2026-12-12..21 (483 T10), so the count stopped measuring misuse.
+- **Taken**: `tip_takes`, a merge of `staging` or `develop` by name, and `conflict_repairs`, a write of files git lists as
+  unmerged, each recorded `passed` in the guard log (why.md).
+- **Rejected**: judging a take by what its revision resolves to (a sha at a tip): the routes print the branch's name, and a
+  name keeps the judgment free of a git call per merge.
+- **Reopens**: a carry of other work made by merging it into `staging` or `develop` first, or a held file written unseen in a
+  conflict's repair.
+- **Measurements**: none new; 483 T10's run (`measurements/results/2026-12-21T10-37-27Z/`).

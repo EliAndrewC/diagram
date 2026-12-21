@@ -13,7 +13,8 @@
 // later change resting on a held one's lines), measured by git rather than guessed; so is one whose change touches a path a held change
 // added or a path under a directory it made, where git's pick goes through (`rests`, repair r674). The batch's own commits are never built on
 // (468 T176, as the cut's `red::reform` took them): its fix-up is taken hunk by hunk where its pick stops (`red::hunks::carry`;
-// one that cannot be is dropped, its review voided), and a revert of an earlier ejection is made again by `git revert`. A merge of
+// one that cannot be is dropped, its review voided) - and at once, never picked whole, where its change touches what a held change
+// made, those paths left out (499 T59, `rests::under`) -, and a revert of an earlier ejection is made again by `git revert`. A merge of
 // the chain is picked as what it changes against its first parent (497 T62): nothing for a taking of main, and for the clone's filing
 // merged onto `staging` the filing, which no other commit of the chain holds; one that brings a held change leaves with it. WHY: lane-621
 // (2026-12-20) held out 496 T12, the chain's 52nd commit of 59, and picked every other one onto main: main held the first filings as
@@ -97,9 +98,12 @@ pub fn hold_out(
     // a change on a held change's new paths is built on it though its pick would go through (repair r674, `rests`); the batch's own
     // fix-up and reverts are never built on
     let made = rests::made_by(tree, held);
-    let own = |c: &str| {
-        fix.is_some_and(|f| same(tree, c, f)) || reverted_by(&lines, id, tree, c).is_some()
-    };
+    let is_fix = |c: &str| fix.is_some_and(|f| same(tree, c, f));
+    let own = |c: &str| is_fix(c) || reverted_by(&lines, id, tree, c).is_some();
+    // the fix-up's own paths on what the held changes made, left out of its carry (499 T59, `rests`)
+    let left = fix
+        .map(|f| rests::under(tree, f, &made))
+        .unwrap_or_default();
     let link = |c: &str| {
         let from = origin_of(&lines, id, c);
         Link {
@@ -107,6 +111,7 @@ pub fn hold_out(
             held: held.contains(&from)
                 || brings(tree, c, held)
                 || (!own(c) && rests::rests_on(tree, c, &made)),
+            bare: !left.is_empty() && is_fix(c),
             from,
         }
     };
@@ -120,6 +125,7 @@ pub fn hold_out(
         tree,
         lines: &lines,
         fix,
+        left: &left,
     };
     let made = drive(&desc, step::next, |a| Ok(act(&on, a)))?.map_err(|change| {
         super::red::clean(tree);
@@ -173,12 +179,13 @@ fn head(tree: &Path) -> String {
     git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned()
 }
 
-// What the actor acts on: the batch, its tree, the lane's log's lines and its fix-up.
+// What the actor acts on: the batch, its tree, the lane's log's lines, its fix-up and the paths left out of the fix-up's carry.
 struct On<'a> {
     id: &'a str,
     tree: &'a Path,
     lines: &'a [Value],
     fix: Option<&'a str>,
+    left: &'a [String],
 }
 
 // THE ACTOR: one call, its outcome; no `if` over the repository's state but whether its own call was made.
@@ -195,7 +202,10 @@ fn act(on: &On, a: Do) -> Outcome {
                 Outcome::Stopped(whose(on, &c))
             }
         }
-        Do::Hunks(c) => Outcome::Hunks(super::red::hunks::carry(tree, &c).then(|| head(tree))),
+        Do::Hunks(c) => {
+            let carried = super::red::hunks::carry_leaving(tree, &c, on.left);
+            Outcome::Hunks(carried.then(|| head(tree)))
+        }
         Do::Revert(change) => Outcome::Reverted(super::red::revert_alone(
             tree,
             on.id,

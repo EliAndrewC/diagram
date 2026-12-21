@@ -5,9 +5,14 @@ use super::*;
 
 // The decider walked, `answer` giving each call's outcome: the calls made, and whether the fix-up was carried.
 fn walk(answer: impl Fn(&Do) -> Outcome) -> (Vec<Do>, bool) {
+    walk_leaving(false, answer)
+}
+
+// [`walk`], paths left out where `leaving`.
+fn walk_leaving(leaving: bool, answer: impl Fn(&Do) -> Outcome) -> (Vec<Do>, bool) {
     let (mut outs, mut calls) = (Vec::new(), Vec::new());
     loop {
-        match next(&outs) {
+        match next(leaving, &outs) {
             Action::Do(d) => {
                 outs.push(answer(&d));
                 calls.push(d);
@@ -78,6 +83,29 @@ fn a_carry_short_of_its_commit_puts_the_tree_back() {
         _ => Outcome::Done(false),
     });
     assert_eq!((calls, end), (vec![Do::Pick, Do::Stops, Do::Undo], false));
+}
+
+// 499 T59: a carry leaving paths out puts them back even where its pick went through, then compiles and commits; a stopped one puts
+// them back after its stopped paths; a red leave puts the tree back. Would catch a fix-up whose clean pick laid a file into a
+// directory only a held change made.
+#[test]
+fn a_carry_leaving_paths_out_puts_them_back_compiles_and_commits() {
+    let (calls, end) = walk_leaving(true, |_| Outcome::Done(true));
+    let all = [Do::Pick, Do::Leave, Do::Compiles, Do::Commit];
+    assert_eq!((calls, end), (all.to_vec(), true));
+    let (calls, end) = walk_leaving(true, stopped(&["a.rs"], &[]));
+    let all = [
+        Do::Pick,
+        Do::Stops,
+        ours("a.rs"),
+        Do::Leave,
+        Do::Compiles,
+        Do::Commit,
+    ];
+    assert_eq!((calls, end), (all.to_vec(), true));
+    let (calls, end) = walk_leaving(true, |d| Outcome::Done(*d != Do::Leave));
+    let all = [Do::Pick, Do::Leave, Do::Undo];
+    assert_eq!((calls, end), (all.to_vec(), false));
 }
 
 // `git ls-files -u`'s lines for one path, as git 2.53.0 wrote them (a scratch repository, 2026-12-21): each stage's blob, an absent

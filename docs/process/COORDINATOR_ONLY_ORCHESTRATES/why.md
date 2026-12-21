@@ -115,9 +115,16 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   holds for a time, `PERMIT_SECONDS` (600, ten minutes, a GUESS), not for one call; `SCRATCH_READ_OK` opens the Read tool the
   same way. The permit opens the Edit and Write tools alone; a shell write states the token in its own command. The token
   must be used, not mentioned: one inside quotes, a heredoc or a search pattern opens nothing, so a commit message or `grep`
-  naming it grants no permit. `COORDINATOR_EDIT_OK` is for a write truly the session's: the repair of a
-  conflict its own `CARRY_HERE_OK` carry left. The escape opens `code_writes` too, but a code fix a
+  naming it grants no permit. `COORDINATOR_EDIT_OK` is for a write truly the session's; the repair of a
+  conflict a carry left passes without it (`conflict_repairs`). The escape opens `code_writes` too, but a code fix a
   ruling orders is not its case: brief a builder.
+- **`tip_takes` and `conflict_repairs`: what the tools ask passes by its own rule.** Of the 462 escapes of
+  2026-12-12..21 (history.md), 59 were a merge a tool's stop names (`make file-staged`'s merge of `staging`, sync-in's of
+  `develop`, `make procedure-take`'s), 39 a fast-forward to a tip and 37 the repairs of those merges' conflicts: the count
+  measured the tools' own routes, not misuse. A merge of an integration branch puts nothing on any branch but the tree's own,
+  so it is no carry; it is read by the revision's name, which the routes print, so a sha or any other ref is a carry still. A
+  conflicted file's repair finishes a merge already passed or escaped, so it owes no second reason; git's own unmerged list
+  says which files, and one clean held file beside them is refused as before. An archive's conflict stays `archive_merge`'s.
 - **`escapes_separate`: a carry's conflict repair states both.** The repairs after a carry are writes, a different act from the
   carry, so each escape counts its own, and the Read permit is not the edit permit's, nor the other way. A reason is two words or
   more, a bar set with no figure behind it.
