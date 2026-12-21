@@ -8,6 +8,16 @@
   `resume_refused`, a builder serving one task (451 T13), with `make context-ok AID= WHY=` as the session's per-agent permit.
 - **Reopens**: on the data FR-004 collects moving the knob.
 
+## 2026-11-20: the read's 16 MiB (451 T12)
+
+- **Weighed**: how far back the transcript is read for the builder's last call (451 T12's plan, D9): no source names an option
+  weighed against the bound.
+- **Taken**: `TAIL_BYTES`, the tail read backwards in 64 KiB steps to at most 16 MiB, both GUESS, a builder whose last call lies
+  further back passing (`own_iteration`); the window's largest builder transcript, 50 MB scanned whole in 0.07 s (2026-11-20,
+  research R2), speaks to the read's cost, not to how far back a last call can sit (451 T12's plan review).
+- **Reopens**: if any builder's last call is counted further back than 16 MiB from its transcript's end (a count from the event
+  log the plan review asked for when the knob is retuned, not yet made).
+
 ## 2026-11-21: the handoff's directory and the advisor row (451 T60, T68)
 
 - **Weighed**: the call's working directory against the session's tree for the handoff's git directory, after T10's builder, its

@@ -14,8 +14,9 @@ reading, the cap never saw it.
 
 `own_iteration` reads the builder's own last iteration because a row carrying an advisor call sums the builder's two iterations
 either side of it, about twice its context: 33 of the cap's first 34 refusals read such rows at 151k to 290k. The read goes back
-16 MiB of the transcript (sized from the largest builder transcript of the window, 50 MB, scanned whole in 0.07 s); a last call
-further back, or a transcript that will not read, passes, since a guard that cannot see the context does not guess it.
+`TAIL_BYTES`, 16 MiB of the transcript, a GUESS: the window's largest builder transcript, 50 MB, scanned whole in 0.07 s
+(measured 2026-11-20, research R2), shows a read of that size is cheap, but it does not measure how far back a last call can sit,
+and no source has counted that; a last call further back, or a transcript that will not read, passes, since a guard that cannot see the context does not guess it.
 
 `handoff_exit` takes the session's tree's git directory, not the call's working directory: a builder whose shell was reset to the
 mirror wrote its handoff in the mirror's `.git`. It takes the report file because a builder's full report is a file there, its

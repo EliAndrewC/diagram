@@ -15,6 +15,13 @@
       "date": "2026-12-07",
       "measurement": null,
       "at": "rust/guard/run_state/src/guards/context_cap_hooks/band.rs:CEILING_TOKENS"
+    },
+    {
+      "name": "TAIL_BYTES",
+      "value": 16,
+      "date": "2026-12-21",
+      "measurement": null,
+      "at": "rust/guard/shared/lane/src/context.rs:TAIL_BYTES#1"
     }
   ],
   "triggers": [
