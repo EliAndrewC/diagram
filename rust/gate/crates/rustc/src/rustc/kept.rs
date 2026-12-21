@@ -416,12 +416,15 @@ fn key_inputs<'a>(
     }
     // THE DEAD CHECK READS ITS WHOLE FAMILY (feature 449 T100): it counts a `pub fn`'s callers across every crate of the family (all of
     // `rust/gate/`), so a dependent crate dropping the last call made a function dead with this crate's own inputs unmoved, and its kept
-    // green result stood. Its key is every file of the family.
+    // green result stood. Its key is every file of the family, and of each family built on the crate (494 T55, `dead.rs`).
     if cmd == "dead" {
-        let fam = relative(&super::family(manifest), root);
+        let fams: Vec<String> = super::dead::counted_dirs(root, manifest, all)
+            .iter()
+            .map(|d| relative(d, root))
+            .collect();
         keyed.extend(
             ids.iter()
-                .filter(|(p, _)| Path::new(p.as_str()).starts_with(&fam))
+                .filter(|(p, _)| fams.iter().any(|f| Path::new(p.as_str()).starts_with(f)))
                 .map(|(p, i)| (p.as_str(), i.as_str())),
         );
         keyed.sort_unstable();

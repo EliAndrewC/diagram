@@ -29,6 +29,7 @@ mod cover;
 mod critical;
 mod critical_repair;
 mod critical_wait;
+mod dead_across;
 mod dependents;
 mod drain;
 mod failed;
@@ -305,7 +306,7 @@ fn a_public_function_nothing_calls_is_refused() {
         "pub fn used() {}\npub fn orphan() {}\nfn f() { used(); }\n",
     )
     .unwrap();
-    assert_eq!(dead_public(&a), ["orphan"]);
+    assert_eq!(dead_public(&root, &a), ["orphan"]);
     let world = world_with(&root, "exit 0");
     let done = check(&world, "dead", &a, false);
     assert_eq!(done.code, 1);
@@ -556,7 +557,7 @@ fn a_nested_source_is_read_a_check_is_dispatched_and_cargo_is_found() {
     let (root, a, _) = two_crates();
     std::fs::create_dir_all(root.join("rust/a/src/sub")).unwrap();
     std::fs::write(root.join("rust/a/src/sub/m.rs"), "pub fn deep() {}\n").unwrap();
-    assert_eq!(dead_public(&a), ["deep"]);
+    assert_eq!(dead_public(&root, &a), ["deep"]);
     let world = world_with(&root, "exit 0");
     assert_eq!(
         dispatch(
@@ -758,8 +759,8 @@ fn a_nested_crate_owns_its_files_and_a_dependency_s_dependency_moves_the_key() {
 #[test]
 fn a_nested_crate_s_lines_and_calls_are_its_own_and_the_family_shares_one_coverage_build() {
     let (root, g, mid, low) = nested_crates();
-    assert_eq!(dead_public(&low), ["low_dead"]);
-    assert!(dead_public(&mid).is_empty());
+    assert_eq!(dead_public(&root, &low), ["low_dead"]);
+    assert!(dead_public(&root, &mid).is_empty());
     let world = world_with(&root, LCOV_CARGO);
     assert_eq!(cover_dir(&world, &low), world.target.join("cover-g"));
     assert_eq!(cover_dir(&world, &g), world.target.join("cover-g"));

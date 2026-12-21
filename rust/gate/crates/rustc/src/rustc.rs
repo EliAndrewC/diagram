@@ -195,7 +195,7 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
             cargo(world, &args, manifest, &after)
         }
         "dead" => {
-            let dead = dead_public(manifest);
+            let dead = dead_public(&world.root, manifest);
             let why: String = dead
                 .iter()
                 .flat_map(|n| {
