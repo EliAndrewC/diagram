@@ -42,5 +42,21 @@ echo '// a comment' >> "$L/rust/gate/lib.rs"
 is "a tool source edited: the kept build still" "kept l7r-gate --version" "$(gate --version)"
 is "named where the fresh one is asked" "$TMP/tools/good/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
 is "its guard is the kept one" "kept l7r-guard messages store" "$(HOME="$TMP/home" L7R_GATE_TARGET= bash "$L/scripts/hooks/l7r-guard.sh" messages store 2>/dev/null)"
+# 500 T18: A GUARD'S SUITE IN A LIGHT TREE RUNS THE KEPT GUARD - its shim names the tree's target and the real cargo, which made the
+# wrapper read a fixture and build (500 T04: 119 of 128 context-cap-hooks cases red); the shim, HOME moved as parts.sh moves it, the
+# guard edited (stale beside any build), still runs the kept one. The shim reads the real home's tools, so the fixture's are named
+mkdir -p "$L/tests/hooks" && cp "$ROOT/tests/hooks/guard-shim.sh" "$L/tests/hooks/" && ln -s guard-shim.sh "$L/tests/hooks/fx-hooks.sh"
+echo '// a comment' >> "$L/rust/guard/lib.rs"
+is "a light tree's suite shim runs the kept guard" "kept l7r-guard --only fx-hooks PreToolUse" \
+  "$(HOME="$TMP/home" L7R_GATE_TARGET= L7R_GUARD_TARGET="$TMP/gtarget" L7R_GUARD_CARGO="$TMP/cargo" "$L/tests/hooks/fx-hooks.sh" pretool < /dev/null 2>/dev/null)"
 is "no cargo ran" no "$([ -e "$TMP/cargo-ran" ] && echo yes || echo no)"
+# ...and the tools it names, with none set: the real home's in a light tree, as the wrapper's light rule reads them; none in a Rust one
+real=$(getent passwd "$(id -u)" | cut -d: -f6)
+for t in light2 b3; do
+  mkdir -p "$TMP/$t/tests/hooks" "$TMP/$t/scripts/hooks" && cp "$ROOT/tests/hooks/guard-shim.sh" "$TMP/$t/tests/hooks/"
+  ln -s guard-shim.sh "$TMP/$t/tests/hooks/fx-hooks.sh"
+  printf '#!/usr/bin/env bash\necho "tools [${L7R_TOOLS_DIR:-}]"\n' > "$TMP/$t/scripts/hooks/l7r-guard.sh"; chmod +x "$TMP/$t/scripts/hooks/l7r-guard.sh"
+done
+is "a light tree's shim names the real home's tools" "tools [$real/.cache/l7r-tools]" "$(env -u L7R_TOOLS_DIR HOME="$TMP/home" "$TMP/light2/tests/hooks/fx-hooks.sh" pretool)"
+is "a Rust tree's shim names none" "tools []" "$(env -u L7R_TOOLS_DIR HOME="$TMP/home" "$TMP/b3/tests/hooks/fx-hooks.sh" pretool)"
 exit "$FAILED"

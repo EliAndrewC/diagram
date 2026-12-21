@@ -108,6 +108,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T18 (the GM, 2026-12-21 ~05:30Z: a light tree should start with develop's built binaries so `make guard-messages` runs there as in a builder tree; 500 T09 added only the detection, a skip)": {
+   "sha256": "a01815c074c4277c8cdce6f85205d26e37a4972292fb95d03f9826eff8e10d62",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "f688b49e7df3cefa5240e665819fd87e4e52dc50f078b24cb72b162208ffd4a8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -497,6 +509,109 @@
      "summary": "Green on make builder-checks process-idents; red recorded and set down, impossibility ruled through arbiter-ask; ordered after T12, before BUILDER_CONTEXT_CAP's close-out",
      "class": "within",
      "why": "Ordinary exits and ordering for the task; a fault in a converted ident's own sites is the trial working and holds no trial (GM 2026-12-21), which this ordering respects."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T18 (the GM, 2026-12-21 ~05:30Z: a light tree should start with develop's built binaries so `make guard-messages` runs there as in a builder tree; 500 T09 added only the detection, a skip)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-D1 shared tool store",
+     "summary": "The 'shared tool store' is develop's kept build (~/.cache/l7r-tools/good/), and the light tree runs it in place rather than copying binaries into its own target.",
+     "class": "within",
+     "why": "The task line asks for develop's tip's guard and l7r-gate 'from the shared tool store' with no compile, so that guard-messages runs as in a builder tree. Running the store's build in place meets that in full. Copying is not asked for, and per the plan a copy would go stale and set off the very build the light tree may not run."
+    },
+    {
+     "id": "T18-D2 shim exports L7R_TOOLS_DIR",
+     "summary": "In a light tree, tests/hooks/guard-shim.sh exports L7R_TOOLS_DIR as the real home's ~/.cache/l7r-tools, because parts.sh moves HOME.",
+     "class": "within",
+     "why": "This is the mechanism that lets the guard suites reach develop's kept guard in a light tree, which is the thing asked for. It does not narrow anything."
+    },
+    {
+     "id": "T18-D3 wrapper keeps light rule under a seam when L7R_TOOLS_DIR is set",
+     "summary": "l7r-guard.sh clears its light rule under a test seam only when no L7R_TOOLS_DIR is set, the same as l7r-gate.sh's light branch.",
+     "class": "within",
+     "why": "This removes the cause of the guard build in a light tree, so guard-messages runs on develop's guard and nothing compiles, as the task asks. Tests that set no tools dir behave as before."
+    },
+    {
+     "id": "T18-D4 T09 skip removed; light brief names guard-messages",
+     "summary": "The Makefile's guard-messages recipe runs the suite in a light tree again. The light brief's CHECKS line names `make guard-messages SUITE=<guard changed>` as a Rust tree's brief does (first_tier loses its light parameter).",
+     "class": "within",
+     "why": "The task line asks that guard-messages and every check a light brief names run as in a builder tree, and says T09 'added only the detection'. Taking out T09's skip and giving the light brief the builder's check is that request carried out. It is not added scope."
+    },
+    {
+     "id": "T18-D5 tests",
+     "summary": "test-l7r-gate.11.sh runs the real shim in a light fixture tree and gets the kept guard with the trap cargo never run, and it pins the tools export. The test-parts.3.sh light9 case asserts that guard-messages runs once and is green with no skip. tests/light.rs asserts the CHECKS line.",
+     "class": "within",
+     "why": "The task line asks for 'a test that guard-messages passes in a light tree with no build'. These tests enforce exactly that (GM 2026-09-20: enforcement of the request is not unrequested scope)."
+    },
+    {
+     "id": "T18-D6 no red-first run",
+     "summary": "No red-first run, because 500 T04's run saw the fault happen (119 of 128 cases red, a guard build started).",
+     "class": "within",
+     "why": "This is a procedure choice backed by an observation that is labeled with its date and method. It does not narrow what the GM asked for."
+    },
+    {
+     "id": "T18-D7 scope of 'every check a light brief names'",
+     "summary": "The plan changes only the guard wrapper path. It holds, from reading the code, that l7r-gate.sh already runs the kept l7r-gate and l7r-rust in a light tree (497 T09), so the brief's other checks already run on develop's build.",
+     "class": "within",
+     "why": "The plan does not exclude any check. It reports, from reading the code, that the gate path already works, and leaves no known defect: 'Found and left? none'. The goal in part A item 1 still covers every check the light brief names."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-goal",
+     "summary": "In a light tree, make guard-messages SUITE=<guard> and every check a light brief names run on develop's built guard and gate, with nothing compiled",
+     "class": "within",
+     "why": "This restates the task line: a light tree starts with develop's built guard and l7r-gate so guard-messages and the brief's checks run as in a builder tree, with no build. It serves the 06:30Z priority on throughput tooling."
+    },
+    {
+     "id": "T18-mechanism",
+     "summary": "The guard wrapper takes L7R_TOOLS_DIR as the gate launcher's light branch already does, and the shim sets its seams on every suite call",
+     "class": "within",
+     "why": "This is the means to the task line's end ('from the shared tool store'). It adds no behavior beyond running develop's built binaries in a light tree."
+    },
+    {
+     "id": "T18-brief-cap",
+     "summary": "The light brief stays inside the brief's 2,000-character cap, measured in tests/light.rs",
+     "class": "within",
+     "why": "This is an existing constraint that the task honors. It neither narrows nor widens what was asked."
+    },
+    {
+     "id": "T18-order",
+     "summary": "After 500 T09, whose skip it removes; before 500 T22",
+     "class": "within",
+     "why": "This is sequencing only. Removing T09's skip makes the guard-messages check actually run, which is what the task line asks for."
+    },
+    {
+     "id": "T18-exits",
+     "summary": "Green: builder-checks over task_brief and the changed suites l7r-gate and parts. Red: the failure recorded, the task set down, and any cannot-be-done claim ruled through make arbiter-ask",
+     "class": "within",
+     "why": "These enforce the requested behavior with no carve-out, and a cannot-be-done claim goes to the arbiter, not to the session."
+    },
+    {
+     "id": "T18-done-test",
+     "summary": "Done is test-l7r-gate.11.sh green with three new cases, plus guard-messages for l7r-gate and parts green in a light tree with no wording owed",
+     "class": "within",
+     "why": "The task line asks for 'a test that guard-messages passes in a light tree with no build'. These tests enforce the request and are not unrequested scope."
+    },
+    {
+     "id": "T18-budget-and-nones",
+     "summary": "One landing; no search smell, nothing found and left, no performance work, not decided by a measurement",
+     "class": "within",
+     "why": "Nothing here narrows the request. This round's edit only removed a leftover template placeholder line under 'Decided by a measurement?'."
     }
    ]
   }

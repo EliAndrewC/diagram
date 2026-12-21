@@ -132,9 +132,13 @@ newer() {
 # asked only where a failure is stamped; a build that fails after setup ended is stamped after the stamp, so it is tried once, not a call
 failed_since() { [ -e "$FAILED" ] && ! newer "$FAILED" && ! [ "$PROVISIONED" -nt "$FAILED" ]; }
 # A LIGHT BUILDER'S TREE BUILDS NOTHING (497 T09; `light<N>`): its guard is develop's kept one, run as it stands, and is never stale; with
-# none kept a call goes unguarded and says so, as before any build. Not under the target seam: a test's fixture builds
+# none kept a call goes unguarded and says so, as before any build. A call with the target or cargo seam and no `L7R_TOOLS_DIR` is a
+# test's fixture, which builds, as `l7r-gate.sh`'s rule says. A GUARD'S SUITE IN A LIGHT TREE RUNS THE KEPT GUARD TOO (500 T18, the GM
+# 2026-12-21): its shim (`tests/hooks/guard-shim.sh`) named the tree's own target and cargo, and so cleared this rule - `make
+# guard-messages SUITE=` in light2 started a guard build and failed 119 of 128 context-cap-hooks cases (500 T04, 2026-12-21T04:36Z); in a
+# light tree the shim names the tools in their place
 light=${TREE##*/}; light=${light##*-}; case ${light#light} in "$light"|''|*[!0-9]*) light= ;; esac
-[ -n "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ] && light=
+[ -z "${L7R_TOOLS_DIR:-}" ] && [ -n "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ] && light=
 if [ -n "$light" ]; then GOOD=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-guard; fi
 stale() { [ -z "$light" ] && newer "$GOOD" && ! failed_since; }
 
