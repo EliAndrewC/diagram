@@ -10,6 +10,14 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 |---|---|---|
 | `make figures` | re-run every recorded measurement (each feature's `measurements.json`) and report what moved: a moved count fails, a timing only reported | `rust/gate/crates/measure_time/src/measure/figures.rs` |
 
+**Splitting a crate**
+
+| report | the question it answers | code |
+|---|---|---|
+| `make crate-split-build` | what splitting a crate buys in compile memory and time: each workspace rustc's peak memory and wall, warm, clean and after one body edit, pass by pass | `rust/gate/crates/measure_lane/src/measure/crate_split.rs` `rust/gate/crates/measure_lane/src/measure/crate_split/build.rs` |
+| `make crate-split-report` | the same table again from a build's work directory's logs | `rust/gate/crates/measure_lane/src/measure/crate_split/build.rs` |
+| `make crate-split-replay` | what each past commit to a crate compiles before and after its split: the crates holding its files and every crate built on them, their mean count and lines | `rust/gate/crates/measure_lane/src/measure/crate_split/replay.rs` |
+
 `make figures` re-runs, among others, two commands no target runs directly: `l7r-gate measure push-check-times` (each of the push's
 checks timed, `rust/gate/crates/measure/src/measure/push_check_times.rs`) and `l7r-gate measure spec <feature> <name>` (the past
 features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec.rs`).

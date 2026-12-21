@@ -866,6 +866,7 @@ mod already_built;
 use already_built::{built, Close};
 mod audit_register;
 mod based;
+mod claims_owed;
 pub use based::followed_base;
 #[cfg(test)]
 use based::followed_base_of;

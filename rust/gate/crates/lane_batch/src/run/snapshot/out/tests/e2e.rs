@@ -1,6 +1,8 @@
-// THE ONE PICK TEST KEPT END TO END (491 T20): [`same`] reads each commit's author, author time and subject from git - git's own
+// THE PICK TEST KEPT END TO END (491 T20): [`same`] reads each commit's author, author time and subject from git - git's own
 // work, which no value stands in for; whether two readings are one commit is [`super::super::same_by`]'s, tested beside it on
-// values.
+// values. Beside it repair r674's reading of what a held change made, from git's own diffs.
+
+use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put, repo};
 
@@ -28,4 +30,36 @@ fn git_reads_a_pick_as_its_commit() {
     assert_ne!(copy, two);
     assert!(same(at, &copy, &two));
     assert!(!same(at, &one, &two));
+}
+
+// Repair r674 (lane-628): a held change's new paths, read from its own diff - a file added into the directory it made, or an edit to a
+// path it added, rests on it; a file of a directory that stood before does not, and nothing rests on a hold that added nothing.
+#[test]
+fn a_commit_touching_what_a_held_change_made_rests_on_it() {
+    use super::super::rests::{made_by, rests_on};
+    let repo_dir = repo("lane-out-rests");
+    let dir = repo_dir.path();
+    made(dir, "old/a.txt", "base");
+    let split = made(dir, "new/deep/Cargo.toml", "the split");
+    let added_in = made(dir, "new/deep/src/tests.rs", "a file in the split's crate");
+    let edit = made(
+        dir,
+        "new/deep/Cargo.toml",
+        "an edit to the split's manifest",
+    );
+    let beside = made(dir, "old/b.txt", "a file beside");
+    let footprint = made_by(dir, &[split]);
+    assert!(rests_on(dir, &added_in, &footprint));
+    assert!(rests_on(dir, &edit, &footprint));
+    assert!(!rests_on(dir, &beside, &footprint));
+    let none = made_by(dir, &[]);
+    assert!(!rests_on(dir, &added_in, &none));
+}
+
+// A commit of `file`, written `subject`, in the repository at `at`: its sha.
+fn made(at: &Path, file: &str, subject: &str) -> String {
+    put(at, file, &format!("{subject}\n"));
+    git(at, &["add", "-A"]);
+    git(at, &["commit", "-qm", subject]);
+    git(at, &["rev-parse", "HEAD"])
 }

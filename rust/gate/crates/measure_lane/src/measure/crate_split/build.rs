@@ -1,0 +1,434 @@
+// `measure crate-split build` and `report` (497 T26; 494 T16's `wrap.sh` and `run.sh`, 494 T40's and T41's `drive.sh`): a copy of
+// the tree at one commit, built pass by pass, each workspace rustc's peak memory logged.
+//
+// - THE COPY is the tree at `<rev>` checked out into `<work>/src` through an index of its own, where that directory is not there yet;
+//   the build runs in its `--workspace` directory with its own `.cargo/config.toml` and profile, its target in `<work>/target`.
+// - THE PASSES, in order, each `cargo test --no-run` of the `--crates`: `warm` at `--warm-jobs` (3 by default), not compared; `clean1`
+//   and `clean2` at `-j 1`, each with the crates' incremental directories removed and their library roots touched first; then for
+//   each `--edit <label>=<path>`, `<label>1` and `<label>2` at `-j 1`, each after a real body edit of that file (451 T347's edit: a new
+//   statement at the head of its first top-level function's body). A pass done is written to `<work>/done` and not run again.
+// - THE PEAKS: cargo runs each workspace rustc under `<work>/wrap` (RUSTC_WORKSPACE_WRAPPER), GNU time appending the pass, the peak
+//   resident memory in KiB, the wall seconds, the exit status and the command line to `<work>/rss.tsv`; each pass's wall and load go
+//   to `<work>/runs.txt`. The report reads the crate, `lib` or `test` (or the crate type) from the command line.
+
+use std::collections::{HashMap, HashSet};
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::LazyLock;
+
+use fancy_regex::Regex;
+use l7r_gate_core::record::args::{parse, Spec};
+use serde_json::Value;
+
+use super::{output, Refused};
+
+// The wrapper cargo runs each workspace rustc under: GNU time, its one line a rustc appended to the log (494 T16's `wrap.sh`, the
+// parsing it did moved to `row`).
+pub const WRAP: &str = "#!/bin/sh\nexec /usr/bin/time -a -o \"$L7R_SPLIT_LOG\" -f \"$L7R_SPLIT_PASS\t%M\t%e\t%x\t%C\" \"$@\"\n";
+
+// KiB in a GiB, the unit 494 T41's tables call GB.
+// PROCESS: NONE
+const KIB_PER_GIB: f64 = 1_048_576.0;
+
+// The first top-level function's opening line of a file, `pub` or `pub(crate)` or neither (451 T347's edit, `run.sh`'s perl, which
+// missed a function on the file's first line).
+static FIRST_FN: LazyLock<Regex> = LazyLock::new(|| {
+    l7r_base::regex::build(r"(?m)(^(?:pub(?:\([a-z]+\))? )?fn [^;{]*\{\n)")
+        .unwrap_or_else(|e| unreachable!("{e}"))
+});
+
+// What a pass does before its build.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Before {
+    Nothing,
+    Clean,
+    Edit(String),
+}
+
+// One pass: its name, its `-j` and what it does first.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Pass {
+    pub name: String,
+    pub jobs: u32,
+    pub before: Before,
+}
+
+// The passes in their order, for the edits `<label>=<path>` named.
+#[must_use]
+pub fn passes(warm_jobs: u32, edits: &[(String, String)]) -> Vec<Pass> {
+    let mut out = vec![Pass {
+        name: "warm".to_owned(),
+        jobs: warm_jobs,
+        before: Before::Nothing,
+    }];
+    for name in ["clean1", "clean2"] {
+        out.push(Pass {
+            name: name.to_owned(),
+            jobs: 1,
+            before: Before::Clean,
+        });
+    }
+    for (label, path) in edits {
+        for n in 1..=2 {
+            out.push(Pass {
+                name: format!("{label}{n}"),
+                jobs: 1,
+                before: Before::Edit(path.clone()),
+            });
+        }
+    }
+    out
+}
+
+// Where a build runs: the work directory, the cargo workspace in its copy, the cargo command and the packages built.
+pub struct Work {
+    pub dir: PathBuf,
+    pub workspace: PathBuf,
+    pub cargo: Vec<String>,
+    pub crates: Vec<String>,
+}
+
+impl Work {
+    fn cargo(&self) -> Command {
+        let mut cmd = Command::new(&self.cargo[0]);
+        cmd.args(&self.cargo[1..]).current_dir(&self.workspace);
+        // the measurement's own flags and jobs alone: none a caller's build, a coverage run or make's jobserver set
+        for var in [
+            "RUSTFLAGS",
+            "CARGO_ENCODED_RUSTFLAGS",
+            "RUSTC_WRAPPER",
+            "CARGO_MAKEFLAGS",
+            "MAKEFLAGS",
+            "MFLAGS",
+        ] {
+            cmd.env_remove(var);
+        }
+        cmd
+    }
+}
+
+// The library root of each package named, from `cargo metadata`.
+fn library_roots(work: &Work) -> Result<Vec<(String, PathBuf)>, Refused> {
+    let text = output(
+        work.cargo()
+            .args(["metadata", "--no-deps", "--format-version", "1"]),
+    )?;
+    let meta: Value =
+        serde_json::from_str(&text).map_err(|e| Refused::Failed(format!("cargo metadata: {e}")))?;
+    let packages = meta["packages"].as_array().cloned().unwrap_or_default();
+    work.crates
+        .iter()
+        .map(|name| {
+            packages
+                .iter()
+                .filter(|p| p["name"] == name.as_str())
+                .flat_map(|p| p["targets"].as_array().cloned().unwrap_or_default())
+                .find(|t| {
+                    t["kind"]
+                        .as_array()
+                        .is_some_and(|k| k.iter().any(|k| k == "lib"))
+                })
+                .and_then(|t| t["src_path"].as_str().map(PathBuf::from))
+                .map(|root| (name.replace('-', "_"), root))
+                .ok_or_else(|| {
+                    Refused::Usage(format!(
+                        "no library package {name} in {}",
+                        work.workspace.display()
+                    ))
+                })
+        })
+        .collect()
+}
+
+// A clean pass's first step: each crate's incremental directories removed, its library root touched.
+fn clean(work: &Work, roots: &[(String, PathBuf)]) -> Result<(), Refused> {
+    let incremental = work.dir.join("target/debug/incremental");
+    for entry in std::fs::read_dir(&incremental)
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if roots
+            .iter()
+            .any(|(c, _)| name.starts_with(&format!("{c}-")))
+        {
+            std::fs::remove_dir_all(entry.path())
+                .map_err(|e| Refused::Failed(format!("{name}: {e}")))?;
+        }
+    }
+    for (_, root) in roots {
+        std::fs::File::options()
+            .append(true)
+            .open(root)
+            .and_then(|f| f.set_modified(std::time::SystemTime::now()))
+            .map_err(|e| Refused::Failed(format!("{}: {e}", root.display())))?;
+    }
+    Ok(())
+}
+
+// The text with its first top-level function's body opened by a new statement holding `stamp`, or none where it has no such function.
+#[must_use]
+pub fn edited(text: &str, stamp: u64) -> Option<String> {
+    FIRST_FN.find(text).ok().flatten()?;
+    let probe = format!("${{1}}    let _split_probe = std::hint::black_box({stamp}u64);\n");
+    Some(FIRST_FN.replace(text, probe.as_str()).into_owned())
+}
+
+// An edit pass's first step: the body edit of `path`, under the workspace.
+fn edit(work: &Work, path: &str) -> Result<(), Refused> {
+    let file = work.workspace.join(path);
+    let text = std::fs::read_to_string(&file)
+        .map_err(|e| Refused::Failed(format!("{}: {e}", file.display())))?;
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos() as u64);
+    let new = edited(&text, stamp)
+        .ok_or_else(|| Refused::Usage(format!("{path} has no top-level fn to edit")))?;
+    std::fs::write(&file, new).map_err(|e| Refused::Failed(format!("{}: {e}", file.display())))
+}
+
+// The first figure of `/proc/loadavg`.
+fn load() -> String {
+    std::fs::read_to_string("/proc/loadavg")
+        .unwrap_or_default()
+        .split_whitespace()
+        .next()
+        .unwrap_or("?")
+        .to_owned()
+}
+
+// One pass run: its first step, its build logged to `build-<pass>.log`, its line appended to `runs.txt`; its line, or its log's tail.
+fn run(work: &Work, pass: &Pass, roots: &[(String, PathBuf)]) -> Result<String, Refused> {
+    match &pass.before {
+        Before::Nothing => {}
+        Before::Clean => clean(work, roots)?,
+        Before::Edit(path) => edit(work, path)?,
+    }
+    let log = work.dir.join(format!("build-{}.log", pass.name));
+    let file = std::fs::File::create(&log)
+        .map_err(|e| Refused::Failed(format!("{}: {e}", log.display())))?;
+    let mut cmd = work.cargo();
+    cmd.args(["test", "--no-run", "-j", &pass.jobs.to_string()]);
+    for name in &work.crates {
+        cmd.args(["-p", name]);
+    }
+    cmd.env("CARGO_TARGET_DIR", work.dir.join("target"))
+        .env("CARGO_TERM_COLOR", "never")
+        .env("RUSTC_WORKSPACE_WRAPPER", work.dir.join("wrap"))
+        .env("L7R_SPLIT_PASS", &pass.name)
+        .env("L7R_SPLIT_LOG", work.dir.join("rss.tsv"))
+        .stdout(Stdio::from(
+            file.try_clone()
+                .map_err(|e| Refused::Failed(e.to_string()))?,
+        ))
+        .stderr(Stdio::from(file));
+    let (l0, start) = (load(), std::time::Instant::now());
+    let ok = cmd.status().is_ok_and(|s| s.success());
+    let line = format!(
+        "{} ok={ok} wall={:.1} load {l0}->{}",
+        pass.name,
+        start.elapsed().as_secs_f64(),
+        load()
+    );
+    append(&work.dir.join("runs.txt"), &line)?;
+    if ok {
+        return Ok(line);
+    }
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    let tail: Vec<&str> = text.lines().rev().take(5).collect();
+    Err(Refused::Failed(format!(
+        "FAILED {line}\n{}",
+        tail.into_iter().rev().collect::<Vec<_>>().join("\n")
+    )))
+}
+
+// `line` appended to `file`.
+fn append(file: &Path, line: &str) -> Result<(), Refused> {
+    use std::io::Write as _;
+    std::fs::File::options()
+        .create(true)
+        .append(true)
+        .open(file)
+        .and_then(|mut f| writeln!(f, "{line}"))
+        .map_err(|e| Refused::Failed(format!("{}: {e}", file.display())))
+}
+
+// The copy of the tree at `rev` unpacked into `<work>/src`, where it is not there yet.
+fn copy(repo: &Path, rev: &str, src: &Path) -> Result<(), Refused> {
+    if src.is_dir() {
+        return Ok(());
+    }
+    let fail = |e: String| Refused::Failed(format!("the copy of {rev}: {e}"));
+    let part = src.with_extension("part");
+    let _ = std::fs::remove_dir_all(&part);
+    std::fs::create_dir_all(&part).map_err(|e| fail(e.to_string()))?;
+    // its own index beside it, so the repository's index and working tree are never touched (an archive's symlinks refused tar's chmod)
+    let index = src.with_extension("index");
+    for step in [&["read-tree", rev][..], &["checkout-index", "-a", "-f"][..]] {
+        let mut git = Command::new("git");
+        git.arg("-C")
+            .arg(repo)
+            .arg("--work-tree")
+            .arg(&part)
+            .args(step)
+            .env("GIT_INDEX_FILE", &index);
+        output(&mut git).map_err(|e| fail(format!("{e:?}")))?;
+    }
+    let _ = std::fs::remove_file(&index);
+    std::fs::rename(&part, src).map_err(|e| fail(e.to_string()))
+}
+
+// Every pass not done yet run in order, the copy and the wrapper made first; each pass's line, then the report.
+fn build(work: &Work, repo: &Path, rev: &str, passes: &[Pass]) -> Result<String, Refused> {
+    copy(repo, rev, &work.dir.join("src"))?;
+    let wrap = work.dir.join("wrap");
+    std::fs::write(&wrap, WRAP)
+        .and_then(|()| {
+            std::fs::set_permissions(&wrap, std::os::unix::fs::PermissionsExt::from_mode(0o755))
+        })
+        .map_err(|e| Refused::Failed(format!("{}: {e}", wrap.display())))?;
+    let roots = library_roots(work)?;
+    let done_file = work.dir.join("done");
+    let done: HashSet<String> = std::fs::read_to_string(&done_file)
+        .unwrap_or_default()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    let mut out = String::new();
+    for pass in passes.iter().filter(|p| !done.contains(&p.name)) {
+        let _ = writeln!(out, "{}", run(work, pass, &roots)?);
+        append(&done_file, &pass.name)?;
+    }
+    Ok(out + &read_report(&work.dir))
+}
+
+// `build --work --repo --rev --crates ... [--edit <label>=<path>]... [--workspace] [--toolchain] [--cargo] [--warm-jobs]`.
+pub fn cli(args: &[String]) -> Result<String, Refused> {
+    let specs = [
+        Spec::value("--work"),
+        Spec::value("--repo"),
+        Spec::value("--rev"),
+        Spec::list("--crates"),
+        Spec::value("--edit"),
+        Spec::value("--workspace"),
+        Spec::value("--toolchain"),
+        Spec::value("--cargo"),
+        Spec::value("--warm-jobs"),
+    ];
+    let p = parse(args, &specs).map_err(Refused::Usage)?;
+    let (dir, repo, rev) = (
+        p.text("--work", ""),
+        p.text("--repo", "."),
+        p.text("--rev", ""),
+    );
+    if dir.is_empty() || rev.is_empty() || p.list("--crates").is_empty() {
+        return Err(Refused::Usage(
+            "build takes --work, --rev and --crates".to_owned(),
+        ));
+    }
+    let edits = p
+        .all("--edit")
+        .into_iter()
+        .map(|e| e.split_once('=').map(|(l, f)| (l.to_owned(), f.to_owned())))
+        .collect::<Option<Vec<_>>>()
+        .ok_or_else(|| Refused::Usage("--edit takes <label>=<path>".to_owned()))?;
+    let warm = p
+        .text("--warm-jobs", "3")
+        .parse()
+        .map_err(|_| Refused::Usage("--warm-jobs takes a whole number".to_owned()))?;
+    let mut cargo = vec![p.text("--cargo", "cargo").to_owned()];
+    if p.has("--toolchain") {
+        cargo.push(format!("+{}", p.text("--toolchain", "")));
+    }
+    let dir = std::path::absolute(dir).unwrap_or_default();
+    let work = Work {
+        workspace: dir.join("src").join(p.text("--workspace", "rust")),
+        dir,
+        cargo,
+        crates: p.list("--crates").to_vec(),
+    };
+    build(&work, Path::new(repo), rev, &passes(warm, &edits))
+}
+
+// A log line's pass, crate, kind and peak KiB; none for a rustc run that named no crate.
+#[must_use]
+pub fn row(line: &str) -> Option<(String, String, String, u64)> {
+    let mut f = line.splitn(5, '\t');
+    let (pass, kib, _secs, _status, command) =
+        (f.next()?, f.next()?, f.next()?, f.next()?, f.next()?);
+    let words: Vec<&str> = command.split_whitespace().collect();
+    let after = |flag: &str| {
+        words
+            .iter()
+            .position(|w| *w == flag)
+            .and_then(|i| words.get(i + 1))
+    };
+    let name = after("--crate-name")?;
+    let kind = if words.contains(&"--test") {
+        "test"
+    } else {
+        after("--crate-type").copied().unwrap_or("lib")
+    };
+    Some((
+        (*pass).to_owned(),
+        (*name).to_owned(),
+        kind.to_owned(),
+        kib.parse().ok()?,
+    ))
+}
+
+// The peaks in GiB, a crate and kind a row in the order first logged and a pass a column, then the passes' lines.
+#[must_use]
+pub fn report(rss: &str, runs: &str) -> String {
+    let (mut rows, mut cols) = (Vec::new(), Vec::new());
+    let mut peak: HashMap<(String, String, String), u64> = HashMap::new();
+    for (pass, name, kind, kib) in rss.lines().filter_map(row) {
+        if !rows.contains(&(name.clone(), kind.clone())) {
+            rows.push((name.clone(), kind.clone()));
+        }
+        if !cols.contains(&pass) {
+            cols.push(pass.clone());
+        }
+        let top = peak.entry((name, kind, pass)).or_default();
+        *top = (*top).max(kib);
+    }
+    let mut out = format!(
+        "| crate | kind | {} |\n|---|---|{}\n",
+        cols.join(" | "),
+        "---|".repeat(cols.len())
+    );
+    for (name, kind) in &rows {
+        let cells: Vec<String> = cols
+            .iter()
+            .map(|c| {
+                peak.get(&(name.clone(), kind.clone(), c.clone()))
+                    .map_or("-".to_owned(), |k| {
+                        format!("{:.2}", *k as f64 / KIB_PER_GIB)
+                    })
+            })
+            .collect();
+        let _ = writeln!(out, "| {name} | {kind} | {} |", cells.join(" | "));
+    }
+    out + "\npeak GiB of each rustc; the passes:\n" + runs
+}
+
+// The report of a work directory's logs.
+fn read_report(dir: &Path) -> String {
+    let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap_or_default();
+    report(&read("rss.tsv"), &read("runs.txt"))
+}
+
+// `report --work <dir>`.
+pub fn report_cli(args: &[String]) -> Result<String, Refused> {
+    let p = parse(args, &[Spec::value("--work")]).map_err(Refused::Usage)?;
+    let dir = Path::new(p.text("--work", ""));
+    if !dir.join("rss.tsv").is_file() {
+        return Err(Refused::Usage(format!(
+            "no rss.tsv in --work {}",
+            dir.display()
+        )));
+    }
+    Ok(read_report(dir))
+}
