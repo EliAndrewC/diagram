@@ -648,6 +648,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T46 (497 T51's measurement builder left its slot-telling reads as scripts: tell.py and why.py)": {
+   "sha256": "1063614111e1ddef1e7644035527965c9b22445f19fc8e87ba256a4a8fc90f8f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "9960653db50c7ca20b98e9ef8c78e88432d4e4fc9683cc61ea46b94b05054ae7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4553,6 +4565,70 @@
      "summary": "The bisection's prefix ride (red/bisect.rs ride, via hunks::carry) can lay the same paths onto a prefix; not fixed here, filed as 501 T29, landing before 501 T15",
      "class": "within",
      "why": "The task line places its fault in hold_out's candidate (out.rs hold_out, with red/hunks.rs carry as the mechanism it uses); the bisection prefix is a different caller and candidate. The defect is neither dropped nor left unfixed: it is filed with an ordering that lands it before the work it would affect, so nothing the task asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T46 (497 T51's measurement builder left its slot-telling reads as scripts: tell.py and why.py)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T46-home",
+     "summary": "The subcommand `l7r-gate measure slot-tell` / `make slot-tell` lives as a module of measure_lane (src/measure/slot_tell.rs with join.rs, contents.rs, replay.rs) and is registered in measure's command line, beside tool-builds (499 T79).",
+     "class": "within",
+     "why": "The task line asks for a measure subcommand with a make target. It is still a `measure` subcommand on measure's command line. It sits in the lane crate that measure re-exports after 494 T35's split, which is where the code is organized, not a narrowing of what the subcommand does."
+    },
+    {
+     "id": "T46-join",
+     "summary": "The join ports tell.py: each one-crate build/check joined to its slot-tell line by its telling and crates compiled, and the told-wide-compiled-one by the reasons its wide field names.",
+     "class": "within",
+     "why": "This is the task line's first read (497 T51's tell.py), and the plan states it reproduces every row of the script's output on the same live logs."
+    },
+    {
+     "id": "T46-replay",
+     "summary": "--replay ports why.py: alone.rs's telling replayed from each tree's reflog (read from <common>/worktrees/<tree>/logs/HEAD, files by git ls-tree/cat-file), as told before 497 T46 and by its rule.",
+     "class": "within",
+     "why": "This is the task line's second read (why.py). Where the reflog is read from is an implementation detail, and every figure of the script reproduces on the same window."
+    },
+    {
+     "id": "T46-window",
+     "summary": "The window is read as epoch seconds [FROM, TO), where tell.py's string comparison against 06:00Z shifted it to [06:01, 21:56). The comparison run used the shifted bounds.",
+     "class": "within",
+     "why": "The task line does not fix how the window is parsed. A half-open epoch window is the plain reading, and the script's string-comparison quirk is a difference in its output, not something the GM asked to keep. The comparison was taken like for like."
+    },
+    {
+     "id": "T46-output-form",
+     "summary": "Output is plain rows in place of Python tuples. Builds with no wide field are listed line by line, not as two counters. why.py's None reason is written 'none: the replay tells it short'.",
+     "class": "within",
+     "why": "A differing output form is not a regression as long as the reads do their job (GM 2026-11-18). The same information is reported or more."
+    },
+    {
+     "id": "T46-prewarm",
+     "summary": "Pre-warm lines are set aside before the join's six-before/two-after search, as tell.py never read them. The replay reads them as why.py did.",
+     "class": "within",
+     "why": "This keeps each script's own scope, so it is faithful to the reads being ported."
+    },
+    {
+     "id": "T46-neg-zero",
+     "summary": "A whole-second figure that rounds to -0 is written 0.",
+     "class": "within",
+     "why": "This is a formatting detail and changes no figure."
+    },
+    {
+     "id": "T46-done",
+     "summary": "Done when the port reproduces both scripts' figures on the same live input (measured 2026-12-21). It has 9 tests in slot_tell/tests.rs, and the recorded out.txt of 2026-12-20 is shown to differ only because the logs and reflogs changed since.",
+     "class": "within",
+     "why": "The test is that the port does the scripts' job on the same input. That is verification of the requested port and holds it to no exactness standard. The tests enforce the request."
+    },
+    {
+     "id": "T46-found-left",
+     "summary": "The flaky crate_split test (it reads the live slot library's token count and failed once under load) is left untouched here and filed as 501 T35, landing before 501 T06.",
+     "class": "within",
+     "why": "The test is outside T46's code and outside what T46 asks. The defect is not ignored: it is filed and ordered. T46 does not narrow its own request by leaving it."
     }
    ]
   }

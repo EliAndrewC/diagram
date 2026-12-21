@@ -17,7 +17,7 @@ pub mod work_budget_review;
 // The lane's and the pool's reports, and the sessions' and the reviews' (494 T35), each a crate of its own, named here for the same.
 pub use l7r_gate_measure_lane::measure::{
     census, check_changes, cover_builds, crate_split, fixup_builders, fixup_prewarm, fixup_reruns,
-    holders, pool_count, tier_counts, tool_builds, tree_idle,
+    holders, pool_count, slot_tell, tier_counts, tool_builds, tree_idle,
 };
 pub use l7r_gate_measure_session::measure::{
     event_log, fix_yield, fresh_tally, guard_log, handover, hook_output, pre_review, reads,
@@ -114,6 +114,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("tree-idle") => tree_idle::cli(rest),
         // the builder trees' tool builds, rows D and E, the kept-build runs and why each leftover built (499 T79, 497 T17's three scripts)
         Some("tool-builds") => tool_builds::cli(rest, root, &home(), tool_yield::now()),
+        // the slot telling of one-crate builds and checks, joined and replayed from the reflogs (499 T46, 497 T51's tell.py, T46's why.py)
+        Some("slot-tell") => slot_tell::cli(rest, tool_yield::now()),
         // a transcript's hook-output firings and bytes per window (468 T133, 468 T116's replay.py)
         Some("hook-output") => hook_output::cli(rest),
         // the workspace coverage builds of a window, with its peak memory and kills (470 T73, 470 T51's script)
@@ -135,7 +137,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -207,6 +209,7 @@ mod tests {
         assert_eq!(ask(&["pool-count"]), 2);
         assert_eq!(ask(&["check-changes"]), 2);
         assert_eq!(ask(&["crate-split"]), 2);
+        assert_eq!(ask(&["slot-tell", "--common", &there]), 2);
         assert_eq!(ask(&["hook-output"]), 2);
         assert_eq!(ask(&["cover-builds"]), 2);
         assert_eq!(ask(&["handover"]), 2);
