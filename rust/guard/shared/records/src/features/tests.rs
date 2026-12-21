@@ -442,6 +442,7 @@ fn commit_all(at: &Path, message: &str) {
 // A landing of several features tells each feature's ready ruling by the feature's own name (461 T101).
 #[test]
 fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
     // 461 T101: a landing of several features names another in `SPECIFY_FEATURE` and tells this one's ruling as
     // `<feature>:<task>` - its hold is exempt, whatever the ticks; another feature's token, or a bare id, exempts nothing
     let (_d, at) = repo("holding-told");
@@ -467,6 +468,7 @@ fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
 // held by it.
 #[test]
 fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_carries() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     let (_d, at) = repo("holding");
     let d = at.join("specs/007-x");
     std::fs::create_dir_all(&d).unwrap();
@@ -585,6 +587,7 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
 // `L7R_LAND_TICKS`), so feature 008's landing of T7708 leaves feature 007's started T7708 holding; a push naming no feature exempts none.
 #[test]
 fn a_landings_ticks_exempt_no_other_features_started_task_of_the_same_id() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.landing_own_tasks.
     let (_d, at) = repo("colliding-tick");
     let (seven, eight) = (at.join("specs/007-x"), at.join("specs/008-y"));
     put(&seven, "tasks.md", "- [ ] T7708 seven's\n");

@@ -32,6 +32,7 @@ fn drafted(tag: &str) -> World {
 
 #[test]
 fn an_unreviewed_spec_and_a_directory_with_no_spec_are_held_back_and_the_rest_filed() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = drafted("file-staged-held");
     let said = file(&w.root, "file it", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -106,6 +107,7 @@ fn an_unreviewed_spec_and_a_directory_with_no_spec_are_held_back_and_the_rest_fi
 
 #[test]
 fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_naming_no_tag() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = World::new("file-staged-held-exempt", STAGED);
     put(
         &w.root,
@@ -140,6 +142,7 @@ fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_na
 // 468 T10's door - the clone's spec-cycle commits filed from a held tree at a handout - holds the same back.
 #[test]
 fn a_filing_from_a_held_tree_holds_the_same_back() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = drafted("file-staged-held-from");
     git(&w.root, &["checkout", "-q", "--", TASKS_MD]);
     let head = w.rev("HEAD");
@@ -163,6 +166,7 @@ fn a_filing_from_a_held_tree_holds_the_same_back() {
 // the push would refuse is held back where it is filed, naming the same reasons; once paid, the next filing files it.
 #[test]
 fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = World::new("file-staged-held-closing", STAGED);
     put(&w.root, "specs/449-r/spec.md", FAITHFUL_SPEC);
     put(
@@ -195,6 +199,7 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
 // held filing, so what was filed is common ground and the next round files.
 #[test]
 fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_further() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     const SPEC: &str = "specs/479-p/spec.md";
     let w = World::new("file-staged-held-again", STAGED);
     put(&w.root, SPEC, FAITHFUL_SPEC);
@@ -252,6 +257,7 @@ fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_fu
 // changes for the clone: no checkout to name.
 #[test]
 fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = super::with_a_foreign_draft("file-staged-held-aside");
     put(&w.root, "specs/467-a/spec.md", DRAFT);
     git(&w.root, &["add", "specs/467-a/spec.md"]);
@@ -309,6 +315,7 @@ fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
 // uncommitted edit carried, and the next round files.
 #[test]
 fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_next_round_files() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     const SPEC: &str = "specs/479-p/spec.md";
     let w = World::new("file-staged-held-from-again", STAGED);
     put(&w.root, SPEC, FAITHFUL_SPEC);
@@ -381,6 +388,7 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_
 #[test]
 fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_it_once_nothing_is_held(
 ) {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     const SPEC: &str = "specs/479-p/spec.md";
     let w = World::new("file-staged-held-from-kept", STAGED);
     put(&w.root, SPEC, FAITHFUL_SPEC);
@@ -437,6 +445,7 @@ fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_i
 #[test]
 fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that_filed_its_own_head(
 ) {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = super::with_a_foreign_draft("file-staged-held-from-aside");
     put(&w.root, "specs/467-a/spec.md", DRAFT);
     put(&w.root, "specs/451-x/request.md", "# Request\n");
@@ -525,6 +534,7 @@ fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
 // it is removed with its kept ref.
 #[test]
 fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = World::new("file-rows-held", STAGED);
     let tip = w.rev(STAGING);
     put(&w.root, "specs/468-b/claims-carried.jsonl", "{}\n");
@@ -562,6 +572,7 @@ fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
 // unmoved - never `None`, which says the rows filed.
 #[test]
 fn a_landing_s_filing_a_stop_refuses_says_the_stop() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = World::new("file-rows-stop", STAGED);
     let tip = w.rev(STAGING);
     put(&w.root, TASKS_MD, &with_task("T9"));

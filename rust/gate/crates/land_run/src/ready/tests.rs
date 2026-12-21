@@ -68,6 +68,7 @@ fn land(fx: &Fx) -> Result<i32, String> {
 // the push is told the ruling (`L7R_LAND_READY`), since the push asks the mark's hold again.
 #[test]
 fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
     let fx = fx("ready-beside");
     *fx.answers.holding.borrow_mut() = HELD.to_owned();
     started(&fx, &["T1", "T2"]);
@@ -100,6 +101,7 @@ fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
 // another open task's edit (by an edit or a shell write) - and the push is told nothing where the hold never fired.
 #[test]
 fn a_task_not_ready_stays_held_and_says_why() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
     let fx = fx("ready-not");
     *fx.answers.holding.borrow_mut() = HELD.to_owned();
     started(&fx, &["T2"]);
@@ -204,6 +206,7 @@ fn a_task_not_ready_stays_held_and_says_why() {
 // A task started while the gate ran moves the mark: the push asks the ruling again where the first pass made none.
 #[test]
 fn the_push_asks_the_ruling_again_where_the_mark_moved_while_the_gate_ran() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
     let fx = fx("ready-moved");
     started(&fx, &["T1"]);
     let d = fx.root.join("specs/449-x");
@@ -314,6 +317,7 @@ fn the_readings_take_what_the_ruling_needs_and_pass_over_the_rest() {
 // naming none (an older line, a Write, a shell write) holds it as before.
 #[test]
 fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_uncommitted_edit() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
     let digest = |s: &str| l7r_base::sha1::hex(s.as_bytes())[..12].to_owned();
     let fx = fx("ready-own-hunks");
     *fx.answers.holding.borrow_mut() = HELD.to_owned();
@@ -400,6 +404,7 @@ fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_
 // (`300-old` T9, the map moving it to 449 T2), hold a delta file as the moved task's own.
 #[test]
 fn an_edit_logged_under_a_moved_task_s_old_slug_holds_its_file() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
     let fx = fx("ready-moved");
     *fx.answers.holding.borrow_mut() = HELD.to_owned();
     started(&fx, &["T1", "T2"]);

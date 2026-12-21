@@ -457,6 +457,7 @@ fn python_truth_of_a_placeholder() {
 // a broken active-task mark failing as the command's traceback.
 #[test]
 fn the_landing_asks_the_holding_box_in_process() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     let dir = repo("todo-holding-reply");
     tree(&dir);
     let at = dir.join("specs/3-going").to_string_lossy().into_owned();

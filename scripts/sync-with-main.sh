@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PROCESS: LANDING_TAKES_FINISHED_WORK, UNLANDED_WORK_BACKED_UP, SYNC_IN_LOCK_BOUNDED, UNRELATED_HISTORY_REFUSED
+# PROCESS: UNLANDED_WORK_BACKED_UP, SYNC_IN_LOCK_BOUNDED, UNRELATED_HISTORY_REFUSED
 # sync-with-main.sh - keep a session clone and main in sync: pull main's tip into the clone
 # (sync-in), push the clone's committed work back (push), and refresh main's diagram renders
 # (render-sync). Encodes the stop-work procedure from CLAUDE.md as a script. (Renamed from its original name,
@@ -381,6 +381,8 @@ push_cmd() {
     # unread or otherwise, as before - unless its spec's status line CLOSES it (Done, Superseded by, Withdrawn: the
     # words `l7r-gate open-features` states once, Rust since feature 449 T118). The exemption fails closed: an error or no answer
     # counts as not closed.
+    # PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
+    # PROCESS: LANDING_TAKES_FINISHED_WORK.spec_claim_passes
     # GUARD_EDIT_OK: feature 405 T32 (D4; the GM 2026-10-20: "I do not want each landing to owe a lands open line") - only the
     # task being worked holds a landing: `l7r-gate open-features --holding` names each started task (`make task-start`, a mark per task,
     # any worktree's - GUARD_EDIT_OK: feature 451 T254) whose edits this delta carries, while it is open and `L7R_LAND_TICKS` (set by

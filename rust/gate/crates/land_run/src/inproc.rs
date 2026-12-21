@@ -13,6 +13,7 @@ pub(super) trait Inproc {
     fn claims(&self, args: &[String]) -> Reply;
     // `l7r-gate reviews ledger-owed <args>`, run from `root`.
     fn ledger(&self, args: &[String], root: &Path) -> Reply;
+    // PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
     // `l7r-gate open-features --holding <dir>`, the landing's tasks in `L7R_LAND_TICKS`, run from `root`.
     fn holding(&self, dir: &str, ticks: &str, root: &Path) -> Reply;
     // The claims bundles in flight (`claims_flight.live`).

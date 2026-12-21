@@ -18,7 +18,7 @@
 // and changed again by the clone conflicted at the next filing; a filing from a held tree moves it the same way, 477 T44), and
 // the next filing merges HEAD again: a directory whose spec-cycle has since recorded FAITHFUL goes through - the clone converging
 // under `staging` then.
-// PROCESS: `LANDING_TAKES_FINISHED_WORK`
+// PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;

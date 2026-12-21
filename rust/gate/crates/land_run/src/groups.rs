@@ -20,6 +20,7 @@
 // feature, so every group ruled ready lands in the one push. WHY (T101's plan review, round 1): a second ready group was first
 // held for the next landing because the variables held one feature's ruling, which left a completed change out of a landing of
 // "everything that has been completed" for the variables' sake alone.
+// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside
 
 use std::path::{Path, PathBuf};
 

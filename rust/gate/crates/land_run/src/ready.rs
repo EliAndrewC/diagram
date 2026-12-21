@@ -13,6 +13,7 @@
 // task writes them. A landing ruled ready names its tasks in `L7R_LAND_READY` to the push, where `sync-with-main.sh` and the CI merge
 // ask the same hold again; the ruling reads the delta and the tasks, never which task the mark names, so a task started while the gate
 // runs moves nothing.
+// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};

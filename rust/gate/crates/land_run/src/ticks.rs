@@ -38,6 +38,7 @@ impl Land {
         // mid-task - 443 T12's landing ran its whole gate, then refused as 445's (2026-10-28). Of several features the push names the
         // primary group ([`groups`])
         let primary = &groups[self.primary.get()];
+        // PROCESS: LANDING_TAKES_FINISHED_WORK.landing_own_tasks
         self.export("L7R_LAND_TICKS", &primary.tasks.join(" "));
         self.export("SPECIFY_FEATURE", &name_of(&primary.d));
         // ...AND THE RULING THAT THEY LAND BESIDE ANOTHER STARTED TASK (451 T101): the push and the CI merge ask the mark's hold again,

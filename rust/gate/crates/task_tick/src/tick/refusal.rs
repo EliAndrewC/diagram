@@ -123,6 +123,7 @@ pub(crate) fn state(d: &Path) -> Result<String, String> {
     l7r_records::features::state(d).map_err(|why| format!("open-features: {}: {why}", d.display()))
 }
 
+// PROCESS: LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks
 // Why `make tick` may not tick in `d`, or "": its spec waits on a feature still open (`**Waits on**: NNN`, feature 375 D18).
 fn waits(root: &Path, d: &Path) -> Raise<String> {
     let spec = d.join("spec.md");

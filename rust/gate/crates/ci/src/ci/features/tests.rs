@@ -34,6 +34,7 @@ fn the_environment_names_it_first_and_the_feature_json_after() {
 
 #[test]
 fn only_the_held_box_counts_and_a_missing_verdict_is_named_beside_it() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     let dir = repo("held");
     put(&dir, "specs/9-x/tasks.md", "- [ ] T01 open and held\n- [ ] T02 open but nobody started it\n- [x] T03 done\n- [ ] not a task\n");
     put(
@@ -60,6 +61,7 @@ fn only_the_held_box_counts_and_a_missing_verdict_is_named_beside_it() {
 
 #[test]
 fn a_long_list_is_cut_at_three_and_an_unreadable_mark_holds_nothing() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     let many = FeatureStatus {
         name: Some("9-x".to_owned()),
         exists: true,

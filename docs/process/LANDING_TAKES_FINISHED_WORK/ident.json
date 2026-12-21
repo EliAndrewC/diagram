@@ -1,27 +1,77 @@
 {
+  "summary": "A push lands only a feature's finished work, and a filing puts on `staging` only what the landing would take.",
   "label": "CONVENTION",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "the hold refuses the push of more than 2 of the last 100 handed-in tasks' lane batches (a GUESS), as the lane's batch logs show"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "scripts/sync-with-main.sh refuses at push time a landing holding the active open task"
+      "what": "scripts/sync-with-main.sh refuses at push time a delta holding a feature's open started task, past its specs/ directory"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/records/src/features.rs cites it"
+      "what": "l7r_records::features::holding (rust/guard/shared/records/src/features.rs) names what holds a landing, asked by the push, make land and the CI merge"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/land_filing/src/file_staged/held.rs holds back at make file-staged a feature directory the landing's first pass would refuse on staging"
+      "what": "make land's ready ruling (rust/gate/crates/land_run/src/ready.rs) exports L7R_LAND_READY"
+    },
+    {
+      "kind": "tool",
+      "what": "make tick refuses a tick while the spec's Waits on feature is open (rust/gate/crates/task_tick/src/tick/refusal.rs)"
+    },
+    {
+      "kind": "tool",
+      "what": "make file-staged holds back a feature directory the landing's first pass would refuse on staging (rust/gate/crates/land_filing/src/file_staged/held.rs)"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the lane's batch logs (<git common dir>/l7r-lane/agents/lane-*.log) counted, and those carrying the push's in-progress refusal, each run under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/ci/src/ci/features/tests.rs",
+      "why": "the CI merge's feature naming and its spec verdict, the gated route's own reading beside the hold, no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/cohort/src/open_features/tests.rs",
+      "why": "the open-features report, tags, Affects check and state views, the command's other answers beside --holding"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
+      "why": "the hold-back's plumbing: a write's or a git call's failure said, the fast track's tip, the size rows kept"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+      "why": "the filing's commit count, plumbing beside the hold-back"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/groups/tests.rs",
+      "why": "the parsing of make land's F= and T= into groups, a seam the ready ruling reads"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/inproc.rs",
+      "why": "the landing's in-process ports and the claims round's flight, plumbing beside the hold it asks"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/ready/tests.rs",
+      "why": "the ruling's readers taking only the fields they need, a parser's corner"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
+      "why": "make tick's other refusals (plan gate, landed notes, tooling runs, ejections), other decisions' rules beside the Waits on refusal"
+    },
+    {
+      "tests": "rust/guard/shared/records/src/features/tests.rs",
+      "why": "the feature reader's Python-faithful text, vocabulary, Affects tags, state rule and status words, read by the hold but stating none of its rules"
+    }
+  ]
 }

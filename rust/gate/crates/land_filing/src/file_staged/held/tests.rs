@@ -43,6 +43,7 @@ fn a_git_call_that_fails_or_cannot_start_says_so() {
 
 #[test]
 fn a_feature_directory_the_delta_removes_holds_nothing_back() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let dir = repo("held-removed");
     commit(&dir, "specs/9-a/spec.md", "# Spec\n");
     let tip = git(&dir, &["rev-parse", "HEAD"]);
@@ -91,6 +92,7 @@ fn a_hand_in_on_the_tip_the_fast_track_read_stays_in_the_clone_s_commit() {
 
 #[test]
 fn a_hand_in_that_conflicts_with_a_held_draft_leaves_the_clone_beside_its_own_filing() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     // the hand-in wrote the path the held draft writes: no clean merge, so the clone stands beside the filing's own commit, its tree
     // its own, and the hand-in is merged at the next filing - never a parent whose change its tree lacks
     let (dir, [head, own, last]) =
@@ -106,6 +108,7 @@ fn a_hand_in_that_conflicts_with_a_held_draft_leaves_the_clone_beside_its_own_fi
 
 #[test]
 fn a_held_file_whose_filed_copy_differs_from_both_the_working_file_and_head_is_still_held_back() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     // 477 T255, RED FIRST: the scratch index's unstaging lacked --force, so where `to` held a held directory's file at content
     // neither the clone's working file nor its HEAD had, git refused it ("staged content different from both the file and the
     // HEAD") and every filing stopped (484's arbiter.jsonl, 2026-12-09)

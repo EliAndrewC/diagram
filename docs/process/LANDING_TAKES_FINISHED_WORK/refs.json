@@ -1,0 +1,310 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/ci/src/ci/features.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/open_features.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/closing.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/groups.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/inproc.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/ready.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/ticks.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.landing_own_tasks"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.landing_own_tasks"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: LANDING_TAKES_FINISHED_WORK.spec_claim_passes"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "rust/gate/crates/ci/src/ci/features.rs",
+    "rust/gate/crates/ci/src/ci/features/tests.rs",
+    "rust/gate/crates/cohort/src/open_features.rs",
+    "rust/gate/crates/cohort/src/open_features/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/held.rs",
+    "rust/gate/crates/land_filing/src/file_staged/held/closing.rs",
+    "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+    "rust/gate/crates/land_run/src/groups.rs",
+    "rust/gate/crates/land_run/src/inproc.rs",
+    "rust/gate/crates/land_run/src/ready.rs",
+    "rust/gate/crates/land_run/src/ready/tests.rs",
+    "rust/gate/crates/land_run/src/ticks.rs",
+    "rust/gate/crates/task_tick/src/tick/refusal.rs",
+    "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
+    "rust/guard/shared/records/src/features.rs",
+    "rust/guard/shared/records/src/features/tests.rs",
+    "scripts/sync-with-main.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "405 T32"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "405 T34"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "451 T101"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "451 T254"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "451 T432"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "451 T437"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "451 T479"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "461 T101"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "468 T13"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "477 T34"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "477 T41"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "477 T44"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "477 T415"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "490 T25"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/features/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/cohort/src/open_features/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/held.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/land_run/src/groups/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/land_run/src/inproc.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/land_run/src/ready.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/land_run/src/ready/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/refusal.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/guard/shared/records/src/features.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/guard/shared/records/src/features/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/results/2026-12-21T12-30-40Z/commands.txt",
+      "name": "500 T22"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/why.md",
+      "name": "docs/process/TASK_TICK_BRANCH"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/why.md",
+      "name": "scripts/sync-with-main.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/ci/src/ci/features.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/features/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/open_features.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/open_features/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/closing.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/groups.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/inproc.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/ready.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/ready/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/ticks.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.landing_own_tasks"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.landing_own_tasks"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.landing_own_tasks"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/tests.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "LANDING_TAKES_FINISHED_WORK.spec_claim_passes"
+    }
+  ]
+}

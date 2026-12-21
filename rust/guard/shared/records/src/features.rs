@@ -1,4 +1,6 @@
-// PROCESS: `LANDING_TAKES_FINISHED_WORK`
+// PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
+// PROCESS: LANDING_TAKES_FINISHED_WORK.landing_own_tasks
+// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside
 //
 // A feature's state, what it affects and what holds its landing (feature 330; ported from a Python script by
 // feature 449 T118, the round arbiter's `ask:449-T83-scope`: "its Rust callers calling it in-process").

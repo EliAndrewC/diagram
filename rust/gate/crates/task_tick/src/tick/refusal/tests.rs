@@ -38,6 +38,7 @@ fn the_plan_gate_unescaped_refuses_and_its_message_is_kept_only_when_it_passes()
 
 #[test]
 fn a_spec_that_waits_on_an_open_feature_refuses() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks.
     let dir = repo("waits");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
