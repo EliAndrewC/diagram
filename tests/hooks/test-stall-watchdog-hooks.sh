@@ -17,6 +17,9 @@ cleanup() { for p in "${PIDS[@]}"; do pkill -P "$p" 2>/dev/null; kill "$p" 2>/de
 trap cleanup EXIT
 export GUARD_LOG_DIR="$T/guard-log" STALL_SESSIONS_DIR="$T/sessions" STALL_PROJECTS_DIR="$T/projects" \
        STALL_STATE_DIR="$T/state" STALL_CLONES_MAP="$T/map" STALL_MIRROR="$T/mirror" STALL_TMUX="$T/tmux"
+# the stand-in sessions are real processes, so the pass reads the host's /proc; no process of the host is named as left behind
+# (477 T753's leak scan), or the log's line count below counts it (501 T33)
+export STALL_LEAK_AGE=1000000000000000
 mkdir -p "$T/sessions" "$T/projects/p" "$T/map" "$T/state"
 check() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; PASS=$((PASS+1));
           else printf 'FAIL  %s (expected %s, got %s)\n' "$1" "$2" "$3"; FAIL=$((FAIL+1)); fi; }

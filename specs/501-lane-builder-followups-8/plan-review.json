@@ -150,6 +150,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T33 (the stall watchdog's `once` test red in four builders' runs on 2026-12-21, outputs kept under `l7r-events/rust-failed/`)": {
+   "sha256": "7cae1edb8dd52834dcd8e3f1a1564b6b95ee6c903b142f31b2795981f817c28b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "d7f40a4d1c63d7147f9cfe9bab2bf5b260ef9fcc5d54c5d9b5ddf510d16f54aa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -985,6 +997,52 @@
      "summary": "red.rs's steps 2 to 2c and fixed.rs (497 T78) stand as they were; order independent of 501 T01.",
      "class": "within",
      "why": "The ruling changes only the bisection's different-case path and leaves other steps alone. Its 'what' keeps 501 T01 going on separately."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T33 (the stall watchdog's `once` test red in four builders' runs on 2026-12-21, outputs kept under `l7r-events/rust-failed/`)",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T33-proc",
+     "summary": "the_command_line_answers_each_mode sets STALL_PROC to an empty directory of the test's world, so `once` reads no host process table",
+     "class": "within",
+     "why": "Exactly the task line's ask: find what the once mode reads outside the test's world (the host /proc via Paths::from_env) and pin it."
+    },
+    {
+     "id": "T33-shell-leak-age",
+     "summary": "the shell suite test-stall-watchdog-hooks.sh, whose stand-in sessions are real processes and so needs the real /proc, sets STALL_LEAK_AGE past any age instead",
+     "class": "within",
+     "why": "Same cause at a second site found by the stated search (git grep run_pass(/\"once\"/Paths::from_env plus a read of the suite); pins the host-dependent input there too. Leak-scan coverage stays in pass/leaked/tests.rs with its own /proc, so nothing the task asks for is lost."
+    },
+    {
+     "id": "T33-leak-scan-unchanged",
+     "summary": "477 T753's leak scan itself is left as it is; only the tests' inputs are pinned",
+     "class": "within",
+     "why": "The scan's naming host leftovers when run for real is correct behavior; the defect is the test's dependence on the host, which is fixed. No narrowing of what was asked."
+    },
+    {
+     "id": "T33-left-T41",
+     "summary": "the lane crate's flow tests leaving cut-call builder-done processes behind is not fixed here; filed as T41, ordered before T37",
+     "class": "within",
+     "why": "A separate defect in another crate, outside the task line's ask (pin what once reads); it is filed and ordered, not dropped. Nothing T33 was asked to do is narrowed."
+    },
+    {
+     "id": "T33-T29-stub",
+     "summary": "501 T29's plan stub, emptied by 499 T01's hand-in merge, has its template body restored here so make plan-delta F=501 is not refused; the hand-in's merge cause filed as T43, ordered before T37",
+     "class": "within",
+     "why": "A plan-file repair required for this feature's plan reviews to run at all (FR-001: tasks worked as their plan sections say); it adds no behavior. The tooling cause is filed rather than dropped."
+    },
+    {
+     "id": "T33-done",
+     "summary": "done measured as the test passing with the host's leftovers still standing; green is make builder-checks CRATE=rust/guard/run_state and make guard-messages SUITE=stall-watchdog-hooks",
+     "class": "within",
+     "why": "Checks that the pinned input actually removes the host dependence the task line names; enforcement of the ask, not added scope."
     }
    ]
   }

@@ -154,6 +154,9 @@ fn the_command_line_answers_each_mode() {
     // the test thread's own environment (feature 451 T32): the process's, set here, stayed set for every later test
     l7r_base::env::set("STALL_SESSIONS_DIR", root.join("no-sessions"));
     l7r_base::env::set("STALL_STATE_DIR", root.join("once-state"));
+    // the pass's process table its own empty one (501 T33): on the host's `/proc` the leak scan (477 T753) named any test's
+    // process left over six hours under the scratch directory, and the pass's output was not empty (four runs red, 2026-12-21)
+    l7r_base::env::set("STALL_PROC", root.join("no-proc"));
     let once = with(&args(&["once"]), &c);
     assert!(once.code == 0 && once.stdout.is_empty());
     assert_eq!(with(&args(&["run"]), &c).code, 0);
