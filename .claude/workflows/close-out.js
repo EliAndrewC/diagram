@@ -191,7 +191,7 @@ const said = r => {
 
 // 0. the task taken into the tree, and the reply directory
 phase('Format')
-const takeCmd = HELD ? '' : `Run: cd ${TREE} && make procedure-take F=${F} T=${T} - its last line in line.\n`
+const takeCmd = HELD ? '' : `Run: cd ${TREE} && make procedure-take F=${F} T=${T} - its last line in line; its exit code alone says ok (0 is ok, whatever its words; 500 T20).\n`
 const take = await run('take', `${takeCmd}Run: cd ${TREE} && scripts/gates/l7r-gate.sh layout common - its path in path.`, 'Format')
 if (failed(take)) return stopped(0, said(take))
 const OUT = `${take.path}/l7r-close-out`
@@ -299,7 +299,7 @@ const builderRound = async (step, verdict, what, title = what) => {
     if (failed(h)) return { stop: `${step}'s hand-in: ${said(h)}` }
   }
   if (!HELD) {
-    const t = await run(`${step} take`, `Run: cd ${TREE} && make procedure-take F=${home} T=${fix}`, 'Format')
+    const t = await run(`${step} take`, `Run: cd ${TREE} && make procedure-take F=${home} T=${fix}\nIts exit code alone says ok: 0 is ok, whatever its words (500 T20).`, 'Format')
     if (failed(t)) return { stop: said(t) }
   }
   return {}

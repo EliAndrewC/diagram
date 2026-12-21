@@ -11,7 +11,9 @@
 // `refs.json` from the stale tree; the cycle stopped at step 4 and the session merged `staging` in by hand.
 //
 // Exit 0 the tree holds every commit `staging` holds of the task (taken now or already); 1 no commit carries the task, or the take
-// refused (its words); 2 a usage or a read that failed.
+// refused (its words); 2 a usage or a read that failed. An exit-0 line never says `nothing taken` or `not taken` (500 T20): the
+// close-out's runner read the old `already holds ... - nothing taken` as a refusal and stopped 500 T04's close-out (trial 13,
+// 2026-12-21T06:15Z) on a take that had succeeded; the script also tells it to judge by the exit code alone.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -94,7 +96,7 @@ pub(in super::super) fn run(root: &Path, words: &[String]) -> (i32, String) {
         .count();
     let mut said = if lacked == 0 {
         format!(
-            "procedure-take: the tree already holds {name}'s {} commit(s) on staging - nothing taken\n",
+            "procedure-take: taken already - the tree holds {name}'s {} commit(s) on staging\n",
             on_staging.len()
         )
     } else {
@@ -111,7 +113,7 @@ pub(in super::super) fn run(root: &Path, words: &[String]) -> (i32, String) {
     for c in off.iter().filter(|c| !holds(root, "HEAD", c)) {
         let _ = writeln!(
             said,
-            "procedure-take: {} carries {name} but staging does not hold it - not taken; make procedure-close reads it from its ref",
+            "procedure-take: {} carries {name} off staging - left on its ref, which make procedure-close reads",
             &c[..c.len().min(10)]
         );
     }

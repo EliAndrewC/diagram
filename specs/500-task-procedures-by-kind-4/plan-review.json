@@ -132,6 +132,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T20 (500 T04's close-out, trial 13, 2026-12-21T06:15Z: the close-out-runner returned ok false on procedure-take's exit-0 \"nothing taken\" line)": {
+   "sha256": "0d6cf73c18f486c306d50d0fe36808eeef46add502c0bac3cb874d75671de192",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "a682feceec37aabd3621ca20f6d2e851813a8f7b779dd7c95a24b52fdc1cf6cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -682,6 +694,64 @@
      "summary": "T16 lands before T22 (trial 14), which waits on it.",
      "class": "within",
      "why": "The fault (a close-out's fix round never reaching staging) is a general one every conversion's close-out would meet, which the GM counts as a procedure fix that holds the next trial (2026-12-21 ~04:25Z)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T20 (500 T04's close-out, trial 13, 2026-12-21T06:15Z: the close-out-runner returned ok false on procedure-take's exit-0 \"nothing taken\" line)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-both-halves",
+     "summary": "Take both remedies the task line offers (reword the exit-0 line AND tell the runner exit code alone decides ok) rather than one of them",
+     "class": "within",
+     "why": "The task line offers either; doing both stays inside it and serves the GM's 2026-12-21 ruling that a general fault every conversion would keep meeting (a close-out stopping on a succeeded step) is a procedure fix to clear before the next trial. Neither half adds behavior beyond the asked repair."
+    },
+    {
+     "id": "T20-off-staging-note",
+     "summary": "Also reword take.rs's second exit-0 line (the off-staging note) so neither exit-0 line says 'nothing taken' or 'not taken'",
+     "class": "within",
+     "why": "Same fault class on the same command's other success path: the runner would misread it the same way and stop the close-out. Removing it serves the task's purpose; it widens no scope beyond the take step's success wording."
+    },
+    {
+     "id": "T20-prompt-not-branch",
+     "summary": "Half (b) is done as instructions in close-out.js's two procedure-take prompts (opening take and a fix's take), not as code branching",
+     "class": "within",
+     "why": "The task line's goal is that ok follows the exit code, not the runner's reading of words; with (a) already removing the misread wording, (b) in either form is a belt-and-braces addition inside the line. Not a narrowing: nothing the line asked is dropped."
+    },
+    {
+     "id": "T20-exit-contract-unchanged",
+     "summary": "take.rs's exit-code contract is kept unchanged; only words change",
+     "class": "within",
+     "why": "The fault was a success read as failure; the exit codes were right. Keeping them is what the task asks."
+    },
+    {
+     "id": "T20-test-pins-wording",
+     "summary": "take/tests.rs's first case asserts the new success line's opening and that neither exit-0 line says 'nothing taken'/'not taken'",
+     "class": "within",
+     "why": "Enforcement of the requested fix only; fails only if the fix is undone (GM 2026-09-20)."
+    },
+    {
+     "id": "T20-no-red-first",
+     "summary": "No red-first run, the fault having been seen in trial 13's close-out",
+     "class": "within",
+     "why": "Process sequencing for a seen fault; drops nothing the request or task line asks."
+    },
+    {
+     "id": "T20-no-other-reader",
+     "summary": "No other reader parses either line, census by grep over rust/, .claude/, docs/process/procedures/ (2026-12-21); dry-run tests' matches on the command text unaffected",
+     "class": "within",
+     "why": "A stated search space for the consumers of the changed wording; it limits nothing asked."
+    },
+    {
+     "id": "T20-order",
+     "summary": "Lands before 500 T22 (conversion trial 14), which waits on it",
+     "class": "within",
+     "why": "Matches the GM's 2026-12-21 06:30Z priority: fixes out of a trial done at once, then the next trial; and his 01:12Z ruling that a trial waits on procedure fixes, which a close-out stopping on every already-held take is."
     }
    ]
   }
