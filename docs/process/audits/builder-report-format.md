@@ -18,3 +18,8 @@ format"). No guard enforces it. The measurement's caveats: the re-expressions we
 reports not re-expressed are estimated; a brief that needs a second table whole must say so.
 
 474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.
+
+494 T42 (2026-12-20) added the NOT BUILT field after BUILT: each part of the task line the hand-in did not build, with the task
+that holds it or why it was dropped, or `none`. 489 T92 found 5 of 40 landed code tasks' reports silent on a part not built
+(`docs/records/measurements/2026-12-18/489-t92-left-undone/results.md`); a gate at the hand-in waits until the field has run and
+the silent parts are counted again.

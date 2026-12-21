@@ -2478,6 +2478,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T42 (489 T92: 5 of 40 landed code tasks' reports silent on a part of the line not built)": {
+   "sha256": "1a6c4c73068e9b0c928b8939b0b65fd11fa40ea675b51b72d126dba0385d8e25",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "9d767f583008095d17db278c838fe74a7f7aa4082b10e36268b2c0e7c69e54c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7339,6 +7351,46 @@
      "summary": "Red tests for both shapes (wrong handoff name, wrong landed refusal), a headless runner builder named by its marker, own::tests for the parser; green is builder-checks clean with suite messages unchanged",
      "class": "within",
      "why": "Enforces the task line's 'Red-first on both shapes'; enforcement of the requested behavior, not new scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T42 (489 T92: 5 of 40 landed code tasks' reports silent on a part of the line not built)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42-D1",
+     "summary": "One NOT BUILT field in the builder report's fixed format (scripts/container/builder-report-format.md), placed after BUILT and before MEASURED; one line per part not built, '<part>: filed as T<n>' or '<part>: dropped - <why>', or 'none'.",
+     "class": "within",
+     "why": "Exactly the task line's 'one NOT BUILT line ... each part of the task line the hand-in did not build, with the task that holds it or why it was dropped, or none'; the position between BUILT and MEASURED is a placement detail the line leaves open and narrows nothing."
+    },
+    {
+     "id": "T42-D2",
+     "summary": "The audit entry docs/process/audits/builder-report-format.md notes the addition.",
+     "class": "within",
+     "why": "Records the format change beside the format it changes; adds no behavior and narrows nothing asked."
+    },
+    {
+     "id": "T42-D3",
+     "summary": "No code change: the runner's report reader (session_of in lane_dispatch run.rs) stops FOR THE SESSION's items at any all-capitals heading, so a NOT BUILT line does not run into it.",
+     "class": "within",
+     "why": "The task is the format line; declining code the line does not ask for is not a narrowing. The claim is stated with its mechanism and is checkable at the build; if false, the format field would leak into the session items and the green exit (make builder-checks) is the place it surfaces."
+    },
+    {
+     "id": "T42-D4",
+     "summary": "A gate at the hand-in is not built now; it is left until the field has run and the silent parts are counted again.",
+     "class": "within",
+     "why": "The task line itself says 'a gate at the hand-in is left until this line has run and the silent parts are counted again'; the plan carries that, it does not narrow it."
+    },
+    {
+     "id": "T42-D5",
+     "summary": "Done is measured as the format file holding the field between BUILT and MEASURED with make builder-checks green; the recount of silent parts is the task line's later step, not this landing.",
+     "class": "within",
+     "why": "The task line asks for the line in the format and puts the recount after the line has run, which cannot happen within this landing; the done measure matches what the line asks of this task."
     }
    ]
   }
