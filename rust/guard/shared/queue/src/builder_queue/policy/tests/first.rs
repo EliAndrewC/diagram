@@ -68,7 +68,7 @@ fn a_first_feature_s_small_task_ranks_above_larger_perf_and_bugfix_below_the_sho
 }
 
 // The record's line is read, a malformed one names the form among the others, and a first feature's plain task is class work -
-// the Stop's start-the-next picks the first classed work (`set_down_hooks::first_class`).
+// the Stop's start-the-next picks the first classed work (`readings::first_class`).
 // Asserts BUILDER_SCHEDULING_POLICY.policy_record.
 #[test]
 fn the_first_form_is_a_record_line_and_its_plain_task_is_class_work() {

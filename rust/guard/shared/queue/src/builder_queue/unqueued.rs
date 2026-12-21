@@ -1,5 +1,5 @@
 // AN OPEN FEATURE WITH NO QUEUE (470 T16, found 2026-12-01): features 467-474 - 115 open tasks, their specs FAITHFUL - had neither a
-// `queue.txt` nor a started task, so the class walk ([`crate::guards::set_down_hooks::open_bugfix`], which read the started and
+// `queue.txt` nor a started task, so the class walk ([`crate::builder_queue::readings::open_bugfix`], which read the started and
 // queued features) and the policy's unlisted walk (which puts forward the features the record names `all` or `floor`) passed every
 // one over, and `make builder-next` said "0 of 6 builders in flight" with every tree free. A feature named here is walked by both:
 // its class work ranks in its class, and its other open boxes at its form, each briefed as an unlisted task is. Under the builder
@@ -67,7 +67,7 @@ pub fn held_back(spec: &str) -> Option<String> {
 // GUARD_EDIT_OK: feature 477 T66 - the reason a feature is not put forward names only a cause it checked
 // Why a feature the policy's unlisted walk reached (by its class work) is not put forward, from the causes checked in turn: its spec
 // ([`held_back`]), a page session's queue (`foreign`), its set-down since its last start (`set_down`, the log's own reading), the
-// open features' reading that failed (`unread`, [`crate::guards::set_down_hooks::open_unqueued`]'s error), its log unread, and
+// open features' reading that failed (`unread`, [`crate::builder_queue::readings::open_unqueued`]'s error), its log unread, and
 // else a reason that names no cause (477 T66: "set down since its last start" was said where nothing was set down).
 #[must_use]
 pub fn not_forward(

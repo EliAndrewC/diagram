@@ -1,0 +1,60 @@
+# The set-down's Stop guard, out of `l7r_queue` (499 T90): the guard and its transcript readers - what runs, what stalls, a running
+# agent's brief - over the readings it asks the queue for (`l7r_queue::builder_queue::readings`). WHY ITS OWN CRATE: the queue's
+# policy named the guard and the guard the policy, one knot of 29.4k lines (497 T93's `graph-before.txt`); parted, a guard edit rebuilds
+# this crate and what names it, never the queue's 33 dependents. Like the other shared crates, no crate re-exports it.
+[package]
+name = "l7r_set_down"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# What the tests read of the tree at run time (feature 449 T93): 451 T193's hook timeout (.claude/settings.json).
+[package.metadata.l7r]
+reads = [".claude/settings.json"]
+# The tests that read them (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone
+# run. A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until named here.
+readers = [
+  "guards::set_down_hooks::tests::stalls::the_hook_timeout_holds_both_waits",
+]
+
+[lib]
+name = "l7r_set_down"
+
+[dependencies]
+l7r_base = { path = "../base" }
+l7r_records = { path = "../records" }
+l7r_hooks = { path = "../hooks" }
+l7r_lane = { path = "../lane" }
+# the agent readers the guard reads a running builder by (497 T93)
+l7r_event_log = { path = "../event_log" }
+# the readings the guard asks: the waits, the holds, the active test and the policy's class pick (499 T90)
+l7r_queue = { path = "../queue" }
+# the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
+# `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+# the guards' patterns, with lookaround or backreferences (research R8)
+fancy-regex = "0.14"
+# the transcript's search for the names a line must hold before it is parsed (`last_words.rs`); already built here as `serde_json`'s
+# and `regex`'s dependency
+memchr = "2"
+
+# ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build
+# of the pieces and the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
+[dev-dependencies]
+l7r_base = { path = "../base", features = ["test-env"] }
+l7r_records = { path = "../records", features = ["test-env"] }
+l7r_hooks = { path = "../hooks", features = ["test-env"] }
+l7r_lane = { path = "../lane", features = ["test-env"] }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+too_many_lines = "deny"
+allow_attributes_without_reason = "deny"
+# one comment form, plain // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
+# `// # Panics` sections the sweep kept (the workspace's lints in rust/Cargo.toml allow the same two)
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# two pedantic lints allowed (477 T680, the workspace's lints in rust/Cargo.toml say why)
+similar_names = "allow"
+case_sensitive_file_extension_comparisons = "allow"

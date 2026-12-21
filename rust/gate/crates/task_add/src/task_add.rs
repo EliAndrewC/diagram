@@ -194,7 +194,7 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
             Err(why) => refuse(format!("BENEFIT={why}")),
         };
     }
-    let perf = performance || l7r_queue::guards::set_down_hooks::performance("", title, "");
+    let perf = performance || l7r_queue::builder_queue::perf::performance("", title, "");
     if !perf {
         return Ok(title.to_owned());
     }

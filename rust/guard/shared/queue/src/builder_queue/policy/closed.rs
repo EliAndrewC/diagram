@@ -1,6 +1,6 @@
 // AN OPEN BOX IN A CLOSED FEATURE (470 T153, found 2026-12-05): 467 T60 [bugfix] and T61, filed into 467 after its spec's Status read
 // `Done 2026-12-04`, and 464 T179 and T180 (`Done 2026-12-01`), sat open where nothing offered them and nothing named them - the class
-// walk drops a feature its Status closes (`set_down_hooks::active`'s `closed_by_status`), the unqueued walk one whose Status opens
+// walk drops a feature its Status closes (`readings::active`'s `closed_by_status`), the unqueued walk one whose Status opens
 // Done, Superseded, Withdrawn, Deferred or Draft (`unqueued::ready`), and the passed-over list names only what a walk reached. Such a
 // box is not offered - the Status is the spec's word that the feature's work is over, and a builder handed its box would build what
 // the spec says is closed - but named here, passed over with its reason, so the session reopens the Status or ticks, withdraws or

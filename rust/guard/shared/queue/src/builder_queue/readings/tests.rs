@@ -1,0 +1,289 @@
+// The set-down's readings over a fixture clone in the develop branch layout (499 T90: moved with them out of the set-down guard's
+// tests, which keep the Stop's own): the performance tag, the class walk of every active feature, the waits a pick skips and the one pick
+// the Stop names and `make task-start` asks.
+
+use std::path::{Path, PathBuf};
+
+use super::{performance, policy_pick, OpenTask};
+use l7r_base::tool::ask;
+
+const TASKS: &str = "- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] GM review (make gm-reviewed F=385)\n";
+// T03 started too (451 T88): with no task left never started, work running lets the turn end whatever the builder count
+const START: &str = "{\"feature\": \"385-x\", \"task\": \"T03\", \"utc\": \"2026-10-18T22:00:00Z\"}\n{\"feature\": \"385-x\", \"task\": \"T02\", \"utc\": \"2026-10-18T23:00:00Z\"}\n";
+
+// The git common directory of the coordinator's tree `c` that [`world`] builds: its checkout's `.git`.
+fn common(c: &Path) -> PathBuf {
+    c.parent().unwrap().parent().unwrap().join(".git")
+}
+
+// GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the fixture built in the develop branch layout
+// The develop branch layout with a started feature (476 T07): the checkout `m` (a real repository, one
+// empty commit), the coordinator's tree `m/.worktrees/coordinator` linked to it and named in the registry, answered as `c`, its
+// feature's specs there and its task starts in the checkout's `.git` ([`common`]).
+fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("queue-readings-{tag}"));
+    let (keep, d) = {
+        let canon = d.canonicalize().unwrap();
+        (d, canon)
+    };
+    let m = d.join("m");
+    let c = m.join(".worktrees/coordinator");
+    let git = |args: &[&str]| assert!(ask(Path::new("/"), "git", args, "").ok(), "{args:?}");
+    let at = m.to_string_lossy().into_owned();
+    git(&["init", "-q", &at]);
+    git(&[
+        "-C",
+        &at,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "x",
+    ]);
+    git(&[
+        "-C",
+        &at,
+        "worktree",
+        "add",
+        "-q",
+        "--detach",
+        &c.to_string_lossy(),
+    ]);
+    let entry = l7r_base::builder_pool::Tree {
+        tree: c.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_base::builder_pool::write(&common(&c), &[entry]).unwrap();
+    std::fs::create_dir_all(c.join("specs/385-x")).unwrap();
+    std::fs::write(c.join("specs/385-x/tasks.md"), TASKS).unwrap();
+    std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
+    std::fs::write(
+        c.join("specs/385-x/spec.md"),
+        "# F\n\n**Status**: Implemented\n",
+    )
+    .unwrap();
+    (keep, c)
+}
+
+// A second feature started in the clone: its tasks, its start, its status.
+fn second(c: &Path, tasks: &str, utc: &str, status: &str) {
+    std::fs::create_dir_all(c.join("specs/386-y")).unwrap();
+    std::fs::write(c.join("specs/386-y/tasks.md"), tasks).unwrap();
+    std::fs::write(
+        c.join("specs/386-y/spec.md"),
+        format!("# F\n\n**Status**: {status}\n"),
+    )
+    .unwrap();
+    let starts =
+        format!("{{\"feature\": \"386-y\", \"task\": \"T01\", \"utc\": \"{utc}\"}}\n{START}");
+    std::fs::write(common(c).join("task-starts.jsonl"), starts).unwrap();
+}
+
+// The scheduling policy's class pick ([`policy_pick`], 461 T104) for the clone `c`, `prefer` the feature the turn worked, as an open task.
+// GUARD_EDIT_OK: 499 T90 - the readings' tests moved with them
+fn next(c: &Path, prefer: &str) -> Option<OpenTask> {
+    policy_pick(&common(c), prefer).unwrap().map(|p| OpenTask {
+        feature: p.feature,
+        id: p.tasks.join(","),
+        title: p.title,
+    })
+}
+
+fn landed(tasks: &str, t1: &str, ok: bool) -> String {
+    format!(
+        r#"{{"ev":"Phase","src":"land","step":"end","t1":"{t1}","code":0,"make":"land",{tasks},"landed":{ok}}}"#
+    )
+}
+
+// T28's own line, which quotes `[perf]` in its prose: a performance task by its tag alone (feature 451 FR-013).
+const T28: &str = "[perf] Performance work goes first (FR-013, the GM 2026-11-20): a [perf] tag or PERF=1 marks a task";
+
+#[test]
+fn performance_work_is_its_tag_after_the_id_or_the_checklist_perf_1_writes() {
+    assert!(performance("T28", T28, ""));
+    assert!(performance("T03", "[P] [US1] [perf] x", ""));
+    assert!(performance("T03", "[perf]", ""));
+    // a tag quoted in prose, a word that only starts with it, or a tag after the title's first words is no mark
+    assert!(!performance("T05", "a [perf] tag quoted in the title", ""));
+    assert!(!performance("T05", "[perf-ish] x", ""));
+    assert!(!performance("T05", "[P] x [perf]", ""));
+    // 461 T222: a moved task's leading `(<feature> T<n>)` stands before its tags (462's `- [ ] T509 (451 T509) [perf] ...`, T22)
+    assert!(performance(
+        "T509",
+        "(451 T509) [perf] [benefit: 0.1 min/day, GUESS] x",
+        ""
+    ));
+    assert!(performance(
+        "T22",
+        "(451 T22) [perf] (waits: a day) The close",
+        ""
+    ));
+    assert!(performance("T09", "(451 T9) [bugfix] [perf] x", ""));
+    // only that one form: other prose in parentheses, or the tag after the title's first words, is still no mark
+    assert!(!performance("T05", "(waits: T02) [perf] x", ""));
+    assert!(!performance("T05", "(451 T509) x [perf]", ""));
+    assert!(!performance("T05", "(451 T509)[perf] x", ""));
+    // `make task-add ... PERF=1`'s mark: the section's checklist heading, its own id's alone
+    let plan = "### T07 (why)\n\n### T07 Performance checklist (docs/process/performance-checklist.md - prompts)\n";
+    assert!(performance("T07", "the title", plan));
+    assert!(!performance("T70", "the title", plan));
+    assert!(!performance("T0", "the title", plan));
+}
+
+// 451 T313's round-3 ruling (T421): every open performance task of every active feature, the waiting ones too, a held feature and
+// a parked stage's task left out, the preferred feature first; PERF=1's heading read from the plan's headings alone.
+#[test]
+fn every_open_performance_task_of_every_active_feature_is_listed() {
+    let (_dir, c) = world("perf-all");
+    let git = common(&c);
+    std::fs::write(
+        c.join("specs/385-x/tasks.md"),
+        "- [ ] T02 [perf] (waits: a full day after T03 lands) the close\n- [ ] T03 later\n- [ ] T05 [perf] phase: homesteads, parked\n- [ ] T06 the checklist one\n",
+    )
+    .unwrap();
+    std::fs::write(
+        c.join("specs/385-x/plan.md"),
+        "## a\n### T06 Performance checklist (prompts)\ntext ### T03 Performance checklist\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(c.join("rust/parked/src")).unwrap();
+    std::fs::write(c.join("rust/parked/src/homesteads.rs"), "").unwrap();
+    second(
+        &c,
+        "- [ ] T04 [perf] split the suite\n",
+        "2026-10-18T22:00:00Z",
+        "Draft",
+    );
+    let ids = |prefer: &str| -> Vec<String> {
+        super::open_performance(&c, &git, prefer)
+            .unwrap()
+            .iter()
+            .map(|t| format!("{} {}", t.feature, t.id))
+            .collect()
+    };
+    // the latest start first (385-x at 23:00), its waiting T02 listed; 386-y's after
+    assert_eq!(ids(""), vec!["385-x T02", "385-x T06", "386-y T04"]);
+    assert_eq!(ids("386-y"), vec!["386-y T04", "385-x T02", "385-x T06"]);
+    // a held feature offers none unless preferred
+    let hold = r#"{"trigger": "ask:set-down-386-talk", "ruling": "continue", "what": "386 starts no new task.", "utc": "2026-11-23T14:42:15Z"}"#;
+    std::fs::write(c.join("specs/386-y/arbiter.jsonl"), format!("{hold}\n")).unwrap();
+    assert_eq!(ids(""), vec!["385-x T02", "385-x T06"]);
+    assert_eq!(ids("386-y"), vec!["386-y T04", "385-x T02", "385-x T06"]);
+    // no plan, and a feature with no open box
+    std::fs::remove_file(c.join("specs/385-x/plan.md")).unwrap();
+    std::fs::write(c.join("specs/385-x/tasks.md"), "- [x] T01 done\n").unwrap();
+    assert!(ids("").is_empty());
+    assert!(ids("999-gone").is_empty());
+    std::fs::write(git.join("task-starts.jsonl"), [0xff_u8]).unwrap();
+    assert!(super::open_performance(&c, &git, "").is_err());
+}
+
+// 451 T102: ONE RULE, task-start's too. `make task-start`'s performance-first picker ([`policy_pick`], 461 T104) skips a performance task
+// that waits - on a landing (one task, or a range with one open) or on an open task (`after T<n>`) - so the start of other work needs
+// no `PERF_LATER_OK` for it. A bare date is no wait (T102's plan review, D7e: the clock against a typed date would be an escape with
+// no reason recorded), and nor is a clause that does not parse, failing toward a start the session sees named.
+#[test]
+fn task_start_s_performance_picker_skips_a_waiting_task() {
+    let (_dir, c) = world("perf-waits");
+    l7r_base::env::set("L7R_EVENTS_DIR", c.join("events"));
+    l7r_base::env::unset("L7R_WAITS_NOW");
+    let write = |tasks: &str| std::fs::write(c.join("specs/385-x/tasks.md"), tasks).unwrap();
+    let picked = || next(&c, "385-x").map(|t| t.id);
+    let tasks = |second: &str| {
+        format!("- [{second}] T02 the next thing\n- [ ] T04 [perf] (waits: T02 lands) the second's follow-up\n- [ ] T05 [P] [perf] (waits: T01-T03 land) a range with one open\n- [ ] T06 [perf] a faster gate after T02\n- [ ] T08 [perf] a faster check\n")
+    };
+    write(&tasks(" "));
+    assert_eq!(picked().as_deref(), Some("T08"));
+    // the second landed: the first task that waited on it is named
+    write(&tasks("x"));
+    assert_eq!(picked().as_deref(), Some("T04"));
+    write("- [ ] T02 the next thing\n- [ ] T05 [perf] (waits: 2999-01-01) a bare date\n");
+    assert_eq!(picked().as_deref(), Some("T05"));
+    write("- [ ] T02 the next thing\n- [ ] T05 [perf] (waits: when the GM says) an unread wait\n");
+    assert_eq!(picked().as_deref(), Some("T05"));
+    // a task ticked with no land line (before the log carried them, 451 T02-T05) landed long ago; no log at all reads as none
+    write(
+        "- [x] T01 done\n- [ ] T04 [perf] (waits: a full day after T01 lands) the measured day\n",
+    );
+    assert_eq!(picked().as_deref(), Some("T04"));
+    // a full-day wait reads the log, and a log that is not text counts as no wait, the task named (the policy's reading, 461 T104)
+    std::fs::create_dir_all(c.join("events")).unwrap();
+    std::fs::write(c.join("events/385-x.jsonl"), b"\xff\xfe\n").unwrap();
+    assert_eq!(picked().as_deref(), Some("T04"));
+    l7r_base::env::unset("L7R_EVENTS_DIR");
+}
+
+// 461 T104: ONE PICK, task-start's too. What the Stop names, `make task-start` takes ([`super::policy_departure`] names no departure
+// for the pick itself, nor for work of its class and form); a start of no class is a departure naming that pick; and with no class
+// work that can start there is none to depart from.
+#[test]
+fn the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_from_it() {
+    let (_dir, c) = world("sched-one");
+    let git = common(&c);
+    let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n- [ ] T04 [bugfix] another\n";
+    std::fs::write(c.join("specs/385-x/tasks.md"), boxes).unwrap();
+    let ask = |ids: &[&str]| -> Vec<String> { ids.iter().map(|t| (*t).to_owned()).collect() };
+    let p = policy_pick(&git, "385-x").unwrap().unwrap();
+    assert_eq!(
+        (p.key.as_str(), p.tasks.join(",")),
+        ("385", "T03".to_owned())
+    );
+    // GUARD_EDIT_OK: feature 461 T111 - the start asks task ids, each member's class read from its box by the policy
+    let departs = |a: &[String]| super::policy_departure(&git, "385-x", a).unwrap();
+    assert_eq!(departs(&ask(&["T03"])), None);
+    assert_eq!(departs(&ask(&["T04"])), None);
+    // a bundle is asked by each member: one of no class beside a class task departs (the plan review, round 1)
+    assert_eq!(departs(&ask(&["T02", "T04"])), Some(p.clone()));
+    assert_eq!(departs(&ask(&["T02"])), Some(p));
+    std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 the next thing\n").unwrap();
+    assert_eq!(departs(&ask(&["T02"])), None);
+}
+
+// 461 T104: the landings are read once a ranking - two class tasks waiting a day on one landing are both skipped by one read.
+#[test]
+fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
+    let (_dir, c) = world("sched-lands");
+    let events = c.join("events");
+    std::fs::create_dir_all(&events).unwrap();
+    l7r_base::env::set("L7R_EVENTS_DIR", &events);
+    l7r_base::env::set("L7R_WAITS_NOW", "2026-11-21T20:00:00Z");
+    let land = landed(r#""tasks":["T01"]"#, "2026-11-21T10:00:00Z", true);
+    std::fs::write(events.join("385-x.jsonl"), format!("{land}\n")).unwrap();
+    let day = "(waits: a full day after T01 lands)";
+    let boxes = format!(
+        "- [x] T01 done\n- [ ] T04 [perf] {day} a\n- [ ] T05 [perf] {day} b\n- [ ] T06 [perf] c\n"
+    );
+    std::fs::write(c.join("specs/385-x/tasks.md"), boxes).unwrap();
+    assert_eq!(next(&c, "385-x").map(|t| t.id).as_deref(), Some("T06"));
+    l7r_base::env::unset("L7R_WAITS_NOW");
+    l7r_base::env::unset("L7R_EVENTS_DIR");
+}
+
+// GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the layout case in the develop branch layout alone
+// 463 T007 (unit G5, FR-008), 476 T07: the policy's pick reads the coordinator's tree, never the common directory's parent: the
+// checkout's `.git` registry names the coordinator's tree under its `.worktrees/`, and the tasks there are ranked, not the checkout's.
+#[test]
+fn the_policy_pick_reads_the_coordinator_s_tree() {
+    let (_dir, c) = world("layout");
+    let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n";
+    std::fs::write(c.join("specs/385-x/tasks.md"), boxes).unwrap();
+    // the main checkout's own specs/ is main's, with nothing open
+    let m = c.parent().unwrap().parent().unwrap();
+    std::fs::create_dir_all(m.join("specs/385-x")).unwrap();
+    std::fs::write(m.join("specs/385-x/tasks.md"), "- [x] T02 the next thing\n").unwrap();
+    let common = common(&c);
+    let pick = policy_pick(&common, "385-x").unwrap().unwrap();
+    assert_eq!(
+        (pick.tasks.join(","), pick.title),
+        ("T03".to_owned(), "[bugfix] the wrong count".to_owned())
+    );
+    let departs = super::policy_departure(&common, "385-x", &["T02".to_owned()]).unwrap();
+    assert_eq!(departs.map(|p| p.tasks.join(",")).as_deref(), Some("T03"));
+}

@@ -110,7 +110,7 @@ fn line_of(proc: &Path, pid: u32) -> Vec<u32> {
 #[must_use]
 pub fn briefs(env: &Env) -> Vec<String> {
     transcript(&env.config, &env.session)
-        .and_then(|t| l7r_queue::guards::set_down_hooks::running_briefs(&t).ok())
+        .and_then(|t| l7r_set_down::guards::set_down_hooks::running_briefs(&t).ok())
         .unwrap_or_default()
 }
 

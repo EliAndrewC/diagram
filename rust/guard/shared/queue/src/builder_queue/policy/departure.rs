@@ -30,7 +30,7 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String], specs: &BTreeMap<PathBuf
         tasks: tasks.to_vec(),
         source: Source::Entry(0),
         command: String::new(),
-        perf: any(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
+        perf: any(&|t, x| crate::builder_queue::perf::performance(t, x, &plan)),
         bugfix: any(&|_, x| bugfix(x)),
         blocking: any(&|_, x| ranks_blocking(x)),
         detection: any(&|_, x| detection(x)), // GUARD_EDIT_OK: feature 477 T626 - the detection class read as blocking is

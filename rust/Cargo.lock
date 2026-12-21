@@ -1224,6 +1224,7 @@ dependencies = [
  "l7r_gate_task_tree",
  "l7r_lane",
  "l7r_queue",
+ "l7r_set_down",
  "serde_json",
 ]
 
@@ -1738,6 +1739,7 @@ dependencies = [
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
+ "l7r_set_down",
  "serde_json",
 ]
 
@@ -1799,6 +1801,7 @@ dependencies = [
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
+ "l7r_set_down",
  "serde",
  "serde_json",
 ]
@@ -1814,6 +1817,7 @@ dependencies = [
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
+ "l7r_set_down",
  "serde",
  "serde_json",
 ]
@@ -1830,6 +1834,7 @@ dependencies = [
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
+ "l7r_set_down",
  "serde",
  "serde_json",
 ]
@@ -1907,7 +1912,6 @@ dependencies = [
  "l7r_hooks",
  "l7r_lane",
  "l7r_records",
- "memchr",
  "serde",
  "serde_json",
 ]
@@ -1921,6 +1925,21 @@ dependencies = [
  "l7r_records",
  "memchr",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_set_down"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_event_log",
+ "l7r_hooks",
+ "l7r_lane",
+ "l7r_queue",
+ "l7r_records",
+ "memchr",
  "serde_json",
 ]
 

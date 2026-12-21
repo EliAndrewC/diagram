@@ -63,7 +63,7 @@ impl Ctx {
 
 // THE IDLE CHECK'S PROCESS TABLE (451 T193): which of a session's background shells still run, and which wait on a dead producer -
 // the idle check's re-read of the Stop's list after its wait (`set_down_hooks::idle_check_with`).
-impl l7r_queue::guards::set_down_hooks::Procs for Ctx {
+impl l7r_set_down::guards::set_down_hooks::Procs for Ctx {
     fn writers(&self, session: &str) -> Option<HashMap<String, Vec<u32>>> {
         let pids = self.procs.pids();
         if pids.is_empty() {
@@ -112,7 +112,7 @@ impl l7r_queue::guards::set_down_hooks::Procs for Ctx {
 
 // The process table the idle check reads (451 T193).
 #[must_use]
-pub fn idle_procs() -> impl l7r_queue::guards::set_down_hooks::Procs {
+pub fn idle_procs() -> impl l7r_set_down::guards::set_down_hooks::Procs {
     Ctx::real()
 }
 
@@ -327,7 +327,7 @@ fn starter(
         return Starter::Harness;
     };
     let running = *known.borrow_mut().entry(agent.clone()).or_insert_with(|| {
-        l7r_queue::guards::set_down_hooks::still_running(transcript, &agent).unwrap_or(false)
+        l7r_set_down::guards::set_down_hooks::still_running(transcript, &agent).unwrap_or(false)
     });
     if running {
         Starter::Builder(agent)

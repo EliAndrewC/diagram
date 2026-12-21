@@ -272,7 +272,6 @@
   ],
   "named_by": [
     "Makefile",
-    "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",

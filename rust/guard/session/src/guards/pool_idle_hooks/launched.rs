@@ -14,7 +14,7 @@ use serde_json::Value;
 use l7r_base::shape::shlex;
 use l7r_base::transcript::grown::{self, Kept};
 use l7r_guard_run_state::guards::stall_watchdog_hooks::pass;
-use l7r_queue::guards::set_down_hooks::still_running; // GUARD_EDIT_OK: 477 T373 - the newest calls kept by the transcript's growth
+use l7r_set_down::guards::set_down_hooks::still_running; // GUARD_EDIT_OK: 477 T373 - the newest calls kept by the transcript's growth
 
 // A request blob re-emits the history sent to the model, a call's copy among it: not read (as `set_down_hooks` reads none).
 const BLOB: &[u8] = br#"{"type":"api-request-blob""#;

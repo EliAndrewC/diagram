@@ -227,7 +227,7 @@ impl Live<'_> {
             .any(|t| !t.free());
         let own = || {
             self.transcript.is_some_and(|t| {
-                l7r_queue::guards::set_down_hooks::running_briefs(t)
+                l7r_set_down::guards::set_down_hooks::running_briefs(t)
                     .is_ok_and(|b| b.iter().any(|x| !x.contains("watchdog")))
             })
         };
@@ -305,7 +305,7 @@ impl Live<'_> {
         use super::orphan::{builders, named, orphaned};
         let Some(Ok(briefs)) = self
             .transcript
-            .map(l7r_queue::guards::set_down_hooks::running_briefs)
+            .map(l7r_set_down::guards::set_down_hooks::running_briefs)
         else {
             return Vec::new();
         };

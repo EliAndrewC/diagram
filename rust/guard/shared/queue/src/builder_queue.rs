@@ -75,6 +75,12 @@ pub mod repairs;
 // GUARD_EDIT_OK: feature 461 T81 - the scheduling policy record and its one reader (FR-011)
 mod facts;
 pub mod policy;
+// GUARD_EDIT_OK: 499 T90 - the set-down's readings moved down from its guard, which now stands above the queue
+pub mod readings;
+// GUARD_EDIT_OK: 499 T90 - the performance tag below the facts and the readings
+pub mod perf;
+// GUARD_EDIT_OK: 499 T90 - the branch refs below the facts, the repairs and the policy
+pub mod branches;
 // GUARD_EDIT_OK: feature 470 T16 - the open FAITHFUL features no queue or start names, walked by the policy
 pub mod unqueued;
 // GUARD_EDIT_OK: feature 470 T135 - one ranking's repeated reads kept for its length
@@ -827,7 +833,7 @@ fn listed_in(dir: &Path) -> Option<BTreeSet<String>> {
     Some(entries.into_iter().flat_map(|e| e.tasks).collect())
 }
 
-// Every open performance task of every active feature ([`crate::guards::set_down_hooks::open_performance`], FR-013's own test and
+// Every open performance task of every active feature ([`crate::builder_queue::readings::open_performance`], FR-013's own test and
 // walk, the feature keyed `prefer` first) that no line of its feature's queue names. A log that cannot be read names none: the
 // Stop guard is never held on it.
 #[must_use]
@@ -845,7 +851,7 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
         .into_iter()
         .find(|d| !prefer.is_empty() && key_of(Path::new(d)) == prefer);
     let open =
-        crate::guards::set_down_hooks::open_performance(clone, common, &first.unwrap_or_default());
+        crate::builder_queue::readings::open_performance(clone, common, &first.unwrap_or_default());
     let known = policy::unpromoted::known_here(clone); // 477 T155: a target handed in is no new mechanism
     let mut lines: BTreeMap<String, Option<BTreeSet<String>>> = BTreeMap::new();
     let mut out = Vec::new();

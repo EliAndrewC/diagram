@@ -32,7 +32,7 @@ use serde_json::Value;
 
 use super::{staged, Repair, FIXUP};
 // GUARD_EDIT_OK: feature 477 T352 - the branches a fix's done row is read on before it reaches main
-use crate::builder_queue::policy::on_main::DEVELOP;
+use crate::builder_queue::branches::DEVELOP;
 use l7r_base::names::STAGING;
 use l7r_lane::fix_task::{self, Fix};
 use l7r_lane::pool_hold::{self, Held};

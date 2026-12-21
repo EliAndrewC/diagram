@@ -311,7 +311,7 @@ pub fn read(clone: &Path) -> Read {
 
 // Is a task a process bugfix (FR-011)? Its line carries [`BUGFIX_TAG`] among the bracketed tags right after its id (`- [ ] T85
 // [P] [bugfix] ...`), never one its title only quotes. `title` is the line after the id. By the tag alone: a task building a
-// mechanism is never in the class by its subject. The tags are read as `set_down_hooks`' `PERF_TAG` reads them: each `[...]`,
+// mechanism is never in the class by its subject. The tags are read as `perf`' `PERF_TAG` reads them: each `[...]`,
 // a space inside one too, followed by one or more spaces or the line's end.
 // GUARD_EDIT_OK: feature 461 T81 - a tag holding a space before [bugfix] no longer ends the scan
 #[must_use]
@@ -691,7 +691,7 @@ pub struct Ground<'a> {
     pub repairs: Vec<super::repairs::Repair>,
     // The open performance tasks no queue line names ([`super::unlisted`]).
     pub unlisted: Vec<Unlisted>,
-    // The open process bugfixes of every active feature, `<key> <task>` ([`crate::guards::set_down_hooks::open_bugfix`]), the
+    // The open process bugfixes of every active feature, `<key> <task>` ([`crate::builder_queue::readings::open_bugfix`]), the
     // blocking, detection and measurement boxes among them (461 T228, 477 T626, T649): the class ranks across every feature, so one no queue line names is named as T313
     // names performance work.
     pub bugfixes: BTreeSet<String>,
@@ -705,7 +705,7 @@ pub struct Ground<'a> {
     // by name ([`on_main::left`], 477 T261): passed over as waiting on that rest, which waits on none of them (489 T31).
     pub left: BTreeMap<String, on_main::Left>,
     // GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue is put forward at its form
-    // The keys of the open features no queue names ([`crate::guards::set_down_hooks::open_unqueued`]): their boxes are their list.
+    // The keys of the open features no queue names ([`crate::builder_queue::readings::open_unqueued`]): their boxes are their list.
     pub unqueued: BTreeSet<String>,
     // Why [`Ground::unqueued`] could not be read, where it could not (477 T66): its features then named by this, never as set down.
     pub unqueued_err: Option<String>,
@@ -743,7 +743,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
             .filter_map(|t| t.split(' ').next().map(str::to_owned)),
     );
     let mut out = Vec::new();
-    let mut lands = crate::guards::set_down_hooks::Lands::new();
+    let mut lands = crate::builder_queue::readings::Lands::new();
     let halves = half::open(g.reads.hand_ins());
     for key in keys {
         let Some(dir) = dir_of(g.clone, &key) else {
@@ -756,14 +756,14 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        if crate::guards::set_down_hooks::holds::held(g.clone, &name).is_some() {
+        if crate::builder_queue::readings::holds::held(g.clone, &name).is_some() {
             continue;
         }
         // GUARD_EDIT_OK: feature 489 T31 - each hold said by its own name, a left-open task no wait of its rest's
         let holds = blocked::Holds::of(g, &key, &name, &open);
         for (k, (id, title)) in open.iter().enumerate() {
             let is_perf = perf.contains(&format!("{key} {id}"))
-                || crate::guards::set_down_hooks::performance(id, title, &plan);
+                || crate::builder_queue::perf::performance(id, title, &plan);
             let quiet = names.get(key.as_str()).is_some_and(|l| l.contains(id))
                 || g.held
                     .iter()
@@ -781,7 +781,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
                 let held = super::unqueued::not_forward(
                     &g.reads.spec(&dir, "spec.md"),
                     super::unqueued::foreign_queue(&dir),
-                    crate::guards::set_down_hooks::set_down_since_start(&holds.common, &name),
+                    crate::builder_queue::readings::set_down_since_start(&holds.common, &name),
                     g.unqueued_err.as_deref(),
                 );
                 Some(format!(
@@ -887,7 +887,7 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             tasks: r.tasks.clone(),
             source: Source::Repair(r.id.clone()),
             command: r.command(),
-            perf: ours(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
+            perf: ours(&|t, x| crate::builder_queue::perf::performance(t, x, &plan)),
             bugfix: ours(&|_, x| bugfix(x)),
             blocking: ours(&|_, x| ranks_blocking(x)),
             detection: ours(&|_, x| detection(x)),

@@ -1,7 +1,7 @@
 // A `waits=GM` HOLDS ONLY WHILE AN OPEN GM QUESTION NAMES IT (468 T90). Found 2026-12-03: 468 T87 sat held ~4 h (2026-12-02T22:18Z
 // to 12-03T02:10Z) on a `waits=GM` the coordinator wrote for a lane condition, no GM question open; the GM asked why. An open
 // question is what `make gm-review` lists open: a `question` row of a feature's `gm-review.jsonl` whose status is `owed` or `kept`
-// (the set-down hook's reading, `set_down_hooks/builders.rs`). The line names it `waits=GM:<feature>#<row>` (the row as `make
+// (the set-down hook's reading, `builder_queue/readings.rs`). The line names it `waits=GM:<feature>#<row>` (the row as `make
 // gm-question` prints it, from 0, an unparsed line no row); a bare `waits=GM` is held by an open question of its own feature whose
 // text names one of its tasks. With none, the word holds NOTHING - the entry is READY and flagged ([`flag`]), so `make
 // builder-next` and the pool-idle Stop guard hand it out - and `make queue-add` refuses it. A lane condition is no GM wait: it
@@ -61,7 +61,7 @@ fn rows(clone: &Path, key: &str) -> Vec<Value> {
         .collect()
 }
 
-// AN OPEN GM QUESTION, the one reading both holds use (this module's GM waits and `set_down_hooks/builders.rs`' `asks_the_gm`): a
+// AN OPEN GM QUESTION, the one reading both holds use (this module's GM waits and `builder_queue/readings.rs`' `asks_the_gm`): a
 // `question` row `owed` or `kept` the GM has not reviewed. WHY (477 T507): `make gm-reviewed` records his words and a `reviewed`
 // date but leaves the row's status `kept`, so on 2026-12-13 his answers in 477's rows 5-6 still held T500, T456, T458, T470,
 // T490, T492 and T498 from `make builder-next`; `make gm-review` counts a row as waiting on him only while it has no `reviewed`

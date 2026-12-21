@@ -29,6 +29,8 @@ l7r_records = { path = "../shared/records" }
 l7r_hooks = { path = "../shared/hooks" }
 l7r_lane = { path = "../shared/lane" }
 l7r_queue = { path = "../shared/queue" }
+# the set-down's Stop guard and its transcript readers, out of the queue (499 T90)
+l7r_set_down = { path = "../shared/set_down" }
 l7r_event_log = { path = "../shared/event_log" }
 serde = "1"
 # `float_roundtrip`: the workspace's set (feature 449 T139, `rust/Cargo.toml`)

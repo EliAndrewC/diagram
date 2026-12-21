@@ -639,7 +639,7 @@ fn the_command_line_answers_each_mode() {
 // Asserts WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported.
 #[test]
 fn the_idle_check_reads_which_shells_run_and_which_wait_on_the_dead() {
-    use l7r_queue::guards::set_down_hooks::Procs as _;
+    use l7r_set_down::guards::set_down_hooks::Procs as _;
     let w = world("idle-procs");
     assert_eq!(w.ctx().writers("s1"), None, "an empty table");
     let tasks = w.root.join("tmp/s1/tasks");
@@ -701,7 +701,7 @@ fn the_idle_check_reads_which_shells_run_and_which_wait_on_the_dead() {
 // A Monitor told by its command line (451 T193): a live process holding the fragment, never this one, an ancestor or a zombie.
 #[test]
 fn a_running_command_is_found_by_its_command_line() {
-    use l7r_queue::guards::set_down_hooks::Procs as _;
+    use l7r_set_down::guards::set_down_hooks::Procs as _;
     let w = world("idle-running");
     let line = "until grep -q '\"'\"'^ALL DONE'\"'\"' /c/run.log; do sleep 60; done";
     w.add(
@@ -982,7 +982,7 @@ mod runner;
 // The idle check's table is the machine's own: a process this test starts is found in it by its command line.
 #[test]
 fn the_idle_check_s_table_is_the_real_one() {
-    use l7r_queue::guards::set_down_hooks::Procs as _;
+    use l7r_set_down::guards::set_down_hooks::Procs as _;
     let length = format!("60.{}", std::process::id());
     let mut child = std::process::Command::new("sleep")
         .arg(&length)

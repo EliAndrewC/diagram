@@ -19,7 +19,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::{Entry, Facts};
-use crate::guards::set_down_hooks;
+use crate::builder_queue::readings;
 
 fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -51,7 +51,7 @@ fn named(e: &Entry, f: &Facts) -> Vec<String> {
     let boxed: BTreeSet<&String> = f.open.keys().chain(&f.ticked).collect();
     let mut out: Vec<String> = Vec::new();
     for (t, line) in e.tasks.iter().filter_map(|t| Some((t, f.open.get(t)?))) {
-        if let Some((_, landed)) = set_down_hooks::landing(line) {
+        if let Some((_, landed)) = readings::landing(line) {
             out.extend(
                 boxed
                     .iter()
@@ -94,7 +94,7 @@ pub(super) fn days(
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let mut lands = set_down_hooks::Lands::new();
+    let mut lands = readings::Lands::new();
     let mut out = BTreeMap::new();
     for e in entries {
         let held: Vec<String> = e
@@ -102,7 +102,7 @@ pub(super) fn days(
             .iter()
             .filter_map(|t| Some((t, f.open.get(t)?)))
             .filter(|(_, line)| {
-                set_down_hooks::day_after_waits(clone, &name, line, &mut lands).unwrap_or(false)
+                readings::day_after_waits(clone, &name, line, &mut lands).unwrap_or(false)
             })
             .map(|(t, line)| {
                 let when = line.split_once("(waits: ").map_or("", |(_, w)| w);

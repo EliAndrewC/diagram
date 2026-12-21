@@ -26,7 +26,7 @@ use serde_json::Value;
 
 use super::last_words::kept_read; // GUARD_EDIT_OK: 477 T370 - the session transcript read by the kept fold
 use super::{
-    builder_brief, holds, instant, landings, open_boxes, read_in_order, rows, subagents, waits,
+    builder_brief, holds, instant, landings, open_boxes, read_in_order, rows, subagents, waits_on,
     Lands,
 };
 use l7r_base::state::field;
@@ -174,7 +174,10 @@ pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut
                         (since_landing || marked)
                             && !set_down
                             && !named.contains(id)
-                            && matches!(waits(root, feature, boxes, (id, title), lands), Ok(None))
+                            && matches!(
+                                waits_on(root, feature, boxes, (id, title), lands),
+                                Ok(None)
+                            )
                     })
             },
         )

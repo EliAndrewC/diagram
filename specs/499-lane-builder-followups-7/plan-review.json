@@ -546,6 +546,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T90 (497 T93's module graph: `l7r_queue` still 29.4k lines, measured 2026-12-21 (497 T93's `graph.py`), its policy, repairs, facts and the set-down guard one knot)": {
+   "sha256": "d77a5ff44182ce03c714373681ffc6b28f1b64102faaf902b08705958ffaf2ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T90 Approach (checklist part A)": {
+   "sha256": "81f9abc470f2c431e5f9b86676974bd25b0a378e28051f47fd6a1cadfcb52c70",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3977,6 +3989,52 @@
      "summary": "Found and left: the prewarm_tool ceiling test's race (red in 9 runs on 2026-12-21) fixed here as 501:T05 by laying go a ceiling after the launcher is asked",
      "class": "within",
      "why": "A test that fails on correct work is a defect under fix-as-we-go; it is filed as its own task (501 T05) and narrows nothing of T30."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T90 (497 T93's module graph: `l7r_queue` still 29.4k lines, measured 2026-12-21 (497 T93's `graph.py`), its policy, repairs, facts and the set-down guard one knot)",
+    "### T90 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T90-D1",
+     "summary": "The readings the policy asks (waits_on, Lands, holds, day-after clause, set_down_since_start, active test, open performance/bugfix/unqueued walks, policy_pick, policy_departure, asks_the_gm) move whole into l7r_queue::builder_queue::readings with their 6 tests",
+     "class": "within",
+     "why": "The task line asks to part the set-down guard from its readings; keeping the readings in the queue, where the policy that asks them lives, is that parting. Serves the GM's 2026-12-20 'prioritize the remaining crate splitting'."
+    },
+    {
+     "id": "T90-D2",
+     "summary": "The Stop guard (GUARD, transcript readers, idle check, stalls, verdict, judge, runner's live builders, 59 tests) moves by git mv into a new crate l7r_set_down above the queue; guard leaf, run_state, session, lane_watch, task_tree name it, task_tick and task_add name the readings",
+     "class": "within",
+     "why": "The task line: 'Part the guard from its readings so it stands above the queue'. A new crate is the literal reading; re-pathing the callers is what the move requires."
+    },
+    {
+     "id": "T90-D3",
+     "summary": "MAIN and DEVELOP move unchanged from policy::on_main to builder_queue::branches (on_main still names them for outside readers), not to l7r_base::names",
+     "class": "within",
+     "why": "The task line asks the policy/repairs/facts cycles cut 'by moving their small shared items down'; the destination choice inside the queue is design, values unchanged, no behavior change."
+    },
+    {
+     "id": "T90-D4",
+     "summary": "The performance tag (performance, PERF_TAG) moves to its own builder_queue::perf so facts and repairs name no policy module",
+     "class": "within",
+     "why": "Same clause of the task line: small shared items moved down to break the cycles of policy, repairs and facts; done-measure is facts and repairs naming no policy."
+    },
+    {
+     "id": "T90-D5",
+     "summary": "Constraints: 497 T93's cut (no crate re-exporting another), the guard's fixed order and suite unchanged, no rule, knob or message changes",
+     "class": "within",
+     "why": "A structural build-cost restructure; holding behavior constant is inside what was asked and narrows nothing."
+    },
+    {
+     "id": "T90-D6",
+     "summary": "Found and left: l7r_queue ends at 25.9k lines, over 20k; the root/policy cycle and the policy's own crate (policy with readings, idle, elsewhere, lined) left for a landing of its own, handed to the session to file in 499's successor since 499 is at its task cap",
+     "class": "within",
+     "why": "The task line scopes T90 to the guard/readings parting and the policy-repairs-facts cycles, 'toward 10-20k crates' - toward, not reaching; the policy crate is not in this task's line. The next step is recorded, not dropped, and filing it in the successor follows the GM's 2026-12-19 rule that a full feature's successor takes new tasks. No defect (wrong outcome) is left: a crate still larger than the target is a remaining build-cost lever, not a broken behavior."
     }
    ]
   }

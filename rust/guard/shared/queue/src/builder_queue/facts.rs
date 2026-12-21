@@ -520,7 +520,7 @@ pub(super) fn ticked_in(text: &str) -> BTreeSet<String> {
 // GUARD_EDIT_OK: feature 486 T04 - a new operation: a wait's box read on develop, its tasks and archive
 // PROCESS: TASK_TICK_BRANCH.waits_read_develop
 // A WAIT READS ITS TASK'S BOX ON `develop` (486 T04; plan D6, spec FR-006): the tasks of the feature at `dir` whose boxes
-// [`super::policy::on_main::DEVELOP`] holds ticked, in its `tasks.md` (its rolled-over parts too) or its archive - at
+// [`super::branches::DEVELOP`] holds ticked, in its `tasks.md` (its rolled-over parts too) or its archive - at
 // `hand-in-base` `staged`, where the queue's other reads are `staging`'s ([`spec_text`]); elsewhere `ticked`, the clone's own
 // files being the one record. Read only where `waits` (some entry of the queue names a `waits=`): ONE `git cat-file --batch` for
 // `tasks.md`, the archive's index and its flat file, one more for the parts they name; none where nothing is waited on (then
@@ -548,7 +548,7 @@ pub(super) fn promoted(
         "specs/{}",
         dir.file_name().unwrap_or_default().to_string_lossy()
     );
-    let develop = super::policy::on_main::DEVELOP;
+    let develop = super::branches::DEVELOP;
     let first = l7r_records::features::tasks::blobs(clone, develop, &spec, &[open, index, done]);
     let read = |rel: &str| first.get(rel).cloned().flatten();
     let mut parts = l7r_records::features::archive::part_paths(&read, done);
@@ -563,7 +563,7 @@ pub(super) fn promoted(
 
 // A WAIT ENDS ON THE START BASE, NOT AT THE HAND-IN (470 T19): of `waited` (the unticked tasks some entry's `waits=` names), each whose LAST
 // `done` line of the pool's log carrying a commit - a repair's after the change it repairs - names a commit that is not an ancestor
-// of origin/main ([`super::policy::on_main::MAIN`]) - of `develop` alone where `develop` says the start base is `develop`
+// of origin/main ([`super::branches::MAIN`]) - of `develop` alone where `develop` says the start base is `develop`
 // ([`develop_start`], 477 T61; 494 T83: a commit origin/main alone holds is in no such tree) - with that commit. WHY: the done ref goes at the carry onto `staging`, so on
 // 2026-12-01 `make builder-next` offered 469 T12 (waits=T10) while 469 T10's repair r114 (00624ffedc) still waited in the lane.
 // Each task's feature read by [`l7r_base::names::own`] (`9 T1,451:T3` is 451's T3). A commit the clone lacks, or a base it
@@ -594,9 +594,9 @@ pub(super) fn unlanded(
     }
     let asked: Vec<&str> = last.values().map(String::as_str).collect();
     let base = if develop {
-        super::policy::on_main::DEVELOP
+        super::branches::DEVELOP
     } else {
-        super::policy::on_main::MAIN
+        super::branches::MAIN
     };
     let held = held_by(clone, &asked, base);
     last.retain(|_, c| !held.contains(c.as_str()));
@@ -881,7 +881,7 @@ pub(super) fn ejections(
 }
 
 // THE OPEN PERFORMANCE TASKS OF THE READY ENTRIES (FR-013): a task whose open box carries the `[perf]` tag after its id, or whose
-// plan section opens with the checklist `make task-add PERF=1` writes - `set_down_hooks::performance`, the one test `make
+// plan section opens with the checklist `make task-add PERF=1` writes - `perf::performance`, the one test `make
 // task-start` and the Stop hook's next task already ask. FR-013's measurement clause (work that measures where the time goes)
 // is read through that tag, which such tasks carry (T08-T11, T22, T53), never from an entry's kind: a `measurement` entry may
 // measure a correctness question. Asked of READY entries only, the plan read once, so a Stop pays for no other box.
@@ -905,7 +905,7 @@ pub(super) fn perf_of(
         // the whole plan, its rolled-over parts too (477 T329)
         let text =
             plan.get_or_insert_with(|| l7r_records::features::archive::plan_parts::full(dir));
-        if crate::guards::set_down_hooks::performance(t, title, text) {
+        if crate::builder_queue::perf::performance(t, title, text) {
             out.insert(t.clone());
         }
     }

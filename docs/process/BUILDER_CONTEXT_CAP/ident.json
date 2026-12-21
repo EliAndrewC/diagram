@@ -56,7 +56,7 @@
       "why": "the event log's call reader beside the context reader, no rule of this card"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/stalls.rs",
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
       "why": "the idle check's own behavior (watches, live work, holds, budgets); only its capped builder is this ident's, asserted as idle_shared"
     },
     {

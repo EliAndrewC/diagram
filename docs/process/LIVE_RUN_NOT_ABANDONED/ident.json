@@ -7,7 +7,7 @@
       "value": 4,
       "date": "2026-11-23",
       "measurement": null,
-      "at": "rust/guard/shared/queue/src/guards/set_down_hooks.rs:HOPS"
+      "at": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs:HOPS"
     }
   ],
   "triggers": [
@@ -23,7 +23,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/queue/src/guards/set_down_hooks.rs (still_running) reads whether the agent that started a run still runs"
+      "what": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs (still_running) reads whether the agent that started a run still runs"
     }
   ],
   "self_assessment": [
@@ -50,35 +50,35 @@
       "why": "the set-down Stop's open-task and idle blocks, SESSION_SET_DOWN_CHECKED's; no rule of this card"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests.rs",
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
       "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/gm_wait.rs",
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/gm_wait.rs",
       "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/idle.rs",
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs",
       "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/kept.rs",
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/kept.rs",
       "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/late_notice.rs",
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/late_notice.rs",
       "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/live.rs",
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs",
       "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/repeats.rs",
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs",
       "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/stalls.rs",
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
       "why": "the set-down Stop's own readings and blocks, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's, or how a transcript's reading is kept; a test of whether one agent runs cites starter_waits"
     }
   ]

@@ -10,7 +10,7 @@ use super::{Ground, Policy}; // GUARD_EDIT_OK: 477 T356 r447 - dir_of now define
 use l7r_base::builder_pool::Tree;
 
 // The open boxes of `dir`'s tasks.md, in order: id and the rest of the line; and its plan's checklist headings, which
-// `set_down_hooks::performance` reads.
+// `perf::performance` reads.
 //
 // At `hand-in-base` `staged`, `staging`'s copies (464 T154, `facts::spec_text`): a task filed onto `staging` is ranked at once, as
 // the brief reads it.

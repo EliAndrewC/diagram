@@ -38,7 +38,7 @@ use super::super::repairs::Aside;
 use super::super::{elsewhere, facts, gm, lined, states, Entry, Facts, Reads, State};
 use super::on_main::{self, Left};
 use super::{blocked, boxes, dir_of, refusal, run};
-use crate::guards::set_down_hooks;
+use crate::builder_queue::readings;
 use l7r_base::builder_pool::Tree;
 use l7r_base::names::QUEUE_FILE;
 use l7r_lane::pool_hold;
@@ -159,8 +159,8 @@ impl Walk<'_> {
         let entries = elsewhere::resolved(self.clone, &facts.key, lined::joined(&entries, &facts));
         Feature {
             states: states(&entries, &facts),
-            held: set_down_hooks::holds::held(self.clone, &name).is_some(),
-            ruled: set_down_hooks::holds::named(self.clone, &name),
+            held: readings::holds::held(self.clone, &name).is_some(),
+            ruled: readings::holds::named(self.clone, &name),
             name,
             entries,
             facts,
@@ -206,8 +206,8 @@ impl Walk<'_> {
             e.clone()
         } else {
             // its title left out: the GM's question alone is asked here, its line's waits read below
-            let mut lands = set_down_hooks::Lands::new();
-            let asked = set_down_hooks::waits_on(clone, &f.name, &[], (id, ""), &mut lands);
+            let mut lands = readings::Lands::new();
+            let asked = readings::waits_on(clone, &f.name, &[], (id, ""), &mut lands);
             if f.held
                 || blocked::ruled_or_parked(clone, &common, &f.ruled, (id, title)).is_some()
                 || asked.is_ok_and(|a| a.is_some())

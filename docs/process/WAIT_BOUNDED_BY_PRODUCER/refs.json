@@ -74,7 +74,7 @@
       "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`"
     },
     {
-      "file": "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs",
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
       "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`"
     },
     {
@@ -118,7 +118,7 @@
     "rust/guard/run_state/src/guards/no_poll_hooks/tests.rs",
     "rust/guard/shared/base/src/wait.rs",
     "rust/guard/shared/base/src/wait/tests.rs",
-    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs",
+    "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
     "scripts/hooks/finished-run-hooks.sh",
     "scripts/hooks/lib/writer-alive.sh",
     "tests/hooks/test-finished-run-hooks.sh",
@@ -275,7 +275,7 @@
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/idle.rs"
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
@@ -392,10 +392,6 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
       "name": "rust/guard/shared/base/src/wait.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
@@ -604,7 +600,7 @@
       "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
     },
     {
-      "file": "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs",
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
     {

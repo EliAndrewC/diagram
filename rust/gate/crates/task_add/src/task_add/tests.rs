@@ -310,7 +310,7 @@ fn the_next_id_and_the_anchors_are_read_past_a_megabyte() {
 // the set-down guard and `make task-start` share - `PERF=1`'s checklist heading and a `[perf]` title - and a plain task not.
 #[test]
 fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() {
-    use l7r_queue::guards::set_down_hooks::performance;
+    use l7r_queue::builder_queue::perf::performance;
     let (_dir, root) = quick_repo("task-add-perf");
     let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");

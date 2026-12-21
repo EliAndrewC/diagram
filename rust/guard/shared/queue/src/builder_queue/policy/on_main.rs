@@ -52,14 +52,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+// the branch refs, moved down to `builder_queue::branches` (499 T90) so the queue's facts and repairs name no policy module
+pub use crate::builder_queue::branches::{DEVELOP, MAIN};
 use l7r_base::names::STAGING;
 use l7r_lane::lane_log::HandIn;
-
-// The ref a hand-in is read against: the clone's origin/main as last fetched.
-pub const MAIN: &str = "refs/remotes/origin/main";
-// The branch the correctness tier moves to `staging`'s snapshot, ticking nothing since 486 T06 (each hand-in carries its own tick,
-// 486 T05); the lane lands its batch on main.
-pub const DEVELOP: &str = "refs/heads/develop";
 
 // Where a task's last hand-in stands (464 T80): on [`MAIN`] or [`DEVELOP`], owed its tick; or on [`STAGING`] only, owed its
 // promotion (477 T203).

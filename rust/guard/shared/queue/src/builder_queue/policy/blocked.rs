@@ -1,5 +1,5 @@
 // WHY AN UNLISTED TASK CANNOT START (461 T94), moved out of `policy.rs` and said by the hold that holds (489 T31): a ruling naming
-// it, its parked stage, or a wait, read by the set-down hook's one reading (`set_down_hooks::waits_on`).
+// it, its parked stage, or a wait, read by the set-down hook's one reading (`readings::waits_on`).
 //
 // A TASK LEFT OPEN HOLDS ITS REST BY NO WAIT (489 T31): a task whose placed hand-in says `Leaves open: T06 -> T27` ticks only once
 // T27 closes ([`super::on_main::left`]), so T27's `after T06` (or `(waits: T06 lands)`) would hold each on the other for good. Such
@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::on_main::Left;
-use crate::guards::set_down_hooks;
+use crate::builder_queue::readings;
 
 // One feature's open boxes with what may hold them.
 pub(super) struct Holds<'a> {
@@ -43,7 +43,7 @@ impl<'a> Holds<'a> {
             key,
             name,
             open,
-            ruled: set_down_hooks::holds::named(g.clone, name),
+            ruled: readings::holds::named(g.clone, name),
             left: &g.left,
         }
     }
@@ -53,7 +53,7 @@ impl<'a> Holds<'a> {
     pub(super) fn on(
         &self,
         (id, title): (&str, &str),
-        lands: &mut set_down_hooks::Lands,
+        lands: &mut readings::Lands,
     ) -> Option<String> {
         if let Some(why) = ruled_or_parked(self.clone, &self.common, &self.ruled, (id, title)) {
             return Some(why);
@@ -65,7 +65,7 @@ impl<'a> Holds<'a> {
             .filter(|(o, _)| !rests(self.left, &format!("{} {o}", self.key)).contains(&me))
             .cloned()
             .collect();
-        set_down_hooks::waits_on(self.clone, self.name, &boxes, (id, title), lands)
+        readings::waits_on(self.clone, self.name, &boxes, (id, title), lands)
             .ok()
             .flatten()
             .map(|on| format!("it waits on {on}"))

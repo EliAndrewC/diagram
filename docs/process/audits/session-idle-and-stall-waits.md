@@ -28,4 +28,4 @@ covers: GONE_S
 covers: LEAK_AGE
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/guard/shared/queue/src/guards/set_down_hooks/{idle,stalls}.rs, no_poll_hooks/pace.rs, shared/src/wait.rs, stall_watchdog_hooks/pass.rs (and pass/leaked.rs, 477 T753), builder_stop_hooks.rs, clone_sync_hooks/solo.rs, pair_hooks/state.rs, static_runs_hooks.rs, rust/gate/crates/task_tick/src/phase_sources.rs. The plan review named STATIC_RUNS_A_TASK and POLL_CHECK_S and "451's background-run guard, its 60 s poll" (RECHECK_SECS).
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/guard/shared/set_down/src/guards/set_down_hooks/{idle,stalls}.rs, no_poll_hooks/pace.rs, shared/src/wait.rs, stall_watchdog_hooks/pass.rs (and pass/leaked.rs, 477 T753), builder_stop_hooks.rs, clone_sync_hooks/solo.rs, pair_hooks/state.rs, static_runs_hooks.rs, rust/gate/crates/task_tick/src/phase_sources.rs. The plan review named STATIC_RUNS_A_TASK and POLL_CHECK_S and "451's background-run guard, its 60 s poll" (RECHECK_SECS).

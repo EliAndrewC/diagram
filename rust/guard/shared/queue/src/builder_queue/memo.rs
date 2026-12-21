@@ -1,6 +1,6 @@
 // ONE RANKING'S MEMO (470 T135): what the class walks read the same way several times in one ranking - the open features no queue
 // names, the features' last starts, a feature's set-down hold - read once while a [`Scope`] stands. WHY: [`super::policy::ranked`]
-// asks `set_down_hooks`' walk three times (the performance class, the bugfix class and the unqueued features), and each walked
+// asks `readings`' walk three times (the performance class, the bugfix class and the unqueued features), and each walked
 // every spec (`unqueued::features`: one `git cat-file` of some 330 `spec.md` files at `staging`, parsed), the task-start log and
 // every feature's arbiter log again - 0.38 of the ranking's 1.5 billion instructions on 2026-12-05, once the lane log's scans were
 // gone. Outside a scope nothing is kept: a caller of one walk reads afresh, as before, and no long-lived process (the lane's

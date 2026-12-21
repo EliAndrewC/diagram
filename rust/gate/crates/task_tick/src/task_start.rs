@@ -13,7 +13,7 @@ use l7r_base::escape::enough;
 use l7r_base::log::Entry;
 use l7r_base::plan_text::task_sections;
 use l7r_base::py_text::strip;
-use l7r_queue::guards::set_down_hooks::policy_departure;
+use l7r_queue::builder_queue::readings::policy_departure;
 use l7r_records::features::py_path;
 use serde_json::{json, Value};
 

@@ -252,8 +252,8 @@ fn an_old_line_s_shared_module_is_the_piece_that_holds_it() {
             &["tiers.rs", "lane_log.rs"][..],
         ),
         (
-            "guard/shared/queue",
-            "l7r_queue",
+            "guard/shared/set_down",
+            "l7r_set_down",
             &["guards/set_down_hooks.rs"][..],
         ),
         (
@@ -276,7 +276,10 @@ fn an_old_line_s_shared_module_is_the_piece_that_holds_it() {
         ("shared::tree's", "rust/guard/shared/records"),
         ("l7r_shared::tree::quoted", "rust/guard/shared/records"),
         ("crate::shared::tiers", "rust/guard/shared/lane"),
-        ("shared::guards::set_down_hooks", "rust/guard/shared/queue"),
+        (
+            "shared::guards::set_down_hooks",
+            "rust/guard/shared/set_down",
+        ),
         ("l7r_lane::lane_log", "rust/guard/shared/lane"),
         // the gate's crate is the one a line calls `lane`
         ("lane::run", "rust/gate/crates/lane"),

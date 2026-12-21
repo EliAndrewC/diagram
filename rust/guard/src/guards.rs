@@ -23,4 +23,4 @@ pub use l7r_guard_tree_rules::guards::{
     research_switch_hooks, source_block_hooks, spec_commit_hooks, wakeup_hooks,
 };
 pub use l7r_hooks::guards::{conflict_marker_hooks, feature_approval_hooks, house_style_hooks};
-pub use l7r_queue::guards::set_down_hooks;
+pub use l7r_set_down::guards::set_down_hooks;

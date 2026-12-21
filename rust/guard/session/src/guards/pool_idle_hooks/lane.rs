@@ -206,7 +206,7 @@ fn unwoken(
     let own = || {
         let path = Some(transcript).filter(|t| !t.as_os_str().is_empty());
         path.is_some_and(|t| {
-            l7r_queue::guards::set_down_hooks::running_briefs(t).is_ok_and(|b| !b.is_empty())
+            l7r_set_down::guards::set_down_hooks::running_briefs(t).is_ok_and(|b| !b.is_empty())
         })
     };
     // GUARD_EDIT_OK: feature 477 T398 - a running make watchdog of the clone (its lock held) is a wake source

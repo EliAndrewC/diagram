@@ -46,17 +46,18 @@ pub fn named(file: &str) -> bool {
     (guarded && !hit(&HELD_SUITE, file)) || source(file)
 }
 
-// WHERE A GUARD'S MODULE STANDS (494 T41): the family crates `l7r_guard` was split into, the three shared crates that hold guards the gate
-// reads (`event_log` since 497 T93), and the guard crate's own directory, where every guard stood before: a change or a commit of then
-// still names it. The one list the suite selection, the bench, the lane's attribution and the audit register read; each held a copy
+// WHERE A GUARD'S MODULE STANDS (494 T41): the family crates `l7r_guard` was split into, the shared crates that hold guards the gate
+// reads (`event_log` since 497 T93, `set_down` since 499 T90; `queue` held both until then), and the guard crate's own directory, where
+// every guard stood before: a change or a commit of then still names it. The one list the suite selection, the bench, the lane's attribution and the audit register read; each held a copy
 // until the split.
-pub const MODULE_DIRS: [&str; 7] = [
+pub const MODULE_DIRS: [&str; 8] = [
     "rust/guard/run_state/src/guards/",
     "rust/guard/session/src/guards/",
     "rust/guard/tree_rules/src/guards/",
     "rust/guard/shared/hooks/src/guards/",
     "rust/guard/shared/event_log/src/guards/",
     "rust/guard/shared/queue/src/guards/",
+    "rust/guard/shared/set_down/src/guards/",
     "rust/guard/src/guards/",
 ];
 

@@ -106,16 +106,16 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/remember.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
-    },
-    {
-      "file": "rust/guard/shared/queue/src/guards/set_down_hooks.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
       "file": "rust/guard/shared/queue/src/sched_pass.rs",
@@ -166,7 +166,6 @@
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
     "docs/records/review-ledger/2026-12-38.md",
     "docs/records/review-ledger/2026-12-45.md",
-    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
@@ -195,9 +194,9 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
+    "rust/guard/shared/queue/src/builder_queue/readings.rs",
     "rust/guard/shared/queue/src/builder_queue/remember.rs",
     "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
-    "rust/guard/shared/queue/src/guards/set_down_hooks.rs",
     "rust/guard/shared/queue/src/sched_pass.rs",
     "scripts/container/builder-brief.md"
   ],
@@ -736,39 +735,11 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/readings/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/remember/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/gm_wait.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/idle.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/kept.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/late_notice.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/live.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/repeats.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/stalls.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -793,6 +764,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "497 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "499 T90"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements.jsonl",
@@ -985,16 +960,16 @@
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/remember.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
-    },
-    {
-      "file": "rust/guard/shared/queue/src/guards/set_down_hooks.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
       "file": "rust/guard/shared/queue/src/sched_pass.rs",

@@ -1,4 +1,3 @@
-{"ident":"BUILDER_SCHEDULING_POLICY","file":"tests/hooks/test-set-down-hooks.sh","unstated":46}
 {"ident":"BUILDER_TREES_FROM_POOL","file":"tests/hooks/test-builder-pool-hooks.sh","unstated":28}
 {"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-escalation-hooks.sh","unstated":113}
 {"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-pool-idle-hooks.sh","unstated":56}

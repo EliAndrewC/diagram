@@ -197,36 +197,8 @@
       "why": "the tag's forms and a line read and written (plumbing); every_kind_has_its_expected_rate_and_a_local_fix_the_lowest asserts BUILDER_PRE_REVIEW.follow_ups_by_kind, a_task_s_kind_sets_its_follow_limits_and_no_kind_takes_the_default asserts follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests.rs",
-      "why": "the set-down Stop's open-task and running-work tests, SESSION_SET_DOWN_CHECKED's and COORDINATOR_KEPT_AWAKE's; asserts no rule of this card"
-    },
-    {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/gm_wait.rs",
-      "why": "a task a GM question names never the next, the set-down Stop's; asserts no rule of this card"
-    },
-    {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/idle.rs",
-      "why": "the set-down idle check, its holds and wait, the set-down Stop's; asserts no rule of this card"
-    },
-    {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/kept.rs",
-      "why": "the set-down Stop's kept readings (plumbing); asserts no rule of this card"
-    },
-    {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/late_notice.rs",
-      "why": "late task notices read, the set-down Stop's; asserts no rule of this card"
-    },
-    {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/live.rs",
-      "why": "a live builder named with its tree, the set-down Stop's; asserts no rule of this card"
-    },
-    {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/repeats.rs",
-      "why": "a repeated block said once and transcripts read, the set-down Stop's; asserts no rule of this card"
-    },
-    {
-      "tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/stalls.rs",
-      "why": "stalled agents named, COORDINATOR_KEPT_AWAKE's; asserts no rule of this card"
+      "tests": "rust/guard/shared/queue/src/builder_queue/readings/tests.rs",
+      "why": "the set-down's readings the policy asks - the performance tag, the class walk of every active feature, the waits a pick skips and the one pick the Stop names and make task-start asks (moved out of the set-down Stop's tests by 499 T90); asserts no rule of this card"
     },
     {
       "tests": "rust/guard/shared/lane/src/pool_hold/run/tests.rs",
