@@ -230,6 +230,16 @@ fn a_class_fix_carries_its_labeled_line() {
     }
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.class_fix_shown.
+#[test]
+fn an_item_12_ends_at_an_html_comment() {
+    // the archive marker a tick leaves on the section's tail is no part of the item (500 T34)
+    let text = "### T17 Approach\n\n12. **Before any fix.** Every writer is named.\n\n<!-- plan-archive: T58 to T58 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->\n";
+    let got = class_unlabeled(text);
+    let shown = got.first().map_or("", |(_, t)| t);
+    assert!(shown.ends_with("Every writer is named."), "{got:?}");
+}
+
 // A feature past its cap files its follow-ups in a successor (489 T22): `Filed as 489 T16` names that feature's box, read from its
 // own directory beside this one; its own number written out is its own box; a moved task's old id reads through the task map
 // (spec FR-005), and a closed feature's tasks are read no more (FR-008).

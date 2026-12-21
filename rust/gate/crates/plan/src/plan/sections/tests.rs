@@ -154,6 +154,10 @@ fn an_approach_block_of_template_wording_and_ids_decides_nothing() {
         "**D1 - a rule.** x\n",
     );
     let nine = "Its tests red without D1.";
+    // the archive marker a tick leaves on the block's tail is no answer's (500 T34)
+    let marker = "<!-- plan-archive: T58 to T58 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->\n";
+    let tail = format!("{}\n{marker}", approach(&template, "D1; FR-001.", nine));
+    assert!(decides_nothing(key, &tail, plan, ""));
     assert!(decides_nothing(
         key,
         &approach(&template, "D1; FR-001.", nine),

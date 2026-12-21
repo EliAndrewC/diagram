@@ -88,6 +88,11 @@ fn an_item_4_figure_whose_sentence_carries_no_measurement_is_refused() {
         ))),
         ""
     );
+    // an HTML comment after the item, as a tick's archive marker, is no part of it: no figure of the comment's is read (500 T34)
+    let marker =
+        "<!-- plan-archive: T58 to T58 moved to plan-done.md, 12 min (feature 375 FR-044) -->";
+    let tail = format!("{head}4. **World.** Yes, read there.\n\n{marker}\n");
+    assert_eq!(first(unlabeled_figure(&tail)), "");
     assert_eq!(first(unlabeled_figure("no item four\n")), "");
 }
 

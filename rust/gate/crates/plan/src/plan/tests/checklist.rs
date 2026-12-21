@@ -78,6 +78,33 @@ fn a_checklist_beside_code_is_refused_for_the_review() {
     assert!(said.stderr.contains(words), "{}", said.stderr);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn an_answer_ends_at_an_html_comment() {
+    let marker = "<!-- plan-archive: T58 to T58 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->\n";
+    let left = "The rest, filed as T02.";
+    let nothing = SECTION.replace(left, "Nothing left.");
+    let decided = |section: &str| {
+        let (root, _dir) = committed(section);
+        run(&root, &["decide", "375", "T01"])
+    };
+    // the marker a tick leaves on the section's tail names no task the checklist files, one marker or a run of them, a blank line
+    // before it or none (495 T55: refused as filing what is left as T58)
+    for tail in [format!("\n{marker}"), format!("{marker}{marker}")] {
+        let said = decided(&format!("{nothing}{tail}"));
+        assert_eq!(said.code, 0, "{tail}: {}", said.stderr);
+    }
+    // nor does its id answer for an item that names none
+    let vague = SECTION.replace(left, "The rest, for later.");
+    let said = decided(&format!("{vague}\n{marker}"));
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(said.stderr.contains("item 4"), "{}", said.stderr);
+    // a comment between two items ends the first alone: the items after it are read still
+    let between = nothing.replace("\n3. ", "\n<!-- a note -->\n3. ");
+    assert!(answered(&between));
+    assert!(!answered(&between.replace("Nothing left.", "")));
+}
+
 // RED FIRST (497 T49): a page read for the work appends to the attempts log, which is no work of the builder's - the checklist stands
 // beside it, and it alone asks for none. Before T49 each read as code (497 T42's 26 rows).
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.

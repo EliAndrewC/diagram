@@ -281,10 +281,12 @@ fn template_answers() -> BTreeMap<u32, String> {
 }
 
 // An approach block that matches the template and decides nothing (feature 430 T05, D5): every answer, its ids set aside, is bare or
-// the template's own wording, it holds no number outside those ids, and every `D<n>` it names is defined elsewhere.
-fn approach_decides_nothing(body: &str, plan: &str, done: &str) -> bool {
+// the template's own wording, it holds no number outside those ids, and every `D<n>` it names is defined elsewhere. An archive marker
+// on its tail is no part of its last answer (500 T34).
+fn approach_decides_nothing(block: &str, plan: &str, done: &str) -> bool {
+    let body = strip_archive(block);
     let marks: Vec<(u32, usize, usize)> = ITEM
-        .captures_iter(body)
+        .captures_iter(&body)
         .map_while(Result::ok)
         .map(|c| {
             (
@@ -298,7 +300,7 @@ fn approach_decides_nothing(body: &str, plan: &str, done: &str) -> bool {
         return false;
     }
     let template = template_answers();
-    let mut own = body.to_owned();
+    let mut own = body.clone();
     for (i, (n, _, end)) in marks.iter().enumerate() {
         let stop = marks.get(i + 1).map_or(body.len(), |m| m.1);
         let answer = body[*end..stop]
@@ -327,7 +329,7 @@ fn approach_decides_nothing(body: &str, plan: &str, done: &str) -> bool {
             return false;
         }
     }
-    decision_ids(&own).is_subset(&defined_ids(&format!("{}{done}", plan.replace(body, ""))))
+    decision_ids(&own).is_subset(&defined_ids(&format!("{}{done}", plan.replace(block, ""))))
 }
 
 // A part B block that decides nothing (feature 385 T75, plan D94): item 4 "No", item 5 "Neither", and every `D<n>` defined elsewhere.

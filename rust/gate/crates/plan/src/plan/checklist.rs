@@ -52,7 +52,10 @@ const GIVEN: [&str; 3] = ["FIGURES", "POPULATION", "BEFORE"];
 static HEADING: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^#{3,4}\s+T\d+[a-z]?(?:,\s*T\d+[a-z]?)*\s+Filing checklist\b.*$"));
 static NEXT_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s"));
-static NEXT_ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\d+\.\s"));
+// Where an answer ends inside its checklist: the next item, or an HTML comment on a line of its own. WHY (500 T34): no heading stands
+// between a section and the archive markers a tick leaves on its tail (`<!-- plan-archive: T58 to T58 moved ... -->`), so 495 T55's last
+// answer read T58 as what was left (2026-12-21). The answer ends there, not the body: an item after a comment is an item still.
+static ANSWER_END: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(?:\d+\.\s|<!--)"));
 static LEFT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bnothing (?:is )?left\b|\bT\d+[a-z]?\b"));
 // What lands no code: the specs, the run records, a glossary entry, the documents but the settings a tool reads, and any other prose
 // but `.claude/`'s and `scripts/`'s, which agents run on, and `rust/`'s (489 T82's count, which priced this, took both as code). A file of no kind here is code, so one not foreseen owes the review.
@@ -75,7 +78,7 @@ fn answer(body: &str, n: usize) -> &str {
     let Some((_, rest)) = body.split_once(&opening) else {
         return "";
     };
-    let next = NEXT_ITEM.find(rest).ok().flatten();
+    let next = ANSWER_END.find(rest).ok().flatten();
     next.map_or(rest, |m| &rest[..m.start()]).trim()
 }
 

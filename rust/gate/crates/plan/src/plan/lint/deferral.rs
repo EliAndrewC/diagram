@@ -23,9 +23,10 @@ static ANSWER: LazyLock<Regex> = LazyLock::new(|| {
 });
 static NONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)^\s*<?none\b"));
 static BULLET: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^[-*] "));
-// Item 12 of an Approach block, the fix (`Before any fix`), to the next numbered item, bold line or heading.
-static ITEM12: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?ms)^12\.\s+\*\*Before any fix\.?\*\*.*?(?=^\d+\.\s|^\*\*|^#|\z)"));
+// Item 12 of an Approach block, the fix (`Before any fix`), to the next numbered item, bold line, heading or comment.
+static ITEM12: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?ms)^12\.\s+\*\*Before any fix\.?\*\*.*?(?=^\d+\.\s|^\*\*|^#|^<!--|\z)")
+});
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[([ xX])\] (T\d+[a-z]?)\b"));
 // An item fixed in the task. "not fixed here" is a deferral's reason, never a fix.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(?<!not )(?<!n't )\bfixed here\b"));

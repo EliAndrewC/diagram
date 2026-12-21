@@ -252,6 +252,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T34 (495 T55 on 2026-12-21: `make decide` read an archive marker's T58 as what its checklist left)": {
+   "sha256": "d971a3ab5a02c75ab86bbd15d5416269f8d2a60abcce8e664574556e940e27aa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "37a1c580c1807fcb0798820f8fb8c47106068512c17ca552d727900a8d93ef6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1411,6 +1423,46 @@
      "why": "The GM holds the next trial on fixes to the conversion procedure including general faults every conversion meets (2026-12-21 ~01:12Z and ~04:25Z); a close-out stopped at step 5 in trials 13 and 14 is that, so the wait follows his rule rather than narrowing it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T34 (495 T55 on 2026-12-21: `make decide` read an archive marker's T58 as what its checklist left)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "checklist.rs answer() ends at the next item or a line opening an HTML comment (ANSWER_END); the cut is in answer(), not body()",
+     "class": "within",
+     "why": "The task line asks that an answer end at an HTML comment line too. Cutting in body() would hide items after a comment, so the place of the cut keeps every item read; an unanswered item or one filing no open task is still refused."
+    },
+    {
+     "id": "D2",
+     "summary": "lint.rs ITEM4 and lint/deferral.rs ITEM12 also end at a comment line",
+     "class": "within",
+     "why": "The same misreading in the sibling readers. The GM on 2026-12-21 asked for causes to be fixed rather than symptoms; no rule or refusal is added."
+    },
+    {
+     "id": "D3",
+     "summary": "sections.rs approach_decides_nothing reads the block through strip_archive, as its digest does",
+     "class": "within",
+     "why": "The same cause: the marker's digits made a block that decides nothing owe a review. Only the tool-written marker is dropped, so a block whose author's text decides something still owes its review."
+    },
+    {
+     "id": "D4",
+     "summary": "ITEM6, approach.rs and wording_only are left as they are",
+     "class": "within",
+     "why": "By the plan's stated reasons each looks for text no archive marker holds, or reads single lines, so the marker cannot change its answer: no defect is left."
+    },
+    {
+     "id": "D5",
+     "summary": "Shown done by a case for each of the four readers with a marker on the tail",
+     "class": "within",
+     "why": "The task line asks for a case; the cases only enforce the requested fix."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1565,6 +1617,44 @@
     "format": "/diagram/.git/l7r-close-out/500-T04-format3.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T34": {
+   "section_sha256": "eca2093d5949d2f513342647d39832713532ea177bebdff92ed0956a750147a1",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "checklist.rs answer() ends at the next item or a line opening an HTML comment (ANSWER_END); the cut is in answer(), not body()",
+     "class": "within",
+     "why": "The task line asks that an answer end at an HTML comment line too. Cutting in body() would hide items after a comment, so the place of the cut keeps every item read; an unanswered item or one filing no open task is still refused."
+    },
+    {
+     "id": "D2",
+     "summary": "lint.rs ITEM4 and lint/deferral.rs ITEM12 also end at a comment line",
+     "class": "within",
+     "why": "The same misreading in the sibling readers. The GM on 2026-12-21 asked for causes to be fixed rather than symptoms; no rule or refusal is added."
+    },
+    {
+     "id": "D3",
+     "summary": "sections.rs approach_decides_nothing reads the block through strip_archive, as its digest does",
+     "class": "within",
+     "why": "The same cause: the marker's digits made a block that decides nothing owe a review. Only the tool-written marker is dropped, so a block whose author's text decides something still owes its review."
+    },
+    {
+     "id": "D4",
+     "summary": "ITEM6, approach.rs and wording_only are left as they are",
+     "class": "within",
+     "why": "By the plan's stated reasons each looks for text no archive marker holds, or reads single lines, so the marker cannot change its answer: no defect is left."
+    },
+    {
+     "id": "D5",
+     "summary": "Shown done by a case for each of the four readers with a marker on the tail",
+     "class": "within",
+     "why": "The task line asks for a case; the cases only enforce the requested fix."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

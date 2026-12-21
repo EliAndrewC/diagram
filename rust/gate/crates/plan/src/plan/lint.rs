@@ -24,7 +24,8 @@ use super::template::RED_EXIT as RED_EXIT_HINT;
 static GM: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bthe GM(?:'s)?\b"));
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"[a-z0-9]+"));
 static CODE_SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
-static ITEM4: LazyLock<Regex> = LazyLock::new(|| re(r"(?ms)^4\. \*\*.*?(?=^\d+\. \*\*|^#|\z)"));
+static ITEM4: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?ms)^4\. \*\*.*?(?=^\d+\. \*\*|^#|^<!--|\z)"));
 static SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`([^`\n]*)`"));
 // Dates, a range's short end too ("2026-12-10 to 12-16"), and ids. An id is read whole (495 T59): a task with its feature's number
 // ("489 T22", "486-T06"), a feature's name ("477-lane-builder-followups") and a run's stamp, whose digits were else left standing as a
