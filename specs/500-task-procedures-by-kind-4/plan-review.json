@@ -144,6 +144,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T23 (500 T16's builder: the shed test red under L7R_BUILDER_POOL=9, observed 2026-12-21, method: its builder's three runs)": {
+   "sha256": "8019ab8c167826cdee4aa97ac110c1841a2fe3211b968b69972cc160d7f6ab43",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "dfbe0829039a03fba6206749078daaab69815b75f7887397ac564e40214713b9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -752,6 +764,40 @@
      "summary": "Lands before 500 T22 (conversion trial 14), which waits on it",
      "class": "within",
      "why": "Matches the GM's 2026-12-21 06:30Z priority: fixes out of a trial done at once, then the next trial; and his 01:12Z ruling that a trial waits on procedure fixes, which a close-out stopping on every already-held take is."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T23 (500 T16's builder: the shed test red under L7R_BUILDER_POOL=9, observed 2026-12-21, method: its builder's three runs)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-cap-from-var",
+     "summary": "shed::for_floor reads its cap through builder_pool::cap over L7R_BUILDER_POOL and the clone's recorded count from the caller-handed `var`, not Env::at's process environment",
+     "class": "within",
+     "why": "The task line asks that the test's Env be given its cap (or the variable cleared in the fixture); reading the cap from the environment the floor is handed is the first of those options, taken at the one place the cap is read. It fixes a check that refuses good work (a defect) and narrows nothing FR-001 carries."
+    },
+    {
+     "id": "T23-live-unchanged",
+     "summary": "In the live runner (lane_batch run/disk_floor.rs) `var` is the process environment, so the live cap is unchanged",
+     "class": "within",
+     "why": "No behavior change to the live floor; the fix is confined to where the cap's environment comes from, which the task names."
+    },
+    {
+     "id": "T23-test-pool9-case",
+     "summary": "The shed test adds a `var` naming L7R_BUILDER_POOL=9 (drops nothing) ahead of the HOME-only case that drops b5",
+     "class": "within",
+     "why": "A test whose only effect is to enforce the fix the task asks for (the test green whatever the builder's own environment holds); enforcement of the request, not unrequested scope."
+    },
+    {
+     "id": "T23-exits-done",
+     "summary": "Green exit and done-measure: shed tests and task_tree's whole suite (231 of 231) green under L7R_BUILDER_POOL=9; red exit sets the task down via make arbiter-ask; one landing; found-and-left none",
+     "class": "within",
+     "why": "Standard exits and measure for the task as filed; leaves no known defect behind."
     }
    ]
   }

@@ -140,7 +140,15 @@ fn the_floor_s_ask_drops_what_is_past_the_count_and_nothing_without_a_cache_name
     let var = |k: &str| (k == "HOME").then(|| home.clone());
     let cached = dir.join(".cache/l7r-cargo-target/b5");
     std::fs::create_dir_all(cached.join("debug")).unwrap();
-    // the count recorded nowhere here, so the pool's own default, 4, stands
+    // a count the runner's environment names stands over the default: 9 keeps all five (500 T23)
+    let nine = |k: &str| match k {
+        "HOME" => Some(home.clone()),
+        "L7R_BUILDER_POOL" => Some("9".to_owned()),
+        _ => None,
+    };
+    assert_eq!(shed::for_floor(&root, &nine), Vec::<PathBuf>::new());
+    // the count recorded nowhere here and named by no environment but the process's (a builder's own L7R_BUILDER_POOL), so the
+    // pool's own default, 4, stands
     assert_eq!(builder_pool::CAP, 4);
     let b5 = dir.join("repo/.worktrees/b5");
     assert_eq!(shed::for_floor(&root, &var), [b5.clone()]);
