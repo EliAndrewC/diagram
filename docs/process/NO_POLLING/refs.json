@@ -195,9 +195,12 @@
     "rust/guard/run_state/src/guards/no_poll_hooks/tests.rs",
     "rust/guard/run_state/src/guards/no_poll_hooks/waiter.rs",
     "rust/guard/run_state/src/guards/no_poll_hooks/waiter/tests.rs",
+    "rust/guard/session/src/guards/coordinator_hooks/tests/records.rs",
     "rust/guard/shared/base/src/wait.rs",
     "rust/guard/shared/base/src/wait/tests.rs",
+    "rust/guard/shared/lane/src/coordinator.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
+    "tests/hooks/test-coordinator-hooks.sh",
     "tests/hooks/test-no-poll-hooks.sh"
   ],
   "names": [

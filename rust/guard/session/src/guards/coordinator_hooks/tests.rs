@@ -629,7 +629,8 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
         ".gitignore",
         "specs/461-lane/plan-done.md",
         "specs/461-lane/archive/INDEX.md",
-        "specs/461-lane/queue.txt",
+        // a feature's queue.txt is the session's own since 483 T64 (`tests/records.rs`)
+        "specs/461-lane/gm-review.jsonl",
     ] {
         let (got, words) = (edit(&clone, other), format!("BLOCKED: {other} - "));
         assert!(refused(&got, &words), "{other}");
@@ -907,5 +908,7 @@ mod archive_merge;
 mod briefed;
 mod doc;
 mod plan_dir;
+// 483 T64: the session's own records, their own module (the file-scale bar)
+mod records;
 // GUARD_EDIT_OK: feature 485 T143 - the unbriefed subagent's cases, their own module (the file-scale bar)
 mod unbriefed;

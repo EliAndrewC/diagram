@@ -5771,6 +5771,58 @@
      "why": "T62's task line is the falsifier reader, make guard-log, and this block fixes it. The other readers' same defect is not left unfixed or carried past the tasks that depend on it: it is filed as T66 and ordered before T63, the first of the tasks that count escapes. This does not narrow T62's line."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T64 (483 T10's run: 215 of 462 escapes of 2026-12-12..21 were the session's own records or the GM's words)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T64-queue",
+     "summary": "A feature's queue.txt joins the one kept list (l7r_lane::coordinator::kept), shared by the guard and make file-staged, so the coordinating session writes a queue line without COORDINATOR_EDIT_OK",
+     "class": "within",
+     "why": "The block quotes the decision's own constraint, COORDINATOR_ONLY_ORCHESTRATES.other_writes: the list grows only for the session's own records. queue.txt's header names a plain edit as a writer beside make queue-add. Adding a record the session writes is a use of that provision, not an exception to the rule. The GM's request and the spec say nothing against it, and nothing they ask for is narrowed."
+    },
+    {
+     "id": "T64-trial-figures",
+     "summary": "A conversion's run figures (docs/records/measurements/<date>/citation-trials/<name>.md and docs/process/audits/citation-trials.md) join the kept list, because conversion-figures.md and the procedure's close-out name the session as their writer",
+     "class": "within",
+     "why": "This uses the same other_writes provision for files a procedure names the session the writer of. The paths are exact, and the done test requires a file beside each one in its folder to stay refused, so the guard's reach beyond these records is unchanged."
+    },
+    {
+     "id": "T64-arbiter-out",
+     "summary": "A feature's arbiter.jsonl is left off the kept list: make arbiter-ask writes it, its escapes were a conflict repair or a filing that wrote nothing, and keeping it broke file_staged/tests/committed.rs (477 T262)",
+     "class": "within",
+     "why": "Leaving the guard as strict as it is narrows nothing the GM asked for or that the spec requires. It falls short of the task line's 'ruling recorded', but that line is the session's build rather than the GM's words, and the reason the block gives was measured (a test went red)."
+    },
+    {
+     "id": "T64-quiz-no-route",
+     "summary": "Quiz records (docs/process/<IDENT>/measurements/quiz/) take no route: make decision-quiz and its agents write them, and the session's quiz escapes were git add or cp, which the guard did not hold",
+     "class": "within",
+     "why": "This is a difference, not a defect. No reader is harmed, and no route is owed for a write the guard never held. Nothing in the request or the spec is narrowed."
+    },
+    {
+     "id": "T64-overcount-to-T65",
+     "summary": "The guard records 'escaped' whenever the token stands, held or not (80 of the replay's 206). Fixing that is left out of T64, filed as T65, and lands before T62",
+     "class": "within",
+     "why": "Neither the GM's request nor the spec asks for the falsifier's count to change, so carrying it in a separate task narrows nothing that was asked. The fault is not left in place: it is filed, and it is ordered to land before T62. Its figures carry a one-shot label (observed 2026-12-21, method the replay)."
+    },
+    {
+     "id": "T64-messages-and-why",
+     "summary": "The other_writes refusal names the new kept paths (a guard message, make guard-messages SUITE=coordinator-hooks), and the guard's header and the ident's why.md say why the list grew",
+     "class": "within",
+     "why": "This documents and enforces the routes T64 adds. It adds no behavior beyond them."
+    },
+    {
+     "id": "T64-exits",
+     "summary": "Done means coordinator.rs's the_session_s_own_records_are_kept and the guard's tests/records.rs pass (an Edit and an append of each record pass bare, a file beside each is refused), with builder-checks over rust/guard/shared/lane and rust/guard/session",
+     "class": "within",
+     "why": "These are tests that enforce the decided routes and that the guard's other refusals still hold. That is verification, not new behavior."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -6406,6 +6458,18 @@
   },
   "### T62 Approach (checklist part A)": {
    "sha256": "36e564cf16e0c5ada271ece0e2c896c170a6c47263780775e75a9666b19b115f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T64 (483 T10's run: 215 of 462 escapes of 2026-12-12..21 were the session's own records or the GM's words)": {
+   "sha256": "fa90581dda95af787ea42d0d9583c637633468d3255a57d7209a3a9ae964f811",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "d6de438501243f72f465beb9df1b49a6f18cd545d29e3a4e62eef9ad6f02fe77",
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"

@@ -38,7 +38,8 @@
 //   Write or `NotebookEdit` of ANY file of the clone but those the coordinator keeps (`l7r_lane::coordinator`) - a
 //   feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`, 479 T01), their coverage ledger
 //   (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
-//   the review ledger's month files (`docs/records/review-ledger/`, 484 T04) - or its git directory is refused,
+//   the review ledger's month files (`docs/records/review-ledger/`, 484 T04), and the session's own records (483 T64: a feature's
+//   `queue.txt`, a conversion's citation-trials figures) - or its git directory is refused,
 //   naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
 //   `docs/process/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 docs/process/audits
 //   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the kept files). Since 461 T260 the shell's writes take the
@@ -535,10 +536,11 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
             )
         }
         Rule::Other => format!(
-            "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md and request.md, the reviewer notes \
-             (docs/process/reviewer-notes.md), their coverage ledger (docs/process/coverage.jsonl), its rulings \
-             (docs/process/coverage-rulings.jsonl), the review ledger's month files (docs/records/review-ledger/) and a small \
-             Edit of a .md doc; any other file goes to a builder.\n\
+            "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md, request.md and queue.txt, \
+             the reviewer notes (docs/process/reviewer-notes.md), their coverage ledger \
+             (docs/process/coverage.jsonl), its rulings (docs/process/coverage-rulings.jsonl), the review ledger's month files \
+             (docs/records/review-ledger/), a conversion's citation-trials figures and a small Edit of a .md doc; any other \
+             file goes to a builder.\n\
              Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
              {HAND_FIXES}\n\
              {escape}\n"

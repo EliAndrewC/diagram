@@ -306,6 +306,7 @@
     "rust/guard/session/src/guards/coordinator_hooks/tests/briefed.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/doc.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/plan_dir.rs",
+    "rust/guard/session/src/guards/coordinator_hooks/tests/records.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs",
     "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs",
     "rust/guard/shared/lane/src/coordinator.rs",
@@ -337,6 +338,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "470 T103"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "477 T262"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -409,6 +414,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "483 T64"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "483 T65"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -1580,6 +1589,14 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "docs/process/audits/citation-trials.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
       "name": "scripts/sync-with-main.sh"
     },
     {
@@ -1863,6 +1880,10 @@
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/tests/plan_dir.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/tests/records.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs",

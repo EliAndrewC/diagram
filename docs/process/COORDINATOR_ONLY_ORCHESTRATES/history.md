@@ -160,3 +160,19 @@
     calls, 2026-12-12T19:16Z to 2026-12-21T05:46Z, with its reason: 462 (342 and 120); by cause 59 merges a tool's stop
     names, 39 fast-forwards, 37 repairs of a carry's conflict, 22 other carries, 99 procedure records, 116 the GM's words
     and task lines, 90 other edits (md-size splits, arbiter remedies, plan stubs); 423 tasks newly ticked on main.
+
+## The session's own records: an escape each, or kept (2026-12-21, 483 T64)
+
+- **Weighed**: leaving a feature's `queue.txt` and a conversion's run figures to `COORDINATOR_EDIT_OK`, or
+  keeping them as the session's own: `queue.txt`'s header opens it to a plain edit, and the conversion procedure and
+  `conversion-figures.md` name the session the figures' writer.
+- **Rejected**: leaving them: such records and the GM's words were 215 of 462 escapes of 2026-12-12..21 (483 T10), so the
+  count stopped measuring misuse.
+- **Taken**: the three kept, `other_writes` and `filings_own_files` (why.md), the list growing for a record the session's
+  filing or a procedure names it the writer of.
+- **Rejected**: keeping a feature's `arbiter.jsonl`: `make arbiter-ask` records its rulings, which the guard does not see, its
+  escapes were a conflict's repair or wrote nothing, and a filing leaves a ruling line in it named, not committed (477 T262).
+  Quiz records stay out too: `make decision-quiz` and its agents write them.
+- **Reopens**: a session record a procedure names refused again, or one of these three written by a builder's work.
+- **Measurements**: none new; 483 T64's replay of the same transcripts and window as 483 T10's run (its plan section): 206
+  escapes found, 19 wrote only kept files and these routes', 28 only files already kept, 52 no tracked file (filed as 483 T65).

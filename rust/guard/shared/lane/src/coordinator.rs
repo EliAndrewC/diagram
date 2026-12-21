@@ -3,7 +3,11 @@
 // reviewer notes (`docs/process/reviewer-notes.md` and its parts `docs/process/reviewer-notes/part-<n>.md`, 484 T34; out of 449's
 // directory since 479 T01), their coverage ledger
 // (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
-// the review ledger's month files (`docs/records/review-ledger/<YYYY-MM>[-N].md`, 484 T04). The guard refuses the session's Edit of any other file of
+// the review ledger's month files (`docs/records/review-ledger/<YYYY-MM>[-N].md`, 484 T04); and since 483 T64 the session's
+// own records its filing or a procedure names it the writer of: a feature's builders' queue (`queue.txt`, which `make queue-add`
+// appends and its header opens to a plain edit) and a conversion's run figures
+// (`docs/process/conversion-figures.md`: the trial's file under `docs/records/measurements/<date>/citation-trials/` and its line
+// in `docs/process/audits/citation-trials.md`). The guard refuses the session's Edit of any other file of
 // the clone (`coordinator_hooks.rs`, which adds the git directory), and `make file-staged` commits only these and the paths its
 // FILES names (`l7r_gate_land_filing`'s `file_staged.rs`): on 2026-12-01 its `git add -u` swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6. In the guard's library
 // because both read it and the guard reaches no gate crate.
@@ -20,6 +24,13 @@ pub fn kept(parts: &[&str]) -> bool {
         }
         // the reviewer notes' parts (484 T34)
         ["docs", "process", "reviewer-notes", name] => notes_part(name),
+        // a conversion's run figures, the session's by the procedure (483 T64)
+        ["docs", "records", "measurements", date, "citation-trials", name] => {
+            dated(date)
+                && std::path::Path::new(name)
+                    .extension()
+                    .is_some_and(|e| e == "md")
+        }
         // a split request's parts (477 T294, `make request-split`), the GM's words as request.md is
         ["specs", _, "request", name] => std::path::Path::new(name)
             .extension()
@@ -30,7 +41,9 @@ pub fn kept(parts: &[&str]) -> bool {
             .is_some_and(|e| e == "md"),
         _ => matches!(
             parts,
-            ["specs", _, "tasks.md" | "request.md"]
+            // a feature's queue lines and recorded rulings, the session's filing's own records (483 T64)
+            ["specs", _, "tasks.md" | "request.md" | "queue.txt"]
+                | ["docs", "process", "audits", "citation-trials.md"]
                 | [
                     "docs",
                     "process",
@@ -46,6 +59,19 @@ fn notes_part(name: &str) -> bool {
     name.strip_prefix("part-")
         .and_then(|r| r.strip_suffix(".md"))
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+// Whether a directory name is a date, `<YYYY>-<MM>-<DD>` (483 T64: the measurements' dated folders).
+fn dated(name: &str) -> bool {
+    let b = name.as_bytes();
+    b.len() == 10
+        && b.iter().enumerate().all(|(i, c)| {
+            if i == 4 || i == 7 {
+                *c == b'-'
+            } else {
+                c.is_ascii_digit()
+            }
+        })
 }
 
 // [`kept`] for a path as git names it, relative to the clone's root with `/` between its components.
@@ -66,6 +92,37 @@ mod tests {
         assert!(kept_path("specs/477-x/tasks/01-t01-to-t31.md"));
         assert!(!kept_path("specs/477-x/tasks/index.json"));
         assert!(!kept_path("specs/477-x/plan/01-t01.md"));
+    }
+
+    // 483 T64: the session's own records - a queue line, a conversion's run figures - are kept, each a
+    // COORDINATOR_EDIT_OK before (483 T10's run of 2026-12-12..21); a file beside them, or one deeper, is not.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+    #[test]
+    fn the_session_s_own_records_are_kept() {
+        for rel in [
+            "specs/485-x/queue.txt",
+            "docs/process/audits/citation-trials.md",
+            "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+        ] {
+            assert!(kept_path(rel), "{rel}");
+        }
+        for rel in [
+            "specs/485-x/queue.json",
+            "specs/485-x/gm-review.jsonl",
+            // a ruling line is left and named by a filing (477 T262), and make arbiter-ask records it
+            "specs/495-x/arbiter.jsonl",
+            "specs/485-x/plan/queue.txt",
+            "queue.txt",
+            "docs/process/audits/other-trials.md",
+            "docs/records/measurements/2026-12-15/citation-trials/run.json",
+            "docs/records/measurements/2026-12-15/other/NO_POLLING.md",
+            "docs/records/measurements/2026-12/citation-trials/NO_POLLING.md",
+            "docs/records/measurements/2026x12-15/citation-trials/NO_POLLING.md",
+            "docs/records/measurements/2026-1a-15/citation-trials/NO_POLLING.md",
+            "docs/records/measurements/2026-12-15/citation-trials/deeper/NO_POLLING.md",
+        ] {
+            assert!(!kept_path(rel), "{rel}");
+        }
     }
 
     // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
