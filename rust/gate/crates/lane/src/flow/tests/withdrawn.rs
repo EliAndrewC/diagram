@@ -48,6 +48,8 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
         "{made:?}"
     );
     let pid = u32::try_from(made.last().unwrap()["pid"].as_u64().unwrap()).unwrap();
+    // the test's own started builder's group (fix.md, 468 T190) is killed whatever the asserts say, a failing one too
+    let _killed = Killed(pid);
     // its builder withdraws the task: the pool's line, the tree freed, its report written
     let pool = w.common.join(l7r_base::names::POOL_LOG);
     let was = std::fs::read_to_string(&pool).unwrap_or_default();
@@ -67,6 +69,13 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
     assert!(builder_pool::read(&w.common)
         .iter()
         .any(|t| t.tree == w.tree && t.free()));
+    // its marker is in its environment once its program has started, which a loaded machine (lane-632's cover run, repair r679) may
+    // not have done yet: the shell forked and not yet exec'd still reads as the test's own
+    let started = (0..500).any(|_| {
+        std::thread::sleep(Duration::from_millis(10));
+        launched::working(&file, proc, &w.tree).is_some()
+    });
+    assert!(started);
     assert_eq!(
         launched::working(&file, proc, &w.tree).map(|l| l.pid),
         Some(u64::from(pid))
@@ -78,12 +87,19 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
         std::thread::sleep(Duration::from_millis(20));
         launched::working(&file, proc, &w.tree).is_none()
     });
-    // the test's own started builder's group (fix.md, 468 T190), whatever the asserts say
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Group(pid),
-        l7r_base::signal::SIGKILL,
-    );
     assert_eq!(reaped.len(), 1, "{reaped:?}");
     assert_eq!(reaped[0]["why"], WITHDRAWN);
     assert!(ended);
+}
+
+// The started builder's process group `0`, killed when the test ends however it ends.
+struct Killed(u32);
+
+impl Drop for Killed {
+    fn drop(&mut self) {
+        l7r_base::signal::send(
+            l7r_base::signal::Target::Group(self.0),
+            l7r_base::signal::SIGKILL,
+        );
+    }
 }

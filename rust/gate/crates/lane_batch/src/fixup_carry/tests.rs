@@ -93,14 +93,28 @@ fn an_ejected_file_is_put_back_as_the_parent_holds_it() {
 // `f` run where the fix-up is taken in a directory with no repository, each ref it keeps recorded, no git asked: what `f` returned, and
 // each ref kept as `<name> <commit>`.
 fn recorded<T>(f: impl FnOnce(&super::At) -> T) -> (T, Vec<String>) {
+    let mut f = Some(f);
+    let mut got = None;
+    let refs = kept_by(&mut |at| got = f.take().map(|f| f(at)));
+    (got.expect("`f` runs once"), refs)
+}
+
+// [`recorded`]'s one place to stand, its record of the refs kept out of the generic function, so the recording closure is one
+// function every test calls: `run` given the place, each ref kept as `<name> <commit>`.
+fn kept_by(run: &mut dyn FnMut(&super::At)) -> Vec<String> {
     let dir = l7r_base::tempdir::TempDir::new("lane-end-recorded");
     let refs = RefCell::new(Vec::new());
     let keep = |name: &str, commit: &str| refs.borrow_mut().push(format!("{name} {commit}"));
-    let got = f(&super::At {
+    run(&super::At {
         clone: dir.path(),
         keep: &keep,
     });
-    (got, refs.into_inner())
+    refs.into_inner()
+}
+
+// No delta outside the ejected files made: one function for each call of the outside carry that makes none.
+fn none_made(_: &[String]) -> Option<String> {
+    None
 }
 
 // 468 T123: an outside carry is made of the fix-up's files among the ejected ones; one that cannot be made (here no `staged` setting)
@@ -123,12 +137,12 @@ fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
     assert!(said.ends_with(tail), "{said}");
     assert_eq!(refs, kept);
     let (said, refs) =
-        recorded(|at| super::outside_carry_on(at.clone, at, &fix, "lane-9", &mend, |_| None));
+        recorded(|at| super::outside_carry_on(at.clone, at, &fix, "lane-9", &mend, none_made));
     let only = "mends only the ejected change's files - the commit kept at refs/l7r/fixup-ended/lane-9 holds the ejected change's mend (rust/a.rs)";
     assert!(said.contains(only), "{said}");
     assert_eq!(refs, kept);
     let (said, refs) =
-        recorded(|at| super::outside_carry_on(at.clone, at, &fix, "lane-9", &[], |_| None));
+        recorded(|at| super::outside_carry_on(at.clone, at, &fix, "lane-9", &[], none_made));
     assert!(said.ends_with(tail), "{said}");
     assert_eq!(refs, kept);
 }
@@ -195,7 +209,8 @@ fn a_dropped_fix_up_is_kept_at_its_batch_s_end_and_said() {
         dropped: true,
         ..fix()
     };
-    let road = super::road(false, fix.dropped, false, || None);
+    // the road itself, a dropped fix-up's `Dropped`, is the road test's below
+    let road = super::Road::Dropped;
     let (said, refs) =
         recorded(|at| super::taken(at.clone, at, &fix, ("lane-13", &asked(2)), road, || false));
     let words =
