@@ -64,3 +64,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T48 [kind: local/tooling] a carried (origin) batch's red that names no unit is still halved over every change: rust/gate/crates/lane_batch/src/run/red.rs's placed() reads Verdict::Unplaced with no unit as Fin::Halve over all - 499 T34 stopped it for the snapshot batch alone (run/snapshot/red/step.rs); the origin batch, rare at hand-in-base staged, wants the same one-repair end
       research: rendering
+- [ ] T80 [kind: local/tooling] the light builders' count (rust/guard/shared/base/src/builder_pool.rs LIGHT, a GUESS of 2 since 497 T07) raised to 4, beside the six Rust builders, not out of them (the GM, 2026-12-21 ~04:43Z: 'it's only documentation, and I think Claude Code sessions don't take up that much RAM individually if they are only doing documentation'): measured 2026-12-21 04:45Z, a builder's claude process holds 105-152 MB resident and the machine had 8.9 GB available of 15.4 with six builders and a light one running; its GUESS comment gains that figure, and make builder-next's light line reads the new count
+      research: rendering
