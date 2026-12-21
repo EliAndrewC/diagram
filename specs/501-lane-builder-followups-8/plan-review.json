@@ -1,6 +1,18 @@
 {
  "feature": "501-lane-builder-followups-8",
  "blocks": {
+  "### T02 (the status line set aside for the built-in format on 2026-12-21: 499 T81's `{fix}` at staging, the kept build without it)": {
+   "sha256": "0e43d727f6c089cedabb5618e06936949b97d978bf5f9ba2a39ca166df78bf14",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "4e1e3ea76f156773dddd028081ad430338058203d134f8790b037b56204790f6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
   "### T04 (the promotion's run times rose and cannot be placed: measured 2026-12-21 (a measure-reader over l7r-lane/lane.jsonl, 3649 runs) - the daily median minutes over full runs from about 1 (12-10 to 12-16) to 5.2 (12-20), the daily max from 35-50 to 69-73 - while each `run` line names only its red checks)": {
    "sha256": "d9340f87d5a7a98caa750bf3da75df42c0ee05569a601225f9ea835066c13525",
    "verdict": "CLEAR",
@@ -15,6 +27,46 @@
   }
  },
  "block_reviews": [
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T02 (the status line set aside for the built-in format on 2026-12-21: 499 T81's `{fix}` at staging, the kept build without it)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-a",
+     "summary": "format.rs `read` parses with unknown_ok = true: a field this build does not name reads as one with no value, so its conditional part hides and the file's own wording and order stand, with no note",
+     "class": "within",
+     "why": "This is the second of the two options the task line offers ('or fall back field by field'). It also serves 499 T44's purpose (the GM, 2026-12-20: the status line's formatting set by a config file with no Rust change), since the line keeps the GM's wording when the file is newer than the build. A field that shows nothing until the build has it is what falling back field by field means. Dropping the note is not a narrowing, because a misspelt field in the tracked file is still caught at the check (T02-c)."
+    },
+    {
+     "id": "T02-b",
+     "summary": "Field-by-field fallback taken over the task line's other option of reading the format from the build's own commit",
+     "class": "within",
+     "why": "The task line gives the two as alternatives ('or'), so picking one does not narrow it. The reason given (the build knows no commit of its own at render time, and staging's file is the latest wording) is a design reason, not a carve-out."
+    },
+    {
+     "id": "T02-c",
+     "summary": "`parse` stays strict for DEFAULT and the tests, and `the_tracked_format_reads` now parses the tracked file strictly, so a misspelt field fails at the check",
+     "class": "within",
+     "why": "This enforces the requested behavior and keeps 499 T44's format rules (the tracked file is still held to NAMES). It is a test that fails only on a bad tracked format. It adds no new refusing behavior beyond the file's existing rules."
+    },
+    {
+     "id": "T02-d",
+     "summary": "A fault of form (an unclosed { or [, a part with no field, more than one format line) still falls back to DEFAULT with its note",
+     "class": "within",
+     "why": "This keeps 499 T44's existing behavior for a format that cannot be read at all. The task is only about a field newer than the build, and these cases are outside it."
+    },
+    {
+     "id": "T02-e",
+     "summary": "Pinned by a new unit test (a_field_newer_than_the_build_reads_as_one_with_no_value) and the existing segment test changed: its {nope} case now hides, and an unclosed [ becomes the fallback case. No red run on the old code, because the fault was seen on the GM's line",
+     "class": "within",
+     "why": "The task line says 'pin it with a test', and the plan does. The segment test changes follow T02-a. No red run on the old code is justified: the fault was seen live on 2026-12-21, and the task line records it."
+    }
+   ]
+  },
   {
    "reviewed": "2026-12-21",
    "blocks": [

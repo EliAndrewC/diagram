@@ -1,7 +1,7 @@
 // 499 T44: the line's format string - its fields filled, a conditional part shown only where its own fields have values, a format
 // that does not read refused with why, and the tracked file reading.
 
-use super::{parse, read, render, Fields, Node, DEFAULT, FILE};
+use super::{format_line, parse, read, render, Fields, Node, DEFAULT, FILE};
 
 fn said(format: &str, f: &Fields) -> String {
     render(&parse(format).unwrap(), f)
@@ -102,11 +102,38 @@ fn the_file_s_one_line_is_read_and_a_bad_one_falls_back_saying_so() {
     }
 }
 
-// The tracked file reads, so the line the GM sees is its format and not the fallback.
+// The tracked file reads, so the line the GM sees is its format and not the fallback - every field one this build names, so a
+// misspelt field, which `read` would show as empty (501 T02), is red here.
 #[test]
 fn the_tracked_format_reads() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let (_, note) = read(&root);
     assert_eq!(note, None);
-    assert!(root.join(FILE).is_file());
+    let text = std::fs::read_to_string(root.join(FILE)).unwrap();
+    assert_eq!(format_line(&text).and_then(parse).err(), None);
+}
+
+// 501 T02: a format naming a field newer than the build (499 T81's `{fix}` at `staging`, the kept build without it, 2026-12-21)
+// keeps its own words and order, the new field's parts hidden, with no note - where it had been set aside for the built-in format
+// and the note listing every field. A fault of form still falls back.
+#[test]
+fn a_field_newer_than_the_build_reads_as_one_with_no_value() {
+    let dir = l7r_gate_core::ci::fixtures::repo("lane-segment-format-newer");
+    let home = dir.path();
+    std::fs::create_dir_all(home.join("docs/settings")).unwrap();
+    let put = |text: &str| std::fs::write(home.join(FILE), text).unwrap();
+    let mut f = Fields::default();
+    f.set("builders", &2);
+    f.set("max", &6);
+    put("{builders}[ + {newer}fix] / {max} builders[{?flag_newer} held]{newer}\n");
+    let (nodes, note) = read(home);
+    assert_eq!(
+        (render(&nodes, &f), note),
+        ("2 / 6 builders".to_owned(), None)
+    );
+    put("{builders}[ + {newer}fix\n");
+    let (nodes, note) = read(home);
+    assert_eq!(nodes, parse(DEFAULT).unwrap());
+    assert!(note.is_some_and(|n| n.contains("a `[` with no `]`")));
+    assert!(parse("{newer}").is_err());
 }

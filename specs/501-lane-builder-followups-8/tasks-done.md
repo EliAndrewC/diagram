@@ -1,5 +1,8 @@
 # 501-lane-builder-followups-8 - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T02 [kind: local/tooling] the status segment reads docs/settings/status-line.txt from the coordinator's tree (at staging) but renders with the kept good l7r-gate build (develop's or older), so a format that names a field newer than the build breaks the line: on 2026-12-21 499 T81's {fix} reached staging while the good build (02:20Z) lacked it, and the line showed 'docs/settings/status-line.txt does not read (no field {fix} ...' after the built-in format - read the format from the commit the build was made from (or fall back field by field), and pin it with a test
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T04 [kind: speed/tooling] each correctness-tier run logs which checks it ran and each one's minutes (its run line in l7r-lane/lane.jsonl names only the red ones), so the rise in promotion's run times can be placed: daily median minutes over full runs went from about 1 (12-10 to 12-16) to 5.2 (12-20), the daily max from 35-50 to 69-73 (a measure-reader over lane.jsonl, 2026-12-21, 3649 runs); the backlogs of a frozen tier explain the largest, the rest needs the per-check figures
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

@@ -26,3 +26,29 @@
 
 **Decided by a measurement?** no - it records the per-check figures a later measurement reads.
 
+<!-- plan-archive: archived 2026-12-21 -->
+### T02 (the status line set aside for the built-in format on 2026-12-21: 499 T81's `{fix}` at staging, the kept build without it)
+
+- **Approach**: `segment/format.rs`'s `read` parses the file with a field this build does not name read as one with no value (`parse_as(.., unknown_ok = true)`), so its parts hide and the file's own words and order stand with no note; `parse` stays strict for `DEFAULT` and the tests, and `the_tracked_format_reads` now parses the tracked file strictly, so a misspelt field is red at the check, not silent on the line. A fault of form (an unclosed `{` or `[`, a part with no field, more than one format line) still falls back to `DEFAULT` with its note. Taken over the task line's other option (read the format from the build's own commit): the build knows no commit of its own at render time, and the file at `staging` is the GM's latest wording, which a field-by-field reading keeps. Pinned by `format::tests::a_field_newer_than_the_build_reads_as_one_with_no_value` and the segment test `the_line_takes_its_words_and_order_from_the_settings_file` (its `{nope}` case now hides, a `[` unclosed now the fallback's case). The fault was seen on the GM's line (the task line's quote, 2026-12-21), so no red run on the old code.
+
+### T02 Approach (checklist part A)
+
+1. **The goal, in the world.** The status line keeps `docs/settings/status-line.txt`'s format while the running l7r-gate build is older than the file; a field the build lacks shows nothing until the build has it.
+2. **The constraints.** 499 T44's format rules (format.rs header); the tracked file still held to `NAMES`.
+3. **Where each comes from.** G: the GM's line of 2026-12-21 quoted in the task line; O: `segment.rs` `line` reads the format at `l7r_lane::tiers::clone_of` (the coordinator's tree, at staging) and renders with the running build.
+4. **Do they describe the world here?** Read in `segment.rs` line 170 and `format.rs` `read`: an unknown field was `Err`, which `read` turned into `DEFAULT` plus a note listing every field, measured 2026-12-21 (read of format.rs at d8898dbfcb).
+5. **The order.** None; standalone.
+6. **The exits.** Green: the tests above and `make builder-checks CRATE=rust/gate/crates/lane`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The tests above green: a format with `{newer}` renders `2 / 6 builders` with no note; an unclosed `[` still falls back, said.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The GM's status line shows the file's own wording, not the built-in one with a note naming every field, in the window between a field's landing at staging and the good build taking it.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
