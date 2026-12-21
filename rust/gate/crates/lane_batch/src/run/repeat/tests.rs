@@ -310,3 +310,17 @@ fn content_is_the_tree_read_and_none_where_git_failed() {
     assert_eq!(content_of(Some(128), "fatal: not a git repository\n"), "");
     assert_eq!(content_of(None, ""), "");
 }
+
+// 491 T21 (D5's branch figure): a restart by another supervisor is no restart of the lane's runner, so a start after it was made by
+// hand; a line of no runner between the lane's restart and its start leaves that start the supervisor's.
+#[test]
+fn a_start_after_another_supervisor_s_restart_is_by_hand_and_a_batch_line_between_changes_nothing()
+{
+    let at = json!({"event": "stop", "pid": 1});
+    let start = json!({"event": "start", "pid": 2});
+    let tier = json!({"event": "restart", "supervisor": "tier", "n": 1});
+    assert!(answered(&[at.clone(), tier, start.clone()], 0));
+    let lane = json!({"event": "restart", "supervisor": "lane", "n": 1});
+    let batch = json!({"event": "batch", "batch": "lane-9"});
+    assert!(!answered(&[at, lane, batch, start], 0));
+}

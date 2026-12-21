@@ -1,0 +1,13 @@
+eject_ask.rs	arms 41/42	lines 170/170	133:41 false
+fixup_carry/conflicts.rs	arms 12/14	lines 116/155	244:17 true
+fixup_carry/onto.rs	arms 10/10	lines 141/148	
+fixup_carry/stands.rs	arms 52/56	lines 168/195	215:13 true; 222:21 false; 230:13 true
+run/fixup/head/step.rs	arms 49/50	lines 156/158	298:12 false
+run/repeat.rs	arms 46/48	lines 212/212	110:31 false; 117:39 false
+run/snapshot/out.rs	arms 34/38	lines 211/231	108:20 true; 210:8 false; 287:16 false; 310:8 false
+run/snapshot/recheck.rs	arms 26/26	lines 219/219	
+run/snapshot/recheck/step.rs	arms 10/10	lines 37/37	
+run/snapshot/red/bisect/gate.rs	arms 6/8	lines 105/116	130:12 true
+run/snapshot/red/candidate/step.rs	arms 14/14	lines 59/59	
+run/snapshot/red/hunks.rs	arms 12/16	lines 98/148	128:8 false; 148:13 true; 184:9 true
+run/snapshot/red/onto.rs	arms 14/14	lines 48/48	

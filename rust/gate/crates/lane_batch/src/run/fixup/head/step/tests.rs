@@ -276,3 +276,12 @@ fn a_held_line_taken_names_the_ref_and_holds_no_more() {
         json!({"commit": SHA, "base": BASE, "fixup": "refs/l7r/batch/lane-9"})
     );
 }
+
+// 491 T21 (D5's branch figure): a held line that is no object has no hold to drop and is taken as it stands.
+#[test]
+fn a_held_line_that_is_no_object_is_taken_as_it_stands() {
+    assert_eq!(
+        taken(&json!("held"), "refs/l7r/batch/lane-9"),
+        json!("held")
+    );
+}

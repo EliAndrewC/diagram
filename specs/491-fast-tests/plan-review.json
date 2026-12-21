@@ -288,6 +288,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T21 (491 T17's plan review r2 condition, 2026-12-20: D5's branch figure for the lane_batch crate, whose deciders T16-T20 built)": {
+   "sha256": "bf9ea4a9d24c6786a3e0c7fe501355929b0587cbef6211043d7d11bf27b46520",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "5b2c00e40b3dc7fba48a7223419cebfa5605c5169395fd5b77b0f7bd50b4f294",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2139,6 +2151,40 @@
      "summary": "T11's and T16's 5 older bare tests (bisect 3, ejection 2) still start git; not fixed in T18, filed as T23, landing before T09",
      "class": "within",
      "why": "Outside T18's 25 (the task line's scope). The FR-001 breach is now stated plainly, not called by design as in round 1, and it is filed to be fixed before T09, the step that depends on it. So the requirement is scheduled, not narrowed"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T21 (491 T17's plan review r2 condition, 2026-12-20: D5's branch figure for the lane_batch crate, whose deciders T16-T20 built)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-unit-only",
+     "summary": "The branch figure is taken over the unit tests alone (--lib -- --skip e2e::), the kept e2e tests left out",
+     "class": "within",
+     "why": "D5 asks for the decider's branch figure and SC-001 asks that the unit tests, kept end-to-end tests left out, show the decision code covered at every branch; counting e2e arms would overstate what the unit tests reach. This is the stricter reading, not a narrowing."
+    },
+    {
+     "id": "T21-merge-instantiations",
+     "summary": "Branches are merged by (line, column) across a generic function's instantiations, so an arm reached in any instantiation counts as reached",
+     "class": "within",
+     "why": "FR-002 asks that the decision code's branches be covered; a source arm reached by some test is covered. Merging corrects the summary's per-instantiation miscount (head/step.rs 48 of 50) rather than hiding an untested source arm; it is how D5's figure is read, not a change to what is measured."
+    },
+    {
+     "id": "T21-actor-arms-left",
+     "summary": "The 10 arms left unreached are in actors (git/make calls and the reading of their result) and get no new unit test; the kept e2e tests reach them (D1, D4)",
+     "class": "within",
+     "why": "FR-002 and SC-001 require every branch of the DECISION code covered; D1 puts actors outside the decider and FR-001 forbids git/make in unit tests, so a unit test reaching an actor's call is excluded by the spec itself. Every decider function is reported at every arm reached and the pure readings' missed arms got tests on outcomes. The task line's 'every arm missed given a test on outcomes' is the session's build, not the GM's words, and is read against D5's 'decider' scope."
+    },
+    {
+     "id": "T21-order",
+     "summary": "Runs after T16-T20 (on staging) and lands with T09",
+     "class": "within",
+     "why": "Sequencing inside the plan's existing module task; the condition from 491 T17's plan review r2 places it with T09. Decides nothing the request or spec settles."
     }
    ]
   }
