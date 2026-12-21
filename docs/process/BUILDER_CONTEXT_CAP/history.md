@@ -20,8 +20,9 @@
 
 ## 2026-11-23: the cap shared with the idle check (451 T193)
 
-- **Weighed**: keeping the cap's value in the guard alone, against a shared constant the idle check reads, once T184's builder
-  waited about an hour on a watch that never fired while the idle check stayed silent (451 T193).
+- **Weighed**: keeping the cap's value in the guard alone, against a shared constant the idle check reads. 451 T193 only made the
+  idle check name a stalled builder for a wake, once T184's builder waited about an hour on a watch that never fired while the
+  idle check stayed silent; why the cap's value is shared with it is recorded nowhere.
 - **Taken**: the shared constant (`idle_shared`), so a builder past the cap is named for a fresh dispatch, not a wake.
 
 ## 2026-11-25: the cap kept at 300k; the claims round split out (451 T237)
@@ -49,7 +50,8 @@
 - **Weighed**: an exit for names ending `<agent id>.md` alone against also the file the brief names, after a build half could not
   write `<task>-build.md` (451 T352).
 - **Taken**: the brief's names (`handoff_exit`), read from the brief rather than guessed from the task id.
-- **Reopens**: if a builder spends more than a few turns in the band, or a fresh builder is measured cheaper for the same steps.
+- **Reopens**: if a builder spends more than a few turns in the band (the `wrap-up` passes of one agent in `make guard-log
+  GUARD=context-cap`), or a fresh builder is measured cheaper for the same steps.
 
 ## 2026-11-30 to 12-02: the report file and the headless builder (464 T104, 468 T92)
 
@@ -71,7 +73,7 @@
 ## 2026-12-04: the `builder` agent (470 T103)
 
 - **Weighed**: builders launching as `general-purpose`, loading both `CLAUDE.md` files, against a defined `builder` agent that
-  omits them (470 T103), which the agent-file test would have read as a defined check and passed unread.
+  omits them (470 T103). No source records why `builders_only` takes `builder` as a builder.
 - **Taken**: `builder` as a builder whatever its file (`builders_only`).
 
 ## 2026-12-07: the ident written (481 T15, T16, T25)
