@@ -16,6 +16,9 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     let light = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(light.stderr.contains("a LIGHT tree"), "{}", light.stderr);
     assert!(light.stdout.contains(super::super::LIGHT_LINE));
+    // 500 T09: a light tree builds no guard to run a suite on, so its CHECKS line leaves guard-messages to the landing tier
+    assert!(light.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"`; guard messages, closing-checks, static, hooks-test, coverage: the landing tier's"), "{}", light.stdout);
+    assert!(!light.stdout.contains("make guard-messages"));
     // r661: its SHAPE line leaves out the code half, so the longest light block, the sweep hint's, is under the cap too
     let shape = "\nSHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run.\n";
     let swept = super::super::hinted(&words(&["T02", "9001", "fix"]), &root, &e, "", true);

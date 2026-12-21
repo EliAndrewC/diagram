@@ -89,3 +89,29 @@
 3. **What it must run before.** the count toward the GM's rollout go (two or three clean in a row) and trial 13's close-out
 4. **What is left and where filed.** Nothing left.
 
+<!-- plan-archive: archived 2026-12-21 -->
+### T09 (500 T04's light-tree builder, 2026-12-21T04:36Z: `make guard-messages SUITE=` in light2 failed 119 of 128 context-cap-hooks cases on no guard binary and started a detached guard build there)
+
+- **Approach**: both halves the task line names, so a light builder neither is told to run it nor, running it by habit, starts a build. (1) `builder_brief/checks_line.rs`'s `first_tier` takes `light` (`builder_pool::is_light(tree)`, asked at its one call in `builder_brief.rs`): a light tree's CHECKS line names `make builder-checks` alone and lists "guard messages" among the landing tier's; a Rust tree's line is unchanged (pinned by `tests.rs`'s two existing CHECKS assertions). (2) The Makefile's `guard-messages` recipe, under `SUITE=` (no `KEY=`, no `REHEAD=`), in a tree named as `is_light` names it (`light<N>` or `<x>-light<N>`, the same shell test `scripts/hooks/l7r-guard.sh` uses), prints that the tree builds no guard to run the suite on and its messages are the landing tier's, and succeeds, running no suite. Tests: `tests/light.rs`'s light block asserts the new CHECKS line and no `make guard-messages`; `tests/hooks/test-parts.3.sh` adds a `light9` worktree of the fixture whose `make guard-messages SUITE=fx-hooks` exits green, runs no suite and says so (the old recipe ran it; observed 2026-12-21, method: the shard's run). The fault was seen happening (the task line's log), so no red-first run.
+
+### T09 Approach (checklist part A)
+
+1. **The goal, in the world.** A light builder's brief names no check it cannot run, and `make guard-messages SUITE=` in a light tree runs nothing and starts no guard build, saying why.
+2. **The constraints.** 497 T09's light trees (nothing compiles there; common.md's LIGHT TREE); 470 T09's first-tier guard-messages for Rust trees, kept; the brief's 2,000-character cap (the light block's measure in `tests/light.rs`, under it).
+3. **Where each comes from.** O: 500 T04's run (the task line); G: none beyond the task line.
+4. **Do they describe the world here?** Yes: a light tree changes comments and documents alone, so it changes no rendered wording; its suite cannot run without a guard built in the tree.
+5. **The order.** After 497 T09 (light trees); nothing waits on it.
+6. **The exits.** Green: `make builder-checks CRATE=rust/gate/crates/task_brief` and `make guard-messages SUITE=parts` green with the new cases. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** builder-checks over task_brief green (269 tests, 18 dependents checked), measured 2026-12-21 (its output, /tmp/500-t09-bc*.log), and `make guard-messages SUITE=parts` green (32.4 s) with the light9 case, measured 2026-12-21 (its output).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A light builder no longer runs a suite it cannot pass (500 T04: 119 of 128 cases red, observed 2026-12-21, method: its run) nor leaves a stray guard build in its tree's cache; its brief no longer asks a check it cannot pass.
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
+
