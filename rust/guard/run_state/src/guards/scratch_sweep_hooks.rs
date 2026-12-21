@@ -92,8 +92,8 @@ pub(crate) struct Config {
     // `~/.cache` and the guard log's directory, which `make disk-audit` sizes (451 T245).
     pub cache_home: PathBuf,
     pub guard_log: PathBuf,
-    // The trees of each pool a handout can take where `L7R_BUILDERS`, the pool-idle guard's knob, names them (451 T526): a free pool
-    // tree past them is the budget's (`sweep/evict.rs`). None: each clone's own recorded count (`make builders-set`, 461 T161), else
+    // The builder count where `L7R_BUILDERS`, the pool-idle guard's knob, names it (451 T526): a free pool tree past it and the
+    // clone's spare trees (499 T96) is the budget's (`sweep/evict.rs`). None: each clone's own recorded count (`make builders-set`, 461 T161), else
     // the settled one.
     pub builders: Option<usize>,
 }

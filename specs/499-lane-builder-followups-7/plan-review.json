@@ -708,6 +708,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T96 Approach (checklist part A)": {
+   "sha256": "c1f40ed16f90308973258dd2d65d6fc192468d96402cd3f91e3718dd326a0983",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4980,6 +4986,57 @@
      "why": "They enforce exactly the behavior the task asks for."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T96 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "kept-asks-cap",
+     "summary": "The cache sweep keeps warm the first trees on disk up to the pool's cap (recorded builders + recorded spare, else the defaults), by asking builder_pool::cap, the function the pool's drop asks (items 1, 7)",
+     "class": "within",
+     "why": "The GM's T89 words: the tree limit is the builder limit plus three, the three being for repairs and fix-ups running beside all builders; the task line asks for exactly this count."
+    },
+    {
+     "id": "position-rule-kept",
+     "summary": "Which trees count is unchanged: registry order on disk, with the lane's, a reserved holder's and a light tree uncounted; L7R_BUILDERS still over the recorded builder count (item 2)",
+     "class": "within",
+     "why": "Existing rules carried on; the task line itself names L7R_BUILDERS first and else the recorded count. Nothing asked is left out."
+    },
+    {
+     "id": "builder-pool-env-unread",
+     "summary": "The sweep does not read L7R_BUILDER_POOL, one command's word over its own pool",
+     "class": "within",
+     "why": "The request is the builder limit plus three and the task line names the recorded counts; neither names this one-command override, so leaving it unread takes nothing from what was asked."
+    },
+    {
+     "id": "disk-cost-accepted",
+     "summary": "The kept trees rise by the spare count, about 27 GB outside the reach of the budget, the low-disk trigger and the disk floor; tree-spare is the knob that gives it back (item 11)",
+     "class": "within",
+     "why": "It follows from keeping the builder limit plus three trees, is stated openly, and the way back is a setting as the GM asked for counts (RN-222). No tree is excepted to save the space."
+    },
+    {
+     "id": "no-constant-moved",
+     "summary": "SPARE and CAP keep their values and labels (item 10)",
+     "class": "within",
+     "why": "SPARE is the GM's three; the task asks for no other value."
+    },
+    {
+     "id": "order",
+     "summary": "Lands after T89 and before T83, whose settings file takes in both counts (item 5)",
+     "class": "within",
+     "why": "An ordering of work only; it drops nothing."
+    },
+    {
+     "id": "test",
+     "summary": "One test covers the default and unreadable-record cases, a recorded spare of 1 and 5 recorded builders, and was seen to fail with the spare trees uncounted (items 4, 9)",
+     "class": "within",
+     "why": "It enforces the asked behavior only, and is the test the task line names."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5370,6 +5427,56 @@
      "summary": "Unit tests of the merge and a flow test of the stopped hand-in, the CLEAR written, and the second hand-in ticking",
      "class": "within",
      "why": "They enforce exactly the behavior the task asks for."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T96": {
+   "section_sha256": "c1f40ed16f90308973258dd2d65d6fc192468d96402cd3f91e3718dd326a0983",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "kept-asks-cap",
+     "summary": "The cache sweep keeps warm the first trees on disk up to the pool's cap (recorded builders + recorded spare, else the defaults), by asking builder_pool::cap, the function the pool's drop asks (items 1, 7)",
+     "class": "within",
+     "why": "The GM's T89 words: the tree limit is the builder limit plus three, the three being for repairs and fix-ups running beside all builders; the task line asks for exactly this count."
+    },
+    {
+     "id": "position-rule-kept",
+     "summary": "Which trees count is unchanged: registry order on disk, with the lane's, a reserved holder's and a light tree uncounted; L7R_BUILDERS still over the recorded builder count (item 2)",
+     "class": "within",
+     "why": "Existing rules carried on; the task line itself names L7R_BUILDERS first and else the recorded count. Nothing asked is left out."
+    },
+    {
+     "id": "builder-pool-env-unread",
+     "summary": "The sweep does not read L7R_BUILDER_POOL, one command's word over its own pool",
+     "class": "within",
+     "why": "The request is the builder limit plus three and the task line names the recorded counts; neither names this one-command override, so leaving it unread takes nothing from what was asked."
+    },
+    {
+     "id": "disk-cost-accepted",
+     "summary": "The kept trees rise by the spare count, about 27 GB outside the reach of the budget, the low-disk trigger and the disk floor; tree-spare is the knob that gives it back (item 11)",
+     "class": "within",
+     "why": "It follows from keeping the builder limit plus three trees, is stated openly, and the way back is a setting as the GM asked for counts (RN-222). No tree is excepted to save the space."
+    },
+    {
+     "id": "no-constant-moved",
+     "summary": "SPARE and CAP keep their values and labels (item 10)",
+     "class": "within",
+     "why": "SPARE is the GM's three; the task asks for no other value."
+    },
+    {
+     "id": "order",
+     "summary": "Lands after T89 and before T83, whose settings file takes in both counts (item 5)",
+     "class": "within",
+     "why": "An ordering of work only; it drops nothing."
+    },
+    {
+     "id": "test",
+     "summary": "One test covers the default and unreadable-record cases, a recorded spare of 1 and 5 recorded builders, and was seen to fail with the spare trees uncounted (items 4, 9)",
+     "class": "within",
+     "why": "It enforces the asked behavior only, and is the test the task line names."
     }
    ],
    "verdict": "CLEAR"

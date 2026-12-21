@@ -209,7 +209,7 @@ pub const KNOBS: [Knob; 25] = [
         name: BUILDER_COUNT,
         takes: Takes::Count,
         default: "4",
-        sets: "the builders at once: the count make builder-next and the pool-idle guard keep filled, the trees the cache sweep keeps warm and, with tree-spare added, the trees the pool holds (its cap); L7R_BUILDERS still over the count and L7R_BUILDER_POOL over the cap (make builders-set N=)",
+        sets: "the builders at once: the count make builder-next and the pool-idle guard keep filled and, with tree-spare added, the trees the pool holds (its cap) and the cache sweep keeps warm; L7R_BUILDERS still over the count and L7R_BUILDER_POOL over the cap (make builders-set N=)",
     },
     // 499 T89, the GM 2026-12-21 ~06:05Z: "the tree limit should effectively be the builder limit plus three ... two repairs and
     // one fix-up running while all builders were active"; at a cap of the builder count alone a repair's or fix-up's tree was the

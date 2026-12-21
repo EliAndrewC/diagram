@@ -58,6 +58,16 @@ fn register(c: &Config, trees: &[Tree]) {
     write(&c.mirror.join(".git"), &all).unwrap();
 }
 
+// The coordinator's tree's switch record, where the clone's knobs are read (463 T003).
+fn record(c: &Config, text: &str) {
+    let at = c
+        .mirror
+        .join(".worktrees/coordinator")
+        .join(l7r_lane::switches::FILE);
+    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+    std::fs::write(at, text).unwrap();
+}
+
 fn world() -> (TempDir, Config) {
     let base = TempDir::new("guard-sweep-evict");
     let mut c = Config::from_env(&|_| None, 4242);
@@ -74,6 +84,8 @@ fn world() -> (TempDir, Config) {
     std::fs::create_dir_all(c.mirror.join(".git")).unwrap();
     std::fs::create_dir_all(c.mirror.join(".worktrees/coordinator")).unwrap();
     register(&c, &[]);
+    // the pool's spare trees (499 T96) none, so the line stands at the builder count; the default is its own case's
+    record(&c, r#"{"tree-spare": {"state": "0"}}"#);
     let k = c.cargo.clone();
     tree(&c, "busy", 1);
     tree(&c, "idle", 48);
@@ -254,13 +266,31 @@ fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
     );
     let of = ["p1", "p2", "p3", "p4", "p5"];
     assert_eq!(taken(&c, &[], &of), ["p5"]);
-    let record = c
-        .mirror
-        .join(".worktrees/coordinator")
-        .join(l7r_lane::switches::FILE);
-    std::fs::create_dir_all(record.parent().unwrap()).unwrap();
-    std::fs::write(&record, r#"{"builders": {"state": "2"}}"#).unwrap();
+    record(
+        &c,
+        r#"{"builders": {"state": "2"}, "tree-spare": {"state": "0"}}"#,
+    );
     assert_eq!(taken(&c, &[], &of), ["p3", "p4", "p5"]);
+}
+
+// 499 T96: the spare trees the pool holds past the builder count, for repairs and fix-ups, keep their profiles past the budget as the
+// builders' own do - three by default, as many as the clone records, and three where its record does not read; the tree past them all
+// is the budget's.
+#[test]
+fn the_pool_s_spare_trees_are_kept_warm_past_the_builder_count() {
+    let (_base, mut c) = world();
+    let of = ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8"];
+    pool(&c, &of.map(|t| (t, false)));
+    c.builders = Some(4);
+    record(&c, "{}");
+    assert_eq!(taken(&c, &[], &of), ["b8"]);
+    record(&c, r#"{"tree-spare": {"state": "x"}}"#);
+    assert_eq!(taken(&c, &[], &of), ["b8"]);
+    record(&c, r#"{"tree-spare": {"state": "1"}}"#);
+    assert_eq!(taken(&c, &[], &of), ["b6", "b7", "b8"]);
+    c.builders = None;
+    record(&c, r#"{"builders": {"state": "5"}}"#);
+    assert!(taken(&c, &[], &of).is_empty());
 }
 
 // The landing lane's tree (feature 461 D1) is kept wherever it stands and is not counted, whether its role's place

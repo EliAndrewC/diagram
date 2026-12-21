@@ -27,15 +27,21 @@
 // THE KEPT POOL TREES (451 T526, T520's option (b); the GM 2026-11-26: "we definitely don't want to clean things up if it is going to
 // cost us time later", and his 2026-11-27 word that time stays before disk). A pool tree is kept whole where it is held, where it is
 // the landing lane's tree (feature 461 D1: named `<clone>-land`, or held by the reserved holder `lane`; either mark keeps it, and it is
-// not counted), or where it is among the first `L7R_BUILDERS` (3) trees of ITS OWN clone's registry that are on disk - a handout takes
-// the first free tree in the registry's order (`builder_tree::take`), so at the knob's count no handout reaches a tree past them. A free
+// not counted), or where it is among the first trees of ITS OWN clone's registry that are on disk, as many as the pool's cap (below) - a
+// handout takes the first free tree in the registry's order (`builder_tree::take`), so at the cap no handout reaches a tree past them. A free
 // tree past them is an ordinary idle tree here: all its profiles, coverage included, go past the budget or at the low-disk trigger.
 // Kept by position, not by "the count less the held": that would chill a tree early in the order while a later one is held, and the
 // next handout would take it cold. Measured 2026-11-27 (T520, `docs/records/measurements/2026-11-27/t520-cache-working-set/`): b1, the fourth,
 // held 15 GiB besides its coverage, idle since 10:04Z while three builders ran (0 min lost at 3); taken, a fourth builder's first
 // `builder-checks` runs cold, 165.9 s for the guard and 197.8 s for measure against 5.9 s and 3.1 s warm - the cost of raising the
 // knob. Declined (T520's option (a)): the kept trees' coverage profiles (23.2 GB), which coverage-repair builders build in, 1.5 to
-// 10 min cold. Chosen by the T526 builder under the GM's words; the knob is `L7R_BUILDERS`.
+// 10 min cold. Chosen by the T526 builder under the GM's words; the knob was `L7R_BUILDERS` alone.
+//
+// AS MANY AS THE POOL HOLDS (499 T96): the count is `builder_pool::cap`'s, the builder count (`L7R_BUILDERS`, else `make builders-set`'s)
+// plus the `tree-spare` trees a repair or fix-up takes while every builder is at work (499 T89), the line `task_tree`'s `shed.rs` drops
+// trees past. At the builder count alone a free spare tree the pool keeps for its cache was an idle tree here, its profiles gone past the
+// budget and its next repair's first checks cold (T520's figures above). `L7R_BUILDER_POOL` is not read: it is one command's word over its own
+// pool, never the machine's sweep's. The trees kept may pass the budget by themselves; the disk floor stays the guard on the space.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -116,15 +122,18 @@ pub(super) fn choose(
 
 // The names of the pool trees whose build directories the budget never takes (451 T526): in each registry (each clone's, and the main
 // checkout's in the develop branch layout, 463 T013 - [`registries`]), a held tree, the
-// lane's tree, and the first `c.builders` of the rest that are on disk (a handout skips a tree gone from disk), in the registry's order
-// - where the environment names no count, the clone's own recorded one (`make builders-set`, 461 T161).
+// lane's tree, and the first of the rest that are on disk (a handout skips a tree gone from disk), in the registry's order, up to the
+// pool's cap: the builder count - the clone's own recorded one (`make builders-set`, 461 T161) where the environment names none - and
+// the spare trees it records (499 T96).
 fn kept(c: &Config) -> Vec<String> {
     let mut out = Vec::new();
     for (clone, common) in registries(c) {
         let mut handed = 0;
-        let count = c.builders.unwrap_or_else(|| {
-            l7r_queue::builder_queue::recorded(Some(&clone), l7r_queue::builder_queue::BUILDERS)
-        });
+        let cap = l7r_base::builder_pool::cap(
+            "",
+            c.builders.or_else(|| l7r_lane::tiers::builders_at(&clone)),
+            l7r_lane::tiers::tree_spare_at(&clone),
+        );
         // the lane's tree by its role's name, wherever the layout makes it (`<clone>-land` today, `.worktrees/land` in the new layout)
         let land_tree = Layout::from_common(&common).role_tree("land");
         // the registry whole: `read` leaves the lane's tree out (GUARD_EDIT_OK: feature 461 T13 - the lane's holder kept by the sweep)
@@ -138,7 +147,7 @@ fn kept(c: &Config) -> Vec<String> {
                 || t.tasks.iter().any(|k| k == "lane");
             // a reserved holder's tree (the correctness tier's, the coordinator's) is no builder's: kept, and not counted (463 T013)
             // a light builder's tree takes no warm tree's place in the count (497 T07)
-            let within = !lane && !t.reserved() && !t.light() && t.tree.is_dir() && handed < count;
+            let within = !lane && !t.reserved() && !t.light() && t.tree.is_dir() && handed < cap;
             handed += usize::from(within);
             if lane || within || !t.free() {
                 out.push(name);

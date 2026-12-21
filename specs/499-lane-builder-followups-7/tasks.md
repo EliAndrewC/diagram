@@ -19,10 +19,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T87 [detection] [kind: local/tooling] test-l7r-gate.5.sh 'lent: then by the critical path's' flakes: wanted grown=token-0:held, got token-0:free; red 2026-12-20T15:54Z (l7r-hooks-failed/20261220T155425*) and in check-3475, green on a rerun 2026-12-21 (scripts/hooks/lib/build-slot.sh token lending)
       research: rendering
-- [x] T95 [kind: local/tooling] the unfiled Stop rule (rust/guard/session/src/guards/escalation_hooks/promise/unfiled.rs) holds builders' Stops for the coordinator's tree: on 2026-12-21 between 04:44Z and 05:56Z ~/.claude/guard-log holds 8 UNFILED_OK escapes by builders (b1, b7 and others: 'not this builder's work', 'my brief confines me to /diagram/.worktrees/b1'), each a wasted turn; the rule judges the coordinator's tree whatever session stops - it should hold the coordinating session's Stop alone Withdrawn 2026-12-21: already built - cd23371eed (500 T29, on develop since 2026-12-21 11:40Z): escalation_hooks::judge returns before every promise rule, unfiled::rule among them, for a headless or child-session builder (lane_wake::agent::headless_here)
-      research: rendering
-- [ ] T96 [bugfix] [kind: local/tooling] the cache sweep keeps warm the pool's cap, not the builder count alone (found by 499 T89): scratch_sweep_hooks/sweep/evict.rs's kept() keeps the first L7R_BUILDERS (else make builders-set's count) trees on disk, while 499 T89 made the pool's cap builders + tree-spare (3) - so a free spare tree a repair or fix-up last held (b5 to b7 at 4 builders) is an idle tree to the budget, its profiles evicted past it and its next repair's first checks cold (165.9 s guard, 197.8 s measure cold against 5.9 s and 3.1 s warm, T520 2026-11-27); fix: kept() counts builders + l7r_lane::tiers::tree_spare_at (else builder_pool::SPARE), a test that a spare tree's profiles stay past the budget
-      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
