@@ -505,3 +505,41 @@ fn british_outside_quotes_holds_a_quotation_and_the_gm_s_notes() {
     let code = super::british_outside_quotes(&text, false);
     assert_eq!(code.len(), 3, "{code:?}");
 }
+
+// 500 T02 (process-drift in 495 T97's close-out): a `SOURCE: GM NOTES` block keeps the GM's words in every helper a tool writes
+// through - a reply's text, a record's and a range - as `quotations_held` says, and in an edit corrected beside it.
+#[test]
+fn the_gm_s_notes_keep_their_words_in_every_helper() {
+    // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
+    let notes = format!("<!-- SOURCE: GM NOTES -->\nthe {WORD} \"{WORD}\"\n<!-- END SOURCE -->");
+    let text = format!("a {WORD}\n{notes}\nb {WORD}");
+    let fixed = format!("a {WORD_FIXED}\n{notes}\nb {WORD_FIXED}");
+    assert_eq!(super::americanize(&text), fixed);
+    assert_eq!(super::americanize_record(&text), fixed);
+    let at = text.find("the ").unwrap();
+    assert_eq!(
+        super::americanize_within(&text, at, text.len()),
+        fixed.replacen(&format!("a {WORD_FIXED}"), &format!("a {WORD}"), 1)
+    );
+    assert_eq!(
+        updated(&report(&edit("/r/a.py", &text)), "new_string"),
+        Some(fixed)
+    );
+}
+
+// 500 T02: a NotebookEdit carries its cell in `new_source` and names its file `notebook_path`; it is corrected as an Edit is.
+#[test]
+fn a_notebook_cell_is_corrected_as_an_edit_is() {
+    // Asserts HOUSE_STYLE_CORRECTED.corrected_not_refused.
+    // Asserts HOUSE_STYLE_CORRECTED.hyphens_only.
+    let cell = |path: &str, src: &str| Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "NotebookEdit", "tool_input": {"notebook_path": path, "new_source": src}}),
+    };
+    let got = report(&cell("/r/a.ipynb", &format!("the {WORD} {EM} `{WORD}`")));
+    assert_eq!(
+        updated(&got, "new_source"),
+        Some(format!("the {WORD_FIXED} - `{WORD}`"))
+    );
+    assert_eq!(report(&cell("/tmp/a.ipynb", WORD)), Report::Silent);
+}

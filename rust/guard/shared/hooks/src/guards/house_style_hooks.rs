@@ -121,9 +121,11 @@ static EXEMPT: LazyLock<Regex> = LazyLock::new(|| {
         r"(^|/)(CLAUDE\.md|l7r-style\.md|house_style_hooks\.rs|house_style_words\.tsv|house_style_cases\.rs|test-house-style-hooks\.sh|house_style_cases\.rs|house_style_delta\.rs|house_style_delta/tests\.rs|test_guard_firing_log\.py|hm_house\.py|mimetypes\.tsv)$",
     )
 });
+// The GM's notes, held as a quotation is wherever text is corrected (500 T02, GUARD_EDIT_OK: the helpers a tool writes through and an
+// edit's correction rewrote the GM's words inside the block, which only the hit count held).
 // PROCESS: HOUSE_STYLE_CORRECTED.quotations_held
-static SOURCE_BLOCK: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?si)<!--\s*SOURCE: GM NOTES.*?<!--\s*END SOURCE\s*-->"));
+const GM_NOTES: &str = r"(?si:<!--\s*SOURCE: GM NOTES.*?<!--\s*END SOURCE\s*-->)";
+static SOURCE_BLOCK: LazyLock<Regex> = LazyLock::new(|| re(GM_NOTES));
 static PROSE_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"\.(?:md|html|txt)(\s|$)"));
 // a split request's parts too (477 T294, `make request-split`): the GM's words as request.md is
 // PROCESS: HOUSE_STYLE_CORRECTED.gm_words_reported
@@ -131,9 +133,10 @@ static GM_REQUEST: LazyLock<Regex> =
     LazyLock::new(|| re(r"specs/[^/\s]+/request(?:/[^/\s]+)?\.md"));
 // PROCESS: HOUSE_STYLE_CORRECTED.quotations_held
 const CODE_AND_QUOTE: &str = "(?s)```.*?```|`[^`]*`|\u{300c}[^\u{300d}]*\u{300d}|\u{300e}[^\u{300f}]*\u{300f}|\u{201c}[^\u{201d}]*\u{201d}|<q\\b[^>]*>.*?</q>|<blockquote\\b[^>]*>.*?</blockquote>";
-static SPAN: LazyLock<Regex> = LazyLock::new(|| re(CODE_AND_QUOTE));
+// The GM's notes first, so a span opening inside them never cuts one short.
+static SPAN: LazyLock<Regex> = LazyLock::new(|| re(&format!("{GM_NOTES}|{CODE_AND_QUOTE}")));
 static PROSE_SPAN: LazyLock<Regex> =
-    LazyLock::new(|| re(&format!("{CODE_AND_QUOTE}|\"[^\"\\n]*\"")));
+    LazyLock::new(|| re(&format!("{GM_NOTES}|{CODE_AND_QUOTE}|\"[^\"\\n]*\"")));
 
 // `text` with each match of `pattern` replaced by what `with` says of it.
 fn sub_all(pattern: &Regex, text: &str, with: &dyn Fn(&str) -> String) -> String {
@@ -201,18 +204,12 @@ fn correct(text: &str, spans: &Regex) -> (String, Vec<String>) {
     (out + &piece, notes)
 }
 
-// The spans [`americanize`] holds out: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>` and a straight-quoted span on one
-// line.
-static HELD: LazyLock<Regex> = LazyLock::new(|| {
-    re("(?s)```.*?```|`[^`]*`|「[^」]*」|『[^』]*』|“[^”]*”|<q\\b[^>]*>.*?</q>|<blockquote\\b[^>]*>.*?</blockquote>|\"[^\"\n]*\"")
-});
-
-// Text a tool writes from an agent's reply, in the house style (feature 385 T78): spans and quotations are held out as this hook holds
-// them in a prose file.
+// Text a tool writes from an agent's reply, in the house style (feature 385 T78): spans, quotations and the GM's notes are held out as
+// this hook holds them in a prose file (`PROSE_SPAN`; 500 T02: its own copy of the spans had no `SOURCE: GM NOTES` block).
 #[must_use]
 // PROCESS: HOUSE_STYLE_CORRECTED
 pub fn americanize(text: &str) -> String {
-    correct(text, &HELD).0
+    correct(text, &PROSE_SPAN).0
 }
 
 // `text` with only its bytes `at..end` in the house style, every span [`americanize`] holds read over the WHOLE text (477 T69): a
@@ -223,7 +220,7 @@ pub fn americanize(text: &str) -> String {
 pub fn americanize_within(text: &str, at: usize, end: usize) -> String {
     let mut out = text[..at].to_owned();
     let mut from = at;
-    for m in HELD.find_iter(text).map_while(Result::ok) {
+    for m in PROSE_SPAN.find_iter(text).map_while(Result::ok) {
         let (s, e) = (m.start().max(from), m.end().min(end));
         if m.start() >= end {
             break;
@@ -578,6 +575,10 @@ fn can_hit(text: &str) -> bool {
         || PAIRS.iter().any(|(british, _)| text.contains(british))
 }
 
+// The keys a non-Bash call carries its text in: an Edit's, a Write's and a NotebookEdit cell's (500 T02: the cell's `new_source` went
+// unread, so a cell was written uncorrected and unrefused).
+const TEXT_KEYS: [&str; 3] = ["new_string", "content", "new_source"];
+
 // PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused
 // PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
 pub(crate) fn report(event: &Event) -> Report {
@@ -594,17 +595,24 @@ pub(crate) fn report(event: &Event) -> Report {
         .map_while(Result::ok)
         .map(|m| m.as_str().to_owned())
         .collect();
-    let path = Some(field(input, "file_path").to_owned())
-        .filter(|p| !p.is_empty())
-        .unwrap_or(if is_bash {
-            names.join(" ")
-        } else {
-            String::new()
-        });
+    let path = Some(format!(
+        "{}{}",
+        field(input, "file_path"),
+        field(input, "notebook_path")
+    ))
+    .filter(|p| !p.is_empty())
+    .unwrap_or(if is_bash {
+        names.join(" ")
+    } else {
+        String::new()
+    });
     let body = if is_bash {
         drop_search_segments(cmd)
     } else {
-        format!("{}{}", field(input, "new_string"), field(input, "content"))
+        TEXT_KEYS
+            .iter()
+            .map(|k| field(input, k))
+            .collect::<String>()
     };
     if body.is_empty()
         || path.contains("/host-l7r-repo")
@@ -632,7 +640,7 @@ pub(crate) fn report(event: &Event) -> Report {
         return bash_report(input, cmd, &hits, gm);
     }
     let (mut payload, mut notes, mut written) = (input.clone(), Vec::new(), String::new());
-    for key in ["new_string", "content"] {
+    for key in TEXT_KEYS {
         if let Some(text) = input.get(key).and_then(Value::as_str) {
             let (got, more) = correct(text, spans);
             written += &got;

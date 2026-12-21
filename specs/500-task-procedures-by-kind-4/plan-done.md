@@ -29,3 +29,30 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-21 -->
+### T02 (process-drift in 495 T97's close-out: HOUSE_STYLE_CORRECTED's code disagrees with its decision's text, which stands)
+
+- **Approach**: `rust/guard/shared/hooks/src/guards/house_style_hooks.rs`. The `SOURCE: GM NOTES` block is one pattern (`GM_NOTES`) put first in `SPAN` and `PROSE_SPAN`, so every correction holds it: `americanize_record` and an edit's correction (`SPAN`), and `americanize` and `americanize_within`, which now read `PROSE_SPAN` - their own copy `HELD` was `PROSE_SPAN`'s pattern minus the block and is deleted. `report` reads a NotebookEdit's text from `new_source` and its file from `notebook_path` (`TEXT_KEYS`), correcting the cell as an Edit's `new_string` is. The two new tests (`the_gm_s_notes_keep_their_words_in_every_helper`, `a_notebook_cell_is_corrected_as_an_edit_is`) failed on the old code (23 passed, 2 failed - the GM's word rewritten in `americanize`, and `None` for the cell's correction) and all 25 passed after the fix, measured 2026-12-20 (`make rust-test CRATE=rust/guard/shared/hooks ONLY=guards::house_style_hooks::tests`, its output).
+
+### T02 Approach (checklist part A)
+
+1. **The goal, in the world.** Text a tool writes keeps the GM's words in a `SOURCE: GM NOTES` block, and a notebook cell is corrected as an Edit is.
+2. **The constraints.** HOUSE_STYLE_CORRECTED's `quotations_held` (the block keeps its words) and `corrected_not_refused` (an Edit, Write or NotebookEdit is corrected).
+3. **Where each comes from.** R: `docs/process/HOUSE_STYLE_CORRECTED/CLAUDE.md`; O: process-drift's findings in 495 T97's close-out, the task line.
+4. **Do they describe the world here?** Yes: the new tests failed on the old code as the findings said, measured 2026-12-20 (`make rust-test CRATE=rust/guard/shared/hooks ONLY=guards::house_style_hooks::tests`, its output).
+5. **The order.** None: one guard file and its tests.
+6. **The exits.** Green: the house-style tests and `make builder-checks CRATE=rust/guard/shared/hooks`, the guard's suite through `make guard-messages SUITE=house-style-hooks`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The new tests pass with the hook's earlier tests still green, measured 2026-12-20 (`make rust-test CRATE=rust/guard/shared/hooks ONLY=guards::house_style_hooks::tests`, its output), and `make builder-checks CRATE=rust/guard/shared/hooks` is clean.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** It breaks `quotations_held` and `corrected_not_refused`: a tool writing a GM notes block rewrote the GM's British spellings, and a NotebookEdit cell with an em-dash or British spelling was written uncorrected.
+
+**Found and left?**
+- The class, every span list the hook corrects by: fixed here, observed 2026-12-20, method: `grep -rl 'blockquote\b' rust --include=*.rs` finds the span lists in `house_style_hooks.rs` alone (`HELD`, `SPAN`, `PROSE_SPAN`; the delta check and `spec_commit_hooks` read `british_outside_quotes`, which already held the block), and an edit's correction through `SPAN` rewrote a block beside a word outside it, which the hit count alone held - pinned by the same test's Edit case.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

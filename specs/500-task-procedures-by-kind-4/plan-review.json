@@ -12,6 +12,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T02 (process-drift in 495 T97's close-out: HOUSE_STYLE_CORRECTED's code disagrees with its decision's text, which stands)": {
+   "sha256": "a2d5882e8882fcfe0e3fd00052cafa63fe0eec66e35c469f81e81ead70759a7c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "c6e23bd1dda6bd2d38f2098903ee5d819d77b07538c99698e036497f7fb2f675",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -58,6 +70,40 @@
      "summary": "A short line with a British word now runs one git grep per distinct line where it was skipped",
      "class": "within",
      "why": "A direct consequence of removing the floor the task asks to remove; no behavior beyond the fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T02 (process-drift in 495 T97's close-out: HOUSE_STYLE_CORRECTED's code disagrees with its decision's text, which stands)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-a",
+     "summary": "One GM_NOTES pattern put first in SPAN and PROSE_SPAN, so americanize_record and an edit's correction (SPAN) and americanize / americanize_within (now on PROSE_SPAN) all hold the SOURCE: GM NOTES block; the duplicate HELD list (PROSE_SPAN minus the block) is deleted.",
+     "class": "within",
+     "why": "Fixes task line items (1)-(3) in code, as each says (fix: code). Holding the block in an edit's correction through SPAN too follows quotations_held's 'holds it everywhere', the decision's text the task says stands; deleting HELD removes the copy that drifted and narrows nothing."
+    },
+    {
+     "id": "T02-b",
+     "summary": "report reads a NotebookEdit's text from new_source and its file from notebook_path (TEXT_KEYS), correcting the cell as an Edit's new_string is corrected.",
+     "class": "within",
+     "why": "Fixes task line item (4) in code: corrected_not_refused corrects an Edit, Write or NotebookEdit, and the cell was passing uncorrected."
+    },
+    {
+     "id": "T02-c",
+     "summary": "Found and left: the class (every span list the hook corrects by) is fixed here, searched by grep of rust for blockquote span lists, which finds them in house_style_hooks.rs alone; the delta check and spec_commit_hooks already hold the block.",
+     "class": "within",
+     "why": "Nothing known is left unfixed; the search space is stated. No defect carried forward."
+    },
+    {
+     "id": "T02-d",
+     "summary": "Exits and done-measure: two new tests red on old code and green after, earlier house-style tests still green, builder-checks and the guard-messages suite clean; red exit records and sets down, a cannot-be-done claim through arbiter-ask.",
+     "class": "within",
+     "why": "Verification that only fails when the requested fix is absent; enforces the task, adds no behavior."
     }
    ]
   }
