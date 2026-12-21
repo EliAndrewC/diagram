@@ -193,7 +193,14 @@ fn whose(on: &On, c: &str) -> Stopped {
 // Whether commits `a` and `b` are one commit or a pick of it: the same author, author time and subject (`git cherry-pick` and the
 // hunk carry's `commit -C` keep them).
 fn same(tree: &Path, a: &str, b: &str) -> bool {
-    let of = |c: &str| git(tree, &["show", "-s", "--format=%an%x00%ae%x00%at%x00%s", c]).1;
+    same_by(a, b, &|c| {
+        git(tree, &["show", "-s", "--format=%an%x00%ae%x00%at%x00%s", c]).1
+    })
+}
+
+// [`same`] on each commit's author, author time and subject as `of` reads them (491 T16: git's reading the reader's), read only
+// where the shas differ.
+fn same_by(a: &str, b: &str, of: &dyn Fn(&str) -> String) -> bool {
     a == b || of(a) == of(b)
 }
 

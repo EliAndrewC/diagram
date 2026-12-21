@@ -1,32 +1,20 @@
-// A hold-out's reading of a commit as another's pick ([`same`]) on its own: a hold-out reads the batch's fix-up and its reverts by it.
+// A hold-out's reading of a commit as another's pick ([`super::same`]) on its own: a hold-out reads the batch's fix-up and its
+// reverts by it.
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use super::same_by;
 
-use super::same;
-
-// A commit of `rel` on `dir`'s HEAD with the subject `subject`, its sha.
-fn made(dir: &std::path::Path, rel: &str, subject: &str) -> String {
-    put(dir, rel, subject);
-    git(dir, &["add", "-A"]);
-    git(dir, &["commit", "-qm", subject]);
-    git(dir, &["rev-parse", "HEAD"])
-}
-
+// 491 T16: one commit, a pick of it (its author, author time and subject kept on another parent) and another commit, as git's
+// `show -s --format=%an%x00%ae%x00%at%x00%s` reads them; a sha's own reading is never asked of itself.
 #[test]
 fn a_pick_is_its_commit_and_another_commit_is_not() {
-    let dir = repo("lane-out-same");
-    let base = git(&dir, &["rev-parse", "HEAD"]);
-    let one = made(&dir, "a.txt", "one");
-    let two = made(&dir, "b.txt", "two");
-    // the copy on another parent: a pick onto `one`'s own parent fast-forwards to it
-    git(&dir, &["checkout", "-q", "--detach", &base]);
-    made(&dir, "c.txt", "three");
-    git(&dir, &["cherry-pick", &one]);
-    let copy = git(&dir, &["rev-parse", "HEAD"]);
-    assert_ne!(copy, one);
-    assert!(same(&dir, &one, &one));
-    assert!(same(&dir, &copy, &one));
-    assert!(!same(&dir, &two, &one));
+    // `one` and its pick `copy` read alike, `two` apart
+    let of = |c: &str| {
+        let (at, subject) = if c == "two" { (1, "two") } else { (0, "one") };
+        format!("t\0t@t\0{}\0{subject}", 1_765_000_000 + at)
+    };
+    assert!(same_by("one", "one", &|_| unreachable!()));
+    assert!(same_by("copy", "one", &of));
+    assert!(!same_by("two", "one", &of));
 }
 
 // 497 T62: lane-621 landed nothing, yet its line said it landed past its held changes.

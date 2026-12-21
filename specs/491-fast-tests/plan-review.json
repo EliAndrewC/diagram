@@ -228,6 +228,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T16 (the lane_batch crate's older unit tests that need git, found 2026-12-19 with git and make off `PATH`)": {
+   "sha256": "38abc6334d4f060d9ffb6fd40e63ce38165bd33e7c06cd5345e3e4fee7ab3d91",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "6190f70a0217e1672ccb8e9ca91cfc34c25fe898fc41bdaf882ed8fdf7d19784",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1351,6 +1363,133 @@
      "summary": "Goal: runner::run's left rows are end_to_end.rs's two alone, lane decisions in the five tested with no git; exits by make builder-checks on the lane_batch crate; done measured as builder-checks green and zero T15 'left' rows in the map; classed [perf] (4.74 s serial, one-shot labeled); no behavior change.",
      "class": "within",
      "why": "Constraints D1, D4, FR-001, SC-001 named; nothing excluded or carved out. The done line does not itself run SC-001's git/make-absent-from-PATH or branch-coverage measure, but it decides nothing against it: SC-001 is per refactored module and the block narrows no part of it. The 4.74 s figure carries its date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T16 (the lane_batch crate's older unit tests that need git, found 2026-12-19 with git and make off `PATH`)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-census",
+     "summary": "The task's scope is re-taken from a fresh census, 69 failing tests rather than the task line's 60, including tests added since (499 T34's whole.rs, red/bisect, run/fixup/head, run/flaky, run/form).",
+     "class": "within",
+     "why": "A measurement that widens the set to the tests that actually break SC-001's git-off-PATH run; it drops nothing FR-001/SC-001 ask for."
+    },
+    {
+     "id": "T16-split",
+     "summary": "17 of the 69 (eject_ask 8, fixup_carry/stands 8, run/snapshot/out 1) are done here; the other 52 are filed by module as T17 (fix-up carry, 18), T18 (snapshot red and spent, 25), T19 (recheck and three run steps, 9), each landing before T09.",
+     "class": "within",
+     "why": "A re-partition of the work, not a drop: every one of the 52 is filed to land before T09, whose item (3) is the SC-001 run, so FR-001/SC-001 are still owed in full before that run; each of T17, T18, T19 gives its own reason (each needs its own D1 split of git plumbing). The spec does not fix task boundaries. The T17-T19 task lines are not in the bundle, so their wording was not read here; the blocks' own 'lands before T09' on each is what was judged."
+    },
+    {
+     "id": "T16-eject-closure",
+     "summary": "eject_ask: eject does its one git read (ruling::roots) and hands it to eject_on as a closure, called only once the ask's words stand; the 8 tests run eject_on on the logs and the rulings' tree as values, one case runs eject itself and is refused before any tree is read.",
+     "class": "within",
+     "why": "FR-001 is met: the decision is made on values and the unit tests run no git. A lazily-called reader rather than D1's up-front struct is a design choice inside the plan's own seam, not a narrowing of what the GM or the spec asked."
+    },
+    {
+     "id": "T16-stands-values",
+     "summary": "fixup_carry/stands: unheld's 7 tests take git's own @@ headers, captured once from git 2.53.0, as values instead of running git diff -U0 in a scratch repository.",
+     "class": "within",
+     "why": "FR-001 directly: the decider is tested on a description of git's output with no subprocess; FR-004 holds since unheld's behavior is unchanged."
+    },
+    {
+     "id": "T16-stands-e2e",
+     "summary": "a_delta_is_narrowed_by_its_held_hunks_into_a_commit_on_its_parent is kept as a real-git test in fixup_carry::stands::tests::e2e, with its reason (narrowed reads blobs and hunks from git and writes blobs and a commit), not folded into runner::run's kept five.",
+     "class": "within",
+     "why": "D4's own form: a module's kept tests live in <module>::tests::e2e::, at most KEPT_E2E a module; fixup_carry::stands is its own module, holding 1 of its 5, named with its reason as FR-003/SC-002 ask. It is not a sixth kept test for runner::run. The task line's 'folded into a kept test of D4's five' is the session's build, not the GM's or the spec's words."
+    },
+    {
+     "id": "T16-out-values",
+     "summary": "run/snapshot/out: same reads each commit's author, time and subject by git and asks same_by, which decides; the test runs same_by on those readings as values.",
+     "class": "within",
+     "why": "FR-001's reader/decider seam; behavior unchanged (FR-004)."
+    },
+    {
+     "id": "T16-no-kept-for-reads",
+     "summary": "No kept end-to-end test is added for the git reads of eject (ruling::roots) or out's same; only stands keeps one.",
+     "class": "within",
+     "why": "FR-003 caps kept tests (at most KEPT_E2E) and requires none; FR-004 requires each removed test named against the test that checks its decision, and the decisions are still checked. No test is removed. Nothing in the request or spec requires a real-git test for each reader."
+    },
+    {
+     "id": "T16-map",
+     "summary": "No map row moves: no test is removed, and none of the rewritten tests is a row of plan/map-runner-run.tsv (checked by grep).",
+     "class": "within",
+     "why": "FR-004/SC-002 concern removed tests and kept tests; none is removed, and the one kept test is named with its reason in the block. The grep's result was not re-run (the bundle forbids reading the repository)."
+    },
+    {
+     "id": "T16-order-exits",
+     "summary": "T16 after T11 and before T09, T17-T19 between; one landing; green is the census again with the 17 gone from the failing list and the 52 left exactly T17-T19's.",
+     "class": "within",
+     "why": "Keeps the spec's ordering toward T09's SC-001 run and measures the result; narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-keep-17th-e2e",
+     "summary": "The changed decision: of the 17 git-needing tests, 16 are rewritten to run with no git and the 17th is kept as a real-git test in the module's e2e test module (exit: the 16 pass with git and make off PATH, the one kept test with git).",
+     "class": "within",
+     "why": "D4 and FR-003 allow up to KEPT_E2E (5) kept real-git tests a module, in its e2e module, which SC-001 leaves out of the git-off run; the task line itself folds git readings into 'a kept test of D4's five'. One kept test stays well under the cap and does not narrow FR-001/SC-001. The reason comment and map row D4/FR-004 require are owed by the task, not this block."
+    },
+    {
+     "id": "T16-goal",
+     "summary": "The crate's unit tests run with no git or make subprocess so T09 item (3) can run them with both off PATH.",
+     "class": "within",
+     "why": "Restates FR-001 and SC-001."
+    },
+    {
+     "id": "T16-constraints",
+     "summary": "Bound by FR-001, SC-001, D1 reader/decider/actor, D4 kept e2e tests, FR-004 behavior unchanged.",
+     "class": "within",
+     "why": "Cites the accepted spec and plan decisions as written."
+    },
+    {
+     "id": "T16-order",
+     "summary": "Lands after T11, before T09, with T17-T19 between.",
+     "class": "within",
+     "why": "Sequencing only; matches the task line's order."
+    },
+    {
+     "id": "T16-red-exit",
+     "summary": "On failure, record and set down the task; a cannot-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Process exit; narrows nothing."
+    },
+    {
+     "id": "T16-done-measured",
+     "summary": "Done when the census reads 451 passed, 52 failed with run::tests:: and e2e:: skipped, the 17 gone from the failing list and the 52 exactly T17-T19's.",
+     "class": "within",
+     "why": "Measures SC-001's run; skipping e2e:: matches SC-001's 'kept end-to-end tests left out'."
+    },
+    {
+     "id": "T16-budget",
+     "summary": "One landing.",
+     "class": "within",
+     "why": "Effort sizing, not scope."
+    },
+    {
+     "id": "T16-left-T17-T18-T19",
+     "summary": "52 further git-needing tests (fix-up carry 18, snapshot red/spent 25, recheck and run steps 9) left to T17, T18, T19, each landing before T09.",
+     "class": "within",
+     "why": "Split into filed tasks that land before T09, whose run with git off PATH checks SC-001; the feature's requirement is still met in full before that check, so nothing asked is dropped."
+    },
+    {
+     "id": "T16-no-perf-no-measurement",
+     "summary": "Not performance work beyond the tests' serial seconds T09's record takes; not decided by a measurement.",
+     "class": "within",
+     "why": "FR-006's record is taken by T09; no requirement narrowed."
     }
    ]
   }

@@ -114,16 +114,18 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 - `plan/05-t09-to-t10.md`
 - `plan/06-t11.md`
 - `plan/07-t13-to-t15.md`
+- `plan/08-t16-to-t17.md`
+- `plan/09-t18.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T16 (<why: the finding or measurement that files it>)
+### T19 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T16 Approach (checklist part A)
+### T19 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -136,7 +138,7 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 9. **Done, measured.** <the measurement that says it is done>
 10. **Before moving a constant.** <n/a, or the claim it moves>
 11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
 
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
@@ -144,5 +146,3 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-
-<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->

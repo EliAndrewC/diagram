@@ -1,14 +1,17 @@
 // `make lane-eject` (477 T146) on lane-292's shape: a snapshot batch of two staged hand-ins, stopped open on a first-pass row naming
 // no change of it, and the round arbiter's ruling recorded uncommitted in the coordinator's tree, naming the batch and the task to
 // eject. Asked: one `eject-asked` line naming the change whole, its ruling and units, nothing else written. Each refusal writes
-// nothing.
+// nothing. The world is the lane's and the pool's logs and the rulings' tree alone, the changes' shas written as they stand
+// (491 T16): no repository, the trees whose rulings are read given to [`eject_on`].
+
+use std::path::PathBuf;
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::Reply;
 use serde_json::{json, Value};
 
-use super::{eject, EVENT};
+use super::{eject, eject_on, EVENT};
 use crate::log;
 
 const REASON: &str = "the round arbiter ruled ask:lane-292-record-gate: eject 454 T17";
@@ -20,7 +23,8 @@ const RULED: &str = r#"{"trigger": "ask:lane-292-record-gate", "kind": "ask", "u
 
 struct Shape {
     dir: TempDir,
-    common: std::path::PathBuf,
+    common: PathBuf,
+    coordinator: PathBuf,
     a: String,
     b: String,
     c: String,
@@ -29,15 +33,11 @@ struct Shape {
 // lane-292's shape: 454 T15 (`a`), 454 T17 (`b`) and 477 T141 (`c`) in snapshot batch lane-292, stopped open, the real ruling
 // recorded; `mode` its batch line's mode.
 fn lane292(tag: &str, mode: &str) -> Shape {
-    let dir = repo(tag);
+    let dir = TempDir::new(tag);
     let common = dir.path().join(".git");
-    commit(dir.path(), "rust/a.rs", "a\n");
-    let a = git(dir.path(), &["rev-parse", "HEAD"]);
-    commit(dir.path(), "rust/b.rs", "b\n");
-    let b = git(dir.path(), &["rev-parse", "HEAD"]);
-    commit(dir.path(), "rust/c.rs", "c\n");
-    let c = git(dir.path(), &["rev-parse", "HEAD"]);
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let (a, b, c) = ("a".repeat(40), "b".repeat(40), "c".repeat(40));
+    let coordinator = dir.path().join("coordinator");
+    std::fs::create_dir_all(&common).unwrap();
     let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": task, "commit": sha, "base": "staged", "utc": "2026-12-07T22:00:00Z"});
     std::fs::write(
         common.join(l7r_base::names::POOL_LOG),
@@ -68,6 +68,7 @@ fn lane292(tag: &str, mode: &str) -> Shape {
     Shape {
         dir,
         common,
+        coordinator,
         a,
         b,
         c,
@@ -82,12 +83,11 @@ impl Shape {
     fn eject(&self, batch: &str, change: &str, reason: &str) -> Reply {
         let opt = |s: &str| (!s.is_empty()).then(|| s.to_owned());
         let (batch, change, reason) = (opt(batch), opt(change), opt(reason));
-        eject(
+        let roots = || vec![self.dir.path().to_path_buf(), self.coordinator.clone()];
+        eject_on(
             &self.common,
-            self.dir.path(),
-            batch.as_deref(),
-            change.as_deref(),
-            reason.as_deref(),
+            &roots,
+            (batch.as_deref(), change.as_deref(), reason.as_deref()),
         )
     }
 
@@ -134,6 +134,10 @@ fn a_change_of_an_open_snapshot_batch_is_asked_ejected_on_the_ruling_naming_the_
 #[test]
 fn an_ask_with_no_batch_change_or_reason_or_naming_no_ruling_is_refused_with_its_usage() {
     let s = lane292("lane-eject-usage", "snapshot");
+    // `make lane-eject`'s own door, refused before it reads a tree's rulings
+    let r = eject(&s.common, s.dir.path(), None, Some(&s.b), Some(REASON));
+    let got = (r.code, r.stderr.contains("make lane-eject BATCH="));
+    assert_eq!(got, (2, true), "{r:?}");
     s.refused(("", &s.b, REASON), 2, "make lane-eject BATCH=");
     s.refused(("lane-292", "", REASON), 2, "make lane-eject BATCH=");
     s.refused(("lane-292", &s.b, "two"), 2, "make lane-eject BATCH=");

@@ -15,7 +15,7 @@
 // ejected ([`ejects`], 477 T156) - the guard against ejecting the wrong change - a batch the log has none of, one not open or not
 // a snapshot's, a change it does not hold, one already ejected, or one already asked.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_base::tool::{flock, flock_within};
 use l7r_gate_core::Reply;
@@ -37,6 +37,16 @@ pub fn eject(
     change: Option<&str>,
     reason: Option<&str>,
 ) -> Reply {
+    eject_on(common, &|| roots(common, cwd), (batch, change, reason))
+}
+
+// [`eject`] with the trees whose rulings are read given as `roots`, asked only once the ask's words stand (491 T16: its one git
+// call, the tree's top, is the reader's; the decision runs on the lane's and the pool's logs and the rulings' rows).
+fn eject_on(
+    common: &Path,
+    roots: &dyn Fn() -> Vec<PathBuf>,
+    (batch, change, reason): (Option<&str>, Option<&str>, Option<&str>),
+) -> Reply {
     let id = batch.map(str::trim).unwrap_or_default();
     let change = change.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
@@ -46,7 +56,7 @@ pub fn eject(
     let Some(trigger) = trigger_of(reason) else {
         return refuse("lane: a change is ejected by hand only on the round arbiter's ruling - REASON= names its trigger (ask:<trigger>), and make arbiter-ask asks one\n".to_owned(), 2);
     };
-    let roots = roots(common, cwd);
+    let roots = roots();
     let Some(row) = ruling(&roots, &trigger) else {
         let read: Vec<String> = roots.iter().map(|r| r.display().to_string()).collect();
         return refuse(
