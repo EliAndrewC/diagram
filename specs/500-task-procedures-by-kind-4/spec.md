@@ -69,3 +69,5 @@ Out: 495's own tasks, which stay in 495; the requirements themselves, which stay
 - **SC-003** (FR-003): at its close, 500 holds no open task box.
 
 ## Review history
+
+- 2026-12-20, round 1: FAITHFUL.
