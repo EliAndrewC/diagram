@@ -53,6 +53,9 @@ pub(super) fn cases() -> Vec<Case> {
         // (6) A HEREDOC BODY HOLDING `$$(` (497 T83: Claude Code's permission prompt, denied unanswered after 120 s, 7 of 60 tasks on 2026-12-19)
         ("a recipe substitution in a quoted heredoc body", cmd("cat > /dev/null <<'E'\na=$$(git rev-parse --show-toplevel)\nE\necho x  # a comment"), "blocked"),
         ("...but `$(` there runs unprompted", cmd("cat > /dev/null <<'E'\na=$(git rev-parse --show-toplevel)\nE\necho x  # a comment"), "ok"),
+        // (7) A `sed -i` SCRIPT OPENING ON A VARIABLE (500 T17: an empty `${n}` appended one sentence to all 19 lines of 500's tasks.md, 2bac65082b)
+        ("an address that may be empty", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n}s/$/ y/\" f"), "blocked"),
+        ("...but `${n:?}` stops on an empty one", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n:?}s/$/ y/\" f"), "ok"),
         // the escape, and the reason floor on it
         ("the documented escape", cmd("echo \"a `deliberate` span\"  # SHELL_CHECK_OK: quoting a transcript verbatim"), "ok"),
         ("a bare escape token", cmd("echo \"a `span`\"  # SHELL_CHECK_OK"), "blocked"),

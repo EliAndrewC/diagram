@@ -180,6 +180,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T17 (a sentence appended to every line of a tasks.md, twice: 2bac65082b on 500, 8dff008b2a on 477)": {
+   "sha256": "552c570243acdfb66d8df8bdfa943f7e0567c7acc9cbcfd469565b9209b7d239",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "c069caf15000a7cb560cdc726b4cde4aa3e683b9dbd367a92d0f1cb4d9e5f248",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1103,6 +1115,46 @@
      "summary": "Done when procedure_take_refuses_a_builder_s_pool_tree_before_anything (tree registered free and held; exit 1, the words, HEAD unmoved) and the take's existing tests pass in make builder-checks; a red result is recorded and the task set down, and a claim that it cannot be done goes through make arbiter-ask.",
      "class": "within",
      "why": "A test whose only effect is to make the requested fix happen and keep happening enforces the request (GM 2026-09-20), and the red path follows the standing procedure."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T17 (a sentence appended to every line of a tasks.md, twice: 2bac65082b on 500, 8dff008b2a on 477)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-a writer",
+     "summary": "The writer is the coordinating session's hand `sed -i \"${n}s/$/ ...\"` with an empty n; fixed by a seventh shell-check-hooks rule (sed_address.rs) refusing a `sed -i` whose script opens on $n, ${n} or $(...), naming ${n:?}; ${n:?}, ${n:-1}, $((...)), single-quoted $ and non-in-place sed pass; tested on 2bac65082b's command and 19 passing forms.",
+     "class": "within",
+     "why": "The task line asks to find the writer and fix it with a test. The writer found is a hand sed with an address that can expand empty, and the rule refuses exactly that form (an unguarded variable or command-substitution address on an in-place edit) and lets the guarded forms through. It narrows nothing the line asks for. It refuses work, but only the form that caused the damage, which is the fix the line asks for."
+    },
+    {
+     "id": "T17-b net",
+     "summary": "spec-lint check 11 (spec_lint/appended.rs) names a task file's research: line carrying text past its value (a parenthesized note excepted), in delta mode.",
+     "class": "within",
+     "why": "Its only effect is to fail when a task line carries appended text that is not its own, the damage the task asks to fix and keep fixed, whatever writer leaves it. It enforces the request (GM 2026-09-20) and adds no behavior of its own."
+    },
+    {
+     "id": "T17-c data, 4 lines not 15",
+     "summary": "500's sentence is put back on the 4 archive lines (T10, T12 and their research lines) that still carry it, not the task line's 15, because tasks.md was already freed by 0e4126e821 (measured 2026-12-21 by git grep at 182172c1bc and git log -S).",
+     "class": "within",
+     "why": "The line asks to put back every line still carrying the sentence. The plan measured which lines those are now and repairs all of them, so the smaller count reflects a measurement, not a narrower scope."
+    },
+    {
+     "id": "T17-c data, 477's same damage",
+     "summary": "The 2026-12-16 sentence 8dff008b2a appended to 477's tasks.md, carried into 487-T626-T645.md and 488-T625-T625.md, is repaired too; it is left only where it is quoted (T589's own line, 493 T22, T17's line, a plan-review record).",
+     "class": "within",
+     "why": "This adds to the line's scope and narrows nothing: the same writer and the same wrong outcome (another task's words read as T625's and T626's), a known defect fixed when found. The places where the sentence stays are its own lines and quotations of it, not damage."
+    },
+    {
+     "id": "T17 exits and order",
+     "summary": "Rule and check with tests, then the data repair, then first-tier checks and guard messages; green is builder-checks over the three crates and guard-messages SUITE=shell-check-hooks.",
+     "class": "within",
+     "why": "These are the order and exits of the asked fix. They decide nothing the request left open."
     }
    ]
   }

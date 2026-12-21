@@ -219,6 +219,10 @@ fn the_answers() {
     );
     let prompted = verdict(body, Path::new("/"));
     assert_eq!(prompted.map(|(rule, _)| rule), Some("heredoc-prompt"));
+    // 500 T17: a sed -i script opening on a variable, refused whole under its own rule
+    let edited = run("sed -i \"${n}s/a/b/\" f");
+    assert!(refused(&edited, "BLOCKED: `sed -i` with the script"));
+    assert!(!refused(&edited, "rule \""));
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"cwd": "/", "tool_input": {"command": "echo ok"}}),

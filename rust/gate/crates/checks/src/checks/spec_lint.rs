@@ -9,7 +9,8 @@
 // requirement; check 4 a stale task list; check 5 a measured figure not derived from its record (`spec_figures`); check 6 a feature
 // numbered 377 or above with no approval line, in the commit guard's own form; check 7 a task id on two task lines; check 8 an
 // archive index entry with no file (477 T381); check 9 a task's plan section standing twice across the plan's
-// files (477 T479); check 10 an open task line whose `(waits:` clause no tool reads (494 T60).
+// files (477 T479); check 10 an open task line whose `(waits:` clause no tool reads (494 T60); check 11 a research line carrying
+// text past its value, the mark of a sentence appended to every line (500 T17, `appended.rs`).
 //
 // Checks 1, 3, 4, 7 and 10 need a `tasks.md`: a freshly claimed spec has none, and the protocol requires pushing that shape.
 
@@ -610,6 +611,7 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
         for (f, body) in &texts {
             bad.extend(check_stale_tasks(&spec, &have, f, body));
             bad.extend(check_waits(f, body));
+            bad.extend(check_appended(f, body));
         }
         bad.extend(check_duplicate_tasks(&texts));
     }
@@ -937,6 +939,8 @@ fn said(bad: &[String]) -> Outcome {
     }
 }
 
+mod appended;
+use appended::check_appended;
 mod plan_twice;
 use plan_twice::check_plan_twice;
 mod tree;
