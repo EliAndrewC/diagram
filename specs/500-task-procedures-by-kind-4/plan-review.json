@@ -525,6 +525,15 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T04": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-21T06:25:09Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/500-T04-format3.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  }
 }
