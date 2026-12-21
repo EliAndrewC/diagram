@@ -299,3 +299,16 @@ fn a_ruling_that_keeps_the_change_in_other_words_does_not_eject_it() {
         "T15"
     ));
 }
+
+// 491 T21 (D5's branch figure): an ask of the same change in another batch is not this batch's, so it is asked here still.
+#[test]
+fn another_batch_s_ask_of_the_change_does_not_refuse_this_batch_s() {
+    let s = lane292("lane-eject-other", "snapshot");
+    let other = json!({"event": EVENT, "batch": "lane-291", "change": s.b});
+    let mut text = std::fs::read_to_string(s.common.join("l7r-lane/lane.jsonl")).unwrap();
+    text.push_str(&format!("{other}\n"));
+    put(s.dir.path(), ".git/l7r-lane/lane.jsonl", &text);
+    let r = s.eject("lane-292", &s.b, REASON);
+    assert_eq!(r.code, 0, "{r:?}");
+    assert_eq!(s.lane().last().unwrap()["batch"], "lane-292");
+}

@@ -114,3 +114,13 @@ fn a_candidate_formed_again_holds_out_again_what_the_batch_held() {
     b.append(HELD_OUT, &json!({"batch": "lane-2", "held": [sha("x")]}));
     assert_eq!(held_all(&b.lines(), ID), [sha("e"), sha("c")]);
 }
+
+// 491 T21 (D5's branch figure): a change two hold-outs took off the candidate is named once, where it was first held.
+#[test]
+fn a_change_two_hold_outs_took_is_named_once() {
+    let lines = [
+        json!({"event": HELD_OUT, "batch": ID, "held": [sha("e")]}),
+        json!({"event": HELD_OUT, "batch": ID, "held": [sha("e")], "built_on": [sha("f")]}),
+    ];
+    assert_eq!(held_all(&lines, ID), [sha("e"), sha("f")]);
+}
