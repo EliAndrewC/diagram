@@ -53,6 +53,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T76 [kind: speed/tooling] 499 T38's split measured after as 499 T31 was: a day of l7r-gate and l7r-gate-<area> asks (~/.cache/l7r-tools/store/asks.log, holds.jsonl) once T38 is on develop - each program's builds, served and built, their seconds against T31's 10,380 s day (docs/records/measurements/2026-12-20/499-t31-gate-split/results.md) and its 2,060-3,726 s estimate; the extra lane-step calls of the task and land programs (one a hand-in) timed
       research: rendering
+- [ ] T80 [kind: local/tooling] the light builders' count (rust/guard/shared/base/src/builder_pool.rs LIGHT, a GUESS of 2 since 497 T07) raised to 4, beside the six Rust builders, not out of them (the GM, 2026-12-21 ~04:43Z: 'it's only documentation, and I think Claude Code sessions don't take up that much RAM individually if they are only doing documentation'): measured 2026-12-21 04:45Z, a builder's claude process holds 105-152 MB resident and the machine had 8.9 GB available of 15.4 with six builders and a light one running; its GUESS comment gains that figure, and make builder-next's light line reads the new count
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
