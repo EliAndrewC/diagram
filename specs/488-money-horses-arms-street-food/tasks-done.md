@@ -13,6 +13,10 @@
 - [x] T04 [kind: docs/map] Pass b's follow-up archive batches (KEY=488-arms-work and 488-arms-words), alone, after queue 1 lands - into passes/b-arms-4-archive-followup.md (D1)
       research: rendering
       verify: DONE. 0373 to 0376 and 0276 on staging at dc8954edbe, their checks answered
+- [x] T05 [kind: docs/map] S2+C2, queue 2: swords and armor, diagram#30 Q1-Q4 (D4, D7-D9; FR-001 to FR-008) - briefs/s2-write.md and briefs/c2-check.md, then the queue in the pages tree
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0373 to 0376 and 0276 on staging at dc8954edbe, their checks answered
 - [x] T08 [kind: docs/map] Pass c's follow-up archive batches (KEY=488c-streetfood, 488c-fruit and 488c-trade), alone, after queue 2 lands - into passes/c-street-food-4-archive-followup.md (D1)
       research: rendering
       verify: DONE. passes/c-street-food-4-archive-followup.md, three keys read
