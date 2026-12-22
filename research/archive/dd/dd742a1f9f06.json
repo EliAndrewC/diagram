@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:58:55+00:00",
+ "final_url": "https://web.archive.org/web/20240724055700id_/https://rekihaku.repo.nii.ac.jp/record/534/files/kenkyuhokoku_036_08.pdf",
+ "first": "dd/dd742a1f9f06/20261222T195853Z",
+ "gm_copies": [],
+ "keys": [
+  "yamamoto-1991-tabi-to-sekisho"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "dd/dd742a1f9f06/20261222T195853Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "c2c317d377a716e4ab5a73c5c768295a218e3c10453ce4e193d78261c1504525",
+ "url": "https://rekihaku.repo.nii.ac.jp/record/534/files/kenkyuhokoku_036_08.pdf"
+}
