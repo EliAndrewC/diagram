@@ -57,7 +57,7 @@ and a ported check must still do its job (its red fixtures still fail, the sheet
 
 | | counted work | notes |
 |---|---|---|
-| before | `make work-budget` (a Mode A stage: `make budget-sheets`) | taken on UNMODIFIED code, before the first edit |
+| before | `make work-budget` (a stage of the building and compound maps: `make budget-sheets`) | taken on UNMODIFIED code, before the first edit |
 | after | the same command | taken before the push |
 
 A stage's counted operations rising past its budget is diagnosed here, in writing, with the number - fixed, or accepted with a

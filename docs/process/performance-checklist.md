@@ -6,7 +6,7 @@ Load this file when: you plan, build or review a change whose goal is speed - an
 **The tools this checklist first named counted and timed the Python engine and are gone** (`make perf`, `perf-profile`,
 `perf-fanout`, `phase-calls`, `perf-ab`; feature 444 T39, the names left the Makefile with feature 449 T223). The questions
 stand; the measure for the Rust stages is their counted operations - `make work-budget` (a hamlet stage, 10/20/40/80
-households) and `make budget-sheets` (a Mode A stage, per pool sheet) against their budgets (feature 443) - and a timing is
+households) and `make budget-sheets` (a stage of the building and compound maps, per pool sheet) against their budgets (feature 443) - and a timing is
 any before-and-after wall time, read with the host's load beside it. The Tools table below says what is live.
 
 ## The sensibility (the GM, 2026-10-27; feature 435)
@@ -72,7 +72,7 @@ the time, and it costs readability. Combining functions to lower the count is po
 | question | command |
 |---|---|
 | a hamlet stage's counted operations at 10/20/40/80 households, against its budget | `make work-budget` (`WRITE=1` replaces `docs/generated/work-budget.md`) |
-| a Mode A stage's counted operations per pool sheet, against its per-sheet budget | `make budget-sheets PHASE=<stage> COUNTS="<sheet>=<ops> ..."` |
+| the counted operations, per pool sheet, of a stage of the building and compound maps, against its per-sheet budget | `make budget-sheets PHASE=<stage> COUNTS="<sheet>=<ops> ..."` |
 | one hamlet rolled, its wall time printed | `make hamlet SPEC=pool/hamlets/<name>/<name>.spec.json` |
 | N seeds through the Rust driver, the time taken | `make cohort N=<n> SEED=<first>` |
 

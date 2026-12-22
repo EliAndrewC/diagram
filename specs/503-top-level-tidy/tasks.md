@@ -23,8 +23,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T16 [kind: docs/tooling] the comments of the claims, pool and reviews crates reworded the same way
       research: rendering
-- [ ] T18 [kind: docs/tooling] the current documents reworded the same way: the process documents, the templates, the live maps' notes, the research record's checks
-      research: rendering
 - [ ] T78 [kind: docs/tooling] (waits: T04-T08, T15-T17 land) the accounts the crates' CLAUDE.md sweeps cut written into the modules they are about, as comments
       research: rendering
 - [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to
@@ -160,4 +158,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T82 [kind: local/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped and its code agree on the bound: the card says past CASCADE_MIN (10) dispatches, cascade_can_trip in rust/guard/shared/check_rounds/src/checks/arbiter.rs trips at 10 (>=)
       research: rendering
 - [ ] T85 [kind: local/tooling] the landing's refusal names the lane tree's path as it is: rust/gate/crates/land_run/src/route.rs says make builder-tree-adopt TREE=<clone>-land, the tree is <checkout>/.worktrees/land; its test route/tests.rs line 81 and the path in the comments of route.rs, lane_base/src/tree_lock.rs and shared/base/src/builder_pool.rs with it
+      research: rendering
+- [ ] T87 [kind: docs/tooling] scripts/container/append-system-prompt.md line 46 says 'before a Mode B map shipped': reworded to a settlement map, as T18 did the other documents (make decide counts the file as code, so T18 could not take it)
       research: rendering

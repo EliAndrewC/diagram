@@ -64,7 +64,7 @@
 
 ## Map notes
 
-<!-- READ BY THE INTERACTIVE MAP (feature 277): these bullets appear in the feature modals of this map's page, under "On this map" - where a kind this sheet shares with the magistracies reads differently at a country shrine. Keys are the Mode A kind keys. Every other word in this file is prose and is never parsed. -->
+<!-- READ BY THE INTERACTIVE MAP (feature 277): these bullets appear in the feature modals of this map's page, under "On this map" - where a kind this sheet shares with the magistracies reads differently here. Keys are kind keys of building and compound maps. Every other word in this file is prose, never parsed. -->
 
 ### Features
 

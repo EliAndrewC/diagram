@@ -79,3 +79,18 @@
 - **What changes**: comments in every crate T15 and T16 do not take, `rust/guard` and `rust/browser` among them; whole-line `#` comments of their `Cargo.toml` files and `rust/Cargo.toml`, the Makefile, `scripts/` and `tests/`; and the documents that stand beside code, those in a crate's `guide/` (T62 renames `rust/gate/guide/01-mode-a.md`) and `scripts/container/append-system-prompt.md`.
 - **Left for T62**: a target's `## help` text, which the hand-in reads as code, and every string. **Left for good**: `T198-placer.md` among the trials crate's sheets, a record of a trial.
 
+<!-- plan-archive: archived 2026-12-22 -->
+### T18 (mode words: documents)
+
+- **Serves**: FR-017.
+- **What changes**: the current files of `docs/process/` that name a mode, `.tooling/templates/*.md`, the notes in `pool/`, `research/record-checks.md`.
+- **Not taken here**: `CLAUDE.md` files (T01 to T08), agent files (T20 to T22), `docs/process/reviewer-notes/` (T25), `docs/process/container.md` (T19), guidance (as it moves), the `.html` pages (T64), `.tooling/affects.json` (T62).
+- **Not lost**: a quotation, a decision's `history.md`, a quiz's files and a dated measurement keep their words, and the legacy maps' notes do (a choice: those maps are frozen).
+
+### T18 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** none on the line; the mentions are listed when it starts, by `git grep`
+2. **The population and the share sampled.** every document outside specs/ and docs/records/ that names a mode, less those the section gives to other tasks
+3. **What it must run before.** the rename in code, T62
+4. **What is left and where filed.** The mention in `scripts/container/append-system-prompt.md`, a file `make decide` counts as code: filed as T87.
+
