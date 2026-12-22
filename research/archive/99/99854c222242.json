@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:18:56+00:00",
+ "final_url": "https://web.archive.org/web/20240909003712id_/https://rekihaku.repo.nii.ac.jp/record/571/files/kenkyuhokoku_041_05.pdf",
+ "first": "99/99854c222242/20261222T191851Z",
+ "gm_copies": [],
+ "keys": [
+  "oto-1992-farm-funerals"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "99/99854c222242/20261222T191851Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "3559ea2997765988b0fb3b89e6586296bac5cf4f3770075a3e0f2c07e3b7717a",
+ "url": "https://rekihaku.repo.nii.ac.jp/record/571/files/kenkyuhokoku_041_05.pdf"
+}
