@@ -116,6 +116,7 @@
   ],
   "named_by": [
     "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+    "docs/process/claims-index.json",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-3.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -179,6 +180,14 @@
       "name": "500 T74"
     },
     {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "500 T91"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "500 T92"
+    },
+    {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/alone/tests.rs"
     },
@@ -232,6 +241,38 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SYNC_IN_LOCK_BOUNDED.no_lock_at_tip"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SYNC_IN_LOCK_BOUNDED.settings_not_checked"
+    },
     {
       "file": "docs/process/worktrees/part-2.md",
       "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"

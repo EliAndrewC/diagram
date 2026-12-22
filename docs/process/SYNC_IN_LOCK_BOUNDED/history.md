@@ -67,3 +67,10 @@
   - `measurements/results/2026-12-22T05-24-01Z/`: the step log of every `sync-in` since 2026-12-08T14:12Z. Lock step: 1,117 hook
     runs, median 0.037 s, longest 30.102 s; 66 by hand, longest 0.379 s. Fetch: 704 hook runs that ended, median 0.276 s, longest
     59.235 s, before the bound; 66 by hand, longest 37.931 s. Since the prompt's last sync, 2026-12-20T04:08Z: no hook run, 4 by hand.
+
+## Where the code and the text disagreed at the close-out (500 T50, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `The stop-work procedure and render-sync` in `part-2.md` (500 T91): line 13 says without qualification that the edit hook's fetch "is cut at SYNC_FETCH_SECS (10 s)", dropping the rule's first half in CLAUDE.md, "asks GitHub nothing in the coordinator's tree under the staged tiers". `settings_missing() {` in `sync-with-main.sh` (500 T92): the comment says "the origin address" is set by `make git-settings`, and line 111 says "set it: make -C $MAIN git-settings" for remote.origin.url too.
+- **Taken**: the text stands and the code is to follow, filed as 500 T91, 500 T92.
+- **Rejected**: the text brought to the code: it would accept what the faults do: none on a run, a reader of the doc expects a GitHub fetch the coordinator's edit never makes; a session whose stopped run names a missing origin is told a command sets it that by the decision's account only reports it.
+- **Reopens**: a fault of 500 T91, 500 T92 that cannot be mended without refusing correct work.
