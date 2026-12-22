@@ -11,3 +11,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T38 [kind: docs/tooling] scripts/hooks/feature-approval-hooks.sh, deleted by 449 T025, is still named as the guard in docs/process/feature-work/part-1.md:28, part-3.md:31 and the line make claim prints (rust/gate/crates/author/src/claim.rs:370): name the hook feature-approval-hooks (rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs) instead; found by 500 T33
       research: rendering
+- [ ] T40 [kind: local/tooling] FEATURE_FILED_WITH_GM_APPROVAL: the code disagrees with the decision's text, which stands (process-drift in T33's close-out): docs/process/feature-work/part-4.md lines 109-111 tell every feature the GM asked for to quote 'his standing approval', where why.md has 'Where he asked in this session, quote that message' and keeps the standing words for a request gm-assistant filed; effect: a session that files a feature he asked for in that session writes the standing words as told and the guard refuses the commit as not-found
+      research: rendering
