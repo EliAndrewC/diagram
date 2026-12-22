@@ -45,7 +45,7 @@ Tests are written with the code and both run together; the one case that runs a 
 - **A boundary that cannot be reached has its exclusion stated where it is made**, and the module is still measured: the exclusion
   covers that call, never the module.
 - **No list of tests, and no list of tests to skip.** A crate's tests are in the crate, and every crate is found by walking `rust/`
-  (`find_manifests` in `rust/gate/crates/rustc/src/rustc.rs`). A kept skip list went stale within a day (feature 135). No check.
+  (`find_manifests` in `rust/gate/crates/rustc_base/src/lib.rs`). A kept skip list went stale within a day (feature 135). No check.
 
 ## Constants
 

@@ -62,3 +62,9 @@ that was left. Its falsifier: a builder told "hand in next" whose predecessor ha
 with develop, which moves when develop takes in the commit a tree stands on. Two checks had been ended so on 2026-12-19, one about an
 hour in and one about 15 minutes in, their files unchanged. A run is now ended only on a key read and different, and a moved base is
 treated as a moved plan section is. The falsifier above stands for both.
+
+500 T89 (2026-12-22): three builders' hand-ins (498 T06, 500 T58, T59) were killed with their calls because each was run from a script file,
+whose words the guard did not read. The hand-in's recipe now puts itself under `last-run.sh` however it is asked, the guard reads the
+script a call runs, and `process-refs` is wrapped too: six of 57 calls of it alone, 2026-12-19 to 22, took 165 s or more, nearly all of
+it the tree's tool building. Its falsifier: a hand-in killed with its call, or a wrapped check run from a script file that starts again
+after a cut call with its code unmoved.

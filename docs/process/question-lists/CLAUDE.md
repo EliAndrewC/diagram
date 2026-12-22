@@ -1,0 +1,16 @@
+# `docs/process/question-lists/` - the questions worth asking of each type of work
+
+Look here when you answer, attach, check or write a question list. The GM signed the lists off on 2026-12-22 (495 T43). The pages
+marked "as signed" were moved here unchanged from `specs/495-task-procedures-by-kind-3/question-lists/`, so their opening lines still
+call them drafts that are not in force: that was true before the sign-off, not now. No tool reads any page here until 502 T04.
+
+- `answering.md` - the four rules for whoever answers a list, and what counts as an answer.
+- `hooks.md` - the ten questions for a new, changed or standing hook, and which of them a small change answers.
+- `measurements.md` - the ten questions for a measurement or a measuring tool, and which a quick count or a message to the GM answers.
+- `types.md` (as signed) - the eleven types of work and the signs that suggest them: when a task's types are settled.
+- `shapes.md` (as signed) - the four shapes of a feature, and how a task gets its feature's shape.
+- `overhaul.md`, `changeover.md` (as signed) - the ten questions of each of those two shapes, answered once for the feature.
+- `questions-1.md`, `questions-2.md`, `questions-2-again.md` (as signed) - every question collected, by type, with its source: when
+  you write the list of a type that has none yet.
+
+What the GM reviewed, and the checklists in use at the time, stay in 495's folder: `review.md` and `checklists-in-use.md`.

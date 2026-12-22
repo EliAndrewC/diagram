@@ -1,6 +1,6 @@
 // 500 T42: every `make task-add` command the saved close-out workflow's prompts hold, taken through this crate's own checks. 501 T23
 // made a fix's rank a required answer and the workflow gave none, so conversion trial 15 (500 T33, 2026-12-21) stopped at `drift1 code
-// 1 file`; the workflow's dry run (`reviews`' `close_out_dry.rs`), whose filings are answered by canned replies, stayed green.
+// 1 file`; the workflow's dry run (`wait_reply`'s `close_out_dry.rs`), whose filings are answered by canned replies, stayed green.
 
 use std::collections::BTreeSet;
 use std::io::Write as _;
@@ -17,7 +17,7 @@ use crate::tests::env_of;
 
 // The dry run's stub of `agent()`, the one `reviews` runs: a line of JSON in, a line out.
 const HARNESS: &str =
-    include_str!("../../../../reviews/src/reviews/wait_reply/close_out_dry/harness.js");
+    include_str!("../../../../wait_reply/src/wait_reply/close_out_dry/harness.js");
 
 // A filing, to the close of its title.
 const FILING: &str = r#"make task-add F=[^\n"]*? TITLE="[^"\n]*""#;
@@ -54,8 +54,8 @@ fn written() -> Vec<Regex> {
 // The filings in the prompts of a dry run whose process-drift finds a fault that lets no wrong write through, one that does, a claim whose
 // fix is the text and a citation, so that a builder is sent the rule of the fix round.
 fn rendered() -> BTreeSet<String> {
-    let verdicts = "VERDICT rust/guard/a.rs::sep#X DRIFTED - `sep` over-reads \"$x\"; fix: code; effect: a safe write is refused\n\
-        VERDICT rust/guard/b.rs::(file)#X DRIFTED - a directory is dropped; fix: code; effect: a wrong write passes: rm -r\n\
+    let verdicts = "VERDICT rust/guard/a.rs::sep#X DRIFTED - `sep` over-reads \"$x\"; decided: \"one word\"; fix: code; effect: a safe write is refused\n\
+        VERDICT rust/guard/b.rs::(file)#X DRIFTED - a directory is dropped; decided: \"none dropped\"; fix: code; effect: a wrong write passes: rm -r\n\
         VERDICT rust/guard/c.rs::(file)#X MISLABELED - should be GUESS";
     let brief = "BUILDER-BRIEF 9001 T999 KIND=fix JOBS=1 TREE=/b9\nTHE TASK: 9001 T999";
     let scene = json!({

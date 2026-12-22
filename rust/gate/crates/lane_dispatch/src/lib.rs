@@ -8,4 +8,4 @@ pub mod moves;
 pub mod offer;
 pub mod review;
 
-use l7r_gate_lane_base::{arena, ask, gate, git, lines, locks, log, repairs, ruling, tier};
+use l7r_gate_lane_base::{ask, gate, git, lines, locks, log, repairs, ruling, tier};

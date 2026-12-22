@@ -1,26 +1,37 @@
-# `rust/gate/crates/lane_batch/` - the `lane_batch` crate
+# `rust/gate/crates/lane_batch/` - a batch's run
 
-One of the seven crates `lane` was split into (494 T35), its rows moved out of `rust/gate/crates/lane/CLAUDE.md`.
-The index - every crate, what each builds on, how the binary and its checks are put together - stays `rust/gate/CLAUDE.md`; a path
-a row names bare is under this crate's `src/` unless it says otherwise, `lane_<x>/src/...` another lane crate's.
+A batch carried, gated, its red placed, fixed up and landed. Forming one, and all that is a snapshot batch's own, is
+`../lane_snapshot/CLAUDE.md`.
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
-
-This file is the crate's index; its rows by topic are split into parts (477 T423, make quick's md-size bar), each opening
-with when to load it - a new entry goes in its topic's part:
+What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
+line, and its account goes there. A row on `run/` goes in the part below.
 
 | part | its rows |
 |---|---|
 | this file | every other row |
-| [`guide/01-run-rows.md`](guide/01-run-rows.md) | the `run` rows (`run.rs`, `run/`), rolled over at the md-size bar (477 T423) |
+| [`guide/01-run-rows.md`](guide/01-run-rows.md) | the changes made to the `run` modules (`run.rs`, `run/`), a task a row |
 
 | crate | look here when | builds on |
 |---|---|---|
-| `lane_batch` | the batch's run (`run.rs`) - the step that forms it and the snapshot batch are `lane_snapshot`'s since 499 T99 (`../lane_snapshot/CLAUDE.md`): a batch formed, gated, attributed, fixed up and landed; its halving, its fix-up's carry onto `staging`, the tools build; | core, lane_base, lane_dispatch, lane_tier, land, reviews, rustc, task, tree |
-|  | `fixup_carry/stands.rs` (468 T265, T270, T272: a fix-up hunk `staging` already holds left out of the carry): `src/fixup_carry/CLAUDE.md` |  |
-|  | `batch.rs` (461 T14) D5's batch - every waiting hand-in in hand-in order, whatever its feature (461 T101), cut at one held behind an open batch (D14) or at `LANE_MAX`, a knob whose default is no limit; its id `lane-<n>`; what bounds a landing is the freeze, a batch's changes read once when it forms - and `run.rs` its run (a set of several features landed by one `make land F="461 462" T="461:T01 462:T05"`, its repair entries, its `integrate` entries and its tripwire's ask each the change's own feature's): the lane's tree brought to `origin/main` (`builder-tree lane`), each change carried by `make carry COMMIT=` there, `make land F= T= NOTE=` there with `L7R_LANE_BATCH` (each attempt's output `l7r-lane/attempts/<batch>-<n>.log`), the landed done refs deleted, one `owed` line; a red run read by `lane_base/src/attribute.rs` (461 T15: the red Phase lines of the attempt's span in the lane's tree, a red hook suite, each file the cover step lists with lines no test reaches (461 T86, `<file> cover-run`, placed on the change whose delta holds that file) and the first pass's rows of its output, one unit a Phase line over all the crates it names, each mapped to the change whose delta touches it) each placed change ejected as its own repair entry (`why` `red`), the rest run again - but a first-pass hold leaves the changes it names by task waiting, never ejected, the runner stopping once the batch ends, a first-pass row naming changes routes each `why` `refusal` with the row whole (no pin), a refusal before the push after a green gate stops it with the batch open, and a failing test (cargo's `panicked at <path>`) is placed on the change holding its file over its crate's others (461 T109, `ask:lane-T301`) - but a batch red ONLY in what one pass fixes (`attribute::Red::one_pass`: a file the cover step lists, a crate's red `lint` or `format` line, `format` a unit since then; each red naming a change, no halving under way, no fix-up asked before) ejects NOTHING (`run/fixup.rs`, 461 T120, called from `red::red` after a hooks-only red's re-run): the batch as carried kept at `refs/l7r/batch/<id>`, ONE `repairs.jsonl` entry of kind `fixup` (`ejected` empty, every task of the set), a `fixup` line and one `owed` line, the run ended with the batch open (`awaiting its fix-up`); its fix-up builder's ONE commit on that ref, its parent the `fixup` line's `base`, is the batch's next attempt - taken by a live runner's step (`fixup::poll`) or a start's resume, which passes a batch still waiting by - each change carried onto `origin/main` again and that commit on top by `make carry COMMIT=` (a `fixed` line; a carry that stops drops it for the rest of the batch, but one stopped on the lane's own tree stops the runner with the commit kept, and a red only its own delta holds drops it, `code` 1 and its `own` units, the set run again, 461 T156), the ref deleted at the batch's end; one fix-up a batch, a red its gate shows again read by the rules beside it; a batch red in both kinds ejects the other kind's placed change first, and where a red is on several changes or none the reds no fix-up answers are read alone - ejected where each is on one change, else bisected - a halving ejecting no change red only in its placed one-pass reds, which reach the fix-up once it ends (461 T165); |  |
-|  | `docs/process/audits/lane-fixup.md`; the builder's road to that ref - the brief's kind, the queue's offer, the hand-in - is 461 T155's - and a red the record cannot place halved by `halve.rs` (461 T24, D6 step 3; narrowed to the candidates where every unit names a change and some several, the others riding with each set run until one is green, 461 T78: the first half run as a batch of its own, a green half pushed at once, a red half halved again, a change ejected `red` after its own one-change red run or `inferred` when left last; `LANE_RETRY` a GUESS knob) - the entries written by `lane_base/src/repairs.rs` to `l7r-lane/repairs.jsonl` (`ejected` always a list), an ejected change's done ref kept; |  |
-|  | `eject_ask.rs` (477 T146) `make lane-eject BATCH= C= REASON=`: one change of an open snapshot batch asked ejected on the round arbiter's ruling (its row naming the batch and one of the change's tasks), refused as `make lane-end` refuses and while the runner lives - one `eject-asked` line; `run/snapshot/asked.rs` ejects it before the batch's next gate as a placed red is ejected (`red::placed_at`, `why` `arbiter`: no pin, no tripwire), its repair the ruling's - lane-292 was ended and formed again by hand for want of it |  |
-|  | `runner/run/other_route.rs` (461 T235) and `runner/run/owed_tick.rs` (477 T24) went (486 T06, plan D3): the step and a batch read a hand-in main holds by another route landed and tick nothing - its commit holds its tick (486 T05); hand-ins made before 486 T05 are ticked by `make tick` (486 T13), which `task`'s `tick/owed.rs` (477 T450) no longer refuses |  |
-|  | `left.rs`'s `remaining` (477 T485, moved out of `lane_runner/src/runner.rs` at its 1,000-line bar): the changes of an open batch still to run leave out a `held-out` line's `held` and `built_on` (`out.rs`'s `held_all`, a copy read as its change) as they leave out an `eject` line's change - lane-446's fix-up resume ran 10 changes on a ref holding 3, the 7 ejected r492-r498 |  |
+| `lane_batch` | a batch's run, its fix-up, its halving, its ejections | `Cargo.toml` |
+|  | `batch.rs`: which hand-ins one batch takes, and its id; `batch/chain.rs` a hand-in carried with those it is built on |  |
+|  | `halve.rs`: which half of a red batch runs next; `left.rs` which changes are still to run |  |
+|  | `eject_ask.rs`: `make lane-eject` |  |
+|  | `built.rs`: the runner's tools built, and whether its build is the tree's |  |
+|  | `fixup_carry.rs`: an ended batch's fix-up carried onto `staging`, or filed as a repair; `fixup_carry/onto.rs` its steps, `stands.rs` the hunks `staging` has already, `conflicts.rs` its conflicts, `scratch.rs` its git calls |  |
+
+The modules of `run/`, by what went wrong:
+
+- the run as a whole: `run.rs`'s head comment; `sets.rs` and `sets/step.rs` which set runs next; `carry.rs`, `attempt.rs`, `landed.rs` its
+  steps; `names.rs` a batch of several features. `seam.rs` says how a `step.rs` is built: a reader, a decider, an actor.
+- no batch forms: `declines.rs`, `held.rs`, `unowned/answered.rs`.
+- a gate that never ran, or ran twice: `gate_lock.rs`, `disk_floor.rs`, `repeat.rs`; `flaky.rs` hook suites run again; `orphan.rs` an attempt
+  whose runner died; `bring.rs` the lane's tree reset; `park.rs` a wind-down.
+- a red: `red.rs` the order of what is tried, `eject.rs` a change ejected, `last_wrote.rs` which of several is blamed, `stream.rs` the gate read
+  as it runs.
+- a fix-up: `fixup.rs` the rules; under `fixup/`, `state.rs` where it stands, `stuck.rs` one nobody hands in, `unbriefed.rs` one never
+  briefed, `across.rs` checks that stay passed over it, `fixed.rs` and `fold.rs` its reds, `head.rs` the lint
+  the lane mends itself first, `late.rs` a review's reply after it.
+- a refusal that names no change: `unowned.rs` and `unowned/`, `spec_taken.rs` (a spec fixed on `staging`), `gm_later.rs`, `again.rs` (the
+  review ledger's row).
+- what the run reads of a snapshot batch: `snapshot_base.rs`.

@@ -14,6 +14,7 @@ key	verdict	chars	guard	kind	by	over	head
 08049d45464a940a	PASS	396	builder-brief-hooks	refuse	message-check a557cb52cdb56de63		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
 09c62b02e033fef4	BASELINE	1006	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write moving `homesteads` into <path> - a parked hamlet stage
 09ecfc5bc312e5b5	PASS	98	escalation-hooks	refuse	message-check a28c41d79ea2f0303		LANDING_OK WITH NO REASON: say why in two words or more, on
+0a296d3f20f0ea9f	PASS	516	builder-confine-hooks	refuse	af455ad28a6b36b00		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 0a89672a09ec2361	PASS	423	finished-run-hooks	refuse	message-check a347177710ecb2617		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 0b21df0655302424	BASELINE	578	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review asks for N units in ONE agent - one
 0b4aa801926bb9c9	PASS	177	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: COORDINATOR_EDIT_OK with no reason given. Give one where the token is,
@@ -52,6 +53,7 @@ key	verdict	chars	guard	kind	by	over	head
 191dbbc830a43b11	PASS	887	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 19bb45378871e9dc	PASS	718	review-round-hooks	refuse	ab27eab0ddbc290ad		BLOCKED: round N of <path>'s spec review - past the five-round cap
 1a2dd0843953ee9c	BASELINE	318	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
+1a8d2ea78e8a8df2	PASS	479	builder-confine-hooks	refuse	af455ad28a6b36b00		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 1b8c2776025a7fec	PASS	232	pair-hooks	refuse	a60dfdfcb00ee4d17		BLOCKED: round N of settlement-review--testmap for glyph-check in this feature - the
 1c70323f117c6dae	BASELINE	581	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `intro-check` dispatch points the agent at files IN the repository.
 1cdb56c82869a023	BASELINE	618	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a make or cargo job is disowned: it leaves the
@@ -66,6 +68,7 @@ key	verdict	chars	guard	kind	by	over	head
 2181a1d8e5435265	PASS	560	make-only-hooks	refuse	aa84b985fb8707332		BLOCKED: a GUARD FILE written from a shell command. Layer N only
 21bfd051af88e144	BASELINE	911	main-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this command names a path inside the mirror and writes to
 2320ba6831315fd8	PASS	342	builder-pool-hooks	refuse	aff0889436a2e0a28		BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill
+237d164e9315c4af	PASS	738	builder-confine-hooks	refuse	af455ad28a6b36b00		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 23bbe03847e0a013	PASS	92	escalation-hooks	refuse	message-check a86aec18df8c571c0		OWED_OK WITH NO REASON: say why in two words or more, on
 2693b204986c4f22	PASS	823	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: the command does not parse: bash: -c: line N: syntax error:
 26b127bc3fa8f46e	BASELINE	747	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
@@ -311,6 +314,7 @@ key	verdict	chars	guard	kind	by	over	head
 96bd24a06ec08600	PASS	533	builder-brief-hooks	refuse	a9a83f753eb6e7830		BLOCKED (builder-brief): a note under N TN's block asks its builder for
 97312879fe605079	PASS	260	record-edit-hooks	refuse	message-check a967a58e2393fca2d		BLOCKED: q:N's checks have returned, and this edit is none of the
 974f9a8422813f72	BASELINE	598	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `source-applicability` dispatch points the agent at files IN the repository.
+9892646828c083b1	PASS	1037	builder-confine-hooks	refuse	a5eddf465033bdbbf		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 99b2c53e34d03521	PASS	306	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of a.txt (`cp <path> a.txt`) while this
 9b88f0df15ae7ca1	BASELINE	577	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a periodic report kept as a backgrounded watcher loses its
 9c6a42d4b1fe8377	BASELINE	260	make-only-hooks	notice	unreviewed - stood before 451 T170		`pythonN -m lNr.diagram.switches` was rewritten to `make switches`, the target that wraps

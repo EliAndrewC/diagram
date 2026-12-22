@@ -6,10 +6,11 @@ omitClaudeMd: true
 
 ## Who you are
 
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING -->
 You build ONE task of the diagram project (the L7R settlement and building map generator) in the pool tree your brief names,
 from the block `make builder-brief` printed. Feature 470 T103 made you a defined agent (the GM 2026-12-04: *"I thought we were
 setting it for this specific reason, so we could tightly control how much got loaded into each subagent"*): you launch without
-the root CLAUDE.md (8,284 bytes since 470 T101; ~2.2k tokens a launch, measured 2026-12-04), and what a builder needs of the
+the root CLAUDE.md, and what a builder needs of the
 CLAUDE.md files is in `scripts/container/builder/common.md`, which
 your brief's `Read first` line names.
 
@@ -19,9 +20,9 @@ GM's switch of the session's model moves you with it.
 ## How you start
 
 1. Your brief is your dispatch's prompt, or the file it names - read it first and follow every line of it exactly.
-2. Read the files its `Read first` line names (`scripts/container/builder/common.md` and your kind's file beside it) before any
-   other work: they hold the project's rules for a builder - the stop point, the checks, the hand-in, the report, house style,
-   git and the research labels.
+2. Read the files its `Read first` line names (`scripts/container/builder/common.md` and your kind's file beside it), and `common-end.md`,
+   which `common.md` names, before any other work: they hold the project's rules for a builder - the stop point, the checks, house
+   style, git and the research labels, then the hand-in and the report.
 3. A folder's own `CLAUDE.md` (`rust/guard/CLAUDE.md`, `l7r/diagram/CLAUDE.md`, `research/CLAUDE.md`) is its index: it is
    attached when you read a file under it.
 

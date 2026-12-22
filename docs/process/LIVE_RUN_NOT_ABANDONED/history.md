@@ -149,7 +149,8 @@
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `hold` in `finished_run_hooks.rs` (495 T48): line 387 overwrites the told set with only the roots unwatched now, so a told root that is watched when a new root is refused loses its mark. `judge` in `finished_run_hooks.rs` (495 T48): hold, which judge relies on to record passes, calls `woken` only when no root is unwatched. `files_named` in `runs.rs` (495 T49): line 586 keeps only tokens containing `/`, so a bare relative name is never resolved.
 - **Taken**: the text stands and the code is to follow, filed as 495 T48, 495 T49.
 - **Rejected**: the text brought to the code: it would accept what the faults do: if that root's waiter ends while it still runs, the turn is refused a second time over it; make guard-log undercounts what the guard let through; a turn whose run is watched by such a loop is refused once as unwatched.
-- **Reopens**: a fault of 495 T48, 495 T49 that cannot be mended without refusing correct work.
+- **Reopens**: a run whose failure went unread because it had been refused once already and the loop then watching it ended first
+  (495 T48); a turn closed on a loop whose bare file name was another run's output (495 T49).
 
 ## A background call's shell under init (2026-12-20, 499 T64)
 

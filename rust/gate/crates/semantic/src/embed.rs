@@ -3,6 +3,9 @@
 // process for a build or a search, started at the first texts there are to embed (`semantic_index.py` loaded `fastembed`'s model before
 // anything else; an update with nothing new, or a search by terms alone, now starts no model at all - the outputs the same).
 //
+// THE MODEL IS NOT THIS PROGRAM'S (502 T27): `l7r-embed serve` relays to the container's one server, so searches of any number of trees
+// run at once on one model, with no lock around them.
+//
 // The protocol is the embedder's (`rust/embed/src/serve.rs`): a request is a JSON array of texts on one line; the answer `ok <rows> <dim>`
 // and the vectors as little-endian float32, or `err <message>`.
 
@@ -31,15 +34,19 @@ struct Running {
 pub struct Program {
     launcher: PathBuf,
     cache: PathBuf,
+    // The searches at once on this machine (the knob `embed-places`, 501 T97), handed on by the environment: `rust/embed/src/places.rs`
+    // says why not by an option.
+    places: usize,
     running: Option<Running>,
 }
 
 impl Program {
     #[must_use]
-    pub fn new(launcher: &Path, cache: &Path) -> Self {
+    pub fn new(launcher: &Path, cache: &Path, places: usize) -> Self {
         Self {
             launcher: launcher.to_path_buf(),
             cache: cache.to_path_buf(),
+            places,
             running: None,
         }
     }
@@ -48,6 +55,7 @@ impl Program {
         let mut child = Command::new(&self.launcher)
             .args(["embed", "serve", "--cache"])
             .arg(&self.cache)
+            .env("L7R_EMBED_PLACES", self.places.to_string())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
@@ -138,6 +146,8 @@ impl Embed for Program {
         // stopped program first is a race, so the write's failure is let through and `answer` reads the ended output and says
         // "stopped" - one path every run takes, where a write-only branch was reached only when the race went that way
         let _ = writeln!(to, "{line}").and_then(|()| to.flush());
+        // the model's seconds are waited out with this process's freed memory given back (502 T26)
+        l7r_base::arena::settle();
         let got = answer(&mut running.from)?;
         if got.len() != texts.len() {
             return Err(Error(format!(

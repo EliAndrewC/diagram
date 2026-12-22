@@ -7,7 +7,7 @@
 // until T157 rebuilds it. This is the one reader that validates the declaration.
 //
 // A KIND ITEM STATES NO CLASS OR WHY OF ITS OWN (feature 262, FR-003a): its kind's registry entry says what it is, so
-// [`classification`] reads the kind's guesses from the Mode A registry (the gate's `registry` crate, the modal files), loaded the first
+// [`classification`] reads the kind's guesses from the building maps' registry (the gate's `registry` crate, the modal files), loaded the first
 // time a kind item asks - the Python imported the registry lazily there, and a broken modal file failed only a run that reached one.
 //
 // Research:
@@ -84,7 +84,7 @@ pub struct RequiredItem {
     pub forms: Vec<(String, Option<Band>)>,
     // a SITE item (feature 257): its correspondence class
     pub site: Option<String>,
-    // the Mode A kind the item IS (feature 262)
+    // the building-map kind the item IS (feature 262)
     pub kind: Option<String>,
 }
 
@@ -387,7 +387,7 @@ pub fn hand_drawn_tiers(tree: &Path) -> Result<BTreeSet<String>, Error> {
         .collect())
 }
 
-// The Mode A kinds' guesses by key, read from the tree's modal files the first time a kind item asks.
+// The building-map kinds' guesses by key, read from the tree's modal files the first time a kind item asks.
 pub struct Kinds<'a> {
     tree: &'a Path,
     guesses: Option<HashMap<String, Vec<String>>>,
@@ -409,7 +409,7 @@ impl<'a> Kinds<'a> {
     }
 
     // The registry, loaded as the Python's import of `compound_kinds` loaded it: the hamlet vocabulary's package first (its
-    // `page-text.json` rulings, then its classes), then the Mode A kinds; a failure is not kept, so the next ask fails again.
+    // `page-text.json` rulings, then its classes), then the building-map kinds; a failure is not kept, so the next ask fails again.
     fn registry(&mut self) -> Result<&HashMap<String, Vec<String>>, Error> {
         if self.guesses.is_none() {
             use l7r_gate_registry::about::{classes, compound_classes, not_highlighted};

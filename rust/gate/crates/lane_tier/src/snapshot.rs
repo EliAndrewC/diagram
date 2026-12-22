@@ -543,7 +543,7 @@ pub fn command(tree: &Path, target: &str) -> std::process::Command {
         c.env_remove(k);
     }
     // the tier's builds, on the critical path, take the critical slot (477 T676, `l7r_gate_rustc`'s `slot/critical.rs`)
-    c.env(l7r_gate_rustc::rustc::BUILD_CRITICAL, "1");
+    c.env(l7r_gate_rustc_base::BUILD_CRITICAL, "1");
     c
 }
 

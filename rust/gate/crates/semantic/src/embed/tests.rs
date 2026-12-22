@@ -17,7 +17,7 @@ mode=${4##*/}
 printf 'ready\n'
 while IFS= read -r line; do
   case $mode in
-  err) printf 'err no model\n' ;;
+  err) printf "err no model, $L7R_EMBED_PLACES at once\n" ;;
   garbled) printf 'what\n' ;;
   short) printf 'ok 1 2\n\000\000\200\077'; exit 0 ;;
   quit) exit 0 ;;
@@ -49,7 +49,7 @@ fn texts(t: &[&str]) -> Vec<String> {
 fn the_program_answers_in_order_and_refuses_in_words() {
     let dir = TempDir::new("embed-prog");
     let l = launcher(dir.path());
-    let mut p = Program::new(&l, Path::new("ok"));
+    let mut p = Program::new(&l, Path::new("ok"), 1);
     assert!(p.embed(&[]).unwrap().is_empty());
     assert_eq!(
         p.embed(&texts(&["ab", "c"])).unwrap(),
@@ -58,7 +58,7 @@ fn the_program_answers_in_order_and_refuses_in_words() {
     assert_eq!(p.embed(&texts(&["xyz"])).unwrap(), [vec![3.0, 0.5]]);
     drop(p);
     let said = |mode: &str| {
-        Program::new(&l, Path::new(mode))
+        Program::new(&l, Path::new(mode), 2)
             .embed(&texts(&["a"]))
             .unwrap_err()
             .0
@@ -66,11 +66,11 @@ fn the_program_answers_in_order_and_refuses_in_words() {
     assert!(said("noready").contains("did not start"));
     assert!(said("closed").contains("the embedder stopped"));
     assert!(said("quit").contains("the embedder stopped before it answered"));
-    assert!(said("err").contains("refused: no model"));
+    assert!(said("err").contains("refused: no model, 2 at once"));
     assert!(said("garbled").contains("answered \"what\""));
     assert!(said("short").contains("cut short"));
     assert!(said("fewer").contains("0 vectors for 1 texts"));
-    let none = Program::new(&dir.path().join("none"), Path::new("ok"))
+    let none = Program::new(&dir.path().join("none"), Path::new("ok"), 1)
         .embed(&texts(&["a"]))
         .unwrap_err()
         .0;

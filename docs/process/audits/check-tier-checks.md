@@ -69,3 +69,11 @@ T117's run 3 built with `compiled` 0 (no unit rebuilt, the dep-info names no CLA
 compiled-nothing builds since 2026-11-27 (32,844 s), the crates that declare no read hold 72 runs and 164 s (the workspace manifests'
 ceiling, not taken); the rest are declared reads, `task`'s `specs/` (one live-tree test) 616 runs and 7,217 s at this tier
 (`docs/records/measurements/2026-12-07/477-t120-binary-key/record.md`).
+
+**A WORKSPACE MANIFEST'S CHANGE PICKS THE CRATES IT REACHES (2026-12-22, 502 T34):** any change of `rust/Cargo.toml` or
+`rust/Cargo.lock` was every crate's own input, so check-3583, one crate split off, tested all 76 crates in 110.8 min against the
+usual 9 to 14 (`lane.jsonl`); check-3510 (another split) and check-3551 (one comment line in the manifest) tested all 75. `rustc`'s
+`changed/shift.rs` reads both files at the delta's two ends and leaves out a crate whose lock entry, the outside packages it reaches
+and their shared settings are the same at both. The pick replayed over the three snapshots in
+clones, 2026-12-22, the map crates counted: 11 of 78 crates tested for check-3583 and 6 linted, 22 of 77 for check-3510, 22 of 77 for
+check-3551. What would reopen it: a red at develop-to-main in a crate the run's `yet not for the ... crate(s) left out` line names, whose cause is the manifest or the lock.

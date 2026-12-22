@@ -110,16 +110,17 @@ The builder hands in with `make builder-done` once its source notes are written,
 the hand-in's own tick (486 T05, `hand_in/own_tick.rs`) refuses a procedure task until its close-out is recorded, so its box is
 left open and the close-out ticks it after `make procedure-close` (485 T75; 485 T57 found it). A filed task the conversion
 builds whole is named on the same command as `ALSO=T<n>`: its box waits with the task's, and the close-out's `make tick` of
-the task ticks it after, built inside it (495 T73). The close-out is the session's one
-run of the saved `close-out` workflow, its dispatches being ones a builder may not make (483 T36's line). A change to this procedure the run shows is needed is filed
+the task ticks it after, built inside it (495 T73). The close-out is a task
+of its own, which the hand-in files and points that line at (500 T62, `close-out.md` here): a light builder's one run of the saved
+`close-out` workflow. A change to this procedure the run shows is needed is filed
 (`make task-add`) for the session to write, never made in the hand-in, and the run's figures are the session's too:
 `make procedure-close`'s scope (`procedure/close/scope.rs`) refuses `docs/process/procedures/` and
 `docs/records/measurements/` in a conversion's diff (485 T32).
 
 ## Close-out
 
-Run after the hand-in by ONE run of the saved `close-out` workflow (`.claude/workflows/close-out.js`, 485 T133), a wave of idents
-one run each: each judgment an agent of its type, each branch a condition on its verdict, each `make` a `close-out-runner` step,
+Run after the hand-in by the conversion's close-out task (`close-out.md`, 500 T62), ONE run of the saved `close-out` workflow
+(`.claude/workflows/close-out.js`, 485 T133), a wave of idents one run each: each judgment an agent of its type, each branch a condition on its verdict, each `make` a `close-out-runner` step,
 the steps in this order; the task is ticked, pushed and passed by the
 landing's first pass only once its record below is written (plan D5, D6; 485 T04).
 
@@ -147,19 +148,24 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   text (spec US2 scenario 3).
   - Where no claim is owed a triage, `make claims-triage KIND=process` writes its own `NONE` reply and prints its path as
     `TRIAGE=` (485 T20); a triage's `triage.json` names the claims owed nothing `checked`, which `make procedure-close` takes.
-- The ident's new citations judged: `make claims-bundle KIND=process IDENT=<IDENT>` bundles every claim citing the ident
+- The ident's new citations judged: `make claims-bundle KIND=process IDENT=<IDENT> OLD=<IDENT>` bundles every claim citing the ident
   that owes `process-drift` (new, or its unit moved), one `process-drift` dispatch on its MANIFEST, its reply recorded by
   `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`; it prints that none is owed where none is (485 T28).
   - Pitfall: the triage shows only claims whose decision text moved, so a citation the run added is never in it (485 T24's
     18 new citations, its triage `NONE`).
+  - `OLD=` puts the old `decision.md` and `history.md` beside the new text (500 T98): a claim is the code's fault only where they or a
+    recorded ruling decided what the code does not do (`decided: "<words>"`); where the new text says more, or the code states its
+    behavior as chosen, the text is mended.
   - DRIFTED claims whose fix is code are filed, one task a source file (494 T62; `DETECTION=1` where one lets a wrong write
     through), named in `history.md` by a runner step and settled for this close (490 T80); one on the text goes to
     `verdict-apply`, a builder taking what it leaves (490 T91), then the arbiter; effect `none` starts no second run.
+    One an open task of the conversion's builder holds is settled by that task, never filed again (500 T87); the run's line names
+    it, and each entry of the run's `filed` that matched no claim.
 - The closing run (process-format.md's `closing_run`, 495 T22): what was written after the last format run judged once, on its
   diff; what is left goes to the arbiter as `<IDENT>-format-close`.
 - The run's figures (485 T23; the GM's gate of 2026-12-13): the session writes them after the close-out's checks, as
   `docs/process/conversion-figures.md` sets them out - the file under `docs/records/measurements/<date>/citation-trials/`
-  and the trial's line in `docs/process/audits/citation-trials.md`, committed apart from the hand-in.
+  and the trial's line in a file of its own under `docs/process/audits/citation-trials/`, committed apart from the hand-in.
   - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last.
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file>
   TRIAGE=<the claims-triaged reply>` (485 T04) checks each, and the task's diff against the opening check's scope, and

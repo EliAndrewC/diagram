@@ -55,6 +55,23 @@ fn edit_t06(dir: &Path) {
     std::fs::write(dir.join("plan.md"), changed).unwrap();
 }
 
+// 500 T62: a close-out task's hold names the conversion, whose record is its own.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+#[test]
+fn a_close_out_task_s_hold_names_its_conversion() {
+    let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
+    let (root, dir) = reviewed(&format!("- [ ] T05 the bath\n- [ ] T07 {own}\n"));
+    std::fs::write(
+        root.join("docs/process/procedures/close-out.md"),
+        procedure_file("plan review"),
+    )
+    .unwrap();
+    let why = super::held(&dir, "T07").unwrap();
+    assert!(why.contains("make procedure-close F=375 T=T06 "), "{why}");
+    close_out(&dir, "T07");
+    assert_eq!(super::held(&dir, "T07"), None);
+}
+
 const TAGGED: &str = "# Tasks\n\n- [ ] T05 the bath\n- [x] T06 [procedure: conv] the wells\n";
 
 // RED FIRST: the tick of a procedure task is held on its close-out record, its plan review CLEAR; once the record stands, its own

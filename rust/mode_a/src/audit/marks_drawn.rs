@@ -191,7 +191,7 @@ pub fn doors_off_their_walls(plan: &ParsedPlan) -> Vec<DoorOffWall> {
     out
 }
 
-// docs/guidance/maps/buildings.md "Arch (torii) and approach" (feature 268): a Mode A arch is drawn IN PLAN, its group declaring the invisible
+// docs/guidance/maps/buildings.md "Arch (torii) and approach" (feature 268): a building map's arch is drawn IN PLAN, its group declaring the invisible
 // `id="arch"` rect the checks read. The 1-based line of every `data-kind="torii"` group that declares none (an elevation silhouette).
 #[must_use]
 pub fn arches_not_in_plan(text: &str) -> Vec<usize> {

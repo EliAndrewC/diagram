@@ -9,12 +9,12 @@ own crates. He asked why; the decision had been made on the count of batch gates
 throughput; it was reversed the same night (`docs/process/process-decisions.md`, "Two tiers of checking", "REVERSED the same night").
 
 <!-- item: RN-001 -->
-The GM's words: `docs/gm-rulings/part-4.md`, "RN-001: What prompted it", from "Okay, glad that that's already been fixed, but I".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-26.md`, "RN-001: What prompted it", from "Okay, glad that that's already been fixed, but I".
 
 ## His second message, the same evening (2026-11-26, about 01:00 UTC on the 27th)
 
 <!-- item: RN-002 -->
-The GM's words: `docs/gm-rulings/part-4.md`, "RN-002: His second message, the same evening (2026-11-26, about 01:00 UTC on the 27th)", from "Okay, thanks. I will want some number breakdowns on".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-26.md`, "RN-002: His second message, the same evening (2026-11-26, about 01:00 UTC on the 27th)", from "Okay, thanks. I will want some number breakdowns on".
 
 Reading note (the session's, not his): in the second paragraph "because it was good decisions" reads, from what follows, as
 "because it was NOT making good decisions" - dictation.
@@ -36,4 +36,4 @@ the window, `docs/records/measurements/2026-11-27/tree-idle/results.md`), a fix 
 idle, a guess".
 
 <!-- item: RN-004 -->
-The GM's words: `docs/gm-rulings/part-4.md`, "RN-004: His third message (2026-11-27, about 02:00 UTC), after the tree-idle measurement", from "Yeah, I feel like we can probably capture a".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-1.md`, "RN-004: His third message (2026-11-27, about 02:00 UTC), after the tree-idle measurement", from "Yeah, I feel like we can probably capture a".

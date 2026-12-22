@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records -->"
     },
     {
+      "file": ".claude/agents/tier-cycle.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->"
+    },
+    {
       "file": "Makefile",
       "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
@@ -293,6 +297,7 @@
   "named_by": [
     ".claude/agents/spec-cycle.md",
     ".claude/agents/spec-fidelity.md",
+    ".claude/agents/tier-cycle.md",
     "Makefile",
     "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
     "docs/process/BUILDER_PRE_REVIEW/ident.json",
@@ -331,6 +336,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/review_again.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/review_again/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
@@ -347,6 +353,8 @@
     "rust/gate/crates/plan/src/plan/procedure/close.rs",
     "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
     "rust/gate/crates/plan/src/plan/procedure/close/tests.rs",
+    "rust/gate/crates/plan/src/plan/procedure/close/tests/runs.rs",
+    "rust/gate/crates/plan/src/plan/procedure/close/tests/waivers.rs",
     "rust/gate/crates/plan/src/plan/procedure/tests.rs",
     "rust/gate/crates/plan/src/plan/record.rs",
     "rust/gate/crates/plan/src/plan/record/tests.rs",
@@ -505,6 +513,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "497 T71"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "500 T62"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
@@ -1157,6 +1169,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {
+      "file": ".claude/agents/tier-cycle.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
       "file": "Makefile",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
@@ -1259,6 +1275,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/review_again/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
@@ -1366,6 +1386,14 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/close/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure/close/tests/runs.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/procedure/close/tests/waivers.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {

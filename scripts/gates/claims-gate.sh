@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# claims-gate.sh - the CLAIMS GATE: no research claim of the engine or the Mode A procedures lands owed a check, and no
+# claims-gate.sh - the CLAIMS GATE: no research claim of the engine or the building maps' procedures lands owed a check, and no
 # finding the delta introduced lands at all (feature 316).
 #
 # GUARD_EDIT_OK: feature 316 - a NEW push gate. The GM, 2026-10-02, accepting the session's rule: an owed row blocks; a

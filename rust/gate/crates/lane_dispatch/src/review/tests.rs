@@ -765,10 +765,10 @@ fn the_reply_is_the_general_wait_in_the_verdict_form_and_points_on_to_the_record
         ),
     )
     .unwrap();
-    let wait = l7r_gate_reviews::reviews::wait_reply::await_reply(
+    let wait = l7r_gate_wait_reply::wait_reply::await_reply(
         &out,
         &reply,
-        l7r_gate_reviews::reviews::wait_reply::Form::Verdict,
+        l7r_gate_wait_reply::wait_reply::Form::Verdict,
         std::time::Duration::ZERO,
         std::time::Duration::ZERO,
     )

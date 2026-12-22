@@ -37,7 +37,7 @@ pub(super) const STEP: &str = "comments";
 
 // The line the verb prints for the tree at `root` against `base`, and why on a second line.
 pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
-    let files = match super::changed::delta(root, "test", base) {
+    let files = match super::changed::delta(root, "test", base).map(|d| d.0) {
         Ok(files) => files,
         Err(why) => return ("code".to_owned(), why.trim_end().to_owned()),
     };

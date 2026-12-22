@@ -1,0 +1,245 @@
+{
+ "feature": "505-code-comments",
+ "tasks": {
+  "T01": {
+   "section_sha256": "729d6a17c099ac411fd64d1a78175d763f4cc782537b8a69a8ba4082a16f9cef",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T01-scope",
+     "summary": "The trial is D2 on FR-004's four files, comments alone, with D3's reader and both D4 records; showing the GM is T02, which waits for it.",
+     "class": "within",
+     "why": "The GM: 'file this as its own feature, starting with that trial'. The four files are FR-004's, comments alone is FR-002, and the showing is kept as T02's, not dropped."
+    },
+    {
+     "id": "T01-size",
+     "summary": "Dense comments that held little history came out no shorter; size is not a criterion.",
+     "class": "within",
+     "why": "The GM asked whether each comment deserves to be there and says why, and said he was 'not asking you to, like, estimate future token savings'. The limit is stated openly, and T02 puts the result to him."
+    },
+    {
+     "id": "T01-order",
+     "summary": "Count, comments, reader, mends, count again, records; every finding of the reader mended.",
+     "class": "within",
+     "why": "It is D2's order, and mending every finding is at least what FR-006 asks (mended or answered)."
+    },
+    {
+     "id": "T01-exits",
+     "summary": "Conform to the rules as they stand; on failure record it and set the task down, a claim that it cannot be done going to the round arbiter.",
+     "class": "within",
+     "why": "No rule of the standard is loosened and no comment is exempted; what the GM thinks of the rules is left for T02 to ask."
+    },
+    {
+     "id": "T01-done",
+     "summary": "Done is the count before and after with each line left and its rule, unchanged markers, builder-checks reading the change as comments alone, the reader's findings mended, and the examples file.",
+     "class": "within",
+     "why": "These are the measures of FR-010, SC-003, SC-004, SC-005 and D4, none left out."
+    },
+    {
+     "id": "T01-left-why-md",
+     "summary": "An untrue statement in HOUSE_STYLE_CORRECTED/why.md is filed as 502 T42, not mended here.",
+     "class": "within",
+     "why": "The request covers the comments of the Rust code; a process page is outside it, and the GM's words are to file fixes for what is noticed (FR-009)."
+    },
+    {
+     "id": "T01-left-checklist",
+     "summary": "The plan checklist taking a comments-only change for code is filed as 502 T45, not fixed here.",
+     "class": "within",
+     "why": "A tooling fix in compiled code; the GM wants nothing about the Rust code changed here and noticed fixes filed apart. Until it lands the batches owe more review, not less."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "blocks": {
+  "preamble": {
+   "sha256": "228a2e076b72da80053f291648dcd70ad6050887736d22db84080eae79677c0d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "## Summary": {
+   "sha256": "4c1359b4f132d1944c5dd33e3df0a144585ba9f662bbc40bc613323b96bedcf3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "## Rules Check": {
+   "sha256": "a5c3745fadf87a82813dbf6eec09dd068f663157fb7e5769231866ea27eb7301",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "## Decisions": {
+   "sha256": "0b8d99947b76dadd438faba4ccb14e5d5494e6beb53c6d0f2396972a9845ed0f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### D1 What a batch waits for": {
+   "sha256": "8ca0a670739df2b7a63210afb39c9a28a4045c7b0ccf4f20e1e0192ad005ea0b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### D2 A batch: what its builder does": {
+   "sha256": "c747730d5bd945d9360646069b9018426fe208f4256b04869142e5ee6ed2cdb3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### D3 The reader": {
+   "sha256": "780a1657add1b745c47b29937d3a161ad5cf666b7a369645ea91254eb320bffe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### D4 Where the records go": {
+   "sha256": "00a21926438d6584da6cc371db93521ea8670292cbd3c743db608c19e0e507fe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### D5 A crate too large for one batch": {
+   "sha256": "4712c779ebda034159abb7245d3dfff405ac452bd24ba114e2071dfe5596c971",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### D6 The size of a batch, from T01": {
+   "sha256": "ccefd010b72fd8438d9d03fcc1d95e35524c992f3515f0e57647d1c2ea084cf6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### D7 What is noticed on the way": {
+   "sha256": "4e056b976899462c4b2511966bef92579abbd6884bbec3517dbacb5491be9d3e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### D8 The batches and their filing": {
+   "sha256": "29c4fcaca24de8da25e1a1496bf5c0bc73a85028d9125c1f19cfa74e6e148766",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "## The tasks": {
+   "sha256": "f1bcc606d121f57a7ef747c85cce89f9ce87738aa788651edf6c51d30442265b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### T03, T04, T05, T06, T07, T08, T09, T10, T11 Approach (checklist part A)": {
+   "sha256": "b6b119980ee13bd58baeff42ef19063ce45f7cbf4689c0b57e0c0bae7eb6efa7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "## Review history": {
+   "sha256": "389d92ede23ef0fcdea0423c04f118db39f8f371e1519a719c43bda2f63e1261",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T01 Approach (checklist part A)",
+    "### T01 The trial"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T01-scope",
+     "summary": "The trial is D2 on FR-004's four files, comments alone, with D3's reader and both D4 records; showing the GM is T02, which waits for it.",
+     "class": "within",
+     "why": "The GM: 'file this as its own feature, starting with that trial'. The four files are FR-004's, comments alone is FR-002, and the showing is kept as T02's, not dropped."
+    },
+    {
+     "id": "T01-size",
+     "summary": "Dense comments that held little history came out no shorter; size is not a criterion.",
+     "class": "within",
+     "why": "The GM asked whether each comment deserves to be there and says why, and said he was 'not asking you to, like, estimate future token savings'. The limit is stated openly, and T02 puts the result to him."
+    },
+    {
+     "id": "T01-order",
+     "summary": "Count, comments, reader, mends, count again, records; every finding of the reader mended.",
+     "class": "within",
+     "why": "It is D2's order, and mending every finding is at least what FR-006 asks (mended or answered)."
+    },
+    {
+     "id": "T01-exits",
+     "summary": "Conform to the rules as they stand; on failure record it and set the task down, a claim that it cannot be done going to the round arbiter.",
+     "class": "within",
+     "why": "No rule of the standard is loosened and no comment is exempted; what the GM thinks of the rules is left for T02 to ask."
+    },
+    {
+     "id": "T01-done",
+     "summary": "Done is the count before and after with each line left and its rule, unchanged markers, builder-checks reading the change as comments alone, the reader's findings mended, and the examples file.",
+     "class": "within",
+     "why": "These are the measures of FR-010, SC-003, SC-004, SC-005 and D4, none left out."
+    },
+    {
+     "id": "T01-left-why-md",
+     "summary": "An untrue statement in HOUSE_STYLE_CORRECTED/why.md is filed as 502 T42, not mended here.",
+     "class": "within",
+     "why": "The request covers the comments of the Rust code; a process page is outside it, and the GM's words are to file fixes for what is noticed (FR-009)."
+    },
+    {
+     "id": "T01-left-checklist",
+     "summary": "The plan checklist taking a comments-only change for code is filed as 502 T45, not fixed here.",
+     "class": "within",
+     "why": "A tooling fix in compiled code; the GM wants nothing about the Rust code changed here and noticed fixes filed apart. Until it lands the batches owe more review, not less."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Decisions",
+    "## Review history",
+    "## Rules Check",
+    "## Summary",
+    "## The tasks",
+    "### D1 What a batch waits for",
+    "### D2 A batch: what its builder does",
+    "### D3 The reader",
+    "### D4 Where the records go",
+    "### D5 A crate too large for one batch",
+    "### D6 The size of a batch, from T01",
+    "### D7 What is noticed on the way",
+    "### D8 The batches and their filing",
+    "### T03, T04, T05, T06, T07, T08, T09, T10, T11 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "ask:505-plan-round-6",
+     "class": "within",
+     "summary": "the round arbiter accepted the plan as it stands"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Review history"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "review-history-round-6",
+     "summary": "Records that round 6 was not held: the round arbiter accepted the first wave as it stood at 58edb2473f and asked for T12.",
+     "class": "within",
+     "why": "The one changed line is a record of a review round and of the arbiter's ruling; it drops no file, comment kind, reader or rule of the request or the spec. The ruling's own text is not in the bundle (the line names arbiter.jsonl but no ask: id), so this judges the line as a record and does not confirm what the arbiter ruled or what T12 holds."
+    }
+   ]
+  }
+ ]
+}

@@ -184,7 +184,7 @@ fn a_moved_item_is_found_on_the_one_other_question_that_tags_it() {
     assert!(ambiguous);
 }
 
-// 451 T200: every page a reference read is told to the Mode A generation cache (`take_read`), so a relabel there regenerates a
+// 451 T200: every page a reference read is told to the building maps' generation cache (`take_read`), so a relabel there regenerates a
 // cached sheet; a moved item's new page too.
 #[test]
 fn the_pages_a_reference_reads_are_told_to_the_cache() {

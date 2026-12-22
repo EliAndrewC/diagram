@@ -1,4 +1,4 @@
-// The Mode A sheet audit's checks, registry and report (feature 449 T175, the engine port's step 1, its fourth piece): the rest of
+// The building-map sheet audit's checks, registry and report (feature 449 T175, the engine port's step 1, its fourth piece): the rest of
 // `l7r/diagram/tools/pack_audit/` - [`checks`], [`labels`], [`marks_drawn`], [`sun`], [`palette`], [`program_rules`], [`roads`],
 // [`mapmatch`], [`onmap`], [`shared`], [`registry`] and [`report`] - beside its parse, tagged marks, grids and sized marks (T170, T174),
 // and what it reads of the compound engine ([`crate::compound`]). `__main__.py` and `make pack-audit` are the piece's second part.
@@ -15,7 +15,7 @@
 // the printed report and `make pack-audit` are [`report`].
 //
 // Research:
-//     the Mode A audit - NONE: the package's modules gathered, deciding nothing about a building
+//     the building-map audit - NONE: the package's modules gathered, deciding nothing about a building
 
 use std::cell::OnceCell;
 use std::collections::BTreeMap;

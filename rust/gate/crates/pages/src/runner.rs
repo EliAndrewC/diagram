@@ -41,8 +41,9 @@ use serde_json::{json, Value};
 
 use crate::{
     basename, brief_load, escape_log, py_join, py_path, raised, read_lossy, realpath, reply, text,
+    trees,
 };
-use l7r_gate_core::Reply;
+use l7r_gate_core::{page_queue, Reply};
 
 const PROMPT: &str = "You are a fresh session started to do the work ONE brief describes. Read {brief} first, and do what it says, end to end and unattended. Commit in this tree as you finish each part; never run the stop-work push. When the brief's work is done, or it tells you to stop, write the one-paragraph summary it asks for and stop.";
 const TOOLS: &str = "Bash,Read,Edit,Write,Grep,Glob,Agent,WebFetch,WebSearch";
@@ -332,10 +333,12 @@ fn close_inherited() {
 // The queue's process started detached: `exe page-session --work <root> <name> <extra> <queue> <run log>` in a session of its own
 // (`launcher`, `setsid`: the Python's `start_new_session`), its standard streams `/dev/null`, holding no descriptor of the caller's.
 //
+// The queue's pid: `setsid`, started here as no process group's leader, becomes it without a fork.
+//
 // # Errors
 //
 // What the spawn raised.
-pub fn detach(launcher: &str, exe: &Path, root: &str, args: &[String]) -> Result<(), String> {
+pub fn detach(launcher: &str, exe: &Path, root: &str, args: &[String]) -> Result<u32, String> {
     close_inherited();
     std::process::Command::new(launcher)
         .arg(exe)
@@ -346,7 +349,7 @@ pub fn detach(launcher: &str, exe: &Path, root: &str, args: &[String]) -> Result
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
-        .map(|_| ())
+        .map(|child| child.id())
         .map_err(|e| format!("{launcher}: {e}"))
 }
 
@@ -399,9 +402,14 @@ fn launch(args: &[String], exe: &Path, escape: &escape_log::Env, launcher: &str)
         dumps(&Value::Array(queue)),
         run_log.clone(),
     ];
-    if let Err(why) = detach(launcher, exe, root, &work) {
-        return raised("page-session", out, &why);
-    }
+    let pid = match detach(launcher, exe, root, &work) {
+        Ok(pid) => pid,
+        Err(why) => return raised("page-session", out, &why),
+    };
+    // THE TREE IS THE QUEUE'S BEFORE THIS RETURNS (501 T97): marked here with the queue's pid, which it writes again itself as it starts,
+    // so the next start, let in as this one's lock goes, never reads the tree as free. A mark that cannot be written ends the queue
+    // itself, in its own words.
+    let _ = page_queue::mark(Path::new(root.trim_end_matches('/')), pid, &run_log);
     out += "page-session: started - each result.json is written when its session ends, and the next session begins\n";
     let _ = writeln!(
         out,
@@ -420,8 +428,19 @@ pub fn cli(
     escape: &escape_log::Env,
     environ: Vec<(String, String)>,
 ) -> Reply {
-    if args.first().map(String::as_str) != Some("--work") {
-        return launch(args, exe, escape, "setsid");
+    let home = std::env::var("HOME").unwrap_or_default();
+    let cwd = crate::cwd();
+    let world = trees::World {
+        cwd: Path::new(&cwd),
+        proc: Path::new("/proc"),
+        home: Path::new(&home),
+    };
+    match args.first().map(String::as_str) {
+        Some("--work") => {}
+        // the queue's own tree, and the trees with none (501 T97)
+        Some("--take") => return trees::take_cli(&world, &args[1..]),
+        Some("--idle") => return trees::idle_cli(&world),
+        _ => return launch(args, exe, escape, "setsid"),
     }
     let [_, root, name, extra, queue, run_log] = args else {
         return raised(
@@ -447,7 +466,7 @@ pub fn cli(
     let run = work::Run {
         ctx: &ctx,
         environ,
-        home: std::env::var("HOME").unwrap_or_default(),
+        home,
         proc: PathBuf::from("/proc"),
         times: watch::Times::standing(),
         gate: exe.to_path_buf(),

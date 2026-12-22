@@ -1,0 +1,19 @@
+{
+ "captured": "2026-12-22T15:21:53+00:00",
+ "final_url": "https://web.archive.org/web/20250517001948id_/https://www.mh.sinica.edu.tw/MHDocument/PublicationDetail/PublicationDetail_11233.pdf",
+ "first": "5a/5a7b2fce5be1/20261222T150304Z",
+ "gm_copies": [],
+ "keys": [
+  "dai-2024-qing-army-horses"
+ ],
+ "notes": [
+  "0369-what-did-a-farm-horse-or-packhorse-cost.notes.html",
+  "0370-what-did-a-samurais-horse-or-a-war-horse-cost.notes.html"
+ ],
+ "outcome": "archived-earlier-snapshot",
+ "path": "5a/5a7b2fce5be1/20261222T152150Z",
+ "reason": "APIRequestContext.get: TLS connect error: error:0A000152:SSL routines::unsafe legacy renegotiation disabled",
+ "revision": "",
+ "sha256": "78488909ca528808d65cbfa8d609da3a791d8c31fc19b99b5e94864a1cc0e3f6",
+ "url": "https://www.mh.sinica.edu.tw/MHDocument/PublicationDetail/PublicationDetail_11233.pdf"
+}

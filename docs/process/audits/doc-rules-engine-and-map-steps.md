@@ -23,7 +23,7 @@ covers: rule: a feature-444 phase task lands only with every phase-checklist box
 covers: rule: foreground-regenerate only the motivating map; read derived data from the recorded manifest (CLAUDE.md, docs/process/efficiency-tooling.md)
 covers: rule: read the rendered PNG yourself before showing the GM or declaring done (docs/guidance/maps/usage.md)
 covers: rule: settle water flow before drawing anything on a settlement map (docs/guidance/maps/usage.md)
-covers: rule: a Mode A diagram gets building-review before it is presented, two rounds at most, and saves its design-notes file (docs/guidance/maps/buildings.md, docs/guidance/maps/usage.md)
+covers: rule: a building or compound map gets building-review before it is presented, two rounds at most, and saves its design-notes file (docs/guidance/maps/buildings.md, docs/guidance/maps/usage.md)
 covers: rule: run make pack-audit before presenting a compound plan (docs/guidance/maps/buildings.md, docs/guidance/maps/usage.md)
 covers: rule: a new building type follows the six-step list, research to exemplar (docs/guidance/maps/buildings.md, docs/guidance/maps/building-programs.md)
 covers: rule: the migration status table is updated as part of finishing any conversion (docs/guidance/maps/migration-plan.md, CLAUDE.md)

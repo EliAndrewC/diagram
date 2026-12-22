@@ -141,7 +141,7 @@ fn draw(root: &Path, map: &str, artifacts: &[(&str, &str)], reads: &[&str], skip
         let digest = l7r_base::sha256::hex(&std::fs::read(&at).unwrap());
         let _ = writeln!(text, "r\t{read}\t{cells}\t0\t{digest}\t{map}");
     }
-    // a font the Mode A raster loads: a system file, the same file for both trees, never compared
+    // a font the building-map raster loads: a system file, the same file for both trees, never compared
     let _ = writeln!(text, "f\t/usr/share/fonts/none.ttf\t-\t-\t-\t-\t0\t\t{map}");
     std::fs::write(root.join(DIR).join(TABLE), text).unwrap();
 }

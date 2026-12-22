@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # test-l7r-gate.1.sh - the first shard of l7r-gate.sh's suite (feature 451 T21 split it by its case groups, plan D17): the stamp, the
-# wrapper's no-build seam, the run's fresh binary, and the Mode A and hamlet launchers; .2 is the browser and the archive, .3 the embedder.
+# wrapper's no-build seam, the run's fresh binary, and the building-map and hamlet launchers; .2 is the browser and the archive, .3 the embedder.
 # Tests for l7r-gate stamp (rust/gate/crates/tree/src/stamp.rs) - the push-time "a green gate saw exactly this code" guard.
 # Run: tests/hooks/test-l7r-gate.<k>.sh, k 1 to 3   (exit 0 = all green). Runs under `make hooks-test`, a job a shard.
 #
@@ -219,7 +219,9 @@ printf 'error: could not compile `l7r_guard` (lib) due to 2 previous errors\n' >
 exit 101
 EOF
 chmod +x "$TMP/cargo-broken"
-OUT=$(L7R_GATE_TARGET="$NT" L7R_GATE_CARGO="$TMP/cargo-broken" "$STAMP" plan decide 451 T41 2>&1); check "a neighbor's uncompiling file: refused" 1 $?
+# the run's fresh build is no seam call's (501 T01): where hooks-test's tree matched a kept shared build it exports that one,
+# `<tools>/good.<sha>/l7r-gate`, which hands `plan` to l7r-gate whole (snapshot check-3479 named l7r-gate, not l7r-gate-rest)
+OUT=$(env -u L7R_GATE_FRESH L7R_GATE_TARGET="$NT" L7R_GATE_CARGO="$TMP/cargo-broken" "$STAMP" plan decide 451 T41 2>&1); check "a neighbor's uncompiling file: refused" 1 $?
 case $OUT in *"stub "*) echo "FAIL  the binary built before the edit ran: $OUT"; FAILED=1 ;; esac
 case $OUT in *"--> guard/src/shared.rs:36:18"*) : ;; *) echo "FAIL  cargo's own report still shown: $OUT"; FAILED=1 ;; esac
 case $OUT in *"l7r-gate: rust/guard/src/shared.rs, /abs/rust/gate/crates/owed/src/lib.rs do not compile, so l7r-gate-rest is not built and no command runs on the one built before them"*) : ;;
@@ -283,7 +285,7 @@ grep -q '^call=2 inc=0 ' "$STALE_CALLS"; check "a link error naming no unit: the
 case $OUT in *"names no unit to drop, rebuilding once with CARGO_INCREMENTAL=0"*) : ;; *) echo "FAIL  the non-incremental retry says so: $OUT"; FAILED=1 ;; esac
 unset STALE_CALLS
 
-# ---- the Mode A engine through the launcher (feature 449 T168): `l7r-gate.sh mode-a` builds and runs `l7r-mode-a`, its own program, and
+# ---- the building-map engine through the launcher (feature 449 T168): `l7r-gate.sh mode-a` builds and runs `l7r-mode-a`, its own program, and
 # `make building-programs CHECK=1`'s form of it finds the real page current ------------------------------------------------------------
 OUT=$("$STAMP" mode-a --version); check "mode-a: the launcher runs l7r-mode-a" 0 $?
 OUT=$(cd "$HERE/../.." && "$STAMP" mode-a building-programs --check); check "mode-a building-programs --check: the real page" 0 $?

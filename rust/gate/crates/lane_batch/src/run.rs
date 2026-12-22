@@ -34,8 +34,9 @@
 // ([`in_tree`]), so `make static` runs `rust lint --own origin/main` - `make land`'s gate has set it since 462 T609, but the lane's
 // own `make done` (the gate beside a tier review, an alone batch's, a red's re-check) linted the whole workspace: over 13 runs to
 // 2026-12-05 the whole lint's median was 203 s against `--own`'s 44.5 s, on the static group's critical path. A change to the
-// toolchain, `clippy.toml`, `rust/Cargo.toml` (`[workspace.lints]`) or `Cargo.lock` is every crate's own input
-// (`l7r_gate_rustc`'s `kept::WORKSPACE`), so `--own` lints every crate there - the whole lint; a crate's own `[lints]` is its own.
+// toolchain, `clippy.toml` or `rust/Cargo.toml`'s `[workspace.lints]` is every crate's own input (`l7r_gate_rustc`'s `changed/shift.rs`,
+// which reads the rest of the manifest and `Cargo.lock` for the crates it reaches, 502 T34), so `--own` lints every crate there - the
+// whole lint; a crate's own `[lints]` is its own.
 //
 // A RED ATTEMPT (461 T15, D6 step 2 and "By phase", D7): its output and the gate's Phase lines of its span in the lane's tree are
 // read by [`crate::attribute`]; the `run` line names the red units, an `attribute` line the candidates, and the ejection follows -

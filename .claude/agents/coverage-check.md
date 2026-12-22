@@ -15,7 +15,8 @@ process reviewer (`docs/process/reviewer-notes.md`) are cut into items, each a r
 marked `COVERED` names the decision (one or more idents) its author says speaks to it. This check asks, adversarially, whether it does.
 
 Run when the session asks, never as a gate on a landing (FR-005). `make coverage-bundle [IDS=<ids>]` writes the bundles, eight
-items each, and prints one dispatch line a bundle: dispatch them all at once, one agent a bundle. Opus at high effort (a GUESS: a
+items each, and prints one dispatch line a bundle: one agent a bundle, at most three a message, since this is no job of the
+`check-wave` workflow and a fourth launch at once is refused (`WAVE_OK: <reason>` in a prompt sends them together). Opus at high effort (a GUESS: a
 judgment of whether words are spoken to; no lower tier tried). The session saves each final reply whole and records it with
 `make coverage-checked FILE=<reply>`, which refuses a reply out of the form below, nothing written.
 

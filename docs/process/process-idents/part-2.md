@@ -187,7 +187,8 @@ when it is new, when its unit's text moved, or when its ident's `ident.json` or 
   owe a TRIAGE first: `make claims-triage KIND=process` writes one bundle of the changed blocks for the `claims-triage` agent, and
   `make claims-triaged KIND=process BUNDLE= REPLY=` sends the claims it names to a full check and clears the rest.
 - `make claims-bundle KIND=process OWED=1` (or `UNITS="<key>,<key>"`) writes the bundle the `process-drift` agent judges: each
-  unit's source and claims, and each cited ident's `decision.md` and `ident.json`. `make claims-checked KIND=process BUNDLE=
+  unit's source and claims, and each cited ident's `decision.md` and `ident.json`; `OLD=<IDENT>` adds a converted ident's `decision.md`
+  and `history.md` of before its conversion, and a `fix: code` then names what `decided:` it (500 T98). `make claims-checked KIND=process BUNDLE=
   REPLY=` records its verdicts - `IN-STEP`, `DRIFTED` (with its fix and effect), `MISLABELED` or `CANNOT-TELL`; a
   `NEEDS-RESEARCH` or `UNCLAIMED` line is refused.
 - The rows live in `docs/process/claims-index.json`, the decision blocks they were judged at in `docs/process/claims-blocks.json`;

@@ -1,20 +1,21 @@
-# `rust/gate/crates/task_tick/` - the `task_tick` crate
+# `task_tick`: a task started, set down and ticked
 
-One of the six crates `task` was split into (497 T92), its rows moved out of `task`'s notes as they stood.
-The index - every crate, what each builds on, how the binary and its checks are put together - stays `rust/gate/CLAUDE.md`; a path
-a row names bare is under this crate's `src/` unless it says otherwise, `task_<x>/src/...` another of the six's.
+A file's head comment says how it works and why. Under `src/`:
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+| open | for |
+|---|---|
+| `tick.rs` | `make tick`, and the tick a hand-in or a landing asks in process |
+| `tick/refusal.rs` | every reason a tick is refused, asked before anything is written |
+| `tick/text.rs` | the box ticked in the text, and its research boxes read |
+| `tick/briefed.rs` | the review tier the task was briefed at, which the tick follows and not the tier in force |
+| `tick/late.rs` | a note folded into a task already in flight, kept open as a box of its own |
+| `tick/carried.rs` | the tasks a hand-in built with its own (`ALSO=`), ticked after it |
+| `wording.rs` | the tasks that owe no plan review, because they change wording alone or answer the filing checklist |
+| `task_start.rs`, `task_start/bundle.rs` | `make task-start`, for one task or several |
+| `plan_hold.rs` | a held feature's tasks refused at their start |
+| `task_unstart.rs` | `make task-unstart` |
+| `set_down.rs` | `make set-down` |
+| `phase_sources.rs`, `phase_sources/glob.rs` | `make phase-read`, and the old code held from a task that rebuilds it |
+| `closing_split.rs`, `own_split.rs` | which uncommitted files are the task's own, for `make closing-checks` and `make verify` |
 
-| crate | look here when | builds on |
-|---|---|---|
-| `task_tick` | the tick, the starts, the wording-only check (497 T92) | claims, core, plan, reviews, task_base, trials |
-|  | the task gate (T131, `ask:449-phase3-remainder`): `l7r-gate tick` (`tick.rs`: `make tick`, `--land-check`, `--resolve` (kept as a form; `task-add` asks it in process since T135); the tick's text `tick/text.rs`; every refusal `tick/refusal.rs`; the closing check asked by `tick::checks` where the landing's tasks are the feature's last open boxes, 451 T307 part 2; a task BUILT INSIDE another's section - a `Built here: T<n> - <what>` line there, `plan`'s `inside.rs` - judged by its host's plan gate and CLEAR verdict, its box ticked ` built inside T<host>`, its unfilled stub removed and a `TaskBuiltInside` event line written, 451 T307 part 2; the wording-only check `wording.rs`), `l7r-gate task-start` (`task_start.rs`, the held feature `plan_hold.rs`), `l7r-gate task-unstart` (`task_unstart.rs`, 451 T359: `make task-unstart`, this tree's mark of a task removed and an `unstart` row appended to `task-starts.jsonl`, which every reader takes, with every earlier start of that task in that tree, as no start through the guard's `l7r_records::features::marks::live_starts` - but for the static-runs guard's count, which reads the raw log, so an unstart resets no count), `l7r-gate task-withdraw` (`task_add/src/task_withdraw.rs`, 451 T359: `make task-withdraw`, a filed task found a duplicate or no defect ticked `Withdrawn <date>: <why>`, its unfilled plan stub removed and a `TaskWithdrawn` line written to the feature's event log, under `task-add`'s filing lock; a started, pool-held (the builder pool's registry, 451 T366), ticked, filled, reviewed or carried task refused; a box so ticked is in no plan judgment's scope, `plan`'s `status::scope_of` over the guard's `l7r_records::features::withdrawn_box`), `l7r-gate task-add` (`task_add/src/task_add.rs`, its section's template `plan::template`; | core, plan, reviews, trials, claims |
-|  | `tick/late.rs` (477 T37): a note `make task-add FOLD_INTO=T<n>` filed while T<n> was in flight - another pool tree held it, or its hand-in waited on its landing (`fold/into.rs`'s `flying`) - carries the late mark (`plan`'s `folded::LATE`); T<n>'s tick takes it out of the block and keeps it open as a box of its own, `T<n><letter>` (the first letter no text of the feature names), never archived with T<n> unbuilt; 477 T42: a plain note T<n>'s last hand-in's commit lacks (the pool log's last `done` line) is marked late at the tick, filed after it - the window where the carry has deleted T<n>'s refs - and a late note the builder's own tree held is handed in unmarked (`land`'s `hand_in/late.rs`), archived with T<n> as built |  |
-|  | `tick/briefed.rs` (477 T309, `ask:pre-review-switch-blocks-old-ticks`): the tick's plan asks (the plan gate's CLEAR review, the Approach block, a host's CLEAR verdict) follow the review tier on the task's last `brief` line of the pool's log (`make builder-brief` writes it as `tier`; a line with none reads as develop-to-main before 477 T308's brief, the first at builder, and as builder from it on), the tier in force only for a task no brief names - a switch never applied to work briefed before it; its test `tick/tests/briefed_tier.rs` |  |
-|  | `tick/briefed.rs`'s `of` (477 T313): the same reading over a hand-in's tasks - the last brief naming any of them - which `land`'s `hand_in/decisions.rs` asks for its Decisions list and its review-again ask |  |
-|  | `tick/refusal.rs`'s `Ask::repair` and `task_brief/src/builder_done/repair_held.rs` (477 T653, ask:r576-cannot-tick): a hand-in from a tree whose last brief names `REPAIR=<r>` is that repair's, so its tick takes the ejected task (`land`'s `hand_in/own_tick.rs` sets it from `Found::repair`); the eject refusal otherwise names the brief, the kept `refs/l7r/hand-in/` work and the hand-in, and `make builder-done T=<r> F=main`'s "holds no pool tree" names the tree held as the repair's task and the command to run there; its tests the lane crate's `flow/tests/repair.rs` |  |
-|  | `wording.rs`'s `briefed` (494 T73): a wording-only or filing-checklist task never started by hand has the time of its last `brief` line of the pool's log as its start, so a docs task the runner dispatched hands in with the commands its brief names; read there, never written as a start (451 T332); its tests `wording/tests.rs` and the lane crate's `flow/tests/hand_in.rs` |  |
-|  | `dispatch`, that entry as `make builder-done`'s step 1; the format, the states and the overlap rule are the guard's `l7r_queue::builder_queue`, which the pool-idle Stop guard reads too), `l7r-gate closing-split` (`closing_split.rs`, 451 T311: `make closing-checks T=`'s split of the clone's uncommitted files between the task and another, the script's last Python ported), `l7r-gate own-split` (`own_split.rs`, 461 T36: `make verify`'s review commit's own files, over the same claims, where `scripts/gates/review-tree.sh` read the retired land-alone's Python), `l7r-gate phase-read` (`phase_sources.rs`, the one writer of `phase-sources.json`; |  |
-|  | `Path.glob` in `phase_sources/glob.rs`); the research boxes' rule over every `specs/*/tasks.md` moved to `checks` (477 T121); the tick moves a ticked task to `tasks-done.md` through the guard's `l7r_records::features::tasks`, and `tick --archive <F>` runs that step alone (T142) |  |
+Whether a plan section and its review are in order is the `plan` crate's question; `tick/refusal.rs` asks it.

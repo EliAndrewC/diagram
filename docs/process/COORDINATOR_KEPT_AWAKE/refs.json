@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/tier-cycle.md",
+      "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.owed_dispatch_stop -->"
+    },
+    {
       "file": "Makefile",
       "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
@@ -275,6 +279,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/tier-cycle.md",
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
@@ -325,7 +330,6 @@
     "rust/gate/crates/lane_watch/src/watchdog/still.rs",
     "rust/gate/crates/lane_watch/src/watchdog/still/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
-    "rust/gate/crates/process_checks/src/checks/decision_quiz/CLAUDE.md",
     "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
     "rust/guard/session/src/guards/escalation_hooks/owed.rs",
@@ -968,6 +972,10 @@
     }
   ],
   "rules": [
+    {
+      "file": ".claude/agents/tier-cycle.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.owed_dispatch_stop"
+    },
     {
       "file": "Makefile",
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"

@@ -4,6 +4,8 @@
 use super::side::built;
 use super::*;
 
+mod shift;
+
 fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
@@ -51,21 +53,6 @@ fn ran(world: &World, from: usize) -> Vec<String> {
     got.sort();
     got.dedup();
     got
-}
-
-// 494 T52: a path is declared where a crate's manifest names it under `reads`, never by the whole tree's `"."`.
-#[test]
-fn a_path_is_declared_by_the_crate_that_names_it_and_by_no_whole_tree() {
-    use crate::rustc::declared;
-    let (root, _world) = based("own-declared");
-    assert!(declared(&root, &["docs/a.md", "scripts/x.sh"]));
-    assert!(!declared(&root, &["docs/a.md"]));
-    std::fs::write(
-        root.join("rust/a/Cargo.toml"),
-        "[package]\nname = \"a\"\n\n[package.metadata.l7r]\nreads = [\".\"]\n",
-    )
-    .unwrap();
-    assert!(!declared(&root, &["docs/a.md"]));
 }
 
 #[test]

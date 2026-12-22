@@ -1,0 +1,38 @@
+# 507-c file 1 - physicians, medicine, midwives (diagram#38, question 1)
+
+All NDL passages in the four files are MACHINE-READ (OCR of NDL Lab), quoted as the OCR gives them, spaces removed. The one page image I read is Morisada's masseur (file 3, S30). Koma numbers are the OCR's image numbers. Every NOT ATTESTED or SILENT here is PROVISIONAL (archive search on hold).
+**Day wage beside it** (0250, 0275): Edo laborer in Mitsui's books 0.90-0.92 monme (1818-1859; food not stated); Edo tobi 300 mon (Morisada, 1830s-50s; food not stated); Kyoto laborer 0.86-0.88 monme in the 1740s-50s. No laborer's wage in the record for Morioka 1711, Nihonmatsu 1802 or Nagaoka. Sums in laborer-days are MY ARITHMETIC.
+
+## Sources
+**S1. *Wagakuni ni okeru iryo hoshu oyobi iyakuhin tosei* (Medical fees and drug control in our country), 1939.** https://dl.ndl.go.jp/pid/1073181 . A modern history quoting older books, some at second hand.
+- Koma 16, OFFICIAL TARIFF, Morioka domain, 1711 (cites *Nanbu shiyo*): 「煎藥一站八文丸藥一點十六文。針七日分五十文」 - "decoction, one packet 8 mon; pills, one 16 mon; acupuncture, seven days, 50 mon" (translation).
+- Koma 16, OFFICIAL TARIFF BY CLASS, Nihonmatsu domain, 1802 (cites the domain history): 「侍分は藥一貼に付鳥目十五錢之事。下々分は藥一貼に付鳥目十錢之事」 - "samurai: 15 mon a packet; lower people: 10 mon a packet" (translation).
+- Koma 20, OFFICIAL TARIFF, Nagaoka domain: decoction 「銀二分」 a packet in 1714, 「銀一分七厘」 at a first revision, 「十六文」 (copper) after the physicians petitioned about 1841; eye medicine 4.6 bu a packet; a call for one needling 「二分五厘」, later 16 mon. The prices had to be posted. Limit: the first revision is printed "享保三年改正(西紀一七四三)", and the two years do not agree; which row the 4.6 bu belongs to is my reading.
+- Koma 18, WESTERN-STYLE (Dutch) DOCTORS, Edo, 1854-60: 「藥七日分三十匁。三日分十五匁。診察料十五匁-三十匁。往診料初診二十五匁五分其後一度每に十五匁其外一里以內三十匁」 - "medicine for seven days 30 monme, for three days 15; examination 15 to 30; a house call 25.5 the first time and 15 each time after; beyond that, within one ri, 30" (translation); 2 ri "二里一個" (garbled), 2.5 ri 2 ryo, over 3 ri 5 ryo, the palanquin paid by the patient. S2 prints the first call as 22.5 monme and 2 ri as 60 monme: the two differ, check the image.
+- Koma 19, THE ATTENDANTS' MONEY, an account of 1845: 「醫者の仕度料は、大名等へ行つては二百疋或は金三步、旗本では錢三貫文から金一步二朱位、町家でも富家では錢四五貫文位取つた」 - "the doctor's outfit money: at a daimyo's 200 hiki or 3 bu of gold; at a bannerman's from 3,000 mon to about 1 bu 2 shu; even in a town house, if rich, about 4,000 to 5,000 mon" (translation). The book says this, not the medicine, was what hurt. It also quotes *Seji kenbunroku*: meal money 「五十疋、百疋乃至二百疋」.
+- Koma 17, a woman doctor's clinic for ENDING A PREGNANCY (undated in what I read): seven days lodged, treatment, food and errands 「金一兩二歩」, for the very poor 「金一兩」; an inserted medicine 1 bu 2 monme; a decoction 「三百八十八文位」.
+- Koma 33, A PHYSICIAN'S INCOME: Asada Sohaku in Edo took 15 ryo in 1837 and 28 ryo in 1838; in 1868 more than 2,300 ryo from 4,591 patients: about half a ryo a patient (my arithmetic).
+- Koma 28 gives its own average, 「一服十六文」. A historian's average on mixed coins: do not use as a price.
+**S2. Mitamura Engyo, *Edo seikatsu no uraomote*, 1930**, https://dl.ndl.go.jp/pid/1240670 , koma 279-280, 286. A historian quoting period books.
+- 「寬延の頃に牢屋の醫者は、一點に就て二分づつ幕府から支拂はれた」 - "about 1748-51 the jail's doctors were paid 2 bu (0.2 monme) a packet by the shogunate" (translation), from *Edo masago jujo*. Later 3 bu (*Okinagusa*, a rumor, 1780s); 「中より以下一貼三分に當るを並とす」 - "for the middling and below, 3 bu a packet is the common thing" (*Keizai zuihitsu*, 1818-30); 「三分禮ではおかれまい、五分禮の外に二百疋」 - "a 3-bu fee will not do: 5 bu, and 200 hiki besides" (a tale, about the 1830s) (translations).
+- Koma 279, THE TOP: 1650, the shogunate gave Kano Gentaku 1,000 ryo for curing Hotta Kaga no kami, and the Hotta house another 1,000. Koma 280: Taki Anshuku, 1818-44, is SAID to have had 1,000 ryo at Bon and 1,000 at year-end.
+- Koma 286, quoting Saikaku's *Oridome* (1694): a doctor who rode a palanquin rose from 2 bu a packet to 5, and the seasonal gifts with it.
+**S3. Edo magistrates' file on the jail's medicine, *Junritsumono* 20-21 (1860s)**, https://dl.ndl.go.jp/pid/2588283 : 「御定直段にて銀弐分五厘宛」 - "at the set price, 2.5 bu of silver each"; drugs being dear, a raise of 50% was asked or granted for three years (OCR 五割増; not checked). A PAYMENT BY GOVERNMENT, the floor.
+**S4. Relief huts after the Edo fire of 1846**, https://dl.ndl.go.jp/pid/2547239 , koma 76. A PAYMENT, receipt dated Koka 3 (1846), 4th month: 「三度分一銀九匁…取揚仕候ニ付為御手当銀三匁ツヽ」 - "for three times, 9 monme … for having delivered them, 3 monme each as an allowance" (translation, ellipsis mine; the OCR doubles a character). The names of the receivers are not clear.
+**S5. *Nippon eitaigura* (1688), Saikaku**, https://dl.ndl.go.jp/pid/2554356 . A STORY: 「四十貫目にたらぬ身体にて銀百枚の薬代せしは堺はしまつて町人にはない事なり」 - "for a man worth under 40 kan of silver to pay 100 pieces for medicine is a thing no townsman had done since Sakai began" (translation); 100 pieces is about 4.3 kan (my arithmetic). The same book (many editions, e.g. https://dl.ndl.go.jp/pid/1883436 ) names the wrestling teacher and the 「取揚婆」, midwife, as the only trades that make silver without seed.
+**S6. The legend**: Nagata Tokuhon's 「一服十八文」 from everyone, the shogun included (S1; https://dl.ndl.go.jp/pid/1261796 ). A moral tale about the early 1600s; not a price.
+**S7. China, late Ming novel, *Jin Ping Mei cihua*, part 02** (Chinese Wikisource, 金瓶梅詞話 (萬曆本)/02): a woman healer, old Liu, leaves with 「三錢藥錢」, 3 qian of medicine money, and 5 qian more to buy offerings; Dr. Jiang's first dose for a rich widow is 「藥金五星」, 5 qian (translation). A STORY of a rich house.
+**S8. China, midwives, from pass 506-b2 (S43, S44)**: *Jin Ping Mei*, 3 taels and 1 more at the third-day washing; *Xingshi yinyuan zhuan* (1600s), 2 taels, then 5 with silk, 15 or 16 with the tub money. Stories, rich houses.
+
+## Table
+| Period | Poor, commoner | Samurai | Rich or lord |
+|---|---|---|---|
+| Muromachi, Sengoku | empty | empty | empty |
+| 1600s | legend 18 mon a dose (S6); 2 bu a packet (S2, 1694) | empty | 5 bu a packet; 1,000 + 1,000 ryo (1650); 100 pieces (story) |
+| 1700s | 8 mon (Morioka 1711); 2 bu (Nagaoka 1714; Edo jail about 1750) = 0.23 of a Kyoto laborer's day | same tariff | empty |
+| 1800-1868 | 10 mon (Nihonmatsu); 3 bu Edo = 0.33 day; 16 mon Nagaoka | 15 mon (Nihonmatsu) | Dutch doctors 30 monme for 7 days = 33 laborer's days; attendants 4,000-5,000 mon = 13-17 tobi days |
+| Midwife | Edo 1846: 3 monme = 3.3 laborer's days | empty | China, stories: 4 to 16 taels |
+| China, doctor | empty | - | late Ming story: 3-5 qian |
+
+## Reading
+**ATTESTED** for the packet of medicine: about 0.2-0.3 monme or 8-18 mon from 1694 to the 1840s, a fifth to a third of a laborer's day; a course is packets times days, so a week at one a day is about 1.5-2.5 laborer's days (my arithmetic; the number of packets a day is an assumption). **ATTESTED** that class changed the price (Nihonmatsu, 3 to 2). The visit itself had no fee in the old practice: the medicine was the bill, and the house paid the bearers. **ATTESTED ONLY FOR** Dutch-style doctors of the 1850s: an examination fee, 15-30 monme. **ATTESTED ONLY FOR** a government allowance: the midwife's 3 monme. A domain physician's stipend: only a total seen (S1 koma 22: 196 men, 5,334 koku, 1827; who they are is not plain), no fee. **SILENT** (provisional): a village headman's own bills, Bakin's and Bokushi's diaries, the price of a packet of branded medicine, a Qing doctor's fee (診金, 請封) in any dated source.

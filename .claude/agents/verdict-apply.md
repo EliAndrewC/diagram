@@ -21,8 +21,7 @@ The saved `close-out` workflow (`.claude/workflows/close-out.js`, 485 T133) disp
 in place of filing, briefing and dispatching a whole builder (feature 485 T132; its procedure is
 `docs/process/procedures/verdict-apply.md`). WHY: on five close-outs a builder's fix round took 14-59 turns and 220k-1,142k
 weighted tokens, 35% of the close-outs' cost - its rules read, a plan section, `make decide`, a plan review and claims triage,
-the builder checks and the hand-in - though the verdict already quotes each broken passage and its rule (485 T132's line;
-scratchpad `closeout-cost.md`). The GM (2026-12-16): it "fits into our general approach for different types of tasks getting
+the builder checks and the hand-in - though the verdict already quotes each broken passage and its rule (485 T132's line). The GM (2026-12-16): it "fits into our general approach for different types of tasks getting
 different processes". The prompt carries:
 
 - `TREE=<the tree>`: a paperwork tree (`make paperwork-tree FOR=<dispatch>`, 477 T656: committed there as in the coordinator's
@@ -86,8 +85,9 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
      format fix round <ROUND> applied (<the verdict file's name>)" -- docs/process/<IDENT> <CITED>`, with `-m "GUARD_EDIT_OK: PROCESS:
      <IDENT> citation comment line only"` before the `--` where one is a guard file; the close-out cycle's filing (`make
      file-staged COMMITTED=1`) carries it onto `staging`, as it does the run's figures;
-   - a held tree (`HELD=1`): `git -C <TREE> add -- docs/process/<IDENT> <CITED>`, no commit - the task's own hand-in carries it.
-5. **Reply ONE line** and stop, nothing before or after it, opening `verdict-apply: <IDENT> - ` (the close-out cycle waits on it, `make wait-reply FORM=verdict-apply`):
+   - a held tree (`HELD=1`): `git -C <TREE> add -- docs/process/<IDENT> <CITED>`, no commit - the task's own hand-in (a close-out task's, 500 T62)
+     carries it.
+5. **Reply ONE line** and stop, nothing before or after it, opening `verdict-apply: <IDENT> - ` (the `close-out` workflow reads it; a round sent by hand waits on it, `make wait-reply FORM=verdict-apply`):
 
 ```
 verdict-apply: <IDENT> - <n> applied, <m> set aside; committed <sha>|staged[; set aside: <rule> at <file> (<why, a clause>), ...]

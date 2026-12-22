@@ -23,7 +23,7 @@ l7r_gate_task_tree = { path = "../task_tree" }
 # `testkit` as `l7r_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
 l7r_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }
 # the critical slot's mark (477 T676), read off the tier's and the gate's `make`s
-l7r_gate_rustc = { path = "../rustc" }
+l7r_gate_rustc_base = { path = "../rustc_base" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }

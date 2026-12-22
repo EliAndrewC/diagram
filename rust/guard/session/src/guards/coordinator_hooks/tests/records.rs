@@ -14,6 +14,7 @@ fn the_sessions_queue_and_trial_figures_pass_bare() {
     for own in [
         "specs/485-x/queue.txt",
         "docs/process/audits/citation-trials.md",
+        "docs/process/audits/citation-trials/500-T58.md",
         "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
     ] {
         assert!(edit(&clone, own).is_empty(), "{own}");

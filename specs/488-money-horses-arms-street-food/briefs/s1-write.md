@@ -1,7 +1,9 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 488, horses (diagram#29). Session S1: write
 
-You are a FRESH session for the record edits of one issue. This brief is the whole of what you need; do not read the feature's spec or plan. Work in this tree (`/diagram/.worktrees/pages`, the pages tree). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one issue. This brief is the whole of what you need; do not read the feature's spec or plan. Work in this tree (`/diagram/.worktrees/pages2`, the second pages tree: where any rule you were given names `/diagram/.worktrees/pages`, read this tree). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+
+**One archive search at a time on this machine** (its model takes 1.1 to 1.4 GB; several research sessions run at once today): run every `make research-search` and `make semantic-find` as `flock /home/agent/.cache/l7r-archive-search.lock make ...`; where a guard refuses `flock`, run it without and say so in the handoff.
 
 **What is asked.** gm-assistant's words on EliAndrewC/diagram#29 (verbatim in `specs/488-money-horses-arms-street-food/request.md`, its section "diagram#29, verbatim": read it first). Every part of its four questions and every figure they need gets a verdict - ATTESTED, ATTESTED ONLY FOR <the case>, NOT ATTESTED or SILENT (with its search) - with place and date, Japan first, then China:
 

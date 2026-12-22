@@ -6,10 +6,9 @@ edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): the agent sync's real-tree test (feature 449 T136) holds the three modal
-# checks' agent files to their sources; the Makefile, whose `ledger-owed` recipe a test runs (484 T43); the Workflow guard's source,
-# whose close-out types the close-out's dry test reads (485 T166). A change there runs it again.
+# checks' agent files to their sources; the Makefile, whose `ledger-owed` recipe a test runs (484 T43). A change there runs it again.
 [package.metadata.l7r]
-reads = [".claude/agents/", ".claude/workflows/close-out.js", "docs/guidance/maps/modals.md", "docs/guidance/maps/modals/", "Makefile", "rust/guard/session/src/guards/workflow_hooks.rs"]
+reads = [".claude/agents/", "docs/guidance/maps/modals.md", "docs/guidance/maps/modals/", "Makefile"]
 
 [dependencies]
 fancy-regex = { workspace = true }

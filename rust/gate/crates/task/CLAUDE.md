@@ -1,13 +1,17 @@
-# `rust/gate/crates/task/` - the `task` crate
+# `task`: the command line of the task gate
 
-One of the six crates `task` was split into (497 T92), its rows moved out of `task`'s notes as they stood.
-The index - every crate, what each builds on, how the binary and its checks are put together - stays `rust/gate/CLAUDE.md`; a path
-a row names bare is under this crate's `src/` unless it says otherwise, `task_<x>/src/...` another of the six's.
+Thin: it hands a verb on. The work is in five crates beside it, each with its own `CLAUDE.md`:
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+| crate | what is there |
+|---|---|
+| `task_add` | a task filed, moved to another feature, tagged or withdrawn: `make task-add`, `task-move`, `task-tag`, `task-withdraw` |
+| `task_brief` | a builder briefed, the queue and the run list it is picked from, and its hand-in's commit: `make builder-brief`, `builder-next`, `pool-run`, `builder-done` |
+| `task_tree` | the builders' pool of worktrees: `make builder-tree`, `builder-trees`, `builder-tree-release` |
+| `task_tick` | a task started, set down and ticked: `make task-start`, `set-down`, `tick` |
+| `task_base` | what they all read: git and file helpers, a feature's open tasks, a paperwork dispatch's tree |
 
-| crate | look here when | builds on |
-|---|---|---|
-| `task` | the task gate's command line alone (497 T92): `lib.rs`'s `cli`, one arm a verb; what stood here is the five `task_*` crates | core, task_add, task_base, task_brief, task_tick, task_tree |
-|  | `lane_door.rs` (499 T37): `verb`, the binary's task verb with what it asks of the lane (`before_next`, the lane's `task_add`, `after_verb`) named as the trait `LaneSteps`, so a task program can be built without the lane crates (499 T38); the binary answers it in process (`rust/gate/src/lane_steps.rs`) |  |
+Here, under `src/`:
+
+- `lib.rs`: `cli`, one arm a verb. Start here from a command.
+- `lane_door.rs`: what a task verb asks of the lane, as the trait `LaneSteps`, answered in `rust/gate/programs/lane/src/lane_steps.rs`.
+  No task crate names a lane crate.

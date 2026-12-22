@@ -1,37 +1,31 @@
-# `rust/gate/crates/plan/` - the `plan` crate
+# `plan`: what a plan section owes before its task is ticked
 
-This crate's rows of the gate's module table, split out of `rust/gate/CLAUDE.md` (477 T110) so a session working in one
-crate loads its own entries alone. The index - every crate, what each builds on, how the binary and its checks are put
-together - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this crate's `src/` unless it says otherwise.
+`l7r-gate plan <verb>`, and the same questions asked in process by the tick, the hand-in and the landing. The rules are the process decisions
+each file cites as `PROCESS:`; a file's head comment says how it works and why. `src/plan.rs` holds every verb. In `src/plan/`:
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+| open | for |
+|---|---|
+| `sections.rs`, `sections/digests.rs` | a plan read into task sections and blocks, and their digests |
+| `status.rs` | which blocks a review still owes |
+| `status/scope.rs` | which of them a tick or a push asks |
+| `status/staged.rs`, `status/stubs.rs` | a verdict read off `staging`; a stub's leaving, which asks no new review |
+| `lint.rs`, `lint/` | what `make decide` refuses before a review: `deferral.rs`, `perf_line.rs`, `task_line.rs` (the GM's words on a task's line) |
+| `defer.rs` | the escape `DEFER_FORM_OK=` |
+| `approach.rs` | the Approach block, answered before a tick and again after a trigger |
+| `template.rs` | the section `make task-add` writes |
+| `checklist.rs` | the filing checklist that stands in for the review where no code lands |
+| `inside.rs` | a task built inside another's section, `Built here:` |
+| `folded.rs` | a finding noted under an open task's box |
+| `bundle.rs`, `bundle/` | what a reviewer is given: `cited.rs` (the texts its blocks cite), `rounds.rs`, `rulings.rs`, `task_lines.rs`, `other_requests.rs` |
+| `record.rs` | `make plan-verdict` |
+| `merge.rs` | git's merge driver for `plan-review.json` |
+| `history.rs`, `history/index.rs`, `once.rs` | earlier texts of a block, their index on disk, and each file read once a call |
+| `elsewhere.rs` | the tree that holds a text the verdict was written on |
+| `task.rs`, `task/pushed.rs` | the active task, the plan's archive, and what a push asks |
+| `show.rs` | `make plan-section` |
+| `split.rs` | `make archive-split`, `plan-split`, `request-split` |
+| `engine_edit.rs` | whether an edit touches the engine |
 
-| crate | look here when | builds on |
-|---|---|---|
-| `plan` | `l7r-gate plan <verb>`: sections and blocks, what a plan owes, a verdict, the review bundle (the `ask:` rulings it cites `bundle/rulings.rs`, T169; what its blocks cite and where each id is read - a task's decision from that task's section - `bundle/cited.rs`, 461 T68), the approach gate (its `withdraw`, `make approach-withdraw`: a part B owing a misfiled ruling charged removed by feature, task and trigger, `APPROACH_WHY` recorded, refused where the ruling's `tasks` name the task or it is the feature's hour ruling, `approach.rs`'s `stands`, 461 T87), the engine-edit question (T066); | core, tree |
-|  | `tick_gate`, `approach_refusal`, `archive_finished` and `section_wording_only`, which the tick asks in process (T131; `scripts/plan_door.py`, Python's door, left with it, the door's two verbs left `bypass-record`, `plan-gate.sh`'s, and `active-task`, the review-round guard's). `plan::cli` takes the claims tool as a `&dyn Fn` the binary hands in (the claims read the plan's); |  |
-|  | `template` (`make task-add`'s section and red exit, which the approach gate and the lint read in process, T135; `without_stub`, the one stub test, 451 T307 part 2); |  |
-|  | `inside` (451 T307 part 2: a task built inside another's section - the `Built here:` line, its host found in plan.md or plan-done.md, `built_inside_box` the box's form, which `status/scope.rs`'s `scope_of` exempts as a withdrawal's, and `make decide`'s `BuiltHere` finding); |  |
-|  | `lint/deferral.rs` and `defer.rs` (451 T17: a found-and-left deferral without its reason, filed task and order, or naming no open task, refused at `make decide` and `make plan-delta`, escape `DEFER_FORM_OK` recorded by the tool) |  |
-|  | `lint/deferral.rs`'s `Boxes::state` (489 T22): a deferral's id written with its feature's number (`Filed as 489 T16`) resolved through the task map (`specs/task-map.tsv`, FR-005) and read from that feature's `specs/489-*/` boxes, its own number its own box, a closed feature's tasks never read (FR-008), so a capped feature defers to its successor |  |
-|  | `split.rs`'s `request` (`plan request-split`, `make request-split`, 477 T294): a request.md past the bar cut into `request/` parts by `l7r_records::features::archive::request`, each part named with its bytes; the GM-quote lint rules read the whole request, parts too |  |
-|  | `status/scope.rs`'s `cited_scope` and `status.rs`'s `tick_held` (477 T311): a tick asks its own section, the ticked sections it cites and the shared blocks holding a `D<n>` it cites; the rest of 451 T84's scope is named on the passing tick, unasked |  |
-|  | `status/scope.rs`'s `push_scope` and `task.rs`'s `range_base` (477 T317): a push asks what it lands (each task it ticks, as a tick's scope) and what it changes or removes (a ticked task's section, a block outside every task's section), read against its range's base; no base read, 451 T84's whole scope |  |
-|  | `bundle/other_requests.rs` (477 T414): another feature's request a reviewed block or task line cites (`483 request.md`, `483's request.md`, `specs/483-<name>/request.md`) carried whole in the plan review's bundle as `request-<n>.md`, named in its MANIFEST |  |
-|  | `history.rs` and `lint.rs`'s `place` (477 T331): History reads each version as the whole plan at its commit, its `plan/` parts too (`plan_parts::full_with`), over the commits that changed plan.md or a part (the index format 2); a lint finding is placed by its own file and line (`plan_parts::place_with`), a part's `plan/<part>.md:<line>` |  |
-|  | `procedure.rs` and `procedure/close.rs` (485 T04, plan D5, D6): a task whose `[procedure: <name>]` file says `replaces: plan review` is judged on its close-out row (`"as": "procedure"`) - `status.rs`'s `finish` holds it in a tick's or push's scope (`procedure-close-owed`) and owes none of its own blocks, `delta_keys` bundles none, `plan decided` and `make decide` answer it by the row; `make procedure-close` checks its evidence and writes the row |  |
-|  | `procedure/close/scope.rs` (485 T04, plan D6): the close-out's diff held to the opening check's scope - the task's hand-in refs' own commits (485 T29: from where each left `staging`, `develop` and `origin/main`, a merge none), each file in the ident's directory or a make target's record by path, else declared, citing the ident at the commit or its parent or a test of such a file (`l7r_gate_core::ident_scope`, 490 T72), and changing comment lines alone |  |
-|  | `procedure/close/scope.rs`'s `unpruned` and `regenerated` (485 T51, T87, T89; ask:t64-procedure-close's tooling fix): what the conversion's own checks write is in scope by what it changes - the citation baseline's row removals whose `file` cites the ident at the commit, and another ident's `refs.json` equal to `check process-idents --refs` run in a clean detached checkout of the commit |  |
-|  | `procedure/close/scope.rs`'s `later` (495 T50, ask:495-T46-close-scope): another ident's `refs.json` short, at the task's commit, of other idents' `refs.json` lines alone in `named_by`, none taken out by that commit, is in scope once a later commit's copy holds them; any other difference is a hand edit's, refused |  |
-|  | `procedure/close.rs`'s `scope_at_hand_in` and `procedure/close/scope.rs`'s `at_hand_in` (495 T60): the close-out's scope asked by the hand-in of its work before the commit (`land`'s `hand_in/procedure.rs`), a file an arbiter's accept of the task names passed over, another ident's `refs.json` taken as the hand-in wrote it |  |
-|  | `procedure/close/scope.rs`'s `read_commits`, `session_record` and `unlogged` (490 T79): a commit read by its subject with no hand-in ref and no hand-in's mark (`HAND_IN_MARK`, which the landing writes) is a session's, its specs and reviewer notes no work of the task's; whole rows added to a review ledger month file are the tools' writes |  |
-|  | `procedure/close/scope.rs` reads core's `comment_form::opener` (495 T66; moved there by 495 T92): the comment form of a touched file by its extension, or by its `#!` line where a name has none (`scripts/git-hooks/pre-commit`); `procedure/apply.rs`'s `citable` asks the same table, such a script named by its path |  |
-|  | `procedure/take.rs` (485 T76): `make procedure-take F= T=`, the close-out cycle's step 0 - where the tree lacks a commit carrying the task that `staging` holds (`scope.rs`'s `commits_of`), `staging`'s tip taken in by `scripts/take-tip.sh`, its uncommitted edits kept; one `staging` lacks named, not taken (T57's close-out ran on a tree lacking 020dc6bdcd) |  |
-|  | `procedure/apply.rs` (485 T132): `make procedure-apply IDENT= VERDICT=`, the verdict-apply kind's opening check (`docs/process/procedures/verdict-apply.md`) - a process-format verdict naming the ident with a rule BROKEN and its directory in the new layout, else refused naming a fix-round builder; the directory's files and each finding printed for the `verdict-apply` agent, with the code file a finding's FIX asks a citation in (`citable`, 495 T34) |  |
-|  | `procedure/close.rs`'s `waiver` (485 T31): `make procedure-close RULED=<trigger>` - a round arbiter's accept naming the task waives the scope refusals of the files its `what` names by path, its row's `evidence` naming `ruled` and `waived` |  |
-|  | `procedure/close.rs`'s `Waiver::names` (485 T126): a ruling's path counts bare or absolute under any tree of the repository (`<main checkout>/<path>`, `<trees dir>/<one tree>/<path>`), so paths written under `/diagram/.worktrees/coordinator/` (485 T68's ask:485-T68-scope) waive |  |
-|  | `checklist.rs` (489 T89): the filing checklist that stands in place of the plan review for work landing no code - its four items (`answered`, read live by every judgment beside `wording_only`), what counts as code (`lands_code`, the attempts log a fetch appends to passed over, 497 T49; which the task crate's `wording.rs` asks at the hand-in and the tick), `make decide`'s refusals and unfilled form, and the checklist as `make task-add` files it (`as_filed`, its last item unanswered: a stub, `template.rs`) |  |
-|  | `status/staged.rs` (477 T425): `make plan-delta` reads staging's `plan-review.json` verdicts as its own for each block and task section whose digest matches the plan's, where the tree's record holds none there - a builder's tree starts at develop, a sibling's review lands on staging first; nothing written, the tick unchanged |  |
-|  | `lint/task_line.rs`'s `missing` (495 T56): a fault on a task's own line is placed by the file and line it stands at, `tasks.md:<line>` or a part's `tasks/<part>.md:<line>`, not by the plan section's heading; `lint/tests/text_held.rs` holds the lint to `PLAN_LINTED_BEFORE_REVIEW`'s text where process-drift found it short (495 T56, T59) |  |
-|  | `task/pushed.rs` (497 T71): whether a push asks a feature's plan review at all (`asks`: it ticks a task, changes a plan section wherever the text stands, or takes the record away), and the unreviewed features it touches (`unreviewed`, the hand-in's notice) |  |
+A task whose procedure replaces the plan review: `procedure.rs` judges it on its close-out, and in `procedure/` stand `take.rs`
+(`make procedure-take`), `close.rs` (`make procedure-close`), `close/scope.rs` (which changes the close-out admits) and `apply.rs`
+(`make procedure-apply`).

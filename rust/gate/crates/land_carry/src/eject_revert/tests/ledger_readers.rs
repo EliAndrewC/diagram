@@ -12,7 +12,7 @@ use std::path::Path;
 const LEDGER_READERS: &[(&str, &str)] = &[
     (
         "rust/guard/shared/records/src/ledger/folder.rs",
-        "the folder itself (484 T04): a row appended to its month's file, the month files joined and linted as rows - passes, not tasks",
+        "the folder itself (484 T04): a row appended to its month's file, the month files joined and linted as rows, the newest moved to the next part past the bar (500 T97) - passes, not tasks",
     ),
     (
         "rust/gate/crates/land_filing/src/file_staged.rs",
@@ -91,6 +91,14 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "the session's plan reviews' rows written into its filing: passes, not tasks (486 T09)",
     ),
     (
+        "rust/gate/crates/land_filing/src/file_staged/replay.rs",
+        "no row read: a part a merge rule wrote left out of the replay's dropped-change check by its name (500 T97)",
+    ),
+    (
+        "rust/gate/crates/land_filing/src/file_staged/settled.rs",
+        "no row read: a part a filing brings past the size bar, found by its name and bytes and handed to the roll-over (500 T97)",
+    ),
+    (
         "rust/gate/crates/arbiter/src/arbiter/bundle/reviews.rs",
         "the arbiter's bundle: the rows of a review's rounds, as history",
     ),
@@ -128,7 +136,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
     ),
     (
         "rust/gate/crates/land_carry/src/carry/ledger.rs",
-        "the carry's row merge: rows as lines",
+        "the carry's row merge and its roll-over past the bar (500 T97): rows as lines",
     ),
     (
         "rust/gate/crates/land_carry/src/carry/overlap.rs",

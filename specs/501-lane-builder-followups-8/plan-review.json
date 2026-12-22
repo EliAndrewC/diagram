@@ -342,6 +342,84 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "5049296b960d71c323bcea342d399719c16bbcfed1e452e521a55aa88b9835c0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "f149f751386df2b013b61e7cda71e5ad24ea9e661af9a9ef4358d1a864257a3a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T91 (hand-ins sent one another back to the start; a finished builder's work uncommitted in a held tree)": {
+   "sha256": "b3002f930c8bb41d90b3a9c3380750a2f71a4f038b2b8aee75b88cdec07b7c78",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T93 (`wait_reply` out of the `reviews` crate, 501 T90's first split)": {
+   "sha256": "3d26f5a150dd14c243caeaca64e0d531a5badd586b2ed02534ac3ea93dedc7f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "5ee7135f25b5f59f8ad8af4c291f5455ba9ebf42526c09ef296e0e3cff8389fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 (check-3479's hooks-changed reds, test-l7r-gate.1.sh case \"the refusal names each file once\" and its bisect prefix p56's test-l7r-gate.12.sh \"rust-compiles: its Phase line\", passed in the coordinator's tree)": {
+   "sha256": "da328f11105a9f7371ee1aa2bb0314959004e69e6f00b958f54303b80060d376",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "cfb5a724280fd0e6179489a41c9a686f431072098e2cc8dea6d497a7ac75aed3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T97 Approach (checklist part A)": {
+   "sha256": "07f60610a78a0964bfc138a9766142b94d7e99b2f61aa9b3cd472a21b3393b2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T91 repair r693 (a flow test of 501 T68's whose stand-in builder ended at a moment of its own)": {
+   "sha256": "0f3781215c904888e33d41c5b05775276aee30b4a162f6f9add3eadd525fadcf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (repair r693, checklist part A)": {
+   "sha256": "95f4ae49b2976aa69097236ab5ad4d00790a104d6d5f7fb3d2b5a8bfc891241f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "f201c8413c765c1e64092b49046a010fde64347b3845a42766c853cccdf6a5f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### T98 (501 T90's ranking of 2026-12-22: `rustc` is left unsplit and the three names the lane reads move below it)": {
+   "sha256": "93346064850b30e4262e6ee7f7af091dfeef6d51850d2d7f3c3c55edc61f46be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T98 Approach (checklist part A)": {
+   "sha256": "816f0af53f280f69434671952fe356d83d74eeb1f8a603cb4c94fa12b1c3e912",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2368,6 +2446,647 @@
      "why": "The GM said the cleanup must work for active builders, and the eviction's remainder still waits on them. But the dead builds are taken beside a running build, by the block's account, and what is left for the eviction is usable builds, which his second message says not to free beyond need; 34% was free after the run. The task line asks for this to be recorded, not built."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T91 (47 swaps lost for 9 won in one morning; a finished builder's work uncommitted in a held tree)",
+    "### T91 Approach (checklist part A)",
+    "### T91 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "keep-work-first",
+     "summary": "The whole tree, new files and a resume's resolutions included, is committed before anything else in every kind of hand-in and kept at a ref until handed in; a stop names it.",
+     "class": "within",
+     "why": "This is the GM's ask itself: a finished builder's work is no longer unsaved while its hand-in runs or after it stops."
+    },
+    {
+     "id": "own-ref",
+     "summary": "The kept commit stands at refs/l7r/hand-in-work/<feature>-<task>, not on the task branch as the task line says.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from the line FR-001 points at, not from the GM's words, which name no place. Taken literally, the readers of the hand-in refs would queue, land or sweep work whose hand-in was not made, which defeats the line's own purpose; a ref of its own keeps the work standing whatever stops the hand-in."
+    },
+    {
+     "id": "onto-staging-keeps-none",
+     "summary": "ONTO_STAGING=1 drops no kept commit.",
+     "class": "within",
+     "why": "It hands nothing in, so the work must stay kept; this is the protective reading."
+    },
+    {
+     "id": "turns",
+     "summary": "One hand-in at a time from reading the tip to the won swap, in order of arrival by process-locked tickets; an integrate repair takes a turn too.",
+     "class": "within",
+     "why": "Part (2) of the task line as written."
+    },
+    {
+     "id": "turn-bypass",
+     "summary": "Past an hour's wait, or with no ticket to be had, a hand-in goes on without a turn.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to the line's one hand-in at a time. Without it one hung hand-in would hold every finished builder's hand-in without end, against the purpose of getting finished work in. The swap still decides, so nothing is lost, and the work is already a commit."
+    },
+    {
+     "id": "filing-past",
+     "summary": "A move in specs/ alone and in no feature the work touches has the commit remade on the new tip by git merge-tree and the swap tried at once; it counts as one of HAND_IN_TRIES; anything else goes the whole way round.",
+     "class": "within",
+     "why": "The line asks that a filing not send the hand-in back where it touches nothing the hand-in reads. The apply and checks are not repeated; counting the swap as a try leaves the work kept if tries run out."
+    },
+    {
+     "id": "tree-held-until-end",
+     "summary": "The builder's tree is let go when its hand-in ends, not when the builder ends, though the task line says the hand-in runs from the commit and the tree is released.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words ask for the work to be protected and say nothing of freeing the tree. The line's stated harm is a builder's place held with nobody in it, and the plan states such a tree stands outside the builder count (501 T09, T68). Moving a running hand-in to a cold tree would put a compile from nothing inside the serialized turn, delaying every hand-in in line, against part (2) of the same line. When the hand-in ends, by a stop too, the tree is let go."
+    },
+    {
+     "id": "after-builder-end",
+     "summary": "Part (3)'s hand-in past its builder's end is taken as already met by 497 T14, 501 T09 and T68, with nothing new built.",
+     "class": "within",
+     "why": "The outcome asked for, a hand-in going on outside the builder count, is stated as standing already."
+    },
+    {
+     "id": "weighed-without-after-t75",
+     "summary": "The weighing against 501 T75 is by reasoning, the swaps lost after it landed not known.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for the weighing by the swaps lost after T75 lands. No hand-in had run on that code, so the count did not exist to be read. T75 shortens a carry and removes none, and uncommitted work is unprotected whatever that count would be. The same scripts are run over two days after this landing."
+    },
+    {
+     "id": "other-writers",
+     "summary": "Filings, the taking of main, a fix-up's merge into staging and ALREADY_BUILT take no turn.",
+     "class": "within",
+     "why": "The line's turns are for hand-ins that apply, check and swap; these hold staging for no checks, and D16's swap still protects each move."
+    },
+    {
+     "id": "done-measure-and-knobs",
+     "summary": "Done is under one swap lost for five won over two days after the landing; HAND_IN_TRIES stands; the two new waits are GUESS knobs with an audit.",
+     "class": "within",
+     "why": "Sets a measure and defaults the request leaves open and takes nothing away."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T91 (hand-ins sent one another back to the start; a finished builder's work uncommitted in a held tree)",
+    "### T91 Approach (checklist part A)",
+    "### T91 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "work-a-commit",
+     "summary": "The whole tree, new files and a resume's resolutions included, is committed before anything else and kept until handed in; every kind of hand-in keeps one and a stop names it.",
+     "class": "within",
+     "why": "This is the protection of unsaved work the GM asked for, from the hand-in's start and whatever stops it."
+    },
+    {
+     "id": "own-ref",
+     "summary": "The kept commit stands at refs/l7r/hand-in-work/<feature>-<task>, not on the task branch as the task line says.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words name no place for the commit; the branch is the session's build. A commit on the task branch would be read as a hand-in made (queued, landed, swept), so unfinished work could be taken for finished, which defeats the purpose. The work is protected the same."
+    },
+    {
+     "id": "turns",
+     "summary": "One hand-in at a time from reading the tip to the won swap, in order of arrival, by tickets locked by their process; an integrate repair takes a turn too.",
+     "class": "within",
+     "why": "The task line's (2)."
+    },
+    {
+     "id": "turn-bypass",
+     "summary": "Past an hour's wait, or with no ticket to be had, a hand-in goes on without a turn.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A bound on a wait: without it a hung holder or a failed ticket would stop every hand-in, against the purpose of finished work reaching staging. The swap still decides, so nothing is lost, and the work is already a commit."
+    },
+    {
+     "id": "filing-carry",
+     "summary": "A move in specs/ alone, in no feature the work's commit touches, costs a remade commit and the swap, counted as one of HAND_IN_TRIES; any other move goes the whole way round.",
+     "class": "within",
+     "why": "It is the task line's filing that touches nothing the hand-in reads, given a mechanical test."
+    },
+    {
+     "id": "outside-count",
+     "summary": "A held tree whose builder's end is recorded and that no live claude works in stands outside the builder count, a running hand-in's too, by 501 T09 and T68 as they stand.",
+     "class": "within",
+     "why": "The task line's (3) asks for a hand-in going on after its builder ended to be outside the count; a finished builder is one whose end is recorded."
+    },
+    {
+     "id": "tree-held-while-running",
+     "summary": "The builder's tree is not released while its hand-in runs, though the task line says it is.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words ask that the work be protected, not that the tree be freed. The apply, the builds and a conflict's files are in that tree, and moving to another would compile from nothing while others wait their turn. The builder's place is not held by it."
+    },
+    {
+     "id": "tree-held-after-stop",
+     "summary": "A hand-in that stops (a conflict, a refusal, four lost swaps) keeps its tree held, as before this task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the running case. The harm the GM asked about, a finished builder's work existing only as uncommitted files, is gone for every stop: the work is a commit whatever becomes of the tree. The held tree takes no builder's place once the end is recorded. Freeing the tree is the session's own addition to his words, and the plan sends it to T81."
+    },
+    {
+     "id": "stopped-hand-in-not-rerun",
+     "summary": "A hand-in that stops on lost swaps alone with its builder gone is not run again by any tool; it is counted first with the turns live and folded into T81, which lands before T56.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Running it again is no part of the GM's words, which are about protecting the work, and the kept commit does that in exactly this case (491 T58's). The task line's (3) can be read to include it, so it is a narrowing of the session's line; the plan says so openly and files it with a landing order instead of dropping it. 'Counted first' alone would not have carried this ruling."
+    },
+    {
+     "id": "weighed-without-after-t75",
+     "summary": "The weighing against 501 T75 is by reasoning; the swaps lost after it landed are not known.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No hand-in had run on T75's code when it was measured, so the figure did not exist. Waiting for it would leave finished work unprotected meanwhile, and T75 shortens a carry without committing the work or ordering hand-ins."
+    },
+    {
+     "id": "other-writers-no-turn",
+     "summary": "Filings, the taking of main, a fix-up's merge into staging and ALREADY_BUILT= take no turn.",
+     "class": "within",
+     "why": "The task line gives turns to hand-ins doing the apply, the checks and the swap; these hold staging for no checks."
+    },
+    {
+     "id": "done-measured",
+     "summary": "HAND_IN_TRIES stands, the two waits are GUESS knobs, and the same scripts two days after the landing must show under one swap lost for five won.",
+     "class": "within",
+     "why": "A falsifier and settings; it takes nothing from what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T93 (`wait_reply` out of the `reviews` crate, 501 T90's first split)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "wait_reply, its tests and the close-out's dry run become the crate rust/gate/crates/wait_reply, built on reviews",
+     "class": "within",
+     "why": "It is the split of reviews the GM approved on 2026-12-22, cut where T90's ranking named it, in one hand-in as the task line says."
+    },
+    {
+     "id": "D2",
+     "summary": "The cut is weighed by re-running T90's replay over the week's commits on this base before building",
+     "class": "within",
+     "why": "The task line asks for this weighing before the cut is built."
+    },
+    {
+     "id": "D3",
+     "summary": "reviews stays at 29.9k lines, above the line's 'about 10-20k'; parting tier_review, what a delta owes and the ledger is declined on the replay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The size is the task line's, not the GM's. He approved the splits 'as per your recommendation', which was to rank and split, and the line makes the split conditional on where the ranking says it pays. The same message says when to split is 'not only based on' size but also usage and frequency of being modified, which is the measure used: the further parting adds 0.89M lines a week to 9.15M. The purpose, fewer crates rebuilt a commit, is kept, and the shortfall is stated openly and recorded."
+    },
+    {
+     "id": "D4",
+     "summary": "The `reviews <verb>` command line moves to the program rust/gate/programs/reviews, not to the new crate; no verb, message or exit changed",
+     "class": "within",
+     "why": "Needed by the dependency direction of the cut; no behavior is dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "The wait's and dry run's tests move whole; the command-line assertions of reviews' tests become one table in the program's tests, each tool still driven by its own tests in reviews",
+     "class": "within",
+     "why": "Tests move with the code they cover, as the line asks; the table covers every verb and the tools' own tests stay."
+    },
+    {
+     "id": "D6",
+     "summary": "The new crate's reads declares two files its tests read that reviews never declared",
+     "class": "within",
+     "why": "A defect in the moved code's declarations fixed as found; it narrows nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "WAIT and STEP move with values unchanged, marked PROCESS: GUESS, and leave the citation baseline",
+     "class": "within",
+     "why": "No setting changes; the mark is what a moved setting owes."
+    },
+    {
+     "id": "D8",
+     "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
+     "class": "within",
+     "why": "It is the order the task line sets."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T01 (check-3479's hooks-changed reds, test-l7r-gate.1.sh case \"the refusal names each file once\" and its bisect prefix p56's test-l7r-gate.12.sh \"rust-compiles: its Phase line\", passed in the coordinator's tree)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T01-shard1-unset-fresh",
+     "summary": "Shard 1's neighbor case runs under env -u L7R_GATE_FRESH so a tier tree's exported kept build cannot clear the verb's area in a seam-call fixture.",
+     "class": "within",
+     "why": "The task line asks to find what the correctness tier's environment changes and make both cases independent of it; this removes exactly that leaked variable from the fixture, and the case still asserts the refusal it asserted before."
+    },
+    {
+     "id": "T01-shard12-filter-rust-compiles",
+     "summary": "Shard 12's line() keeps only the :rust-compiles Phase lines, dropping the tool-build line the Makefile's parse-time log-goals call books to the same stub gate from the real tree's launcher.",
+     "class": "within",
+     "why": "The case is named 'rust-compiles: its Phase line'; filtering to those lines keeps its assertion on the launcher's own behavior and removes the tree-dependent line, which is what the task line asks. The stray line arises only because the test's stub gate is inherited inside the test's own make run, so no wrong outcome outside the fixture is left unfixed."
+    },
+    {
+     "id": "T01-reapply-parked-commits",
+     "summary": "The first hand-in's commits (3bb34ea4bf, 217b69b9c3), on no branch, are re-applied unchanged in b4.",
+     "class": "within",
+     "why": "Procedural landing of the same edits; decides nothing about scope."
+    },
+    {
+     "id": "T01-exits-done-budget",
+     "summary": "Green exit: both shards green (shard 1 with a kept build exported); red exit: recorded, set down, ruled via make arbiter-ask; one landing; red-first on the old shard in b7.",
+     "class": "within",
+     "why": "Done-measures restate the task's goal (both cases pass whatever tree or export runs them); no narrowing of what is checked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T01 (check-3479's hooks-changed reds, test-l7r-gate.1.sh case \"the refusal names each file once\" and its bisect prefix p56's test-l7r-gate.12.sh \"rust-compiles: its Phase line\", passed in the coordinator's tree)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Shard 1's neighbor case runs under env -u L7R_GATE_FRESH, so the tier's exported kept build does not reach the seam call",
+     "class": "within",
+     "why": "The task asks that the case be made independent of the correctness tier's environment; this removes the variable found to cause the red, and the case still asserts the refusal's content."
+    },
+    {
+     "id": "D2",
+     "summary": "Shard 12's line() keeps only the :rust-compiles Phase lines, dropping a tool-build line booked by the real tree's launcher",
+     "class": "within",
+     "why": "The case is about rust-compiles' own Phase line; a missing or wrong one still fails it, and the unrelated line comes from the environment the task asks it to be independent of."
+    },
+    {
+     "id": "D3",
+     "summary": "Both fixes are test-only; the launcher and the Makefile's parse-time log goals call are unchanged",
+     "class": "within",
+     "why": "The task asks for what the environment changes to be found and both cases made independent of it, not for a launcher or Makefile change."
+    },
+    {
+     "id": "D4",
+     "summary": "No sibling fixture is owed the same fix, on a grep of L7R_GATE_FRESH and L7R_TOOL_PHASE_GATE over tests/hooks",
+     "class": "within",
+     "why": "The task names two cases; the sweep goes past them, and each site left is given a reason it is not exposed, so no known defect is left."
+    },
+    {
+     "id": "D5",
+     "summary": "The parked first hand-in's diff (3bb34ea4bf, 217b69b9c3) is applied again unchanged, checked green on the newer base",
+     "class": "within",
+     "why": "It delivers the same two edits the task asks for and drops nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T97 (the GM, 2026-12-22: several research tasks at once, one archive search at a time, each queue in a tree of its own)",
+    "### T97 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1a",
+     "summary": "The embedder holds a machine-wide flock place from before its model loads until its process ends, one place to begin with",
+     "class": "within",
+     "why": "The GM: several research tasks running, but only one doing an archive search at a time, throttled for memory as compiles are. The loaded model is what takes the memory."
+    },
+    {
+     "id": "1b",
+     "summary": "A search that must wait names the holder and waits with no ceiling, ending if its caller has gone",
+     "class": "within",
+     "why": "A throttled search waits its turn, as the GM's compile comparison has it; no research task is refused for it."
+    },
+    {
+     "id": "1c",
+     "summary": "The count is the knob embed-places, handed to the embedder by environment variable, not an option",
+     "class": "within",
+     "why": "RN-222 of 2026-12-21: such a count is a setting the orchestrator changes. How it is passed is mechanism."
+    },
+    {
+     "id": "2a",
+     "summary": "A numbered set of research trees; the light pool weighed and declined",
+     "class": "within",
+     "why": "The GM asked why research sessions would not use their own worktree the way documentation tasks do. Each queue still gets its own tree, taken at its start and freed at its end; sharing the documents pool itself was not asked, and the set keeps queues from taking documents builders' places."
+    },
+    {
+     "id": "2b",
+     "summary": "Three trees at most to begin with, a fourth queue refused, the count the knob research-trees and marked a GUESS",
+     "class": "within",
+     "why": "The GM said several and gave no number; three is several, and the count can be raised without a task (RN-222)."
+    },
+    {
+     "id": "2c",
+     "summary": "Tree choice: an idle tree staging holds, else a new one, else an idle one with unfiled work; a resumed session returns to its own; the running mark is the hold",
+     "class": "within",
+     "why": "Each running queue has a tree to itself in every case. The order of choice is mechanism."
+    },
+    {
+     "id": "2d",
+     "summary": "make file-pages files every idle tree and none under a running queue",
+     "class": "within",
+     "why": "Carries the filing over to all the trees, so parallel queues' work is handed in."
+    },
+    {
+     "id": "3",
+     "summary": "No separate copy per tree is met by narrowing the shared store's key, for every binary the store keeps; a tree still builds when the key truly moves",
+     "class": "within",
+     "why": "The GM's words do not ask for this part; it is the task line's, and it serves research throughput. The fix is wider than the embedder and takes nothing from the ask."
+    },
+    {
+     "id": "A9",
+     "summary": "Done is shown by tests; two real queues at once are not measured",
+     "class": "within",
+     "why": "The GM set no measurement as a condition, and the tests cover the one-search limit and the separate trees. The gap is stated openly."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "Three lane_dispatch and measure_time tests that read the session's L7R_BUILDERS are left to 502 T23",
+     "class": "within",
+     "why": "The defect is outside what T97 was asked and is not a step of the port. It is filed in the successor feature, as the GM's 2026-12-19 words on a full feature have it, with an order to land by."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T91 Approach (repair r693, checklist part A)",
+    "### T91 repair r693 (a flow test of 501 T68's whose stand-in builder ended at a moment of its own)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "t91-code-unchanged",
+     "summary": "T91's own code lands again as it was; the repair changes only the 501 T68 flow test that failed.",
+     "class": "within",
+     "why": "The plan traces the red to the test's stand-in builder ending at a moment of its own, with both orders run. T91's hand-in code is not run by that test, so all of what the GM asked for on unsaved work lands again whole."
+    },
+    {
+     "id": "stand-in-held-alive",
+     "summary": "The stand-in builder works until the test ends it, or its directory is gone, in place of a bare cat.",
+     "class": "within",
+     "why": "It fixes the test's race at its cause, and takes away no behavior the test asked for."
+    },
+    {
+     "id": "both-halves-asked",
+     "summary": "The test asks that the next sweep sends nothing while the builder works, and that once it has ended T01 is not briefed twice and T02 is sent.",
+     "class": "within",
+     "why": "501 T68's no-second-brief is still asked in both states, and 501 T09's giving of the freed place is asked besides: the check is widened, not loosened."
+    },
+    {
+     "id": "other-sites-left",
+     "summary": "Six other lane test files with a stand-in that ends by itself are left as they are.",
+     "class": "within",
+     "why": "The plan listed them and found none where the runner can give a freed place to a second task, so none has this race and no defect is left."
+    },
+    {
+     "id": "after-t97",
+     "summary": "The repair is handed in after T97, from the same tree.",
+     "class": "within",
+     "why": "An order of landing only; nothing asked for is dropped."
+    },
+    {
+     "id": "archived-section",
+     "summary": "The copy of T91's own section the eject left open is taken out, the archived one standing.",
+     "class": "within",
+     "why": "Bookkeeping: the archived section still holds the decisions already ruled on."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T84 (501 T80's measurement, 2026-12-22: the read bar judged each file alone, so many reads in one call passed it)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every file read a call prints is sized and summed, ranges included, and refused over builder-read-bar at its unchanged 8,000",
+     "class": "within",
+     "why": "This is T84's line: one call's reads counted together, a sed range as long as the file no longer passing, at 8 kB a call."
+    },
+    {
+     "id": "D2",
+     "summary": "head, tail, the Read tool's offset and limit, < file, last-part globs, for loops and variables are sized too",
+     "class": "within",
+     "why": "The line asks for one call's reads together; these are other spellings of the same reads."
+    },
+    {
+     "id": "D3",
+     "summary": "499 T20's escapes and exemptions stand (files ordered read whole, images and PDFs, piped or redirected reads)",
+     "class": "within",
+     "why": "The line changes how the bar counts, not what it exempts."
+    },
+    {
+     "id": "D4",
+     "summary": "Calls sent together are judged each alone",
+     "class": "within",
+     "why": "The line's unit is one call."
+    },
+    {
+     "id": "D5",
+     "summary": "grep, awk and git show are left uncounted",
+     "class": "within",
+     "why": "The line speaks of the bar's file reads, cats and sed ranges; searches and git output are not among them. (The stated reason does not hold for git show REV:path, whose size git can tell beforehand; an accuracy note, not a narrowing.)"
+    },
+    {
+     "id": "D6",
+     "summary": "A sed address by pattern is left uncounted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a sed range, which the line names, but its length is known only by running the match. Charging it the whole file would refuse the narrow read the bar sends a builder to, defeating the stated goal that a builder reads the lines it needs."
+    },
+    {
+     "id": "D7",
+     "summary": "A read whose file names come from $(...) is left uncounted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The names do not exist until the substitution runs; a guard judging before the call would have to execute the builder's command to learn them."
+    },
+    {
+     "id": "D8",
+     "summary": "A glob is sized only when the * or ? is in the last part of the path, so cat specs/501-*/plan/x.md is not counted; the limit is not in the 'Left uncounted, and why' list",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "These are plain cat and sed reads in one call, which the line says are counted together. The files stand on disk and their sizes are known before the call, exactly as for a last-part glob, so the reason given for the uncounted forms does not reach them, and no other is given. The block itself says an unsized glob 'passed whatever its size', and that stays true for a wildcard in a directory part, while the block says the class is all fixed. Expand the wildcard in any part of the path, or bring a reason it cannot be done."
+    },
+    {
+     "id": "D9",
+     "summary": "The effect is judged by the trial in the audit entry (opus-5-6 sessions before and after); done is the forms refused and passed in tests",
+     "class": "within",
+     "why": "The line names that trial."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T84 (501 T80's measurement, 2026-12-22: the read bar judged each file alone, so many reads in one call passed it)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "T84: every file read one call prints is sized and summed, and refused over the unchanged 8,000-byte knob before it runs",
+     "class": "within",
+     "why": "It is what the task line asks: one call's reads counted together, not each file alone."
+    },
+    {
+     "id": "D2",
+     "summary": "T84: a range is sized by the bytes it prints and refused over the bar, for sed, head, tail and the Read tool's offset and limit",
+     "class": "within",
+     "why": "The task line names a sed range as long as the file as a hole; the other forms are the same hole."
+    },
+    {
+     "id": "D3",
+     "summary": "T84: globs (*, ?, [...]) in any part of a path, {a,b} and {1..5}, for loops and variables set in the same command are expanded and sized",
+     "class": "within",
+     "why": "Widens the count to the whole class of reads whose names the command itself gives. It answers round 1's D8: a glob in a directory part is now counted, so that narrowing is gone."
+    },
+    {
+     "id": "D4",
+     "summary": "T84: 499 T20's bar value, knob, two escapes and exemptions (files the brief orders read whole, images and PDFs, reads piped on or redirected) are kept",
+     "class": "within",
+     "why": "The task line changes how reads are counted and asks for no change to the bar's value, escapes or exemptions."
+    },
+    {
+     "id": "D5",
+     "summary": "T84: calls sent together are each judged alone",
+     "class": "within",
+     "why": "The task line's unit is one call, and its estimate is at 8 kB a call."
+    },
+    {
+     "id": "D6",
+     "summary": "T84: a sed address by pattern is left uncounted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names sed ranges, so this leaves some out. What a pattern address prints depends on matching the file's text, not on the command; charging the whole file instead would refuse a builder reading just the section it needs, which is the reading the bar exists to bring about. Listed openly in the plan."
+    },
+    {
+     "id": "D7",
+     "summary": "T84: a read whose file name comes from $(...) or from a variable the command does not set is left uncounted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The name does not exist in the command: a guard deciding before the call would have to run the inner command itself, or know shell state it is not given. Variables the command does set are counted, so only the unknowable part is left out. Listed openly in the plan."
+    },
+    {
+     "id": "D8",
+     "summary": "T84: what grep and awk print is left uncounted",
+     "class": "within",
+     "why": "The task line is about the bar's file reads, cats and sed ranges; search and filter output was never among them and the task does not ask to add it."
+    },
+    {
+     "id": "D9",
+     "summary": "T84: git show <rev>:<path> is left uncounted",
+     "class": "within",
+     "why": "The bar judges reads of files that stand on disk, and the task asks that those be summed, not that a new kind of read be added; the plan says the estimate the task rests on counts none of it. The reason now given (sizing needs a git run) replaces the earlier inaccurate one."
+    },
+    {
+     "id": "D10",
+     "summary": "T84: the effect on capped sessions is left to the audit entry's trial, opus-5-6 sessions before and after",
+     "class": "within",
+     "why": "The task line names that same trial."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:501-lane-builder-followups-8#T84@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T84's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T84"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T98 (501 T90's ranking of 2026-12-22: `rustc` is left unsplit and the three names the lane reads move below it)",
+    "### T98 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T98-H",
+     "summary": "rustc is left otherwise unsplit: only the three names the lane reads, and the readers they call, are cut out into a crate below it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 2026-12-22 words approve 'the other splits as per your recommendation', and what he was asked was whether to rank and split rustc among others, so the ranking's result governs how it is cut. The task line gives the ground: slots, World and the run of a cargo call are one knot, and crates cannot depend on each other in a cycle. The purpose of the splits, fewer lines rebuilt per commit, is served by the cut made (crates built on rustc 11 to 2), and he said himself that when to split is not a matter of size alone. The knot is taken from the task line and 501 T90's results as cited; the bundle does not carry the results file."
+    },
+    {
+     "id": "T98-A",
+     "summary": "BUILD_CRITICAL, declared, unit_tests_only and the readers they call go to a new crate l7r_gate_rustc_base; the lane crates and rustc both name it",
+     "class": "within",
+     "why": "The task line's own instruction: moved to a crate below."
+    },
+    {
+     "id": "T98-D1",
+     "summary": "a new crate rather than l7r_gate_tree or l7r_gate_core",
+     "class": "within",
+     "why": "The task line says a crate below and leaves which one open; the reason given serves the rebuild purpose."
+    },
+    {
+     "id": "T98-D2",
+     "summary": "only what the three names call moves, plus metadata_list and blanked; features, features_but, names_itself and family stay in rustc",
+     "class": "within",
+     "why": "The task line moves 'the manifest readers they call'; what stays is read by the checks alone, so no lane crate is left built on rustc by it."
+    },
+    {
+     "id": "T98-D3",
+     "summary": "the crate's name follows lane_base, land_base and task_base",
+     "class": "within",
+     "why": "Naming, left open by the request and the task line."
+    },
+    {
+     "id": "T98-D4",
+     "summary": "the tests of what moved go with it, and blanked, crates and rust_text gain their own",
+     "class": "within",
+     "why": "Keeps the moved code tested; takes nothing away from what was asked."
+    },
+    {
+     "id": "T98-D5",
+     "summary": "rust-code.md's pointer to find_manifests is corrected to the new file",
+     "class": "within",
+     "why": "Upkeep of a pointer the move touches."
+    },
+    {
+     "id": "T98-10",
+     "summary": "slot/critical.rs keeps MARK as another name for the moved BUILD_CRITICAL, its value unchanged",
+     "class": "within",
+     "why": "A name inside rustc; the lane crates name the new crate directly, and the mark's value does not change."
+    },
+    {
+     "id": "T98-9",
+     "summary": "done is judged by crates built on rustc and lines rebuilt; compile memory and seconds were not measured",
+     "class": "within",
+     "why": "The task line states its goal in those same two measures, and the plan says openly what it did not measure."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2812,6 +3531,158 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The GM said the cleanup must work for active builders, and the eviction's remainder still waits on them. But the dead builds are taken beside a running build, by the block's account, and what is left for the eviction is usable builds, which his second message says not to free beyond need; 34% was free after the run. The task line asks for this to be recorded, not built."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T91": {
+   "section_sha256": "f01337a8ffe0151437762afe8777d3dc567e53c8fdfb77925ff23a7b6e6862c5",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "t91-code-unchanged",
+     "summary": "T91's own code lands again as it was; the repair changes only the 501 T68 flow test that failed.",
+     "class": "within",
+     "why": "The plan traces the red to the test's stand-in builder ending at a moment of its own, with both orders run. T91's hand-in code is not run by that test, so all of what the GM asked for on unsaved work lands again whole."
+    },
+    {
+     "id": "stand-in-held-alive",
+     "summary": "The stand-in builder works until the test ends it, or its directory is gone, in place of a bare cat.",
+     "class": "within",
+     "why": "It fixes the test's race at its cause, and takes away no behavior the test asked for."
+    },
+    {
+     "id": "both-halves-asked",
+     "summary": "The test asks that the next sweep sends nothing while the builder works, and that once it has ended T01 is not briefed twice and T02 is sent.",
+     "class": "within",
+     "why": "501 T68's no-second-brief is still asked in both states, and 501 T09's giving of the freed place is asked besides: the check is widened, not loosened."
+    },
+    {
+     "id": "other-sites-left",
+     "summary": "Six other lane test files with a stand-in that ends by itself are left as they are.",
+     "class": "within",
+     "why": "The plan listed them and found none where the runner can give a freed place to a second task, so none has this race and no defect is left."
+    },
+    {
+     "id": "after-t97",
+     "summary": "The repair is handed in after T97, from the same tree.",
+     "class": "within",
+     "why": "An order of landing only; nothing asked for is dropped."
+    },
+    {
+     "id": "archived-section",
+     "summary": "The copy of T91's own section the eject left open is taken out, the archived one standing.",
+     "class": "within",
+     "why": "Bookkeeping: the archived section still holds the decisions already ruled on."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T93": {
+   "section_sha256": "b4e23f5bcc05e7ca8a021e3485f3466e49d05601b9c367b4a1a02981141ad0bf",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "wait_reply, its tests and the close-out's dry run become the crate rust/gate/crates/wait_reply, built on reviews",
+     "class": "within",
+     "why": "It is the split of reviews the GM approved on 2026-12-22, cut where T90's ranking named it, in one hand-in as the task line says."
+    },
+    {
+     "id": "D2",
+     "summary": "The cut is weighed by re-running T90's replay over the week's commits on this base before building",
+     "class": "within",
+     "why": "The task line asks for this weighing before the cut is built."
+    },
+    {
+     "id": "D3",
+     "summary": "reviews stays at 29.9k lines, above the line's 'about 10-20k'; parting tier_review, what a delta owes and the ledger is declined on the replay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The size is the task line's, not the GM's. He approved the splits 'as per your recommendation', which was to rank and split, and the line makes the split conditional on where the ranking says it pays. The same message says when to split is 'not only based on' size but also usage and frequency of being modified, which is the measure used: the further parting adds 0.89M lines a week to 9.15M. The purpose, fewer crates rebuilt a commit, is kept, and the shortfall is stated openly and recorded."
+    },
+    {
+     "id": "D4",
+     "summary": "The `reviews <verb>` command line moves to the program rust/gate/programs/reviews, not to the new crate; no verb, message or exit changed",
+     "class": "within",
+     "why": "Needed by the dependency direction of the cut; no behavior is dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "The wait's and dry run's tests move whole; the command-line assertions of reviews' tests become one table in the program's tests, each tool still driven by its own tests in reviews",
+     "class": "within",
+     "why": "Tests move with the code they cover, as the line asks; the table covers every verb and the tools' own tests stay."
+    },
+    {
+     "id": "D6",
+     "summary": "The new crate's reads declares two files its tests read that reviews never declared",
+     "class": "within",
+     "why": "A defect in the moved code's declarations fixed as found; it narrows nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "WAIT and STEP move with values unchanged, marked PROCESS: GUESS, and leave the citation baseline",
+     "class": "within",
+     "why": "No setting changes; the mark is what a moved setting owes."
+    },
+    {
+     "id": "D8",
+     "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
+     "class": "within",
+     "why": "It is the order the task line sets."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T01": {
+   "section_sha256": "a5b67f3581f3d2e17f0c8d1b9913cbef673c8cee598fe62de993b8f1be76469b",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Shard 1's neighbor case runs under env -u L7R_GATE_FRESH, so the tier's exported kept build does not reach the seam call",
+     "class": "within",
+     "why": "The task asks that the case be made independent of the correctness tier's environment; this removes the variable found to cause the red, and the case still asserts the refusal's content."
+    },
+    {
+     "id": "D2",
+     "summary": "Shard 12's line() keeps only the :rust-compiles Phase lines, dropping a tool-build line booked by the real tree's launcher",
+     "class": "within",
+     "why": "The case is about rust-compiles' own Phase line; a missing or wrong one still fails it, and the unrelated line comes from the environment the task asks it to be independent of."
+    },
+    {
+     "id": "D3",
+     "summary": "Both fixes are test-only; the launcher and the Makefile's parse-time log goals call are unchanged",
+     "class": "within",
+     "why": "The task asks for what the environment changes to be found and both cases made independent of it, not for a launcher or Makefile change."
+    },
+    {
+     "id": "D4",
+     "summary": "No sibling fixture is owed the same fix, on a grep of L7R_GATE_FRESH and L7R_TOOL_PHASE_GATE over tests/hooks",
+     "class": "within",
+     "why": "The task names two cases; the sweep goes past them, and each site left is given a reason it is not exposed, so no known defect is left."
+    },
+    {
+     "id": "D5",
+     "summary": "The parked first hand-in's diff (3bb34ea4bf, 217b69b9c3) is applied again unchanged, checked green on the newer base",
+     "class": "within",
+     "why": "It delivers the same two edits the task asks for and drops nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T84": {
+   "section_sha256": "5a92c65c5f02772a063d79f7032e6b70693819db3b9607a86c2461e5edcd0ef9",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:501-lane-builder-followups-8#T84@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T84's section as it stands"
     }
    ],
    "verdict": "CLEAR"

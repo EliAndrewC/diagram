@@ -16,7 +16,7 @@ fn f32s(bytes: &[u8]) -> Vec<f32> {
 fn texts_go_in_batches_and_come_back_normalized() {
     let tmp = TempDir::new("embed-serve");
     model_dir(tmp.path(), CONFIG, MAP);
-    let mut t = crate::tok::load(tmp.path()).unwrap();
+    let t = crate::tok::load(tmp.path()).unwrap();
     let mut net = Stand {
         fail: false,
         batches: Vec::new(),
@@ -31,7 +31,12 @@ fn texts_go_in_batches_and_come_back_normalized() {
     assert!((squares - 1.0).abs() < 1e-6);
     let mut out = Vec::new();
     let input = "[\"a\", \"b\"]\nnot json\n[]\n";
-    serve(&mut t, &mut net, 8, &mut input.as_bytes(), &mut out).unwrap();
+    serve(
+        &mut |texts| embed(&t, &mut net, texts, 8),
+        &mut input.as_bytes(),
+        &mut out,
+    )
+    .unwrap();
     let head = b"ready\nok 2 3\n";
     assert!(out.starts_with(head));
     let after = &out[head.len() + 24..];
@@ -46,9 +51,7 @@ fn texts_go_in_batches_and_come_back_normalized() {
     };
     let mut out = Vec::new();
     serve(
-        &mut t,
-        &mut failing,
-        8,
+        &mut |texts| embed(&t, &mut failing, texts, 8),
         &mut "[\"a\"]\n".as_bytes(),
         &mut out,
     )

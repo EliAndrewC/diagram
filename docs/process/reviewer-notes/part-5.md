@@ -17,7 +17,7 @@ what a read costs over the turns that follow it (it is re-read from cache every 
 ## His eighteenth message (2026-11-27, the afternoon after): IF THE COST WAS THERE DESPITE HIS ASKING, THE MEASURING WAS DEFICIENT
 
 <!-- item: RN-019 -->
-The GM's words: `docs/gm-rulings/part-7.md`, "RN-019: His eighteenth message (2026-11-27, the afternoon after): IF THE COST WAS THERE DESPITE HIS ASKING, THE MEASURING WAS DEFICIENT", from "Okay.  And I mean, I did ask about this".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-3.md`, "RN-019: His eighteenth message (2026-11-27, the afternoon after): IF THE COST WAS THERE DESPITE HIS ASKING, THE MEASURING WAS DEFICIENT", from "Okay.  And I mean, I did ask about this".
 
 What the session can say today (2026-11-27): the direct reads are measured (the seventeenth message's table, about 13k tokens a
 builder); their carried cost is only estimated - a read stays in context and is re-read from cache every later turn, so 13k
@@ -30,7 +30,7 @@ for both (461 T01's figures are the before).
 ## His nineteenth message (2026-11-27, the afternoon after): FROM NOTICING TO REMEDY - the reviewer weighs the possible changes, picks one, and checks it afterwards
 
 <!-- item: RN-020 -->
-The GM's words: `docs/gm-rulings/part-7.md`, "RN-020: His nineteenth message (2026-11-27, the afternoon after): FROM NOTICING TO REMEDY - the reviewer weighs the possible changes, picks one, and checks it afterwards", from "This is also something where I would hope that".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-3.md`, "RN-020: His nineteenth message (2026-11-27, the afternoon after): FROM NOTICING TO REMEDY - the reviewer weighs the possible changes, picks one, and checks it afterwards", from "This is also something where I would hope that".
 
 The GM's own example routes for the large-feature case, kept as the reviewer's first worked case (none chosen): close a feature
 after a set number of tasks; size limits on a feature's files as on other files; split the mechanically parsed records into subfiles
@@ -39,7 +39,7 @@ within directories; a guard against a whole read of a large record.
 ## His twentieth message (2026-11-28): THE LANE'S EJECTIONS AND STALLS - work thrown back is the reviewer's to watch
 
 <!-- item: RN-021 -->
-The GM's words: `docs/gm-rulings/part-7.md`, "RN-021: His twentieth message (2026-11-28): THE LANE'S EJECTIONS AND STALLS - work thrown back is the reviewer's to watch", from "Okay, and FWIW this should probably also be the".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-021: His twentieth message (2026-11-28): THE LANE'S EJECTIONS AND STALLS - work thrown back is the reviewer's to watch", from "Okay, and FWIW this should probably also be the".
 
 What "this" was: the session's answer to his question whether 461 had a lot of work left "due to things going dead overnight for so
 many hours". The figures it gave, the reviewer's first data on the lane (observed 2026-11-28, method: the `landed` lines of the
@@ -58,7 +58,7 @@ moving - each weighed with how much was going on (his seventh message), none a t
 ## His twenty-first message (2026-11-28): A LANDING'S TIME CREPT UP AND NOTHING NOTICED - the reviewer watches it
 
 <!-- item: RN-022 -->
-The GM's words: `docs/gm-rulings/part-7.md`, "RN-022: His twenty-first message (2026-11-28): A LANDING'S TIME CREPT UP AND NOTHING NOTICED - the reviewer watches it", from "I don't care whether this is on main so".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-022: His twenty-first message (2026-11-28): A LANDING'S TIME CREPT UP AND NOTHING NOTICED - the reviewer watches it", from "I don't care whether this is on main so".
 
 What the session measured on being asked (observed 2026-11-28, method: the `make=land` Phase lines of the clone's `.git/l7r-events`,
 step `gate`, split by the tree, `diagram-backlog-land` against the rest): gate medians 0.5-1.0 min outside the lane and 1.2-6.3 min
@@ -76,12 +76,12 @@ with how much was going on (his seventh message), raised when it climbs - and a 
 ## His twenty-second message (2026-11-28, in two parts): THE REVIEWER FINDS THE CURRENT BOTTLENECK - noticing without being hostage to the metric
 
 <!-- item: RN-023 -->
-The GM's words: `docs/gm-rulings/part-7.md`, "RN-023: His twenty-second message (2026-11-28, in two parts): THE REVIEWER FINDS THE CURRENT BOTTLENECK - noticing without being hostage to the metric", from "Okay, sounds good. I will leave it to you".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-023: His twenty-second message (2026-11-28, in two parts): THE REVIEWER FINDS THE CURRENT BOTTLENECK - noticing without being hostage to the metric", from "Okay, sounds good. I will leave it to you".
 
 (He wrote that the message was cut off, and finished the thought in the next.)
 
 <!-- item: RN-024 -->
-The GM's words: `docs/gm-rulings/part-7.md`, "RN-024: His twenty-second message (2026-11-28, in two parts): THE REVIEWER FINDS THE CURRENT BOTTLENECK - noticing without being hostage to the metric", from "...query all landings over some period of time in".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-024: His twenty-second message (2026-11-28, in two parts): THE REVIEWER FINDS THE CURRENT BOTTLENECK - noticing without being hostage to the metric", from "...query all landings over some period of time in".
 
 What the session can say today (2026-11-28) to his question whether a landing's time is saved in a way that is easy to query: it
 is saved, and it is not yet easy. Every landing writes a `Phase` line a step (`carry`, `cheap`, `gate`, `static`, `cover-run`,

@@ -1,5 +1,5 @@
-// ONE POOL SHEET THROUGH ITS TIER'S CHECKS (feature 449 T252): `l7r-mode-a sweep <map>...`, the reference step of `make maps`' Mode A
-// row. The pool sweep ([`crate::pool_sweep`], a test) puts every Mode A sheet through every registered check its declared tier owes;
+// ONE POOL SHEET THROUGH ITS TIER'S CHECKS (feature 449 T252): `l7r-mode-a sweep <map>...`, the reference step of `make maps`' building-map
+// row. The pool sweep ([`crate::pool_sweep`], a test) puts every building map's sheet through every registered check its declared tier owes;
 // this is the same judge on the sheets named, so a session mid-fix proves one sheet in well under a second before the whole crate's
 // tests run (measured 2026-11-22: one sheet's audit 0.09 s, the crate's tests about 25 s fresh). A declared generated exception is
 // composed in process from its `<map>.compound.json` and its captions placed, as `l7r-mode-a compound` writes it, never read from
@@ -125,7 +125,7 @@ pub fn listed(name: &str, found: &[String]) -> (String, bool) {
 }
 
 // `sweep <map>...`: each map named judged; exit 1 where any finding was made or a sheet could not be read, 2 where a name is no
-// Mode A pool map.
+// building map in the pool.
 #[must_use]
 pub fn main(args: &[String], tree: &Path) -> Reply {
     let said = |stdout: String, stderr: String, code: i32| Reply {

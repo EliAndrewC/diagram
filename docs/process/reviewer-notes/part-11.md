@@ -5,7 +5,7 @@ Part 11 of [reviewer-notes.md](../reviewer-notes.md), which lists every part; sp
 ## His forty-seventh message (2026-12-02, just after midnight UTC): A FIX THAT MUST PASS THROUGH WHAT IT FIXES - land it by the bypass the first time
 
 <!-- item: RN-066 -->
-The GM's words: `docs/gm-rulings/part-9.md`, "RN-066: His forty-seventh message (2026-12-02, just after midnight UTC): A FIX THAT MUST PASS THROUGH WHAT IT FIXES - land it by the bypass the first time", from "Why did you not fix it directly through the".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-02.md`, "RN-066: His forty-seventh message (2026-12-02, just after midnight UTC): A FIX THAT MUST PASS THROUGH WHAT IT FIXES - land it by the bypass the first time", from "Why did you not fix it directly through the".
 
 The category, for the reviewer to carry (the session's reading, 2026-12-02): a BOOTSTRAP DEADLOCK - a fix whose only way to land runs through the gate it repairs. A red the correctness tier cannot get past, cured only by a change queued behind that same tier, never cures itself; every round of the tier re-meets the red, and the queue behind it grows. The general rule: when a defect breaks a gate, its fix lands AROUND that gate the first time the cause is known (the GM's standing direct route: "if there are e.g. test failures, future runs will catch them and this is blocking EVERYTHING"), and the gate re-checks it afterwards on its next run. A fix that is filed, tagged and briefed but routed into the queue it unblocks has not been acted on.
 
@@ -16,7 +16,7 @@ What closes it, as tooling, not a checklist line (the user CLAUDE.md: "Tooling, 
 ## His forty-eighth message (2026-12-02, early morning): FILED AGAINST CLOSED - an important metric, and one easy to misread or game
 
 <!-- item: RN-067 -->
-The GM's words: `docs/gm-rulings/part-9.md`, "RN-067: His forty-eighth message (2026-12-02, early morning): FILED AGAINST CLOSED - an important metric, and one easy to misread or game", from "114 closed with 79 new things filed is a".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-02.md`, "RN-067: His forty-eighth message (2026-12-02, early morning): FILED AGAINST CLOSED - an important metric, and one easy to misread or game", from "114 closed with 79 new things filed is a".
 
 The sensibility, for the reviewer to carry (the session's reading, 2026-12-02): the ratio of work filed to work closed is a health signal for the whole system, read alongside throughput - a fast pipeline that files as fast as it closes is running in place. But the raw ratio mixes very different things and rewards the wrong behavior if it is chased: a team can lower it by not filing what it finds (hiding defects), by bundling several defects into one box, or by closing boxes as "covered" without checking. The figure that answers "is it brittle" is narrower: REGRESSIONS - defects a change made in the window caused - per task landed. Everything else filed is either a defect that was already there and has now been found (good to find), a gap in young tooling showing its edges, scheduled work, or a follow-up split off to keep boxes small. Read the ratio by class, never as one number; never lower it by filing less; and watch where the regressions concentrate, since a cluster names a structural cause.
 
@@ -27,7 +27,7 @@ The reviewer's questions: what is the regression rate, and where do regressions 
 ## His forty-ninth message (2026-12-02, midday): THREE WEEKS TO SETTLE - the filed-to-closed ratio must fall as the tooling matures
 
 <!-- item: RN-068 -->
-The GM's words: `docs/gm-rulings/part-9.md`, "RN-068: His forty-ninth message (2026-12-02, midday): THREE WEEKS TO SETTLE - the filed-to-closed ratio must fall as the tooling matures", from "Okay, carry on then.  The fact that we continue".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-02.md`, "RN-068: His forty-ninth message (2026-12-02, midday): THREE WEEKS TO SETTLE - the filed-to-closed ratio must fall as the tooling matures", from "Okay, carry on then.  The fact that we continue".
 
 The case (measured 2026-12-02 12:22Z by distinct task id, features 463-475 less 466, over 05:00Z to 12:22Z): 106 open, 71 filed, 90 closed, 87 open - about 0.8 filed per closed. 470 (builder throughput) filed 28, mostly the memory investigation followed one measurement at a time (T38 to T50); 468 (the landing lane) filed 18, about half carries and lint left by batches superseded mid-fix-up, the rest the lane's own tooling defects. 463 (the project's own work, the GM's first priority) filed 4 and closed 6.
 
@@ -38,7 +38,7 @@ The reviewer's questions: is the ratio falling week on week, and in which class?
 ## His fiftieth message (2026-12-02, midday): THE COORDINATOR'S CHATTER - what the orchestrating session costs against what it buys
 
 <!-- item: RN-069 -->
-The GM's words: `docs/gm-rulings/part-9.md`, "RN-069: His fiftieth message (2026-12-02, midday): THE COORDINATOR'S CHATTER - what the orchestrating session costs against what it buys", from "I see a lot more stuff in the main".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-02.md`, "RN-069: His fiftieth message (2026-12-02, midday): THE COORDINATOR'S CHATTER - what the orchestrating session costs against what it buys", from "I see a lot more stuff in the main".
 
 The case (measured 2026-12-02 from the coordinating session's own transcript, by a reader agent; its script is the session scratchpad's m.py): the night 00:00-06:00Z took 1,237 coordinator model calls, the day 06:00-12:50Z 1,018. Each call re-read 590k (night) and 430k (day) tokens of cached context, so cache reads were 93% and 87% of the input-equivalent cost (cache read 0.1x, creation 1.25x, output 5x): 78.3M and 50.2M. Output was 4-5% of it, and prose to the GM about 4.5% of output - the visible chatter is cheap. Builder and lane notifications caused 75-87% of the calls, at 8.6-10.1 calls each; Stop-hook re-prompts 57 wakes. The cost is context size times calls per wake.
 
@@ -49,7 +49,7 @@ The reviewer's questions: what is the coordinator's cost per closed task, and is
 ## His fifty-first message (2026-12-03, afternoon): HOOK CHATTER, THE THIRD TIME - wasteful Stop-hook output he keeps having to point out
 
 <!-- item: RN-070 -->
-The GM's words: `docs/gm-rulings/part-9.md`, "RN-070: His fifty-first message (2026-12-03, afternoon): HOOK CHATTER, THE THIRD TIME - wasteful Stop-hook output he keeps having to point out", from "Why am I still seeing so many stop hook".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-03.md`, "RN-070: His fifty-first message (2026-12-03, afternoon): HOOK CHATTER, THE THIRD TIME - wasteful Stop-hook output he keeps having to point out", from "Why am I still seeing so many stop hook".
 
 The earlier two, the same day: "That is sooooooo much output and so many turns! I thought we'd made the hook fixes, but this makes me deeply concerned." (morning), and "I'm still seeing a LOT of hook and tool chatter FWIW ... In general lots and lots of tool chatter." (midday). Each time the session fixed the sources named (468 T129-T132, T137; all landed 2026-12-03) and each time other sources remained, found by the GM, not by the session.
 
@@ -62,7 +62,7 @@ The reviewer's questions: per day, how many Stop blocks and hook-forced turns di
 ## His fifty-second message (2026-12-04, afternoon): THE PROMPT CACHE - what never changes goes first, what changes goes last
 
 <!-- item: RN-071 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-071: His fifty-second message (2026-12-04, afternoon): THE PROMPT CACHE - what never changes goes first, what changes goes last", from "Do headless builders also get the benefits we get".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-04.md`, "RN-071: His fifty-second message (2026-12-04, afternoon): THE PROMPT CACHE - what never changes goes first, what changes goes last", from "Do headless builders also get the benefits we get".
 
 The case (2026-12-04): the prompt cache is keyed on an exact prefix (tool definitions, then the system prompt, then the messages), so the first byte that differs between two launches ends what the second can read from cache, and everything after it is written fresh. A `claude -p` launch puts its working directory, git status and the date in the system prompt's environment section; the lane's headless agents (22 launched on 12-04: tier reviews, fix-ups, repairs) each start in their own tree, so their prefixes part there, and both CLAUDE.md files (~28 KB) follow. In-session builders share the coordinator's directory and status. Not yet measured: a sonnet reader agent is comparing first-request cache_creation vs cache_read for both kinds (scratchpad cache-headless-vs-subagent.md); 470 T103 (a defined builder agent with omitClaudeMd) is filed.
 
@@ -75,7 +75,7 @@ The reviewer's questions: does every kind of launch read its fixed prefix from c
 ## His fifty-third message (2026-12-04, afternoon): A TRIAL JUDGED ON THE METRIC WE CARE ABOUT
 
 <!-- item: RN-072 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-072: His fifty-third message (2026-12-04, afternoon): A TRIAL JUDGED ON THE METRIC WE CARE ABOUT", from "Yes please start the trial. Th9ugh we've done this".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-04.md`, "RN-072: His fifty-third message (2026-12-04, afternoon): A TRIAL JUDGED ON THE METRIC WE CARE ABOUT", from "Yes please start the trial. Th9ugh we've done this".
 
 The case: the builder count has been tried above 4 before and brought back on a secondary metric (a memory peak, room under a line) while task throughput was not the deciding number. On 2026-12-04 470 T100 measured the count at its ceiling of 4 for 28.66 of 32.6 h (86%), the handout memory line refusing 2 handouts.
 

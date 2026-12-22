@@ -160,7 +160,7 @@
 
 ## Map notes
 
-<!-- READ BY THE INTERACTIVE MAP: these bullets appear in the feature modals of this map's page, under "On this map". Everything is optional and the reader is forgiving by design - a missing or misspelled key simply contributes nothing. Keys are the Mode A kind keys. Every other word in this file is prose and is never parsed. -->
+<!-- READ BY THE INTERACTIVE MAP: these bullets appear in the feature modals of this map's page, under "On this map". Everything is optional: a missing or misspelled key contributes nothing. Keys are the kind keys of building and compound maps. Every other word in this file is prose and is never parsed. -->
 
 ### Features
 

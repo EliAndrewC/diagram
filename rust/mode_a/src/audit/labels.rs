@@ -119,7 +119,7 @@ pub fn kinds_of(item: &RequiredItem, plan: &ParsedPlan) -> Vec<String> {
 // sheet draws one under.
 //
 // # Errors
-// [`classification`]'s refusal of an item whose band fails: a kind the Mode A registry does not know.
+// [`classification`]'s refusal of an item whose band fails: a kind the building maps' registry does not know.
 pub fn check_bands(
     plan: &ParsedPlan,
     btype: &BuildingType,

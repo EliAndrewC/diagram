@@ -22,7 +22,7 @@ const MEASURE: &str = "(s) => { const g = document.querySelector(s); if (!g) ret
 const SHOW: &str = "(s) => { const st = document.createElement('style'); st.id = 'crop-probe'; st.textContent = s + ', ' + s + ' * { display: inline !important; }'; document.head.appendChild(st); }";
 const HIDE: &str =
     "() => { const st = document.getElementById('crop-probe'); if (st) st.remove(); }";
-// ...AND NEVER LIT: zoomed in, a large glyph (a Mode A kitchen, an archive) fills the viewport, so the corner the mouse leaves for is
+// ...AND NEVER LIT: zoomed in, a large glyph (a building map's kitchen, an archive) fills the viewport, so the corner the mouse leaves for is
 // ON it and the shot showed the page's highlight, not the drawn fill (feature 372 wave 105; fixed feature 374 wave 113, FR-007).
 const UNLIGHT: &str =
     "() => document.querySelectorAll('g.f.on').forEach(g => g.classList.remove('on'))";

@@ -1,0 +1,11 @@
+# Session C1's checks: the horse questions 0369-0372 (feature 488)
+- quote-verbatim: run on all four; its residue (scans, refusing hosts, landing pages) was read by the quote-check agents on page images and archived text.
+- intro-check: 4 of 4 INTRO-OK.
+- quote-check: round 1 (SUPPORTS / PARTIAL) 0369 10/3, 0370 12/11, 0371 8/10 plus 1 DIFFERS, 0372 3/9; round 2 0369 13/0, 0370 21/2, 0371 17/1, 0372 11/1. No DOES-NOT-SUPPORT. EDITs applied; round 3 on 0370 and 0372 ruled accept by the round arbiter.
+- translation-check: round 1 114 faithful, 9 loose, 0 wrong; round 2 0370 68, 0371 48, 0372 22, all FAITHFUL. Round 3 on all three ruled accept by the round arbiter.
+- source-applicability: 27 registry write-ups, all APPLICABLE-WITH-LIMITS, EDITs applied; huc re-read, its limits honest.
+- source-reader: S1 and S1b had run it on every cited key (62 and 5 claims, all READ). After my fixes only qingshigao-141-mazheng (3 claims) and kanazawa (4) were read again, all READ. 25 other changed notes were recorded with a reason and NOT re-read: no claim changed, and the quote-check had read the added passages.
+- record-format: round 1 32 VOCABULARY, round 2 2 (0370 the levy horses, 0372 two unnamed reigns), EDITs applied; 0 SESSION NOTE, 0 HISTORY. 24 glossary terms added, one definition widened.
+- build: make record, make record CHECK=1, make glossary and make question-sizes all pass; make record-owed lists 0 unanswered.
+- Leads, not added: Abele p. 223's dated ox sales (150 monme in 1858, 247 in 1863); 皇朝文獻通考 vol. 30's tea-horse rate; 皇朝通典 vol. 79's camp-horse prices by province; 清史稿 141's pasture geldings and Yunnan rule of 1751; Barrow's note that the embassy's army total came from one Chinese officer. The supervising secretary tooltip says Ming only, while 0370 names a Qing one.
+STILL OWED: no check. One link to improve, as the arbiter asked: the abele-2018-kawata notes (three each in 0369 and 0372) link the IDEALS item page, which offers the PDF but does not show the passages; find a direct full-text address that opens (https://core.ac.uk/download/161953163.pdf answered 403). All the 0369 passages are in the archived text or were read in it. Not C1's: the arbiter reports four source-reader EDITs on 0379 not applied in the tree it read.

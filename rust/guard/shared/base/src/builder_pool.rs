@@ -76,6 +76,34 @@ pub const COORDINATOR: &str = "coordinator";
 // GUARD_EDIT_OK: feature 476 T92 - fixing the registry's reading of the tools' role trees as free builders' trees
 pub const ROLES: [&str; 6] = [COORDINATOR, "land", CHECK, "review", "pages", "tooling"];
 
+// THE PAGES TREES (501 T97; the GM 2026-12-22: "Why would we not have research sessions just use, like, their own, uh, work tree"): a
+// research queue's own tree, taken at its start and given back at its end - `pages`, then `pages2`, `pages3`, as many as the knob
+// `research-trees` says. NOT THE LIGHT TREES, weighed first: a light tree is held by a task and handed in by it, and a queue has
+// neither; its guard refuses the tool builds a queue's checks make; and a queue there takes a documents builder's place.
+// GUARD_EDIT_OK: feature 501 T97 - a new operation, the research queues' trees told by name
+pub const PAGES_NAME: &str = "pages";
+
+// The pages role the tree at `path` is made for, by its directory's name: `pages`, or `pages<N>` from 2 up, or either after an old
+// clone's `<clone>-`; None for any other.
+#[must_use]
+pub fn pages_role(path: &Path) -> Option<String> {
+    let name = path.file_name()?.to_string_lossy().into_owned();
+    let role = name.rsplit_once('-').map_or(&*name, |(_, role)| role);
+    let n = role.strip_prefix(PAGES_NAME)?;
+    let numbered = !n.starts_with(['0', '+']) && n.parse::<usize>().is_ok_and(|n| n > 1);
+    (n.is_empty() || numbered).then(|| role.to_owned())
+}
+
+// The role of the `n`th pages tree, from 1: `pages`, `pages2`, `pages3`.
+#[must_use]
+pub fn pages_nth(n: usize) -> String {
+    if n < 2 {
+        PAGES_NAME.to_owned()
+    } else {
+        format!("{PAGES_NAME}{n}")
+    }
+}
+
 // THE LIGHT TREES (497 T07; the GM 2026-12-19: "builders set aside that do not have ... Rust build caches, because they do not and in
 // fact cannot compile anything"): a second set of builders' trees beside the Rust ones, named `light<N>`, counted on their own
 // ([`lights`]) and never against the Rust count, with no build cache. A light tree is a builder's - [`read`] holds it, so a hold is
@@ -190,7 +218,7 @@ impl Tree {
         is_light(&self.tree)
     }
 
-    // Its directory is named for one of [`ROLES`] - `<role>` under `.worktrees/`, `<clone>-<role>` beside an old clone - so it is
+    // Its directory is named for one of [`ROLES`], or a further pages tree ([`pages_role`]) - `<role>` under `.worktrees/`, `<clone>-<role>` beside an old clone - so it is
     // a tool's tree, never handed out, counted or offered as a builder's whatever the registry says of it (476 T92).
     #[must_use]
     pub fn role(&self) -> bool {
@@ -198,6 +226,7 @@ impl Tree {
         ROLES
             .iter()
             .any(|r| *name == **r || name.ends_with(&format!("-{r}")))
+            || pages_role(&self.tree).is_some()
     }
 
     // Who holds it, as a reader names it: `451 T285`, `T285` with no feature, `lane`, `free`.
@@ -607,6 +636,27 @@ mod tests {
         assert!(crates_of(&common, &held.tree).is_empty());
     }
 
+    // 501 T97: a research queue's tree is told by its name, the first with no number
+    #[test]
+    fn a_pages_tree_is_named_so() {
+        let role = |name: &str| pages_role(&Path::new("/r/.worktrees").join(name));
+        for (name, said) in [
+            ("pages", "pages"),
+            ("pages2", "pages2"),
+            ("pages12", "pages12"),
+            ("repo-pages3", "pages3"),
+        ] {
+            assert_eq!(role(name).as_deref(), Some(said));
+        }
+        for other in [
+            "pages0", "pages1", "pages02", "pagesx", "pages+2", "page", "b1",
+        ] {
+            assert_eq!(role(other), None, "{other}");
+        }
+        assert_eq!(pages_role(Path::new("/")), None);
+        assert_eq!([1, 2, 3].map(pages_nth), ["pages", "pages2", "pages3"]);
+    }
+
     // GUARD_EDIT_OK: feature 476 T92 - the inserted test moved above the doc comment it had taken
     #[test]
     fn a_tree_named_for_a_tools_role_is_no_builder_s_free_or_held() {
@@ -622,7 +672,7 @@ mod tests {
             since: String::new(),
         };
         let builder = free("b1");
-        let roles = ["review", "pages", "tooling"].map(free);
+        let roles = ["review", "pages", "tooling", "pages2"].map(free);
         let mut all = roles.to_vec();
         all.push(builder.clone());
         write(&common, &all).unwrap();

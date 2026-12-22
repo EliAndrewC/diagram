@@ -9,7 +9,8 @@
 //   moves it);
 // - a LOST swap (another hand-in, or main taken, moved `staging` first) is carried ([`carried`]): the commit applied onto the tip
 //   that stands by the same no-commit carry, committed there and the swap tried again - its Decisions list not asked again, its
-//   generated records written again only where `staging`'s move reaches them (501 T75) - at most [`HAND_IN_TRIES`] times; a carry that
+//   generated records written again only where `staging`'s move reaches them (501 T75), and nothing but the swap where it is a filing
+//   the work reads nothing of (501 T91, `past_filing.rs`) - at most [`HAND_IN_TRIES`] times; a carry that
 //   stops in conflict is the conflict above, the builder's; past the bound the work is left as a stop the next run resumes;
 // - a swap git REFUSED, `staging` still at T (its lock held past `branches::REF_LOCK_WAIT_MS`), leaves the same stop ([`refused`],
 //   494 T53): before it HEAD stayed on the new commit, and the next run was refused as no longer on its base;

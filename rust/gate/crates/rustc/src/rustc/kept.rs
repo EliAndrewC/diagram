@@ -13,6 +13,9 @@ use l7r_base::sha256;
 use serde_json::Value;
 
 use super::{crates, own, re, run, rust_text, World};
+pub(super) use l7r_gate_rustc_base::{
+    blanked, declared_reads, library_tests_only, metadata_list, under, unit_tests_only,
+};
 
 pub(super) mod alone;
 mod code;
@@ -31,7 +34,7 @@ pub(super) use reach::{changed_lines, own as own_reached, reached};
 #[cfg(test)]
 pub(super) use readers::unnamed_readers;
 pub(super) use readers::{
-    blanked, declared_readers, named as reads_the_tree, readers_refused, readers_said,
+    declared_readers, named as reads_the_tree, readers_refused, readers_said,
 };
 pub(super) use run_key::Covered;
 use run_key::{keyed, run_key};
@@ -58,16 +61,6 @@ const RUSTFMT: [&str; 4] = [
     "rust/.rustfmt.toml",
 ];
 
-// What makes a binary a test target of its own: a test (`#[test]`, `#[tokio::test]`), code under `cfg(test)`, or a module file it
-// declares (`mod x;`), whose tests the coverage run (`--lib`) never builds (T57).
-static BIN_TEST: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?m)#\[\s*(?:\w+::)*test\b|\bcfg(?:_attr)?!?\s*\([^)]*\btest\b|^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*;",
-    )
-});
-// Code that reads the coverage build's own cfg: `cfg(coverage)`, `cfg(not(coverage))`, `cfg!(...)` and `cfg_attr(...)` forms.
-static COVERAGE_CFG: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\bcfg(?:_attr)?!?\s*\([^)]*\bcoverage\b"));
 // A name of the tree: `CARGO_MANIFEST_DIR`, or a call of the free `top()` or `toplevel()` - never a method of that name, `self.top()`
 // (477 T246: `rust/guard/shared`'s case parser's stack).
 static TREE_READER: LazyLock<Regex> =
@@ -94,33 +87,6 @@ pub(super) fn kept_reads(cmd: &str) -> Option<Reads> {
         "format" => Some(Reads::Own),
         _ => None,
     }
-}
-
-// The paths a crate's tests read of the tree at run time (`[package.metadata.l7r] reads = ["scripts/", ...]`, `"."` the whole tree,
-// the other crates' files too, but the append-only records): a change to one runs its tests again. Before T93 every crate's tests were keyed on the whole tree, so editing a
-// spec ran all eighteen.
-pub(super) fn declared_reads(manifest: &Path) -> Vec<String> {
-    metadata_list(manifest, "reads")
-}
-
-// A list of the manifest's `[package.metadata.l7r]`: `reads`, or `readers` (477 T122, `kept/readers.rs`).
-fn metadata_list(manifest: &Path, key: &str) -> Vec<String> {
-    let text = std::fs::read_to_string(manifest).unwrap_or_default();
-    let section = re(r"(?ms)^\[package\.metadata\.l7r\]\n(.*?)(?:^\[|\z)")
-        .captures(&text)
-        .ok()
-        .flatten()
-        .map_or(String::new(), |c| c[1].to_owned());
-    let list = re(&format!(r"(?ms)^{key}\s*=\s*\[(.*?)\]"))
-        .captures(&section)
-        .ok()
-        .flatten()
-        .map_or(String::new(), |c| c[1].to_owned());
-    re(r#""([^"]*)""#)
-        .captures_iter(&list)
-        .map_while(Result::ok)
-        .map(|c| c[1].to_owned())
-        .collect()
 }
 
 // The crates whose own sources name the tree outside the crate (`CARGO_MANIFEST_DIR`, `top()`, `toplevel()`) and whose manifest
@@ -592,11 +558,6 @@ pub(super) fn binary_args(cmd: &str) -> Vec<&'static str> {
     args
 }
 
-// Does `path` lie under a declared read (`"."` the whole tree)?
-pub(super) fn under(path: &str, read: &str) -> bool {
-    read == "." || path.starts_with(read)
-}
-
 // The test binaries a `--message-format=json` build names, in the order `cargo test` runs them: the library's unit tests, then each
 // binary's, then each integration test's, each kind by its target's name (feature 449 T160).
 pub(super) fn test_targets(stdout: &str) -> Vec<String> {
@@ -886,58 +847,6 @@ impl Verdict {
         );
         self.whole.keep();
     }
-}
-
-// Is the crate's `cargo test` its unit tests alone - no binary holding a test, no integration test, example, bench or doctest beside
-// its library, which `cargo test` builds and runs and a coverage run (`--lib`) does not (T111)? No doctest can stand since the one
-// comment form's sweep (477 T580), and no test run asks one (477 T574).
-//
-// A BINARY THAT HOLDS NO TEST ADDS NONE (feature 451 T57; the GM 2026-11-20, FR-013): `cargo test` builds a binary target in its test
-// cfg and runs its harness, which with no test in it runs nothing - every binary of the workspace's (`src/main.rs`, `src/bin/`, a
-// `[[bin]]`'s path) held none, observed 2026-11-21, method: each read for `#[test]`, `cfg(test)` and `mod x;`. Its compiling is
-// `make static`'s lint (`clippy --all-targets`, the binary's test cfg too) and the launchers' own builds. So the guard, the gate's
-// binary, `pool`, the engines, the browser and the embedder, and the crates whose only fences are `text` ones, have their whole
-// `cargo test` in the coverage run, and a green pass answers for their plain run: before T57 the guard's plain test binary was built
-// and run again after its coverage pass, 25 builds (4.5 min) and 23 runs (2.1 min) after a green coverage run with no edit between,
-// measured 2026-11-21 (the event log's Phase lines since 2026-11-20T12:35Z; an upper bound, as an edit made by the shell, or of the
-// tree its tests read, is not seen there).
-#[must_use]
-pub fn unit_tests_only(manifest: &Path) -> bool {
-    let dir = manifest.parent().unwrap_or(Path::new("."));
-    // the premise a coverage pass rests on, held where it could break: code reading the coverage build's own cfg - code alone, its
-    // comments and strings blanked: a comment naming the attribute cost the lane's crate and this one the rule (489 T61)
-    let sources = blanked(&rust_text(&dir.join("src")));
-    library_tests_only(manifest) && !COVERAGE_CFG.is_match(&sources).unwrap_or(true)
-}
-
-// Does the crate hold its tests in its library alone: no test, example or bench target, and no binary holding a test?
-pub(super) fn library_tests_only(manifest: &Path) -> bool {
-    let dir = manifest.parent().unwrap_or(Path::new("."));
-    let text = std::fs::read_to_string(manifest).unwrap_or_default();
-    let targets = ["tests", "examples", "benches"];
-    let declared = ["[[test]]", "[[example]]", "[[bench]]"];
-    !targets.iter().any(|t| dir.join(t).exists())
-        && !declared.iter().any(|d| text.contains(d))
-        && !BIN_TEST.is_match(&bin_text(dir, &text)).unwrap_or(true)
-}
-
-// The text of the crate's binaries: `src/main.rs`, every file under `src/bin/`, and each `[[bin]]`'s `path`.
-fn bin_text(dir: &Path, manifest: &str) -> String {
-    let mut text = std::fs::read_to_string(dir.join("src/main.rs")).unwrap_or_default();
-    text.push_str(&rust_text(&dir.join("src/bin")));
-    let mut in_bin = false;
-    for line in manifest.lines().map(str::trim) {
-        if line.starts_with('[') {
-            in_bin = line == "[[bin]]";
-        } else if let Some(path) = line
-            .strip_prefix("path")
-            .filter(|_| in_bin)
-            .and_then(|rest| rest.split('"').nth(1))
-        {
-            text.push_str(&std::fs::read_to_string(dir.join(path)).unwrap_or_default());
-        }
-    }
-    text
 }
 
 // The refusal when a crate's sources read the tree undeclared.

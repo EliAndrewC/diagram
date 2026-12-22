@@ -55,7 +55,7 @@
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `route.rs` (500 T77): the header comment gives the lane's tree as `<clone>-land` where CLAUDE.md says `TREE=<checkout>/.worktrees/land`. `rule` in `route.rs` (500 T77): with no lane tree adopted the refusal prints `make builder-tree-adopt TREE=<clone>-land` where CLAUDE.md's Instead says `make builder-tree-adopt TREE=<checkout>/.worktrees/land`.
 - **Taken**: the text stands and the code is to follow, filed as 500 T77.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a session following the refusal is sent to adopt the wrong path as the lane's tree.
-- **Reopens**: a fault of 500 T77 that cannot be mended without refusing correct work.
+- **Reopens**: the lane's tree is moved out of `<checkout>/.worktrees/`.
 
 ## 2026-12-22: the refusals' words for the escape's case (500 T95)
 

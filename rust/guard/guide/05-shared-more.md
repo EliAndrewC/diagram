@@ -1,6 +1,6 @@
 # `rust/guard/` - the shared crates, continued
 
-These are further rows of the guard crate's file table for the five crates under `shared/`: [`02-shared.md`](02-shared.md)
+These are further rows of the guard crate's file table for the crates under `shared/`: [`02-shared.md`](02-shared.md)
 reached the 20,000-byte bar, so new rows go here (485 T02). The index, [`../CLAUDE.md`](../CLAUDE.md), is attached with this
 part. A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 
@@ -43,3 +43,4 @@ part. A path a row names bare is under `rust/guard/`, not under this `guide/` fo
 | `shared/event_log/` | (497 T93) `l7r_event_log`, out of `l7r_queue` by its module graph: the event log's guard (`guards/event_log_hooks`) and `agents.rs`, the agent readers it books a line by - `builder_brief`, `agent_builder`, `page_session_brief`, `page_session_listed`, `session_dispatched`, `parent_of`, `task_ids`, `meta`, `prompt_text` - moved whole from `set_down_hooks/builders.rs`, which the set-down guard, the Stop hook's and the check bundles' guards read here; it builds on `base`, `records`, `hooks` and `lane`, the queue on it |
 | `shared/set_down/` | (499 T90) `l7r_set_down`, out of `l7r_queue` by 497 T93's module graph: the set-down's Stop guard (`guards/set_down_hooks`: the idle check, the stalls, the transcript's last words, `still_running`, `running_briefs`, the runner's live builders), which reads its waits, holds and the policy's class pick in the queue's `builder_queue::readings`; it builds on the queue, so a guard edit rebuilds none of the queue's dependents - the guard, `run_state`, `session`, `lane_watch` and `task_tree` name it |
 | `shared/queue/src/builder_queue/readings.rs` | (499 T90) the set-down's readings, moved down from its guard: `waits_on` and `Lands`, `holds`, the day-after clause (`day.rs`), `set_down_since_start`, the performance tag (`performance`), the active test, the open performance, bugfix and unqueued walks, and the policy's class pick (`policy_pick`, `policy_departure`) the Stop names and `make task-start` asks |
+| `shared/base/src/arena.rs` | glibc's malloc held down (477 T732, moved from `lane_base` by 502 T26): `cap` (the lane runner's arenas), `trim`, and `settle` - called before each long wait of the gate's, and by `spawn` at every child's start (`settle_often`, at most a tenth of a loop's time): what the process freed and glibc kept is given back, where a trim has 16 MB or more to give and 32 MB stand resident |

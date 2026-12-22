@@ -1,5 +1,5 @@
 // The check REGISTRY (feature 449 T175, `pack_audit/registry.py` whole; feature 254, D5): every pass/fail question the audit asks of a
-// Mode A sheet, with the building types it applies to, the red fixture that proves it fires, and the compliant fix its failure names.
+// building map's sheet, with the building types it applies to, the red fixture that proves it fires, and the compliant fix its failure names.
 //
 // WHY A REGISTRY. The GM (2026-09-19): "some of those automated checks will likely just be the same for all types of buildings ... and
 // some of them may be specific to individual building types." A check is shared, or the type's own when its declaration
@@ -306,7 +306,7 @@ fn size_bands(ctx: &Context) -> Result<Vec<String>, Error> {
     })
 }
 
-// The Mode A kinds' registry of `tree`, read once for the process as the Python's import of `compound_kinds` read it (feature 449 T175:
+// The building-map kinds' registry of `tree`, read once for the process as the Python's import of `compound_kinds` read it (feature 449 T175:
 // read once a sheet, it cost the lockstep 3.7 s over the red fixtures, observed 2026-11-17, method: each check timed in the test).
 fn with_kinds<T>(tree: &Path, f: impl FnOnce(&mut Kinds<'static>) -> T) -> T {
     static CACHE: Mutex<Vec<Kinds<'static>>> = Mutex::new(Vec::new());

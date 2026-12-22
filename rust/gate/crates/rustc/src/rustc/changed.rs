@@ -7,9 +7,10 @@
 // dependent broken by a crate it builds on. The dependents, and every crate, run at the develop-to-main promotion (`make done`).
 //
 // A crate's own inputs: a file its directory holds most nearly (the gate's `crates/*` sit inside the binary's), a workspace manifest
-// every build reads (`WORKSPACE`), a path its tests declare they read (`[package.metadata.l7r] reads`, the append-only records left
-// out) - the precedent's reds were all of this kind - and a file its own Rust files compile in (`include_str!`). Not a file of a crate
-// it builds from: that is the dependent's test the GM put at develop-to-main. A picked crate's run keeps its green as any whole run.
+// every build reads (`WORKSPACE`; the manifest and the lock only by what changed in them for it, `changed/shift.rs`, 502 T34), a path
+// its tests declare they read (`[package.metadata.l7r] reads`, the append-only records left out) - the precedent's reds were all of
+// this kind - and a file its own Rust files compile in (`include_str!`). Not a file of a crate it builds from: that is the dependent's
+// test the GM put at develop-to-main. A picked crate's run keeps its green as any whole run.
 //
 // The delta is `git diff --no-renames` against the merge base, the work tree included, and the untracked files: both sides of a rename
 // count, and an edit not yet committed counts where the mode is run by hand. `test` and `lint` take it.
@@ -33,10 +34,14 @@
 // ejected (lane's `snapshot::REPORTED`): the develop-to-main batch's one fix-up mends it, blocking no builder (the GM for 462).
 
 use std::collections::BTreeSet;
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use super::kept::{declared_reads, git_z, rel_dir, under, Kept, WORKSPACE};
+use super::kept::{declared_reads, git_z, rel_dir, under, Kept};
 use super::World;
+
+mod shift;
+pub(super) use shift::Shift;
 
 // The command-line flag; its value is the revision whose merge base with HEAD the delta is taken from.
 pub(super) const FLAG: &str = "--own";
@@ -58,8 +63,13 @@ fn knob(cmd: &str) -> &'static str {
     }
 }
 
-// The files changed since the merge base of `rev` and HEAD, or why there is none to take them from.
-pub(super) fn delta(root: &Path, cmd: &str, rev: &str) -> Result<BTreeSet<String>, String> {
+// The files changed since the merge base of `rev` and HEAD, and what they moved of the workspace; or why there is no base to take
+// them from.
+pub(super) fn delta(
+    root: &Path,
+    cmd: &str,
+    rev: &str,
+) -> Result<(BTreeSet<String>, Shift), String> {
     let base = crate::plan::git_line(root, &["merge-base", rev, "HEAD"]);
     if base.is_empty() {
         let knob = knob(cmd);
@@ -80,7 +90,8 @@ pub(super) fn delta(root: &Path, cmd: &str, rev: &str) -> Result<BTreeSet<String
         root,
         &["ls-files", "-z", "--others", "--exclude-standard"],
     ));
-    Ok(files)
+    let shift = Shift::of(root, (&base, None), &files);
+    Ok((files, shift))
 }
 
 // Is `path` a directory's `CLAUDE.md`, a session's notes on the code beside it: never a crate's own input, so neither a kept key
@@ -99,23 +110,13 @@ pub(super) fn notes(path: &str) -> bool {
     name == "CLAUDE.md" || (md && (dir == "guide" || dir.ends_with("/guide")))
 }
 
-// Does a crate under `root` declare that its tests read one of `paths`, by a path of its own? The whole tree (`"."`) names no file.
-// The correctness tier asks it of a hand-in's documents (494 T52, `lane_tier/src/snapshot/waits.rs`).
-#[must_use]
-pub fn declared(root: &Path, paths: &[&str]) -> bool {
-    super::crates(root, &[]).iter().any(|m| {
-        declared_reads(m)
-            .iter()
-            .any(|d| d != "." && paths.iter().any(|p| under(p, d)))
-    })
-}
-
-// Do `files` hold one of the crate's own inputs (this module's head) for `cmd`: a lint's leave out the declared reads?
+// Do `files`, which moved `shift` of the workspace, hold one of the crate's own inputs (this module's head) for `cmd`: a lint's leave
+// out the declared reads?
 pub(super) fn owns(
     kept: &Kept,
     (root, cmd): (&Path, &str),
     manifest: &Path,
-    files: &BTreeSet<String>,
+    (files, shift): (&BTreeSet<String>, &Shift),
 ) -> bool {
     let mine = rel_dir(manifest, root);
     let dirs: Vec<String> = kept.all.iter().map(|m| rel_dir(m, root)).collect();
@@ -137,12 +138,12 @@ pub(super) fn owns(
         .filter(|(from, _)| is_mine(from))
         .flat_map(|(_, inc)| inc.iter().map(String::as_str))
         .collect();
-    files.iter().any(|p| {
-        (is_mine(p) && !notes(p))
-            || WORKSPACE.contains(&p.as_str())
-            || compiled_in.contains(p.as_str())
-            || declared.iter().any(|d| under(p, d))
-    })
+    shift.reaches(manifest)
+        || files.iter().any(|p| {
+            (is_mine(p) && !notes(p))
+                || compiled_in.contains(p.as_str())
+                || declared.iter().any(|d| under(p, d))
+        })
 }
 
 // The crates of `found` a `--own` run tests, and its line saying which; `found` whole where the run names no revision.
@@ -161,23 +162,32 @@ pub(super) fn pick(
             "rust-checks: {cmd} {knob}={rev} needs a repository - outside one no delta can be taken\n"
         ));
     };
-    let files = delta(&world.root, cmd, rev)?;
+    let (files, shift) = delta(&world.root, cmd, rev)?;
     let of = found.len();
-    let picked: Vec<PathBuf> = found
+    let (picked, left): (Vec<PathBuf>, Vec<PathBuf>) = found
         .into_iter()
-        .filter(|m| owns(kept, (&world.root, cmd), m, &files))
-        .collect();
-    let names: Vec<String> = picked.iter().map(|m| super::shown(world, m)).collect();
+        .partition(|m| owns(kept, (&world.root, cmd), m, (&files, &shift)));
+    let shown =
+        |of: &[PathBuf]| -> Vec<String> { of.iter().map(|m| super::shown(world, m)).collect() };
+    let names = shown(&picked);
     let rest = if cmd == "lint" {
         "are not linted here (462 T581)"
     } else {
         "run at the develop-to-main promotion (461 T188)"
     };
-    let line = format!(
+    let mut line = format!(
         "rust-checks: {cmd} {knob}={rev}: {} of {of} crate(s) whose own files changed since its merge base{}{}; the crates built on them {rest}\n",
         picked.len(),
         if names.is_empty() { "" } else { " - " },
         names.join(", ")
     );
+    if shift.moved() && !left.is_empty() {
+        let _ = writeln!(
+            line,
+            "rust-checks: {cmd} {knob}={rev}: the workspace's manifest or lock moved, yet not for the {} crate(s) left out, each with no own file changed and its lock entry, the outside packages it reaches and their shared settings the same at both ends (502 T34) - {}",
+            left.len(),
+            shown(&left).join(", ")
+        );
+    }
     Ok((picked, line))
 }

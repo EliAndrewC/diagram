@@ -22,7 +22,7 @@ The GM's words: `specs/479-process-idents/request.md`, "Amendment 2: how a self-
 Which branch the guards and hooks run (the GM, 2026-12-07), a candidate ident `HOOK_AND_GUARD_BRANCH`:
 
 <!-- item: RN-101 -->
-The GM's words: `docs/gm-rulings/part-12.md`, "RN-101: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Also, do we think guards and hooks should use".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-07.md`, "RN-101: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Also, do we think guards and hooks should use".
 
 Context: scripts/hooks/l7r-hook runs the /diagram mirror's copy first (main's, feature 449 R6), so every session - the coordinator's and every builder's - runs main's guards; tonight main stood still from 23:43Z to about 02:20Z while the guard fixes T33, T37, T38 waited in the lane. Develop has passed the correctness tier (tests) but not the full gate (coverage, lint, review).
 

@@ -1,12 +1,10 @@
-# `rust/gate/crates/author/` - the `author` crate
+# `rust/gate/crates/author/` - the authoring tools
 
-This crate's rows of the gate's module table, split out of `rust/gate/CLAUDE.md` (477 T110) so a session working in one
-crate loads its own entries alone. The index - every crate, what each builds on, how the binary and its checks are put
-together - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this crate's `src/` unless it says otherwise.
+Commands of `l7r-gate`, one module a tool.
+Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
-
-| crate | look here when | builds on |
-|---|---|---|
-| `author` | the authoring tools (T135, `ask:449-phase3-remainder`): `l7r-gate claim` (`claim.rs`, `make claim`; its lock and mirror `core`'s `record::repo`, shared with `make download-add`), `trial-start` and `trial-review` (`trial.rs`, the trial claiming in process), `patch` (`patch.rs`, the anchored-edit sweep); | core |
+| file | look here when |
+|---|---|
+| `claim.rs` | `claim` (`make claim SLUG=`): the next feature number, under a host-wide lock |
+| `trial.rs` | `trial-start` and `trial-review` (`make trial`, `make trial-review`) |
+| `patch.rs` | `patch <file>`: anchored edits read from stdin, each its own write |

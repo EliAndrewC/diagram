@@ -12,6 +12,8 @@ pub const QUEUE_FILE: &str = "queue.txt";
 pub const POOL_LOG: &str = "builder-pool.log";
 // Where a done commit is kept until it is carried: `refs/l7r/done/<feature>-<task>`.
 pub const DONE_REFS: &str = "refs/l7r/done/";
+// A paperwork tree's name before its dispatch's (`make paperwork-tree`).
+pub const PAPERWORK_PREFIX: &str = "paperwork-";
 // The lane's directory, in the git common directory.
 pub const LANE_DIR: &str = "l7r-lane";
 // The lane's log, in [`LANE_DIR`].
