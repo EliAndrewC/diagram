@@ -23,7 +23,7 @@ fn held(root: &Path, trees: &[(&str, &str)]) {
     );
     let lines: String = (0..trees.len())
         .map(|i| {
-            json!({"t": stamp_now(), "ev": "Phase", "clone": format!("{}/b{i}", root.display())})
+            json!({"t": stamp_now(), "ev": "Phase", "tree": format!("{}/b{i}", root.display())})
                 .to_string()
                 + "\n"
         })

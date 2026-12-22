@@ -112,7 +112,7 @@ pub fn again(
         return Again::No;
     }
     let at = restart::At { common, env, now };
-    let n = restart::attempts(lines, d).len();
+    let n = attempted(lines, d);
     if n > RESUMES {
         return restart::review(at, &program, (lines, d));
     }
@@ -121,6 +121,16 @@ pub fn again(
         Ok(kept) => Again::Started(n, kept),
         Err(why) => Again::Unstarted(why),
     }
+}
+
+// How many builders the task of dispatch `d` has had in `lines`: its dispatches ([`restart::attempts`]) and the briefs of its hold before
+// the first, a hand builder's that stopped (501 T68, [`super::stopped`]), so its restart's review comes at the same total.
+pub(super) fn attempted(lines: &[Value], d: &Value) -> usize {
+    let tries = restart::attempts(lines, d);
+    let before = tries
+        .first()
+        .and_then(|f| f[super::stopped::BEFORE].as_u64());
+    tries.len() + usize::try_from(before.unwrap_or(0)).unwrap_or(0)
 }
 
 // The ended dispatch `d` briefed again in its held tree as `program`, its task's `n`th resume, under the run list set at `run`: its

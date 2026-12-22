@@ -2,7 +2,7 @@
 // builder slots"): the line opens with the builder slots the system allows - the recorded count (`make builders-set`) lowered to
 // the living sampler's stepped one, `L7R_BUILDERS` over both, as `builder_queue::builders` reads it. 477 T417 (the GM 2026-12-12:
 // "instead of X build slots, it will say Y / X builders active"): the builders active before them, `Y / X builders` since 499 T44 - the
-// builders' trees the pool's registry holds whose holder wrote a recent event-log line (`active.rs` holds the liveness cases); one
+// builders' trees the pool's registry holds that a live builder works in, the rest named (`active.rs` holds the liveness cases); one
 // the lane's runner briefed stands apart (489 T72, `outside.rs`).
 
 use std::path::Path;
@@ -59,13 +59,17 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
     };
     record("3");
     assert_eq!(whole(root), format!("{}{rest}", head(0, 3)));
-    // two trees held, their builders silent: none active
+    // two trees held, no builder in either: none active, both named (501 T68)
     super::pool(root, "HEAD");
-    assert_eq!(whole(root), format!("{}{rest}", head(0, 3)));
-    // each holder wrote an event-log line just now: both active; the reserved trees and the free one never
-    let now = |task: &str| json!({"t": stamp_now(), "ev": "PreToolUse", "task": task}).to_string();
-    put(root, ".git/l7r-events/470-x.jsonl", &now("T1"));
-    put(root, ".git/l7r-events/468-y.jsonl", &now("T2"));
+    let none = head(0, 3).replacen(" builders", " builders (empty: b1, b2)", 1);
+    assert_eq!(whole(root), format!("{none}{rest}"));
+    // each builder wrote an event-log line just now: both active; the reserved trees and the free one never
+    let now = |tree: &str| {
+        let tree = format!("{}/{tree}", root.display());
+        json!({"t": stamp_now(), "ev": "PreToolUse", "tree": tree}).to_string()
+    };
+    put(root, ".git/l7r-events/470-x.jsonl", &now("b1"));
+    put(root, ".git/l7r-events/468-y.jsonl", &now("b2"));
     assert_eq!(whole(root), format!("{}{rest}", head(2, 3)));
     // a step the sampler wrote with no living sampler is not read; a living one lowers the count
     put(
@@ -97,7 +101,8 @@ fn a_repair_s_tree_the_session_briefed_is_a_builder_active() {
         {"tree": format!("{}/b2", root.display()), "feature": "", "tasks": [], "since": "x"},
     ]});
     put(root, ".git/builder-pool.json", &format!("{registry:#}"));
-    let line = json!({"t": stamp_now(), "ev": "PreToolUse", "task": "r5"}).to_string();
+    let tree = format!("{}/b1", root.display());
+    let line = json!({"t": stamp_now(), "ev": "PreToolUse", "tree": tree}).to_string();
     put(root, ".git/l7r-events/477-x.jsonl", &line);
     assert!(whole(root).starts_with(&head(1, 4)), "{}", whole(root));
 }
@@ -125,8 +130,8 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
     use super::super::active::Active;
     let a = |counted, outside| Active {
         counted,
-        light: 0,
         outside,
+        ..Active::default()
     };
     assert_eq!(
         [
@@ -150,6 +155,15 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
         counted: 6,
         light: 2,
         outside: [1, 0, 0],
+        ..Active::default()
     };
     assert_eq!(slots(&light, 6, 0), "6 + 2doc + 1fix / 6 builders");
+    // the held trees with no builder in them, by name (501 T68)
+    let stopped = Active {
+        counted: 3,
+        empty: vec!["b1".to_owned(), "b2".to_owned()],
+        ..Active::default()
+    };
+    let named = "3 / 8 builders (empty: b1, b2), 2 queued";
+    assert_eq!(slots(&stopped, 8, 2), named);
 }

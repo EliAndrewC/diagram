@@ -177,6 +177,7 @@
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/claims/src/claims/process/tests.rs",
     "rust/gate/crates/lane/src/flow/tests/last_check.rs",
+    "rust/gate/crates/lane/src/flow/tests/stopped.rs",
     "rust/gate/crates/lane/src/pool_run.rs",
     "rust/gate/crates/lane/src/pool_run/tests.rs",
     "rust/gate/crates/lane/src/segment/tests/outside.rs",
@@ -381,6 +382,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "491 T35"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "494 T35"
     },
     {
@@ -422,6 +427,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "501 T62"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "501 T68"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/01.md",
@@ -1427,6 +1436,14 @@
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/last_check.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/stopped.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.next_named"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/stopped.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {

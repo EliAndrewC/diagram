@@ -309,3 +309,15 @@ fn an_end_with_no_brief_command_or_no_program_is_the_session_s() {
     }
     assert!(h.report.is_file());
 }
+
+// 501 T68: a hand builder's briefs in the hold count too, so a task the runner took over from two of them is reviewed at its next stop.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_briefs_of_a_hold_before_the_runner_s_count_to_the_restart_review() {
+    let h = held("t68-before", "477 T16; NOT met: the context cap");
+    let count = |lines: &[Value]| super::super::resume::attempted(lines, &lines[lines.len() - 1]);
+    let mut lines = log::read(&h.common).to_vec();
+    assert_eq!(count(&lines), 1);
+    lines[0][super::super::stopped::BEFORE] = json!(RESUMES);
+    assert_eq!(count(&lines), RESUMES + 1);
+}

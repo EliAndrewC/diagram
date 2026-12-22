@@ -69,7 +69,7 @@ fn a_tree_a_repair_s_brief_is_making_ready_is_no_builder_of_the_count() {
         since: String::new(),
     });
     builder_pool::write(&w.common, &trees).unwrap();
-    let said = |t: &Path| json!({"t": utc_now(), "ev": "Phase", "clone": t}).to_string() + "\n";
+    let said = |t: &Path| json!({"t": utc_now(), "ev": "Phase", "tree": t}).to_string() + "\n";
     let busy: String = trees.iter().map(|t| said(&t.tree)).collect();
     put(&w.root, ".git/l7r-events/_unassigned.jsonl", &busy);
     // the brief says it began, waits to be let go (90 s at most), then prints its block; the builder works on until it is ended

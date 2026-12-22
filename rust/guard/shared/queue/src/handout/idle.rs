@@ -31,6 +31,9 @@ use l7r_base::builder_pool::Tree;
 
 // GUARD_EDIT_OK: feature 501 T09 - adding an operation: a hand-dispatched builder's end, recorded at its stop
 pub mod hand;
+// GUARD_EDIT_OK: feature 501 T68 - adding operations: a builder at work in a tree, and the stopped tasks briefed again first
+pub mod at_work;
+pub mod stopped;
 
 // The move the lane's runner logs for each run-list builder it started (the lane's `dispatch::run::DISPATCHED`).
 pub const DISPATCHED: &str = "run-dispatch";
@@ -103,8 +106,21 @@ pub fn ended(lane: &[Value], pool: &[Value], t: &Tree) -> Option<String> {
     (!briefed).then_some(end.1)
 }
 
+// Whether the builder last briefed into the hold `t` is the run list's, by the lane's log `lane` and the pool's `pool`: its own end, which its
+// stop records as any headless builder's (501 T68), is then the runner's to read ([`ended`]), a restart under review keeping its place.
+fn by_run_list(lane: &[Value], pool: &[Value], t: &Tree) -> bool {
+    let tree = t.tree.display().to_string();
+    let briefed = |l: &&Value| l["event"] == "brief" && l["tree"] == tree.as_str();
+    let last = pool.iter().rev().find(briefed);
+    let theirs = last.is_some_and(|l| l["hand"] == true || l["runner"] == true);
+    let sent = |l: &Value| l["move"] == DISPATCHED && l[TREE] == tree.as_str();
+    let since = |l: &Value| l["utc"].as_str() >= Some(t.since.as_str());
+    !theirs && lane.iter().any(|l| sent(l) && since(l))
+}
+
 // The held-idle trees of `trees` (the module's doc) by the logs under the git common directory `common`, each with its end's time;
-// `proc` (`/proc`) read for a builder the runner's launch record names alive. `lane` and `pool` are those logs' lines.
+// `proc` (`/proc`) read for a builder the runner's launch record names alive, or a live `claude` in the tree (501 T68: a
+// headless builder whose background check wakes it after a stop). `lane` and `pool` are those logs' lines.
 #[must_use]
 pub fn held_idle<'a>(
     common: &Path,
@@ -113,11 +129,17 @@ pub fn held_idle<'a>(
     trees: &'a [Tree],
 ) -> Vec<(&'a Tree, String)> {
     let record = l7r_lane::lane_wake::launched::path(common);
+    let dirs = at_work::dirs(proc);
+    let inside = |t: &Tree| dirs.iter().any(|d| d.starts_with(&t.tree));
     trees
         .iter()
         .filter(|t| !t.reserved())
-        .filter_map(|t| Some((t, ended(lane, pool, t).or_else(|| hand::ended(pool, t))?)))
+        .filter_map(|t| {
+            let own = || hand::ended(pool, t).filter(|_| !by_run_list(lane, pool, t));
+            Some((t, ended(lane, pool, t).or_else(own)?))
+        })
         .filter(|(t, _)| l7r_lane::lane_wake::launched::working(&record, proc, &t.tree).is_none())
+        .filter(|(t, _)| !inside(t))
         .collect()
 }
 

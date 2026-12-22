@@ -1,29 +1,14 @@
 // THE BUILDERS ACTIVE (477 T417; the GM 2026-12-12: "instead of X build slots, it will say Y / X builders active"): Y of the line's
 // head is the builders working now - each builders' tree of the pool's registry a task holds (`builder_pool::read`: the lane's, the
-// correctness tier's, the coordinator's and the tools' role trees left out; a repair's tree the lane's runner briefed kept in) whose
-// holder has written a line of the event log (`<git common dir>/l7r-events/<feature>.jsonl`, every tool call's `PreToolUse` and
-// `PostToolUse` and each start and stop filed under its `task`) within [`LIVE_S`]. A tree held by a builder that died, or by a
-// session that stopped and never freed it, reads as no builder active once its last line is that old.
+// correctness tier's, the coordinator's and the tools' role trees left out; a repair's tree the lane's runner briefed kept in) that a
+// LIVE BUILDER WORKS IN (501 T68, `l7r_queue::handout::idle::at_work`): a `claude` process in the tree, or a session's in-process
+// builder's recent event-log line carrying it (492 T02), and no recorded end of it since. WHY: until 501 T68 a held tree also counted
+// for a recent line of its task or naming it as its `clone`, and for any process in it (477 T745), so on 2026-12-22 the line said 6
+// with 3 builders at work, the trees of four stopped at their context cap among them, which hid that they stood empty.
 //
-// WHY THE EVENT LOG: it is the one file every builder writes at each step, the session's and the runner's headless ones alike, and
-// it names the task; `make builder-status` reads the session's transcript, which the status line's refresh cannot name. A
-// session builder's line is filed under its own feature's file; a repair's (`main`, `r<n>`) under whichever feature its brief
-// named, so a `main` tree's task is looked for in every file.
-//
-// KEPT CHEAP (the refresh runs every 10 s, `kept.rs`): only the files modified within [`LIVE_S`] are opened, and of each only its
-// last [`TAIL`] bytes are read. The feature log's lines stamped 19:56Z to 20:11Z on 2026-12-12, 15 minutes of five builders at
-// work, are 259,301 bytes (484 lines, 84,356 bytes of them other than `Phase` lines), measured 2026-12-12 21:15Z
-// (`docs/process/audits/status-builders-active.md`'s command over `477-lane-builder-followups.jsonl`).
-//
-// TWO MORE SIGNS OF A BUILDER AT WORK (477 T745): at ~14:55Z 2026-12-17 the line read 2 / 5 while 5 builders worked - two repairs
-// (`main r601`, `main r602`), whose tool lines carry no task, a session's in-process builder, whose lines were filed under the
-// session's own task, and quiet runs past [`LIVE_S`]. So a held tree also counts where a recent line names it as its `clone` (every
-// make run's `Phase` line does, whoever ran it), or where a live process's working directory (`/proc/<pid>/cwd`) lies in it - a
-// headless builder's own `claude -p` runs there, and so does a long compile or test whatever writes no line meanwhile.
-//
-// AND AN IN-PROCESS BUILDER'S OWN LINES (492 T02, moved from 477 T758): what 477 T745 left - a session's in-process builder between its
-// make runs, its tool lines filed under the session's task and its process the session's - is counted by the `tree` each of its lines
-// carries, the tree its `BUILDER-BRIEF` named (`event_log_hooks/dispatches.rs`), whatever task or file the line is filed under.
+// THE HELD TREES WITH NO BUILDER ARE NAMED ([`Active::empty`]; the line's `empty`, `3 / 8 builders (empty: b1, b2)`), whatever they
+// wait for - a brief again (`handout::idle::stopped`), the session, a restart's review - but one whose brief is under way or was made
+// within `stopped::GRACE_S`, its builder being started.
 //
 // THE LANE'S OWN BUILDERS STAND APART (489 T72; the GM 2026-12-18: "instead of saying e.g. `7 / 6 builders active` then when there is
 // a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 builders active`"): the builders the lane's runners started are
@@ -31,42 +16,18 @@
 // the count bounds ([`Active`]). A repair the runner gave back to the session counts as any. One a stage's phrase names as running
 // has no mark (489 T87, `segment.rs`'s EACH THING IS SAID ONCE), nor has one whose brief is still under way (497 T08): its tree is
 // being made ready, no builder in it yet.
-//
-// ONE COUNT WITH THE RUNNER'S (497 T21): a tree HELD IDLE (`l7r_queue::handout::idle`: its run-list builder ended, briefed no more, no
-// review of its restart open) is no builder active, as the handout's count leaves it out - on 2026-12-19 at 22:08Z the line read
-// `7 / 6` with six builders alive, b7's builder ended minutes before and its tree still writing recent lines.
 
 use std::collections::BTreeSet;
-use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime};
+use std::time::SystemTime;
 
 use l7r_base::builder_pool::Tree;
 use l7r_lane::lane_wake::{briefing, Reading};
 use l7r_queue::builder_queue::repairs::{self, Repair};
-use serde_json::Value;
-
-// GUESS knob: how recent a holder's last event-log line must be for its tree to count as a builder active - 900 s, past the
-// 600 s a builder's longest foreground call runs before it writes its next line (`common.md`'s FOREGROUND: a guard rewrites a
-// long check to the foreground at 600,000 ms).
-// PROCESS: GUESS
-pub(super) const LIVE_S: u64 = 900;
-
-// GUESS knob: how much of each recently written event file's end is read - 4 MiB, some sixteen times the 15 minutes measured above.
-// PROCESS: GUESS
-pub(super) const TAIL: u64 = 4 * 1024 * 1024;
+use l7r_queue::handout::idle::{at_work, held_idle_in, stopped};
 
 // The feature a pool tree held by a repair carries (`make builder-done T=r<n> F=main`).
 const MAIN: &str = "main";
-
-// A recent line's file name (its stem), its task, the tree it names as its `clone` and the tree its builder's brief named (`tree`),
-// each where it carries one.
-struct Recent {
-    stem: String,
-    task: Option<String>,
-    clone: Option<PathBuf>,
-    tree: Option<PathBuf>,
-}
 
 // The marks of the builders outside the count, in the order the line says them: a lane repair's (a repair of no task's, `main
 // r<n>`, and any the landing lane filed), a batch's fix-up's, and a repair of a change the correctness tier ejected.
@@ -92,6 +53,8 @@ pub(super) struct Active {
     // The light builders (497 T07), bounded by their own count.
     pub(super) light: usize,
     pub(super) outside: [usize; 3],
+    // The held trees with no builder in them, by name (501 T68).
+    pub(super) empty: Vec<String>,
 }
 
 // The builders' trees held under `logs`' git common directory whose builder is active at `now`, the processes read under `proc`
@@ -111,24 +74,28 @@ pub(super) fn count(
     if held.is_empty() {
         return out;
     }
-    let since = now
-        .checked_sub(Duration::from_secs(LIVE_S))
-        .unwrap_or(SystemTime::UNIX_EPOCH);
-    let recent = recent_lines(&events_dir(common), since);
-    let cwds = cwds(proc);
-    held.retain(|t| live(t, &recent) || cwds.iter().any(|c| c.starts_with(&t.tree)));
-    // 497 T21: a held-idle tree (its builder ended, no review of its restart open) is no place, as the runner's count reads it
-    let idle: Vec<PathBuf> = l7r_queue::handout::idle::held_idle_in(common, proc, &held)
+    let ended: Vec<PathBuf> = held_idle_in(common, proc, &held)
         .into_iter()
         .map(|(t, _)| t.tree.clone())
         .collect();
-    held.retain(|t| !idle.contains(&t.tree));
-    let outside = repairs::runner_held_for(logs, &held);
+    let working: Vec<Tree> = at_work::at_work(common, (&at_work::dirs(proc), now), &held, &ended)
+        .into_iter()
+        .cloned()
+        .collect();
+    let readied = briefing::under_way(common);
+    held.retain(|t| !working.contains(t));
+    out.empty = empty(common, now, &ended, &held)
+        .filter(|t| !t.tasks.iter().any(|x| readied.contains(x)))
+        .map(|t| {
+            let name = t.tree.file_name().unwrap_or_default();
+            name.to_string_lossy().into_owned()
+        })
+        .collect();
+    let outside = repairs::runner_held_for(logs, &working);
     // a light task's repair holds a light tree: outside the count by its mark, never a light builder as well (497 T07)
     let light = |t: &&Tree| t.light() && !outside.iter().any(|(o, _)| o.tree == t.tree);
-    out.light = held.iter().filter(light).count();
-    out.counted = held.len() - out.light - outside.len();
-    let readied = briefing::under_way(common);
+    out.light = working.iter().filter(light).count();
+    out.counted = working.len() - out.light - outside.len();
     for (i, m) in MARKS.iter().enumerate() {
         out.outside[i] = outside
             .iter()
@@ -138,90 +105,23 @@ pub(super) fn count(
     out
 }
 
-// The working directory of each process under `proc`, where it can be read (another user's, or one gone meanwhile, is skipped).
-fn cwds(proc: &Path) -> Vec<PathBuf> {
-    std::fs::read_dir(proc)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| {
-            e.file_name()
-                .to_string_lossy()
-                .bytes()
-                .all(|b| b.is_ascii_digit())
-        })
-        .filter_map(|e| std::fs::read_link(e.path().join("cwd")).ok())
-        .collect()
-}
-
-// The event log's directory: `L7R_EVENTS_DIR` over `<common>/l7r-events`, as its writer reads it (`event_log_hooks::log_path`).
-fn events_dir(common: &Path) -> PathBuf {
-    Some(l7r_base::env::var("L7R_EVENTS_DIR"))
-        .filter(|e| !e.is_empty())
-        .map_or_else(|| common.join("l7r-events"), PathBuf::from)
-}
-
-// The lines stamped at `since` or later of the event files modified since then.
-fn recent_lines(dir: &Path, since: SystemTime) -> Vec<Recent> {
-    let at = since
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .map_or(0.0, |d| d.as_secs_f64());
-    let mut out = Vec::new();
-    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        let path = entry.path();
-        let fresh = entry
-            .metadata()
-            .and_then(|m| m.modified())
-            .is_ok_and(|m| m >= since);
-        if !fresh || path.extension().is_none_or(|e| e != "jsonl") {
-            continue;
-        }
-        let stem = path
-            .file_stem()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
-        for line in tail(&path).unwrap_or_default().lines() {
-            let Ok(v) = serde_json::from_str::<Value>(line) else {
-                continue;
-            };
-            let stamped = v["t"].as_str().and_then(l7r_base::iso::parse);
-            if stamped.is_some_and(|t| t >= at) {
-                out.push(Recent {
-                    stem: stem.clone(),
-                    task: v["task"].as_str().map(str::to_owned),
-                    clone: v["clone"].as_str().map(PathBuf::from),
-                    tree: v["tree"].as_str().map(PathBuf::from),
-                });
-            }
-        }
-    }
-    out
-}
-
-// The last [`TAIL`] bytes of `path`, its first line dropped where the read began inside one; none where it cannot be read.
-fn tail(path: &Path) -> Option<String> {
-    let mut f = std::fs::File::open(path).ok()?;
-    let from = f.metadata().ok()?.len().saturating_sub(TAIL);
-    f.seek(SeekFrom::Start(from)).ok()?;
-    let mut bytes = Vec::new();
-    f.read_to_end(&mut bytes).ok()?;
-    let text = String::from_utf8_lossy(&bytes).into_owned();
-    if from == 0 {
-        return Some(text);
-    }
-    text.split_once('\n').map(|(_, rest)| rest.to_owned())
-}
-
-// Whether `tree`'s holder wrote one of the `recent` lines: a line naming the tree as its `clone` or its `tree`, or a line of one of its tasks in its
-// feature's file (`<feature>` or `<feature>-<name>`), or in any file for a repair's tree.
-fn live(tree: &Tree, recent: &[Recent]) -> bool {
-    let feature = tree.feature.as_str();
-    recent.iter().any(|r| {
-        let here = Some(tree.tree.as_path());
-        let named = r.clone.as_deref() == here || r.tree.as_deref() == here;
-        let own = r.task.as_ref().is_some_and(|t| tree.tasks.contains(t))
-            && (feature == MAIN || r.stem == feature || r.stem.starts_with(&format!("{feature}-")));
-        named || own
+// The trees of `idle`, held with no builder at work, that stand empty at `now`: one whose builder's end is recorded (`ended`), and any
+// other once its hold and its last brief are past `stopped::GRACE_S`.
+fn empty<'a>(
+    common: &Path,
+    now: SystemTime,
+    ended: &'a [PathBuf],
+    idle: &'a [Tree],
+) -> impl Iterator<Item = &'a Tree> {
+    let log = common.join(l7r_base::names::POOL_LOG);
+    let briefs = l7r_lane::lane_log::lines_with(&log, &["\"brief\""]);
+    let secs = now.duration_since(SystemTime::UNIX_EPOCH);
+    let since = secs.unwrap_or_default().as_secs_f64() - stopped::GRACE_S;
+    let recent = move |utc: &str| l7r_base::iso::parse(utc).is_some_and(|at| at > since);
+    idle.iter().filter(move |t| {
+        let tree = t.tree.display().to_string();
+        let mut own = briefs.iter().rev().filter(|l| l["tree"] == tree.as_str());
+        let started = own.next().and_then(|l| l["utc"].as_str());
+        ended.contains(&t.tree) || !(recent(&t.since) || started.is_some_and(recent))
     })
 }

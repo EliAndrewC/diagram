@@ -268,8 +268,9 @@ fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
 }
 
 // The line's head's fields (470 T150; 477 T417, 489 T72, 497 T07, the GM's forms): `builders` the active the count bounds, `doc`,
-// `fix` (499 T81: `lr`, `fu` and `cr` summed), `lr`, `fu` and `cr` the light and marked builders where there are any, `max` the slots, `queued` the run list's tasks waiting for
-// one - the built-in format's `6 + 2doc + 1fix / 6 builders, 17 queued` (499 T44, the GM: no word `active`).
+// `fix` (499 T81: `lr`, `fu` and `cr` summed), `lr`, `fu` and `cr` the light and marked builders where there are any, `max` the slots,
+// `queued` the run list's tasks waiting for one, `empty` the held trees with no builder in them (501 T68) - the built-in format's
+// `6 + 2doc + 1fix / 6 builders, 17 queued` (499 T44, the GM: no word `active`).
 fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
     f.set("builders", &active.counted);
     f.count("doc", active.light);
@@ -279,6 +280,10 @@ fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
         f.count(name, k);
     }
     f.set("max", &n);
+    // 501 T68: the held trees with no builder in them, by name
+    if !active.empty.is_empty() {
+        f.set("empty", &active.empty.join(", "));
+    }
     f.count("queued", queued);
 }
 

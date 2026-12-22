@@ -686,6 +686,17 @@ fn no_pick(passed: &[policy::Passed]) -> String {
     format!("no queue has a READY entry free (each queue's line above), no lane repair is ready, and {unlisted}")
 }
 
+// What `make builder-next` says first of all (501 T68): each task whose builder stopped in the tree it still holds, with its brief
+// again, by the git common directory `common` and the processes of `proc`; nothing while the pool is paused.
+fn stopped_first(common: &Path, proc: &Path) -> String {
+    if l7r_lane::pool_hold::paused(common).is_some() {
+        return String::new();
+    }
+    let now = std::time::SystemTime::now();
+    let all = l7r_queue::handout::idle::stopped::stopped(common, proc, now);
+    all.iter().map(|s| s.said("builder-next")).collect()
+}
+
 // `l7r-gate queue|queue-add|builder-next <args>` from `cwd`, the entry's note read from `NOTE`.
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
@@ -719,21 +730,25 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize)
             .map_or_else(String::new, |pick| pick.block(verb) + &s.more),
     };
     let named = s.pick.is_some() || s.refused.is_some();
+    // 501 T68: a task whose builder stopped in its held tree is briefed again before any new pick, whatever the queues read
     // 501 T62: the priority's tasks left out, said with F= naming a feature that holds no queue too
-    let left = if verb == "builder-next" {
-        crate::pool_hold::run::first_lines(verb, &policy::run::priority_over(&r))
+    let (mut out, left) = if verb == "builder-next" {
+        (
+            stopped_first(&p.common, Path::new("/proc")),
+            crate::pool_hold::run::first_lines(verb, &policy::run::priority_over(&r)),
+        )
     } else {
-        String::new()
+        (String::new(), String::new())
     };
     let (all, passed) = match boards(&p, feature, &r) {
         Ok(all) => all,
-        Err(why) if named => {
-            return reply(handout + &s.rest + &left, format!("{verb}: {why}\n"), 0)
+        Err(why) if named || !out.is_empty() => {
+            let said = out + &handout + &s.rest + &left;
+            return reply(said, format!("{verb}: {why}\n"), 0);
         }
         Err(why) => return refused(format!("{verb}: {why}\n")),
     };
     let known = known(&p);
-    let mut out = String::new();
     if verb == "queue" {
         for (b, at) in &all {
             out += &listing(b, at, &known, &ages(&p, at));

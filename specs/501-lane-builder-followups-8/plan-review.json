@@ -306,6 +306,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T68 (a builder that stops at its context cap is followed by a fresh one in its tree, by the tooling)": {
+   "sha256": "e8c5ca060b79fe19e128c62b31c1e39f157f5487dad89ab098da6397cdc6daf9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "8541666007507906d1cfae232a6f6061f14e0fecc0ab769016380cff4364ae31",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2052,6 +2064,90 @@
      "why": "500 T42 had the same cause as T49 and is not freed, so this narrows 'the cause found and fixed'. It is implied by the line's own words: tasks may be left out if named with the reason, and the defect complained of is the silence. The GM's order sets rank, not freedom from a clash with a held tree, and he puts only blocking fixes ahead of everything. Dropping the hold for all classes would remove the overlap rule where 470 T27's regressions came from (lines naming their crate only so). The hold ends with the other tree's release or by the stated way to free it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T68 (a builder that stops at its context cap is followed by a fresh one in its tree, by the tooling)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1-headless-end",
+     "summary": "builder-stop-hooks records a headless builder's own Stop as its end and holds none",
+     "class": "within",
+     "why": "What lets the tooling see that a builder stopped; the task line asks for the follow-up to be the tooling's."
+    },
+    {
+     "id": "A2-at-work-reading",
+     "summary": "A tree is at work by a live claude process in it, or by a session's in-process builder's event-log line within 900 s with no end since",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says 'by a live process in the tree'; the log-line half departs from that. An in-process builder has no process of its own, so the literal rule cannot see it and would name a worked tree as empty and brief a second builder into it. The purpose, a count that hides no empty tree, holds: a recorded end removes the tree at once, and an unrecorded one shows within 900 s."
+    },
+    {
+     "id": "A3-stopped-set",
+     "summary": "Stopped tasks, oldest hold first: hand, stand-in, repair and fix-up briefs whose builder's end is recorded, or with no builder for 300 s (a GUESS)",
+     "class": "within",
+     "why": "Covers tasks and lane fix-ups alike, as the line asks; the grace only avoids briefing over a builder still starting."
+    },
+    {
+     "id": "A3a-leave-out-run-list",
+     "summary": "Left out: the runner's own run-list builders",
+     "class": "within",
+     "why": "dispatch/run/resume.rs already briefs them again; covered elsewhere, not dropped."
+    },
+    {
+     "id": "A3b-leave-out-refused-hand-in",
+     "summary": "Left out: a builder whose report says its hand-in was refused",
+     "class": "within",
+     "why": "The line is about a builder that stops at its cap and leaves a handoff; one that ended with a report of a refused hand-in is another kind of end. Its tree is still named empty by the status line."
+    },
+    {
+     "id": "A3c-leave-out-held",
+     "summary": "Left out: a task held by make pool-hold",
+     "class": "within",
+     "why": "The GM's own holds of 2026-12-21 stand until he lifts them; briefing a held task would break them."
+    },
+    {
+     "id": "A4-who-acts-and-limit",
+     "summary": "builder-next names each first with its brief; the runner briefs each before its run list; two briefs again, then the session's word or the restart review",
+     "class": "within",
+     "why": "The line asks for exactly this: ahead of any new pick, within 489 T98's limits."
+    },
+    {
+     "id": "A5-brief-names-handoff",
+     "summary": "The brief again says GO ON FROM IT and names the handoffs, for a task and a fix-up; it is not sized again",
+     "class": "within",
+     "why": "The line's last clause, for both kinds."
+    },
+    {
+     "id": "A6-status-line",
+     "summary": "Status line counts trees by reading 2 and names the empty held ones",
+     "class": "within",
+     "why": "As the line asks."
+    },
+    {
+     "id": "restart-under-review-is-empty",
+     "summary": "A tree whose restart is under review is now named empty; the runner still keeps its place in the count",
+     "class": "within",
+     "why": "It has no builder in it, so the line's words require it."
+    },
+    {
+     "id": "wait-release-to-T81",
+     "summary": "The release of a waiting builder's tree, with the wait written on its queue line, is not built here but filed as T81, before T69; until then such a stop is briefed again as any other unless held",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for it, so leaving it out narrows T68. The builder's lack of context is no ground. What makes it legitimate: no words of the GM in request.md ask for this clause or for it to land with the rest; FR-001 has a task worked as its line and its plan section say; and the clause is moved to a task of the same feature, which FR-003 keeps open until T81 is ticked or withdrawn. The purpose is not defeated meanwhile: such a tree is named empty, briefs again stop at two, and make pool-hold stops them at once. Rests on T81 carrying both halves, the release and the wait on the queue line, which the bundle does not show."
+    },
+    {
+     "id": "live-proof-after-landing",
+     "summary": "Done is shown by the flow test; the live pool is unproved until it lands",
+     "class": "within",
+     "why": "The hook and runner run develop's build, and the plan says so openly."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2343,6 +2439,88 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "500 T42 had the same cause as T49 and is not freed, so this narrows 'the cause found and fixed'. It is implied by the line's own words: tasks may be left out if named with the reason, and the defect complained of is the silence. The GM's order sets rank, not freedom from a clash with a held tree, and he puts only blocking fixes ahead of everything. Dropping the hold for all classes would remove the overlap rule where 470 T27's regressions came from (lines naming their crate only so). The hold ends with the other tree's release or by the stated way to free it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T68": {
+   "section_sha256": "4bb69363f57102864726e531f9f3fdb6d26e03acc4b1b536dba5a2f22a7b7313",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1-headless-end",
+     "summary": "builder-stop-hooks records a headless builder's own Stop as its end and holds none",
+     "class": "within",
+     "why": "What lets the tooling see that a builder stopped; the task line asks for the follow-up to be the tooling's."
+    },
+    {
+     "id": "A2-at-work-reading",
+     "summary": "A tree is at work by a live claude process in it, or by a session's in-process builder's event-log line within 900 s with no end since",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says 'by a live process in the tree'; the log-line half departs from that. An in-process builder has no process of its own, so the literal rule cannot see it and would name a worked tree as empty and brief a second builder into it. The purpose, a count that hides no empty tree, holds: a recorded end removes the tree at once, and an unrecorded one shows within 900 s."
+    },
+    {
+     "id": "A3-stopped-set",
+     "summary": "Stopped tasks, oldest hold first: hand, stand-in, repair and fix-up briefs whose builder's end is recorded, or with no builder for 300 s (a GUESS)",
+     "class": "within",
+     "why": "Covers tasks and lane fix-ups alike, as the line asks; the grace only avoids briefing over a builder still starting."
+    },
+    {
+     "id": "A3a-leave-out-run-list",
+     "summary": "Left out: the runner's own run-list builders",
+     "class": "within",
+     "why": "dispatch/run/resume.rs already briefs them again; covered elsewhere, not dropped."
+    },
+    {
+     "id": "A3b-leave-out-refused-hand-in",
+     "summary": "Left out: a builder whose report says its hand-in was refused",
+     "class": "within",
+     "why": "The line is about a builder that stops at its cap and leaves a handoff; one that ended with a report of a refused hand-in is another kind of end. Its tree is still named empty by the status line."
+    },
+    {
+     "id": "A3c-leave-out-held",
+     "summary": "Left out: a task held by make pool-hold",
+     "class": "within",
+     "why": "The GM's own holds of 2026-12-21 stand until he lifts them; briefing a held task would break them."
+    },
+    {
+     "id": "A4-who-acts-and-limit",
+     "summary": "builder-next names each first with its brief; the runner briefs each before its run list; two briefs again, then the session's word or the restart review",
+     "class": "within",
+     "why": "The line asks for exactly this: ahead of any new pick, within 489 T98's limits."
+    },
+    {
+     "id": "A5-brief-names-handoff",
+     "summary": "The brief again says GO ON FROM IT and names the handoffs, for a task and a fix-up; it is not sized again",
+     "class": "within",
+     "why": "The line's last clause, for both kinds."
+    },
+    {
+     "id": "A6-status-line",
+     "summary": "Status line counts trees by reading 2 and names the empty held ones",
+     "class": "within",
+     "why": "As the line asks."
+    },
+    {
+     "id": "restart-under-review-is-empty",
+     "summary": "A tree whose restart is under review is now named empty; the runner still keeps its place in the count",
+     "class": "within",
+     "why": "It has no builder in it, so the line's words require it."
+    },
+    {
+     "id": "wait-release-to-T81",
+     "summary": "The release of a waiting builder's tree, with the wait written on its queue line, is not built here but filed as T81, before T69; until then such a stop is briefed again as any other unless held",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for it, so leaving it out narrows T68. The builder's lack of context is no ground. What makes it legitimate: no words of the GM in request.md ask for this clause or for it to land with the rest; FR-001 has a task worked as its line and its plan section say; and the clause is moved to a task of the same feature, which FR-003 keeps open until T81 is ticked or withdrawn. The purpose is not defeated meanwhile: such a tree is named empty, briefs again stop at two, and make pool-hold stops them at once. Rests on T81 carrying both halves, the release and the wait on the queue line, which the bundle does not show."
+    },
+    {
+     "id": "live-proof-after-landing",
+     "summary": "Done is shown by the flow test; the live pool is unproved until it lands",
+     "class": "within",
+     "why": "The hook and runner run develop's build, and the plan says so openly."
     }
    ],
    "verdict": "CLEAR"

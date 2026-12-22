@@ -16,7 +16,8 @@ fn segment(dir: &Path) -> String {
     let rest = said
         .stdout
         .split_once(super::SEP)
-        .filter(|(head, _)| head.ends_with(" builders"));
+        // the held trees with no builder named after it (501 T68)
+        .filter(|(head, _)| head.ends_with(" builders") || head.contains(" builders (empty: "));
     assert!(said.stdout.is_empty() || rest.is_some(), "{}", said.stdout);
     rest.map(|(_, r)| r.to_owned()).unwrap_or_default()
 }

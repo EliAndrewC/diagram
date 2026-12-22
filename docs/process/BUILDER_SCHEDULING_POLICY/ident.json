@@ -225,6 +225,10 @@
       "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
     },
     {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs",
+      "why": "a brief made again for a held tree: the handoff it names, its size and its log line, POOL_TREES_KEPT_BUSY's; none asserts the departure test"
+    },
+    {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/alive.rs",
       "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
     },

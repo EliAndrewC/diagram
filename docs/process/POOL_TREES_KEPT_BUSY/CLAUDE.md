@@ -4,7 +4,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `ready_entry`: an entry is READY where it waits on nothing and overlaps no task holding a tree; an unlisted
   `[blocking]` or `[detection]` task's overlap, read from its line's words, holds nothing.
 - `next_named`: `make builder-next` and `make builder-done` name the pick and its brief command, and
-  `make builder-next` each task of the run list above it, or of the priority, left out, with why.
+  `make builder-next` first each task whose builder stopped in the tree it holds, and each task of the run list
+  above the pick, or of the priority, left out, with why.
 - `idle_pick`: a free tree's pick stands where a builder's tree is free, the count is unreached (at it, only for a pick that
   passes it) and a pick stands; no Stop is held over it.
 - `decision_clears`: a pick held by a recorded decision (`waits=`, `make pool-hold`, a kept `SCHED_OK` pass) is offered by
@@ -13,7 +14,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `pause_silences`: under `make pool-pause` no pick is offered, the hold rule holds nothing and each filing is held.
 - `run_list`: under `make pool-run` only its tasks, in order, and any owed lane repair are picks; filings are held, a
   close-out's fix round for its own brief, but the session's other tooling or bug filings and `FOLLOW`'s joins.
-- `runner_dispatches`: at `run-dispatch` = `runner` the lane's runner briefs the run list, and restarts a stopped task twice, then
+- `runner_dispatches`: at `run-dispatch` = `runner` the lane's runner briefs stopped tasks, then the run list; it restarts one twice, then
   only on the `restart-review` agent's CONTINUE or `make restart-override`; never one held or stopped by `make run-stop`.
 - `wake_elsewhere`: a free tree's pick wakes the session by the watchdog alone, `COORDINATOR_KEPT_AWAKE`'s.
 

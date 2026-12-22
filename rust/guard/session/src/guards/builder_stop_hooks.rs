@@ -29,6 +29,7 @@
 //
 // A STOP THAT STANDS IS RECORDED (501 T09): a builder's stop this guard does not hold, no review it launched still out, is written to
 // the pool's log as its end (`l7r_queue::handout::idle::hand`), so the tree it leaves held is no builder's place of the count.
+// A HEADLESS BUILDER'S TOO (501 T68): a `claude -p` ends by its own session's Stop, which this guard records and never holds.
 //
 // PROCESS: `BUILDER_STOPS_READY_TO_LAND`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
@@ -48,13 +49,13 @@ use l7r_event_log::agents::builder_brief;
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane::context::CAP_TOKENS as CONTEXT_CAP_TOKENS;
-use l7r_lane::context::{context, own_transcript};
+use l7r_lane::context::{context, headless, own_transcript};
 use l7r_queue::handout::idle::hand;
 
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "builder-stop-hooks",
-    events: &["SubagentStop"],
+    events: &["SubagentStop", "Stop"],
     matcher: "*",
     decide,
 };
@@ -85,6 +86,12 @@ pub(crate) type Ask<'a> = &'a dyn Fn(&Path, &[&str]) -> (i32, String);
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
     let clone = session.clone_dir().map(Path::to_path_buf);
+    // GUARD_EDIT_OK: 501 T68 - a new operation: a headless builder's end, its own session's Stop, recorded and never held
+    if event.name == "Stop" {
+        let lane = l7r_lane::lane_wake::agent::headless_here();
+        session_end(&event.input, lane, session_tree(&event.input, &here, clone));
+        return Vec::new();
+    }
     let ask = |root: &Path, args: &[&str]| {
         // through the shared gate asker, its walk shared with this hook process's other gate calls (451 T504)
         let script = root.join("scripts/gates/l7r-gate.sh");
@@ -98,7 +105,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let said = judge_at(&event.input, &here, clone.clone(), &ask, &procs);
     // GUARD_EDIT_OK: 501 T09 - a new operation: the end of a builder whose stop stands, recorded for the builder count
     if stands(&said) {
-        record_end(&event.input, session_tree(&event.input, &here, clone));
+        let tree = session_tree(&event.input, &here, clone);
+        record_end(agents_own(&event.input, tree.as_deref()), tree);
     }
     let log = |kind: &str, detail: &str, rule: &str| {
         fire("builder-stop", kind, detail, rule, &event.input, session);
@@ -154,17 +162,24 @@ fn own_of(input: &Value) -> Option<PathBuf> {
     }
 }
 
-// The stopping agent's end recorded under the git common directory of its session's `tree` ([`hand::record`], which writes a builder's alone); a
-// defined check's never, whose prompt may quote the brief of the builder it reviews.
-fn record_end(input: &Value, tree: Option<PathBuf>) {
-    let Some(tree) = tree else {
-        return;
-    };
+// The transcript of the agent the event's `input` stops ([`own_of`]) where its end may be a builder's: none for a defined check of its
+// session's `tree`, whose prompt may quote the brief of the builder it reviews.
+fn agents_own(input: &Value, tree: Option<&Path>) -> Option<PathBuf> {
     let kind = field(input, "agent_type");
-    if plain(kind) && l7r_lane::builder_brief::defined_check(&tree, kind) {
-        return;
-    }
-    if let (Some(own), Some(common)) = (own_of(input), layout::common_dir(&tree)) {
+    let check = |t: &Path| plain(kind) && l7r_lane::builder_brief::defined_check(t, kind);
+    own_of(input).filter(|_| !tree.is_some_and(check))
+}
+
+// A session's own Stop with payload `input`: its end recorded where it is a headless builder's (501 T68; `lane`, whether this process is
+// one's: `lane_wake::agent::headless_here`).
+fn session_end(input: &Value, lane: bool, tree: Option<PathBuf>) {
+    record_end(headless(input, lane).map(|(_, own)| own), tree);
+}
+
+// The end of the agent whose transcript is `own` recorded under the git common directory of its session's `tree` ([`hand::record`],
+// which writes a builder's alone).
+fn record_end(own: Option<PathBuf>, tree: Option<PathBuf>) {
+    if let (Some(own), Some(common)) = (own, tree.and_then(|t| layout::common_dir(&t))) {
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
         hand::record(&common, &own, now.unwrap_or_default().as_secs());
     }

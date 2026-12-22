@@ -26,7 +26,7 @@ use std::path::Path;
 pub(super) const FILE: &str = "docs/settings/status-line.txt";
 
 // The built-in format: the line as the GM's words have it (470 T127 to 499 T44), `docs/settings/status-line.txt` as first written.
-pub(super) const DEFAULT: &str = "{builders}[ + {doc}doc][ + {fix}fix] / {max} builders[, {queued} queued] · \
+pub(super) const DEFAULT: &str = "{builders}[ + {doc}doc][ + {fix}fix] / {max} builders[ (empty: {empty})][, {queued} queued] · \
      [{promoting} promoting[ since {promoting_since}] ({promoting_state}[ run #{promoting_run}][ - {promoting_causes}]\
      [{?promotion_rebuilding}; rebuilding tools[ since {promotion_rebuilding_since}]])[, {promotion_queued} queued]\
      |[promotion: {promotion_queued} queued|promotion queue empty]\
@@ -48,7 +48,7 @@ pub(super) const YES: &str = "yes";
 // The fields a format may name, each filled by `segment.rs` - counts, times, repairs and their states, the states the runners
 // write, and flags ([`YES`]):
 // - `builders` the builders active the count bounds, `doc` the light builders, `fix` the builders outside the count (499 T81: the sum of `lr`, `fu`, `cr`, the lane repairs',
-//   fix-ups' and correctness-tier repairs' builders, each still a field), `max` the builders the system allows, `queued` the run list's tasks queued for one;
+//   fix-ups' and correctness-tier repairs' builders, each still a field), `max` the builders the system allows, `empty` the held trees with no builder in them (501 T68), `queued` the run list's tasks queued for one;
 // - `promoting` the open snapshot's hand-ins, `promoting_since` its H:MM, `promoting_state` its state (`checking`, `rechecking`,
 //   `stuck`), `promoting_run` its run past the first, `promoting_causes` a stuck one's causes, a list joined by `; `, each its
 //   cause and repair state (`develop red: r2 queued`) - these only while a snapshot is open - and `promotion_queued` the
@@ -64,7 +64,7 @@ pub(super) const YES: &str = "yes";
 //   joined by ` + ` (`review + fix-up check`); `validation_queued` the hand-ins queued; `validation_off` the flag of the switch off (489 T08), `validation_held` of `make lane-hold`;
 //   `validation_stuck`, `validation_stuck_repair`, `validation_stuck_state` the main conflict validation stands for (497 T31);
 //   `validation_rebuilding`, `validation_rebuilding_since` its runner's rebuild, or a hold of the lane's tree (470 T156).
-pub(super) const NAMES: [&str; 35] = [
+pub(super) const NAMES: [&str; 36] = [
     "builders",
     "doc",
     "fix",
@@ -72,6 +72,7 @@ pub(super) const NAMES: [&str; 35] = [
     "fu",
     "cr",
     "max",
+    "empty",
     "queued",
     "promoting",
     "promoting_since",

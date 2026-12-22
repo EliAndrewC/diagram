@@ -807,3 +807,44 @@ fn a_builder_s_standing_stop_is_recorded_as_its_end() {
     main.as_object_mut().unwrap().remove("agent_id");
     assert_eq!(ends(main), "");
 }
+
+// 501 T68: the builders of 2026-12-22 were headless sessions, which end by their own Stop, so none of their ends was recorded. The
+// session's Stop records one, and holds none: the main session's, whose process is no headless one, writes nothing.
+#[test]
+fn a_headless_builder_s_own_stop_is_recorded_as_its_end() {
+    let w = World::new("headless-end");
+    let mut trees = l7r_base::builder_pool::read_all(&w.common);
+    trees.push(l7r_base::builder_pool::Tree {
+        tree: w.builder.clone(),
+        feature: "451".to_owned(),
+        tasks: vec!["T84".to_owned()],
+        since: "2026-12-22T01:00:00Z".to_owned(),
+    });
+    l7r_base::builder_pool::write(&w.common, &trees).unwrap();
+    // its transcript opens with its owner's rows and its queue's, as a `claude -p`'s does
+    let rows = [
+        json!({"type": "agent-setting"}),
+        json!({"type": "queue-operation", "timestamp": "2026-12-22T01:00:30Z"}),
+        json!({"type": "user", "timestamp": "2026-12-22T01:00:31Z", "message": {"content": format!(
+            "BUILDER-BRIEF 451 T84 KIND=fix JOBS=1 TREE={}", w.builder.display())}}),
+    ];
+    let own = w.common.join("session.jsonl");
+    put(&own, &rows.map(|r| format!("{r}\n")).concat());
+    let input = json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": own, "cwd": w.tree});
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let ended = || std::fs::read_to_string(&log).unwrap_or_default();
+    let before = ended();
+    super::session_end(&input, false, Some(w.tree.clone()));
+    assert_eq!(ended(), before);
+    let e = Event {
+        name: "Stop".to_owned(),
+        input: json!({"hook_event_name": "Stop", "session_id": "s1"}),
+    };
+    let said = (super::GUARD.decide)(&e, &Session::with_env(&e.input, |_| None));
+    assert!(said.is_empty());
+    super::session_end(&input, true, Some(w.tree.clone()));
+    let line: Value = serde_json::from_str(ended().lines().last().unwrap()).unwrap();
+    assert_eq!(line["event"], "builder-ended");
+    assert_eq!(line["tree"], json!(w.builder));
+    assert_eq!(line["started"], "2026-12-22T01:00:30Z");
+}

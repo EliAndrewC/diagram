@@ -154,3 +154,15 @@
 - **Taken**: `ready_entry` and `next_named` (501 T62).
 - **Reopens**: a hand-in conflict between a blocking task so offered and the tree it overlapped, or a prioritized task found left
   out with no reason said.
+
+## A builder that stopped short, its tree held: the session's to brief again, or the tooling's (2026-12-22, 501 T68)
+
+- **Weighed**: the brief again left to the session, against `make builder-next` and the runner naming it before any new pick.
+- **Rejected**: the session: 491 T35, T36, T44 and T58 stopped at their context cap from 03:18Z to 03:52Z on 2026-12-22 and stood
+  with no builder until 03:58Z; lane-648's fix-up r692 stood 17 minutes with main waiting on it.
+- **Weighed**: a headless builder's end read from its process alone, against recorded at its session's own Stop as a subagent's is.
+- **Rejected**: the process alone: a builder just briefed has none yet, so every tree would wait out the grace. It is kept for a
+  builder that died without a stop, five minutes on (`GRACE_S`, a GUESS).
+- **Taken**: `next_named` and `runner_dispatches`, the restarts bounded as the run list's are (`RESUMES`, one limit for both).
+- **Reopens**: a second builder started in a tree one still works in, or a stopped builder's tree empty past ten minutes with the
+  runner or the session taking picks.
