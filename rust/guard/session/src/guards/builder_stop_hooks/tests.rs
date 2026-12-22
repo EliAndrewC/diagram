@@ -747,3 +747,63 @@ fn a_task_handed_in_since_its_start_stops_unasked() {
         Said::Held(..)
     ));
 }
+
+// 501 T09: on 2026-12-21 b7 stood held for 501 T01, its builder ended and its tick waiting on another task, and counted as a builder
+// at work - a session's builder left no end in any log. A stop this guard lets stand is written to the pool's log as one; a held
+// stop, one waiting on its review and a defined check's own write nothing.
+#[test]
+fn a_builder_s_standing_stop_is_recorded_as_its_end() {
+    let w = World::new("end");
+    let mut trees = l7r_base::builder_pool::read_all(&w.common);
+    trees.push(l7r_base::builder_pool::Tree {
+        tree: w.builder.clone(),
+        feature: "451".to_owned(),
+        tasks: vec!["T84".to_owned()],
+        since: "2026-12-21T12:24:05Z".to_owned(),
+    });
+    l7r_base::builder_pool::write(&w.common, &trees).unwrap();
+    let brief = format!(
+        "BUILDER-BRIEF 451 T84 KIND=fix JOBS=1 TREE={}\nBlocks: none",
+        w.builder.display()
+    );
+    let first = json!({"type": "user", "timestamp": "2026-12-21T12:25:00.5Z", "message": {"content": brief}});
+    let review = json!({"message": {"content": [{"type": "tool_use", "id": "t1", "input": {"subagent_type": "spec-fidelity"}}]}});
+    let out = json!({"message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "agentId: r1 output_file: /o"}]}});
+    put(
+        &w.tree.join("scripts/gates/l7r-gate.sh"),
+        "echo undecided\nexit 1\n",
+    );
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let ends = |input: Value| {
+        let _ = std::fs::remove_file(&log);
+        let e = Event {
+            name: "SubagentStop".to_owned(),
+            input,
+        };
+        let _ = (super::GUARD.decide)(&e, &Session::with_env(&e.input, |_| None));
+        std::fs::read_to_string(&log).unwrap_or_default()
+    };
+    // held for its review, then a reason-less escape: not its end
+    put(&w.own, &format!("{first}\n"));
+    assert_eq!(ends(w.input("done")), "");
+    assert_eq!(ends(w.input("STOP_OK=\"x\"")), "");
+    // its review out: the notification wakes it
+    put(&w.own, &format!("{first}\n{review}\n{out}\n"));
+    assert_eq!(ends(w.input("done")), "");
+    // the stop stands: its end, naming its tree, its start and its transcript
+    put(&w.own, &format!("{first}\n"));
+    let stands = "STOP_OK=\"the hand-in waits on another task\"";
+    let line: Value = serde_json::from_str(&ends(w.input(stands))).unwrap();
+    assert_eq!(line["event"], "builder-ended");
+    assert_eq!(line["tree"], json!(w.builder));
+    assert_eq!(line["detail"], "451 T84");
+    assert_eq!(line["started"], "2026-12-21T12:25:00.5Z");
+    assert_eq!(line["transcript"], json!(w.own));
+    // a defined check whose prompt quotes the brief, and the main session's own stop: no builder's end
+    let mut check = w.input(stands);
+    check["agent_type"] = json!("spec-fidelity");
+    assert_eq!(ends(check), "");
+    let mut main = w.input(stands);
+    main.as_object_mut().unwrap().remove("agent_id");
+    assert_eq!(ends(main), "");
+}

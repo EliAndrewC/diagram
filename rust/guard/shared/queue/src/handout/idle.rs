@@ -8,8 +8,8 @@
 // T633's work waiting on T695 and counted 5 of 5 while 4 built, so T695, first on the run list, was refused "5 builders' trees are
 // held"; at 13:36Z b2 held T656's finished work waiting on T726 the same way, and the count was raised by hand to 5 for 4 at work
 // (the GM: "Is the scheduler not assigning new tasks as they free up?!"). DECISION (477 T698): the recorded wait is the runner's
-// `run-ended` of the hold's own builder - the only end the logs record; a session's hand-dispatched builder leaves none, so its
-// hold counts as before.
+// `run-ended` of the hold's own builder; a session's hand-dispatched builder, which the runner never sees, has its end recorded at
+// its stop instead ([`hand`], 501 T09).
 // GUARD_EDIT_OK: feature 477 T698 - adding an operation: the held-idle trees the handout's count and the pool-idle Stop pass over
 //
 // A RESTART UNDER REVIEW KEEPS ITS PLACE (497 T21): an end whose restart the runner is reviewing (489 T98: its review asked, no
@@ -28,6 +28,9 @@ use std::path::Path;
 use serde_json::Value;
 
 use l7r_base::builder_pool::Tree;
+
+// GUARD_EDIT_OK: feature 501 T09 - adding an operation: a hand-dispatched builder's end, recorded at its stop
+pub mod hand;
 
 // The move the lane's runner logs for each run-list builder it started (the lane's `dispatch::run::DISPATCHED`).
 pub const DISPATCHED: &str = "run-dispatch";
@@ -113,13 +116,13 @@ pub fn held_idle<'a>(
     trees
         .iter()
         .filter(|t| !t.reserved())
-        .filter_map(|t| Some((t, ended(lane, pool, t)?)))
+        .filter_map(|t| Some((t, ended(lane, pool, t).or_else(|| hand::ended(pool, t))?)))
         .filter(|(t, _)| l7r_lane::lane_wake::launched::working(&record, proc, &t.tree).is_none())
         .collect()
 }
 
 // [`held_idle`] over the logs read afresh under `common`, only the lines it reads parsed (`lane_log::lines_with`): the lane's
-// (`l7r-lane/lane.jsonl`) run-list and restart moves and the pool's (`builder-pool.log`) briefs - a Stop's `lane_wake::Reading` keeps neither.
+// (`l7r-lane/lane.jsonl`) run-list and restart moves and the pool's (`builder-pool.log`) briefs and hand-dispatched builders' ends - a Stop's `lane_wake::Reading` keeps neither.
 #[must_use]
 pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree, String)> {
     if trees.iter().all(Tree::free) {
@@ -136,8 +139,10 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
             "\"restart-brief\"",
         ],
     );
-    let pool =
-        l7r_lane::lane_log::lines_with(&common.join(l7r_base::names::POOL_LOG), &["\"brief\""]);
+    let pool = l7r_lane::lane_log::lines_with(
+        &common.join(l7r_base::names::POOL_LOG),
+        &["\"brief\"", "\"builder-ended\""],
+    );
     held_idle(common, proc, (&lane, &pool), trees)
 }
 

@@ -258,6 +258,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T09 (a tree a hand-dispatched builder left held counts as a builder at work: 501 T01 in b7, 2026-12-21)": {
+   "sha256": "ca370e829421ad2e06eb0fa93fc4b046f2c993d0104584fb8305e66220cb16b3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "4c1315958b24803321eeb1e755fb666c7f60b2ce191df90a2f12f84d329943c2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1731,6 +1743,58 @@
      "summary": "Pinned by check-3488's shape, with World::promote_saying added to the flow test",
      "class": "within",
      "why": "The task line asks for a test of exactly this batch's shape; the helper only serves tests."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T09 (a tree a hand-dispatched builder left held counts as a builder at work: 501 T01 in b7, 2026-12-21)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A hand-dispatched builder's end is recorded by the builder-stop guard at its stop, not inferred from silence; a held stop or one waiting on its plan review is no end",
+     "class": "within",
+     "why": "It supplies the 'no live builder' fact the task line asks the count to use; a held or review-waiting builder is still on its task, not handed in or parked."
+    },
+    {
+     "id": "D2",
+     "summary": "An end is matched to a hold by time: the builder started at or after the hold's since, with no later brief of the tree",
+     "class": "within",
+     "why": "It keeps an earlier builder's late stop from freeing the next task's tree; nothing asked for is left out."
+    },
+    {
+     "id": "D3",
+     "summary": "A builder woken after its stop counts again once its transcript moves more than 30 s (GUESS) past the end",
+     "class": "within",
+     "why": "Only a tree with no live builder was to leave the count; a woken builder is live."
+    },
+    {
+     "id": "D4",
+     "summary": "A held-idle tree makes room for a new tree as a repair's does",
+     "class": "within",
+     "why": "The task line says the tree stands outside the count as 499 T81 does for repairs; without a tree the freed place starts no builder."
+    },
+    {
+     "id": "D5",
+     "summary": "The tree is kept with its work; the kept-ref-and-release choice is not taken",
+     "class": "within",
+     "why": "The task line offers the two as alternatives, joined by 'or'; the plan takes the first."
+    },
+    {
+     "id": "b4-already-fixed",
+     "summary": "The b4 case gets no new code: r682's builder was at work until its hand-in, and 499 T81 already put a repair's tree outside the count",
+     "class": "within",
+     "why": "The task line itself names 499 T81 as the treatment of repairs; the case is covered, not dropped."
+    },
+    {
+     "id": "killed-builder",
+     "summary": "A builder killed without a stop leaves no end, so its hold counts as before",
+     "class": "within",
+     "why": "The task line covers a held tree whose work is handed in or parked; a killed builder did neither. The plan states the limit openly."
     }
    ]
   }

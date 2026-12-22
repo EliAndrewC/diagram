@@ -170,7 +170,8 @@ fn grounded(i: &mut Idle, above: &str) {
 }
 
 // 499 T81: with no tree free, room for a new one where a repair's or fix-up's tree stands outside the count - the pool makes a tree
-// for each fix beyond the builders' own (`l7r_queue::builder_queue::fix_room`, the pool-idle Stop's walk asks it too).
+// for each fix beyond the builders' own (`l7r_queue::builder_queue::fix_room`, the pool-idle Stop's walk asks it too), and for each
+// tree held idle (501 T09).
 fn fix_room(common: &Path, trees: &[l7r_base::builder_pool::Tree]) -> bool {
     let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());

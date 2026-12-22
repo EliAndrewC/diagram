@@ -130,3 +130,12 @@
 - **Taken**: `no_handout_passes`, the walk's `past_count` in `builder_queue/idle.rs`.
 - **Reopens**: a watchdog wake at the count naming a pick `make builder-tree` then refuses, in the span of any of the last 50
   landed tasks, a bound from above; the window a GUESS.
+
+## A tree whose hand-dispatched builder ended: a builder's place, or none (2026-12-21, 501 T09)
+
+- **Weighed**: a tree counted until the session frees it, against passed over once its builder's stop is recorded; its work moved
+  to a kept ref and the tree freed.
+- **Rejected**: counted: b7 stood held for 501 T01 from 12:24Z to 14:04Z on 2026-12-21, its work finished, one builder fewer run.
+- **Rejected**: a kept ref: a second way back for the work, and 501 T01's parked commits had already ended on no branch.
+- **Taken**: `idle_pick`, the end written by the builder-stop guard (`handout/idle/hand.rs`), as 477 T698 reads the runner's.
+- **Reopens**: a builder at work read as ended (one more builder at work than the count), or a hold of an ended builder counted.

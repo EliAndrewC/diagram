@@ -47,16 +47,22 @@ impl Live {
     }
 }
 
+// An agent's own transcript's first record: its prompt and the time it started; null where the file or the line cannot be read.
+#[must_use]
+pub fn first(transcript: &Path) -> Value {
+    let Ok(file) = File::open(transcript) else {
+        return Value::Null;
+    };
+    // A line that cannot be read leaves `first` unparsable (empty, or a valid prefix cut short), so it reads as null below.
+    let mut first = String::new();
+    let _ = BufReader::new(file).read_line(&mut first);
+    serde_json::from_str(&first).unwrap_or(Value::Null)
+}
+
 // An agent's prompt: its own transcript's first record's text (a string, or its first text block), "" where it has none.
 #[must_use]
 pub fn prompt(transcript: &Path) -> String {
-    let Ok(file) = File::open(transcript) else {
-        return String::new();
-    };
-    // A line that cannot be read leaves `first` unparsable (empty, or a valid prefix cut short), so it reads as no prompt below.
-    let mut first = String::new();
-    let _ = BufReader::new(file).read_line(&mut first);
-    let record: Value = serde_json::from_str(&first).unwrap_or(Value::Null);
+    let record = first(transcript);
     let content = &record["message"]["content"];
     content
         .as_str()
