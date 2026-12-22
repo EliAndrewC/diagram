@@ -6,6 +6,10 @@
       "citation": "# PROCESS: NO_POLLING"
     },
     {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "citation": "<!-- PROCESS: NO_POLLING.busy_waits -->"
+    },
+    {
       "file": "docs/process/iteration-loop.md",
       "citation": "<!-- PROCESS: NO_POLLING.busy_waits -->"
     },
@@ -143,7 +147,6 @@
     }
   ],
   "named_by": [
-    "CLAUDE.md",
     "Makefile",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-no-history.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
@@ -164,6 +167,7 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/conversion-sites.md",
+    "docs/process/efficiency-tooling/part-4.md",
     "docs/process/iteration-loop.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -391,10 +395,6 @@
   ],
   "rules": [
     {
-      "file": "CLAUDE.md",
-      "rule": "NO_POLLING.busy_waits"
-    },
-    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-no-history.md",
       "rule": "NO_POLLING.waiter_backgrounded"
     },
@@ -437,6 +437,10 @@
     {
       "file": "docs/process/conversion-sites.md",
       "rule": "NO_POLLING.producer_elsewhere"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "rule": "NO_POLLING.busy_waits"
     },
     {
       "file": "docs/process/iteration-loop.md",
