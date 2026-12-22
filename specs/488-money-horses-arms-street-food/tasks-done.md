@@ -17,3 +17,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0377-0379 on staging at d9b934ceb7, their checks answered
+- [x] T10 [kind: docs/map] The reply on diagram#31, after queue 3 lands, and the close: make impl-check F=488 reports nothing missing (D6, D8; FR-001, FR-002, FR-005, FR-006)
+      research: rendering
+      verify: DONE. the reply posted on diagram#31 on 2026-12-22

@@ -23,9 +23,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T07 [kind: docs/map] The reply on diagram#30, after queue 2 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, 0276's change named (D4, D5, D8; FR-001, FR-002, FR-006)
       research: rendering
       verify: the reply is on diagram#30
-- [x] T10 [kind: docs/map] The reply on diagram#31, after queue 3 lands, and the close: make impl-check F=488 reports nothing missing (D6, D8; FR-001, FR-002, FR-005, FR-006)
-      research: rendering
-      verify: DONE. the reply posted on diagram#31 on 2026-12-22
 - [ ] GM review (make gm-reviewed F=488) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
