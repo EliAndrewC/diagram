@@ -14190,7 +14190,8 @@
    "Liao dynasty",
    "Liao",
    "Liao dynasty's"
-  ]
+  ],
+  "cased": true
  },
  "tally": {
   "def": "An officially issued token or pass. At a Chinese walled city, it let its holder go in or out after the gates had shut for the night; slipping out without one was punished with the cangue.",
@@ -17788,7 +17789,8 @@
   "def": "Suo and Nagato provinces taken together, at the western tip of Honshu: the Mori family's domain, often called Choshu.",
   "variants": [
    "Bocho"
-  ]
+  ],
+  "cased": true
  },
  "correlation": {
   "def": "A measure, from -1 to 1, of how closely two price series rose and fell together: near 1 they moved in step, near 0 one told nothing about the other.",
@@ -20731,6 +20733,147 @@
   "variants": [
    "Board of War",
    "Ministry of War"
+  ]
+ },
+ "scull": {
+  "def": "A long oar worked from side to side over the stern or the side of a boat to drive it forward, without being lifted from the water.",
+  "variants": [
+   "scull",
+   "sculls",
+   "stern scull",
+   "stern sculls"
+  ]
+ },
+ "turban shell": {
+  "def": "A large edible sea snail with a thick, coiled shell, taken from rocky shores by spearing or diving.",
+  "variants": [
+   "turban shell",
+   "turban shells"
+  ]
+ },
+ "gunwale": {
+  "def": "The upper edge of a boat's side, or the timber that runs along it.",
+  "variants": [
+   "gunwale",
+   "gunwales"
+  ]
+ },
+ "caulking": {
+  "def": "Driving fiber such as bark or hemp into the seams between a boat's planks to keep the water out; also the fiber itself.",
+  "variants": [
+   "caulking",
+   "caulk",
+   "caulked",
+   "caulker",
+   "caulkers"
+  ]
+ },
+ "sampan": {
+  "def": "A small, flat-bottomed Chinese boat, usually sculled or rowed, used for fishing, ferrying and carrying goods close to shore and on rivers.",
+  "variants": [
+   "sampan",
+   "sampans"
+  ]
+ },
+ "itago": {
+  "def": "The loose floor boards of a Japanese boat. When the city of Edo rebuilt its flood boats in 1767 and 1770, the old itago were kept and the rest was made new.",
+  "variants": [
+   "itago"
+  ]
+ },
+ "shallow boat": {
+  "def": "The Ming name for the boat that carried the state's tax grain on the inland waters. Its bottom was 52 chi long, about 17 m (~55 ft), by the book of the Qingjiang yard.",
+  "variants": [
+   "shallow boat",
+   "shallow boats"
+  ]
+ },
+ "Tianshun": {
+  "def": "A reign era of the Ming dynasty, 1457-1464.",
+  "variants": [
+   "Tianshun"
+  ]
+ },
+ "fathom": {
+  "def": "A length of about 1.8 m (~6 ft), the span of outstretched arms. For Japan it translates the hiro, reckoned at five or six shaku, used for the lengths of boats, sails and rope.",
+  "variants": [
+   "fathom",
+   "fathoms"
+  ]
+ },
+ "Izu": {
+  "def": "An old province of Japan, a mountainous peninsula on the Pacific coast southwest of Edo, now part of Shizuoka prefecture, with many fishing villages.",
+  "variants": [
+   "Izu"
+  ]
+ },
+ "ward headman": {
+  "def": "The townsman who headed one or more wards of a city such as Edo, passing on the city magistrates' orders and answering to them for the ward's affairs.",
+  "variants": [
+   "ward headman",
+   "ward headmen"
+  ]
+ },
+ "oil putty": {
+  "def": "A paste of tung oil and lime that Chinese boatbuilders pressed into the seams of a hull, with hemp fiber, to keep the water out.",
+  "variants": [
+   "oil putty"
+  ]
+ },
+ "Weihe boats": {
+  "def": "Grain boats of the Ming state under a second superintendency, Weihe, whose building was joined to the Qingjiang yard in 1524: 50 of them in 1544, against 537 of Qingjiang.",
+  "variants": [
+   "Weihe boats",
+   "Weihe boat"
+  ]
+ },
+ "flood boat": {
+  "def": "A boat that the city of Edo kept for use in floods; the one built in 1805 had eight sculls.",
+  "variants": [
+   "flood boat",
+   "flood boats"
+  ]
+ },
+ "shipwright": {
+  "def": "A carpenter who builds and repairs boats and ships; in Edo-period Japan called a boat carpenter, funadaiku.",
+  "variants": [
+   "shipwright",
+   "shipwrights",
+   "funadaiku"
+  ]
+ },
+ "oshiokuri": {
+  "def": "A fast Japanese boat that carried fresh fish to Edo; the usual kind in a Misaki handbook of 1812-1813 had seven sculls.",
+  "variants": [
+   "oshiokuri",
+   "oshiokuri boat",
+   "oshiokuri boats"
+  ]
+ },
+ "tenma boat": {
+  "def": "A small open service boat of Japan; one built at Hamura on the Tama river in 1863 was about 6.4 m long.",
+  "variants": [
+   "tenma boat",
+   "tenma boats"
+  ]
+ },
+ "coir": {
+  "def": "A coarse, tough plant fiber, from coconut husk or palm, used for rope and matting.",
+  "variants": [
+   "coir"
+  ]
+ },
+ "South Zhili": {
+  "def": "In Ming China, the metropolitan region around Nanjing, governed directly by the court instead of as a province.",
+  "variants": [
+   "South Zhili"
+  ]
+ },
+ "Yongle": {
+  "def": "The reign of the third Ming emperor, 1403-1424, during which the capital moved from Nanjing to Beijing.",
+  "variants": [
+   "Yongle",
+   "Yongle reign"
   ]
  }
 }

@@ -524,6 +524,11 @@ catalpas	catalpa
 catchment	catchment
 catties	jin
 catty	jin
+caulk	caulking
+caulked	caulking
+caulker	caulking
+caulkers	caulking
+caulking	caulking
 causeway	causeway
 causeways	causeway
 cbot	CBOT
@@ -694,6 +699,7 @@ coaching-inn	coaching inn
 coarse grain	coarse grain
 coarse grains	coarse grain
 coefficient of variation	coefficient of variation
+coir	coir
 coke	coke
 collateral kin	collateral kin
 collective farm	collective farm
@@ -1273,6 +1279,8 @@ farriers	farrier
 farriery	farrier
 fascine	fascine
 fascines	fascine
+fathom	fathom
+fathoms	fathom
 fault scarp	fault scarp
 fault scarps	fault scarp
 feather	feather
@@ -1387,6 +1395,8 @@ floating-leaf	floating-leaf plant
 floating-leaf plant	floating-leaf plant
 floating-leaf plants	floating-leaf plant
 floating-leaved	floating-leaf plant
+flood boat	flood boat
+flood boats	flood boat
 flood stage	river stage
 floodway	floodway
 floodways	floodway
@@ -1507,6 +1517,7 @@ fully-involved	fully-involved
 fumiguruma	treadle wheel
 fumoto	fumoto
 funabansho	funabansho
+funadaiku	shipwright
 funadama	funadama
 funairi-bori	funairi-bori
 fung shui	fengshui grove
@@ -1751,6 +1762,8 @@ gun bugyo	gun-bugyo
 gun-bugyo	gun-bugyo
 gun-dai	gundai
 gundai	gundai
+gunwale	gunwale
+gunwales	gunwale
 guoji	guoji
 gwanghae	Gwanghaegun
 gwanghaegun	Gwanghaegun
@@ -2262,6 +2275,7 @@ island fields	island field
 isshu-gin	isshu-gin
 ita-bune	ita-bune
 itabashi	itabashi
+itago	itago
 itami	Itami
 itami sake	Itami
 iwakura	rock seat
@@ -2269,6 +2283,7 @@ iwami	Iwami
 iwami-no-kami	no-kami
 iyo	Iyo
 iyo-no-kami	no-kami
+izu	Izu
 izu islands	Izu islands
 izumi	Izumi
 izumi province	Izumi
@@ -3515,6 +3530,7 @@ ogashoya	ogashoya
 ohaguro dobu	ohaguro-dobu
 ohaguro-dobu	ohaguro-dobu
 ohkaji	ōkaji
+oil putty	oil putty
 ojoya	ogashoya
 okabasho	okabasho
 okabe	okabe
@@ -3568,6 +3584,9 @@ oribe lanterns	Oribe lantern
 origake	origake
 oroshi	oroshi
 oshi	oshi
+oshiokuri	oshiokuri
+oshiokuri boat	oshiokuri
+oshiokuri boats	oshiokuri
 oshirasu	oshirasu
 oshu	Oshu
 ossuaries	ossuary
@@ -4114,6 +4133,8 @@ salt convoys	official convoy
 salt road	Salt Road
 salt-advance rice	salt-advance rice
 salvage excavation	salvage excavation
+sampan	sampan
+sampans	sampan
 samurai ground	buke-chi
 san no torii	ichi-no-torii
 san'in	San'in
@@ -4190,10 +4211,12 @@ screen hill	screen hill
 screen hills	screen hill
 screen wall	screen wall
 screen walls	screen wall
+scull	scull
 scullery maid	scullion
 scullery-maid	scullion
 scullion	scullion
 scullions	scullion
+sculls	scull
 scuttle	scuttle
 scuttles	scuttle
 se	se
@@ -4308,6 +4331,8 @@ shakuhachi	shakuhachi
 shakushina	shakushina
 shakyamuni	Shakyamuni
 shakyamuni buddha	Shakyamuni
+shallow boat	shallow boat
+shallow boats	shallow boat
 shallow-water lotus	shallow-water lotus
 shamisen	shamisen
 shamisens	shamisen
@@ -4391,6 +4416,8 @@ shinsei	Shinsei
 shinshu	Jodo Shinshu
 shinshū	Jodo Shinshu
 shippoku	shippoku
+shipwright	shipwright
+shipwrights	shipwright
 shirakashi	shirakashi
 shirasu	oshirasu
 shironameshi	shironameshi
@@ -4552,6 +4579,7 @@ south range	south range
 south ranges	south range
 south seas agency	South Seas Agency
 south town magistrate	town magistrate
+south zhili	South Zhili
 southern song	Song dynasty
 sovereign temple	sovereign temple
 sovereign temples	sovereign temple
@@ -4621,6 +4649,8 @@ stele	stele
 steles	stele
 stem density	stem density
 stem family	stem family
+stern scull	scull
+stern sculls	scull
 steward	steward
 stewards	steward
 stewardship province	stewardship province
@@ -4898,6 +4928,8 @@ tenei	Tenei
 tenjin	Tenjin
 tenjin shrine	Tenjin
 tenjogawa	raised-bed river
+tenma boat	tenma boat
+tenma boats	tenma boat
 tenma-cho	tenma-cho
 tenmacho	Tenmacho
 tenmacho jail	Tenmacho
@@ -4993,6 +5025,7 @@ thsian	copper cash
 tian'geng	bund
 tiangeng	bund
 tiangong kaiwu	Tiangong kaiwu
+tianshun	Tianshun
 tiao	tiao
 tiaos	tiao
 ticket salt	ticket salt
@@ -5176,6 +5209,8 @@ tumu crisis	Tumu crisis
 tung	tung
 tung tree	tung
 tung trees	tung
+turban shell	turban shell
+turban shells	turban shell
 tutelary shrine	chinju
 tutelary shrines	chinju
 twankay	Twankee
@@ -5356,6 +5391,8 @@ warazuka	warazuka
 warazukas	warazuka
 ward gate	kido
 ward gates	kido
+ward headman	ward headman
+ward headmen	ward headman
 ward-and-market	ward-and-market system
 ward-and-market system	ward-and-market system
 warehouse-residence	kurayashiki
@@ -5421,6 +5458,8 @@ weblio	weblio
 weft	weft
 wefts	weft
 wei-tian	weitian
+weihe boat	Weihe boats
+weihe boats	Weihe boats
 weilongwu	weilongwu
 weir	weir
 weirs	weir
@@ -5588,6 +5627,8 @@ yomikudashi	yomikudashi
 yonabe	yonabe
 yonai	yonai
 yonai money	yonai
+yongle	Yongle
+yongle reign	Yongle
 yongzheng	Yongzheng
 yonin	yonin
 yonnomaru	yonnomaru
