@@ -202,9 +202,17 @@ fn blob_ids(root: &Path, paths: &[String]) -> Vec<String> {
         .stdout(Stdio::piped())
         .spawn()
         .and_then(|mut child| {
-            let stdin = child.stdin.take();
-            stdin.map_or(Ok(()), |mut s| s.write_all(input.as_bytes()))?;
-            child.wait_with_output()
+            // Fed from its own thread while the output is read: written whole first, ~1,600 paths fill git's output pipe and
+            // both sides wait forever (core's checks/moves.rs, 2026-12-21).
+            let feeder = child
+                .stdin
+                .take()
+                .map(|mut s| std::thread::spawn(move || s.write_all(input.as_bytes())));
+            let done = child.wait_with_output();
+            if let Some(fed) = feeder {
+                let _ = fed.join();
+            }
+            done
         });
     let out = done.map(|o| o.stdout).unwrap_or_default();
     String::from_utf8_lossy(&out)

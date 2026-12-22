@@ -17,13 +17,20 @@ fn hash_objects(root: &Path, names: &[&String]) -> Option<Vec<String>> {
         .spawn();
     let mut child = spawned.ok()?;
     let input: String = names.iter().flat_map(|n| [n.as_str(), "\n"]).collect();
-    if let Some(mut pipe) = child.stdin.take() {
-        let _ = pipe.write_all(input.as_bytes());
-    }
+    // Fed from its own thread while the output is read: written whole first, ~1,600 paths filled git's output pipe (64 KiB at
+    // 41 bytes an id) and both sides waited on each other forever (2026-12-21: a coordinator task-add hung 20 min on a delta of
+    // 1,945 files from a main that validation had left 22 hours behind).
+    let feeder = child
+        .stdin
+        .take()
+        .map(|mut pipe| std::thread::spawn(move || pipe.write_all(input.as_bytes())));
     let out = child
         .wait_with_output()
         .map(|o| o.stdout)
         .unwrap_or_default();
+    if let Some(fed) = feeder {
+        let _ = fed.join();
+    }
     let ids = String::from_utf8_lossy(&out)
         .split_whitespace()
         .map(str::to_owned)

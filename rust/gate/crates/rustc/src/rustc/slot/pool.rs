@@ -404,7 +404,7 @@ fn locked(file: &File, op: i32) -> bool {
 // A call joined to the pool: its first token and its fifo's broker, which frees every token it holds and removes the fifo when
 // dropped - after the cargo it served has ended.
 pub(in crate::rustc) struct Joined {
-    _first: File,
+    first: File,
     // The fifo and its broker; none for a token held alone (`alone`).
     fifo: Option<PathBuf>,
     stop: Arc<AtomicBool>,
@@ -414,13 +414,13 @@ pub(in crate::rustc) struct Joined {
 impl Joined {
     // The first token the call joined on, which its start mark's `Token` line names (499 T30, `mark::token`).
     pub(in crate::rustc) const fn first(&self) -> &File {
-        &self._first
+        &self.first
     }
 
     // A token held with no fifo: a call whose fifo could not be made runs at -j 1 on it (`jobs::joined_on`).
     pub(in crate::rustc) fn alone(first: File) -> Self {
         Self {
-            _first: first,
+            first,
             fifo: None,
             stop: Arc::new(AtomicBool::new(true)),
             broker: None,
@@ -478,7 +478,7 @@ pub(in crate::rustc) fn join(
     let (p, s) = (pool.clone(), Arc::clone(&stop));
     let broker = std::thread::spawn(move || broke(&p, end, &s, TICK, QUIET));
     Ok(Joined {
-        _first: first,
+        first,
         fifo: Some(fifo),
         stop,
         broker: Some(broker),

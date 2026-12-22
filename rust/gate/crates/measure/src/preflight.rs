@@ -73,12 +73,13 @@ fn hash_paths(root: &Path, paths: &[String]) -> Option<Vec<String>> {
         .stderr(Stdio::null())
         .spawn()
         .ok()?;
-    child
-        .stdin
-        .take()?
-        .write_all(paths.join("\n").as_bytes())
-        .ok()?;
+    // Fed from its own thread while the output is read: written whole first, ~1,600 paths fill git's output pipe and both
+    // sides wait forever (core's checks/moves.rs, 2026-12-21).
+    let mut pipe = child.stdin.take()?;
+    let input = paths.join("\n");
+    let feeder = std::thread::spawn(move || pipe.write_all(input.as_bytes()));
     let done = child.wait_with_output().ok()?;
+    feeder.join().ok()?.ok()?;
     done.status.success().then(|| {
         String::from_utf8_lossy(&done.stdout)
             .split_whitespace()

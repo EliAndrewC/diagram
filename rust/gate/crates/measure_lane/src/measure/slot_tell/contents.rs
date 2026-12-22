@@ -69,7 +69,7 @@ pub fn manifest(text: &str, dir: &str) -> Deps {
         if !dep {
             continue;
         }
-        for c in PATH.captures_iter(l).flatten() {
+        for c in PATH.captures_iter(l).map_while(Result::ok) {
             let p = normpath(&format!("{dir}/{}", &c[1]));
             if normal {
                 d.normal.insert(p.clone());
