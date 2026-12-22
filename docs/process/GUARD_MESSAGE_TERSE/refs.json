@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->"
     },
     {
+      "file": ".claude/agents/message-check.md",
+      "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
+    },
+    {
       "file": "Makefile",
       "citation": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
     },
@@ -495,6 +499,10 @@
     {
       "file": ".claude/agents/message-check.md",
       "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
+      "file": ".claude/agents/message-check.md",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
       "file": "Makefile",

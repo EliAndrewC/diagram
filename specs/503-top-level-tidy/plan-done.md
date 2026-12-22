@@ -119,6 +119,14 @@
 `DIAGRAM_SECRETS` to `l7r-gate github-token`; both printed that value. The lines of the two settings files that are not comments are
 the same as before.
 
+### T21 (agents: maps and builders' work)
+
+- **Serves**: FR-025.
+- **What it does**: for each agent below: what starts it, whether that still happens, and whether each command, path and rule its text names is live; the text is corrected, and the process decisions it carries out, those that exist, are named in it. "Mode A" and "Mode B" go from it as in T15.
+- **Agents**: building-review, glyph-check, settlement-review, size-audit, size-exception, impl-drift, perf-audit, work-budget, restart-review, fix-reader, fix-check, message-check, close-out-runner, measure-reader, builder, tier-cycle.
+- **Not lost**: the front matter's model and effort, which a check holds; a quotation; the sections and phrases `settlement_review_contract.rs` requires of settlement-review, fix-check and glyph-check: First stage before Inputs and Output, the paired gate with its words, the canopy example, the right to measure independently, the verdict record as the last act. No agent is deleted here: that verdict is T72's to carry out.
+- **Done**: `sorting/agents-b.md` has a line an agent: started by, last seen started, verdict, decisions named.
+
 <!-- plan-archive: archived 2026-12-22 -->
 ### T18 (mode words: documents)
 

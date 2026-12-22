@@ -14,7 +14,7 @@ Every command this file names - `make perf-report`, `perf-profile`, `perf-explai
 (feature 444 T39). Their rules went with it; the names lingered in the Makefile's `.PHONY`, where a call answered "Nothing to be
 done" with exit 0, until feature 449 T223 removed them. Run now, each fails with "No rule to make target". If you are dispatched,
 say so and stop: there is no snapshot, band or explanation record to read. What measures the engine's performance now is its
-counted operations - `make work-budget` (a hamlet stage at 10/20/40/80 households) and `make budget-sheets` (a Mode A stage, per
+counted operations - `make work-budget` (a hamlet stage at 10/20/40/80 households) and `make budget-sheets` (a building-map stage, per
 pool sheet) - against the budgets of feature 443, judged by the `work-budget` agent; a timing is evidence, never a gate. The text
 below is kept as the record of the method, for whoever rebuilds this review on those counts.
 

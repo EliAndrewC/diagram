@@ -9,6 +9,7 @@ omitClaudeMd: true
 
 ## When this agent runs
 
+<!-- PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches -->
 The lane's runner starts it (`rust/gate/crates/lane_dispatch/src/dispatch/run/restart.rs`, feature 489 T98) when a run-list task's builder
 has stopped short past the runner's own two restarts, and before each further restart. The GM, 2026-12-18: *"could it have some
 kind of, like, sub-agent check, like an adversarial sub-agent review kind of thing that checks and sees whether or not it should

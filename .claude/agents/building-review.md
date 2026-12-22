@@ -1,6 +1,6 @@
 ---
 name: building-review
-description: Reviews a Mode A compound plan for what needs judgment - circulation, the service rear, dead space, interiors and plausibility on a sheet drawn or revised, program fit on a new program, coherence on a new sheet - run only on those occasions.
+description: Reviews a building or compound plan for what needs judgment - circulation, the service rear, dead space, interiors and plausibility on a sheet drawn or revised, program fit on a new program, coherence on a new sheet - run only on those occasions.
 tools: Read, Bash, WebSearch, WebFetch
 model: opus
 effort: high
@@ -11,6 +11,7 @@ omitClaudeMd: true
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH -->
 
 Only on an OCCASION (feature 294, GM 2026-10-01): a sheet new to the pool, a feature's declared `layout-revised: <sheet>`, or
 a declared `new-program: <type> <sheet>`. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`) decides it; the dispatch names the sheet and the
@@ -33,7 +34,9 @@ need in ONE message.
 
 ## First stage
 
-From the clone's root (never `/diagram`, a read-only mirror): `make review-paired-gate UNIT=<your unit>` must print
+<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+
+From the root of the tree the dispatch names (never `/diagram`, the one checkout, landed `main` only): `make review-paired-gate UNIT=<your unit>` must print
 `green`, else write NOT-REVIEWABLE and stop. A previous verdict's findings must each be disposed of by a record that read the
 thing the finding is about. Re-run the gate read before your verdict.
 
@@ -64,7 +67,7 @@ On a sheet drawn or revised (a new sheet, `layout-revised:`):
   a band of slack is not; and a building that floats off the walls with a void behind it is a finding (the backing-void case:
   25 ft of gravel behind a sanctuary).
 - **Interior & occupancy sweep (an explicit pass with its own mandatory output section)**: for every SUBDIVIDED building on the sheet (any building with internal partition lines or multiple room labels), enumerate its rooms and check four things. (1) INVENTORY: what rooms did the real equivalent of this building always contain, and which are missing here or unaccountably present? (2) NAMING IDIOM: historical rooms were named by function, position, or decoration and were used flexibly across the day; labels that carve a building into occupant-exclusive apartments are an anachronism unless history supports a dedicated room for that person or role. (3) OCCUPANCY: who sleeps and works where must match the historical residence pattern for their station - whose families actually lived under whose roof, and where staff and retainers really slept. Verify against period practice, not intuition. (4) MASSING: does the building's overall shape match how such buildings actually massed (blocks, wings, ells, offsets), or is it a shape history doesn't support for this building type? A dimensional audit passing (size-audit) does NOT clear massing - a shape can be the right SIZE and still the wrong FORM; judge the form independently. Research the real room programs with WebSearch where you are unsure; surviving buildings are the anchor.
-- **Historical plausibility** (Edo-first, Chinese enrichment): use the grounding entries; spot-check with web search only if a specific point genuinely needs verification.
+- **Historical plausibility** (Edo-first, Chinese enrichment): use the research pages the type's program cites; spot-check with web search only if a specific point genuinely needs verification.
 
 On a new building program (`new-program:`), in addition:
 
@@ -79,7 +82,7 @@ On a sheet new to the pool, in addition:
 ## What to ignore
 
 Anything the registry checks or a placer decides; anything recorded in the notes as deliberate, tolerated or overruled;
-aesthetic taste disconnected from function or history; the grounding-documented omissions (no interrogation room).
+aesthetic taste disconnected from function or history; an omission the notes or the research states (no interrogation room, question 0096).
 
 ## Output
 
