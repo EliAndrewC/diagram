@@ -11,7 +11,7 @@
 |---|---|---|
 | 504a-livein (Q1) | live-in, commuting, servants as a share; 住込, 通い, 下人, 召仕, 奴婢, 雇工人, 家口 | complete: 72 of 72 sources printed in the first batch |
 | 504a-liveout (Q2) | 通番頭, 宿持手代, 世帯料, 賄料, 飯料, 手賄; 洗濯, 仕立, 針妙; 自備飯食, 管飯, 飯錢; with board | complete: 69 of 69 sources printed in the first batch; the first lines of all seen, and the ones that bear opened (Saito 1993, the Mitsui letter) |
-| 504a-broker (Q3) | 人宿, 口入屋, 桂庵; 渡り中間, 日用取, 通日雇, 六組飛脚; 牙婆, 薦頭, 人市, 短工市 | NOT RUN YET: queued behind the one above; output goes to /tmp/l7r-pass/504-a/out/broker1.txt |
+| 504a-broker (Q3) | 人宿, 口入屋, 桂庵; 渡り中間, 日用取, 通日雇, 六組飛脚; 牙婆, 薦頭, 人市, 短工市 | NOT RUN: canceled in the queue after memguard, with the machine at its memory cap, killed the search's model server (0.9 GB) in another session's run and said not to start one of that size again. So the MEANING search for Q3 is missing. The TEXT half was done by a plain scan for the same words (42 archived texts, read at each hit): nothing that bears beyond the pages already in file 4; no archived text has 牙婆, 薦頭 or 短工市 |
 
 Besides, a plain text search of every archived page for the Q2 and Q3 words: no page has 自備飯食, 不管飯 or "board themselves" outside Gamble and Doolittle; about 28 have 人宿 or 通日雇, most of them 旅人宿 (inns), and the ones that bear were read.
 
