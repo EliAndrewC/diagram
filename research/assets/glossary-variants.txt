@@ -2183,6 +2183,7 @@ in-field pocket pond	pocket pond
 inari	Inari
 inashiro	Inashiro
 inbatsuchi	inbatsuchi
+incense money	incense money
 independent department	zhilizhou
 inekake	hazakake
 initiate	initiate
@@ -2428,6 +2429,7 @@ kaie-ji's	Kaie-ji
 kaifeng	Kaifeng
 kaigisho	kaigisho
 kaihsienkung	Kaixiangong
+kaimyo	kaimyo
 kaine	kainyo
 kainyo	kainyo
 kainyu	kainyo
