@@ -7,3 +7,4 @@ T04 fix crates=- files=docs/process/BUILDER_CONTEXT_CAP procedure=process-decisi
 T22 fix crates=- files=docs/process/LANDING_TAKES_FINISHED_WORK procedure=process-decision-conversion
 T33 fix crates=- files=docs/process/FEATURE_FILED_WITH_GM_APPROVAL procedure=process-decision-conversion
 T50 fix crates=- files=docs/process/SYNC_IN_LOCK_BOUNDED procedure=process-decision-conversion
+T58 fix crates=- files=docs/process/EXPENSIVE_RUN_NOT_REPEATED procedure=process-decision-conversion
