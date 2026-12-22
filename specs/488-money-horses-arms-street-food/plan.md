@@ -85,28 +85,7 @@ N/A: no generator change.
 
 ## Task sections
 
-<!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-22 (feature 375 FR-044) -->
-### T02 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D1, D2, D3, D7, D8, D9; FR-001 to FR-009.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After T01, and after 487's last queue lands: queue 1 in the pages tree (`make page-session BRIEF="<s1-write.md> <c1-check.md>"`): S1 writes, then C1 checks and applies; S1b and C1b where the key cap sends them; before the reply on #29.
-6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes; no session over four questions or ten new keys; pass a's two wrong ledger rows recorded again (D3).
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T01 to T02 moved to plan-done.md, 2026-12-22 (feature 375 FR-044) -->
 ### T03 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a
