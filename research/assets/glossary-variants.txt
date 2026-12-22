@@ -5689,6 +5689,7 @@ yukaku	yukaku
 yukimi	yukimi
 yulin wei	yulin wei
 yumiao	yumiao
+yuzu	yuzu
 yuzui	fish mouth
 yw	yu
 yōrō code	Yōrō code
