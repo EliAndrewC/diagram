@@ -255,3 +255,94 @@ IMPLEMENTATION-CHECK LINES:
 FOR T05: 0394 `#prayer-amulets` now holds what a household gave for a talisman brought to its door (24 to 200 mon, Chichibu 1822, an offering); 0274's `#amulets` says no price for one amulet was found and should point there. S2d may move the section in 0394's split: follow its line.
 FOR A CORRECTION TASK: none new.
 FOR THE MERGE: 0391's China section is now 0417, by a `class="moved"` link; any page of another queue linking `0391-...#wedding-china` is re-aimed to 0417 (none did in this tree).
+
+
+## Session S2d (2026-12-22): Japan, the last sources
+
+- SECTION=0428 (NEW question, "What did a talisman, or driving out a spirit, cost?"), split from 0394 for the size cap: talisman-door (moved whole from 0394 `#prayer-amulets`), talisman-edo, talisman-wolf, talisman-fox, talisman-gaps
+- SECTION=0394/prayer-rain (new), prayer-diviner, prayer-amulets (now a `class="moved"` pointer), prayer-gaps, the opening
+- SECTION=0393/rites-fifth (new), rites-birth, the opening
+- SECTION=0392/dowry-land (new), dowry-namamugi
+- 0391 was NOT touched (it would have been a fifth question).
+
+### Verdicts, Japan
+| asked | verdict | where |
+|---|---|---|
+| a talisman at the door, Edo | ATTESTED ONLY FOR one novelist's house, 1831: 100 mon twice, 200 to an Ise agent | 0428 |
+| one talisman's price | ATTESTED ONLY as a memory printed in 1913, 12 mon, no year; in an account SILENT, PROVISIONAL (506b-4) | 0428 |
+| a wolf talisman | ATTESTED ONLY FOR a traveler's word, 1 ryo 2 bu, 1816, if the gold was for the three | 0428 |
+| driving out a fox | ATTESTED ONLY FOR a swindler's total, 3,100 mon from thirteen, about 1802; an honest fee SILENT, PROVISIONAL (506b-4) | 0428 |
+| a spoken charm | a play's figure of speech, 12 or 100 mon, 1864 | 0428 |
+| a street diviner | ATTESTED ONLY as a play's line, 24 and 100 mon, 1857 | 0394 |
+| a village's or a lord's rain prayer | FOUND, not a household's: a village's year 1695-1864, 7 ryo 2 bu for ten villages each time it was asked (1839, 1848, 1852), a lord's 100 hiki (1770) | 0394 |
+| a birth, a samurai house | ATTESTED ONLY FOR a bannerman of 810 koku, 2 ryo 1 bu 2 shu, 1794, an estimate, under 1% of income | 0393 |
+| a first shrine visit | ATTESTED ONLY FOR a daimyo's children, the offering alone: 1,000 mon (1777, 1780), 1 ryo-weight of silver (1849); any other household SILENT, PROVISIONAL (506b-3) | 0393 |
+| a boy's birthday at five, by the old count | ATTESTED ONLY FOR one low-ranking samurai of Kuwana, 1840: 100 mon and rice; swords 2 shu 1 monme | 0393 |
+| a dowry of land in money | ATTESTED ONLY FOR one match, Echizen 1864: 10 kan of silver for 10 koku | 0392 |
+| betrothal money, Namamugi | a popular article's reading: 1,000 and 500 hiki, from the BRIDE's family | 0392 |
+
+### Grid, what this session filled
+| | 1600s | 1700s | 1800-1868 |
+|---|---|---|---|
+| birth, samurai | - | F 1794, an estimate | - |
+| first shrine visit | - | F a lord's children, 1777, 1780 | F the same, 1849 |
+| birthday at five | - | - | F 1840; G 1831 |
+| village's or lord's prayer | F 1695-1704 | F | F |
+| talisman | - | - | F 1831; W 1816; a memory of 1913 |
+| fox | - | - | F about 1802, a fraud |
+| diviner in the street | - | - | N 1857 |
+| dowry in place of land | - | - | F 1864 |
+
+Still empty for Japan: a poor commoner's whole wedding; a domain retainer's; a fee to marry; a poor bride's goods; a commoner's genpuku, naming and first shrine visit; the sixtieth birthday; a great temple's fire rite and Ise's great kagura; a diviner before 1800.
+Day wages open: Kuwana, Echizen, Edo of the 1790s, Chichibu, Kyoto of the 1770s (the 1750s stand in).
+
+### Canon beside the history
+Unchanged; 0428's intro speaks of the amulets of the Iris Festival (l7r.md 1435). No contradiction.
+
+### Searches
+None of the four archive searches was run: `launch.md` still held them. No search hits to sort.
+
+### New registry keys (all ten used)
+adachi-tenpo-tsuho, oshioki-reiruishu-eizan, shimizu-1913-kanda-densetsu, bakin-nikki-tenpo-2, hasegawa-2022-mitsumine-okami, matsushita-chita-amagoi, watanabe-2023-kuwana-nikki, yamada-2004-echizen-rien, amagasaki-shi-2, baba-2025-sekiguchi-chie. And yasuzawa-1966-buke-kakei moved to the works cited.
+
+### Checks
+Run and clean unless a line says otherwise: `make record CHECK=1`, `make glossary CHECK=1`, `make question-sizes` (0394 is at 19,800 of 20,000 bytes: leave it no longer), `make money-candidates CHECK=1`. `make record-prepass`: one candidate, "The Mouse's Wedding" in 0392, for record-format to rule on. `make quote-verbatim` on the four: no DIFFERS in this session's notes; it cannot confirm (NOT-ON-PAGE or NOT-CHECKED) the NDL scans (oshioki, shimizu, bakin, amagasaki), Yasuzawa, Adachi, Kuwana, Matsushita (two columns) and Miki, so read those on the images or by column; zh.wikisource refused with a 429.
+- source-reader, six agents over eleven bundles, 61 claims: no sum overturned; 28 EDIT blocks, all applied, none refused; each bundle recorded.
+- What the reading changed: "in a village" (the fox case names thirteen sufferers, not one village), the volume of the precedents, "dearest years" of the rain prayers, the dates in Hasegawa's registry entry, and a birthday "at five, by the old count".
+- Hand-fixed after that round from the readers' other findings: the originals of `adachi-tenpo-tsuho#2`, `adachi-tenpo-tsuho-2#1` and `#3`, `shimizu-1913-kanda-densetsu#1`; added quotations in `matsushita-chita-amagoi`, `-3` and `hasegawa-2022-mitsumine-okami`; the registry entries of baba, hasegawa, matsushita, shimizu, watanabe and yamada; the heading of 0393 `#rites-fifth`.
+OWED, for the check session:
+- 0392: intro-check 1, quote-check 29, record-format 1, source-reader 3, translation-check 22. Source-reader notes: `miyashita-1969-noka-kakei-3`, `miyashita-1969-noka-kakei-5`, `zenkoku-minji-kanrei-ruishu-8`.
+- 0393: intro-check 1, quote-check 34, record-format 1, source-reader 4, translation-check 22. Source-reader notes: `doolittle-1865-social-life-1-9`, `kagotani-2009-niijima-shugi-4`, `tokitsugu-kyoki-3`, `tokitsugu-kyoki-4`.
+- 0394: intro-check 1, quote-check 45, record-format 1, source-reader 9, translation-check 29. Source-reader notes: `adachi-tenpo-tsuho`, `doolittle-1865-social-life-2-7`, `jin-ping-mei-cihua-4`, `matsushita-chita-amagoi`, `matsushita-chita-amagoi-3`, `tamonin-nikki-3-5`, `yamagata-chita-sato-shugen-3`, `yamamoto-1997-otani-kaji`, `yamamoto-1997-otani-kaji-2`.
+- 0428: intro-check 1, quote-check 12, record-format 1, source-reader 5, translation-check 8. Source-reader notes: `adachi-tenpo-tsuho-2`, `hasegawa-2022-mitsumine-okami`, `miki-1994-chichibu-mitsumine`, `miki-1994-chichibu-mitsumine-2`, `shimizu-1913-kanda-densetsu`.
+- source-applicability on the ten new registry entries and `yasuzawa-1966-buke-kakei`: all eleven are listed by `make record-owed UNANSWERED=1` with no `Q=` (`Q=SOURCES` prints none).
+- S2c's owed list still stands.
+- The guard saved only one of the six grouped replies (each covered two or more bundles); the joined blocks came from the agents' transcripts and passed `make apply-edits`.
+
+### Scans a check must see (archive hash; page or frame)
+- NDL: 2550330 frame 41 (7f15d3fa67e6, a manuscript); 947925 frame 27 (156d3db5f9b3); 1882679 frames 82 (7a788a178c8c), 10 (df930ace2af3), 120 (656086ee4dfc), 155 (8839e5ef84c6); 1173494 frames 278 (e10712c72a09), 279 (e15b681573b8).
+- PDFs: adachi 0d87f228beb7, PDF p. 2 (its text layer garbles the table); yasuzawa 3666ff7f8e6c, PDF pp. 7, 10, 11, 13 (no text layer). Kuwana 9daf95ff2d3a (vertical, pp. 9-10, columns interleaved in the text layer), Echizen 1873768f129f, Hasegawa, Matsushita (two columns): text layers sound.
+
+### Corrections to the passes
+- S28b: the offerings are of 1777, 1780 and 1849; a first shrine visit was 1,000 mon in the 1700s, the ryo-weight of silver in 1849. The shrine is the Kifune.
+- S12: the article itself says that the Sekiguchi handed the betrothal money to the Kawamura.
+- S36: the text gives no year and no fee; the case is quoted as a precedent in a later one. A miscarriage and a death stand in it.
+- S2: 7 ryo 2 bu recurs in 1839, 1848 (twice) and 1852 at Tado.
+- S6: the same page has a play of 1864 with the usual sum for a charm.
+- S3: the "dogs" were borrowed, to be returned, and the traveler went as a landlord's proxy.
+
+### Leads not followed
+- FOR 0391, NOT WRITTEN (a fifth question): the article (baba-2025-sekiguchi-chie, now registered) says the bride's family gave the groom's 1,000 and 500 hiki as betrothal money; it stands in 0392 `#dowry-namamugi`. 0391's Namamugi bullet, about 400 bytes under the cap, could point there.
+- S38, the Takanabe domain's rain prayers (Ogawa Naoyuki, k-rain.repo.nii.ac.jp/record/2000490, PDF pp. 13-15): 1705, 2 pieces of silver and a bale of rice each to two houses, 1,200 mon for kagura; 1790, 3 monme and 80 mon a dancer. Read here in the text layer, uncited for want of a key; it adds a second lord to 0394 `#prayer-rain`.
+- The Sekiguchi diary in print (Yokohama, 1972), and Oguchi Yujiro's book on Chie (2016): the wedding's year and who paid the 30 ryo.
+- Bakin's other volumes: small offerings at every season.
+
+### Implementation
+IMPLEMENTATION-CHECK LINES:
+- 0428: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'amulet|talisman|exorcis|fox spirit' l7r pool (two altar pop-ups and four glossary terms name a talisman or amulet, no price)
+
+### For others
+FOR T05: 0274's `#amulets` says no price for one amulet or talisman was found. What a household gave for one is now in 0428, `0428-what-did-a-talisman-or-driving-out-a-spirit-cost.html#talisman-door`, and the one price, 12 mon as remembered in 1913, in its `#talisman-edo`; S2c's line named 0394 `#prayer-amulets`, which now only points on.
+FOR A CORRECTION TASK: none new.
+FOR THE MERGE: none new.
+This was the queue's last session of Japan; no continuation is written.
