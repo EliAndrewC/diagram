@@ -176,3 +176,25 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-22 -->
+### T06 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D5; FR-007, FR-008.
+3. **Where each comes from.** The pass's flag (`passes/b-arms-1-swords.md`, S1) and 0276's own `wage-1665-absence` note; FR-008 from `request.md`.
+4. **Do they describe the world here?** Yes.
+5. **The order.** S2b in queue 2, after S2 has read the register's images, then C2b; briefs s2b-write.md and c2b-check.md written with T05's.
+6. **The exits.** Green: landed, or 0276 left with the handoff's reason. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make record-owed` names no unit of 0276; S2b's handoff says what changed in 0276 or why nothing did; `make question-sizes` run on 0276 before and after (D5).
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** 0276's readers see the register's own day wages of 1665 beside its knife, where p. 125's image bears them; nothing else of 0276 moves.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
