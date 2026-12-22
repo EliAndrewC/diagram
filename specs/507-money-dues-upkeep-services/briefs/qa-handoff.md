@@ -196,3 +196,86 @@ FOR THE MERGE: 0405's section `license-share-price` moved to 0415 under the same
 FOR A CORRECTION TASK: the 1840 in `morisada-manko-4-ndl` (above), to be settled on the author's own preface.
 FOR T07: none
 FOR T08: none
+
+## Session S3
+
+Written 2026-12-22, Japan's suits, fines, relay villages and an Edo landlord's levies (Q2, Q4), with thank-money from S20 (Q3), from ten sources. Nothing is pushed. No question was split or reserved.
+
+- SECTION=0404/what-did-going-to-law-cost (new: `law-daimon`, `law-debt`; longer: `law-who-paid`)
+- SECTION=0405/what-did-a-license-or-a-guild-share-cost (new: `license-osaka-1770s`)
+- SECTION=0406/what-did-fines-commuted-service-and-ward-levies-come-to (new: `fines-laid`, `fines-1600s`, `service-relay`, `ward-levies-edo`)
+
+### Verdicts
+
+Every SILENT is PROVISIONAL: KEY=507a-2, 507a-3 and 507a-4 have never run (HOLD read ON at the start and at the end of this session). China is not begun.
+
+- A village's dispute, its petitions and a hearing (0404, `law-daimon`): ATTESTED ONLY FOR the lower half of Daimon-juku: petitions 6,489 mon (1822), 6,440 (1823), 6,500 (1824); 8,600 for appearing before the finance magistrate (1814). For the whole place, 1,200 for a petition to cut weed (1814).
+- A suit over a debt (0404, `law-debt`): ATTESTED ONLY FOR a reformer's story of the late 18th century, 200 ryo.
+- Who bore the costs (0404, `law-who-paid`): ATTESTED as a legal historian's rule, each side its own; the early domains' suit money without a sum.
+- SILENT so far (507a-2): the scribe, the broker, the mediator's thanks, short local suits elsewhere, any sum before 1700.
+- First-year and yearly thank-money, Osaka 1770-1783 (0405): ATTESTED, seven guilds.
+- An inn's permit (0405): ATTESTED ONLY FOR one petitioner's 300 shares, given in 1769 for the repair of 11 bridges; what an operator paid is not given.
+- Fines as laid (0406, `fines-laid`): ATTESTED, 1793 (Kai) and 1804 (Sunpu, 5 kanmon).
+- A domain's fines (0406, `fines-1600s`): ATTESTED ONLY FOR Owari, 1625 and 1640, one offense.
+- Relay service in coin (0406, `service-relay`): ATTESTED, 1748, 1854-60 and 1861.
+- An Edo landlord's levies with the steward's pay (0406, `ward-levies-edo`): ATTESTED, 1840: 8 to 14% of the rent on small lots (72 to 95 monme), 26 to 27% on the two with a riding or an archery ground.
+- Grid, empty so far: Q2 and Q4 before 1700, but for Owari's fines; Kyoto's levies; the fire watch as a sum of its own; province levies; China throughout. No page names an empty cell.
+
+### Corrections to the passes and the briefs
+
+- S27: the returns are of the 5th month of 1842, for 1840, the year of the rat; the pass read 子 as 酉 and came to 1849. They were copied into an inquiry of 1846. The volume is book 56, part 2. The landlords were minor retainers of the shogunate. The fifth lot (59.73 tsubo) is left out, since its own sums disagree.
+- S25: 1861 (Bunkyu 1, 3rd month, 4th day), PDF pp. 19-20. The rule of 1748 beside it is new.
+- S26: its fares are of 1854-60.
+- S11: the paper names the reformer, Shibano Ritsuzan. S33: the author is Kobayakawa Kingo, 1942. S20: Miyamoto Mataji, 1934.
+- S50: the frame before holds a law of 1625, also used.
+- Ikeda: 116,885 mon (1833) is the lower half's outlay, not the whole place's.
+- Fines in use: the inn's is of Sunpu, 1804, the innkeeper Tashiro, pardoned in 1816. The "Tanaka" inns are of Itchodanaka in Kai, sentenced in 1793 after the protest of the winter of 1792-93.
+
+### Not reached
+
+- S21, Edo's riverbank dues from 1824, for the key cap. Its text layer was read and nothing was cited: https://www.soumu.metro.tokyo.lg.jp/01soumu/archives/0601ooedo06.pdf, PDF pp. 2-4. It is first in S4's brief.
+
+### The canon beside the history
+
+No contradiction met.
+
+### The search's hits, sorted
+
+None written in this tree since S2.
+
+### New keys (ten of ten)
+
+ohira-1995-higoho-sosho-4, kobayakawa-1942-minji-saiban-ndl, ikeda-1979-daimon-juku, sakurai-1956-sukego, anzai-1965-shinagawa-sukego, kaei-senyo-ruishu-56-ndl, nagoya-shishi-seiji-2-ndl, osharei-20-ndl, gimin-juemon-1923-ndl, miyamoto-1934-myogakin. No glossary term.
+
+### Checks
+
+- source-reader: run on all ten and every finding applied by hand. NOT seen by a reader since: notes `ikeda-1979-daimon-juku-5`, `kobayakawa-1942-minji-saiban-ndl-3`, `miyamoto-1934-myogakin-4`, `kaei-senyo-ruishu-56-ndl-6`, and the passages added to `ikeda-1979-daimon-juku-3`, `osharei-20-ndl` and `anzai-1965-shinagawa-sukego-2`.
+- One reader's word was wrong: it gave 馴合 ("collusion") on frame 18 of 2549364 where the image has 割合 ("sharing out"). The phrase was cut from the note; the note keeps 被欺候趣.
+- The site builds clean; money marks 0 owed; question sizes none over.
+- OWED, by `make record-owed UNANSWERED=1` before the readers' results were recorded: 0404 46 units, 0405 53, 0406 82; without source-reader, quote-check 74, translation-check 69, record-format 3, intro-check 3. The ten entries owe source-applicability.
+- quote-verbatim was not run: the originals are on scans, in cursive on 2549364 and 2572945, or in poor text layers. Read them on the frames below.
+- The review ledger's rows for this session's ten readers are written.
+
+### Scans: archive hash and frame
+
+- Ikeda, PDF `03c883fd1d95`: PDF pp. 9 and 11 (printed 68, 69). Sakurai, PDF `b23f88d7fcb6`: PDF pp. 19-20 among others. Anzai, PDF `b3883c10bb73`: PDF p. 10 (printed 85). Miyamoto, PDF `5d7a03053ee7`: PDF p. 5 (printed 588) among others; its record page `6a7ba2807868`. Each note's comment names its page.
+- Ohira, a web page: `4c42fd1f80b9`.
+- Kobayakawa, 1281286: 77 `66f108a838e3` L; 78 `4e76349323f4`.
+- Osharei, 2549364: 17 `29344cd4f251` L; 18 `c911a8f7ecba`; 19 `a9099f0ec75d`.
+- Kaei senyo ruishu, 2572945: 35 `e4803e12dbde`; 36 `aa58a2393c92`; 40 `2a482c3929b4`; 42 `8b55914d62b6` R; 44 `99c72763d307`; 46 `1f109a9f2623`. Frame 41, L, has the archery lot's rent; it is quoted under 42's link and has no archived copy of its own.
+- Nagoya, 950893: 221 `8cf94cdde627` L; 222 `d1129f5551a0` R.
+- Gimin Juemon, 965637: 6 `dcb99bbd754c`; 10 `00ec06708a15`; 11 `4aa2ce951cdf`.
+
+### Leads not followed
+
+- S34 (Ohira 24-1): the smallest debt heard, 5 monme and from 1822 15.
+- Ikeda's other rows: a relay dispute of 1824, 35,177 mon; items of 1830 at 88,692, 44,528 and 40,334.
+- A settlement of some 13 ryo, NDL 2572657, frames 37-38: seen in machine text only, not on the image.
+- Takahashi Satoshi's book on suits was not tried.
+
+IMPLEMENTATION-CHECK LINES: no new question; S1's lines for 0404, 0405 and 0406 stand.
+
+FOR THE MERGE: none
+FOR A CORRECTION TASK: none
+FOR T07: none
+FOR T08: none
