@@ -103,3 +103,12 @@ The session's finding: a feature's tasks are lines of shared files today, and th
 > I'm ambivalent about whether feature directory names should just be numbers or if they should keep their short textual description of the feature.  What do you think?
 
 (the GM, 2026-12-19, at about 22:25 EST) The session's answer: keep the short description, as FR-008 already has it; a tool finds a feature by its number alone, so the words are for whoever reads a listing or a diff.
+
+## 2026-12-22: the move's hold is lifted, and its four gaps are settled first
+
+(the GM, 2026-12-22, about 12:15Z, signing off 495's question lists, whose page suggested settling the four gaps before the move)
+
+> For 495, my only remaining piece of feedback is that I would like to rename "When work resists" which I find to be unclear.  We should call it "Repeated failure to achieve a goal".  With that rename I approve it to move forward.
+
+The move (T13) was held until he had reviewed the types of work (495 T43); he has. The four gaps the Changeover questions showed
+(specs/495-task-procedures-by-kind-3/question-lists/changeover.md) are settled by a task of their own before it.
