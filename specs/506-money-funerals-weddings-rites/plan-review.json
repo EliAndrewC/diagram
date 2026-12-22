@@ -8,7 +8,7 @@
    "declared": "spec-fidelity"
   },
   "## Technical Context": {
-   "sha256": "cf767fcbd37dd7fdf613eb94d568e76bd8c9a14a79ce03bf1b66b1c5bfb10c05",
+   "sha256": "312f602247daf7604f80ff2471951502738179e0456ec838b8b41b44b15510cc",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -191,6 +191,51 @@
      "summary": "The feature closes with no archive search owed, or with the reason said",
      "class": "within",
      "why": "The reply still names an owed search as open (FR-001), so no provisional silence is passed off as final."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Technical Context"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "TC-feng-held",
+     "summary": "One of Feng's two works moves from queue A's new sources to those held already (feng-yizhong-jiangnan); Feng on burial societies stays new",
+     "class": "within",
+     "why": "The only change since the CLEAR verdict. It corrects whether a registry entry stands; a held source is still cited, so no part, figure, class or period of #34 is dropped."
+    },
+    {
+     "id": "TC-leads",
+     "summary": "The passes are leads: every passage is read on its page, or on the page image for vertical print, before it is cited",
+     "class": "within",
+     "why": "Unchanged. Governs how a finding is cited and removes nothing asked."
+    },
+    {
+     "id": "TC-provisional",
+     "summary": "Every SILENT stays provisional until its question's archive search has run",
+     "class": "within",
+     "why": "Unchanged. Leaves the search owed (FR-006)."
+    },
+    {
+     "id": "TC-wages",
+     "summary": "Day wages from 0250, 0275 and, for China, 0288; an Edo price of the 1800s stands beside both disagreeing Edo wages",
+     "class": "within",
+     "why": "Unchanged. The request names 0250 and 0275; FR-008 gives both of two sources that disagree."
+    },
+    {
+     "id": "TC-questions",
+     "summary": "One new question for each issue question, split when over the size cap",
+     "class": "within",
+     "why": "Unchanged. FR-003 as accepted."
+    },
+    {
+     "id": "TC-queues",
+     "summary": "Queue A for #34 and queue B for #35, four questions each, new sources a GUESS with no count",
+     "class": "within",
+     "why": "Unchanged. FR-004's one queue an issue."
     }
    ]
   }
