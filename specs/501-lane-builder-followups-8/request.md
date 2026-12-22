@@ -39,3 +39,11 @@ Load this file when: you need feature 501's request - the GM's words verbatim, t
 (the GM, 2026-12-19, at about 22:27 EST, as `specs/495-task-procedures-by-kind-3/request.md` quotes him; the part 501 T17 builds on)
 
 > ... So maybe it's like multiple tasks where one of the tasks is making the lists, and then there's a task that, like, waits on me where you as the orchestrator would let me know when that is ready, and then I can look and then tell you whether to proceed. ...
+
+## 2026-12-22: the other crates split, and when a crate is too big (RN-233)
+
+(the GM, 2026-12-22, about 12:35Z; asked whether to rank and split rustc, reviews, session and plan, over 20k lines and on no list)
+
+> Yes please file the tasks for the other splits as per your recommendation, thanks.  However, we should leave map_a alone and not file for that ne sine we're not touching the map engine at this point.  And then please pass along to our process reviewer notes the question of what kinbd of automated "is a crate too big" checks we should add for the future and when it's good to split, not only based on dize butalso usage, frequency of being modified, etc - this question probably gets its own checklist.
+
+Dictation: map_a is the crate rust/mode_a.
