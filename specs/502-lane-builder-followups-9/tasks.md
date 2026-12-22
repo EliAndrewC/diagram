@@ -62,3 +62,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T69 [kind: local/tooling] a grep whose pattern repeats a part more than 200 times (.{0,2600} and its like) is refused before it runs, the refusal printing the same search in Python's re: on 2026-12-22 at 22:51Z a research session's grep -o with .{0,2600} grew to 2.7 GB on one question page and stopped every container for most of a minute, until memguard killed it; measured on a file of 20 lines of 7 KB, a count of 100 takes 5 MB, 600 takes 89 MB and 8 s, 2600 passes 1.5 GB, and Python's re takes 10 MB and 0.09 s. The session's own grep is a shell function, so a wrapper on PATH does not hold it
       research: rendering
+- [ ] T70 [kind: local/tooling] [procedure: process-decision-conversion] conversion 27 of the rollout: `CHECK_PASS_OWES_LEDGER_ROW` (the GM, 2026-12-22, approving the full rollout: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
