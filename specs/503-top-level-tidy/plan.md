@@ -87,7 +87,7 @@ this feature's own; a sweep also writes its list, `sweep/<area>.md`, and its `-m
 | T08 | every other `CLAUDE.md` under `rust/`, and those of `scripts/` |
 | T15 | `.rs` files and `Cargo.toml` of `rust/mode_a/` |
 | T16 | `.rs` files and `Cargo.toml` of the gate crates `claims`, `pool`, `reviews` |
-| T17 | every other `.rs` file and `Cargo.toml` under `rust/`, and Markdown in a `guide/` there; `Makefile`; `scripts/container/append-system-prompt.md`; files of `scripts/` and `tests/` that are not Markdown |
+| T17 | every other `.rs` file and `Cargo.toml` under `rust/`, and Markdown in a `guide/` there but `CLAUDE.md` files; `Makefile`; `scripts/container/append-system-prompt.md`; files of `scripts/` and `tests/` that are not Markdown |
 | T18 | Markdown of `docs/process/` but `CLAUDE.md` files, `container.md` and the reviewer's notes; `.tooling/templates/`; `pool/**/*.notes.md`; `research/record-checks.md` |
 | T19 | `docs/process/container.md`, `clippy.toml`, `.cargo/config.toml` |
 | T20 | the agent files its section names; `sorting/agents-a.md` |

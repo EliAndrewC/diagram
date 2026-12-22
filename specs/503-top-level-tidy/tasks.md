@@ -141,7 +141,7 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T66 [kind: structural/tooling] (waits: T28, T36 land) the engine and research guidance a program names moved with the program - docs/guidance/engine/, docs/guidance/research/
       research: rendering
-- [ ] T80 [kind: structural/tooling] (waits: T28, T36 land) the map guidance a program names moved with the program: the pop-up rules, the usage guide and the migration plan - docs/guidance/maps/modals.md, docs/guidance/maps/usage.md, docs/guidance/maps/migration-plan.md
+- [ ] T80 [kind: structural/tooling] (waits: T28, T36, T66 land) the map guidance a program names moved with the program: the pop-up rules, the usage guide and the migration plan - docs/guidance/maps/modals.md, docs/guidance/maps/usage.md, docs/guidance/maps/migration-plan.md
       research: rendering
 - [ ] T67 [kind: structural/tooling] (waits: T40 lands) the logs that tools write and read move to .tooling/logs/, with their writers, readers and merge rules, no row lost - docs/records/review-ledger/, .gitattributes
       research: rendering

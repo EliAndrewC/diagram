@@ -94,3 +94,4 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - 2026-12-22, round 3: FAITHFUL.
 - 2026-12-22, the plan's round 1: CHANGES REQUIRED, 8 items (his words out of the decisions; two guides in no task; text that tests hold;
   indexes in no task; start-now tasks sharing files; when the sweep is done; the priority bullet; `/diagram/l7r` left standing), applied.
+- 2026-12-22, the plan's round 2: CHANGES REQUIRED, 1 item (three statements of which tasks share files), applied.
