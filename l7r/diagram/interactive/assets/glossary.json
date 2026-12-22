@@ -20732,5 +20732,126 @@
    "Board of War",
    "Ministry of War"
   ]
+ },
+ "Danjo-no-daihitsu": {
+  "def": "A Japanese court title, senior assistant head of the old board of censors, which by the Edo period was an honor with no duties. In the boatmen's contract of 1791 it is part of the style of Lord Uesugi, whose domain was Yonezawa.",
+  "variants": [
+   "Danjo-no-daihitsu"
+  ]
+ },
+ "lighters": {
+  "def": "Small cargo boats that take over the load of a larger vessel and carry it the last stretch, where the water is too shallow for the larger one or it cannot come to the landing. Goods moved this way are lightered.",
+  "variants": [
+   "lighters",
+   "lightered"
+  ]
+ },
+ "Miao and Zhuang": {
+  "def": "Two ethnic groups of southern China, each with its own language and distinct from the Han Chinese majority. In 1752 most of the men hired on the waterways of Guangxi, in the far south, came from them.",
+  "variants": [
+   "Miao and Zhuang"
+  ]
+ },
+ "calking": {
+  "def": "Stopping the seams between a wooden boat's planks with fiber and a sealing paste, so that water does not come in. It has to be renewed from time to time.",
+  "variants": [
+   "calking",
+   "caulking",
+   "calked",
+   "caulked"
+  ]
+ },
+ "grain soldiers": {
+  "def": "The soldiers of the Qing state's grain transport, who manned the boats that brought tribute grain north toward Beijing.",
+  "variants": [
+   "grain soldiers",
+   "grain soldier"
+  ]
+ },
+ "tea-boat": {
+  "def": "A small cargo boat of Japan's harbors and rivers, smaller than a lighter. In Osaka its hire was set at half a lighter's, and the number of tea-boats was fixed by the city's magistrates.",
+  "variants": [
+   "tea-boat",
+   "tea-boats"
+  ]
+ },
+ "red-seal letter": {
+  "def": "A letter under the shogun's vermilion seal, the mark of his own authority. In 1618 one confirmed that the old boat fares on the Yodo were to be kept.",
+  "variants": [
+   "red-seal letter",
+   "red-seal letters"
+  ]
+ },
+ "tracker": {
+  "def": "One of a gang of men who hauled a river boat along by a rope.",
+  "variants": [
+   "tracker",
+   "trackers"
+  ]
+ },
+ "sheet of silver": {
+  "def": "A unit of account for silver in Edo Japan, used to state large payments such as a guild's yearly due to the shogunate; it was counted in sheets, where ordinary prices were weighed in monme.",
+  "variants": [
+   "sheet of silver",
+   "sheets of silver"
+  ]
+ },
+ "wharf-head": {
+  "def": "In Qing China, the broker, or the broker's office, that hired out boats at a landing; the penal code required one to be chosen by the government from families with property.",
+  "variants": [
+   "wharf-head",
+   "wharf-heads"
+  ]
+ },
+ "lighterman": {
+  "def": "A man who loads and unloads cargo by lighter, a small cargo boat.",
+  "variants": [
+   "lighterman",
+   "lightermen"
+  ]
+ },
+ "godairiki": {
+  "def": "A large Japanese cargo boat that worked both the sea and the rivers. On the rivers around Edo it was measured along and across for its tax, and in 1869 one paid about 650 mon and 50 monme of silver a year.",
+  "variants": [
+   "godairiki"
+  ]
+ },
+ "thank-money": {
+  "def": "A due paid to a lord or the shogunate under the name of thanks for being allowed to carry on a trade, such as running boats on a river.",
+  "variants": [
+   "thank-money"
+  ]
+ },
+ "reckoning money": {
+  "def": "A money of account (ei) used in Edo-period Japan to state taxes and dues, not a coin in use: 1,000 mon of it made one ryo of gold, so it was worth several times as much as the same count of ordinary copper mon.",
+  "variants": [
+   "reckoning money"
+  ]
+ },
+ "long cash": {
+  "def": "Copper coin counted in full, a hundred coins to each hundred mon, as against the common Edo-period practice of passing a string of 96 coins as a hundred.",
+  "variants": [
+   "long cash"
+  ]
+ },
+ "silver note": {
+  "def": "Paper money stated in silver. In Edo-period Japan it was issued in monme, as at Okayama, and might pass for less than the silver it named; in China the Qing state issued notes in taels from 1853.",
+  "variants": [
+   "silver note",
+   "silver notes"
+  ]
+ },
+ "boat wholesaler": {
+  "def": "A business at a Japanese river landing that handled the goods passing through it and their carriage by boat, and took a charge on the freight.",
+  "variants": [
+   "boat wholesaler",
+   "boat wholesalers"
+  ]
+ },
+ "Suminokura": {
+  "def": "A merchant house of Kyoto that dug the Takase canal with the shogunate's leave. Its two branches ran the canal and a river above Kyoto, and paid the shogunate yearly silver for them.",
+  "variants": [
+   "Suminokura"
+  ]
  }
 }
