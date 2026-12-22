@@ -5,3 +5,4 @@
 # <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
 T02 fix crates=- files=- waits=T01,session
 T01 fix crates=- files=rust/gate/crates/lane_watch/src/wake.rs,rust/gate/crates/land_carry/src/carry/taken/follow.rs,rust/gate/crates/measure_lane/src/measure/tool_builds/leftover.rs,rust/guard/shared/hooks/src/guards/house_style_hooks.rs
+T12 fix crates=- files=- waits=T03,T04,T05,T06,T07,T08,T09,T10,T11,session
