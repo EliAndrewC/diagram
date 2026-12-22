@@ -52,7 +52,9 @@
 
 - **Weighed**: a line counted wherever a test of any crate runs it; counted by its own crate's tests alone.
 - **Taken**: its own crate's tests alone, when the gate was split into crates (`own_lines_own_tests`).
-- **Rejected**: any crate's tests - some lines were reached only so.
+- **Rejected**: any crate's tests. Each proposed crate's tests, run alone before the split, left some lines that only another crate's
+  tests reached (449 T92's plan section, `specs/449-rust-codebase/archive/plan-done/005-T82-T94.md`), and tests were written for them
+  (718ad3d1a1's message). Why another crate's test was not enough is unexplained: no source weighs it.
 - **Reopens**: a crate whose lines can be driven only through another crate.
 
 ## 2026-11-11: a clean crate is not run again (449 T93)
