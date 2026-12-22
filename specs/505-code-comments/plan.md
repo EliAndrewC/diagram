@@ -116,94 +116,94 @@ then each batch's box line holds it (D1).
 ## The batches
 
 Files, kB of comments and kB of whole files, by D6's count; each path is under `rust/`, but for `tests/fixtures/`. `1/3` is
-part 1 of 3, and `the rest` every other file of the crate.
+part 1 of 3, its paths under the crate's `src/`, and `the rest` every other file of the crate.
 
 | | what it reads | files | comments | whole |
 |---|---|---:|---:|---:|
-| 1 | guard/shared/base, 1/2: src/builder_pool.rs, src/layout, src/session, src/testkit, src/tool.rs, src/wait | 16 | 80 | 262 |
+| 1 | guard/shared/base, 1/2: builder_pool.rs, layout, session, testkit, tool.rs, wait | 16 | 80 | 262 |
 | 2 | guard/shared/base, 2/2: the rest | 70 | 149 | 468 |
-| 3 | guard/shared/queue, 1/3: src/builder_queue/policy/tests, src/builder_queue/repairs | 41 | 155 | 499 |
-| 4 | guard/shared/queue, 2/3: src/builder_queue.rs, src/builder_queue/policy.rs, src/builder_queue/readings, src/builder_queue/tests, src/handout | 30 | 138 | 367 |
+| 3 | guard/shared/queue, 1/3: builder_queue/policy/tests, builder_queue/repairs | 41 | 155 | 499 |
+| 4 | guard/shared/queue, 2/3: builder_queue.rs, builder_queue/policy.rs, builder_queue/readings, builder_queue/tests, handout | 30 | 138 | 367 |
 | 5 | guard/shared/queue, 3/3: the rest | 45 | 179 | 418 |
-| 6 | guard/shared/lane, 1/2: src/lane_log, src/lane_wake | 30 | 147 | 360 |
+| 6 | guard/shared/lane, 1/2: lane_log, lane_wake | 30 | 147 | 360 |
 | 7 | guard/shared/lane, 2/2: the rest | 49 | 165 | 428 |
-| 8 | guard/shared/records, 1/2: src/features/archive | 21 | 77 | 248 |
+| 8 | guard/shared/records, 1/2: features/archive | 21 | 77 | 248 |
 | 9 | guard/shared/records, 2/2: the rest | 33 | 112 | 409 |
-| 10 | guard/shared/tree_walk, 1/2: src/tree/program, src/tree/tests | 18 | 89 | 302 |
+| 10 | guard/shared/tree_walk, 1/2: tree/program, tree/tests | 18 | 89 | 302 |
 | 11 | guard/shared/tree_walk, 2/2: the rest | 30 | 121 | 362 |
-| 12 | guard/shared/event_log, guard/shared/hooks (less T01's house_style_hooks.rs) | 45 | 172 | 537 |
+| 12 | guard/shared/event_log, guard/shared/hooks (less T01's file) | 45 | 172 | 537 |
 | 13 | guard/shared/set_down, guard/src | 38 | 128 | 465 |
 | 14 | guard/shared/check_rounds | 32 | 94 | 450 |
-| 15 | guard/session, 1/3: src/guards/builder_confine_hooks, src/guards/pool_idle_hooks | 37 | 139 | 383 |
-| 16 | guard/session, 2/3: src/guards/coordinator_hooks, src/guards/escalation_hooks | 39 | 140 | 477 |
+| 15 | guard/session, 1/3: guards/builder_confine_hooks, guards/pool_idle_hooks | 37 | 139 | 383 |
+| 16 | guard/session, 2/3: guards/coordinator_hooks, guards/escalation_hooks | 39 | 140 | 477 |
 | 17 | guard/session, 3/3: the rest | 35 | 123 | 477 |
-| 18 | guard/command_rules, 1/2: src/guards/context_cap_hooks, src/guards/gate_write_hooks | 15 | 91 | 277 |
+| 18 | guard/command_rules, 1/2: guards/context_cap_hooks, guards/gate_write_hooks | 15 | 91 | 277 |
 | 19 | guard/command_rules, 2/2: the rest | 29 | 121 | 446 |
 | 20 | guard/tree_rules | 52 | 92 | 428 |
 | 21 | guard/run_state | 41 | 131 | 588 |
 | 22 | guard/upkeep | 44 | 172 | 546 |
-| 23 | gate/crates/lane, 1/2: src/segment | 31 | 83 | 255 |
+| 23 | gate/crates/lane, 1/2: segment | 31 | 83 | 255 |
 | 24 | gate/crates/lane, 2/2: the rest | 61 | 114 | 478 |
-| 25 | gate/crates/lane_batch, 1/2: src/fixup_carry, src/run/fixup, src/run/stream, src/run/unowned | 50 | 179 | 506 |
+| 25 | gate/crates/lane_batch, 1/2: fixup_carry, run/fixup, run/stream, run/unowned | 50 | 179 | 506 |
 | 26 | gate/crates/lane_batch, 2/2: the rest | 65 | 169 | 479 |
-| 27 | gate/crates/lane_dispatch, 1/2: src/dispatch/run, src/moot | 53 | 140 | 493 |
+| 27 | gate/crates/lane_dispatch, 1/2: dispatch/run, moot | 53 | 140 | 493 |
 | 28 | gate/crates/lane_dispatch, 2/2: the rest | 39 | 159 | 526 |
-| 29 | gate/crates/lane_snapshot, 1/2: src/run/snapshot/red, src/run/tests | 37 | 103 | 352 |
+| 29 | gate/crates/lane_snapshot, 1/2: run/snapshot/red, run/tests | 37 | 103 | 352 |
 | 30 | gate/crates/lane_snapshot, 2/2: the rest | 40 | 117 | 326 |
 | 31 | gate/crates/lane_tier | 58 | 165 | 541 |
-| 32 | gate/crates/lane_watch (less T01's wake.rs), gate/crates/wait_reply | 47 | 145 | 543 |
+| 32 | gate/crates/lane_watch (less T01's file), gate/crates/wait_reply | 47 | 145 | 543 |
 | 33 | gate/crates/lane_runner, gate/crates/pool | 51 | 149 | 512 |
 | 34 | gate/crates/lane_base, gate/crates/land_base, gate/crates/land, gate/crates/ci | 96 | 159 | 495 |
-| 35 | gate/crates/land_carry (less T01's follow.rs), 1/2: src/carry/tests, src/eject_revert | 35 | 86 | 356 |
-| 36 | gate/crates/land_carry (less T01's follow.rs), 2/2: the rest | 59 | 150 | 430 |
-| 37 | gate/crates/land_hand_in, 1/2: src/hand_in/tests | 34 | 61 | 317 |
+| 35 | gate/crates/land_carry (less T01's file), 1/2: carry/tests, eject_revert | 35 | 86 | 356 |
+| 36 | gate/crates/land_carry (less T01's file), 2/2: the rest | 59 | 150 | 430 |
+| 37 | gate/crates/land_hand_in, 1/2: hand_in/tests | 34 | 61 | 317 |
 | 38 | gate/crates/land_hand_in, 2/2: the rest | 66 | 164 | 433 |
 | 39 | gate/crates/land_filing | 64 | 172 | 582 |
 | 40 | gate/crates/land_run | 51 | 170 | 540 |
-| 41 | gate/crates/task_tree, 1/2: src/builder_tree/layout, src/builder_tree/tests | 47 | 113 | 539 |
+| 41 | gate/crates/task_tree, 1/2: builder_tree/layout, builder_tree/tests | 47 | 113 | 539 |
 | 42 | gate/crates/task_tree, 2/2: the rest | 52 | 155 | 432 |
-| 43 | gate/crates/task_brief, 1/2: src/builder_brief | 36 | 125 | 423 |
+| 43 | gate/crates/task_brief, 1/2: builder_brief | 36 | 125 | 423 |
 | 44 | gate/crates/task_brief, 2/2: the rest | 60 | 133 | 487 |
 | 45 | gate/crates/task_tick, gate/crates/task_base | 59 | 142 | 513 |
 | 46 | gate/crates/task_add, gate/crates/task | 65 | 141 | 514 |
-| 47 | gate/crates/plan, 1/3: src/plan/bundle, src/plan/procedure | 27 | 99 | 383 |
-| 48 | gate/crates/plan, 2/3: src/plan/lint, src/plan/status, src/plan/tests | 25 | 84 | 346 |
+| 47 | gate/crates/plan, 1/3: plan/bundle, plan/procedure | 27 | 99 | 383 |
+| 48 | gate/crates/plan, 2/3: plan/lint, plan/status, plan/tests | 25 | 84 | 346 |
 | 49 | gate/crates/plan, 3/3: the rest | 41 | 134 | 525 |
-| 50 | gate/crates/reviews, 1/3: src/reviews/owed, src/reviews/prereq | 26 | 111 | 403 |
-| 51 | gate/crates/reviews, 2/3: src/reviews/gm_review, src/reviews/ledger_passes | 29 | 100 | 404 |
+| 50 | gate/crates/reviews, 1/3: reviews/owed, reviews/prereq | 26 | 111 | 403 |
+| 51 | gate/crates/reviews, 2/3: reviews/gm_review, reviews/ledger_passes | 29 | 100 | 404 |
 | 52 | gate/crates/reviews, 3/3: the rest | 35 | 121 | 442 |
 | 53 | gate/crates/owed | 40 | 107 | 494 |
 | 54 | gate/crates/arbiter, gate/crates/uncited | 47 | 94 | 550 |
-| 55 | gate/crates/process_checks, 1/2: src/checks/process_idents/tests, src/checks/process_self_assessment | 33 | 56 | 379 |
+| 55 | gate/crates/process_checks, 1/2: checks/process_idents/tests, checks/process_self_assessment | 33 | 56 | 379 |
 | 56 | gate/crates/process_checks, 2/2: the rest | 54 | 127 | 517 |
-| 57 | gate/crates/checks, 1/2: src/checks/audit_register, src/checks/documents, src/checks/spec_lint | 28 | 72 | 297 |
+| 57 | gate/crates/checks, 1/2: checks/audit_register, checks/documents, checks/spec_lint | 28 | 72 | 297 |
 | 58 | gate/crates/checks, 2/2: the rest | 45 | 73 | 401 |
-| 59 | gate/crates/claims, 1/2: src/claims/commands, src/claims/ports, src/claims/process, src/claims/triage | 25 | 75 | 400 |
+| 59 | gate/crates/claims, 1/2: claims/commands, claims/ports, claims/process, claims/triage | 25 | 75 | 400 |
 | 60 | gate/crates/claims, 2/2: the rest | 54 | 123 | 542 |
-| 61 | gate/crates/research, 1/2: src/record | 44 | 64 | 371 |
+| 61 | gate/crates/research, 1/2: record | 44 | 64 | 371 |
 | 62 | gate/crates/research, 2/2: the rest | 46 | 68 | 409 |
 | 63 | gate/crates/bundle, gate/crates/author, gate/crates/downloads | 39 | 81 | 542 |
 | 64 | gate/crates/record, gate/crates/archive | 49 | 100 | 585 |
 | 65 | gate/crates/pages, gate/crates/tree, browser | 59 | 143 | 584 |
 | 66 | gate/crates/registry, gate/crates/cohort, gate/crates/semantic, embed | 69 | 116 | 569 |
-| 67 | gate/crates/rustc, 1/3: src/rustc/kept, src/rustc/lint, src/rustc/slot, src/rustc/tests/prewarm.rs | 30 | 177 | 422 |
-| 68 | gate/crates/rustc, 2/3: src/rustc.rs, src/rustc/alive, src/rustc/changed.rs, src/rustc/cover, src/rustc/fn_length, src/rustc/phase.rs, src/rustc/prewarm, src/rustc/run.rs, src/rustc/runlock.rs, src/rustc/stale.rs, src/rustc/tests.rs, src/rustc/tests/alive.rs, src/rustc/tests/alone.rs, src/rustc/tests/alone_units.rs, src/rustc/tests/cover.rs, src/rustc/tests/fmtfile.rs, src/rustc/tests/kept.rs, src/rustc/tests/lint.rs, src/rustc/tests/lint_fix.rs, src/rustc/tests/reach.rs, src/rustc/tests/readers.rs, src/rustc/tests/slot.rs, src/rustc/under_load | 34 | 178 | 570 |
+| 67 | gate/crates/rustc, 1/3: rustc/kept, rustc/lint, rustc/slot, rustc/tests/prewarm.rs | 30 | 177 | 422 |
+| 68 | gate/crates/rustc, 2/3: rustc.rs, rustc/alive, rustc/changed.rs, rustc/cover, rustc/fn_length, rustc/phase.rs, rustc/prewarm, rustc/run.rs, rustc/runlock.rs, rustc/stale.rs, rustc/tests.rs, rustc/tests/alive.rs, rustc/tests/alone.rs, rustc/tests/alone_units.rs, rustc/tests/cover.rs, rustc/tests/fmtfile.rs, rustc/tests/kept.rs, rustc/tests/lint.rs, rustc/tests/lint_fix.rs, rustc/tests/reach.rs, rustc/tests/readers.rs, rustc/tests/slot.rs, rustc/under_load | 34 | 178 | 570 |
 | 69 | gate/crates/rustc, 3/3: the rest, and tests/fixtures/rust/fixture/src/lib.rs | 83 | 145 | 571 |
-| 70 | gate/crates/measure_time, 1/3: src/measure/sampler, src/measure/where_time | 40 | 160 | 541 |
-| 71 | gate/crates/measure_time, 2/3: src/measure/feature_report, src/measure/task_time/book, src/measure/task_time/progress, src/measure/usage_log | 52 | 140 | 578 |
+| 70 | gate/crates/measure_time, 1/3: measure/sampler, measure/where_time | 40 | 160 | 541 |
+| 71 | gate/crates/measure_time, 2/3: measure/feature_report, measure/task_time/book, measure/task_time/progress, measure/usage_log | 52 | 140 | 578 |
 | 72 | gate/crates/measure_time, 3/3: the rest | 64 | 143 | 557 |
 | 73 | gate/crates/measure_session | 60 | 119 | 586 |
-| 74 | gate/crates/measure_lane (less T01's leftover.rs) | 46 | 116 | 581 |
+| 74 | gate/crates/measure_lane (less T01's file) | 46 | 116 | 581 |
 | 75 | gate/crates/measure, gate/crates/diffrun | 46 | 108 | 528 |
 | 76 | gate/crates/trials | 36 | 90 | 589 |
 | 77 | gate/crates/core, gate/src, the crates of gate/programs | 98 | 118 | 479 |
-| 78 | mode_a, 1/3: src/audit/shared, src/caption_place/index.rs, src/caption_place/search, src/compound/layout.rs, src/diagnostics, src/labels, src/page/held, src/parse, src/raster | 39 | 179 | 595 |
-| 79 | mode_a, 2/3: src/audit/armory, src/audit/checks, src/audit/mapmatch, src/audit/program_rules.rs, src/audit/sun.rs, src/caption_place/captions.rs, src/caption_place/tests, src/census, src/compound/emit.rs, src/compound/gen_tests_seat.rs, src/compound/parts.rs, src/place, src/sheet, src/size_table, src/types | 37 | 179 | 544 |
+| 78 | mode_a, 1/3: audit/shared, caption_place/index.rs, caption_place/search, compound/layout.rs, diagnostics, labels, page/held, parse, raster | 39 | 179 | 595 |
+| 79 | mode_a, 2/3: audit/armory, audit/checks, audit/mapmatch, audit/program_rules.rs, audit/sun.rs, caption_place/captions.rs, caption_place/tests, census, compound/emit.rs, compound/gen_tests_seat.rs, compound/parts.rs, place, sheet, size_table, types | 37 | 179 | 544 |
 | 80 | mode_a, 3/3: the rest | 59 | 179 | 597 |
-| 81 | phases, 1/3: src/driver | 15 | 115 | 300 |
-| 82 | phases, 2/3: src/field/build.rs, src/field/dry, src/field/polder, src/seat | 12 | 133 | 274 |
+| 81 | phases, 1/3: driver | 15 | 115 | 300 |
+| 82 | phases, 2/3: field/build.rs, field/dry, field/polder, seat | 12 | 133 | 274 |
 | 83 | phases, 3/3: the rest | 33 | 159 | 366 |
-| 84 | parked, 1/2: src/homesteads/fixtures.rs, src/homesteads/rows.rs, src/law, src/ways | 32 | 126 | 398 |
+| 84 | parked, 1/2: homesteads/fixtures.rs, homesteads/rows.rs, law, ways | 32 | 126 | 398 |
 | 85 | parked, 2/2: the rest | 48 | 167 | 569 |
 
 **Row 85, the last to run, also closes FR-001 and SC-006.** The rows were counted at one commit, and files are added and moved while
@@ -233,10 +233,11 @@ name as read. It reads each file no record names, or, where they are more than i
      task filed for that.
   4. It corrects D6's two bounds from T01's transcript: the tokens each kB of whole file took to read, and each kB of comments to
      rewrite. Where a bound falls, the rows over it are split again. A task keeps its id with a smaller share, and only an added part
-     takes a new one, of those left (D8). Each batch so added, here or in a successor, joins the queue waits of both `rust/parked/`
-     tasks, as `T<n>` or `<feature>:T<n>`, so that they stay last: their box lines name only the batches first filed. Once the ids
-     left are used up and do not suffice, whole crates go to a
-     successor feature, all of it before step 5's tick:
+     takes a new one, of those left (D8). Each added batch of any other crate, here or in a successor, joins the queue waits of every
+     `rust/parked/` task, as `T<n>` or `<feature>:T<n>`, so that they stay last: their box lines name only the batches first filed. A
+     part added to `rust/parked/` is not added to those waits: it takes the same box clause and queue waits as the other `rust/parked/`
+     tasks, and is named in the `T=` of the crate's closing line (D5, D8). Once the ids left are used up and do not suffice, whole
+     crates go to a successor feature, all of it before step 5's tick:
      - the session claims the successor (`make claim`) and records it on a `**Successors**:` line of `spec.md`, through the spec's review;
      - it withdraws those crates' boxes here and files all their parts there with `make task-add`, by D8's title without the
        `(waits: T02 lands)` clause, saying "(505's plan D2)" and ending "its record at
@@ -255,6 +256,7 @@ name as read. It reads each file no record names, or, where they are more than i
 
 ## Review history
 
-- 2026-12-22, round 1: CHANGES REQUIRED, 4 items (whole-file bound, a build half's bugs, T02's tick, unnamed files), applied.
-- 2026-12-22, round 2: CHANGES REQUIRED, 2 items (crates sent to a successor, row 85's title), applied.
-- 2026-12-22, round 3: CHANGES REQUIRED, 2 items (a successor's titles and records, added batches before parked), applied.
+- 2026-12-22, round 1: CHANGES REQUIRED, 4 items (whole-file bound, build halves' bugs, T02's tick, unnamed files), applied.
+- 2026-12-22, round 2: CHANGES REQUIRED, 2 items (crates to a successor, row 85's title), applied.
+- 2026-12-22, round 3: CHANGES REQUIRED, 2 items (successor's titles, added batches before parked), applied.
+- 2026-12-22, round 4: CHANGES REQUIRED, 1 item (parts added to parked), applied.
