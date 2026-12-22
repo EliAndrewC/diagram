@@ -38,7 +38,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   they save by more than noise AND tokens stop favoring the handoff.
 - **A terse output style for the main session** (not adopted 2026-11-25: the main session is about 8% of output tokens, most of
   it reasoning, briefs and commands, and the GM likes the conversational style). Reopens if the main session's visible reply
-  tokens become a significant share of the day's output. The GM, 2026-11-26, `docs/gm-rulings.md`, "A terse output style for the main session (2026-11-26)"
+  tokens become a significant share of the day's output. The GM, 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "A terse output style for the main session (2026-11-26)"
 - **Shallow clones** (not adopted 2026-11-25: a clone's git history is 404 MB; the disk was the build caches). Reopens if the
   object store grows past a gigabyte or so.
 - **The pool-idle Stop's ranking keyed finer** (declined 2026-12-10 on measurement, 477 T339: the lane runner's housekeeping
@@ -61,13 +61,13 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   - *Dropping a tree's coverage build at each landing*: free for a worktree that ends at its landing (the sweep already takes a
     removed worktree's build directory, 451 T245); for a tree that lands again each drop costs a cold coverage build, up to
     512 s against 123 s warm, to free about 41 GB (the session clone) and 24 GB (the landing tree). Declined under the
-    pre-approval, and by the GM's own word, 2026-11-26, `docs/gm-rulings.md`, "Three build levers for disk and time (2026-11-26)". Reopens only on his word.
+    pre-approval, and by the GM's own word, 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "Three build levers for disk and time (2026-11-26)". Reopens only on his word.
   - THE PRINCIPLE, for every disk rule (the GM, 2026-11-26, on an idle cache the host session's scan had found), `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the disk work and the principle behind it (451 T301, T278)". A cache is evicted for being unreusable (its tree removed, its hashes no live build
     configuration can produce) or under real disk pressure (below 20% free), never for being idle (451 T278, T301). What the
     measurement found instead: 20 of cover-gate's 21 GB of incremental data is stale variants (the sweep keeps 16 a crate,
     after 12 idle hours); pruning them sooner is 451 T278.
 
-- **Building the fix beside its reproduction** (declined 2026-11-26 on measurement; the GM's question that day, `docs/gm-rulings.md`, "Building the fix beside its reproduction (2026-11-26)"). Over 47 defect fixes of 2026-11-24..26 (42 builder
+- **Building the fix beside its reproduction** (declined 2026-11-26 on measurement; the GM's question that day, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "Building the fix beside its reproduction (2026-11-26)"). Over 47 defect fixes of 2026-11-24..26 (42 builder
   chains; `docs/records/measurements/2026-11-26/split-reproduction/m16-results.md`, its scripts beside it): the diagnosis in the brief was
   confirmed in 18, narrowed or widened in 13, wrong in 8 and no defect in 3; the reproduction is 2 to 4 minutes of a 34-minute
   median; a split would have saved 4 to 38 wall minutes of 1,440 builder-minutes (0.3% to 2.6%) for about 480 extra
@@ -121,7 +121,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 **Question.** A builder's report enters the coordinating session's context and is re-read on every later turn (the talk's item
 14). Would a fixed short format be shorter with nothing lost?
 
-**Decided** - adopted: `scripts/container/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-25)" (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-26)".
+**Decided** - adopted: `scripts/container/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-26)".
 
 **Measurement** (2026-11-26, read-only over the coordinating session's transcript; `docs/records/measurements/2026-11-26/report-format/`,
 `m14r-results.md` the tables, `m14r-reports.py` and the scripts beside it the method): 38 builder reports of 2026-11-25/26,

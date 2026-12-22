@@ -1,0 +1,5 @@
+# run in the repository; the reports are in the common git directory and not versioned
+G=$(git rev-parse --path-format=absolute --git-common-dir)
+ls $G/l7r-reports/*.md | wc -l                      # 2887
+grep -l 'filed: T' $G/l7r-reports/*.md | wc -l      # 724
+grep -l 'NOT filed' $G/l7r-reports/*.md | wc -l     # 308

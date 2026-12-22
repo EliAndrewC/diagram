@@ -13,3 +13,5 @@ cadence-days: 30
 ---
 
 Declined 2026-11-26 (`docs/process/process-decisions.md`, "Declined so far").
+
+The GM's words on it, 2026-11-26: `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "Building the fix beside its reproduction (2026-11-26)".

@@ -560,7 +560,7 @@
    "declared": "spec-fidelity"
   },
   "### T42 (rulings moved: parts 1 and 2)": {
-   "sha256": "14df01d30bcfa4ba0d943e9ab923ed12a6fcc6ecf94794726c5dfec4db4ad0c4",
+   "sha256": "17364f772c1d13767817e7d3c8c08546a578da5f42747c4ca36bd607bd8e3dab",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -848,7 +848,7 @@
    "declared": "spec-fidelity"
   },
   "### T73 (`docs/gm-rulings/` goes)": {
-   "sha256": "d9e62ece1d39c0027f3b6970d83659c6c2e9328faf567d350ba253a7bb718efc",
+   "sha256": "9e167657dd481ffd32884e39ef8141ce3157f02151721c4261d218a6b3e30739",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -2230,6 +2230,76 @@
      "summary": "The roll-over in land_filing/src/guides.rs stays, and the rows index it reads must still read",
      "class": "within",
      "why": "Keeps a working tool working; nothing the GM asked for is left undone by it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T42 (rulings moved: parts 1 and 2)",
+    "### T73 (`docs/gm-rulings/` goes)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42 words to a dated file",
+     "summary": "His words go whole into the feature's dated rulings file, or stay in a request.md; the decision's history names the file and nothing quotes him",
+     "class": "within",
+     "why": "The GM (10:45) wants a ruling's source and history carried by the decision; the words are kept whole and the decision names them."
+    },
+    {
+     "id": "T42 ten new decisions, six joined",
+     "summary": "Ten rulings become new decisions, six join existing ones, MAPS_FOLLOW_RESEARCH_UNASKED in the map category",
+     "class": "within",
+     "why": "'anything that is not already a process decision can become a process decision'; the map category of its own is his 10:42 answer."
+    },
+    {
+     "id": "T42 setting facts and research pages",
+     "summary": "A fact about the setting goes to the Markdown document that applies it; the 9 lines whose home is a research page are T64's",
+     "class": "within",
+     "why": "He agreed at 10:42 that some of it goes to 'other places, such as, uh, research or whatever'; T73 waits on T64, so none is dropped."
+    },
+    {
+     "id": "T42 comments, tests and a checklist item only",
+     "summary": "Code changed in comments alone, no refusal, setting or message; item 9 added to the approach checklist's part C",
+     "class": "within",
+     "why": "He asked for decisions cited in the code, with enforcement that may be 'just, like, part of our checklist', and at 11:15 made comments documentation work."
+    },
+    {
+     "id": "T42 context beside three entries; 2.11's table",
+     "summary": "What three entries answered stands beside them, marked as not his words; 2.11's table was not found, and three of its items are named from the decisions that rest on it",
+     "class": "within",
+     "why": "None of his words is dropped or altered, and the gap is stated rather than filled by a guess."
+    },
+    {
+     "id": "T42 three entries held, no task filed",
+     "summary": "1.4, 2.12 and 2.15 stay in the folder until IDLE_SESSION_RUNS_TESTS and MEASURED_MAX_BUILDERS are converted; task-add refused at the cap, so filing the two conversions is left to the session",
+     "class": "within",
+     "why": "The outcome stays owed: T73 cannot start or finish without them, and the request records that this part waits for the conversions. It is a deferral with the folder still to go, not an exception that keeps it."
+    },
+    {
+     "id": "T42 guard crashes reported, not looked into",
+     "summary": "develop's guard crashed 8 times on 2026-12-22; the cause was not looked for and the defect is handed to the session to file",
+     "class": "within",
+     "why": "Nothing in this request concerns the guard, so nothing asked is narrowed; the plan hands the defect on for filing and does not decline to fix it."
+    },
+    {
+     "id": "T73 comparison before deletion",
+     "summary": "Every passage found character for character in the dated file or a request.md, later entries included, or the deletion stops; the source stays until then",
+     "class": "within",
+     "why": "SC-003, and the request's 'no words lost'; a quotation kept verbatim is not the struck exactness standard."
+    },
+    {
+     "id": "T73 waits in words, with no task id",
+     "summary": "The task does not start until both decisions are converted and the three entries joined; its line says so because no task id exists",
+     "class": "within",
+     "why": "The whole folder still goes. If it were started early, the three uncopied entries would fail the comparison and stop the deletion."
+    },
+    {
+     "id": "T73 where a later ruling goes",
+     "summary": "Documents that send a new ruling to the folder send it to a dated rulings file of the feature at work, named by its decision",
+     "class": "within",
+     "why": "It ends the separate setup outside the decisions, which is what he asked for."
     }
    ]
   }

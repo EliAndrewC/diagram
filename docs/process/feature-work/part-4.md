@@ -28,6 +28,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   exception that still looks necessary is put to an independent `spec-fidelity` subagent with the
   GM's request verbatim; if it agrees, carry on and raise it with the GM once the implementation
   works.
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->
 - A spec is reviewed against the GM's own words by `spec-fidelity` before implementation
   (`scripts/gates/review-gate.sh` refuses the push otherwise). **Building may begin before the PLAN review returns** (the GM
   2026-11-25, pre-approving the talk's item 6, `docs/gm-rulings.md`, "A bundle of small tasks pays the fixed cost once (2026-11-25)"): once the spec is FAITHFUL, a new feature's first task may

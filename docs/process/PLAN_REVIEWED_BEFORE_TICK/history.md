@@ -121,3 +121,11 @@
 - **Taken**: `reviewer_records` writes the one row for both tasks, and a hold on the close-out names the
   conversion's command.
 - **Reopens**: a close-out task ticked with its conversion's record missing, once.
+
+## A new feature's first task: begun after its plan review, or while it runs (2026-11-25, 451)
+
+- **Weighed**: no code before the plan review returns, as it was, against building the first task meanwhile.
+- **Taken**: `start_not_held`: of 69 blocked reviews that could be read, 5 undid built work, so the wait costs more than it saves. The GM
+  raised it and approved it on its measurement: `specs/503-top-level-tidy/rulings-2026-11-25.md`.
+- **Rejected**: the same for the spec's review, which would need the GM's own word and a measurement of first spec reviews.
+- **Reopens**: more than one blocked review in five undoing built work.

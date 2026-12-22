@@ -1,0 +1,3 @@
+# the guard log is the host's and not versioned
+grep -l '"event": "develop-crashed"' ~/.claude/guard-log/2026*.json | wc -l    # 8, 2026-12-22T12:16:32Z to 21:07:58Z
+# each one's detail read by jq -r '.utc+" "+.detail': exit 101, 2 on PreToolUse and 6 on PostToolUse

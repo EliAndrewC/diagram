@@ -1,0 +1,24 @@
+## A pause at each stage, or straight through (2026-08-15 and 2026-10-04)
+
+- **Weighed**: the GM's approval asked between a feature's stages and at each trouble met, against running to the landing.
+- **Taken**: `run_to_landing`, `blocked_part_passed`, `stop_on_evidence` and `costly_guess_asked`. The GM ruled it; his words of
+  2026-10-04 are in `specs/503-top-level-tidy/rulings-2026-10-04.md`. Those of 2026-08-15 are given by `docs/process/feature-work/part-1.md`
+  in its own words, and no record of his was found for them.
+- **Taken**: the extra review rounds he then approved in advance are now the round arbiter's, `ROUND_ARBITER_RULES_AT_TRIPWIRE` (379).
+- **Reopens**: a feature run to its landing that the GM then has undone because a question was not asked.
+
+## A set-down whenever the session judged it, or held under the cap (2026-10-23, 405)
+
+- **Weighed**: a set-down taken at the session's own word, against one refused while there is usage left.
+- **Taken**: `set_down_held`: on 2026-10-23 a run set 405 down at 69% of an 80% cap and ended on a question at 1:53 in the morning. The
+  head of `rust/gate/crates/task_tick/src/set_down.rs` records the GM's words of that day.
+- **Rejected**: no way through at all: the arbiter may rule a feature set down, and the escape is for the cap's own wind-down.
+- **Reopens**: `SET_DOWN_OK` given for more than 5 of the last 50 landed tasks (a GUESS).
+
+## A passage of the workflow document, or a decision (2026-12-22, 503 T42)
+
+- **Weighed**: the rule left in `docs/process/feature-work/part-1.md`, against a decision that the refusal cites.
+- **Taken**: a decision (503 request.md, 2026-12-22).
+- **Reopens**: 503 T43, which brings the ruling of 2026-08-23 on the same choice.
+- **Measurements**: how often a feature was set down
+  - `2026-12-22T22-18-38Z`: 75 set-downs recorded, the last on 2026-12-20, for the soft cap

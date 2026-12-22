@@ -19,8 +19,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T36 [kind: docs/tooling] (waits: T35 lands) the last reading of the guidance sorting, by a reader that did none of it; nothing moves before its verdict is clean
       research: rendering
-- [ ] T42 [kind: docs/tooling] (waits: T25, T26, T28 land) the rulings of parts 1 and 2 applied in their decisions and documents, the words whole in the dated rulings files; one task filed for each decision still to be converted
-      research: rendering
 - [ ] T43 [kind: docs/tooling] (waits: T27, T42 land) the rulings of parts 3 and 12 applied the same way
       research: rendering
 - [ ] T44 [kind: docs/tooling] (waits: T28, T36 land) the engine guidance no program names moved, made decisions or deleted, by the passed sorting
@@ -81,7 +79,7 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T72 [kind: local/tooling] (waits: T20-T22 land) the agents whose occasion is gone deleted with what names them, and the .claude files a documentation tree cannot change corrected - .claude/agents/, rust/gate/crates/checks/src/checks/documents/agent_models.rs
       research: rendering
-- [ ] T73 [kind: local/tooling] (waits: T25, T42, T43, T63, T64 land) docs/gm-rulings goes, once every entry's words are found in their new place - docs/gm-rulings/, docs/gm-rulings.md
+- [ ] T73 [kind: local/tooling] (waits: T25, T42, T43, T63, T64 land) docs/gm-rulings goes, once every entry's words are found in their new place, and not before IDLE_SESSION_RUNS_TESTS (entry 1.4) and MEASURED_MAX_BUILDERS (2.12, 2.15) are converted and those entries joined - docs/gm-rulings/, docs/gm-rulings.md
       research: rendering
 - [ ] T74 [kind: local/tooling] (waits: T44-T46, T65, T66, T80 land) docs/guidance goes, once every line of the sortings says where its passage stands - docs/guidance/
       research: rendering

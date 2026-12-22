@@ -136,6 +136,9 @@ impl Class {
 // landing throughput, its guard the tooling filed-to-closed ratio against the forty-ninth message's 0.7 bar - read at 0.92 before
 // the trial, already past it, so `prose` stays fix-in-place (the task line's bar applied as written; review f239) and `edge` alone
 // is carried.
+// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.edge_carried
+// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.others_in_place
+// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.prose_held_back
 pub const CARRIED: [Class; 1] = [Class::Edge];
 
 // A change the review read: its done commit, and the hand-in's feature and tasks.

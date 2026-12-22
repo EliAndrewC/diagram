@@ -1,0 +1,108 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "citation": "// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.edge_carried"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "citation": "// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.refused_filing_red"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/tier_review.rs",
+      "citation": "// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.edge_carried"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/tier_review.rs",
+      "citation": "// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.others_in_place"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/tier_review.rs",
+      "citation": "// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.prose_held_back"
+    }
+  ],
+  "named_by": [
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
+    "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+    "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",
+    "rust/gate/crates/reviews/src/reviews/tier_review.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/history.md",
+      "name": "docs/process/process-decisions/part-10.md"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-05/part-1.md"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/history.md",
+      "name": "468 T165"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/history.md",
+      "name": "503 T42"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review.rs"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/tier_review.rs"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/tier_review/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.edge_carried"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.refused_filing_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.edge_carried"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.others_in_place"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.prose_held_back"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.refused_filing_red"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/tier_review.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.edge_carried"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/tier_review.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.others_in_place"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/tier_review.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.prose_held_back"
+    }
+  ]
+}
