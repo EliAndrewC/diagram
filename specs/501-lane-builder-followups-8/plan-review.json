@@ -384,6 +384,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T97 Approach (checklist part A)": {
+   "sha256": "07f60610a78a0964bfc138a9766142b94d7e99b2f61aa9b3cd472a21b3393b2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2711,6 +2717,76 @@
      "summary": "The parked first hand-in's diff (3bb34ea4bf, 217b69b9c3) is applied again unchanged, checked green on the newer base",
      "class": "within",
      "why": "It delivers the same two edits the task asks for and drops nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T97 (the GM, 2026-12-22: several research tasks at once, one archive search at a time, each queue in a tree of its own)",
+    "### T97 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1a",
+     "summary": "The embedder holds a machine-wide flock place from before its model loads until its process ends, one place to begin with",
+     "class": "within",
+     "why": "The GM: several research tasks running, but only one doing an archive search at a time, throttled for memory as compiles are. The loaded model is what takes the memory."
+    },
+    {
+     "id": "1b",
+     "summary": "A search that must wait names the holder and waits with no ceiling, ending if its caller has gone",
+     "class": "within",
+     "why": "A throttled search waits its turn, as the GM's compile comparison has it; no research task is refused for it."
+    },
+    {
+     "id": "1c",
+     "summary": "The count is the knob embed-places, handed to the embedder by environment variable, not an option",
+     "class": "within",
+     "why": "RN-222 of 2026-12-21: such a count is a setting the orchestrator changes. How it is passed is mechanism."
+    },
+    {
+     "id": "2a",
+     "summary": "A numbered set of research trees; the light pool weighed and declined",
+     "class": "within",
+     "why": "The GM asked why research sessions would not use their own worktree the way documentation tasks do. Each queue still gets its own tree, taken at its start and freed at its end; sharing the documents pool itself was not asked, and the set keeps queues from taking documents builders' places."
+    },
+    {
+     "id": "2b",
+     "summary": "Three trees at most to begin with, a fourth queue refused, the count the knob research-trees and marked a GUESS",
+     "class": "within",
+     "why": "The GM said several and gave no number; three is several, and the count can be raised without a task (RN-222)."
+    },
+    {
+     "id": "2c",
+     "summary": "Tree choice: an idle tree staging holds, else a new one, else an idle one with unfiled work; a resumed session returns to its own; the running mark is the hold",
+     "class": "within",
+     "why": "Each running queue has a tree to itself in every case. The order of choice is mechanism."
+    },
+    {
+     "id": "2d",
+     "summary": "make file-pages files every idle tree and none under a running queue",
+     "class": "within",
+     "why": "Carries the filing over to all the trees, so parallel queues' work is handed in."
+    },
+    {
+     "id": "3",
+     "summary": "No separate copy per tree is met by narrowing the shared store's key, for every binary the store keeps; a tree still builds when the key truly moves",
+     "class": "within",
+     "why": "The GM's words do not ask for this part; it is the task line's, and it serves research throughput. The fix is wider than the embedder and takes nothing from the ask."
+    },
+    {
+     "id": "A9",
+     "summary": "Done is shown by tests; two real queues at once are not measured",
+     "class": "within",
+     "why": "The GM set no measurement as a condition, and the tests cover the one-search limit and the separate trees. The gap is stated openly."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "Three lane_dispatch and measure_time tests that read the session's L7R_BUILDERS are left to 502 T23",
+     "class": "within",
+     "why": "The defect is outside what T97 was asked and is not a step of the port. It is filed in the successor feature, as the GM's 2026-12-19 words on a full feature have it, with an order to land by."
     }
    ]
   }

@@ -6,6 +6,7 @@ fn main() {
         &args,
         &l7r_embed::env_var,
         &l7r_embed::model::open,
+        &|line| eprintln!("{line}"),
         &mut std::io::stdin().lock(),
         &mut std::io::stdout().lock(),
     );

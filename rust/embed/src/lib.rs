@@ -4,11 +4,13 @@
 // the same batches of eight, the same ONNX session on half the cores, the first token's state normalized as numpy normalized it. Its own
 // binary: the gate's `semantic` crate runs `l7r-embed serve` through `scripts/gates/l7r-gate.sh embed` and never compiles ONNX Runtime.
 //
+// [`places`] holds one of the machine's places while the model is loaded (501 T97).
 // [`paths`] finds the model and the runtime, [`tok`] loads the tokenizer, [`pool`] normalizes, [`serve`] answers, [`model`] runs ONNX
 // Runtime (the one part only the real model reaches: `tests/hooks/test-l7r-gate.3.sh` drives it, the unit tests a stand-in [`Network`]).
 
 pub mod model;
 pub mod paths;
+pub mod places;
 pub mod pool;
 pub mod serve;
 pub mod tok;
@@ -103,12 +105,13 @@ pub fn options(args: &[String], var: &dyn Fn(&str) -> String) -> Result<Options,
 }
 
 // The command line: `serve` reading requests from `input` and answering on `output` (the process's stdin and stdout), the network
-// opened by `open` (ONNX Runtime in the binary, a stand-in in the tests).
+// opened by `open` (ONNX Runtime in the binary, a stand-in in the tests); `say` prints a line as it happens, a wait's.
 #[must_use]
 pub fn cli(
     args: &[String],
     var: &dyn Fn(&str) -> String,
     open: &Opener,
+    say: &dyn Fn(&str),
     input: &mut dyn std::io::BufRead,
     output: &mut dyn std::io::Write,
 ) -> Reply {
@@ -128,6 +131,11 @@ pub fn cli(
                 },
             )
         }
+    };
+    // held until the last answer, and taken before the model is loaded (501 T97)
+    let _place = match places::held(var, say) {
+        Ok(place) => place,
+        Err(e) => return refuse(format!("l7r-embed: {e}\n"), 1),
     };
     let started = tok::load(&o.model_dir).and_then(|t| Ok((t, open(&o)?)));
     match started {

@@ -29,6 +29,7 @@ fn run(args: &[&str], open: &Opener, input: &str) -> (Reply, Vec<u8>) {
         &words(args),
         &|_| String::new(),
         open,
+        &|_| (),
         &mut input.as_bytes(),
         &mut out,
     );
@@ -87,6 +88,7 @@ fn serve_answers_through_the_command_line() {
         &words(&["serve", "--model-dir", md]),
         &|_| String::new(),
         &stand,
+        &|_| (),
         &mut "[]\n".as_bytes(),
         &mut Shut,
     );

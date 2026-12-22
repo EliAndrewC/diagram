@@ -183,6 +183,10 @@
       "why": "which names are a light builder's tree (497 T07), not which trees removed_by_pool protects"
     },
     {
+      "tests": "rust/guard/shared/base/src/builder_pool.rs::a_pages_tree_is_named_so",
+      "why": "which names are a research queue's tree (501 T97), not which trees removed_by_pool protects"
+    },
+    {
       "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs::the_take_s_count_leaves_the_light_trees_out",
       "why": "which held trees the builder count counts (497 T07), which is MEASURED_MAX_BUILDERS's; no rule of this card"
     }
