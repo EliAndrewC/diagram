@@ -291,6 +291,9 @@
       ],
       "T50": [
         "tasks-done/042-T50-T50.md"
+      ],
+      "T82": [
+        "tasks-done/044-T82-T82.md"
       ]
     }
   },
@@ -380,7 +383,8 @@
       "tasks-done/039-T60-T60.md",
       "tasks-done/040-T84-T84.md",
       "tasks-done/041-T61-T61.md",
-      "tasks-done/042-T50-T50.md"
+      "tasks-done/042-T50-T50.md",
+      "tasks-done/044-T82-T82.md"
     ]
   },
   "bound": 20000
