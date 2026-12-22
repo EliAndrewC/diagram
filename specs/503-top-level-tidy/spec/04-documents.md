@@ -62,13 +62,19 @@ parts and an index.
   - **A fact about the setting** (a provincial city's 3,000, Ryusei's lineages) goes to the research page or the document that applies it:
     "some of what is there probably does not belong as process decision rules, and that can go into other places, such as, uh, research"
     (10:42).
-- The move leaves a list, a line an entry: its heading, its kind, where its words now stand. The folder is deleted when every entry has its
-  line and each passage has been compared (FR-003).
+- The sorting is written first, a line an entry: its heading, its kind, where its words are to stand. That is phase 1. The same list
+  records each move as it is made, and the folder is deleted when every entry's words stand in their new place and each passage has been
+  compared (FR-003).
 - What names the folder is pointed at the new places: the check on GM attributions (`rust/gate/crates/checks/src/checks/gm_attributions.rs`),
   which must accept a decision as a home for his words; the reviewer notes' pointers and the coverage tools that follow them; the agent
   files; and the guidance and process documents. A later ruling of his that no `request.md` holds is entered in the decision it bears on.
-- **It waits for the conversion rollout to run cleanly**, because new decisions are made by that procedure. That is the session's judgment,
-  not his ruling. Until then nothing is deleted from the folder.
+- **Most of it waits for nothing.** Words that go with an uncovered reviewer's note, facts about the setting, and rulings that become a new
+  decision (made in an ordinary task, not by the conversion procedure) move as soon as they are sorted, each in the phase its change
+  belongs to.
+- **One kind waits: an entry that joins a decision the rollout has still to convert.** It moves once that decision's conversion has landed on
+  `develop`, which can be checked decision by decision. The ground is that the conversion rewrites the decision's directory, so words added
+  meanwhile would collide with it or be missed by it. This wait is a choice of this spec, not his ruling. An entry that waits stays in the
+  folder until it moves.
 
 **FR-019 - How maps are drawn is a process decision, in a category for maps.** "maps being drawn at true size does sound like a process
 decision to me"; it should be one "that gets cited in the actual code"; and "in the long run we want that to be its own kind of category, so
@@ -91,8 +97,8 @@ The session counted 71 files, about 732 KB.
 - The sorting is written first, a line a rule or passage, with its kind, its new place and, for a decision, the three parts answered. It is
   judged (FR-021), and only then does anything move. The sorting and the judging are phase 1.
 - A passage at odds with a ruling of his is corrected as it moves: `usage/part-1.md` is headed "roughly to scale" over the true-size ruling.
-- What is reference may move as soon as the sorting is passed, where no program names its path. A new decision waits for the conversion
-  rollout, as FR-018's do and by the same judgment. The folder is deleted when it is empty.
+- Once the sorting is passed, reference moves and new decisions are written without waiting, each in the phase its change belongs to. Only a
+  rule that joins a decision still to be converted waits, as in FR-018 and by the same choice. The folder is deleted when it is empty.
 
 **FR-021 - The sorting is judged by a reader who did not do it.** "overhaul features can include their own types of adversarial subagent
 checks" (10:47).

@@ -14,9 +14,11 @@ The session counted 2,206 files, 52.6 MB, 1,756 of the files in 237 units of mea
   the same landing, no row lost.
 - **Finished one-time files** are deleted once what cites them is changed. `phase-1-close.md` and `phase-2-close.md` are two, their figures
   also in feature 449's `measurements.json`, which is checked first.
-- **Still read, so kept**: the 2026-10-01 rewrite's map of old commits to new (`history-rewrite-301`), which the land's parity check
-  reads, and the newest runs of `work-budget/`, as many as the view in `rust/gate/crates/cohort/src/open_features/work_budget_view.rs`
-  needs. They move to where their readers look. The older of the 127 runs go.
+- **Still read, so kept**: the newest runs of `work-budget/`, as many as the view in
+  `rust/gate/crates/cohort/src/open_features/work_budget_view.rs` needs. They move to where the view then looks. The older of the 127 runs go.
+- **Named by code and not read**: the 2026-10-01 rewrite's map of old commits to new (`history-rewrite-301`).
+  `rust/gate/crates/land_run/src/parity.rs` and `scripts/sync-with-main.sh` name its folder in a refusal's message alone. The sorting
+  decides whether the map is still useful; the two messages change with what is decided.
 - The folder's own rule for what a new measurement's home is goes to the document that tells a session how to record one, so that the
   folder does not grow back.
 - The sorting, a line a unit or file, is phase 1; the moves are phase 2 wherever code names the path.
@@ -31,7 +33,10 @@ directory"; "it should be .settings/ unless there's some reason not to do that" 
   "if our settings were just, like, basically all in one place" (10:15) covers any other found by FR-024.
 - A switch whose trial is finished stops being a switch: what the trial settled is how the code works, and the other branch goes.
 - A setting's reason, its author and its date, where the old file holds them, go with it. The `why` of several switches is the GM's own
-  words: they stand in the TOML file while the switch does, and in the decision's record when it goes.
+  words: they stand in the TOML file while the value does, and in the decision's record when the switch goes.
+- A live switch whose value is its default is not in the file, so its reason, author and date go to the record of the decision that covers
+  it (`docs/process/RESEARCH_WAITS_ON_SWITCH/` for `research`, which is `open` today), or, where no decision covers it, to a comment
+  beside the default in the code. `validation`, which is `on`, is the other such switch today.
 - The commands that read or change a setting (`make switches` and the rest) work on the new files. The readers, the writers and the files
   change in one landing, so no session at work reads a default where a value was set.
 

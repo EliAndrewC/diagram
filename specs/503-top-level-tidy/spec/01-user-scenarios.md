@@ -56,7 +56,9 @@ sample every kind), and find each from the record of the move.
 
 He opens `.settings/` and sees a few TOML files, each value one that differs from the code's default (FR-023, FR-024).
 
-**Independent Test**: delete `.settings/` in a scratch tree: every tool still runs, on its defaults.
+**Independent Test**: in a scratch tree, take every value out of the files of `.settings/`, the files left standing: every tool still runs,
+on its defaults. The files missing altogether is another case, which today's switch reader reports so that a guard can refuse a research
+start (`rust/guard/shared/lane/src/switches.rs`); the plan says which behavior is wanted there.
 
 **Acceptance Scenarios**:
 
@@ -79,6 +81,8 @@ FR-002, FR-004).
 1. **Given** a comment in a Rust file that says "Mode A", **When** a documentation tree rewords it, **Then** its hand-in is accepted.
 2. **Given** a script nothing names, **When** a documentation tree deletes it after FR-002's task, **Then** its hand-in is accepted; and
    where something still names the file, it is refused, with the place named.
+3. **Given** a Rust source file that is named nowhere by its file name, **When** a documentation tree deletes it, **Then** its hand-in is
+   refused.
 
 ### User Story 6 - A Makefile change costs less to read (Priority: P3)
 

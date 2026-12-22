@@ -66,9 +66,9 @@ Each is under the 20,000-byte bar; a reader of the whole spec reads them in orde
 - **SC-004**: the 39 untracked legacy renders stand under `/diagram/pool/legacy/`, each with the checksum taken before the move, and
   `l7r-gate pool list` gives the same maps of the same kinds, only the legacy paths differing (FR-009).
 - **SC-005**: `make` has the same targets before and after the split, and builders read fewer bytes of Makefile text. The measure is
-  `make reads NAME='Makefile'`, its line-matched mean a builder, which is a lower bound: `9,771` bytes for the 26 builders who started
-  2026-12-18 to 2026-12-20 (run 2026-12-22). It is taken again just before the split and over a like window after it, the
-  includes and their index counted (FR-010).
+  `make reads NAME='Makefile' DAY=2026-12-18,2026-12-19,2026-12-20`, its line-matched mean a builder, which is a
+  lower bound: `9,771` bytes for the 26 builders who started on those days (run 2026-12-22). It is taken again just before the split and
+  over a like window after it, the includes and their index counted (FR-010).
 - **SC-006**: both adversarial readers' last verdicts are clean, each by a reader who wrote none of what it judged (FR-016, FR-021).
 - **SC-007**: every tracked file under `scripts/`, every agent and every file of `docs/settings/` has a recorded verdict - kept, moved or
   deleted, with what still uses it - and the tree agrees with it (FR-013, FR-023, FR-024, FR-025).
@@ -80,8 +80,11 @@ Each is under the 20,000-byte bar; a reader of the whole spec reads them in orde
 Each is named where it is made; the ones a reader is likeliest to take for his:
 
 - No index for the agents (FR-025): the session's advice, which he has neither agreed nor objected to.
-- The rulings' move, and any new process decision out of the guidance, wait for the conversion rollout to run cleanly (FR-018, FR-020).
+- A ruling or a rule that joins a process decision still to be converted waits for that conversion; nothing else waits (FR-018, FR-020).
 - The `CLAUDE.md` sweep's verdict is not shown to him before it lands (FR-016). He said that of the guidance alone.
 - The names left to the plan: the `mode_a` crate's new one, the home of the live logs, and the folder the scripts' Markdown goes to.
 
 ## Review history
+
+- 2026-12-22, round 1: CHANGES REQUIRED, 4 items (deletion rule reached live code; the rollout wait too wide; `history-rewrite-301` not read by
+  code; a default setting's reason homeless), applied, with the two asides.
