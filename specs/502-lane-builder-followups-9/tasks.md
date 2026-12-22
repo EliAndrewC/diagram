@@ -75,3 +75,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T54 [kind: local/tooling] the plan review's bundle omits what a split document holds: make plan-delta leaves out plan/*.md and spec/*.md parts (503) and the decisions files a plan links (507), so its reviewer rules on an index
       research: rendering
+- [ ] T55 [kind: local/tooling] a documentation or research session's own script fails by itself before it fills the container: on 2026-12-22 at 20:58 UTC 503 T37's python script grew to 2.5 GiB, in use reached 11.3 of 12 GiB with memory stalled 58% of the time, and memguard killed it (it was already running again). These sessions count as light because they compile nothing, yet nothing limits their scripts. The coordinator's stopgap caps python3 at 2.5 GiB of address space through a wrapper on the session's PATH; build it into the launches of light builders and page sessions, the figure measured over their scripts, the refusal naming a smaller way
+      research: rendering
