@@ -33,9 +33,11 @@ directory"; "it should be .settings/ unless there's some reason not to do that" 
   "if our settings were just, like, basically all in one place" (10:15) covers any other found by FR-024.
 - A switch whose trial is finished stops being a switch: what the trial settled is how the code works, and the other branch goes.
 - A setting's reason, its author and its date, where the old file holds them, go with it. The `why` of several switches is the GM's own
-  words: they stand in the TOML file while the value does, and in the decision's record when the switch goes.
+  words: they stand in the TOML file while the value does, and when the switch goes, in a dated rulings file that the decision's record names
+  (FR-018).
 - A live switch whose value is its default is not in the file, so its reason, author and date go to the record of the decision that covers
-  it, or, where no decision covers it, to a comment beside the default in the code (a choice).
+  it, or, where no decision covers it, to a comment beside the default in the code (a choice). His own words among them go
+  to the dated rulings file, as above.
 - Four of the 17 switches stand at their default today, `docs/settings/switches.json` compared with the defaults in
   `rust/guard/shared/lane/src/tiers.rs`, `rust/guard/shared/lane/src/switches.rs` and `rust/gate/crates/ci/src/ci/switches.rs` (2026-12-22).
   The task makes the comparison again when it runs, since switches change.

@@ -8,7 +8,8 @@
 
 Documents and comments first, in documentation trees; then what compiles, behind real fixes. Whatever is to be moved or deleted is first
 given a verdict, a line an item, in a list under `sorting/`; the lists for the guidance are judged by a reader; the tasks that move and
-delete carry the lists out and write in them where each thing went. So the lists are the record FR-003 asks for.
+delete carry the lists out and write in them where each thing went. So the lists are the record FR-003 asks for. The GM's words that leave a
+folder go whole into dated rulings files here, and no decision quotes him (FR-018).
 
 ## Technical Context
 
@@ -53,7 +54,7 @@ each task that deletes one looks for that itself.
   tasks in the list, FR-002's first.
 - **What that guarantees** (`docs/settings/builder-policy.txt` and `rust/guard/shared/queue/src/builder_queue/policy.rs`, read 2026-12-22): any
   task that carries a class goes first, whatever its feature; so do the features the policy names first (500 and 491); so does work of the
-  same standing in a feature with a lower number, which is 501's and 502's.
+  same standing in every open feature numbered below 503.
 - **What it does not**: a real fix filed without a class, in a feature numbered above this one, stands behind this feature's compiled tasks; and a
   builder whose last work was here is offered more of it first. The policy has no form that says "last", and its words are the GM's to change, so
   none is invented here. Until he rules, the coordinating session can hold the compiled tasks with the levers it has (`make pool-hold`,
@@ -67,12 +68,51 @@ A wait clause takes this feature's own tasks. These stand on another feature's, 
 - **T61** on 498 T13 (the move of closed features).
 - **T71** on 500 T72 (the coverage floor's Python relics), or it takes that deletion over.
 - **An entry that joins a decision still to be converted**, on the task of feature 500 that converts it. Feature 500 had none open on 2026-12-22,
-  so none can be named yet: T42 to T46 file one task a decision as the sorting names it, with that id or saying there is none.
+  so none can be named yet: T42 to T46 and T65, T66 and T80 file one task a decision as the sorting names it, with that id or saying there is none.
 
 ## What can start at once
 
-T01 to T08, T15 to T27, T29 to T32 and T37 to T41, side by side: no two are given one file to change. The rest of the documentation tasks each name what they
-wait for. Of the compiled tasks T51, T53 to T56 and T63 wait on nothing.
+These wait on nothing, and no two of them may change one file. What each may change, `sweep/`, `sorting/` and the dated rulings files being
+this feature's own; a sweep also writes its list, `sweep/<area>.md`, and its `-moves.md`:
+
+| task | may change |
+|---|---|
+| T01 | `CLAUDE.md` |
+| T02 | `CLAUDE.md` files, old and new, in `docs/` outside the folders of T03, T25 and the emptied ones; in `pool/`, `tests/`, `research/` |
+| T03 | `CLAUDE.md` and `refs.json` in `docs/process/<IDENT>/` |
+| T04 | `CLAUDE.md` files of the crates named `land` or `land_*` |
+| T05 | `CLAUDE.md` files of the crates named `lane` or `lane_*` |
+| T06 | `CLAUDE.md` files of `task`, `task_*` and `plan` |
+| T07 | `rust/CLAUDE.md` (new, if any), `rust/gate/CLAUDE.md`, those in `rust/gate/programs/`, and those of `rustc`, `checks`, `process_checks`, `claims`, `core`, `reviews` |
+| T08 | every other `CLAUDE.md` under `rust/`, and those of `scripts/` |
+| T15 | `.rs` files and `Cargo.toml` of `rust/mode_a/` |
+| T16 | `.rs` files and `Cargo.toml` of the gate crates `claims`, `pool`, `reviews` |
+| T17 | every other `.rs` file and `Cargo.toml` under `rust/`, and Markdown in a `guide/` there; `Makefile`; `scripts/container/append-system-prompt.md`; files of `scripts/` and `tests/` that are not Markdown |
+| T18 | Markdown of `docs/process/` but `CLAUDE.md` files, `container.md` and the reviewer's notes; `.tooling/templates/`; `pool/**/*.notes.md`; `research/record-checks.md` |
+| T19 | `docs/process/container.md`, `clippy.toml`, `.cargo/config.toml` |
+| T20 | the agent files its section names; `sorting/agents-a.md` |
+| T21 | the agent files its section names; `sorting/agents-b.md` |
+| T22 | the agent files its section names; `sorting/agents-c.md` |
+| T23 | `sorting/scripts-a.md` |
+| T24 | `sorting/scripts-b.md` |
+| T25 | `docs/process/reviewer-notes.md` and its folder; `rulings-<YYYY-MM-DD>.md` here, and their parts; `sorting/rulings-notes.md` |
+| T26 | `sorting/rulings-a.md` |
+| T27 | `sorting/rulings-b.md` |
+| T29 | `sorting/guidance-engine.md` |
+| T30 | `sorting/guidance-buildings.md` |
+| T31 | `sorting/guidance-programs.md` |
+| T32 | `sorting/guidance-research.md` |
+| T37 | `sorting/measurements-a.md` |
+| T38 | `sorting/measurements-b.md` |
+| T39 | `sorting/measurements-c.md` |
+| T40 | `sorting/records.md` |
+| T41 | `sorting/settings.md` |
+
+No two overlap, measured 2026-12-22 (a script): each row's patterns were run over every path `git ls-files` gives, a `CLAUDE.md` in every folder
+that has none, and each list named here, and no path matched more than one row. A task that finds it must change a file outside its row
+writes that down for the task that owns it, or for T78 or T79, and does not change it.
+
+The other documentation tasks each name what they wait for. Of the compiled tasks T51 and T53 to T56 wait on nothing.
 
 ## Every requirement and its tasks
 
@@ -83,7 +123,7 @@ requirements stand in its parts.
 |---|---|
 | FR-001 two phases | the order of `tasks.md`; the section on priority above |
 | FR-002 deleting in a documentation tree | T51, used by T59 |
-| FR-003 nothing lost | every section's "Not lost"; the comparisons of T25, T42, T43, T73, T74 |
+| FR-003 nothing lost | every section's "Not lost"; the comparisons of T25, T42, T43, T73, T74; T78, T79 for what the sweeps cut |
 | FR-004 comments | T15, T16, T17 |
 | FR-005 secrets file | T19, T52 |
 | FR-006 permits file | T52 |
@@ -94,13 +134,13 @@ requirements stand in its parts.
 | FR-011 `map-data/` | T56, T57 |
 | FR-012 the scripts' Markdown | T58 |
 | FR-013 scripts reviewed | T23, T24, T59, T60, T61 |
-| FR-014 sweep | T01 to T08, T75 |
+| FR-014 sweep | T01 to T08, T75, T78, T79 |
 | FR-015 new `CLAUDE.md` files | T02, T07, T08, T75 |
 | FR-016 its reader | T09 to T14, T76 |
 | FR-017 the modes' names | T01 to T08, T15 to T18, T20 to T22, T62, T64 |
 | FR-018 rulings | T25 to T27, T42, T43, T63, T64, T73 |
 | FR-019 true size, maps' mark | T28, T42, T43 |
-| FR-020 guidance | T29 to T32, T44 to T46, T65, T66, T74 |
+| FR-020 guidance | T29 to T32, T44 to T46, T65, T66, T74, T80 |
 | FR-021 its reader | T33 to T36 |
 | FR-022 records | T37 to T40, T47 to T50, T67 to T69 |
 | FR-023 `.settings/` | T41, T70 |
@@ -112,10 +152,10 @@ requirements stand in its parts.
 ## Task sections
 
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
-- `plan/01-t01-to-t18.md`
-- `plan/02-t19-to-t28.md`
-- `plan/03-t29-to-t41.md`
-- `plan/04-t42-to-t54.md`
-- `plan/05-t55-to-t69.md`
-- `plan/06-t70-to-t77.md`
+- `plan/01-t01-to-t14.md`
+- `plan/02-t15-to-t24.md`
+- `plan/03-t25-to-t36.md`
+- `plan/04-t37-to-t50.md`
+- `plan/05-t51-to-t64.md`
+- `plan/06-t65-to-t77.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->

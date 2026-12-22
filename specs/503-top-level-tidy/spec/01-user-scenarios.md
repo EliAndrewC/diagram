@@ -35,10 +35,10 @@ short (FR-014 to FR-017).
 3. **Given** a folder where a session would otherwise search, **When** it edits a file there, **Then** a short `CLAUDE.md` tells it which
    file to open.
 
-### User Story 3 - A rule and the words behind it stand in one place (Priority: P2)
+### User Story 3 - A rule stands in one place, and says where the words behind it are (Priority: P2)
 
-A session looking for why something is done finds a process decision, with the GM's words as its source, and not one of three separate
-sets of documents (FR-018 to FR-021).
+A session looking for why something is done finds a process decision, which names where the GM's words stand, and not one of three
+separate sets of documents (FR-018 to FR-021).
 
 **Independent Test**: take ten entries at random from the old rulings and ten rules from the old guidance (GUESS: ten each, enough to
 sample every kind), and find each from the record of the move.
@@ -46,7 +46,7 @@ sample every kind), and find each from the record of the move.
 **Acceptance Scenarios**:
 
 1. **Given** a ruling that stood in `docs/gm-rulings/`, **When** its words are searched for, **Then** they are found whole in the
-   decision, the reviewer's note or the page that applies them.
+   specs, and the decision, the reviewer's note or the page that applies them names the file.
 2. **Given** a code comment or an agent file that cited a ruling or a guidance page, **When** its pointer is followed, **Then** it leads
    to where the text now stands.
 3. **Given** the rule that maps are drawn at true size, **When** it is looked up, **Then** it is a process decision marked as one about

@@ -17,7 +17,9 @@ needed and short. Needed: a session without it would do something wrong, or sear
 4. A folder that should have a file and has none, or has one it does not need.
 5. A file that has grown a manual, or that says again what another says.
 6. "Mode A" or "Mode B" outside a quotation or a name in code.
-7. A line a tool reads that is gone or changed: the root's `container-mounts` line, a `PROCESS:` comment. `git diff` against the commit before
+7. A line a tool reads or a test looks for that is gone or changed: the root's `container-mounts` line, a `PROCESS:` comment, and the phrases
+   other files quote ("Worktrees" and "Research" in the root file, "The one exception" in `research/CLAUDE.md`, and any other that `git grep`
+   finds quoted beside the file's name in the scripts, the agent files, `rust/guard` and the Makefile). `git diff` against the commit before
    the sweep shows these; read it for nothing else.
 
 **Write** the file your task names in `readings/`: for each file CLEAN or its findings; each finding numbered, with the sentence, what you opened,

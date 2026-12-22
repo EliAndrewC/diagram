@@ -5,7 +5,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 The documentation tasks come first; the compiled ones, from T51, are of low priority, behind real fixes (`plan.md`, "Low priority"). Each task's plan section names the requirements it serves.
 
 ## Tasks
-- [ ] T01 [kind: docs/tooling] the root CLAUDE.md swept: each claim opened or run, the first paragraph rewritten, what no new session needs cut or moved to the document it belongs to
+- [ ] T01 [kind: docs/tooling] the root CLAUDE.md swept: each claim opened or run, the first paragraph rewritten, what no new session needs cut or listed for its move
       research: rendering
 - [ ] T02 [kind: docs/tooling] the CLAUDE.md files of the documents, the maps, the tests and the research record swept, and a short one added where a folder there needs it
       research: rendering
@@ -41,6 +41,10 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T18 [kind: docs/tooling] the current documents reworded the same way: the process documents, the templates, the live maps' notes, the research record's checks
       research: rendering
+- [ ] T78 [kind: docs/tooling] (waits: T04-T08, T15-T17 land) the accounts the crates' CLAUDE.md sweeps cut written into the modules they are about, as comments
+      research: rendering
+- [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to
+      research: rendering
 - [ ] T19 [kind: docs/tooling] how to make the secrets file written into the container document, and the long comments of clippy.toml and .cargo/config.toml cut
       research: rendering
 - [ ] T20 [kind: docs/tooling] the agents on the research record and the pop-ups audited, their text corrected
@@ -53,13 +57,13 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T24 [kind: docs/tooling] the review of the scripts folder, second half: gates, measure, pages and reviews, a verdict a file
       research: rendering
-- [ ] T25 [kind: docs/tooling] the GM's words behind each reviewer's note moved back into the note, compared character for character
+- [ ] T25 [kind: docs/tooling] the words behind each reviewer's note copied whole into dated rulings files in this feature's folder, and the notes pointed at them
       research: rendering
 - [ ] T26 [kind: docs/tooling] the GM's rulings sorted, a line an entry: parts 1 and 2
       research: rendering
 - [ ] T27 [kind: docs/tooling] the GM's rulings sorted, a line an entry: part 3 and the entries of part 12 that belong to no reviewer's note
       research: rendering
-- [ ] T28 [kind: docs/tooling] (waits: T15, T21 land) true size made a process decision, marked as one about maps, asked by the map reviewers and cited in the code that applies it
+- [ ] T28 [kind: docs/tooling] (waits: T15, T17, T21 land) true size made a process decision, marked as one about maps, asked by the map reviewers and cited in the code that applies it
       research: rendering
 - [ ] T29 [kind: docs/tooling] the engine guidance sorted into decisions, reference and dead text, a line a passage
       research: rendering
@@ -87,9 +91,9 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T41 [kind: docs/tooling] each settings file and list given a verdict: what reads it, what writes it, whether it is wanted and where it goes
       research: rendering
-- [ ] T42 [kind: docs/tooling] (waits: T26, T28 land) the rulings of parts 1 and 2 moved to their decisions and documents; one task filed for each decision still to be converted
+- [ ] T42 [kind: docs/tooling] (waits: T25, T26, T28 land) the rulings of parts 1 and 2 applied in their decisions and documents, the words whole in the dated rulings files; one task filed for each decision still to be converted
       research: rendering
-- [ ] T43 [kind: docs/tooling] (waits: T27, T42 land) the rulings of parts 3 and 12 moved the same way
+- [ ] T43 [kind: docs/tooling] (waits: T27, T42 land) the rulings of parts 3 and 12 applied the same way
       research: rendering
 - [ ] T44 [kind: docs/tooling] (waits: T28, T36 land) the engine guidance no program names moved, made decisions or deleted, by the passed sorting
       research: rendering
@@ -127,15 +131,17 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T61 [kind: local/tooling] (waits: T24 lands) closed-before-375.txt goes with its reader and its writer, once feature 498's move to a closed folder (498 T13) has landed - rust/gate/crates/reviews/src/reviews/closing.rs, rust/gate/crates/cohort/src/close_check.rs
       research: rendering
-- [ ] T62 [kind: structural/tooling] (waits: T15-T18, T55 land) the mode_a crate, its program, its command and every string that says a mode renamed to building maps - rust/mode_a/
+- [ ] T62 [kind: structural/tooling] (waits: T15-T18, T55, T78 land) the mode_a crate, its program, its command and every string that says a mode renamed to building maps - rust/mode_a/
       research: rendering
-- [ ] T63 [kind: local/tooling] a process decision, and a reviewer's note, is accepted as the home of the GM's words by every check that follows a pointer to them - rust/gate/crates/checks/src/checks/gm_attributions.rs, rust/gate/crates/core/src/quoted.rs
+- [ ] T63 [kind: local/tooling] (waits: T25, T42, T43 land) each string in code that sends a reader to docs/gm-rulings names the dated rulings file or the request where the words now stand - rust/gate/crates/checks/src/checks/gm_attributions.rs, rust/guard/shared/tree_walk/src/parked.rs
       research: rendering
-- [ ] T64 [kind: local/tooling] (waits: T42, T43, T62, T63 land) the research pages: mode words reworded, pointers to the old rulings moved, facts about the setting entered - research/questions/
+- [ ] T64 [kind: local/tooling] (waits: T42, T43, T62 land) the research pages: mode words reworded, pointers to the old rulings moved, facts about the setting entered - research/questions/
       research: rendering
-- [ ] T65 [kind: structural/tooling] (waits: T36, T63 land) the map guidance a program names moved with the program: building procedures, programs and pop-up rules - docs/guidance/maps/
+- [ ] T65 [kind: structural/tooling] (waits: T28, T36 land) the map guidance a program names moved with the program: the building procedures and the building programs - docs/guidance/maps/buildings.md, docs/guidance/maps/building-programs.md
       research: rendering
-- [ ] T66 [kind: structural/tooling] (waits: T36 lands) the engine and research guidance a program names moved with the program - docs/guidance/engine/, docs/guidance/research/
+- [ ] T66 [kind: structural/tooling] (waits: T28, T36 land) the engine and research guidance a program names moved with the program - docs/guidance/engine/, docs/guidance/research/
+      research: rendering
+- [ ] T80 [kind: structural/tooling] (waits: T28, T36 land) the map guidance a program names moved with the program: the pop-up rules, the usage guide and the migration plan - docs/guidance/maps/modals.md, docs/guidance/maps/usage.md, docs/guidance/maps/migration-plan.md
       research: rendering
 - [ ] T67 [kind: structural/tooling] (waits: T40 lands) the logs that tools write and read move to .tooling/logs/, with their writers, readers and merge rules, no row lost - docs/records/review-ledger/, .gitattributes
       research: rendering
@@ -151,11 +157,11 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T73 [kind: local/tooling] (waits: T25, T42, T43, T63, T64 land) docs/gm-rulings goes, once every entry's words are found in their new place - docs/gm-rulings/, docs/gm-rulings.md
       research: rendering
-- [ ] T74 [kind: local/tooling] (waits: T44-T46, T65, T66 land) docs/guidance goes, once every line of the sortings says where its passage stands - docs/guidance/
+- [ ] T74 [kind: local/tooling] (waits: T44-T46, T65, T66, T80 land) docs/guidance goes, once every line of the sortings says where its passage stands - docs/guidance/
       research: rendering
-- [ ] T75 [kind: docs/tooling] (waits: T54, T55, T57, T58, T60, T65-T71 land) the CLAUDE.md of each folder this feature made or moved swept, and the root's folder list brought up to date
+- [ ] T75 [kind: docs/tooling] (waits: T54, T55, T57, T58, T60, T65-T71, T80 land) the CLAUDE.md of each folder this feature made or moved swept, and the root's folder list brought up to date
       research: rendering
 - [ ] T76 [kind: docs/tooling] (waits: T75 lands) the CLAUDE.md files of the moved folders judged by a reader that wrote none of them
       research: rendering
-- [ ] T77 [kind: docs/tooling] (waits: T14, T51-T76 land) the success criteria checked one by one, each with its evidence, the Makefile measure taken again over a like window
+- [ ] T77 [kind: docs/tooling] (waits: T14, T51-T76, T78-T80 land) the success criteria checked one by one, each with its evidence, the Makefile measure taken again over a like window
       research: rendering
