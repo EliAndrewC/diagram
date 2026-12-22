@@ -108,6 +108,7 @@ In its own parts, under the 20,000-byte md-size bar:
 ## Review history
 
 - 2026-12-22, round 1: CHANGES REQUIRED, 2 items (every money figure beside a wage; the record's standing fish prices), applied.
+- 2026-12-22, round 2: FAITHFUL.
 
 ## Assumptions
 
