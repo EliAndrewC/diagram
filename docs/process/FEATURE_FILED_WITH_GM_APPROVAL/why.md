@@ -25,7 +25,7 @@ with open work grows. So the rules ask at the two moments it grows: a new featur
   passes only where the repository shows the overflow: the feature it names has filed at least 99 tasks, moved ones counted, and
   either `specs/task-map.tsv` moves a task from it to the new one or its `**Successors**:` line names the new one. The 99 is his own
   figure. Under it, or with neither trace, the refusal says which is missing: record the successor there, or ask him. The line
-  approves no reopening. The cap itself, 100 tasks, is
+  approves no reopening. The cap itself is
   owned by no decision yet; `docs/process/audits/feature-task-cap.md` holds it until the process reviewer rules on it.
 - `landed_open`: it covers a feature of any number, since an old one left open adds to the count as a new one does. It is judged on what
   lands, between `origin/main` and `HEAD`, because only that shows whether a reopened feature was closed again; one reopened,
@@ -33,7 +33,7 @@ with open work grows. So the rules ask at the two moments it grows: a new featur
   - Open and closed are as `make open-features` reads them, so the guard and the list he reads agree. A feature whose one open box is
     his review counts as closed, no session work being left; where no finding waits on him, that holds only if its
     close check owes nothing. A close check that gives no answer within 20 seconds (a GUESS, as long as another guard waits on the
-    same launcher) counts as passed, since reading it as owed would let a task into a closed feature unapproved. There the refusal says to tick or remove the added task, his box being his.
+    same launcher) counts as passed, so that a silent launcher leaves the guard asking for his approval. There the refusal says to tick or remove the added task, his box being his.
   - It fires on a session's run of the script, never on a command that only mentions it. A push made by hand outside a session is not
     checked, because nothing there shows who wrote an added line.
 - `hidden_task`: `make open-features` lists a feature by its status line, so a task added under `Done`, `Superseded by` or `Withdrawn`

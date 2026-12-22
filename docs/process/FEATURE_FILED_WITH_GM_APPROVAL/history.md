@@ -24,14 +24,19 @@
 ## 2026-10-10: a merge and a mention pass (commits b7755cea62 and 1708c4fe30, which no feature's task records)
 
 - **Weighed**: two refusals of correct work: feature 370's merge that brought 377 in from main, and a plan reviewer's command whose JSON
-  only named the push script.
+  only named the push script. For the merge: ask approval again on the merging side, or count the other side as held. For the mention:
+  match the script's name anywhere, or only a run of it.
 - **Taken**: `new_features_only` counts what the merge's other side holds as held; `landed_open` asks for a run of the script.
+- **Rejected**: asking again on the merging side, since the feature was approved where it was filed. The script's name matched anywhere,
+  since it refused a command that only named the script.
 - **Reopens**: a new feature is brought in unapproved through a merge.
 
 ## 2026-10-12: the GM review box is no hidden work (commit 2f7a529299, which no feature's task records)
 
-- **Weighed**: the box `make accept` writes under a closed status, which refused feature 375's landing after its own accept row.
+- **Weighed**: the box `make accept` writes under a closed status, which refused feature 375's landing after its own accept row: hold it as any
+  added task, or let it through.
 - **Taken**: `hidden_task` lets that box alone through.
+- **Rejected**: the box held as any added task, since `make gm-review` tracks it.
 - **Reopens**: the box stops being tracked by `make gm-review`.
 
 ## 2026-10-17: a command that writes the line and stages it is told why it was refused (commit 34ec0b0d80)
@@ -44,8 +49,10 @@
 ## 2026-10-26: the standing words pass for a request gm-assistant filed (commit 00889718ab, for feature 428)
 
 - **Weighed**: the GM's standing approval of 2026-10-18 (`specs/395-shrine-building-costs/request.md`), which the guidelines told a session
-  to quote and the guard refused, since a session woken by the inbox holds no message of his.
+  to quote and the guard refused, since a session woken by the inbox holds no message of his: the standing words taken in any
+  session, or only beside a request gm-assistant filed.
 - **Taken**: `asked_is_approved` in the guard, for such a request alone.
+- **Rejected**: the standing words taken in any session, since one he speaks to can quote him.
 - **Reopens**: a feature he did not ask for passes on the standing words.
 
 ## 2026-12-06: closed is what the open list says (477 T04, T07, T10, T14 and T15)
@@ -60,8 +67,8 @@
 
 ## 2026-12-18: an overflow feature needs no new approval (489 T53)
 
-- **Weighed**: the GM's words in 489's request, "2026-12-18: overflow features need no new approval". Features 492 to 495, claimed as
-  successors, had four spec cycles refused at the commit, and 153 tasks waited about 4 hours for his answer.
+- **Weighed**: the GM's ruling of 2026-12-18 in 489's `request.md`, that a successor of a full feature needs no approval of its own.
+  Features 492 to 495, claimed as successors, had four spec cycles refused at the commit, and 153 tasks waited about 4 hours for his answer.
 - **Taken**: `overflow_line`, its evidence asked on both routes, the task move's and the cap's.
 - **Rejected**: the task map as the only evidence, as the task's line had it: a feature split under the cap is no overflow by his words,
   and a successor claimed at the cap leaves its trace on the `**Successors**:` line alone.
