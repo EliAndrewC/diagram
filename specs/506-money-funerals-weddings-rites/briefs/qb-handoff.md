@@ -176,3 +176,82 @@ FOR #38: S43 and S44 (novels' midwives), Doolittle's round of gifts at a birth (
 FOR T05: 0274 says no price for one amulet or talisman was found; the passes hold some (S4, S37), to be written in 0394 by a continuation, after which 0274 should point there.
 FOR A CORRECTION TASK: none.
 FOR THE MERGE: none.
+
+## Session S2c (2026-12-22): Japan, the first ten sources left
+
+- SECTION=0391/wedding-village, wedding-custom (new), wedding-fee, wedding-gaps, the opening; `#wedding-china` moved out
+- SECTION=0417 (NEW question, "What did a wedding cost in China?"): S2b's section whole, split off for the size cap, with one new finding (the foundling asylum's bride); china-bride-price, china-wedding-outlay, china-wedding-gaps
+- SECTION=0392/dowry-namamugi (new), dowry-custom (new), dowry-town, dowry-poor, the opening
+- SECTION=0394/prayer-nara (new), prayer-child (new), prayer-amulets, prayer-gaps (new), prayer-kasuga, the opening
+- 0393 was NOT touched (four questions held: 0391, 0417, 0392, 0394); its Yasuzawa and its lord's daughter go to S2d.
+
+### Verdicts
+| asked | verdict | where |
+|---|---|---|
+| a village wedding feast, Tsugaru 1682 | FOUND, a usual practice, no cost; the guests' gift 2-5 bun, unit not named as silver | 0391 |
+| a rich farmer's daughter, Namamugi | FOUND 30 ryo and 3 ryo; no year, no payer named | 0391, 0392 |
+| betrothal gift by custom | FOUND as custom, not payment: 2 bu (Ano), 2 ryo 2 bu (Okitama, upper sort) | 0391 |
+| betrothal gift, a ceiling | FOUND 2 bu, Kaminoyama 1854-1860 | 0391 |
+| the go-between's share | a STORY's tenth (1688 and a picture book); custom 1 bu and a bolt | 0392, 0391 |
+| a fee to marry | SILENT, PROVISIONAL (506b-1); nearest, a cask of sake to the headman (Usuki) | 0391 |
+| dowry in money among commoners | FOUND as custom: hardly one in a hundred, a disgrace; a ceiling (Anpachi), a ban (Ibaraki) | 0392 |
+| a purification rite, Nara | FOUND 1578, 1582, 1584 | 0394 |
+| a prayer for one gone mad | FOUND 3 koku, 1574 | 0394 |
+| a child's incantation | FOUND 100 mon, 1857-1858 | 0394 |
+| a village's prayer against smallpox | FOUND 300 mon and a sho of sake, 1865 | 0394 |
+| a talisman brought to the door | FOUND as offerings, 24-200 mon, 1822 | 0394 |
+| a talisman's own price; a diviner before 1800; a household's prayer 1584-1775 | SILENT, PROVISIONAL (506b-4) | 0394 |
+
+### Grid, what this session filled
+| | 1500s | 1600s | 1700s | 1800s |
+|---|---|---|---|---|
+| wedding, farmer | - | feast 1682, no cost | - | (Namamugi, no year) |
+| household or house's prayer | F 1574-1584, a great temple's cloister | - | F (S2) | F 1857-58, 1865 |
+| talisman | - | - | - | F 1822, offerings |
+| dowry, commoner | - | (a story, 1688) | - | custom told after 1868 |
+
+Day wage found: Nara 1584, two builders, 6 sho of rice a day, this project's reading (0394). Still open: Kyoto and Nara in coin in the 1500s; Tsugaru; Chichibu; Kaminoyama; Otani (Nagata's of 1842 stands in).
+
+### Canon beside the history
+Unchanged from S2; 0417's intro quotes the Temple of Benten's loans (l7r.md 7318, 7344). No contradiction.
+
+### Searches
+None run: the archive searches 506b-1 to -4 were still on HOLD. No search hits to sort.
+
+### New registry keys (all ten used)
+tsugaru-nomin-seikatsu-kisei, imai-2015-edo-kekkon, yamamoto-1997-otani-kaji, miki-1994-chichibu-mitsumine, zenkoku-minji-kanrei-ruishu, kaminoyama-choshi-1915, tamonin-nikki-1, -2, -3, and yasuzawa-1966-buke-kakei (written up in `040-uncited-works/`, cited by nothing yet).
+
+### Scans a check must see (archive hash; page or frame)
+- PDFs, all marked partial (HTTP 406 to the archiver) but whole: tsugaru 38f61f25142a, PDF pp. 8, 9 (10 for the author's gloss); imai 9a09f72038ae, PDF pp. 4, 5, 12, 15 (text layer is sound); yamamoto 91e19bb14ef2, PDF pp. 24, 25, 26, 28, 29 (vertical, its text layer is scrambled); miki 55ef0a7b4056, PDF pp. 9, 10 (Table 3); yasuzawa 3666ff7f8e6c, PDF p. 13 (no text layer).
+- NDL 786945 (customs book): frames 4 (8efab504dffc), 55 (e0b20c350fc6), 56 (6f5dcfbed76d), 59 (48837a0910f5), 64 (196b0ea354b5), 65 (3f12024cc48d), 74 (23bb2daff1ae). NDL 944924 frame 68 (b41ef29b322e). Tamon'in: 1212359 frame 232 (30d0d066a6ef); 1207457 frame 162 (110480c4c8d2); 1207471 frames 22 (36f306d5f018), 119 (2f952e7c6443), 178 (4d5749532e2a), 199 (590e4551a9b8). Image of a frame: `https://dl.ndl.go.jp/api/iiif/<pid>/R<7 digits>/full/3000,/0/default.jpg`.
+
+### Checks
+- Run: `make record`, `make record CHECK=1`, `make glossary CHECK=1`, `make question-sizes` (0391 about 19,600 bytes, 0394 about 19,900), `make money-candidates CHECK=1`, `make record-prepass` and `make quote-verbatim` on all four; `source-reader` on the nine cited sources, its findings applied and recorded.
+- OWED (`make record-owed UNANSWERED=1 Q=`): intro-check and record-format on 0391, 0392, 0394 and 0417; quote-check 37, 27, 41 and 18 notes; translation-check 33, 20, 26 and 11; source-applicability on the ten entries above.
+- OWED, source-reader's second look: the nine notes of S2's list that stand in 0391, 0392 and 0394; this session's by-hand corrections, all from the readers' own findings, 0391 `kaminoyama-choshi-1915`, `tsugaru-nomin-seikatsu-kisei`, `zenkoku-minji-kanrei-ruishu-7`, 0392 `zenkoku-minji-kanrei-ruishu-8` (two passages of frame 64 added, read on the image by the reader and by this session), 0394 `tamonin-nikki-3-5`, `yamamoto-1997-otani-kaji`, `-2`; S2b's 0394 `doolittle-1865-social-life-2-7`, `jin-ping-mei-cihua-4`.
+- OWED on 0417: 16 source-reader units. Fifteen notes were carried over from 0391 (`wedding-china-arithmetic` alone gained a line), so S2b's readings of them hold: answer them with `REASON=` where the tool allows. The sixteenth, `doolittle-1865-social-life-2-8`, is new: compared here with the archive's `text.txt` (d91ad0b3aa19), read by no agent.
+- `make quote-verbatim` leaves NOT-CHECKED or NOT-ON-PAGE the passages of the NDL scans and the four PDFs above; each was read on the page image by this session and again by the source-reader.
+- The guard's record of the round (`.git/checks-open.json`) lost the EDITs of four of eight readers that returned together; the 35 blocks were checked word for word against `/diagram/.git/check-replies/` and applied with FREEZE_OK naming that.
+
+### Corrections to the passes
+- S5: the years are 1857-1858, not 1858 alone; four children's 400 mon was for the SMALLPOX rite; the 300 mon and sake is of 1865, after a girl's death.
+- S10: the "3 sho" of sake is of ordinary feasts (article 8), not weddings; at a wedding it is 2-3 TO.
+- S27: the groom's sake cask is IGA (Ahai), not Kawachi; the 2 bu is ISE (Ano), not Iga; Okitama is ten pieces, 2 ryo 2 bu, not "10 ryo, 2 bu"; the ceiling of 10 ryo a 100 koku names Anpachi county, not Ogaki.
+- S28b is Amagasaki's (NDL 1173494), not Kaminoyama's.
+- S33: the 1578 fee is of the 9th month, not the 8th; the fox of 1574 was got as medicine for the sick man, by this project's reading, not named as the cause. The passes missed the builders' pay of 1584 on the same frame as the 20-hiki fee.
+
+### Leads not followed
+- Kaminoyama's order (944924 frame 68) also limits FUNERALS (posthumous names, six-paths money): for queue A.
+- Customs book frame 64 (p. 97): in Ano's towns to marry a wife with dowry money was "a great disgrace"; frames 64-65: Saku and Takai, where dowries were given.
+- Tamon'in 2, frame 162: an ascetic of Mount Abe went up to pray over the madman, no fee.
+- Tsugaru's full text: 『平賀町誌』 vol. 2 (1985), pp. 790-792.
+- The Sekiguchi diary's popular article (S2d's brief).
+
+### Implementation
+IMPLEMENTATION-CHECK LINES:
+- 0417: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'bride-price|betrothal|dowry' l7r pool (no match)
+
+### For others
+FOR T05: 0394 `#prayer-amulets` now holds what a household gave for a talisman brought to its door (24 to 200 mon, Chichibu 1822, an offering); 0274's `#amulets` says no price for one amulet was found and should point there. S2d may move the section in 0394's split: follow its line.
+FOR A CORRECTION TASK: none new.
+FOR THE MERGE: 0391's China section is now 0417, by a `class="moved"` link; any page of another queue linking `0391-...#wedding-china` is re-aimed to 0417 (none did in this tree).
