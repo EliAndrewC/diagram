@@ -170,6 +170,7 @@
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/feature-work/part-1.md",
     "docs/process/feature-work/part-3.md",
     "docs/process/feature-work/part-4.md",
@@ -266,6 +267,42 @@
     },
     {
       "file": ".claude/agents/spec-fidelity.md",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.subject_judged"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.form_at_push"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.hidden_task"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.landed_open"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.new_features_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.proposed_last"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.subject_judged"
     },
     {
