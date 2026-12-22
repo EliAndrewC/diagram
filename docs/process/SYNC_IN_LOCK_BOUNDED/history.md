@@ -12,6 +12,7 @@
 - **Weighed**: a landing's `done` drew main's renders in the foreground; one push took 2.5 min, most of it four maps other sessions
   had changed. The GM browses main's renders, so a landing must still start one.
 - **Taken**: `render_detached` for `done` too, by the runner the prompt hook had. `render-sync` by hand stays in the foreground.
+- **Reopens**: unexplained: 405 T35 and its plan's D7 name nothing.
 
 ## 2026-10-27: a sync by hand bounded as the hook's was (feature 442 T01, FR-002)
 
@@ -19,6 +20,7 @@
   landing's own render though the main checkout already stood at main (trial 441's report).
 - **Taken**: `no_lock_at_tip`, and `lock_wait_bounded` and `render_detached` for a run by hand as for the hook's.
 - **Rejected**: a flag for a foreground render on `sync-in`, cut in the spec's first review: `render-sync` by hand is that already.
+- **Reopens**: the 30 s, as the entry of 2026-10-02 says; for the rest unexplained: 442's FR-002 and its plan's D2 name nothing.
 
 ## 2026-11-30: a skipped refresh said, and every push the tools make refreshing the checkout (feature 464 T106; feature 461 T232)
 
@@ -26,6 +28,7 @@
   refreshed nothing, and the prompt's sync did not refresh it either and said nothing; agents and hooks read a stale tree.
 - **Taken**: `push_refreshes_checkout`, the direct route of 461 T232 through `sync-with-main.sh mirror`; and the NOTE of
   `lock_wait_bounded`.
+- **Reopens**: unexplained: 464 T106 and 461 T232 name nothing.
 
 ## 2026-12-18: no hook waits on GitHub in full (feature 494 T45)
 

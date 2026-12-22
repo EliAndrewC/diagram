@@ -8,6 +8,10 @@ rule has an escape token.
   as it stands, a NOTE names both commits, and the tree still takes its base. Nothing to do: the next push or `sync-in` refreshes.
   At an edit the hook's own 25 s falls first: the edit is refused; run `scripts/sync-with-main.sh sync-in` by hand.
   A push and `sync-with-main.sh mirror` wait in full.
+- `diverged_checkout_stops`: a refresh that finds a commit in the main checkout that `origin/main` lacks stops, naming the commit or
+  the `git log` that lists it; a `sync-in` then merges nothing into the tree. The session that made the commit copies it into its own
+  tree and commits it there, checks `git -C /diagram status --porcelain` for untracked files, then runs
+  `git -C /diagram reset --hard origin/main`; no other session resets it.
 - `render_detached`: a `sync-in` or a push starts the render in one background runner and returns. The runner draws again until
   main's tip holds still; a failed render is said and tried again by the next push or `sync-in`. To wait for one, run
   `scripts/sync-with-main.sh render-sync`.

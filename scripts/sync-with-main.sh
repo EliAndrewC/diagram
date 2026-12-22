@@ -182,6 +182,7 @@ mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the
   # `clone synced with GitHub main` while the mirror carried a commit GitHub did not have and every
   # clean clone in the container was refused as stale. `CLAUDE.md` has always described this as
   # stopping the next sync-in; this is the check that makes that true.
+  # PROCESS: SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops
   if git -C "$MAIN" rev-parse --verify -q origin/main >/dev/null 2>&1 \
      && ! git -C "$MAIN" merge-base --is-ancestor HEAD origin/main 2>/dev/null; then
     die "mirror $MAIN is AHEAD of GitHub main - it carries $(git -C "$MAIN" log -1 --format='%h %s') which GitHub does not have, so nothing was merged into this clone.

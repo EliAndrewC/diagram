@@ -51,6 +51,10 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
     },
     {
@@ -287,6 +291,10 @@
     {
       "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/prompt.rs",
       "rule": "SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops"
     },
     {
       "file": "scripts/sync-with-main.sh",
