@@ -2090,6 +2090,19 @@
     "format": "/diagram/.git/l7r-close-out/500-T59-format-close.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T61": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-22T12:58:22Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/500-T61-COVERAGE_FLOOR_FULL-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/500-T61-triage2.md",
+    "ruled": "ask:500-T61-close-scope",
+    "waived": [
+     "docs/records/review-ledger/2026-12-50.md"
+    ]
+   }
   }
  }
 }
