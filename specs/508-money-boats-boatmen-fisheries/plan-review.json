@@ -50,7 +50,7 @@
    "declared": "spec-fidelity"
   },
   "### T02 Approach (checklist part A)": {
-   "sha256": "57388f9a8ce7a41eb15db8d0097d246ff808a3de3112746255ef4f554d02857f",
+   "sha256": "2d344684a8cd20e880d9eaee087695dc35fe1fe9182374b6092b1be66015601e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -237,6 +237,45 @@
      "summary": "The tasks' order, exits and done measures: each queue, then its reply; T08 and T09 after queues A and C; T07 last",
      "class": "within",
      "why": "Follow D1 to D9 and SC-001 to SC-003; no asked part is given an exit without a verdict or a recorded reason."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-5 order",
+     "summary": "The reply on #40 follows queue A's landing and also waits for the questions of queues B and C it names (was: after queue A, whatever the others do)",
+     "class": "within",
+     "why": "FR-009 says an answer by reference waits until the file it names exists, and D6 has queue A leave some of #40's figures to B and C, written in or named by file before the reply. The wait covers only the questions the reply names, so FR-002's rule that a written issue does not wait for the others still holds for everything else. It drops no part or figure of #40; it only changes when the reply is posted. If a named file does not land, FR-009, which the block cites, has the part answered here."
+    },
+    {
+     "id": "T02-2/3 constraints",
+     "summary": "Works under D2, D7 and FR-001, 002, 006, 009, 010, 011",
+     "class": "within",
+     "why": "These are the requirements that govern a reply; FR-007 and FR-008 bind the questions themselves. None is limited by the block."
+    },
+    {
+     "id": "T02-6 exits",
+     "summary": "Green is the reply posted on #40; red is the failure recorded and the task set down, a cannot-be-done claim ruled by the arbiter",
+     "class": "within",
+     "why": "One reply on its own issue is FR-002; the red exit drops nothing without a ruling."
+    },
+    {
+     "id": "T02-8 budget",
+     "summary": "One landing",
+     "class": "within",
+     "why": "Sets the size of the work, not its content."
+    },
+    {
+     "id": "T02-9 done",
+     "summary": "Done is SC-001 for #40: every part and figure with file, verdict and what is still open, an archive search still owed named, the setting's lines beside the history",
+     "class": "within",
+     "why": "Carries SC-001 and FR-001 whole and the issue's 'Canon beside it' lines; naming an owed search states an open item and excuses none."
     }
    ]
   }
