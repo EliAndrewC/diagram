@@ -829,6 +829,8 @@ cryptomeria	sugi
 cryptomeria japonica	sugi
 cudrania	cudrania
 cudrania tricuspidata	cudrania
+cuirass	cuirass
+cuirasses	cuirass
 culm	culm
 culms	culm
 cultivar	landrace
@@ -2524,6 +2526,7 @@ kata	kata
 kata-hōdōe-chi	jōgōe-chi
 katairo	eiro
 katakana	katakana
+katana	katana
 katanagari	sword hunt
 katemeshi	katemeshi
 katsura	Katsura
