@@ -75,9 +75,11 @@ decided to let off.
 - A builder still writes tests aiming at 100%. `make builder-checks CRATE="<dir>" BUILDER_COVER=1` measures it where asked. A
   builder sent to mend a coverage red runs `make crate-checks CRATE="<dir>"`, since coverage is what it mends.
 - A session's note with a builder's brief that asks for a coverage run is refused: drop the line. `COVERAGE_ASK_OK: <reason of two
-  words or more>` on a line of the notes passes a run asked for all the same. The guard reads the notes above and below the
-  brief's own block and not the block, which names coverage in telling the builder what not to run. An ask in words outside its
-  verb list (a GUESS) passes.
+  words or more>` on a line of the notes passes the ask, and is recorded. The one case the guard's tests give for it is a run the
+  GM asked for; which others it is for is unexplained. A coverage repair needs no token: the guard passes any note where the
+  brief's block has a `REPAIR` line naming a coverage red, or a `CHECKS:` line that opens with `make crate-checks`. A lint
+  repair's note is held as any other. The guard reads the notes above and below the brief's own block and not the block, which
+  names coverage in telling the builder what not to run. An ask in words outside its verb list (a GUESS) passes.
 
 ## `direct_route_unasked`
 

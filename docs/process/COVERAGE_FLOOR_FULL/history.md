@@ -57,10 +57,13 @@
 
 ## 2026-11-11: a clean crate is not run again (449 T93)
 
-- **Weighed**: every crate run on each `make static`; the crates changed since their last green run alone.
-- **Taken**: the changed ones by default, the whole run left as an escape with a reason (`clean_result_stands`).
-- **Rejected**: every crate each time as the default - an unchanged crate's passed result can be used again.
-- **Reopens**: a kept result found standing over a line no test runs.
+- **Weighed**: every crate run on each `make static`; the crates changed since their last green run alone; of a crate's clean
+  results, the last one kept, or the last 8.
+- **Taken**: the changed ones by default, the whole run left as an escape with a reason (`clean_result_stands`). The last 8 are kept,
+  not one (5b3e946716); why 8 is unexplained, the code calling it a GUESS.
+- **Rejected**: every crate each time as the default - an unchanged crate's passed result can be used again. The last one alone, as
+  449 T93 first built it - an edit taken back ran its crate again.
+- **Reopens**: a kept result found standing over a line no test runs. What would reopen the 8 is unexplained: no source says.
 
 ## 2026-11-12: a whole-tree test may leave the coverage build (449 T116)
 
@@ -89,9 +92,10 @@
 
 - **Weighed**: a blocking change waiting for a batch; moving main at once on the correctness tests; doing so after a coverage run of its
   crates.
-- **Taken**: at once, on the GM's words that 461 T232's line holds (`direct_route_unasked`).
-- **Rejected**: the wait - the change was holding up everything else. The coverage run - 477 T32 weighed it after 477 T22 put an
-  uncovered line on main and turned the next batch red, and left it as the GM's to rule, since it reverses what he accepted.
+- **Taken**: at once, on the GM's words that 461 T232's line holds (`direct_route_unasked`). The coverage run stands open, not
+  rejected: 477 T22 put an uncovered line on main and every batch after it went red, and 477 T32, which asked for the run, built none
+  and left it to the GM (697ab83175's message), since it reverses what he accepted and adds minutes to each blocking hand-in.
+- **Rejected**: the wait - the change was holding up everything else.
 - **Reopens**: more than 20 of the last 200 changes to reach main take this route (10%, a GUESS).
 
 ## 2026-12-01: a clean crate stays clean across its batch's fix-up (468 T19, T23, T203, T222)
