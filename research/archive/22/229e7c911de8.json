@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:41:04+00:00",
+ "final_url": "https://web.archive.org/web/20240907125540id_/https://yamagata.repo.nii.ac.jp/record/2994/files/mogami4-02340251.pdf",
+ "first": "22/229e7c911de8/20261222T194101Z",
+ "gm_copies": [],
+ "keys": [
+  "umetsu-mogami-suiun"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "22/229e7c911de8/20261222T194101Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "ee9d80d490ad6bbb897cd5bcf8236744912924de7b5aaa8947adef40c3b6ed85",
+ "url": "https://yamagata.repo.nii.ac.jp/record/2994/files/mogami4-02340251.pdf"
+}
