@@ -55,3 +55,9 @@ It was 4, made 6 for the night.
 > Okay yes, that sounds good, please proceed with making close-outs their own type of task as a top priority task, which touycandowhile the first batch is running.  I approve of doing the full roll-out in the manner you described in your earlier message under your suggestion about approving itwith that condition. Thanks.
 
 The manner and the condition, as put to him: the first five go first; if their results are sound the rest carry on without stopping between batches, fixes built alongside. If a conversion comes out wrong (a rule lost or changed), or the same new fault hits two of them, no more start until that is fixed. The decisions other open tasks name come last.
+
+## 2026-12-22: the four feature shapes approved, Changeover's questions to be written (500 T63)
+
+(the GM, 2026-12-22, on question 1 of 495's question-lists/review.md, round 3; copied from 495's request.md)
+
+> yes those 4 shapes are right and you should write the questions for Changeover, thanks

@@ -1,6 +1,7 @@
 # The shape of a feature
 
-A draft for the GM's review (500 T54, 2026-12-22). Nothing reads this file, and nothing is in force until he signs it off.
+**The four shapes are approved** (the GM, 2026-12-22: "yes those 4 shapes are right"). The rest of this page is still a draft for his
+review (500 T54 and T63). No tool reads it yet, and no question list is in force until he signs it off.
 
 The [type](types.md) says what one task is about. The shape says how the whole feature runs, and in which order.
 After the GM's second round the shapes were drafted again, this time from the record: all 101 features from 400 to 501 were placed
@@ -10,12 +11,12 @@ first (there is no 482), and a shape was kept only where
 - such work will still be a feature once [standalone tasks](#what-will-be-standalone-tasks) exist, and
 - knowing it changes what we would ask or do.
 
-Four passed:
+Four passed, and the GM has approved them:
 
 | Shape | What it is | How it runs | Features | Its questions |
 |---|---|---|---|---|
 | **Overhaul** | one change made many times over, too costly to redo if it is wrong | design, reference change, trials one at a time, rollout | 7 | drafted: [overhaul.md](overhaul.md) |
-| **Changeover** | the way something works is replaced by a new way, while work goes on | settle the new way, build it, move over, delete the old | 10 | none yet; the next to write |
+| **Changeover** | the way something works is replaced by a new way, while work goes on | settle the new way, build it, move over, delete the old | 10 | drafted: [changeover.md](changeover.md) |
 | **Target** | a figure is to be brought to where we want it | measure, take the worst part, measure again, stop when it is enough | 4 | none; the label only |
 | **Research request** | a set of questions about the world, answered for the record | plan, search, write, check, reply | 24 | none needed: its steps are in `research/money-requests.md` and the research guides |
 
