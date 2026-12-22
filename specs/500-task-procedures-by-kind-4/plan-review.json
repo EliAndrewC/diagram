@@ -1713,6 +1713,15 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T33": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-22T03:51:17Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/500-T33-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  }
 }
