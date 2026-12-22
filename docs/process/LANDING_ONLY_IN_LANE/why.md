@@ -16,7 +16,9 @@ also takes the hand-ins in order and lands them in batches, so a landing beside 
   given, never whether the reason is this case, so the log is what shows a use for another case. The escape opens the tree and
   nothing else: a tree with uncommitted changes is still refused, each change named, and the gate still runs.
 - **`firings_recorded`: the log is the only check on the escape's reasons.** The lane's landings are left out because they are the
-  rule kept, not an exception to it. A refusal for a thin reason is written too, under a rule name of its own.
+  rule kept, not an exception to it. A refusal for a thin reason is written too, under a rule name of its own. The line
+  is written where the tree is judged, after the arguments, `NOTE=` and the feature's directory are read, so a mistake in those leaves
+  none. Why those refusals go unlogged is unexplained.
 - **`tickless_in_lane_alone`: only a batch has a reason to complete nothing.** A batch whose hand-ins all leave their tasks open has work
   to land and no task to name. Outside a batch (`L7R_LANE_BATCH` unset) an empty `T=` is refused with the command's usage: name the
   tasks. With `L7R_LANE_BATCH` set and in another tree, it meets `lane_tree_only`, and with `LAND_HERE_OK` beside it the usage

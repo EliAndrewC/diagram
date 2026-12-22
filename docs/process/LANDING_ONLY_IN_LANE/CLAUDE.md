@@ -6,7 +6,9 @@
   canonical. No environment variable makes a tree the lane's.
 - `escape_for_lane_failure`: `LAND_HERE_OK="<reason>"` lets a landing run in another tree where the lane itself cannot land the work. A
   reason under two words or eight characters (`GUARD_ESCAPE_STATES_REASON`'s floor) is refused. The landing keeps all its checks.
-- `firings_recorded`: each refusal and each use of the escape is a guard-log line, `land-here`. The lane's own landings write none.
+- `firings_recorded`: `lane_tree_only`'s refusal, the refusal of a thin reason and each use of the escape write a guard-log line,
+  `land-here`. The lane's own landings write none, nor does a refusal made before the tree is judged: an empty `T=` outside a lane
+  batch, an empty `NOTE=`, a mistaken `F=` or `T=`.
 - `tickless_in_lane_alone`: a landing with an empty `T=` is a lane batch's, in the lane's tree alone; `LAND_HERE_OK` does not open it.
 
 **Escape**: `LAND_HERE_OK="<why the lane cannot>" make land F=<feature> T="<tasks>" NOTE="<what was verified>"`, for `lane_tree_only`
