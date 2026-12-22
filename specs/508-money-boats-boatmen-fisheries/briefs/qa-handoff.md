@@ -80,3 +80,59 @@ FOR A CORRECTION TASK: 0275 has few pairs of a craftsman and a laborer from one 
 CHECKS RUN: source-reader once on each of the ten sources, from bundles with the page images (508a-<key>-source-reader); its corrections are in the pages, among them the 1844 paper's signature, the direction of a payment in the pledge case, the mat sail, the handbook's scull, Hamura's 殊ニ for 村々, and glosses the pages do not carry (copper, a day, bark, rescue, fast). make record, make record CHECK=1, make glossary, make question-sizes (none over) and make money-candidates CHECK=1 (0 owed) all pass.
 CHECKS OWED (the check session): quote-check, record-format, intro-check and translation-check on 0399 to 0402; source-applicability on the ten write-ups; source-reader again on the notes S1 rewrote or added by hand after the round: 0399 awa-gun-suisan-1914, -2, fujobune-shichijussatsu-ndl, -6; 0400 hamura-tenmabune-1863-ndl, -5, kujirabune-1805-ndl, -2, tokugawa-kinreiko-koshu-18, -2; 0401 awa-gun-suisan-1914-2, kahaku-kokoroeshu-1813-ndl-4, -9, kujirabune-1805-ndl-4, tokyo-shishiko-kowan-2-6; 0402 awa-gun-suisan-1914-2, hamura-tenmabune-1863-ndl-5, kujirabune-1805-ndl-4, -8, sakai-nesage-1842-ndl-3. make record-owed names the rest.
 CONTINUATION: written; it takes China in all four, the Izu papers of 1868-69, the fast boats of 1743 and 1770, the leads, and the two keys above once landed.
+
+## Session S1b (2026-12-22, S1's continuation): China in the four questions, Japan's 1743-1770 and 1908 figures, seven sources
+
+SECTIONS CHANGED:
+- SECTION=0399/what-did-a-small-boat-or-fishing-boat-cost-and-how-long-did-it-last (h3 small-boat-china new; small-boat-work, small-boat-life and the opening changed)
+- SECTION=0400/what-did-a-river-boat-or-ferry-cost-and-what-did-it-carry (h3 river-boat-china new; river-boat-fast and the opening changed)
+- SECTION=0401/what-did-sails-nets-oars-and-rope-cost (h3 boat-gear-china new; boat-gear-sculls, boat-gear-nets and the opening changed)
+- SECTION=0402/what-did-a-shipwright-earn-and-how-was-a-boatyard-run (h3 shipwright-china new; shipwright-pay, shipwright-days, boatyard-contract and the opening changed)
+
+CHINA IS WRITTEN in all four; no page is over 20,000 bytes, so none was split.
+
+VERDICTS (every SILENT is PROVISIONAL while the four archive searches are owed):
+- Q1 China, small and fishing boats: ATTESTED ONLY FOR the state yard's palace fishing boat, LABOR alone, 84 to 87 days, 1532 and 1550, repaired at 5 years and rebuilt at 10; a commoner's sampan or fishing junk SILENT (0399).
+- Q1 Japan, more: Shinagawa's refuse boat, 9 ryo (1778) and 8 ryo 3 bu 2 shu (1789), 5 fathoms long (0399).
+- Q2 China, grain boat's price: ATTESTED, 95 taels and an old hull at 20 (Qingjiang list, 1544), 120 the fixed rate by 1490 and in 1503, 283 taels of materials (1653). Life ten years, five from south of the Yangzi: ATTESTED. Yearly repair ATTESTED ONLY FOR the state's allowance of 1687, 7.5 taels. Load ATTESTED, 400 shi (1678), 500 and 60 (1683) (0400).
+- Q2 China, others: state lighters 78 (1652) and 298 taels (1656); a private boat ATTESTED ONLY FOR the state's estimate of 1660, 140 taels; Nanjing fast boat 100 (1497), war boats over 200 (1528). Passenger boat, ferry SILENT (0400).
+- Q2 Japan, more: Edo's flood boats 55.5 ryo (1743), 48.9 (1767), 47.7 (1770); one lasted from 1743 to 1770, 28 years by the inclusive count (0400).
+- Q3 China: hemp, nails, oil ATTESTED ONLY FOR the two state yards (1544, 1552); sail, oar, anchor, net SILENT (0401).
+- Q3 Japan, more: scull 97.5 monme new, 14.5 replaned (Edo 1770). Nets' share, 7 in a hundred, Yamaguchi 1908: after the window, dated, NO verdict (0401).
+- Q4 China: 0.03 tael a man-day whatever the trade, ATTESTED ONLY FOR the Longjiang yard, 1503-1552; days by boat 84 to 2,487; how the state's yards ran ATTESTED ONLY FOR Longjiang and Qingjiang; a private yard SILENT (0402).
+- Q4 Japan, more: Edo 1743, shipwright 4.5 monme with rice against helpers and laborers 1.75; three bids of 1770. Yamaguchi 1908, 130 shipwrights' and 15 sawyers' days: dated, NO verdict (0402).
+
+GRID, added:
+- 0399: Japan 1763-1789 found; China 1532-1550 found, the Qing empty, a commoner's boat of any place empty.
+- 0400: Japan 1743-1770 found; China Qingjiang 1465-1544, Nanjing 1497-1528, the canal's dams and fleet 1652-1687 found; the 1700s and 1800s, the south's rivers, ferries and passenger boats empty.
+- 0401: Japan 1770 found; China 1544-1552 found, materials alone; after 1552 and every private price empty.
+- 0402: Japan 1743 found; China 1503-1552 found, state yards alone; the Qing and private yards empty.
+
+HITS: S1 sorted them; no new record search. CANON BESIDE: as S1 has it; no contradiction found. No new question, so no new IMPLEMENTATION-CHECK LINES.
+
+SEARCHES: archive searches 508a-1 to 508a-4 still OWED (launch.md read at start and end of the session: HOLD ON). Two web searches for a Chinese commoner's boat and net prices gave none.
+
+NEW KEYS (seven): kujirabune-1743-ndl, kansei-kyowa-senyo-ruishu-refuse-boat, yamaguchi-gyogyo-chosa-1908, caochuan-zhi-wikisource, longjiang-chuanchang-zhi-wikisource, gujin-tushu-jicheng-shihuo-169, daqing-huidian-zeli-42. `uchiura-gyomin-shiryo-1884975` was REFUSED (queue C holds it, pages11). `osaka-shishi-1` and `oumayagashi-watashi-1865-ndl` have not landed in this tree.
+
+CHECKS RUN: source-reader once on each of the seven (508a-<key>-source-reader), its corrections applied by hand; no quoted figure was wrong. make quote-verbatim on the four: every Chinese passage VERBATIM. make record, make record CHECK=1, make glossary, make question-sizes (none over), make money-candidates CHECK=1 (0 owed) pass.
+CHECKS OWED (the check session): what S1 lists, now on the changed pages too; source-applicability on the seven new write-ups; source-reader again on the notes changed after the round: 0399 kansei-kyowa-senyo-ruishu-refuse-boat; 0400 caochuan-zhi-wikisource-5, gujin-tushu-jicheng-shihuo-169-2, kujirabune-1743-ndl-2; 0401 longjiang-chuanchang-zhi-wikisource-10; 0402 longjiang-chuanchang-zhi-wikisource-15, -16, -18 (their added passages come from the reports or the saved text, and are VERBATIM where Chinese).
+
+SCANS A CHECK MUST SEE (NDL pid / frame / archive row; quote-verbatim reads no page image, so it lists them NOT-ON-PAGE):
+- kujirabune-1743 (2548341): 23 cf0f5ee20ea4, 75 9dce91858937, 76 0d8eb27c8505, 77 f8d2c3f3d910, 78 1eb3a157da7f, 79 63b0c1cf7a6d, 80 127497123083, 81 b2ce61d74bca
+- refuse-boat (2549871): 21 49effa626ada, 23 24ae4051825f, 31 2c9c86c492cc, 32 c86be9933295
+- yamaguchi (842802): 19 546cc33a4790, 24 13374ea1ba97, 25 12df4ca77e85, 29 01a8b3b043c7
+- The four Chinese works are text: 漕船志 8142b293e6f9, 龍江船廠志 e66afe6ce037, 食貨典 169 91e5cca83cfc, 則例 42 by `make archive-find KEY=daqing-huidian-zeli-42`.
+
+LEADS NOT FOLLOWED:
+- 龍江船廠志 book 5 prices nanmu and fir logs by girth and turns logs into boards: with it the materials of the fishing boat of 1532 could be priced (new boards and nails there are seven tenths of the whole).
+- Xu Jianqing on private shipbuilding in the early Qing (中國經濟史研究 1992 no. 4, pp. 134-149): known from a citation only, no readable copy found.
+- NDL 2588260: one try, no refuse-boat paper found. 臺灣通志's net taxes: a tax and no price. 名臣經濟録 and 職方典 630: not opened, not used.
+- The refuse-boat head's 1789 petition begins before frame 21 of NDL 2549871; whether its 1789 request was granted is not on the four frames read.
+
+FOR THE MERGE (S1's lines stand; these are added):
+- Izu, queue C's key `uchiura-gyomin-shiryo-1884975` (NDL 1884975), read on the page images. Frame 112, p. 154, no. 1434, 9th month of 1868: 「一大あらまし舟壹艘代 金三拾五兩定 但破船之時」 ("one large aramashi boat, price set at 35 ryo, if it is wrecked"), with a crew of five; a small boat's hire 2 bu a day; 「水主船頭壹人添一日雇金壹分貳朱定 但食料日雇共」 ("one boatman-master added, a day's hire set at 1 bu 2 shu, food included"). For 0399 small-boat-fishing.
+- The same, frame 130, p. 186, no. 1450, 9th month of 1869, Omosu village, by Ikadaya of Numazu: 「一船壹艇 長六間 柴間六尺 代金三拾兩也」 ("one boat, 6 ken long, price 30 ryo"): planks and timber 12 ryo, nails (15 kanme) 10, carpenters' labor 8; a further 10 ryo for wrappings, a raised deck and ropes. After the window: date, no verdict. For 0399, 0401 and 0402.
+
+FOR T08: none. FOR T09: none.
+FOR A CORRECTION TASK: 0275 could take Edo 1743 (shipwright 4.5 monme with rice, helpers and laborers 1.75, one paper) beside S1's two pairs.
+CONTINUATION: none written. What is left waits on the hold (four searches) or on other trees' keys (FOR THE MERGE).
