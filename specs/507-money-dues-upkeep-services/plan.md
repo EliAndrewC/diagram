@@ -4,7 +4,7 @@
 
 ## Summary
 
-A research-record feature answering the twelve questions of #36, #37 and #38 from the search passes of each issue, copied whole into
+A research-record feature answering the questions of #36, #37 and #38 from the search passes of each issue, copied whole into
 `passes/`. One page-session queue an issue: a write session, its continuations, a check session, in any free page tree (D6); a queue starts
 once its briefs are in, whatever the others wait for. Each issue's reply follows its own queue (FR-002). One task sets one standing page's
 date against a source a pass met, another mends the standing silences the new questions fill (D8). No code, map or canon change.
