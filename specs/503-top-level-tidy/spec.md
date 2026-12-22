@@ -90,3 +90,4 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - 2026-12-22, round 1: CHANGES REQUIRED, 4 items (deletion rule reached live code; the rollout wait too wide; `history-rewrite-301` not read by
   code; a default setting's reason homeless), applied, with the two asides.
 - 2026-12-22, round 2: CHANGES REQUIRED, 1 item (four switches at their default, not two), applied, with the aside.
+- 2026-12-22, round 3: FAITHFUL.
