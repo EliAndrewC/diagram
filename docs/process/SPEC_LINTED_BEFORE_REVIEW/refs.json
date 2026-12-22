@@ -115,6 +115,7 @@
     ".claude/agents/spec-fidelity-verify.md",
     ".claude/agents/spec-fidelity.md",
     "Makefile",
+    "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/audits/citation-trials.md",

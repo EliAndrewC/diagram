@@ -14,6 +14,7 @@ fn words(a: &[&str]) -> Vec<String> {
 
 const TEMPLATE: &str = "# Trial [N]\n\n**Form**: trial\n**Created**: [DATE]\n**Approved**: the GM, [DATE], \"[his words, verbatim]\"\n";
 
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
 #[test]
 fn a_trial_claims_its_number_and_writes_its_brief() {
     let dir = scratch("trial-start");

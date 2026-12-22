@@ -9,3 +9,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T36 [kind: local/tooling] process-format-bundle's reasons_sourced section (process_checks capture.rs sources) still bundles no text for a history entry's research R<n> (243 research R1/R3), a plan amendment (375 Amendment 11, its D60), a task's plan section (451 T84's) or a brief (483 T33's): 4 of run 2's 8 unchecked sources on PLAN_REVIEWED_BEFORE_TICK (pf-prbt-2.md) after 490 T41 bundled task lines whole and D<n> blocks - read each form from research.md's ## R<n>, the plan's amendment heading, make plan-section's task section and the brief store
       research: rendering
+- [ ] T38 [kind: docs/tooling] scripts/hooks/feature-approval-hooks.sh, deleted by 449 T025, is still named as the guard in docs/process/feature-work/part-1.md:28, part-3.md:31 and the line make claim prints (rust/gate/crates/author/src/claim.rs:370): name the hook feature-approval-hooks (rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs) instead; found by 500 T33
+      research: rendering

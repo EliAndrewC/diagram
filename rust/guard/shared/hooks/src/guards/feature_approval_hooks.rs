@@ -1,4 +1,4 @@
-// PROCESS: `FEATURE_FILED_WITH_GM_APPROVAL`
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL
 //
 // `feature-approval-hooks` (feature 377; ported from the shell of the same name and the staging half of `lib/hm_approval.py`, feature 449
 // T025): A NEW FEATURE IS FILED ONLY WITH THE GM'S APPROVAL (the GM, 2026-10-10: "spec kit features should not be filed without my
@@ -39,10 +39,13 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.new_features_only
 pub const FIRST: u32 = 377;
 // The approval line's form, for a refusal to print.
 pub const FORM: &str = "**Approved**: the GM, YYYY-MM-DD, \"<the GM's words, verbatim>\"";
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted
 const MIN_WORDS: usize = 3;
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved
 const STANDING: &str =
     "you should treat features that I have asked to be filed as automatic approval";
 
@@ -60,6 +63,7 @@ static GIT_ADD: LazyLock<Regex> = LazyLock::new(|| re(r"\bgit(?:\s+-[Cc]\s+\S+)*
 static GIT_COMMIT_ALL: LazyLock<Regex> = LazyLock::new(|| {
     re(r"\bgit(?:\s+-[Cc]\s+\S+)*\s+commit\b[^;&|]*\s(?:-[a-zA-Z]*a[a-zA-Z]*|--all)(?=\s|$)")
 });
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 static PUSH: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?m)(?:^|[;&|(]\s*)(?:[A-Za-z_]\w*=\S*\s+)*(?:bash\s+)?[\w./$-]*sync-with-main\.sh\s+(?:done|push)\b",
@@ -92,6 +96,7 @@ fn long_enough(q: &str) -> bool {
 
 // spec-lint's check 6, the push's backstop (feature 377): nothing when the text holds a well-formed approval line, the GM's words or
 // an overflow's (489 T53), else `no-line` or `short`. The transcript the commit guard also reads is not there at the push.
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.form_at_push
 #[must_use]
 pub fn form_problem(text: &str) -> &'static str {
     let found = quotes(text);
@@ -107,6 +112,7 @@ pub fn form_problem(text: &str) -> &'static str {
 }
 
 // Nothing when the spec's approval stands, else `no-line`, `short` or `not-found`.
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted
 #[must_use]
 pub fn problem(text: &str, messages: &[String]) -> &'static str {
     let found = quotes(text);
@@ -128,6 +134,7 @@ pub fn problem(text: &str, messages: &[String]) -> &'static str {
 }
 
 // Is this `specs/NNN-slug/spec.md` a new feature, rather than one HEAD holds, at this path or renumbered?
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.new_features_only
 pub(crate) fn is_new(top: &str, rel: &str, slug: &str) -> bool {
     if git(top, &["cat-file", "-e", &format!("HEAD:{rel}")]).ok()
         || git(top, &["cat-file", "-e", &format!("MERGE_HEAD:{rel}")]).ok()
@@ -165,6 +172,7 @@ fn text_of(top: &str, rel: &str, worktree: bool) -> String {
 }
 
 // Does a spec of an issue gm-assistant filed for the GM quote his standing approval (2026-10-18)?
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved
 pub(crate) fn standing(spec: &str, request: &str) -> bool {
     FILED_FOR_GM.is_match(request).unwrap_or(false)
         && request.contains("**[gm-assistant]**")
@@ -174,6 +182,7 @@ pub(crate) fn standing(spec: &str, request: &str) -> bool {
 // (problem, path) for every new feature's spec this command would stage without an approval. `messages` is asked only for a new
 // spec found (477 T284): the GM's messages are the whole transcript read, 4.2 to 6.9 s a commit on the coordinator's 763 MB one
 // (2026-12-09), and a commit staging no new feature needs none of them.
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted
 pub(crate) fn judge_staging<'m>(
     cmd: &str,
     base: &str,
@@ -239,6 +248,7 @@ fn push_repo(cmd: &str, at: usize, base: &str) -> String {
 
 // A feature's state at a revision: `make open-features`'s reading of its status line and tasks, and what the guard compares; also
 // `hm_approval._state_at` for the glyph clock's reopening walk (`l7r-gate reviews`, feature 449 T89, `ask:449-T89-reviews`).
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 pub struct AtRev {
     // `closed`, `done - GM review pending` or `open`.
     pub state: &'static str,
@@ -273,6 +283,7 @@ static CLOSE_ASKED: LazyLock<Mutex<BTreeMap<(String, String), Close>>> =
 // its history, so no revision can answer it, and the guard and `make open-features` then agree on the feature's state (477 T10).
 // In the gate's process the check it handed in (`features::close_check`); in the guard's, the tree's gate launcher's
 // `close-check --reasons-json`.
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 fn close_owed(top: &str, dir: &str) -> Close {
     let key = (top.to_owned(), dir.to_owned());
     if let Some(owed) = CLOSE_ASKED.lock().ok().and_then(|m| m.get(&key).copied()) {
@@ -408,6 +419,8 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
 // Every feature CLOSED at the push's base and OPEN at HEAD, or with a task hidden under a status that still says closed, unless HEAD's
 // spec adds an approval the GM wrote in this session (the GM, 2026-10-10). Reopened, worked and closed again within the delta passes.
 // `messages` is asked only for a reopened feature that adds a quote (477 T284, as [`judge_staging`]).
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.hidden_task
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, String)> {
     let base = git(top, &["merge-base", "HEAD", "origin/main"]).out;
     if base.is_empty() {
@@ -471,6 +484,7 @@ const UNASKED: &str = "-unasked";
 
 // A reopened kind's suffix where the base read closed or pending only because its one open box was the GM review (477 T15): that box
 // is the GM's to tick, so the pusher cannot close the feature again; its tasks added can be ticked or removed.
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 const GM_BOX: &str = "-gm-box";
 
 // WHY an unasked close check is kept in the kind, which the guard log records, but no longer said (477 T15): the GM-box reason says

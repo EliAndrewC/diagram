@@ -533,7 +533,8 @@ fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
 }
 
 // Check 6: a feature numbered 377 or above carries a well-formed approval line.
-// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.form_at_push
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.new_features_only
 fn check_approval(spec_dir: &Path) -> Vec<String> {
     let spec = spec_dir.join("spec.md");
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();

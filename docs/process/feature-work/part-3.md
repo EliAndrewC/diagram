@@ -18,6 +18,10 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   BOTH. Commit the spec directory and land it (`make file-staged` under the staged tiers) as soon as
   `spec.md` exists. No feature branches: commit in your own tree (`/diagram/.worktrees/coordinator`);
   `staging`, `develop` and the task branches are the tools' (`docs/process/worktrees.md`).
+<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->
+<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open -->
+<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line -->
+<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.proposed_last -->
 - Open work lives in `specs/` only (feature 330: the old backlog directory became features). **A feature is filed only
   with the GM's approval** (feature 377, GM 2026-10-10, `specs/377-feature-filing-needs-approval/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"): propose it in the turn's FINAL message, never only mid-stream, and prefer extending and reopening the
   feature the work came from over a new one. A session may reopen a feature to do work itself and close it again

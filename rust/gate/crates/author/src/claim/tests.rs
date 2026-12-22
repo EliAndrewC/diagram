@@ -49,6 +49,8 @@ fn mirror(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     (dir, m, a)
 }
 
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.overflow_line.
 #[test]
 fn a_claim_takes_one_past_every_source_and_records_itself() {
     let (_dir, m, a) = mirror("claim-next");

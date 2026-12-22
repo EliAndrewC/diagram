@@ -1,4 +1,4 @@
-// PROCESS: `FEATURE_FILED_WITH_GM_APPROVAL`
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL
 //
 // AN OVERFLOW FEATURE NEEDS NO NEW APPROVAL (489 T53; the GM, 2026-12-18: his approval "should not apply to "overflow" features,
 // i.e. when we exceed 99 tasks in a feature and a new one is filed"). Its spec names the feature it overflowed from in place of a
@@ -17,6 +17,7 @@ use fancy_regex::Regex;
 use l7r_records::features::{feature_dirs, moved, py_name, successors, tasks, TASK_CAP};
 
 // The overflow line's form, for a refusal to print; the date is the GM's standing words'.
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line
 pub const FORM: &str = "**Approved**: overflow of <predecessor's number> (the GM, 2026-12-18)";
 
 static LINE: LazyLock<Regex> = LazyLock::new(|| {
@@ -41,6 +42,7 @@ pub(super) fn asked(text: &str, top: &str, number: &str, worktree: bool) -> Opti
 // Nothing where feature `number` is `from`'s overflow in the repository `top`, else `overflow-unnamed` (no successor of it) or
 // `overflow-under-cap`. `read` gives a file of the repository as the command would commit it. The GM's "i.e. when we exceed 99
 // tasks" is asked on both routes: a feature moved out of one under the cap is no overflow.
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line
 fn problem(top: &Path, number: &str, from: &str, read: &dyn Fn(&str) -> String) -> &'static str {
     let opens = format!("{from}-");
     let dir = feature_dirs(&top.join("specs"))

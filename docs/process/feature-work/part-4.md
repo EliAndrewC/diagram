@@ -102,6 +102,9 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
 
 (moved VERBATIM from the root CLAUDE.md on 2026-12-04 by feature 470 T101, which slimmed the root to what every session needs every time; lines this section already held in fuller form were not repeated)
 
+<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->
+<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved -->
+<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.proposed_last -->
 - **A feature is filed only with the GM's approval** (GM 2026-10-10), proposed in the turn's FINAL message; its `spec.md`
   carries `**Approved**: the GM, YYYY-MM-DD, "<their words, verbatim>"`. A feature the GM asked to be filed - including a
   money research request gm-assistant opens for him - is approved by asking; file it without an approval round, its

@@ -11,7 +11,7 @@ omitClaudeMd: true
 
 Independent adjudication of whether a specification implements what the GM actually asked for, and of whether a proposed EXCEPTION is legitimate or is a session quietly departing from its instructions. Use BEFORE implementation begins on any feature, and whenever a session is about to write an "except when" into a spec, a plan or a design decision. The author of a specification is not a reliable judge of whether it matches the request.
 
-<!-- The description is one sentence: every session is shown it on every turn (feature 250, research R4, recommendation 3); when to dispatch is this section. -->
+<!-- One-sentence description: every session sees it each turn (250 R4); when to dispatch: here -->
 
 # Spec Fidelity Review
 
@@ -114,6 +114,7 @@ Answer these, in this order:
    whose scope is decided by a factual premise nobody MEASURED (this project's standing rule: a number or a state is
    measured, never remembered or assumed) is a requirement that does not implement what was approved, however
    faithful its wording. Do not rule such a passage "faithful" because it sounds like the request.
+<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.subject_judged -->
 7. **Does the approval line approve THIS feature?** (377, GM 2026-10-10.) A spec numbered 377 or above carries
    `**Approved**: the GM, YYYY-MM-DD, "<their words>"`. A commit guard checked that the words are the GM's; only you
    can check what they approve. Against the request, words that state a rule, accept a feature after the fact, or

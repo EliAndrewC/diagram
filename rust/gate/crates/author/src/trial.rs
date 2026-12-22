@@ -28,6 +28,7 @@ use crate::{raised, read_strict, reply};
 const REQUEST: &str =
     "# Feature {n} - the GM's request, verbatim\n\n> [the GM's words, verbatim]\n";
 
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted
 // The trial brief and the request stub written into a claimed feature `directory`, its approval line carrying `approved` (the GM's
 // words, verbatim) when given, so the approval guard passes the brief's first commit (feature 440 T05).
 fn brief(directory: &Path, today: &str, template: &Path, approved: &str) -> Result<(), String> {

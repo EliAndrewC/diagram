@@ -1,7 +1,21 @@
 {
+  "summary": "A feature is filed, or landed open again, only with the GM's approval in his own words.",
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "values": [
+    {"name": "FIRST", "value": 377, "date": "2026-10-10", "measurement": null, "at": "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs:FIRST"},
+    {"name": "MIN_WORDS", "value": 3, "date": "2026-10-10", "measurement": null, "at": "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs:MIN_WORDS"}
+  ],
+  "triggers": [{"kind": "event", "case": "the guard refuses a feature the GM had approved, or a feature he did not approve lands open"}],
+  "enforcement": [
+    {"kind": "tool", "what": "the hook feature-approval-hooks refuses the staging of an unapproved new feature and the push of a feature landed open"},
+    {"kind": "tool", "what": "l7r-gate check spec-lint asks the approval line's form at the push"},
+    {"kind": "checklist", "what": "question 7 of .claude/agents/spec-fidelity.md asks whether the quoted words approve this feature"}
+  ],
+  "self_assessment": [{"kind": "tool", "what": "measurements/results/<run>/count.sh counts the guard's refusals by day and the specs by the approval line they carry"}],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/author/src/claim/tests.rs", "why": "how a claim takes and moves a number, apart from the approval line it prints"},
+    {"tests": "rust/gate/crates/author/src/trial/tests.rs", "why": "the trial review's bundle, apart from the approval line the brief carries"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs", "why": "the lint's other checks and its command line, apart from the approval line's check"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs", "why": "the lint's other checks and its command line, apart from the approval line's check"}
+  ]
 }

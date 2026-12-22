@@ -47,6 +47,8 @@ fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(root.join(rel), text).unwrap();
 }
 
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.form_at_push.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
 #[test]
 fn check_6_a_new_feature_without_the_approval_line_and_never_before_377() {
     let (_dir, dir) = feature(GOOD, None, None);

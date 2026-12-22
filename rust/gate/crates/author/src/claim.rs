@@ -361,6 +361,9 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         "claim-feature: claimed {rel}/ in {}  ({maxima}); .tooling/feature.json points at it",
         root.display()
     );
+    // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted
+    // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line
+    // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.proposed_last
     // feature 377 (the GM, 2026-10-10): a feature is filed only with the GM's approval, and the commit guard holds it
     let _ = writeln!(
         err,

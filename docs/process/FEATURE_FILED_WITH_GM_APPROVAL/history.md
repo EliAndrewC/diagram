@@ -1,19 +1,68 @@
-# FEATURE_FILED_WITH_GM_APPROVAL: history
+## 2026-10-10: a new feature needs the GM's quoted approval (377 T01 to T06)
 
-Append-only: one dated entry a change.
+- **Weighed**: the GM's request in `specs/377-feature-filing-needs-approval/request.md`, made over feature 376, which a session had
+  filed on its own judgment: guidelines alone, a git pre-commit hook, or a hook in the session; and which feature is the first held.
+- **Taken**: `approval_quoted` as a session hook, with `new_features_only` from 377, `form_at_push` behind it, `subject_judged` and
+  `proposed_last` (377's D1, D2, FR-001 to FR-009). Reasons in `why.md`. His mid-turn messages count: the plan review found 73 in the
+  last 40 transcripts, 41 of them in no other record.
+- **Rejected**: guidelines alone, since a reminder is what had failed. A git pre-commit hook, which cannot
+  read the transcript and would need installing in every clone. A start at 376, whose approval came after the fact and is no approval
+  to file. An escape variable, since only his approval should pass.
+- **Reopens**: refusals of work he had approved, over the last 50 landed tasks, reach 1 in 50 of them (a GUESS). The guard log names no
+  task, so each such refusal in their span is taken as a task of its own, a bound from above.
+- **Measurements**:
+  - `2026-12-22T02-41-51Z`: the refusals kept in the guard log by day, and the specs from 377 on by the line they carry.
 
-## 2026-12-07
+## 2026-10-10: a push that lands a feature open needs it too (377 T07 and T08, amendment 1)
 
-Made by feature 481 T13 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/07-guard-table.md` at 9446630e5e, its relative links rewritten for this directory: the row opening "**a feature is filed only with the GM's approval** (GM 2026-" (line 7). Cited by `rust/guard/shared/src/guards/feature_approval_hooks.rs`.
+- **Weighed**: whether reopening a closed feature needs approval, and where to ask: at the commit, or on what lands.
+- **Taken**: `landed_open` and `hidden_task` (377's FR-011, FR-012, D9), the second comparing tasks by id: 17 closed features held
+  leftover open boxes when it was planned.
+- **Rejected**: asking at the commit that reopens, which would hold the path the GM prefers, a feature reopened, worked and closed again.
+- **Reopens**: the GM asks to hear of a reopening that is closed again.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-10-10: a merge and a mention pass (commits b7755cea62 and 1708c4fe30, which no feature's task records)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 36 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-36: cited: feature-approval-hooks.sh is now feature_approval_hooks.rs.
+- **Weighed**: two refusals of correct work: feature 370's merge that brought 377 in from main, and a plan reviewer's command whose JSON
+  only named the push script.
+- **Taken**: `new_features_only` counts what the merge's other side holds as held; `landed_open` asks for a run of the script.
+- **Reopens**: a new feature is brought in unapproved through a merge.
 
-| guard | what it does | escape |
-|---|---|---|
-| `feature-approval-hooks.sh` + spec-lint check 6 | a `git add` or commit staging a NEW feature (377 on) whose `spec.md` lacks the GM's `**Approved**:` line, or quotes words the GM did not write in this session (feature 377; a gm-assistant request may quote his 10-18 standing words, 428); a `sync-with-main.sh done/push` landing a closed feature OPEN without one added (any number); the push re-checks the line's form | none - the GM's approval |
+## 2026-10-12: the GM review box is no hidden work (commit 2f7a529299, which no feature's task records)
+
+- **Weighed**: the box `make accept` writes under a closed status, which refused feature 375's landing after its own accept row.
+- **Taken**: `hidden_task` lets that box alone through.
+- **Reopens**: the box stops being tracked by `make gm-review`.
+
+## 2026-10-17: a command that writes the line and stages it is told why it was refused (commit 34ec0b0d80)
+
+- **Weighed**: a command that writes a `spec.md` and lands it in one go, judged before it runs; the round arbiter's fix on
+  `hour:383@6`, as the commit names it.
+- **Taken**: `approval_quoted` still judges the file as it stands, and its refusal says to write the line in a command of its own.
+- **Reopens**: the same command is refused again in spite of the note.
+
+## 2026-10-26: the standing words pass for a request gm-assistant filed (commit 00889718ab, for feature 428)
+
+- **Weighed**: the GM's standing approval of 2026-10-18 (`specs/395-shrine-building-costs/request.md`), which the guidelines told a session
+  to quote and the guard refused, since a session woken by the inbox holds no message of his.
+- **Taken**: `asked_is_approved` in the guard, for such a request alone.
+- **Reopens**: a feature he did not ask for passes on the standing words.
+
+## 2026-12-06: closed is what the open list says (477 T04, T07, T10, T14 and T15)
+
+- **Weighed**: a feature whose one open box is the GM review: open, or closed; and what to read when its close check owes something or
+  gives no answer. T10 found the guard and the list disagreeing over 385 and 413.
+- **Taken**: `landed_open` reads the list's own state, closed where the close check passes (T04, T07, T10) or cannot be asked (T14); its
+  refusal there names removing the task or his approval (T15).
+- **Rejected**: an unanswered close check read as owed, which let a task into a closed feature unapproved whenever the launcher timed out
+  (T14). The advice to close the feature again, which a session cannot follow when the open box is the GM's (T15).
+- **Reopens**: the guard and `make open-features` read one feature differently.
 
 ## 2026-12-18: an overflow feature needs no new approval (489 T53)
 
-The GM, 2026-12-18 (`specs/489-lane-builder-followups-2/request.md`, "2026-12-18: overflow features need no new approval"), after approving 492 to 495 by hand: their four spec cycles had been refused at commit and 153 tasks waited about 4 hours for his answer. The overflow line and its evidence are in `rust/guard/shared/src/guards/feature_approval_hooks/overflow.rs`.
+- **Weighed**: the GM's words in 489's request, "2026-12-18: overflow features need no new approval". Features 492 to 495, claimed as
+  successors, had four spec cycles refused at the commit, and 153 tasks waited about 4 hours for his answer.
+- **Taken**: `overflow_line`, its evidence asked on both routes, the task move's and the cap's.
+- **Rejected**: the task map as the only evidence, as the task's line had it: a feature split under the cap is no overflow by his words,
+  and a successor claimed at the cap leaves its trace on the `**Successors**:` line alone.
+- **Reopens**: the cap moves, or a successor's first spec is refused.

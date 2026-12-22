@@ -53,6 +53,7 @@ spec() {  # spec <dir> <approval line or empty>
 clean() { git -C "$FIX" reset -q >/dev/null 2>&1; rm -rf "$FIX/specs/378-"* "$FIX/specs/379-"* "$FIX/specs/381-"* "$FIX/specs/390-"*; }
 
 echo "1. a new feature with no approval line is refused, at add and at commit"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
 spec 378-widget-cache ""
 run "git add -A"
 [ "$RC" -eq 2 ] && ok "git add -A of a new 378 with no line is blocked" || no "add not blocked" "(rc=$RC)"
@@ -71,6 +72,7 @@ run "git -C $FIX commit -qm wip"
 clean
 
 echo "2. the quote must be the GM's, from this session, and three words or more"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
 spec 378-widget-cache '**Approved**: the GM, 2026-10-10, "Yes"'
 run "git add specs"
 [ "$RC" -eq 2 ] && seen OUT -q "under three words" && ok "a one-word quote is refused as too short" || no "a short quote passed" "(rc=$RC)"
@@ -112,6 +114,7 @@ run "git add -A"
 clean
 
 echo "2b. the GM's standing approval (2026-10-18) stands for an issue gm-assistant filed for him, and nowhere else"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved.
 STAND='**Approved**: the GM, 2026-10-18, "you should treat features that I have asked to be filed as automatic approval"'
 spec 378-widget-cache "$STAND"
 run "git add specs"
@@ -128,6 +131,7 @@ run "git add specs"
 clean
 
 echo "3. what is not new, and what is below the line, is not checked"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
 printf '\nmore text\n' >> "$FIX/specs/377-held-feature/spec.md"
 run "git add -A"
 [ "$RC" -eq 0 ] && ok "an edit to a feature HEAD already holds passes" || no "an existing feature was refused" "(rc=$RC)"
@@ -145,6 +149,7 @@ run "git add -A"
 git -C "$FIX" reset -q --hard >/dev/null 2>&1; rm -rf "$FIX/specs/391-held-feature"
 
 echo "3a. a MERGE that brings main's feature in is not filing it (feature 370's sync-in merged 377 and was refused)"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
 _base=$(git -C "$FIX" rev-parse HEAD)
 git -C "$FIX" checkout -q --detach >/dev/null 2>&1
 mkdir -p "$FIX/specs/395-landed-elsewhere" && printf '# 395\n\n**Status**: Filed - approved in its own session\n' > "$FIX/specs/395-landed-elsewhere/spec.md"
@@ -161,6 +166,7 @@ run "git add specs/396-filed-here"
 rm -rf "$FIX/specs/396-filed-here"
 
 echo "3b. a plain commit judges what is STAGED, not the working tree"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
 spec 378-widget-cache ""
 git -C "$FIX" add -A >/dev/null 2>&1
 spec 378-widget-cache '**Approved**: the GM, 2026-10-10, "Yes, please go ahead and file this as a feature"'
@@ -185,6 +191,7 @@ run "ls specs"
 [ "$RC" -eq 0 ] && ok "a command that is no git add/commit passes untouched" || no "ls was refused" "(rc=$RC)"
 
 echo "3c. an overflow feature (489 T53): a successor claimed by the move or at the task cap needs no words of the GM"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.overflow_line.
 LONG="$FIX/specs/477-long"; mkdir -p "$LONG"
 printf '# 477\n' > "$LONG/spec.md"
 for i in $(seq 1 99); do printf -- '- [x] T%02d x\n' "$i"; done > "$LONG/tasks.md"
@@ -206,12 +213,14 @@ run "git add -A"
 rm -rf "$FIX/specs/493-idea"; git -C "$FIX" reset -q --hard HEAD
 
 echo "4. the refusal is recorded"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
 spec 379-unrecorded ""
 run "git add -A"
 ls "$LOGROOT"/*.json >/dev/null 2>&1 && grep -q '"guard": "feature-approval"' "$LOGROOT"/*.json && ok "a refusal writes a guard-log entry" || no "no guard-log entry"
 clean
 
 echo "5. it fires only because the hook calls the decider"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
 # the same property on the Rust guard (feature 449 T025 decision (d)): the shell's text cannot be sed-stripped, so another guard, whose decider this is not, answers the same call
 SANS="$HERE/no-branch-hooks.sh"
 spec 378-widget-cache ""
@@ -220,6 +229,8 @@ OUT2=$(jq -nc '{"tool_name":"Bash","transcript_path":$ARGS.positional[1],"tool_i
 clean
 
 echo "6. amendment 1: a feature reopened and LANDED open needs the GM's approval; reopened and closed again does not"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.hidden_task.
 mkdir -p "$FIX/.tooling" "$FIX/specs/300-closed-by-status" "$FIX/specs/301-closed-by-tasks" "$FIX/specs/302-still-open"
 cp "$HERE/../../.tooling/affects.json" "$FIX/.tooling/"
 printf '# 300\n\n**Status**: Done 2026-10-01 - measured\n' > "$FIX/specs/300-closed-by-status/spec.md"
