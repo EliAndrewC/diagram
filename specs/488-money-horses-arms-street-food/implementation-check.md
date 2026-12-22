@@ -1,0 +1,4 @@
+- 0369: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'farm horse|packhorse' l7r pool (glossary definitions of chuma, Salt Road and Taisho only; none decides a price)
+- 0370: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE "warhorse|war horse|horse's price|price of a horse" l7r pool (0 hits, 2026-12-22)
+- 0371: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ryo|koku|monme|price|cost' l7r pool, its lines naming a horse, stable, ox or mule (0 hits in code, 2026-12-22)
+- 0372: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ryo|koku|monme|price|cost' l7r pool, its lines naming a horse, stable, ox or mule (0 hits in code, 2026-12-22)
