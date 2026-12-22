@@ -547,27 +547,9 @@ pub fn command(tree: &Path, target: &str) -> std::process::Command {
     c
 }
 
-// THE TOOLS' REFRESH STARTED WHEN `develop` MOVES (464 T71, 464 T62's candidate): `bash <clone>/scripts/hooks/lib/tool-source.sh check
-// <clone>`, its `tools_check` - the refresh of develop's tip started detached where it is neither the good build's nor the failed
-// one's, nothing off the staged tiers. Before, the refresh began only at the next gate call in the clone or a runner's query, so a
-// tooling fix `develop` took waited on some session's next command. The clone's own copy of the script, not the tier's tree's,
-// which the next snapshot checks out under a running bash. Waited on only for the script's own return (it detaches the build); a
-// script missing or failing is no stop - the next gate call starts the refresh, as before.
-//
-// "The clone" is the layout resolver's switch home (463 T068): today's clone, the coordinator's tree in the develop branch layout,
-// the tree whose `docs/settings/switches.json` `tools_check` reads (463 T071's `tools_clone_of`), never the main checkout.
-pub fn tools(common: &Path) {
-    let clone = &l7r_base::layout::Layout::from_common(common).switch_home();
-    let null = std::process::Stdio::null;
-    let _ = std::process::Command::new("bash")
-        .arg(clone.join("scripts/hooks/lib/tool-source.sh"))
-        .arg("check")
-        .arg(clone)
-        .stdin(null())
-        .stdout(null())
-        .stderr(null())
-        .status();
-}
+// THE TOOLS' REFRESH STARTED WHEN `develop` MOVES (464 T71, 464 T62's candidate): the look `staging`'s own moves start too (501 T73),
+// so a tooling fix `develop` took waits on no session's next command.
+pub use l7r_gate_land_base::tools_look::check as tools;
 
 // `text` appended to the attempt file `attempt`.
 fn append_to(attempt: &Path, text: &str) -> Result<(), String> {

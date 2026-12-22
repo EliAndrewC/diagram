@@ -270,6 +270,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T73 (staging's tools reached the store late or never: started by the next gate call, a tip that came during a build skipped)": {
+   "sha256": "b10e5920112f908e603ae53371a73acce8436bf26e17b252fa792bc065d7dd82",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Approach (checklist part A)": {
+   "sha256": "dce8c51a10f1b3654a9ff7d7cdfbc332b9ff6294f0c20d299fd8f85ada4d32c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "c8bfa4d32b113db63d359214f15074ecfbedc60a0ea484f70ee738f76742e715",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1797,6 +1815,60 @@
      "why": "The task line covers a held tree whose work is handed in or parked; a killed builder did neither. The plan states the limit openly."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T73 (staging's tools reached the store late or never: started by the next gate call, a tip that came during a build skipped)",
+    "### T73 Approach (checklist part A)",
+    "### T73 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "start-at-move",
+     "summary": "branches::advance starts the store's look right after its swap of staging, for every mover; no new store is built",
+     "class": "within",
+     "why": "It is the task line's own ask (built into the store as the tip moves), which FR-001 has worked as written, and serves the GM's early scheduling of throughput fixes (2026-12-21)."
+    },
+    {
+     "id": "reread-after-look",
+     "summary": "The staging step reads the branch again after each look, so a tip that moved during a build is taken next",
+     "class": "within",
+     "why": "Without it a new tip that arrives mid-build is never held, which the task line asks against."
+    },
+    {
+     "id": "waiter-let-go",
+     "summary": "A tree waiting on staging's build polls the lock each second and leaves once its own tip is settled",
+     "class": "within",
+     "why": "Keeps the longer hold from adding builder wait, in line with the GM's words against slowing builders (2026-12-21, RN-232)."
+    },
+    {
+     "id": "background-not-critical",
+     "summary": "The look never fails or delays the swap, no call waits for the refresh, and staging's build stays off the critical slot",
+     "class": "within",
+     "why": "Answers the line's 'weighed against the lane's own CPU' and keeps the GM's reserved promotion slot (2026-12-17); an earlier start of a build the store already makes."
+    },
+    {
+     "id": "not-built-ahead",
+     "summary": "Area programs and engines are not built ahead",
+     "class": "within",
+     "why": "The task line names l7r-gate and l7r-guard only; the GM's words ask for neither of the others here."
+    },
+    {
+     "id": "r684-out",
+     "summary": "r684's guard build, one of the line's cited cases, is left uncured: the tree had edited the guard itself",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Impossible rather than awkward: a store keyed on a staging tip's files cannot hold a build of a tree's own unlanded edit. The ask is the tools of staging's tip, and the guard at the tip is still built ahead."
+    },
+    {
+     "id": "develop-filings",
+     "summary": "fast_track's moves of develop start no look of their own, since each filing also moves staging, whose look asks develop's refresh too",
+     "class": "within",
+     "why": "The line asks only about staging's tip; develop is still refreshed by the same event."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1929,6 +2001,57 @@
      "summary": "poll::tests cover each half of the condition; cut_call and detached drop a world with its run at the gate and find no process naming it; the other sites get no such test",
      "class": "within",
      "why": "These tests enforce exactly what the task asks. The spec asks for no test at each site."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T73": {
+   "section_sha256": "716f47424f0aa275e15ad56c2a1bdcda24c7c8119780081cc28cc05da705ef17",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "start-at-move",
+     "summary": "branches::advance starts the store's look right after its swap of staging, for every mover; no new store is built",
+     "class": "within",
+     "why": "It is the task line's own ask (built into the store as the tip moves), which FR-001 has worked as written, and serves the GM's early scheduling of throughput fixes (2026-12-21)."
+    },
+    {
+     "id": "reread-after-look",
+     "summary": "The staging step reads the branch again after each look, so a tip that moved during a build is taken next",
+     "class": "within",
+     "why": "Without it a new tip that arrives mid-build is never held, which the task line asks against."
+    },
+    {
+     "id": "waiter-let-go",
+     "summary": "A tree waiting on staging's build polls the lock each second and leaves once its own tip is settled",
+     "class": "within",
+     "why": "Keeps the longer hold from adding builder wait, in line with the GM's words against slowing builders (2026-12-21, RN-232)."
+    },
+    {
+     "id": "background-not-critical",
+     "summary": "The look never fails or delays the swap, no call waits for the refresh, and staging's build stays off the critical slot",
+     "class": "within",
+     "why": "Answers the line's 'weighed against the lane's own CPU' and keeps the GM's reserved promotion slot (2026-12-17); an earlier start of a build the store already makes."
+    },
+    {
+     "id": "not-built-ahead",
+     "summary": "Area programs and engines are not built ahead",
+     "class": "within",
+     "why": "The task line names l7r-gate and l7r-guard only; the GM's words ask for neither of the others here."
+    },
+    {
+     "id": "r684-out",
+     "summary": "r684's guard build, one of the line's cited cases, is left uncured: the tree had edited the guard itself",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Impossible rather than awkward: a store keyed on a staging tip's files cannot hold a build of a tree's own unlanded edit. The ask is the tools of staging's tip, and the guard at the tip is still built ahead."
+    },
+    {
+     "id": "develop-filings",
+     "summary": "fast_track's moves of develop start no look of their own, since each filing also moves staging, whose look asks develop's refresh too",
+     "class": "within",
+     "why": "The line asks only about staging's tip; develop is still refreshed by the same event."
     }
    ],
    "verdict": "CLEAR"
