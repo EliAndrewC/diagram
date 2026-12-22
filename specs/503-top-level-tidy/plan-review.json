@@ -906,6 +906,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T84 (T05 found the six parts hold one task's history a row, as the CLAUDE.md rows it cut did)": {
+   "sha256": "a23d5fbb3893f0616e6ceda5a14051e5200d4b8367eb5de4e87bc0aa6b757427",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "689a1368c704153bcea1915f1685569c3abb36db7d42c58301dca54ba70037f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2180,6 +2192,46 @@
      "why": "The line says the unit is gone and where it last stood, so it sends no reader to a dead path; the files themselves are deleted as he asked"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T84 (T05 found the six parts hold one task's history a row, as the CLAUDE.md rows it cut did)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The six guide/ parts are deleted, with their listings and the clause of rust/gate/CLAUDE.md naming them, where the task line says cut to what is there and when to open it",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words. His words (10:37) ask that a folder's CLAUDE.md say what is there and when to open a file, and be small so no needless context loads. The section says each crate's CLAUDE.md already does that per module, so a shortened part would be a second copy; deleting it serves the request in full."
+    },
+    {
+     "id": "D2",
+     "summary": "No module comment is changed, because each of the 148 rows was held against its module's comment and none lacked its account",
+     "class": "within",
+     "why": "The line's move into a comment is conditional on an account being lacking. The section checked every row, by script and by reading, and records the count by file and accounts under another name in sweep/gate-guide.md. The finding itself is the session's and was not re-checked here: the bundle bars reading the repository."
+    },
+    {
+     "id": "D3",
+     "summary": "T86 is built here, and its wait on T78 dropped because this change writes into no module",
+     "class": "within",
+     "why": "Combining two tasks over the same files leaves out none of the work: the section states T86's work as the same rows held, the parts and listings deleted, the count recorded. The GM set no order between them; his order is documentation work first."
+    },
+    {
+     "id": "D4",
+     "summary": "Done is no file under those crates' guide/ and no mention of one outside specs/, records and the roll-over's own tests",
+     "class": "within",
+     "why": "The places left out are history and a tool's own test inputs, none of which sends a reader to a deleted path; SC-002 asks about live code, current documents and agent files."
+    },
+    {
+     "id": "D5",
+     "summary": "The roll-over in land_filing/src/guides.rs stays, and the rows index it reads must still read",
+     "class": "within",
+     "why": "Keeps a working tool working; nothing the GM asked for is left undone by it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2348,6 +2400,44 @@
      "summary": "Worked after T15, T17 and T21 and before T42 to T46, one landing",
      "class": "within",
      "why": "Order and budget only."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T84": {
+   "section_sha256": "d181be71d36ca4a67792ec1fad0d61c5e73e3368ce18587097cea71afce8f339",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The six guide/ parts are deleted, with their listings and the clause of rust/gate/CLAUDE.md naming them, where the task line says cut to what is there and when to open it",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words. His words (10:37) ask that a folder's CLAUDE.md say what is there and when to open a file, and be small so no needless context loads. The section says each crate's CLAUDE.md already does that per module, so a shortened part would be a second copy; deleting it serves the request in full."
+    },
+    {
+     "id": "D2",
+     "summary": "No module comment is changed, because each of the 148 rows was held against its module's comment and none lacked its account",
+     "class": "within",
+     "why": "The line's move into a comment is conditional on an account being lacking. The section checked every row, by script and by reading, and records the count by file and accounts under another name in sweep/gate-guide.md. The finding itself is the session's and was not re-checked here: the bundle bars reading the repository."
+    },
+    {
+     "id": "D3",
+     "summary": "T86 is built here, and its wait on T78 dropped because this change writes into no module",
+     "class": "within",
+     "why": "Combining two tasks over the same files leaves out none of the work: the section states T86's work as the same rows held, the parts and listings deleted, the count recorded. The GM set no order between them; his order is documentation work first."
+    },
+    {
+     "id": "D4",
+     "summary": "Done is no file under those crates' guide/ and no mention of one outside specs/, records and the roll-over's own tests",
+     "class": "within",
+     "why": "The places left out are history and a tool's own test inputs, none of which sends a reader to a deleted path; SC-002 asks about live code, current documents and agent files."
+    },
+    {
+     "id": "D5",
+     "summary": "The roll-over in land_filing/src/guides.rs stays, and the rows index it reads must still read",
+     "class": "within",
+     "why": "Keeps a working tool working; nothing the GM asked for is left undone by it."
     }
    ],
    "verdict": "CLEAR"

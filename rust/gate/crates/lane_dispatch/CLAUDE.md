@@ -3,12 +3,7 @@
 Builders, reviewers and fix-ups started, ended and briefed again by the runner; a repair closed; the tier review's bundle and record.
 
 What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
-line, and its account goes there. A row on `dispatch/` goes in the part below.
-
-| part | its rows |
-|---|---|
-| this file | every other row |
-| [`guide/01-dispatch-rows.md`](guide/01-dispatch-rows.md) | the changes made to the `dispatch` modules (`dispatch.rs`, `dispatch/`), a task a row |
+line, and its account goes there. A module of `dispatch/` is named in the list below the table instead.
 
 | crate | look here when | builds on |
 |---|---|---|

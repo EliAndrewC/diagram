@@ -14,6 +14,7 @@ An ad-hoc agent's model follows the kind of work it does, named by the caller
   `inherit`, runs on the session's model, owes no line, and is refused when a model is named.
 - `fork_passes`: a `fork` passes, recorded.
 - `scripts_held_alike`: a Workflow script's ad-hoc `agent()` call is held to these rules, the line anywhere in the call; a call with no
-  `agentType` may only read, on `sonnet` or `haiku`. A script's `builder` call passes with no `model` and is refused with one.
+  `agentType` may only read, on `sonnet` or `haiku`. A script's `builder` call passes with no `model`, while its file pins none,
+  and is refused with one.
 
 No rule has an escape: send the dispatch again in the form its refusal prints.

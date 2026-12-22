@@ -28,10 +28,3 @@ line here.
 | `rustc/phase.rs` | the timing lines each step writes to the event log |
 | `rustc/manifests.rs`, `named.rs`, `map_work.rs` | the crates listed; `CRATE=` given as a bare name; the map crates left out while the map work is off |
 | `rustc/across.rs`, `own_writes.rs` | a pass kept across a batch's fix-up; the checks' own rewrites told to the kept output |
-
-Older accounts, by module:
-
-| part | its rows |
-|---|---|
-| [`guide/01-rustc-rows.md`](guide/01-rustc-rows.md) | `rustc.rs`, `rustc/` |
-| [`guide/02-rustc-slot-rows.md`](guide/02-rustc-slot-rows.md) | `rustc/slot.rs`, `rustc/slot/` |

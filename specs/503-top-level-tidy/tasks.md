@@ -91,17 +91,11 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T77 [kind: docs/tooling] (waits: T14, T51-T76, T78-T80, T86 land) the success criteria checked one by one, each with its evidence, the Makefile measure taken again over a like window
       research: rendering
-- [ ] T86 [kind: docs/tooling] (waits: T78 lands) the guide/ parts of five gate crates (rust/gate/crates/{rustc,process_checks,lane_batch,lane_dispatch,lane_snapshot}/guide/*.md, 6 files, 74,926 bytes) each row held against its module's own opening comment: what the comment lacks written into it, the part and its listing in the crate's CLAUDE.md then deleted, or kept with a reason (T07 found the CLAUDE.md rows beside them nearly all said again in the code)
-      research: rendering
 - [ ] T83 [kind: structural/tooling] (waits: T04-T08 land) Judge whether the roll-over of the crates' CLAUDE.md tables still has an object once their sweeps land: rust/gate/crates/land_filing/src/guides.rs (384 lines) moves the rows of a table headed '| crate | look here when | builds on |' into guide/ parts past the 20,000-byte bar, called by land_hand_in/src/hand_in/plan.rs and land_filing/src/file_staged/rolled.rs and declared in docs/settings/md-rolling.jsonl; the six land crates' files hold no such table since T04 and are 10,864 bytes together. Delete it, or keep it and say for which crates; its head comment's 'grown a row a task' goes either way
-      research: rendering
-- [ ] T84 [kind: docs/tooling] the six guide/ parts of the gate crates' CLAUDE.md files (lane_batch, lane_dispatch, lane_snapshot, process_checks, rustc's two; 74,926 bytes) cut to what is there and when to open it, an account its module's comment lacks moved into that comment: found by T05, their rows are a task's history each, as the CLAUDE.md rows T05 cut were
       research: rendering
 - [ ] T82 [kind: local/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped and its code agree on the bound: the card says past CASCADE_MIN (10) dispatches, cascade_can_trip in rust/guard/shared/check_rounds/src/checks/arbiter.rs trips at 10 (>=)
       research: rendering
 - [ ] T85 [kind: local/tooling] the landing's refusal names the lane tree's path as it is: rust/gate/crates/land_run/src/route.rs says make builder-tree-adopt TREE=<clone>-land, the tree is <checkout>/.worktrees/land; its test route/tests.rs line 81 and the path in the comments of route.rs, lane_base/src/tree_lock.rs and shared/base/src/builder_pool.rs with it
-      research: rendering
-- [x] T87 [kind: docs/tooling] scripts/container/append-system-prompt.md line 46 says 'before a Mode B map shipped': reworded to a settlement map, as T18 did the other documents (make decide counts the file as code, so T18 could not take it) Withdrawn 2026-12-22: already built - d86ac1cc6f (503 T17): scripts/container/append-system-prompt.md says 'before a settlement map shipped'
       research: rendering
 - [ ] T88 [bugfix] [kind: local/tooling] a requirement kept in a part of a split spec (specs/503-top-level-tidy/spec/) is read as undefined: the plan-review bundle says NOT FOUND for it and spec-lint refuses a task line that cites it, both reading spec.md alone - rust/gate/crates/plan/src/plan/bundle.rs, rust/gate/crates/plan/src/plan/bundle/cited.rs, the spec-lint check
       research: rendering

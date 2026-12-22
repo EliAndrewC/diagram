@@ -28,10 +28,12 @@ filled in.
   being what the harness reads. A file with no frontmatter is read as pinned; no source explains that boundary.
 - `fork_passes`: a fork runs on its parent's model and the harness ignores a `model` on it. It is recorded so that what forks spend of the
   session's model can be counted.
-- `scripts_held_alike`: no Agent hook fires for an agent a script starts, so the Workflow guard asks the same. A model computed at run
-  time cannot be read and is refused as another name is. The line may stand in the call's prompt or in a comment inside the call, since a
-  prompt held in a variable cannot be read. The line is read after an escaped line break too, its reason ending at the next escape. A call
-  with no `agentType` starts the default workflow subagent, which is not `general-purpose` and which nobody probed. To judge or build,
-  name `agentType: "general-purpose"` with no `model` and the line. The rule covers ad-hoc calls and the `builder` type, and no other
-  defined type: which scripts may start any other defined agent, and the `GP_OK` reason an untyped call owes, are the Workflow guard's
-  other rules, `docs/process/AGENT_WAVE_THROUGH_WORKFLOW/`'s ground.
+- `scripts_held_alike`: no Agent hook fires for an agent a script starts, so the Workflow guard asks the same. A model computed at run time
+  cannot be read and is refused as another name is. The model is read from the call's options only, so a `model` written in the prompt or a
+  comment names none. The line may stand in the call's prompt or in a comment inside the call, since a prompt held in a variable cannot be
+  read. The line is read after an escaped line break too, its reason ending at the next escape. A call with no `agentType` starts the
+  default workflow subagent, which is not `general-purpose` and which nobody probed. To judge or build, name `agentType: "general-purpose"`
+  with no `model` and the line. A script's `builder` call passes only while the builder's file pins no model; were the file to pin one, the
+  call would be refused as any other defined type's is. The rule covers ad-hoc calls and the `builder` type, and no other defined type:
+  which scripts may start any other defined agent, and the `GP_OK` reason an untyped call owes, are the Workflow guard's other rules,
+  `docs/process/AGENT_WAVE_THROUGH_WORKFLOW/`'s ground.
