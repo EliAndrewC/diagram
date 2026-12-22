@@ -10,3 +10,6 @@
 - [x] T03 [kind: docs/map] The reply on diagram#29, after queue 1 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, the setting's own horse prices named (D2, D8; FR-001, FR-002, FR-006)
       research: rendering
       verify: DONE. the reply posted on diagram#29 on 2026-12-22
+- [x] T08 [kind: docs/map] Pass c's follow-up archive batches (KEY=488c-streetfood, 488c-fruit and 488c-trade), alone, after queue 2 lands - into passes/c-street-food-4-archive-followup.md (D1)
+      research: rendering
+      verify: DONE. passes/c-street-food-4-archive-followup.md, three keys read

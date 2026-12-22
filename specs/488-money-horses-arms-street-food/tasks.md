@@ -23,9 +23,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T07 [kind: docs/map] The reply on diagram#30, after queue 2 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, 0276's change named (D4, D5, D8; FR-001, FR-002, FR-006)
       research: rendering
       verify: the reply is on diagram#30
-- [ ] T08 [kind: docs/map] Pass c's follow-up archive batches (KEY=488c-streetfood, 488c-fruit and 488c-trade), alone, after queue 2 lands - into passes/c-street-food-4-archive-followup.md (D1)
-      research: rendering
-      verify: `passes/c-street-food-4-archive-followup.md` lists each batch read under the three KEYs and what bears; no other embed run beside it
 - [ ] T09 [kind: docs/map] S3+C3, queue 3: street food and fruit sellers, diagram#31 Q1-Q3 (D6-D9; FR-001 to FR-008) - briefs/s3-write.md and briefs/c3-check.md, then the queue in the pages tree
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
