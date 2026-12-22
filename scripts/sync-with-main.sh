@@ -143,7 +143,7 @@ PULL_STUBS='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --pull-stubs'
 # THE MIRROR'S `origin` IS THE GM'S, NOT OURS (GUARD_EDIT_OK: the GM asked for this, 2026-10-03). It used to be re-pointed to HTTPS too, which
 # undid the GM's SSH remote on every sync, so a plain `git push`/`git pull` on the laptop asked for a
 # username. The mirror is now refreshed from $GITHUB_URL by URL (mirror_refresh), straight into
-# refs/remotes/origin/main, which the guards here and in clone-sync-hooks.sh read - its remote's URL
+# refs/remotes/origin/main, which the guards here and in clone-sync-hooks read - its remote's URL
 # is never touched.
 GITHUB_URL=${CLONE_GITHUB:-https://github.com/EliAndrewC/diagram}
 # THE TOKEN IS ASKED ONLY WHERE SOMETHING IS PUSHED (494 T93): a fetch of the public repository needs none, and the lookup is a gate

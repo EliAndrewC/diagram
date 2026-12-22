@@ -51,7 +51,7 @@ what is faithful. Do not judge whether the passage supports the record's claim -
 ## End each finding with its EDIT (feature 375, plan D4)
 
 Your page is FROZEN while you run, and once your round returns the session may write only the edits its checks proposed -
-as blocks of exactly this shape, which `make apply-edits` applies and the freeze admits (`record-edit-hooks.sh`):
+as blocks of exactly this shape, which `make apply-edits` applies and the freeze admits (`record-edit-hooks`):
 
     EDIT <the ORIGIN path of the fragment or notes file, as the MANIFEST gives it>
     <<<

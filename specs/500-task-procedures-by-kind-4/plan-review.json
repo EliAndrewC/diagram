@@ -264,6 +264,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T43 (deleted guard shell files still named as live in decision cards, a table and comments; found by 500 T38)": {
+   "sha256": "ee06dc1a06f9944ba83250294af38021a153c21b2e6609a296172e218f827f0e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "8806ce0b7f99c6eac05ca31b50f4b472fc11f419d4ff03dc072a1c343fc14145",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1461,6 +1473,52 @@
      "summary": "Shown done by a case for each of the four readers with a marker on the tail",
      "class": "within",
      "why": "The task line asks for a case; the cases only enforce the requested fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T43 (deleted guard shell files still named as live in decision cards, a table and comments; found by 500 T38)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T43-1",
+     "summary": "Every site the task line lists (nine cards, rust-tooling.md:41, two comments) names the hook instead of the deleted shell file; each card's rule and other words stay",
+     "class": "within",
+     "why": "This is the task line's own instruction, at every site it lists."
+    },
+    {
+     "id": "T43-2",
+     "summary": "Where a card named the old file's resolve form, a function and no hook, it names Session::clone_dir, what the guards call now",
+     "class": "within",
+     "why": "There is no hook to name at such a site; naming the live function serves the same end, a reader finding what the card names."
+    },
+    {
+     "id": "T43-3",
+     "summary": "Three sites the line does not name are fixed too: intro-check.md, record-style.md and translation-check.md under .claude/agents",
+     "class": "within",
+     "why": "The same stale names from the same cause; the GM asked on 2026-12-21 that causes and not only symptoms be fixed. No behavior changes."
+    },
+    {
+     "id": "T43-4",
+     "summary": "iteration-loop/part-2.md:109 keeps its old name",
+     "class": "within",
+     "why": "By the plan it tells of a hook dropped at a merge, so it is history and not a guard named as live, which is what the line covers."
+    },
+    {
+     "id": "T43-5",
+     "summary": "Deleted hm_*.py names in 13 documents and one comment are left to T48",
+     "class": "within",
+     "why": "The line covers deleted guard shell files at listed sites; the Python libraries are a different set, and are filed, not dropped."
+    },
+    {
+     "id": "T43-6",
+     "summary": "The 214 mentions of deleted shell files under rust/ are left to T49",
+     "class": "within",
+     "why": "The line lists documents and script comments, no Rust file; the remainder is stated and filed, not dropped."
     }
    ]
   }

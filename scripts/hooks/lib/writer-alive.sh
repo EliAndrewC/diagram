@@ -15,7 +15,7 @@
 # somewhere, but not checking to see whether the process that is supposed to generate that output is still
 # alive, then when possible, the hook should add the second proof of life check to what is being waited
 # for"* - and *"simply telling you to set a watch properly next time is bad engineering practice because
-# that's just another version of making you remember to do something."* So `no-poll-hooks.sh` ADDS a call to
+# that's just another version of making you remember to do something."* So `no-poll-hooks` ADDS a call to
 # this script to every file-watching wait that does not already carry one, and this script is the answer to
 # "is anything still writing that file?".
 #
