@@ -165,6 +165,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
 6. **Close.** In the tree, one command each:
      <!-- PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool -->
      <!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW -->
+   <!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply -->
    - The ledger: `cd <TREE> && make ledger-owed WRITE="spec-fidelity rounds 1-<n> on <FEATURE>'s <WHAT, in five words> (<TASK>)"
      AGENT="<each spec-fidelity dispatch's agentId, as its result names it, space-separated>" COMMIT="<FEATURE> <TASK>: its ledger rows"`.
      `AGENT=` writes only those passes and leaves the session's other owed passes to their own writes (464 T87) - by id, since a later

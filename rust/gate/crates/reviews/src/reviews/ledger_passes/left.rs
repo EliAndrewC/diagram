@@ -159,6 +159,7 @@ fn sides_in<'a>(
 // The owed passes a refusal counts, and the open tasks (`<feature> <task>`, once each, in order) whose landings or sessions write the
 // rest.
 #[must_use]
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only
 pub(super) fn split<'a>(
     owed: &[Pass],
     repo: &'a Path,

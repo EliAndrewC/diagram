@@ -18,6 +18,7 @@ const STAGING: &str = "refs/heads/staging";
 // # Errors
 //
 // A pass with no `wall` or `tokens`, as [`settle::unanswered`] raises.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts
 pub fn still_owed(owed: Vec<Pass>, repo: &Path) -> Result<Vec<Pass>, String> {
     if owed.is_empty() {
         return Ok(owed);
