@@ -650,15 +650,7 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held"
     },
     {
       "file": "docs/process/claims-index.json",
