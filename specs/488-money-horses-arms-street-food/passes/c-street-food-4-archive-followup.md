@@ -2,7 +2,22 @@
 
 Leads for session S3, not citations. Continues `c-street-food-1` to `-3` (their S1-S18); what they already read is not repeated. Every hash is under `/diagram/.tooling/source-archive/`; "key" is the source's registry key as its capture records it.
 
-@@SEARCHES@@
+## The searches, and how the sources were read
+
+Each key was called with the brief's words at `LIMIT=500 RECORD_LIMIT=200`, one at a time under the lock. The pass's shown-lists had lapsed, so each batch printed the key's whole list. None was killed for memory. (A first trade call was ended with the session while still waiting for the lock, and was run again whole.)
+
+| key | printed | of them the record's pages | archive sources | left |
+|---|---|---|---|---|
+| 488c-streetfood (Q1) | 84 of 84 | 29 | 55 | 0 |
+| 488c-fruit (Q3) | 110 of 110 | 20 | 90 | 0 |
+| 488c-trade (Q2) | 82 of 82 | 33 | 49 | 0 |
+
+The confirming second call the brief asks for was NOT run. Each first call printed its whole list ("84 of 84" and so on), so a second could only print none; it had waited over 20 minutes for the lock, on a machine near its memory cap, ahead of other sessions' searches, and was withdrawn.
+
+- The three lists overlap: 141 archive sources in all.
+- **A SCAN, NOT A READING END TO END.** Each source's text was scanned by script for food, fruit and seller words within a few dozen characters of a price, a wage or a count, and the passages found were read. The same scans were run over every text in the archive, listed or not; several finds below come from there.
+- A scan misses a garbled text layer, a price in a picture, and a table that sets names and prices far apart. Only the Oishi returns were read as page images.
+- Quotations were checked by script against the archived text, apart from the page-image rows and F13, which are assembled. In English ones, words the scan broke at a line end are rejoined.
 
 ## The finds that change the pass's answers
 
