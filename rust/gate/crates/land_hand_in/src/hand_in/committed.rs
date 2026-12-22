@@ -9,9 +9,8 @@ use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 
 use super::super::unfinished::lines;
 use super::{
-    claims_owed, copied, crossed, decisions, direct, generated, late, must, own_tick, page,
-    past_filing, plan, rerun, rows, said, settled, staged, stepped, unreviewed, Asked, FirstPass,
-    Hand,
+    claims_owed, copied, crossed, decisions, direct, generated, late, must, own_tick, page, plan,
+    rerun, rows, said, settled, staged, stepped, unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -58,27 +57,21 @@ pub(super) fn committed(
     if let Some(refused) = crossed::asked(hand)? {
         return Ok(refused);
     }
-    let mut made = match made(hand, &w.message)? {
+    let made = match made(hand, &w.message)? {
         Ok(made) => made,
         Err(refused) => return Ok(refused),
     };
     let onto = staged::onto(hand.f, hand.knob);
-    while onto {
+    if onto {
         let began = SystemTime::now();
         let swap = staged::moved(hand, &made.sha);
         stepped(hand.f, "swap", began, i32::from(swap != Ok(None)));
         match swap {
-            Ok(None) => break,
-            // 501 T91: a move this hand-in reads nothing of sends it no further back than its swap
-            Ok(Some(tip)) => match past_filing::carried(hand, &made.sha, &tip) {
-                Some(again) => made.sha = again,
-                None => return staged::carried(hand, &made.sha, tip, first),
-            },
+            Ok(None) => {}
+            Ok(Some(tip)) => return staged::carried(hand, &made.sha, tip, first),
             Err(why) => return staged::refused(hand, &made.sha, &why),
         }
     }
-    // the next hand-in's turn: what is left moves no `staging`
-    hand.turn = None;
     kept(hand, &made, &w, onto)
 }
 
