@@ -1,81 +1,41 @@
-// THE COORDINATOR'S WAKE-UP (feature 461 T20, plan D9, FR-005): `l7r-gate lane wait` behind `make lane-wait`, which the
-// coordinator runs with `run_in_background: true` and so is woken when it exits. It blocks until the lane writes a line owed to the
-// coordinator past the read mark - a landed batch's one status line, a repair entry naming the fresh agent to dispatch, an arbiter
-// owed - prints those lines, moves the mark and exits 0. It has no ceiling of its own: it wakes the session only for what FR-005
-// lists. The mark is `l7r_lane::lane_wake`'s, which the prompt hook (`clone-sync-hooks`) reads too, so a wait killed early loses
+// `l7r-gate lane wait`, behind `make lane-wait`: the coordinating session's wake-up. The session runs it in the background and ends
+// its turn; the command exits once the lane owes the session something, and that exit wakes the session.
+//
+// It blocks until the lane's log holds an `owed` line past the read mark - a repair to hand out, an arbiter to ask - then prints
+// those lines, moves the mark and exits 0. It has no time limit of its own, because a wake with nothing to do costs the session a
+// turn. The mark is `l7r_lane::lane_wake`'s, which the prompt hook (`clone-sync-hooks`) reads too, so a wait killed early loses
 // nothing and a line the prompt showed is not shown again.
 //
-// THE RUNNER DEAD has no writer of its own: a killed runner writes nothing, and a runner that stopped on an error (a stopped carry, a
-// refused landing) writes its `stop` line but owes nothing, so a wait reading only `owed` lines would block for ever over a stranded
-// batch. So the wait writes that line itself ([`dead`]): no runner holds the lock, the log's last batch is open, and no `owed` line
-// naming it (such a line, or the runner's own red line) was written since the runner's last `start` - said once a death, so a re-armed wait blocks until the next start's lines - and held for
-// [`DEAD_GRACE_S`] first, so a runner a hand-in is still starting is not called dead. Its `owed` line carries `"why": "runner"`, the
-// key of "said once". In PHASE 1 a lane with no open batch is quiet whatever the runner does: an `idle` or `make lane-stop` end, and
-// waiting hand-ins with no runner (the coordinator lands them by hand), wake no one. Label: the easier route (D9's "the runner dead",
-// read as a stranded batch, the one case in which no other line will come).
+// Some faults leave no `owed` line, because what would write one is dead, hung or held, or writes only lines that owe nothing. The
+// wait looks for these itself and writes the `owed` line. Each line's fields say what it was about, so a wait started again does not
+// repeat it:
 //
-// FROM PHASE 2'S BASE (`l7r_lane::lane_wake::serves_hand_ins`, 461 T56, T130: `origin` and `staged`) every hand-in starts the runner, so a WAITING hand-in no runner
-// serves past the grace is a runner that died or never started (its start's `START_WAIT_S` passed, T51), and nothing else will
-// come - while the Stop rule keeps this wait armed over it (`lane_wake::holds`, 461 T64). So with no batch open the wait says it
-// once ([`unserved`]): one `owed` line, `"why": "runner"`, the hand-ins' commits under `unserved` (a key `log::mentions` does not
-// read, so the line moves no hand-in's state), said once a hand-in a start - a failed start writes no `start` line, so the key is
-// the commit, not the death, and a later hand-in whose start fails too is said itself. A hand-in older than a `make lane-stop` since
-// the last start is quiet: the coordinator stopped the runner over it on purpose (a decision, the easier route; one handed in after
-// the stop starts a runner, and its failure is said).
+// - A batch left open by a dead runner ([`dead`]). A killed runner writes nothing, and one that stopped on an error writes a `stop`
+//   line that owes nothing. The fault must last [`DEAD_GRACE_S`] first, so that a runner still starting is not called dead.
+// - Hand-ins that no runner serves ([`unserved`]), asked only where a hand-in starts the runner
+//   (`l7r_lane::lane_wake::serves_hand_ins`): there, one still waiting past the grace means the runner died or never started. Where
+//   the coordinator lands hand-ins by hand, waiting ones are normal and wake no one.
+// - A batch gone silent under a live runner ([`stalled`]), as when a test hangs. The check is here and not in the stall watchdog
+//   because that one reads a session's processes, not the lane's log.
+// - A batch that has waited too long for its fix-up ([`awaiting`]), and a supervisor that gave up on its runner ([`gave_up`]).
+// - A hold gone stale over waiting work ([`held_stale`]). While the lane is held, having no runner is no fault, so neither of the
+//   first two is said. But the Stop rule and the prompt speak only when the session takes a turn, so a forgotten hold would leave
+//   the work waiting with nothing to wake anyone.
+// - The promotion standing still ([`promotion`]): the correctness tier taking no snapshot, or a repair no builder holds.
+// - The heartbeat (`l7r_lane::lane_wake::heartbeat`), asked last: the lane's work has waited too long to reach `develop`, whatever
+//   the cause. It is said again each time the limit passes, for as long as the stall lasts.
 //
-// A BATCH STALLED (461 T107): batch 461-4's gate ran 4 h 51 min (06:42Z to 11:33Z 2026-11-28), a test binary hung, the runner alive
-// and the log silent, and nothing above wakes for that, so the coordinator learned of it only when the GM asked. So with the runner
-// alive the wait reads the log each tick (about 56 KB that day, against a 5 s period) and, once the open batch has written no line
-// but an `owed` one for [`STALL_S`] - nor its runner started within it, a resume counting from its `start` line - writes one `owed` line itself ([`stalled`]): the batch, its silence, its state and its newest
-// attempt file, `"why": "stalled"` - said once a silence, so a re-armed wait is quiet until the batch writes again. It is a wake
-// FR-005 does not list: the GM's words of 2026-11-28 ("things look like they've been idle since 3am ... sounds like our tooling needs
-// a fix for that!") ask it. Label: the easier route - the wait, which the Stop rule keeps armed over an open batch, rather than the
-// stall watchdog, which reads a session's processes and not the lane's log. A batch PARKED by the switch `validation` `off` (489
-// T08, `l7r_lane::validation`) is no stall, silent or awaiting its fix-up (489 T23): the runner writes none of its lines and takes
-// no fix-up while the switch stands - lane-571, parked, woke the session at 45 minutes - and once it is `on` the bounds read as ever.
+// A batch that is parked, by the `validation` switch or by the runner on an error, is silent on purpose and is no stall.
 //
-// UNDER A HOLD (461 T152, `crate::hold`) no runner is no fault: with `l7r-lane/hold.json` standing the wait writes neither the
-// death line nor the unserved one - both would say `make lane-start`, which the hold refuses - and blocks on, its grace started
-// again at the release. A live runner's stalled batch is still said: a hold leaves the batch in flight to finish. A HOLD GONE STALE
-// WAKES IT ONCE ([`held_stale`], the plan review of T152): once the hold is `LANE_HOLD_STALE_S` old (`lane_hold::STALE_S`, the Stop
-// rule's bound) with a batch open or a hand-in waiting under it, the wait writes one `owed` line - the hold's age, holder and
-// reason, what waits, `make lane-release` - `"why": "hold"`, `held_since` the hold's time, the key of "said once a hold". WHY:
-// the Stop rule and the prompt's line reach the coordinator only when it takes a turn, and a hold forgotten right after a
-// landing by hand (younger than the bound at that turn's Stop) would otherwise leave the hand-ins waiting with nothing to wake
-// the session - the "idle since 3am" failure the stall line above was built for.
+// Three things change what ends the wait:
 //
-// THE HEARTBEAT (464 T160, T158's part 3; `l7r_lane::lane_wake::heartbeat`): every line above is a runner's or a stall the
-// wait can name from the lane's log, and lane-43 held the lane 12 h (12:26Z 2026-11-30 to 00:56Z 2026-12-01) with none of them
-// said. So, past them all, once the lane's work has waited [`Wait::heartbeat_s`] to reach `develop` (`staging` ahead of it, a
-// batch open, a hand-in `develop` lacks; 477 T744 - `origin/main` unmoved before it, now a report line of `make lane`), the wait
-// writes one `owed` line naming what the lane waits on, `"why": "heartbeat"`, keyed by the clock's start and the ceiling's count -
-// said once a ceiling, so an hourly wake while the stall lasts, never one a poll. The
-// pool-idle Stop rule holds the session's Stop over the same stall where no wait runs.
+// - An `owed` line marked `info` (`l7r_lane::lane_wake::INFO`), such as a landed batch, asks nothing of the session and ends no
+//   wait. It is summed up in one line ahead of the next line that does ask something (`lane_wake::wake_lines`).
+// - Some wakes come from outside the lane's log ([`outside`]): an owed item come due, a pick newly offered, the lane drained.
+// - While the runner works through a run list on its own, most lines are held back until one needs the session ([`quiet`]).
 //
-// THE PROMOTION'S HEARTBEAT (477 T104, [`promotion`]): after the heartbeat, the same way, the correctness tier that has taken no
-// snapshot for `LANE_TIER_FROZEN_S` while `staging` stands ahead of `develop` (once a ceiling), and an open repair no builder's
-// tree holds filed `LANE_REPAIR_UNHELD_S` ago (once a repair) - the 2026-12-07 freeze after check-1636 and r329.
-//
-// WAKES THAT OWE NOTHING (468 T129; the GM 2026-12-03: "That is sooooooo much output and so many turns!" - five wakes in 14
-// minutes after the morning report, each a landed batch or a fast-forward): an `owed` line written `info`
-// (`l7r_lane::lane_wake::INFO` - a batch landed in the landed line's own form, main fast-forwarded by filings, develop's own
-// commits landed, a heartbeat while the lane's log still moves, [`moving`]) ends no wait. It stays past the mark and is printed,
-// summed up in ONE line, ahead of the next line that owes an action (`lane_wake::wake_lines`).
-//
-// WAKES FROM OUTSIDE THE LOG (470 T114, [`outside`]): an owed item come due since the wait started, and (468 T184, [`offer`]) a pick `make builder-next` newly
-// offers with no builder in flight - each said once as the wait's own line, the lines owing
-// nothing that lie past the mark summed up before it. The tooling run of 2026-12-04 stalled 11 hours with neither said.
-// And (468 T275, [`drained`]) the lane gone IDLE - nothing held, open, waiting, ahead of `origin/main` or offered - over a main it
-// was not idle over as the wait started: once a drain, so each batch landed that leaves the lane empty wakes it once.
-//
-// THE QUIET WAIT (477 T446, RN-191, [`quiet`]): at `run-dispatch=runner` with a run list standing, an `owed` line naming the
-// repair a builder takes (a fix-up started or appended to, the correctness tier's repair) is held, and a stall line (heartbeat,
-// frozen tier) is held while a runner, a run-list builder or a repair builder the runner started works the lane (477 T486) - each printed
-// ahead of the next line that wakes, every other line waking as ever (the standing run list landed on `develop` among them; its landing again on `origin/main`, or a list set again since, `info` since 477 T546); a pick offered
-// and the lane drained wake nothing.
-//
-// Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
-// `waits_on_lane` (`stall_watchdog_hooks/pass.rs`, 461 T12) matches that argv.
+// The command line must stay exactly `<dir>/l7r-gate lane wait`, its settings read from the environment, because the stall watchdog
+// recognizes a running wait by it (`waits_on_lane` in `rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs`).
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -99,41 +59,34 @@ pub mod drained;
 mod owed_now;
 pub mod promotion;
 pub mod quiet;
-// 477 T548: the wait's poll, its own module, which the watchdog steps too
+// One poll of the wait, a module of its own because the watchdog steps it too.
 pub mod step;
 
-// GUESS knob (`LANE_WAIT_POLL_S`): the wait's period. A line waits at most this long to wake the coordinator, against a gate of
-// minutes; each tick probes the runner's lock and reads the log (461 T107, T120).
+// GUESS knob (`LANE_WAIT_POLL_S`): the wait's period, and so the longest a line waits to wake the coordinator. It is short against a
+// gate of minutes; each tick probes the runner's lock and reads the log.
 pub const WAIT_POLL_S: f64 = 5.0;
-// GUESS knob (`LANE_STALL_S`, 461 T107): how long a live runner's open batch may write no line before the wait says it stalled. WHY
-// 45 minutes: the lane's honest attempts ran 0.3 to 28.5 minutes (15 `run` lines of `l7r-lane/lane.jsonl`, 2026-11-28T02Z to 11Z,
-// read 2026-11-28; the 16th was batch 461-4's 290.5-minute hang), so 45 is 1.6 times the slowest; a test hung past the checks'
-// ceiling (`L7R_RUST_CEILING_MS`, 15 minutes) is ended before it, and this says what the ceiling does not end - a build, a claims
-// round, a push.
+// GUESS knob (`LANE_STALL_S`): how long a live runner's open batch may write no line before the wait says it stalled. 45 minutes is
+// 1.6 times the slowest honest attempt measured, 28.5 minutes. A hung test is ended sooner by the checks' own ceiling
+// (`L7R_RUST_CEILING_MS`, 15 minutes), so this one is for what that ceiling does not end: a build, a claims round, a push.
 pub const STALL_S: f64 = 45.0 * 60.0;
-// GUESS knob (`LANE_FIXUP_STALL_S`, 461 T120): how long an open batch may await its fix-up builder's commit before the wait says
-// so, once. A batch in that state is WAITING, not stalled: [`STALL_S`] never fires on it, nor a death line, its runner alive or
-// ended (it ends idle while the builder works). WHY a bound at all, and not none: the fix-up's one wake may be the last line the
-// lane writes until a commit arrives, so a builder never briefed, or one that died, would leave the batch open - and every later
-// hand-in behind it (the freeze) - with nothing said. WHY three hours: nothing - no fix-up builder has run yet, so no time of one
-// is measured; a GUESS to be set from the first fix-up builders' own times (their `fixup` line to the next `carry`).
+// GUESS knob (`LANE_FIXUP_STALL_S`): how long an open batch may await its fix-up builder's commit before the wait says so, once.
+// Such a batch is waiting, not stalled, so neither [`STALL_S`] nor a dead runner's line covers it. It needs a limit because the
+// request for the fix-up may be the last line the lane writes: a builder never briefed, or one that died, would leave the batch open
+// and every later hand-in stuck behind it with nothing said. The three hours rest on no measurement.
 pub const FIXUP_STALL_S: f64 = 3.0 * 60.0 * 60.0;
-// GUESS knob (`LANE_APPEND_SETTLE_S`, 468 T45): how long an unread wake of reds appended to a fix-up (an `owed` line with
-// `appended`, `lane_batch::run::fixup::wake`) is held for another to join it, counted from the oldest held ([`settling`]). WHY: after
-// 468 T37's hold in the stream, each attempt still woke the session twice at its gate's end - the reds read at the end, then the
-// tier review's reply at the runner's next poll - 7 to 23 s apart (lane-72 19:43:50/57Z, lane-73 21:40:10/29Z 2026-12-01;
-// lane-84 05:37:56Z/05:38:19Z, lane-85 06:31:53Z/06:32:00Z 2026-12-02; `.git/l7r-lane/lane.jsonl`), so 30 s takes each pair as one.
-// The cost: up to that long before the session hears of an appended red, whose repair entry is amended at once.
+// GUESS knob (`LANE_APPEND_SETTLE_S`): how long an unread wake for reds appended to a fix-up (an `owed` line with `appended`) is held
+// for another to join it, counted from the oldest held ([`settling`]). At a gate's end the last reds and the tier review's reply
+// come as two such lines, 7 to 23 s apart where measured, and would wake the session twice. The cost is that the session hears of an
+// appended red up to this much later; the repair entry itself is amended at once.
 pub const SETTLE_S: f64 = 30.0;
-// The `why` of the `owed` line the wait writes for a dead runner, the key of "said once a death".
+// The `why` of the `owed` line written for a dead runner, by which the wait knows it has said so.
 pub const DEAD: &str = "runner";
-// The `why` of the `owed` line the wait writes for a stalled batch (461 T107), the key of "said once a silence".
+// The `why` of the `owed` line written for a stalled batch, by which the wait knows it has said so.
 pub const STALLED: &str = "stalled";
-// The `why` of the `owed` line the wait writes for a hold gone stale over waiting work (461 T152), the key - with the line's
-// `held_since` - of "said once a hold".
+// The `why` of the `owed` line written for a stale hold. With the line's `held_since` it tells the wait that this hold has been said.
 pub const HOLD: &str = "hold";
 
-// What one wait reads and calls, handed in so a test drives it on a clock of its own.
+// What one wait reads and calls, handed in so that a test can drive it on a clock of its own.
 pub struct Wait<'a> {
     pub common: &'a Path,
     pub poll_s: f64,
@@ -142,49 +95,49 @@ pub struct Wait<'a> {
     pub stall_s: f64,
     // [`FIXUP_STALL_S`], or its knob.
     pub fixup_stall_s: f64,
-    // `lane_hold::STALE_S`, or its knob `LANE_HOLD_STALE_S`: the age at which a hold over waiting work wakes the wait.
+    // `lane_hold::STALE_S`, or its knob `LANE_HOLD_STALE_S`: the age at which a hold over waiting work wakes the session.
     pub hold_s: f64,
-    // `l7r_lane::lane_wake::heartbeat::HEARTBEAT_S`, or its knob `LANE_HEARTBEAT_S` (464 T160): how long the lane's work may wait
-    // to reach `develop` (477 T744) before the wait says so - once a ceiling the stall lasts.
+    // `l7r_lane::lane_wake::heartbeat::HEARTBEAT_S`, or its knob `LANE_HEARTBEAT_S`: how long the lane's work may wait to reach
+    // `develop` before the wait says so, and says it again.
     pub heartbeat_s: f64,
-    // [`SETTLE_S`], or its knob `LANE_APPEND_SETTLE_S` (468 T45).
+    // [`SETTLE_S`], or its knob `LANE_APPEND_SETTLE_S`.
     pub settle_s: f64,
     // Seconds since the epoch.
     pub now: &'a dyn Fn() -> f64,
     pub sleep: &'a dyn Fn(f64),
-    // Whether a runner holds the lane's lock.
+    // Whether a runner holds the lane's lock, or a supervisor is about to start one again.
     pub alive: &'a dyn Fn() -> bool,
-    // The hand-ins waiting ([`waiting_on`]), asked only from phase 2's base (461 T56): none in phase 1, whose hand-ins start no runner.
+    // The hand-ins waiting ([`waiting_on`]); none where a hand-in does not start the runner, since waiting is then no fault.
     pub waiting: Option<&'a dyn Fn() -> Vec<HandIn>>,
-    // The pick and next picks `make builder-next` would offer with no builder in flight and how long a new one must stand before
-    // it wakes the wait (468 T184, T185, [`offer`]); none where the clone has no pool.
+    // What `make builder-next` would offer with no builder in flight, and how long a new offer must stand before it wakes the
+    // session ([`offer`]); none in a test that does not ask it.
     pub offer: Option<offer::Offer<'a>>,
-    // The `origin/main` tip the lane is idle over, none where it is not ([`drained::idle`], 468 T275); none where the clone has no
-    // pool.
+    // Gives the `origin/main` tip the lane is idle over, none where it is not idle ([`drained::idle`]); none in a test that does not
+    // ask it.
     pub drained: Option<&'a dyn Fn() -> Option<String>>,
-    // The correctness tier frozen and the repairs no builder holds (477 T104, [`promotion`]); none where the clone has no pool.
+    // The correctness tier frozen and the repairs no builder holds ([`promotion`]); none in a test that does not ask it.
     pub promotion: Option<promotion::Watch<'a>>,
-    // The quiet wait's own asking (477 T446, [`quiet`]): some where the run list is the runner's ([`quiet::on`]), and then only
-    // what the session owes, the list's landing and a stall nothing alive works end the wait.
+    // Set where the runner works a run list on its own ([`quiet::on`]): the wait then ends only for what the session owes, the list's
+    // landing, or a stall that nothing alive is working on ([`quiet`]).
     pub quiet: Option<quiet::Quiet<'a>>,
 }
 
-// The open batch a dead runner left, where the wait owes the coordinator that line (asked only once no runner holds the lock): the
-// log's last batch open, and no `owed` line since the last `start` that tells its death - a [`DEAD`] line, or the runner's own line
-// for that batch that it stopped with the batch open ([`STOPPED`]: today a `make land` with no exit code, `run.rs`), after which a
-// death line would wake the coordinator twice for one stop, a wake FR-005 does not list (461 T20's plan review). WHY that field and
-// not any line of the batch (T20's rule, written for T14's red stand-in, which stopped the runner): since T15 a red attempt's
-// ejection owes its line and the runner goes on to the next attempt, so a runner killed after it left an open batch no line said.
+// The open batch a dead runner left, where nothing has told the coordinator yet. The caller asks only once no runner holds the lock.
+//
+// It counts as told where an `owed` line since the last `start` is a [`DEAD`] line, or is the runner's own line saying that it
+// stopped with this batch open ([`STOPPED`]); a death line after that one would wake the coordinator twice for one stop. No other
+// line of the batch counts: a runner owes a line for a red attempt and goes on to the next, so one killed after that has left an
+// open batch that no line explains.
 #[must_use]
 pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
     let since = lane
         .iter()
         .rposition(|l| l["event"] == "start")
         .map_or(0, |i| i + 1);
-    // a batch awaiting its fix-up is left by a runner that ended idle, on purpose (461 T120): no death
+    // a runner that asks for a fix-up ends idle on purpose, so its batch is no death
     let open = log::batches(lane).pop().filter(Batch::open)?;
     let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
-    // ... and one awaiting its tier review, the same (464 T09; read by its state since T19)
+    // nor is a batch awaiting its tier review
     let open = Some(open).filter(|b| b.state != log::BatchState::Reviewing)?;
     let told = lane[since..].iter().any(|l| {
         l["event"] == "owed"
@@ -193,19 +146,19 @@ pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
     (!told).then_some(open)
 }
 
-// The open batch of a live runner that has written no line for `bound` seconds at `now`, and its silence in seconds, where the wait
-// owes the coordinator that line (461 T107): silence counted from the batch's last line that is not an `owed` one, or from the
-// runner's last `start` where that is later, and said once - no [`STALLED`] line of the batch since. A line whose `utc` does not
-// parse, or a clock behind it, is quiet. WHY the `start`: a batch left open by a runner that stopped or died (a refusal before the
-// ticks after a green gate stops it so, 461 T109) is resumed by the next runner, which writes no line of the batch until its carries
-// end, so a batch that lay stopped past the bound read as stalled at the resume's first tick, and the line told the coordinator to
-// end a healthy run (found at T107's repair, 2026-11-28, read from `lane_batch/src/run.rs`'s `resume`). A parked batch taken up
-// again (an [`UNPARKED`] move, 499 T88) is counted from that move as from a `start`: the live runner resumes it as a new one would.
+// The live runner's open batch that has written no line for `bound` seconds at `now`, with its silence in seconds, where no
+// [`STALLED`] line has said so. An `owed` line does not break the silence. A line whose `utc` does not parse, or a clock behind it,
+// is quiet.
+//
+// The silence counts from the runner's last `start` where that is later than the batch's last line, because a runner resuming a
+// batch writes no line of it until its carries end: counted from the batch's line alone, a batch that had lain stopped would read as
+// stalled at once, and the coordinator would be told to end a healthy run. A parked batch taken up again ([`UNPARKED`]) is resumed
+// the same way, so it counts from that move.
 #[must_use]
 pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64)> {
     let at = |l: &serde_json::Value| l7r_base::iso::parse(l["utc"].as_str()?);
     let open = log::batches(lane).pop().filter(Batch::open)?;
-    // a batch awaiting its fix-up is waiting, not silent (461 T120): its own bound, [`awaiting`]
+    // a batch awaiting its fix-up is waiting, not silent, and has a bound of its own ([`awaiting`])
     let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
     let open = Some(open).filter(|b| b.state != log::BatchState::Reviewing)?;
     let last = open.lines.iter().rposition(|l| l["event"] != "owed")?;
@@ -220,9 +173,9 @@ pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batc
     (now - from >= bound && !told).then_some((open, now - from))
 }
 
-// The open batch that has awaited its fix-up's commit for `bound` seconds at `now` (461 T120, [`FIXUP_STALL_S`]), with its wait in
-// seconds and its repair entry's id: counted from its `fixup` line, said once - no [`STALLED`] line of the batch after that line -
-// and asked whether or not a runner lives. A `fixup` line whose `utc` does not parse is quiet.
+// The open batch that has awaited its fix-up's commit for `bound` seconds at `now` ([`FIXUP_STALL_S`]), with its wait in seconds and
+// its repair entry's id, where no [`STALLED`] line has said so since its `fixup` line. It holds whether or not a runner lives, since
+// the runner may end idle while the builder works. A `fixup` line whose `utc` does not parse is quiet.
 #[must_use]
 pub fn awaiting(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64, String)> {
     let open = log::batches(lane).pop()?;
@@ -237,7 +190,7 @@ pub fn awaiting(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Bat
 // The line a batch long awaiting its fix-up owes: the batch, its wait, its entry and its ref, and what to look for.
 #[must_use]
 pub fn awaiting_line(common: &Path, b: &Batch, waited: f64, repair: &str) -> String {
-    // what the ref holds, read from it (461 T156: a ref moved to anything but the one commit the lane takes was "none yet")
+    // the ref is read, not assumed empty: a builder may have moved it to something the lane does not take, and the line must say so
     let asked = b.lines.iter().rev().find(|l| l["event"] == "fixup");
     let holds = batch_ref::holds(common, asked.unwrap_or(&serde_json::Value::Null), &b.id);
     format!(
@@ -290,9 +243,13 @@ pub fn dead_line(lane: &[serde_json::Value], b: &Batch) -> String {
     )
 }
 
-// The hand-ins of `waiting` no runner serves that the wait owes the coordinator a line for (asked only with no runner, from phase
-// 2's base, 461 T56): none while a batch is open (its own death line, [`dead`], says it); else each not named under `unserved` by a
-// [`DEAD`] line since the last `start`, nor handed in before a `make lane-stop` since it.
+// The hand-ins of `waiting` that no runner serves and that the coordinator has not been told of. The caller asks only with no runner
+// alive, and only where a hand-in starts one.
+//
+// None while a batch is open: they wait behind that batch, whose own lines say what it waits for. A hand-in counts as told once a
+// [`DEAD`] line since the last `start` names its commit under `unserved`. The commit is the key because a runner that fails to start
+// writes no `start` line, and a later hand-in whose start fails too must still be said. `unserved` is a field of its own because a
+// commit named under one the log reads as a batch's (`changes`, `set`, `landed`, `ejected`) would no longer count as waiting.
 #[must_use]
 pub fn unserved(lane: &[serde_json::Value], waiting: &[HandIn]) -> Vec<HandIn> {
     if log::batches(lane).iter().any(Batch::open) {
@@ -312,7 +269,7 @@ pub fn unserved(lane: &[serde_json::Value], waiting: &[HandIn]) -> Vec<HandIn> {
                     .is_some_and(|a| a.iter().any(|s| s == c))
         })
     };
-    // a `make lane-stop` (or `NOW=1`) the runner's last stop since its start: the hand-ins before it stopped over on purpose
+    // hand-ins older than a `make lane-stop` are left out: the coordinator stopped the runner over them on purpose
     let stopped = after
         .iter()
         .rev()
@@ -358,9 +315,9 @@ pub fn unserved_line(lane: &[serde_json::Value], hs: &[HandIn]) -> String {
     )
 }
 
-// The line a hold gone stale owes (461 T152): `h`, `bound` seconds old at `now` or of no readable age, with a batch of `lane` open
-// or one of `waiting` under it, and no [`HOLD`] line of `lane` yet for this hold (its `held_since`). None where the hold is young,
-// nothing waits under it (it delays no one's work, the Stop rule's reading), or it was said.
+// The line a stale hold owes: `h` is `bound` seconds old at `now`, or its age cannot be read, a batch of `lane` is open or a hand-in
+// is `waiting` under it, and no [`HOLD`] line has named this hold (by its `held_since`). A hold with nothing waiting under it delays
+// no one and owes nothing.
 #[must_use]
 pub fn held_stale(
     lane: &[serde_json::Value],
@@ -390,8 +347,8 @@ pub fn held_stale(
     })
 }
 
-// The `why` of each `stop` line of `lane` that ended its runner on an error (`work`'s `error: ...`), in order: an `idle`, a
-// `make lane-stop` or a hold's end is the lane's own and wakes no one.
+// The `why` of each `stop` line of `lane` that ended its runner on an error, in order. An idle stop, a `make lane-stop` and a hold's
+// end are left out, as the lane's normal ends, which wake no one.
 fn error_stops(lane: &[serde_json::Value]) -> Vec<&str> {
     lane.iter()
         .filter(|l| l["event"] == "stop")
@@ -400,9 +357,9 @@ fn error_stops(lane: &[serde_json::Value]) -> Vec<&str> {
         .collect()
 }
 
-// THE WINDOW OF APPENDED WAKES (468 T45, [`SETTLE_S`]): whether every unread `owed` line past the read mark (`lane_wake`'s; read
-// here, the mark not moved) is a wake of reds appended to a fix-up (`appended`), the oldest written `settle` seconds or less before
-// `now`. A line of any other kind, a time that does not parse and a clock behind the line hold nothing.
+// Whether the unread `owed` lines are all wakes for reds appended to a fix-up (`appended`), the oldest less than `settle` seconds old
+// at `now`, so that the wait should hold them for another to join ([`SETTLE_S`]). Any other line, a time that does not parse or a
+// clock behind the line ends the holding.
 fn settling(common: &Path, now: f64, settle: f64) -> bool {
     let owed = unread_owed(common);
     let oldest = owed
@@ -418,8 +375,8 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
     oldest.is_some_and(|t| (0.0..settle).contains(&(now - t)))
 }
 
-// The unread `owed` lines past the read mark of `common` (`lane_wake`'s; read here, the mark not moved) that owe an action, as
-// [`settling`] and the quiet wait ([`quiet::owes`], 477 T446) read them: none where the lane has no log.
+// The `owed` lines of `common` past the read mark that ask something of the session, the mark not moved; none where the lane has no
+// log.
 fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
     let d = l7r_base::names::lane_dir(common);
     let Ok(bytes) = std::fs::read(d.join(l7r_base::names::LANE_LOG)) else {
@@ -435,7 +392,8 @@ fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
     String::from_utf8_lossy(&rest[..end])
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
-        // 468 T129: a line that owes nothing, or one the runner moved to its own agent (468 T78), holds no window open nor shut
+        // a line that owes nothing, or one the runner gave to an agent of its own, asks nothing of the session, so it neither keeps
+        // appended reds waiting ([`settling`]) nor ends a quiet wait
         .filter(|l| {
             l["event"] == "owed"
                 && l[heartbeat::SHOWN] != true
@@ -445,12 +403,10 @@ fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
         .collect()
 }
 
-// The lane's log's events that are a batch moving (468 T129, review f195): the landing runner's own steps - a batch formed, run,
-// run beside, fixed up, taken, landed, ejected, reverted, carried, snapshotted, moved, pushed, and a take of main. NOT the log's
-// other writers: `backup-push` (land's backup.rs, on every filing), the `knob` of `make tiers` and the sampler, `tree-held`, `hold`
-// and `release`, nor the correctness tier's lines (`"tier": "check"`, which [`lane_only`] leaves out before this is asked). A
-// stalled lane the session kept filing into wrote 2026-12-01T18:40:55Z's and 23:42:14Z's heartbeats over such lines alone; both
-// must still wake.
+// The events of the lane's log that show a batch moving: the landing runner's own steps. The log's other writers are left out - a
+// filing's `backup-push`, the `knob` of `make tiers`, `tree-held`, `hold` and `release` - because they go on while a lane is
+// stalled, and counting them would keep a stalled lane's heartbeat from waking the session. The correctness tier's lines are already
+// left out by [`lane_only`].
 const MOVES: [&str; 14] = [
     "batch",
     "run",
@@ -468,11 +424,9 @@ const MOVES: [&str; 14] = [
     "take-main",
 ];
 
-// WHETHER THE LANE'S BATCHES STILL MOVE (468 T129): a line of `lane` whose event is one of [`MOVES`] - a batch's, a carry's, a
-// run's, a take of main - written within `bound` seconds of `now` ([`STALL_S`], the silence at which a live runner's batch is called
-// stalled). A heartbeat while batches move is written [`INFO`]: the GM's "heartbeat while batches move" kept out of the wakes.
-// Label: a DECISION, the easier route - the log's own times, no reading of the runner's processes; a log with no such line past the
-// bound wakes as ever, so lane-43's 12 hours (no line said) still wake. A line whose `utc` does not parse is no move.
+// Whether the lane's batches still move: whether `lane` holds a line of [`MOVES`] written within `bound` seconds of `now`. The
+// heartbeat uses it to tell a lane that is slow but working, which should not wake the session, from one that has stopped. It reads
+// the log's own times, not the runner's processes. A line whose `utc` does not parse is no move.
 fn moving(lane: &[serde_json::Value], now: f64, bound: f64) -> bool {
     lane.iter()
         .filter(|l| l["event"].as_str().is_some_and(|e| MOVES.contains(&e)))
@@ -480,9 +434,8 @@ fn moving(lane: &[serde_json::Value], now: f64, bound: f64) -> bool {
         .any(|t| now - t < bound)
 }
 
-// Seconds since the epoch as the owed list counts them: `now` floored, a clock before the epoch 0.
+// `now` in whole seconds since the epoch, as the owed list counts them; a clock before the epoch reads 0.
 fn secs(now: f64) -> u64 {
-    // a clock reading is whole seconds well inside u64; the cast floors it as the list's own `now` does
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -492,19 +445,13 @@ fn secs(now: f64) -> u64 {
     s
 }
 
-// THE WAKES OUTSIDE THE LANE'S LOG (470 T114; the GM 2026-12-05: "I don't see any messages after 8:24am - did this entire thing
-// just not even start?!"): from 13:24Z on 2026-12-04 every handout was refused (develop lacked take-main repair r213's merge), the
-// coordinator stopped with `POOL_IDLE_OK`, no builder or agent ran, and this wait - the one thing armed - woke on nothing for 11
-// hours while develop moved and owed #158 came due. So each poll it also says, as its own lines and never written to the log:
+// The wakes that come from outside the lane's log. Without them the session can sleep for hours while work it could start stands
+// ready, since the log says nothing of any of them. They are printed as the wait's own lines and never written to the log:
 //
-// - AN OWED ITEM COME DUE: an open item of the owed list (`l7r_lane::owed_due`, the escalation guard's rule) due now that was not
-//   due as the wait started (`due_before`) - said once, since a wait armed again starts with it due. One due at the start the
-//   session has seen, and the Stop rule names it each hold interval.
-// - A PICK OFFERED (468 T184, T185, [`offer`]): a pick or next pick `make builder-next` would offer
-//   with no builder in flight, not offered as the wait started, that has stood `LANE_OFFER_GRACE_S` - the 10:03Z-12:33Z stall of
-//   2026-12-05, when tasks had waited on landings.
-//
-// No Stop block is added: the GM asked that this cost no extra turns or false alarms.
+// - An open item of the owed list come due since the wait started (`l7r_lane::owed_due`). One already due at the start is left out
+//   (`due_before`): the session has seen it, and the Stop rule names it.
+// - A pick that `make builder-next` newly offers with no builder in flight, once it has stood a while ([`offer`]).
+// - The lane drained, asked only where nothing else wakes ([`drained`]).
 fn outside(
     w: &Wait,
     due_before: &BTreeSet<usize>,
@@ -518,25 +465,22 @@ fn outside(
             format!("owed: {line} is due - make owed lists it, make owed-done ID={id} closes it")
         })
         .collect();
-    // 477 T446: a quiet wait's pick is the runner's and its drain the run list's landing ([`quiet`])
+    // a quiet wait leaves the picks to the runner and hears of the run list's landing, not of the lane draining ([`quiet`])
     if w.quiet.is_some() {
         return lines;
     }
-    // 468 T184: a pick offered with no builder in flight ([`offer`])
     lines.extend(w.offer.and_then(|o| seen.poll(&o, (w.now)())));
-    // 468 T275: the lane drained, asked only where nothing else wakes
     if lines.is_empty() {
         lines.extend(w.drained.and_then(|d| drain.poll(d)));
     }
     lines
 }
 
-// The wait itself: the owed lines past the mark once there are any, a dead runner's line written first where it is owed - its
-// [`step::Waiter`] stepped, a poll's sleep between two steps.
+// The wait itself: a [`step::Waiter`] stepped until it gives lines to wake the session with, sleeping one poll between steps.
 //
 // # Errors
 //
-// The dead runner's line that could not be written.
+// An `owed` line of the wait's own that could not be written.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     let mut waiter = step::Waiter::start(w);
@@ -548,12 +492,11 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     }
 }
 
-// The `why` of the `owed` line the wait writes for a supervisor's `gave-up` line (486 T12), with the line's `utc` the key of "said
-// once a gave-up".
+// The `why` of the `owed` line written for a supervisor's `gave-up` line. With that line's `utc` it tells the wait it has said so.
 pub const GAVE_UP: &str = "gave-up";
 
-// THE SUPERVISOR GAVE UP (486 T12, plan D9, US4 scenario 4): the `owed` fields for the first `gave-up` line of `full` (the lane's
-// log whole, either runner's supervisor) no `owed` line has said yet - its runner, its `utc` and its words; none where each is said.
+// The fields of the `owed` line for the first `gave-up` line of `full` that none has been written for; none where each has. `full` is
+// the lane's log whole, because the supervisor of either runner may give up.
 #[must_use]
 pub fn gave_up(full: &[serde_json::Value]) -> Option<serde_json::Value> {
     let said = |utc: &serde_json::Value| {
@@ -566,7 +509,7 @@ pub fn gave_up(full: &[serde_json::Value]) -> Option<serde_json::Value> {
     Some(json!({"why": GAVE_UP, "gave_up": l["utc"], "runner": l["supervisor"], "line": l["line"]}))
 }
 
-// One `owed` line of `fields` appended to the lane's log at this moment.
+// Appends one `owed` line of `fields` to the lane's log, stamped now.
 fn owe(common: &Path, fields: &serde_json::Value) -> Result<(), String> {
     log::append(
         common,
@@ -576,13 +519,12 @@ fn owe(common: &Path, fields: &serde_json::Value) -> Result<(), String> {
     )
 }
 
-// The heartbeat's `owed` line written where one is owed ([`wait`]'s step, 464 T160): whether it was.
+// Writes the heartbeat's `owed` line where one is due; whether it did.
 fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Result<bool, String> {
-    // 477 T744: a freeze of the tier said and standing already wakes the session over the same promotion, each half hour
+    // the frozen tier's line already wakes the session over the same work
     if frozen_said(full) {
         return Ok(false);
     }
-    // 468 T145, 477 T744: its clock the oldest work's arrival on its way to `develop`, the ceiling said the standing one's
     let Some(s) =
         heartbeat::stall(w.common, (w.now)(), w.heartbeat_s).filter(|s| !s.quiet.said(all))
     else {
@@ -590,8 +532,7 @@ fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Resu
     };
     let now = l7r_gate_core::record::repo::utc_now();
     let mut fields = s.fields();
-    // 468 T129: while the lane's log still moves the lane works, not stalls - kept, no wake of its own; and (477 T750) under a
-    // deliberate stop, a recorded lane hold, the lane rests by choice (a pool pause stops handouts, not the lane)
+    // a lane whose log still moves is working, and one under a hold rests by choice: the line is kept but wakes no one
     if moving(all, (w.now)(), w.stall_s) || stopped(w.common) {
         fields[INFO] = json!(true);
     }
@@ -599,17 +540,16 @@ fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Resu
     Ok(true)
 }
 
-// 477 T750: whether a deliberate stop stands under `common` - a recorded lane hold (`l7r_lane::deliberate::held`), which stops
-// every runner: the heartbeat and the frozen tier's lines are then written [`INFO`], waking no one.
+// Whether a deliberate stop stands under `common`: a recorded lane hold, which stops every runner. The heartbeat and the frozen
+// tier's lines are then written [`INFO`] and wake no one. A pause of the pool is not one, since it stops handouts and not the lane.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 pub(crate) fn stopped(common: &Path) -> bool {
     l7r_lane::deliberate::held(common)
 }
 
-// Whether `full` (the lane's whole log, the tier's lines among it) holds the frozen tier's `owed` line ([`promotion::FROZEN`]) with
-// no `snapshot` line of the tier after it - a freeze said and still standing (477 T744): the heartbeat, whose stall holds
-// `staging`'s lead over `develop`, stands back while it stands, so one freeze wakes the session as the frozen line says it, not
-// twice. Read by the log's order, no clock.
+// Whether the correctness tier's freeze has been said and still stands: `full` holds its `owed` line ([`promotion::FROZEN`]) with no
+// `snapshot` line of the tier after it. The heartbeat then stands back, because its own stall counts the same work and one freeze
+// would wake the session twice. It goes by the log's order and needs no clock.
 fn frozen_said(full: &[serde_json::Value]) -> bool {
     full.iter()
         .rev()
@@ -620,12 +560,11 @@ fn frozen_said(full: &[serde_json::Value]) -> bool {
         .is_some_and(|l| l["why"] == promotion::FROZEN)
 }
 
-// `l7r-gate lane wait`: [`wait`] with the standing seams - the hand-ins waiting asked where the lane serves hand-ins (the clone's
-// `hand-in-base` at `origin` or `staged`, 461 T56, T130; a `HAND_IN_BASE=` in the environment refused, exit 2) -
-// its lines printed, exit 0; a knob that is no number refused (exit 2), a line it could not write an error (exit 1).
+// `l7r-gate lane wait`: [`wait`] over the live clone, its lines printed and exit 0. A knob that is no number is refused with exit 2,
+// and a line it could not write is exit 1.
 #[must_use]
 pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    // 461 T130: the base is the clone's switch record's, and the variable that was the knob is refused where it is given
+    // the hand-in base is a recorded switch of the clone, so one given in the environment is refused rather than ignored
     if let Some(why) = l7r_lane::tiers::env_refusal(env("HAND_IN_BASE").as_deref()) {
         return Reply {
             stdout: String::new(),
@@ -643,8 +582,8 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     }
 }
 
-// The real clock's seconds since the epoch, the live wait's `now`: a function of its own, not a closure of the generic [`live`], so
-// one instance's call covers it.
+// The real clock's seconds since the epoch, the live wait's `now`. A function and not a closure, because a closure is
+// compiled again in each instance of the generic [`live`], and line coverage would ask for a test that calls each copy.
 fn clock_now() -> f64 {
     SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
@@ -652,17 +591,17 @@ fn clock_now() -> f64 {
         .as_secs_f64()
 }
 
-// The real clock's sleep of `s` seconds (none below zero), the live wait's `sleep`, for the same reason.
+// The real clock's sleep of `s` seconds, none below zero; a function for the same reason as [`clock_now`].
 fn clock_sleep(s: f64) {
     std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
 }
 
-// THE WAIT OVER THE LIVE CLONE (477 T548): `f` asked of the [`Wait`] `make lane-wait` waits by - its knobs read from `env`, the
-// standing seams over `common` - so the watchdog steps the same wait ([`step::Waiter`]). A knob that is no number is the error.
+// Calls `f` with the [`Wait`] that `make lane-wait` runs on, over the live clone: its knobs read from `env`, its other readings taken
+// from `common`. The watchdog calls it too, so that both step the same wait ([`step::Waiter`]).
 //
 // # Errors
 //
-// A knob of `env` that is no number, said as `locks::knob` says it.
+// A knob of `env` that is no number, in `locks::knob`'s words.
 pub fn live<R>(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
@@ -694,18 +633,14 @@ pub fn live<R>(
         frozen_s,
         unheld_s,
     ) = knobs?;
-    // 486 T12: a supervisor in its grace after its runner's death holds its own lock - no dead-runner line beside its restart
+    // a supervisor holds its own lock while it waits to restart a dead runner, so no death is said beside its restart
     let alive = || locks::held(common) || supervised::held(common, supervised::Which::Lane);
     let waiting = || waiting_on(common);
-    // 468 T184: the pick offered with no builder in flight
     let pick = offer::pick(common);
-    // 468 T275: the lane drained
     let idle_lane = || drained::idle(common, &pick);
-    // 477 T104: the correctness tier's runner alive, and the repairs no builder holds
     let tier_alive = promotion::tier_alive_of(common);
     let unheld = promotion::unheld_of(common);
     let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(common));
-    // 477 T446: the run list the runner's, only what the session owes ends the wait
     let working = || quiet::alive(common, Path::new("/proc"));
     let w = Wait {
         common,
@@ -736,7 +671,7 @@ pub fn live<R>(
     Ok(f(&w))
 }
 
-// [`wait_cli`]'s reply: the wait's lines printed, exit 0; its error, exit 1.
+// [`wait_cli`]'s reply: the wait's lines on stdout and exit 0, or its error on stderr and exit 1.
 fn replied(got: Result<Vec<String>, String>) -> Reply {
     match got {
         Ok(lines) => {
