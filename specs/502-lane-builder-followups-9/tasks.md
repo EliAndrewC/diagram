@@ -64,3 +64,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T70 [kind: local/tooling] [procedure: process-decision-conversion] conversion 27 of the rollout: `CHECK_PASS_OWES_LEDGER_ROW` (the GM, 2026-12-22, approving the full rollout: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
+- [ ] T76 [kind: local/tooling] [procedure: process-decision-conversion] conversion 28 of the rollout: `CLAIMS_REFUSAL_ROUTED_EARLY` (the GM, 2026-12-22, approving the full rollout: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
