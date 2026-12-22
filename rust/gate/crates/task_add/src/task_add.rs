@@ -24,6 +24,8 @@
 // the line kept (put in again). `QUICK_OK="<reason>"` files it anyway, recorded by the tool in the guard log (`make guard-log
 // GUARD=task-add`), as `PERF_LATER_OK` is by `make task-start`.
 //
+// A TASK OF ONE FILE (498 T06): `--form file` files the task as a file of its own, a feature's or a standalone one ([`own_file`]).
+//
 // ONE FILING AT A TIME, AND ONLY ITS OWN TEXT TAKEN OUT (feature 451 T84, measured 2026-11-21). The run snapshotted tasks.md and
 // plan.md before it wrote, ran quick, and on a red wrote the whole-file snapshots back - its `was`, then its `now` - so any
 // other edit of the two files made while quick ran went with them. Measured in a scratch tree, a stand-in quick sleeping 1 s and red
@@ -55,6 +57,7 @@ use crate::insert::{add_box, Insert, GM_BOX};
 use crate::re;
 use crate::tick::{repo_root, spec_dir, Env};
 use crate::{raised, read_strict, reply, write_file, Reply};
+use checked::{checked, Put};
 #[cfg(test)]
 use id::RESERVED;
 use id::{next_id, release, reserve};
@@ -62,7 +65,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task, or LANDS_CODE=<what code>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task, or LANDS_CODE=<what code>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n  a file of its own (498 T06): make task-add FORM=file [F=<feature>, else a standalone task] TITLE=\"...\" KIND=<kind>/<domain> [TYPE=<type>] [WAITS=\"S118 F123.T118\"] [FILES=\"<paths>\"] [SECTION=<its text with {T}, or a draft with a header>]\n";
 
 static CLOSE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## T[0-9]+ - the close\b"));
 
@@ -401,12 +404,7 @@ fn placed(
     section: &str,
     env: Env,
 ) -> Result<(std::path::PathBuf, std::path::PathBuf), Reply> {
-    // a finding of a batch already carried as a task (468 T117): that line named, nothing written
-    if let Some(refused) = carried::refusal(root, title, env) {
-        return Err(refused);
-    }
-    // a lint, a wording, a doc line (468 T152): fixed in the filer's own commit, nothing written
-    if let Some(refused) = trivial::refusal(title, env) {
+    if let Some(refused) = no_task(root, title, env) {
         return Err(refused);
     }
     // 468 T153: a `why` `main` repair's builder is briefed `F=main`, which no specs directory holds - the feature to file under named
@@ -424,15 +422,28 @@ fn placed(
             2,
         ));
     };
-    let section_path = cwd.join(section);
-    if !section.is_empty() && !section_path.is_file() {
-        return Err(reply(
-            String::new(),
-            format!("task-add: SECTION={section} is not a file\n"),
-            2,
-        ));
+    Ok((d, section_file(cwd, section)?))
+}
+
+// The refusal of a title that is no task to file.
+fn no_task(root: &Path, title: &str, env: Env) -> Option<Reply> {
+    // a finding of a batch already carried as a task (468 T117): that line named, nothing written
+    carried::refusal(root, title, env)
+        // a lint, a wording, a doc line (468 T152): fixed in the filer's own commit, nothing written
+        .or_else(|| trivial::refusal(title, env))
+}
+
+// The path of the SECTION= file `section`, `cwd` where none is given; refused where it is no file.
+fn section_file(cwd: &Path, section: &str) -> Result<std::path::PathBuf, Reply> {
+    let path = cwd.join(section);
+    if section.is_empty() || path.is_file() {
+        return Ok(path);
     }
-    Ok((d, section_path))
+    Err(reply(
+        String::new(),
+        format!("task-add: SECTION={section} is not a file\n"),
+        2,
+    ))
 }
 
 // `QUICK_OK`'s reason and make quick's check lines in `root`, or the refusal (split out of `cli_into` for clippy's function length,
@@ -453,6 +464,16 @@ fn cli_into(
     need_kind: bool,
 ) -> Reply {
     let joined = one_line(title);
+    // 498 T06: a task of one file
+    match own_file::form(words) {
+        Ok(None) => {}
+        Ok(Some(rest)) => {
+            let how = (env, need_kind);
+            return own_file::cli(&rest, cwd, &joined, how, wrote)
+                .unwrap_or_else(|refused| refused);
+        }
+        Err(refused) => return refused,
+    }
     let (physical, performance, args, section, tagged) = flags(words, &joined);
     let title = tagged.as_str();
     if args.len() != 1 || title.is_empty() {
@@ -551,7 +572,8 @@ fn kept(
             .push((d.join("plan.md"), placed.plan.text.clone()));
     }
     let marked = Unmark(&filing);
-    let said = checked(root, &filing, &placed, lines, (out, err), quick_ok)
+    let put = (&filing, &placed);
+    let said = checked(root, &put, lines, (out, err), quick_ok)
         .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
     let ended = ended(at, released, &filing.tid, || drop(marked), said, env);
     let ended = fold::told(root, d, &filing.tid, title, env, ended);
@@ -778,55 +800,6 @@ impl Filing<'_> {
     }
 }
 
-// Quick's checks over what [`file`] wrote (D16): kept when green or red as before the line; else withdrawn - its own box and section
-// taken out ([`Filing::take_out`]) - and refused, unless `QUICK_OK` gives a reason. On a red it is taken out for the run without it
-// and, kept, put in again.
-fn checked(
-    root: &Path,
-    filing: &Filing<'_>,
-    placed: &Placed,
-    lines: &[String],
-    (mut out, mut err): (String, String),
-    quick_ok: &str,
-) -> Result<Reply, String> {
-    let tid = &filing.tid;
-    let with = quick::run(root, lines);
-    if with.is_empty() {
-        let _ = writeln!(
-            out,
-            "task-add: make quick's checks over it: clean ({} run)",
-            lines.len()
-        );
-        return Ok(reply(out, err, 0));
-    }
-    filing.take_out(placed)?;
-    let without = quick::run(root, lines);
-    let added = quick::introduced(&with, &without);
-    let name = filing.d.file_name().unwrap_or_default().to_string_lossy();
-    let listed: String = added.iter().map(quick::Failure::shown).collect();
-    if added.is_empty() || !quick_ok.is_empty() {
-        filing.put_in()?;
-    }
-    if added.is_empty() {
-        let already: String = with.iter().map(quick::Failure::shown).collect();
-        let _ = write!(err, "task-add: make quick is already red, and not by {tid} - the same failures without it, so it is kept:\n{already}task-add: {tid} FILED and kept - the failures above are make quick's own, not this filing's (468 T36: a tail of this output read them as a refusal)\n");
-        return Ok(reply(out, err, 0));
-    }
-    if !quick_ok.is_empty() {
-        record("escaped", &format!("{name} {tid}: {quick_ok}"), "quick-ok");
-        let _ = write!(err, "task-add: QUICK_OK taken (recorded) - {tid} kept although make quick's checks fail on it:\n{listed}");
-        return Ok(reply(out, err, 0));
-    }
-    record(
-        "blocked",
-        &format!("{name} {tid}: {}", listed.trim()),
-        "quick-red",
-    );
-    release(filing.d, tid);
-    let number = name.split('-').next().unwrap_or_default();
-    Ok(reply(String::new(), format!("{err}task-add: refused - {tid} withdrawn, its box and section taken out of tasks.md and plan.md: make quick's checks fail on what it wrote and not without it (feature 451 FR-011):\n{listed}Fix the title or the section and file it again: make task-add F={number} TITLE=\"...\" - or file it anyway: make task-add F={number} TITLE=\"...\" QUICK_OK=\"<reason>\" (recorded)\n"), 2))
-}
-
 // A filing's in-flight mark, removed when its run ends however it ends (468 T36).
 struct Unmark<'a, 'b>(&'a Filing<'b>);
 
@@ -840,6 +813,22 @@ impl Drop for Unmark<'_, '_> {
 // checklist (`extra`, what follows the section), past review-tier `builder`.
 fn stubless(d: &Path, section: &str, extra: &str) -> bool {
     section.is_empty() && extra.is_empty() && !l7r_lane::tiers::review_tier_at(d).at_builder()
+}
+
+// What a filing's section opens with: nothing where it is `stubless`, the template with no SECTION= file, else that file's text.
+fn base_text(stubless: bool, section: &str, path: &Path) -> Result<String, String> {
+    if stubless {
+        Ok(String::new())
+    } else if section.is_empty() {
+        Ok(TEMPLATE.to_owned())
+    } else {
+        read_strict(path)
+    }
+}
+
+// What is said of a SECTION= file that [`lacks_red_exit`].
+fn red_exit_note(section: &str) -> String {
+    format!("task-add: SECTION={section}'s checklist item 6 routes no red exit through `make arbiter-ask` or `make budget-change` - the plan review will ask for: {RED_EXIT}\n")
 }
 
 // The box and the section written: what was printed, the filing and where its text went, or what raised after what was printed.
@@ -858,16 +847,10 @@ fn file<'a>(
     // stub's growth broke, refusing each filing. A SECTION= file, or PERF=1's checklist, is still written.
     let tier = l7r_lane::tiers::review_tier_at(d);
     let stubless = stubless(d, section, extra);
-    let base = if stubless {
-        String::new()
-    } else if section.is_empty() {
-        TEMPLATE.to_owned()
-    } else {
-        read_strict(section_path).map_err(|why| (String::new(), why))?
-    };
+    let base = base_text(stubless, section, section_path).map_err(|why| (String::new(), why))?;
     let text = format!("{base}{extra}");
     if !section.is_empty() && lacks_red_exit(&text) {
-        err = format!("task-add: SECTION={section}'s checklist item 6 routes no red exit through `make arbiter-ask` or `make budget-change` - the plan review will ask for: {RED_EXIT}\n");
+        err = red_exit_note(section);
     }
     let fail = |why: String| (err.clone(), why);
     let filing = Filing {
@@ -912,6 +895,7 @@ fn file<'a>(
 
 mod cap;
 pub mod carried;
+mod checked;
 mod checklist;
 mod close_out;
 mod closed;
@@ -921,6 +905,7 @@ mod held;
 mod id;
 pub mod in_flight;
 mod kind;
+mod own_file;
 mod parents;
 mod procedure;
 mod quick;

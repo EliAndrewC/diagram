@@ -66,6 +66,18 @@ pub(in crate::features) fn is_standalone(word: &str) -> bool {
     word.strip_prefix('S').is_some_and(digits)
 }
 
+// Whether `word` is a task's id in the form a task's header writes (498 FR-002): `S118`, or `F123.T118` of a feature's.
+#[must_use]
+pub fn is_task_id(word: &str) -> bool {
+    is_standalone(word) || (!is_md(word) && task_file(word).is_some())
+}
+
+// Whether `word` is a feature's id in that form: `F123`.
+#[must_use]
+pub fn is_feature_id(word: &str) -> bool {
+    word.strip_prefix('F').is_some_and(digits)
+}
+
 // Whether two standalone ids hold one number, leading zeros dropped.
 pub(super) fn same_standalone(a: &str, b: &str) -> bool {
     let bare = |id: &str| {

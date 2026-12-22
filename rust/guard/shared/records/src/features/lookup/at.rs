@@ -7,6 +7,7 @@ use std::process::Command;
 
 use super::words::{is_standalone, same_standalone};
 use super::{At, Feature, Folder, FEATURES, SPECS, STANDALONE};
+use crate::features::archive::tasks_parts;
 use crate::features::tasks::{blobs, TextsAt};
 use crate::features::{self, closed_by_texts};
 
@@ -176,7 +177,11 @@ impl At<'_> {
     }
 
     // The files `rels` of directory `d`, from the root: each one's text, none where it does not stand.
-    pub(super) fn texts(self, d: &str, rels: &[String]) -> HashMap<String, Option<String>> {
+    pub(in crate::features) fn texts(
+        self,
+        d: &str,
+        rels: &[String],
+    ) -> HashMap<String, Option<String>> {
         let root = match self {
             At::Tree(root) => root.join(d),
             At::Rev(dir, rev) => return blobs(dir, rev, d, rels),
@@ -189,7 +194,7 @@ impl At<'_> {
     }
 
     // The files of directory `d`, from the root, and of its `closed/`: each one's path from `d`, in order.
-    pub(super) fn files_of(self, d: &str) -> Result<Vec<String>, String> {
+    pub(in crate::features) fn files_of(self, d: &str) -> Result<Vec<String>, String> {
         let closed = format!("{}/", Folder::Closed.name());
         let mut found: Vec<String> = match self {
             At::Tree(root) => ["", &closed]
@@ -212,6 +217,20 @@ impl At<'_> {
         };
         found.sort();
         Ok(found)
+    }
+
+    // The directories [`Self::files_of`] finds task files in: feature `home`'s `tasks/`, whose own `closed/` tells the open ones from
+    // the closed, or with none the two folders of standalone tasks, each with which it is.
+    pub(in crate::features) fn task_dirs(
+        self,
+        home: Option<&Feature>,
+    ) -> Vec<(String, Option<Folder>)> {
+        match home {
+            Some(f) => vec![(format!("{}/{}", f.path, tasks_parts::DIR), None)],
+            None => Folder::ALL
+                .map(|f| (folder_path(f, STANDALONE), Some(f)))
+                .to_vec(),
+        }
     }
 
     // Where the standalone task `id` stands: its path from the root and its folder, every place.

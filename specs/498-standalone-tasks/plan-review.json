@@ -48,6 +48,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T06 (a task is one file, read by one parser and filed by one command: FR-001 to FR-004, plan D1 and D2)": {
+   "sha256": "db5ed87249906ebf1966e079a431d61ff3b8931a7d509f92a218033c73128262",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "2b42bafce1fed07b4e2bc5a3ace422f5e6a26de1a950b5e50f44b2dd273cb8e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -527,6 +539,268 @@
      "why": "Sequencing and verification of the requested change, consistent with FR-011's order; no scope beyond the request."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T06 (a task is one file, read by one parser and filed by one command: FR-001 to FR-004, plan D1 and D2)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "header-limit",
+     "summary": "The header's limit is the constant HEADER_LINES, a guess and a knob",
+     "class": "within",
+     "why": "FR-004 leaves the number to the plan as a GUESS, on his 'up to some max amount'."
+    },
+    {
+     "id": "known-field-twice",
+     "summary": "A known field given twice is malformed; an unknown one given twice is ignored",
+     "class": "within",
+     "why": "Reported with its fault and never dropped, as FR-004 asks; a file with two answers for one field has no reading a tool could use, and FR-003's ignoring of unknown fields is untouched."
+    },
+    {
+     "id": "stray-file-listed",
+     "summary": "A file in a task folder that is no task's is listed as malformed; a part of tasks.md is passed over by its name",
+     "class": "within",
+     "why": "Carries out FR-004's 'never dropped from a list'; the skipping of a part by a name that opens with a digit is D1's."
+    },
+    {
+     "id": "list-fields",
+     "summary": "waits-on and touches are lists parted by commas or spaces; waits-on takes a task or a feature in FR-002's form",
+     "class": "within",
+     "why": "A syntax the spec leaves open; the id forms are FR-002's."
+    },
+    {
+     "id": "form-file",
+     "summary": "make task-add FORM=file files either kind under today's filing rules; without it a line is written as before until T07",
+     "class": "within",
+     "why": "The task line asks for a command that files either kind. FR-005 makes files the way for a feature's new tasks only once the tools work them, which is T07. The task cap named is a feature's, so it cannot reach a standalone task, which FR-005 frees of it."
+    },
+    {
+     "id": "tags-to-fields",
+     "summary": "A title's tags become one field each, the research line a field, the plan section the text under the header; a waits clause in the title is refused naming WAITS=",
+     "class": "within",
+     "why": "D1's table; the refused clause has its own argument, so nothing is lost."
+    },
+    {
+     "id": "misspelling-draft-only",
+     "summary": "Only the fields of a draft's own header are compared for a likely misspelling, on the premise that a misspelling comes in there; the fields made from a title's tags are not",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-003 has the filing tool warn of a likely misspelling, with no exception. By the decision just before this one each tag in a title becomes a header field, so a mistyped tag such as [bugifx] is filed as 'bugifx: yes', a field every tool then ignores, with no warning: the silent loss the warning is for. The premise is contradicted by the section itself, and the same comparison can be run on the tags. Compare the tags' field names too, or, if a tag outside the known set is already refused or warned of, say so here and test it."
+    },
+    {
+     "id": "one-id",
+     "summary": "One search, lock and record gives numbers to a feature's lines and files; the standalone ids have their own; an id that stands anywhere looked at refuses the filing",
+     "class": "within",
+     "why": "D2 as written."
+    },
+    {
+     "id": "hand-in-waits",
+     "summary": "A file's filing holds the tree's lock until kept or withdrawn, so a hand-in waits for make quick's run",
+     "class": "within",
+     "why": "How the filing is made safe; nothing asked is reduced."
+    },
+    {
+     "id": "left-to-T07",
+     "summary": "Holds, run-list places and conversion queue entries for a task's file are T07's; FOLD_INTO= and CLOSE_OUT= are refused with FORM=file",
+     "class": "within",
+     "why": "Order of work inside the feature: the T06 line asks for the format, parser and filing command, and the refusal is open, not silent. The line form still offers both meanwhile."
+    },
+    {
+     "id": "gitattributes",
+     "summary": "The merge rule for a feature's tasks/ takes a part's name alone",
+     "class": "within",
+     "why": "Follows D1's narrowing of the test of a part."
+    },
+    {
+     "id": "root-fault-left",
+     "summary": "The tree-root fault is fixed in the filing's crate; the plan and checks crates' sites are T19's and the queue's T05's, both before T12",
+     "class": "within",
+     "why": "By the section no feature stands in open/features/ before the move, so nothing goes wrong until then, and both are ordered before it."
+    }
+   ],
+   "tasks": [
+    "T06"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T06 (a task is one file, read by one parser and filed by one command: FR-001 to FR-004, plan D1 and D2)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "header-limit",
+     "summary": "The most lines a header may run is the constant HEADER_LINES, a guess and a knob",
+     "class": "within",
+     "why": "FR-004 leaves the number to the plan as a guess, on the GM's 'up to some max amount or whatever'"
+    },
+    {
+     "id": "known-field-twice",
+     "summary": "A known field given twice is malformed; an unknown one given twice is ignored",
+     "class": "within",
+     "why": "Adds a reported fault, drops no file from a list, and leaves unknown fields ignored as FR-003 asks"
+    },
+    {
+     "id": "stray-file-listed",
+     "summary": "A file in a task folder that is no task's is listed as malformed; a part of tasks.md is passed over by its name",
+     "class": "within",
+     "why": "FR-004's reported and never dropped; the part's name is plan D1's"
+    },
+    {
+     "id": "list-fields",
+     "summary": "waits-on and touches are lists parted by commas, spaces or both; waits-on takes FR-002's forms",
+     "class": "within",
+     "why": "A format detail the spec leaves open, with FR-002's disambiguated ids kept"
+    },
+    {
+     "id": "form-file",
+     "summary": "make task-add FORM=file files either kind under today's filing rules, no cap for a standalone task; a line stays the default until T07",
+     "class": "within",
+     "why": "One command files either kind; FR-005 takes a feature's new tasks as files as soon as the tools work them, and those tools are T07's"
+    },
+    {
+     "id": "tags-to-fields",
+     "summary": "A title's tags become fields one each, the plan section's text goes under the header, a (waits: ...) clause in the title is refused naming WAITS=",
+     "class": "within",
+     "why": "Plan D1's table; the wait is still recorded in waits-on, by its own argument"
+    },
+    {
+     "id": "draft-header",
+     "summary": "A draft may bring its own header, whose fields are added",
+     "class": "within",
+     "why": "Serves the GM's arbitrary key value pairs"
+    },
+    {
+     "id": "misspelling-both-sources",
+     "summary": "A likely misspelling is warned of in a draft's header and in a title's opening brackets, the words kept as written",
+     "class": "within",
+     "why": "FR-003 and SC-002 ask for a warning at filing; the title's tags, left out when this was last judged, are now compared too, so the narrowing is gone"
+    },
+    {
+     "id": "one-id-both-forms",
+     "summary": "File and line share one number search, lock and record; standalone ids have their own; an id standing anywhere looked refuses the filing",
+     "class": "within",
+     "why": "FR-001 and plan D2 as written, with main searched as well"
+    },
+    {
+     "id": "hand-in-waits",
+     "summary": "A file's filing holds the tree's lock until kept or withdrawn, so a hand-in waits for it",
+     "class": "within",
+     "why": "A mechanism choice; nothing asked for is lost"
+    },
+    {
+     "id": "left-to-t07",
+     "summary": "Hold, run-list place and a conversion's queue entry are T07's; FOLD_INTO= and CLOSE_OUT= are refused with FORM=file until then",
+     "class": "within",
+     "why": "The T06 line asks for the format, the parser and the filing; these act on what no tool reads for a file yet, are refused openly, and stay available for a line"
+    },
+    {
+     "id": "gitattributes",
+     "summary": "The merge rule for a feature's tasks/ takes a part's name alone",
+     "class": "within",
+     "why": "Follows plan D1's narrowing of a part to its name"
+    },
+    {
+     "id": "root-fault-left",
+     "summary": "The tree-root fault is fixed in the filing's crate; the same fault in plan, checks and queue is left to T19 and T05, before T12",
+     "class": "within",
+     "why": "Other crates than T06's; as the plan states, it gives no wrong answer until a feature stands in open/features/, and both tasks land before that"
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T06": {
+   "section_sha256": "44f116e75aff8aaa4a0beb54c9a845674db024cd8b66b8161775f024bacc9435",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "header-limit",
+     "summary": "The most lines a header may run is the constant HEADER_LINES, a guess and a knob",
+     "class": "within",
+     "why": "FR-004 leaves the number to the plan as a guess, on the GM's 'up to some max amount or whatever'"
+    },
+    {
+     "id": "known-field-twice",
+     "summary": "A known field given twice is malformed; an unknown one given twice is ignored",
+     "class": "within",
+     "why": "Adds a reported fault, drops no file from a list, and leaves unknown fields ignored as FR-003 asks"
+    },
+    {
+     "id": "stray-file-listed",
+     "summary": "A file in a task folder that is no task's is listed as malformed; a part of tasks.md is passed over by its name",
+     "class": "within",
+     "why": "FR-004's reported and never dropped; the part's name is plan D1's"
+    },
+    {
+     "id": "list-fields",
+     "summary": "waits-on and touches are lists parted by commas, spaces or both; waits-on takes FR-002's forms",
+     "class": "within",
+     "why": "A format detail the spec leaves open, with FR-002's disambiguated ids kept"
+    },
+    {
+     "id": "form-file",
+     "summary": "make task-add FORM=file files either kind under today's filing rules, no cap for a standalone task; a line stays the default until T07",
+     "class": "within",
+     "why": "One command files either kind; FR-005 takes a feature's new tasks as files as soon as the tools work them, and those tools are T07's"
+    },
+    {
+     "id": "tags-to-fields",
+     "summary": "A title's tags become fields one each, the plan section's text goes under the header, a (waits: ...) clause in the title is refused naming WAITS=",
+     "class": "within",
+     "why": "Plan D1's table; the wait is still recorded in waits-on, by its own argument"
+    },
+    {
+     "id": "draft-header",
+     "summary": "A draft may bring its own header, whose fields are added",
+     "class": "within",
+     "why": "Serves the GM's arbitrary key value pairs"
+    },
+    {
+     "id": "misspelling-both-sources",
+     "summary": "A likely misspelling is warned of in a draft's header and in a title's opening brackets, the words kept as written",
+     "class": "within",
+     "why": "FR-003 and SC-002 ask for a warning at filing; the title's tags, left out when this was last judged, are now compared too, so the narrowing is gone"
+    },
+    {
+     "id": "one-id-both-forms",
+     "summary": "File and line share one number search, lock and record; standalone ids have their own; an id standing anywhere looked refuses the filing",
+     "class": "within",
+     "why": "FR-001 and plan D2 as written, with main searched as well"
+    },
+    {
+     "id": "hand-in-waits",
+     "summary": "A file's filing holds the tree's lock until kept or withdrawn, so a hand-in waits for it",
+     "class": "within",
+     "why": "A mechanism choice; nothing asked for is lost"
+    },
+    {
+     "id": "left-to-t07",
+     "summary": "Hold, run-list place and a conversion's queue entry are T07's; FOLD_INTO= and CLOSE_OUT= are refused with FORM=file until then",
+     "class": "within",
+     "why": "The T06 line asks for the format, the parser and the filing; these act on what no tool reads for a file yet, are refused openly, and stay available for a line"
+    },
+    {
+     "id": "gitattributes",
+     "summary": "The merge rule for a feature's tasks/ takes a part's name alone",
+     "class": "within",
+     "why": "Follows plan D1's narrowing of a part to its name"
+    },
+    {
+     "id": "root-fault-left",
+     "summary": "The tree-root fault is fixed in the filing's crate; the same fault in plan, checks and queue is left to T19 and T05, before T12",
+     "class": "within",
+     "why": "Other crates than T06's; as the plan states, it gives no wrong answer until a feature stands in open/features/, and both tasks land before that"
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

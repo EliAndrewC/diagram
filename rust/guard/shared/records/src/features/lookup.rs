@@ -23,7 +23,9 @@ mod words;
 
 pub use task::{task, Place, Task};
 pub(super) use words::is_standalone;
-pub use words::{read, read_in, same_number, task_file, word, PathRead, Unit, Word};
+pub use words::{
+    is_feature_id, is_task_id, read, read_in, same_number, task_file, word, PathRead, Unit, Word,
+};
 
 // The spec root, from the repository's.
 const SPECS: &str = "specs";

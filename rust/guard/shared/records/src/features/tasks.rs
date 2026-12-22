@@ -109,7 +109,8 @@ pub fn reserved(d: &Path) -> Vec<u128> {
         .lines()
         .filter_map(|l| {
             let (f, t) = l.split_once(' ')?;
-            let n = t.strip_prefix('T')?.parse().ok()?;
+            // `S<n>`: a standalone task's, whose folder's name stands for the feature's (498 T06)
+            let n = t.strip_prefix(['T', 'S'])?.parse().ok()?;
             (f == name).then_some(n)
         })
         .collect()

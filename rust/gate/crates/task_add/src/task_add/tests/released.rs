@@ -127,6 +127,38 @@ fn a_released_tree_s_filing_is_committed_and_filed_onto_staging() {
     );
 }
 
+// 498 T06: a task's own file from a released tree is committed alone and filed onto staging as a box is.
+#[test]
+fn a_released_tree_s_own_file_is_committed_and_filed_onto_staging() {
+    let (dir, root) = pool("released-own-file", &[], "staged", 0);
+    let gate = dir.join("gate").to_string_lossy().into_owned();
+    let env = env_of(&[("L7R_GATE_BIN", &gate)]);
+    for (words, id, rel) in [
+        (
+            &["--form", "file"][..],
+            "S1",
+            "specs/open/standalone-tasks/S1.md",
+        ),
+        (
+            &["9001", "--form", "file"],
+            "F9001.T05",
+            "specs/9001-x/tasks/F9001.T05.md",
+        ),
+    ] {
+        let said = super::super::cli_with(&super::words(words), &root, "a late find", &env);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let subject = format!("{id} filed from the pool tree b1 after its hand-in (464 T147)");
+        assert_eq!(head_subject(&root), subject);
+        let (_, shown) = crate::git(&root, &["show", "--name-only", "--format=", "HEAD"]);
+        assert_eq!(String::from_utf8_lossy(&shown), format!("{rel}\n"));
+        assert!(
+            said.stdout.contains("the stand-in filed it"),
+            "{}",
+            said.stdout
+        );
+    }
+}
+
 // 477 T26: a note folded from a released tree is committed and filed onto staging as a box is.
 #[test]
 fn a_released_tree_s_folded_note_is_committed_and_filed() {

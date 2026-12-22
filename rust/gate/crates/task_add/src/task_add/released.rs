@@ -90,7 +90,7 @@ pub(super) fn file(
     root: &Path,
     (d, r): (&Path, &Released),
     tid: &str,
-    mut said: Reply,
+    said: Reply,
     env: Env,
 ) -> Reply {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
@@ -111,10 +111,23 @@ pub(super) fn file(
     .map(|f| d.join(f).to_string_lossy().into_owned())
     .filter(|p| Path::new(p).exists() || !git(root, &["ls-files", "--", p]).1.is_empty())
     .collect();
+    commit(root, r, (&format!("{number} {tid}"), &paths), said, env)
+}
+
+// The filing `named` (`498 T06`; a task's own file, its id, 498 T06) committed in the tree `root` that `r` reads, its `paths` alone,
+// and filed onto `staging`; `said` is the filing's own reply.
+pub(super) fn commit(
+    root: &Path,
+    r: &Released,
+    (named, paths): (&str, &[String]),
+    mut said: Reply,
+    env: Env,
+) -> Reply {
+    let tid = named.rsplit(' ').next().unwrap_or_default();
     let tree = root.file_name().unwrap_or_default().to_string_lossy();
     let msg = match &r.unbriefed {
-        None => format!("{number} {tid} filed from the pool tree {tree} after its hand-in (464 T147)"),
-        Some(h) => format!("{number} {tid} filed from the pool tree {tree}, held by {h} with no builder briefed (500 T16)"),
+        None => format!("{named} filed from the pool tree {tree} after its hand-in (464 T147)"),
+        Some(h) => format!("{named} filed from the pool tree {tree}, held by {h} with no builder briefed (500 T16)"),
     };
     let mut args = vec!["commit", "-q", "-m", &msg, "--"];
     args.extend(paths.iter().map(String::as_str));
@@ -122,7 +135,7 @@ pub(super) fn file(
     add.extend(paths.iter().map(String::as_str));
     git(root, &add);
     if git(root, &args).0 != Some(0) {
-        let _ = writeln!(said.stderr, "task-add: {tid} is written but NOT committed in {} - commit its tasks.md and plan.md there, then: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)", root.display());
+        let _ = writeln!(said.stderr, "task-add: {tid} is written but NOT committed in {} - commit what it wrote there, then: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)", root.display());
         said.code = 1;
         return said;
     }

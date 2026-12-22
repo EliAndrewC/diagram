@@ -7,7 +7,8 @@ use fancy_regex::Regex;
 
 use crate::re;
 
-const PHYSICAL: &str = "      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited\n";
+// The research boxes a `research: physical` task is filed with.
+pub const PHYSICAL: &str = "      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited\n";
 pub static GM_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[ x]\] GM review\b"));
 
 // What one filing puts into one file: `text` at byte `at` of the text it read.
