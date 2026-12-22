@@ -19,7 +19,9 @@ goes only when space is short.
   `sweep/tmp.rs`), and at a worktree with uncommitted work, a commit no ref holds or a row in the pool's registry, since taking one
   would lose work or a pool tree. It stops at a socket or a pipe too, for a reason not recorded here. Only this user's `/tmp`
   entries are judged, for a reason not recorded here either.
-  The third age is the build cache's: a loose file there goes at its 12 h (`IDLE_HOURS`, `idle_profiles`).
+  The third age is the build cache's: a loose file there, one at the cache's root and outside every build directory (stray
+  coverage output), goes at its 12 h (`IDLE_HOURS`, `idle_profiles`). The line is at the root because no build elsewhere reads
+  those files (`live_kept`); why they take `idle_profiles`' 12 h and not a scratch age is not recorded here.
 - **`snapshots_by_age`: a week, unless a verdict hangs on it.** The 7 days (`SNAPSHOT_DAYS`) is a GUESS, 16 times the oldest read
   measured: 245 reads, none more than 10.6 h after the snapshot. A review tree's snapshot carrying its unit's verdict is read long
   after, so it stays until no tree but the main checkout owes that unit; where a tree cannot say, it stays. The main checkout is

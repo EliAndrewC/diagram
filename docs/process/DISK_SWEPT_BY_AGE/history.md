@@ -130,4 +130,13 @@
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `evict` in `low.rs` (500 T78): the `Some((items, Err(build)))` arm writes no `said(c)` line although `items` were removed. `credentials_kept` in `leftovers.rs` (500 T79): only the file and its direct parent are kept, so an entry holding it deeper is taken whole. `SAME_NUMBER` in `tmp.rs` (500 T80): another feature's start holds a shared number for one day only. `idle_scratch` in `tmp.rs` (500 T80): `rendezvous` is asked only of the names no rule reads. `landed` in `tmp.rs` (500 T80): `shared` counts only starts since `SAME_NUMBER`, so a task another feature started over a day ago and still works is not shared. `outputs` in `tmp.rs` (500 T80): it takes idle `.output` files "under every session of every slug", and its caller `aged` does not filter them by `running` or `c.keep`.
 - **Taken**: the text stands and the code is to follow, filed as 500 T78, 500 T79, 500 T80.
 - **Rejected**: the text brought to the code: it would accept what the faults do: when a build runs during a low-disk eviction, the scratch and dead builds it removed are never reported at the next prompt; a wrong write passes - a sweep of an idle entry such as /tmp/t`<N>` deletes a github-credentials two or more levels down, which nothing can make again; a wrong write passes - see tmp.rs::landed, the same defect, which this window causes; a wrong write passes - a listening server's socket under /tmp/t`<N>` or /tmp/tmp.* is deleted after 24 h, as no /proc link names it; a wrong write passes - a landing deletes another feature's /tmp/t`<N>` while that task is open, unless a process holds it; a wrong write passes - a running session's task output is deleted 24 h after its last write, and the session can no longer read it.
-- **Reopens**: a fault of 500 T78, 500 T79, 500 T80 that cannot be mended without refusing correct work.
+- **Reopens**: a fault of 500 T78, 500 T79 or 500 T80 whose mend would leave dead scratch standing that the sweep must take, or would
+  slow the sweep or a landing past use.
+
+## 2026-12-22: the main checkout not asked which units it owes (500 T60)
+
+- **Weighed**: the main checkout, asked on 2026-12-04, listed 110 units, though it is never a workspace; and the text, which said a
+  snapshot stays while any tree owes its unit.
+- **Taken**: `snapshots_by_age` asks every tree but the main checkout. 500 T60 wrote the limit into the text (commit e68c60287f); the task
+  that put it in the code is not recorded here.
+- **Reopens**: the main checkout becomes a workspace, or a verdict's carry is refused because the snapshot taken was owed there alone.
