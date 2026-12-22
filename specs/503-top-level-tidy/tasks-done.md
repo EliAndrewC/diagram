@@ -6,10 +6,13 @@
 - [x] T04 [kind: docs/tooling] the CLAUDE.md files of the land crates swept
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T05 [kind: docs/tooling] the CLAUDE.md files of the lane crates swept
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T06 [kind: docs/tooling] the CLAUDE.md files of the task crates and the plan crate swept
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
-- [x] T05 [kind: docs/tooling] the CLAUDE.md files of the lane crates swept
+- [x] T08 [kind: docs/tooling] the CLAUDE.md files of the other crates and the scripts folder swept, and a short one added where a folder there needs it
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T15 [kind: docs/tooling] the comments of the building-map crate say building and compound maps, and settlement maps, in place of the modes

@@ -45,3 +45,11 @@
 - **What changes**: comments in `rust/mode_a/`, sources, tests and `Cargo.toml`. "Mode A" becomes "building and compound maps" or the shorter word the sentence needs ("a building map"); "Mode B" becomes "settlement maps".
 - **Left**: every string, and the names `mode_a` and `mode-a` wherever a comment points at them, until T62.
 
+<!-- plan-archive: archived 2026-12-22 -->
+### T08 (CLAUDE.md files of the other crates and the scripts folder)
+
+- **Serves**: FR-014, FR-015.
+- **What changes**: the `CLAUDE.md` files of `scripts/`, `rust/guard`, `rust/parked`, the driver of `rust/phases`, each `measure` crate, and any gate crate no other sweep task names. Considered for a new one: the crates of `rust/guard/`, `rust/browser`, `rust/embed`, `rust/mode_a`, `rust/phases`. `scripts/CLAUDE.md` lists a `record/` folder that does not exist. A file grown into a manual is cut to what is there and when to open which; an account of how a module works that its head comment lacks is written whole in `sweep/rest-moves.md`, for T78; no source file is touched here.
+- **Not lost**: each `PROCESS:` comment; each phrase other files quote from these; a rule or a reason nothing else holds, which is listed for its move and not cut.
+- **Done**: `sweep/rest.md`, each claim opened, and the folders passed over with a reason a line.
+

@@ -11,8 +11,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T07 [kind: docs/tooling] the CLAUDE.md files of the gate itself and its checks swept, and a short one added where a folder there needs it
       research: rendering
-- [ ] T08 [kind: docs/tooling] the CLAUDE.md files of the other crates and the scripts folder swept, and a short one added where a folder there needs it
-      research: rendering
 - [ ] T09 [kind: docs/tooling] (waits: T01 lands) the root CLAUDE.md judged alone, by a reader that wrote none of it: every statement opened, what a new session lacks named
       research: rendering
 - [ ] T10 [kind: docs/tooling] (waits: T02, T03, T09, T81 land) the CLAUDE.md files of the documents, maps, tests, research and process decisions judged by a reader that wrote none of them

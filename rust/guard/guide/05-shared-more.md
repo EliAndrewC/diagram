@@ -1,6 +1,6 @@
 # `rust/guard/` - the shared crates, continued
 
-These are further rows of the guard crate's file table for the five crates under `shared/`: [`02-shared.md`](02-shared.md)
+These are further rows of the guard crate's file table for the crates under `shared/`: [`02-shared.md`](02-shared.md)
 reached the 20,000-byte bar, so new rows go here (485 T02). The index, [`../CLAUDE.md`](../CLAUDE.md), is attached with this
 part. A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 

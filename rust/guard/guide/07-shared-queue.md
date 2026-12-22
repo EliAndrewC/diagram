@@ -1,6 +1,6 @@
 # `rust/guard/` - the shared crates: the pool, the handout and the queue
 
-These are rows of the guard crate's file table for the five crates under `shared/`: the pool's hold, the scheduling pass, the handout,
+These are rows of the guard crate's file table for the crates under `shared/`: the pool's hold, the scheduling pass, the handout,
 the owed list's due rule, the conditional waiter and the builders' queue, moved whole out of [`02-shared.md`](02-shared.md) (500 T12: every
 file within a kilobyte of the 20,000-byte bar split before the conversion rollout). They continue that part's `shared/` row, so each
 opens with its first cell empty. The index, [`../CLAUDE.md`](../CLAUDE.md), is attached with this part. A path a row names bare is
