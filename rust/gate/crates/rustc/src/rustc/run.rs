@@ -58,6 +58,8 @@ pub(super) fn run_seen(
     }
     // a crate's own tests read this tree-from-wrapper variable, and it is this run's, not theirs; the run ends at the program's exit,
     // not at its pipes' end, which a process it left behind can hold (451 T364, `drain.rs`)
+    // cargo's minutes are waited out with this process's freed memory given back (502 T26)
+    l7r_base::arena::settle();
     let started = command
         .args(words)
         .envs(env)

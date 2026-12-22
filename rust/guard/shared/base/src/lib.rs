@@ -2,6 +2,8 @@
 // JSON, regexes, dates, hashes, processes, the environment, the shell's shape, the escape rule, the session, the guard log and the
 // builder pool's registry. It builds on none of the other four.
 
+// GUARD_EDIT_OK: feature 502 T26 - adding an operation, the waiting tools' freed memory given back
+pub mod arena;
 pub mod blocked;
 // GUARD_EDIT_OK: feature 451 T285 - adding an operation, the builder pool's registry
 pub mod builder_pool;
