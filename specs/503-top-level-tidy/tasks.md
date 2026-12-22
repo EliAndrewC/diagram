@@ -31,8 +31,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T29 [kind: docs/tooling] the engine guidance sorted into decisions, reference and dead text, a line a passage
       research: rendering
-- [ ] T32 [kind: docs/tooling] the research guidance sorted the same way
-      research: rendering
 - [ ] T33 [kind: docs/tooling] (waits: T29, T32 land) the sorting of the engine and research guidance judged by a reader that did none of it
       research: rendering
 - [ ] T34 [kind: docs/tooling] (waits: T30, T31 land) the sorting of the map guidance judged by a reader that did none of it
@@ -152,4 +150,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T93 [kind: local/tooling] the arbiter's room table matches today's engine: its five rows (scripts/gates/room_table.json) cite two deleted Python files, and arbiter/src/arbiter/bundle.rs prints it on any question holding a word such as refused or room, tooling questions included - rust/gate/crates/cohort/src/cohort/room.rs
       research: rendering
 - [ ] T95 [kind: local/tooling] (waits: T65 lands) two fixes the sheet audit prints send their reader wrong: matches_map's says to size the subject to the map's footprint, against the GM's ruling of 2026-09-27 that the record sizes it and the map follows, and palette_roles' names SKILL.md, which is gone - rust/mode_a/src/audit/registry.rs
+      research: rendering
+- [ ] T99 [kind: docs/tooling] research/CLAUDE.md line 134 says of a bare source key 'No check holds it', though rust/gate/crates/research/src/record/rules.rs refuses a bare key in a note, and one linked to the wrong kind of target, since 496 T26: the sentence says which half a check holds (a key in a note) and which quote-check holds (a work named in prose); found by T32
       research: rendering
