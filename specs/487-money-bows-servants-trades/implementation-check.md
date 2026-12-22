@@ -4,3 +4,7 @@
 - 0362: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'gejo|jochu|maidservant|lady.s maid' l7r pool rust (no hit outside the glossary)
 - 0363: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'yonin|steward|banto|head clerk' l7r pool rust (2 hits: an Ochiba sheet caption and the Ubame notes; neither decides a wage)
 - 0364: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'perquisite|\btips?\b|gratuit' l7r pool rust (2,244 hits, all the page's tooltip code and prose; none decides a wage or a perquisite)
+- 0365: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'carpenter|toryo|journeyman|apprentice' l7r pool rust (16 hits in tracked files: glossary text, a modal and a sheet; none decides a wage)
+- 0366: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'groom|stableman|cartwright|kurumadaiku' l7r pool rust (68 hits in tracked files: grooms' quarters on the magistracy sheets, modal and glossary text; none decides a wage)
+- 0367: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'terakoya|tutor|teacher' l7r pool rust (12 hits in tracked files: glossary and modal text; none decides a wage)
+- 0368: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'embroider|nuihaku|fletcher|yahagi' l7r pool rust (6 hits, all glossary text)
