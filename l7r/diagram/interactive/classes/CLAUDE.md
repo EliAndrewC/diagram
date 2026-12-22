@@ -71,4 +71,4 @@ The 51 entries were converted by script from the old `_DEFS` tuple (feature 189)
 holds the old fields, and `test_classes_docstrings.py` still proves `name`, `covers` and the sibling texts equal it.
 
 **When a research page a modal was written from changes**, the modal owes the modal checks and the push refuses until
-they are answered: [`docs/guidance/maps/modals.md`](../../../../docs/guidance/maps/modals.md), the last section.
+they are answered: [`docs/guidance/maps/modals/page-moved.md`](../../../../docs/guidance/maps/modals/page-moved.md).

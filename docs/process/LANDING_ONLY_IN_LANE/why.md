@@ -12,8 +12,10 @@ also takes the hand-ins in order and lands them in batches, so a landing beside 
   canonical so that a link to the lane's tree is that tree. With no tree held under `lane`, every tree is refused, and the refusal
   names the adoption.
 - **`escape_for_lane_failure`: the lane can be the thing that is broken.** Its own fixes then have no route through it. The
-  case is not haste: work the lane can land goes through the lane. The guard cannot judge that. It reads that a reason is
-  given, never whether the reason is this case, so the log is what shows a use for another case. The escape opens the tree and
+  case stops at a fault of the lane. It is not haste, since work the lane can land goes through the lane. Nor is it work the lane never
+  received or has already landed, where the lane has not failed. The guard cannot judge that. It reads that a reason is
+  given, never whether the reason is this case, so the log is what shows a use for another case.
+  Its refusals still offer the escape wherever the lane cannot land the work, wider than the rule: a fault of the code. The escape opens the tree and
   nothing else: a tree with uncommitted changes is still refused, each change named, and the gate still runs.
 - **`firings_recorded`: the log is the only check on the escape's reasons.** The lane's landings are left out because they are the
   rule kept, not an exception to it. The thin reason's refusal carries a rule name of its own in the log. The line

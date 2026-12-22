@@ -5,16 +5,15 @@ use serde_json::{json, Value};
 use super::{judge, GUARD};
 use l7r_base::session::Session;
 use l7r_base::tempdir::Held;
+use l7r_base::testkit::git::run;
 use l7r_base::testkit::{dir, new_layout};
-use l7r_base::tool::ask;
+use l7r_base::testkit::{launcher, says};
+use l7r_base::tool::Said;
 use l7r_hooks::protocol::{Answer, Event};
 
-fn gate(tree: &Path, script: &str) {
-    std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
-    l7r_base::testkit::write_executable(
-        &tree.join("scripts/gates/l7r-gate.sh"),
-        &format!("#!/bin/sh\n{script}\n"),
-    );
+// The tree's gate launcher, stood in for (491 T58): `answers` is given the words it is run with.
+fn gate(tree: &Path, answers: impl Fn(&[&str]) -> Said + 'static) {
+    launcher(&tree.join("scripts/gates/l7r-gate.sh"), answers);
 }
 
 fn event(tool: &str, cwd: Option<&Path>, sub: &str, prompt: &str) -> Event {
@@ -41,9 +40,11 @@ fn refused(got: &[Answer], words: &str) -> bool {
 // writes them; a feature pointer at `specs/999-x` in the coordinator's tree. Answers the coordinator's tree.
 pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
     new_layout(name, true).map(|checkout| {
-        let said = ask(&checkout, "git", &["init", "-q"], "");
-        assert!(said.ok(), "{}", said.err);
         let tree = checkout.join(".worktrees/coordinator");
+        // each answered from memory (491 T58), so the guard's question of the tree's top starts no process
+        for at in [&checkout, &tree] {
+            assert!(run(&at.to_string_lossy(), &["init", "-q"]).ok());
+        }
         let own = checkout.join(".git/worktrees/coordinator");
         std::fs::write(own.join("HEAD"), "ref: refs/heads/coordinator\n").unwrap();
         std::fs::write(
@@ -64,9 +65,10 @@ pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
 
 #[test]
 fn a_dispatch_into_the_repository_is_refused_with_its_command() {
+    let _none = l7r_base::testkit::git::elsewhere();
     l7r_base::log::quiet();
     let d = dir("bundle");
-    gate(&d, "exit 0");
+    gate(&d, |_| says(0, ""));
     let at = Some(d.path());
     let q = "research/questions/0087-road.html";
     let s = "research/sources/010-works-cited/4220-edo-enwiki.html";
@@ -146,9 +148,10 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
 
 #[test]
 fn a_bundle_is_held_to_what_it_owes() {
+    let _none = l7r_base::testkit::git::elsewhere();
     l7r_base::log::quiet();
     let d = dir("owed");
-    gate(&d, "exit 0");
+    gate(&d, |_| says(0, ""));
     let at = Some(d.path());
     let owes = d.join("a/MANIFEST.md");
     std::fs::create_dir_all(owes.parent().unwrap()).unwrap();
@@ -203,10 +206,10 @@ fn a_bundle_is_held_to_what_it_owes() {
 fn decide_first_and_the_dispatch_counter_run_first() {
     l7r_base::log::quiet();
     let root = coordinator_at("decide");
-    gate(
-        &root,
-        r#"if [ "$1" = plan ]; then echo 'decide first: make decide F=9 T=T1'; exit 1; fi; exit 0"#,
-    );
+    gate(&root, |words| match words[0] {
+        "plan" => says(1, "decide first: make decide F=9 T=T1"),
+        _ => says(0, ""),
+    });
     let at = Some(root.as_path());
     let got = call(
         &event("Agent", at, "record-format", "9 T1: Read /x/MANIFEST.md"),
@@ -246,14 +249,14 @@ fn decide_first_and_the_dispatch_counter_run_first() {
     ));
     assert!(call(&event("Agent", at, "not-a-check", "x"), &root, &root).is_empty());
     let nogit = dir("no-git");
-    gate(&nogit, "exit 1");
+    gate(&nogit, |_| says(1, ""));
     assert!(call(
         &event("Agent", Some(&nogit), "record-format", "words"),
         &nogit,
         &nogit
     )
     .is_empty());
-    gate(&root, "echo ignored; exit 0");
+    gate(&root, |_| says(0, "ignored"));
     std::fs::write(
         root.parent()
             .unwrap()
@@ -279,13 +282,14 @@ fn decide_first_and_the_dispatch_counter_run_first() {
 fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
     l7r_base::log::quiet();
     let root = coordinator_at("decide-own");
-    gate(
-        &root,
-        r#"[ "$1" = plan ] || exit 0
-[ -z "$5" ] && { echo "999-x T2: decide first (the mark's)"; exit 1; }
-[ "$5" = T1 ] && exit 0
-echo "$4 $5: no current CLEAR verdict"; exit 1"#,
-    );
+    gate(&root, |words| match words {
+        ["plan", _, _] => says(1, "999-x T2: decide first (the mark's)"),
+        ["plan", _, _, _, "T1"] => says(0, ""),
+        ["plan", _, _, feature, task] => {
+            says(1, &format!("{feature} {task}: no current CLEAR verdict"))
+        }
+        _ => says(0, ""),
+    });
     let at = Some(root.as_path());
     let decided = call(
         &event("Agent", at, "quote-check", "999 T1: Read /x/MANIFEST.md"),

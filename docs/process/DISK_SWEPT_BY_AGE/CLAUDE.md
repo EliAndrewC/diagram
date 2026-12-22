@@ -9,7 +9,7 @@ it. To free space now, run `make cache-clean` (`HOURS=<idle hours>`, `DRY=1` to 
 - `snapshots_by_age`: a review snapshot goes idle 7 days, unless it carries the verdict of a unit some tree but the main checkout still owes.
 - `landed_scratch`: `make land` takes the scratch of the tasks it lands, never a note or a log.
 - `dead_directory`: a build directory goes whole once no tree it was built from is left.
-- `dead_builds`: a build its tree's `Cargo.lock` proves unusable goes at once, whatever its age.
+- `dead_builds`: a build its tree's `Cargo.lock` or `Cargo.toml` files prove unusable goes at once, whatever its age.
 - `incremental_by_age`: an incremental directory goes 48 h unwritten before its profile's last build; a build unit never goes by age.
 - `idle_profiles`: past the 100 GB cache budget, or below 20% free, profiles idle 12 h go, idle trees' first.
 - `variants_last`: where that falls short, units past a kind's newest 16 (4 for coverage) go, oldest written first.

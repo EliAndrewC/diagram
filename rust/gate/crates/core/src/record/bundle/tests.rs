@@ -16,6 +16,11 @@ pub fn scratch(tag: &str) -> l7r_base::tempdir::TempDir {
     put(&root, "research/STYLE.md", "# Style\n");
     put(
         &root,
+        "docs/guidance/research/source-tags.md",
+        "- `kind=primary` - **Primary**\n",
+    );
+    put(
+        &root,
         "research/assets/glossary-variants.txt",
         "wells\twell\n",
     );

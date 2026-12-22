@@ -54,8 +54,8 @@ fn written() -> Vec<Regex> {
 // The filings in the prompts of a dry run whose process-drift finds a fault that lets no wrong write through, one that does, a claim whose
 // fix is the text and a citation, so that a builder is sent the rule of the fix round.
 fn rendered() -> BTreeSet<String> {
-    let verdicts = "VERDICT rust/guard/a.rs::sep#X DRIFTED - `sep` over-reads \"$x\"; fix: code; effect: a safe write is refused\n\
-        VERDICT rust/guard/b.rs::(file)#X DRIFTED - a directory is dropped; fix: code; effect: a wrong write passes: rm -r\n\
+    let verdicts = "VERDICT rust/guard/a.rs::sep#X DRIFTED - `sep` over-reads \"$x\"; decided: \"one word\"; fix: code; effect: a safe write is refused\n\
+        VERDICT rust/guard/b.rs::(file)#X DRIFTED - a directory is dropped; decided: \"none dropped\"; fix: code; effect: a wrong write passes: rm -r\n\
         VERDICT rust/guard/c.rs::(file)#X MISLABELED - should be GUESS";
     let brief = "BUILDER-BRIEF 9001 T999 KIND=fix JOBS=1 TREE=/b9\nTHE TASK: 9001 T999";
     let scene = json!({

@@ -1,11 +1,11 @@
 {
   "label": "CONVENTION",
-  "summary": "`make land` runs only in the landing lane's tree; a landing by hand elsewhere states why the lane cannot land the work",
+  "summary": "`make land` runs only in the landing lane's tree; a landing by hand elsewhere states the lane's own failure",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "in the span of the last 50 landed tasks, more than 1 occasion of LAND_HERE_OK (a GUESS; an upper bound, each occasion counted as a task of its own), or one whose reason is not that the lane cannot land the work"
+      "case": "in the span of the last 50 landed tasks, more than 1 occasion of LAND_HERE_OK (a GUESS; an upper bound, each occasion counted as a task of its own), or one whose reason is not the lane's own failure"
     }
   ],
   "enforcement": [

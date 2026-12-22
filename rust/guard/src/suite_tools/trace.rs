@@ -13,6 +13,7 @@ use serde_json::{json, Map, Value};
 use crate::suite_tools::deps::tool_root;
 use l7r_base::sha1;
 use l7r_base::sha256;
+use l7r_base::tool::ask;
 use l7r_hooks::protocol::Reply;
 
 const SKIP: [&str; 2] = [".git/l7r-cache/", ".git/hooks-test/"]; // content caches and the stamps themselves
@@ -113,13 +114,11 @@ pub fn reads(log: &Path, root: &Path) -> Option<(BTreeSet<String>, BTreeSet<Stri
 }
 
 fn git_z(root: &Path, args: &[&str]) -> Vec<String> {
-    let done = Command::new("git").arg("-C").arg(root).args(args).output();
-    let out = done
-        .ok()
-        .filter(|o| o.status.success())
-        .map_or_else(Vec::new, |o| o.stdout);
-    String::from_utf8_lossy(&out)
-        .split('\0')
+    let at = root.to_string_lossy();
+    let said = ask(Path::new("."), "git", &[&["-C", &*at], args].concat(), "");
+    // a refusal's words are no names
+    let out = if said.ok() { said.out } else { String::new() };
+    out.split('\0')
         .filter(|s| !s.is_empty())
         .map(str::to_owned)
         .collect()

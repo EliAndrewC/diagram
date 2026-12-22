@@ -33,14 +33,42 @@ fn the_figures_step_adds_the_trial_s_line_to_the_audit_entry() {
     for want in [
         r#"grep -rhE "^- \[.\] T136 " specs/485-*/"#,
         "Trial <n> (485 T136, X; figures: `docs/records/measurements/<that date>/citation-trials/`)",
-        "-- <the figures file> docs/process/audits/citation-trials.md. Return",
+        "write /t/docs/process/audits/citation-trials/485-T136.md, this one paragraph the whole file",
+        "-- <the figures file> docs/process/audits/citation-trials/485-T136.md. Return",
     ] {
         assert!(figures.contains(want), "{figures}");
     }
-    // the paragraph it is put above stands in the entry
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let entry = std::fs::read_to_string(root.join("docs/process/audits/citation-trials.md"));
-    assert!(entry.unwrap().contains("\nWhen the trials end"));
+}
+
+// 500 T89: 500 T58's and T59's close-outs each put a paragraph at one place of the shared entry, and the second's filing stopped on it.
+// Catches a figures step that writes a file another trial's step writes too: two trials' files, filed from one base, merge.
+#[test]
+fn two_trials_figures_steps_write_no_file_in_common() {
+    let dir = l7r_base::tempdir::TempDir::new("gate-reviews-two-trials");
+    let git = |args: &[&str]| {
+        let mut call = Command::new("git");
+        for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"] {
+            call.env_remove(name);
+        }
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        let done = call.arg("-C").arg(dir.path()).args(who).args(args).output();
+        assert!(done.unwrap().status.success(), "git {args:?}");
+    };
+    git(&["init", "-q", "-b", "staging"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "base"]);
+    for task in ["T58", "T59"] {
+        let (_, calls) = dry_run(&json!({ "task": task }), "");
+        let figures = prompt_of(&calls, "runner figures");
+        let commit = figures.split(" commit -m ").nth(1).unwrap();
+        let trial = commit.split("<the figures file> ").nth(1).unwrap();
+        let file = dir.path().join(trial.split(". Return").next().unwrap());
+        git(&["checkout", "-q", "-b", task, "staging"]);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file, format!("Trial of {task}\n")).unwrap();
+        git(&["add", "-A"]);
+        git(&["commit", "-q", "-m", task]);
+    }
+    git(&["merge", "-q", "--no-edit", "T58"]);
 }
 
 // 500 T06: make procedure-take holds the pool tree the close-out runs in (task_tree's `builder_tree/close_out.rs`), so the

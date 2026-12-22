@@ -11,14 +11,8 @@ fn run(args: &[&str]) -> l7r_hooks::protocol::Reply {
 }
 
 fn git(at: &Path, args: &[&str]) {
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(at)
-        .args(["-c", "user.email=t@t", "-c", "user.name=t"])
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "{args:?}: {done:?}");
+    let done = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
+    assert!(done.ok(), "{args:?}");
 }
 
 fn put(dir: &Path, name: &str, text: &str) {

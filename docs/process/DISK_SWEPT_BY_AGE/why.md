@@ -35,8 +35,9 @@ goes only when space is short.
   One whose records cannot be read is kept, since nothing proves it dead.
 - **`dead_builds`: the tree's own `Cargo.lock` is the proof.** Splitting a crate leaves its old builds in every tree, and
   age would hold them for days. A unit is dead where its package, or a workspace crate it was built on, has left the
-  lock. A directory whose name two trees share, or none has, is not judged, since no single `Cargo.lock` can be named as the
-  proof. An incremental directory tied to no unit is left to `incremental_by_age`. A prompt starts it after a `Cargo.lock` moves, at most
+  lock, or where its crate's `Cargo.toml` now asks for a crate it was built without, since cargo gives a crate's every build all of
+  its `[dependencies]`. Optional, target-specific and development dependencies prove nothing, nor does a build script's build. A directory whose name two trees share, or none has, is not judged, since no single `Cargo.lock` can be named as the
+  proof. An incremental directory tied to no unit is left to `incremental_by_age`. A prompt starts it after a `Cargo.lock` or a `Cargo.toml` moves, at most
   every 10 minutes (`RETRY`, a GUESS), because a profile in use is left for the next start.
 - **`incremental_by_age`: only what is written at every compile can be judged by age.** The cache's disk records no reads, so a library
   every build reads looks as old as one nobody uses; a unit is therefore never taken by age. An incremental directory is written at

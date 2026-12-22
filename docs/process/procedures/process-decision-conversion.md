@@ -147,11 +147,14 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   text (spec US2 scenario 3).
   - Where no claim is owed a triage, `make claims-triage KIND=process` writes its own `NONE` reply and prints its path as
     `TRIAGE=` (485 T20); a triage's `triage.json` names the claims owed nothing `checked`, which `make procedure-close` takes.
-- The ident's new citations judged: `make claims-bundle KIND=process IDENT=<IDENT>` bundles every claim citing the ident
+- The ident's new citations judged: `make claims-bundle KIND=process IDENT=<IDENT> OLD=<IDENT>` bundles every claim citing the ident
   that owes `process-drift` (new, or its unit moved), one `process-drift` dispatch on its MANIFEST, its reply recorded by
   `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`; it prints that none is owed where none is (485 T28).
   - Pitfall: the triage shows only claims whose decision text moved, so a citation the run added is never in it (485 T24's
     18 new citations, its triage `NONE`).
+  - `OLD=` puts the old `decision.md` and `history.md` beside the new text (500 T98): a claim is the code's fault only where they or a
+    recorded ruling decided what the code does not do (`decided: "<words>"`); where the new text says more, or the code states its
+    behavior as chosen, the text is mended.
   - DRIFTED claims whose fix is code are filed, one task a source file (494 T62; `DETECTION=1` where one lets a wrong write
     through), named in `history.md` by a runner step and settled for this close (490 T80); one on the text goes to
     `verdict-apply`, a builder taking what it leaves (490 T91), then the arbiter; effect `none` starts no second run.
@@ -159,7 +162,7 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   diff; what is left goes to the arbiter as `<IDENT>-format-close`.
 - The run's figures (485 T23; the GM's gate of 2026-12-13): the session writes them after the close-out's checks, as
   `docs/process/conversion-figures.md` sets them out - the file under `docs/records/measurements/<date>/citation-trials/`
-  and the trial's line in `docs/process/audits/citation-trials.md`, committed apart from the hand-in.
+  and the trial's line in a file of its own under `docs/process/audits/citation-trials/`, committed apart from the hand-in.
   - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last.
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file>
   TRIAGE=<the claims-triaged reply>` (485 T04) checks each, and the task's diff against the opening check's scope, and

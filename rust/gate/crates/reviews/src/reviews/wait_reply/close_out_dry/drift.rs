@@ -14,8 +14,22 @@ const NAMED: &str = "runner drift1 naming";
 const APPLY: &str = "verdict-apply applydrift1";
 const FIX_ROUND: &str = "builder process-drift fix round";
 
-// A process-drift reply of `lines`, each a key, its verdict and its note.
+// A process-drift reply of `lines`, each a key, its verdict and its note. A note recorded before 500 T98 names no `decided:`, which a
+// conversion's `fix: code` owes since: it is given one here, but a fault filed already (`known (`).
 pub(super) fn drifted(lines: &[(&str, &str)]) -> Value {
+    let grounded = |ruled: &str| match ruled.split_once("; fix: code") {
+        Some((what, then)) if !what.contains("decided: ") && !what.contains("- known (") => {
+            format!("{what}; decided: \"so ruled\"; fix: code{then}")
+        }
+        _ => ruled.to_owned(),
+    };
+    let lines: Vec<(&str, String)> = lines.iter().map(|(k, r)| (*k, grounded(r))).collect();
+    let lines: Vec<(&str, &str)> = lines.iter().map(|(k, r)| (*k, r.as_str())).collect();
+    replied(&lines)
+}
+
+// The process-drift reply of `lines` as they stand.
+fn replied(lines: &[(&str, &str)]) -> Value {
     let said: Vec<String> = lines
         .iter()
         .map(|(key, ruled)| format!("VERDICT {key} {ruled}"))
@@ -65,7 +79,9 @@ fn a_drift_claim_whose_fix_is_code_is_filed_and_settled_for_the_close() {
     let plain = prompt_of(&calls, "runner drift1 code 1 file");
     let filing = "make task-add F=485 KIND=local/tooling BLOCKING=0 TITLE=\"X: ";
     let ok = plain.contains(filing)
-        && plain.contains(&format!("{UNSURE} - sep over-reads x; fix: code"))
+        && plain.contains(&format!(
+            "{UNSURE} - sep over-reads x; decided: so ruled; fix: code"
+        ))
         && !plain.contains("CLOSE_OUT=")
         && !plain.contains("builder-brief");
     assert!(ok, "{plain}");
@@ -345,8 +361,34 @@ fn the_entry_of_t92_s_five_claims_holds_the_history_format() {
     let ok = rejected.starts_with("the text brought to the code")
         && rejected.contains("`cd <tree>` then `git add -A` on the next line is never read");
     assert!(ok && rejected.len() < 1_000, "{rejected}");
-    let reopens = "a fault of 485 T901 that cannot be mended without refusing correct work.";
-    assert_eq!(bullet(&entry, "Reopens"), reopens);
+    let reopens = bullet(&entry, "Reopens");
+    let ok = reopens.starts_with("a case in which the code as found is right: a builder who follows the message commits the fixture, then make static and the push refuse it (485 T901); ")
+        && !reopens.contains("refusing correct work");
+    assert!(ok, "{reopens}");
+}
+
+// 500 T99: the entry's Reopens was one stock line for every decision, which the closing format run ruled BROKEN (500 T50, T60)
+#[test]
+fn the_entry_s_reopens_is_what_the_judge_said_would_overturn_each_rule() {
+    let told = "DRIFTED - ADD names the old directory; fix: code; effect: a session is sent to the wrong path; reopens: the lane's tree moves out of the pool; decided: \"in the pool\"";
+    let bare = "DRIFTED - it holds no bound; fix: code; effect: none";
+    let claims = drifted(&[
+        (UNSURE, told),
+        (&format!("{UNSURE}@2"), told),
+        (STRAY, bare),
+    ]);
+    let (result, calls) = drift_run(&json!([claims]), &json!({}));
+    ends(&result, "; fallback none");
+    // the judge is asked for it, and it goes into no task line
+    let asked = prompt_of(&calls, "process-drift drift1");
+    assert!(asked.contains("`; reopens: `"), "{asked}");
+    let filed = prompt_of(&calls, "runner drift1 code 1 file");
+    let ok = filed.contains("the wrong path; decided: in the pool") && !filed.contains("reopens");
+    assert!(ok, "{filed}");
+    // once for one event; a note that gives none names its own fault's place
+    let named = prompt_of(&calls, NAMED);
+    let line = "- **Reopens**: the lane's tree moves out of the pool (485 T901); a case in which the code as found is right, in `stray.rs` (485 T902).\n";
+    assert!(named.contains(line), "{named}");
 }
 
 #[test]
@@ -363,4 +405,69 @@ fn a_drift_note_of_an_odd_shape_still_makes_a_short_entry() {
     assert!(ok && weighed.len() < 700, "{weighed}");
     let rejected = "the text brought to the code: it would make the fault the rule.";
     assert_eq!(bullet(&entry, "Rejected"), rejected);
+}
+
+// 500 T98: 500 T60's tmp.rs claims, shortened. Its judge had the conversion's text alone and ruled all of them the code's; the file's header
+// states them as chosen, so they are the text's, and only what the old decision says is filed.
+const TMP: &str = "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs";
+
+#[test]
+fn a_conversion_files_only_a_fault_the_old_decision_supports() {
+    let landed = format!("{TMP}::landed#X");
+    let outputs = format!("{TMP}::outputs#X");
+    let bare = "DRIFTED - `shared` counts only starts within the day, where why.md says \"a number another feature shares is left\"; fix: code; effect: a wrong write passes: another feature's scratch goes";
+    let chosen = "DRIFTED - why.md's \"a number another feature shares is left\" drops the day the header states (451 T158): say \"started within the day\"; fix: claim; effect: a reader is told more is kept";
+    let held = "DRIFTED - it takes a held file; decided: \"never a directory a live process or build holds\"; fix: code; effect: a live file goes";
+    let ungrounded = replied(&[(&landed, bare), (&outputs, held)]);
+    let ruled = replied(&[(&landed, chosen), (&outputs, held)]);
+    let known =
+        "DRIFTED - known (485 T901): it takes a held file; fix: code; effect: a live file goes";
+    let settled = replied(&[(&landed, "IN-STEP - ok"), (&outputs, known)]);
+
+    // the first reply names no ground for one: asked again, that one named, and the second is what is acted on
+    let (result, calls) = drift_run(&json!([ungrounded, ruled, settled]), &json!({}));
+    ends(&result, "; fallback none");
+    let bundle = prompt_of(&calls, "runner drift1 bundle");
+    assert!(bundle.contains("IDENT=X OLD=X\n"), "{bundle}");
+    let asks: Vec<&str> = calls
+        .iter()
+        .filter(|c| c["label"] == "process-drift drift1")
+        .map(|c| c["prompt"].as_str().unwrap())
+        .collect();
+    assert_eq!(asks.len(), 2);
+    let told = |p: &str| p.contains("X was converted: read its old decision and history first");
+    assert!(asks.iter().all(|p| told(p)), "{asks:?}");
+    let again = asks[1].split_once("ASKED AGAIN: ").unwrap().1;
+    let ok = again.contains(&landed) && !again.contains(&outputs);
+    assert!(ok && !asks[0].contains("ASKED AGAIN"), "{again}");
+    let filed = prompt_of(&calls, "runner drift1 code 1 file");
+    let ok = filed.contains(&outputs) && !filed.contains(&landed);
+    assert!(ok, "{filed}");
+    assert!(prompt_of(&calls, "runner drift1 text verdict").contains(&landed));
+    // the history entry says what decided the text that stands
+    let named = prompt_of(&calls, NAMED);
+    let taken = "the text stands, decided before the conversion (\"never a directory a live process or build holds\"), and the code is to follow, filed as 485 T901.";
+    let ok = named.contains(taken) && !named.contains("landed");
+    assert!(ok, "{named}");
+
+    // a second reply that judged nothing leaves the first to make claims-checked's refusal
+    let nothing = json!({"verdict": "none", "count": 0, "text": "no"});
+    let refused = json!({"drift1 record": [{"ok": false, "line": "REFUSED line"}]});
+    let (result, _) = drift_run(&json!([replied(&[(&landed, bare)]), nothing]), &refused);
+    let ok = result.contains("STOPPED at step 4 - REFUSED line");
+    assert!(ok, "{result}");
+
+    // another procedure's close-out has no old text to ask for
+    let other = json!({"procedure": "verdict-apply"});
+    let one = json!([
+        replied(&[(&landed, bare)]),
+        replied(&[(&landed, "IN-STEP - ok")])
+    ]);
+    let (_, calls) = drift_run_with(&other, &one, &json!({}));
+    let bundle = prompt_of(&calls, "runner drift1 bundle");
+    assert!(bundle.contains("IDENT=X\n"), "{bundle}");
+    let named = prompt_of(&calls, NAMED);
+    let ok = named.contains("the text stands and the code is to follow");
+    assert!(ok, "{named}");
+    assert!(!told(&prompt_of(&calls, "process-drift drift1")));
 }

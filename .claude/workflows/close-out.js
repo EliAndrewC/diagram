@@ -137,7 +137,8 @@ const unnamed = (step, r) => {
   stoppedStep = step
   return { stop: `${step} returned no bundle path (${r.path || 'empty'}), so no judge was dispatched` }
 }
-const judged = async (type, step, bundle, name, todo, phase, more = '') => {
+// `lacks` reads a reply for what its record command would refuse, asked for once more with it named, then left to that refusal
+const judged = async (type, step, bundle, name, todo, phase, more = '', lacks = () => '') => {
   const file = fileAt(bundle.path, name)
   if (!file) return unnamed(`${step} bundle`, bundle)
   const body = `Read the bundle ${file} and ${todo}, as your contract says.${more}`
@@ -150,6 +151,12 @@ const judged = async (type, step, bundle, name, todo, phase, more = '') => {
   if (!JUDGED[type].test(reply.text)) {
     stoppedStep = `${step} bundle`
     return { stop: `${type} ${step} judged nothing, asked twice: ${reply.verdict}` }
+  }
+  const lack = lacks(reply.text)
+  if (lack) {
+    log(`close-out: ${type} ${step} asked once more - ${lack}`)
+    const again = await judge[type](step, `${body}\nASKED AGAIN: ${lack} Reply whole, every line.`, phase)
+    if (again && JUDGED[type].test(again.text)) reply = again
   }
   return { reply }
 }
@@ -450,19 +457,35 @@ if (!format) return stopped(1, `no format run passed (run ${runNo})`)
 // step appends the filed faults to history.md; a builder gets only what those leave, and a MISLABELED citation, which stands outside
 // the directory. A finding whose effect is `none` is listed in the run's line, applied nowhere and put to no arbiter, and no
 // second pass runs for it; where its fix is code it is filed and named all the same.
+// WHICH OF THE TWO THE OLD DECISION SUPPORTS (500 T98): the text a conversion's claims are held against was written by that conversion,
+// so a difference alone names no side - 500 T60's close-out filed as faults of `tmp.rs` three behaviors its header states as chosen
+// (451 T158), and wrote into history.md that the text stood. So a conversion's drift bundle is given the old decision.md and history.md
+// (`OLD=`), and a `fix: code` names what decided it (`decided: `), which make claims-checked asks too; the rest is the text's to mend.
+const CONVERSION = A.procedure === 'process-decision-conversion'
+const ungrounded = text => {
+  const keys = driftOwed(text).code.filter(c => !/\bdecided: \S/.test(c.note) && !c.note.startsWith('known (')).map(c => c.key)
+  return CONVERSION && keys.length ? `a \`fix: code\` of a conversion names \`decided: <the words of the old decision, or of a recorded ruling>\`, and is \`fix: claim\` where none supports it: ${keys.join(', ')}.` : ''
+}
 const NO_EFFECT = /\beffect: none(?=\s*(?:[(.;,]|$))/i
 const listed = []
 const WRONG_WRITE = /\beffect: a wrong write passes\b/i
 const filedCode = []
 const refOf = c => `${c.feature} ${c.id}`
 const driftMore = () => {
-  const opens = ' Where the effect of a `fix: code` claim is that a guard or tool lets through a write the decision forbids, write it `effect: a wrong write passes`, then how.'
+  const old = CONVERSION ? ` ${ID} was converted: read its old decision and history first and rule by "A conversion's bundle".` : ''
+  const opens = old + ' Where the effect of a `fix: code` claim is that a guard or tool lets through a write the decision forbids, write it `effect: a wrong write passes`, then how.' +
+    ` End every \`fix: code\` note with \`; reopens: \` and one clause of ${CLAUSE_MAX} characters at most: the event, particular to that rule of the decision, that would show its words wrong and the code right - never the fix, nor a line that would stand in another decision.`
   if (!filedCode.length) return opens
   const list = filedCode.map(c => `${c.key} (${refOf(c)})`).join(', ')
   return `${opens} Faults of the code already filed as tasks: ${list}. A claim that disagrees only as filed is DRIFTED, its note opening \`known (<the feature and task named beside it>):\`; any other fault of it is judged as new.`
 }
+// WHAT WOULD REOPEN THE CHOICE IS THE JUDGE'S TO SAY (500 T99): it alone holds the decision and the fault together. Its `reopens:` clause
+// is taken off the note here, for the history entry's Reopens; the task filed and the text's fix hold the note without it.
+const REOPENS = /;\s*reopens:\s*(.*?)\s*(?=;\s*(?:decided|effect|fix):|$)/
 const driftOwed = text => {
-  const found = [...text.matchAll(/^\s*VERDICT (\S.*?) (DRIFTED|MISLABELED|CANNOT-TELL) - (.*)$/gm)].map(m => ({ key: m[1], verdict: m[2], note: m[3] }))
+  const found = [...text.matchAll(/^\s*VERDICT (\S.*?) (DRIFTED|MISLABELED|CANNOT-TELL) - (.*)$/gm)].map(m => ({
+    key: m[1], verdict: m[2], note: m[3].replace(REOPENS, ''), reopens: (m[3].match(REOPENS) || [])[1] || '',
+  }))
   const left = found.filter(c => !filedCode.some(k => c.note.startsWith(`known (${refOf(k)})`)))
   const isCode = c => c.verdict === 'DRIFTED' && c.note.includes('fix: code') && !c.note.includes('fix: claim')
   const none = left.filter(c => c.verdict === 'DRIFTED' && NO_EFFECT.test(c.note))
@@ -475,7 +498,7 @@ const driftOwed = text => {
 // every filing this script makes by task_add's `tests/close_out_filings.rs`.
 const fileCode = async (pass, code) => {
   const before = c => FILED.find(f => f.key === c.key)
-  for (const c of code.filter(before)) filedCode.push({ ...before(c), note: c.note })
+  for (const c of code.filter(before)) filedCode.push({ ...before(c), note: c.note, reopens: c.reopens })
   const files = new Map()
   for (const c of code.filter(c => !before(c))) {
     const file = c.key.split('::')[0]
@@ -490,7 +513,7 @@ const fileCode = async (pass, code) => {
       stoppedStep = step
       return { stop: `${step} filed no task: ${said(r)}` }
     }
-    filedCode.push(...faults.map(c => ({ key: c.key, feature: filesIn, id, note: c.note })))
+    filedCode.push(...faults.map(c => ({ key: c.key, feature: filesIn, id, note: c.note, reopens: c.reopens })))
   }
   return {}
 }
@@ -516,13 +539,16 @@ const driftText = async (pass, dfile, text) => {
     }
   }
   if (!left.length) return {}
-  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault: make task-add F=${filesIn} KIND=local/tooling BLOCKING=0 TITLE="<it>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 in place of BLOCKING=0 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow: the task in its Taken, its Reopens what would overturn that choice, never the fix)`
+  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault${CONVERSION ? ' (the old decision.md, or a recorded ruling, decides what the code does not do; a behavior the code states as chosen is no fault)' : ''}: make task-add F=${filesIn} KIND=local/tooling BLOCKING=0 TITLE="<it>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 in place of BLOCKING=0 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow: the task in its Taken, its Reopens what would overturn that choice, never the fix)`
   return builderRound(step, dfile, `the claims whose fix is the text, as left by verdict-apply: ${left.join(', ')}. ${rule}`, left.map(i => i.split(' (')[0]).join(', '))
 }
 // THE ENTRY HOLDS THE FORMAT ITS DECISION PASSED (495 T20): it is written after process-format's three runs, and the closing run
 // reads it once (495 T22). 490 T92's pasted each claim's note whole, a bullet of over 3,000 bytes with an escape outside backticks, which
 // check process-idents refused; it had no Rejected, and its Reopens was the fix, which decisions_weighed rules BROKEN. So a claim is one sentence, its
 // symbol and its fault's first clause; the Rejected says what the faults do; the Reopens is what would overturn the choice.
+// THE REOPENS IS MADE FROM THE FAULTS (500 T99): the one line every entry held, a fault "that cannot be mended without refusing correct
+// work", said nothing of a decision that refuses nothing, and the closing run ruled it BROKEN (500 T50, T60). It is each judge's `reopens:`
+// clause with its task; a note with none (a reply saved before the ask) gives what its own fault does, or its place in the code.
 // PROCESS: GUESS
 // GUESS knob: a clause's longest, in characters - 490 T92's five read whole in it, each under two lines of a history file.
 const CLAUSE_MAX = 220
@@ -544,13 +570,27 @@ const clauseOf = note => {
   return text.replace(/`[^`]*`|\b[A-Z][A-Z0-9_]*_OK\b(?:="[^"]*")?|<!--.*?-->|<\/?[A-Za-z][^<>]*>/g, s => (s[0] === '`' ? s : `\`${s}\``))
 }
 const sentence = text => (text.endsWith('...') ? text : `${text}.`)
-const faultOf = c => {
+const placeOf = c => {
   const [path, symbol = ''] = quotable(c.key).replace(/#[^#]*$/, '').split(/::(.*)/s)
-  const file = `\`${path.split('/').pop()}\``
+  return `${symbol && symbol !== '(file)' ? `\`${symbol}\` in ` : ''}\`${path.split('/').pop()}\``
+}
+const faultOf = c => {
   const said = clauseOf(c.note)
-  return sentence(`${symbol && symbol !== '(file)' ? `\`${symbol}\` in ` : ''}${file} (${refOf(c)})${said ? `: ${said}` : ''}`)
+  return sentence(`${placeOf(c)} (${refOf(c)})${said ? `: ${said}` : ''}`)
 }
 const effectOf = c => (NO_EFFECT.test(c.note) ? '' : clauseOf((c.note.match(/\beffect: (.*)$/) || [])[1] || ''))
+const reopenOf = c => {
+  const event = clauseOf(c.reopens)
+  if (event) return `${event} (${refOf(c)})`
+  const does = effectOf(c)
+  return `a case in which the code as found is right${does ? `: ${does}` : `, in ${placeOf(c)}`} (${refOf(c)})`
+}
+// what decided the text of the filed faults, as the judge quoted it: the ground on which the text stands (500 T98)
+const groundOf = named => {
+  const said = named.map(c => clauseOf((c.note.match(/\bdecided: (.*?)(?=; (?:fix|effect): |$)/) || [])[1] || ''))
+  const each = [...new Set(said.filter(Boolean))]
+  return each.length ? `, decided before the conversion (${each.join('; ')}),` : ''
+}
 // The filed faults named in history.md by the runner, in the close-out's tree; a rerun finds its entry there and appends none twice.
 const driftNaming = async (pass, named) => {
   const history = `docs/process/${ID}/history.md`
@@ -561,9 +601,9 @@ const driftNaming = async (pass, named) => {
   const entry = [
     `## Where the code and the text disagreed at the close-out ${mark}`, '',
     `- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. ${named.map(faultOf).join(' ')}`,
-    `- **Taken**: the text stands and the code is to follow, filed as ${ids}.`,
+    `- **Taken**: the text stands${groundOf(named)} and the code is to follow, filed as ${ids}.`,
     `- **Rejected**: ${sentence(`the text brought to the code: it would ${effects.length ? `accept what the faults do: ${effects.join('; ')}` : 'make the fault the rule'}`)}`,
-    `- **Reopens**: a fault of ${ids} that cannot be mended without refusing correct work.`,
+    `- **Reopens**: ${sentence([...new Set(named.map(reopenOf))].join('; '))}`,
   ].join('\n')
   const handIn = ` && { git -C ${TREE} diff --cached --quiet -- docs/process/${ID} || git -C ${TREE} commit -m "${F} ${T}: ${ID}'s history names ${ids}" -- docs/process/${ID}; }`
   const r = await run(`drift${pass} naming`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${entry}\nTEXT>>>\nThen run: cd ${TREE} && { grep -qF "${mark}" ${history} || { echo; cat ${file}; } >> ${history}; } && ${CHECKED} && git -C ${TREE} add -- docs/process/${ID}${handIn}`, 'Claims')
@@ -593,10 +633,10 @@ for (let pass = 1; pass <= 2; pass++) {
     const r = await run(`triage${pass} record`, `Write this text to ${triage}, verbatim:\n<<<TEXT\n${t.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-triaged KIND=process BUNDLE=${dirAt(tb.path)} REPLY=${triage}`, 'Claims')
     if (failed(r)) return stopped(3, said(r), triage)
   }
-  const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 'Claims')
+  const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}${CONVERSION ? ` OLD=${ID}` : ''}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 'Claims')
   if (failed(cb)) return stopped(4, said(cb), triage)
   if (cb.line === 'NONE' || /\bno claim citing \S+ owes process-drift\b/.test(`${cb.line || ''} ${cb.text || ''}`)) break
-  const dv = await judged('process-drift', `drift${pass}`, cb, 'MANIFEST.md', 'judge every claim in it', 'Claims', driftMore())
+  const dv = await judged('process-drift', `drift${pass}`, cb, 'MANIFEST.md', 'judge every claim in it', 'Claims', driftMore(), ungrounded)
   if (dv.stop) return stopped(4, dv.stop, triage)
   const d = dv.reply
   const dfile = `${OUT}/${F}-${T}-drift${pass}.md`
@@ -676,10 +716,12 @@ if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
 // 5-8. the record and tick, the ledger rows, the figures, the records committed and filed
 // RECORDED IS SAID ONLY ONCE FILED (495 T67): trial 9 (495 T62, 2026-12-20) ended `recorded` with staging unmoved, its filing refused by
 // the audit-register check, as no audit entry named the new date's figures directory. So a refused filing stops the close-out as any
-// other step does, and the figures step writes the trial's line, its figures' path whole, into the trials' audit entry. Its number
+// other step does, and the figures step writes the trial's line, its figures' path whole, under the trials' audit entry. Its number
 // is the task line's own: read from the last figures file, trial 9 was written as 8. The claims records and the feature's
 // plan-review.json, which trials 9 and 10 left uncommitted under COMMITTED=1, are committed first, a step of their own.
-const TRIALS = 'docs/process/audits/citation-trials.md'
+// A FILE OF ITS OWN A TRIAL (500 T89): two close-outs at once each put their paragraph at one place of citation-trials.md, and the second's
+// filing stopped on it, 19 min lost by 500 T58 (2026-12-22). The audit register reads an entry's directory with the entry.
+const TRIAL = `docs/process/audits/citation-trials/${F}-${T}.md`
 phase('Record')
 const close = await run('record', `Run: cd ${TREE} && make procedure-close F=${F} T=${T} FORMAT=${format} TRIAGE=${triage}${ruled ? ` RULED=${ruled}` : ''}\n${formatRuling ? `Where it refuses FORMAT= as counting findings on text an earlier run saw, run it again with FORMAT=${formatRuling} in its place.\n` : ''}Return its last line in line. Then: cd ${TREE} && make tick F=${F} T=${T} NOTE="close-out recorded by make procedure-close (<that line>)"`, 'Record')
 if (failed(close)) return stopped(5, said(close), format)
@@ -687,7 +729,7 @@ const ledger = await run('ledger', `Run: cd ${TREE} && make ledger-owed WRITE="t
 if (failed(ledger)) return stopped(6, said(ledger))
 let figures = 'none (not a conversion)'
 if (A.procedure === 'process-decision-conversion') {
-  const fig = await run('figures', `Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; a transcript's task head is its line of cd ${TREE} && make prompt-head TRANSCRIPT="<the transcripts>" (its path, then its task's first and second lines, tab-separated, read past the workflow harness's frame line, 495 T51 - never a first prompt line read bare); the builder's tokens (cd ${TREE} && make spent TRANSCRIPT=<t> on each subagents/agent-*.jsonl under ~/.claude/projects/-diagram*/ whose task head opens "BUILDER-BRIEF ${F} ${T} ", each fix round's its own); each close-out dispatch's tokens (make spent on each transcript under ~/.claude/projects/-diagram*/ whose task head opens "${HEAD}" - or, a stage run as general-purpose, whose second line does - summed by agent type, a stand-in under the type it stood in for, marked "(general-purpose fallback, 485 T145)"; the stages that fell back: ${fallbackLine()}); the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). The trial's number is the one the task's own line gives after "conversion trial" (cd ${TREE} && grep -rhE "^- \\[.\\] ${T} " specs/${F}-*/), never one counted from another figures file; where the line gives none, write "Conversion" for "Trial <n>". Then add to ${TREE}/${TRIALS}, as a paragraph of its own directly above the one opening "When the trials end" (where one for ${F} ${T} stands already, correct it in place): Trial <n> (${F} ${T}, ${ID}; figures: \`docs/records/measurements/<that date>/citation-trials/\`) - <minutes> working min, <turns> turns and <tokens> tokens, builder and close-out together; not yet judged by the session. Write the path whole, never "the same folder", and wrap its lines as the entry's are. Then: git -C ${TREE} add -- <the figures file> ${TRIALS} && git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the figures file> ${TRIALS}. Return the figures file's path in path.`, 'Record')
+  const fig = await run('figures', `Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; a transcript's task head is its line of cd ${TREE} && make prompt-head TRANSCRIPT="<the transcripts>" (its path, then its task's first and second lines, tab-separated, read past the workflow harness's frame line, 495 T51 - never a first prompt line read bare); the builder's tokens (cd ${TREE} && make spent TRANSCRIPT=<t> on each subagents/agent-*.jsonl under ~/.claude/projects/-diagram*/ whose task head opens "BUILDER-BRIEF ${F} ${T} ", each fix round's its own); each close-out dispatch's tokens (make spent on each transcript under ~/.claude/projects/-diagram*/ whose task head opens "${HEAD}" - or, a stage run as general-purpose, whose second line does - summed by agent type, a stand-in under the type it stood in for, marked "(general-purpose fallback, 485 T145)"; the stages that fell back: ${fallbackLine()}); the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). The trial's number is the one the task's own line gives after "conversion trial" (cd ${TREE} && grep -rhE "^- \\[.\\] ${T} " specs/${F}-*/), never one counted from another figures file; where the line gives none, write "Conversion" for "Trial <n>". Then write ${TREE}/${TRIAL}, this one paragraph the whole file (where the file stands already, correct it in place), and leave docs/process/audits/citation-trials.md as it is: Trial <n> (${F} ${T}, ${ID}; figures: \`docs/records/measurements/<that date>/citation-trials/\`) - <minutes> working min, <turns> turns and <tokens> tokens, builder and close-out together; not yet judged by the session. Write the path whole, never "the same folder", and wrap its lines at 130 characters. Then: git -C ${TREE} add -- <the figures file> ${TRIAL} && git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the figures file> ${TRIAL}. Return the figures file's path in path.`, 'Record')
   if (failed(fig)) return stopped(7, said(fig))
   figures = fig.path
 }

@@ -14,11 +14,10 @@ days or some tasks and again much later, rather than a change taken on argument.
   says. No escape: a builder under it writes its plan section and has it reviewed, as `builder_tier` asks.
 - **`five_figures`: what the review should lower, beside what it costs.** Figures (1) and (2) are what a builder's review should
   lower; (3), (4) and (5) are what it may cost - throughput to main and each task's builder time and tokens. How they are
-  weighed is a GUESS, the check-ins' to retune: each figure is read as its change relative to the baseline's, (2) left out
-  because no batch review is asked at `builder`, so it reads 0 by construction; the knob stays at `builder` where (1)'s
-  relative fall is larger than each of (3)'s relative fall, (4)'s relative rise and (5)'s relative rise, and a tie or any
-  larger cost puts it back to `develop-to-main`, the setting the baseline measured, the trial carrying the burden as the
-  changed setting. `HOURS` 168 and `N` 60 are the baseline's two windows, so a check-in compares digit for digit; part 3 reads
+  weighed is a GUESS, the check-ins' to settle: the review earns its place where (1) and (2) fall by more than (3) falls and (4)
+  and (5) rise. How falls and rises of different units are set against each other, and which way a tie goes, no source says: the
+  check-in says how it read them. No batch review is asked at `builder`, so (2) reads 0 there by construction and its fall alone
+  shows nothing. `HOURS` 168 and `N` 60 are the baseline's two windows, so a check-in compares digit for digit; part 3 reads
   `HOURS=48`. The sample starts at `START`, the first brief at review-tier `builder`, because a task briefed before it was
   briefed under the other setting. Its limits: (1) counts the boxes a change's own diff adds and its carried findings, never
   what the session files later from a builder's report, so it is a floor; a builder's nested agents are not summed into its

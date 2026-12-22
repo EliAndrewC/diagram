@@ -338,6 +338,7 @@ bo	bo
 board feet	board foot
 board foot	board foot
 board of revenue	Board of Revenue
+board of war	Board of War
 board of works	Board of Works
 board wages	board wages
 board-clapper	clapper-board
@@ -1405,6 +1406,7 @@ fmr	fair market rent
 fmrs	fair market rent
 foehn	fohn
 fohn	fohn
+foochow	Fuzhou
 foot samurai	foot-samurai
 foot-samurai	foot-samurai
 footing	footing
@@ -1484,6 +1486,7 @@ fudoki ko	fudoki
 fudō	Fudo
 fudō myōō	Fudo
 fuel-and-fodder commons	commons
+fuhchau	Fuzhou
 fujian	Fujian
 fujiwara	Fujiwara-kyo
 fujiwara no tameie	Fujiwara no Tameie
@@ -1524,6 +1527,7 @@ futures contract	futures
 futures contracts	futures
 fuyu	Fuyu
 fuyu persimmon	Fuyu
+fuzhou	Fuzhou
 föhn	fohn
 g. arboretum	G. arboreum
 g. arboreum	G. arboreum
@@ -1810,6 +1814,9 @@ hang white chrysanthemums	Hang white chrysanthemum
 hangtu	rammed earth
 hanko	hanko
 hankō	hanko
+hanlin	Hanlin
+hanlin academy	Hanlin
+hanlin college	Hanlin
 hanori	hanori
 hanori type	hanori
 hanori-gata	hanori
@@ -1990,6 +1997,7 @@ homestead gods	yashikigami
 homestead grove	yashikirin
 homestead groves	yashikirin
 hon-byakusho	honbyakusho
+hon-deshi	hon-deshi
 honan	Honan
 honbyakusho	honbyakusho
 honcho shokkan	Honchō shokkan
@@ -2032,6 +2040,8 @@ horse-head gable wall	horse-head wall
 horse-head gable walls	horse-head wall
 horse-head wall	horse-head wall
 horse-head walls	horse-head wall
+horse-load	horse-load
+horse-loads	horse-load
 horse-viewing room	horse-viewing room
 hot shoeing	hot-shoeing
 hot-shoe	hot-shoeing
@@ -2360,6 +2370,7 @@ jokamachi	jokamachi
 jokyo	Jokyo
 jomon	Jomon period
 jomon period	Jomon period
+joo	Joo
 jori	jori
 jori-sei	jori
 joruri	joruri
@@ -2829,6 +2840,8 @@ leat	leat
 leats	leat
 lees	lees
 legacy of ieyasu	hundred articles
+legation	legation
+legations	legation
 leping	Leping
 levee	levee
 levees	levee
@@ -3137,6 +3150,7 @@ minglun halls	Minglun hall
 ministry for public works	Ministry of Works
 ministry of public works	Ministry of Works
 ministry of rites	Ministry of Rites
+ministry of war	Board of War
 ministry of works	Ministry of Works
 minka	minka
 mino	Mino
@@ -4305,8 +4319,10 @@ shanhai pass	Shanhaiguan
 shanhaiguan	Shanhaiguan
 shannon-wiener index	SWI
 shantung	Shantung
+shanxi	Shanxi
 shanxi merchant houses	Shanxi merchants
 shanxi merchants	Shanxi merchants
+shanxi province	Shanxi
 shaoxing	Shaoxing
 shaso	shasō
 shasō	shasō
@@ -4763,6 +4779,7 @@ tael	tael
 taels	tael
 tagoshi	tagoshi kangai
 tagoshi kangai	tagoshi kangai
+taigu	Taigu
 taiho	Taiho code
 taiho code	Taiho code
 taihu	Lower Yangzi
@@ -4984,6 +5001,7 @@ tide gate	tide gate
 tide gates	tide gate
 tie-rail	tie-rail
 tie-rails	tie-rail
+tientsin	Tientsin
 tier	tier
 tiers	tier
 tiller	tillering
@@ -5552,6 +5570,8 @@ yayi	yayi
 yayoi	Yayoi period
 yayoi period	Yayoi period
 yazhou	Yazhou
+year of the dragon	year of the dragon
+years of the dragon	year of the dragon
 yi dynasty	Joseon
 yi network	shukuba
 yiyou	sexagenary year
@@ -5580,6 +5600,7 @@ yorishiro	yorishiro
 yoritsuki	yoritsuki
 yoro code	Yōrō code
 yose	variety hall
+yose-deshi	yose-deshi
 yosemune	yosemune-zukuri
 yosemune-zukuri	yosemune-zukuri
 yoshi	Phragmites

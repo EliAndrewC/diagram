@@ -77,7 +77,7 @@ as the whole modal being a guess (the GM, 2026-10-03: *"extremely misleading"*).
 
 ## The references are QUESTIONS, not sources (feature 180)
 
-The References tab of the one dialog (feature 319) lists the questions the write-up rests on - `docs/guidance/maps/modals.md` M14, held by
+The one dialog's References tab (feature 319) lists the questions the write-up rests on - `docs/guidance/maps/modals/references.md` M14, held by
 `modal-research`. The GM, 2026-09-05: *"instead of listing individual sources on the references modal, we will list the
 questions which we asked and researched - those pages are themselves sourced with links, so a user who wants to follow
 through and read the original sources can do so."* The audience is a casual RPG enthusiast, and *"they are not immediately

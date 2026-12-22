@@ -14,6 +14,7 @@ covers: .claude/agents/spec-fidelity.md
 covers: docs/process/reviews/spec-fidelity-mode-2.md
 covers: .claude/agents/spec-fidelity-verify.md
 covers: .claude/agents/escalation-check.md
+covers: docs/process/reviews/escalation-check-promise.md
 covers: .claude/agents/round-arbiter.md
 covers: docs/process/reviews/round-arbiter-hour.md
 covers: .claude/agents/message-check.md

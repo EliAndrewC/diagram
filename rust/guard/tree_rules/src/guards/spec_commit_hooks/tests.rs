@@ -10,21 +10,9 @@ use l7r_base::session::Session;
 use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event};
 
+// The repository is held in memory (491 T58): no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    let all: Vec<&str> = [
-        "-C",
-        dir,
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "-c",
-        "commit.gpgsign=false",
-    ]
-    .into_iter()
-    .chain(args.iter().copied())
-    .collect();
-    assert!(ask(Path::new("/"), "git", &all, "").ok(), "git {args:?}");
+    assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 // A clone with two features' specs and a code file, committed clean.

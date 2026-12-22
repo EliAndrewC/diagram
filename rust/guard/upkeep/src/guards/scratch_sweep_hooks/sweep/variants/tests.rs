@@ -114,7 +114,7 @@ fn past_the_budget_no_live_unit_goes_where_the_dead_ones_suffice() {
     c.budget = size(&c.cargo) - LIB as u64 / 2;
     for (mode, gone) in [("cache-dry", false), ("cache", true)] {
         let said = clean(&mut c, mode);
-        assert!(said.contains("Cargo.lock says"), "{mode}: {said}");
+        assert!(said.contains("Cargo.toml files say"), "{mode}: {said}");
         assert!(!said.contains("serde"), "{mode}: {said}");
         assert_eq!(stands(&dead), [!gone; 3], "{mode}");
     }

@@ -58,3 +58,12 @@
   trial carrying the burden as the changed setting are GUESSes, no ruling giving them, the check-ins' to retune.
 - **Rejected**: the earlier test: it counted (2), which reads 0 at `builder` by construction, no batch review being asked there.
 - **Reopens**: a check-in's figures, which retune the weighing.
+
+## The check-ins' test: the relative reading, or the test as it was decided (2026-12-22, 500 T94)
+
+- **Weighed**: 485 T154's relative reading kept, against the test of the `decision.md` this directory replaced: (1) and (2) falling
+  by more than (3) falls and (4) and (5) rise, its weighing a GUESS left to the check-ins.
+- **Rejected**: the relative reading as the rule: it was chosen while the text was converted, no ruling gives it, and it settles
+  before the first check-in what was left to the check-ins, a tie or any larger cost putting the knob back.
+- **Taken**: `five_figures`' test as it was decided, (2)'s reading of 0 at `builder` said beside it as a limit.
+- **Reopens**: a check-in, which may take the relative reading or another on its figures.

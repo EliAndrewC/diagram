@@ -50,8 +50,8 @@ seven checks and 0100 about three; the tripwires were set to fire on both third 
   capped round's `accept` names the reviewer `upheld` or `overturned`, as reviewer calibration counts. The escape exists
   because Claude Code can miss an agent file added mid-session; it does not pass a ruling the agent could give.
 - **`asked_first`: the arbiter before the GM.** A session about to stop and ask the GM how the process should go asks the
-  arbiter first, and the GM reads the ruling after landing; a question of what he wants built is still his. No escape: the
-  ask is the route.
+  arbiter first; a question of what he wants built is still his. The ruling stays in the feature's `arbiter.jsonl` and does not
+  reach him: only a question it writes in `for_gm` does, once `escalation-check` keeps it. No escape: the ask is the route.
 - **`fix_held`: a recommended fix is made, not lost.** A recommendation in prose alone is not tracked by anything, so a
   ruling's `tooling_fix` is an open item, made with its test in the feature at hand or declined as
   an overhaul to the GM's review, and the feature's closing check holds it too. A fix whose task a builder holds, or that is

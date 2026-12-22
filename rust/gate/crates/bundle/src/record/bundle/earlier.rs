@@ -18,7 +18,10 @@ use crate::record::repo::{git, Fail};
 
 pub const HEAD: &str = "## Earlier rounds (feature 393)";
 const DIR: &str = "earlier";
-const INTRO: &str = "Earlier rounds of this check on this subject in this feature, oldest first, with the round arbiter's rulings; each round's whole reply is the file named under it. What to do with them is your contract's **Earlier rounds (feature 393)** paragraph.";
+const INTRO: &str = "Earlier rounds of this check on this subject in this feature, oldest first, with the round arbiter's rulings; each round's whole reply is the file named under it.";
+// The later round's rules, read on this occasion alone: ten agent files each carried them, 2,226 bytes on every dispatch, first round or
+// not, until 500 T66 moved them here whole (an agent under a bundle opens no file of the repository, feature 250).
+const RULE: &str = r#"**The rules of a later round.** A round of this check has already read this page or pop-up in this feature: read this section before the artifact, and the whole reply it names where a finding needs its reasoning. A finding an earlier round raised and the session APPLIED is settled - confirm it holds; do not raise it again, reworded or not. What an earlier round passed stays passed while its text stands: where your MANIFEST lists THE CHANGE, re-open only the blocks and notes it lists; where it lists none, an earlier pass settles only the text that reply quoted and that still stands word for word, and all other text is judged as in a first round. A NOT APPLIED finding is judged against the text as it stands now - its EDIT's words are absent, but the session may have fixed it in other words: if the defect is gone it is settled; if it still stands, report it again, opening `REPEATS round <n>:`, with its EDIT. A round arbiter's `continue` names what this round looks at: stay inside it, and put anything else under OUTSIDE THE CHANGE. To reverse an earlier round's verdict - asking back for words an earlier fix took out, or undoing its EDIT - open the finding with `REVERSES round <n>:` and say why that round was wrong - and where its EDIT puts back words an earlier round's EDIT replaced, name the factual error and its evidence on that line, `REVERSES round <n>: <the factual error> - evidence: <the page or source and its words, quoted>`: `make apply-edits` refuses a put-back without them, and a wording finding never reverses a settled wording (451 T190). Where your MANIFEST has `### The change since round <n> (451 T189)`, judge ONLY whether those pairs made something wrong - each is a run of lines changed since that round was bundled, by an EDIT or by hand, before and after; the rest of the unit is context - and re-open nothing they did not touch; with no such section, judge the whole unit as before. Nothing here widens or narrows what you judge; it stops a later round from judging afresh what an earlier one settled (the GM, 2026-10-18: "give each reviewer the earlier rounds' verdicts and reasons to prevent reviewer loops")."#;
 
 static OWED: LazyLock<Regex> = LazyLock::new(|| pyre(r"(?m)^owed-checks: (.+)$"));
 
@@ -334,7 +337,7 @@ pub fn section_in(root: &Rooted, out: &Path, manifest: &str) -> Result<String, F
 // A MANIFEST `text` with its Earlier rounds section after it (feature 393), and, where a later round's last round kept no snapshot,
 // one line under its title saying the round judges the whole unit (451 T249). Measured 2026-11-25 (451 T232): the guest-quarters
 // round of 2026-11-24 10:56 had no change section, its last round bundled before 451 T189 kept one, and with nothing saying so it
-// judged only "the bullet that changed", missing the alcove gap the next round found - against the Earlier rounds paragraph, which
+// judged only "the bullet that changed", missing the alcove gap the next round found - against the later round's rules ([`RULE`]), which
 // says a round with no change section judges as a first round.
 //
 // # Errors
@@ -396,7 +399,7 @@ fn parts_in(root: &Rooted, out: &Path, manifest: &str) -> Result<(String, Vec<St
     let section = if body.is_empty() {
         String::new()
     } else {
-        format!("\n{HEAD}\n\n{INTRO}\n\n{}", body.join("\n"))
+        format!("\n{HEAD}\n\n{INTRO}\n\n{RULE}\n\n{}", body.join("\n"))
     };
     Ok((section, unscoped))
 }

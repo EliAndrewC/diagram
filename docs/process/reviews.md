@@ -15,3 +15,7 @@ Beside them, each a section of an agent's own file, read by that agent alone (50
 
 - [spec-fidelity-mode-2.md](reviews/spec-fidelity-mode-2.md): `spec-fidelity`'s review of a whole specification
 - [round-arbiter-hour.md](reviews/round-arbiter-hour.md): `round-arbiter`'s step back over an hour of work
+- [escalation-check-promise.md](reviews/escalation-check-promise.md): `escalation-check`'s ruling on a promise the session made the GM (500 T66)
+
+And one the session alone reads: [record-checks-dispatch.md](reviews/record-checks-dispatch.md), when `quote-check` and `record-format` are
+dispatched and why on their model (500 T66).

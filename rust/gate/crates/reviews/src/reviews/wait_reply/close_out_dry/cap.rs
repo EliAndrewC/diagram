@@ -80,8 +80,9 @@ fn the_code_faults_of_one_file_are_filed_as_one_task() {
     // another file's fault is its own task
     let mut two = five();
     let text = format!(
-        "{}\nVERDICT a.rs::b#X {SAFE}",
-        two["text"].as_str().unwrap()
+        "{}\n{}",
+        two["text"].as_str().unwrap(),
+        drifted(&[("a.rs::b#X", SAFE)])["text"].as_str().unwrap()
     );
     two["text"] = json!(text);
     let (_, calls) = drift_run(&json!([two]), &json!({}));

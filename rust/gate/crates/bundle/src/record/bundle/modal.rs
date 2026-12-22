@@ -708,6 +708,74 @@ fn drawing_items(root: &Path, m: &Modal, put: &mut Put) -> Result<(), Fail> {
     )
 }
 
+// `out` made and empty for a bundle; false, with its refusal said, where it holds something that is no bundle.
+fn emptied(run: &mut Run, out: &Path) -> Result<bool, Fail> {
+    if out.exists() {
+        if !out.join("MANIFEST.md").is_file() {
+            run.warn(&format!(
+                "modal-bundle: {} exists and is not a bundle - choose another OUT",
+                shown(out)
+            ));
+            return Ok(false);
+        }
+        remove_tree(out)?;
+    }
+    std::fs::create_dir_all(out).map_err(fail)?;
+    Ok(true)
+}
+
+// Which guidelines govern the modal, a particular one's rules whole.
+fn guidelines(root: &Path, m: &Modal, put: &mut Put) -> Result<(), Fail> {
+    let g = guide(m.form());
+    let kind = if g == PARTICULAR {
+        "particular"
+    } else {
+        "standard"
+    };
+    let mut rules = format!("This modal is of the {kind} form: rule on it by the guidelines at the end of your agent file (`make agent-sync` writes them from `{STANDARD}` and its parts)");
+    // the particular form's rules go with the modals that need them, not in every dispatch's agent file (500 T66)
+    if g == PARTICULAR {
+        let _ = write!(
+            rules,
+            ", as these P-rules change them:\n\n{}",
+            read_text(&root.join(g))?
+        );
+    } else {
+        rules.push_str(".\n");
+    }
+    put.put(
+        "guidelines.txt",
+        &rules,
+        g,
+        "which guidelines govern this modal, a particular one's P-rules whole - the M- and D-rules are in your contract; name a rule (M#/D#/P#) in every finding",
+    )
+}
+
+// What the check `for_` alone reads.
+fn check_parts(
+    root: &Path,
+    (m, now): (&Modal, &[Modal]),
+    for_: &str,
+    put: &mut Put,
+    grep_targets: &mut Vec<String>,
+) -> Result<(), Fail> {
+    if for_ == DEPICTION_CHECK {
+        super::depiction::parts(root, m, now, put, grep_targets)?;
+    }
+    if for_ == FORM_CHECK {
+        let fixed = research_held(root, &m.uid(), &m.doc);
+        if !fixed.is_empty() {
+            let list: Vec<String> = fixed.iter().map(|h| format!("- {}", py_repr(h))).collect();
+            put.put("research-held.md", &format!("# Wording the research rounds fixed - keep it\n\n{}\n", list.join("\n")), ME, "what modal-research rounds wrote and the record backs: a form EDIT never drops or widens these words")?;
+        }
+        drawing_items(root, m, put)?;
+    }
+    if for_ == RESEARCH_AGENT {
+        research_parts(root, m, put, grep_targets)?;
+    }
+    Ok(())
+}
+
 // One pop-up's bundle (`bundle`).
 //
 // # Errors
@@ -734,17 +802,9 @@ pub fn bundle(run: &mut Run, root: &Rooted, kind: &str, ask: &Ask<'_>) -> Result
     } else {
         py_path(out_arg)
     };
-    if out.exists() {
-        if !out.join("MANIFEST.md").is_file() {
-            run.warn(&format!(
-                "modal-bundle: {} exists and is not a bundle - choose another OUT",
-                shown(&out)
-            ));
-            return Ok(2);
-        }
-        remove_tree(&out)?;
+    if !emptied(run, &out)? {
+        return Ok(2);
     }
-    std::fs::create_dir_all(&out).map_err(fail)?;
     let mut put = Put {
         out: out.clone(),
         rows: Vec::new(),
@@ -757,19 +817,7 @@ pub fn bundle(run: &mut Run, root: &Rooted, kind: &str, ask: &Ask<'_>) -> Result
         "the modal as its reader meets it - the thing you judge",
     )?;
     put.put("text.md", &format!("{}\n", rstrip(&m.doc)), &m.origin, "the modal's file line for line - an EDIT block's old text is one of these lines (or part of one), exactly, and its target is this origin")?;
-    let g = guide(m.form());
-    let kind = if g == PARTICULAR {
-        "particular"
-    } else {
-        "standard"
-    };
-    let rules = format!("This modal is of the {kind} form: rule on it by the guidelines from `{g}` at the end of your agent file (`make agent-sync` writes them from that source).\n");
-    put.put(
-        "guidelines.txt",
-        &rules,
-        g,
-        "which guidelines govern this modal - the rules are in your contract; name a rule (M#/P#) in every finding",
-    )?;
+    guidelines(root, &m, &mut put)?;
     put.put(
         "prepass.txt",
         &prepass(root, &m),
@@ -777,20 +825,7 @@ pub fn bundle(run: &mut Run, root: &Rooted, kind: &str, ask: &Ask<'_>) -> Result
         "the mechanical findings - rule on each",
     )?;
     let mut grep_targets: Vec<String> = Vec::new();
-    if for_ == DEPICTION_CHECK {
-        super::depiction::parts(root, &m, &now, &mut put, &mut grep_targets)?;
-    }
-    if for_ == FORM_CHECK {
-        let fixed = research_held(root, &m.uid(), &m.doc);
-        if !fixed.is_empty() {
-            let list: Vec<String> = fixed.iter().map(|h| format!("- {}", py_repr(h))).collect();
-            put.put("research-held.md", &format!("# Wording the research rounds fixed - keep it\n\n{}\n", list.join("\n")), ME, "what modal-research rounds wrote and the record backs: a form EDIT never drops or widens these words")?;
-        }
-        drawing_items(root, &m, &mut put)?;
-    }
-    if for_ == RESEARCH_AGENT {
-        research_parts(root, &m, &mut put, &mut grep_targets)?;
-    }
+    check_parts(root, (&m, &now), for_, &mut put, &mut grep_targets)?;
     let manifest = manifest_lines(&m, for_, &put, !grep_targets.is_empty())?;
     // the escape line records the reason CHECK_ORDER_OK gave, only where the order held the bundle: the Python rebound both names
     // (`held` to the research-held wording, `first` to the last candidate's first words), a defect fixed here (449 T88)

@@ -336,6 +336,60 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T66 (500 T45's find: agent files at their md-size rows, so a conversion's citation line there is refused at the hand-in)": {
+   "sha256": "9518264e2e3d67fb6642e97cbbc44a556831e96de34846021b5701b211fb749d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "89c45872a09b49d4a0cbf31f1924eeb6db32503cdf8ccd625b5a9c6510661555",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T98 (a conversion's drift judge held the code to text the conversion had just written: 500 T58 and T60, 2026-12-22)": {
+   "sha256": "8473b92db1f0b1bed2a64d1a71a0afed2526226d7da1f6abc7a4c0243456db95",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T98 Approach (checklist part A)": {
+   "sha256": "d4315a1f7264808034942cb1335a75c6b4d771b13a8165df9ab55e4f9252db2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T89 Approach (checklist part A)": {
+   "sha256": "73fe5a9579a29cd12c8ae9c35022bd579e4347ac068cc4afc2f34da9118e52af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T97 (500 T60 and T61's rows for one ledger part, merged past the size bar, stopped the next filing)": {
+   "sha256": "ae8a8c6402efdb249404c4a39dff42bdd1079706a89aafa6c9f69ef0390ce60d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T97 Approach (checklist part A)": {
+   "sha256": "d4329e66f7759a27acb5d97b9eeae0b0c0a10c661f97dde97859de2d46464487",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T99 (the close-out's stock Reopens line, ruled BROKEN by the closing format run of 500 T50 and T60)": {
+   "sha256": "445e92b40d10dbfb73e282da110802fa1bca7cb42c93341d940826b22ce81314",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Approach (checklist part A)": {
+   "sha256": "0591b266b9c1b579fb21fd19112db4f60ce07f8faafe9d7f4ad4a61452ece2f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1965,6 +2019,279 @@
      "why": "The GM: if a conversion comes out wrong, no more start until that is fixed. As the plan orders them, both repairs come before a new conversion starts."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T66 (500 T45's find: agent files at their md-size rows, so a conversion's citation line there is refused at the hand-in)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Text read on one occasion alone leaves each of the seven agent files, whole, for the place its reader has it on that occasion (the bundle, for an agent that opens no repository file)",
+     "class": "within",
+     "why": "This is the preemptive split the GM asked for on 2026-12-22, by the method the task line states."
+    },
+    {
+     "id": "D2",
+     "summary": "escalation-check's MODE: PROMISE moves to its own file, read whole on that mode",
+     "class": "within",
+     "why": "A split; the text is still read whenever its mode is dispatched."
+    },
+    {
+     "id": "D3",
+     "summary": "The later round's rules are written by earlier.rs into the MANIFEST's Earlier rounds section, each agent file keeping a pointer; the five other agents repeating the paragraph change too",
+     "class": "within",
+     "why": "Only a later round needs the text and every later round has that section. Reaching the sites that share the cause widens the split and narrows nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "modals.md is split into itself and five parts, rule numbers unchanged; agent_sync gives each modal check the parts it rules by and no other",
+     "class": "within",
+     "why": "No rule is removed, and each check keeps every rule it rules by."
+    },
+    {
+     "id": "D5",
+     "summary": "A particular modal's P-rules come in its bundle's guidelines.txt instead of the agent file, departing from 383 D35",
+     "class": "within",
+     "why": "D35 placed the text for prompt-cache cost, a session's design decision. The P-rules still reach each dispatch that needs them, and the plan states the cost."
+    },
+    {
+     "id": "D6",
+     "summary": "source-applicability's Tags section becomes source-tags.md, carried as tags.md in a registered source's bundle only",
+     "class": "within",
+     "why": "The plan states an unregistered source has no tags, so the section has nothing to govern there; it still reaches every dispatch it applies to."
+    },
+    {
+     "id": "D7",
+     "summary": "When to dispatch quote-check and record-format, and why on their model, moves to a file for the session",
+     "class": "within",
+     "why": "The session is that text's only reader; it is moved, not dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is every .claude/agents file at or under 20,000 bytes, their baseline rows gone, builder-checks green",
+     "class": "within",
+     "why": "It meets the task's bar for all seven files and removes the refusal the GM's words answer. The smallest room left is 408 bytes (modal-research), enough for a citation line."
+    },
+    {
+     "id": "D9",
+     "summary": "A new check, source_tags_file.rs, holds the tags file to its vocabulary, which the old text claimed and no test did",
+     "class": "within",
+     "why": "A known defect in the moved text fixed in the same step, as the GM's fix-as-we-go rule asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T98 (a conversion's drift judge held the code to text the conversion had just written: 500 T58 and T60, 2026-12-22)",
+    "### T98 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "claims-bundle takes OLD=<IDENT> and writes decision.md and history.md as of the commit before the conversion under old/, with each file's opening comment shown; an ident no commit held a decision.md of is refused",
+     "class": "within",
+     "why": "The task line asks for the old decision.md and history.md at the base commit, and for weight on a reason the code states; the opening comment is where that reason stands. The refusal covers only a case with no old decision to give."
+    },
+    {
+     "id": "D2",
+     "summary": "process-drift rules fix: code only where the old decision or a recorded ruling says it, quoting it as decided:",
+     "class": "within",
+     "why": "The task line: only a fault the old decision or a recorded ruling supports is filed as code. The quoted ground is how that is shown."
+    },
+    {
+     "id": "D3",
+     "summary": "fix: claim where the new text says more or other, or the code states its reason, or nothing settles it",
+     "class": "within",
+     "why": "The first two grounds are the task line's own. The third follows from it: a fault nothing decided supports is not filed as code. Mending text wider than the old decision loses no rule, so the GM's rollout condition (a rule lost or changed) is not touched. The block does not make a code comment outrank an old decision that says otherwise."
+    },
+    {
+     "id": "D4",
+     "summary": "claims-checked refuses a fix: code with no decided: only on a bundle holding old/; close-out.js passes OLD= for a process-decision-conversion alone and asks the judge once more where a ground is missing; driftNaming's Taken quotes the ground",
+     "class": "within",
+     "why": "The task line is about the drift step of a conversion; other close-outs have no old decision to give and are not asked about."
+    },
+    {
+     "id": "D5",
+     "summary": "decision_as_decided (500 T84) is kept as a constraint, and no code is changed by a close-out",
+     "class": "within",
+     "why": "The task line says it binds the builder's writing alone; the block changes what the judge is given and rules, not that rule."
+    },
+    {
+     "id": "D6",
+     "summary": "Shown by one judge run on the six claims of 500 T60 once ruled fix: code, where 0 are now fix: code; the socket under /tmp/t<N>, which the session's correction of T80 keeps as a code fault, was not found by this run",
+     "class": "within",
+     "why": "The task line asks for the showing on landed_scratch and live_kept, and both are ruled fix: claim. The single run and the unfound socket item are stated openly, and the block says T80's correction keeps that item, so nothing is dropped by this plan."
+    },
+    {
+     "id": "D7",
+     "summary": "The same cause mended in driftText's fix-round rule and said in the procedure, process-idents and the audit row; claims-triage left as it is because it rules no side",
+     "class": "within",
+     "why": "Mends the cause at its other sites, as the GM asked of fixes on 2026-12-21; the site left out does not carry the cause."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T89 (three hand-in and filing faults two conversions each met; filed from 500 T58's close-out findings, the GM 2026-12-22)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "builder-done's own recipe starts last-run.sh when not yet held, with make's own words and environment, and drops the held mark at once",
+     "class": "within",
+     "why": "The task line asks that the target put itself under the wrapper however it is called; dropping the mark only keeps it from leaking to other builders."
+    },
+    {
+     "id": "D2",
+     "summary": "Reports (1) and (4) are treated as one cause (the guard never saw a script-file ask); the path (4) guessed at is not changed",
+     "class": "within",
+     "why": "The line marks its own reading of (4) as not reproduced; the plan names the transcript evidence, and the outcome asked for, a hand-in asked again after a stopped one is held, is kept and pinned by a test. Fixing the cause is the GM's 2026-12-21 rule."
+    },
+    {
+     "id": "D3",
+     "summary": "The guard reads the script files and heredoc lines a call runs, for every wrapped target",
+     "class": "within",
+     "why": "Widens the fix from the hand-in to its class; takes nothing away."
+    },
+    {
+     "id": "D4",
+     "summary": "The other wrapped targets get no hold in their own recipes, only the guard's reading of scripts",
+     "class": "within",
+     "why": "The line asks a self-hold of builder-done only; the others are still covered through D3, and the lane's and tiers' runs must always run."
+    },
+    {
+     "id": "D5",
+     "summary": "process-refs joins the wrapped targets and carries on past its call; a cut run that is followed is asked once more",
+     "class": "within",
+     "why": "The line allows 'finish within the limit or carry on past its call', after measuring; the plan measured it and takes the second."
+    },
+    {
+     "id": "D6",
+     "summary": "Each trial's paragraph is a file of its own under citation-trials/; trials 1 to 20 stay in the entry",
+     "class": "within",
+     "why": "'A file or a list line of its own' is the line's wording; paragraphs already filed cannot meet a new filing."
+    },
+    {
+     "id": "D7",
+     "summary": "Two faults found on the way (a test's stale expected lists, tool-source.sh's home of a check) are fixed in this task",
+     "class": "within",
+     "why": "Fix as we go; nothing found is left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T97 (500 T60 and T61's rows for one ledger part, merged past the size bar, stopped the next filing)",
+    "### T97 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "folder::roll moves a part's newest rows past the bar to the month's last or a new part, asked at the end of the carry's conflict rules and at the filing's one writer",
+     "class": "within",
+     "why": "This is what T97's line asks for: the merge or the filing that takes a part past the bar rolls it over itself. It covers every merge rather than the one part, as the GM's 'fix causes, not symptoms' (2026-12-21) asks."
+    },
+    {
+     "id": "D2",
+     "summary": "A pull's merge driver rolls nothing; the pulled part keeps md-size's one-time allowance until the clone's next filing rolls it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the merge that takes a part past the bar rolls it, and a pull is such a merge, so this is an exception by the letter. It is a physical limit: git takes one path (%A) from a driver, so a second part would be in no commit and its rows could be lost. The purpose holds, as the clone's next filing rolls the part with no hand move and no filing is stopped, and the line itself names 'the merge or the filing'."
+    },
+    {
+     "id": "D3",
+     "summary": "A part both sides started is merged by row, their shared opening read as the base",
+     "class": "within",
+     "why": "Needed because rolling makes two trees starting one next part common; it keeps each row once, which the task needs."
+    },
+    {
+     "id": "D4",
+     "summary": "The replay's dropped-change check leaves out a ledger part a rule wrote",
+     "class": "within",
+     "why": "Limited to ledger parts a rule wrote, whose text rightly differs once rolled rows arrive; without it the filing the task wants to pass would be refused. The tests are to show both trees' rows standing once each."
+    },
+    {
+     "id": "D5",
+     "summary": "The 9 parts already past the bar are left until the next merge or filing that changes one",
+     "class": "within",
+     "why": "T97's line asks for the roll-over at the merge or filing, not a clearing of the backlog, and 484 FR-009 lets a file already over the bar stand if it does not grow. None of them stops a filing, since one that changes a part rolls it."
+    },
+    {
+     "id": "D6",
+     "summary": "The folded claims-bundle task: the claims crate's default output directories name the tree",
+     "class": "within",
+     "why": "Takes nothing from T97's line; it fixes the cause for every caller in the claims crate. The folded task's own line is not in the bundle, so its scope is read from the section."
+    },
+    {
+     "id": "D7",
+     "summary": "The arbiter's, modal checks' and question, key and intro bundles, which share one directory between trees too, are left and handed to the session to file",
+     "class": "within",
+     "why": "Neither T97's line (ledger rows) nor the section's goal (claims bundles) asks for them, so leaving them narrows nothing asked. The plan's reason, four readers to change, would not have justified an exception had they been asked for. The follow-up is not filed yet: the GM's exit at the task cap (2026-12-16) is a new feature."
+    },
+    {
+     "id": "D8",
+     "summary": "No run on the old code is owed, the fault having been seen on 500 T60 and T61",
+     "class": "within",
+     "why": "Nothing in the request or the line asks for a run on the old code; the line asks for two trees' rows and a third filing passing, which the tests cover."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T99 (the close-out's stock Reopens line, ruled BROKEN by the closing format run of 500 T50 and T60)",
+    "### T99 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The drift judge ends each fix: code note with a reopens clause particular to the rule, and driftNaming writes the entry's Reopens from those clauses, each with its task",
+     "class": "within",
+     "why": "The task line asks for the Reopens to be made from the faults or by a judging step; this does the first through the judge that already holds decision and fault, and mends the cause, not each symptom (the GM, 2026-12-21)."
+    },
+    {
+     "id": "D2",
+     "summary": "driftOwed takes the clause off the note, so the filed task and the text's fix are unchanged",
+     "class": "within",
+     "why": "Keeps the new clause out of outputs the task does not ask to change; nothing asked for is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "A note without the clause yields a line made from its own fault (its effect, else its place in the code), rather than a refusal and a second judging round",
+     "class": "within",
+     "why": "The task line itself allows a Reopens made from the faults the entry names; the stock sentence is not kept in any path, and avoiding a second round for one sentence fits the GM's wish that conversions not waste usage."
+    },
+    {
+     "id": "D4",
+     "summary": "No judging step or agent of its own",
+     "class": "within",
+     "why": "The task line offers a judging step as an alternative, not a requirement."
+    },
+    {
+     "id": "D5",
+     "summary": "All 11 stock lines in the 10 files are read against card and why.md and each mended to name an event of its own decision",
+     "class": "within",
+     "why": "The task line asks that the histories holding the line be read and mended where wrong; every one is covered and none is left."
+    },
+    {
+     "id": "D6",
+     "summary": "The entry's other bullets and the builder's rule in driftText are left as they are",
+     "class": "within",
+     "why": "The plan states they are already made from the faults or ask the builder for its own Reopens; the task names only the stock Reopens line."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2261,6 +2588,219 @@
     "format": "/diagram/.git/l7r-close-out/500-T50-SYNC_IN_LOCK_BOUNDED-format-close-ruling.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T66": {
+   "section_sha256": "5e3b9a7c4f46863d51cbed1f3705e3a6236cc8f52f341dc996939fe21707f5f8",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Text read on one occasion alone leaves each of the seven agent files, whole, for the place its reader has it on that occasion (the bundle, for an agent that opens no repository file)",
+     "class": "within",
+     "why": "This is the preemptive split the GM asked for on 2026-12-22, by the method the task line states."
+    },
+    {
+     "id": "D2",
+     "summary": "escalation-check's MODE: PROMISE moves to its own file, read whole on that mode",
+     "class": "within",
+     "why": "A split; the text is still read whenever its mode is dispatched."
+    },
+    {
+     "id": "D3",
+     "summary": "The later round's rules are written by earlier.rs into the MANIFEST's Earlier rounds section, each agent file keeping a pointer; the five other agents repeating the paragraph change too",
+     "class": "within",
+     "why": "Only a later round needs the text and every later round has that section. Reaching the sites that share the cause widens the split and narrows nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "modals.md is split into itself and five parts, rule numbers unchanged; agent_sync gives each modal check the parts it rules by and no other",
+     "class": "within",
+     "why": "No rule is removed, and each check keeps every rule it rules by."
+    },
+    {
+     "id": "D5",
+     "summary": "A particular modal's P-rules come in its bundle's guidelines.txt instead of the agent file, departing from 383 D35",
+     "class": "within",
+     "why": "D35 placed the text for prompt-cache cost, a session's design decision. The P-rules still reach each dispatch that needs them, and the plan states the cost."
+    },
+    {
+     "id": "D6",
+     "summary": "source-applicability's Tags section becomes source-tags.md, carried as tags.md in a registered source's bundle only",
+     "class": "within",
+     "why": "The plan states an unregistered source has no tags, so the section has nothing to govern there; it still reaches every dispatch it applies to."
+    },
+    {
+     "id": "D7",
+     "summary": "When to dispatch quote-check and record-format, and why on their model, moves to a file for the session",
+     "class": "within",
+     "why": "The session is that text's only reader; it is moved, not dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is every .claude/agents file at or under 20,000 bytes, their baseline rows gone, builder-checks green",
+     "class": "within",
+     "why": "It meets the task's bar for all seven files and removes the refusal the GM's words answer. The smallest room left is 408 bytes (modal-research), enough for a citation line."
+    },
+    {
+     "id": "D9",
+     "summary": "A new check, source_tags_file.rs, holds the tags file to its vocabulary, which the old text claimed and no test did",
+     "class": "within",
+     "why": "A known defect in the moved text fixed in the same step, as the GM's fix-as-we-go rule asks."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T89": {
+   "section_sha256": "60c8abe65f364c5ffe32f9d8312a0ece966d70a68c1e152eb4a091ca56658bb9",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "builder-done's own recipe starts last-run.sh when not yet held, with make's own words and environment, and drops the held mark at once",
+     "class": "within",
+     "why": "The task line asks that the target put itself under the wrapper however it is called; dropping the mark only keeps it from leaking to other builders."
+    },
+    {
+     "id": "D2",
+     "summary": "Reports (1) and (4) are treated as one cause (the guard never saw a script-file ask); the path (4) guessed at is not changed",
+     "class": "within",
+     "why": "The line marks its own reading of (4) as not reproduced; the plan names the transcript evidence, and the outcome asked for, a hand-in asked again after a stopped one is held, is kept and pinned by a test. Fixing the cause is the GM's 2026-12-21 rule."
+    },
+    {
+     "id": "D3",
+     "summary": "The guard reads the script files and heredoc lines a call runs, for every wrapped target",
+     "class": "within",
+     "why": "Widens the fix from the hand-in to its class; takes nothing away."
+    },
+    {
+     "id": "D4",
+     "summary": "The other wrapped targets get no hold in their own recipes, only the guard's reading of scripts",
+     "class": "within",
+     "why": "The line asks a self-hold of builder-done only; the others are still covered through D3, and the lane's and tiers' runs must always run."
+    },
+    {
+     "id": "D5",
+     "summary": "process-refs joins the wrapped targets and carries on past its call; a cut run that is followed is asked once more",
+     "class": "within",
+     "why": "The line allows 'finish within the limit or carry on past its call', after measuring; the plan measured it and takes the second."
+    },
+    {
+     "id": "D6",
+     "summary": "Each trial's paragraph is a file of its own under citation-trials/; trials 1 to 20 stay in the entry",
+     "class": "within",
+     "why": "'A file or a list line of its own' is the line's wording; paragraphs already filed cannot meet a new filing."
+    },
+    {
+     "id": "D7",
+     "summary": "Two faults found on the way (a test's stale expected lists, tool-source.sh's home of a check) are fixed in this task",
+     "class": "within",
+     "why": "Fix as we go; nothing found is left."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T97": {
+   "section_sha256": "5991c8d83bd1b62d16cd0e696f9972a9f2e91be5b493db1ea6b4b97b066d0fc9",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "folder::roll moves a part's newest rows past the bar to the month's last or a new part, asked at the end of the carry's conflict rules and at the filing's one writer",
+     "class": "within",
+     "why": "This is what T97's line asks for: the merge or the filing that takes a part past the bar rolls it over itself. It covers every merge rather than the one part, as the GM's 'fix causes, not symptoms' (2026-12-21) asks."
+    },
+    {
+     "id": "D2",
+     "summary": "A pull's merge driver rolls nothing; the pulled part keeps md-size's one-time allowance until the clone's next filing rolls it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the merge that takes a part past the bar rolls it, and a pull is such a merge, so this is an exception by the letter. It is a physical limit: git takes one path (%A) from a driver, so a second part would be in no commit and its rows could be lost. The purpose holds, as the clone's next filing rolls the part with no hand move and no filing is stopped, and the line itself names 'the merge or the filing'."
+    },
+    {
+     "id": "D3",
+     "summary": "A part both sides started is merged by row, their shared opening read as the base",
+     "class": "within",
+     "why": "Needed because rolling makes two trees starting one next part common; it keeps each row once, which the task needs."
+    },
+    {
+     "id": "D4",
+     "summary": "The replay's dropped-change check leaves out a ledger part a rule wrote",
+     "class": "within",
+     "why": "Limited to ledger parts a rule wrote, whose text rightly differs once rolled rows arrive; without it the filing the task wants to pass would be refused. The tests are to show both trees' rows standing once each."
+    },
+    {
+     "id": "D5",
+     "summary": "The 9 parts already past the bar are left until the next merge or filing that changes one",
+     "class": "within",
+     "why": "T97's line asks for the roll-over at the merge or filing, not a clearing of the backlog, and 484 FR-009 lets a file already over the bar stand if it does not grow. None of them stops a filing, since one that changes a part rolls it."
+    },
+    {
+     "id": "D6",
+     "summary": "The folded claims-bundle task: the claims crate's default output directories name the tree",
+     "class": "within",
+     "why": "Takes nothing from T97's line; it fixes the cause for every caller in the claims crate. The folded task's own line is not in the bundle, so its scope is read from the section."
+    },
+    {
+     "id": "D7",
+     "summary": "The arbiter's, modal checks' and question, key and intro bundles, which share one directory between trees too, are left and handed to the session to file",
+     "class": "within",
+     "why": "Neither T97's line (ledger rows) nor the section's goal (claims bundles) asks for them, so leaving them narrows nothing asked. The plan's reason, four readers to change, would not have justified an exception had they been asked for. The follow-up is not filed yet: the GM's exit at the task cap (2026-12-16) is a new feature."
+    },
+    {
+     "id": "D8",
+     "summary": "No run on the old code is owed, the fault having been seen on 500 T60 and T61",
+     "class": "within",
+     "why": "Nothing in the request or the line asks for a run on the old code; the line asks for two trees' rows and a third filing passing, which the tests cover."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T99": {
+   "section_sha256": "48a1c7f9a3bd451dcdf6b0cdef5388be81e1cceac0867cc5c96c3e5eb909cb90",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The drift judge ends each fix: code note with a reopens clause particular to the rule, and driftNaming writes the entry's Reopens from those clauses, each with its task",
+     "class": "within",
+     "why": "The task line asks for the Reopens to be made from the faults or by a judging step; this does the first through the judge that already holds decision and fault, and mends the cause, not each symptom (the GM, 2026-12-21)."
+    },
+    {
+     "id": "D2",
+     "summary": "driftOwed takes the clause off the note, so the filed task and the text's fix are unchanged",
+     "class": "within",
+     "why": "Keeps the new clause out of outputs the task does not ask to change; nothing asked for is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "A note without the clause yields a line made from its own fault (its effect, else its place in the code), rather than a refusal and a second judging round",
+     "class": "within",
+     "why": "The task line itself allows a Reopens made from the faults the entry names; the stock sentence is not kept in any path, and avoiding a second round for one sentence fits the GM's wish that conversions not waste usage."
+    },
+    {
+     "id": "D4",
+     "summary": "No judging step or agent of its own",
+     "class": "within",
+     "why": "The task line offers a judging step as an alternative, not a requirement."
+    },
+    {
+     "id": "D5",
+     "summary": "All 11 stock lines in the 10 files are read against card and why.md and each mended to name an event of its own decision",
+     "class": "within",
+     "why": "The task line asks that the histories holding the line be read and mended where wrong; every one is covered and none is left."
+    },
+    {
+     "id": "D6",
+     "summary": "The entry's other bullets and the builder's rule in driftText are left as they are",
+     "class": "within",
+     "why": "The plan states they are already made from the faults or ask the builder for its own Reopens; the task names only the stock Reopens line."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

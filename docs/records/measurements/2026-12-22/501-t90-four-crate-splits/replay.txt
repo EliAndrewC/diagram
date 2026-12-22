@@ -1,0 +1,105 @@
+since 2026-12-15 09:23:29 -0500 at HEAD: 694 commits to rust/
+
+######## l7r_guard_session: 29.1k lines, 116 commits
+== as it stands
+   pieces: all 29.1k, edited by 116, crates built on it 1
+   a commit's mean lines: own 29.1k, largest 29.1k, with all built on them 34.1k (median 35.6k)
+   a commit's mean compile seconds (modeled): own 133, with all built on them 163; the largest harness 0.52 GiB (modeled)
+   the week, M lines: own 3.38, with all built on them 3.96; all 694 commits to rust/ 240.46, 92.8 compile hours (modeled)
+== two: the builders' and the pool's guards out
+   pieces: talk 18.3k, edited by 61, crates built on it 1; pool 10.8k, edited by 78, crates built on it 1
+   a commit's mean lines: own 16.9k, largest 14.7k, with all built on them 21.9k (median 18.3k)
+   a commit's mean compile seconds (modeled): own 85, with all built on them 115; the largest harness 0.40 GiB (modeled)
+   the week, M lines: own 1.96, with all built on them 2.54; all 694 commits to rust/ 239.77, 92.7 compile hours (modeled)
+== two: the pool's idle guard out alone
+   pieces: talk 23.8k, edited by 98, crates built on it 1; pool 5.3k, edited by 33, crates built on it 1
+   a commit's mean lines: own 21.6k, largest 20.9k, with all built on them 26.6k (median 30.3k)
+   a commit's mean compile seconds (modeled): own 103, with all built on them 134; the largest harness 0.46 GiB (modeled)
+   the week, M lines: own 2.51, with all built on them 3.09; all 694 commits to rust/ 240.07, 93.0 compile hours (modeled)
+== three: builders+pool, the questions (escalation, its wake), the dispatches
+   pieces: pool 10.8k, edited by 78, crates built on it 1; talk 10.5k, edited by 46, crates built on it 2; asks 7.7k, edited by 22, crates built on it 1
+   a commit's mean lines: own 12.9k, largest 10.5k, with all built on them 19.7k (median 17.3k)
+   a commit's mean compile seconds (modeled): own 69, with all built on them 109; the largest harness 0.31 GiB (modeled)
+   the week, M lines: own 1.50, with all built on them 2.28; all 694 commits to rust/ 239.11, 92.5 compile hours (modeled)
+
+######## l7r_gate_rustc: 35.7k lines, 109 commits
+== as it stands
+   pieces: all 35.7k, edited by 109, crates built on it 11
+   a commit's mean lines: own 35.7k, largest 35.7k, with all built on them 134.8k (median 150.6k)
+   a commit's mean compile seconds (modeled): own 36, with all built on them 142; the largest harness 0.60 GiB (modeled)
+   the week, M lines: own 3.89, with all built on them 14.69; all 694 commits to rust/ 240.46, 92.8 compile hours (modeled)
+== no split: the three names the lane reads moved below
+   pieces: all 35.6k, edited by 109, crates built on it 2; reads 0.1k, edited by 2, crates built on it 12
+   a commit's mean lines: own 35.6k, largest 35.6k, with all built on them 38.8k (median 36.9k)
+   a commit's mean compile seconds (modeled): own 36, with all built on them 41; the largest harness 0.60 GiB (modeled)
+   the week, M lines: own 3.88, with all built on them 4.23; all 694 commits to rust/ 233.96, 90.9 compile hours (modeled)
+   to mend, reads -> all: rustc/manifests.rs: super::re
+== two: that, and the running of a cargo call (slots, locks, World) below
+   pieces: checks 25.8k, edited by 98, crates built on it 2; calls 9.8k, edited by 59, crates built on it 3; reads 0.1k, edited by 2, crates built on it 12
+   a commit's mean lines: own 28.5k, largest 24.1k, with all built on them 33.8k (median 35.6k)
+   a commit's mean compile seconds (modeled): own 29, with all built on them 36; the largest harness 0.49 GiB (modeled)
+   the week, M lines: own 3.10, with all built on them 3.68; all 694 commits to rust/ 233.21, 90.8 compile hours (modeled)
+   to mend, calls -> checks: rustc/alive.rs: super::World | rustc/alive.rs: super::shown | rustc/nice.rs: crate::rustc | rustc/own_writes.rs: super::World | rustc/phase.rs: super::Ran | rustc/phase.rs: super::World | rustc/phase.rs: super::shown | rustc/run.rs: super::World | rustc/run.rs: super::own | rustc/run.rs: super::shown | rustc/run.rs: super::test_args | rustc/runlock.rs: super::World | rustc/slot.rs: super::World | rustc/slot.rs: super::shown | rustc/slot/ahead.rs: crate::rustc | rustc/slot/critical.rs: crate::rustc | rustc/slot/critical.rs: crate::rustc::prewarm::STEP | rustc/slot/hung.rs: crate::rustc | rustc/slot/jobs.rs: crate::rustc | rustc/slot/mark.rs: crate::rustc | rustc/slot/mark.rs: super::super::World | rustc/slot/mark.rs: super::super::shown | rustc/slot/orphan.rs: crate::rustc | rustc/slot/policy.rs: crate::rustc | rustc/slot/pool.rs: crate::rustc | rustc/slot/room.rs: crate::rustc | rustc/under_load.rs: super::World | rustc/under_load/warden.rs: crate::rustc | rustc/under_load/warden.rs: super::super::World
+   to mend, reads -> checks: rustc/manifests.rs: super::re
+== three: that, and the pre-warm above
+   pieces: checks 21.6k, edited by 84, crates built on it 3; calls 9.8k, edited by 59, crates built on it 4; prewarm 4.2k, edited by 29, crates built on it 0; reads 0.1k, edited by 2, crates built on it 13
+   a commit's mean lines: own 23.0k, largest 18.5k, with all built on them 31.6k (median 31.4k)
+   a commit's mean compile seconds (modeled): own 24, with all built on them 35; the largest harness 0.44 GiB (modeled)
+   the week, M lines: own 2.51, with all built on them 3.44; all 694 commits to rust/ 232.31, 90.6 compile hours (modeled)
+   to mend, calls -> checks: rustc/alive.rs: super::World | rustc/alive.rs: super::shown | rustc/nice.rs: crate::rustc | rustc/own_writes.rs: super::World | rustc/phase.rs: super::Ran | rustc/phase.rs: super::World | rustc/phase.rs: super::shown | rustc/run.rs: super::World | rustc/run.rs: super::own | rustc/run.rs: super::shown | rustc/run.rs: super::test_args | rustc/runlock.rs: super::World | rustc/slot.rs: super::World | rustc/slot.rs: super::shown | rustc/slot/ahead.rs: crate::rustc | rustc/slot/critical.rs: crate::rustc | rustc/slot/hung.rs: crate::rustc | rustc/slot/jobs.rs: crate::rustc | rustc/slot/mark.rs: crate::rustc | rustc/slot/mark.rs: super::super::World | rustc/slot/mark.rs: super::super::shown | rustc/slot/orphan.rs: crate::rustc | rustc/slot/policy.rs: crate::rustc | rustc/slot/pool.rs: crate::rustc | rustc/slot/room.rs: crate::rustc | rustc/under_load.rs: super::World | rustc/under_load/warden.rs: crate::rustc | rustc/under_load/warden.rs: super::super::World
+   to mend, reads -> checks: rustc/manifests.rs: super::re
+   to mend, calls -> prewarm: rustc/slot/critical.rs: crate::rustc::prewarm::STEP
+
+######## l7r_gate_reviews: 32.5k lines, 71 commits
+== as it stands
+   pieces: all 32.5k, edited by 71, crates built on it 41
+   a commit's mean lines: own 32.5k, largest 32.5k, with all built on them 401.5k (median 476.5k)
+   a commit's mean compile seconds (modeled): own 33, with all built on them 427; the largest harness 0.56 GiB (modeled)
+   the week, M lines: own 2.30, with all built on them 28.51; all 694 commits to rust/ 240.46, 92.8 compile hours (modeled)
+== wait_reply out alone
+   pieces: rest 29.9k, edited by 34, crates built on it 42; wait 2.6k, edited by 41, crates built on it 9
+   a commit's mean lines: own 15.8k, largest 15.7k, with all built on them 238.7k (median 110.0k)
+   a commit's mean compile seconds (modeled): own 16, with all built on them 254; the largest harness 0.53 GiB (modeled)
+   the week, M lines: own 1.12, with all built on them 16.95; all 694 commits to rust/ 231.51, 90.2 compile hours (modeled)
+== three: wait_reply, tier_review, the rest
+   pieces: rest 27.6k, edited by 34, crates built on it 41; wait 2.6k, edited by 41, crates built on it 9; tier 2.3k, edited by 5, crates built on it 37
+   a commit's mean lines: own 14.9k, largest 14.6k, with all built on them 227.4k (median 110.0k)
+   a commit's mean compile seconds (modeled): own 16, with all built on them 243; the largest harness 0.51 GiB (modeled)
+   the week, M lines: own 1.06, with all built on them 16.14; all 694 commits to rust/ 231.28, 90.2 compile hours (modeled)
+== four: wait_reply, tier_review, what a delta owes, the ledger and closing
+   pieces: ledger 14.1k, edited by 30, crates built on it 40; owing 12.8k, edited by 14, crates built on it 27; wait 2.6k, edited by 41, crates built on it 9; tier 2.3k, edited by 5, crates built on it 37; base 0.6k, edited by 6, crates built on it 43
+   a commit's mean lines: own 10.2k, largest 8.0k, with all built on them 214.3k (median 110.0k)
+   a commit's mean compile seconds (modeled): own 11, with all built on them 229; the largest harness 0.35 GiB (modeled)
+   the week, M lines: own 0.72, with all built on them 15.21; all 694 commits to rust/ 230.68, 90.1 compile hours (modeled)
+
+######## l7r_gate_plan: 28.0k lines, 88 commits
+== as it stands
+   pieces: all 28.0k, edited by 88, crates built on it 35
+   a commit's mean lines: own 28.0k, largest 28.0k, with all built on them 284.3k (median 350.2k)
+   a commit's mean compile seconds (modeled): own 28, with all built on them 306; the largest harness 0.51 GiB (modeled)
+   the week, M lines: own 2.47, with all built on them 25.02; all 694 commits to rust/ 240.46, 92.8 compile hours (modeled)
+== two: the procedures' verbs above
+   pieces: knot 24.2k, edited by 63, crates built on it 36; verbs 3.9k, edited by 49, crates built on it 16
+   a commit's mean lines: own 19.5k, largest 18.4k, with all built on them 241.0k (median 350.2k)
+   a commit's mean compile seconds (modeled): own 20, with all built on them 260; the largest harness 0.47 GiB (modeled)
+   the week, M lines: own 1.71, with all built on them 21.21; all 694 commits to rust/ 234.22, 91.0 compile hours (modeled)
+== three: the knot below, the bundle/record/approach door and the verbs above
+   pieces: knot 13.2k, edited by 54, crates built on it 37; door 11.0k, edited by 50, crates built on it 31; verbs 3.9k, edited by 49, crates built on it 16
+   a commit's mean lines: own 16.5k, largest 10.3k, with all built on them 233.5k (median 350.2k)
+   a commit's mean compile seconds (modeled): own 18, with all built on them 253; the largest harness 0.34 GiB (modeled)
+   the week, M lines: own 1.45, with all built on them 20.55; all 694 commits to rust/ 233.19, 90.7 compile hours (modeled)
+   to mend, knot -> door: plan/lint/deferral.rs: super::super | plan/lint/task_line.rs: crate::plan | plan/merge.rs: super::fail | plan/merge.rs: super::said | plan/procedure.rs: super::bypass_record | plan/procedure.rs: super::guard_log | plan/procedure.rs: super::held_row | plan/procedure.rs: super::tier_review_owed | plan/show.rs: super::USAGE | plan/show.rs: super::fail | plan/show.rs: super::resolve | plan/show.rs: super::said | plan/split.rs: super::fail | plan/split.rs: super::said | plan/status/scope.rs: super::super | plan/task.rs: super::today
+   to mend, verbs -> door: plan/procedure/close.rs: super::super | plan/procedure/take.rs: super::super
+
+saved over the week, against the crate as it stands: M lines own | M lines with all built on them | M lines over every rust commit | modeled compile hours, own | with all built | every commit
+l7r_gate_reviews, four: wait_reply, tier_review, what a delta owes, the ledger and closing: 1.58 | 13.29 | 9.78 | 0.42 | 3.89 | 2.70
+l7r_gate_reviews, three: wait_reply, tier_review, the rest: 1.25 | 12.36 | 9.17 | 0.34 | 3.63 | 2.59
+l7r_gate_reviews, wait_reply out alone: 1.18 | 11.56 | 8.94 | 0.32 | 3.40 | 2.57
+l7r_gate_rustc, three: that, and the pre-warm above: 1.38 | 11.25 | 8.14 | 0.36 | 3.24 | 2.18
+l7r_gate_plan, three: the knot below, the bundle/record/approach door and the verbs above: 1.02 | 4.47 | 7.26 | 0.26 | 1.29 | 2.02
+l7r_gate_rustc, two: that, and the running of a cargo call (slots, locks, World) below: 0.79 | 11.01 | 7.25 | 0.20 | 3.20 | 2.00
+l7r_gate_rustc, no split: the three names the lane reads moved below: 0.01 | 10.47 | 6.50 | 0.00 | 3.07 | 1.86
+l7r_gate_plan, two: the procedures' verbs above: 0.76 | 3.82 | 6.23 | 0.20 | 1.12 | 1.78
+l7r_guard_session, three: builders+pool, the questions (escalation, its wake), the dispatches: 1.88 | 1.67 | 1.35 | 2.06 | 1.74 | 0.25
+l7r_guard_session, two: the builders' and the pool's guards out: 1.42 | 1.42 | 0.69 | 1.56 | 1.56 | 0.07
+l7r_guard_session, two: the pool's idle guard out alone: 0.87 | 0.87 | 0.38 | 0.95 | 0.95 | -0.27

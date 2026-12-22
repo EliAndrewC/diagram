@@ -1,7 +1,4 @@
-// The decider over a real tree (`tests/hooks/test-conflict-marker-hooks.sh`, replayed through the shim, is the verdict).
-
-use std::collections::BTreeSet;
-use std::path::Path;
+// The decider over a repository held in memory, its files on disk; `e2e.rs` the ones that need the real git (`tests/hooks/test-conflict-marker-hooks.sh`, replayed through the shim, is the verdict).
 
 use serde_json::json;
 
@@ -11,7 +8,8 @@ use super::{
 };
 use crate::protocol::{Answer, Event};
 use l7r_base::session::Session;
-use l7r_base::tool::ask;
+
+mod e2e;
 
 fn triple() -> String {
     format!(
@@ -22,21 +20,9 @@ fn triple() -> String {
     )
 }
 
+// The repository is held in memory (491 T58): no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    let all: Vec<&str> = [
-        "-C",
-        dir,
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "-c",
-        "commit.gpgsign=false",
-    ]
-    .into_iter()
-    .chain(args.iter().copied())
-    .collect();
-    assert!(ask(Path::new("/"), "git", &all, "").ok());
+    assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 // A repository with a tracked file, committed clean.
@@ -209,25 +195,6 @@ fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// 451 T446: what an add or a commit stages is read on a private index - with another's `index.lock` standing, the dry run no longer
-// dies and leaves a conflicted file unseen, and with a stale entry the tree's index is left as it was.
-// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
-#[test]
-fn what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was() {
-    let r = repo("locked");
-    let at = r.as_str();
-    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
-    l7r_base::tool::stale(&Path::new(at).join("sub/ok.md"));
-    let index = || std::fs::read(format!("{at}/.git/index")).unwrap();
-    let before = index();
-    let want = BTreeSet::from([format!("{at}/a.md")]);
-    std::fs::write(format!("{at}/.git/index.lock"), "").unwrap();
-    assert_eq!(staged_by("git add .", at), want);
-    std::fs::remove_file(format!("{at}/.git/index.lock")).unwrap();
-    assert_eq!(staged_by("git commit -a -m x", at), want);
-    assert!(index() == before, "the staged read rewrote the index");
-}
-
 // 477 T578: a hand resolution that deleted the closer but left its opener and the middle (1ca33c1dc9's plan.md, two `HEAD` openers
 // and one middle) is still a conflict, as is an opener and a closer with the middle gone; a lone marker stays prose.
 // Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
@@ -263,41 +230,6 @@ fn a_commit_reads_the_index() {
     // a conflict in the work tree alone, committed by -a, is still refused
     std::fs::write(format!("{at}/a.md"), triple()).unwrap();
     assert!(refused(&run("git commit -am x", at), "a.md"));
-}
-
-// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
-// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
-#[test]
-fn a_merges_commit_over_a_half_resolved_file_is_refused() {
-    let r = repo("merge");
-    let at = r.as_str();
-    git(at, &["checkout", "-q", "-b", "side"]);
-    std::fs::write(format!("{at}/a.md"), "theirs\n").unwrap();
-    git(at, &["commit", "-q", "-am", "side"]);
-    git(at, &["checkout", "-q", "main"]);
-    std::fs::write(format!("{at}/a.md"), "mine\n").unwrap();
-    git(at, &["commit", "-q", "-am", "main"]);
-    let all = [
-        "-C",
-        at,
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "merge",
-        "-q",
-        "side",
-    ];
-    assert!(!ask(Path::new("/"), "git", &all, "").ok());
-    let text = std::fs::read_to_string(format!("{at}/a.md")).unwrap();
-    let half: String = text
-        .lines()
-        .filter(|l| !l.starts_with(&">".repeat(7)))
-        .flat_map(|l| [l, "\n"])
-        .collect();
-    std::fs::write(format!("{at}/a.md"), half).unwrap();
-    git(at, &["add", "a.md"]);
-    assert!(refused(&run("git commit --no-edit", at), "a.md"));
 }
 
 // 477 T578 r549: a short flag cluster ending in `m` or `F` takes the next word as its message or file, not a path - `-am x` named

@@ -384,7 +384,8 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
 
 // The dead builds (494 T97, `sweep/dead.rs`) removed, each profile's on the guard log as `by`; only listed where `dry`.
 fn dead_builds(c: &Config, dry: bool, by: &str) -> Vec<sweep::Item> {
-    let items = sweep::dead_builds(c, dry);
+    // a prompt's own start reads only the trees that moved; the others, asked for space, read all
+    let items = sweep::dead_builds(c, dry, by == "dead-builds" && !dry);
     for item in items.iter().filter(|_| !dry) {
         record(
             &json!({ "session_id": c.keep }),

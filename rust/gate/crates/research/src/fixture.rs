@@ -69,7 +69,7 @@ pub const TREE: &[(&str, &str)] = &[
     ("l7r/diagram/interactive/assets/glossary.json", "{\n \"bund\": {\n  \"def\": \"A low bank.\",\n  \"variants\": [\n   \"bund\",\n   \"embankment\"\n  ]\n },\n \"ochiba\": {\n  \"def\": \"Fallen leaves.\",\n  \"variants\": [\n   \"ochiba\"\n  ],\n  \"cased\": true\n }\n}\n"),
     ("l7r/diagram/interactive/assets/glossary/0010-bund.json", "{\n \"term\": \"bund\",\n \"def\": \"A low bank.\",\n \"variants\": [\n  \"bund\",\n  \"embankment\"\n ]\n}\n"),
     ("l7r/diagram/interactive/assets/glossary/0020-ochiba.json", "{\n \"term\": \"ochiba\",\n \"def\": \"Fallen leaves.\",\n \"variants\": [\n  \"ochiba\"\n ],\n \"cased\": true\n}\n"),
-    (".claude/agents/source-applicability.md", "# contract\n<!-- source-tags: DERIVED by make source-tags-contract from research/source-tags.json - edit the vocabulary, never here -->\nold\n<!-- /source-tags -->\nend\n"),
+    ("docs/guidance/research/source-tags.md", "# contract\n<!-- source-tags: DERIVED by make source-tags-contract from research/source-tags.json - edit the vocabulary, never here -->\nold\n<!-- /source-tags -->\nend\n"),
 ];
 
 // The record under `research/` of a tree that builds its site cleanly: the crate's record less what its lists refuse (the blocked

@@ -5,8 +5,14 @@
 //
 // THE RULE, per profile. A unit (`.fingerprint/<package>-<hash>/`, with its `deps/` files and `build/` directory of that hash) is dead
 // where (a) it is a workspace crate's and its package is not in the tree's Cargo.lock, (b) it is a workspace crate's and its
-// fingerprint's deps name a workspace crate the package no longer depends on there, or (c) a unit it was built on (the dep's
-// fingerprint hash, which is what that unit's own hash file holds, little-endian) is dead.
+// fingerprint's deps name a workspace crate the package no longer depends on there, (c) a unit it was built on (the dep's
+// fingerprint hash, which is what that unit's own hash file holds, little-endian) is dead, or (d) it is a workspace crate's, not its
+// build script's, and its fingerprint's deps lack a crate its Cargo.toml's `[dependencies]` name as they stand (501 T89,
+// `dead/manifest.rs`): cargo gives every build of a crate all of them, so one built without it is never used again. Measured
+// 2026-12-22 by the host session: 95.7 GB, 3,935 of 14,475 units, most left by crate splits, where (a) to (c) found 0.5 GB.
+//
+// A NAME (d) CANNOT VOUCH FOR IS NOT ASKED: an outside crate's library may be named otherwise than its package, which no manifest here
+// says, so its name counts only where some build of the profile was given it.
 //
 // AN INCREMENTAL DIRECTORY IS TIED TO ITS UNIT EXACTLY: the 13 base-36 digits of `incremental/<crate>-<id>` are the crate's stable id,
 // whose 8 bytes stand little-endian in that unit's `.rmeta`; a test or a binary has none, and its linked file holds the directory's
@@ -17,27 +23,29 @@
 // is one a suite or the head start builds into (`BUILT_INTO`); and a Cargo.lock with a conflict's marks, or no workspace crate, proves
 // nothing.
 //
-// WHEN: a prompt that finds a tree's Cargo.lock written since the tree was last swept whole (`due`) starts `--scratch-sweep dead`,
+// WHEN: a prompt that finds a tree's Cargo.lock or a crate's Cargo.toml written since the tree was last swept whole (`due`) starts `--scratch-sweep dead`,
 // detached at idle priority - asked of the file and not of a git hook, since a tree takes a commit by checkout, reset, merge, apply
 // and cherry-pick, and `reset` runs no hook; and the cache's other sweeps and the disk floor take it first.
 //
 // BESIDE BUILDS: each unit goes under the profile's own cargo lock (`.cargo-lock`), taken only where it is free within a second, so no build in that
 // profile runs meanwhile and one that starts waits for a unit's removal at most; a build elsewhere holds nothing. The fingerprint goes
-// first, so a removal cut short leaves a unit cargo builds again, never one it trusts. The tree's Cargo.lock is read again before
-// each unit, and the sweep stops where it moved.
+// first, so a removal cut short leaves a unit cargo builds again, never one it trusts. The tree's Cargo.lock is read again, and
+// its manifests' times, before each unit, and the sweep stops where one moved.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime};
 
 use l7r_base::tool::flock_within;
 
 use super::cargo::BUILT_INTO;
 use super::{bytes, children, Config, Item};
 
+mod manifest;
+
 // Why a profile's dead builds go: the item names the profile, its bytes the dead builds' alone.
 pub(crate) const WHY: &str =
-    "only the builds in it that its tree's Cargo.lock says no code there can use";
+    "only the builds in it that its tree's Cargo.lock and Cargo.toml files say no code there can use";
 // How every workspace crate is named, one gone from the lock too.
 const OURS: &str = "l7r";
 // The crate names cargo gives a package's own build script, as a dep of its other units.
@@ -52,16 +60,21 @@ const RETRY: Duration = Duration::from_secs(600);
 // PROCESS: NONE
 const WAIT: f64 = 1.0;
 
-// A tree's Cargo.lock: where, its text as read, and each package's dependencies by crate name.
+// A tree's Cargo.lock: where, its text as read, each package's dependencies by crate name, what each member's manifest asks for,
+// and the stamp of them all (`manifest::written`).
 pub(super) struct Lock {
     path: PathBuf,
     text: String,
     packages: BTreeMap<String, BTreeSet<String>>,
+    asked: BTreeMap<String, BTreeSet<String>>,
+    written: String,
 }
 
 impl Lock {
     // None where it cannot be read, is in conflict, or names no workspace crate.
     fn read(path: PathBuf) -> Option<Self> {
+        // the time before the texts: a write between the two is swept again
+        let written = manifest::written(&path);
         let text = std::fs::read_to_string(&path).ok()?;
         if text.contains("<<<<<<<") {
             return None;
@@ -91,15 +104,18 @@ impl Lock {
             .keys()
             .any(|p| p.starts_with(OURS))
             .then_some(Self {
+                asked: manifest::asked(path.parent().unwrap_or(&path)),
                 path,
                 text,
                 packages,
+                written,
             })
     }
 
-    // The file still says what was read.
+    // The files still say what was read.
     fn stands(&self) -> bool {
         std::fs::read_to_string(&self.path).is_ok_and(|t| t == self.text)
+            && manifest::written(&self.path) == self.written
     }
 
     // A package of the lock has this crate name.
@@ -117,6 +133,18 @@ impl Lock {
                         && *d != crate_name(package)
                         && !SCRIPTS.contains(&d.as_str())
                 })
+            })
+    }
+
+    // The rule's (d): `unit` was built without a crate its package's manifest asks for, one of ours or one in `given`, the names
+    // some build of the profile was given.
+    fn lacks(&self, unit: &Unit, given: &HashSet<&str>) -> bool {
+        unit.judged
+            && self.asked.get(&unit.package).is_some_and(|asked| {
+                asked
+                    .iter()
+                    .filter(|a| a.starts_with(OURS) || given.contains(a.as_str()))
+                    .any(|a| unit.deps.iter().all(|(d, _)| d != a))
             })
     }
 }
@@ -148,11 +176,13 @@ pub(super) fn lock_of(c: &Config, name: &str) -> Option<Lock> {
     Lock::read(lock_path(c, name)?)
 }
 
-// A unit of a profile: its package, its hash, and what it was built on (a crate's name, its fingerprint).
+// A unit of a profile: its package, its hash, what it was built on (a crate's name, its fingerprint), and whether what it lacks
+// says anything: not for a build script, nor for a unit whose fingerprint is not written yet or cannot be read.
 struct Unit {
     package: String,
     hash: String,
     deps: Vec<(String, u64)>,
+    judged: bool,
 }
 
 // A profile's units, and the unit each fingerprint is of.
@@ -162,13 +192,15 @@ fn units(profile: &Path) -> (Vec<Unit>, HashMap<u64, usize>) {
         let Some((package, hash)) = name.rsplit_once('-') else {
             continue;
         };
-        let mut deps = Vec::new();
-        for (file, _, _) in children(&dir) {
+        let (mut deps, mut read, mut script) = (Vec::new(), false, false);
+        for (file, kind, _) in children(&dir) {
             if file.extension().is_none_or(|x| x != "json") {
                 continue;
             }
             let text = std::fs::read_to_string(&file).unwrap_or_default();
             let v: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
+            read |= v["deps"].is_array();
+            script |= kind.contains("build-script");
             deps.extend(
                 v["deps"]
                     .as_array()
@@ -185,16 +217,24 @@ fn units(profile: &Path) -> (Vec<Unit>, HashMap<u64, usize>) {
             package: package.to_owned(),
             hash: hash.to_owned(),
             deps,
+            judged: read && !script,
         });
     }
     (out, prints)
 }
 
-// The dead units' places in `units`: the rule's (a) and (b), then (c) until nothing more dies.
+// The dead units' places in `units`: the rule's (a), (b) and (d), then (c) until nothing more dies.
 // PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 fn dead(units: &[Unit], prints: &HashMap<u64, usize>, lock: &Lock) -> BTreeSet<usize> {
+    let given: HashSet<&str> = units
+        .iter()
+        .flat_map(|u| u.deps.iter().map(|(d, _)| d.as_str()))
+        .collect();
     let mut dead: BTreeSet<usize> = (0..units.len())
-        .filter(|i| lock.outgrew(&units[*i].package, &units[*i].deps))
+        .filter(|i| {
+            let unit = &units[*i];
+            lock.outgrew(&unit.package, &unit.deps) || lock.lacks(unit, &given)
+        })
         .collect();
     loop {
         let more: Vec<usize> = (0..units.len())
@@ -450,9 +490,10 @@ fn remove(profile: &Path, lock: &Lock, units: Vec<Vec<PathBuf>>) -> (u64, bool) 
 }
 
 // The dead builds of every build directory one tree answers for, removed, or listed where `dry`: an item a profile. A tree swept
-// whole is marked so, for `due`.
+// whole is marked so, for `due`; `moved` passes over a tree so marked whose files stand as they did, since what was built there since was
+// built from them (501 T89: a manifest moves oftener than a Cargo.lock, and a prompt's sweep reads no tree for another's).
 // PROCESS: DISK_SWEPT_BY_AGE.dead_builds
-pub(crate) fn sweep(c: &Config, dry: bool) -> Vec<Item> {
+pub(crate) fn sweep(c: &Config, dry: bool, moved: bool) -> Vec<Item> {
     let mut out = Vec::new();
     for (target, name, meta) in children(&c.cargo) {
         if !meta.is_dir() {
@@ -461,8 +502,9 @@ pub(crate) fn sweep(c: &Config, dry: bool) -> Vec<Item> {
         let Some(path) = lock_path(c, &name) else {
             continue;
         };
-        // the time before the text: a write between the two is swept again
-        let written = written(&path);
+        if moved && !unswept(c, &name, &manifest::written(&path)) {
+            continue;
+        }
         let Some(lock) = Lock::read(path) else {
             continue;
         };
@@ -487,28 +529,25 @@ pub(crate) fn sweep(c: &Config, dry: bool) -> Vec<Item> {
         }
         if whole && !dry {
             let _ = std::fs::create_dir_all(marks(c));
-            let _ = std::fs::write(marks(c).join(&name), written);
+            let _ = std::fs::write(marks(c).join(&name), &lock.written);
         }
     }
     out
 }
 
-// Where each tree swept whole is marked, with the time its Cargo.lock was written.
+// Where each tree swept whole is marked, with the stamp of its Cargo.lock and manifests.
 fn marks(c: &Config) -> PathBuf {
     c.state.join("dead")
 }
 
-// When the file was last written, in nanoseconds; empty where it cannot be read.
-fn written(path: &Path) -> String {
-    std::fs::metadata(path)
-        .and_then(|m| m.modified())
-        .ok()
-        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-        .map_or_else(String::new, |d| d.as_nanos().to_string())
+// The tree `name`, its files' stamp now `written`, was not swept whole as they stand.
+fn unswept(c: &Config, name: &str, written: &str) -> bool {
+    let swept = std::fs::read_to_string(marks(c).join(name)).unwrap_or_default();
+    !written.is_empty() && written != swept
 }
 
-// A tree with a build directory has a Cargo.lock written since it was last swept whole, and no sweep was started within `RETRY`;
-// the start is marked. A prompt asks this: a few small reads a tree.
+// A tree with a build directory has a Cargo.lock or a manifest written since it was last swept whole, and no sweep was started within
+// `RETRY`; the start is marked. A prompt asks this: the times of each tree's Cargo.lock and manifests, and its workspace's members.
 // PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 pub(crate) fn due(c: &Config, now: SystemTime) -> bool {
     let stamp = c.state.join("dead-stamp");
@@ -522,11 +561,7 @@ pub(crate) fn due(c: &Config, now: SystemTime) -> bool {
         .into_iter()
         .filter(|(_, _, m)| m.is_dir())
         .any(|(_, name, _)| {
-            lock_path(c, &name).is_some_and(|path| {
-                let now = written(&path);
-                let swept = std::fs::read_to_string(marks(c).join(&name)).unwrap_or_default();
-                !now.is_empty() && now != swept
-            })
+            lock_path(c, &name).is_some_and(|path| unswept(c, &name, &manifest::written(&path)))
         });
     moved
         && std::fs::create_dir_all(&c.state).is_ok()

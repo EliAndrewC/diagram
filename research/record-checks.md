@@ -44,5 +44,5 @@ research on the code's side.
 ## When a section a modal was written FROM moves (GM 2026-09-12, feature 234)
 
 The operative rule - what the push owes and how each pair is answered - is
-[`docs/guidance/maps/modals.md`](../docs/guidance/maps/modals.md), "When a research page a modal was written FROM changes". `record-format` and
+[`docs/guidance/maps/modals/page-moved.md`](../docs/guidance/maps/modals/page-moved.md). `record-format` and
 `quote-check` are NOT that check: neither opens a modal.

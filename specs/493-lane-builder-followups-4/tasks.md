@@ -37,3 +37,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T50 (moved from 477 T670) [kind: local/tooling] the stall watchdog still reads memory-refused lines no handout writes since 477 T631: rust/gate/crates/lane/src/watchdog/stall.rs memory() and MEMORY_S, Lane.memory and its tests in stall/tests.rs - remove them
       research: rendering
+- [ ] T51 [kind: local/tooling] LANE_HOLD_RELEASED lost a rule of the decision.md it replaced (git show efa9d54cff^:docs/process/LANE_HOLD_RELEASED/decision.md, its guard row; found by 500 T94, first filed as standalone S1, which this replaces): while a make lane-hold stands, the hold's one line ends the block where another rule holds the coordinator's Stop (461 T152); no file of the directory states it, and 477 T750 (4dcf538c45) took it out of decide in rust/guard/session/src/guards/pool_idle_hooks.rs with no ruling - the rule put back under named_at_prompt on the card and in why.md, a history.md entry, and the line put at the block's end again but where the reminder gives it, with a case
+      research: rendering

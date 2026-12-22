@@ -248,11 +248,7 @@ mod tests {
         let d = l7r_base::tempdir::TempDir::new("cli-idle-check");
         let c = d.join("c");
         std::fs::create_dir_all(c.join("specs/385-x")).unwrap();
-        let init = std::process::Command::new("git")
-            .args(["init", "-q"])
-            .arg(&c)
-            .status();
-        assert!(init.is_ok_and(|s| s.success()));
+        assert!(l7r_base::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
         std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 the next thing\n").unwrap();
         std::fs::write(c.join("specs/385-x/spec.md"), "# F\n\n**Status**: Draft\n").unwrap();
         let start = r#"{"feature": "385-x", "task": "T02", "utc": "2026-10-18T23:00:00Z"}"#;
