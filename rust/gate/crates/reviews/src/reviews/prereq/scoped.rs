@@ -26,10 +26,11 @@ use std::path::{Path, PathBuf};
 use l7r_gate_pool::walk;
 use serde_json::{json, Value};
 
+use super::super::readings::Readings;
 use super::stands::MINOR;
 use super::{
     accepted_ids, folder_key, get, latest_verdict, raised_findings, read_json, reply, round_key,
-    text_of, unit_content_key, unit_folder_on, unit_gate_state, unit_sheet, verdict_dir, Reply,
+    text_of, unit_folder_on, unit_gate_state, unit_key, unit_sheet, verdict_dir, Reply,
     PROBE_FAILED, PROBE_FIX,
 };
 
@@ -100,13 +101,13 @@ pub fn unit_of(name: &str) -> String {
 //
 // # Errors
 // The refusal, naming what owes the full round.
-pub fn declare(clone: &Path, name: &str, named: &[String]) -> Result<Fixed, String> {
+pub fn declare(clone: &Path, name: &str, named: &[String], by: &Readings) -> Result<Fixed, String> {
     let full = "a full round is owed (`make verify`, then dispatch its prompt)";
     let unit = unit_of(name);
     let unit = unit.as_str();
     // owed as `reviews owed` reads the delta, never by a snapshot an earlier `make verify` left: the round-trip sheet's, a day old,
     // read as its sheet, was the cascade test's "not kept" (451 T214)
-    let sheet = unit_sheet(clone, unit);
+    let sheet = unit_sheet(unit, by);
     let owed = (!sheet.is_empty()).then(|| unit_folder_on(clone, unit, || sheet.clone()));
     let Some((folder, on)) = owed.flatten() else {
         let sheet = unit.rsplit("--").next().unwrap_or_default();
@@ -153,7 +154,8 @@ pub fn declare(clone: &Path, name: &str, named: &[String]) -> Result<Fixed, Stri
     // a verdict carries a content key wherever its unit names a sheet (`write_verdict`)
     let from = text_of(&v, "content_key", "");
     let kept = kept_dir(clone, unit);
-    if folder_key(&kept, &on) != from && !recover::recover(clone, &folder, &on, &from, &kept) {
+    if folder_key(&kept, &on) != from && !recover::recover(clone, (&folder, &on), &from, &kept, by)
+    {
         return Err(format!(
             "the sheet as {unit}'s review read it is neither kept (a verdict written before 451 T199) nor in git history (no \
              committed version of its drawing and notes hashes as it did), so its edit cannot be shown: {full}"
@@ -236,7 +238,7 @@ pub fn declared_text(unit: &str, prompt: &Path) -> String {
 
 // The change-scoped round's last act (`make review-verdict ... SCOPE=change`): `scoped` written into the unit's verdict record.
 #[must_use]
-pub fn record(clone: &Path, unit: &str, verdict: &str, findings: &[Value]) -> Reply {
+pub fn record(clone: &Path, unit: &str, verdict: &str, findings: &[Value], by: &Readings) -> Reply {
     let refuse = |why: String| {
         reply(
             String::new(),
@@ -259,10 +261,10 @@ pub fn record(clone: &Path, unit: &str, verdict: &str, findings: &[Value]) -> Re
             "{unit}'s verdict was written again since the declaration: declare again"
         ));
     }
-    if unit_content_key(clone, unit) != to {
+    if unit_key(clone, unit, by) != to {
         return refuse(format!("{unit}'s sheet moved since the declaration: `make review-fixed` again on the sheet as it reads now"));
     }
-    let gate = unit_gate_state(clone, unit);
+    let gate = unit_gate_state(clone, unit, by);
     if gate == PROBE_FAILED {
         return refuse(format!(
             "nothing recorded for {unit} - {}",
@@ -294,6 +296,7 @@ pub fn record(clone: &Path, unit: &str, verdict: &str, findings: &[Value]) -> Re
 }
 
 mod recover;
+pub use recover::history;
 
 #[cfg(test)]
 mod tests;

@@ -1,16 +1,21 @@
 use super::{held, path, NAME};
-use crate::reviews::tests::{dir, sh};
+use crate::reviews::tests::{bare, dir};
 
 #[test]
 fn the_lock_is_the_tree_s_own_and_names_its_holder_to_a_writer_that_waits_past_its_bound() {
-    let d = dir("clone-lock");
-    sh(&d, "git init -q .");
+    let d = bare("clone-lock");
     let lock = path(&d).unwrap();
     assert!(lock.ends_with(format!(".git/{NAME}")), "{}", lock.display());
     let first = held(&d, "make file-staged", 0.0).unwrap();
     let why = held(&d, "ledger-owed", 0.0).unwrap_err();
     let named = why.contains("is held past 0 s by make file-staged (pid ");
     assert!(named, "{why}");
+    // a linked worktree's lock is its own, another file than the clone's (491 T44: until then `git rev-parse --absolute-git-dir`)
+    let wt = crate::reviews::tests::linked_files(&d);
+    assert_eq!(
+        path(&wt).unwrap(),
+        d.join(".git/worktrees/linked").join(NAME)
+    );
     drop(first);
     let again = held(&d, "ledger-owed", 0.0);
     assert!(again.is_ok(), "{again:?}");
@@ -24,7 +29,7 @@ fn a_tree_in_no_repository_or_an_unopenable_lock_is_refused() {
     let why = held(&d, "x", 0.0).unwrap_err();
     assert!(why.contains("is in no repository"), "{why}");
     // the lock's place a directory: it cannot be opened
-    sh(&d, "git init -q . && mkdir .git/l7r-clone-commit.lock");
+    std::fs::create_dir_all(d.join(".git").join(NAME)).unwrap();
     let why = held(&d, "x", 0.0).unwrap_err();
     assert!(why.contains(NAME), "{why}");
 }
@@ -34,8 +39,7 @@ fn a_tree_in_no_repository_or_an_unopenable_lock_is_refused() {
 // whoever still holds a copy: the child here holds one for its whole life.
 #[test]
 fn a_dropped_lock_is_free_while_a_child_still_holds_a_copy_of_its_descriptor() {
-    let d = dir("clone-lock-copy");
-    sh(&d, "git init -q .");
+    let d = bare("clone-lock-copy");
     let first = held(&d, "make file-staged", 0.0).unwrap();
     let mut child = std::process::Command::new("sleep")
         .arg("30")

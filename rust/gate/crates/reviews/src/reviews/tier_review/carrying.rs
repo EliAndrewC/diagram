@@ -113,9 +113,14 @@ pub(super) fn hold_within(common: &Path, batch: &str, wait: f64) -> Result<Hold,
 
 // Whether a carrying record of `batch` holds its lock now (held through [`LIVE`]); a lock that cannot be read is none, its
 // finding red (the module's doc).
-fn live(common: &Path, batch: &str) -> bool {
+pub(super) fn live(common: &Path, batch: &str) -> bool {
+    live_within(common, batch, LIVE)
+}
+
+// [`live`], the lock seen held through `wait` seconds.
+pub(super) fn live_within(common: &Path, batch: &str, wait: f64) -> bool {
     matches!(
-        l7r_base::tool::flock_within(&lock(common, batch), LIVE),
+        l7r_base::tool::flock_within(&lock(common, batch), wait),
         Ok(None)
     )
 }
@@ -140,15 +145,18 @@ fn open(log: &[Value]) -> Vec<(String, String)> {
         .collect()
 }
 
-// The `(batch, id)` of each finding of `log` whose carry STRANDED: open ([`open`]) and its batch's lock free - its record ended
+// Whether a batch's carrying record is live: [`live`], or a test's own answer (491 T44).
+pub(super) type Live<'a> = &'a dyn Fn(&str) -> bool;
+
+// The `(batch, id)` of each finding of `log` whose carry STRANDED: open ([`open`]) and its batch's record not `live` - it ended
 // before its carry did - or of batch `own`, whose lock the asking record holds: it read `log` after taking that lock and before
 // writing its own marks, so every open carry of its batch there is a dead record's (468 T183).
-fn stranded(common: &Path, log: &[Value], own: &str) -> Vec<(String, String)> {
+fn stranded(live: Live, log: &[Value], own: &str) -> Vec<(String, String)> {
     let found = open(log);
     let batches: BTreeSet<&str> = found.iter().map(|(b, _)| b.as_str()).collect();
     let dead: BTreeSet<&str> = batches
         .into_iter()
-        .filter(|b| *b == own || !live(common, b))
+        .filter(|b| *b == own || !live(b))
         .collect();
     found
         .iter()
@@ -159,16 +167,16 @@ fn stranded(common: &Path, log: &[Value], own: &str) -> Vec<(String, String)> {
 
 // An `uncarried` line at `now` for each carry of `log` stranded ([`stranded`]), batch `own`'s among them: the next carrying record
 // writes them, so no later read takes a lock for them.
-pub(super) fn stranded_lines(common: &Path, now: &str, log: &[Value], own: &str) -> Vec<Value> {
-    stranded(common, log, own)
+pub(super) fn stranded_lines(live: Live, now: &str, log: &[Value], own: &str) -> Vec<Value> {
+    stranded(live, log, own)
         .into_iter()
         .map(|(batch, id)| json!({"utc": now, "event": "uncarried", "batch": batch, "id": id}))
         .collect()
 }
 
-// `log` as read under `common` with the mark of each stranded carry ([`stranded`]) taken off, so its finding reads red.
-pub(super) fn settle(common: &Path, log: &mut [Value]) {
-    let gone = stranded(common, log, "");
+// `log` with the mark of each stranded carry ([`stranded`]) taken off, so its finding reads red.
+pub(super) fn settle(live: Live, log: &mut [Value]) {
+    let gone = stranded(live, log, "");
     for l in log.iter_mut().filter(|l| l["event"] == "finding") {
         let key = (
             l["batch"].as_str().unwrap_or_default().to_owned(),

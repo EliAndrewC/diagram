@@ -43,35 +43,6 @@ fn the_figures_step_adds_the_trial_s_line_to_the_audit_entry() {
     assert!(entry.unwrap().contains("\nWhen the trials end"));
 }
 
-// The records step's own command, run in a repository of its own as the script sends it.
-#[test]
-fn the_records_are_committed_before_the_filing_and_a_second_run_is_clean() {
-    let d = l7r_gate_core::ci::fixtures::scratch("close-out-records");
-    let at: &Path = &d;
-    let sh = |cmd: &str| {
-        let mut bash = Command::new("bash");
-        let out = bash.args(["-c", cmd]).current_dir(at).output().unwrap();
-        assert!(out.status.success(), "{cmd}: {out:?}");
-        String::from_utf8(out.stdout).unwrap()
-    };
-    sh("git init -q && git config user.name t && git config user.email t@t && mkdir -p docs/process specs/485-x \
-        && echo a | tee docs/process/claims-index.json docs/process/claims-blocks.json other && git add . && git commit -qm one");
-    // the claims records changed, the feature's review record new, another file's change not the close-out's
-    sh("echo b | tee docs/process/claims-index.json docs/process/claims-blocks.json other specs/485-x/plan-review.json");
-    let (_, calls) = dry_run(&json!({"tree": at}), "");
-    let order = labels(&calls);
-    assert_eq!(
-        order[order.len() - 3..],
-        ["runner records", "runner filing", "runner free"]
-    );
-    let step = prompt_of(&calls, "runner records");
-    let cmd = step.lines().find_map(|l| l.strip_prefix("Run: ")).unwrap();
-    sh(cmd);
-    assert_eq!(sh("git status --porcelain"), " M other\n");
-    sh(cmd);
-    assert_eq!(sh("git rev-list --count HEAD"), "2\n");
-}
-
 // 500 T06: make procedure-take holds the pool tree the close-out runs in (task_tree's `builder_tree/close_out.rs`), so the
 // close-out's last step drops the hold, after its filing - a handout evicted 495 T97's close-out from light2 at 04:11Z on
 // 2026-12-21. Catches a hold left after the record, one dropped before the filing, or a refused free said recorded.
@@ -135,5 +106,40 @@ fn a_builder_s_pool_tree_is_refused_as_the_tree_before_any_step_runs() {
     ] {
         let (result, _) = dry_run(&json!({"tree": tree}), "");
         ends(&result, "; fallback none");
+    }
+}
+
+// The tests kept on the real program (491 plan D4), each saying why no value stands in for it.
+mod e2e {
+    use super::*;
+
+    // The records step's own command, run in a repository of its own as the script sends it. KEPT ON REAL
+    // `git` and `bash` (491 T44, `kept-slow/T44.tsv`): the command's own text is what it tests.
+    #[test]
+    fn the_records_are_committed_before_the_filing_and_a_second_run_is_clean() {
+        let d = l7r_gate_core::ci::fixtures::scratch("close-out-records");
+        let at: &Path = &d;
+        let sh = |cmd: &str| {
+            let mut bash = Command::new("bash");
+            let out = bash.args(["-c", cmd]).current_dir(at).output().unwrap();
+            assert!(out.status.success(), "{cmd}: {out:?}");
+            String::from_utf8(out.stdout).unwrap()
+        };
+        sh("git init -q && git config user.name t && git config user.email t@t && mkdir -p docs/process specs/485-x \
+            && echo a | tee docs/process/claims-index.json docs/process/claims-blocks.json other && git add . && git commit -qm one");
+        // the claims records changed, the feature's review record new, another file's change not the close-out's
+        sh("echo b | tee docs/process/claims-index.json docs/process/claims-blocks.json other specs/485-x/plan-review.json");
+        let (_, calls) = dry_run(&json!({"tree": at}), "");
+        let order = labels(&calls);
+        assert_eq!(
+            order[order.len() - 3..],
+            ["runner records", "runner filing", "runner free"]
+        );
+        let step = prompt_of(&calls, "runner records");
+        let cmd = step.lines().find_map(|l| l.strip_prefix("Run: ")).unwrap();
+        sh(cmd);
+        assert_eq!(sh("git status --porcelain"), " M other\n");
+        sh(cmd);
+        assert_eq!(sh("git rev-list --count HEAD"), "2\n");
     }
 }

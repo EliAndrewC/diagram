@@ -434,6 +434,11 @@ const HELP: &str = "usage: l7r-gate reviews snapshot --root CLONE [--mirror MAIN
 // `l7r-gate reviews snapshot ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
+    cli_by(args, &|root| owed(root, true).1)
+}
+
+// [`cli`] with the units a root's delta owes handed in: every one, the caller named the due ones (375 amendment 9; 491 T44).
+fn cli_by(args: &[String], owed: &dyn Fn(&Path) -> Vec<Unit>) -> Reply {
     let a = match parse(args) {
         Ok(a) => a,
         Err(why) if why == "--help" => return reply(HELP.to_owned(), String::new(), 0),
@@ -453,8 +458,7 @@ pub fn cli(args: &[String]) -> Reply {
             .map(|l| l.main_checkout())
             .filter(|m| Some(m) != std::fs::canonicalize(&root).ok().as_ref()),
     };
-    // every owed unit: the caller named the due ones (375 amendment 9)
-    let (_, units, _) = owed(&root, true);
+    let units = owed(&root);
     let unknown: Vec<&str> = a
         .units
         .iter()

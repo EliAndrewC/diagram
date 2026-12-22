@@ -3,10 +3,10 @@
 
 use super::{
     py_path, read_json, reply, scoped, text_of, unit_gate_state, write_verdict, Parsed, Path,
-    Reply, Value, PROBE_FAILED, PROBE_FIX, VERDICTS,
+    Readings, Reply, Value, PROBE_FAILED, PROBE_FIX, VERDICTS,
 };
 
-pub(super) fn verdict_cli(clone: &Path, map: &str, p: &Parsed) -> Reply {
+pub(super) fn verdict_cli(clone: &Path, map: &str, p: &Parsed, by: &Readings) -> Reply {
     let file = p.text("--findings-file", "");
     let findings = if file.is_empty() {
         Some(Value::Array(Vec::new()))
@@ -25,10 +25,10 @@ pub(super) fn verdict_cli(clone: &Path, map: &str, p: &Parsed) -> Reply {
     }
     let verdict = p.text("--verdict", "");
     if p.text("--scope", "") == "change" {
-        return scoped::record(clone, map, verdict, &findings);
+        return scoped::record(clone, map, verdict, &findings, by);
     }
     // the gate's state is read before the verdict is judged, as the Python's argument order read it (its stamp check is recorded)
-    let state = unit_gate_state(clone, map);
+    let state = unit_gate_state(clone, map, by);
     if state == PROBE_FAILED {
         return reply(
             String::new(),
@@ -53,7 +53,7 @@ pub(super) fn verdict_cli(clone: &Path, map: &str, p: &Parsed) -> Reply {
             _ => None,
         })
         .collect();
-    let (got, rec) = write_verdict(clone, map, verdict, findings, state);
+    let (got, rec) = write_verdict(clone, map, verdict, findings, state, by);
     let key = text_of(&rec, "engine_key", "");
     let key = if key.is_empty() {
         "NONE - no dispatch recorded".to_owned()

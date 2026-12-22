@@ -14,10 +14,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Map, Value};
 
 use super::glyph::{active_feature, entry, feature_start, is_event, CLOCK, GLYPH_HOUR_S, PAIRING};
-use super::owed::all_owed;
+use super::readings::Readings;
 use super::{
-    as_float, git, gitdir, int_of, iso_seconds, local_time, now, py_path, read_object, reply,
-    write_json,
+    as_float, gitdir, int_of, iso_seconds, local_time, now, py_path, read_object, reply, write_json,
 };
 use crate::record::args::{parse_with, Spec};
 use crate::record::bundle::py_repr;
@@ -64,14 +63,19 @@ pub fn suspended(root: &Path) -> Map<String, Value> {
 }
 
 // Set the switch: `off` suspends the step-back, `on` resumes it; a reason of two words or more, who and when kept.
-fn throw(root: &Path, state: &str, why: &str, at: f64) -> Result<Map<String, Value>, String> {
+fn throw(
+    root: &Path,
+    (state, why): (&str, &str),
+    at: f64,
+    by: &Readings,
+) -> Result<Map<String, Value>, String> {
     if !matches!(state, "on" | "off") || why.split_whitespace().count() < 2 {
         return Err(
             "make step-back-off|step-back-on REASON=\"<why, two words or more>\"".to_owned(),
         );
     }
-    let named = git(root, &["config", "user.name"]).filter(|w| !w.is_empty());
-    let person = named.as_deref().unwrap_or("unknown");
+    let named = (by.user)();
+    let person = if named.is_empty() { "unknown" } else { &named };
     let secs = int_of(at.floor());
     #[expect(clippy::cast_sign_loss, reason = "the clock is past the epoch")]
     let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs as u64);
@@ -159,12 +163,17 @@ pub fn state(root: &Path, at: Option<f64>) -> Map<String, Value> {
 // [`state`] with the root's environment carried (feature 451 T38).
 #[must_use]
 pub fn state_in(root: &Rooted, at: Option<f64>) -> Map<String, Value> {
+    state_by(root, at, &Readings::of(root))
+}
+
+// [`state_in`] with what it reads by command handed in (491 T44).
+fn state_by(root: &Rooted, at: Option<f64>, by: &Readings) -> Map<String, Value> {
     let at = at.unwrap_or_else(now);
-    let feature = active_feature(root);
+    let feature = active_feature(root, by);
     let start = if feature.is_empty() {
         None
     } else {
-        feature_start(root, &feature)
+        feature_start(root, &feature, by)
     };
     let mut out = Map::new();
     out.insert("feature".to_owned(), json!(feature));
@@ -247,12 +256,17 @@ fn text(m: &Map<String, Value>, k: &str) -> String {
 }
 
 // `make step-back`: the hour's trigger, opened once - its time and the units owed then kept with it; refused before the hour is up.
-fn open_checkpoint(root: &Rooted, at: f64, exported: &str) -> Result<String, String> {
+fn open_checkpoint(
+    root: &Rooted,
+    at: f64,
+    exported: &str,
+    by: &Readings,
+) -> Result<String, String> {
     let why = misaligned(root, exported);
     if !why.is_empty() {
         return Err(why);
     }
-    let st = state_in(root, Some(at));
+    let st = state_by(root, Some(at), by);
     let open = text(&st, "open");
     if !open.is_empty() {
         return Ok(open);
@@ -290,11 +304,7 @@ fn open_checkpoint(root: &Rooted, at: f64, exported: &str) -> Result<String, Str
     let hour = st.get("hour").and_then(Value::as_i64).unwrap_or(1);
     let trigger = format!("hour:{feature}@{hour}");
     let (path, mut clock) = clock(root);
-    let units: Vec<String> = all_owed(root)
-        .1
-        .iter()
-        .map(super::owed::Unit::slug)
-        .collect();
+    let units: Vec<String> = (by.owed)().iter().map(super::owed::Unit::slug).collect();
     let mine = entry(&mut clock, &feature);
     let stamp = int_of(at);
     mine.insert("checkpoint_open_at".to_owned(), json!(stamp));
@@ -336,7 +346,7 @@ pub fn close_checkpoint(root: &Path, trigger: &str) {
 }
 
 // The engine key of the clone's working tree (`make -s engine-key REF=worktree`), "" where it cannot be had.
-fn current_key(root: &Path) -> String {
+pub(super) fn current_key(root: &Path) -> String {
     std::process::Command::new("make")
         .args(["-s", "engine-key", "REF=worktree"])
         .current_dir(root)
@@ -372,16 +382,13 @@ fn answered(root: &Path, slug: &str, on: &str, key: &str) -> bool {
 }
 
 // The checkpoint's units still owed, not dispatched since it opened and not answered at the tree's engine key.
-fn undispatched(root: &Path, units: &[String], since: f64) -> Vec<String> {
+fn undispatched(root: &Path, units: &[String], since: f64, by: &Readings) -> Vec<String> {
     if units.is_empty() {
         return Vec::new();
     }
     // each owed unit and the sheet it is judged on, which a verdict at another key is carried to (451 T176)
-    let owed_now: BTreeMap<String, String> = all_owed(root)
-        .1
-        .into_iter()
-        .map(|u| (u.slug(), u.on))
-        .collect();
+    let owed_now: BTreeMap<String, String> =
+        (by.owed)().into_iter().map(|u| (u.slug(), u.on)).collect();
     let pairing = read_object(Some(&nowhere(root).join(PAIRING)));
     let disp = pairing.get("dispatched").cloned().unwrap_or(Value::Null);
     let at = |s: &str| as_float(disp.get(s).and_then(|d| d.get("at")));
@@ -393,7 +400,7 @@ fn undispatched(root: &Path, units: &[String], since: f64) -> Vec<String> {
     if left.is_empty() {
         return Vec::new();
     }
-    let key = current_key(root);
+    let key = (by.key)();
     left.into_iter()
         .filter(|s| !answered(root, s, &owed_now[s.as_str()], &key))
         .collect()
@@ -408,12 +415,17 @@ pub fn hold(root: &Path, at: Option<f64>) -> String {
 // [`hold`] with the root's environment carried (feature 451 T38).
 #[must_use]
 pub fn hold_in(root: &Rooted, at: Option<f64>) -> String {
+    hold_by(root, at, &Readings::of(root))
+}
+
+// [`hold_in`] with what it reads by command handed in (491 T44).
+fn hold_by(root: &Rooted, at: Option<f64>, by: &Readings) -> String {
     // the switch first, as [`due`] asks it (477 T716): off, the hold is "" whatever the state says, and `state_in` would walk the
     // feature's start to say so - its reopening walk, up to 200 commits each read file by file, held 477's hand-ins' tick 315-341 s
     if !suspended(root).is_empty() {
         return String::new();
     }
-    let st = state_in(root, at);
+    let st = state_by(root, at, by);
     if text(&st, "feature").is_empty()
         || !st.contains_key("since")
         || st.get("suspended") == Some(&json!(true))
@@ -441,7 +453,7 @@ pub fn hold_in(root: &Rooted, at: Option<f64>) -> String {
         .and_then(Value::as_array)
         .map(|u| u.iter().map(crate::record::bundle::py_str).collect())
         .unwrap_or_default();
-    let left = undispatched(root, &units, as_float(st.get("units_since")));
+    let left = undispatched(root, &units, as_float(st.get("units_since")), by);
     if left.is_empty() {
         return String::new();
     }
@@ -454,7 +466,7 @@ pub fn hold_in(root: &Rooted, at: Option<f64>) -> String {
 }
 
 // The refusal a `make done` or an agent dispatch gets when the feature's hour is up and its step-back is not yet open, or "".
-fn due(root: &Rooted, tool: &str, atype: &str, at: f64) -> String {
+fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String {
     if tool == "Agent" && atype == "round-arbiter" {
         return String::new();
     }
@@ -463,7 +475,7 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64) -> String {
     // start (its event log, its reopening walk) to say so - 50 ms of every Agent call while the step-back has been off since 2026-10-21
     let moved = l7r_base::settings::missing(root, SWITCH);
     let st = if suspended(root).is_empty() && !(moved.is_some() && own_build_suspends(root)) {
-        state_in(root, Some(at))
+        state_by(root, Some(at), by)
     } else {
         Map::new()
     };
@@ -540,6 +552,11 @@ pub fn cli(args: &[String]) -> Reply {
 // [`cli`] with the environment its root is read with: `base`'s (feature 451 T38: a test's own, never a session's exports).
 #[must_use]
 pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
+    cli_by(args, base, &|root| Readings::of(root))
+}
+
+// [`cli_in`] with what its verbs read by command handed in: `by` gives the readings of the root the line names (491 T44).
+fn cli_by(args: &[String], base: &Rooted, by: &dyn for<'a> Fn(&'a Path) -> Readings<'a>) -> Reply {
     let specs = [
         Spec::value("--why"),
         Spec::value("--root"),
@@ -564,10 +581,8 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         ));
     }
     let asked = p.text("--root", ".");
-    let root = git(&py_path(asked), &["rev-parse", "--show-toplevel"])
-        .filter(|t| !t.is_empty())
-        .map_or_else(|| py_path(asked), PathBuf::from);
-    let root = base.at(root);
+    let root = base.at(super::top_of(&py_path(asked)).unwrap_or_else(|| py_path(asked)));
+    let by = by(&root);
     let lines = |s: String, code: i32| {
         if s.is_empty() {
             reply(String::new(), String::new(), 0)
@@ -576,7 +591,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         }
     };
     match verb {
-        "switch" => match throw(&root, state_word, p.text("--why", ""), now()) {
+        "switch" => match throw(&root, (state_word, p.text("--why", "")), now(), &by) {
             Ok(sw) => {
                 let did = if sw.get("state") == Some(&json!("off")) {
                     "suspended"
@@ -591,17 +606,24 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
             }
             Err(e) => reply(String::new(), format!("step-back: {e}\n"), 2),
         },
-        "open" => match open_checkpoint(&root, now(), &root.var("SPECIFY_FEATURE")) {
+        "open" => match open_checkpoint(&root, now(), &root.var("SPECIFY_FEATURE"), &by) {
             Ok(t) => reply(t + "\n", String::new(), 0),
             Err(e) => reply(String::new(), format!("step-back: {e}\n"), 1),
         },
         "due" => lines(
-            due(&root, p.text("--tool", ""), p.text("--agent", ""), now()),
+            due(
+                &root,
+                p.text("--tool", ""),
+                p.text("--agent", ""),
+                now(),
+                &by,
+            ),
             1,
         ),
-        "hold" => lines(hold_in(&root, None), 1),
+        "hold" => lines(hold_by(&root, None, &by), 1),
         _ => reply(
-            l7r_base::pyjson::dumps(&Value::Object(state_in(&root, None)), Some(1), true) + "\n",
+            l7r_base::pyjson::dumps(&Value::Object(state_by(&root, None, &by)), Some(1), true)
+                + "\n",
             String::new(),
             0,
         ),

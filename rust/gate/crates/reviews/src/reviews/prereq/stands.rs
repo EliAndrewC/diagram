@@ -19,9 +19,8 @@
 
 use std::path::Path;
 
-use super::{
-    accepted_ids, carried, latest_verdict, raised_findings, round_key, text_of, unit_content_key,
-};
+use super::super::readings::Readings;
+use super::{accepted_ids, carried, latest_verdict, raised_findings, round_key, text_of, unit_key};
 
 // The severities whose finding, fixed, owes no new round: a nitpick (building-review's wording or small finding, T188's wording
 // class), an `outside` finding (on a part the occasion did not change, filed, never the verdict's), a `confirmation` (an earlier
@@ -30,7 +29,7 @@ pub const MINOR: [&str; 3] = ["nitpick", "outside", "confirmation"];
 
 // Whether `unit`'s last verdict stands on its sheet as the sheet reads now, so a round owes nothing.
 #[must_use]
-pub fn stands(clone: &Path, unit: &str) -> bool {
+pub fn stands(clone: &Path, unit: &str, by: &Readings) -> bool {
     let Some(v) = latest_verdict(clone, unit) else {
         return false;
     };
@@ -38,15 +37,15 @@ pub fn stands(clone: &Path, unit: &str) -> bool {
     raised_findings(&v).iter().all(|f| {
         MINOR.contains(&text_of(f, "severity", "").as_str())
             || left.contains(&text_of(f, "id", "None"))
-    }) && carried(&v, || unit_content_key(clone, unit))
+    }) && carried(&v, || unit_key(clone, unit, by))
 }
 
 // The units of `units` whose verdict [`stands`], one a line (`reviews prereq standing --maps "<units>"`).
 #[must_use]
-pub fn standing(clone: &Path, units: &str) -> String {
+pub fn standing(clone: &Path, units: &str, by: &Readings) -> String {
     let named: Vec<&str> = units
         .split_whitespace()
-        .filter(|u| stands(clone, u))
+        .filter(|u| stands(clone, u, by))
         .collect();
     named.iter().map(|u| (*u).to_owned() + "\n").collect()
 }

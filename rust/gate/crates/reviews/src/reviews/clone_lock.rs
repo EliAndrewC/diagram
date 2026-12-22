@@ -25,16 +25,9 @@ pub const WAIT: f64 = 300.0;
 //
 // `tree` is in no repository.
 pub fn path(tree: &Path) -> Result<PathBuf, String> {
-    let out = l7r_gate_core::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(tree)
-            .args(["rev-parse", "--absolute-git-dir"]),
-    )
-    .ok()
-    .filter(|o| o.status.success())
-    .ok_or_else(|| format!("{} is in no repository", tree.display()))?;
-    Ok(PathBuf::from(String::from_utf8_lossy(&out.stdout).trim()).join(NAME))
+    let top =
+        super::top_of(tree).ok_or_else(|| format!("{} is in no repository", tree.display()))?;
+    Ok(l7r_base::layout::own_git_dir(&top).join(NAME))
 }
 
 // The tree's commit lock, held until dropped: the open lock file, let go by `flock -u` (477 T228), as the registry's turn is (`task`'s

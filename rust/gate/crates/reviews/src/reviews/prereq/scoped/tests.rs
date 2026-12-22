@@ -4,17 +4,19 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::super::super::tests::{put, repo, sheet};
-use super::super::stands::standing;
-use super::super::{answered, cli, unit_content_key, Reply};
+use super::super::super::readings::tests::stub;
+use super::super::super::tests::{bare, put, sheet};
+use super::super::{cli_by, Reply};
 
 const U: &str = "building-review--s";
+// The sheet owed, as `.git/owed` says it.
+const OWED: &str = "building-review s s\n";
 const SVG: &str = "legacy-hand-authored-pool/compounds/s/s.svg";
 
 fn run_in(root: &Path, a: &[&str]) -> Reply {
     let mut all: Vec<String> = a.iter().map(|s| (*s).to_owned()).collect();
     all.extend(["--clone".to_owned(), root.to_string_lossy().into_owned()]);
-    cli(&all)
+    cli_by(&all, &|clone| stub(clone))
 }
 
 // The full round's verdict, recorded as a reviewer records it (so the sheet it read is kept).
@@ -55,6 +57,14 @@ fn scoped_round(r: &Path, verdict: &str, findings: &Value) -> Reply {
     )
 }
 
+fn answered(r: &Path, unit: &str, key: &str) -> bool {
+    super::super::answered(r, unit, key, &stub(r))
+}
+
+fn unit_content_key(r: &Path, unit: &str) -> String {
+    super::super::unit_key(r, unit, &stub(r))
+}
+
 fn fixed(r: &Path, ids: &str) -> Reply {
     run_in(r, &["fixed", "--unit", U, "--finding", ids])
 }
@@ -65,8 +75,9 @@ fn fixed(r: &Path, ids: &str) -> Reply {
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
-    let r = repo("scoped");
+    let r = bare("scoped");
     sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    put(&r, ".git/owed", OWED);
     put(
         &r,
         ".git/pairing-state.json",
@@ -112,7 +123,10 @@ fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
     let out = said.stdout;
     assert!(out.contains("the verdict carries"), "{out}");
     assert!(answered(&r, U, ""));
-    assert_eq!(standing(&r, U), format!("{U}\n"));
+    assert_eq!(
+        super::super::stands::standing(&r, U, &stub(&r)),
+        format!("{U}\n")
+    );
     // the declaration is spent
     assert_eq!(scoped_round(&r, "PASS", &json!([])).code, 1);
     // another edit moves the sheet past the scoped round's key: owed again
@@ -125,8 +139,9 @@ fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn an_error_fix_or_an_unclean_scoped_round_owes_the_full_round() {
-    let r = repo("scoped-refused");
+    let r = bare("scoped-refused");
     sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    put(&r, ".git/owed", OWED);
     put(
         &r,
         ".git/pairing-state.json",
@@ -209,8 +224,9 @@ const NOTES: &str = "legacy-hand-authored-pool/compounds/s/s.notes.md";
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_notes_fix_on_a_sheet_no_delta_owes_is_owed_no_round_by_any_tool() {
-    let r = repo("scoped-unowed");
+    let r = bare("scoped-unowed");
     sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    put(&r, ".git/owed", OWED);
     put(&r, NOTES, "# s\n\nThe study at the west end.\n");
     put(
         &r,
@@ -225,16 +241,13 @@ fn a_notes_fix_on_a_sheet_no_delta_owes_is_owed_no_round_by_any_tool() {
     );
     // a verdict before T199: no kept sheet
     std::fs::remove_dir_all(super::kept_dir(&r, U)).unwrap();
-    // the delta landed: main is at it, and the sheet is owed nothing
-    super::super::super::tests::commit(&r, "the sheet");
-    let head = super::super::super::git(&r, &["rev-parse", "HEAD"]).unwrap();
-    put(&r, ".git/refs/remotes/origin/main", &format!("{head}\n"));
+    // the delta landed, and the sheet is owed nothing
+    std::fs::remove_file(r.join(".git/owed")).unwrap();
     put(
         &r,
         NOTES,
         "# s\n\nThe study at the west end (superseded: the east end).\n",
     );
-    assert!(super::super::super::owed::owed(&r, true).1.is_empty());
     // the snapshot the review's `make verify` took, left behind: it is no delta's, and owes nothing
     let snap = format!(".git/review-snapshot/{U}");
     put(
@@ -273,11 +286,14 @@ fn a_notes_fix_on_a_sheet_no_delta_owes_is_owed_no_round_by_any_tool() {
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_verdict_written_before_its_sheet_was_kept_is_paired_from_git_history() {
-    let r = repo("scoped-history");
+    let r = bare("scoped-history");
     sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    put(&r, ".git/owed", OWED);
     put(&r, NOTES, "# s\n\nThe study at the west end.\n");
     // committed, but main has not landed it: the sheet is new to the pool, so owed
-    super::super::super::tests::commit(&r, "the sheet");
+    let svg = std::fs::read_to_string(r.join(SVG)).unwrap();
+    let committed = json!([[svg, "# s\n\nThe study at the west end.\n"]]);
+    put(&r, ".git/history.json", &committed.to_string());
     put(
         &r,
         ".git/pairing-state.json",

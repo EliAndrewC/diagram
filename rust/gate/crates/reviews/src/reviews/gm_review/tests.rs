@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::super::tests::{commit, dir, put, sh};
+use super::super::tests::{commit, dir, put, repo};
 use super::py::Raised;
 use super::{
     add_row, cli, cli_in, ensure_box, escalated, feature, name, num, question, rows, Ctx, USAGE,
@@ -536,18 +536,22 @@ fn the_closing_check_stands_before_the_gms_last_box() {
     assert_eq!(got.stdout, "gm-reviewed: row 1 overturned - an open row of 531-to\ngm-reviewed: 2 row(s) of 534-one reviewed\n");
 }
 
+// The questions owed over the queues of these features changed, `on_ref` a ref's queue of 540-a (491 T44: a real repository's delta
+// until then, which `the_push_reads_its_delta_...` below keeps).
+fn owed_of(root: &Path, feats: &[&str], on_ref: &dyn Fn(&str) -> Option<String>) -> Vec<String> {
+    let paths: Vec<String> = feats
+        .iter()
+        .map(|f| format!("specs/{f}/gm-review.jsonl"))
+        .collect();
+    super::owed_in(root, &paths, &|reff, f| {
+        on_ref(reff).filter(|_| f == "540-a")
+    })
+    .unwrap()
+}
+
 #[test]
 fn the_push_refuses_a_question_still_owed() {
     let d = dir("gm-owed");
-    sh(
-        &d,
-        "git init -q -b main && git config user.email x@y && git config user.name x",
-    );
-    put(&d, "specs/540-a/tasks.md", "x\n");
-    commit(&d, "base");
-    sh(&d, "git update-ref refs/remotes/origin/main HEAD");
-    let got = run(&d, &["owed-check"]);
-    assert_eq!((got.code, got.stderr.as_str()), (0, ""));
     put(
         &d,
         "specs/540-a/gm-review.jsonl",
@@ -562,50 +566,24 @@ fn the_push_refuses_a_question_still_owed() {
         "specs/541-b/gm-review.jsonl",
         &jl(&[json!({"kind": "question", "status": "owed"})]),
     );
-    commit(&d, "rows");
-    put(&d, "specs/542-c/sub/gm-review.jsonl", "{}\n");
-    let got = run(&d, &["owed-check"]);
-    assert_eq!(got.code, 1);
-    assert_eq!(got.stderr, "gm-review: owed escalation-check - 540#0: owed one here\ngm-review: owed escalation-check - 541#0: \ngm-review: dispatch escalation-check on each, then make gm-escalated F=<n> ROW=<n> VERDICT=KEEP|CUT REASON=\"...\"\n");
+    let none = |_: &str| None;
+    assert!(owed_of(&d, &[], &none).is_empty());
+    // one named twice is read once, and only a feature's own queue is read
+    let feats = ["541-b", "540-a", "540-a", "542-c/sub"];
+    assert_eq!(
+        owed_of(&d, &feats, &none),
+        ["540#0: owed one here", "541#0: "]
+    );
     put(
         &d,
         "specs/zz/gm-review.jsonl",
         &jl(&[json!({"kind": "question", "status": "owed"})]),
     );
-    assert_eq!(
-        run(&d, &["owed-check"]).stderr,
-        "gm-review: refused - invalid literal for int() with base 10: 'zz'\n"
-    );
-    let bare = dir("gm-owed-bare");
-    put(&bare, "specs/540-a/gm-review.jsonl", "{}\n");
-    assert_eq!(run(&bare, &["owed-check"]).code, 0);
-    let rs = rows(&bare.join("specs/540-a")).unwrap();
-    assert_eq!(rs, vec![json!({})]);
-}
-
-// 461 T37: at a hand-in the push asks the features the work changes on the base it names - a question a staged batch below that
-// base left owed is not the work's, and one the work adds, uncommitted on the base, is.
-#[test]
-fn at_a_hand_in_the_push_asks_the_questions_the_work_adds() {
-    let d = dir("gm-owed-hand-in");
-    sh(
-        &d,
-        "git init -q -b main && git config user.email x@y && git config user.name x",
-    );
-    put(&d, "specs/540-a/tasks.md", "x\n");
-    commit(&d, "base");
-    sh(&d, "git update-ref refs/remotes/origin/main HEAD");
-    let owed = |q: &str| jl(&[json!({"kind": "question", "status": "owed", "question": q})]);
-    put(&d, "specs/540-a/gm-review.jsonl", &owed("staged"));
-    commit(&d, "another task's staged batch");
-    let base = l7r_gate_core::record::repo::git(&d, &["rev-parse", "HEAD"]);
-    let at = || l7r_gate_core::delta_base::with(base.trim(), || run(&d, &["owed-check"]));
-    assert_eq!(run(&d, &["owed-check"]).code, 1);
-    assert_eq!((at().code, at().stderr), (0, String::new()));
-    put(&d, "specs/541-b/gm-review.jsonl", &owed("the work's"));
-    let got = at();
-    assert_eq!(got.code, 1);
-    assert!(got.stderr.contains("541#0: the work's") && !got.stderr.contains("staged"));
+    let zz = ["specs/zz/gm-review.jsonl".to_owned()];
+    let bad = super::owed_in(&d, &zz, &|_, _| None);
+    let said = bad.map_err(|e| e.to_string()).unwrap_err();
+    let named = said.contains("invalid literal for int() with base 10: 'zz'");
+    assert!(named, "{said}");
 }
 
 // 468 T105 (the lane-123 livelock, 2026-12-03): a batch frozen with a question owed is settled by the verdict the session recorded
@@ -614,52 +592,23 @@ fn at_a_hand_in_the_push_asks_the_questions_the_work_adds() {
 #[test]
 fn a_verdict_recorded_on_develop_or_staging_after_the_snapshot_settles_the_question() {
     let d = dir("gm-owed-settled");
-    sh(
-        &d,
-        "git init -q -b main && git config user.email x@y && git config user.name x",
-    );
-    put(&d, "specs/540-a/tasks.md", "x\n");
-    commit(&d, "base");
-    sh(&d, "git update-ref refs/remotes/origin/main HEAD");
     let row = |q: &str, status: &str| json!({"kind": "question", "status": status, "question": q});
-    put(
-        &d,
-        "specs/540-a/gm-review.jsonl",
-        &jl(&[row("asked", "owed")]),
-    );
-    commit(&d, "the frozen batch");
-    let batch = l7r_gate_core::record::repo::git(&d, &["rev-parse", "HEAD"]);
+    let queue = "specs/540-a/gm-review.jsonl";
+    put(&d, queue, &jl(&[row("asked", "owed")]));
+    // what is owed where `reff` holds these rows and the other ref none
     let later = |reff: &str, rows: &[Value]| {
-        sh(&d, &format!("git checkout -q --detach {}", batch.trim()));
-        put(&d, "specs/540-a/gm-review.jsonl", &jl(rows));
-        commit(&d, "the verdict, recorded later");
-        sh(
-            &d,
-            &format!(
-                "git update-ref {reff} HEAD && git checkout -q --detach {}",
-                batch.trim()
-            ),
-        );
+        let text = jl(rows);
+        owed_of(&d, &["540-a"], &|r| (r == reff).then(|| text.clone()))
     };
-    assert_eq!(run(&d, &["owed-check"]).code, 1);
-    later("refs/heads/develop", &[row("another question", "kept")]);
-    assert_eq!(run(&d, &["owed-check"]).code, 1);
-    later("refs/heads/develop", &[row("asked", "owed")]);
-    assert_eq!(run(&d, &["owed-check"]).code, 1);
-    later("refs/heads/staging", &[row("asked", "kept")]);
-    let got = run(&d, &["owed-check"]);
-    assert_eq!((got.code, got.stderr.as_str()), (0, ""));
-    sh(&d, "git update-ref -d refs/heads/staging");
-    later("refs/heads/develop", &[row("asked", "cut")]);
-    assert_eq!(run(&d, &["owed-check"]).code, 0);
-    put(
-        &d,
-        "specs/540-a/gm-review.jsonl",
-        &jl(&[row("asked", "owed"), row("new", "owed")]),
-    );
-    let got = run(&d, &["owed-check"]);
-    assert_eq!(got.code, 1);
-    assert!(got.stderr.contains("540#1: new") && !got.stderr.contains("540#0"));
+    let (develop, staging) = ("refs/heads/develop", "refs/heads/staging");
+    let asked = ["540#0: asked"];
+    assert_eq!(later(develop, &[]), asked);
+    assert_eq!(later(develop, &[row("another question", "kept")]), asked);
+    assert_eq!(later(develop, &[row("asked", "owed")]), asked);
+    assert!(later(staging, &[row("asked", "kept")]).is_empty());
+    assert!(later(develop, &[row("asked", "cut")]).is_empty());
+    put(&d, queue, &jl(&[row("asked", "owed"), row("new", "owed")]));
+    assert_eq!(later(develop, &[row("asked", "cut")]), ["540#1: new"]);
 }
 
 #[test]
@@ -796,4 +745,46 @@ fn a_feature_path_joins_as_pathlib_joins_it() {
         super::py_join(base, "/abs/470-x"),
         PathBuf::from("/abs/470-x")
     );
+}
+
+// The tests kept on the real program (491 plan D4), each saying why no value stands in for it.
+mod e2e {
+    use super::*;
+
+    // KEPT ON REAL `git` (491 T44, `kept-slow/T44.tsv`): the push's own readings, once each. 461 T37: at a hand-in the push asks the
+    // features the work changes on the base it names - a question a staged batch below that base left owed is not the work's, and one the
+    // work adds, uncommitted on the base, is; and a ref's queue settles its row (468 T105).
+    #[test]
+    fn the_push_reads_its_delta_the_base_named_and_a_refs_queue() {
+        let d = repo("gm-owed-hand-in");
+        let owed = |q: &str| jl(&[json!({"kind": "question", "status": "owed", "question": q})]);
+        put(&d, "specs/540-a/gm-review.jsonl", &owed("staged"));
+        commit(&d, "another task's staged batch");
+        let base = l7r_gate_core::record::repo::git(&d, &["rev-parse", "HEAD"]);
+        let at = || l7r_gate_core::delta_base::with(base.trim(), || run(&d, &["owed-check"]));
+        let got = run(&d, &["owed-check"]);
+        assert_eq!(got.code, 1);
+        assert_eq!(got.stderr, "gm-review: owed escalation-check - 540#0: staged\ngm-review: dispatch escalation-check on each, then make gm-escalated F=<n> ROW=<n> VERDICT=KEEP|CUT REASON=\"...\"\n");
+        assert_eq!((at().code, at().stderr), (0, String::new()));
+        put(&d, "specs/541-b/gm-review.jsonl", &owed("the work's"));
+        let got = at();
+        assert_eq!(got.code, 1);
+        assert!(got.stderr.contains("541#0: the work's") && !got.stderr.contains("staged"));
+        // the verdict recorded on staging after the snapshot
+        std::fs::remove_file(d.join("specs/541-b/gm-review.jsonl")).unwrap();
+        put(
+            &d,
+            "specs/540-a/gm-review.jsonl",
+            &owed("staged").replace("owed", "kept"),
+        );
+        commit(&d, "the verdict");
+        let later = l7r_gate_core::record::repo::git(&d, &["rev-parse", "HEAD"]);
+        put(&d, ".git/refs/heads/staging", &later);
+        put(&d, "specs/540-a/gm-review.jsonl", &owed("staged"));
+        assert_eq!(run(&d, &["owed-check"]).code, 0);
+        // in no repository there is no delta
+        let bare = dir("gm-owed-bare");
+        put(&bare, "specs/540-a/gm-review.jsonl", &owed("x"));
+        assert_eq!(run(&bare, &["owed-check"]).code, 0);
+    }
 }

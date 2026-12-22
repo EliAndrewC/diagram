@@ -300,6 +300,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "588ed72d6bc2d51b87190ff4c616dbc6ffc82f62d81b7c2ced86fdb221cea039",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T44 (reviews' other tests, wait_reply first)": {
+   "sha256": "069954583c82ff4b2d5fb450d543faa61d05d3acafbc6a32f707f95736fa4bc9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "3d1800c0f4dd183a23c38243a8e09170f574677a4ca823fd2bc87bff04a8d6bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2187,6 +2205,165 @@
      "why": "Sequencing inside the plan's existing module task; the condition from 491 T17's plan review r2 places it with T09. Decides nothing the request or spec settles."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T44 (reviews' other tests, wait_reply first)",
+    "### T44 Approach (checklist part A)",
+    "### T44 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T44-2a",
+     "summary": "close_out_dry's dry runs share one node process per test process, each run called afresh with its own args, stub and scene",
+     "class": "within",
+     "why": "Removes the process starts that made these tests slow, which is what the GM asked for (2026-12-21), and still runs the real script."
+    },
+    {
+     "id": "T44-2b",
+     "summary": "Readings: a struct of closures, each asked only when the decision reaches it, with Readings::of(root) the one place that runs the commands; owed_in, cli_by and bundle_by take their one reading the same way",
+     "class": "within",
+     "why": "Differs in form from D1's plain struct read once, but the decision is made on values handed in and the tests run no git or make, which is what FR-001 and the request ask. It keeps the order of reading as before."
+    },
+    {
+     "id": "T44-2c",
+     "summary": "gitdir and the clone lock's path answer from the file layout, not git; a broken .git directory now answers its path where git refused",
+     "class": "within",
+     "why": "FR-004 keeps behavior unchanged; this is a declared difference on an unsound repository only, with a path in no repository still answering none. No wrong outcome is shown, and a differing output where everything works needs no ruling (the GM, 2026-11-18 and 2026-11-19)."
+    },
+    {
+     "id": "T44-2d",
+     "summary": "tier_review::carrying is handed which batches are live instead of waiting its bound on each held lock",
+     "class": "within",
+     "why": "The clock and lock state taken as values, as asked."
+    },
+    {
+     "id": "T44-4a",
+     "summary": "Real-git tests kept, one a module, in its e2e module, listed in kept-slow/T44.tsv",
+     "class": "within",
+     "why": "FR-003 allows up to KEPT_E2E a module, each named with its reason."
+    },
+    {
+     "id": "T44-4b",
+     "summary": "The test of the git helper itself still runs git, stated (Performance item 2) as apart from the e2e tests",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 has unit tests run no git, but the helper's whole job is to start git, so no value can stand in for it: it is a kept test under FR-003. Whether it sits in a module named e2e is a convention's wording, not a wrong outcome. It must be named with its reason in kept-slow/T44.tsv."
+    },
+    {
+     "id": "T44-5a",
+     "summary": "One test stays at 100 ms or more: the one that pays the single node start",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked that anything over 100 ms be fixed, bar special circumstances. The subject is a JavaScript workflow that only node can run, so one start is the least possible."
+    },
+    {
+     "id": "T44-5b",
+     "summary": "One test that starts no process stays at 259 ms in the census passes, 5 to 54 ms run alone, its cause put to host load at most",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Run alone it is under the GM's 100 ms bar, and it starts no process to replace by a value. The plan reports the figure openly and claims no more than it measured."
+    },
+    {
+     "id": "T44-5c",
+     "summary": "14 tests remain at 10 to 99 ms, from 56",
+     "class": "within",
+     "why": "The GM's words on this band are conditional ('probably anything over 10ms if that seems doable'), and the section's exit requires each test over the bar to be named with its reason."
+    },
+    {
+     "id": "T44-scope",
+     "summary": "owed and ledger_passes, and their repo() helper, left to T53; other crates to T25 to T72",
+     "class": "within",
+     "why": "A division of the work among filed tasks, not a drop of any of it."
+    },
+    {
+     "id": "T44-found",
+     "summary": "Three lane_dispatch and measure_time tests that fail when L7R_BUILDERS is exported are left, filed as T74 to land before T09",
+     "class": "within",
+     "why": "Other crates' tests, outside this task's request, and filed with a landing point."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T44": {
+   "section_sha256": "0cf8b5fe1fc43c444fbeb0500e207dc734cdd699afc440eff2b92039825d7917",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T44-2a",
+     "summary": "close_out_dry's dry runs share one node process per test process, each run called afresh with its own args, stub and scene",
+     "class": "within",
+     "why": "Removes the process starts that made these tests slow, which is what the GM asked for (2026-12-21), and still runs the real script."
+    },
+    {
+     "id": "T44-2b",
+     "summary": "Readings: a struct of closures, each asked only when the decision reaches it, with Readings::of(root) the one place that runs the commands; owed_in, cli_by and bundle_by take their one reading the same way",
+     "class": "within",
+     "why": "Differs in form from D1's plain struct read once, but the decision is made on values handed in and the tests run no git or make, which is what FR-001 and the request ask. It keeps the order of reading as before."
+    },
+    {
+     "id": "T44-2c",
+     "summary": "gitdir and the clone lock's path answer from the file layout, not git; a broken .git directory now answers its path where git refused",
+     "class": "within",
+     "why": "FR-004 keeps behavior unchanged; this is a declared difference on an unsound repository only, with a path in no repository still answering none. No wrong outcome is shown, and a differing output where everything works needs no ruling (the GM, 2026-11-18 and 2026-11-19)."
+    },
+    {
+     "id": "T44-2d",
+     "summary": "tier_review::carrying is handed which batches are live instead of waiting its bound on each held lock",
+     "class": "within",
+     "why": "The clock and lock state taken as values, as asked."
+    },
+    {
+     "id": "T44-4a",
+     "summary": "Real-git tests kept, one a module, in its e2e module, listed in kept-slow/T44.tsv",
+     "class": "within",
+     "why": "FR-003 allows up to KEPT_E2E a module, each named with its reason."
+    },
+    {
+     "id": "T44-4b",
+     "summary": "The test of the git helper itself still runs git, stated (Performance item 2) as apart from the e2e tests",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 has unit tests run no git, but the helper's whole job is to start git, so no value can stand in for it: it is a kept test under FR-003. Whether it sits in a module named e2e is a convention's wording, not a wrong outcome. It must be named with its reason in kept-slow/T44.tsv."
+    },
+    {
+     "id": "T44-5a",
+     "summary": "One test stays at 100 ms or more: the one that pays the single node start",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked that anything over 100 ms be fixed, bar special circumstances. The subject is a JavaScript workflow that only node can run, so one start is the least possible."
+    },
+    {
+     "id": "T44-5b",
+     "summary": "One test that starts no process stays at 259 ms in the census passes, 5 to 54 ms run alone, its cause put to host load at most",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Run alone it is under the GM's 100 ms bar, and it starts no process to replace by a value. The plan reports the figure openly and claims no more than it measured."
+    },
+    {
+     "id": "T44-5c",
+     "summary": "14 tests remain at 10 to 99 ms, from 56",
+     "class": "within",
+     "why": "The GM's words on this band are conditional ('probably anything over 10ms if that seems doable'), and the section's exit requires each test over the bar to be named with its reason."
+    },
+    {
+     "id": "T44-scope",
+     "summary": "owed and ledger_passes, and their repo() helper, left to T53; other crates to T25 to T72",
+     "class": "within",
+     "why": "A division of the work among filed tasks, not a drop of any of it."
+    },
+    {
+     "id": "T44-found",
+     "summary": "Three lane_dispatch and measure_time tests that fail when L7R_BUILDERS is exported are left, filed as T74 to land before T09",
+     "class": "within",
+     "why": "Other crates' tests, outside this task's request, and filed with a landing point."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

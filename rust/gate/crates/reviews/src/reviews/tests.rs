@@ -110,6 +110,31 @@ pub(super) fn repo(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
     d
 }
 
+// The clone's world by its files alone, no `git` started (491 T44): a scratch directory whose `.git` holds the registry, the develop
+// branch layout's as [`repo`]'s is; the readings that take a command are handed in ([`super::readings::tests::stub`]).
+pub(super) fn bare(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    let d = dir(name);
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    crate::layout_world::coordinator_of(&d);
+    d
+}
+
+// A linked worktree of `root` by its files alone (491 T44), `<root>/linked`: its `.git` file names its git directory, whose
+// `commondir` names the clone's, as `git worktree add` writes both.
+pub(super) fn linked_files(root: &Path) -> PathBuf {
+    linked_at(root, &root.join("linked"));
+    root.join("linked")
+}
+
+// [`linked_files`] with its top at `tree`.
+pub(super) fn linked_at(root: &Path, tree: &Path) {
+    let own = root.join(".git/worktrees/linked");
+    std::fs::create_dir_all(&own).unwrap();
+    std::fs::create_dir_all(tree).unwrap();
+    std::fs::write(own.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
+}
+
 // A map folder: its manifest with these ink classes; in the live pool its spec too, which makes it a hamlet to the pool walk (feature
 // 449 T220; a legacy folder with its manifest alone is a frozen exhibit; its `.gen.py` left with T221). A live hamlet's elements are
 // its Rust drawing's since 449 T230: `drawn` draws one.
@@ -313,7 +338,7 @@ fn the_command_line_names_its_tool() {
     assert_eq!((r.code, r.stdout.as_str()), (2, ""));
     assert!(r.stderr.starts_with("usage: l7r-gate reviews"));
     assert_eq!(run(&[]).code, 2);
-    let root = repo("cli");
+    let root = bare("cli");
     for tool in ["owed", "prereq", "checkpoint"] {
         let r = run(&[tool, "--nope"]);
         assert_eq!(r.code, 2, "{tool}");
@@ -356,7 +381,8 @@ fn the_helpers_read_as_python_did() {
     );
     assert!(git(&d, &["rev-parse", "HEAD"]).is_none());
     assert!(gitdir(&d).is_none());
-    let r = repo("git");
+    assert!(top_of(&d).is_none() && top_of(&d.join("o.json")).is_none());
+    let r = bare("git");
     assert_eq!(gitdir(&r), Some(r.join(".git")));
     assert!(now() > 1.0e9);
 }
@@ -365,7 +391,9 @@ fn the_helpers_read_as_python_did() {
 // builder's pool tree, the landing worktree) reads it from the COMMON git directory, not the tree's own.
 #[test]
 fn a_linked_worktree_finds_the_clones_git_dir() {
-    let r = repo("gitdir-linked");
-    let wt = linked(&r);
+    let r = bare("gitdir-linked");
+    let wt = linked_files(&r);
     assert_eq!(gitdir(&wt), Some(r.join(".git")));
+    std::fs::create_dir_all(wt.join("sub")).unwrap();
+    assert_eq!(top_of(&wt.join("sub")), Some(wt));
 }

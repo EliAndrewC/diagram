@@ -666,16 +666,43 @@ fn a_deferred_finding_is_answered_by_its_task_through_a_void_of_its_fix_up() {
     assert_eq!(state(&read(common), "464-1").units(), ["review f1 edge"]);
 }
 
+// The batches whose carrying record lives, in place of their locks (491 T44): the lock itself is `a_carrying_records_lock_...`'s.
+#[derive(Default)]
+struct Lives(std::cell::RefCell<Vec<String>>);
+
+impl Lives {
+    fn live(&self, batch: &str) -> bool {
+        self.0.borrow().iter().any(|b| b == batch)
+    }
+
+    // A carrying record of `reply` for `batch` begun, and left live: its ids.
+    fn carry(&self, common: &std::path::Path, now: &str, batch: &str, reply: &str) -> Vec<String> {
+        self.0.borrow_mut().push(batch.to_owned());
+        let found = parse(reply, &three()).unwrap();
+        super::carried(common, (now, batch), &three(), &found, &|b| self.live(b)).unwrap()
+    }
+
+    // `batch`'s record ended, or killed.
+    fn end(&self, batch: &str) {
+        self.0.borrow_mut().retain(|b| b != batch);
+    }
+
+    fn read(&self, common: &std::path::Path) -> Vec<serde_json::Value> {
+        super::read_by(common, &|b| self.live(b))
+    }
+}
+
 // 468 T180 (lane-178's f245): the carrying record marks an `edge` finding on its own line, answered at once, so no poll reads it red
 // while the lane files it; an `interface` one beside it stays red; an `uncarried` line, written once, makes the edge red again; and
 // the plain record marks nothing.
 #[test]
 fn a_carrying_record_answers_its_edge_finding_at_once_until_it_is_uncarried() {
-    use super::{carrying, record_carrying};
+    use super::carrying;
     let dir = scratch("tier-review-carrying");
     let common = dir.path();
-    let (_, _hold) = record_carrying(common, "t", "464-1", &three(), REPLY).unwrap();
-    let log = read(common);
+    let lives = Lives::default();
+    lives.carry(common, "t", "464-1", REPLY);
+    let log = lives.read(common);
     let marked: Vec<bool> = log
         .iter()
         .filter(|l| l["event"] == "finding")
@@ -685,38 +712,37 @@ fn a_carrying_record_answers_its_edge_finding_at_once_until_it_is_uncarried() {
     assert_eq!(state(&log, "464-1").units(), ["review f2 interface"]);
     carrying::uncarry(common, "u", "464-1", "f1").unwrap();
     carrying::uncarry(common, "u", "464-1", "f1").unwrap();
-    let log = read(common);
+    let log = lives.read(common);
     assert_eq!(log.iter().filter(|l| l["event"] == "uncarried").count(), 1);
     assert_eq!(
         state(&log, "464-1").units(),
         ["review f1 edge", "review f2 interface"]
     );
     record(common, "t", "464-2", &three(), REPLY).unwrap();
-    assert_eq!(state(&read(common), "464-2").units().len(), 2);
+    assert_eq!(state(&lives.read(common), "464-2").units().len(), 2);
 }
 
 // 468 T182 (T180's crash window): a carrying record KILLED between its finding and its filing - its lock dropped, no `deferred` line
 // - leaves the edge finding red on the next read, never answered with no task; the next carrying record, of another batch, writes
-//   its `uncarried` line once; another record of the same batch waits for the lock, and is refused past the wait.
+//   its `uncarried` line once.
 #[test]
 fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
-    use super::{carrying, record_carrying};
     let dir = scratch("tier-review-carrying-killed");
     let common = dir.path();
-    let (ids, hold) = record_carrying(common, "t", "464-1", &three(), REPLY).unwrap();
+    let lives = Lives::default();
+    let ids = lives.carry(common, "t", "464-1", REPLY);
     assert_eq!(ids, ["f1", "f2"]);
     assert_eq!(
-        state(&read(common), "464-1").units(),
+        state(&lives.read(common), "464-1").units(),
         ["review f2 interface"]
     );
-    drop(hold);
-    freed(common, "464-1");
+    lives.end("464-1");
     assert_eq!(
-        state(&read(common), "464-1").units(),
+        state(&lives.read(common), "464-1").units(),
         ["review f1 edge", "review f2 interface"]
     );
     // the stranded mark stays on the line as written; the next carrying record writes it uncarried, once
-    let (_, hold) = record_carrying(common, "u", "464-2", &three(), REPLY).unwrap();
+    lives.carry(common, "u", "464-2", REPLY);
     let uncarried = |log: &[serde_json::Value]| -> Vec<String> {
         log.iter()
             .filter(|l| l["event"] == "uncarried")
@@ -729,32 +755,15 @@ fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
             })
             .collect()
     };
-    assert_eq!(uncarried(&read(common)), ["464-1 f1"]);
+    assert_eq!(uncarried(&lives.read(common)), ["464-1 f1"]);
     // 464-2's own marks hold while its record lives
     assert_eq!(
-        state(&read(common), "464-2").units(),
+        state(&lives.read(common), "464-2").units(),
         ["review f4 interface"]
     );
-    drop(hold);
-    freed(common, "464-2");
-    let (_, hold) = record_carrying(common, "v", "464-3", &three(), "VERDICT: CLEAR\n").unwrap();
-    assert_eq!(uncarried(&read(common)), ["464-1 f1", "464-2 f3"]);
-    // a second record of a batch whose lock is held: refused past the wait, nothing written
-    let locked = l7r_base::tool::flock_within(
-        &common
-            .join(l7r_base::names::LANE_DIR)
-            .join(carrying::FIELD)
-            .join("464-4.lock"),
-        0.0,
-    )
-    .unwrap()
-    .unwrap();
-    let before = read(common).len();
-    let refused = carrying::hold_within(common, "464-4", 0.0).unwrap_err();
-    let said = refused.contains("another record of 464-4 holds");
-    assert!(said, "{refused}");
-    assert_eq!(read(common).len(), before);
-    drop((locked, hold));
+    lives.end("464-2");
+    lives.carry(common, "v", "464-3", "VERDICT: CLEAR\n");
+    assert_eq!(uncarried(&lives.read(common)), ["464-1 f1", "464-2 f3"]);
 }
 
 // 468 T183 (lane-184's f247): a record that re-records a batch whose earlier carrying record was killed holds that batch's lock, so
@@ -762,24 +771,42 @@ fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
 // finding reads red while the new record runs and after it, and the new record's own marks hold.
 #[test]
 fn a_carrying_record_of_a_batch_whose_earlier_record_was_killed_leaves_that_finding_red() {
-    use super::record_carrying;
     let dir = scratch("tier-review-carrying-rerecorded");
     let common = dir.path();
-    let (_, hold) = record_carrying(common, "t", "464-1", &three(), REPLY).unwrap();
-    drop(hold);
-    freed(common, "464-1");
-    let (ids, hold) = record_carrying(common, "u", "464-1", &three(), REPLY).unwrap();
+    let lives = Lives::default();
+    lives.carry(common, "t", "464-1", REPLY);
+    lives.end("464-1");
+    let ids = lives.carry(common, "u", "464-1", REPLY);
     assert_eq!(ids, ["f3", "f4"]);
-    let during = state(&read(common), "464-1").units();
+    let during = state(&lives.read(common), "464-1").units();
     assert!(during.contains(&"review f1 edge".to_owned()), "{during:?}");
     assert!(!during.contains(&"review f3 edge".to_owned()), "{during:?}");
-    drop(hold);
-    freed(common, "464-1");
-    let after = state(&read(common), "464-1").units();
+    lives.end("464-1");
+    let after = state(&lives.read(common), "464-1").units();
     assert!(after.contains(&"review f1 edge".to_owned()), "{after:?}");
-    let log = read(common);
+    let log = lives.read(common);
     let lines = log.iter().filter(|l| l["event"] == "uncarried").count();
     assert_eq!(lines, 1);
+}
+
+// 468 T182, KEPT ON THE REAL LOCK (491 T44; `kept-slow/T44.tsv`): the record's `flock` is what a process killed lets go, which no value
+// stands in for. Held, its batch reads live and another record of the batch is refused past the wait; dropped, it reads ended.
+#[test]
+fn a_carrying_records_lock_reads_live_until_it_is_dropped() {
+    use super::{carrying, record_carrying};
+    let dir = scratch("tier-review-carrying-lock");
+    let common = dir.path();
+    let (ids, hold) = record_carrying(common, "t", "464-1", &three(), REPLY).unwrap();
+    assert_eq!(ids, ["f1", "f2"]);
+    assert!(carrying::live_within(common, "464-1", 0.0));
+    let refused = carrying::hold_within(common, "464-1", 0.0).unwrap_err();
+    let said = refused.contains("another record of 464-1 holds");
+    assert!(said, "{refused}");
+    drop(hold);
+    freed(common, "464-1");
+    assert!(!carrying::live(common, "464-1"));
+    let units = state(&read(common), "464-1").units();
+    assert_eq!(units, ["review f1 edge", "review f2 interface"]);
 }
 
 // 468 T182: a batch's lock that cannot be taken (its directory a file) refuses the carrying record, naming the path, and reads as

@@ -193,8 +193,13 @@ pub fn path(common: &Path) -> PathBuf {
 // left off, its finding red (468 T182, [`carrying`]).
 #[must_use]
 pub fn read(common: &Path) -> Vec<Value> {
+    read_by(common, &|batch| carrying::live(common, batch))
+}
+
+// [`read`] with which batches' carrying records are `live` handed in (491 T44).
+fn read_by(common: &Path, live: carrying::Live) -> Vec<Value> {
     let mut log = raw(common);
-    carrying::settle(common, &mut log);
+    carrying::settle(live, &mut log);
     log
 }
 
@@ -379,13 +384,27 @@ pub fn record_carrying(
 ) -> Result<(Vec<String>, carrying::Hold), String> {
     let found = parse(reply, changes)?;
     let hold = carrying::hold(common, batch)?;
+    let live = |b: &str| carrying::live(common, b);
+    let ids = carried(common, (now, batch), changes, &found, &live)?;
+    Ok((ids, hold))
+}
+
+// [`record_carrying`]'s lines written once its batch's lock is held: the earlier carries stranded by a record no longer `live`
+// uncarried, then `found`, the [`CARRIED`] classes marked; the ids filed (491 T44).
+fn carried(
+    common: &Path,
+    (now, batch): (&str, &str),
+    changes: &[Change],
+    found: &[Finding],
+    live: carrying::Live,
+) -> Result<Vec<String>, String> {
     let log = raw(common);
-    let mut lines = carrying::stranded_lines(common, now, &log, batch);
-    let (mut own, ids) = filed(&log, now, batch, changes, &found);
+    let mut lines = carrying::stranded_lines(live, now, &log, batch);
+    let (mut own, ids) = filed(&log, now, batch, changes, found);
     carrying::mark(&mut own);
     lines.extend(own);
     written(common, (now, batch), changes, lines, &ids)?;
-    Ok((ids, hold))
+    Ok(ids)
 }
 
 // `lines` appended with batch `batch`'s `reviewed` line after them, its findings `ids`.
