@@ -10,7 +10,8 @@ A feature is filed, or landed open again, only with the GM's approval in his own
 - `landed_open`: a session's `sync-with-main.sh done` or `push` that lands a closed feature open is refused. Finish the work and close
   it again, or add his approval.
 - `hidden_task`: so is one that adds an unticked task under a status line that says closed. Do the task and tick it, or add his approval.
-- `form_at_push`: the spec lint asks the line's form of each spec a push changes.
+- `form_at_push`: the spec lint refuses a push that brings in a feature numbered 377 or above whose `spec.md` has no well-formed
+  line, or that takes the line out of one already on main.
 - `subject_judged`: `spec-fidelity` rules whether the words approve this feature.
 - `proposed_last`: found work is proposed in the turn's final message, reopening the feature it came from before a new number.
 

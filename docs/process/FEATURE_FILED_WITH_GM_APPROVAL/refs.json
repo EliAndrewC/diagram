@@ -240,6 +240,10 @@
     },
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
+      "name": "docs/process/SPEC_LINTED_BEFORE_REVIEW"
+    },
+    {
+      "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
       "name": "docs/process/audits/feature-task-cap.md"
     },
     {

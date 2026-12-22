@@ -7,6 +7,12 @@ with open work grows. So the rules ask at the two moments it grows: a new featur
   question. Not his are a headless session's prompt, a harness notice, another session's relay, a tool's result and a question he
   declined. The whole transcript is read, so a compaction loses none of his words. Spaces and curly quotes are evened out before the
   match and nothing else is.
+  - Where a dispatched agent runs the `git add` or `git commit`, the transcript read is that of the session that dispatched it, the one
+    the hook's payload names, so words he wrote there pass and the agent's own prompt counts for nothing. A headless session is a
+    session of its own: its own transcript is read, and a quote forwarded into its prompt approves nothing. The dispatch of a new
+    feature's first spec gives the agent the line verbatim; a drafter given none stops and reports it missing, and a spec cycle the
+    guard refuses ends and names the refusal to the session that dispatched it. Why the session's transcript is read and not the
+    agent's is unexplained.
   - It stands at the staging, not only at the push, because a feature he did not ask for should not be on a branch either.
   - Three words (a GUESS, no measurement) keep a bare "yes" from anywhere in the session from approving a feature. Under three, the
     refusal says so; quote his fuller reply, or the question with his answer.
@@ -40,8 +46,13 @@ with open work grows. So the rules ask at the two moments it grows: a new featur
   would never be seen. Tasks are compared by id, not counted, because a leftover box ticked as a new one is added leaves the count
   the same. The GM review box is let through: `make gm-review` tracks it. To land the task undone, his approval is added and the status
   line says open.
-- `form_at_push`: it catches the commit no session hook saw. It reads the line's form alone, his or an overflow's, because no transcript
-  is there at the push; whose words they are goes unchecked for such a commit. A finding is mended by adding the line he approved.
+- `form_at_push`: it catches the commit no session hook saw. It reads the line's form alone, his or an overflow's, because no
+  transcript is there at the push; whose words they are goes unchecked for such a commit. It starts at 377 for the reason
+  `new_features_only` gives, so an edited spec below it is never asked. From 377 on it reads the spec of every feature directory the
+  push touches. One not yet on main must have the line. One already on main is judged only on what the push adds, by
+  `docs/process/SPEC_LINTED_BEFORE_REVIEW/`'s `landed_spec_delta`, so an edit is refused where it takes the line out or breaks it,
+  and passes where main's copy already had the same fault. A line that is missing, or that quotes fewer than three words, is a
+  finding, and any finding of the lint refuses the push. It is mended by adding the line he approved.
 - `subject_judged`: a script can tell that the words are his, not what they approve. Words that state a rule, accept a feature after
   the fact or approve other work make the spec NOT FAITHFUL until the line quotes his approval of this feature. An overflow line quotes
   nothing, so it is not judged.
