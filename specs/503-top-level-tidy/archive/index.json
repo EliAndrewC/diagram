@@ -169,6 +169,9 @@
       ],
       "T37": [
         "tasks-done/015-T37-T37.md"
+      ],
+      "T34": [
+        "tasks-done/016-T34-T34.md"
       ]
     }
   },
@@ -196,7 +199,8 @@
       "tasks-done/012-T32-T32.md",
       "tasks-done/013-T38-T38.md",
       "tasks-done/014-T09-T09.md",
-      "tasks-done/015-T37-T37.md"
+      "tasks-done/015-T37-T37.md",
+      "tasks-done/016-T34-T34.md"
     ]
   },
   "bound": 20000
