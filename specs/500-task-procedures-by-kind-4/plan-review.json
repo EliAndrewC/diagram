@@ -408,6 +408,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T97 repair r693 (the pinned list of the ledger's readers did not name the task's two new readers)": {
+   "sha256": "5228224a37a79ad7cc57d66c84f81a30f27042feed98d5754f24d5b2ba1fd482",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T97 Approach (repair r693, checklist part A)": {
+   "sha256": "0cb9584d5e7bb7ca4d4374c4888e6e18bc03bf69f3a886e1739b92774f3c8a68",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2546,6 +2558,53 @@
      "why": "With no claim or no open task there is nothing to hold, so the condition leaves no case out."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T97 Approach (repair r693, checklist part A)",
+    "### T97 repair r693 (the pinned list of the ledger's readers did not name the task's two new readers)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R1",
+     "summary": "Both new readers (land_filing's replay.rs and settled.rs) are added to LEDGER_READERS, each saying what it reads; the pin itself is not loosened",
+     "class": "within",
+     "why": "461 D21 step 3 rule (v) says no check reads a ledger row as a task's state. The entries say the files read a part's name and size and no row, so the pin keeps its job and the list is made true."
+    },
+    {
+     "id": "R2",
+     "summary": "land_carry's Cargo.toml names its tree-reading test modules as readers, so the first tier runs them whenever the crate is checked",
+     "class": "within",
+     "why": "The GM, 2026-12-21: fix causes, not symptoms. This answers why the red was first met at the correctness tier, beyond the two missing list entries."
+    },
+    {
+     "id": "R3",
+     "summary": "The sweep of the other gate crates changes nothing in them",
+     "class": "within",
+     "why": "The class was looked for and the block states no other crate that names no readers was found walking rust/; nothing asked is left out."
+    },
+    {
+     "id": "R4",
+     "summary": "rust/ is not added to land_carry's declared reads, so a reader added in a crate land_carry is not built from is met only when land_carry is next checked",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It leaves part of the class to be met late, against 'fix causes rather than symptoms'. The GM's own words in the same passage bound it: fixes are wanted so the tooling does not waste time, turns and tokens, and 'only to the extent that it can be done efficiently'. Declaring rust/ would, as the block states, measure the crate's coverage again on every Rust change, which defeats that purpose. The path that failed (a change that touches land_carry) is closed, the pin still runs and still fails on an unlisted reader, only later, and the block says what is left."
+    },
+    {
+     "id": "R5",
+     "summary": "T97's code lands again unchanged, with only the list and the manifest added",
+     "class": "within",
+     "why": "The red named the unlisted files and no other fault, so nothing in T97's design was at issue. D21 step 4 puts the ejected change back with its repair, and this changed section is reviewed again as rule (iv) asks."
+    },
+    {
+     "id": "R6",
+     "summary": "The open copy of T97's original section that the eject left is taken out, its archived copy kept",
+     "class": "within",
+     "why": "The section's text stands in the archive, so the record D21 step 3 keeps is not lost."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2956,58 +3015,46 @@
    "verdict": "CLEAR"
   },
   "T97": {
-   "section_sha256": "5991c8d83bd1b62d16cd0e696f9972a9f2e91be5b493db1ea6b4b97b066d0fc9",
+   "section_sha256": "058fb0e77932c3f276b9b4aacaa4f77cfffa46b2bc6302a7b8041085c318cb96",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "D1",
-     "summary": "folder::roll moves a part's newest rows past the bar to the month's last or a new part, asked at the end of the carry's conflict rules and at the filing's one writer",
+     "id": "R1",
+     "summary": "Both new readers (land_filing's replay.rs and settled.rs) are added to LEDGER_READERS, each saying what it reads; the pin itself is not loosened",
      "class": "within",
-     "why": "This is what T97's line asks for: the merge or the filing that takes a part past the bar rolls it over itself. It covers every merge rather than the one part, as the GM's 'fix causes, not symptoms' (2026-12-21) asks."
+     "why": "461 D21 step 3 rule (v) says no check reads a ledger row as a task's state. The entries say the files read a part's name and size and no row, so the pin keeps its job and the list is made true."
     },
     {
-     "id": "D2",
-     "summary": "A pull's merge driver rolls nothing; the pulled part keeps md-size's one-time allowance until the clone's next filing rolls it",
+     "id": "R2",
+     "summary": "land_carry's Cargo.toml names its tree-reading test modules as readers, so the first tier runs them whenever the crate is checked",
+     "class": "within",
+     "why": "The GM, 2026-12-21: fix causes, not symptoms. This answers why the red was first met at the correctness tier, beyond the two missing list entries."
+    },
+    {
+     "id": "R3",
+     "summary": "The sweep of the other gate crates changes nothing in them",
+     "class": "within",
+     "why": "The class was looked for and the block states no other crate that names no readers was found walking rust/; nothing asked is left out."
+    },
+    {
+     "id": "R4",
+     "summary": "rust/ is not added to land_carry's declared reads, so a reader added in a crate land_carry is not built from is met only when land_carry is next checked",
      "class": "narrowing",
      "ruling": "LEGITIMATE",
-     "why": "The line says the merge that takes a part past the bar rolls it, and a pull is such a merge, so this is an exception by the letter. It is a physical limit: git takes one path (%A) from a driver, so a second part would be in no commit and its rows could be lost. The purpose holds, as the clone's next filing rolls the part with no hand move and no filing is stopped, and the line itself names 'the merge or the filing'."
+     "why": "It leaves part of the class to be met late, against 'fix causes rather than symptoms'. The GM's own words in the same passage bound it: fixes are wanted so the tooling does not waste time, turns and tokens, and 'only to the extent that it can be done efficiently'. Declaring rust/ would, as the block states, measure the crate's coverage again on every Rust change, which defeats that purpose. The path that failed (a change that touches land_carry) is closed, the pin still runs and still fails on an unlisted reader, only later, and the block says what is left."
     },
     {
-     "id": "D3",
-     "summary": "A part both sides started is merged by row, their shared opening read as the base",
+     "id": "R5",
+     "summary": "T97's code lands again unchanged, with only the list and the manifest added",
      "class": "within",
-     "why": "Needed because rolling makes two trees starting one next part common; it keeps each row once, which the task needs."
+     "why": "The red named the unlisted files and no other fault, so nothing in T97's design was at issue. D21 step 4 puts the ejected change back with its repair, and this changed section is reviewed again as rule (iv) asks."
     },
     {
-     "id": "D4",
-     "summary": "The replay's dropped-change check leaves out a ledger part a rule wrote",
+     "id": "R6",
+     "summary": "The open copy of T97's original section that the eject left is taken out, its archived copy kept",
      "class": "within",
-     "why": "Limited to ledger parts a rule wrote, whose text rightly differs once rolled rows arrive; without it the filing the task wants to pass would be refused. The tests are to show both trees' rows standing once each."
-    },
-    {
-     "id": "D5",
-     "summary": "The 9 parts already past the bar are left until the next merge or filing that changes one",
-     "class": "within",
-     "why": "T97's line asks for the roll-over at the merge or filing, not a clearing of the backlog, and 484 FR-009 lets a file already over the bar stand if it does not grow. None of them stops a filing, since one that changes a part rolls it."
-    },
-    {
-     "id": "D6",
-     "summary": "The folded claims-bundle task: the claims crate's default output directories name the tree",
-     "class": "within",
-     "why": "Takes nothing from T97's line; it fixes the cause for every caller in the claims crate. The folded task's own line is not in the bundle, so its scope is read from the section."
-    },
-    {
-     "id": "D7",
-     "summary": "The arbiter's, modal checks' and question, key and intro bundles, which share one directory between trees too, are left and handed to the session to file",
-     "class": "within",
-     "why": "Neither T97's line (ledger rows) nor the section's goal (claims bundles) asks for them, so leaving them narrows nothing asked. The plan's reason, four readers to change, would not have justified an exception had they been asked for. The follow-up is not filed yet: the GM's exit at the task cap (2026-12-16) is a new feature."
-    },
-    {
-     "id": "D8",
-     "summary": "No run on the old code is owed, the fault having been seen on 500 T60 and T61",
-     "class": "within",
-     "why": "Nothing in the request or the line asks for a run on the old code; the line asks for two trees' rows and a third filing passing, which the tests cover."
+     "why": "The section's text stands in the archive, so the record D21 step 3 keeps is not lost."
     }
    ],
    "verdict": "CLEAR"
