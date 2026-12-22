@@ -99,8 +99,8 @@ each cured by correcting the task line - accepted against a round of minutes for
 
 **How it was measured.** 2026-11-26, from the coordinating session's `spec-fidelity` subagent transcripts for feature 451,
 2026-11-24 to 26 (135 rounds over 79 units), each later round classed by hand from the round before it; each candidate rule replayed
-over the sections those reviews read. The record, its scripts and every round's row: `docs/records/measurements/2026-11-26/plan-review-rounds/`
-(`t308-results.md`).
+over the sections those reviews read. The record, its scripts and every round's row:
+`docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/` (`t308-results.md`).
 
 ### The builders' context cap stays at 300k, builders stay, and briefs are sized (decided 2026-11-25)
 

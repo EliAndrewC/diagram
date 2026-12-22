@@ -29,8 +29,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T46 [kind: docs/tooling] (waits: T28, T36 land) the research guidance no program names moved the same way
       research: rendering
-- [ ] T47 [kind: docs/tooling] (waits: T37 lands) the November measurements moved to their decisions or deleted, those a documentation tree can take
-      research: rendering
 - [ ] T48 [kind: docs/tooling] (waits: T38, T47 land) the measurements of 1 to 16 December moved or deleted the same way
       research: rendering
 - [ ] T49 [kind: docs/tooling] (waits: T39, T48 land) the measurements of 17 December on moved or deleted the same way

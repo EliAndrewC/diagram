@@ -87,9 +87,9 @@ source stays until T73.
 
 - **Words that need what they answered.** "Yes all 4 of those are my canon" (1.10), "for the reasons explained" (1.14) and "the items in the
   table above" (2.11) mean nothing alone. The four statements, the reasons given him and the item approved go beside the words.
-- **An ellipsis in a copy.** Where a line says `held`, the place named has the words the entry left out. For 2.10 the longer passage stands
-  only in `docs/records/measurements/2026-11-28/long-task-minutes/index.json` (its text opens "You mention that we need to reproduce the
-  issue"): copy that beside the entry's own words, before the records are cut down. No longer copy was found of 1.2, 1.3 or 2.17, nor of
+- **An ellipsis in a copy.** Where a line says `held`, the place named has the words the entry left out. For 2.10 the longer passage (its
+  text opens "You mention that we need to reproduce the issue") stands in `rulings-2026-11-26.md`, "`long-task-minutes`, 15", where 503 T47
+  copied it: put the entry's own words beside that. No longer copy was found of 1.2, 1.3 or 2.17, nor of
   the sentence behind the `[look]` of 2.7, by a search of the tracked files for a phrase of each; they are copied as they stand.
 - **Held until a conversion**: `IDLE_SESSION_RUNS_TESTS` (1.4) and `MEASURED_MAX_BUILDERS` (2.12, 2.15).
 - **Dated files that exist already** on T25's branch, to add to and not to write over: 2026-11-26, 2026-11-28, 2026-12-03 and 2026-12-05.

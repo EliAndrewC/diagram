@@ -78,9 +78,9 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   minutes to reproduce) - then for that class only, and only where the cause is already measured.
 - **The escalation check on Sonnet** (not adopted 2026-11-26 on its trial; the GM had pre-approved it *"if your measurements
   show that it is just as effective"*). By the project's model-trial method, four recorded drafts replayed three times a tier
-  (`docs/records/measurements/2026-11-26/escalation-levers/m14-results.md`): Sonnet cut a question the recorded verdict had sent to the
-  GM, and that he did answer (the aqueduct's banks), in 3 of 3 runs - the strict rule is no such miss - and it was not cheaper:
-  2.7 times the input tokens and 2.7 times the seconds. Reopens on a new trial after the check itself is made steadier (next
+  (`docs/process/GM_ESCALATIONS_FILTERED/measurements/2026-11-26/escalation-levers/m14-results.md`): Sonnet cut a question the recorded
+  verdict had sent to the GM, and that he did answer (the aqueduct's banks), in 3 of 3 runs - the strict rule is no such miss - and it was
+  not cheaper: 2.7 times the input tokens and 2.7 times the seconds. Reopens on a new trial after the check itself is made steadier (next
   entry's finding), with drafts that hold several recorded CUTs.
 - **The escalation check on a narrower bundle** (not adopted 2026-11-26 on the same trial; pre-approved *"if the metrics we
   gather demonstrate their effectiveness"*, the rule being that its verdicts do not change). Input fell 42% and 69% on the two

@@ -105,5 +105,6 @@ staging-to-develop or develop-to-main) is one of its settings to move and measur
 
 The blocked plan reviews of 461 and 462 over 2026-11-27 and 28, classified from the reviewer's text and the code each forced (26 task
 episodes: 12 edge, 3 interface, 2 internal redo, 5 scope only, 4 prose only; a dependent would have changed in 3, a few lines each;
-of the 17 that changed code the wrong case occurred in 3, was plausible in 8, dormant in 6): `docs/records/measurements/2026-11-28/review-blocks-classified/results.md`
-(classified 2026-11-28 by an agent reading the diffs; the small-route trial's timestamps beside it).
+of the 17 that changed code the wrong case occurred in 3, was plausible in 8, dormant in 6):
+`docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results.md` (classified 2026-11-28 by an agent reading the
+diffs; the small-route trial's timestamps beside it).
