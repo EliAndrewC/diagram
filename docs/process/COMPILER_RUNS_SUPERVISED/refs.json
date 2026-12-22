@@ -76,6 +76,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/POOL_TREE_PREWARMED/decision.md",
     "docs/process/POOL_TREE_PREWARMED/history.md",
     "docs/process/audits/citation-trials.md",

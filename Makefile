@@ -73,7 +73,7 @@ STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state writ
 # done runs every phase and reports every failure together, cheapest phase first.
 # A run too fast to have worked is not stamped green (`l7r-gate check run-plausible`): make runs $(MAKE)
 # sub-invocations even under -n, so a dry run once wrote a green record the push honored.
-# PROCESS: COVERAGE_FLOOR_FULL
+# PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full
 # PROCESS: GATE_PREFLIGHT_FIRST.cheap_first
 # PROCESS: GATE_PREFLIGHT_FIRST.verified_skips
 # PROCESS: GATE_PREFLIGHT_FIRST.tree_still
@@ -1130,6 +1130,7 @@ coverage-bundle: ## [project] the process reviewer's adversarial coverage check,
 coverage-checked: ## [project] record a coverage-check reply (479 T04, plan D7): each ruling one line of docs/process/coverage-rulings.jsonl - id CR-<n> (one past the file's highest, never reused), item, idents, ruling, why, concerns, date, ledger_commit - against the bundle its BUNDLE line names; a reply missing an item or naming one not asked, a ruling outside CAPTURED, PARTIAL and MISSED, a PARTIAL saying neither SPLIT: DISTINCT nor SPLIT: ONE, or a concern not quoted from the item's words refused whole, nothing written   FILE=<the agent's reply, saved whole>
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews coverage-checked "$(FILE)"
 
+# PROCESS: COVERAGE_FLOOR_FULL.exempt_record
 coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from the coverage floor (docs/settings/coverage-exempt.json; feature 448, the GM 2026-11-02); PRUNE=1 drops the stale entries   [PRUNE=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" coverage-exempt list $(if $(PRUNE),--prune,)
 
@@ -1866,6 +1867,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 	@if [ -z "$(CRATE)" ]; then printf 'make rust-compiles: CRATE="<crate dir> ..." is required - e.g. make rust-compiles CRATE="rust/gate/crates/lane"\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/rust-compiles.sh" $(CRATE)
 
+# PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only
 # THE FIRST TIER (feature 451 T308, the GM 2026-11-26: the full rigor belongs where work reaches main, not where a builder's tree
 # hands in). A builder's tree runs this and nothing heavier: the changed crates' tests, lint and format - no coverage
 # build, no hook-suite fan-out. Measured 2026-11-26: of a three-builder run's compile minutes coverage builds were 57.9 and coverage

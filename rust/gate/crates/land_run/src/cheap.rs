@@ -174,6 +174,7 @@ impl Land {
         out
     }
 
+    // PROCESS: COVERAGE_FLOOR_FULL.exempt_record
     // A stale entry of the coverage-exempt record (feature 448 D4), asked in seconds here rather than at the gate's floor.
     fn stale_exempt_refusal(&self) -> Result<String, String> {
         let gate = self.gate();

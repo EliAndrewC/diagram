@@ -3,6 +3,7 @@
 Load this file when: you write or review Rust under `rust/` - an exception to a lint, a long function, a test's name or its inputs, a
 test of an outside service, a constant, or a list that repeats what the code already says.
 
+<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->
 Gathered here by feature 496 T09. What a check already
 refuses is named, not restated: the lint and the format (`scripts/gates/static-run.sh`), 100% coverage (`COVERAGE_FLOOR_FULL`), the file
 length (`FILE_LINE_CAP`). What each Python check became is [`rust-tooling.md`](rust-tooling.md). Where a rule below has no check, it

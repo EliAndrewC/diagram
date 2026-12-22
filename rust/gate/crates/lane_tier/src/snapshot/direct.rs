@@ -36,6 +36,7 @@
 // hand-in (check-1199) fast-forwarded main over 463 T194, which reached main with no gate and no batch review, and lane-208, gating
 // it, was ended as superseded with its review owed no more. A move with no blocking change of its own still pushes nothing.
 //
+// PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked
 // WHAT THE ROUTE'S GATE RAN (477 T32): the correctness tier's checks alone, and on `develop`'s tip, not on what main takes - the
 // tests of the crates whose own files changed (`rust test --own develop`; not the crates built on them) and the changed guards'
 // suites. No coverage, no lint and no dependent crate run before main moves: the GM's ruling that files the route accepts it

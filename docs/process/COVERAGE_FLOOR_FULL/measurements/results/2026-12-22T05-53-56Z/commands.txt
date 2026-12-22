@@ -1,0 +1,2 @@
+python3 -I measure.py <git common dir>/l7r-lane/lane.jsonl 200 > counts.tsv
+git grep -nE 'cfg.*not\(coverage\)|coverage\(off|LCOV_EXCL' -- 'rust/*.rs' > markers.txt

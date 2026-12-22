@@ -55,6 +55,7 @@ EOF
 }
 
 echo "== 1. lint and coverage both red: both reported, every step after them run =="
+# Asserts COVERAGE_FLOOR_FULL.whole_gate_full.
 fixture "$T/a"
 out=$(cd "$T/a" && STUB_RED=$'rust lint\nrust cover' make --no-print-directory static 2>&1); rc=$?
 [ "$rc" != 0 ] && ok "the run is red (exit $rc)" || no "the run is red" "(exit $rc)"

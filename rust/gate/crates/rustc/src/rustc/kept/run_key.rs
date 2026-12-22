@@ -50,6 +50,7 @@ pub(super) fn keyed(
     sha256::hex(&hash)
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands
 // A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY (462 T574, the sound form of 462 T572): asked after the coverage build, where the
 // crate's coverage key moved. Its key is [`run_key`] over the instrumented test binary the build named; one among the last eight
 // that passed coverage clean stands, so the crate runs no test and no report - the run reads nothing else the key leaves out: its

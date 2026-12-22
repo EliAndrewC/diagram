@@ -8,6 +8,7 @@ pub mod guards;
 // the piece it reads, and the protocol alone is re-exported under its old name, so `l7r_hooks::protocol::...` reads as before
 pub use l7r_hooks::protocol;
 pub mod suite_tools;
+// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
 // the Stop's guards together held to the one-second budget, as a process of their own (477 T648); a time bar, left out of the
 // coverage build, whose instrumentation and parallel load measured it 1.737 s (1.120 CPU, lane-565's r593); ignored in the plain run
 // too since a loaded tier measured it 4.656 s (477 T711), it runs by hand with `-- --include-ignored stop_budget`

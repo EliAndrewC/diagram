@@ -123,6 +123,7 @@ pub(super) fn stepped(
 
 pub(super) const BLOCKING: &str = "- [ ] T01 [blocking] the lane is broken";
 
+// Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
 #[test]
 fn a_green_move_over_a_blocking_hand_in_fast_forwards_main_and_refreshes_the_mirror() {
     let (w, origin) = world("direct-green");
@@ -155,6 +156,7 @@ fn a_green_move_over_a_blocking_hand_in_fast_forwards_main_and_refreshes_the_mir
 // 468 T199, RED FIRST (2026-12-05, check-1199): a blocking hand-in reaching `develop` behind a non-blocking change `develop` took
 // in an earlier move (463 T194 there, its develop-to-main batch lane-208 still gating) carried that change to main with it,
 // ungated and unreviewed. Main now takes a pick of the blocking change alone, and the change ahead is left to the batch.
+// Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
 #[test]
 fn a_blocking_hand_in_behind_a_change_develop_already_holds_reaches_main_alone() {
     let (w, origin) = world("direct-alone");
@@ -205,6 +207,7 @@ fn a_blocking_hand_in_behind_a_change_develop_already_holds_reaches_main_alone()
     assert_eq!(held.len(), 1, "{held:?}");
 }
 
+// Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
 #[test]
 fn a_move_with_no_blocking_hand_in_pushes_nothing_and_writes_no_line() {
     let (w, origin) = world("direct-none");
@@ -237,6 +240,7 @@ fn other_clone(w: &World, origin: &Path) -> PathBuf {
 
 // 468 T199: main moved since `staging` took it (no ancestor of the tip, so no fast-forward) takes a pick of the blocking change
 // alone, where until then the route left it to the batch.
+// Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
 #[test]
 fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
     let (w, origin) = world("direct-moved");
@@ -279,6 +283,7 @@ fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
 
 // 468 T199: a blocking change built on the change it would leave does not apply to main alone - nothing pushed, the `why` naming
 // it, the batch landing both.
+// Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
 #[test]
 fn a_blocking_change_built_on_a_change_it_leaves_is_left_to_the_batch() {
     let (w, origin) = world("direct-built-on");

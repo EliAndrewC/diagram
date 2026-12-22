@@ -1,0 +1,7 @@
+rust/gate/crates/checks/src/checks/research_pointers/tests.rs:116:#[cfg(not(coverage))]
+rust/gate/crates/lane_snapshot/src/run/snapshot/recheck.rs:123:// is `cargo test --no-run --lib`: a doctest, a `tests/` target, a binary's own tests or a test under `#[cfg(not(coverage))]` it never
+rust/gate/crates/rustc/src/rustc/kept.rs:66:// Code that reads the coverage build's own cfg: `cfg(coverage)`, `cfg(not(coverage))`, `cfg!(...)` and `cfg_attr(...)` forms.
+rust/gate/crates/rustc/src/rustc/tests/kept.rs:433:        ("#[cfg(not(coverage))]\nfn f() {}\n", false),
+rust/gate/crates/rustc/src/rustc/tests/kept.rs:436:            "// never under `#[cfg(not(coverage))]`\npub const A: &str = \"cfg(coverage)\";\n",
+rust/gate/crates/rustc/src/rustc/tests/reaching.rs:277:    let lib = "#[cfg(not(coverage))]\npub fn plain() {}\n";
+rust/guard/src/lib.rs:14:#[cfg(all(test, not(coverage)))]

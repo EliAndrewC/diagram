@@ -12,6 +12,7 @@ use l7r_base::sha256;
 
 use crate::codeid::{self, stated, Cache};
 
+// PROCESS: COVERAGE_FLOOR_FULL.older_standard_refused
 // A record taken under an older gate standard cannot satisfy a newer one: bump this when what the gate DEMANDS changes, never for a change in the code it runs over.
 const GATE_RECIPE: &str = "2026-08-31/174-whole-tree-100-no-ratchet";
 

@@ -186,6 +186,7 @@ const BASE: [(&str, &str); 5] = [
     ("Makefile", "5"),
 ];
 
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
 #[test]
 fn the_one_reader_counts_a_closure_never_called_on_a_line_that_runs() {
     let text = "SF:/c/src/lib.rs\nFN:3,f\nFN:3,f_closure\nFNDA:4,f\nFNDA:0,f_closure\nDA:3,4\nDA:5,0\nDA:6,2\nend_of_record\nSF:/c/src/b.rs\nFN:1,g\nFNDA:1,g\nDA:1,1\nend_of_record\n";
@@ -379,6 +380,7 @@ fn what_a_crate_s_tests_leave_in_their_tmpdir_fails_it_by_name_and_goes() {
 
 // The floor reads the crate's own report (T108): a report directory holding the crate's test binary alone, gone after the run; the
 // tests run from the crate's directory with cargo's variables, quietly, their profiles written in that directory.
+// Asserts COVERAGE_FLOOR_FULL.whole_gate_full.
 #[test]
 fn the_floor_reads_the_lines_from_the_crate_s_own_report_directory() {
     let (root, a, _) = two_crates();
@@ -419,6 +421,7 @@ fn the_floor_reads_the_lines_from_the_crate_s_own_report_directory() {
     assert_eq!(check(&world, "cover", &a, false).code, 0);
 }
 
+// Asserts COVERAGE_FLOOR_FULL.whole_gate_full.
 #[test]
 fn a_coverage_run_that_fails_names_the_crate_and_not_a_line() {
     let (root, a, _) = two_crates();
@@ -758,6 +761,7 @@ fn a_nested_crate_owns_its_files_and_a_dependency_s_dependency_moves_the_key() {
     assert_eq!(dead(&base), dead(&moved("rust/other/src/lib.rs")));
 }
 
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
 #[test]
 fn a_nested_crate_s_lines_and_calls_are_its_own_and_the_family_shares_one_coverage_build() {
     let (root, g, mid, low) = nested_crates();

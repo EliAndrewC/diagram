@@ -30,6 +30,7 @@ pub(in crate::rustc) enum Step {
 // How many names a line lists before it counts the rest.
 const NAMED: usize = 5;
 
+// PROCESS: COVERAGE_FLOOR_FULL.cut_profile_rerun
 // The profiles a failed report's merge refused, by file name: `llvm-profdata`'s `warning: <path>.profraw: <why>` lines.
 pub(super) fn cut_profiles(stderr: &str) -> Vec<String> {
     stderr

@@ -283,6 +283,7 @@ fn a_carry_that_names_no_feature_is_filed_into_this_one() {
 // The second pass of [`the_first_pass_commits_no_record_of_its_own`], after a pass that regenerated the stale page, a test of its own
 // (feature 449 T167).
 
+// Asserts COVERAGE_FLOOR_FULL.exempt_record.
 #[test]
 fn a_stale_exempt_entry_is_named_and_the_record_s_failure_said() {
     let fx = fx("cheap-exempt");
@@ -410,6 +411,7 @@ fn the_text_helpers_read_as_the_python_did() {
     assert_eq!(boxes_in(TEMPLATE).len(), 2);
 }
 
+// Asserts COVERAGE_FLOOR_FULL.exempt_record.
 #[test]
 fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
     let fx = fx("cheap-phase-pass");

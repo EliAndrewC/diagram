@@ -165,6 +165,7 @@ fn kept(world: &super::World) -> (std::path::PathBuf, String) {
 // report, and said so on the timing lines; green the second time, the crate passes. Red again, the line says REPORT, that every
 // test passed, the report's own errors, the profiles refused, why no report over the rest, and the fix - beside the two lines the
 // landing lane reads, unchanged - and the whole output is kept where the line says, until the crate's next green run.
+// Asserts COVERAGE_FLOOR_FULL.cut_profile_rerun.
 #[test]
 fn a_report_that_refuses_a_cut_profile_is_run_again_once_and_says_report() {
     let (root, a, _) = two_crates();
@@ -217,6 +218,7 @@ fn a_report_that_refuses_a_cut_profile_is_run_again_once_and_says_report() {
 
 // A report that fails on anything else is not run again, and says its own error; more than five profiles are counted past the
 // fifth; a report that exits 0 and writes nothing says so.
+// Asserts COVERAGE_FLOOR_FULL.cut_profile_rerun.
 #[test]
 fn a_report_s_other_failures_say_report_and_are_not_run_again() {
     let (root, a, _) = two_crates();
@@ -262,6 +264,7 @@ fn a_report_s_other_failures_say_report_and_are_not_run_again() {
 // A run whose TESTS fail says tests and names them, cargo's own lines kept below; one that names none says so; a failed BUILD says
 // build; and a run green but for what its tests left says that - none of them the report's line, and no report asked of red tests.
 // Asserts COMPILER_RUNS_SUPERVISED.leaks_named.
+// Asserts COVERAGE_FLOOR_FULL.cut_profile_rerun.
 #[test]
 fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed() {
     let (root, a, _) = two_crates();
@@ -324,6 +327,7 @@ fn versioned() -> String {
 // from - but whose instrumented test binary and every input of its run but its Rust sources already passed coverage clean runs no
 // test and no report, and is clean; a new binary, a moved input that is no Rust source, a run that was not clean and a fresh run
 // each run it.
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
     let (root, a, _) = super::kept_crates();

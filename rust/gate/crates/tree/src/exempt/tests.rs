@@ -53,6 +53,7 @@ fn three(tag: &str) -> l7r_base::tempdir::TempDir {
     dir
 }
 
+// Asserts COVERAGE_FLOOR_FULL.exempt_record.
 #[test]
 fn no_record_exempts_nothing() {
     let dir = scratch("none");
@@ -62,6 +63,7 @@ fn no_record_exempts_nothing() {
     assert_eq!(load(&dir).unwrap()["entries"], serde_json::json!([]));
 }
 
+// Asserts COVERAGE_FLOOR_FULL.exempt_record.
 #[test]
 fn an_entry_naming_no_stages_refuses_rather_than_reading_as_accepted() {
     let dir = scratch("nostage");
@@ -79,6 +81,7 @@ fn an_entry_naming_no_stages_refuses_rather_than_reading_as_accepted() {
     assert_eq!(ask(&dir, &["exempt"]).code, 1);
 }
 
+// Asserts COVERAGE_FLOOR_FULL.exempt_record.
 #[test]
 fn an_entry_is_stale_when_its_file_is_gone_or_every_stage_it_serves_is_accepted() {
     let dir = three("stale");
@@ -104,6 +107,7 @@ fn an_entry_is_stale_when_its_file_is_gone_or_every_stage_it_serves_is_accepted(
     assert_eq!(ask(&dir, &["stale"]).stdout, "b.py\tevery stage it serves is accepted in Rust (sink); the thin door keeps the floor\ngone.py\tthe file is gone\n");
 }
 
+// Asserts COVERAGE_FLOOR_FULL.exempt_record.
 #[test]
 fn the_list_names_each_and_a_prune_drops_the_stale_ones_and_keeps_the_rest() {
     let dir = three("list");

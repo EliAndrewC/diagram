@@ -19,6 +19,7 @@ pub(super) fn find_manifests(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes
 // The crates: the named ones, or every package under `rust/` (a workspace root names members and builds nothing itself).
 pub(super) fn crates(root: &Path, named: &[String]) -> Vec<PathBuf> {
     if !named.is_empty() {

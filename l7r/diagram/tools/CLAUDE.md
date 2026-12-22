@@ -66,6 +66,8 @@ of the same shape:
 
 ## Coverage
 
+<!-- PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes -->
+<!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->
 **Everything here owes 100%, the day it lands** (GM 2026-09-02, `COVERAGE_FLOOR_FULL`: *"A new tool
 absolutely should silently owe one hundred percent coverage the day it lands ... For tools, for our settlement
 generation, for the automated checks on our hand drawn diagrams, for everything."*). The measured surface is DERIVED -
