@@ -139,6 +139,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+    "docs/records/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
     "docs/records/review-ledger/2026-12-46.md",
     "rust/gate/crates/land_run/src/route.rs",
     "rust/gate/crates/land_run/src/route/tests.rs",
@@ -345,6 +346,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "LANE_HOLD_RELEASED.standing_bound"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+      "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
     },
     {
       "file": "rust/gate/crates/land_run/src/route.rs",

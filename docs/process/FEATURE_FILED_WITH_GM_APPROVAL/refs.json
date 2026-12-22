@@ -317,10 +317,6 @@
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.proposed_last"
     },
     {
-      "file": "docs/process/claims-index.json",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.subject_judged"
-    },
-    {
       "file": "docs/process/feature-work/part-1.md",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted"
     },

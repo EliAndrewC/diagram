@@ -229,10 +229,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
     },
     {
