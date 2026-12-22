@@ -88,3 +88,5 @@ money-candidates` reads every part.
 - 0414-what-did-fish-cost.notes | * | feature 508: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
 - 0420-what-did-fish-cost-in-edo-and-kyoto | * | feature 508: the opening account's round sum, marked again below, the coins of a sum marked in ryo beside them, a wage named a second time, and this project's arithmetic, each with its place and date in the sentence; the headline sums are marked
 - 0420-what-did-fish-cost-in-edo-and-kyoto.notes | * | feature 508: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
+- 0429-what-did-a-whaling-voyage-cost-and-return-in-europe-and-america | * | feature 508: comparative money in florins, pounds and US dollars, a yardstick the setting's coins are never converted from; the page offers no rate of exchange
+- 0429-what-did-a-whaling-voyage-cost-and-return-in-europe-and-america.notes | * | feature 508: every amount is a source's own figure quoted, or this project's arithmetic in a session comment
