@@ -1,0 +1,24 @@
+The harness tells a session when a background agent completes and says nothing when one hangs. A `source-reader` that hit a bad
+certificate wrote no further record, and its session took it to be running for ten hours, until the GM asked.
+
+- `stall_shape`: the transcript is the only sign of life there is. An agent waiting for its next turn leaves a tool result last; a
+  finished one leaves its own reply.
+  - An agent hung inside a tool call ends on the `assistant` record that made the call, so it is not reported. A long call at work
+    looks the same.
+  - No source gives a reason for the 300 s or the 2 days; both are GUESSes. Past the 2 days a stall goes unreported even if it was
+    never acknowledged.
+  - Fault: only the session's `subagents` directory is read. An agent launched by a workflow writes in a directory below it, so its
+    stall is not reported, though the rule covers every background agent. A task is filed for the code.
+- `stall_reported`: a prompt is the first moment a hook can speak to a session that has ended its turn. Between prompts nothing is
+  said unless a `Monitor` runs the watch. The report warns against foreground fetching because the session that found the first
+  stall tried it: one hung fetch blocked the whole turn, and the GM's message waited an hour behind it.
+- `watched_midturn`: a long turn has no prompt in it, so the watch covers that time. Nothing starts it; the session chooses to. It
+  says a stall once because each line it prints interrupts the session. No source gives a reason for the 30 s.
+- `ack_ends_it`: a stopped agent's transcript still ends on a tool result, so the guard cannot tell a handled stall from a new one.
+  The report prints the whole command because the mark counts only beside the directory the guard scans; made anywhere else, it
+  fails silently and the report comes back. An acknowledged agent that is resumed and stalls again is not reported.
+- `pending_listed`: it answers a narrower question, whether an agent launched has yet to finish. It applies neither age limit, so
+  an agent at work is listed too. No guard calls it now; it is run by hand.
+- `moved_alone_read`: every prompt waits for the scan, and a hook past its time limit is dropped with its report (60 s for all the
+  prompt's guards together, set in `.claude/settings.json`). A stale transcript does not move, so its last record's type is kept in
+  the session's `stall-types.json` by the file's time and size. If that file cannot be read, every stale transcript is read again.
