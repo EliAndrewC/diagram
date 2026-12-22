@@ -2134,6 +2134,70 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "Makefile::done#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence",
+  "code": "8d5a6803c4bc6f8f",
+  "note": "records each run's result, which the cadence reads; run once at the end",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::done#EXPENSIVE_RUN_NOT_REPEATED@2": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free",
+  "code": "8d5a6803c4bc6f8f",
+  "note": "only a red preflight touches `gate-preflight-red`; the `bypass-audit || exit 1` (line 97, FULL=1) and `check run-plausible ... || exit 1` (line 123) stops write neither that file nor a run record, where CLAUDE.md says \"the cadence never holds a gate after a red one\"; fix: code; effect: a gate re-run after either stop can be refused once on an older green record (when the stopped run had passed by MEASURE_OK, so no once-marker was written)",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "DRIFTED"
+ },
  "Makefile::done#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "# PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held",
@@ -2879,6 +2943,38 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/engine/loop.md::Before the gate, run the WHOLE affected test file - not a `-k` subset#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->",
+  "code": "c54b42d926b06b78",
+  "note": "quick first, then one `make done` for the batch",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/maps/buildings/part-2.md::Design notes and the review gate#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
@@ -3088,6 +3184,102 @@
   },
   "research": "264492b194ac12a3",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling/part-2.md::3. The command is refused, corrected, or answered before it runs#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once -->",
+  "code": "bef916ae113c0169",
+  "note": "the measure-hooks row says \"an **engine edit** or a **commit**\" resets the streak, where the rule resets on a `.py` file under `l7r/` and why.md says \"the engine is Rust now, so today only a commit, a refusal or an escape restarts the streak\"; fix: code (the row's words); effect: a reader expects a Rust engine edit to lift the refusal, and it does not",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "DRIFTED"
+ },
+ "docs/process/efficiency-tooling/part-3.md::9. The verification and iteration rules, as ruled#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->",
+  "code": "86b8bf3ebdc2c28d",
+  "note": "quick while iterating, done once at the end",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->",
+  "code": "2e78da5dc06f9a69",
+  "note": "quick while iterating, done once at the end",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
   "verdict": "IN-STEP"
  },
  "docs/process/feature-work/part-1.md::The feature-work doctrine in full#FEATURE_FILED_WITH_GM_APPROVAL": {
@@ -3712,6 +3904,38 @@
    }
   },
   "research": "fe8fb053671ca058",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->",
+  "code": "a87377bc07e29987",
+  "note": "the full bed once, at the end of the batch",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
   "verdict": "IN-STEP"
  },
  "docs/process/procedures/process-decision-conversion.md::Close-out#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -6627,6 +6851,38 @@
    }
   },
   "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/ticks.rs::Land.push#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape",
+  "code": "83d77ce0ceb9f827",
+  "note": "names MEASURE_OK for the gate owed after a landing merged other sessions' edits",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/ticks.rs::Land.push#LANDING_TAKES_FINISHED_WORK": {
@@ -16578,6 +16834,358 @@
   "research": "a047a6b0a01df569",
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::(file)#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: `EXPENSIVE_RUN_NOT_REPEATED`",
+  "code": "56630987e791cf8f",
+  "note": "STREAK_REFUSAL says \"no engine change and no commit between\" and \"An engine edit or a git commit resets this too\", but only a `.py` edit under `l7r/` resets and why.md says \"the engine is Rust now, so today only a commit, a refusal or an escape restarts the streak\"; fix: code (the message's words); effect: a session that edited the Rust engine is told it changed nothing and is given a reset that does not work",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::DRY_RUN#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls",
+  "code": "1c3fa48eb29b3947",
+  "note": "recognizes a make call that only prints its recipes",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::cadence#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence",
+  "code": "910a418e1d47bcc1",
+  "note": "the refusal says \"this tree's last full gate was GREEN\", where why.md says the records are those \"every tree of the repository writes to one place, so a green gate in another tree holds this one\"; the 3 hours and the once-per-green hold are as decided; fix: code (the message's words); effect: a session held by another tree's green gate is told its own tree passed, and may take ungated work as gated",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::cadence#EXPENSIVE_RUN_NOT_REPEATED@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free",
+  "code": "910a418e1d47bcc1",
+  "note": "`gate-preflight-red` is looked for in the git directory of the payload's `cwd` (lines 279-289), not of the tree the command gates (`cd <tree> && make done`, `make -C <tree> done`), where why.md has `make done` leave it \"in the tree's own git directory\" and CLAUDE.md says the cadence \"never holds a gate after a red one, a red preflight included\"; fix: code; effect: a re-run after a red preflight in another tree than the session's cwd can be refused once",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::judge#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_reset",
+  "code": "c4712d18b1041f8d",
+  "note": "a `.py` edit under `l7r/` outside tests resets, a test edit does not",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::judge#EXPENSIVE_RUN_NOT_REPEATED@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape",
+  "code": "c4712d18b1041f8d",
+  "note": "a reasoned escape passes both refusals and restarts the streak; no reason is refused",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::judge#EXPENSIVE_RUN_NOT_REPEATED@3": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_reset",
+  "code": "c4712d18b1041f8d",
+  "note": "a commit resets the streak and is judged no further, as why.md says",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::judge#EXPENSIVE_RUN_NOT_REPEATED@4": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls",
+  "code": "c4712d18b1041f8d",
+  "note": "`!DRY_RUN.is_match(&scan) && gate` tests the whole command, so a dry run of any target beside a real gate (`make -n done && make done`) exempts the real one, where CLAUDE.md holds \"a `make done` the command itself runs\" and exempts only the dry run; why.md does not list this among its limits; fix: code; effect: a full gate within 3 hours of a green one runs unrefused when a dry run shares its command",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::judge#EXPENSIVE_RUN_NOT_REPEATED@5": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls",
+  "code": "c4712d18b1041f8d",
+  "note": "the streak goes by the words `done FULL=1`, a limit why.md states",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::streak#EXPENSIVE_RUN_NOT_REPEATED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once",
+  "code": "225df8f135f22974",
+  "note": "past a budget of 1 it refuses once and empties the count",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/measure_hooks.rs::streak#EXPENSIVE_RUN_NOT_REPEATED@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded",
+  "code": "225df8f135f22974",
+  "note": "the notice says the next is refused \"unless an engine edit or a git commit comes between\", where why.md says \"the engine is Rust now, so today only a commit, a refusal or an escape restarts the streak\"; fix: code (the notice's words); effect: a session that edits the Rust engine as told, without committing, is still refused once",
+  "pages": {
+   "EXPENSIVE_RUN_NOT_REPEATED": {
+    "blocks": [
+     "1600e205fa0a8b02",
+     "aa29b65ba4c22737",
+     "b40df57fa8fce71f",
+     "3f16533b33362dcf",
+     "6327f80f9b694a95",
+     "4413a50f86a65a57",
+     "b632b374b7cde777",
+     "afbf09280d3ada8c",
+     "07d2f34ffa0ecb2d",
+     "3cc183be17ff4015",
+     "a2c974cd8a69a08e",
+     "960f614f2fd5d024",
+     "1370340933fa7cc8",
+     "83fa1c662715893a",
+     "4d567947729537cb",
+     "5de571cdbe43446f",
+     "8e3a8efe2413fa02"
+    ],
+    "ident": "0412f9cfea7bf414"
+   }
+  },
+  "research": "c7890476811d7fbc",
+  "verdict": "DRIFTED"
  },
  "rust/guard/run_state/src/guards/pair_hooks.rs::stop#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
