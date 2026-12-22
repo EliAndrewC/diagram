@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T12:13:40+00:00",
+ "final_url": "https://web.archive.org/web/20251014180353id_/https://kyoritsu.repo.nii.ac.jp/record/3179/files/kasei63_4nagasaki.pdf",
+ "first": "b7/b7e5ab05246f/20261222T121336Z",
+ "gm_copies": [],
+ "keys": [
+  "nagasaki-2017-gofuku-chumon"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "b7/b7e5ab05246f/20261222T121336Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "85907bdd18d2f5d59051641481591ed1701cc15b902958703b15b5dcd287b523",
+ "url": "https://kyoritsu.repo.nii.ac.jp/record/3179/files/kasei63_4nagasaki.pdf"
+}
