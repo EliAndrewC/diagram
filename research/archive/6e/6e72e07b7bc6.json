@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:17:53+00:00",
+ "final_url": "https://web.archive.org/web/20251012084713id_/https://kansai-u.repo.nii.ac.jp/record/1361/files/KU-0200NN-20080331-08.pdf",
+ "first": "6e/6e72e07b7bc6/20261222T191355Z",
+ "gm_copies": [],
+ "keys": [
+  "morimoto-2008-osaka-konrei"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "6e/6e72e07b7bc6/20261222T191750Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "c8662d31766c4a2b17f9d14b3c7cd332af6f040323d7b335090510d3fb0e132f",
+ "url": "https://kansai-u.repo.nii.ac.jp/record/1361/files/KU-0200NN-20080331-08.pdf"
+}

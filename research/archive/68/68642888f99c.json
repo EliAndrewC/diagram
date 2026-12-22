@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:18:30+00:00",
+ "final_url": "https://web.archive.org/web/20250421140749id_/https://edo-tokyo-museum.repo.nii.ac.jp/record/285/files/kiyo11_224%2825%29-205%2844%29.pdf",
+ "first": "68/68642888f99c/20261222T191415Z",
+ "gm_copies": [],
+ "keys": [
+  "kosakai-2021-kajimaya-keiji"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "68/68642888f99c/20261222T191828Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "83d7d952e49eb6946011c80dca08d176a237326cc96a1e6a30d7a978f40f0ad8",
+ "url": "https://edo-tokyo-museum.repo.nii.ac.jp/record/285/files/kiyo11_224%2825%29-205%2844%29.pdf"
+}
