@@ -31,8 +31,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T29 [kind: docs/tooling] the engine guidance sorted into decisions, reference and dead text, a line a passage
       research: rendering
-- [ ] T31 [kind: docs/tooling] the building programs, the usage guide and the migration plan sorted the same way
-      research: rendering
 - [ ] T32 [kind: docs/tooling] the research guidance sorted the same way
       research: rendering
 - [ ] T33 [kind: docs/tooling] (waits: T29, T32 land) the sorting of the engine and research guidance judged by a reader that did none of it
