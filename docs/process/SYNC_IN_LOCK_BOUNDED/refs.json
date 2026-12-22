@@ -1,0 +1,348 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.settings_not_checked -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "citation": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/alone.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/filings.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "citation": "// PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.no_lock_at_tip"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SYNC_IN_LOCK_BOUNDED.settings_not_checked"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP, SYNC_IN_LOCK_BOUNDED, UNRELATED_HISTORY_REFUSED"
+    }
+  ],
+  "named_by": [
+    "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+    "docs/process/worktrees/part-2.md",
+    "docs/process/worktrees/part-3.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/alone.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/alone/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/filings.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/filings/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
+    "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+    "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
+    "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/prompt.rs",
+    "scripts/sync-with-main.sh",
+    "tests/hooks/sync-with-main-cases.land.sh",
+    "tests/hooks/sync-with-main-cases.sync.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/CLAUDE.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "405 T35"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "442 T01"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "461 T232"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "464 T106"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "494 T45"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "494 T93"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "500 T50"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "500 T70"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "500 T74"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/alone/tests.rs"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/filings/tests.rs"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/direct.rs"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/measurements.jsonl",
+      "name": "494 T45"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/measurements/results/2026-12-22T05-24-01Z/commands.txt",
+      "name": "494 T93"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/measurements/results/2026-12-22T05-24-01Z/commands.txt",
+      "name": "500 T50"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/why.md",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "SYNC_IN_LOCK_BOUNDED.settings_not_checked"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "rule": "SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/alone.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/alone/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/filings.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/filings/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/prompt.rs",
+      "rule": "SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.no_lock_at_tip"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.settings_not_checked"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.lock_wait_bounded"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.no_lock_at_tip"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.render_detached"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
+      "rule": "SYNC_IN_LOCK_BOUNDED.settings_not_checked"
+    }
+  ]
+}

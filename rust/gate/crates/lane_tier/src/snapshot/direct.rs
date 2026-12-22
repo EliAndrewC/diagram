@@ -151,6 +151,7 @@ pub fn push(tree: &Path, to: &str) -> Result<(), String> {
 // # Errors
 //
 // The refresh's failure, its last line.
+// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
 pub fn mirror(tree: &Path) -> Result<(), String> {
     let done = Command::new(tree.join("scripts/sync-with-main.sh"))
         .arg("mirror")
@@ -358,6 +359,7 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
         // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
         // each hand-in's commit holds its tick (486 T05): main takes it with the work, and the route ticks nothing (486 T06)
         Ok(()) => {
+            // PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
             let refreshed = (t.mirror)(tree);
             fields["mirror"] = Value::from(refreshed.is_ok());
             if let Err(e) = refreshed {

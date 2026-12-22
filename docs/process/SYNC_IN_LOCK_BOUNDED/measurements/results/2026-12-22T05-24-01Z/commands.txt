@@ -1,0 +1,4 @@
+# run 2026-12-22 in /diagram/.worktrees/light2 by 500 T50, read-only
+bash steps.sh /diagram/.worktrees/.sync-in.steps.log > steps-all.txt
+# the prompt's last sync ended 2026-12-20T04:08:37Z, 494 T93 committed 04:03:41Z
+bash steps.sh /diagram/.worktrees/.sync-in.steps.log 2026-12-20T04:09 > steps-since-494-t93.txt

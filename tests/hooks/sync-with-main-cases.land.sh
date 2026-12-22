@@ -272,6 +272,8 @@ printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/heads/backup/*) echo "
 OUT=$(CI_ROUTE=DIRECT syncmain "$D" done); check "a landing whose backup delete is rejected still lands" 0 $?
 expect_out "backup/c NOT deleted"
 [ "$(rref "$D" main)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "the work did not land"
+# Asserts SYNC_IN_LOCK_BOUNDED.render_detached.
+# Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
 # feature 405 T35 (D7): a landing returns once its work is on main; main's renders refresh behind it (T12's push waited 2.5 min)
 D=$(topology bw)
 # the fake render held until a release, as in case 17 (a 30 s sleep before, its 15 s poll outwaited every run)

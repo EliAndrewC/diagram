@@ -135,6 +135,7 @@ fn a_filings_push_that_fails_ends_its_batch_and_holds_the_tip() {
     assert!(said(&lane, D, 1000.0));
 }
 
+// Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
 #[test]
 fn a_filings_batch_pushed_ends_owing_the_session_nothing_its_mirror_s_refresh_said() {
     for (mirror, went) in [(Ok(()), true), (Err("no script".to_owned()), false)] {

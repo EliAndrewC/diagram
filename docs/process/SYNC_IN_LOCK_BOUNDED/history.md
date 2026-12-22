@@ -1,15 +1,62 @@
-# SYNC_IN_LOCK_BOUNDED: history
+## 2026-10-02: the prompt hook's sync bounded (commit 8da94f7ad4, no feature or task recorded)
 
-Append-only: one dated entry a change.
+- **Weighed**: the prompt hook's sync, bounded at 60 s by its hook, drew main's renders in the foreground under the shared lock,
+  17 to 28 s a run with nothing changed, so sessions queued behind it past the timeout and were killed.
+- **Taken**: `render_detached` and `lock_wait_bounded`, for the prompt hook's sync alone. `SYNC_LOCK_WAIT` is 30 s, a GUESS: the
+  commit gives its value and no reason for it.
+- **Reopens**: the 30 s, where syncs give up on the lock often: past 2 of the last 50 landed tasks (4%, a GUESS), each `sync-in`
+  whose mirror step reached the bound taken as a task of its own, so an upper bound.
 
-## 2026-12-07
+## 2026-10-20: a landing returns before its render (feature 405 T35, plan D7)
 
-Made by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "ONE READING OF A SPEC'S VERDICT (feature 442): the review " (line 11). Cited by `scripts/sync-with-main.sh`.
+- **Weighed**: a landing's `done` drew main's renders in the foreground; one push took 2.5 min, most of it four maps other sessions
+  had changed. The GM browses main's renders, so a landing must still start one.
+- **Taken**: `render_detached` for `done` too, by the runner the prompt hook had. `render-sync` by hand stays in the foreground.
 
-## 2026-12-18
+## 2026-10-27: a sync by hand bounded as the hook's was (feature 442 T01, FR-002)
 
-Extended by feature 494 T45: the fetch of GitHub leaves every prompt and the staged coordinator's edit hook, and is bounded on any other tree's edit hook. The GM, 2026-12-19: "Why are we doing a git fetch on a user prompt submit? That seems inefficient". Two prompts of 2026-12-18 stood in an unbounded fetch past the hook's 60 s timeout (23:41:46Z, 59.2 s; 00:52:34Z the next day UTC, never ended); of 290 hook fetches the median was 0.26 s and no other passed 10 s. The correctness tier's direct push, whose render waited for the next prompt, starts it itself (`sync-with-main.sh mirror`). Tests: cases 35 and 46 to 48 of `tests/hooks/test-sync-with-main.sh`.
+- **Weighed**: a `sync-in` by hand still took the lock with no bound and drew in the foreground, and waited about 3 min behind a
+  landing's own render though the main checkout already stood at main (trial 441's report).
+- **Taken**: `no_lock_at_tip`, and `lock_wait_bounded` and `render_detached` for a run by hand as for the hook's.
+- **Rejected**: a flag for a foreground render on `sync-in`, cut in the spec's first review: `render-sync` by hand is that already.
 
-## 2026-12-20
+## 2026-11-30: a skipped refresh said, and every push refreshing the checkout (feature 464 T106; feature 461 T232)
 
-Changed by feature 494 T93: a prompt runs no sync. The GM, 2026-12-19: "can't we just completely get rid of the sync that happens on user prompts now". The sync dated from one clone a session; the prompt of 14:58Z that day stood 8.6 s in the clone-sync hook, 6.3 of them in the script (`stop-timing.tsv`; `.sync-in.steps.log`, pid 1376035). The script loses `--background-render` and `--mirror-only`, and its check of the git settings at every run. Tests: `rust/guard/run_state/src/guards/clone_sync_hooks/tests/prompt.rs`.
+- **Weighed**: the main checkout stood at one commit for about 8 hours while main moved three times by direct pushes, which
+  refreshed nothing, and the prompt's sync did not refresh it either and said nothing; agents and hooks read a stale tree.
+- **Taken**: `push_refreshes_checkout`, the direct route of 461 T232 through `sync-with-main.sh mirror`; and the NOTE of
+  `lock_wait_bounded`.
+
+## 2026-12-18: no hook waits on GitHub in full (feature 494 T45)
+
+- **Weighed**: two prompts stood in a fetch with no bound past their hook's 60 s, one for 59.2 s and one never ended; of 290 hook
+  fetches the median was 0.26 s and no other passed 10 s. The task line kept a bounded fetch at the prompt of a tree that takes
+  main; the plan's first review found no reason for a prompt to fetch in any tree.
+- **Taken**: `hook_fetch_bounded`, with the bounded fetch on the edit hook alone and `SYNC_FETCH_SECS` 10 s, a GUESS from the task
+  line. What the prompt's fetch had fed moved to the push: `mirror` now starts the render as `done` did
+  (`push_refreshes_checkout`).
+- **Rejected**: stopping the edit hook's sync where the fetch fails at once: it is the same GitHub not answering, and a stop would
+  hold the tree on a stale base for it.
+- **Reopens**: the 10 s, where hook fetches are cut often: past 2 of the last 50 landed tasks (4%, a GUESS), each fetch cut taken
+  as a task of its own, so an upper bound.
+
+## 2026-12-19: the prompt's sync removed (feature 494 T93)
+
+- **Weighed**: one prompt waited 8.6 s in the clone-sync hook, 6.3 of them in the sync, with no fetch among them. The task line first
+  asked for a prompt's run made cheaper; the GM asked, in 494 T93's words, that it go. Each thing that leaned on it was given a home
+  or shown to need none (494's plan section T93).
+- **Taken**: `prompt_syncs_nothing`; and `settings_not_checked`, the GM's question in the same request, the settings set by
+  `make git-settings` at the container's setup and where a tree is made.
+- **Rejected**: a report of missing settings at every run: it is the check the GM asked to end, so a run that stops asks alone.
+
+## 2026-12-22: both bounds kept, the decision labeled a GUESS (feature 500 T50)
+
+- **Weighed**: the label, CONVENTION since the decision was made an ident, against its two numbers, neither derived from a
+  measurement; and the 30 s against the edit hook's 25 s, which since `prompt_syncs_nothing` bounds the one hook left.
+- **Taken**: GUESS, and both numbers left as they stand: one lock step of 1,183 reached 30 s and none has been cut by the edit hook
+  since the prompt's sync went. The two bounds' order is filed as 500 T70, a change of code;
+  the 25 s and two other behaviors of the sync no decision holds are filed as 500 T74.
+- **Measurements**:
+  - `measurements/results/2026-12-22T05-24-01Z/`: the step log of every `sync-in` since 2026-12-08T14:12Z. Lock step: 1,117 hook
+    runs, median 0.037 s, longest 30.102 s; 66 by hand, longest 0.379 s. Fetch: 704 hook runs that ended, median 0.276 s, longest
+    59.235 s, before the bound; 66 by hand, longest 37.931 s. Since the prompt's last sync, 2026-12-20T04:08Z: no hook run, 4 by hand.

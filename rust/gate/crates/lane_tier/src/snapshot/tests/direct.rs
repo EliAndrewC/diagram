@@ -124,6 +124,7 @@ pub(super) fn stepped(
 pub(super) const BLOCKING: &str = "- [ ] T01 [blocking] the lane is broken";
 
 // Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
+// Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
 #[test]
 fn a_green_move_over_a_blocking_hand_in_fast_forwards_main_and_refreshes_the_mirror() {
     let (w, origin) = world("direct-green");
@@ -332,6 +333,7 @@ fn a_blocking_change_main_holds_by_a_pick_is_nothing_to_do() {
     assert!(of(&w, direct::EVENT).is_empty());
 }
 
+// Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
 #[test]
 fn a_refused_push_and_a_failed_mirror_are_each_recorded() {
     let (w, origin) = world("direct-refused");
@@ -407,6 +409,7 @@ fn a_bisections_green_prefix_over_a_blocking_hand_in_fast_forwards_main_to_it() 
     assert_eq!(l["tasks"], serde_json::json!(["77 T01"]));
 }
 
+// Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
 #[test]
 fn the_production_push_and_mirror_say_their_failures() {
     let dir = l7r_base::tempdir::TempDir::new("direct-prod");

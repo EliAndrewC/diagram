@@ -12,6 +12,7 @@ fn prompted(w: &World) -> (String, Vec<String>) {
     (said, GITS.with(|g| g.borrow().clone()))
 }
 
+// Asserts SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing.
 #[test]
 fn a_prompt_starts_no_sync_and_asks_git_once() {
     let w = World::new("prompt-syncs-nothing");

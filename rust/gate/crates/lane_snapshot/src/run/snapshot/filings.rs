@@ -197,6 +197,7 @@ fn batch(l: &Lane, d: &str, lane: &[Value], n: usize, current: bool) -> Result<b
         "push",
         &json!({"batch": id, "set": [], "code": i32::from(pushed.is_err()), "failed": pushed.is_err()}),
     )?;
+    // PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
     let mirror = pushed.map(|()| crate::snapshot::direct::mirror(&coordinator));
     ended(l, d, &id, n, mirror).map(|()| true)
 }

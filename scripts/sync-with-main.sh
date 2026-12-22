@@ -76,10 +76,11 @@ LOCK=$MAIN/.worktrees/.sync.lock   # keep this NAME: it is the cross-session loc
 # THE WAIT FOR THE LOCK IS BOUNDED AND THE RENDER RUNS IN THE BACKGROUND (2026-10-02, feature 442): render-sync held the lock 17-28 s a
 # run, so a sync-in waits at most SYNC_LOCK_WAIT seconds for it - busy past that, the mirror is skipped and the tree still merges -
 # and hands render-sync to one detached runner that re-renders until main's tip holds still.
+# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded
 SYNC_LOCK_WAIT=${SYNC_LOCK_WAIT:-30}
 # THE EDIT HOOK'S FETCH OF GITHUB IS CUT AT SYNC_FETCH_SECS (494 T45; GUARD_EDIT_OK: a bound on a step, nothing refused is loosened): a GUESS knob
 # (UNRESEARCHED) - of 290 hook fetches since 2026-12-18 the median was 0.26 s and only the two that hung passed 10 s
-# PROCESS: SYNC_IN_LOCK_BOUNDED
+# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded
 SYNC_FETCH_SECS=${SYNC_FETCH_SECS:-10}
 RENDER_RUNNING=$MAIN/.worktrees/.render-sync.running   # the runner's own lock: one background render-sync at a time
 RENDER_LOG=$MAIN/.worktrees/.render-sync.log
@@ -102,6 +103,7 @@ cd "$ROOT"
 # something we should need a hook for"): the committer's identity, the mirror's receive.denyCurrentBranch, the plan-review.json merge
 # driver and the origin address are set once, by `make git-settings` (setup-dev-env.sh --git-config) - at the container's setup and where
 # a pool tree is made - in the config every tree shares. A run that STOPS asks whether one is missing and names it with that command.
+# PROCESS: SYNC_IN_LOCK_BOUNDED.settings_not_checked
 settings_missing() {
   local key
   for key in user.name user.email receive.denyCurrentBranch merge.plan-review.driver remote.origin.url; do
@@ -159,6 +161,7 @@ push_token() {
 # THE MIRROR IS REFRESHED FROM GITHUB MAIN, UNDER THE LOCK, FAST-FORWARD ONLY (FR-030). It is
 # nobody's workspace, so a refusal here means someone committed in main by hand - the procedure stops
 # and says so rather than merging in the mirror. Render-sync follows, cache-short-circuited.
+# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded
 mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the lock stays busy that long (a sync-in's);
   local rc=0       # `local`: to the origin/main the trees share as it stands, GitHub not asked (a hook's run, 494 T45)
   # By URL, not by remote name: the mirror's `origin` is the GM's (see GITHUB_URL).
@@ -193,6 +196,7 @@ It belongs to whoever made it - do NOT reset it unless it is yours, because the 
 # - A RUN BY HAND waits as long as git does, and stops where the fetch fails.
 # origin/main, which every tree shares, is moved by the push itself, and the push refreshes the mirror and starts its render (`done`;
 # `mirror`, the tier's direct push). A push from elsewhere is met by the landing's own fetch.
+# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded
 fetch_main() {
   local out rc=0 why
   if [ -z "$HOOK_RUN" ]; then git fetch -q origin || die "cannot fetch GitHub main from $GITHUB_URL"; return 0; fi
@@ -268,6 +272,9 @@ sync_in() { # [--hook]
   if [ -z "$HOOK_RUN" ] || [ -z "$staged" ]; then step fetch; fetch_main; fi
   refuse_unrelated_history
   step mirror
+  # PROCESS: SYNC_IN_LOCK_BOUNDED.no_lock_at_tip
+  # PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded
+  # PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached
   if [ "$(git -C "$MAIN" rev-parse -q --verify HEAD 2>/dev/null)" = "$(git rev-parse -q --verify origin/main)" ]; then
     render_sync_background  # the mirror already holds GitHub main: no refresh, no lock to wait on; the render runner (never blocking)
     # is still started, so a render an earlier pass FAILED is retried and its failure reported
@@ -517,6 +524,7 @@ push_cmd() {
   # A HOLD THIS PUSH LANDED IS NAMED (461 T174, 468 T168): a builder's pool tree whose work origin/main now holds is named with its
   # release, one line a tree, and left held - its builder may still be running; it never fails the push (nothing held: silent)
   "$ROOT/scripts/gates/l7r-gate.sh" builder-tree pushed >&2 || :
+  # PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
   mirror_refresh
   theirs=$(git diff --name-only "$before"..HEAD | sort -u)
   date > "$(git -C "$ROOT" rev-parse --absolute-git-dir)/sync-with-main.stamp"  # post-push the clone is at main's tip = synced by definition
@@ -590,6 +598,7 @@ render_sync() {
 # THE BACKGROUND RENDER (a push's and a sync-in's; see SYNC_LOCK_WAIT above). Detached from its caller - its own session, no inherited
 # stdout - so the caller returns at once and one killed cannot take the render down with it. A pass that FAILED is said and tried again
 # by the next of either.
+# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached
 render_sync_background() {
   if [ ! -f "$MAIN/Makefile" ]; then echo "sync-with-main: no Makefile in $MAIN - render-sync skipped"; return 0; fi
   if grep -q '^FAILED' "$RENDER_STATUS" 2>/dev/null; then
@@ -602,6 +611,7 @@ render_sync_background() {
 # ONE RUNNER AT A TIME, AND IT CHASES THE TIP: a second start while one runs exits at once, so the running one re-checks
 # main's tip after each pass and goes again if a later sync moved it. The one gap - a tip moved after that last check
 # and before the runner lets go - is closed by the next push or sync-in.
+# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached
 render_sync_runner() {
   exec 9>"$RENDER_RUNNING"
   flock -n 9 || exit 0
@@ -714,11 +724,14 @@ case "${1:-}" in
   # THE MIRROR ALONE (461 T232): the correctness tier's direct push of a blocking task to main runs no `done`, so it refreshes the
   # mirror by this, under the same lock and fast-forward-only rule as every push (464 T106's mirror_refresh), and starts the
   # background render `done` starts (494 T45)
+  # PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
   mirror)      mirror_refresh; render_sync_background ;;
   render-sync) render_sync ;;
   render-sync-runner) render_sync_runner ;;
   # GUARD_EDIT_OK: feature 405 T35 (D7) - the landing returns once its work is on main; main's renders refresh behind it
   # (render_sync_background). A hand `render-sync` stays in the foreground.
+  # PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
+  # PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached
   done)        trap 'backup_on_exit $?' EXIT; push_cmd; render_sync_background ;;
   *)           die "usage: sync-with-main.sh sync-in [--hook] | push | backup | mirror | render-sync | done" ;;
 esac

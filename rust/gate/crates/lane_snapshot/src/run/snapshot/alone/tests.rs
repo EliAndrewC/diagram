@@ -188,6 +188,7 @@ fn a_push_of_the_green_candidate_refused_files_one_integrate_repair_why_push() {
     assert!(attempt.contains("git push of the candidate"), "{attempt}");
 }
 
+// Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
 #[test]
 fn a_candidate_pushed_ends_its_batch_alone_owing_the_session_nothing() {
     let (dir, common) = home("lane-alone-landed", "builder");
