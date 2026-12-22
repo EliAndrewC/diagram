@@ -4,7 +4,7 @@
 
 ## Summary
 
-A research-record feature answering two issues' eight questions from four search passes, two an issue, copied whole into `passes/`. One
+A research-record feature answering the questions of #34 and #35 from the search passes of each issue, copied whole into `passes/`. One
 page-session queue an issue: a write session, its continuations, a check session; either in any free page tree (D5). Each issue's reply
 follows its own queue (FR-002). One task after both mends the standing questions whose silences the new ones fill (D7). No code, map or
 canon change.
@@ -18,9 +18,9 @@ canon change.
 - **Provisional verdicts**: the passes ran no archive search; every SILENT is provisional until its question's has run (D1).
 - **The day wages** (FR-008): 0250, 0275 and, for China, 0288; an Edo price of the 1800s stands beside both of Edo's, which disagree
   threefold (observed 2026-12-14, method: 0250's Mitsui laborer and 0275's tobi compared, by feature 488's plan).
-- **One question for each issue question** (FR-003), eight new money questions; one over 20,000 bytes splits along Japan and China, or
+- **One question for each issue question** (FR-003), each a new money question; one over 20,000 bytes splits along Japan and China, or
   along the rites its question names.
-- **The write cap** (FR-004): at most four questions and ten new registry keys a write session. The new sources each pass names, each
+- **The write cap** (FR-004): a write session's questions and new registry keys stay within FR-004's bounds. The new sources each pass names, each
   checked for a standing entry by its address or author (observed 2026-12-22, method: the registry's cited and uncited entries of this
   feature's tree grepped for the address, the author or the title; a GUESS where a source stands under words not tried). No count is
   given: a brief ranks its own.
@@ -58,7 +58,7 @@ N/A: no generator change.
 6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes; no write session over four questions or ten new keys; each question names its empty periods and classes.
+9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of any new question of its issue; `make record CHECK=1` passes; every write session within FR-004's bounds; each question names its empty periods and classes.
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
 12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
@@ -100,7 +100,7 @@ N/A: no generator change.
 6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes; no write session over four questions or ten new keys; each question names its empty periods and classes.
+9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of any new question of its issue; `make record CHECK=1` passes; every write session within FR-004's bounds; each question names its empty periods and classes.
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
 12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
