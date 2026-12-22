@@ -1,7 +1,6 @@
 A page the archive holds is there whole, as text; a `WebFetch` of the same page gives a model's summary of it. So the archived copy is both
 the cheaper read and the exact one, which a character-for-character check of a quotation needs. The cost of not asking was in what a
-check could see, not in tokens: when it was measured, 946 of the agents' 1,213 web fetches were of pages already held, and 572 of those
-were PDFs read through a summary.
+check could see, not in tokens: most of the agents' web fetches were of pages already held, many of them PDFs read through a summary.
 
 `local_before_web` covers a search pass, which may otherwise go looking on the internet for what the project has. It has no guard: when
 it was measured, all 23 main sessions that had searched the web had looked locally first, and none of the 227 searches measured matched a
@@ -32,8 +31,7 @@ of a copy that is not there sends the reader to nothing. A copy with no readable
 where its live link answers, which the archive cannot show. A copy in the page cache stands for the live page for seven
 days, the cache's own rule, unless `REFRESH=1` asks for a new fetch. The archive stands behind both for the pages a script cannot read. A
 bot-check page counts as one: it is the host's challenge served in the page's place, so it is never saved, and one saved earlier is
-passed over. The archive's text is never put in the page cache, which holds what was fetched. A site on the blocked list is not asked
-for at either place, since such a site is never read, cited or archived.
+passed over. A site on the blocked list is not asked for at either place, since such a site is never read, cited or archived.
 
 `archive_confirms_only` stops at confirming because extracting a PDF's text can split words, so a passage missing from it proves nothing.
 Nor does it show that a reader can open the page: a quotation found only in the archive is READABLE when the live link answered, and has

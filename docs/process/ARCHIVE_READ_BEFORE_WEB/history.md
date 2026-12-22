@@ -35,17 +35,17 @@
   apart. The GM asked in 376 `request.md` that existing findings be searched before new research.
 - **Reopens**: the trigger of `ident.json`.
 - **Measurements**: 376 `research.md` R2, over the calls made since the archive landed on 2026-10-02: 946 of agents' 1,213 web fetches
-  were of held pages. Since the guard, a run over the transcripts still kept, 2026-12-22:
+  were of held pages, and 572 of those were PDFs read through a summary. Since the guard, a run over the transcripts still kept, 2026-12-22:
   - `measurements/results/2026-12-22T22-57-16Z/`: 318 refused fetches by 167 actors, 2026-12-13 to 2026-12-22. The same actor fetched 139 of the pages again (44%)
     and named the archived text in another call for 162 (51%); for 53 it did neither. Of the 280 refusals in the span of the last 50
     landed tasks, 122 were fetched again (44%); the guard log holds the same 280.
 
 ## 2026-10-30: one command for both local searches (447, amendment 3)
 
-- **Weighed**: the search by meaning and the search by text, each of which found sources the other missed (447 `spec.md`, amendment 3).
+- **Weighed**: whether a pass runs the search by meaning, the search by text, or both through one command (447 `spec.md`, amendment 3).
 - **Taken**: `local_before_web` names one command, `make research-search`, which runs both over the record and the archive and prints
-  each source once; the research-pass contract runs it before any web search (FR-A3-3). `make archive-find` still answers whether one
-  page is held.
+  each source once; the research-pass contract runs it before any web search (FR-A3-3). The reason is in `why.md`, at
+  `local_before_web`. `make archive-find` still answers whether one page is held.
 - **Rejected**: weighing the local search against the web's cost: the GM ruled that finding things locally first is good whatever the
   figures (447 `request.md`, amendment 3).
 - **Reopens**: a kind of source in the record or the archive that the combined search does not read.
