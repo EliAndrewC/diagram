@@ -82,9 +82,11 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - No index for the agents (FR-025): the session's advice, which he has neither agreed nor objected to.
 - A ruling or a rule that joins a process decision still to be converted waits for that conversion; nothing else waits (FR-018, FR-020).
 - The `CLAUDE.md` sweep's verdict is not shown to him before it lands (FR-016). He said that of the guidance alone.
+- Where no decision covers a switch that stands at its default, its reason, author and date go to a comment beside that default (FR-023).
 - The names left to the plan: the `mode_a` crate's new one, the home of the live logs, and the folder the scripts' Markdown goes to.
 
 ## Review history
 
 - 2026-12-22, round 1: CHANGES REQUIRED, 4 items (deletion rule reached live code; the rollout wait too wide; `history-rewrite-301` not read by
   code; a default setting's reason homeless), applied, with the two asides.
+- 2026-12-22, round 2: CHANGES REQUIRED, 1 item (four switches at their default, not two), applied, with the aside.
