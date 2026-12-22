@@ -50,6 +50,7 @@ key	verdict	chars	guard	kind	by	over	head
 1836154fa483979a	PASS	391	pool-idle-hooks	refuse	aacda70385e8a3155		pool-idle: feature N already has a spec-cycle running (agent aN, "N amendment:
 188284d41e734a22	PASS	478	research-switch-hooks	refuse	a298fc28230da3c64		BLOCKED: make page-session - research is DEFERRED (make switches; since N-N-NTN:N:NZ by
 18b6b9a327dd1c53	BASELINE	759	measure-hooks	notice	unreviewed - stood before 451 T170		REMINDER (measure-hooks, once per batch of work): this is the expensive measurement.
+18b962aacdaefcc7	PASS	262	foreground-hooks	notice	message-check a0c789fd65634174a		foreground: your foreground Bash calls are capped at N s (to change:
 18fc331f0bd0ba46	PASS	165	builder-confine-hooks	refuse	message-check afdb36f81a22e88ee		BLOCKED: WHOLE_READ_OK with no reason given. Give one where the token is,
 191dbbc830a43b11	PASS	887	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 19bb45378871e9dc	PASS	718	review-round-hooks	refuse	ab27eab0ddbc290ad		BLOCKED: round N of <path>'s spec review - past the five-round cap
@@ -490,6 +491,7 @@ e822e7d9fbdece29	PASS	356	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <
 e835f3aac5683208	PASS	1160	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 ea1dad7c47624b11	PASS	406	context-cap-hooks	refuse	a92ea34b3fbbcb36f		BLOCKED: a code builder does not dispatch impl-drift; the claims round is
 ea33fda924b402d0	PASS	494	builder-confine-hooks	refuse	a4a7ada2fec86acf2		BLOCKED (builder-confine): `cargo` compiles, and <path> is a light tree, where nothing
+ea8da9d0de237717	PASS	126	foreground-hooks	notice	message-check a0c789fd65634174a		foreground: `make file-staged` was started in the background. Its completion notice wakes
 eb8dbc9f738d4fce	BASELINE	467	gm-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write into gm-assistant's main working tree (<path>). A dirty main
 ec08c443945e874b	PASS	309	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of . (`git apply <path>`) while this
 ec1113a0983dd4bf	PASS	520	builder-brief-hooks	refuse	a044425c09da145cf		BLOCKED (builder-brief): this dispatch has a STOP POINT line and no BUILDER-BRIEF

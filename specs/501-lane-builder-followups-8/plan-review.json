@@ -462,6 +462,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T30 (the GM 2026-12-21: a long foreground `make file-staged` held the coordinating session's turn)": {
+   "sha256": "822fdd9359cd8b2ddd4dce450e9805a1cdf9efe294fae05fb6861da9bca149d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "6be56c14bdbc005f7b2217c43a2aee7755e59b534fe7770c62b796e85cd7c814",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3551,6 +3563,132 @@
      "why": "The task line names this one case; the plan says openly that no search was made."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T30 (the GM 2026-12-21: a long foreground `make file-staged` held the coordinating session's turn)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every foreground Bash call of the coordinating session is capped by a guard that lowers its timeout, so a longer call is moved to the background",
+     "class": "within",
+     "why": "It is the automatic backgrounding by tooling the GM asked for. Bash is the case he described (shell commands), and he names dispatch to sub-agents as the other acceptable route."
+    },
+    {
+     "id": "D2",
+     "summary": "The coordinating session alone, never a builder",
+     "class": "within",
+     "why": "The GM's words are about keeping the orchestrator session clear."
+    },
+    {
+     "id": "D3",
+     "summary": "The targets of SLOW go to run_in_background at once, their timeout dropped",
+     "class": "within",
+     "why": "Backgrounds known-long calls sooner than the cap; dropping the timeout keeps the work from being stopped."
+    },
+    {
+     "id": "D4",
+     "summary": "The cap starts at 15 s, not the GM's 'five seconds probably'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's one figure is 'even longer than, like, five seconds probably'; 15 s lets calls of 5 to 15 s hold his turn. His figure is hedged, but 15 s is itself marked a GUESS, and it comes from the task line, which is the session's build and not his words. 5 s is possible (one knob setting). The reason given, 1,456 calls past 5 s against 936 past 15 s and each move a wake, shows a cost, not that 5 s defeats the purpose of answering him quickly: nothing measures the wakes as holding the turn longer than the calls would. The report puts it to the session, not to the GM. Start the knob at 5 s; raise it on his word or on a measurement showing that 5 s delays his answers more."
+    },
+    {
+     "id": "D5",
+     "summary": "The cap is a knob in the tiers' record, set by make tiers SET=, 0 capping none",
+     "class": "within",
+     "why": "A setting changed without a task, as the GM asked of such numbers on 2026-12-21; 0 is a value to be set, not a default."
+    },
+    {
+     "id": "D6",
+     "summary": "The cap's notice once a session, a slow target's each time; a capped call logged only where it asked for longer",
+     "class": "within",
+     "why": "What is said and logged; the capping itself is unchanged."
+    },
+    {
+     "id": "D7",
+     "summary": "No escape token",
+     "class": "within",
+     "why": "Nothing is refused, and no way around the enforcement is opened."
+    },
+    {
+     "id": "D8",
+     "summary": "One function, coordinator_hooks::coordinating, says who the coordinating session is; wake-calls-hooks reads it in place of its copy",
+     "class": "within",
+     "why": "Needed to aim the guard at the orchestrator alone; the shared reading corrects a copy that lacked the briefed-builder exit."
+    }
+   ],
+   "tasks": [
+    "T30"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T30 (the GM 2026-12-21: a long foreground `make file-staged` held the coordinating session's turn)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The guard acts on the coordinating session's Bash calls alone, never a builder's",
+     "class": "within",
+     "why": "The GM's words are about the orchestrator session being kept clear to answer him; the long work he named was its shell commands."
+    },
+    {
+     "id": "D2",
+     "summary": "file-staged, task-add, prioritize, owe and wait-for are rewritten to run_in_background outright",
+     "class": "within",
+     "why": "'run by the orchestrator but backgrounded'; the list only saves the wait up to the cap, which covers every other call."
+    },
+    {
+     "id": "D3",
+     "summary": "Every other foreground call has its timeout lowered to the cap, past which Claude Code moves it to the background",
+     "class": "within",
+     "why": "'long-running tasks that have run for longer than ... five seconds probably, kind of get automatically backgrounded'. The premise was probed again by this reviewer, 2026-12-21: one 9 s sleep-first call under a 5 s timeout was moved, not killed."
+    },
+    {
+     "id": "D4",
+     "summary": "The cap starts at 5 s, raised only on the GM's word or on a measurement that the added wakes delay his answers more",
+     "class": "within",
+     "why": "It is the GM's own hedged figure, replacing the 15 s round 1 blocked. The measured ground for raising it is his own purpose, quick answers, and leaves the start at his number."
+    },
+    {
+     "id": "D5",
+     "summary": "The cap is a knob in the tiers' record, set by make tiers SET=, 0 capping none, until 499 T83's store lands",
+     "class": "within",
+     "why": "The GM asked for 'some kind of setting we can tweak' and for counts to be settings the orchestrator changes with no task (RN-222); the default is on."
+    },
+    {
+     "id": "D6",
+     "summary": "The rewrite to the background drops the call's timeout",
+     "class": "within",
+     "why": "In the background a timeout is the call's life, so keeping it would kill the work; the GM asked for backgrounding, not canceling."
+    },
+    {
+     "id": "D7",
+     "summary": "The cap's notice is said once a session (again after a compaction or a changed cap), a slow target's each time; a capped call is logged only where it asked for longer",
+     "class": "within",
+     "why": "Reporting only; every call is still capped."
+    },
+    {
+     "id": "D8",
+     "summary": "No escape token, since nothing is refused",
+     "class": "within",
+     "why": "Keeps the enforcement whole: 'enforced by tooling rather than just something that you remember to do'."
+    },
+    {
+     "id": "D9",
+     "summary": "wake-calls-hooks reads the one coordinator_hooks::coordinating in place of its copy, which lacked the exit for a briefed top-level builder session",
+     "class": "within",
+     "why": "One definition of the session the GM's rule covers; it takes nothing from the coordinating session's enforcement."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4362,6 +4500,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T30": {
+   "section_sha256": "0017f98c88cdefdd8d536d7ea54638e1211a9ad39aed06356fd0a5712a229a20",
+   "reviewed": "2026-12-21",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every foreground Bash call of the coordinating session is capped by a guard that lowers its timeout, so a longer call is moved to the background",
+     "class": "within",
+     "why": "It is the automatic backgrounding by tooling the GM asked for. Bash is the case he described (shell commands), and he names dispatch to sub-agents as the other acceptable route."
+    },
+    {
+     "id": "D2",
+     "summary": "The coordinating session alone, never a builder",
+     "class": "within",
+     "why": "The GM's words are about keeping the orchestrator session clear."
+    },
+    {
+     "id": "D3",
+     "summary": "The targets of SLOW go to run_in_background at once, their timeout dropped",
+     "class": "within",
+     "why": "Backgrounds known-long calls sooner than the cap; dropping the timeout keeps the work from being stopped."
+    },
+    {
+     "id": "D4",
+     "summary": "The cap starts at 15 s, not the GM's 'five seconds probably'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's one figure is 'even longer than, like, five seconds probably'; 15 s lets calls of 5 to 15 s hold his turn. His figure is hedged, but 15 s is itself marked a GUESS, and it comes from the task line, which is the session's build and not his words. 5 s is possible (one knob setting). The reason given, 1,456 calls past 5 s against 936 past 15 s and each move a wake, shows a cost, not that 5 s defeats the purpose of answering him quickly: nothing measures the wakes as holding the turn longer than the calls would. The report puts it to the session, not to the GM. Start the knob at 5 s; raise it on his word or on a measurement showing that 5 s delays his answers more."
+    },
+    {
+     "id": "D5",
+     "summary": "The cap is a knob in the tiers' record, set by make tiers SET=, 0 capping none",
+     "class": "within",
+     "why": "A setting changed without a task, as the GM asked of such numbers on 2026-12-21; 0 is a value to be set, not a default."
+    },
+    {
+     "id": "D6",
+     "summary": "The cap's notice once a session, a slow target's each time; a capped call logged only where it asked for longer",
+     "class": "within",
+     "why": "What is said and logged; the capping itself is unchanged."
+    },
+    {
+     "id": "D7",
+     "summary": "No escape token",
+     "class": "within",
+     "why": "Nothing is refused, and no way around the enforcement is opened."
+    },
+    {
+     "id": "D8",
+     "summary": "One function, coordinator_hooks::coordinating, says who the coordinating session is; wake-calls-hooks reads it in place of its copy",
+     "class": "within",
+     "why": "Needed to aim the guard at the orchestrator alone; the shared reading corrects a copy that lacked the briefed-builder exit."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  }
 }

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# test-foreground-hooks.sh - prove foreground-hooks still bites (feature 501 T30): the coordinating session's `make file-staged` starts
+# in the background with its timeout dropped, any other foreground call is capped at the knob coordinator-foreground-s and told so once;
+# a call already in the background, a subagent and a clone with no pool pass. Red when the guard is deleted: no rewrite.
+set -u
+HOOK="$(cd "$(dirname "$0")" && pwd)/foreground-hooks.sh"
+pass=0 fail=0
+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+export GUARD_LOG_DIR="$W/log" HOME="$W/h"
+mkdir -p "$W/h"
+C="$W/c"
+git init -q "$C"
+C=$(cd "$C" && pwd -P)
+export COORDINATOR_ROOT="$C"
+printf '{"trees": [{"tree": "%s-t1", "feature": "501", "tasks": ["T1"], "since": ""}]}\n' "$C" > "$C/.git/builder-pool.json"
+
+run() {  # run <agent or ""> <tool_input json>
+  OUT=$(jq -nc --arg a "$1" --argjson ti "$2" --arg cwd "$C" \
+    '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:$ti,session_id:"s1",cwd:$cwd} + (if $a == "" then {} else {agent_id:$a} end)' \
+    | "$HOOK" PreToolUse 2>&1)
+  RC=$?
+}
+expect() {  # <what> <jq test over the answer>
+  if [ "$RC" -eq 0 ] && jq -e ".hookSpecificOutput | $2" <<< "$OUT" >/dev/null 2>&1; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: $1, got rc=$RC: $OUT"; fi
+}
+expect_quiet() {  # <what>
+  if [ "$RC" -eq 0 ] && [ -z "$OUT" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: $1 should pass untouched, got rc=$RC: $OUT"; fi
+}
+
+run "" '{"command":"make file-staged MSG=x","timeout":500000}'
+expect "a slow target is backgrounded, its timeout dropped" '.updatedInput == {"command":"make file-staged MSG=x","run_in_background":true}'
+expect "a slow target's notice names it" '.additionalContext | contains("`make file-staged` was started in the background")'
+run "" '{"command":"git log","timeout":500000}'
+expect "a foreground call is capped" '.updatedInput.timeout == 5000'
+expect "the cap's notice names the cap and the knob" '.additionalContext | contains("capped at 5 s (to change: make tiers SET=coordinator-foreground-s=")'
+run "" '{"command":"git log"}'
+expect "a call with no timeout is capped, told once" '.updatedInput.timeout == 5000 and (has("additionalContext") | not)'
+run "" '{"command":"git log","timeout":4000}'
+expect_quiet "a shorter timeout"
+run "" '{"command":"make file-staged","run_in_background":true}'
+expect_quiet "a background call"
+run a1 '{"command":"make file-staged"}'
+expect_quiet "a subagent"
+rm "$C/.git/builder-pool.json"
+run "" '{"command":"make file-staged"}'
+expect_quiet "a clone with no pool"
+
+printf '{}' | "$HOOK" PreToolUse >/dev/null 2>&1
+[ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
+
+echo "test-foreground-hooks: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

@@ -370,6 +370,19 @@ fn briefed_session(input: &Value) -> bool {
         && l7r_lane::builder_brief::parse(&l7r_lane::context::brief(Path::new(own))).is_some()
 }
 
+// Whether the call `input` is the coordinating session's in `clone` (the module's doc, who the coordinator is), as
+// `foreground_hooks` asks it: no subagent's, no session the lane's runner started, no briefed builder session's, in a clone whose pool
+// holds a tree not the coordinator's own.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
+pub(crate) fn coordinating(input: &Value, clone: &Path) -> bool {
+    field(input, "agent_id").is_empty()
+        && !l7r_lane::lane_wake::agent::headless_here()
+        && l7r_base::builder_pool::read_all(&common_of(clone))
+            .iter()
+            .any(|t| !t.coordinator())
+        && !briefed_session(input)
+}
+
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // a suite names its clone; a session's is the one it resolves to
     let root = l7r_base::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);

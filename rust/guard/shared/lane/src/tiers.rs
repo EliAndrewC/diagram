@@ -147,8 +147,17 @@ pub const RESEARCH_TREES: &str = "research-trees";
 // The account a builder runs on where the record names none: the logged-in one.
 pub const INHERIT: &str = "inherit";
 
+// The seconds a foreground Bash call of the coordinating session holds its turn before Claude Code moves it to the background:
+// [`foreground_s`].
+pub const COORDINATOR_FOREGROUND_S: &str = "coordinator-foreground-s";
+// The cap where the record names none, or does not read: the GM's "like, five seconds probably" (2026-12-21), a GUESS to tune by
+// guess and check.
+//
+// PROCESS: GUESS
+pub const FOREGROUND_S: u64 = 5;
+
 // The record's knobs.
-pub const KNOBS: [Knob; 28] = [
+pub const KNOBS: [Knob; 29] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -340,7 +349,25 @@ pub const KNOBS: [Knob; 28] = [
         default: "3",
         sets: "the research queues (make page-session) that run at once, each in a pages tree of its own (pages, pages2, pages3), made as it is first taken; one past the count is refused",
     },
+    Knob {
+        name: COORDINATOR_FOREGROUND_S,
+        takes: Takes::Seconds,
+        default: "5",
+        sets: "the seconds a foreground Bash call of the coordinating session (never a builder's) may hold its turn before Claude Code moves it, still running, to the background and wakes the session at its end; 0 caps none (the known-slow make targets still start in the background)",
+    },
 ];
+
+// The seconds a foreground Bash call of the coordinating session may hold its turn ([`COORDINATOR_FOREGROUND_S`]) in the clone whose
+// git common directory is `common`, None for no cap (0); a record that does not read is the default.
+#[must_use]
+pub fn foreground_s(common: &Path) -> Option<u64> {
+    let set = value(&clone_of(common), COORDINATOR_FOREGROUND_S);
+    let s = set
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(FOREGROUND_S);
+    Some(s).filter(|s| *s > 0)
+}
 
 // The bytes of files one call of a pool builder may read ([`BUILDER_READ_BAR`]) in the clone whose git common directory is
 // `common`, None for no bar (0); a record that does not read is the default.
