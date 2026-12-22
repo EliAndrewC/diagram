@@ -29,7 +29,7 @@ All six read `shared.md` first. Every queue is expected to run one continuation 
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
-| A | 504a-broker | #32 Q3 | owed |
+| A | 504a-broker | #32 Q3 | done 2026-12-22 |
 | B | 504b-3 | #33 Q3, letters | owed |
 | B | 504b-4 | #33 Q4, ferries | owed |
 | B | 504b-1 | #33 Q1, porters | owed |
