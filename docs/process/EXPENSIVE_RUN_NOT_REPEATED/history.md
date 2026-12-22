@@ -22,7 +22,7 @@
 - **Taken**: a budget of 1 and a reminder on the first run, both the GM's (162's `request.md`): `streak_refused_once`,
   `first_run_reminded`.
 - **Rejected**: staying at 2: the GM asked for the tighter one with its cost stated (162's `research.md`, R1).
-- **Reopens**: escapes stay above about half of the refusals (162's `research.md`, R1).
+- **Reopens**: the measured share under 2026-12-22 below.
 
 ## 2026-08-30: a mention is neither a run nor an escape (164 T06, 169 T05, 170 T03)
 
