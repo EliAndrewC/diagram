@@ -170,28 +170,7 @@ N/A: no generator change.
 
 **Decided by a measurement?** no
 
-<!-- plan-archive: T08 to T09 moved to plan-done.md, 2026-12-22 (feature 375 FR-044) -->
-### T10 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D6, D8; FR-001, FR-002, FR-005, FR-006.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After queue 3 lands; the feature's last task before the GM review.
-6. **The exits.** Green: the reply posted on #31 and `make impl-check F=488` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-001 for #31; SC-002: `make impl-check F=488` reports nothing missing.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T08 to T10 moved to plan-done.md, 2026-12-22 (feature 375 FR-044) -->
 ## Review history
 
 - 2026-12-14, round 3: FAITHFUL.
