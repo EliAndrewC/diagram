@@ -389,14 +389,16 @@ pub fn flock(lock: &File, mode: &str) -> bool {
 // Its start goes through the retried spawn ([`crate::spawn`], 462 T649): a start that failed for a passing reason is made again
 // before it is the error.
 fn taken(program: &str, lock: &File, mode: &str) -> std::io::Result<bool> {
-    let status = crate::spawn::spawn(
-        Command::new(program)
-            .args([mode, "0"])
-            .stdin(lock.try_clone()?)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null()),
-    )?
-    .wait()?;
+    let mut cmd = Command::new(program);
+    cmd.args([mode, "0"])
+        .stdin(lock.try_clone()?)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    // GUARD_EDIT_OK: feature 491 T36 - a test's answer in the child's place, none in any other run
+    let status = match crate::spawn::answered(&cmd, "") {
+        Some(given) => given.status,
+        None => crate::spawn::spawn(&mut cmd)?.wait()?,
+    };
     match status.code() {
         Some(0) => Ok(true),
         Some(1) => Ok(false),

@@ -67,25 +67,30 @@ pub fn repo(tag: &str) -> TempDir {
         std::fs::create_dir_all(root.join(".git").join(sub)).unwrap();
         std::fs::create_dir_all(origin.join(sub)).unwrap();
     }
-    put(&root, "specs/9001-x/spec.md", SPEC);
-    put(&root, "specs/9001-x/tasks.md", TASKS);
-    put(
-        &root,
-        "specs/9001-x/plan.md",
-        &plan(&["T01", "T02", "T03", "T09"]),
-    );
-    put(
-        &root,
-        "docs/process/approach-checklist.md",
-        "## A. the approach\n\n1. one\n",
-    );
-    // the builder's review tier, the process these tests were written for (461 T173): `at_tier` moves it
-    at_tier(&root, "builder");
-    put(&root, "scripts/a.py", "x = 1\n");
+    written(&root);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["push", "-q", "origin", "main"]);
     dir
+}
+
+// The files of a [`repo`] fixture's first commit, in its repository `root` (491 T36: `task_tree`'s described repository holds them too).
+pub fn written(root: &Path) {
+    put(root, "specs/9001-x/spec.md", SPEC);
+    put(root, "specs/9001-x/tasks.md", TASKS);
+    put(
+        root,
+        "specs/9001-x/plan.md",
+        &plan(&["T01", "T02", "T03", "T09"]),
+    );
+    put(
+        root,
+        "docs/process/approach-checklist.md",
+        "## A. the approach\n\n1. one\n",
+    );
+    // the builder's review tier, the process these tests were written for (461 T173): `at_tier` moves it
+    at_tier(root, "builder");
+    put(root, "scripts/a.py", "x = 1\n");
 }
 
 // The clone record of `root` with the review tier `tier` (461 T173), uncommitted where the fixture is already committed.

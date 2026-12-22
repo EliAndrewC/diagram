@@ -963,12 +963,14 @@ pub enum Verdict {
 // (`/diagram/.worktrees/coordinator`) holds a `.git` FILE, resolved by [`l7r_base::layout::common_dir`] to `/diagram/.git`. A tree
 // with no `.git` of its own is never resolved upward (a scratch directory would reach the mirror's, as 463 T004 found): `<clone>/.git`.
 pub(crate) fn common_of(clone: &Path) -> PathBuf {
-    let own = clone.join(".git");
-    if own.is_file() {
-        l7r_base::layout::common_dir(clone).unwrap_or(own)
-    } else {
-        own
-    }
+    memo::kept("common", clone, || {
+        let own = clone.join(".git");
+        if own.is_file() {
+            l7r_base::layout::common_dir(clone).unwrap_or(own)
+        } else {
+            own
+        }
+    })
 }
 
 // GUARD_EDIT_OK: feature 497 T07 - which tasks a light builder takes

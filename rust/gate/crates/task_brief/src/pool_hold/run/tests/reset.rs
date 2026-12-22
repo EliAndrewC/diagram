@@ -9,7 +9,8 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane::pool_hold;
 
 use super::super::{run, Words};
-use crate::world::{common_of, coordinator_entry, layout_world};
+use crate::told::layout_world;
+use crate::world::{common_of, coordinator_entry};
 
 fn words(tasks: &str, follow: &str) -> Words {
     Words {

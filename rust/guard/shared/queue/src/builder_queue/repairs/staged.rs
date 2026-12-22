@@ -395,10 +395,7 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
     if r.why == "arbiter" && !asks_no_process(&r.units) {
         return None;
     }
-    if !matches!(
-        l7r_lane::tiers::hand_in_base(common),
-        Ok(l7r_base::builder_pool::Base::Staged)
-    ) {
+    if !super::super::memo::shared_knob_is(common, l7r_lane::tiers::HAND_IN_BASE, "staged") {
         return None;
     }
     let read = |args: &[&str]| {

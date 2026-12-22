@@ -5,7 +5,8 @@
 use l7r_lane::pool_hold;
 
 use super::{ended, run, Words};
-use crate::world::{common_of, layout_world};
+use crate::told::layout_world;
+use crate::world::common_of;
 
 fn words(tasks: &str, follow: &str) -> Words {
     Words {

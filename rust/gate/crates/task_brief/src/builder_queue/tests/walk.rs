@@ -6,7 +6,8 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{ask, run};
-use crate::world::{common_of, layout_world};
+use crate::told::layout_world;
+use crate::world::common_of;
 
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.

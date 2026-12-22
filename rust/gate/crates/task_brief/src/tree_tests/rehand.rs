@@ -7,43 +7,14 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_core::write_executable;
 
 use crate::builder_tree::Env;
-use crate::world::{common_of, env, layout_world, pool_of, words};
+use crate::told::{layout_world, staged, Told};
+use crate::world::{common_of, pool_of, words};
 
 const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
-
-// The gate binary's doors: main already taken, a merge of main a checkout of develop's tip.
-fn doors(dir: &Path) -> Vec<String> {
-    let script = dir.join("land-doors");
-    write_executable(&script, "#!/bin/sh\ncase \"$2\" in\nesac\nexit 2\n");
-    vec![script.to_string_lossy().into_owned(), "land".to_owned()]
-}
-
-// The no-commit carry's door: `git cherry-pick -n` of its last word.
-fn apply(dir: &Path) -> Vec<String> {
-    let script = dir.join("apply.sh");
-    write_executable(
-        &script,
-        "#!/bin/sh\neval last=\\${$#}\nexec git cherry-pick -n \"$last\"\n",
-    );
-    vec![script.to_string_lossy().into_owned()]
-}
-
-fn staged(dir: &Path) -> Env {
-    Env {
-        origin: true,
-        staged: true,
-        develop: true,
-        prewarm: false,
-        land: doors(dir),
-        apply: apply(dir),
-        ..env(dir)
-    }
-}
 
 // `make builder-brief T=T01 F=9001 KIND=fix [REPAIR=r1]` in `root` under `e`.
 fn brief(root: &Path, repair: &str, e: &Env) -> l7r_gate_core::Reply {
@@ -57,8 +28,15 @@ fn brief(root: &Path, repair: &str, e: &Env) -> l7r_gate_core::Reply {
 
 // C1 (T01) committed on `develop`, ejected on `staging` (reverted there), T01 briefed PLAIN first and repair r1 then opened for it:
 // its tree taken at `develop`'s tip, C1 committed under it. The world's dir, its root, the tree, C1 and `staging`'s tip.
-fn plain_first(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, [String; 2]) {
-    let (dir, root) = layout_world(tag);
+fn plain_first(tag: &str) -> (Told, PathBuf, PathBuf, [String; 2]) {
+    plain_in(layout_world(tag), staged)
+}
+
+// [`plain_first`] in the fixture given, described or real, its brief under `env` of its directory.
+fn plain_in<D: std::ops::Deref<Target = l7r_base::tempdir::TempDir>>(
+    (dir, root): (D, PathBuf),
+    env: fn(&Path) -> Env,
+) -> (D, PathBuf, PathBuf, [String; 2]) {
     let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
     git(&root, &["update-ref", MAIN, "HEAD"]);
     commit(&root, "scripts/n.py", "n = 1\n");
@@ -69,7 +47,7 @@ fn plain_first(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, [Str
     git(&root, &["update-ref", STAGING, &s1]);
     git(&root, &["reset", "-q", "--hard", &c1]);
     git(&root, &["checkout", "-q", &back]);
-    let r = brief(&root, "", &staged(&dir));
+    let r = brief(&root, "", &env(&dir));
     assert_eq!(r.code, 0, "{}", r.stderr);
     // the repair filed after the plain brief: a brief naming no REPAIR= of a task an open repair names is refused (499 T77)
     let lane = common_of(&root).join("l7r-lane");
@@ -158,93 +136,4 @@ fn a_repair_s_brief_on_a_plain_brief_s_tree_holding_work_is_refused_its_work_unt
     assert_eq!(held(), ["T01"]);
 }
 
-// 497 T48: a batch's next fix-up, its tasks' tree still held for the last one's stopped merge into `staging`, is handed out at the
-// batch, never in that merge and never made to wait on it: another tree while that merge's builder is at work there, the first one
-// left to them under a hold of its own name.
-#[test]
-fn a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge() {
-    use crate::builder_tree::stopped_merge::{mark, of, release, stands, Owed};
-    const AT: &str = "refs/l7r/batch/lane-1";
-    let (dir, root, tree, [c1, s1]) = plain_first("pool-rehand-merge");
-    git(&root, &["update-ref", AT, &c1]);
-    let take = |e: &Env| {
-        let at = format!("at={AT}");
-        crate::builder_tree::run(&words(&["take", "T01", "9001", &at]), &root, e)
-    };
-    // no merge owed: the hold handed back as it stands, as before
-    let same = take(&staged(&dir));
-    assert!(same.stderr.contains("already holds it"), "{}", same.stderr);
-    git(&tree, &["checkout", "-q", "-f", "--detach", &s1]);
-    commit(&tree, "other.txt", "the batch's\n");
-    let other = git(&tree, &["rev-parse", "HEAD"]);
-    git(&tree, &["checkout", "-q", "--detach", &s1]);
-    git(&tree, &["merge", "-q", "--no-commit", "--no-ff", &other]);
-    put(&tree, "other.txt", "half resolved\n");
-    let owed = Owed {
-        repair: "r1".to_owned(),
-        batch: "lane-1".to_owned(),
-        commit: other,
-    };
-    mark(&tree, &owed).unwrap();
-    assert_eq!(of(&tree), Some(owed));
-    // a process stands in the tree: its builder's
-    let proc = dir.path().join("proc");
-    std::fs::create_dir_all(proc.join("4242")).unwrap();
-    std::os::unix::fs::symlink(&tree, proc.join("4242/cwd")).unwrap();
-    let busy = take(&Env {
-        proc,
-        ..staged(&dir)
-    });
-    // RED FIRST: refused (exit 2), so the batch waited on the merge
-    assert_eq!(busy.code, 0, "{}", busy.stderr);
-    assert!(busy.stderr.contains("stays with"), "{}", busy.stderr);
-    let second = PathBuf::from(busy.stdout.trim());
-    assert_ne!(second, tree);
-    assert_eq!(git(&second, &["rev-parse", "HEAD"]), c1);
-    let hold = |at: &Path| {
-        let all = pool_of(&root);
-        all.iter().find(|t| t.tree == at).unwrap().tasks.join(",")
-    };
-    assert_eq!(hold(&tree), "r1-merge");
-    assert_eq!(hold(&second), "T01");
-    assert!(stands(&tree));
-    let half = std::fs::read_to_string(tree.join("other.txt")).unwrap();
-    assert_eq!(half, "half resolved\n");
-    // the line the watchdog finds the hold's repair by, once its builder is gone
-    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    let briefed = log.lines().any(|l| {
-        l.contains("\"event\":\"brief\"")
-            && l.contains("\"detail\":\"9001 r1-merge\"")
-            && l.contains("\"repair\":\"r1\"")
-    });
-    assert!(briefed, "{log}");
-    // the first builder's own command is refused, never the next fix-up's tree handed in
-    let found = |cwd: &Path| crate::builder_done::found(&words(&["T01", "9001"]), cwd, "x", "");
-    let no = found(&tree).err().unwrap().stderr;
-    assert!(no.contains("NOTHING IS OWED"), "{no}");
-    assert_eq!(found(&second).ok().unwrap().tree(), second);
-    // a hand-in of the merge under way when the hold moved frees its own tree alone
-    let p = crate::builder_tree::pool(&root).ok().unwrap();
-    let _ = release(&p, &tree, (&words(&["T01"]), "9001"), &staged(&dir));
-    assert_eq!(of(&tree), None);
-    assert!(pool_of(&root).iter().all(|t| t.tasks != ["r1-merge"]));
-    assert_eq!(hold(&second), "T01");
-    // a merge whose builder is gone: its tree put back and freed
-    let owed = Owed {
-        repair: "r2".to_owned(),
-        batch: "lane-1".to_owned(),
-        commit: c1.clone(),
-    };
-    mark(&second, &owed).unwrap();
-    let next = take(&Env {
-        proc: dir.path().join("no-proc"),
-        ..staged(&dir)
-    });
-    assert_eq!(next.code, 0, "{}", next.stderr);
-    let why = "put back and released";
-    assert!(next.stderr.contains(why), "{}", next.stderr);
-    let held = PathBuf::from(next.stdout.trim());
-    assert_eq!(git(&held, &["rev-parse", "HEAD"]), c1);
-    assert_eq!(git(&held, &["status", "--porcelain"]), "");
-    assert_eq!(of(&second), None);
-}
+mod e2e;

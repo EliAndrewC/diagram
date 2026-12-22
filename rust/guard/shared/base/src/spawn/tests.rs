@@ -1,7 +1,7 @@
 use std::io;
 use std::time::Duration;
 
-use super::{output, passing, retried, spawn};
+use super::{answering, fed, output, passing, retried, spawn};
 
 fn os(code: i32) -> io::Error {
     io::Error::from_raw_os_error(code)
@@ -74,4 +74,49 @@ fn a_command_s_output_is_its_start_retried_and_its_streams_captured() {
     assert_eq!(o.status.code(), Some(3));
     let missing = spawn(&mut std::process::Command::new("/nonexistent/t638")).unwrap_err();
     assert_eq!(missing.raw_os_error(), Some(2));
+}
+
+// Would catch: a large input deadlocking against a large reply, or a start that failed read as an empty answer.
+#[test]
+fn a_command_fed_its_stdin_answers_what_it_read() {
+    let big = "line\n".repeat(60_000);
+    let mut cat = std::process::Command::new("cat");
+    assert_eq!(fed(&mut cat, big.clone()).unwrap().stdout, big.as_bytes());
+    let missing = fed(
+        &mut std::process::Command::new("/nonexistent/t36"),
+        String::new(),
+    );
+    assert_eq!(missing.unwrap_err().raw_os_error(), Some(2));
+}
+
+// 491 T36. Would catch: a given answer not used, one leaking past its giver, or a command it does not answer never started.
+#[test]
+fn a_child_s_output_is_given_as_a_value_on_the_thread_that_gives_it() {
+    use std::os::unix::process::ExitStatusExt as _;
+    let echo = || {
+        let mut c = std::process::Command::new("echo");
+        c.arg("started");
+        c
+    };
+    let given = |c: &std::process::Command, input: &str| {
+        (c.get_program() == "git").then(|| std::process::Output {
+            status: std::process::ExitStatus::from_raw(1 << 8),
+            stdout: format!("given {input}").into_bytes(),
+            stderr: Vec::new(),
+        })
+    };
+    assert!(answering(Some(std::rc::Rc::new(given))).is_none());
+    let mut git = std::process::Command::new("git");
+    let o = output(&mut git).unwrap();
+    assert_eq!((o.status.code(), &*o.stdout), (Some(1), &b"given "[..]));
+    let o = fed(&mut git, "asks".to_owned()).unwrap();
+    assert_eq!(&*o.stdout, b"given asks");
+    assert_eq!(output(&mut echo()).unwrap().stdout, b"started\n");
+    // another thread was given nothing
+    let other = std::thread::spawn(|| answering(None).is_none());
+    assert!(other.join().unwrap());
+    assert!(answering(None).is_some());
+    git.arg("--version");
+    let o = output(&mut git).unwrap();
+    assert!(o.stdout.starts_with(b"git version"));
 }

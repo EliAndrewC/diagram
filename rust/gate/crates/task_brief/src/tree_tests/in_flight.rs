@@ -3,7 +3,8 @@
 use l7r_base::builder_pool;
 
 use crate::builder_tree::run;
-use crate::world::{append, common_of, env, layout_world, owe, pool_of, runner_knob, words};
+use crate::told::layout_world;
+use crate::world::{append, common_of, env, owe, pool_of, runner_knob, words};
 
 // RED FIRST (497 T40; r655 in b9, 2026-12-20 02:41Z): a repair's builder the run list's sweep started has a `run-dispatch` move and no
 // moved `owed` line, so its tree took an ordinary builder's place: the handout refused the next task, `7 builders' trees are held`.

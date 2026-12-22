@@ -43,9 +43,26 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     )
 }
 
+// A task's turn waited for: of the common directory, a key and its tasks, the command that takes it and its seconds
+// ([`run_held::turn`] in every run but a test's).
+type Turn<'a> =
+    &'a dyn Fn(&Path, (&str, &[String]), (&str, f64)) -> Result<run_held::Briefing, String>;
+
 // The verb over the clone of `cwd`: a hold set, lifted or listed (the module's doc).
 #[must_use]
 pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Reply {
+    let turn: Turn<'_> = &|common, of, by| run_held::turn(common, Path::new("/proc"), of, by);
+    run_turned(cwd, tasks, reason, (clear, utc), turn)
+}
+
+// [`run`], each task's turn waited for by `turn`.
+fn run_turned(
+    cwd: &Path,
+    tasks: &str,
+    reason: &str,
+    (clear, utc): (bool, &str),
+    turn: Turn<'_>,
+) -> Reply {
     let p = match pool(cwd) {
         Ok(p) => p,
         Err(no) => return refused(format!("pool-hold: {no}\n")),
@@ -124,9 +141,8 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
         .iter()
         .map(|n| {
             let (key, id) = n.split_once(' ').unwrap_or(("repair", n));
-            run_held::turn(
+            turn(
                 &p.common,
-                Path::new("/proc"),
                 (key, &[id.to_owned()]),
                 (run_held::HOLDS, run_held::TURN_WAIT_S),
             )

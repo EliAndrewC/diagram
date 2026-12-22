@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::put;
 
 use super::ask;
-use crate::world::layout_world;
+use crate::told::layout_world;
 
 // `make queue-add T=<t> F=9001 KIND=fix FILES=docs/a.md [PROCEDURE=<p>]`'s arguments.
 fn add(t: &str, procedure: &str) -> [String; 10] {

@@ -58,7 +58,7 @@ pub(crate) fn runner_owned_read(
 ) -> Vec<(String, &'static str)> {
     read.runner_owned(|| {
         let common = read.common();
-        if !l7r_lane::tiers::runner_dispatches(common) {
+        if !super::super::memo::shared_knob_is(common, l7r_lane::tiers::LANE_DISPATCH, "runner") {
             return Vec::new();
         }
         runner_owned_in(common, read.lane())

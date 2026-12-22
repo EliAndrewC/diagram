@@ -12,29 +12,16 @@
 // GUARD_EDIT_OK: feature 477 T249 - the Stop's ancestry questions asked in two spawns, not one a waiting hand-in
 
 use std::collections::HashSet;
-use std::io::Write as _;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 // `git -C common <args>` fed `ask` on its stdin: its stdout where it started and succeeded, else none.
 fn piped(common: &Path, args: &[&str], ask: String) -> Option<String> {
     let mut cmd = Command::new("git");
-    cmd.arg("-C")
-        .arg(common)
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
-    let mut child = l7r_base::spawn::spawn(&mut cmd).ok()?;
-    // written from its own thread: a reply larger than the pipe would otherwise stop git while the asks are still being written
-    let writer = child.stdin.take().map(|mut stdin| {
-        std::thread::spawn(move || {
-            let _ = stdin.write_all(ask.as_bytes());
-        })
-    });
-    let done = child.wait_with_output().ok();
-    let _ = writer.map(std::thread::JoinHandle::join);
-    done.filter(|d| d.status.success())
+    cmd.arg("-C").arg(common).args(args);
+    l7r_base::spawn::fed(&mut cmd, ask)
+        .ok()
+        .filter(|d| d.status.success())
         .map(|d| String::from_utf8_lossy(&d.stdout).into_owned())
 }
 

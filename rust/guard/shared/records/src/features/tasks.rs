@@ -311,7 +311,6 @@ pub fn blobs(
     rels: &[impl AsRef<str>],
 ) -> std::collections::HashMap<String, Option<String>> {
     use std::fmt::Write as _;
-    use std::io::Write as _;
     let mut out: std::collections::HashMap<String, Option<String>> =
         rels.iter().map(|r| (r.as_ref().to_owned(), None)).collect();
     if rels.is_empty() {
@@ -322,28 +321,9 @@ pub fn blobs(
         ask
     });
     let mut cmd = std::process::Command::new("git");
-    cmd.arg("-C")
-        .arg(dir)
-        .args(["cat-file", "--batch"])
-        .stdin(std::process::Stdio::piped())
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::null());
+    cmd.arg("-C").arg(dir).args(["cat-file", "--batch"]);
     // git that cannot be started or waited on reads as an empty reply: every file `None`
-    let stdout = l7r_base::spawn::spawn(&mut cmd)
-        .ok()
-        .and_then(|mut child| {
-            // written from its own thread: a reply larger than the pipe would otherwise stop git while the asks are still being written
-            let writer = child.stdin.take().map(|mut stdin| {
-                std::thread::spawn(move || {
-                    let _ = stdin.write_all(ask.as_bytes());
-                })
-            });
-            let done = child.wait_with_output().ok();
-            let _ = writer.map(std::thread::JoinHandle::join);
-            done
-        })
-        .map(|done| done.stdout)
-        .unwrap_or_default();
+    let stdout = l7r_base::spawn::fed(&mut cmd, ask).map_or_else(|_| Vec::new(), |d| d.stdout);
     parse_batch(&mut out, rels, &stdout);
     out
 }

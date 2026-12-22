@@ -73,8 +73,7 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
         return Vec::new();
     };
     let clone = first.parent().and_then(Path::parent).unwrap_or(first);
-    let staged =
-        l7r_lane::tiers::value(clone, l7r_lane::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
     let Some((commit, gens)) = staged.then(|| generations(clone)).flatten() else {
         count(dirs.len());
         return super::facts::spec_texts(dirs, "spec.md")
