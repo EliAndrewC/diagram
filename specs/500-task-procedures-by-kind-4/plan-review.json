@@ -336,6 +336,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T66 (500 T45's find: agent files at their md-size rows, so a conversion's citation line there is refused at the hand-in)": {
+   "sha256": "9518264e2e3d67fb6642e97cbbc44a556831e96de34846021b5701b211fb749d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "89c45872a09b49d4a0cbf31f1924eeb6db32503cdf8ccd625b5a9c6510661555",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1965,6 +1977,70 @@
      "why": "The GM: if a conversion comes out wrong, no more start until that is fixed. As the plan orders them, both repairs come before a new conversion starts."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T66 (500 T45's find: agent files at their md-size rows, so a conversion's citation line there is refused at the hand-in)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Text read on one occasion alone leaves each of the seven agent files, whole, for the place its reader has it on that occasion (the bundle, for an agent that opens no repository file)",
+     "class": "within",
+     "why": "This is the preemptive split the GM asked for on 2026-12-22, by the method the task line states."
+    },
+    {
+     "id": "D2",
+     "summary": "escalation-check's MODE: PROMISE moves to its own file, read whole on that mode",
+     "class": "within",
+     "why": "A split; the text is still read whenever its mode is dispatched."
+    },
+    {
+     "id": "D3",
+     "summary": "The later round's rules are written by earlier.rs into the MANIFEST's Earlier rounds section, each agent file keeping a pointer; the five other agents repeating the paragraph change too",
+     "class": "within",
+     "why": "Only a later round needs the text and every later round has that section. Reaching the sites that share the cause widens the split and narrows nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "modals.md is split into itself and five parts, rule numbers unchanged; agent_sync gives each modal check the parts it rules by and no other",
+     "class": "within",
+     "why": "No rule is removed, and each check keeps every rule it rules by."
+    },
+    {
+     "id": "D5",
+     "summary": "A particular modal's P-rules come in its bundle's guidelines.txt instead of the agent file, departing from 383 D35",
+     "class": "within",
+     "why": "D35 placed the text for prompt-cache cost, a session's design decision. The P-rules still reach each dispatch that needs them, and the plan states the cost."
+    },
+    {
+     "id": "D6",
+     "summary": "source-applicability's Tags section becomes source-tags.md, carried as tags.md in a registered source's bundle only",
+     "class": "within",
+     "why": "The plan states an unregistered source has no tags, so the section has nothing to govern there; it still reaches every dispatch it applies to."
+    },
+    {
+     "id": "D7",
+     "summary": "When to dispatch quote-check and record-format, and why on their model, moves to a file for the session",
+     "class": "within",
+     "why": "The session is that text's only reader; it is moved, not dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is every .claude/agents file at or under 20,000 bytes, their baseline rows gone, builder-checks green",
+     "class": "within",
+     "why": "It meets the task's bar for all seven files and removes the refusal the GM's words answer. The smallest room left is 408 bytes (modal-research), enough for a citation line."
+    },
+    {
+     "id": "D9",
+     "summary": "A new check, source_tags_file.rs, holds the tags file to its vocabulary, which the old text claimed and no test did",
+     "class": "within",
+     "why": "A known defect in the moved text fixed in the same step, as the GM's fix-as-we-go rule asks."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2261,6 +2337,68 @@
     "format": "/diagram/.git/l7r-close-out/500-T50-SYNC_IN_LOCK_BOUNDED-format-close-ruling.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T66": {
+   "section_sha256": "5e3b9a7c4f46863d51cbed1f3705e3a6236cc8f52f341dc996939fe21707f5f8",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Text read on one occasion alone leaves each of the seven agent files, whole, for the place its reader has it on that occasion (the bundle, for an agent that opens no repository file)",
+     "class": "within",
+     "why": "This is the preemptive split the GM asked for on 2026-12-22, by the method the task line states."
+    },
+    {
+     "id": "D2",
+     "summary": "escalation-check's MODE: PROMISE moves to its own file, read whole on that mode",
+     "class": "within",
+     "why": "A split; the text is still read whenever its mode is dispatched."
+    },
+    {
+     "id": "D3",
+     "summary": "The later round's rules are written by earlier.rs into the MANIFEST's Earlier rounds section, each agent file keeping a pointer; the five other agents repeating the paragraph change too",
+     "class": "within",
+     "why": "Only a later round needs the text and every later round has that section. Reaching the sites that share the cause widens the split and narrows nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "modals.md is split into itself and five parts, rule numbers unchanged; agent_sync gives each modal check the parts it rules by and no other",
+     "class": "within",
+     "why": "No rule is removed, and each check keeps every rule it rules by."
+    },
+    {
+     "id": "D5",
+     "summary": "A particular modal's P-rules come in its bundle's guidelines.txt instead of the agent file, departing from 383 D35",
+     "class": "within",
+     "why": "D35 placed the text for prompt-cache cost, a session's design decision. The P-rules still reach each dispatch that needs them, and the plan states the cost."
+    },
+    {
+     "id": "D6",
+     "summary": "source-applicability's Tags section becomes source-tags.md, carried as tags.md in a registered source's bundle only",
+     "class": "within",
+     "why": "The plan states an unregistered source has no tags, so the section has nothing to govern there; it still reaches every dispatch it applies to."
+    },
+    {
+     "id": "D7",
+     "summary": "When to dispatch quote-check and record-format, and why on their model, moves to a file for the session",
+     "class": "within",
+     "why": "The session is that text's only reader; it is moved, not dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is every .claude/agents file at or under 20,000 bytes, their baseline rows gone, builder-checks green",
+     "class": "within",
+     "why": "It meets the task's bar for all seven files and removes the refusal the GM's words answer. The smallest room left is 408 bytes (modal-research), enough for a citation line."
+    },
+    {
+     "id": "D9",
+     "summary": "A new check, source_tags_file.rs, holds the tags file to its vocabulary, which the old text claimed and no test did",
+     "class": "within",
+     "why": "A known defect in the moved text fixed in the same step, as the GM's fix-as-we-go rule asks."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

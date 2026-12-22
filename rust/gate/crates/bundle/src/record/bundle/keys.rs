@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::pyjson;
 use l7r_check_rounds::checks::{load, state_path};
+use l7r_gate_research::tools::contract::CONTRACT;
 use serde_json::{json, Value};
 
 use super::check::{
@@ -452,6 +453,16 @@ fn key_rows(
     Ok(rows)
 }
 
+// The source tags and what each label tells the reader, by which `source-applicability` judges a registered source's tags and whether
+// its write-up restates them: out of the agent's file, since an unregistered source has none (500 T66). `make source-tags-contract` writes it.
+fn tags_row(root: &Path, out: &Path) -> Result<(String, String, String), Fail> {
+    Ok((
+        copy(&root.join(CONTRACT), out, Some("tags.md"))?,
+        CONTRACT.to_owned(),
+        "every source tag and the explanation its label shows - judge the tags and the RESTATES by it".to_owned(),
+    ))
+}
+
 // A source's bundle (`key_bundle`): its entry and its page, the claims a whole read is owed for.
 #[expect(clippy::too_many_arguments, reason = "the Python's own parameters")]
 pub fn key_bundle(
@@ -472,7 +483,10 @@ pub fn key_bundle(
         return Ok(2);
     };
     fresh(out)?;
-    let rows = key_rows(run, root, (key, &entry), out, read, "pages")?;
+    let mut rows = key_rows(run, root, (key, &entry), out, read, "pages")?;
+    if !read.0 {
+        rows.push(tags_row(root, out)?);
+    }
     let extra = images_section(out, images, Some(key))? + &since_last_round(root, rows_owed)?;
     let text = manifest(root, out, &format!("source {key}"), &rows)?
         + owed
@@ -524,7 +538,7 @@ pub fn keys_bundle(
         py_path(out_arg)
     };
     fresh(&out)?;
-    let mut rows = Vec::new();
+    let mut rows = vec![tags_row(root, &out)?];
     for (key, entry) in keys.iter().zip(&entries) {
         rows.extend(key_rows(
             run,

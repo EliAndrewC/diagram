@@ -170,6 +170,8 @@ fn each_checks_bundle() {
             && text.contains("owed-checks: modal-research\nunit: modal-accuracy:hamlet/well ")
             && text.contains("page: research/questions/0094-trade.html ")
     );
+    let rules = std::fs::read_to_string(root.join("out/r/guidelines.txt")).unwrap();
+    assert!(rules.starts_with("This modal is of the standard form") && !rules.contains("P-rules"));
 }
 
 #[test]
@@ -485,6 +487,11 @@ fn rare(tag: &str) -> l7r_base::tempdir::TempDir {
         WELL,
         "Name: Well\nForm: particular\nAbout: A well.\n",
     );
+    put(
+        &root,
+        "docs/guidance/maps/modals-particular.md",
+        "**P1. What is particular.**\n",
+    );
     root
 }
 
@@ -511,6 +518,12 @@ fn a_particular_pop_up_and_the_wording_held_from_a_transcript() {
         .unwrap()
         .contains(" - 0, best first"));
     assert!(!root.join("out/stale.md").exists());
+    // its rules come with it, since no agent file carries them (500 T66)
+    let rules = std::fs::read_to_string(root.join("out/guidelines.txt")).unwrap();
+    assert!(
+        rules.starts_with("This modal is of the particular form")
+            && rules.contains("**P1. What is particular.**")
+    );
     let plain = crate::checks::scratch("modal-held-plain");
     assert!(research_held(&plain, "hamlet/well", "x").is_empty());
     put(&root, "home/x/y/subagents/agent-a1.jsonl", "{\"message\": {\"content\": [{\"type\": \"text\", \"text\": \"EDIT x\\n<<<\\no\\n===\\nA well.\\n>>>\"}]}}\n");
