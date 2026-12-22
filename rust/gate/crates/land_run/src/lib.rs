@@ -779,6 +779,7 @@ pub fn main_held(
     let tasks = args.get(1).map_or_else(Vec::new, |t| task_ids(t));
     // A TICKLESS LANDING (461 T262): an empty `T=` is a lane batch's whose every hand-in completes nothing - its work lands, nothing
     // is ticked - taken under `L7R_LANE_BATCH` in the lane's tree alone (the route below); anywhere else, the usage refusal
+    // PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone
     let tickless = tasks.is_empty() && !strip(&base.var("L7R_LANE_BATCH")).is_empty();
     if args.len() != 2 || (tasks.is_empty() && !tickless) {
         eprintln!("{USAGE}");
@@ -822,8 +823,10 @@ pub fn main_held(
         found.push((feature, own, d));
     }
     // THE ONE ROUTE (461 T29, [`route`]): only the lane's tree lands, but by the recorded escape
+    // PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only
     match route::rule(&root, &found[0].0, &tasks) {
         route::Route::Lane => {}
+        // PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone
         route::Route::Escaped(_) if tickless => {
             eprintln!("{USAGE}");
             return refused(2);

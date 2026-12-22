@@ -69,6 +69,8 @@ fn tasks() -> Vec<String> {
     vec!["T1".to_owned(), "T2".to_owned()]
 }
 
+// Asserts LANDING_ONLY_IN_LANE.lane_tree_only.
+// Asserts LANDING_ONLY_IN_LANE.firings_recorded.
 #[test]
 fn a_landing_outside_the_lane_s_tree_is_refused_naming_the_route() {
     let fx = fx("route-outside");
@@ -96,6 +98,8 @@ fn a_landing_outside_the_lane_s_tree_is_refused_naming_the_route() {
         && d.starts_with("461 T1 T2 in ")));
 }
 
+// Asserts LANDING_ONLY_IN_LANE.tree_from_registry.
+// Asserts LANDING_ONLY_IN_LANE.firings_recorded.
 #[test]
 fn the_lane_s_own_tree_passes_unrecorded() {
     let here = fx("route-lane");
@@ -119,6 +123,8 @@ fn the_lane_s_own_tree_passes_unrecorded() {
     assert_eq!(records(&logs).len(), 1);
 }
 
+// Asserts LANDING_ONLY_IN_LANE.escape_for_lane_failure.
+// Asserts LANDING_ONLY_IN_LANE.firings_recorded.
 #[test]
 fn the_escape_is_recorded_with_its_reason_and_refused_without_one() {
     let fx = fx("route-escape");
@@ -149,6 +155,8 @@ fn the_escape_is_recorded_with_its_reason_and_refused_without_one() {
     );
 }
 
+// Asserts LANDING_ONLY_IN_LANE.lane_tree_only.
+// Asserts LANDING_ONLY_IN_LANE.escape_for_lane_failure.
 #[test]
 fn main_refuses_outside_the_lane_before_the_landing_and_writes_its_end() {
     let fx = fx("route-main");
@@ -262,6 +270,8 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
 
 // 463 T048: the lane's tree is found from the common directory the layout resolver reads from the files - in the develop branch
 // layout a linked worktree (`<checkout>/.worktrees/land`), whose `.git` is a FILE, beside the coordinator's registry entry.
+// Asserts LANDING_ONLY_IN_LANE.tree_from_registry.
+// Asserts LANDING_ONLY_IN_LANE.lane_tree_only.
 #[test]
 fn in_the_layout_the_lane_s_worktree_passes_and_another_tree_is_refused_naming_it() {
     let fx = fx("route-layout");

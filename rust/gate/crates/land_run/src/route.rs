@@ -31,8 +31,10 @@ use l7r_base::py_text::strip;
 use serde_json::Value;
 
 // The escape: a landing outside the lane's tree, for the lane's own failure.
+// PROCESS: LANDING_ONLY_IN_LANE.escape_for_lane_failure
 pub(super) const ESCAPE: &str = "LAND_HERE_OK";
 // The guard-log name its firings are recorded under.
+// PROCESS: LANDING_ONLY_IN_LANE.firings_recorded
 pub(super) const GUARD: &str = "land-here";
 
 // The lane's hold as a hand landing places and lifts it (461 T160): the lane crate's `hold::Hand`, handed in by the binary.
@@ -75,6 +77,7 @@ pub(super) enum Route {
 }
 
 // The lane's tree as the registry of the clone whose common git directory is `common` names it, if one is adopted.
+// PROCESS: LANDING_ONLY_IN_LANE.tree_from_registry
 fn lane_tree(common: &Path) -> Option<PathBuf> {
     l7r_base::builder_pool::read_all(common)
         .into_iter()
@@ -83,12 +86,15 @@ fn lane_tree(common: &Path) -> Option<PathBuf> {
 }
 
 // Is `root` the lane's tree: the registry's lane entry, both paths canonical.
+// PROCESS: LANDING_ONLY_IN_LANE.tree_from_registry
 fn in_lane(root: &Path, lane: Option<&Path>) -> bool {
     let canon = |p: &Path| std::fs::canonicalize(p).ok();
     lane.is_some_and(|l| canon(l).is_some() && canon(l) == canon(root))
 }
 
 // The route of a landing of `tasks` of `feature` from `root`, recorded where it is not the lane's.
+// PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only
+// PROCESS: LANDING_ONLY_IN_LANE.escape_for_lane_failure
 pub(super) fn rule(root: &Rooted, feature: &str, tasks: &[String]) -> Route {
     // the common directory by the layout resolver, from the files (463 T048): a worktree's `.git` is a FILE
     let lane = l7r_base::layout::common_dir(root).and_then(|c| lane_tree(&c));
@@ -131,6 +137,7 @@ pub(super) fn rule(root: &Rooted, feature: &str, tasks: &[String]) -> Route {
 }
 
 // One guard-log entry of the route, into the root's environment's `GUARD_LOG_DIR` where it names one, else the log's own; never fails.
+// PROCESS: LANDING_ONLY_IN_LANE.firings_recorded
 fn record(root: &Rooted, event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
     let dir = root

@@ -1,7 +1,41 @@
 {
   "label": "CONVENTION",
+  "summary": "`make land` runs only in the landing lane's tree; a landing by hand elsewhere states why the lane cannot land the work",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/land_run/src/route.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "in the span of the last 50 landed tasks, more than 1 occasion of LAND_HERE_OK (a GUESS; an upper bound, each occasion counted as a task of its own), or one whose reason is not that the lane cannot land the work"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_run/src/route.rs rules where a landing may run, reads the escape and writes the log line"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_run/src/lib.rs asks it before the landing's first step and takes an empty T= from the lane alone"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's land-here lines since the last run, by occasion, each reason read against the escape's case, beside the tasks landed; recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/land_run/src/route/tests.rs",
+      "why": "a hand landing's hold, LANE_HOLD_RELEASED's, and a seam's moot; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/tests.rs",
+      "why": "the landing's own steps once it is let through; asserts no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/tests/",
+      "why": "the landing's own steps once it is let through; asserts no rule of this card but tickless_in_lane_alone, which its test names"
+    }
+  ]
 }

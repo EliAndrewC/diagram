@@ -887,6 +887,7 @@ step-back-on:   ## [project] resume the hourly step-back (feature 405 T43)   REA
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch on --why "$$REASON" && git add docs/settings/step-back.json && git commit -q -m "chore: the hourly step-back resumed - $$REASON" -- docs/settings/step-back.json && echo "committed docs/settings/step-back.json"
 # THE LANDING (feature 449 T121, `ask:449-T83-scope`): `l7r-gate land`, the Rust port of `scripts/land.py`, the same in `make land`,
 # `make land-batch` and `make land-stop`. The commit deleting `land.py` was the last the Python landed, run from its saved copy.
+# PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only
 LAND_RUN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" land
 # A LANDING'S STEPS AFTER ITS PUSH, A FEATURE AT A TIME (461 T101): the scratch sweep and the pool trees' release each take one
 # feature and its tasks, and `make land` takes several features' (F="461 462" T="461:T01 462:T05"). `land_features` prints each

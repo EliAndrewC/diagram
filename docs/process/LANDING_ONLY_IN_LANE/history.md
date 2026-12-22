@@ -1,7 +1,49 @@
-# LANDING_ONLY_IN_LANE: history
+## 2026-11-28: one route to land, refused elsewhere (461 T29)
 
-Append-only: one dated entry a change.
+- **Weighed**: where a landing may run once the lane lands batches in a tree of its own, and what tells the lane's landing from another
+  (461 plan D10, D11 and T29's section; the spec's FR-001 and FR-003).
+- **Taken**: `lane_tree_only`, with `tree_from_registry` to tell the lane's landing, `escape_for_lane_failure` for the lane's own
+  failure and `firings_recorded`. It was put off until the lane had carried real landings, since refusing earlier would have left no
+  route at all (D11).
+- **Rejected**: `L7R_LANE_BATCH` or `L7R_LAND_ALONE` as the sign of a lane landing. Both are plain exports, so either would be an
+  unrecorded escape (T29's section).
+- **Rejected**: landing from the coordinator's tree still, with its gate made to overlook the writes it never reads, or the landing to
+  commit them as its own (options (A) and (B) of 451 T405). Neither is needed when nothing but the landing writes in the gated tree
+  (D10).
+- **Reopens**: the trigger of `ident.json`.
+- **Measurements**: none of its own.
 
-## 2026-12-07
+## 2026-11-29: a dirty tree under the escape is refused, not landed apart (461 T30)
 
-Made by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "THE ONE ROUTE TO LAND (feature 461 T29, plan D11 phase 4; " (line 13). Cited by `rust/gate/crates/land/src/land/route.rs`.
+- **Weighed**: a landing let through from a tree with uncommitted work, which until then went through a second route that
+  set the work apart and landed from the landing worktree (461 plan D11; T29's section put this off to T30).
+- **Taken**: that route retired, so `escape_for_lane_failure` opens the tree and the landing's first pass refuses the uncommitted
+  changes, naming each, as it already did in the lane's tree.
+- **Rejected**: refusing the dirty tree a task earlier, with `lane_tree_only`: it would have retired the second route before its own
+  task (T29's section).
+- **Reopens**: a use of the escape refused for changes that its own landing did not write.
+- **Measurements**: none of its own.
+
+## 2026-11-30: a batch that completes nothing lands with an empty T= (461 T262)
+
+- **Weighed**: a lane batch whose every hand-in leaves its task open. `make land` refused an empty `T=`, so the lane named the tasks
+  all the same and they were ticked (461 T262's line).
+- **Taken**: `tickless_in_lane_alone`: `make land` takes the empty `T=` from a lane batch in the lane's tree, so the lane runs one
+  landing command whatever its hand-ins complete.
+- **Rejected**: the lane skipping the tick step by itself: the landing's gate, claims and push would no longer be one path (the
+  decisions of commit 818424ec1b).
+- **Rejected**: letting `LAND_HERE_OK` open it too: such a landing is the lane's alone (the same commit).
+- **Reopens**: a landing by hand, for a failure of the lane, whose work completes no task.
+- **Measurements**: none of its own.
+
+## 2026-12-22: the escape measured over its first 25 days
+
+- **Weighed**: whether `escape_for_lane_failure` is still an exception, and whether its uses are the case it is for.
+- **Taken**: the rule stands as it is. Five of the seven occasions were work that the lane could not land, and the escape has not been
+  used since 2026-12-09.
+- **Rejected**: a guard that judges the reason given: two occasions of seven, both on the rule's first day, were for speed (462 T563 and
+  461 T101), and none since.
+- **Reopens**: the trigger of `ident.json`.
+- **Measurements**:
+  - 2026-12-22T05-27-23Z: 25 firings, 4 refusals and 21 uses of the escape on 7 occasions, against 2,635 tasks landed;
+    none in the span of the last 50 landed tasks.
