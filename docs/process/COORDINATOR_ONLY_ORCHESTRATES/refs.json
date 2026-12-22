@@ -573,10 +573,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/ledger.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs"
     },
     {

@@ -85,7 +85,7 @@ pub(super) fn replayed(tree: &Path, head: &str, tip: &str) -> Result<Replayed, S
     kept.dedup();
     let mut every = refusals(tree)?;
     every.extend(shape(tree, tip, own.len())?);
-    every.extend(dropped(tree, head, tip, &own, &kept)?);
+    every.extend(dropped(tree, head, tip, &own)?);
     if !every.is_empty() {
         must(tree, &["reset", "-q", "--hard", tip])?;
         return Err(format!(
@@ -124,15 +124,8 @@ fn shape(tree: &Path, tip: &str, picked: usize) -> Result<Vec<String>, String> {
 }
 
 // Each path outside `specs/` that the clone's own commits `own` changed, and that neither `tip` nor [`NOT_OWN`]'s refs changed since
-// `head`'s merge base with `tip`, whose text at the tree's HEAD is not `head`'s: a change the replay dropped, said. A ledger part a rule of `kept` wrote is left out: the
-// clone's own new part takes the rows its replay rolled over from the one before it (500 T97).
-fn dropped(
-    tree: &Path,
-    head: &str,
-    tip: &str,
-    own: &[String],
-    kept: &[String],
-) -> Result<Vec<String>, String> {
+// `head`'s merge base with `tip`, whose text at the tree's HEAD is not `head`'s: a change the replay dropped, said.
+fn dropped(tree: &Path, head: &str, tip: &str, own: &[String]) -> Result<Vec<String>, String> {
     let base = must(tree, &["merge-base", head, tip])?;
     let changed = |args: &[&str]| -> Result<Vec<String>, String> { Ok(lines(&must(tree, args)?)) };
     let mut theirs = changed(&["diff", "--no-renames", "--name-only", &base, tip])?;
@@ -156,9 +149,7 @@ fn dropped(
     mine.dedup();
     let mut out = Vec::new();
     for p in mine {
-        let rolled = l7r_records::ledger::folder::is_ledger(&p)
-            && kept.iter().any(|k| k.starts_with(&format!("{p} (")));
-        if p.starts_with("specs/") || theirs.contains(&p) || rolled {
+        if p.starts_with("specs/") || theirs.contains(&p) {
             continue;
         }
         let blob = |rev: &str| {
