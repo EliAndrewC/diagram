@@ -139,3 +139,18 @@
 - **Rejected**: a kept ref: a second way back for the work, and 501 T01's parked commits had already ended on no branch.
 - **Taken**: `idle_pick`, the end written by the builder-stop guard (`handout/idle/hand.rs`), as 477 T698 reads the runner's.
 - **Reopens**: a builder at work read as ended (one more builder at work than the count), or a hold of an ended builder counted.
+
+## A prioritized task left out of the offers: said, and a blocking one not held by a guess (2026-12-21, 501 T62)
+
+- **Weighed**: a task no queue line names held back wherever a path read from its line's words overlaps a held tree, against a
+  `[blocking]` or `[detection]` one offered all the same, as a lane repair is.
+- **Rejected**: held whatever its class: 501 T49, `[blocking]`, a one-line fix, stood unoffered from 491 T24's take at 22:22Z on
+  2026-12-21 while 501 T44, T45, T46 and T51 were built; both lines cite a test of a crate T49 does not edit.
+- **Weighed**: a line's bare Rust names read as no path, against read as before.
+- **Rejected**: read as no path: 470 T27's regressions came from lines naming their crate only so.
+- **Weighed**: the reasons printed only where no pick stands, against each task of the priority left out named beside the pick.
+- **Weighed**: a prioritized task of a feature the policy does not put forward dropped, against offered as a run list's is: 498 T06,
+  place 1, stood unoffered on 2026-12-22 for its feature's missing policy line.
+- **Taken**: `ready_entry` and `next_named` (501 T62).
+- **Reopens**: a hand-in conflict between a blocking task so offered and the tree it overlapped, or a prioritized task found left
+  out with no reason said.

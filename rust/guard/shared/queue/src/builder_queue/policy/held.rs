@@ -22,7 +22,14 @@
 // The shared crate is five since 494 T40: an older line's `shared::<m>` or `l7r_shared::<m>` names the piece that holds `<m>.rs`.
 //
 // A lane repair is never held back: it is the lane's own entry, answered by the task's own builder.
+//
+// NOR IS A BLOCKING OR DETECTION TASK NO QUEUE LINE NAMES (501 T62): its paths are read out of its line's prose, a guess, and a clash
+// guessed wrong costs it hours where one guessed right costs a hand-in's merge. WHY: on 2026-12-21 501 T49, [blocking] and first of
+// the priority, a one-line fix in rust/gate/crates/measure_lane, stood unoffered from 491 T24's take at 22:22Z: its line cites the
+// test that refused the scan (`regex_scans.rs`) and T24's a slow one (`documents::item_labels`), both of rust/gate/crates/checks.
+// A queue entry's paths are its author's, so it is held back whatever its class.
 // GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
+// GUARD_EDIT_OK: feature 501 T62 - an unlisted blocking or detection task never held back by paths guessed from prose
 // GUARD_EDIT_OK: feature 497 T41 - a line's bracketed labels read as no path, so two tasks of one kind do not overlap by it
 
 use std::collections::BTreeMap;
@@ -393,6 +400,7 @@ pub fn unclash(
     let mut paths_of = |w: &Work| -> Option<Entry> {
         match w.source {
             Source::Repair(_) => None,
+            Source::Unlisted(_) if w.blocking || w.detection => None,
             Source::Entry(line) => boards
                 .iter()
                 .find(|b| b.key == w.key)?

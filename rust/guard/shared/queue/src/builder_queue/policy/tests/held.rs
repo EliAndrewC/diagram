@@ -8,6 +8,7 @@ use crate::builder_queue::policy::held::{named, named_in, Crates};
 
 const FAITHFUL: &str = "## Review history\n\n- 2026-12-01, round 1: FAITHFUL.\n";
 
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
     let (_dir, clone) = world("held", "");
@@ -84,6 +85,7 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
     }
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
     assert_eq!(
@@ -120,6 +122,7 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
 }
 
 // 497 T41: on 2026-12-20 the run list's first task, 497 T34, was passed over for 496 T12's tree "at docs/tooling", each line's kind.
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_line_s_bracketed_labels_name_no_path() {
     for labels in [
@@ -146,6 +149,7 @@ fn a_line_s_bracketed_labels_name_no_path() {
     }
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn two_tasks_of_one_kind_that_share_no_path_do_not_overlap() {
     let (_dir, clone) = world("held-kind", "");
@@ -196,6 +200,7 @@ fn crates_world(tag: &str) -> (TempDir, PathBuf) {
     (dir, clone)
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_line_s_rust_names_are_the_crates_they_name() {
     let (_dir, clone) = crates_world("names");
@@ -236,6 +241,7 @@ fn a_line_s_rust_names_are_the_crates_they_name() {
 }
 
 // 494 T40: the shared crate split into pieces, `lane` a directory of a gate crate's too.
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn an_old_line_s_shared_module_is_the_piece_that_holds_it() {
     let dir = TempDir::new("held-pieces");
@@ -293,6 +299,7 @@ fn an_old_line_s_shared_module_is_the_piece_that_holds_it() {
     }
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
     let (_dir, clone) = world("held-rust", "");
@@ -324,6 +331,7 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
 
 // 470 T35 (tier review f137 on 470 T27): a held tree whose task lines name no path and no Rust name the crates resolve is read by
 // the crates its brief named (`make builder-brief CRATE=`, kept on its registry entry), so work on those crates is held back.
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
     let (_dir, clone) = world("held-brief", "");
@@ -350,4 +358,55 @@ fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
     l7r_base::builder_pool::set_crates(&common, &b1, &[]).unwrap();
     let all = names(&ranked(&clone, "").work);
     assert!(all.contains(&"9101 T12".to_owned()), "{all:?}");
+}
+
+// 501 T62: on 2026-12-21 `[blocking]` 501 T49 was left out of every offer while 491 T24 held its tree, both lines citing a test of
+// the checks crate neither edits. Each line here is that line's own words, over a `rust/` holding those crates.
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
+#[test]
+fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_cites() {
+    let (_dir, clone) = world("held-blocking", "");
+    answered(&clone);
+    for f in [
+        "checks/Cargo.toml",
+        "checks/src/checks/documents/regex_scans.rs",
+        "checks/src/checks/documents/item_labels.rs",
+        "measure_lane/Cargo.toml",
+    ] {
+        put(&clone.join("rust/gate/crates").join(f), "");
+    }
+    put(
+        &clone.join("specs/9101-open/spec.md"),
+        &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
+    );
+    let cites = "rust/gate/crates/measure_lane/src/measure/slot_tell/contents.rs:72 follows captures_iter with .flatten(), which regex_scans.rs refuses";
+    put(
+        &clone.join("specs/9101-open/tasks.md"),
+        &format!("- [ ] T24 slow tests - documents::item_labels, md_links - read the repository\n- [ ] T49 [blocking] {cites}\n- [ ] T50 [detection] {cites}\n- [ ] T51 [bugfix] {cites}\n- [ ] T52 [blocking] {cites}\n"),
+    );
+    put(
+        &clone.join("specs/9101-open/queue.txt"),
+        "T52 fix crates=rust/gate/crates/checks files=-\n",
+    );
+    let at = clone.join(".worktrees/b2").to_string_lossy().into_owned();
+    l7r_base::builder_pool::write(&clone.join(".git"), &[tree(&at, "9101", &["T24"])]).unwrap();
+    let r = ranked(&clone, "");
+    let all = names(&r.work);
+    for kept in ["9101 T49", "9101 T50"] {
+        assert!(all.contains(&kept.to_owned()), "{kept}: {all:?}");
+    }
+    // a task of no such class, and a queue entry whose author named the crate, are held back as before
+    let why = |n: &str| {
+        r.passed
+            .iter()
+            .find(|p| p.name == n)
+            .map(|p| p.why.as_str())
+    };
+    for gone in ["9101 T51", "9101 T52"] {
+        let said = why(gone).unwrap_or_default();
+        assert!(
+            said.starts_with("overlaps 9101 T24's held tree at rust/gate/crates/checks"),
+            "{gone}: {said}"
+        );
+    }
 }

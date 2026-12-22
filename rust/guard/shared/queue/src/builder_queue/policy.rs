@@ -982,6 +982,9 @@ pub struct Ranking {
     // The run list standing when it was read, with what is left of it (477 T344, [`run`]); none where none stands.
     #[serde(default)]
     pub run: Option<run::State>,
+    // The tasks `make prioritize` ranks with no run standing, not ticked, each with its place (501 T62, [`run::priority_over`]).
+    #[serde(default)]
+    pub priority: Vec<(usize, String)>,
 }
 
 #[cfg(test)]

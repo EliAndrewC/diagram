@@ -5,6 +5,7 @@
 // the run is done, said by its line.
 
 use super::*;
+use crate::builder_queue::policy;
 use l7r_lane::pool_hold::run as pool_run;
 use std::fmt::Write as _;
 
@@ -705,4 +706,59 @@ fn a_prioritized_task_with_no_queue_line_still_waits_on_its_line() {
     let r = ranked(&clone, "");
     let p = r.work.iter().find(|w| w.work.name() == "461 T37").unwrap();
     assert!(p.why.starts_with("place 2 of the priority"), "{}", p.why);
+}
+
+// 501 T62: with no run standing nothing said why a prioritized task was left out - `make builder-next` named the reasons only where
+// it had no pick at all, so 501 T49 stood at the priority's head for three hours of 2026-12-21, its absence unsaid. Each one left
+// out is named by its place, wherever the pick stands; a ticked one is not; one whose feature is not put forward is offered.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn every_prioritized_task_left_out_is_named_with_its_reason() {
+    let (_dir, clone) = world("run-priority-over", "");
+    let common = clone.join(".git");
+    answered(&clone);
+    // no priority: nothing to name, and 461 T81's feature is not put forward
+    let r = ranked(&clone, "");
+    assert!(run_mod::priority_over(&r).is_empty());
+    assert!(!names(&r.work).contains(&"461 T81".to_owned()));
+    l7r_lane::pool_hold::set(&common, &["462 T533".to_owned()], "the GM's go", "t").unwrap();
+    let first = [
+        "461 T81", "461 T09", "461 T76", "462 T533", "461 T83", "461 T99", "461 T82",
+    ]
+    .map(str::to_owned);
+    pool_run::write_priority(&common, &first, "u").unwrap();
+    let mut r = ranked(&clone, "");
+    assert_eq!(names(&r.work)[..2], ["461 T81", "461 T82"]);
+    let said = |r: &Ranking| -> Vec<String> {
+        run_mod::priority_over(r)
+            .into_iter()
+            .map(|(n, p)| format!("{n}. {}: {}", p.name, p.why))
+            .collect()
+    };
+    let b0 = clone.join(".worktrees/b0");
+    let held =
+        "held for the GM's go, make pool-hold (the GM's go; make pool-hold CLEAR=1 lifts it)";
+    let want = [
+        format!("3. 461 T76: in flight ({})", b0.display()),
+        format!("4. 462 T533: {held}"),
+        format!("5. 461 T83: {}", run_mod::HANDED),
+        format!("6. 461 T99: {}", run_mod::UNSAID),
+    ];
+    assert_eq!(said(&r), want);
+    // one whose hand-in is on a branch, its box open, is said by that
+    r.owed.push(policy::on_main::Owed {
+        key: "461".to_owned(),
+        task: "T99".to_owned(),
+        commit: "0123456789abcdef".to_owned(),
+        at: policy::on_main::At::Staging,
+        inside: None,
+        rest: Vec::new(),
+    });
+    assert_eq!(
+        said(&r)[3],
+        "6. 461 T99: handed in: its done line's 0123456789 is on staging, not yet on develop"
+    );
+    // a run list standing says its own (`passed_over`), the priority none
+    run(&clone, "462 T301");
+    assert!(run_mod::priority_over(&ranked(&clone, "")).is_empty());
 }

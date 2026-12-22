@@ -300,6 +300,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "b6345bfda9cae289f2be5200c9465a1d6684e25d011e2607d6d7abadc05acc19",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1993,6 +1999,59 @@
      "why": "The task asks for the correctness tier's probe of develop; this is another tier's question about main, not seen to happen, needing its own change of that search's design. It is recorded as a task with an order, not dropped, and the GM's words of 2026-12-21 (RN-232) put main's validation behind promotion to develop for now."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T62 (501 T49, `[blocking]`, left out of every offer for 3.5 hours of 2026-12-21 with no reason said)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1a",
+     "summary": "held::unclash no longer holds back an unlisted task ranked [blocking] or carrying [detection] for a path its line only cites",
+     "class": "within",
+     "why": "Fixes the cause T62's line asks to have found and fixed, and serves the GM's 2026-12-21 order that fixes blocking everything come before all else. [detection] widens what is offered; it narrows nothing asked."
+    },
+    {
+     "id": "1b",
+     "summary": "A blocking task with a queue entry is still held by that entry's paths",
+     "class": "within",
+     "why": "The omission came from paths guessed out of a line's words; an entry's paths are declared by its author. The line itself expects tasks left out with a stated reason, and change (2) states it."
+    },
+    {
+     "id": "2",
+     "summary": "make builder-next names every prioritized task not ticked and not offered, by place and with why, whatever its pick, and also where F= names a feature with no queue.txt",
+     "class": "within",
+     "why": "The line's clause that every task the priority lists and builder-next leaves out is named with its reason."
+    },
+    {
+     "id": "3",
+     "summary": "A prioritized task of a feature not put forward is now offered; without a priority it is still not",
+     "class": "within",
+     "why": "Fixes the 498 T06 case. The ask covers tasks the priority lists, so an unprioritized task of such a feature is outside it."
+    },
+    {
+     "id": "4",
+     "summary": "The kept ranking's print now includes pool-priority.json",
+     "class": "within",
+     "why": "Keeps a ranking made before the priority moved from being read; same omission, another site."
+    },
+    {
+     "id": "5",
+     "summary": "A prioritized task with a hand-in ref stays out of the offer and is now said",
+     "class": "within",
+     "why": "Handed-in work is not to be built again; the line asks that the reason be named, and it is."
+    },
+    {
+     "id": "6",
+     "summary": "A prioritized task of any other class (500 T42 at place 1) is still held by a path its line cites, now named with the reason and how to free it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "500 T42 had the same cause as T49 and is not freed, so this narrows 'the cause found and fixed'. It is implied by the line's own words: tasks may be left out if named with the reason, and the defect complained of is the silence. The GM's order sets rank, not freedom from a clash with a held tree, and he puts only blocking fixes ahead of everything. Dropping the hold for all classes would remove the overlap rule where 470 T27's regressions came from (lines naming their crate only so). The hold ends with the other tree's release or by the stated way to free it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2233,6 +2292,57 @@
      "summary": "New this round: the landing tier's gate of origin/main alone (base_red) has the same fault by reading, is not fixed here and is filed as T78, to land before T72",
      "class": "within",
      "why": "The task asks for the correctness tier's probe of develop; this is another tier's question about main, not seen to happen, needing its own change of that search's design. It is recorded as a task with an order, not dropped, and the GM's words of 2026-12-21 (RN-232) put main's validation behind promotion to develop for now."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T62": {
+   "section_sha256": "ca3662173b90686abf6f09fd27253044fb22d5dab301af16ed7fb8fd57ee240c",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1a",
+     "summary": "held::unclash no longer holds back an unlisted task ranked [blocking] or carrying [detection] for a path its line only cites",
+     "class": "within",
+     "why": "Fixes the cause T62's line asks to have found and fixed, and serves the GM's 2026-12-21 order that fixes blocking everything come before all else. [detection] widens what is offered; it narrows nothing asked."
+    },
+    {
+     "id": "1b",
+     "summary": "A blocking task with a queue entry is still held by that entry's paths",
+     "class": "within",
+     "why": "The omission came from paths guessed out of a line's words; an entry's paths are declared by its author. The line itself expects tasks left out with a stated reason, and change (2) states it."
+    },
+    {
+     "id": "2",
+     "summary": "make builder-next names every prioritized task not ticked and not offered, by place and with why, whatever its pick, and also where F= names a feature with no queue.txt",
+     "class": "within",
+     "why": "The line's clause that every task the priority lists and builder-next leaves out is named with its reason."
+    },
+    {
+     "id": "3",
+     "summary": "A prioritized task of a feature not put forward is now offered; without a priority it is still not",
+     "class": "within",
+     "why": "Fixes the 498 T06 case. The ask covers tasks the priority lists, so an unprioritized task of such a feature is outside it."
+    },
+    {
+     "id": "4",
+     "summary": "The kept ranking's print now includes pool-priority.json",
+     "class": "within",
+     "why": "Keeps a ranking made before the priority moved from being read; same omission, another site."
+    },
+    {
+     "id": "5",
+     "summary": "A prioritized task with a hand-in ref stays out of the offer and is now said",
+     "class": "within",
+     "why": "Handed-in work is not to be built again; the line asks that the reason be named, and it is."
+    },
+    {
+     "id": "6",
+     "summary": "A prioritized task of any other class (500 T42 at place 1) is still held by a path its line cites, now named with the reason and how to free it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "500 T42 had the same cause as T49 and is not freed, so this narrows 'the cause found and fixed'. It is implied by the line's own words: tasks may be left out if named with the reason, and the defect complained of is the silence. The GM's order sets rank, not freedom from a clash with a held tree, and he puts only blocking fixes ahead of everything. Dropping the hold for all classes would remove the overlap rule where 470 T27's regressions came from (lines naming their crate only so). The hold ends with the other tree's release or by the stated way to free it."
     }
    ],
    "verdict": "CLEAR"

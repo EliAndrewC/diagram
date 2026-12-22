@@ -24,11 +24,15 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   the done commit; a later entry waiting on the task still waits for the carry. A tree held for a task no queue line names is
   said `not checked` and holds nothing: its files are unknown. A tree handed out by hand over an overlap is noticed on stderr,
   naming the tasks it overlaps, never refused.
+  An unlisted `[blocking]` or `[detection]` task is offered whatever its line's words overlap: those paths are a guess, wrong where the
+  line only cites a file, and a clash guessed right costs a merge at the hand-in. A queue entry's paths, its author's, hold it.
 - **`next_named`: one reading of the pick, wherever it is asked.** The command a builder's end prints and the one the watchdog's wake
   names are the same pick, the scheduling policy's, with the `make builder-brief` command to paste; an open task no queue line names is
   offered too, since tasks are briefed without a queue line, and a lane repair the policy ranks first is offered before them. A
   fix entry whose task line names a new mechanism (a command or a guard) stays READY but is flagged, in `make queue` and `make
-  builder-next`, with the build-half command its brief takes, since `make builder-brief` refuses it as a fix.
+  builder-next`, with the build-half command its brief takes, since `make builder-brief` refuses it as a fix. Each task of the run list
+  above the pick, or anywhere in the priority with no run list, that is not offered is named beside it with its reason: one left out
+  unsaid is found only by someone who misses it.
 - **`idle_pick`: a free tree with work is named, never demanded of each turn.** A pick stands while a builder's tree of the
   coordinator's pool (a role tree, such as `review`, is none) stands free and on disk, fewer than the builder count of trees are
   held (`L7R_BUILDERS`, `MEASURED_MAX_BUILDERS`'s; the lane runner's fix-up and repair builders' trees and the coordinator's own

@@ -719,9 +719,17 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize)
             .map_or_else(String::new, |pick| pick.block(verb) + &s.more),
     };
     let named = s.pick.is_some() || s.refused.is_some();
+    // 501 T62: the priority's tasks left out, said with F= naming a feature that holds no queue too
+    let left = if verb == "builder-next" {
+        crate::pool_hold::run::first_lines(verb, &policy::run::priority_over(&r))
+    } else {
+        String::new()
+    };
     let (all, passed) = match boards(&p, feature, &r) {
         Ok(all) => all,
-        Err(why) if named => return reply(handout + &s.rest, format!("{verb}: {why}\n"), 0),
+        Err(why) if named => {
+            return reply(handout + &s.rest + &left, format!("{verb}: {why}\n"), 0)
+        }
         Err(why) => return refused(format!("{verb}: {why}\n")),
     };
     let known = known(&p);
@@ -755,6 +763,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize)
     if verb == "builder-next" {
         out += &crate::pool_hold::run::next_line(&r); // 477 T344: the run list's left or done line
         out += &crate::pool_hold::run::over_lines(verb, &s.over);
+        out += &left;
         let trees = builder_pool::read(&p.common);
         let (flying, line) = in_flight(&p.common, &trees, builders);
         out += &line;
