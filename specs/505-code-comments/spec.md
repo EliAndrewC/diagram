@@ -194,9 +194,8 @@ A session or the GM opens any Rust file of ours and finds comments that tell the
   place it now stands - before the batch is handed in.
 - **FR-007**: Phase 2 goes a crate at a time, so that each crate is recompiled on `staging` for it as few times as its batches allow. CHOICE:
   each batch lands by itself, also where a crate too large for one batch is split into several; small crates may share a batch; and
-  `rust/parked/` is filed last. (Amended after the trial, which showed that most crates may be several batches: before, a split crate's
-  landed together, which would now hold them off `staging` for hours. The coordinating session's choice, within the GM's "I'll let you just
-  handle that".) CHOICE: nine batches of three sizes are filed first, and the rest from what those nine cost. Nothing compiles the parked
+  `rust/parked/` is filed last. (Amended after the trial, by the coordinating
+  session within the GM's "I'll let you just handle that"; before, a split crate's landed together: plan D5.) CHOICE: nine batches of three sizes are filed first, and the rest from what those nine cost. Nothing compiles the parked
   stages, but `gm_attributions.rs` reads their `CANON` lines; and rewriting their comments resumes none of them, which stays the GM's to
   decide.
 - **FR-008**: The batches are documentation tasks, built in the light trees, which compile nothing. ("I think it can be entirely
@@ -240,15 +239,6 @@ savings or whatever."
 - Comments in scripts, the `Makefile` and `Cargo.toml` files, and the crates' `CLAUDE.md` files: he asked about the Rust code.
 - Changes of the code, renaming included, that would make a comment unneeded.
 
-## Assumptions
-
-- Git's history keeps every comment removed, so S4 to S6 lose no record, only its place in the file.
-- The standard lives in this spec while the feature runs; what becomes of it afterward is RN-236's.
-
 ## Review history
 
-- 2026-12-22, round 1: CHANGES REQUIRED, 6 items (parked and the fixture in scope; a well-written rule; the marker search and rows;
-  words after a `PROCESS:` line; what the count allows; `wake.rs` measured), applied.
-- 2026-12-22, round 2: FAITHFUL.
-- 2026-12-22, round 3, on the amendment after the trial (FR-005, FR-007, SC-001): CHANGES REQUIRED, 4 items (his condition and who read the
-  examples; the showing he waived; User Story 2's scenario 1 for a split crate; a section's name), applied.
+- 2026-12-22, round 4: FAITHFUL. The rounds before it, and the spec's assumptions: `spec-history.md`.
