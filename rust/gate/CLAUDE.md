@@ -31,7 +31,8 @@ a new crate gets its row below and its own file.
 | [`pages`](crates/pages/CLAUDE.md) | the page sessions' tools: `l7r-gate page-session` | core, reviews |
 | [`diffrun`](crates/diffrun/CLAUDE.md) | `l7r-gate diff-run`: the shared differential runner | core |
 | [`registry`](crates/registry/CLAUDE.md) | the map's vocabulary: the kinds and their modals | core, research |
-| [`rustc`](crates/rustc/CLAUDE.md) | `l7r-gate rust lint|format|test|cover|...`, a tree's pre-warm | core, tree |
+| [`rustc`](crates/rustc/CLAUDE.md) | `l7r-gate rust lint|format|test|cover|...`, a tree's pre-warm | core, tree, rustc_base |
+| [`rustc_base`](crates/rustc_base/CLAUDE.md) | what the lane reads of the Rust checks (501 T98): the crates' manifests and sources, the critical slot's mark | core |
 | [`research`](crates/research/CLAUDE.md) | the research record's core | core |
 | [`archive`](crates/archive/CLAUDE.md) | `record archive url|backfill|report|gm-copies` | core, research, downloads |
 | [`owed`](crates/owed/CLAUDE.md) | `record record-owed`, `modal-owed`, `translation-owed`, `modal-triage` | core, research, registry |
@@ -59,12 +60,12 @@ a new crate gets its row below and its own file.
 | [`land_hand_in`](crates/land_hand_in/CLAUDE.md) | the hand-in, `make builder-done`'s, which asks the landing's first pass | core, plan, reviews, claims, cohort, checks, process_checks, arbiter, measure_time, land_base, land_carry, land_filing, land_run, task_base, task_tree, task_tick, task_brief, task_add |
 | [`land`](crates/land/CLAUDE.md) | the landing's command line alone (`cli`, `verbs.rs`, the flow test's doors); what stood here is the five `land_*` crates (497 T92) | core, task_base, the five `land_*` |
 | [`lane`](crates/lane/CLAUDE.md) | `l7r-gate lane`: the landing lane's command line, status segment, hold, a batch ended by hand, the flow test | the seven `lane_*`, core, land, land_run, reviews, task_base |
-| [`lane_base`](crates/lane_base/CLAUDE.md) | what every lane crate reads (494 T35): the log, the locks, a batch's lines, a red's attribution | core, land_base, rustc, task_base |
+| [`lane_base`](crates/lane_base/CLAUDE.md) | what every lane crate reads (494 T35): the log, the locks, a batch's lines, a red's attribution | core, land_base, rustc_base, task_base |
 | [`lane_dispatch`](crates/lane_dispatch/CLAUDE.md) | the agents the lane starts, the run list's picks, a repair's moot, the tier review's bundle | lane_base, core, process_checks, land_base, land_carry, reviews, wait_reply, task_base, task_tree, task_brief, task_add |
 | [`lane_watch`](crates/lane_watch/CLAUDE.md) | the lane's wakes and its watchdog | lane_base, lane_dispatch, core, task_tree |
-| [`lane_tier`](crates/lane_tier/CLAUDE.md) | the correctness tier's snapshot of `staging`, the branches' knobs | lane_base, lane_dispatch, core, land_base, land_carry, land_filing, land_hand_in, reviews, rustc, task_base, task_tree |
-| [`lane_batch`](crates/lane_batch/CLAUDE.md) | the batch's run: gated, attributed, fixed up, landed (its step and snapshot batch `lane_snapshot`'s, 499 T99) | lane_base, lane_dispatch, lane_tier, core, land_base, land_carry, land_hand_in, land_run, reviews, rustc (`unit_tests_only`, the snapshot re-check's fold of a test into cover, 465 T23), task_base, task_tree, tree |
-| [`lane_snapshot`](crates/lane_snapshot/CLAUDE.md) | the batch step, a resume and the develop-to-main tier's snapshot batch (499 T99, out of `lane_batch`) | lane_base, lane_batch, lane_dispatch, lane_tier, core, land_base, land_carry, land_run, reviews, rustc, task_base, task_tree |
+| [`lane_tier`](crates/lane_tier/CLAUDE.md) | the correctness tier's snapshot of `staging`, the branches' knobs | lane_base, lane_dispatch, core, land_base, land_carry, land_filing, land_hand_in, reviews, rustc_base, task_base, task_tree |
+| [`lane_batch`](crates/lane_batch/CLAUDE.md) | the batch's run: gated, attributed, fixed up, landed (its step and snapshot batch `lane_snapshot`'s, 499 T99) | lane_base, lane_dispatch, lane_tier, core, land_base, land_carry, land_hand_in, land_run, reviews, task_base, task_tree, tree |
+| [`lane_snapshot`](crates/lane_snapshot/CLAUDE.md) | the batch step, a resume and the develop-to-main tier's snapshot batch (499 T99, out of `lane_batch`) | lane_base, lane_batch, lane_dispatch, lane_tier, core, land_base, land_carry, land_run, reviews, rustc_base (`unit_tests_only`, the snapshot re-check's fold of a test into cover, 465 T23), task_base, task_tree |
 | [`lane_runner`](crates/lane_runner/CLAUDE.md) | the two detached runners and their supervisor | lane_base, lane_batch, lane_snapshot, lane_dispatch, lane_tier, core, task_tree |
 | [`uncited`](crates/uncited/CLAUDE.md) | `record uncited <command>` | core, research, archive, downloads |
 | [`semantic`](crates/semantic/CLAUDE.md) | `record semantic build|find`, `record search` | core, research, archive |

@@ -99,17 +99,6 @@ pub(super) fn notes(path: &str) -> bool {
     name == "CLAUDE.md" || (md && (dir == "guide" || dir.ends_with("/guide")))
 }
 
-// Does a crate under `root` declare that its tests read one of `paths`, by a path of its own? The whole tree (`"."`) names no file.
-// The correctness tier asks it of a hand-in's documents (494 T52, `lane_tier/src/snapshot/waits.rs`).
-#[must_use]
-pub fn declared(root: &Path, paths: &[&str]) -> bool {
-    super::crates(root, &[]).iter().any(|m| {
-        declared_reads(m)
-            .iter()
-            .any(|d| d != "." && paths.iter().any(|p| under(p, d)))
-    })
-}
-
 // Do `files` hold one of the crate's own inputs (this module's head) for `cmd`: a lint's leave out the declared reads?
 pub(super) fn owns(
     kept: &Kept,

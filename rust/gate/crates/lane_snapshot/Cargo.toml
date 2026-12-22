@@ -13,7 +13,7 @@ l7r_gate_lane_batch = { path = "../lane_batch" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
 l7r_gate_lane_tier = { path = "../lane_tier" }
 l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_rustc = { path = "../rustc" }
+l7r_gate_rustc_base = { path = "../rustc_base" }
 l7r_gate_tree = { path = "../tree" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }

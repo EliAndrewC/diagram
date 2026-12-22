@@ -7,7 +7,7 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_rustc::rustc::BUILD_CRITICAL;
+use l7r_gate_rustc_base::BUILD_CRITICAL;
 
 use crate::ask::{in_tree, STRIPPED};
 

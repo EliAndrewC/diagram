@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 l7r_gate_core = { path = "../core" }
-l7r_gate_rustc = { path = "../rustc" }
+l7r_gate_rustc_base = { path = "../rustc_base" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)

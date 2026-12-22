@@ -140,8 +140,6 @@ fn the_critical_slots_come_from_the_mark_and_their_knobs() {
         _ => None,
     };
     assert_eq!(Slots::critical(&no_wide, &home).count, 0);
-    // the crate's re-export is the mark the lane's runners set
-    assert_eq!(crate::rustc::BUILD_CRITICAL, critical::MARK);
 }
 
 #[test]

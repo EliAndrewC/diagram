@@ -408,6 +408,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "round-arbiter"
+  },
+  "### T98 (501 T90's ranking of 2026-12-22: `rustc` is left unsplit and the three names the lane reads move below it)": {
+   "sha256": "93346064850b30e4262e6ee7f7af091dfeef6d51850d2d7f3c3c55edc61f46be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T98 Approach (checklist part A)": {
+   "sha256": "816f0af53f280f69434671952fe356d83d74eeb1f8a603cb4c94fa12b1c3e912",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3009,6 +3021,71 @@
    ],
    "tasks": [
     "T84"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T98 (501 T90's ranking of 2026-12-22: `rustc` is left unsplit and the three names the lane reads move below it)",
+    "### T98 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T98-H",
+     "summary": "rustc is left otherwise unsplit: only the three names the lane reads, and the readers they call, are cut out into a crate below it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 2026-12-22 words approve 'the other splits as per your recommendation', and what he was asked was whether to rank and split rustc among others, so the ranking's result governs how it is cut. The task line gives the ground: slots, World and the run of a cargo call are one knot, and crates cannot depend on each other in a cycle. The purpose of the splits, fewer lines rebuilt per commit, is served by the cut made (crates built on rustc 11 to 2), and he said himself that when to split is not a matter of size alone. The knot is taken from the task line and 501 T90's results as cited; the bundle does not carry the results file."
+    },
+    {
+     "id": "T98-A",
+     "summary": "BUILD_CRITICAL, declared, unit_tests_only and the readers they call go to a new crate l7r_gate_rustc_base; the lane crates and rustc both name it",
+     "class": "within",
+     "why": "The task line's own instruction: moved to a crate below."
+    },
+    {
+     "id": "T98-D1",
+     "summary": "a new crate rather than l7r_gate_tree or l7r_gate_core",
+     "class": "within",
+     "why": "The task line says a crate below and leaves which one open; the reason given serves the rebuild purpose."
+    },
+    {
+     "id": "T98-D2",
+     "summary": "only what the three names call moves, plus metadata_list and blanked; features, features_but, names_itself and family stay in rustc",
+     "class": "within",
+     "why": "The task line moves 'the manifest readers they call'; what stays is read by the checks alone, so no lane crate is left built on rustc by it."
+    },
+    {
+     "id": "T98-D3",
+     "summary": "the crate's name follows lane_base, land_base and task_base",
+     "class": "within",
+     "why": "Naming, left open by the request and the task line."
+    },
+    {
+     "id": "T98-D4",
+     "summary": "the tests of what moved go with it, and blanked, crates and rust_text gain their own",
+     "class": "within",
+     "why": "Keeps the moved code tested; takes nothing away from what was asked."
+    },
+    {
+     "id": "T98-D5",
+     "summary": "rust-code.md's pointer to find_manifests is corrected to the new file",
+     "class": "within",
+     "why": "Upkeep of a pointer the move touches."
+    },
+    {
+     "id": "T98-10",
+     "summary": "slot/critical.rs keeps MARK as another name for the moved BUILD_CRITICAL, its value unchanged",
+     "class": "within",
+     "why": "A name inside rustc; the lane crates name the new crate directly, and the mark's value does not change."
+    },
+    {
+     "id": "T98-9",
+     "summary": "done is judged by crates built on rustc and lines rebuilt; compile memory and seconds were not measured",
+     "class": "within",
+     "why": "The task line states its goal in those same two measures, and the plan says openly what it did not measure."
+    }
    ]
   }
  ],

@@ -11,5 +11,5 @@ crate's `src/` unless it says otherwise, `lane_<x>/src/...` another lane crate's
 
 | crate | look here when | builds on |
 |---|---|---|
-| `lane_snapshot` | the batch step (`run.rs`'s `step`, `form.rs`), a resumed batch (`resume`), a fix-up's poll (`run/fixup_poll.rs`) and the snapshot batch (`run/snapshot.rs`); the end-to-end tests of the run (`run/tests/`) | lane_base, lane_batch, lane_dispatch, lane_tier, core, land_base, land_carry, land_run, reviews, rustc, task_base, task_tree |
+| `lane_snapshot` | the batch step (`run.rs`'s `step`, `form.rs`), a resumed batch (`resume`), a fix-up's poll (`run/fixup_poll.rs`) and the snapshot batch (`run/snapshot.rs`); the end-to-end tests of the run (`run/tests/`) | lane_base, lane_batch, lane_dispatch, lane_tier, core, land_base, land_carry, land_run, reviews, rustc_base, task_base, task_tree |
 |  | `run.rs` (499 T99): `l7r_gate_lane_batch::run::*` read by glob, so a module moved between the two crates keeps its paths (`super::Lane`, `crate::run::seam`); what `lane_batch`'s own modules read of the snapshot (the hold-out's line, the candidate's ref, the review's wait, a fix-up's hunks) is its `run/snapshot_base.rs`, re-imported by `run/snapshot/red.rs`, `review.rs` and `out.rs` under their old names; the test helpers are `lane_batch`'s `run::bare` under its `testkit` feature |  |
