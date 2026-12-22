@@ -1,7 +1,7 @@
 // The pool walk and the pool index (feature 449 T220, the pipeline's phase, T157's second landing): rebuilt from
 // `specs/449-rust-codebase/derivations/T219-pipeline.md` (judged SOUND), never from the Python pipeline it replaces. One walk of both
 // pool trees ([`walk`]), which every consumer of the pool asks in place of listing it on its own (the derivation's Keep 7) - the review
-// tools, the probe, the model trial, the work-budget review, the review gate (through `l7r-gate pool find`), the Mode A engine's pool
+// tools, the probe, the model trial, the work-budget review, the review gate (through `l7r-gate pool find`), the building-map engine's pool
 // sweep - and the index it writes ([`index`]); and (T221) the generation cache ([`cache`]: the read table, the entries, the engines' ids)
 // and the one driver every pool map is drawn by ([`map`], `make map MAP=<folder|spec>`).
 //

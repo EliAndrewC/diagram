@@ -1,5 +1,5 @@
 // The generation cache on a fixture pool with stand-in engines (feature 449 T221): shell scripts that draw as the engines do - into the
-// staging folder `--out` names, the Mode A one replying with the reads a fixture file lists - so no test builds an engine.
+// staging folder `--out` names, the building-map one replying with the reads a fixture file lists - so no test builds an engine.
 //
 // Research: the cache's tests - NONE: fixtures and assertions, deciding nothing about a map
 
@@ -12,7 +12,7 @@ use crate::counts::Counts;
 use crate::walk::tests::{put, TYPES};
 use crate::walk::{walk, Map, DECLARATION, LIVE};
 
-// The stand-in Mode A engine: `hand-sheet|compound <spec> --out <dir>`. It reads each path `engine-reads` lists, then does what
+// The stand-in building-map engine: `hand-sheet|compound <spec> --out <dir>`. It reads each path `engine-reads` lists, then does what
 // `engine-mode` says (`refuse`, `census`, `nopng`, `touch:<path>` - append to a read while it runs - or nothing), writes the page,
 // the picture (none where `skip` exists) and, a compound, the sheet, and replies with its reads and the spec.
 const MODE_A: &str = r#"#!/bin/sh

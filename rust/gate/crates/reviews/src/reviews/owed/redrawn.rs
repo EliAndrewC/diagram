@@ -3,7 +3,7 @@
 // glyph-check until an Occasions line was written by hand. The code is read item by item (a function, a constant, a type), at the
 // base and now, and an item whose comment-free tokens differ is CHANGED. What a changed item redraws:
 //
-// - a DRAW FUNCTION (it takes the engine's writer, `Svg`) redraws the kinds it names - `data-kind="..."` in the Mode A compound's
+// - a DRAW FUNCTION (it takes the engine's writer, `Svg`) redraws the kinds it names - `data-kind="..."` in the compound's
 //   marks, the whole function's; in the hamlet driver, whose writer is told the kind before the marks (`svg.kind("...")`), a changed
 //   line redraws the kind named last at or above it, which cannot be told above the first naming or past one chosen at run time
 //   (measured 2026-11-20 on T234's own change: read whole, `draw_polder`'s deleted square owed the comb's and the polder's whole
@@ -43,7 +43,7 @@ use super::{found, git, marks, re, Folder, Legends, Tree, Unit, NOT_ELEMENTS};
 use crate::record::bundle::py_repr;
 use crate::record::repo::{cat_blobs, universal};
 
-// How an engine names the kind of a mark: the hamlet driver's writer is told it before the marks (`svg.kind("weir")`), the Mode A
+// How an engine names the kind of a mark: the hamlet driver's writer is told it before the marks (`svg.kind("weir")`), the
 // compound's tags each mark (`data-kind="well"`).
 #[derive(Clone, Copy)]
 enum Marker {
@@ -83,7 +83,7 @@ impl Marker {
 // Measured 2026-11-20 (grep of `Svg::default`, `Svg::new`, `.kind(` and `data-kind=` over `rust/`, tests set aside): the hamlet
 // driver's marks are all written in `rust/phases/src/driver.rs` and `driver/` (`svg.rs` the writer, `draw_*` and the two rolls); the
 // stages under `rust/phases/src/` (field, sink, seat, hem, waterward, course) name no kind and touch no writer - their changes move
-// what is placed, which `placement-changed` declares, and the push is refused until one is declared (`placed`, 449 T238). The Mode A compound's `.svg` is written by `compound::sheet` alone (the one
+// what is placed, which `placement-changed` declares, and the push is refused until one is declared (`placed`, 449 T238). The compound's `.svg` is written by `compound::sheet` alone (the one
 // `emit::Svg::new` outside tests), through `compound/emit.rs` and `emit_parts.rs`; `caption_place` places its captions after, and the
 // page writer and the raster draw the page around the sheet, never an element's mark. A hand sheet's marks are its `.svg`, its spec,
 // which `CODE` names already.
@@ -656,7 +656,7 @@ fn literal_kinds(world: &mut World, i: usize, lines: &[String], at: &[usize]) ->
     r
 }
 
-// A Mode A compound mark changed on both sides (449 T289's arbiter ruling, `ask:glyph-wave-449-T289`): it owes the kinds its
+// A compound mark changed on both sides (449 T289's arbiter ruling, `ask:glyph-wave-449-T289`): it owes the kinds its
 // changed lines name by literal, the added lines' first and the deleted lines' where the added name none, and `None` - read whole,
 // its whole legend where it draws a kind chosen at run time - only where they name none. Measured on T291's genkan porch: one
 // branch added to `buildings`' door loop, naming `genkan`, read whole owed 57 units (the call to `building`, a kind chosen at run
