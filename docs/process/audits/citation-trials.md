@@ -93,6 +93,10 @@ Trial 18 (500 T59, LANDING_ONLY_IN_LANE; figures:
 `docs/records/measurements/2026-12-22/citation-trials/`) - 123.3 working min, 137 turns and 9,020,185 tokens, builder and
 close-out together; not yet judged by the session.
 
+Trial 19 (500 T60, DISK_SWEPT_BY_AGE; figures:
+`docs/records/measurements/2026-12-22/citation-trials/`) - 176.6 working min, 188 turns and 12,947,059 tokens, builder and
+close-out together; not yet judged by the session.
+
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
 session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the twentieth trial (ten until the GM raised it to fifteen on 2026-12-19 and twenty on 2026-12-20). Cost

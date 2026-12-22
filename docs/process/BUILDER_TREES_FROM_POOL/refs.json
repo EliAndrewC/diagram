@@ -102,6 +102,7 @@
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
     "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+    "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
     "docs/records/review-ledger/2026-12-41.md",
     "docs/records/review-ledger/2026-12-45.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
@@ -457,6 +458,10 @@
     {
       "file": "docs/process/worktrees/part-3.md",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
       "file": "rust/gate/crates/land_run/src/parity.rs",

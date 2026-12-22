@@ -265,12 +265,17 @@
   "named_by": [
     "Makefile",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/audits/citation-trials.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+    "docs/records/review-ledger/2026-12-50.md",
+    "docs/records/review-ledger/2026-12-51.md",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low.rs",
@@ -458,6 +463,50 @@
     {
       "file": "Makefile",
       "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.incremental_by_age"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.low_disk"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.snapshots_by_age"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.swept_at_prompt"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.variants_last"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
