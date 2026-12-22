@@ -9,8 +9,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T03 [kind: docs/tooling] the CLAUDE.md of each converted process decision checked for truth, its format kept
       research: rendering
-- [ ] T04 [kind: docs/tooling] the CLAUDE.md files of the land crates swept
-      research: rendering
 - [ ] T05 [kind: docs/tooling] the CLAUDE.md files of the lane crates swept
       research: rendering
 - [ ] T06 [kind: docs/tooling] the CLAUDE.md files of the task crates and the plan crate swept
@@ -162,4 +160,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T76 [kind: docs/tooling] (waits: T75 lands) the CLAUDE.md files of the moved folders judged by a reader that wrote none of them
       research: rendering
 - [ ] T77 [kind: docs/tooling] (waits: T14, T51-T76, T78-T80 land) the success criteria checked one by one, each with its evidence, the Makefile measure taken again over a like window
+      research: rendering
+- [ ] T83 [kind: structural/tooling] (waits: T04-T08 land) Judge whether the roll-over of the crates' CLAUDE.md tables still has an object once their sweeps land: rust/gate/crates/land_filing/src/guides.rs (384 lines) moves the rows of a table headed '| crate | look here when | builds on |' into guide/ parts past the 20,000-byte bar, called by land_hand_in/src/hand_in/plan.rs and land_filing/src/file_staged/rolled.rs and declared in docs/settings/md-rolling.jsonl; the six land crates' files hold no such table since T04 and are 10,864 bytes together. Delete it, or keep it and say for which crates; its head comment's 'grown a row a task' goes either way
       research: rendering

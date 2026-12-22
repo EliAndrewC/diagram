@@ -15,3 +15,11 @@
 3. **What it must run before.** the first adversarial reading, T09, which judges this file by itself
 4. **What is left and where filed.** what `sweep/root-moves.md` lists for other documents, `filed as T79`; its last item, two comments of `.gitignore`, `filed as T52`
 
+<!-- plan-archive: archived 2026-12-22 -->
+### T04 (CLAUDE.md files of the land crates)
+
+- **Serves**: FR-014, FR-015.
+- **What changes**: the `CLAUDE.md` files of `land`, `land_base`, `land_carry`, `land_filing`, `land_hand_in`, `land_run`. A file grown into a manual is cut to what is there and when to open which; an account of how a module works that its head comment lacks is written whole in `sweep/land-moves.md`, for T78; no source file is touched here.
+- **Not lost**: each `PROCESS:` comment; each phrase other files quote from these; a rule or a reason nothing else holds, which is listed for its move and not cut.
+- **Done**: `sweep/land.md`, each claim opened, and the folders passed over with a reason a line.
+

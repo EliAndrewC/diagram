@@ -3,3 +3,6 @@
 - [x] T01 [kind: docs/tooling] the root CLAUDE.md swept: each claim opened or run, the first paragraph rewritten, what no new session needs cut or listed for its move
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T04 [kind: docs/tooling] the CLAUDE.md files of the land crates swept
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
