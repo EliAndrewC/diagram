@@ -223,6 +223,7 @@ banshu	Banshu
 banshu's	Banshu
 bansui	bansui
 banta	banta
+banten	Banten
 banto	banto
 bantō	banto
 banyuechi	banyuechi
@@ -329,6 +330,7 @@ biwa	Lake Biwa
 bizen	Bizen
 bizen province	Bizen
 black charcoal	black charcoal
+black ships	black ships
 black sugar	black sugar
 black-charcoal	black charcoal
 black-seal	shuinchi
@@ -336,6 +338,8 @@ black-seal land	shuinchi
 black-seal lands	shuinchi
 block village	kaison
 block villages	kaison
+bloomeries	bloomery
+bloomery	bloomery
 blyxa	Blyxa
 bo	bo
 board feet	board foot
@@ -352,6 +356,7 @@ bochi	bochi
 bocho	Bocho
 bodaiji	bodaiji
 bodie	bodie
+body-tested	body-tested
 bofurin	bofurin
 bohea	Bohea
 bohea country	Bohea
@@ -363,6 +368,7 @@ bon	Bon
 bondservant	bondservant
 bondservants	bondservant
 bondservants'	bondservant
+bonji	bonji
 book of songs	Book of Songs
 book-entry rice	book-entry rice
 boom	boom
@@ -644,6 +650,7 @@ choyo festival	Double Ninth
 christmas box	Christmas box
 christmas boxes	Christmas box
 chronosequence	chronosequence
+chu-tame	see-through finish
 chuan	chuan
 chubu	Chubu
 chugen	chugen
@@ -784,9 +791,11 @@ cosmopolitan	cosmopolitan lineage
 cosmopolitan lineage	cosmopolitan lineage
 cosmopolitan lineages	cosmopolitan lineage
 cost of living index	consumer price index
+cotton armor	cotton armor
 cotton beater	cotton beater
 cotton beaters	cotton beater
 cotton wool	cotton wool
+cotton-armor	cotton armor
 country monk	country monk
 country monks	country monk
 country town	zaimachi
@@ -838,6 +847,8 @@ cryptomeria	sugi
 cryptomeria japonica	sugi
 cudrania	cudrania
 cudrania tricuspidata	cudrania
+cuirass	cuirass
+cuirasses	cuirass
 culm	culm
 culms	culm
 cultivar	landrace
@@ -1126,6 +1137,7 @@ dōsojin	dosojin
 ear mound	ear mound
 early modern	early modern period
 early modern period	early modern period
+earnest money	earnest money
 earth floor	doma
 earth floors	doma
 earth god	tudi miao
@@ -1381,7 +1393,9 @@ five dynasties	Five Dynasties
 five festivals	five festivals
 five grains	five grains
 five highways	Five Highways
+five men's rations	men's rations
 five punishments	five-punishments
+five rations	men's rations
 five seasonal festivals	five festivals
 five watches	night watch
 five-household group	five-household group
@@ -1488,6 +1502,7 @@ fu	fu
 fu-kien	Fujian
 fubokuwakasho	Fubokuwakasho
 fubokuwakashō	Fubokuwakasho
+fuchi	fuchi
 fudai	fudai
 fudai daimyo	fudai
 fudai domains	fudai
@@ -1672,6 +1687,7 @@ gokusoroi	gokusoroi
 gold paper	gold paper
 gold-back	gold-back
 gold-back cash	gold-back
+gomabashi	gomabashi
 gongbu changku xuzhi	Gongbu changku xuzhi
 gonin-gumi	five-household group
 gono	gōnō
@@ -1763,6 +1779,8 @@ guardian deities	thirty guardian deities
 guardian dog	lion-dog
 guardian dogs	lion-dog
 guihai	sexagenary year
+guilder	guilder
+guilders	guilder
 guinea	guinea
 guineas	guinea
 gulou	gulou
@@ -1781,6 +1799,7 @@ gōnō	gōnō
 gōsha	gōsha
 gōshi	gōshi
 ha	ha
+habaki	habaki
 habutae	habutae
 hachijuhachiya	eighty-eighth night
 hachiku	hachiku
@@ -2017,6 +2036,7 @@ homestead grove	yashikirin
 homestead groves	yashikirin
 hon-byakusho	honbyakusho
 hon-deshi	hon-deshi
+hon-habaki	habaki
 honan	Honan
 honbyakusho	honbyakusho
 honcho shokkan	Honchō shokkan
@@ -2050,6 +2070,7 @@ horeki	Horeki
 hori	hori
 horiage-den	horita
 horikawa	horikawa
+horimono	horimono
 horinouchi	horinouchi
 horinouchi's	horinouchi
 horita	horita
@@ -2415,6 +2436,7 @@ junks	junk
 jurojin	Jurojin
 jurojin's	Jurojin
 juyangyuan	juyangyuan
+juyo-token	juyo-token
 jō	jo
 jōdo	Jodo
 jōdo shinshū	Jodo Shinshu
@@ -2425,6 +2447,7 @@ jōmon	Jomon period
 jōmon period	Jomon period
 jōruri	joruri
 jōsui ido	josui-ido
+jūyō-tōken	juyo-token
 kabata	kabata
 kabu-ido	kabu-ido
 kabuki	kabuki
@@ -2544,6 +2567,7 @@ kata	kata
 kata-hōdōe-chi	jōgōe-chi
 katairo	eiro
 katakana	katakana
+katana	katana
 katanagari	sword hunt
 katemeshi	katemeshi
 katsura	Katsura
@@ -2774,6 +2798,7 @@ kuramai	kuramai
 kurayashiki	kurayashiki
 kure-mutsu	kure-mutsu
 kuri	kuri
+kurikara	kurikara
 kuromatsu	kuromatsu
 kuruwa	kuruwa
 kusa-no-ma	kusa-no-ma
@@ -2795,6 +2820,7 @@ kyoma	Kyoto measure
 kyomasu	Kyōmasu
 kyoto masu	Kyōmasu
 kyoto measure	Kyoto measure
+kyoto shoshidai	shoshidai
 kyowa	Kyowa
 kyozo	sutra house
 kyuden	kyuden
@@ -2804,6 +2830,7 @@ kyunins	kyunin
 kyushu	Kyushu
 kyusu	kyusu
 kyuyo	Kyuyo
+kyôhô	Kyoho
 kyō-ma	Kyoto measure
 kyōgen	kyogen
 kyōhō	Kyoho
@@ -2945,6 +2972,7 @@ live-sale	live sale
 liveries	livery
 livery	livery
 living sale	live sale
+loan armor	munitions armor
 loess	loess
 log boom	boom
 lognormal	lognormal
@@ -3109,6 +3137,7 @@ memorial arches	memorial arch
 memorialize	memorial
 memorialized	memorial
 memorials	memorial
+men's rations	men's rations
 men-hai	taiping-gang
 menbansho	menbansho
 mencius	Mencius
@@ -3253,6 +3282,7 @@ mori	mori
 mori ogai	Mori Ogai
 mori soba	mori soba
 morijio	morijio
+morimitsu	Morimitsu
 morioka	Morioka
 morisada manko	Morisada manko
 morisada mankō	Morisada manko
@@ -3287,6 +3317,7 @@ mumun	Mumun
 munafuda	ridge tag
 munamon	munamon
 mune-wari	ridge-divided nagaya
+munitions armor	munitions armor
 mura	mura
 murabarai	murabarai
 murakiri	murakiri
@@ -3340,6 +3371,7 @@ nagachi-gata	nagachi
 nagare-style	Nagare-style
 nagare-zukuri	nagare-zukuri
 nagarezukuri	nagare-zukuri
+nagasa	nagasa
 nagasaki nenreki ryomenkagami	Nagasaki nenreki ryomenkagami
 nagauta	nagauta
 nagaya	nagaya
@@ -3572,6 +3604,7 @@ older than modern times	modern times
 omamori	omamori
 omi	Omi
 omote	omote
+omote side	omote side
 omote-muki	omote
 omotedana	omotedana
 omoteya	omoteya-zukuri
@@ -3602,6 +3635,7 @@ oribe lantern	Oribe lantern
 oribe lanterns	Oribe lantern
 origake	origake
 oroshi	oroshi
+osaka-shinto	Osaka-Shinto
 oshi	oshi
 oshirasu	oshirasu
 oshu	Oshu
@@ -3658,6 +3692,7 @@ pacific high	Pacific High
 pacification commission	Pacification Commission
 pacification commissioner	Pacification Commission
 pacification commissioners	Pacification Commission
+padded cotton armor	cotton armor
 paddock	paddock
 paddocks	paddock
 paddy seams	seam
@@ -3928,6 +3963,12 @@ rapeseed cake	rapeseed cake
 rapeseed cakes	rapeseed cake
 rat-guard	nezumi-gaeshi
 rat-guards	nezumi-gaeshi
+rations for 6	rations for two
+rations for six	rations for two
+rations for three	men's rations
+rations for two	rations for two
+ray skin	ray-skin
+ray-skin	ray-skin
 reach	reach
 reaches	reach
 reaction	reaction
@@ -4091,6 +4132,8 @@ rough rice	rough rice
 round concrete divider	cylinder divider
 round divider	cylinder divider
 round dividers	cylinder divider
+roundel	roundel
+roundels	roundel
 row village	ressen
 row villages	ressen
 row-house	row house
@@ -4119,6 +4162,7 @@ ryukyu wax tree	Ryukyu wax tree
 ryukyu-kan	Ryukyu-kan
 ryukyu-koku yuraiki	Ryukyu-koku yuraiki
 ryukyus	Ryukyu kingdom
+ryô	ryo
 ryō	ryo
 rōjū	Roju
 rōnin	ronin
@@ -4216,6 +4260,7 @@ sasumata	sasumata
 satetsu	satetsu
 satoyama	satoyama
 satsuma	Satsuma
+saya	saya
 scattered farmstead	sankyoson
 scattered village	sankyoson
 scattered villages	sankyoson
@@ -4257,6 +4302,8 @@ sedans	sedan
 sedge	sedge
 sedges	sedge
 sedo	sedo
+see-through finish	see-through finish
+see-through tame	see-through finish
 seed	seed
 seed cotton	seed cotton
 seed drill	seed drill
@@ -4306,6 +4353,7 @@ senzai	senzai
 seonjo	Seonjo
 separated flow	separation zone
 separation zone	separation zone
+seppa	seppa
 seral	seral
 seral stage	seral
 seral stages	seral
@@ -4344,6 +4392,7 @@ shaka	Shaka Nyorai
 shaka nyorai	Shaka Nyorai
 shake-machi	shake-machi
 shaku	shaku
+shakudo	shakudo
 shakuhachi	shakuhachi
 shakushina	shakushina
 shakyamuni	Shakyamuni
@@ -4387,6 +4436,7 @@ shi	shi
 shibai-goya	shibai-goya
 shibata domain	Shibata domain
 shiboku sanso	four trees
+shibuichi	shibuichi
 shichido garan	garan
 shichidō garan	garan
 shichiri	Shichiri ferry
@@ -4415,6 +4465,7 @@ shimo-yashiki	lower mansion
 shimodaidokoro	shimodaidokoro
 shimogoe	night soil
 shimoyashiki	lower mansion
+shin no kurikara	kurikara
 shin sect	Jodo Shinshu
 shinai	shinai
 shinano	Shinano
@@ -4429,10 +4480,13 @@ shinmei-style	shinmei-zukuri
 shinmei-zukuri	shinmei-zukuri
 shinpen tsuika	Shinpen Tsuika
 shinsei	Shinsei
+shinshinto	Shinshinto
+shinshintô	Shinshinto
 shinshu	Jodo Shinshu
 shinshū	Jodo Shinshu
 shippoku	shippoku
 shirakashi	shirakashi
+shirasaya	saya
 shirasu	oshirasu
 shironameshi	shironameshi
 shiroyone senmaida	senmaida
@@ -4473,6 +4527,7 @@ shophouses	machiya
 shoro	shoro
 short-range spotting	spotting
 shosai	shosai
+shoshidai	shoshidai
 shotoku	Shotoku era
 shotoku era	Shotoku era
 shoucheng lu	Shoucheng Lu
@@ -4988,6 +5043,7 @@ tertiary	tertiary source
 tertiary source	tertiary source
 tertiary summaries	tertiary source
 tertiary summary	tertiary source
+tested on a body	body-tested
 tetsuki	tetsuki
 text layer	text layer
 text layers	text layer
@@ -5012,6 +5068,7 @@ three arresting tools	three arresting tools
 three bays	bay
 three kingdoms	Three Kingdoms
 three kingdoms period	Three Kingdoms
+three rations	men's rations
 three-bay two-corridor house	three-bay two-corridor house
 three-bay two-corridor houses	three-bay two-corridor house
 three-squads	three-squads courtyard
@@ -5127,6 +5184,7 @@ toshuko	toshuko
 total length and fall	fall
 totomi	Totomi
 totomi province	Totomi
+tottori	Tottori
 town elder	toshiyori
 town elders	toshiyori
 town grain	town grain
@@ -5198,6 +5256,7 @@ tsukaiban	tsukaiban
 tsuke-shoin	tsuke-shoin
 tsuke-tsubo	tsuke-tsubo
 tsukigomeya	tsukigomeya
+tsukiji	Tsukiji
 tsukiyama	tsukiyama
 tsukiyama-style	tsukiyama
 tsukubo	tsukubo
@@ -5321,6 +5380,7 @@ upper privy	upper privy
 upper residence	kami-yashiki
 upper residences	kami-yashiki
 upright book	upright book
+ura side	ura side
 ura-nagaya	ura-nagaya
 uradana	back tenement
 urajiro	urajiro
@@ -5399,6 +5459,8 @@ wanli	Wanli era
 wanli era	Wanli era
 wanli kuaiji lu	Wanli kuaiji lu
 wanshu zaji	Wanshu zaji
+war hat	war hat
+war hats	war hat
 war office	war office
 war offices	war office
 wara-nio	warazuka
@@ -5754,6 +5816,8 @@ zuo zhuan	Zuo Zhuan
 zushi nikai	half-story
 zushi-nikai	half-story
 zōkibayashi	zokibayashi
+ôban	oban
+ôsaka-shintô	Osaka-Shinto
 ō-aza	ō-aza
 ōdo	ōdo
 ōdoguchi	odoguchi

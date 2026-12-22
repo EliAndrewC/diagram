@@ -207,7 +207,8 @@
   "def": "The Kyoho era, 1716-1736, of the shogunate's reforms and of many surviving village registers.",
   "variants": [
    "Kyoho",
-   "Kyōhō"
+   "Kyōhō",
+   "Kyôhô"
   ]
  },
  "Lower Yangzi": {
@@ -3276,7 +3277,8 @@
   "def": "The gold coin of Edo Japan, the largest unit of its money, far above the copper mon.",
   "variants": [
    "ryo",
-   "ryō"
+   "ryō",
+   "ryô"
   ]
  },
  "ryobosei": {
@@ -7655,7 +7657,8 @@
   "variants": [
    "SI",
    "Simpson index"
-  ]
+  ],
+  "cased": true
  },
  "calibrated liberty": {
   "def": "A choice the map makes by chance for each feature, within a range the record supports, rather than a setting the user chooses.",
@@ -13926,7 +13929,8 @@
   "def": "One of the twelve hours into which the Edo period divided the day and night, about two hours long; a time bell was struck once each toki, twelve times a day.",
   "variants": [
    "toki"
-  ]
+  ],
+  "cased": true
  },
  "extensive agriculture": {
   "def": "Farming that spreads its work thinly over much land, leaving some ground to rest and choosing each year which plots to crop, as the early medieval estates did where water or soil could not carry every plot every year. The opposite of intensive farming.",
@@ -15444,7 +15448,8 @@
   "def": "The rate a paddy grade was assessed to yield, counted in to of rice per tan: a middle-grade paddy with a mori of 13 was assessed at 1 koku 3 to a tan.",
   "variants": [
    "mori"
-  ]
+  ],
+  "cased": true
  },
  "ash hut": {
   "def": "A small farm outbuilding where a household kept the ash from its hearth and stove, saved to spread on its fields as fertilizer.",
@@ -16845,7 +16850,8 @@
   "def": "The large gold coin of Edo-period Japan; the record meets one as the price of a box at a fund-raising noh.",
   "variants": [
    "oban",
-   "obans"
+   "obans",
+   "ôban"
   ]
  },
  "Hui ink": {
@@ -20733,6 +20739,19 @@
    "Ministry of War"
   ]
  },
+ "katana": {
+  "def": "The long, curved sword a samurai wore edge up at the waist, usually with a shorter wakizashi beside it; its blade was a little over 2 shaku (about 61 cm, 24 in) or longer.",
+  "variants": [
+   "katana"
+  ]
+ },
+ "cuirass": {
+  "def": "The part of a suit of armor that covers the chest and back.",
+  "variants": [
+   "cuirass",
+   "cuirasses"
+  ]
+ },
  "yatai": {
   "def": "A movable street stall of wood, such as those that sold sushi and tempura in Edo. When not in use it was hooked to a pole and carried away on the shoulder.",
   "variants": [
@@ -20943,6 +20962,206 @@
    "Chahar"
   ]
  },
+ "guilder": {
+  "def": "The main Dutch unit of money, 20 stuivers or 320 penningen. The Dutch East India Company kept its accounts in guilders; in its trade with Japan in 1615, 10 monme of silver were counted as 2.9375 guilders.",
+  "variants": [
+   "guilder",
+   "guilders"
+  ]
+ },
+ "Banten": {
+  "def": "A port and sultanate at the western end of Java, where the Dutch East India Company had a trading post in the early seventeenth century.",
+  "variants": [
+   "Banten"
+  ]
+ },
+ "nagasa": {
+  "def": "The length of a Japanese sword's blade, measured in a straight line from the tip to the notch where the tang begins.",
+  "variants": [
+   "nagasa"
+  ]
+ },
+ "horimono": {
+  "def": "A carving cut into the blade of a Japanese sword as decoration or for devotion. A smith could charge for it separately: one bill of 1840 has 2 ryo for the blade and 2 ryo 1 bu for the carving.",
+  "variants": [
+   "horimono"
+  ]
+ },
+ "bonji": {
+  "def": "Characters of the Sanskrit script as used in Japanese Buddhism, each often standing for a Buddha or other deity; they were carved on sword blades, among other things.",
+  "variants": [
+   "bonji"
+  ]
+ },
+ "saya": {
+  "def": "The scabbard of a Japanese sword. A shirasaya is a plain one of undecorated wood, for storing a blade that has no mountings.",
+  "variants": [
+   "saya",
+   "shirasaya"
+  ]
+ },
+ "juyo-token": {
+  "def": "\"Important sword\": a modern grade given to fine old blades by the Japanese society for the preservation of art swords. It is not a rating of the Edo period.",
+  "variants": [
+   "juyo-token",
+   "jūyō-tōken"
+  ]
+ },
+ "Osaka-Shinto": {
+  "def": "The \"new swords\" (shinto) made by the smiths of Osaka in the earlier Edo period, mostly the seventeenth century. The word has nothing to do with the Shinto religion.",
+  "variants": [
+   "Osaka-Shinto",
+   "Ôsaka-Shintô"
+  ]
+ },
+ "Shinshinto": {
+  "def": "\"New-new swords\": sword collectors' name for the blades of the late Edo period, from about the 1780s, when smiths such as Suishinshi Masahide led a revival of older ways of making swords.",
+  "variants": [
+   "Shinshinto",
+   "Shinshintô"
+  ]
+ },
+ "body-tested": {
+  "def": "Of a sword blade: proved by a trial cut on a human body, usually that of an executed criminal. A blade so tested sold for more.",
+  "variants": [
+   "body-tested",
+   "tested on a body"
+  ]
+ },
+ "bloomery": {
+  "def": "A furnace that smelts iron ore or iron sand with charcoal into a solid, spongy lump of iron or steel instead of melting it to run out as a liquid. The Japanese tatara is one.",
+  "variants": [
+   "bloomery",
+   "bloomeries"
+  ]
+ },
+ "habaki": {
+  "def": "The metal collar fitted around the base of a Japanese sword's blade, just above the guard; it holds the blade snug in the scabbard.",
+  "variants": [
+   "habaki",
+   "hon-habaki"
+  ]
+ },
+ "seppa": {
+  "def": "The thin metal washers fitted on each side of a Japanese sword's guard.",
+  "variants": [
+   "seppa"
+  ]
+ },
+ "fuchi": {
+  "def": "On a sword, the metal collar around the hilt where it meets the guard. In a retainer's pay, a different word of the same sound: the rice ration paid as a stipend.",
+  "variants": [
+   "fuchi"
+  ]
+ },
+ "shakudo": {
+  "def": "A Japanese alloy of copper with a little gold, treated to turn a deep blue-black; used for sword fittings.",
+  "variants": [
+   "shakudo"
+  ]
+ },
+ "shibuichi": {
+  "def": "A Japanese alloy of copper and silver, treated to turn a soft gray or brown; used for sword fittings.",
+  "variants": [
+   "shibuichi"
+  ]
+ },
+ "ray-skin": {
+  "def": "The rough, pebbled skin of a ray, used to cover sword hilts and scabbards; on a scabbard it was often lacquered and polished smooth.",
+  "variants": [
+   "ray-skin",
+   "ray skin"
+  ]
+ },
+ "see-through finish": {
+  "def": "A lacquer finish for a scabbard in which the coat is clear enough to show what lies under it. The price register of 1665 lists see-through tame and chu-tame scabbards beside the ray-skin ones, without explaining how they differed.",
+  "variants": [
+   "see-through finish",
+   "see-through tame",
+   "chu-tame"
+  ]
+ },
+ "rations for two": {
+  "def": "A retainer's stipend counted in daily rice rations. One ration was 5 go of brown rice a day, about 1.8 koku a year, so rations for two were twice that and rations for six, six times.",
+  "variants": [
+   "rations for two",
+   "rations for six",
+   "rations for 6"
+  ]
+ },
+ "kurikara": {
+  "def": "A dragon coiled around an upright sword, an emblem of the Buddhist deity Fudo Myoo, carved on sword blades; shin no kurikara is its fully detailed form.",
+  "variants": [
+   "kurikara",
+   "shin no kurikara"
+  ]
+ },
+ "gomabashi": {
+  "def": "A pair of parallel grooves carved on a sword blade, standing for the chopsticks used in the Buddhist fire ritual (goma).",
+  "variants": [
+   "gomabashi"
+  ]
+ },
+ "omote side": {
+  "def": "The front face of a sword blade: the side turned away from the wearer's body when the sword is worn.",
+  "variants": [
+   "omote side"
+  ]
+ },
+ "ura side": {
+  "def": "The back face of a sword blade: the side turned toward the wearer's body when the sword is worn.",
+  "variants": [
+   "ura side"
+  ]
+ },
+ "war hat": {
+  "def": "A hat worn in battle in place of a helmet, part of the plain armor a Japanese lord lent to foot soldiers; such gear was of iron, leather or paper, mostly lacquered.",
+  "variants": [
+   "war hat",
+   "war hats"
+  ]
+ },
+ "munitions armor": {
+  "def": "Plain armor that a lord had made in quantity and lent to foot soldiers, who did not own it: the least equipment that would serve, a helmet or hat, a cuirass, shin guards and sleeves.",
+  "variants": [
+   "munitions armor",
+   "loan armor"
+  ]
+ },
+ "shoshidai": {
+  "def": "The shogunate's governor-general in Kyoto, who represented the shogun there and kept watch on the imperial court.",
+  "variants": [
+   "shoshidai",
+   "Kyoto shoshidai"
+  ]
+ },
+ "black ships": {
+  "def": "The American warships whose arrival in Japan in 1853 raised the alarm of war and drove up the price of arms.",
+  "variants": [
+   "black ships"
+  ]
+ },
+ "cotton armor": {
+  "def": "Armor made of padded cotton cloth, issued to Qing soldiers as a cheaper alternative to iron armor.",
+  "variants": [
+   "cotton armor",
+   "cotton-armor",
+   "padded cotton armor"
+  ]
+ },
+ "roundel": {
+  "def": "A round ornamental design. On a Qing officer's armor the number of embroidered dragon roundels showed the grade: fifteen, eleven or six.",
+  "variants": [
+   "roundel",
+   "roundels"
+  ]
+ },
+ "Morimitsu": {
+  "def": "The name of a swordsmith of Bizen province. A sword called \"a Morimitsu\" is a blade made by, or credited to, that smith.",
+  "variants": [
+   "Morimitsu"
+  ]
+ },
  "pooled replacement silver": {
   "def": "Money withheld from the officers' and cavalrymen's pay in a Qing garrison and pooled to buy new horses for those that died.",
   "variants": [
@@ -20953,6 +21172,34 @@
   "def": "Buckwheat noodles served plain, not in broth; Edo's shops returned an ordinary serving at 12 and then 11 mon in 1842.",
   "variants": [
    "mori soba"
+  ]
+ },
+ "Tottori": {
+  "def": "A castle town on the Sea of Japan coast of western Honshu, the seat of the Tottori domain in the Edo period; today a city and a prefecture.",
+  "variants": [
+   "Tottori"
+  ]
+ },
+ "men's rations": {
+  "def": "Part of a retainer's or craftsman's stipend, counted as the daily rice of so many men. One ration was 5 go of brown rice a day, about 1.8 koku a year, so five rations were about 9 koku a year.",
+  "variants": [
+   "men's rations",
+   "five men's rations",
+   "three rations",
+   "five rations",
+   "rations for three"
+  ]
+ },
+ "earnest money": {
+  "def": "A first payment handed over when an order is placed, to show that the buyer means it; the rest is paid later.",
+  "variants": [
+   "earnest money"
+  ]
+ },
+ "Tsukiji": {
+  "def": "A district of Edo on the shore of the bay, built on reclaimed ground.",
+  "variants": [
+   "Tsukiji"
   ]
  },
  "yuzu": {
