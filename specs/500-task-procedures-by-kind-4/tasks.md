@@ -33,3 +33,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T59 [kind: local/tooling] [procedure: process-decision-conversion] conversion trial 18: `LANDING_ONLY_IN_LANE` (the GM, 2026-12-22: the trials in batches of five, the fixes between batches, until a batch needs no fix to the conversion process; then he is asked about the rollout; the trials and their fixes before all other work): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
+- [ ] T60 [kind: local/tooling] [procedure: process-decision-conversion] conversion trial 19: `DISK_SWEPT_BY_AGE` (the GM, 2026-12-22: the trials in batches of five, the fixes between batches, until a batch needs no fix to the conversion process; then he is asked about the rollout; the trials and their fixes before all other work): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
