@@ -8,7 +8,8 @@ whether they may run.
 
 - `a-dues-1-` to `-5-`: the first pass on diagram#36 (passes and tolls; going to law; licenses and dues; fines, service and levies; the
   searches owed and the leads).
-- `a2-dues-1-` to `-5-`: the second pass on diagram#36, on the first one's empty cells, a question a file; `-5-` holds the grid of both.
+- `a2-dues-1-` to `-5-`: the second pass on diagram#36, on the first one's empty cells, a question a file; `-5-` holds the grid of both. Corrected by its
+  review (2026-12-22): S37's 2,000 cash is likely 3,000; the grid's fines of 1800-68 rest on two passages with no year; `../briefs/s1-sources.md` has each.
 - `b-upkeep-1-` to `-5-`: the first pass on diagram#37 (carpentry repairs; gardens and ponds; walls, roofs and paint; a house's yearly
   upkeep; the searches owed and the leads).
 - `c-services-1-` to `-5-`: the first pass on diagram#38 (physicians and midwives; barbers and baths; masseurs, sewing and menders;

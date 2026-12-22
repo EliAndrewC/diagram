@@ -4,11 +4,11 @@ Load this file when: you are about to start one of 507's page queues (`make page
 
 | Queue | Issue | Briefs | Starts |
 |---|---|---|---|
-| A | diagram#36, dues, suits, licenses, fines | `s1-write.md`, `c1-check.md` | READY: in any free page tree, whatever the others do |
+| A | diagram#36, dues, suits, licenses, fines | `s1-write.md` (with `s1-sources.md`), `c1-check.md` | READY: in any free page tree, whatever the others do |
 | B | diagram#37, repairs and upkeep | `s2-write.md`, `c2-check.md` | NOT READY: its second search pass and its briefs are owed |
 | C | diagram#38, services in a town | `s3-write.md`, `c3-check.md` | NOT READY: its second search pass and its briefs are owed |
 
-All read `shared.md` first. Each queue is expected to run several continuations before its checks (the ten-key cap); the runner starts them.
+All read `shared.md` first. Each queue is expected to run several continuations (A: five or more) before its checks (the ten-key cap); the runner starts them.
 
 ## Before each launch
 
@@ -20,7 +20,7 @@ All read `shared.md` first. Each queue is expected to run several continuations 
 
 **HOLD: ON** (archive searches, since 2026-12-22, 1:47 PM Eastern).
 
-- **What the line above means.** While it says ON, no session of this feature runs an archive search. Only the coordinating session writes OFF there, once the container's memory allows: it stood at its 11 GB cap that afternoon and the search program was killed in two trees (observed 2026-12-22, method: the memory watch's notice). A queue may start while it is ON.
+- **What the line above means.** While it says ON, no session of this feature runs an archive search. Only the coordinating session writes OFF there, and FILES it onto staging, where the running sessions read the line (`shared.md`, section 1), once the container's memory allows: it stood at its 11 GB cap that afternoon and the search program was killed in two trees (observed 2026-12-22, method: the memory watch's notice). A queue may start while it is ON.
 - **When it says OFF**: the queue's session runs its own queue's searches FIRST, each ALONE, one at a time across every tree, in the background, as `export L7R_GATE_STALE_OK=1; flock /home/agent/.cache/l7r-archive-search.lock <the command below>` (the export stops a rebuild of the search program while the lock is held). It reads the result and settles each "nothing found" verdict of that question; it may write other questions meanwhile. One not ended when it stops is its continuation's; the check session runs none. A session killed for memory, or told to stop, runs no more and says so in its handoff.
 - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
 - **The state of each goes in the queue's OWN handoff** (`done <date>`, or killed), its new finds beside it: two queues never both write this file. The coordinating session brings the table up to date from the handoffs. One killed for memory stays owed and is not started again at that size.

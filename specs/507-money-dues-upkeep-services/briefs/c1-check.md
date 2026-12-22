@@ -15,9 +15,9 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 - A payment to an official keeps its source's word: a gift, a fee or a bribe.
 - The Edo suits of the 1850s are long criminal examinations: neither is given as what a village suing a village, or a debt, cost.
 - A guild's due divided by its shares is labeled this project's arithmetic. A bathhouse sold with its building is not a share's price alone.
-- The smallest debt Edo would hear is the size of a claim, never a cost. The litigation master's sums come from a criminal report, and the scribes' from set ceilings; both cite `you-2016-qing-litigation-masters`, with no second key for the article.
+- The smallest debt Edo would hear is the size of a claim, never a cost. The litigation master's sums come from criminal reports (3,000 to 12,000 cash, or 2,000 only where the image bears it; Tang county's 1,000 to 5,000), and the scribes' from set ceilings; both cite `you-2016-qing-litigation-masters`, with no second key for the article.
 - The sake tax of 1697 is half the PRICE again and the due of 1802-03 a tenth of the rice brewed: neither is called a share of takings.
-- China's sums for buying off a sentence say who might use them. The Ming scale, the penal labor's 0.01 tael a day and the poll silver are statutes' rates, not payments; the penal rate is no wage.
+- China's sums for buying off a sentence say who might use them. A Ming figure stands beside a Ming wage (0288), not beside 1700's. The Ming scale, the penal labor's 0.01 tael a day and the poll silver are statutes' rates, not payments; the penal rate is no wage.
 - The Sakai lots' parts add up to their totals as printed. A province levy names its occasion and its year, or that the year was not read.
 - The Iida bridge is not called Edo's; Edo's own bridge toll names who was free of it. A toll for a party is not a toll a head.
 - A landlord's return that holds the steward's pay is not called the ward levies alone; it says who paid.
