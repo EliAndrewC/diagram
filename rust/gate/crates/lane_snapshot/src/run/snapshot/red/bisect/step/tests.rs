@@ -236,72 +236,32 @@ fn a_part_that_ends_the_batch_ends_the_bisection_with_what_landed() {
     assert!(end.gone.is_empty());
 }
 
-// The repair chain from `first` to `last`, its repair at `repair`.
-fn chain(first: usize, repair: usize, last: usize) -> Chain {
-    Chain {
-        first,
-        repair,
-        last,
-    }
-}
-
 // 499 T35: the cuts a split may take are a chain's ends - none inside a repair chain, the whole always one.
 #[test]
 fn a_split_cuts_only_at_a_chain_s_ends() {
     assert_eq!(cuts(6, &[]), [1, 2, 3, 4, 5, 6]);
-    assert_eq!(cuts(6, &[chain(1, 2, 3)]), [1, 4, 5, 6]);
-    assert_eq!(cuts(6, &[chain(1, 2, 3), chain(2, 4, 5)]), [1, 6]);
-    assert_eq!(cuts(3, &[chain(0, 1, 2)]), [3]);
-    assert!(cuts(0, &[chain(0, 1, 2)]).is_empty());
+    assert_eq!(cuts(6, &[(1, 3)]), [1, 4, 5, 6]);
+    assert_eq!(cuts(6, &[(1, 3), (2, 5)]), [1, 6]);
+    assert_eq!(cuts(3, &[(0, 2)]), [3]);
+    assert!(cuts(0, &[(0, 2)]).is_empty());
 }
 
 // 499 T35 (lane-628): a chain of [b, c, d] - a change, its repair, the commit that mends it - is never cut: the search runs no prefix
-// ending at b or c, and a red in it is read on its repair (499 T43), never on the mender that closes it; a chain at the front asks the
-// base, as the first change does.
+// ending at b or c, and a red in it is read on the chain's last commit; a chain at the front asks the base, as the first change does.
 #[test]
 fn a_red_inside_a_repair_chain_is_searched_by_the_chain_s_ends_alone() {
     let mut d = desc(&["a", "b", "c", "d", "e", "f"]);
-    d.chains = vec![chain(1, 2, 3)];
+    d.chains = vec![(1, 3)];
     let (calls, end) = walk(&d, landing("c", &red()));
     for inside in [Do::Bring(2), Do::Bring(3)] {
         assert!(!calls.contains(&inside), "{calls:?}");
     }
     assert_eq!(calls[..2], [Do::Bring(4), land(&["a", "b", "c", "d"])]);
-    assert_eq!(calls.last(), Some(&Do::Eject("c".to_owned())));
+    assert_eq!(calls.last(), Some(&Do::Eject("d".to_owned())));
     assert_eq!(end.unwrap().landed, ["a"]);
-    // the chain first: the base asked before its repair is blamed
-    d.chains = vec![chain(0, 1, 2)];
+    // the chain first: the base asked before its last commit is blamed
+    d.chains = vec![(0, 2)];
     let (calls, end) = walk(&d, landing("b", &red()));
     assert!(calls.contains(&gate(0, false)), "{calls:?}");
-    assert_eq!(end.unwrap().gone, ["b"]);
-}
-
-// 499 T43: which change of a red chain is ejected. The chain [E, R, r, y, m] (an ejected change, its revert, the repair, a bystander,
-// the mender) after the green `x`, a lone `z` past it.
-#[test]
-fn a_red_over_a_repair_chain_is_read_on_its_repair_or_the_changes_its_units_name() {
-    let mut d = desc(&["x", "E", "R", "r", "y", "m", "z"]);
-    d.chains = vec![chain(1, 3, 5)];
-    let gone = |d: &Desc, bad: &str| walk(d, landing(bad, &red())).1.unwrap().gone;
-    assert_eq!(gone(&d, "m"), ["r"]);
-    // units that name the repair among others, or only a change outside the chain: the repair still
-    for named in [&["m", "r"][..], &["x", "z"]] {
-        d.named = strings(named);
-        assert_eq!(gone(&d, "m"), ["r"], "{named:?}");
-    }
-    // units that name changes of the chain and not its repair: the last of those
-    d.named = strings(&["m", "z"]);
-    assert_eq!(gone(&d, "m"), ["m"]);
-    d.named = strings(&["y", "x"]);
-    assert_eq!(gone(&d, "m"), ["y"]);
-    // a red cut of one commit is read on it, whatever the units name
-    d.named = strings(&["r"]);
-    assert_eq!(gone(&d, "z"), ["z"]);
-    // two chains one cut closes: the earliest repair's hand-in
-    d.named = Vec::new();
-    d.chains = vec![chain(4, 5, 6), chain(1, 3, 5)];
-    assert_eq!(gone(&d, "m"), ["r"]);
-    // the repair ejected, its chain is none: the cuts run through its commits to the change that laid the red
-    let rest = desc(&["x", "E", "R", "y", "m", "z"]);
-    assert_eq!(gone(&rest, "m"), ["m"]);
+    assert_eq!(end.unwrap().gone, ["c"]);
 }

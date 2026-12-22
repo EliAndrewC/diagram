@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use super::{
     clean, eject_twice, holds, hunks, main_red, main_repair, onto_main, red_in, ref_of, Out, Snap,
 };
-use crate::attribute::{self, Verdict};
+use crate::attribute;
 use crate::log;
 use crate::place::Place;
 use crate::run::attempt::{stopped_by, Stop};
@@ -42,10 +42,7 @@ pub(in crate::run) fn bisect(
     fix: Option<&str>,
     runs: &mut usize,
 ) -> Result<Out, String> {
-    let desc = Desc {
-        named: named(todo, &r.verdict),
-        ..read(l, s, todo, fix)
-    };
+    let desc = read(l, s, todo, fix);
     let on = On { s, todo, r, fix };
     let mut at = Moving {
         runs,
@@ -105,15 +102,6 @@ fn desc(
         spans: spans(chain, &origin, lane),
         fixed,
         chains,
-        named: Vec::new(),
-    }
-}
-
-// The changes of `todo` a red's units name where the record places them on several (499 T43, [`Desc::named`]).
-fn named(todo: &[&HandIn], verdict: &Verdict) -> Vec<String> {
-    match verdict {
-        Verdict::Candidates(on) => on.iter().map(|&i| todo[i].commit.clone()).collect(),
-        _ => Vec::new(),
     }
 }
 

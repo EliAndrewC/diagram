@@ -23,14 +23,6 @@ fn points(names: &str, todo: &[HandIn]) -> Vec<Point> {
     names.chars().map(point).collect()
 }
 
-fn chain_at(first: usize, repair: usize, last: usize) -> Chain {
-    Chain {
-        first,
-        repair,
-        last,
-    }
-}
-
 // lane-628's shape: [x, E (the change r9 ejected), R (its revert), r (r9's hand-in), y, m (mends r), z] is one chain from E to m; a
 // repair whose entry and revert are off the chain and which nothing mends is a chain of one place, which cuts nothing.
 #[test]
@@ -70,14 +62,14 @@ fn a_repair_is_one_chain_with_its_ejected_change_its_revert_and_the_commits_that
         todo: &todo_refs,
         mends: &mends,
     };
-    assert_eq!(of(&chain, &origin, &links), [chain_at(1, 3, 5)]);
+    assert_eq!(of(&chain, &origin, &links), [(1, 5)]);
     // no repair entry for it: the hand-in and the commit that mends it alone
     let bare = Links {
         entries: &[],
         lane: &[],
         ..links
     };
-    assert_eq!(of(&chain, &origin, &bare), [chain_at(3, 3, 5)]);
+    assert_eq!(of(&chain, &origin, &bare), [(3, 5)]);
 }
 
 // The lines a `-U0` diff takes out, by file: a hunk that only adds takes none, a count left out is one line, a new file none.

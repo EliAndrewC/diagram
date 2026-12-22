@@ -9,6 +9,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/03-t68-to-t73.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
+- [ ] T43 [kind: local/tooling] a red cut over a whole repair chain ejects the chain's last commit's change (499 T35, bisect/step.rs ends): lane-628's chain 22..113 (495 T77, r663, menders 770b8aab7c, c28b1759c6, 2311233f66) would eject 495 T85 for a red r663 laid; read the red on the chain's changes - its repair first, or each change of the chain - rather than on whichever commit closes it
+      research: rendering
 - [ ] T72 [kind: speed/tooling] (waits: a full day after T57 lands) 499 T57's trial measured over one working day from its landing (b1c93e0f38, 2026-12-21T02:03:12Z): the builder-tree l7r-gate tool-build Phase lines' cargo seconds and tokens held (T55's fields) against 2026-12-20's 44,208 s over 208 builds (median 173 s, mean 2.9 tokens held), and the seconds the test, lint and pre-warm builds lost beside them; adopt it, or back it out with 'off' in ~/.cache/l7r-build-slots/gate-first; T68 found 0 builder gate builds under it at 02:18Z (docs/records/measurements/2026-12-21/499-t68-gate-first-trial/results.md)
       research: rendering
 - [ ] T76 [kind: speed/tooling] 499 T38's split measured after as 499 T31 was: a day of l7r-gate and l7r-gate-<area> asks (~/.cache/l7r-tools/store/asks.log, holds.jsonl) once T38 is on develop - each program's builds, served and built, their seconds against T31's 10,380 s day (docs/records/measurements/2026-12-20/499-t31-gate-split/results.md) and its 2,060-3,726 s estimate; the extra lane-step calls of the task and land programs (one a hand-in) timed (waits: a full day after T38 lands)

@@ -77,16 +77,6 @@ fn a_chain_is_read_by_its_changes_merges_and_spans() {
     assert!(d.chains.is_empty());
 }
 
-// 499 T43: the changes a red's units name are read where it is placed on several; a red a unit of names none names nobody.
-#[test]
-fn a_red_placed_on_several_changes_names_them_for_the_search() {
-    let all = hand_ins("abc");
-    let todo: Vec<&HandIn> = all.iter().collect();
-    let on = Verdict::Candidates(vec![0, 2]);
-    assert_eq!(named(&todo, &on), [sha("a"), sha("c")]);
-    assert!(named(&todo, &Verdict::Unplaced).is_empty());
-}
-
 #[test]
 fn a_candidate_git_cannot_list_is_bisected_to_an_error() {
     let b = bare("lane-bisect-empty");
