@@ -39,3 +39,6 @@
 - [x] T23 [kind: docs/tooling] the review of the scripts folder, first half: hooks, git hooks, container and the top level, a verdict a file
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T25 [kind: docs/tooling] the words behind each reviewer's note copied whole into dated rulings files in this feature's folder, and the notes pointed at them
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

@@ -9,12 +9,14 @@ Kept verbatim so that a crashed terminal does not lose it (he had just had one).
 appended below as it arrives. Nothing here is decided: it is the statement of the problem.
 
 **His words are kept at their home** (484 T53, spec 484 FR-010): a feature's `request.md` where one recorded them, else a
-`docs/gm-rulings` part (parts 4 to 12), entered under the item's id. Each block of his words here is a pointer line in its place -
+dated rulings file of the feature then at work, `specs/<feature>/rulings-<YYYY-MM-DD>.md` by the day he gave them, entered under the
+item's id (503 T25; a day past the size bar takes `rulings-<YYYY-MM-DD>/part-<n>.md`). The items to RN-101 stand in
+`specs/503-top-level-tidy/`, listed in its `sorting/rulings-notes.md`. Each block of his words here is a pointer line in its place -
 ``The GM's words: `<path>`, "<heading>", from "<opening words>".`` - read as that block by `check process-coverage` and `make
 coverage-bundle` (`l7r_gate_core::quoted`), a pointer that finds no words refused. A new note's words go to their home first, and
 the note keeps the item's id line and a pointer line.
 
-**Parts.** This file is split by its own headings into 15 parts, each within the 20,000-byte bar (484 T34); a message is read in the part that holds it. A new note goes at the end of the last part, or in a new part listed here once that one would pass the bar; its ledger row's `source` stays `docs/process/reviewer-notes.md`, whichever part holds it.
+**Parts.** This file is split by its own headings into 19 parts, each within the 20,000-byte bar (484 T34); a message is read in the part that holds it. A new note goes at the end of the last part, or in a new part listed here once that one would pass the bar; its ledger row's `source` stays `docs/process/reviewer-notes.md`, whichever part holds it.
 
 - [part-1.md](reviewer-notes/part-1.md): What prompted it; His second message, the same evening (2026-11-26, about 01:00 UTC on the 27th); What the session found when it looked for the earlier version (2026-11-27); His third message (2026-11-27, about 02:00 UTC), after the tree-idle measurement
 - [part-2.md](reviewer-notes/part-2.md): His fourth message (2026-11-27): THE FUNDAMENTAL FRAMING - no single metric is the target; His fifth message (2026-11-27, the morning after): TOKEN COST is as important as throughput; His sixth message (2026-11-27, the afternoon after): the MACHINE's resources as metrics - CPU, memory, disk space, disk writes and the file-system journal; His seventh message (2026-11-27, the afternoon after): every measurement says HOW MUCH WAS GOING ON - compare like with like; His eighth message (2026-11-27, the afternoon after): METRICS THAT DO NOT MEASURE WHAT THEY SEEM TO - and checklists, proportionate, that are themselves measured

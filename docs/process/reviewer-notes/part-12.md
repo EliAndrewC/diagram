@@ -5,7 +5,7 @@ Part 12 of [reviewer-notes.md](../reviewer-notes.md), which lists every part; sp
 ## His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid
 
 <!-- item: RN-073 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-073: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Okay, so it is presumably worth thinking about how".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, "RN-073: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Okay, so it is presumably worth thinking about how".
 
 The case (2026-12-05): origin/main did not move from lane-168 (~02:00Z) past 04:10Z while 21 to 39 hand-ins waited. Lane-169 (9 changes) spent 45 min in review, fix-up and check, then halted: an edge finding (f228) stood on its own fix-up commit, the one fix-up spent - an arbiter ask, a hand end, a 19-min hold and a rebuild (470 T121). Lane-170 (24 changes) then landed nothing in 9.2 min: a process guard refused 463's ticks because the round arbiter's tooling fix (468 T156) was built but not yet on main, and ejected that chain. Neither stop was a defect in the changes held. The batch is all-or-nothing: one stopping item holds every other change in it.
 
@@ -16,26 +16,26 @@ The reviewer's questions: what share of main's idle time is the gates' run time,
 His follow-up, the same morning:
 
 <!-- item: RN-074 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-074: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Okay, sounds good. And to be honest, 10 -".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, "RN-074: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Okay, sounds good. And to be honest, 10 -".
 
 The ideas he meant: a non-stopping review finding (edge or minor) is carried as a task tied to its commit and does not hold the batch; a guard that only orders changes (a tick waiting on a fix not yet on main) holds back the dependent changes alone and lands the rest. A SUCCESSFUL batch's duration (10 to 45 minutes on 2026-12-05) is its own question, after these. The reviewer's question: was the clean-batch duration looked at, and what set its spread?
 
 For the process reviewer, 2026-12-05 - count four kinds of new task apart (the GM, dictated):
 
 <!-- item: RN-075 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-075: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "we've talked a lot about the ratio of tasks".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, "RN-075: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "we've talked a lot about the ratio of tasks".
 
 Four example kinds, not a fixed list (a regression; a landing finding of no defect, such as a lint; a pre-existing defect found nearby; a planned filing a feature asked for), what tells each apart today, and which are unmarked: `docs/process/process-decisions.md`, "For the process reviewer: kinds of new task, counted apart - four examples, the reviewer's own categories".
 
 His correction, minutes later:
 
 <!-- item: RN-076 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-076: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "To be clear, I am NOT saying those are".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, "RN-076: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "To be clear, I am NOT saying those are".
 
 For the process reviewer, 2026-12-05 - how promotion finds a failing change (the GM, dictated):
 
 <!-- item: RN-077 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-077: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "it does seem good that we first try to".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, "RN-077: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "it does seem good that we first try to".
 
 The session's correction, read from the code after he asked: the fallback is NOT linear. When the failure record does not place
 the red (`rust/gate/crates/lane_tier/src/snapshot/red.rs` step 1), `rust/gate/crates/lane_base/src/bisect.rs` runs a BINARY search over
@@ -48,10 +48,10 @@ splitting the batch, testing halves in parallel, or the like) to copy, or is pra
 For the process reviewer, 2026-12-05 - one repair builder for several ejected commits, or one each? (the GM, dictated)
 
 <!-- item: RN-078 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-078: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Let's say that we eject two commits. ... if".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, "RN-078: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Let's say that we eject two commits. ... if".
 
 <!-- item: RN-079 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-079: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Well, I mean, if the thing that is broken".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, "RN-079: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Well, I mean, if the thing that is broken".
 
 Today's behavior (read from the code 2026-12-05): each commit promotion ejects is ONE repair entry with its own builder, which
 the promotion runner starts itself (`rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs`); validation files each attribution
@@ -76,7 +76,7 @@ builder for promotion's ejected commits". The reviewer's part is to measure it a
 For the process reviewer, 2026-12-05 - validation's fix-up rounds, and A/B trials of the process (the GM, dictated):
 
 <!-- item: RN-080 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-080: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Okay. Well, I feel like the rerun gate should".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, "RN-080: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Okay. Well, I feel like the rerun gate should".
 
 What the reviewer owes from it:
 - **One fix-up per batch, or several** (`lane_batch/src/run/fixup.rs`, `Fix::spent`): which is better in practice. Kept at one for now.
@@ -92,7 +92,7 @@ What the reviewer owes from it:
 For the process reviewer, 2026-12-05 - how long the GM's messages wait, queued, before the coordinator sees them (the GM, dictated):
 
 <!-- item: RN-081 -->
-The GM's words: `docs/gm-rulings/part-10.md`, "RN-081: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Oh, incidentally, one other thing I want the process".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, "RN-081: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Oh, incidentally, one other thing I want the process".
 
 It is measurable. A session's transcript (`~/.claude/projects/<project>/<session id>.jsonl`) writes a `queue-operation` line
 for each queued input: `enqueue`, with the message's text and a timestamp, and later `remove` or `dequeue` when it is delivered.

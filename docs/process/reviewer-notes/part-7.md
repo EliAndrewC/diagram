@@ -11,7 +11,7 @@ The GM's words: `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evenin
 The GM's words: `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): an expedite does not go through an hour of checks", from "Okay, well, it sounds like this was just kind".
 
 <!-- item: RN-035 -->
-The GM's words: `docs/gm-rulings/part-8.md`, "RN-035: His thirtieth message (2026-11-28): AN OFFICIAL EXPEDITED ROUTE, built with the process reviewer, which then watches its use", from "Though, to be clear, if we do find ourselves".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-035: His thirtieth message (2026-11-28): AN OFFICIAL EXPEDITED ROUTE, built with the process reviewer, which then watches its use", from "Though, to be clear, if we do find ourselves".
 
 The case was 461 T101 on 2026-11-28 - the task that removes the landing lane's batch limit, that day's largest bottleneck. Its
 code was finished about 17:15Z; it was ejected three times by landings ahead of it on shared files (a hand-in on a stale base, a
@@ -42,7 +42,7 @@ smaller total is no verdict (his fourth message: no single metric is the target)
 ## His thirty-second message (2026-11-28): THE REVIEWER WILL MAKE THESE SAME MISTAKES - the lint trial as the worked failure
 
 <!-- item: RN-037 -->
-The GM's words: `docs/gm-rulings/part-8.md`, "RN-037: His thirty-second message (2026-11-28): THE REVIEWER WILL MAKE THESE SAME MISTAKES - the lint trial as the worked failure", from "Okay, so I'm glad that we have gotten to".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-037: His thirty-second message (2026-11-28): THE REVIEWER WILL MAKE THESE SAME MISTAKES - the lint trial as the worked failure", from "Okay, so I'm glad that we have gotten to".
 
 ### The incident, in order (2026-11-28, evening) - for the session that designs the reviewer
 <!-- item: RN-038 -->

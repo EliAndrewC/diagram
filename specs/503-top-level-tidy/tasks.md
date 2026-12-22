@@ -31,8 +31,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T24 [kind: docs/tooling] the review of the scripts folder, second half: gates, measure, pages and reviews, a verdict a file
       research: rendering
-- [ ] T25 [kind: docs/tooling] the words behind each reviewer's note copied whole into dated rulings files in this feature's folder, and the notes pointed at them
-      research: rendering
 - [ ] T26 [kind: docs/tooling] the GM's rulings sorted, a line an entry: parts 1 and 2
       research: rendering
 - [ ] T27 [kind: docs/tooling] the GM's rulings sorted, a line an entry: part 3 and the entries of part 12 that belong to no reviewer's note
@@ -158,4 +156,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T89 [kind: local/tooling] scripts/take-tip.sh holds its whole work as 379 lines of Python inside the shell (lines 29 to 407 of 409, run by python3), though the project keeps no Python: written in Rust in the land_run crate, where its tests already stand, its two callers (scripts/sync-with-main.sh, rust/gate/crates/plan/src/plan/procedure/take.rs) with it
       research: rendering
 - [ ] T90 [kind: local/tooling] old words in kept scripts put right, no behavior changed: 'until T051' in the headers of scripts/hooks/agent-stall-hooks.sh and finished-run-hooks.sh (449 T051 is done, both paths stay in use), and the _doc of scripts/tool-registry.json, which names usage_log.py and check-tool-signals.py, both deleted
+      research: rendering
+- [ ] T91 [kind: local/tooling] the GM attribution check takes a part of a dated rulings file too, specs/<feature>/rulings-<YYYY-MM-DD>/part-<n>.md (three days of T25's are split so); today it accepts the unsplit file alone - rust/gate/crates/checks/src/checks/gm_attributions.rs
       research: rendering
