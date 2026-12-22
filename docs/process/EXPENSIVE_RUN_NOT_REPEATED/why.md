@@ -26,7 +26,10 @@ has its rule: the same run with nothing changed (`streak_refused_once`), and a g
 - **`green_gate_cadence`**: a session that gates after each small wave commits each time, so the streak never reaches two. Edits and
   commits therefore do not lift this one. The 3 hours is a GUESS: its source gives a batch as four or five waves and no figure in
   hours. A gate past that age runs. The refusal comes once for each green gate in a session, and the same command again goes
-  through. That once is kept for each session, so another session starts its own; no source gives a reason for that. Where it stops:
+  through. This rule is judged before `streak_refused_once`, and its refusal leaves the streak's count as it was, so one refusal
+  does not spend both: a second `make done FULL=1` in a row, within the 3 hours of a green first one, is refused here, refused by
+  `streak_refused_once` when given again, and runs the third time. That once is kept for each session, so another session
+  starts its own; no source gives a reason for that. Where it stops:
   the last gate is read from the run records every tree of the repository writes to one place, so a green gate in another tree holds
   this one; and a record reading `already-verified`, a verdict reused without a run, is not green, so one written after a green gate
   lifts the hold. No source gives a reason for either.

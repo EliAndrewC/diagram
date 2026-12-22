@@ -54,7 +54,9 @@
 
 - **Weighed**: at the port to Rust, looking for `git commit` in the command alone, or from the command to the end of the input.
 - **Taken**: the wider reading; `why.md`'s `streak_reset`.
-- **Rejected**: the command alone: it makes the guard stricter, which the port allowed only to mend a refusal of correct work.
+- **Rejected**: the command alone: it makes the guard stricter, and the port kept every verdict (449's FR-002) save where a guard
+  refused correct work (constitution XIV's exception). The review of T008's plan on 2026-11-08 ruled so: decision (b) of T008's
+  Approach in `specs/449-rust-codebase/archive/plan-done/001-T001-T033.md`, and commit 8c91d048ac.
 - **Reopens**: a description naming a commit restarts a streak that should have been refused.
 
 ## 2026-11-19: only commands that exist are held or named (449 T213, 449 T218, 449 T225)
