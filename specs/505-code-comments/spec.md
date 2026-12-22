@@ -4,14 +4,14 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Open
 
 **Affects**: tooling
 
 **Approved**: the GM, 2026-12-22, "And yes, please file this as its own feature, starting with that trial."
 
 **Input**: `request.md`, whole: his two messages of 2026-12-22 (about 11:30 and 11:42 AM Eastern), dictated by voice, and the
-session's own summary of the sample and the draft standard he was shown between them. What is his is quoted here; a choice of ours is
+session's own summary of the sample and the draft standard he was shown between them; and his go-ahead of about 2:35 PM. What is his is quoted here; a choice of ours is
 marked CHOICE.
 
 ## Why
@@ -182,16 +182,21 @@ A session or the GM opens any Rust file of ours and finds comments that tell the
   `rust/gate/crates/measure_lane/src/measure/tool_builds/leftover.rs` (a report's explanation) and
   `rust/guard/shared/hooks/src/guards/house_style_hooks.rs` (a guard, dense with process citations).
 - **FR-005**: The GM is shown the trial before and after, by scenario 2 of User Story 1, and Phase 2 starts once he has said to go on. A
-  rule he changes is changed in this spec first. CHOICE: he is shown a chosen set of comments from each file, good and hard cases
+  rule he changes is changed in this spec first. He answered on 2026-12-22 without seeing the examples: "If the comments trial is finished
+  and seems to read well, then go ahead and just proceed with the rest of the rollout. I don't need to do any further review myself." So the
+  session read them, and he changed no rule. CHOICE: he is shown a chosen set of comments from each file, good and hard cases
   both, with the whole files at hand, not every line in the message.
 - **FR-006**: Every batch, the trial included (CHOICE for the trial), is read by an adversarial reader who did not write it, with the old
   comments, the new ones and the code in front of them. The reader looks for three things: a reason that was lost, a comment that does
   not match its code, and a comment that is not clear and plain (S16). Each finding is mended, or answered - a lost reason with the
   place it now stands - before the batch is handed in.
-- **FR-007**: Phase 2 goes a crate at a time, so that each crate is recompiled once on `staging` for it. CHOICE: a crate too large for
-  one batch is split into batches that land together, small crates may share a batch, and `rust/parked/` comes last. Nothing compiles
-  the parked stages, but `gm_attributions.rs` reads their `CANON` lines; and rewriting their comments resumes none of them, which stays
-  the GM's to decide.
+- **FR-007**: Phase 2 goes a crate at a time, so that each crate is recompiled on `staging` for it as few times as its batches allow. CHOICE:
+  each batch lands by itself, also where a crate too large for one batch is split into several; small crates may share a batch; and
+  `rust/parked/` is filed last. (Amended after the trial, which showed that most crates may be several batches: before, a split crate's
+  landed together, which would now hold them off `staging` for hours. The coordinating session's choice, within the GM's "I'll let you just
+  handle that".) CHOICE: nine batches of three sizes are filed first, and the rest from what those nine cost. Nothing compiles the parked
+  stages, but `gm_attributions.rs` reads their `CANON` lines; and rewriting their comments resumes none of them, which stays the GM's to
+  decide.
 - **FR-008**: The batches are documentation tasks, built in the light trees, which compile nothing. ("I think it can be entirely
   documentation tasks".)
 
@@ -211,7 +216,8 @@ A session or the GM opens any Rust file of ours and finds comments that tell the
 
 ## Success Criteria
 
-- **SC-001** (FR-004, FR-005): The GM has seen the trial's four files before and after, and Phase 2 began only after he said to go on.
+- **SC-001** (FR-004, FR-005): The trial's four files, before and after, were ready for the GM and read by the session, his words of 2:35 PM asking
+  for no review by him, and Phase 2 began only after he said to go on.
 - **SC-002** (FR-009): In every file of FR-001, as its batch lands, every comment line FR-010 still counts is on the batch's list with the rule
   that allows it, and no line is left that no rule allows. The sample's 26,621 lines are where the count starts, `rust/parked/` and the
   test fixture to be added to it.
