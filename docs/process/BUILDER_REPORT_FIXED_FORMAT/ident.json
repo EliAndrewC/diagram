@@ -1,0 +1,22 @@
+{
+  "label": "RULED",
+  "summary": "A builder reports in fixed fields to a file, and its final message is that file's three-line headline",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a report in the format from which the session lacked something it needed"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "scripts/container/builder-report-format.md, read by each builder at its stop point"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the reports' length and the fields each holds, counted by the commands in a run's commands.txt"
+    }
+  ]
+}

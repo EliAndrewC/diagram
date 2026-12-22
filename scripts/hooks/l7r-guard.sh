@@ -37,6 +37,10 @@ SOURCES=("$TREE/rust/guard" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TR
 # the container setup's stamp (scripts/container/setup-dev-env.sh --ensure writes it when provisioning ENDS; SETUP_STAMP_DIR is its seam)
 PROVISIONED="${SETUP_STAMP_DIR:-$HOME/.cache}/l7r-dev-env.stamp"
 
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+# PROCESS: HOOK_AND_GUARD_BRANCH.wrapper_from_main
+# PROCESS: HOOK_AND_GUARD_BRANCH.crash_falls_back
+# PROCESS: HOOK_AND_GUARD_BRANCH.failed_build_falls_back
 # THE TOOLS FROM DEVELOP (feature 464 T62; `lib/tool-source.sh`'s header): a HOOK's call, where develop's tools are on and their
 # good build holds a guard, runs that guard - not this tree's (the mirror's, main's) - and builds nothing here. Two stats, no
 # process: every hook call pays it. Not a print-fresh call, a call that sets its build limit, or one with the target or cargo seam

@@ -376,7 +376,15 @@
   "names": [
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-03.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "464 T66"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T106"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",

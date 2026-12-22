@@ -1,0 +1,73 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/escalation-check.md",
+      "citation": "<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.application_settled -->"
+    },
+    {
+      "file": ".claude/agents/escalation-check.md",
+      "citation": "<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.question_cut -->"
+    },
+    {
+      "file": ".claude/agents/escalation-check.md",
+      "citation": "<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.silent_record_easier -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "citation": "<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.firm_decision_stands -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "citation": "<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.research_followed -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/escalation-check.md",
+    "docs/guidance/research/research-doctrine.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/criteria.md",
+      "name": ".claude/agents/escalation-check.md"
+    },
+    {
+      "file": "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/history.md",
+      "name": ".claude/agents/escalation-check.md"
+    },
+    {
+      "file": "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-12.md"
+    },
+    {
+      "file": "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/history.md",
+      "name": "503 T42"
+    },
+    {
+      "file": "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/measurements/results/2026-12-22T22-18-38Z/commands.txt",
+      "name": "docs/records"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/escalation-check.md",
+      "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.application_settled"
+    },
+    {
+      "file": ".claude/agents/escalation-check.md",
+      "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.question_cut"
+    },
+    {
+      "file": ".claude/agents/escalation-check.md",
+      "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.silent_record_easier"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.firm_decision_stands"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.research_followed"
+    }
+  ]
+}

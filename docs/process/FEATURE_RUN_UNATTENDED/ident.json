@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "A feature started is worked to its landing without stopping to ask",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM coming back to a feature stopped on a question that a rule of this decision answers"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make set-down refuses under the weekly soft cap with no arbiter's ruling (rust/gate/crates/task_tick/src/set_down.rs)"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the set-downs recorded in the common git directory and their reasons, read by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs",
+      "why": "the set-down's own plumbing, its row, its part B hold and its readings of a file, no rule of this decision"
+    }
+  ]
+}
