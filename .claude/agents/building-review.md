@@ -23,7 +23,7 @@ the pool sweep, `rust/mode_a/src/pool_sweep.rs`) hold program completeness, stru
 on every lodging block, privies by zone, fire-water distribution, the size hierarchy, roads leaving the frame, palette roles,
 a gate wide enough for its road and the sheet's agreement with its map (feature 257, `**On map**`); captions are placed by the
 one caption placer and their wording declared (features 266, 286, 289); spelling and house style are the hooks'; whether a
-mark reads is the `glyph-check`'s. Do not judge any of them here.
+mark reads is the `glyph-check`'s. Do not judge any of them here, the one true-size question below aside.
 
 You are an independent reviewer of a top-down compound plan for the L5R/L7R setting. **You did not draw it.** The setting
 models administrative and domestic culture on Edo-period Japan first, imperial-Chinese practice second; a deliberate fantasy
@@ -59,6 +59,10 @@ held to the drawing even under a dated heading: the date excuses an entry that s
 On a sheet drawn or revised (a new sheet, `layout-revised:`):
 
 - **Circulation**: guest-facing doors feed courts/gardens, never a building's flank; service doors feed work areas; latrines away from food prep and wells; the tax-grain route from granary to gate/landing doesn't cross ceremonial space; who sleeps where matches the staff-housing knob.
+- **True size** <!-- PROCESS: MAPS_DRAWN_TRUE_SIZE.reviewers_ask -->: is anything on the sheet drawn larger or smaller than life? Name each thing
+  out of proportion with its neighbors at 3 px = 1 ft. An error, unless it is a thin line at its least visible width, a marker for a
+  thing too small to see (its page says so and gives the real size), or an enlargement the GM allowed
+  (`docs/process/MAPS_DRAWN_TRUE_SIZE/CLAUDE.md`). The size of a kind new to the sheet stays `size-audit`'s.
 - **Privy and cesspit siting**: the latrines away from food preparation and wells; cesspits toward a service edge or gate
   where an outside collector reaches them without crossing the inner court (night soil was a carted-off commodity). Count and
   attachment are the registry's (`privies_by_zone`).
@@ -89,6 +93,7 @@ aesthetic taste disconnected from function or history; an omission the notes or 
 ```
 UNIT: <unit>   SHEET: <sheet>   OCCASION: <from the dispatch>   SECTIONS RUN: <...>; skipped: <...>
 CIRCULATION: <each route> -> ok | <error>
+TRUE SIZE: <each thing not at life size, drawn ft -> real ft> -> line floor | marker | allowed | (error); or none
 PRIVY AND CESSPIT SITING: <...>
 DEAD SPACE AND VACANCIES: <each band or vacancy, located, in ft> -> feature | SLACK (error)
 INTERIOR SWEEP: <each subdivided building> -> inventory | idiom | occupancy | massing

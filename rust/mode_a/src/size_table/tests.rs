@@ -88,6 +88,7 @@ const JSON: &str = r#"{
 
 #[test]
 fn the_table_its_text_and_its_json_are_the_python_s() {
+    // Asserts MAPS_DRAWN_TRUE_SIZE.true_size.
     let data = table(SHEET).unwrap();
     assert_eq!(render("x.svg", &data), RENDERED);
     assert_eq!(to_json(&data), JSON);

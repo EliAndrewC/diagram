@@ -25,6 +25,7 @@ pub const ORIGIN: (f64, f64) = (21.0, 45.0);
 //     sheet margins - CONVENTION: the band below the compound holding the board outside the main gate and its margin
 pub const FOOT_PX: f64 = 46.0;
 // Pixels to the foot.
+// PROCESS: MAPS_DRAWN_TRUE_SIZE.true_size
 //
 // Research:
 //     the plan scale - research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html: 3 px = 1 ft, set so drawn compounds fall between Joge and Takayama

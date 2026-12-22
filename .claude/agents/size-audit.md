@@ -83,7 +83,7 @@ From the root of the tree the dispatch names (never `/diagram`, the one checkout
    = ~0.99 ft, 1 tatami = ~5.9 x 2.95 ft). Cite each anchor as a public page the reader can open, quoting it; note its quality
    (a known dimension or an estimate).
 3. **The ratio drawn/real**: ok within ~1.5x either way; OVERSIZED / UNDERSIZED at ~1.5-2.5x (say the honest size); WRONG
-   beyond ~2.5x. No glyph is inflated for legibility: everything with a real footprint draws at TRUE size
+   beyond ~2.5x. <!-- PROCESS: MAPS_DRAWN_TRUE_SIZE.true_size --> No glyph is inflated for legibility: everything with a real footprint draws at TRUE size
    (the GM 2026-07-21, `docs/guidance/maps/buildings/part-1.md`, which names the only divergences: line widths, the well's location
    marker, the bales); for one of those report the ratio and the divergence.
 4. **The band to record**: the honest range, with its anchor, for `types.json`, so a test holds the size from now on.

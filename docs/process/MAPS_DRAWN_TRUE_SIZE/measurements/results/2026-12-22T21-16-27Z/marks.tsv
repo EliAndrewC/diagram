@@ -1,0 +1,12 @@
+mark	drawn	real, as the page gives it	where	allowed by	GM asked, by the record
+a bund's line	1.5 ft at least	not given	rust/phases/src/driver/svg.rs:BUND_W	stroke_floor	none found
+a weir's fence of stakes	about 1.5 ft thick	its row of stakes	research question 0059	stroke_floor	none found
+the aqueduct's bank outline	about 2 px wider a side	narrower	research question 0141	raised_first	yes, 2026-11-26
+a well's curb	about 19 ft (hamlet), 7.3 ft (building map)	about 4 ft	research question 0196; rust/mode_a/src/compound/parts.rs:CURB	location_marker	none found
+a household shrine	6 x 6 ft	about 16 in	research question 0219	location_marker	none found
+a sluice's timbers and drum	posts 2 x 4 ft, board 2.8 ft	smaller, not given in the claim	research question 0179; rust/phases/src/driver/polder.rs:SLUICE_TIMBER_FT	location_marker, in doubt	none found
+a bale	about 4 ft	2 to 2.5 ft	research question 0199	location_marker, in doubt: 6 to 7.5 px at true size on a building map	none found
+a jizo, and the wood kami's altar	large enough to be seen; about 5 ft	about 2 ft (a guess); 16 in, the one household shrine measured	research question 0235, 0222	location_marker, in doubt	none found
+a building map's doors	mostly 2 to 3 times	about 3 ft	research question 0117	none	none found
+the main gate's posts	about 2 ft	about 1 ft (a guess)	docs/guidance/maps/buildings/part-2.md	none	none found
+a lotus field's share	may be larger than the record supports	a few percent to 10-15% of the fields	research question 0020	none	none found
