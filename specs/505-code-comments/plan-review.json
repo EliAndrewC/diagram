@@ -138,10 +138,10 @@
    "declared": "round-arbiter"
   },
   "## Review history": {
-   "sha256": "2409c1e08dc0d1be1c9a2f962f9067b9a70f83422e59ca8501227eeaac09618a",
+   "sha256": "389d92ede23ef0fcdea0423c04f118db39f8f371e1519a719c43bda2f63e1261",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
-   "declared": "round-arbiter"
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -223,6 +223,21 @@
      "id": "ask:505-plan-round-6",
      "class": "within",
      "summary": "the round arbiter accepted the plan as it stands"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Review history"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "review-history-round-6",
+     "summary": "Records that round 6 was not held: the round arbiter accepted the first wave as it stood at 58edb2473f and asked for T12.",
+     "class": "within",
+     "why": "The one changed line is a record of a review round and of the arbiter's ruling; it drops no file, comment kind, reader or rule of the request or the spec. The ruling's own text is not in the bundle (the line names arbiter.jsonl but no ask: id), so this judges the line as a record and does not confirm what the arbiter ruled or what T12 holds."
     }
    ]
   }

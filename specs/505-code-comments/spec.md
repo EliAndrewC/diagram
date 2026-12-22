@@ -20,7 +20,8 @@ The GM, 2026-12-22: "go through our comments for, for all of our Rust code, like
 then in every case, kind of looking at every module-level comment and function-level comment, and then kind of asking whether or not
 the comment deserves to be there. Is it well-written? Is it saying why something exists and not just documenting what is happening?"
 
-The session's sample (`request.md`, its last section): over 3,642 Rust files outside `rust/parked/`, 26,621 of 107,822 comment lines
+The session's sample (`request.md`, "The session's sample and the draft standard he was
+shown between the two"): over 3,642 Rust files outside `rust/parked/`, 26,621 of 107,822 comment lines
 name a task, a date or the GM, and 411 of 1,906 files outside the tests are more than half comment. In the five files read, few
 comments restate the code and most give a reason; what they hold too much of is history. The work is therefore mostly cutting history
 away from reasons without losing the reasons.
@@ -124,7 +125,7 @@ The GM sees four files of our own code before and after, and says whether that i
 **Why this priority**: he asked for it first ("starting with that trial"), and a standard judged on examples is cheaper to change than
 one applied to thousands of files.
 
-**Independent Test**: the four files are rewritten and landed, and the GM has been shown them, with nothing else of the feature built.
+**Independent Test**: the four files are rewritten and landed, and their before and after are ready for the GM, with nothing else of the feature built.
 
 **Acceptance Scenarios**:
 
@@ -146,7 +147,7 @@ A session or the GM opens any Rust file of ours and finds comments that tell the
 
 **Acceptance Scenarios**:
 
-1. **Given** a crate whose batch has landed, **When** its comment lines are counted, **Then** each one the count still finds is on the
+1. **Given** a batch that has landed, **When** the comment lines of its files are counted, **Then** each one the count still finds is on the
    batch's list with the rule that lets it stand.
 2. **Given** the same batch, **When** its code is compared with its comments taken out, before and after, **Then** the two are the same.
 3. **Given** a comment that gave the only reason for a counterintuitive line, **When** its batch lands, **Then** that reason is still in
@@ -181,10 +182,11 @@ A session or the GM opens any Rust file of ours and finds comments that tell the
   random sample - `rust/gate/crates/land_carry/src/carry/taken/follow.rs` (an incident told at length),
   `rust/gate/crates/measure_lane/src/measure/tool_builds/leftover.rs` (a report's explanation) and
   `rust/guard/shared/hooks/src/guards/house_style_hooks.rs` (a guard, dense with process citations).
-- **FR-005**: The GM is shown the trial before and after, by scenario 2 of User Story 1, and Phase 2 starts once he has said to go on. A
+- **FR-005**: The trial's before and after are made ready for the GM, by scenario 2 of User Story 1, and Phase 2 starts once he has said to go on. A
   rule he changes is changed in this spec first. He answered on 2026-12-22 without seeing the examples: "If the comments trial is finished
   and seems to read well, then go ahead and just proceed with the rest of the rollout. I don't need to do any further review myself." So the
-  session read them, and he changed no rule. CHOICE: he is shown a chosen set of comments from each file, good and hard cases
+  session read examples 1 to 9 and the agent amending the plan 10 to 13; both judged that they read well, and he changed no rule. CHOICE: what is
+  made ready is a chosen set of comments from each file, good and hard cases
   both, with the whole files at hand, not every line in the message.
 - **FR-006**: Every batch, the trial included (CHOICE for the trial), is read by an adversarial reader who did not write it, with the old
   comments, the new ones and the code in front of them. The reader looks for three things: a reason that was lost, a comment that does
@@ -216,8 +218,8 @@ A session or the GM opens any Rust file of ours and finds comments that tell the
 
 ## Success Criteria
 
-- **SC-001** (FR-004, FR-005): The trial's four files, before and after, were ready for the GM and read by the session, his words of 2:35 PM asking
-  for no review by him, and Phase 2 began only after he said to go on.
+- **SC-001** (FR-004, FR-005): The trial was finished, its examples (`trial-examples.md`) were ready for the GM and were read for him
+  and judged to read well, his words of 2:35 PM asking for no review by him; and Phase 2 began only after he said to go on.
 - **SC-002** (FR-009): In every file of FR-001, as its batch lands, every comment line FR-010 still counts is on the batch's list with the rule
   that allows it, and no line is left that no rule allows. The sample's 26,621 lines are where the count starts, `rust/parked/` and the
   test fixture to be added to it.
@@ -248,3 +250,5 @@ savings or whatever."
 - 2026-12-22, round 1: CHANGES REQUIRED, 6 items (parked and the fixture in scope; a well-written rule; the marker search and rows;
   words after a `PROCESS:` line; what the count allows; `wake.rs` measured), applied.
 - 2026-12-22, round 2: FAITHFUL.
+- 2026-12-22, round 3, on the amendment after the trial (FR-005, FR-007, SC-001): CHANGES REQUIRED, 4 items (his condition and who read the
+  examples; the showing he waived; User Story 2's scenario 1 for a split crate; a section's name), applied.
