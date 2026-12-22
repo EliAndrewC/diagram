@@ -25,7 +25,7 @@ sources:
 - rust/guard/shared/hooks/src/protocol.rs
 - rust/guard/run_state/src/guards/blocked_fetch_hooks.rs
 - rust/guard/tree_rules/src/guards/discard_hooks.rs
-- rust/guard/run_state/src/guards/static_runs_hooks.rs
+- rust/guard/command_rules/src/guards/static_runs_hooks.rs
 - rust/guard/src/suite_tools/messages.rs
 - rust/guard/src/suite_tools/messages/worst.rs
 - scripts/container/builder/common.md

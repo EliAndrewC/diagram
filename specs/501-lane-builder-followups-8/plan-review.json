@@ -234,6 +234,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T46 (497 T93's ranking of 2026-12-21: `l7r_guard_run_state` and `l7r_gate_measure_time` stay over 20k lines)": {
+   "sha256": "276277bdd8ef2aa282d1c6bd718e0fb2f1d2435d42ca1a0078892f233618cad0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "490c95ec1ba0632ce209bf8bf89ca7ec626ca78c932961fe42a7e1e245adc90e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1539,6 +1551,88 @@
      "summary": "poll::tests cover each half of the condition; cut_call and detached drop a world with its run at the gate and find no process naming it; the other sites get no such test",
      "class": "within",
      "why": "These tests enforce exactly what the task asks. The spec asks for no test at each site."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T46 (497 T93's ranking of 2026-12-21: `l7r_guard_run_state` and `l7r_gate_measure_time` stay over 20k lines)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "three-crates",
+     "summary": "run_state is cut into three crates (14.7k, 16.3k, 12.2k), not two",
+     "class": "within",
+     "why": "The task line asks for cohesive crates of about 10-20k by the module graph; all three are in that range, and the two-crate cut left one at 31.0k."
+    },
+    {
+     "id": "dependency-direction",
+     "summary": "The command rules build on run_state, not the reverse",
+     "class": "within",
+     "why": "How the split is arranged; chosen for fewer recompiled lines, which is the purpose of the task and of the GM's words of 2026-12-21 on splitting the hooks' crate."
+    },
+    {
+     "id": "gate-write-hooks-placement",
+     "summary": "gate_write_hooks stands with the command rules",
+     "class": "within",
+     "why": "Placement by the module graph, as the task line says."
+    },
+    {
+     "id": "procs-pub",
+     "summary": "Procs' three /proc readers become pub",
+     "class": "within",
+     "why": "Visibility the cut needs; no behavior changes."
+    },
+    {
+     "id": "solo-moved",
+     "summary": "clone_sync_hooks::solo moves to the session crate with its tests",
+     "class": "within",
+     "why": "Its only reader is the session; it is moved with its tests, not dropped."
+    },
+    {
+     "id": "testkit-shared",
+     "summary": "The shared test world layout_trees moves into l7r_base::testkit",
+     "class": "within",
+     "why": "Both crates' tests need it; test support the split requires."
+    },
+    {
+     "id": "names",
+     "summary": "The names command_rules and upkeep; manifest-named readers follow their tests",
+     "class": "within",
+     "why": "Naming the task leaves open."
+    },
+    {
+     "id": "family-lists",
+     "summary": "The lists naming the guard families gain the two crates, with a case in each that has a test",
+     "class": "within",
+     "why": "Keeps the existing guards and tools covering the moved code; adds no new reach."
+    },
+    {
+     "id": "pointers",
+     "summary": "Live pointers and four guard messages' file names re-pathed; records, histories and archived specs left, quiz source lists updated",
+     "class": "within",
+     "why": "Follow-through of a move; records of the past stay as written and no live pointer is left stale."
+    },
+    {
+     "id": "cap-tokens-read",
+     "summary": "The session reads l7r_lane::context::CAP_TOKENS directly instead of through a copy",
+     "class": "within",
+     "why": "Same constant, unchanged value; removes a dependency on the split crate."
+    },
+    {
+     "id": "second-crate-T56",
+     "summary": "This hand-in takes l7r_guard_run_state only; l7r_gate_measure_time (40.9k) is filed as T56, before T52",
+     "class": "within",
+     "why": "The task line itself says one hand-in a crate in ranked order; the first ranked is done first and the second is filed, not dropped. It is a build cost, not a wrong outcome."
+    },
+    {
+     "id": "seconds-not-measured",
+     "summary": "The saving is measured in recompiled lines; compile memory and seconds are not measured",
+     "class": "within",
+     "why": "The task line ranks and states the saving in lines, and names replay.py as its instrument; the plan says plainly what was not measured."
     }
    ]
   }

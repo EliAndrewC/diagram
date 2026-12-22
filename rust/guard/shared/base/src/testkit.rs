@@ -180,6 +180,58 @@ pub fn linked_worktree(base: &std::path::Path) -> (std::path::PathBuf, std::path
     (clone.canonicalize().unwrap(), tree.canonicalize().unwrap())
 }
 
+// THE DEVELOP BRANCH LAYOUT (463 T018), made by git: the main checkout `<base>` holds the common directory, and its trees stand under
+// `<base>/.worktrees/` - the coordinator's (the registry's reserved entry, which makes the shape `Layout`) and the lane's - each a
+// `.git` FILE. The main checkout, the coordinator's tree and the lane's.
+//
+// # Panics
+//
+// Where a file or a child process fails: a test's setup.
+#[must_use]
+pub fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
+    use crate::builder_pool::{write, Tree, COORDINATOR};
+    std::fs::create_dir_all(base).unwrap();
+    let main = base.canonicalize().unwrap();
+    let m = main.display().to_string();
+    let git = |args: &[&str]| assert!(ask(Path::new("/"), "git", args, "").ok(), "{args:?}");
+    git(&["init", "-q", &m]);
+    std::fs::write(main.join("a.md"), "a\n").unwrap();
+    git(&["-C", &m, "add", "-A"]);
+    git(&[
+        "-C",
+        &m,
+        "-c",
+        "user.email=t@t",
+        "-c",
+        "user.name=t",
+        "commit",
+        "-qm",
+        "base",
+    ]);
+    let tree = |role: &str| {
+        let t = main.join(crate::layout::WORKTREES).join(role);
+        git(&[
+            "-C",
+            &m,
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &t.display().to_string(),
+        ]);
+        t.canonicalize().unwrap()
+    };
+    let (coordinator, land) = (tree(COORDINATOR), tree("land"));
+    let entry = Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    write(&main.join(".git"), &[entry]).unwrap();
+    (main, coordinator, land)
+}
+
 // A hang pin's deadline (451 T103's form, T113): the test `name` (its path in this crate) run again as a child with `var` set, which
 // does the work and prints its answer; whether it passed within `secs`, and what it printed. A search that never ends is killed at
 // the deadline and fails its test, rather than holding the run.

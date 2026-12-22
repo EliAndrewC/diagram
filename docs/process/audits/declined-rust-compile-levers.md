@@ -82,6 +82,12 @@ knot of mutual calls). Over 66 commits of a week a batch commit's own crates rec
 on them 52.4k against 57.4k; most commits touched both halves. The other two crates are filed as their own task. Compile memory and
 seconds were not measured.
 
+The guard's `run_state` family cut in three, measured by 501 T46 (`docs/records/measurements/2026-12-21/501-t46-run-state-split/results.md`,
+2026-12-21): `l7r_guard_run_state` (43.3k lines) gave the guards on the call itself to `l7r_guard_command_rules` (16.3k) and the sweeps,
+the tree's base and the idle tests to `l7r_guard_upkeep` (12.2k), keeping 14.7k. Over 45 commits of a week a commit's own crates
+recompile 20.7k lines against 43.3k, and with what is built on them 38.7k against 76.1k, because `l7r_guard_session` (28.7k) builds on
+`run_state` alone. The last crate, `l7r_gate_measure_time`, is filed as its own task. Compile memory and seconds were not measured.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

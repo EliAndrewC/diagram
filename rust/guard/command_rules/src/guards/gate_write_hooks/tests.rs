@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{decide, judge, top_of, Ctx};
-use crate::guards::finished_run_hooks::runs::Procs;
 use l7r_base::session::Session;
 use l7r_base::tool::ask;
+use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event};
 
 struct World {
@@ -782,7 +782,7 @@ mod shell;
 fn in_the_develop_branch_layout_a_write_is_its_nearest_tree_s() {
     let w = world("layout");
     let base = w.top.parent().unwrap().join("diagram");
-    let (main, coordinator, land) = crate::guards::finished_run_hooks::tests::layout_trees(&base);
+    let (main, coordinator, land) = l7r_base::testkit::layout_trees(&base);
     for t in [&main, &coordinator, &land] {
         std::fs::create_dir_all(t.join("scripts/gates")).unwrap();
         l7r_base::testkit::write_executable(

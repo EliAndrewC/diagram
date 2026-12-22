@@ -69,7 +69,7 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
 **The loop** ([`docs/guidance/engine/loop.md`](../../docs/guidance/engine/loop.md))
 
 - **Nothing runs outside make**: an engine entry point, a bare cargo or a foreign makefile is refused
-  (`rust/guard/run_state/src/guards/make_only_hooks.rs`; the gate's own binaries refuse a run outside make too, `rust/gate/crates/ci/src/ci/via_make.rs`;
+  (`rust/guard/command_rules/src/guards/make_only_hooks.rs`; the gate's own binaries refuse a run outside make too, `rust/gate/crates/ci/src/ci/via_make.rs`;
   the Python's in-process check, `_invocation.py`, left with feature 449 T222). A refusal on correct
   work is a BUG in the guard to fix (it was always a MENTION mistaken for an INVOCATION).
 - `make map MAP=pool/<tier>/<map>` draws one map - a hamlet, a generated compound or a hand sheet - through the generation cache

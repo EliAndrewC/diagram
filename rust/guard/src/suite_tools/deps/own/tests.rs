@@ -63,6 +63,8 @@ fn a_guards_module_its_shim_and_its_suite_select_it_alone() {
         "rust/guard/shared/queue/src/guards/pool_idle_hooks.rs",
         "rust/guard/src/guards/pool_idle_rule.txt",
         "rust/guard/run_state/src/guards/pool_idle_hooks.rs",
+        "rust/guard/command_rules/src/guards/pool_idle_hooks.rs",
+        "rust/guard/upkeep/src/guards/pool_idle_hooks/rules.rs",
         "rust/guard/session/src/guards/pool_idle_hooks/rules.rs",
         "rust/guard/tree_rules/src/guards/pool_idle_hooks.rs",
         "tests/hooks/pool-idle-hooks.sh",

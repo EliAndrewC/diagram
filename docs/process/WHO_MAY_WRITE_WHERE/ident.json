@@ -19,7 +19,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/make_only_hooks.rs, builder_pool_hooks.rs and coordinator_hooks.rs cite its pointer rules after their narrower idents"
+      "what": "rust/guard/command_rules/src/guards/make_only_hooks.rs, builder_pool_hooks.rs and coordinator_hooks.rs cite its pointer rules after their narrower idents"
     }
   ],
   "self_assessment": [
@@ -128,11 +128,11 @@
       "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
     },
     {
-      "tests": "rust/guard/run_state/src/guards/make_only_hooks/tests.rs",
+      "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
       "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"
     },
     {
-      "tests": "rust/guard/run_state/src/guards/make_only_hooks/tests/forms.rs",
+      "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
       "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"
     },
     {

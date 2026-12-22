@@ -38,18 +38,6 @@
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.runner_held`"
     },
     {
-      "file": "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
-      "citation": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
-      "citation": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
-      "citation": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`"
-    },
-    {
       "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`"
     },
@@ -116,6 +104,18 @@
     {
       "file": "rust/guard/shared/lane/src/lane_hold.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.wind_down_parks`"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "citation": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`"
     }
   ],
   "named_by": [
@@ -148,8 +148,6 @@
     "rust/gate/crates/lane_base/src/hold.rs",
     "rust/gate/crates/lane_batch/src/run/park.rs",
     "rust/gate/crates/lane_runner/src/runner.rs",
-    "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
-    "rust/guard/run_state/src/guards/clone_sync_hooks/tests/hold.rs",
     "rust/guard/session/src/guards/pool_idle_hooks.rs",
     "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs",
     "rust/guard/session/src/guards/pool_idle_hooks/tests.rs",
@@ -158,6 +156,8 @@
     "rust/guard/shared/lane/src/deliberate/tests.rs",
     "rust/guard/shared/lane/src/lane_hold.rs",
     "rust/guard/shared/lane/src/lane_hold/tests.rs",
+    "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+    "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/hold.rs",
     "tests/hooks/test-pool-idle-hooks.sh"
   ],
   "names": [
@@ -259,18 +259,6 @@
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
-      "name": "rust/guard/run_state/src/guards/clone_sync_hooks.rs"
-    },
-    {
-      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
-      "name": "rust/guard/run_state/src/guards/clone_sync_hooks/tests"
-    },
-    {
-      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
-      "name": "rust/guard/run_state/src/guards/clone_sync_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
       "name": "rust/guard/session/src/guards/pool_idle_hooks.rs"
     },
     {
@@ -296,6 +284,18 @@
     {
       "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
       "name": "rust/guard/shared/lane/src/lane_hold/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs"
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
@@ -404,14 +404,6 @@
       "rule": "LANE_HOLD_RELEASED.runner_held"
     },
     {
-      "file": "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
-      "rule": "LANE_HOLD_RELEASED.named_at_prompt"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/clone_sync_hooks/tests/hold.rs",
-      "rule": "LANE_HOLD_RELEASED.named_at_prompt"
-    },
-    {
       "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
       "rule": "LANE_HOLD_RELEASED.reminded_once"
     },
@@ -494,6 +486,14 @@
     {
       "file": "rust/guard/shared/lane/src/lane_hold/tests.rs",
       "rule": "LANE_HOLD_RELEASED.wind_down_parks"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
+      "rule": "LANE_HOLD_RELEASED.named_at_prompt"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/hold.rs",
+      "rule": "LANE_HOLD_RELEASED.named_at_prompt"
     },
     {
       "file": "tests/hooks/test-pool-idle-hooks.sh",

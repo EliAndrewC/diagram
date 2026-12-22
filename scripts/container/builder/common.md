@@ -38,7 +38,7 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
 
 <!-- PROCESS: BUILDER_CONTEXT_CAP.stop_point_split -->
 <!-- PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band -->
-THE STOP POINT (451 T237, `rust/guard/run_state/src/guards/context_cap_hooks/split.rs`): a builder whose brief holds a line opening
+THE STOP POINT (451 T237, `rust/guard/command_rules/src/guards/context_cap_hooks/split.rs`): a builder whose brief holds a line opening
 `STOP POINT` is refused a `claims-triage` or `impl-drift` dispatch (an Agent call, or a Workflow naming either), and its
 context-cap handoff says it stops there. The claims round (the claims-triage agent, make claims-bundle, impl-drift, make
 claims-checked) is the coordinating session's own dispatch, its prompt opening `Run the claims round for feature ...`, never

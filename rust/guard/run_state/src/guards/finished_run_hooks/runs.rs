@@ -146,7 +146,8 @@ pub struct Procs {
 }
 
 impl Procs {
-    pub(crate) fn pids(&self) -> Vec<u32> {
+    #[must_use]
+    pub fn pids(&self) -> Vec<u32> {
         let mut out: Vec<u32> = std::fs::read_dir(&self.root)
             .map(|d| {
                 d.filter_map(Result::ok)
@@ -158,14 +159,16 @@ impl Procs {
         out
     }
 
-    pub(crate) fn read(&self, pid: u32, name: &str) -> String {
+    #[must_use]
+    pub fn read(&self, pid: u32, name: &str) -> String {
         std::fs::read(self.root.join(pid.to_string()).join(name)).map_or_else(
             |_| String::new(),
             |b| String::from_utf8_lossy(&b).into_owned(),
         )
     }
 
-    pub(crate) fn link(&self, pid: u32, name: &str) -> Option<PathBuf> {
+    #[must_use]
+    pub fn link(&self, pid: u32, name: &str) -> Option<PathBuf> {
         std::fs::read_link(self.root.join(pid.to_string()).join(name)).ok()
     }
 

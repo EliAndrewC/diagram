@@ -670,7 +670,6 @@ fn unwind(cx: &Ctx, tree: &Path, before: bool) -> Option<String> {
 
 mod claims;
 mod settings;
-pub mod solo;
 
 #[cfg(test)]
 mod tests;

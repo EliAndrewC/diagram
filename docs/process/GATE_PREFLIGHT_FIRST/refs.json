@@ -70,7 +70,7 @@
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST`"
     },
     {
-      "file": "rust/guard/run_state/src/guards/gate_write_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
     }
   ],
@@ -95,9 +95,9 @@
     "rust/gate/crates/land_hand_in/src/hand_in/tests/regenerated.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
-    "rust/guard/run_state/src/guards/gate_write_hooks.rs",
-    "rust/guard/run_state/src/guards/gate_write_hooks/tests.rs",
-    "rust/guard/run_state/src/guards/gate_write_hooks/tests/shell.rs",
+    "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
+    "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
+    "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
     "tests/hooks/test-gate-write-hooks.sh"
   ],
   "names": [
@@ -576,19 +576,19 @@
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {
-      "file": "rust/guard/run_state/src/guards/gate_write_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {
-      "file": "rust/guard/run_state/src/guards/gate_write_hooks/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
       "rule": "GATE_PREFLIGHT_FIRST.tree_still"
     },
     {
-      "file": "rust/guard/run_state/src/guards/gate_write_hooks/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {
-      "file": "rust/guard/run_state/src/guards/gate_write_hooks/tests/shell.rs",
+      "file": "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
       "rule": "GATE_PREFLIGHT_FIRST.tree_still"
     },
     {

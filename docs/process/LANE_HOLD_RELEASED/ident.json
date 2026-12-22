@@ -26,7 +26,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/clone_sync_hooks.rs names a standing hold at the coordinator's prompt, once"
+      "what": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs names a standing hold at the coordinator's prompt, once"
     },
     {
       "kind": "tool",
@@ -57,11 +57,11 @@
       "why": "the coordinator's Stop, whose lane wait, stall, owed dispatch, pause and watchdog are COORDINATOR_KEPT_AWAKE's and POOL_TREES_KEPT_BUSY's; asserts no rule of this card"
     },
     {
-      "tests": "rust/guard/run_state/src/guards/clone_sync_hooks/tests.rs",
+      "tests": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
       "why": "the clone-sync hook's edit routing, claims, stale base and other prompt lines; asserts no rule of this card"
     },
     {
-      "tests": "rust/guard/run_state/src/guards/clone_sync_hooks/tests/",
+      "tests": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/",
       "why": "the clone-sync hook's edit routing, claims, stale base and other prompt lines; asserts no rule of this card"
     },
     {

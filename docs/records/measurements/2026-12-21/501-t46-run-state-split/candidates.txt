@@ -1,0 +1,6 @@
+45 commits since 2026-12-14 at 186995f060; session 28.7k, leaf 6.5k
+as it stands: {'rest': 43262} own 43.3k with dependents 76.1k
+sweeps out alone: {'rest': 30998, 'sweeps': 12264} own 27.1k with dependents 49.7k
+three, run_state over commands (gate_write, measure as named): {'rest': 16578, 'commands': 14420, 'sweeps': 12264} own 19.2k with dependents 45.9k
+three, commands over run_state, session on both: {'rest': 14746, 'commands': 16252, 'sweeps': 12264} own 19.5k with dependents 45.7k
+three, commands over run_state, session on run_state alone: {'rest': 14746, 'commands': 16252, 'sweeps': 12264} own 19.5k with dependents 38.1k

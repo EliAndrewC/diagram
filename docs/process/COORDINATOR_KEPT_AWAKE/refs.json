@@ -748,7 +748,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "rust/guard/run_state/src/guards/no_poll_hooks/waiter.rs"
+      "name": "rust/guard/command_rules/src/guards/no_poll_hooks/waiter.rs"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",

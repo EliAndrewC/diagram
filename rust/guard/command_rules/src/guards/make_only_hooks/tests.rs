@@ -549,6 +549,9 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
         "cd rust/guard/session/src/guards && tee wake_calls_hooks.rs",
         "cd rust/guard/tree_rules && cat >> Cargo.toml <<'EOF'\nx\nEOF",
         "sed -i s/a/b/ rust/guard/run_state/src/guards/pair_hooks.rs",
+        // the two split from `run_state` (501 T46)
+        "cd rust/guard/command_rules/src/guards && tee no_poll_hooks.rs",
+        "cd rust/guard/upkeep && cat >> Cargo.toml <<'EOF'\nx\nEOF",
     ] {
         assert_eq!(v(cmd), "guard-write", "{cmd}");
     }

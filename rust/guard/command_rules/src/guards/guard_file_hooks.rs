@@ -354,7 +354,7 @@ The reason goes in the guard log; put it in the commit message too. (feature 170
 
 fn hazard_text(file: &str, found: &[String]) -> String {
     format!(
-        "BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of {file}:\n\n{}\n\nA `: \"...\"` recipe comment is a shell string, and a backtick or a $$( inside it RUNS. On 2026-09-07\none such comment naming the full gate in backticks ran that gate from inside itself, 914 levels\ndeep, until the container hit its process limit. Write the name without backticks, or escape them\n(\\` and \\$$( are literal), or use single quotes. There is no escape token for this - it is\na shell fact, not a policy. (rust/guard/run_state/src/guards/guard_file_hooks.rs; feature 212)",
+        "BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of {file}:\n\n{}\n\nA `: \"...\"` recipe comment is a shell string, and a backtick or a $$( inside it RUNS.\nWrite the name without backticks, or escape them (\\` and \\$$( are literal), or use single quotes.\nThere is no escape token for this. (rust/guard/command_rules/src/guards/guard_file_hooks.rs)",
         found.join("\n")
     )
 }
@@ -369,9 +369,9 @@ Change a budgeted stage's figure with the GM's own words:
     make budget-change PHASE=<stage> TO=<ops per thing> WORDS=\"<the GM's words>\"
 
 (a stage's FIRST budget is `make budget-set`, the whole roll's `make budget-program`, a rebuilt stage's acceptance `make budget-accept`;
-`make help` lists their arguments). The words are checked against the session and logged in docs/records/work-budget-changes.jsonl.
+`make help` lists their arguments). The words are checked against the session.
 
-(rust/guard/run_state/src/guards/guard_file_hooks.rs; feature 443, 449 T225)"
+(rust/guard/command_rules/src/guards/guard_file_hooks.rs)"
     )
 }
 
@@ -382,23 +382,15 @@ fn no_marker_text(file: &str) -> String {
     format!(
         "BLOCKED: {file} is a GUARD, not ordinary source.
 
-The guards are what stop an expensive run being started by picking a different command. Weakening
-one silently is the only remaining bypass that does not announce itself, so an edit here has to be
-deliberate rather than incidental.
-
-If the edit is legitimate - and it often is, these files get maintained like any other - run
+If the edit is legitimate (fixing a guard that fires on correct work, or adding a guard or operation; not stopping a guard
+from blocking something you want), run
 
     make guard-edit FILE={file} WHY=\"<why this edit is legitimate>\"
 
 and make the same edit again (the root Makefile takes only this), or put GUARD_EDIT_OK in the edit
-with a short reason. Either way the reason is recorded; put it in the commit message too.
+with a reason of two words and eight characters or more. Put the reason in the commit message too.
 
-Before you do, check which of these you are actually doing:
-  - fixing a guard that fires on correct work        -> legitimate, and important; say so
-  - adding a new guard or a new operation            -> legitimate; say so
-  - making a guard stop blocking something you want  -> that is the thing this exists to catch
-
-(rust/guard/run_state/src/guards/guard_file_hooks.rs; feature 127)"
+(rust/guard/command_rules/src/guards/guard_file_hooks.rs)"
     )
 }
 

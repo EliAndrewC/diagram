@@ -1,15 +1,17 @@
-// The guards by name, in the crates that hold them (494 T41): three families beside this one, and the shared crates' five. `lib::guards`
+// The guards by name, in the crates that hold them (494 T41, 501 T46): five families beside this one, and the shared crates' five. `lib::guards`
 // runs them in their fixed order (plan D2).
 
 #[cfg(test)]
 mod case_tables;
 pub use l7r_event_log::guards::event_log_hooks;
+pub use l7r_guard_command_rules::guards::{
+    context_cap_hooks, gate_hooks, gate_write_hooks, guard_file_hooks, make_only_hooks,
+    no_poll_hooks, readme_hooks, shell_check_hooks, static_runs_hooks,
+};
 pub use l7r_guard_run_state::guards::{
-    agent_stall_hooks, blocked_fetch_hooks, builder_pool_hooks, clone_sync_hooks,
-    context_cap_hooks, engine_freeze_hooks, finished_run_hooks, gate_hooks, gate_write_hooks,
-    guard_file_hooks, idle_tests_hooks, make_only_hooks, measure_hooks, new_file_hooks,
-    no_poll_hooks, pair_hooks, phase_source_hooks, readme_hooks, scratch_sweep_hooks,
-    shell_check_hooks, stall_watchdog_hooks, static_runs_hooks,
+    agent_stall_hooks, blocked_fetch_hooks, builder_pool_hooks, engine_freeze_hooks,
+    finished_run_hooks, measure_hooks, new_file_hooks, pair_hooks, phase_source_hooks,
+    stall_watchdog_hooks,
 };
 pub use l7r_guard_session::guards::{
     agent_model_hooks, agent_prefix_hooks, builder_brief_hooks, builder_confine_hooks,
@@ -22,5 +24,6 @@ pub use l7r_guard_tree_rules::guards::{
     main_tree_hooks, no_branch_hooks, record_edit_gate, record_edit_hooks, repo_safety_hooks,
     research_switch_hooks, source_block_hooks, spec_commit_hooks, wakeup_hooks,
 };
+pub use l7r_guard_upkeep::guards::{clone_sync_hooks, idle_tests_hooks, scratch_sweep_hooks};
 pub use l7r_hooks::guards::{conflict_marker_hooks, feature_approval_hooks, house_style_hooks};
 pub use l7r_set_down::guards::set_down_hooks;

@@ -461,7 +461,7 @@ fn through_the_chain_the_calls_own_line_is_no_run_and_the_named_checks_pass() {
     assert_eq!(run(&mut e, &[super::GUARD]).code, 0);
     let bash = [
         crate::guards::gate_hooks::GUARD,
-        crate::guards::measure_hooks::GUARD,
+        l7r_guard_run_state::guards::measure_hooks::GUARD,
         crate::guards::no_poll_hooks::GUARD,
         crate::guards::make_only_hooks::GUARD,
         crate::guards::shell_check_hooks::GUARD,

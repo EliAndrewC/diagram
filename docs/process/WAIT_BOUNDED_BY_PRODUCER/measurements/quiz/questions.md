@@ -21,9 +21,9 @@ sources:
 - specs/295-hook-misfires-and-silent-stalls/request.md
 - rust/guard/shared/base/src/wait.rs
 - rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs
-- rust/guard/run_state/src/guards/no_poll_hooks.rs
-- rust/guard/run_state/src/guards/no_poll_hooks/pace.rs
-- rust/guard/run_state/src/guards/no_poll_hooks/tests.rs
+- rust/guard/command_rules/src/guards/no_poll_hooks.rs
+- rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs
+- rust/guard/command_rules/src/guards/no_poll_hooks/tests.rs
 - tests/hooks/test-no-poll-hooks.sh
 - rust/guard/run_state/src/guards/finished_run_hooks.rs
 - rust/guard/run_state/src/guards/finished_run_hooks/runs.rs
@@ -46,13 +46,13 @@ source: scripts/hooks/lib/writer-alive.sh line 95 (`exit 1` after the "the run t
 kind: scenario
 question: A session waits on an external port with `POLL_OK="the staging port opening" until nc -z host 8080; do sleep 30; done`. The POLL_OK escape has a reason. Does the escape mean the loop runs unbounded? If the port never opens, what happens and what should the session do?
 answer: No. POLL_OK permits the wait but the guard still rewrites the loop with a 90-minute ceiling (WAIT_CEILING_S, 90 * 60 s); the escape does not stand the ceiling aside. Past 90 minutes the loop prints `WAIT TIMED OUT after 90 min (no-poll ceiling): what this waited for never came - look at the producer, and wait again if it is still working` and exits 4. So the session should look at whatever was supposed to open the port, and arm the wait again only if it is still working. (The ceiling is counted from a POSIX elapsed clause, not bash's `$SECONDS`, so it fires under `sh -c` too.)
-source: rust/guard/run_state/src/guards/no_poll_hooks.rs lines 251-254 (the POLL_OK branch's `add_ceiling(&cx.cmd, WAIT_CEILING_S)` rewrite, ESCAPED_CEILING); rust/guard/shared/base/src/wait.rs lines 116-119 (`wait_ceiling` citation, WAIT_CEILING_S) and lines 422-424 (the `exit 4` clause); task: 464 T121 (specs/464-develop-to-main-tier/archive/tasks-done/003-T44-T125.md, the POSIX elapsed clause); no task line carries the ceiling's 2026-09-30 origin (specs/295-hook-misfires-and-silent-stalls/request.md item 4 records it landing: "a 90-minute ceiling on every wait")
+source: rust/guard/command_rules/src/guards/no_poll_hooks.rs lines 251-254 (the POLL_OK branch's `add_ceiling(&cx.cmd, WAIT_CEILING_S)` rewrite, ESCAPED_CEILING); rust/guard/shared/base/src/wait.rs lines 116-119 (`wait_ceiling` citation, WAIT_CEILING_S) and lines 422-424 (the `exit 4` clause); task: 464 T121 (specs/464-develop-to-main-tier/archive/tasks-done/003-T44-T125.md, the POSIX elapsed clause); no task line carries the ceiling's 2026-09-30 origin (specs/295-hook-misfires-and-silent-stalls/request.md item 4 records it landing: "a 90-minute ceiling on every wait")
 
 ## Q4
 kind: scenario
 question: A session renders in the background and waits on it in one call: `nohup resvg --width 10 a.svg > /tmp/r.log 2>&1 & until ! pgrep -f "[r]esvg --width" >/dev/null; do sleep 5; done  # POLL_OK: a detached render`. The pattern is already bracketed and POLL_OK carries a reason. What does the guard do, and what should the session do instead?
 answer: It refuses the call. Bracketing does not save it: the pattern `[r]esvg --width` still matches the command's own text, because the command launches (names) what it waits for, so the waiting shell finds itself and the wait never ends (2026-09-30: four hours past a finished roll). POLL_OK does not get it through either: the escaped path still runs the bracket-and-refuse step (the escape permits a wait, it does not fix a self-matching pattern). Instead: wait on the launched process by its PID (`cmd > log 2>&1 & pid=$!; until ! kill -0 $pid; do sleep 10; done`), or on its log with run_in_background, or, for a make run, with `scripts/gates/l7r-gate.sh own-make <target>`; a make or cargo run itself is launched as the Bash call with run_in_background, never detached.
-source: rust/guard/run_state/src/guards/no_poll_hooks.rs line 775 (`self-match-launch` refusal in `refuse_self_match`, cited `no_self_match` at line 771), reached from the POLL_OK branch at line 248 via `bracket_self_match` (line 792); rust/guard/shared/base/src/wait.rs line 393 (`self_matching`); the case pinned in tests/hooks/test-no-poll-hooks.sh line 354 ("a launch-and-wait whose pattern matches the launch is refused (bracketed or not)"); task: no task line carries the 2026-09-30 no-poll fix (specs/295-hook-misfires-and-silent-stalls/request.md item 4 records it landing: "self-matching waits refused"); kept this ident's by 483 T33 (specs/483-process-ident-format/archive/plan-done/021-T33-T33.md)
+source: rust/guard/command_rules/src/guards/no_poll_hooks.rs line 775 (`self-match-launch` refusal in `refuse_self_match`, cited `no_self_match` at line 771), reached from the POLL_OK branch at line 248 via `bracket_self_match` (line 792); rust/guard/shared/base/src/wait.rs line 393 (`self_matching`); the case pinned in tests/hooks/test-no-poll-hooks.sh line 354 ("a launch-and-wait whose pattern matches the launch is refused (bracketed or not)"); task: no task line carries the 2026-09-30 no-poll fix (specs/295-hook-misfires-and-silent-stalls/request.md item 4 records it landing: "self-matching waits refused"); kept this ident's by 483 T33 (specs/483-process-ident-format/archive/plan-done/021-T33-T33.md)
 
 ## Q5
 kind: scenario

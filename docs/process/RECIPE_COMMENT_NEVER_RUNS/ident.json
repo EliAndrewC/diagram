@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/guard_file_hooks.rs refuses a Makefile edit whose recipe comment would run, with no escape"
+      "what": "rust/guard/command_rules/src/guards/guard_file_hooks.rs refuses a Makefile edit whose recipe comment would run, with no escape"
     }
   ],
   "self_assessment": {

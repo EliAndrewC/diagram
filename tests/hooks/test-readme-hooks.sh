@@ -85,9 +85,9 @@ echo "5. THE DESTINATION A COMMAND WRITES, IN THE TREE - never a name it merely 
 C=/repo/.worktrees/coordinator
 # the refusal that filed T67 (2026-11-21, T58's builder), its first segments verbatim: the copy's destination /tmp/t58/readme.keep
 # is a README by name, outside the tree
-check "the logged cp of a hook's source to /tmp" ok "$(bash_at "cd /tmp/t58/wt && cp rust/guard/run_state/src/guards/readme_hooks.rs /tmp/t58/readme.keep && printf '\n#[allow(dead_code)]\nconst T58_PROBE: u8 = 0;\n' >> rust/guard/run_state/src/guards/readme_hooks.rs && cp /tmp/t58/readme.keep rust/guard/run_state/src/guards/readme_hooks.rs" "$C")"
+check "the logged cp of a hook's source to /tmp" ok "$(bash_at "cd /tmp/t58/wt && cp rust/guard/command_rules/src/guards/readme_hooks.rs /tmp/t58/readme.keep && printf '\n#[allow(dead_code)]\nconst T58_PROBE: u8 = 0;\n' >> rust/guard/command_rules/src/guards/readme_hooks.rs && cp /tmp/t58/readme.keep rust/guard/command_rules/src/guards/readme_hooks.rs" "$C")"
 check "a copy whose source is a README"           ok "$(bash_at 'cp -p docs/README.md /tmp/x.md' "$C")"
-check "a copy whose source is named readme_hooks.rs" ok "$(bash_at 'cp rust/guard/run_state/src/guards/readme_hooks.rs rust/guard/x.rs' "$C")"
+check "a copy whose source is named readme_hooks.rs" ok "$(bash_at 'cp rust/guard/command_rules/src/guards/readme_hooks.rs rust/guard/x.rs' "$C")"
 # 2026-11-17: the sed script names a README; the file it edits is a test's
 check "sed -i whose script names a README"        ok "$(bash_at "sed -i 's/(README 1, docs 2)/(README 1)/' rust/x/tests.rs" "$C")"
 # 2026-10-10: a scratch repository's README, in /tmp
@@ -153,7 +153,7 @@ in_p "a README in a worktree the same command adds"            blocked "$(bash_a
 in_p "a README in a clone of a clone the same command makes"   blocked "$(bash_at "git clone -q $LW_COORD $P/new && echo x > $P/new/README.md" /tmp)"
 # the plan review's (b)3c, round 2: a work tree the command makes holds only the READMEs under its place, so T67's own cp beside it
 # passes while a README in it, by its path or after a cd, is refused; a clone of this repository likewise
-in_p "the logged cp beside a worktree the same command adds"   ok "$(bash_at "git worktree add /tmp/t58/wt && cp rust/guard/run_state/src/guards/readme_hooks.rs /tmp/t58/readme.keep" "$LW_COORD")"
+in_p "the logged cp beside a worktree the same command adds"   ok "$(bash_at "git worktree add /tmp/t58/wt && cp rust/guard/command_rules/src/guards/readme_hooks.rs /tmp/t58/readme.keep" "$LW_COORD")"
 in_p "a README in that worktree, by its path"                  blocked "$(bash_at "git worktree add /tmp/t58/wt && echo x > /tmp/t58/wt/README.md" "$LW_COORD")"
 in_p "... after a cd into it"                                  blocked "$(bash_at "git worktree add /tmp/t58/wt && cd /tmp/t58/wt && echo x > README.md" "$LW_COORD")"
 in_p "a README in a clone of this repository the command makes" blocked "$(bash_at "git clone $LW_MAIN /tmp/x && echo x > /tmp/x/README.md" /tmp)"
@@ -161,12 +161,12 @@ in_p "... and one written elsewhere outside it"                ok "$(bash_at "gi
 in_p "a README in a worktree a shell's -c program adds"        blocked "$(bash_at "bash -c 'git worktree add /tmp/t58/wt && echo x > /tmp/t58/wt/README.md'" "$LW_COORD")"
 in_p "... and the write after the program"                     blocked "$(bash_at "bash -c 'git worktree add /tmp/t58/wt' && echo x > /tmp/t58/wt/README.md" "$LW_COORD")"
 in_p "a README in a worktree whose place is a variable"        blocked "$(bash_at "d=/tmp/t58 && git worktree add \$d/wt && echo x > \$d/wt/README.md" "$LW_COORD")"
-in_p "... the logged cp beside it"                             ok "$(bash_at "d=/tmp/t58 && git worktree add \$d/wt && cp rust/guard/run_state/src/guards/readme_hooks.rs \$d/readme.keep" "$LW_COORD")"
+in_p "... the logged cp beside it"                             ok "$(bash_at "d=/tmp/t58 && git worktree add \$d/wt && cp rust/guard/command_rules/src/guards/readme_hooks.rs \$d/readme.keep" "$LW_COORD")"
 in_p "a clone of a variable's source with no directory"        blocked "$(bash_at "S=$LW_MAIN && git clone \$S && echo x > diagram/README.md" /tmp)"
 # a name read from input, since a name no one assigns is empty, as bash reads it (451 T79)
 in_p "a place the walk cannot resolve fails closed"            blocked "$(bash_at "read NEVER_SET_T67; git worktree add \$NEVER_SET_T67/wt && echo x > /tmp/y/README.md" "$LW_COORD")"
 # a commit message naming the clone step is no clone: T67's own cp after it still passes
-in_p "a commit message naming clone, then the logged cp"       ok "$(bash_at "git commit -qm 'the clone step' && cp rust/guard/run_state/src/guards/readme_hooks.rs /tmp/t58/readme.keep" "$LW_COORD")"
+in_p "a commit message naming clone, then the logged cp"       ok "$(bash_at "git commit -qm 'the clone step' && cp rust/guard/command_rules/src/guards/readme_hooks.rs /tmp/t58/readme.keep" "$LW_COORD")"
 # the corpus's shape (2026-11, twice): a scratch clone of a bare repository of its own, in a mktemp directory
 in_p "a README in a scratch clone the same command makes"      ok "$(bash_at "d=\$(mktemp -d -p $P) && cd \$d && git init -q --bare remote.git && git clone -q remote.git seed; cd seed; echo seed > README" "$LW_COORD")"
 in_p "a README in a scratch repository of its own"             ok "$(bash_at "cd $P/scratch && printf 'x\n' > README && git add README" "$LW_COORD")"

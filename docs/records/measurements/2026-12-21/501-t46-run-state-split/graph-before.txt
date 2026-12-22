@@ -1,0 +1,52 @@
+45 commits since 2026-12-14 at 186995f060
+scratch_sweep_hooks: lib 4044 test 4104 commits 11 -> []
+context_cap_hooks: lib 1511 test 2034 commits 13 -> ['guard_file_hooks']
+finished_run_hooks: lib 1203 test 1706 commits 8 -> ['builder_pool_hooks', 'measure_hooks', 'stall_watchdog_hooks']
+phase_source_hooks: lib 1899 test 863 commits 3 -> ['finished_run_hooks']
+clone_sync_hooks: lib 1036 test 1686 commits 11 -> []
+gate_write_hooks: lib 1153 test 1403 commits 3 -> ['finished_run_hooks', 'make_only_hooks']
+pair_hooks: lib 1314 test 1090 commits 7 -> []
+stall_watchdog_hooks: lib 1230 test 1170 commits 3 -> ['finished_run_hooks']
+static_runs_hooks: lib 795 test 1453 commits 8 -> ['gate_hooks', 'make_only_hooks', 'measure_hooks', 'no_poll_hooks', 'shell_check_hooks']
+no_poll_hooks: lib 1147 test 1009 commits 3 -> []
+make_only_hooks: lib 1089 test 1034 commits 4 -> ['guard_file_hooks']
+idle_tests_hooks: lib 788 test 606 commits 1 -> []
+shell_check_hooks: lib 844 test 464 commits 6 -> []
+readme_hooks: lib 570 test 645 commits 3 -> ['make_only_hooks']
+guard_file_hooks: lib 472 test 505 commits 3 -> []
+builder_pool_hooks: lib 479 test 494 commits 8 -> []
+blocked_fetch_hooks: lib 345 test 437 commits 3 -> ['finished_run_hooks']
+engine_freeze_hooks: lib 315 test 415 commits 1 -> ['agent_stall_hooks', 'finished_run_hooks', 'pair_hooks']
+measure_hooks: lib 373 test 351 commits 1 -> []
+new_file_hooks: lib 303 test 261 commits 4 -> ['finished_run_hooks']
+agent_stall_hooks: lib 305 test 193 commits 2 -> []
+gate_hooks: lib 74 test 50 commits 2 -> []
+
+blocked_fetch_hooks -> finished_run_hooks blocked_fetch_hooks.rs:14 use crate::guards::finished_run_hooks::runs::realpath;
+context_cap_hooks -> guard_file_hooks context_cap_hooks.rs:56 use crate::guards::guard_file_hooks::permit_reason;
+context_cap_hooks -> guard_file_hooks context_cap_hooks/tests.rs:14 use crate::guards::guard_file_hooks::cli;
+engine_freeze_hooks -> agent_stall_hooks engine_freeze_hooks.rs:30 use crate::guards::agent_stall_hooks::last_record;
+engine_freeze_hooks -> finished_run_hooks engine_freeze_hooks.rs:31 use crate::guards::finished_run_hooks::runs::{owner, realpath, Procs};
+engine_freeze_hooks -> finished_run_hooks engine_freeze_hooks/tests.rs:9 use crate::guards::finished_run_hooks::runs::Procs;
+engine_freeze_hooks -> pair_hooks engine_freeze_hooks.rs:32 use crate::guards::pair_hooks::REVIEW_AGENTS;
+finished_run_hooks -> builder_pool_hooks finished_run_hooks/runs.rs:335 crate::guards::builder_pool_hooks::runner::is_runner(&argv)
+finished_run_hooks -> measure_hooks finished_run_hooks.rs:156 let age = crate::guards::measure_hooks::parse_utc(&get("utc")).map_or(0, |at| now - at);
+finished_run_hooks -> stall_watchdog_hooks finished_run_hooks/runs.rs:11 use crate::guards::stall_watchdog_hooks::pass::make_targets;
+gate_write_hooks -> finished_run_hooks gate_write_hooks.rs:19 use crate::guards::finished_run_hooks::runs::{realpath, Procs};
+gate_write_hooks -> finished_run_hooks gate_write_hooks/tests.rs:785 let (main, coordinator, land) = crate::guards::finished_run_hooks::tests::layout_trees(&base);
+gate_write_hooks -> finished_run_hooks gate_write_hooks/tests.rs:9 use crate::guards::finished_run_hooks::runs::Procs;
+gate_write_hooks -> make_only_hooks gate_write_hooks.rs:20 use crate::guards::make_only_hooks::interp;
+make_only_hooks -> guard_file_hooks make_only_hooks.rs:16 use crate::guards::guard_file_hooks::{held, named};
+make_only_hooks -> guard_file_hooks make_only_hooks/interp.rs:17 use crate::guards::guard_file_hooks::{held, named};
+new_file_hooks -> finished_run_hooks new_file_hooks.rs:14 use crate::guards::finished_run_hooks::runs::realpath;
+phase_source_hooks -> finished_run_hooks phase_source_hooks.rs:19 use crate::guards::finished_run_hooks::runs::realpath;
+phase_source_hooks -> finished_run_hooks phase_source_hooks/search.rs:25 use crate::guards::finished_run_hooks::runs::realpath;
+phase_source_hooks -> finished_run_hooks phase_source_hooks/search/filter.rs:8 use crate::guards::finished_run_hooks::runs::realpath;
+phase_source_hooks -> finished_run_hooks phase_source_hooks/search/tools.rs:7 use crate::guards::finished_run_hooks::runs::realpath;
+readme_hooks -> make_only_hooks readme_hooks.rs:18 use crate::guards::make_only_hooks::interp;
+stall_watchdog_hooks -> finished_run_hooks stall_watchdog_hooks/pass.rs:259 let procs = crate::guards::finished_run_hooks::runs::Procs {
+static_runs_hooks -> gate_hooks static_runs_hooks/tests.rs:463 crate::guards::gate_hooks::GUARD,
+static_runs_hooks -> make_only_hooks static_runs_hooks/tests.rs:466 crate::guards::make_only_hooks::GUARD,
+static_runs_hooks -> measure_hooks static_runs_hooks/tests.rs:464 crate::guards::measure_hooks::GUARD,
+static_runs_hooks -> no_poll_hooks static_runs_hooks/tests.rs:465 crate::guards::no_poll_hooks::GUARD,
+static_runs_hooks -> shell_check_hooks static_runs_hooks/tests.rs:467 crate::guards::shell_check_hooks::GUARD,

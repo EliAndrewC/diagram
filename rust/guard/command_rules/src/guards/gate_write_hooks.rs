@@ -16,15 +16,16 @@ use std::time::Duration;
 
 use fancy_regex::Regex;
 
-use crate::guards::finished_run_hooks::runs::{realpath, Procs};
 use crate::guards::make_only_hooks::interp;
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate_within};
+use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_tree_walk::tree::program::{bound_literals, writes_computed};
+use l7r_tree_walk::tree::realpath;
 
 // The guard.
 pub const GUARD: Guard = Guard {

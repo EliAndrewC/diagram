@@ -6,55 +6,55 @@
       "citation": "# PROCESS: BUILDER_CONTEXT_CAP.cap"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.builders_only"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.cap"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.resume_refused"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/band.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/band.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/named.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/named.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/own.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/own.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/own.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/own.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.resume_refused"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/split.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/split.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/split.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/split.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/split.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/split.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split"
     },
     {
@@ -107,15 +107,15 @@
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/records/review-ledger/2026-12-48.md",
     "rust/gate/crates/reviews/src/reviews/coverage.rs",
-    "rust/guard/run_state/src/guards/context_cap_hooks.rs",
-    "rust/guard/run_state/src/guards/context_cap_hooks/band.rs",
-    "rust/guard/run_state/src/guards/context_cap_hooks/band/tests.rs",
-    "rust/guard/run_state/src/guards/context_cap_hooks/named.rs",
-    "rust/guard/run_state/src/guards/context_cap_hooks/own.rs",
-    "rust/guard/run_state/src/guards/context_cap_hooks/split.rs",
-    "rust/guard/run_state/src/guards/context_cap_hooks/split/tests.rs",
-    "rust/guard/run_state/src/guards/context_cap_hooks/tests.rs",
-    "rust/guard/run_state/src/guards/context_cap_hooks/tests/resume.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/band/tests.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/named.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/own.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/split.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/split/tests.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs",
     "rust/guard/shared/lane/src/context.rs",
     "rust/guard/shared/lane/src/context/tests.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
@@ -258,15 +258,15 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "rust/guard/run_state/src/guards/context_cap_hooks.rs"
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "rust/guard/run_state/src/guards/context_cap_hooks/band.rs"
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "rust/guard/run_state/src/guards/context_cap_hooks/own.rs"
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/own.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -947,87 +947,87 @@
       "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "rule": "BUILDER_CONTEXT_CAP.builders_only"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "rule": "BUILDER_CONTEXT_CAP.cap"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "rule": "BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "rule": "BUILDER_CONTEXT_CAP.resume_refused"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/band.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",
       "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/band/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/band/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/named.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/named.rs",
       "rule": "BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/own.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/own.rs",
       "rule": "BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/own.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/own.rs",
       "rule": "BUILDER_CONTEXT_CAP.resume_refused"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/split.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/split.rs",
       "rule": "BUILDER_CONTEXT_CAP.no_sub_agent"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/split.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/split.rs",
       "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/split/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/split/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.no_sub_agent"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/split/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/split/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.builders_only"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.cap"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.own_iteration"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/tests.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/tests/resume.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs",
       "rule": "BUILDER_CONTEXT_CAP.cap"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/tests/resume.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs",
       "rule": "BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
-      "file": "rust/guard/run_state/src/guards/context_cap_hooks/tests/resume.rs",
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs",
       "rule": "BUILDER_CONTEXT_CAP.resume_refused"
     },
     {

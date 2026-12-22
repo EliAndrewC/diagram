@@ -46,12 +46,12 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
-      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only"
     },
     {
-      "file": "rust/guard/run_state/src/guards/make_only_hooks.rs",
-      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only"
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
       "file": "rust/guard/session/src/guards/builder_confine_hooks.rs",
@@ -135,8 +135,8 @@
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
-    "rust/guard/run_state/src/guards/make_only_hooks.rs",
     "rust/guard/session/src/guards/builder_confine_hooks.rs",
     "rust/guard/session/src/guards/builder_confine_hooks/stray.rs",
     "rust/guard/session/src/guards/builder_confine_hooks/tests.rs",
@@ -249,19 +249,19 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/run_state/src/guards/make_only_hooks.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/run_state/src/guards/make_only_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/run_state/src/guards/make_only_hooks/tests/forms.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -406,12 +406,12 @@
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
-      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.make_only"
     },
     {
-      "file": "rust/guard/run_state/src/guards/make_only_hooks.rs",
-      "rule": "WHO_MAY_WRITE_WHERE.make_only"
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
       "file": "rust/guard/session/src/guards/builder_confine_hooks.rs",

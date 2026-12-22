@@ -465,7 +465,7 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
 
 fn refusal(rule: &str, message: &str) -> String {
     format!(
-        "BLOCKED: {message}\n\nThis is caught here because it is cheap here: the same mistake found by running the\ncommand costs a failed command, a model turn reading the failure, and a second attempt.\n(rust/guard/run_state/src/guards/shell_check_hooks.rs, rule \"{rule}\"; feature 236, the GM: \"reject it early\")\n\nIf this fired on correct work, that is a defect in the guard worth fixing rather than\nworking around - the escape is SHELL_CHECK_OK with a reason, and it is recorded:\n\n    <your command>  # SHELL_CHECK_OK: <why this case is legitimate>"
+        "BLOCKED: {message}\n\nThis is caught here because it is cheap here: the same mistake found by running the\ncommand costs a failed command, a model turn reading the failure, and a second attempt.\n(rust/guard/command_rules/src/guards/shell_check_hooks.rs, rule \"{rule}\"; feature 236, the GM: \"reject it early\")\n\nIf this fired on correct work, that is a defect in the guard worth fixing rather than\nworking around - the escape is SHELL_CHECK_OK with a reason, and it is recorded:\n\n    <your command>  # SHELL_CHECK_OK: <why this case is legitimate>"
     )
 }
 

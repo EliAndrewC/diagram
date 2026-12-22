@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for scratch-sweep-hooks: the disk floor and the cache's cleanup (feature 451 T158; rust/guard/run_state/src/guards/scratch_sweep_hooks/disk.rs): make done,
+# Tests for scratch-sweep-hooks: the disk floor and the cache's cleanup (feature 451 T158; rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs): make done,
 # make land and make closing-checks refuse first below the free-space floor, naming the free space, the largest build directories, what
 # make cache-clean frees and the command; DISK_OK="<reason>" is the escape, recorded; make cache-clean takes a dead tree's idle build
 # directory, never a live tree's, while a build runs elsewhere too (473 T03).

@@ -4,10 +4,11 @@ One binary, `l7r-guard`, replaces the repository's 44 shell guards one task at a
 T006-T049): Claude Code calls it once a hook event through `scripts/hooks/l7r-guard.sh` (T004), it reads the input once and runs
 every guard's check in a fixed order, and merges their answers by `specs/449-rust-codebase/contracts/guard-protocol.md`.
 
-**Where a guard stands** (494 T41): `l7r_guard` (`src/`) is the leaf - `guards()` in its fixed order, the command line, the suite tools -
-over three family crates, each with its guards under `src/guards/`: `run_state/` (what runs or ran: gates, builds, waits, sweeps,
-make-only), `session/` (the session's conduct: coordinator, briefs, stops, reviews, questions) and `tree_rules/` (what a call writes or
-reads in the tree). `session` builds on `run_state`; no other family names another. A new guard goes into the family it fits, its line in
+**Where a guard stands** (494 T41, 501 T46): `l7r_guard` (`src/`) is the leaf - `guards()` in its fixed order, the command line, the suite tools -
+over five family crates, each with its guards under `src/guards/`: `run_state/` (what runs or ran: the gate and its review, builds,
+finished runs, the watchdog, the pool), `command_rules/` (the call itself: make-only, waits, guard files, spelling, a write under a
+gate, the context cap), `upkeep/` (sweeps, the tree's base, idle tests), `session/` (the session's conduct: coordinator, briefs, stops, reviews, questions) and `tree_rules/` (what a call writes or
+reads in the tree). `session` and `command_rules` build on `run_state`; no other family names another. A new guard goes into the family it fits, its line in
 that family's `src/guards.rs`, the leaf's `pub use` and `guards()`.
 
 **Reading the rows in the develop branch layout** (feature 463, cut over 2026-12-02; `docs/process/worktrees.md`): a row written before

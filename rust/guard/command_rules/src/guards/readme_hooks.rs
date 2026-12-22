@@ -7,7 +7,7 @@
 // in the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it; a name the
 // command merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) and a README outside the tree (a
 // `/tmp` scratch file or a scratch repository of its own, by either route) are not. T58's builder's
-// `cp rust/guard/run_state/src/guards/readme_hooks.rs /tmp/t58/readme.keep` was refused, its destination a README by name outside the tree
+// `cp rust/guard/command_rules/src/guards/readme_hooks.rs /tmp/t58/readme.keep` was refused, its destination a README by name outside the tree
 // (observed 2026-11-21, method: the guard log's refusals, each replayed or read).
 
 use std::path::Path;

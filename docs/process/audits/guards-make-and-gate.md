@@ -10,12 +10,12 @@ threshold: an escape rate past 50% over the thirty days before the audit, or one
 cost: one hook call on each tool call its matcher names (scripts/hooks/l7r-guard.sh, one process); a refusal costs the session a turn; unbooked by make task-time
 last-audited: never
 cadence-days: 30
-covers: rust/guard/run_state/src/guards/make_only_hooks.rs
-covers: rust/guard/run_state/src/guards/gate_hooks.rs
+covers: rust/guard/command_rules/src/guards/make_only_hooks.rs
+covers: rust/guard/command_rules/src/guards/gate_hooks.rs
 covers: rust/guard/run_state/src/guards/measure_hooks.rs
-covers: rust/guard/run_state/src/guards/static_runs_hooks.rs
+covers: rust/guard/command_rules/src/guards/static_runs_hooks.rs
 covers: rust/guard/tree_rules/src/guards/batching_hooks.rs
-covers: rust/guard/run_state/src/guards/guard_file_hooks.rs
+covers: rust/guard/command_rules/src/guards/guard_file_hooks.rs
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. static-runs exists because `make static` was the most expensive step a builder repeated (feature 451 research R6). FIRST AUDIT OWED: five of the six are past the threshold. Much of it is the permit flow - make-only's and guard-file's escapes are GUARD_EDIT_OK permits granted by `make guard-edit` (292 runs, 112.6 min in make task-time SINCE=24h, 2026-12-01T01:52Z to 2026-12-02T01:52Z, 196 tasks landed (the make-target rows of every task section summed)) - and the audit asks whether a granted permit should count as an escape at all, and whether gate's and measure's escapes (GATE_OK, MEASURE_OK) are a rule that no longer fits the lane.

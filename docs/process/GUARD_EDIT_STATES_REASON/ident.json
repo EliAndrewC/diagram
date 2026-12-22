@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/guard_file_hooks.rs refuses an edit of a guard file with no permit or marker reason"
+      "what": "rust/guard/command_rules/src/guards/guard_file_hooks.rs refuses an edit of a guard file with no permit or marker reason"
     }
   ],
   "self_assessment": {

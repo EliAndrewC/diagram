@@ -79,6 +79,8 @@ fn called(root: &Path) -> BTreeMap<String, String> {
     });
     for dir in [
         "rust/guard/run_state",
+        "rust/guard/command_rules",
+        "rust/guard/upkeep",
         "rust/guard/session",
         "rust/guard/tree_rules",
         "rust/guard/shared",

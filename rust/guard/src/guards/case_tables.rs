@@ -368,7 +368,7 @@ const HEREDOC_PROMPT: &str = "heredoc-prompt";
 
 // One make-only row of the refusal corpus (feature 212): every such refusal recovered from the transcripts of 2026-08-25 to 09-07, with the verdict expected of it.
 fn make_only_row_holds(row: &Value, makefile: &str) -> bool {
-    use l7r_guard_run_state::guards::make_only_hooks::{classify_at, wrapped};
+    use l7r_guard_command_rules::guards::make_only_hooks::{classify_at, wrapped};
     let (command, want) = (row["command"].as_str().unwrap_or_default(), &row["expect"]);
     let (verdict_wanted, because) = (
         want["verdict"].as_str().unwrap_or_default(),

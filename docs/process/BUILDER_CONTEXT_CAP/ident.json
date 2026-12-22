@@ -14,7 +14,7 @@
       "value": 340000,
       "date": "2026-12-07",
       "measurement": null,
-      "at": "rust/guard/run_state/src/guards/context_cap_hooks/band.rs:CEILING_TOKENS"
+      "at": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs:CEILING_TOKENS"
     },
     {
       "name": "TAIL_BYTES",
@@ -33,7 +33,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/context_cap_hooks.rs and its band, split, named and own modules refuse a builder's call"
+      "what": "rust/guard/command_rules/src/guards/context_cap_hooks.rs and its band, split, named and own modules refuse a builder's call"
     },
     {
       "kind": "tool",
@@ -48,7 +48,7 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/run_state/src/guards/context_cap_hooks/own.rs::a_feature_word_reads_as_its_one_directory",
+      "tests": "rust/guard/command_rules/src/guards/context_cap_hooks/own.rs::a_feature_word_reads_as_its_one_directory",
       "why": "a parser's corner: a feature word resolved to its spec directory, which no rule of the card states"
     },
     {

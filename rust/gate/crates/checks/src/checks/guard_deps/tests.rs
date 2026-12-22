@@ -52,6 +52,15 @@ fn every_form_of_a_dependency_on_the_guard_is_found() {
             "[dependencies]\nhooks = { package = \"l7r-guard-run-state\", path = \"../guard/run_state\" }\n",
             vec![2],
         ),
+        // the two split from `run_state` (501 T46)
+        (
+            "[dependencies]\nl7r_guard_upkeep = { path = \"../guard/upkeep\" }\n",
+            vec![2],
+        ),
+        (
+            "[dependencies]\nhooks = { package = \"l7r-guard-command-rules\", path = \"../guard/command_rules\" }\n",
+            vec![2],
+        ),
     ] {
         assert_eq!(guard_lines(text), lines, "{text}");
     }
@@ -108,6 +117,7 @@ fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defa
     // the guard's own families build on each other, and the guard on them (494 T41)
     let family = "[dependencies]\nl7r_guard_run_state = { path = \"../run_state\" }\n";
     put(&tree, "rust/guard/session/Cargo.toml", family);
+    put(&tree, "rust/guard/command_rules/Cargo.toml", family);
     put(&tree, "rust/target/debug/x/Cargo.toml", named);
     put(&tree, "rust/.hidden/Cargo.toml", named);
     put(
@@ -119,7 +129,7 @@ fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defa
     let passed = cli(&[], &tree);
     assert_eq!(passed.code, 0, "{}", passed.stderr);
     assert!(
-        passed.stdout.contains("(3 manifests read)"),
+        passed.stdout.contains("(4 manifests read)"),
         "{}",
         passed.stdout
     );

@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/gate_hooks.rs rewrites a quick-and-done command to done, escape GATE_OK"
+      "what": "rust/guard/command_rules/src/guards/gate_hooks.rs rewrites a quick-and-done command to done, escape GATE_OK"
     }
   ],
   "self_assessment": {

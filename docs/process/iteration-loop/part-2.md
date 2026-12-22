@@ -137,7 +137,7 @@ for. A waiter that assumes a process either prints its pattern or is still runni
 
 **What was done about it, which is the part worth copying.** The GM's ruling, `specs/227-homestead-envelope-first/request.md`, "The GM's fourth message (2026-09-12), verbatim - the tooling, the defect, the renders, the page". So:
 
-- the no-poll guard (`rust/guard/run_state/src/guards/no_poll_hooks.rs`) ADDS the clause to every permitted file-watching wait that lacks one - `writer-alive.sh <the
+- the no-poll guard (`rust/guard/command_rules/src/guards/no_poll_hooks.rs`) ADDS the clause to every permitted file-watching wait that lacks one - `writer-alive.sh <the
   file the loop watches>`, `||`-negated for an `until` loop and ANDed for a `while` one - in the same rewrite that
   backgrounds a foreground wait. The helper asks the kernel's open-file table for a descriptor opened for WRITING (`/proc/<pid>/fdinfo`'s mode, 451 T61:
   `fuser` counted a `tail -f` reader as a holder), then `l7r-guard --finished-run alive`, which finds a live process whose text writes

@@ -1,0 +1,10 @@
+45 commits since 2026-12-14 at 186995f060; tree before the split
+   l7r_guard_run_state 43.3k
+   dependents (transitive, by manifests): l7r_guard_run_state ['l7r_guard', 'l7r_guard_session']
+   mean lines a commit: its own crates 43.3k (largest 43.3k); with every crate built on them 76.1k (median 78.5k)
+   commits touching each: l7r_guard_run_state 45
+45 commits since 2026-12-14 at 186995f060; tree after the split
+   l7r_guard_run_state 14.7k, l7r_guard_command_rules 16.3k, l7r_guard_upkeep 12.2k
+   dependents (transitive, by manifests): l7r_guard_run_state ['l7r_guard', 'l7r_guard_command_rules', 'l7r_guard_session'], l7r_guard_command_rules ['l7r_guard'], l7r_guard_upkeep ['l7r_guard']
+   mean lines a commit: its own crates 20.7k (largest 15.3k); with every crate built on them 38.7k (median 22.7k)
+   commits touching each: l7r_guard_command_rules 20, l7r_guard_run_state 20, l7r_guard_session 2, l7r_guard_upkeep 21

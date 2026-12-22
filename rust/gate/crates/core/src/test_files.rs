@@ -137,7 +137,10 @@ mod tests {
             ("rust/a/tests/cites.rs", ""),
             ("rust/m/mod.rs", ""),
             ("rust/m/tests.rs", ""),
-            ("rust/guard/run_state/src/guards/no_poll_hooks/check.rs", ""),
+            (
+                "rust/guard/command_rules/src/guards/no_poll_hooks/check.rs",
+                "",
+            ),
             ("tests/hooks/test-no-poll-hooks.sh", ""),
             ("rust/guard/shared/hooks/src/guards/style_hooks.rs", ""),
             ("tests/hooks/test-style-hooks.sh", ""),
@@ -156,7 +159,7 @@ mod tests {
         let code: Vec<String> = [
             "rust/a/cites.rs",
             "rust/m/mod.rs",
-            "rust/guard/run_state/src/guards/no_poll_hooks/check.rs",
+            "rust/guard/command_rules/src/guards/no_poll_hooks/check.rs",
             "rust/guard/shared/hooks/src/guards/style_hooks.rs",
             "rust/guard/shared/queue/src/guards/log_hooks/filed.rs",
             "rust/guard/session/src/guards/stop_hooks/filed.rs",

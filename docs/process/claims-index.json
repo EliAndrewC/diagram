@@ -13456,7 +13456,7 @@
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/clone_sync_hooks.rs::(file)#LANE_HOLD_RELEASED": {
+ "rust/guard/upkeep/src/guards/clone_sync_hooks.rs::(file)#LANE_HOLD_RELEASED": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`",
   "code": "7cec146420b2daf8",
@@ -13485,7 +13485,7 @@
   "research": "07a7069a4b9fc1c0",
   "verdict": "DRIFTED"
  },
- "rust/guard/run_state/src/guards/clone_sync_hooks.rs::prompt#LANE_HOLD_RELEASED": {
+ "rust/guard/upkeep/src/guards/clone_sync_hooks.rs::prompt#LANE_HOLD_RELEASED": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`",
   "code": "2ae9af1fb25cb3f1",
@@ -13627,7 +13627,7 @@
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14160,7 +14160,7 @@
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14456,7 +14456,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/make_only_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only",
   "code": "d1d920e73ea928d0",
@@ -14489,14 +14489,14 @@
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/command_rules/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14530,14 +14530,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER@2": {
+ "rust/guard/command_rules/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER@2": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14571,14 +14571,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER@3": {
+ "rust/guard/command_rules/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER@3": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14612,14 +14612,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/no_poll_hooks.rs::bracket_self_match#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/command_rules/src/guards/no_poll_hooks.rs::bracket_self_match#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14653,14 +14653,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/no_poll_hooks.rs::bracket_self_match#WAIT_BOUNDED_BY_PRODUCER@2": {
+ "rust/guard/command_rules/src/guards/no_poll_hooks.rs::bracket_self_match#WAIT_BOUNDED_BY_PRODUCER@2": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14694,14 +14694,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/command_rules/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14735,14 +14735,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER@2": {
+ "rust/guard/command_rules/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER@2": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14776,14 +14776,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER@3": {
+ "rust/guard/command_rules/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER@3": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14817,14 +14817,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/no_poll_hooks.rs::judge#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/command_rules/src/guards/no_poll_hooks.rs::judge#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -14833,7 +14833,7 @@
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
   "code": "80330b173d83d20c",
-  "note": "the POLL_OK path adds the ceiling, but `waiter::backgrounded` (line 199) can return before any ceiling or proof is added; I would need rust/guard/run_state/src/guards/no_poll_hooks/waiter.rs to see whether the wait it lets through gets one",
+  "note": "the POLL_OK path adds the ceiling, but `waiter::backgrounded` (line 199) can return before any ceiling or proof is added; I would need rust/guard/command_rules/src/guards/no_poll_hooks/waiter.rs to see whether the wait it lets through gets one",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
     "blocks": [
@@ -14858,14 +14858,14 @@
   "triaged": "2026-12-15",
   "verdict": "CANNOT-TELL"
  },
- "rust/guard/run_state/src/guards/no_poll_hooks.rs::refuse_self_match#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/command_rules/src/guards/no_poll_hooks.rs::refuse_self_match#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -15157,7 +15157,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/static_runs_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
+ "rust/guard/command_rules/src/guards/static_runs_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "7d3adf7398261a81",
@@ -19833,7 +19833,7 @@
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -19874,7 +19874,7 @@
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -19915,7 +19915,7 @@
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -19956,7 +19956,7 @@
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -25668,7 +25668,7 @@
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
+    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
@@ -25899,7 +25899,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks.rs::seat#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks.rs::seat#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit",
   "code": "3fc1b88256b743f5",
@@ -26031,7 +26031,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks/named.rs::named#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks/named.rs::named#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit",
   "code": "184c4d7374c122f9",
@@ -26064,7 +26064,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks.rs::resume#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks.rs::resume#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.resume_refused",
   "code": "639fc1482765134b",
@@ -26097,7 +26097,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks.rs::is_handoff#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks.rs::is_handoff#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit",
   "code": "9bada190c74dd322",
@@ -26130,7 +26130,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks/band.rs::CEILING_TOKENS#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs::CEILING_TOKENS#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band",
   "code": "34b64a3c25e612e7",
@@ -26163,7 +26163,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks.rs::CONTEXT_CAP_TOKENS#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks.rs::CONTEXT_CAP_TOKENS#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.cap",
   "code": "07cc96bf5c94deb8",
@@ -26196,7 +26196,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks/own.rs::of#BUILDER_CONTEXT_CAP@2": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks/own.rs::of#BUILDER_CONTEXT_CAP@2": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit",
   "code": "0925764d61df12b6",
@@ -26295,7 +26295,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks/split.rs::is_code#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks/split.rs::is_code#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split",
   "code": "b33c93145b043e58",
@@ -26328,7 +26328,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks/split.rs::spawn#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks/split.rs::spawn#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent",
   "code": "889a2e194cd3810f",
@@ -26361,7 +26361,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks/split.rs::TOKEN#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks/split.rs::TOKEN#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split",
   "code": "e26151d72d9c5127",
@@ -26394,7 +26394,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks.rs::builder_of#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks.rs::builder_of#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.builders_only",
   "code": "8dbf22ff5f84287e",
@@ -26427,7 +26427,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks/band.rs::judge#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs::judge#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band",
   "code": "bc2094d31e0d706d",
@@ -26460,7 +26460,7 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
- "rust/guard/run_state/src/guards/context_cap_hooks/own.rs::of#BUILDER_CONTEXT_CAP": {
+ "rust/guard/command_rules/src/guards/context_cap_hooks/own.rs::of#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: BUILDER_CONTEXT_CAP.resume_refused",
   "code": "0925764d61df12b6",

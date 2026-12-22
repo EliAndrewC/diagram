@@ -11,7 +11,7 @@ cost: one hook call on each tool call its matcher names (scripts/hooks/l7r-guard
 last-audited: never
 cadence-days: 30
 covers: rust/guard/shared/event_log/src/guards/event_log_hooks.rs
-covers: rust/guard/run_state/src/guards/scratch_sweep_hooks.rs
+covers: rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. The event log is the input of make task-time, make where-time and the audits' own measurements; the sweep came of the GM's "Fix those leaks as well" (feature 449 T103). Its test is make rust-test CRATE=rust/guard ONLY=scratch_sweep_hooks (no shell suite of its own).

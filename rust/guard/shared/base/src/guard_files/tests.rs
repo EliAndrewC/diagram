@@ -23,6 +23,8 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         "/rust/guard/shared/queue/Cargo.toml",
         // each family of the split guard crate (494 T41): the same three
         "/rust/guard/run_state/src/lib.rs",
+        "/rust/guard/command_rules/src/guards/a.rs",
+        "/rust/guard/upkeep/Cargo.toml",
         "/rust/guard/session/src/guards/agent_model_rule.txt",
         "/rust/guard/tree_rules/Cargo.toml",
         "/scripts/hooks/l7r-guard.sh",

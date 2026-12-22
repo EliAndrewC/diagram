@@ -11,8 +11,8 @@ cost: one hook call on each tool call its matcher names (scripts/hooks/l7r-guard
 last-audited: never
 cadence-days: 30
 covers: rust/guard/shared/hooks/src/guards/house_style_hooks.rs
-covers: rust/guard/run_state/src/guards/readme_hooks.rs
-covers: rust/guard/run_state/src/guards/shell_check_hooks.rs
+covers: rust/guard/command_rules/src/guards/readme_hooks.rs
+covers: rust/guard/command_rules/src/guards/shell_check_hooks.rs
 covers: rust/guard/run_state/src/guards/new_file_hooks.rs
 covers: rust/guard/tree_rules/src/guards/ledger_hooks.rs
 ---

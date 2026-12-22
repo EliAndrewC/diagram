@@ -10,14 +10,14 @@ threshold: an escape rate past 50% over the thirty days before the audit, or one
 cost: one hook call on each tool call its matcher names (scripts/hooks/l7r-guard.sh, one process); a refusal costs the session a turn; unbooked by make task-time
 last-audited: never
 cadence-days: 30
-covers: rust/guard/run_state/src/guards/no_poll_hooks.rs
+covers: rust/guard/command_rules/src/guards/no_poll_hooks.rs
 covers: rust/guard/run_state/src/guards/agent_stall_hooks.rs
 covers: rust/guard/run_state/src/guards/stall_watchdog_hooks.rs
 covers: rust/guard/tree_rules/src/guards/wakeup_hooks.rs
 covers: rust/guard/run_state/src/guards/finished_run_hooks.rs
 covers: rust/guard/shared/set_down/src/guards/set_down_hooks.rs
 covers: rust/guard/session/src/guards/builder_stop_hooks.rs
-covers: rust/guard/run_state/src/guards/idle_tests_hooks.rs
+covers: rust/guard/upkeep/src/guards/idle_tests_hooks.rs
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. A polled wait costs a model turn a check; a missed stall cost hours (a check session sat two and a half hours done, stall-watchdog's header). FIRST AUDIT OWED: no-poll (66%) is past the threshold, 1,328 of its escapes POLL_OK (one standing user is the detached page-session queue the harness cannot track, rust/gate/crates/pages/src/runner.rs WAIT); idle-tests is dormant and the audit asks whether it should be retired.

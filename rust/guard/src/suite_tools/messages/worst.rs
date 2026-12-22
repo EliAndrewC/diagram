@@ -129,7 +129,7 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
     // `.git` is a FILE in the develop branch layout); a root in no repository keeps its own `.git`, as before
     let git_dir = layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let triggers = many(|i| {
-        format!("reversal:/diagram/.clones/diagram-backlog/rust/guard/run_state/src/guards/context_cap_hooks/case_{i:02}.rs")
+        format!("reversal:/diagram/.clones/diagram-backlog/rust/guard/command_rules/src/guards/context_cap_hooks/case_{i:02}.rs")
     });
     let files =
         many(|i| format!("l7r/diagram/interactive/assets/modals/sheet/writing-rooms-{i:02}.md"));

@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/readme_hooks.rs refuses a README written or removed in the tree"
+      "what": "rust/guard/command_rules/src/guards/readme_hooks.rs refuses a README written or removed in the tree"
     }
   ],
   "self_assessment": {
