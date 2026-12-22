@@ -33,8 +33,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T29 [kind: docs/tooling] the engine guidance sorted into decisions, reference and dead text, a line a passage
       research: rendering
-- [ ] T30 [kind: docs/tooling] the building, pop-up and package guidance sorted the same way
-      research: rendering
 - [ ] T31 [kind: docs/tooling] the building programs, the usage guide and the migration plan sorted the same way
       research: rendering
 - [ ] T32 [kind: docs/tooling] the research guidance sorted the same way
@@ -156,4 +154,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T92 [kind: structural/tooling] (waits: T60 lands) make closing-checks retired: scripts/gates/closing-checks.sh, its target, its suite tests/hooks/test-closing-checks.sh, l7r-gate closing-split, the static-runs guard's rules on it and the documents that still tell a session to run it, by the list in sorting/scripts-b.md (last real run 2026-11-30) - rust/gate/crates/task_tick/src/closing_split.rs, rust/guard/command_rules/src/guards/static_runs_hooks.rs
       research: rendering
 - [ ] T93 [kind: local/tooling] the arbiter's room table matches today's engine: its five rows (scripts/gates/room_table.json) cite two deleted Python files, and arbiter/src/arbiter/bundle.rs prints it on any question holding a word such as refused or room, tooling questions included - rust/gate/crates/cohort/src/cohort/room.rs
+      research: rendering
+- [ ] T95 [kind: local/tooling] (waits: T65 lands) two fixes the sheet audit prints send their reader wrong: matches_map's says to size the subject to the map's footprint, against the GM's ruling of 2026-09-27 that the record sizes it and the map follows, and palette_roles' names SKILL.md, which is gone - rust/mode_a/src/audit/registry.rs
       research: rendering
