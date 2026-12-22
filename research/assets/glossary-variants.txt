@@ -968,6 +968,7 @@ dilou	dilou
 diluvial	diluvial upland
 diluvial upland	diluvial upland
 diluvial uplands	diluvial upland
+dingwei	sexagenary year
 dioecious	dioecious
 dioscorea	Dioscorea
 diospyros kaki	Diospyros kaki
@@ -1754,6 +1755,7 @@ guard city	guard city
 guardian deities	thirty guardian deities
 guardian dog	lion-dog
 guardian dogs	lion-dog
+guichou	sexagenary year
 guihai	sexagenary year
 guinea	guinea
 guineas	guinea
@@ -2346,6 +2348,7 @@ jinja	jinja
 jinrin kinmo zui	Jinrin kinmo zui
 jinrin kinmozui	Jinrin kinmo zui
 jinshang	Shanxi merchants
+jinshi	metropolitan graduate
 jinya	jin'ya
 jishinban	jishinban
 jito	jito
@@ -3112,6 +3115,8 @@ meso-scale	meso scale
 metamorphosis fengshui	metamorphosis fengshui
 metropolitan examination	metropolitan examination
 metropolitan examinations	metropolitan examination
+metropolitan graduate	metropolitan graduate
+metropolitan graduates	metropolitan graduate
 mexican	Mexican dollar
 mexican dollar	Mexican dollar
 mexican dollars	Mexican dollar
