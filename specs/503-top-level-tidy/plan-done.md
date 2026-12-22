@@ -46,6 +46,25 @@
 - **Left**: every string, and the names `mode_a` and `mode-a` wherever a comment points at them, until T62.
 
 <!-- plan-archive: archived 2026-12-22 -->
+### T07 (CLAUDE.md files of the gate itself and its checks)
+
+- **Serves**: FR-014, FR-015.
+- **What changes**: the `CLAUDE.md` files of `rust/gate/CLAUDE.md`, and `rustc`, `checks`, `process_checks` with its `decision_quiz`, `claims`, `core`, `reviews`. Considered for a new one: `rust/` itself and the folders of `rust/gate/programs/`. A file grown into a manual is cut to what is there and when to open which; an account of how a module works that its head comment lacks is written whole in `sweep/gate-moves.md`, for T78; no source file is touched here.
+- **Not lost**: each `PROCESS:` comment; each phrase other files quote from these; a rule or a reason nothing else holds, which is listed for its move and not cut.
+- **Done**: `sweep/gate.md`, each claim opened, and the folders passed over with a reason a line.
+- **Built**: the eight files cut from 72,573 bytes to 23,483 (observed 2026-12-22, method: `wc -c` before and after), each a table of which
+  file to open and when; the ninth, `rust/CLAUDE.md`, is new. The folders of `rust/gate/programs/` get none. Choices the task did not dictate:
+  - The rows that told how a module works are cut, not moved: each was compared with the code by script, and those with a weak match read by
+    hand beside it. Three facts no comment holds are in `sweep/gate-moves.md`.
+  - A new module's account goes in its own opening comment and one line in the crate's file, in place of "add an entry as its own row":
+    the old rule is what made manuals of these files. The other crates' files keep it until their own sweeps.
+  - The table of what each crate builds on is cut: each `Cargo.toml` says it, and it was wrong for eight of
+    50 crates (observed 2026-12-22, method: a script over each `[dependencies]`).
+  - The module tables have a new heading, so that the tool that rolls a long file into `guide/` parts moves none of the new rows.
+- **Found and left**: the six `guide/` parts of five crates (74,926 bytes, observed 2026-12-22, method: `wc -c`) hold older accounts of the same kind. Not fixed here: they are no
+  `CLAUDE.md`, and their crates are partly other tasks'. Filed as T86; lands before T77.
+
+<!-- plan-archive: archived 2026-12-22 -->
 ### T08 (CLAUDE.md files of the other crates and the scripts folder)
 
 - **Serves**: FR-014, FR-015.

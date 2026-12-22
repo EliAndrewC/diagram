@@ -1,36 +1,23 @@
-# `rust/gate/crates/reviews/` - the `reviews` crate
+# `reviews` - which reviews are owed, and what they said
 
-This crate's rows of the gate's module table, split out of `rust/gate/CLAUDE.md` (477 T110) so a session working in one
-crate loads its own entries alone. The index - every crate, what each builds on, how the binary and its checks are put
-together - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this crate's `src/` unless it says otherwise.
-The command line `reviews <verb>` is `rust/gate/programs/reviews/src/reviews.rs`, and `reviews wait-reply` the `wait_reply` crate (501 T93).
+The command line `l7r-gate reviews <verb>` is `rust/gate/programs/reviews/src/reviews.rs`, and `make wait-reply` the
+[`wait_reply`](../wait_reply/CLAUDE.md) crate.
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+How a module works, and why, is the comment at the top of its own file: this file says only which to open, and a new module gets one
+line here.
 
-| crate | look here when | builds on |
-|---|---|---|
-| `reviews` | `reviews owed` (`owed.rs`; its command line `owed/cli.rs`, 451 T164; | core, pool |
-|  | `owed/redrawn.rs`, the glyph-checks a change to a Rust engine's drawing code owes, T237; |  |
-|  | `owed/redrawn/placed.rs`, a Rust stage's placement change refused undeclared, T238 - satisfied only by a line naming the started task (`make task-start`) as its own, or a commit `Occasion:` line, and a declaration naming no pool map refused with its form, or an element its map's current drawing does not hold refused after the gate's redraw (`--check-drawn`), T238 round 2 (`owed/declared.rs`); |  |
-|  | `glyph.rs`, the glyph hour; |  |
-|  | `owed/hidden.rs`, a map not current named with its stale engine and the units it hides, 451 T164; |  |
-|  | `owed/marks.rs`, a drawing read by kind, so where the code cannot tell which kinds a change redraws only the kinds whose drawn marks differ from the base's drawing are owed, 449 T377), `reviews discharge` (`owed/discharged.rs`, `make review-discharge`: a round arbiter's `accept` recorded against owed glyph-checks, each bound to its kind's marks, which the owed list drops while those marks stay so, 449 T377), `reviews prereq` (`prereq.rs`; |  |
-|  | `prereq/stands.rs`, a verdict that STANDS - carried to its sheet, its open findings only nitpick, outside or confirmation - named answered by `make verify` and left out of its dispatch count, 451 T199; |  |
-|  | `prereq/scoped.rs`, `make review-fixed`: a sheet edit that fixed only nitpicks owes a change-scoped round of that edit, the sheet the verdict's review read kept beside it and paired with the edit by `core`'s `difflib::paired` (T189's pairs), a clean one carrying the verdict through `carried`, which the push's review gate asks as `reviews prereq answered`, 451 T199; |  |
-|  | `prereq/tree.rs`, a unit the review tree snapshotted judged by that snapshot's gate, key and content, 451 T164; |  |
-|  | `carried`, a PASS or NEEDS-WORK at another engine key still answering while its sheet's drawing and notes hash as reviewed, which `recorded`, `answered`, the checkpoint and the review tree's busy check read as the push's review gate does, 451 T176), `reviews checkpoint` (`checkpoint.rs`) (T89; its door `reviews-door` left with T120); |  |
-|  | `reviews snapshot` (`snapshot.rs`, `make verify`'s snapshot and dispatch prompts, T132; read from the review tree and kept in the clone with `--state`/`--commit`, 451 T164); |  |
-|  | `reviews census` (`census.rs`, `make review-census`) and `reviews agent-sync` (`agent_sync.rs`, `make agent-sync`, the one writer of the modal checks' agent files' generated guidelines; its real-tree test the crate's one read of the tree, `reads` in its `Cargo.toml`) (T136); |  |
-|  | `reviews calibration` (`calibration.rs`, `make reviewer-calibration [JSON=1]`, 479 T13): each reviewer's calibration, the ident `REVIEWER_CALIBRATION` - its runs and pass rate (a run whose every row is class `nothing`) and wording-only fixes (a `paperwork` finding its `acted on` says fixed) from the ledger's measured table, its capped rounds by the arbiter's ruling from every `arbiter.jsonl`, and its overturns from a ruling's `reviewer` field alone (`upheld` or `overturned`, owed of a round's `accept` since 479 T29; an accept before it counted silent), and the `[regresses: <ref>]` marks naming a change a run it passed names, read against the GUESS lines; what the records cannot give printed as such |  |
-|  | `reviews ledger-lint`, `ledger-rows`, `review-cost` (`ledger.rs`, over the guard's `l7r_records::ledger`) and `reviews ledger-owed`, `ledger-passes` (`ledger_passes.rs`; `passes`, which `measure feature-report` reads in process; `ledger_passes/left.rs`, whose landing owes and writes a pass's row, and `left/pool.rs`, a pass tied to the task that held the pool tree it was dispatched from by the pool's log, 451 T305; `left/lane.rs`, a refusal that is the lane's - `L7R_LANE_BATCH`, the lane's tree, its batch open - counting only its batch's own tasks' passes and leaving the session's to its own push, 461 T122) (T83); |  |
-|  | `ledger_passes/rows.rs`'s `plan_place` (489 T88): a plan review's row names its feature and each task with its kind (`feature 489-x, task T88 (489 T88, local/tooling)`), read off the bundle's name in the whole prompt; `census.rs`'s `class_of`, a row's class as the census, the calibration and `make review-yield` count it - a clean verdict written from its reply is `nothing`, the clean words the shared `ledger::clean`'s |  |
-|  | `ledger_passes/trace.rs`'s `told` (495 T51): an owed pass logged under the workflow harness's frame line has its subject read again from its unit's transcript by the pass log's own `logged_as` (`l7r_base::harness`), so `SUBJECT=` takes it and its row names its task; `prompt_in` reads past the frame and a relay |  |
-|  | `ledger_passes/own_commit.rs` (467 T42): `make ledger-owed WRITE= COMMIT=`, the rows written committed alone onto HEAD's ledger through a private index and a compare-and-swap of HEAD, another cycle's uncommitted rows left in the tree after them; |  |
-|  | `ledger_passes/on_staging.rs` (486 T09, plan D7): a `--refuse` that is a landing's (`--landing`) or the lane's counts as written a pass whose row stands in `staging`'s tip's ledger - the landing writes none onto main and files there only the rows owed for its tasks handed in before T09 (`land`'s `rows_filed.rs`); the session's push, naming no landing, unchanged |  |
-|  | `reviews coverage-bundle` and `coverage-checked` (`coverage.rs`, `coverage/words.rs`, `coverage/record.rs`, `make coverage-bundle`, `make coverage-checked`, 479 T04: the process reviewer's adversarial coverage check - each COVERED ledger item's original words, plan D3's, beside its idents' directories in bundles of 8 for the `coverage-check` agent as a wave, and its rulings recorded as `CR-<n>` lines of `docs/process/coverage-rulings.jsonl`, a reply out of form refused whole; informal, read by no gate) |  |
-|  | `l7r-gate gm-review` (`gm_review.rs`, the GM-review queue and its one writer of `gm-review.jsonl` and the GM's box; `gm_review/listing.rs`, what `make gm-review` prints; `gm_review/py.rs`, Python's readings it keeps, `textwrap` among them), which the arbiter's `for_gm` and `make claims-known` call in process (T91); |  |
-|  | `closing` (the closing check's reasons, `close_check.py`'s port, and the arbiter's open tooling fixes, `open_fixes` and `fix_hold`, moved from `arbiter`; its implementation check a function the binary or `task` hands in, `claims`' since T132) |  |
-|  | `closing/landing.rs` (486 T16, plan D8): a round-arbiter fix's state is read from the tracked `arbiter.jsonl` rows of the tree judged - `pending`/`pending_in` the last `pending` row of each fix still open there, `task_of` its task, `ticked_by_task` the tasks ticked there, `open_fixes` reading a fix pending on a task ticked in its own tree as done; nothing settled at a landing, a promotion or a hand tick, the clone's git-directory entry (`arbiter-fix-landing.json`) and its settlings (477 T204's `settle_ticked`, 477 T518's `on_main`) gone; flow case `lane`'s `flow/tests/fix.rs` |  |
-|  | `clone_lock.rs` (477 T211): the tree's commit lock (`l7r-clone-commit.lock` in its own git directory, an `flock` naming its holder; `Held`, let go by `flock -u` when dropped, 477 T228) - held by `make file-staged` for its run, waited on (`WAIT`, 300 s) by ledger-owed's own commit (`ledger_passes/own_commit.rs`) and the tier review's carry (`lane`'s `review/own.rs`) before they read HEAD |  |
-|  | `closing/landing.rs`'s `held_homes` (477 T254): the clone's feature directories a tree lacks (one `make file-staged` held back), where the arbiter's `fix_home` finds a ruling a pool tree has not |  |
+| open (under `src/reviews/`) | when |
+|---|---|
+| `owed.rs`, `owed/` | a review is owed, or is not: a map or element new to the pool, redrawn code (`redrawn.rs`), a changed placement (`redrawn/placed.rs`), an occasion a feature declares (`declared.rs`), a discharge by the arbiter (`discharged.rs`) |
+| `glyph.rs`, `checkpoint.rs` | the hourly glyph check; the feature's hourly checkpoint |
+| `prereq.rs`, `prereq/` | may a review be dispatched now; `make review-verdict` (`verdict.rs`), `make review-fixed` (`scoped.rs`), a verdict that still stands (`stands.rs`) |
+| `snapshot.rs` | what `make verify` copies for a reviewer, and the dispatch prompts |
+| `tier_review.rs`, `tier_review/` | the batched review of the builders' `Decisions:` lists: its findings, carried or folded into a fix-up |
+| `ledger.rs`, `ledger_passes.rs`, `ledger_passes/` | the review ledger: its lint and costs; `make ledger-owed`, a pass with no row, whose it is (`left.rs`, `left/`) and the commit that writes it (`own_commit.rs`) |
+| `census.rs`, `calibration.rs` | `make review-census`; `make reviewer-calibration`, whether a reviewer is too harsh or too lenient (`docs/process/REVIEWER_CALIBRATION/`) |
+| `coverage.rs`, `coverage/` | `make coverage-bundle` and `coverage-checked`, over the process reviewer notes |
+| `gm_review.rs`, `gm_review/` | the GM-review queue: the one writer of `gm-review.jsonl` |
+| `closing.rs`, `closing/landing.rs` | why a feature may not close; the state of an arbiter's tooling fix |
+| `agent_sync.rs` | `make agent-sync`: the generated part of the pop-up checks' agent files |
+| `clone_lock.rs` | the lock a commit made by a tool waits on |
+| `readings.rs` | what these decisions ask of git and the gate, all in one place |

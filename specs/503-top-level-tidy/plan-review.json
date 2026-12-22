@@ -98,7 +98,7 @@
    "declared": "spec-fidelity"
   },
   "### T07 (CLAUDE.md files of the gate itself and its checks)": {
-   "sha256": "f6b68bb568cd391ee1d28f0016b5a325d12f3b1d5a80c6521b25838b83f25c8c",
+   "sha256": "a3d7672614e183fde7487cb07b63ac89a16d843579a43d2d98c26bb78c309cbb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -1872,6 +1872,158 @@
      "why": "The spec's edge case: 'the move names each open feature that touches it'. Re-run over the 45 other open features: the lists hold; the one name missed (444 T24, a citation of two work-budget runs, for T67) is found by that task's own search."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T01, T02, T03, T04, T05, T06, T07, T08 Approach (checklist part A)",
+    "### T07 (CLAUDE.md files of the gate itself and its checks)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-1",
+     "summary": "Sweep the CLAUDE.md files of rust/gate and seven of its crates and folders, cutting manuals to what is there and when to open which",
+     "class": "within",
+     "why": "The GM (10:37) asked for the other CLAUDE.md files to be cleaned up, and for a small file saying what is there and when to open one file or another."
+    },
+    {
+     "id": "T07-2",
+     "summary": "rust/ gets a new CLAUDE.md; the folders of rust/gate/programs/ get none, each passed over with a reason in sweep/gate.md",
+     "class": "within",
+     "why": "He asked for figuring out which directories should get one, which leaves the answer to judgment; the reasons are recorded."
+    },
+    {
+     "id": "T07-3",
+     "summary": "Rows on how a module works are cut, not moved, after a comparison with the code by script and a hand reading of weak matches; the three facts no comment holds are listed for T78",
+     "class": "within",
+     "why": "He wants no extra context loaded needlessly; what nothing else holds is kept for its move, so nothing asked for is dropped."
+    },
+    {
+     "id": "T07-4",
+     "summary": "No source file is touched here; head-comment additions wait for T78",
+     "class": "within",
+     "why": "He allows comment edits as documentation work but does not require them in this task; the work stays in the feature."
+    },
+    {
+     "id": "T07-5",
+     "summary": "A new module's account goes in its opening comment plus one line in the crate's file; other crates' files keep the old add-a-row rule until their own sweeps",
+     "class": "within",
+     "why": "Serves his request that such a file stay small; the remaining crates are deferred to their sweeps, not excepted."
+    },
+    {
+     "id": "T07-6",
+     "summary": "The table of what each crate builds on is cut, Cargo.toml being the source",
+     "class": "within",
+     "why": "It was wrong for some crates and duplicated; he asked for files that describe accurately and efficiently."
+    },
+    {
+     "id": "T07-7",
+     "summary": "Module tables get a new heading so the rolling tool moves none of the new rows into guide/ parts",
+     "class": "within",
+     "why": "Keeps the index of what is there in the file a session loads; takes nothing from the request."
+    },
+    {
+     "id": "T07-8",
+     "summary": "The six guide/ parts of five crates are not fixed here; filed as T86, landing before T77",
+     "class": "within",
+     "why": "His words are about CLAUDE.md files, and the parts are still to be swept in this same feature before T77: an ordering, not a carve-out. It would become a narrowing if T86 were dropped or put after T77."
+    },
+    {
+     "id": "T07-9",
+     "summary": "PROCESS comments, phrases other files quote, and rules or reasons held nowhere else are kept or listed for their move",
+     "class": "within",
+     "why": "Keeps checks working and loses nothing while the files are cut; no stale statement is exempted from the sweep."
+    },
+    {
+     "id": "A-5",
+     "summary": "What belongs in another file is listed for T78 or T79; a folder another task empties or moves is not polished first",
+     "class": "within",
+     "why": "Ordering inside the feature; nothing asked for is left out."
+    },
+    {
+     "id": "A-9",
+     "summary": "A sweep too large for one builder hands in finished files and files the rest as a task the reader waits on",
+     "class": "within",
+     "why": "The whole sweep is still done and still reaches the adversarial reader he asked for."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T07": {
+   "section_sha256": "52569aee65eab7a55ba0d39f5f14412afabd77f9eff1c5ed11a41ef545eed8d7",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T07-1",
+     "summary": "Sweep the CLAUDE.md files of rust/gate and seven of its crates and folders, cutting manuals to what is there and when to open which",
+     "class": "within",
+     "why": "The GM (10:37) asked for the other CLAUDE.md files to be cleaned up, and for a small file saying what is there and when to open one file or another."
+    },
+    {
+     "id": "T07-2",
+     "summary": "rust/ gets a new CLAUDE.md; the folders of rust/gate/programs/ get none, each passed over with a reason in sweep/gate.md",
+     "class": "within",
+     "why": "He asked for figuring out which directories should get one, which leaves the answer to judgment; the reasons are recorded."
+    },
+    {
+     "id": "T07-3",
+     "summary": "Rows on how a module works are cut, not moved, after a comparison with the code by script and a hand reading of weak matches; the three facts no comment holds are listed for T78",
+     "class": "within",
+     "why": "He wants no extra context loaded needlessly; what nothing else holds is kept for its move, so nothing asked for is dropped."
+    },
+    {
+     "id": "T07-4",
+     "summary": "No source file is touched here; head-comment additions wait for T78",
+     "class": "within",
+     "why": "He allows comment edits as documentation work but does not require them in this task; the work stays in the feature."
+    },
+    {
+     "id": "T07-5",
+     "summary": "A new module's account goes in its opening comment plus one line in the crate's file; other crates' files keep the old add-a-row rule until their own sweeps",
+     "class": "within",
+     "why": "Serves his request that such a file stay small; the remaining crates are deferred to their sweeps, not excepted."
+    },
+    {
+     "id": "T07-6",
+     "summary": "The table of what each crate builds on is cut, Cargo.toml being the source",
+     "class": "within",
+     "why": "It was wrong for some crates and duplicated; he asked for files that describe accurately and efficiently."
+    },
+    {
+     "id": "T07-7",
+     "summary": "Module tables get a new heading so the rolling tool moves none of the new rows into guide/ parts",
+     "class": "within",
+     "why": "Keeps the index of what is there in the file a session loads; takes nothing from the request."
+    },
+    {
+     "id": "T07-8",
+     "summary": "The six guide/ parts of five crates are not fixed here; filed as T86, landing before T77",
+     "class": "within",
+     "why": "His words are about CLAUDE.md files, and the parts are still to be swept in this same feature before T77: an ordering, not a carve-out. It would become a narrowing if T86 were dropped or put after T77."
+    },
+    {
+     "id": "T07-9",
+     "summary": "PROCESS comments, phrases other files quote, and rules or reasons held nowhere else are kept or listed for their move",
+     "class": "within",
+     "why": "Keeps checks working and loses nothing while the files are cut; no stale statement is exempted from the sweep."
+    },
+    {
+     "id": "A-5",
+     "summary": "What belongs in another file is listed for T78 or T79; a folder another task empties or moves is not polished first",
+     "class": "within",
+     "why": "Ordering inside the feature; nothing asked for is left out."
+    },
+    {
+     "id": "A-9",
+     "summary": "A sweep too large for one builder hands in finished files and files the rest as a task the reader waits on",
+     "class": "within",
+     "why": "The whole sweep is still done and still reaches the adversarial reader he asked for."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }
