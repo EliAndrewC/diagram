@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T05 [kind: docs/map] S2+C2, queue 2: swords and armor, diagram#30 Q1-Q4 (D4, D7-D9; FR-001 to FR-008) - briefs/s2-write.md and briefs/c2-check.md, then the queue in the pages tree
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes
 - [ ] T06 [kind: docs/map] 0276: the Tsuyama register's 1665 day wages (its p. 125) where the page image bears NDL's OCR, or left with the reason - S2b and C2b in queue 2, under make research-claim Q=0276 (D5)
       research: rendering
       verify: `make record-owed` names no unit of 0276; S2b's handoff says what changed in 0276 or why nothing did
