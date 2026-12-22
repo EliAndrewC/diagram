@@ -366,3 +366,4 @@ FOR THE MERGE: none
 FOR A CORRECTION TASK: none
 FOR T07: none
 FOR T08: none
+S4, AFTER THE READERS WERE RECORDED: owed now, source-reader aside: quote-check 0404 32, 0405 20, 0406 32, 0421 11, 0422 13, 0423 17; translation-check 30, 18, 30, 9, 11, 15; record-format and intro-check one each on all six. source-reader owes 14 notes: the six S3 named; the four that only moved from 0405 to 0421 (`kobayashi-2009-edo-yuya-kabu`, `tokyo-shi-shiko-shigai-34-ndl` and its `-2` and `-3`, their words unchanged since S2); and `yaowan-dangpu-chinatax-5`, `daqing-huidian-zeli-124-3`, `huangchao-wenxian-tongkao-019-4` and `-5`. The tool counts the passages S4 added to notes already read as read, but no reader saw them: they are listed under Checks above.
