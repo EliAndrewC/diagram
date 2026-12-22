@@ -170,27 +170,7 @@ N/A: no generator change.
 
 **Decided by a measurement?** no
 
-### T08 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D1; FR-006 (the leads not tried named).
-3. **Where each comes from.** R: the passes' own notes of the cut-short searches (`passes/`); memguard's kill and its word, as the dispatch gives them.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After queue 2 lands and before queue 3 (D9): KEY=488c-streetfood, 488c-fruit, then 488c-trade, no other embed run beside them.
-6. **The exits.** Green: the batches read and `passes/c-street-food-4-archive-followup.md` committed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** each KEY run until a batch adds no bearing source or none is left; the follow-up file lists each batch read and what bears.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task reads the archive the pass left unread.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-22 (feature 375 FR-044) -->
 ### T09 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a
