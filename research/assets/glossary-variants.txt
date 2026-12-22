@@ -3228,6 +3228,7 @@ monto	monto
 monzen	monzen
 mori	mori
 mori ogai	Mori Ogai
+mori soba	mori soba
 morijio	morijio
 morioka	Morioka
 morisada manko	Morisada manko
