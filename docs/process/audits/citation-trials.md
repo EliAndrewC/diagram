@@ -85,6 +85,10 @@ Trial 15 (500 T33, FEATURE_FILED_WITH_GM_APPROVAL; figures:
 `docs/records/measurements/2026-12-22/citation-trials/`) - 80.7 working min, 127 turns and 6,115,697 tokens, builder and
 close-out together; not yet judged by the session.
 
+Trial 16 (500 T50, SYNC_IN_LOCK_BOUNDED; figures:
+`docs/records/measurements/2026-12-22/citation-trials/`) - about 144 working min, 278 turns and 24,401,025 tokens, two builders
+and close-out together; not yet judged by the session.
+
 Trial 17 (500 T58, EXPENSIVE_RUN_NOT_REPEATED; figures:
 `docs/records/measurements/2026-12-22/citation-trials/`) - 154.7 working min, 157 turns and 11,463,546 tokens, builder and
 close-out together; not yet judged by the session.
