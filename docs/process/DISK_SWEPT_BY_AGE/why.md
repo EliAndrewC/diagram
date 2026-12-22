@@ -22,7 +22,8 @@ goes only when space is short.
   The third age is the build cache's: a loose file there goes at its 12 h (`IDLE_HOURS`, `idle_profiles`).
 - **`snapshots_by_age`: a week, unless a verdict hangs on it.** The 7 days (`SNAPSHOT_DAYS`) is a GUESS, 16 times the oldest read
   measured: 245 reads, none more than 10.6 h after the snapshot. A review tree's snapshot carrying its unit's verdict is read long
-  after, so it stays until no tree owes that unit; where a tree cannot say, it stays.
+  after, so it stays until no tree but the main checkout owes that unit; where a tree cannot say, it stays. The main checkout is
+  not asked, because it is never a workspace: asked on 2026-12-04, it listed 110 units.
 - **`landed_scratch`: the landing knows the work is over.** Age would keep a landed task's scratch another day. It looks in
   `/tmp`, the git directory and the landing session's own scratchpad, and no further: another running session's directory is
   `live_kept`'s, and a finished one's goes by `scratch_by_age`. A scratch name often
