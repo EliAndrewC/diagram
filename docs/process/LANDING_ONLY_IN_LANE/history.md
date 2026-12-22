@@ -47,3 +47,10 @@
 - **Measurements**:
   - 2026-12-22T05-27-23Z: 25 firings, 4 refusals and 21 uses of the escape on 7 occasions, against 2,635 tasks landed;
     none in the span of the last 50 landed tasks.
+
+## Where the code and the text disagreed at the close-out (500 T59, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `route.rs` (500 T77): the header comment gives the lane's tree as `<clone>-land` where CLAUDE.md says `TREE=<checkout>/.worktrees/land`. `rule` in `route.rs` (500 T77): with no lane tree adopted the refusal prints `make builder-tree-adopt TREE=<clone>-land` where CLAUDE.md's Instead says `make builder-tree-adopt TREE=<checkout>/.worktrees/land`.
+- **Taken**: the text stands and the code is to follow, filed as 500 T77.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a session following the refusal is sent to adopt the wrong path as the lane's tree.
+- **Reopens**: a fault of 500 T77 that cannot be mended without refusing correct work.

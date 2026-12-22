@@ -65,6 +65,7 @@
     "docs/process/LANE_HOLD_RELEASED/ident.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/claims-index.json",
     "docs/process/worktrees/part-5.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -100,6 +101,14 @@
     {
       "file": "docs/process/LANDING_ONLY_IN_LANE/history.md",
       "name": "462 T563"
+    },
+    {
+      "file": "docs/process/LANDING_ONLY_IN_LANE/history.md",
+      "name": "500 T59"
+    },
+    {
+      "file": "docs/process/LANDING_ONLY_IN_LANE/history.md",
+      "name": "500 T77"
     },
     {
       "file": "docs/process/LANDING_ONLY_IN_LANE/ident.json",
@@ -174,6 +183,26 @@
     {
       "file": "Makefile",
       "rule": "LANDING_ONLY_IN_LANE.lane_tree_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_ONLY_IN_LANE.escape_for_lane_failure"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_ONLY_IN_LANE.firings_recorded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_ONLY_IN_LANE.lane_tree_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_ONLY_IN_LANE.tickless_in_lane_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANDING_ONLY_IN_LANE.tree_from_registry"
     },
     {
       "file": "docs/process/worktrees/part-5.md",
