@@ -73,3 +73,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T51 [blocking] [kind: speed/tooling] [benefit: 60 min/day, check-3587's Phase lines of 2026-12-22 20:12 to 20:28 UTC in l7r-events] a promotion's test run holds its first compile place across its crates: check-3587 built its crates one after another, and 13 of its 16 builds went back in line for a place, 6 of its first 16 minutes spent waiting (up to 83 s for one crate that compiles in 17). Measure over the last day's promotions first; then hold the place between crates, or build them in one cargo call where that is as sound
       research: rendering
+- [ ] T54 [kind: local/tooling] the plan review's bundle omits what a split document holds: make plan-delta leaves out plan/*.md and spec/*.md parts (503) and the decisions files a plan links (507), so its reviewer rules on an index
+      research: rendering
