@@ -5,8 +5,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 The documentation tasks come first; the compiled ones, from T51, are of low priority, behind real fixes (`plan.md`, "Low priority"). Each task's plan section names the requirements it serves.
 
 ## Tasks
-- [ ] T02 [kind: docs/tooling] the CLAUDE.md files of the documents, the maps, the tests and the research record swept, and a short one added where a folder there needs it
-      research: rendering
 - [ ] T03 [kind: docs/tooling] the CLAUDE.md of each converted process decision checked for truth, its format kept
       research: rendering
 - [ ] T10 [kind: docs/tooling] (waits: T02, T03, T09, T81 land) the CLAUDE.md files of the documents, maps, tests, research and process decisions judged by a reader that wrote none of them
