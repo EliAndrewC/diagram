@@ -304,7 +304,10 @@ pub(super) fn handoffs(at: restart::At<'_>, tries: &[&Value]) -> Vec<PathBuf> {
         .filter(|p| {
             left.as_ref() == Some(p) || p.file_name().is_some_and(|f| ours(&f.to_string_lossy()))
         })
-        .filter(|p| super::super::reap::written(&p.to_string_lossy()).is_some_and(|t| t >= since))
+        .filter(|p| {
+            super::super::reap::written(&p.to_string_lossy())
+                .is_some_and(|t| super::not_before(t, since))
+        })
         .collect();
     let named = |d: &&Value| last_words::named(common, &final_message(d));
     found.extend(tries.iter().filter_map(named));

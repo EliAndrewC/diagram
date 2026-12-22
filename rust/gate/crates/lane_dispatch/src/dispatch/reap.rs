@@ -144,6 +144,9 @@ fn arrived(common: &Path, b: &Batch) -> Option<f64> {
     (asked["base"].as_str() != Some(tip)).then(|| when.parse().ok())?
 }
 
+// Whether a [`written`] time is at or after a log line's stamp, the clocks' slack allowed for.
+pub use l7r_gate_task_base::run_held::not_before;
+
 // The last write of the file at `path`, in epoch seconds; none where it cannot be read.
 #[must_use]
 pub fn written(path: &str) -> Option<f64> {

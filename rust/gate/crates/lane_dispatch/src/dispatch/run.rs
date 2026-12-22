@@ -53,6 +53,7 @@ use l7r_queue::builder_queue::{Idle, Verdict};
 use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
+use super::reap::not_before;
 use super::{cache_flags, outputs};
 use crate::{log, moves};
 
@@ -476,7 +477,7 @@ pub fn ended(
         }
         let mut report = d["report"].as_str().unwrap_or_default().to_owned();
         // 477 T543: a report written before this builder started is another's of the same name, never its own
-        let stale = super::reap::written(&report).is_some_and(|t| t < started_at(d));
+        let stale = super::reap::written(&report).is_some_and(|t| !not_before(t, started_at(d)));
         let text = (!report.is_empty() && !stale)
             .then(|| std::fs::read_to_string(&report).ok())
             .flatten();
@@ -631,7 +632,7 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
         let out = d["agent_log"].as_str().unwrap_or_default();
         let path = d["report"].as_str().unwrap_or_default();
         // 477 T543: a report older than its builder's start is another's: r526's three builders were each ended 900 s in by r525's
-        let reported = super::reap::written(path).filter(|t| *t >= started_at(d));
+        let reported = super::reap::written(path).filter(|t| not_before(*t, started_at(d)));
         if let (Some(r), Some(w)) = (reported, withdrawn_at(&pool, d)) {
             made.extend(at_once.end(pid, (r.max(w), WITHDRAWN), out, ("agent_log", out)));
             continue;

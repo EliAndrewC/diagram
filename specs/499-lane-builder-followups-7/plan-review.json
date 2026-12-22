@@ -726,6 +726,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T43 repair r691 (check-3527 red in the lane crate's flow test of a draft report, a clock race T43 did not lay)": {
+   "sha256": "2cc05d655622af2d2f2288b24a178dfe147b671d53831c243a897c14d88c3b6c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5144,6 +5150,51 @@
      "summary": "Done in one landing, shown by unit tests and a flow test that was red on the old reading",
      "class": "within",
      "why": "Tests that enforce the asked behavior serve the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T43 repair r691 (check-3527 red in the lane crate's flow test of a draft report, a clock race T43 did not lay)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r691-1",
+     "summary": "T43's ejected change is laid again as it was handed in (dc4366443f), unaltered",
+     "class": "within",
+     "why": "Restores the whole of the task's change; nothing of the task line is dropped."
+    },
+    {
+     "id": "r691-2",
+     "summary": "A file dated up to CLOCK_SLACK_S (0.1 s, a GUESS knob) before a start's second counts as written after it",
+     "class": "within",
+     "why": "Fixes a builder's own report being missed. The block keeps 477 T543's rule as its constraint, and a test holds that a file a whole second older is another's; the slack is a tenth of the second the stamp is already cut to. No words of the GM's are narrowed."
+    },
+    {
+     "id": "r691-3",
+     "summary": "All seven comparisons of a file's last write with a log line's stamp ask one function, run_held::not_before",
+     "class": "within",
+     "why": "Same cause, same fix at every site the block's search found; reach is the defect's own."
+    },
+    {
+     "id": "r691-4",
+     "summary": "The guards' two sites, the status line's active.rs and the measures' windows are left as they are",
+     "class": "within",
+     "why": "The block gives each one's reason: its own slack, a window back from now, or a choice of files for a report that ends nothing. No wrong outcome is left by them as described."
+    },
+    {
+     "id": "r691-5",
+     "summary": "The flow test dates its report a tick before its start, and a unit test holds the slack's two sides",
+     "class": "within",
+     "why": "Verification of the repair: with the slack at 0 the flow test fails as check-3527 did."
+    },
+    {
+     "id": "r691-6",
+     "summary": "The repair goes ahead on an inferred cause for check-3527, stated as inferred",
+     "class": "within",
+     "why": "The race is measured on this machine and reproduced in the test; the block says plainly that the run itself kept no times. Nothing asked is narrowed."
     }
    ]
   }

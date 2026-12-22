@@ -8,8 +8,8 @@
 //    (brought again and gated alone, or the batch over there, 497 T84; a refusal naming no change is the part's red, 499 T35);
 // 2. the red asked once more of `staging`'s tip (489 T77): mended there, its line ends the batch;
 // 3. the first change's prefix red: `origin/main` gated alone, the fix-up not riding it (477 T30); red there, the red is the base's;
-// 4. the first red prefix's last commit: a merge files main's repair, a change still to land is ejected, any other ends the batch -
-//    a red cut over a whole repair chain blames that last commit too (499 T35, the reading every prefix has had: the easier route).
+// 4. the first red prefix's last commit: a merge files main's repair, a change still to land is ejected, any other ends the batch;
+//    where that cut closes a whole repair chain, the change of the chain the red is read on is ejected ([`Replay::blamed`], 499 T43).
 //
 // The search is replayed over the outcomes at each call, so the decider keeps no state of its own.
 
@@ -36,8 +36,18 @@ pub(in crate::run) struct Desc {
     pub spans: Vec<Span>,
     // the units the batch's fix-up fixed (468 T119)
     pub fixed: Vec<String>,
-    // each repair chain's first and last place (499 T35, [`super::chains`]): no prefix the search runs ends inside one ([`cuts`])
-    pub chains: Vec<(usize, usize)>,
+    // each repair chain (499 T35, [`super::chains`]): no prefix the search runs ends inside one ([`cuts`])
+    pub chains: Vec<Chain>,
+    // the changes the red's units name where the record places them on several (`Verdict::Candidates`), none where a unit names none
+    pub named: Vec<String>,
+}
+
+// A repair chain's first and last place, and the place of the repair's own hand-in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::run) struct Chain {
+    pub first: usize,
+    pub repair: usize,
+    pub last: usize,
 }
 
 // What the actor does, one call each; `k` a prefix's length, 0 the base alone.
@@ -137,18 +147,38 @@ impl<'a> Replay<'a> {
         Ok(())
     }
 
-    // Steps 2 to 4 of the first red commit, at `found`; `first` where it closes the first cut, so the base is asked.
-    fn ends(&mut self, found: usize, first: bool) -> Result<(), Do> {
+    // THE CHANGE A RED CUT IS READ ON (499 T43): the cut holds the places `from` to `found` past the green one before it - one commit,
+    // or the repair chains it closes, whose last commit is only where the search may stop and no sign of who laid the red. Of the
+    // chains' changes still to land, those the red's units name ([`Desc::named`]) where they name any, else all; of these the
+    // earliest repair's hand-in, else the last change. Read wrong, the next search reads right: an ejected repair is no chain any
+    // more, so the cuts run through its commits. WHY: lane-628's chain 22 to 113 (495 T77, its repair r663, menders 770b8aab7c,
+    // c28b1759c6, 2311233f66) would have ejected 495 T85's 2311233f66, the last mender, for a red r663 laid.
+    fn blamed(&self, from: usize, found: usize) -> Option<&'a String> {
+        let d = self.d;
+        let open = |k: usize| {
+            let change = d.chain[k].change.as_ref();
+            Some((k, change.filter(|c| !self.out.landed.contains(c))?))
+        };
+        let all: Vec<(usize, &String)> = (from..=found).filter_map(open).collect();
+        let named = |c: &&(usize, &String)| d.named.contains(c.1);
+        let of: Vec<_> = all.iter().filter(named).copied().collect();
+        let of = if of.is_empty() { all } else { of };
+        let repair = |c: &&(usize, &String)| d.chains.iter().any(|x| x.repair == c.0);
+        of.iter().find(repair).or(of.last()).map(|c| c.1)
+    }
+
+    // Steps 2 to 4 of the first red cut, its places `from` to `found`; at `from` 0 it is the first cut, so the base is asked.
+    fn ends(&mut self, from: usize, found: usize) -> Result<(), Do> {
         self.said(Do::Recheck)?;
         if self.out.end.is_some() {
             return Ok(());
         }
         // a base that cannot be brought reads as no base red
-        if first && self.brought(0)? && !self.gated(0, Vec::new(), false)? {
+        if from == 0 && self.brought(0)? && !self.gated(0, Vec::new(), false)? {
             return self.said(Do::Base);
         }
         let bad = &self.d.chain[found];
-        let change = (bad.change.as_ref()).filter(|c| !self.out.landed.contains(c));
+        let change = self.blamed(from, found);
         match (red::found(bad.merge, change.is_some()), change) {
             (red::Found::Merge, _) => self.said(Do::Merge(bad.sha.clone())),
             (red::Found::Eject, Some(c)) => {
@@ -189,7 +219,7 @@ pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Result<Out,
         (Some(ask), _) => Action::Do(ask),
         (None, Err(_)) if r.out.end.is_some() => Action::End(Ok(r.out)),
         (None, Err(e)) => Action::End(Err(e)),
-        (None, Ok(i)) => match r.ends(at[i] - 1, i == 0) {
+        (None, Ok(i)) => match r.ends(i.checked_sub(1).map_or(0, |j| at[j]), at[i] - 1) {
             Err(ask) => Action::Do(ask),
             Ok(()) => Action::End(Ok(r.out)),
         },
@@ -197,12 +227,12 @@ pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Result<Out,
 }
 
 // THE CUTS A SPLIT MAY TAKE (499 T35, the GM's words of lane-628: "a batch is split only at a chain's ends"): the prefix lengths of a
-// chain of `n` commits, ascending, that cut no repair chain of `chains` (each its first and last place, [`super::chains`]) - a
+// chain of `n` commits, ascending, that cut no repair chain of `chains` ([`super::chains`]) - a
 // prefix of length `k` ends at place `k - 1`, so it cuts a chain that starts before `k` and ends at or past it. The whole, `n`, is
 // always one. WHY: lane-628's first half ended at staging 0c350f4286, place 50 of the chain 22 (495 T77) to 113 (495 T85) its
 // repair r663 laid and later commits mended, a state no change handed in; spec-lint refused it at attempts 4, 6, 8, 11, 13.
-pub(in crate::run) fn cuts(n: usize, chains: &[(usize, usize)]) -> Vec<usize> {
-    let inside = |k: usize| chains.iter().any(|&(s, e)| s < k && k <= e);
+pub(in crate::run) fn cuts(n: usize, chains: &[Chain]) -> Vec<usize> {
+    let inside = |k: usize| chains.iter().any(|c| c.first < k && k <= c.last);
     (1..=n).filter(|&k| k == n || !inside(k)).collect()
 }
 

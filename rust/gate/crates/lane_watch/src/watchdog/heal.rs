@@ -122,9 +122,9 @@ pub fn heal(
     written: &dyn Fn(&str) -> Option<f64>,
 ) -> Heal {
     let ended = ended_in(lines, t);
-    let reported = ended
-        .as_ref()
-        .is_some_and(|(sent, report, _)| written(report).is_some_and(|w| w >= *sent));
+    let reported = ended.as_ref().is_some_and(|(sent, report, _)| {
+        written(report).is_some_and(|w| crate::dispatch::reap::not_before(w, *sent))
+    });
     if (reported || repair_closed(pool, t)) && clean(&t.tree) {
         return Heal::Release;
     }

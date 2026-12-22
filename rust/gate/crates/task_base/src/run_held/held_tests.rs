@@ -191,3 +191,14 @@ fn a_lock_that_cannot_be_made_holds_no_one() {
     let (got, runs) = enter(&blocked, &proc, "9001", &t01()).unwrap();
     assert!(got.0.is_empty() && !runs);
 }
+
+// Catches a file written after a stamp read as older than it, the kernel's file clock up to a tick behind (499 T43's repair r691),
+// and an earlier builder's file read as this one's.
+#[test]
+fn a_file_the_coarse_clock_dates_a_tick_before_its_stamp_was_written_after_it() {
+    let stamp = 1_797_915_868.0;
+    assert!(super::not_before(stamp, stamp));
+    assert!(super::not_before(stamp + 5.0, stamp));
+    assert!(super::not_before(stamp - 0.01, stamp));
+    assert!(!super::not_before(stamp - 1.0, stamp));
+}
