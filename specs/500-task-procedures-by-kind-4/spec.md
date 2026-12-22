@@ -73,3 +73,4 @@ Out: 495's own tasks, which stay in 495; the requirements themselves, which stay
 ## Review history
 
 - 2026-12-20, round 1: FAITHFUL.
+- 2026-12-22, round 1 (the Successors line, 489 D3, 55c8ec84aa): FAITHFUL.

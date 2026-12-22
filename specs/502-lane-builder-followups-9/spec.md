@@ -74,3 +74,5 @@ Out: 500's and 501's own tasks, which stay where they are; the cap and its refus
 - **SC-003** (FR-003): at its close, 502 holds no open task box.
 
 ## Review history
+
+- 2026-12-22, round 1: FAITHFUL.
