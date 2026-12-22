@@ -20630,7 +20630,8 @@
   "def": "A woman attendant of low-middle rank in a great house's inner quarters, above the errand women; 4 3/4 ryo a year in the Fukui roster of 1869.",
   "variants": [
    "nakai"
-  ]
+  ],
+  "cased": true
  },
  "Tango": {
   "def": "The Double Fifth festival, on the 5th day of the 5th month, one of the seasons at which lords presented robes to the shogun.",
@@ -20649,6 +20650,87 @@
   "def": "The number of a page image in the National Diet Library's digital collection of a scanned book: koma 42 is the 42nd image, which shows two facing pages.",
   "variants": [
    "koma"
+  ]
+ },
+ "yose-deshi": {
+  "def": "An apprentice who found his own clothing, food, lodging and tools and got only the craft from his master; common among the carpenters of the Kiso valley, and forbidden there in 1784.",
+  "variants": [
+   "yose-deshi"
+  ]
+ },
+ "hon-deshi": {
+  "def": "A full, live-in apprentice, whose clothing, food, lodging and tools were all at his master's charge.",
+  "variants": [
+   "hon-deshi"
+  ]
+ },
+ "horse-load": {
+  "def": "The load of one pack horse (da), used as a measure of goods; on the Edo-period post roads a full one was at first 30 kan (about 113 kg), later 40, and in rice it was two bales.",
+  "variants": [
+   "horse-load",
+   "horse-loads"
+  ]
+ },
+ "Joo": {
+  "def": "A Japanese era name covering 1652 to 1655, which documents use to date a year.",
+  "variants": [
+   "Joo"
+  ]
+ },
+ "legation": {
+  "def": "A country's diplomatic mission in a foreign capital, ranking below an embassy, and the buildings it occupies.",
+  "variants": [
+   "legation",
+   "legations"
+  ]
+ },
+ "Tientsin": {
+  "def": "The older European spelling of Tianjin, the port city near Beijing.",
+  "variants": [
+   "Tientsin"
+  ]
+ },
+ "Fuzhou": {
+  "def": "A port city on the southeast coast of China, the capital of Fujian province.",
+  "variants": [
+   "Fuzhou",
+   "Fuhchau",
+   "Foochow"
+  ]
+ },
+ "Shanxi": {
+  "def": "A province of north China, west of Beijing, known in the Qing for its merchants and bankers.",
+  "variants": [
+   "Shanxi",
+   "Shanxi province"
+  ]
+ },
+ "Taigu": {
+  "def": "A county and its town in central Shanxi, in north China, home to wealthy merchant households in the Qing.",
+  "variants": [
+   "Taigu"
+  ]
+ },
+ "Hanlin": {
+  "def": "The imperial academy at Beijing, whose members were chosen from the most successful examination scholars and drafted documents for the court.",
+  "variants": [
+   "Hanlin",
+   "Hanlin academy",
+   "Hanlin college"
+  ]
+ },
+ "year of the dragon": {
+  "def": "One year in the repeating cycle of twelve, each named for an animal, by which East Asian calendars counted. It comes round every twelfth year, so a paper dated only by it could belong to any of several.",
+  "variants": [
+   "year of the dragon",
+   "years of the dragon"
+  ]
+ },
+ "Board of War": {
+  "def": "One of the six ministries of China's imperial government, in charge of military affairs.",
+  "variants": [
+   "Board of War",
+   "Ministry of War"
   ]
  }
 }
