@@ -33,8 +33,7 @@ tree needs of a sync is its own base, which neither the lock nor the render give
   The next `sync-in`, `done` or `mirror` starts it. A
   `done` whose pull merged other work into its own files stops before the render and names `render-sync` to run once the gate is
   green. A push made outside these tools, a plain `git push` to main, is not covered: no tool of the project runs it, so none is there
-  to refresh after it. It was left to the prompt's sync, which `prompt_syncs_nothing` ended, and no source weighs that loss. It is met
-  by the next landing's own fetch, or by a `sync-in` by hand.
+  to refresh after it. It is met by the next landing's own fetch, or by a `sync-in` by hand.
 - `prompt_syncs_nothing`: the sync at every prompt dated from when each session had a repository of its own that followed main. One
   coordinator's tree is left, which takes `develop` where it files and where it edits, so a prompt's sync held the GM's message for
   work nothing waited on. It covers the prompt alone; an edit on a stale base still syncs first, because what is written there would be

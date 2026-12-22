@@ -47,12 +47,13 @@
 
 - **Weighed**: one prompt took 9.4 s in its hooks, 6.3 of them in the sync, with no fetch among them. The task line first
   asked for a prompt's run made cheaper; the GM asked, in 494 T93's words, that it go. Each thing that leaned on it was given a home
-  or shown to need none (494's plan section T93).
+  or shown to need none (494's plan section T93), but for one: the main checkout's refresh after a plain `git push` to main lost
+  the prompt's sync, and no source weighs that loss.
 - **Taken**: `prompt_syncs_nothing`; and `settings_not_checked`, the GM's question in the same request, the settings set by
   `make git-settings` at the container's setup and where a tree is made.
 - **Rejected**: a report of missing settings at every run: it is the check the GM asked to end, so a run that stops asks alone.
 - **Reopens**: `prompt_syncs_nothing`, where edits are refused on a stale base often: past 2 of the last 50 landed tasks (4%, a
-  GUESS).
+  GUESS), each refusal taken as a task of its own, so an upper bound; for `settings_not_checked` unexplained: 494 T93 names nothing.
 
 ## 2026-12-22: both bounds kept, the decision labeled a GUESS (feature 500 T50)
 
