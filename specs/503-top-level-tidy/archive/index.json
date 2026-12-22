@@ -215,6 +215,9 @@
       ],
       "T81": [
         "tasks-done/022-T81-T81.md"
+      ],
+      "T11": [
+        "tasks-done/023-T11-T11.md"
       ]
     }
   },
@@ -255,7 +258,8 @@
       "tasks-done/019-T02-T02.md",
       "tasks-done/020-T41-T41.md",
       "tasks-done/021-T28-T28.md",
-      "tasks-done/022-T81-T81.md"
+      "tasks-done/022-T81-T81.md",
+      "tasks-done/023-T11-T11.md"
     ]
   },
   "bound": 20000

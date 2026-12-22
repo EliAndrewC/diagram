@@ -9,8 +9,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T10 [kind: docs/tooling] (waits: T02, T03, T09, T81 land) the CLAUDE.md files of the documents, maps, tests, research and process decisions judged by a reader that wrote none of them
       research: rendering
-- [ ] T11 [kind: docs/tooling] (waits: T04-T06, T09 land) the CLAUDE.md files of the land, lane, task and plan crates judged by a reader that wrote none of them
-      research: rendering
 - [ ] T12 [kind: docs/tooling] (waits: T07-T09 land) the CLAUDE.md files of the gate, its checks, the other crates and the scripts folder judged by a reader that wrote none of them
       research: rendering
 - [ ] T13 [kind: docs/tooling] (waits: T09-T12 land) each finding of the CLAUDE.md readers applied, or answered with evidence beside it
