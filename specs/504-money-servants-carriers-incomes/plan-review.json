@@ -1,0 +1,121 @@
+{
+ "feature": "504-money-servants-carriers-incomes",
+ "blocks": {
+  "preamble": {
+   "sha256": "80799fa1243441087212e043f049924018da22b7e08dedabc41ce1d7c8862fbc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "46635199e2d35e1a0ad998276c934e98825da405ee5f38c7ba4da096f91e9107",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "824ab97b3fe10c4cf9ea077777a5ee8b861d4261bc811828b0aceed35b0747b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "602e071ea8a7ce018ee69dfab7449d39193a8822a4cf38d49a22e4a7e37efdb6",
+   "verdict": "BLOCKED",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Constitution Check",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary: queues",
+     "summary": "One queue an issue, in any free page tree, the third after feature 488's street food queue; each reply follows its own queue",
+     "class": "within",
+     "why": "FR-004 (one queue an issue), FR-002 (no reply waits for another issue) and FR-009 (an answer by reference waits until the file it names exists). D6's own text was not in the bundle and is not judged here."
+    },
+    {
+     "id": "Summary: corrections",
+     "summary": "T08 and T09 correct standing questions the passes flagged",
+     "class": "within",
+     "why": "The questions are ones #32 and #39 name beside their own (0115, 0361; 0279, 0354-0358); a finding contradicted by a source is a defect fixed as found. Nothing asked is dropped. D8's and D9's own text was not in the bundle and is not judged here."
+    },
+    {
+     "id": "Technical Context: leads",
+     "summary": "The passes are leads; a machine-read scan passage is cited only once read on the image",
+     "class": "within",
+     "why": "FR-003's citation rules."
+    },
+    {
+     "id": "Technical Context: provisional",
+     "summary": "An archive search still owed makes its question's SILENTs provisional",
+     "class": "within",
+     "why": "FR-001 and FR-006: what is still open is named and no nearest figure passes as an answer. D1's own text is not judged here."
+    },
+    {
+     "id": "Technical Context: day wages",
+     "summary": "An Edo price of the 1800s stands beside both of Edo's day wages",
+     "class": "within",
+     "why": "FR-008: two sources that disagree are both given."
+    },
+    {
+     "id": "Technical Context: one question each, split",
+     "summary": "One new question for each issue question, split along Japan and China or its trades over 20,000 bytes",
+     "class": "within",
+     "why": "FR-003 in its own terms."
+    },
+    {
+     "id": "Technical Context: write cap",
+     "summary": "Sessions within FR-004's bounds; each brief ranks its own new sources, no count given",
+     "class": "within",
+     "why": "FR-004: what does not fit goes to a continuation, so the ranking drops nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T01 item 2: FR-011 left out",
+     "summary": "T01 binds queue A to FR-001 to FR-010 only, and its done check (item 9) names no period or employer",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-011 of the accepted spec binds #32 too: its questions are given by period and by employer in the same way where the sources allow. Only the empty-period duty is lifted for #32. The block gives no reason for the omission. Fix: add FR-011 (its #32 clause) to item 2 and to T01's task line, and say in item 9 that each question gives its figures by period and employer where the sources allow."
+    }
+   ]
+  }
+ ]
+}

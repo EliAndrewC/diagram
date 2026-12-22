@@ -10,6 +10,7 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 **Not yours:** any unit outside those sections. Other features' units may be owed in this tree; leave them. 0115 and 0361 are T08's: a fix one needs goes in your checks file under `FOR T08:`.
 
 **Read against** (beside shared.md's section 2):
+- Each question gives its figures by period and by employer where the sources allow; an empty period is no gap here.
 - "Live-in" is written of a register's servants only where the source or the historian says the register shows residence; elsewhere they are "counted in the master's household", the match labeled this project's.
 - Every servant's or hand's wage says whether food, lodging or clothing came with it, or that its source does not say.
 - One village's 29 engagements at Tsuyama are contracts over some fifty years, never a town's share; a share of a house's entrants is not a share of its staff; a procession or a gate guard is not a house's everyday staff.

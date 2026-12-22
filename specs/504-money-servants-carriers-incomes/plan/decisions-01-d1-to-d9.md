@@ -17,7 +17,7 @@ One pass an issue, copied whole into `passes/`: `a-servants-1-` to `-5-` (#32), 
   holds no copy of that state. While one is owed, the write session marks each SILENT and NOT ATTESTED of its question provisional in the
   handoff, and the reply names the search under "what is still open".
 
-## D2 - #32, servants (US1; FR-001 to FR-010)
+## D2 - #32, servants (US1; FR-001 to FR-011)
 
 Three new money questions, `subject=money` first, Japan then China.
 

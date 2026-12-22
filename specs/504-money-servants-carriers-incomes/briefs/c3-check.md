@@ -7,10 +7,10 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 
 **What moved.** Session S3, and any continuation of it (the runner ran them before you), wrote the questions on what peddlers and shopkeepers, fishermen and sailors, miners and woodsmen, and women at piecework earned (diagram#39) in commits opening `504: `. The handoff is `specs/504-money-servants-carriers-incomes/briefs/qc-handoff.md`: read each `## Session` section with `make lines`; they name the questions, the sections, the keys, the checks already run, and each scan's archive hash and page. If the last section says work is left for a continuation that did not run, check what stands and say so under `STILL OWED:`.
 
-**Not yours:** any unit outside those sections. Other features' units may be owed in this tree; leave them. The questions feature 488 wrote for diagram#31 are not yours either.
+**Not yours:** any unit outside those sections. Other features' units may be owed in this tree; leave them. The questions feature 488 wrote for diagram#31 are not yours either. 0357 and 0279 are T09's: a fix one needs goes in your checks file under `FOR T09:`.
 
 **Read against** (beside shared.md's section 2):
-- Each question gives its figures by period and by class of worker or employer, and names the periods and classes that hold nothing.
+- Each question gives its figures by period and by class of customer, employer or worker, and names the periods and classes that hold nothing.
 - A gross taking is not an income: what a peddler, a shop or a boat took, and what was kept after stock, rent and hands, are two figures. A boat's or a mine's taking is not its hand's pay.
 - A figure for one year's household from a day's pay is this project's arithmetic, its days of work said and labeled.
 - Every hired hand's wage says whether food and lodging came with it, or that its source does not say.
