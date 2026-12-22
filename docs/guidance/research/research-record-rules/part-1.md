@@ -82,7 +82,7 @@ cites one work several times they are `fei-1939`, `fei-1939-2`, and so on.
 The bundle holds the fragment, its notes, the prepass (`make record-prepass`), the quote-verbatim report
 (`make quote-verbatim`), the registry entries the notes cite and the glossary's variant index, each written
 inline in one `MANIFEST.md` under its origin, so a check reads one file in one turn. Dispatch `quote-check`, `record-format`, `source-applicability` or
-`source-reader` naming that MANIFEST and nothing under `/diagram`; `check-bundle-hooks.sh` refuses a
+`source-reader` naming that MANIFEST and nothing under `/diagram`; `check-bundle-hooks` refuses a
 dispatch that points into the repository and prints the command. **Why copies** (feature 250, research
 R1): an agent that reads a file here gets every `CLAUDE.md` above it attached - this file among them,
 about 28,400 tokens - which `omitClaudeMd` does not stop; on the measured runs that was 55-65% of a

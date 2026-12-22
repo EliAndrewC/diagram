@@ -119,7 +119,7 @@ pages the record would lose if the work did not say what it is thought to say; a
 item is on the list where nothing blocked it**. BOTH links on every entry, always: the GM (2026-09-14), `specs/242-cite-the-unfootnoted-assertions/request.md`, "The GM's addition on the download list's FORMAT (2026-09-14)". A wrong or dead
 direct link then costs them one extra click rather than a hunt. A list handed over only in a chat message is not saved.
 Since feature 313 it is enforced: the list is in this repository, `make download-add` checks an entry's parts and appends
-it, the push refuses an entry lost, moved or inserted, and `download-copy-hooks.sh` refuses a write to the GM's copy.
+it, the push refuses an entry lost, moved or inserted, and `download-copy-hooks` refuses a write to the GM's copy.
 
 Two checks hold it. The record's build (`make record CHECK=1`, at the push) holds part of the mechanical half: every reference
 resolves, every definition is referenced, and every cited key has its registry entry and write-ups. A note's form is only counted

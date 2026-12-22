@@ -103,5 +103,5 @@ already windowed) but the CHECKING AGENTS: `record-format`, `quote-check`, `entr
 Q=<NNNN>` name the files a check should read; the agents' own contracts tell them to
 read those and not the page.
 
-`scripts/hooks/record-edit-hooks.sh` keeps the fragments the source: an Edit aimed at an assembled page is
+`record-edit-hooks` keeps the fragments the source: an Edit aimed at an assembled page is
 re-aimed at the one fragment holding its text, and refused where none or several hold it.

@@ -107,7 +107,7 @@ would save ~3 s of wall. Not taken: a 23 s quick is at the point where a model t
 the test run, so the next gain is fewer turns, not a faster gate.
 
 Also enforced from the same day: `make quick` and `make done` never share a command
-(`gate-hooks.sh`) - `quick` is a subset of the 70 s locked `done`, and chaining them was 1.5 min of
+(`gate-hooks`) - `quick` is a subset of the 70 s locked `done`, and chaining them was 1.5 min of
 duplicated tests in one 11-minute task.
 
 
