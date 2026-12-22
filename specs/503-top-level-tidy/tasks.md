@@ -27,8 +27,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to
       research: rendering
-- [ ] T26 [kind: docs/tooling] the GM's rulings sorted, a line an entry: parts 1 and 2
-      research: rendering
 - [ ] T27 [kind: docs/tooling] the GM's rulings sorted, a line an entry: part 3 and the entries of part 12 that belong to no reviewer's note
       research: rendering
 - [ ] T28 [kind: docs/tooling] (waits: T15, T17, T21 land) true size made a process decision, marked as one about maps, asked by the map reviewers and cited in the code that applies it
