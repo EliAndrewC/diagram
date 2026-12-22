@@ -261,7 +261,7 @@ fn a_hamlet_run_takes_its_features_and_arguments_and_a_target_directory_can_be_n
         calls(&world)[0].starts_with("run --release --quiet --features counters --bin hamlet")
             && calls(&world)[0].ends_with("-- --budget x")
     );
-    // another binary of the crate, in the dev profile (feature 449 T224: the review's Mode A counts)
+    // another binary of the crate, in the dev profile (feature 449 T224: the review's building-map counts)
     let other = world.map(|w| World {
         hamlet_bin: "l7r-mode-a".to_owned(),
         hamlet_dev: true,

@@ -7,6 +7,9 @@ omitClaudeMd: true
 tools: WebFetch, WebSearch, Read, Grep
 ---
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB -->
+
 ## When to dispatch this agent
 
 Reads the sources a research entry cites and reports, per claim, whether the text actually says it - READ with a verbatim quote, SUMMARY-ONLY when the page cannot be fetched, or CONTRADICTED when it says otherwise. Use during every research pass, on the claims a new or changed note will carry - before the note is written its bundle is declared `NEW="<the claim>"`, after it `make record-owed` names the note (feature 311) - (`docs/guidance/research/research-doctrine.md`, "Read what you cite") and to work the summary-only queue in research/sources/. Verification, not judgment - Opus at high effort (tier table, GM 2026-09-19: Sonnet was tried on recorded runs and under-called what Opus found); it never decides a rule, it reports what a page says.
@@ -22,8 +25,8 @@ claim, what the text supports - the session that asked you makes the call.
 Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
 lookup whose result does not decide the next one.
 
-Every path you open is under the CLONE the dispatch names, not `/diagram`, which is a read-only mirror that may not
-carry the entry, the class or the registry key you were sent to check.
+With a bundle, open nothing outside it but the source archive (step 1). Without one, every path you open is under the CLONE the dispatch
+names, not `/diagram`, which may not carry the entry or the registry key you were sent to check.
 
 **Earlier rounds (feature 393).** When your MANIFEST has an `## Earlier rounds (feature 393)` section, read it before the artifact: it opens with the rules of a later round, which bind this one.
 
@@ -78,9 +81,9 @@ A list of items, each: **the claim as written in the entry** (verbatim), **the s
 
 ## Procedure, per item
 
-0. **Grep the saved pages first (feature 255, adopted by the GM 2026-09-19).** The session runs
-   `make source-pages OUT=<dir> URL=<u>` (several: `URLS="<u1> <u2>"`) before it dispatches you and puts the
-   manifest in your prompt: `pointer | file | state`, one line per pointer, each FETCHED page saved under `<dir>`
+0. **Grep the saved pages first (feature 255, adopted by the GM 2026-09-19).** The bundle's `pages/`
+   holds each pointer's saved page, as `make source-pages` writes it, and `pages/MANIFEST.txt` lists them:
+   `pointer | file | state`, one line per pointer, each FETCHED page saved there
    as its full visible text, one sentence to a line - a page over 20,000 characters as PARTS (`NN-host.p1.txt`, `.p2` ...):
    grep them all, and read only the part a hit is in (feature 250 D19). A fetch hands you a small model's extract of a page and never
    the page; the saved file IS the page - on the recorded cases this step turned a false CONTRADICTED (a clause
@@ -89,8 +92,8 @@ A list of items, each: **the claim as written in the entry** (verbatim), **the s
    file for the claim's terms - the nouns, the numbers, the names, in the source's own language as well as
    English - and `Read` only around the hits (a window of lines, never the whole file). A quote you give is
    copied from the file. `WebFetch` is for what the script could not reach (any other state in the manifest), for
-   a pointer the manifest lacks, and for a lead the pages themselves point to. If your prompt carries no
-   manifest, say so and fetch as below. The saved pages come from the host's page cache (feature 288), so a
+   a pointer the manifest lacks, and for a lead the pages themselves point to. If your bundle carries no
+   such manifest, say so and fetch as below. The saved pages come from the host's page cache (feature 288), so a
    bundle's `pages/` is the cached text of the page: read it before any `WebFetch`, always.
 1. **Fetch the source itself** with `WebFetch`. Follow a redirect by calling again with the new
    URL. On a 403 or a paywall, try the obvious alternates once each: the publisher's abstract page,

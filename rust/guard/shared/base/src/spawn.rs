@@ -72,6 +72,9 @@ pub fn spawn(cmd: &mut Command) -> io::Result<Child> {
     // GUARD_EDIT_OK: feature 477 T249 - the test-only count of children started
     #[cfg(any(test, feature = "test-env"))]
     SPAWNED.with(|n| n.set(n.get() + 1));
+    // GUARD_EDIT_OK: feature 502 T26 - adding an operation, the waiting tools' freed memory given back
+    // its caller waits on it next, some for minutes: what this process freed is given back first
+    crate::arena::settle_often();
     retried(SPAWN_TRIES, Duration::from_millis(SPAWN_PAUSE_MS), || {
         cmd.spawn()
     })

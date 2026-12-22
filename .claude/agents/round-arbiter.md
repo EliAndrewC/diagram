@@ -55,10 +55,11 @@ know you need in one message.
   checks than it settles. The unit stops; the fault is your `tooling_fix` (below), which the record refuses without. Name it
   so a tool can be built against it.
 
-When unsure between `continue` and anything else, prefer the one that stops spending rounds: the GM sees every ruling.
+When unsure between `continue` and anything else, prefer the one that stops spending rounds.
 
+<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first -->
 You stand where the GM used to be asked (the GM, 2026-10-10: *"things should go to the arbiter at the point where they were
-previously coming to me"*), so two more kinds of trigger reach you:
+previously coming to me"*), so these triggers reach you too:
 
 - a SPEC REVIEW past five rounds (`round:spec-fidelity|<feature>@N`): `continue` allows one more round; `accept` lets the spec
   stand as the last round left it - the review gate takes your ruling as its verdict; `process-fault` is the review loop
@@ -66,7 +67,7 @@ previously coming to me"*), so two more kinds of trigger reach you:
 - a PROCESS QUESTION (`ask:<subject>`, from `make arbiter-ask`) - a regression the session cannot fix or revert, a cap, a waiver,
   a stuck choice of route: `continue` means go on as the question proposes (for a regression: fix it); `accept` means it
   stands (a waiver); `process-fault` means the process is wrong, its `tooling_fix` named. A question about WHAT the GM wants
-  built is not yours: say so in `why` and rule `continue`, with `what` naming it as the GM's question.
+  built is not yours: rule `continue` and put the question in `for_gm`, never in `why` or `what`.
   A STOP asked for because a session is long or its context near its limit is never legitimate (the GM, 2026-10-31: "Please
   don't stop at session boundaries; automatic context compaction shulod let you keep going"): compaction carries the work, so rule
   that the session goes on with the open task, never a set-down for it.
@@ -79,20 +80,6 @@ previously coming to me"*), so two more kinds of trigger reach you:
   (the evidence files: `figures.md`, the two copies, `findings.jsonl`'s rounds). `continue`: the assessor's verdict stands;
   `accept`: the author's stands, the finding waived; `process-fault`: the item or its evidence requirement is at fault, no
   verdict stands. Your ruling is recorded into the run's `findings.jsonl` and the run goes on from it.
-- a CALL-COUNT INCREASE (`ask:<NNN>-calls-<commit>`, from `make arbiter-ask` as the push's refusal names it; feature 427 T03):
-  a feature's `-end` snapshot makes more Python calls than its `-start` - over 5% in a stage on a seed, or 2% in the total - or
-  the pair could not be compared (taken on different interpreter or library versions, or a `-start` with no counts). The
-  timings refuse nothing (the GM, 2026-10-26: "completely stop using timings as a gate on anything"); the counts are what is
-  watched, and the GM expects you to "be able to handle [this] without me". `accept` when the increase is the cost of a rule the
-  feature adds and is commensurate with it, or when an uncomparable pair's change is the versions' alone; `continue` means
-  optimize first (`make work-budget` names the stages whose counted work grew); send it to the GM, by saying so in `what`, when you judge the
-  increase too large for what it buys - a stage's calls doubled, or a total up by a quarter, is the scale that asks. Your accept is
-  bound to that `-end` commit: a new `-end` needs a new ruling.
-- a BAND-3 PERFORMANCE INCREASE (`ask:perf-band3-<environment>-<binding>`, from the Python engine's `perf-arbiter`, which left with it: no such ask arrives now, and this entry is kept for an old one), asked only in an
-  investigation since feature 375 amendment 5 made the bands a flag, and feature 427 their timings information only. Its evidence once was `perf-report.txt` beside the MANIFEST and a band-2 audit in `<git common dir>/l7r-records/perf-log/`, which nothing writes since feature 444 T39 (`docs/records/perf-log.md`); judge one from the Rust stages' counted work instead: `make work-budget-review` (every accepted stage against its accepted figure and twice its budget) and `make work-budget` (each stage's counts against its budget, `docs/generated/work-budget.md`).
-  `accept` lets the increase land - only when it is NECESSARY, COMMENSURATE with what it buys, and has NO GOOD WAY AROUND IT
-  (the band-2 standard, held to its strictest); `continue` means keep optimizing; `process-fault` means the measurement or the
-  process is wrong, its `tooling_fix` named. Your accept is bound to these exact numbers: new numbers need a new ruling.
 
 ## Ask of every ruling: is this packing?
 
@@ -136,7 +123,7 @@ for a check that refuses correct work) changes as fixed. So:
 - Not this standard, and still exact: reproducibility (the same code and seed give the same output), integrity hashes, and a
   quotation verbatim from its source.
 
-FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*): a check's verdicts changing as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - is expected, never a regression, and a ported check is shown to work by catching what it is meant to catch. Each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins, in every copy that still lives (the Rust and any kept Python): a plan that carries a known defect into the next step is the finding.
+FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*): a check's verdicts changing as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - is expected, never a regression, and a ported check is shown to work by catching what it is meant to catch. Each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins: a plan that carries a known defect into the next step is the finding.
 
 WHAT A DEFECT IS (`docs/process/feature-work/part-2.md`; the GM, 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a defect is a WRONG OUTCOME - a map that reads wrong (to a reader at fit zoom or on the page), a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs, refuses valid input or answers wrongly. A difference from what was expected, from the Python or from a convention's own wording, or a gap no reader of the map would see, is NOT one, and "fix all known bugs" does not reach it; a research claim the code does not literally match, where the behavior is fine, is fixed by restating the claim, never the code. Rule the same way: a loop over such a difference - a claims round, a plan review or a gate held on a figure no reader of the map would see - is ruled `accept`, the claim restated, never `continue` toward a code fix; a ruling that holds code to a claim's literal wording where the map reads right is the error this paragraph exists to stop.
 
@@ -150,6 +137,8 @@ you rule differently - do not rule each unit separately. Your reply carries `"tr
 BATCH=1 FILE=<that file> AS=round-arbiter`. A batch `tooling_fix` is one fix for the batch.
 
 ## A tooling fix is a field, never prose
+
+<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held -->
 
 Any tooling change you recommend - under any ruling, whether or not it caused the loop you judged, and only past question 3's
 bar (a cost MEASURED of 10 minutes or more of session time, timed from the bundle, or a defect that reached main) - goes in `tooling_fix`: one sentence naming the tool, the change and the cost it measured (a guard that let a known hazard through, a command that misled, a bundle that hid
@@ -168,7 +157,7 @@ you run in - the one file outside the bundle you read. It holds the four questio
 
 Reply with ONE JSON object and nothing after it:
 
-    {"ruling": "continue|accept|process-fault", "why": "<two or three sentences>", "what": "<what the next round looks at, or what is left>", "reviewer": "upheld|overturned (a round's accept)", "tooling_fix": "<one sentence, or omit>", "fix_minutes": <with a fix>}
+    {"ruling": "continue|accept|process-fault", "why": "<two or three sentences>", "what": "<what the next round looks at, or what is left>", "reviewer": "upheld|overturned (a round's accept)", "tooling_fix": "<one sentence, or omit>", "fix_minutes": <with a fix>, "for_gm": "<one question for the GM, or omit>"}
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->
 <!-- PROCESS: REVIEWER_CALIBRATION.too_harsh -->

@@ -833,8 +833,8 @@ pub type Env<'a> = &'a (dyn Fn(&str) -> Option<String> + Sync);
 // after it - of 457 ends from 2026-12-15 to 12-19, 81 stood unread over a minute, a launch standing 49 s into its sweep at the median
 // and 131 s at the ninetieth percentile.
 pub fn with_beside_as<T>(common: &Path, env: Env<'_>, poll_s: f64, work: impl FnOnce() -> T) -> T {
-    // 477 T732: the runner's arenas capped before its sweeps' threads are started (`lane_base/src/arena.rs`)
-    crate::arena::cap();
+    // 477 T732: the runner's arenas capped before its sweeps' threads are started (`l7r_base`'s `arena.rs`)
+    l7r_base::arena::cap();
     let stop = std::sync::atomic::AtomicBool::new(false);
     std::thread::scope(|s| {
         s.spawn(|| {
@@ -867,8 +867,8 @@ fn beside(poll_s: f64, stop: &std::sync::atomic::AtomicBool, sweep: &dyn Fn(&str
     let poll = std::time::Duration::from_secs_f64(poll_s.max(0.1));
     while !stop.load(Ordering::Relaxed) {
         sweep(&l7r_gate_core::record::repo::utc_now());
-        // 477 T732: the sweep's parsed logs freed, their pages given back (`lane_base/src/arena.rs`)
-        crate::arena::trim();
+        // 477 T732: the sweep's parsed logs freed, their pages given back (`l7r_base`'s `arena.rs`)
+        l7r_base::arena::trim();
         let until = std::time::Instant::now() + poll;
         while std::time::Instant::now() < until && !stop.load(Ordering::Relaxed) {
             std::thread::sleep(std::time::Duration::from_millis(100));

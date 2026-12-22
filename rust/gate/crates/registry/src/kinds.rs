@@ -40,7 +40,7 @@ pub const HAMLET_REGISTRY: Registry = Registry {
     families: &HAMLET,
 };
 
-// The Mode A kinds (`compound_kinds/`), a registry of their own because a compound's well is written about a compound (feature 262).
+// The building-map kinds (`compound_kinds/`), a registry of their own because a compound's well is written about a compound (feature 262).
 pub const SHEET_REGISTRY: Registry = Registry {
     dir: "sheet",
     families: &SHEET,

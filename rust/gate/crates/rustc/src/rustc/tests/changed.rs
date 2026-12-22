@@ -4,6 +4,8 @@
 use super::side::built;
 use super::*;
 
+mod shift;
+
 fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }

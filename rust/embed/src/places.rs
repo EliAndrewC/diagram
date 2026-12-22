@@ -1,8 +1,10 @@
 // ONE ARCHIVE SEARCH AT A TIME (501 T97; the GM 2026-12-22: "several research tasks running, but only one of them can be doing an
-// archive search at any given time"): `serve` holds one of the machine's places while its model is loaded, as a compile holds a token.
+// archive search at any given time"): the server ([`crate::host`], 502 T27; until then each
+// `serve`) holds one of the machine's places while its model is loaded, as a compile holds a token.
 // A place is the `flock(2)` of `place-<i>` in one directory the whole machine reads (`L7R_EMBED_PLACES_DIR`, which
 // `scripts/gates/l7r-gate.sh` sets from the account's home, else `$HOME/.cache/l7r-embed-places`), so it is freed when its process
-// ends, however it ends, with no daemon and nothing to clear. As many as `L7R_EMBED_PLACES` says (the knob `embed-places`, read by the
+// ends, however it ends, with nothing to clear. The searches of trees on one code share that server and so its place; a tree whose
+// embedder is older or edited waits for it. As many as `L7R_EMBED_PLACES` says (the knob `embed-places`, read by the
 // gate's `semantic` crate; 1 unset). WHY: a loaded model holds 1.13 GB for a question and 1.34 GB for a batch of 8 passages of 1,600
 // characters, on 4 threads (measured 2026-12-22).
 //
@@ -10,7 +12,7 @@
 // does not know and passes over a variable.
 //
 // A WAIT HAS NO CEILING, and says who holds the place as it starts and each minute after: past one, a second model would load, which is
-// what the place is there to stop. It ends early where the caller has gone, so a killed search loads nothing. A directory that cannot be
+// what the place is there to stop. Each look marks `wanted`, which the holder reads ([`wanted`]) to go sooner. A directory that cannot be
 // made holds no place, and the search runs, saying so: a place is worth memory, never the search.
 
 use std::fs::File;
@@ -25,12 +27,17 @@ const POLL: Duration = Duration::from_millis(500);
 // How often a wait is said again.
 // PROCESS: GUESS
 const NOTICE: Duration = Duration::from_secs(60);
+// How long a waiter's mark says that one waits: past the time between two looks on a loaded machine.
+// PROCESS: GUESS
+const FRESH: Duration = Duration::from_secs(3);
 
-// How a call waits: its looks, its notices, and whether its caller has gone.
+// The file each waiter writes at each of its looks.
+const WANTED: &str = "wanted";
+
+// How a call waits: its looks and its notices.
 pub struct Wait<'a> {
     pub poll: Duration,
     pub notice: Duration,
-    pub orphaned: &'a dyn Fn() -> bool,
     pub say: &'a dyn Fn(&str),
 }
 
@@ -90,27 +97,22 @@ fn look(dir: &Path, count: usize, who: &str) -> std::io::Result<Result<File, Vec
 }
 
 // One of `dir`'s `count` places held as `who` until the file is dropped, waited for as `wait` says; None where the directory holds none.
-//
-// # Errors
-// The caller went while this waited.
-pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Result<Option<File>, String> {
+pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Option<File> {
     let mut said: Option<Instant> = None;
     loop {
         let looked = std::fs::create_dir_all(dir).and_then(|()| look(dir, count, who));
         let holders = match looked {
-            Ok(Ok(file)) => return Ok(Some(file)),
+            Ok(Ok(file)) => return Some(file),
             Ok(Err(holders)) => holders,
             Err(e) => {
                 (wait.say)(&format!(
                     "l7r-embed: this search holds no place, so another may run beside it: {}: {e}",
                     dir.display()
                 ));
-                return Ok(None);
+                return None;
             }
         };
-        if (wait.orphaned)() {
-            return Err("its caller ended while it waited for a place".to_owned());
-        }
+        let _ = std::fs::write(dir.join(WANTED), who);
         if said.is_none_or(|at| at.elapsed() >= wait.notice) {
             (wait.say)(&format!("l7r-embed: waiting - {count} archive search(es) run at once on this machine (make tiers, embed-places), and the place is held by {}", holders.join("; ")));
             said = Some(Instant::now());
@@ -119,24 +121,28 @@ pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Result<Option<F
     }
 }
 
-// The place this process's `serve` holds, by the environment `var` reads.
-//
-// # Errors
-// [`take`]'s.
-pub fn held(var: &dyn Fn(&str) -> String, say: &dyn Fn(&str)) -> Result<Option<File>, String> {
-    let Some(dir) = dir(var) else {
-        return Ok(None);
-    };
-    let parent = std::os::unix::process::parent_id();
-    let cwd = std::env::current_dir().unwrap_or_default();
-    let who = format!("pid {} in {}", std::process::id(), cwd.display());
+// Whether another waits for a place of the directory `var` names: its mark is `FRESH`.
+#[must_use]
+pub fn wanted(var: &dyn Fn(&str) -> String) -> bool {
+    dir(var)
+        .and_then(|d| std::fs::metadata(d.join(WANTED)).ok()?.modified().ok())
+        .is_some_and(|at| at.elapsed().unwrap_or_default() < FRESH)
+}
+
+// The place this process's server holds, by the environment `var` reads; `L7R_EMBED_FROM` names the tree whose search started it.
+#[must_use]
+pub fn held(var: &dyn Fn(&str) -> String, say: &dyn Fn(&str)) -> Option<File> {
+    let who = format!(
+        "pid {}, the shared server a search in {} started",
+        std::process::id(),
+        var("L7R_EMBED_FROM")
+    );
     let wait = Wait {
         poll: POLL,
         notice: NOTICE,
-        orphaned: &|| std::os::unix::process::parent_id() != parent,
         say,
     };
-    take(&dir, count(var), &who, &wait)
+    take(&dir(var)?, count(var), &who, &wait)
 }
 
 #[cfg(test)]

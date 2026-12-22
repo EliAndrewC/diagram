@@ -43,3 +43,53 @@
 
 **Decided by a measurement?** No.
 
+<!-- plan-archive: archived 2026-12-22 -->
+### D6 The size of a batch, from T01
+
+T01's builder ended at 272,362 tokens of context, on 84.7 kB of files with 38.3 kB of comments (measured 2026-12-22 (the context after each call in
+its transcript, the bytes of the files at the commit before it), as is the table's second column).
+
+| what | tokens | in a batch |
+|---|---:|---|
+| the start: rules, brief, spec, request | 55,000 | about 45,000, without what D2 leaves out |
+| reading the files | 36,000 | 0.43 a byte of file |
+| finding the reasons, rewriting, mending | 91,000 | 2.4 a byte of comment in T01; 1.7 taken for a batch, GUESS |
+| checks, reader, record, hand-in | 46,000 | about 26,000, without the guard's refusals and a merge conflict |
+| the examples, the plan block and its review | 34,000 | none: the examples are done, and one block serves every batch |
+
+- The 1.7 is T01's 2.4 lowered by how much more history its comments held: 35% of its comment lines were counted by FR-010's search, against 25% in
+  the session's sample (observed 2026-12-22, method: `batches/T01.md`'s and `request.md`'s figures divided).
+- By those two rates a builder within the 300,000 tokens at which it is stopped takes some 220 kB of files, where the first plan took 600 kB, and
+  phase 2 would be some 176 batches where the first plan had 85 (observed 2026-12-22, method: every file packed at 210,000 tokens a batch).
+- They rest on one run, which also wrote the examples. So the first wave measures them: at 220 kB they say a builder ends near its stop, and at 440
+  and 660 kB that it is stopped before the end. If they are too high, the larger batches show how much one builder can hold; if they
+  are right, those hand in what they did and list what is left (D2, step 7).
+
+### T02 The GM's answer to the trial
+
+- **Approach**: the coordinating session's own. The GM, 2026-12-22, about 2:35 PM Eastern: "If the comments trial is finished and seems to read
+  well, then go ahead and just proceed with the rest of the rollout. I don't need to do any further review myself." The session read
+  the examples and judged that they read well; no rule changed. The size of a batch is measured by a first wave (D6), and the
+  box is ticked once this amendment is reviewed.
+
+### T02 Approach (checklist part A)
+
+1. **The goal, in the world.** The work the GM asked for goes on, by the standard he let stand.
+2. **The constraints.** FR-005.
+3. **Where each comes from.** G: his words of 2026-12-22, above.
+4. **Do they describe the world here?** Yes: the trial is on `staging`.
+5. **The order.** Before the first wave is filed.
+6. **The exits.** (e) conform as the rules stand.
+7. **The search smell.** None.
+8. **The budget.** One filing.
+9. **Done, measured.** His words are in `request.md`, this amendment is reviewed, and the first wave is filed.
+10. **Before moving a constant.** N/A.
+11. **Before fitting things into room.** N/A.
+
+### T02 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** None is asked for; the size of a batch is measured by the first wave (D6).
+2. **The population and the share sampled.** No figures: the session read `trial-examples.md` through its ninth example.
+3. **What it must run before.** Every phase 2 task was to wait for it; it waited for T01.
+4. **What is left and where filed.** Nothing left.
+

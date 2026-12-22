@@ -6,7 +6,7 @@
 // (`owed`'s `record::entry`, `scripts/record/entry_owed.py`) reads [`about`].
 //
 // The Python registry, `conditions.py` and `choices.py` stay the implementation for their Python importers - the page writer (S7), the
-// Mode A sheets and `buildings/types.py` (S9-S11), the pipeline's render cache (S12) - and are frozen under Q1: an edit of them makes the
+// building maps' sheets and `buildings/types.py` (S9-S11), the pipeline's render cache (S12) - and are frozen under Q1: an edit of them makes the
 // same change here in the same commit. `registry dump` is this library's reading of the real tree, which the slice's differential
 // compares with the Python's.
 

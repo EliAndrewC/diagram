@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/restart-review.md",
+      "citation": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches -->"
+    },
+    {
       "file": "Makefile",
       "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
     },
@@ -139,6 +143,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/restart-review.md",
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -1310,6 +1315,10 @@
     }
   ],
   "rules": [
+    {
+      "file": ".claude/agents/restart-review.md",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
     {
       "file": "Makefile",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"

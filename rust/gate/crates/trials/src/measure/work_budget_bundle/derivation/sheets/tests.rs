@@ -1,4 +1,4 @@
-// A Mode A derivation's form (feature 449 T201): sized by the pool sheets, its px at a stated scale, its scopes per query - and a
+// A building-map derivation's form (feature 449 T201): sized by the pool sheets, its px at a stated scale, its scopes per query - and a
 // hamlet derivation held to exactly its own form.
 
 use super::super::form_problems;

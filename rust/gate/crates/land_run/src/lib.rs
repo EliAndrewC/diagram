@@ -97,6 +97,7 @@ impl Clock for RealClock {
         std::time::Instant::now()
     }
     fn sleep(&self, d: Duration) {
+        l7r_base::arena::settle();
         std::thread::sleep(d);
     }
 }
@@ -272,8 +273,10 @@ impl Land {
         self.script("gates/l7r-gate.sh")
     }
 
-    // A command from the clone, with what the landing has exported.
+    // A command from the clone, with what the landing has exported; the landing's freed memory given back first, since it waits on
+    // each, a gate's or a check's minutes among them (502 T26).
     pub fn command(&self, cmd: &[&str]) -> Command {
+        l7r_base::arena::settle();
         let mut c = Command::new(cmd[0]);
         c.args(&cmd[1..]).current_dir(&self.root);
         for k in self.unset {

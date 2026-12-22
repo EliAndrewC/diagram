@@ -1,6 +1,6 @@
 ---
 name: escalation-check
-description: Judges a draft for the GM item by item (KEEP / CUT / MERGE) - run before any findings, question or decision reach the GM.
+description: Judges a draft for the GM item by item (KEEP / CUT / REWRITE) - run before any findings, question or decision reach the GM.
 tools: Read, Grep, Bash
 model: opus
 effort: medium
@@ -8,6 +8,8 @@ omitClaudeMd: true
 ---
 
 ## When to dispatch this agent
+
+<!-- PROCESS: GM_ESCALATIONS_FILTERED -->
 
 Judges a DRAFT writeup the session is about to send the GM, item by item, and says which items deserve their attention and which should be cut. Use after a review agent returns findings and before any of them reach the GM, and before any message that puts a question or a decision to them. (A question about how the PROCESS goes - a cap, a waiver, a stuck choice of route - is not one of these: it goes to the round arbiter first, `make arbiter-ask`; feature 379.) The session that did the work is not a reliable judge of what is worth the GM's attention - it has just spent an hour inside the problem, so everything looks significant (`docs/process/reviews/part-1.md`).
 
@@ -137,7 +139,7 @@ asking the GM whether such a difference may stand is CUT under test 3 - the rule
 whether everything works. Reproducibility (the same code and seed give the same output), integrity hashes and a quotation
 verbatim from its source are not this standard and stay norms.
 
-FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*): a check's verdicts changing as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - is expected, never a regression, and a ported check is shown to work by catching what it is meant to catch. Each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins, in every copy that still lives (the Rust and any kept Python): a plan that carries a known defect into the next step is the finding.
+FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*): a check's verdicts changing as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - is expected, never a regression, and a ported check is shown to work by catching what it is meant to catch. Each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins: a plan that carries a known defect into the next step is the finding.
 
 WHAT A DEFECT IS (the same file; the GM, 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a defect is a WRONG OUTCOME - a map that reads wrong (to a reader at fit zoom or on the page), a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs, refuses valid input or answers wrongly. A difference from what was expected, from the Python or from a convention's own wording, or a gap no reader of the map would see, is NOT one, and "fix all known bugs" does not reach it; a research claim the code does not literally match, where the behavior is fine, is fixed by restating the claim, never the code. So an item that reports such a difference as a bug fails test 1 (no wrong outcome), and an item asking the GM whether one may stand, or whether to fix it, is CUT under test 3 - the rule already answers it.
 

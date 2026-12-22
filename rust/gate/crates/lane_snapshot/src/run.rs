@@ -45,8 +45,8 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     };
     let ran = form(l, &mut asked)?;
     declines::after(l, asked.declined.as_deref())?;
-    // 477 T732: the step's parsed logs freed, their pages given back (`lane_base/src/arena.rs`)
-    crate::arena::trim();
+    // 477 T732: the step's parsed logs freed, their pages given back (`l7r_base`'s `arena.rs`)
+    l7r_base::arena::trim();
     Ok(ran)
 }
 

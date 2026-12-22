@@ -23,29 +23,9 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T16 [kind: docs/tooling] the comments of the claims, pool and reviews crates reworded the same way
       research: rendering
-- [ ] T17 [kind: docs/tooling] the comments of every other crate, of the shell scripts, the Makefile and the tests reworded the same way
-      research: rendering
-- [ ] T18 [kind: docs/tooling] the current documents reworded the same way: the process documents, the templates, the live maps' notes, the research record's checks
-      research: rendering
 - [ ] T78 [kind: docs/tooling] (waits: T04-T08, T15-T17 land) the accounts the crates' CLAUDE.md sweeps cut written into the modules they are about, as comments
       research: rendering
 - [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to
-      research: rendering
-- [ ] T19 [kind: docs/tooling] how to make the secrets file written into the container document, and the long comments of clippy.toml and .cargo/config.toml cut
-      research: rendering
-- [ ] T20 [kind: docs/tooling] the agents on the research record and the pop-ups audited, their text corrected
-      research: rendering
-- [ ] T21 [kind: docs/tooling] the agents on maps and on the builders' work audited, their text corrected
-      research: rendering
-- [ ] T22 [kind: docs/tooling] the agents on specs and process audited, their text corrected; the settings, the issue watch and the workflows of .claude given a verdict
-      research: rendering
-- [ ] T23 [kind: docs/tooling] the review of the scripts folder, first half: hooks, git hooks, container and the top level, a verdict a file
-      research: rendering
-- [ ] T24 [kind: docs/tooling] the review of the scripts folder, second half: gates, measure, pages and reviews, a verdict a file
-      research: rendering
-- [ ] T25 [kind: docs/tooling] the words behind each reviewer's note copied whole into dated rulings files in this feature's folder, and the notes pointed at them
-      research: rendering
-- [ ] T26 [kind: docs/tooling] the GM's rulings sorted, a line an entry: parts 1 and 2
       research: rendering
 - [ ] T27 [kind: docs/tooling] the GM's rulings sorted, a line an entry: part 3 and the entries of part 12 that belong to no reviewer's note
       research: rendering
@@ -162,4 +142,18 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T82 [kind: local/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped and its code agree on the bound: the card says past CASCADE_MIN (10) dispatches, cascade_can_trip in rust/guard/shared/check_rounds/src/checks/arbiter.rs trips at 10 (>=)
       research: rendering
 - [ ] T85 [kind: local/tooling] the landing's refusal names the lane tree's path as it is: rust/gate/crates/land_run/src/route.rs says make builder-tree-adopt TREE=<clone>-land, the tree is <checkout>/.worktrees/land; its test route/tests.rs line 81 and the path in the comments of route.rs, lane_base/src/tree_lock.rs and shared/base/src/builder_pool.rs with it
+      research: rendering
+- [ ] T87 [kind: docs/tooling] scripts/container/append-system-prompt.md line 46 says 'before a Mode B map shipped': reworded to a settlement map, as T18 did the other documents (make decide counts the file as code, so T18 could not take it)
+      research: rendering
+- [ ] T88 [bugfix] [kind: local/tooling] a requirement kept in a part of a split spec (specs/503-top-level-tidy/spec/) is read as undefined: the plan-review bundle says NOT FOUND for it and spec-lint refuses a task line that cites it, both reading spec.md alone - rust/gate/crates/plan/src/plan/bundle.rs, rust/gate/crates/plan/src/plan/bundle/cited.rs, the spec-lint check
+      research: rendering
+- [ ] T89 [kind: local/tooling] scripts/take-tip.sh holds its whole work as 379 lines of Python inside the shell (lines 29 to 407 of 409, run by python3), though the project keeps no Python: written in Rust in the land_run crate, where its tests already stand, its two callers (scripts/sync-with-main.sh, rust/gate/crates/plan/src/plan/procedure/take.rs) with it
+      research: rendering
+- [ ] T90 [kind: local/tooling] old words in kept scripts put right, no behavior changed: 'until T051' in the headers of scripts/hooks/agent-stall-hooks.sh and finished-run-hooks.sh (449 T051 is done, both paths stay in use), and the _doc of scripts/tool-registry.json, which names usage_log.py and check-tool-signals.py, both deleted
+      research: rendering
+- [ ] T91 [kind: local/tooling] the GM attribution check takes a part of a dated rulings file too, specs/<feature>/rulings-<YYYY-MM-DD>/part-<n>.md (three days of T25's are split so); today it accepts the unsplit file alone - rust/gate/crates/checks/src/checks/gm_attributions.rs
+      research: rendering
+- [ ] T92 [kind: structural/tooling] (waits: T60 lands) make closing-checks retired: scripts/gates/closing-checks.sh, its target, its suite tests/hooks/test-closing-checks.sh, l7r-gate closing-split, the static-runs guard's rules on it and the documents that still tell a session to run it, by the list in sorting/scripts-b.md (last real run 2026-11-30) - rust/gate/crates/task_tick/src/closing_split.rs, rust/guard/command_rules/src/guards/static_runs_hooks.rs
+      research: rendering
+- [ ] T93 [kind: local/tooling] the arbiter's room table matches today's engine: its five rows (scripts/gates/room_table.json) cite two deleted Python files, and arbiter/src/arbiter/bundle.rs prints it on any question holding a word such as refused or room, tooling questions included - rust/gate/crates/cohort/src/cohort/room.rs
       research: rendering

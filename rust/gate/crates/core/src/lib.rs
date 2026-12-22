@@ -28,6 +28,28 @@ pub mod test_files;
 // The retried start (462 T638), moved down to what is now `l7r_base` by 462 T640 so its git readers start through it too.
 pub use l7r_base::spawn;
 
+// Whether this process had given its freed memory back by the time a child it waits on looked (502 T26): 64 MB allocated and freed
+// below a live block, then `wait` runs the shell script it is given by the path under test and returns what it printed, this process's
+// own `RssAnon` line read by the child.
+//
+// # Panics
+//
+// Where `wait` returns no such line.
+#[cfg(any(test, feature = "testkit"))]
+pub fn given_back(wait: impl FnOnce(&str) -> String) -> bool {
+    let kb = |said: &str| -> usize {
+        let line = said.lines().find(|l| l.starts_with("RssAnon")).unwrap();
+        line.split_whitespace().nth(1).unwrap().parse().unwrap()
+    };
+    let held: Vec<Vec<u8>> = (0..65_536).map(|_| vec![1; 1000]).collect();
+    let pin = std::hint::black_box(vec![1_u8; 1000]);
+    let before = kb(&std::fs::read_to_string("/proc/self/status").unwrap());
+    drop(held);
+    let after = kb(&wait("grep RssAnon /proc/$PPID/status"));
+    drop(pin);
+    after + 32 * 1024 < before
+}
+
 // The remote path's test fixtures, shared by the cohort's and the route's tests.
 #[cfg(any(test, feature = "testkit"))]
 pub mod ci {

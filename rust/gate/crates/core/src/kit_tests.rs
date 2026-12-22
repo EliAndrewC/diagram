@@ -95,3 +95,12 @@ fn the_kept_pages_start_again_past_their_cap_and_a_table_extends() {
     table.extend([("a".to_owned(), 1), ("b".to_owned(), 2)]);
     assert_eq!(table.get("b"), Some(&2));
 }
+
+#[test]
+fn a_wait_through_the_shared_spawn_is_seen_to_give_freed_memory_back() {
+    assert!(crate::given_back(|script| {
+        let mut sh = std::process::Command::new("sh");
+        let out = crate::spawn::output(sh.args(["-c", script])).unwrap();
+        String::from_utf8(out.stdout).unwrap()
+    }));
+}

@@ -147,6 +147,7 @@
     "rust/gate/crates/rustc/src/rustc/kept/run_key.rs",
     "rust/gate/crates/rustc/src/rustc/tests.rs",
     "rust/gate/crates/rustc/src/rustc/tests/across.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/changed/shift.rs",
     "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
     "rust/gate/crates/rustc/src/rustc/tests/kept.rs",
     "rust/gate/crates/rustc_base/src/lib.rs",
@@ -758,6 +759,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/across.rs",
+      "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/changed/shift.rs",
       "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
     },
     {

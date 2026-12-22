@@ -3,7 +3,7 @@
 //
 // On a push carrying engine code (the GATED routes), every ACCEPTED hamlet stage is held at 40 and 80 households (a form's own
 // `sizes` where it has them, the polder's 10 and 20) to its accepted figure and to twice its budget (FR-022 rule 1: an accepted figure
-// is at most twice the budget, and LEEWAY carries nothing past that); every pool-sheet stage of Mode A (`sheet_stages`, T201) is held
+// is at most twice the budget, and LEEWAY carries nothing past that); every pool-sheet stage of the building-map engine (`sheet_stages`, T201) is held
 // on each sheet to twice its budget, the line its phase landed under (T202, T152), and an accepted one (`make budget-accept
 // COUNTS=`, T243) to its accepted figure on each sheet too, as a hamlet stage is at its sizes. A stage the counting runs do not reach is printed as such, never passed in silence: a
 // stage on `NOT_ON_REFERENCE` with its reason, a pool-sheet stage with no counter (`SHEET_COUNTERS`) as UNCOUNTED, and an accepted
@@ -100,7 +100,7 @@ const SHEET_COUNTERS: [Counter; 3] = [
 
 // What the pipeline's counts read (feature 449 T220, T221): the pool crate, the workspace's manifests, both pool trees and the building
 // types declaration; and, since the counting run holds the generation cache's read table (T221), what the table's rows are made of - the
-// Mode A engine's crates (what a sheet reads is its code's to say; the hamlet driver reads its spec alone, so its code moves no row) and
+// building-map engine's crates (what a sheet reads is its code's to say; the hamlet driver reads its spec alone, so its code moves no row) and
 // the files the sheets read (the page's assets and modals, the question fragments they link). The trees' renders are ignored files no
 // key of the tree sees, so the walk's listing is asked too (`asked_sheets`).
 const PIPELINE_READS: [&str; 12] = [

@@ -8,7 +8,7 @@
 //
 // A reference's NNNN is the item's HOME, not a bond (451 T200, the gap audit's item 12b): an item moved to another question's page is
 // found there while exactly one other question tags its id, so moving a tagged item breaks no pop-up; two such questions make it
-// ambiguous, refused naming both. Every page read for a reference is told to the Mode A generation cache ([`take_read`], drained by
+// ambiguous, refused naming both. Every page read for a reference is told to the building maps' generation cache ([`take_read`], drained by
 // `l7r_mode_a::reads::take`, 451 T200 item 12d), so a relabel regenerates a cached sheet whose Guesses it fills.
 //
 // [`restated`] is the check that keeps the About honest beside it: a GUESS-tagged item of a page the pop-up cites, its bullet's head
@@ -34,7 +34,7 @@ static PAGE: LazyLock<Regex> =
     LazyLock::new(|| py(r"research/questions/(\d{4})-[a-z0-9-]+?(?:\.drawing)?\.html"));
 static SENTENCE: LazyLock<Regex> = LazyLock::new(|| py(r"(?<=[.!?])\s+"));
 
-// The question pages a reference read, since the last [`take_read`]: the Mode A page writer's reads for the generation cache.
+// The question pages a reference read, since the last [`take_read`]: the building-map page writer's reads for the generation cache.
 static READ: LazyLock<Mutex<BTreeSet<PathBuf>>> = LazyLock::new(|| Mutex::new(BTreeSet::new()));
 
 // Every question page a reference read since the last call, the log emptied (`l7r_mode_a::reads::take` drains it into its own).

@@ -53,7 +53,7 @@ The fix, filed:
 - T733: read each log once a poll, as an incremental tail;
 - T734: parse the lane's log into what the scheduler needs.
 
-T732, BUILT (2026-12-17): `lane_base/src/arena.rs` caps the runner's malloc arenas at `ARENA_MAX` (2, a GUESS knob; `M_ARENA_MAX` is glibc's
+T732, BUILT (2026-12-17): `arena.rs` (in `l7r_base` since 502 T26, `rust/guard/shared/base/src/arena.rs`) caps the runner's malloc arenas at `ARENA_MAX` (2, a GUESS knob; `M_ARENA_MAX` is glibc's
 `mallopt` parameter) before the sweep's thread starts, and calls `malloc_trim(0)` after each step and each sweep. Its test counted 10
 arenas in a child run with no cap and at most 2 with it, measured 2026-12-17 (`malloc_info`). Its falsifier is the live A/B
 (489 T19): the runner's VmHWM over a batch above 400 MB (GUESS, T730's), or a step or sweep slowed by the shared arenas' locks.

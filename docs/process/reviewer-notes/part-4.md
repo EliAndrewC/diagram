@@ -5,7 +5,7 @@ Part 4 of [reviewer-notes.md](../reviewer-notes.md), which lists every part; spl
 ## His twelfth message (2026-11-27, the afternoon after): REVIEW ROUNDS AND THE ARBITER as tunable process; each review leaves a RECORD found again; attribution across many changes; checklists that prompt the step back
 
 <!-- item: RN-013 -->
-The GM's words: `docs/gm-rulings/part-6.md`, "RN-013: His twelfth message (2026-11-27, the afternoon after): REVIEW ROUNDS AND THE ARBITER as tunable process; each review leaves a RECORD found again; attribution across many changes; checklists that prompt the step back", from "Other examples of things that I would want the".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-2.md`, "RN-013: His twelfth message (2026-11-27, the afternoon after): REVIEW ROUNDS AND THE ARBITER as tunable process; each review leaves a RECORD found again; attribution across many changes; checklists that prompt the step back", from "Other examples of things that I would want the".
 
 What the session found (2026-11-27): no earlier message in this file states the review RECORD as he describes it here - what was
 reviewed, when, the reasoning and measurements, any best-practice research, and how a later look would know it worked - so this
@@ -18,7 +18,7 @@ reviewer only judging.
 ## His thirteenth message (2026-11-27, the afternoon after): a LABEL for each process decision, named where it applies, its record in one place
 
 <!-- item: RN-014 -->
-The GM's words: `docs/gm-rulings/part-7.md`, "RN-014: His thirteenth message (2026-11-27, the afternoon after): a LABEL for each process decision, named where it applies, its record in one place", from "One thing that probably is worth adapting from our".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-2.md`, "RN-014: His thirteenth message (2026-11-27, the afternoon after): a LABEL for each process decision, named where it applies, its record in one place", from "One thing that probably is worth adapting from our".
 
 What exists today that is close (2026-11-27; a starting point, not a design): the audit register names each knob it covers by its
 constant (`covers: STALE_HOURS`), and the push refuses a new knob no entry covers, so a constant already leads to its record, one
@@ -30,7 +30,7 @@ he describes.
 ## His fourteenth message (2026-11-27, the afternoon after): HOW OFTEN TO COMPILE AND TEST - turns cost time and tokens, but the naive cut makes things worse; a change judged on every metric, at once and days and weeks later, automatically
 
 <!-- item: RN-015 -->
-The GM's words: `docs/gm-rulings/part-7.md`, "RN-015: His fourteenth message (2026-11-27, the afternoon after): HOW OFTEN TO COMPILE AND TEST - turns cost time and tokens, but the naive cut makes things worse; a change judged on every metric, at once and days and weeks later, automatically", from "Now getting back to the actual numbers, We ran".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-3.md`, "RN-015: His fourteenth message (2026-11-27, the afternoon after): HOW OFTEN TO COMPILE AND TEST - turns cost time and tokens, but the naive cut makes things worse; a change judged on every metric, at once and days and weeks later, automatically", from "Now getting back to the actual numbers, We ran".
 
 Caveats on the figures he used, as the session knows them (2026-11-27, after 451 T522): of T417's 40 compiles, 12 are the pool's
 prewarm builds, run in the background before or beside the builder's turns, and 9 are clippy's lint passes inside `make

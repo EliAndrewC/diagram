@@ -18,4 +18,4 @@ line, and its account goes there.
 |  | `tripwire.rs`: one task red a second time, held for the round arbiter; `ruling.rs` its ruling read; `ask.rs` the ask, and a `make` run for the lane |  |
 |  | `locks.rs`, `check_lock.rs`, `probe.rs`: whether a runner lives, and the waits' knobs; `tree_lock.rs` who may use the lane's tree; `supervised.rs` a supervisor's lock and lines |  |
 |  | `hold.rs`, `waiting.rs`, `batch_ref.rs`: a standing hold, what waits for each stage, a batch's fix-up ref |  |
-|  | `arena.rs`: the runner's memory bounded; `clone_of.rs`, `git.rs`, `gate.rs` the repository and the program one runs in |  |
+|  | `l7r_base`'s `arena.rs`: the runner's memory bounded, and a waiting tool's given back; `clone_of.rs`, `git.rs`, `gate.rs` the repository and the program one runs in |  |

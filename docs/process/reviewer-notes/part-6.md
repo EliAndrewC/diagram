@@ -38,7 +38,7 @@ the hours, days and weeks after it landed.
 ## His twenty-seventh message (2026-11-28): THE REVIEWER PROPOSES ITS OWN HOOKS - and a reversal rate by KIND of intervention
 
 <!-- item: RN-029 -->
-The GM's words: `docs/gm-rulings/part-8.md`, "RN-029: His twenty-seventh message (2026-11-28): THE REVIEWER PROPOSES ITS OWN HOOKS - and a reversal rate by KIND of intervention", from "More generally, I wonder if the process reviewer could".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-029: His twenty-seventh message (2026-11-28): THE REVIEWER PROPOSES ITS OWN HOOKS - and a reversal rate by KIND of intervention", from "More generally, I wonder if the process reviewer could".
 
 For the reviewer (the session's reading, no more than his words): it may itself notice the need for a hook and propose one, under
 the same guardrails as any change it makes - a measure taken before, a check afterwards on whether it does its job or costs more
@@ -51,10 +51,10 @@ beside the other measures (his fourth message: no single metric is the target).
 ## His twenty-eighth message (2026-11-28): A PRIORITY THAT STOPS SHORT OF THE QUEUE IT WAITS IN - where a rule's reach ends
 
 <!-- item: RN-030 -->
-The GM's words: `docs/gm-rulings/part-8.md`, "RN-030: His twenty-eighth message (2026-11-28): A PRIORITY THAT STOPS SHORT OF THE QUEUE IT WAITS IN - where a rule's reach ends", from "Okay, so that all sounds good, though I do".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-030: His twenty-eighth message (2026-11-28): A PRIORITY THAT STOPS SHORT OF THE QUEUE IT WAITS IN - where a rule's reach ends", from "Okay, so that all sounds good, though I do".
 
 <!-- item: RN-031 -->
-The GM's words: `docs/gm-rulings/part-8.md`, "RN-031: His twenty-eighth message (2026-11-28): A PRIORITY THAT STOPS SHORT OF THE QUEUE IT WAITS IN - where a rule's reach ends", from "Okay. That all sounds good and is more or".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-031: His twenty-eighth message (2026-11-28): A PRIORITY THAT STOPS SHORT OF THE QUEUE IT WAITS IN - where a rule's reach ends", from "Okay. That all sounds good and is more or".
 
 The case (2026-11-28): 461 T101, the task that removes the lane's batch limit, stood built and about an hour from main. The
 session's answer between his two messages: the scheduling policy (461 FR-011: performance and process bugfixes first) governs who
@@ -70,7 +70,7 @@ uncharacteristic batch of development") recurs once the work returns to the port
 ## His twenty-ninth message (2026-11-28): A SAFEGUARD THAT HAS NEVER FIRED is reviewed for its COST, not its strictness
 
 <!-- item: RN-032 -->
-The GM's words: `docs/gm-rulings/part-8.md`, "RN-032: His twenty-ninth message (2026-11-28): A SAFEGUARD THAT HAS NEVER FIRED is reviewed for its COST, not its strictness", from "That all sounds good. And then these are the".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-032: His twenty-ninth message (2026-11-28): A SAFEGUARD THAT HAS NEVER FIRED is reviewed for its COST, not its strictness", from "That all sounds good. And then these are the".
 
 "These thresholds" are the backup pushes of `staging` and `develop` (461's request.md, the same evening: pushed only when work
 has stood ahead of main past a bound, a GUESS knob seeded at about an hour). For the reviewer, the asymmetry he states: a safeguard

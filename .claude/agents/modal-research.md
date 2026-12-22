@@ -7,6 +7,9 @@ effort: medium
 omitClaudeMd: true
 ---
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED -->
+
 ## When to dispatch this agent
 
 Feature 319 (GM 2026-10-03): the rewritten modals are checked *"certainly for accuracy, and consistency with the research"*, and

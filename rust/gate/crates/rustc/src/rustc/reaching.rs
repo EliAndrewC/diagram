@@ -67,7 +67,7 @@ fn beyond(
     root: &Path,
     inputs: &Kept,
     manifest: &Path,
-    files: &BTreeSet<String>,
+    (files, shift): (&BTreeSet<String>, &changed::Shift),
     reads: bool,
 ) -> bool {
     let src = format!("{}src/", rel_dir(manifest, root));
@@ -78,14 +78,14 @@ fn beyond(
         .collect();
     // a lint's own inputs are a test's but the declared reads (`changed::owns`)
     let cmd = if reads { "test" } else { "lint" };
-    changed::owns(inputs, (root, cmd), manifest, &rest)
+    changed::owns(inputs, (root, cmd), manifest, (&rest, shift))
 }
 
 // The changed names and each of `found`'s pick; `Err` why every one runs whole.
 fn picked(world: &World, found: &[PathBuf]) -> Result<(Vec<String>, Vec<Pick>), String> {
     let root: &Path = &world.root;
     let base = base_of(root);
-    let files = changed::delta(root, "test", &base)
+    let (files, shift) = changed::delta(root, "test", &base)
         .map_err(|_| "no commit to take the change from".to_owned())?;
     let inputs = Kept::read(world, "test", kept::Reads::Tests, found);
     // a crate a named one builds from that the delta changed starts the closure too, named or not
@@ -107,10 +107,10 @@ fn picked(world: &World, found: &[PathBuf]) -> Result<(Vec<String>, Vec<Pick>), 
             if !kept::library_tests_only(m) {
                 return Pick::Whole("it holds tests outside its library's");
             }
-            if beyond(root, &inputs, m, &files, readers.is_empty())
+            if beyond(root, &inputs, m, (&files, &shift), readers.is_empty())
                 || depended(root, m, &inputs.all)
                     .into_iter()
-                    .any(|up| beyond(root, &inputs, up, &files, false))
+                    .any(|up| beyond(root, &inputs, up, (&files, &shift), false))
             {
                 return Pick::Whole("a file of it, or of a crate it builds from, that no test can be followed from changed");
             }

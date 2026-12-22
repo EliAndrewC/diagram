@@ -7,9 +7,16 @@ effort: medium
 omitClaudeMd: true
 ---
 
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED -->
+
 ## When to dispatch this agent
 
-Checks whether a map modal's explanation still says what the research section it was written FROM now says (feature 234, GM 2026-09-12). Given a feature class's explanation prose and the current text of the section its `Entry:` tag names, reports IN-STEP, DRIFTED (naming the sentence the section no longer supports, or the finding the section now carries that the modal does not) or CANNOT-TELL. Use whenever `l7r-gate record entry-owed` (`rust/gate/crates/owed/src/record/entry.rs`) names a pair - at `make page-check` or when the push refuses - and before that work lands. Verification, not judgment about the map; Opus at medium effort (tier table, GM 2026-09-19); it never decides a rule and never edits.
+**Nothing owes this check today** (read 2026-12-22, 503 T20). It is for a modal in the old `What:` / `Why:` form. Every modal
+file is now in the `About:` form, which owes `modal-form` and `modal-research` when its research page changes, and
+`make record-owed` leaves each of them out of this check (`rust/gate/crates/owed/src/record/entry.rs`). The rest of this file
+holds for a modal written in the old form again.
+
+Checks whether a map modal's explanation still says what the research section it was written FROM now says (feature 234, GM 2026-09-12). Given a feature class's explanation prose and the current text of the section its `Entry:` tag names, reports IN-STEP, DRIFTED (naming the sentence the section no longer supports, or the finding the section now carries that the modal does not) or CANNOT-TELL. Use whenever `l7r-gate record entry-owed` (`rust/gate/crates/owed/src/record/entry.rs`) names a pair that `make record-owed` lists, before that work lands. Verification, not judgment about the map; Opus at medium effort (tier table, GM 2026-09-19); it never decides a rule and never edits.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 

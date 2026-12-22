@@ -1,6 +1,6 @@
 # Design notes: Ochiba County Magistracy
 
-**Subject**: seat of County Magistrate Kitsune Tatsuya - Minami province, Fox Clan lands. The canonical Mode A template; all Building-vocabulary conventions were extracted from this drawing.
+**Subject**: seat of County Magistrate Kitsune Tatsuya - Minami province, Fox Clan lands. The canonical template for building and compound maps; all Building-vocabulary conventions were extracted from this drawing.
 
 **Program type**: magistrate's manor (county magistracy) - see `docs/guidance/maps/buildings.md` "Compound programs".
 
@@ -152,7 +152,7 @@
 
 ## Map notes
 
-<!-- READ BY THE INTERACTIVE MAP: these bullets appear in the feature modals of this map's page, under "On this map". Everything is optional and the reader is forgiving by design - a missing or misspelled key simply contributes nothing. Keys are the Mode A kind keys. Every other word in this file is prose and is never parsed. -->
+<!-- READ BY THE INTERACTIVE MAP: these bullets appear in the feature modals of this map's page, under "On this map". Everything is optional: a missing or misspelled key contributes nothing. Keys are the kind keys of building and compound maps. Every other word in this file is prose and is never parsed. -->
 
 ### Features
 
