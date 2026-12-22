@@ -25,6 +25,7 @@ All six read `shared.md` first. Every queue is expected to run one continuation 
   - **HOLD: ON since 2026-12-22.** Memory is short: while this line says ON, no session runs one, and the verdicts that rest on it stay provisional. The coordinating session writes OFF here when they may run.
   - **When it says OFF**: the queue's write session runs its own queue's searches first, one at a time, in the background, each as `export L7R_GATE_STALE_OK=1; flock /home/agent/.cache/l7r-archive-search.lock <the command below>` (the export stops a rebuild of the search program while the lock is held). It reads the result and settles each "nothing found" verdict of that question. If the hold is lifted only after S has run, the queue's next continuation does it, and the check session never.
   - **One that ends**: its new finds go in the handoff, and its state here becomes `done <date>`. **One killed for memory** stays owed and is not started again at that size.
+  - **One still owed when its queue has landed**: before T07 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
