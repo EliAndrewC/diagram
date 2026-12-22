@@ -82,7 +82,23 @@
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "rust/guard/run_state/src/guards/agent_stall_hooks.rs"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
       "name": "scripts/hooks/agent-stall-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "specs/449-rust-codebase/archive/plan-done/001-T001-T033.md"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/069-T303-T303.md"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "specs/501-lane-builder-followups-8/archive/plan-done/013-T20-T20.md"
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/history.md",
@@ -99,6 +115,10 @@
     {
       "file": "docs/process/AGENT_STALL_REPORTED/history.md",
       "name": "449 T015"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "449 T051"
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/history.md",

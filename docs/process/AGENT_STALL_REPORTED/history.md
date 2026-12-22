@@ -29,17 +29,24 @@
 
 - **Weighed**: the guard moved to Rust, while sessions still ran `watch` and the printed `ack` command by the script's path.
 - **Taken**: every mode ported, and `scripts/hooks/agent-stall-hooks.sh` kept to pass its arguments on (`ack_ends_it`,
-  `watched_midturn`).
-- **Rejected**: removing the script with its shell code, which would break the command the report prints.
+  `watched_midturn`). 449 T015's task line called for removing the script; its plan's decision (b) kept it instead, until 449 T051
+  (`specs/449-rust-codebase/archive/plan-done/001-T001-T033.md`), and it still stands.
+- **Rejected**: removing the script with its shell code, as the task line had it. The plan's reason: the guard's own report and
+  `engine-freeze-hooks`'s refusal both print the exact `ack` command by that path, and a session runs `watch` under a `Monitor`.
 - **Reopens**: no message or session names the path any more.
 
 ## 2026-12-21: a prompt reads only what moved (477 T303, 501 T20)
 
-- **Weighed**: the scan read a fixed 64 KiB from the end of each stale transcript, 30 MB a prompt over 470 of them. With that cut, it
-  still read 263 stale transcripts again at every prompt.
-- **Taken**: `moved_alone_read`. The read starts at 4 KiB and doubles up to 64 KiB (477 T303: a median of 0.134 s down to 0.061 s),
-  and a type once read is kept until its file moves (501 T20).
-- **Rejected**: the fixed step, since the last lines measured were 2.1 KB at the median and 26.6 KB at most.
+- **Weighed**: the guard took 0.08-0.54 s a prompt, over the GM's bar of a fraction of a second (477 T303). It read a fixed 64 KiB
+  from the end of each stale transcript, 30 MB a prompt over 470 of them on 2026-12-09 (the comment on `last_line` in
+  `rust/guard/run_state/src/guards/agent_stall_hooks.rs`). With that cut, 17 prompts still took 1.0 s or more from 2026-12-20 to
+  2026-12-21 (501 T20), and 263 stale transcripts were read again at every prompt
+  (`specs/501-lane-builder-followups-8/archive/plan-done/013-T20-T20.md`).
+- **Taken**: `moved_alone_read`. The read starts at 4 KiB and each further step doubles, up to 64 KiB a step, until the last line
+  is whole (477 T303: a median of 0.134 s down to 0.061 s, in
+  `specs/477-lane-builder-followups/archive/plan-done/069-T303-T303.md`). A type once read is kept until its file moves (501 T20).
+- **Rejected**: the fixed step, since the last lines measured on 2026-12-09 were 2.1 KB at the median and 26.6 KB at most (the same
+  plan of 477 T303).
 - **Reopens**: the guard's own reading, not a stalled machine, taking a prompt past 1 s.
 
 ## 2026-12-22: the rules named, the label corrected (502 T59)
