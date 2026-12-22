@@ -87,3 +87,9 @@ On `specs/495-task-procedures-by-kind-3/question-lists/review.md`, the shapes al
 On the coordinator's three candidates - Overhaul, Changeover, Research - put to him the same evening (500 T54):
 
 > Changeover is good, so I like changeover. Now... Yeah. I think you're, uh, on the right track, so yeah, please proceed, uh, with the next pass. Thanks a lot.
+
+## 2026-12-22: T43 round 3 - the four shapes approved, Changeover's questions to be written
+
+(on review.md's question 1; its questions 2 to 11 are still open)
+
+> yes those 4 shapes are right and you should write the questions for Changeover, thanks
