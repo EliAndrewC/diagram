@@ -7,6 +7,9 @@ omitClaudeMd: true
 tools: Read, Grep
 ---
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE -->
+
 ## When to dispatch this agent
 
 The record quotes a foreign source in English translation, with the original kept beside it (feature 202), and since

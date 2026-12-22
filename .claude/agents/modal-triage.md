@@ -1,11 +1,13 @@
 ---
 name: modal-triage
-description: Pre-sorts the map pop-ups (modals) owed a check only because a page they read moved - for each pop-up and page, does any changed, new or removed block meet rule (A)-(C) against what the pop-up states (TOUCHES it, or cleared) - run on the bundle `make modal-triage` writes; the ones it names go on to their checks.
+description: Pre-sorts the map pop-ups (modals) owed a check only because a page they read moved - for each pop-up and page, does any changed, new or removed block meet rule (A)-(D) against what the pop-up states (TOUCHES it, or cleared) - run on the bundle `make modal-triage` writes; the ones it names go on to their checks.
 model: opus
 effort: medium
 tools: Read, Grep
 omitClaudeMd: true
 ---
+
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED -->
 
 ## What this check is for
 
@@ -29,7 +31,7 @@ end, each pop-up WHOLE: its About, Guesses, Depiction, Sources, Entry and Drawin
 
 ## How you decide
 
-The rule, (A)-(C), is stated here and nowhere else (the tool's code holds no copy). For each pop-up and page, a block bears on the
+The rule, (A)-(D), is stated here and nowhere else (the tool's code holds no copy). For each pop-up and page, a block bears on the
 pop-up only when it:
 
 - **(A) changes a fact the pop-up states** - its About, Guesses or Depiction say it or plainly entail it. An absence the pop-up
@@ -44,11 +46,12 @@ pop-up only when it:
   "Labeled items new on this page" and the pop-up's `modal-form` is owed for one (feature 451 T226): the item says how the map draws
   the thing this pop-up describes (its size, count, form or place) as a GUESS, UNRESEARCHED, DEVIATION or CONVENTION, and nothing
   on its Guesses tab or, for a deviation, in its About says so. An item about another kind on the same page is not (D). (D) is the
-  one rule that counts a thing the pop-up does NOT state: the map draws it, so its reader is owed the label (docs/guidance/maps/modals.md M8, M11).
+  one rule that counts a thing the pop-up does NOT state: the map draws it, so its reader is owed the label (`docs/guidance/maps/modals/about.md` M8, `docs/guidance/maps/modals.md` M11).
+
 Anything else cannot change what the checks would find: name nothing for it. Apply the rule literally; a block on a topic the
 pop-up never mentions is none of (A)-(C), and so is new material on a topic the pop-up is silent on: a gap filled is a
-completion, not a correction (the GM 2026-11-23, needed.md). The page decides which checks are owed - a question page its research checks, a
-`.drawing.html` page its depiction check - so name the page the block stands on, and a block standing on two pages on both. When unsure whether a block meets (A)-(C), name it - a pop-up you clear is not checked, and one you name only costs its checks.
+completion, not a correction (the GM 2026-11-23, `docs/records/session-records/c6fd72d1/needed.md`). The page decides which checks are owed - a question page its research checks, a
+`.drawing.html` page its depiction check - so name the page the block stands on, and a block standing on two pages on both. When unsure whether a block meets (A)-(D), name it - a pop-up you clear is not checked, and one you name only costs its checks.
 
 ## Your reply
 

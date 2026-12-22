@@ -24,12 +24,15 @@
 - [x] T17 [kind: docs/tooling] the comments of every other crate, of the shell scripts, the Makefile and the tests reworded the same way
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T18 [kind: docs/tooling] the current documents reworded the same way: the process documents, the templates, the live maps' notes, the research record's checks
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T19 [kind: docs/tooling] how to make the secrets file written into the container document, and the long comments of clippy.toml and .cargo/config.toml cut
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T21 [kind: docs/tooling] the agents on maps and on the builders' work audited, their text corrected
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
-- [x] T18 [kind: docs/tooling] the current documents reworded the same way: the process documents, the templates, the live maps' notes, the research record's checks
+- [x] T20 [kind: docs/tooling] the agents on the research record and the pop-ups audited, their text corrected
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

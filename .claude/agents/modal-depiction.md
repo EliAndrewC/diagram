@@ -7,6 +7,8 @@ effort: medium
 omitClaudeMd: true
 ---
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+
 ## When to dispatch this agent
 
 Feature 319 (GM 2026-10-04): *"I want 'How we draw it' things on its own tab ... we probably need guidelines for how the content of

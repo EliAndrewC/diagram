@@ -142,3 +142,12 @@ the same as before.
 3. **What it must run before.** the rename in code, T62
 4. **What is left and where filed.** The mention in `scripts/container/append-system-prompt.md`, a file `make decide` counts as code: filed as T87.
 
+<!-- plan-archive: archived 2026-12-22 -->
+### T20 (agents: record and pop-ups)
+
+- **Serves**: FR-025.
+- **What it does**: for each agent below: what starts it, whether that still happens, and whether each command, path and rule its text names is live; the text is corrected, and the process decisions it carries out, those that exist, are named in it. "Mode A" and "Mode B" go from it as in T15.
+- **Agents**: modal-research, modal-form, modal-depiction, modal-triage, quote-check, record-format, record-style, source-reader, source-applicability, source-filter, research-pass, intro-check, entry-drift, translation-check, claims-triage.
+- **Not lost**: the front matter's model and effort, which a check holds; a quotation; the blocks between `<!-- generated: ... -->` marks in the three modal agents, copies of the guidance that `make agent-sync` writes, so their mode words change at the source (T80); the clauses on a split's `moved` pointer that `modal_split_pointer.rs` looks for; the phrase quote-check quotes from `research/CLAUDE.md`. No agent is deleted here: that verdict is T72's to carry out.
+- **Done**: `sorting/agents-a.md` has a line an agent: started by, last seen started, verdict, decisions named.
+
