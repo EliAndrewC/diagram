@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:30:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/978716/R0000391/full/2400,/0/default.jpg",
+ "first": "46/46ce068814ff/20261222T203031Z",
+ "gm_copies": [],
+ "keys": [
+  "numakuma-gunshi-1923-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "46/46ce068814ff/20261222T203031Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "ddd0b0316475e7b35de5fba372673422608768f8b03b95c36febd7f0d2f62efb",
+ "url": "https://dl.ndl.go.jp/api/iiif/978716/R0000391/full/2400,/0/default.jpg"
+}

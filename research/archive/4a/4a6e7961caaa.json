@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:31:15+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550863/R0000099/full/2400,/0/default.jpg",
+ "first": "4a/4a6e7961caaa/20261222T203104Z",
+ "gm_copies": [],
+ "keys": [
+  "hakone-nanayu-shiori-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "4a/4a6e7961caaa/20261222T203104Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "95882e09aed7924155bce015336954e7942dfdcceac5431eb9b7a4e2ce1b4fdb",
+ "url": "https://dl.ndl.go.jp/api/iiif/2550863/R0000099/full/2400,/0/default.jpg"
+}

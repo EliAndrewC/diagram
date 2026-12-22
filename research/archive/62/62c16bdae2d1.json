@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:29:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592408/R0000013/full/2400,/0/default.jpg",
+ "first": "62/62c16bdae2d1/20261222T202857Z",
+ "gm_copies": [],
+ "keys": [
+  "morisada-litters-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "62/62c16bdae2d1/20261222T202857Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "7ff768d969be2ee0c7a198692084ca14f20f757f8aa9059d9409e4f70be6415b",
+ "url": "https://dl.ndl.go.jp/api/iiif/2592408/R0000013/full/2400,/0/default.jpg"
+}

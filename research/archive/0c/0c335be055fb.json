@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:30:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1243521/R0000013/full/2400,/0/default.jpg",
+ "first": "0c/0c335be055fb/20261222T203040Z",
+ "gm_copies": [],
+ "keys": [
+  "owari-junkoki-3-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "0c/0c335be055fb/20261222T203040Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "9058081eca114515c04737216cca0d104999b83c963786151a93c7b8c0653a61",
+ "url": "https://dl.ndl.go.jp/api/iiif/1243521/R0000013/full/2400,/0/default.jpg"
+}
