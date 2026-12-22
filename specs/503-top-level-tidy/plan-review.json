@@ -900,6 +900,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T19 Decisions": {
+   "sha256": "ee2896549b3243c87f413040f538ffa8d026e9865a5fb1b636684ead734f6867",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1946,6 +1952,45 @@
      "summary": "A sweep too large for one builder hands in finished files and files the rest as a task the reader waits on",
      "class": "within",
      "why": "The whole sweep is still done and still reaches the adversarial reader he asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T19 Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "The secrets file is documented as going at the main checkout's root, the other three places named in one sentence",
+     "class": "within",
+     "why": "The GM asked that the deploy instructions explain how to create the file; where it goes is part of that, and no place is left out."
+    },
+    {
+     "id": "T19-2",
+     "summary": "The document says what the value is: a fine-grained GitHub token that may push",
+     "class": "within",
+     "why": "Needed for the instructions to explain how to create the file, which is what lets the example go ('as long as it's documented')."
+    },
+    {
+     "id": "T19-3",
+     "summary": "clippy.toml keeps what the setting does and its document pointer; the dead Python cap's name goes",
+     "class": "within",
+     "why": "He asked whether clippy.toml holds legacy cruft that could be deleted to make it cleaner."
+    },
+    {
+     "id": "T19-4",
+     "summary": ".cargo/config.toml keeps the reasons a reader needs (rust-lld, written-out path, toolchain fix, builds from the root); names of the checking scripts and test go",
+     "class": "within",
+     "why": "The same audit of the .cargo contents; the comment is shortened, no setting changes, and nothing he asked to keep is dropped."
+    },
+    {
+     "id": "T19-5",
+     "summary": "Stale statements in the same document (requirements.in, Python version, tests reading live renders) corrected in passing",
+     "class": "within",
+     "why": "He asked for the repository's documents cleaned of what is no longer used, the old Python included; it widens nothing beyond that."
     }
    ]
   }

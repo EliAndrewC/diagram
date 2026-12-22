@@ -80,6 +80,46 @@
 - **Left for T62**: a target's `## help` text, which the hand-in reads as code, and every string. **Left for good**: `T198-placer.md` among the trials crate's sheets, a record of a trial.
 
 <!-- plan-archive: archived 2026-12-22 -->
+### T19 (the secrets file and two comments)
+
+- **Serves**: FR-005, FR-026.
+- **What changes**: `docs/process/container.md` says where `development-secrets.ini` goes, that git ignores it, and its whole contents: a `[github]` section with the key `codebuild_pat`, to be filled. The comments of `clippy.toml` and `.cargo/config.toml` are cut to why each setting stands.
+- **Not lost**: each setting, unchanged; a measured reason in a comment, kept in a clause.
+- **Done**: a reader with the document alone can write the file.
+
+### T19 Approach (checklist part A)
+
+1. **The goal, in the world.** A person with a fresh container and one document can write the secrets file.
+2. **The constraints.** FR-005 and FR-026: the file's place, contents and that git ignores it; settings unchanged.
+3. **Where each comes from.** G: his words of 9:55 and 11:00. O: the example file, read.
+4. **Do they describe the world here?** The example holds one section and one key, read on 2026-12-22.
+5. **The order.** Waits on nothing; before T52, which deletes the example.
+6. **The exits.** Green: the hand-in takes it as documents and comments. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: what to open is listed before it starts.
+8. **The budget.** One landing a task.
+9. **Done, measured.** The document's block, saved as the file, is read by `rust/gate/crates/ci/src/ci/config.rs` as the example with a value filled is.
+10. **Before moving a constant.** N/A: no constant moves.
+11. **Before fitting things into room.** N/A: nothing is fitted into room.
+
+### T19 Decisions
+
+1. **The file's place is the main checkout's root, `/diagram/development-secrets.ini`.** FR-005 asks where it goes. `config.rs` looks in
+   four places in order and takes the first it can read; the main checkout's is the one every tree finds. The document names the other
+   three in one sentence, since a file standing earlier in the order is used alone.
+2. **The document says what the value is**: a GitHub fine-grained personal access token that may push to the repository, as
+   `scripts/git-askpass-token.sh` and `scripts/sync-with-main.sh` say it is used. Without it a reader could write the file and not fill it.
+3. **`clippy.toml` keeps** what the setting does and the pointer to its document. The Python cap it was carried from is gone, so its name goes.
+4. **`.cargo/config.toml` keeps** the measured reason for rust-lld, why the path is written out, the fix when the
+   toolchain moves, and why builds run from the root. The names of the scripts and the test that check it go: each says so itself.
+5. **Stale statements of the same document are corrected in passing**: it told its reader to add a dependency to
+   `requirements.in`, which no longer exists; to load it for a Python version, where no Python is installed; and that tests read
+   the live renders, tests no Rust or test file holds.
+
+**Item 9's result** (2026-12-22): the document's block with a value filled, and the example with the same value, were each named by
+`DIAGRAM_SECRETS` to `l7r-gate github-token`; both printed that value. The lines of the two settings files that are not comments are
+the same as before.
+
+<!-- plan-archive: archived 2026-12-22 -->
 ### T18 (mode words: documents)
 
 - **Serves**: FR-017.

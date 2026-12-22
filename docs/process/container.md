@@ -2,7 +2,7 @@
 
 *Project reference, split out of [`../CLAUDE.md`](../../CLAUDE.md) so it is loaded on demand rather than in every session's context. CLAUDE.md keeps the short always-on version of these rules and points here for the full spec.*
 
-**Load this file when:** launching or rebuilding the dev container, or the coordinating session is told the memory limit changed, or something that used to work now fails with "command not found" / "No module named" / "resvg not found", or you are adding a permanent dependency or bumping the Python version.
+**Load this file when:** launching or rebuilding the dev container, or writing its secrets file, or the coordinating session is told the memory limit changed, or something that used to work now fails with "command not found" / "No module named" / "resvg not found", or you are adding a permanent dependency.
 
 ---
 
@@ -27,9 +27,22 @@ resvg is required, with deliberately no rsvg-convert fallback (profiled on Tango
 installs matter: resvg's generic-family defaults name MS fonts, so `serif` maps to DejaVu Serif via `--serif-family`, and
 resvg does not synthesize oblique, so without the real italic faces every italic label silently renders upright.
 
-After that, from your worktree's root (`/diagram/.worktrees/coordinator`, or the pool tree a brief names; [`worktrees.md`](worktrees.md), "The layout"), `make quick` and then `make done` should pass (the Rust crates' static checks and tests, the guard suites; pytest left with the Python tests, feature 449 T213). In a FRESH tree run `make map` first: the pool's live renders are gitignored, so a fresh checkout has none, and the two tests that read them (`test_every_live_pool_png_matches_its_own_svg_viewbox`, `test_crown_fills_covers_every_recorded_crown`) report that they had nothing to check rather than pass vacuously. `make map` regenerates the reference hamlet with its render (~30 s) and they have their artifact.
+After that, from your worktree's root (`/diagram/.worktrees/coordinator`, or the pool tree a brief names; [`worktrees.md`](worktrees.md), "The layout"), `make quick` and then `make done` should pass (the Rust crates' static checks and tests, the guard suites; pytest left with the Python tests, feature 449 T213). In a FRESH tree run `make map` first: the pool's live renders are gitignored, so a fresh checkout has none, and `make map` regenerates the reference hamlet with its render (~30 s).
 
-**INSTALL WHAT YOU NEED - never work around a missing dependency.** This container has **passwordless sudo** precisely so a session can `sudo apt-get install` anything it wants without asking, and pip installs are equally free. Adding a dependency is a normal, cheap decision here, not a last resort: if a library would make an approach simpler, faster, or more correct, install it and use it. Never reject a design *because* the dependency is not currently installed - that reasoning is invalid in this repo. (When a new dependency becomes permanent, add it to `requirements.in` / `requirements-dev.in`, re-lock, and add a check to `setup-dev-env.sh` so the next container gets it too. A one-off exploratory install needs none of that.)
+**The secrets file, by hand**: a push to GitHub needs a token, which the tools read from `development-secrets.ini`. Write it at the
+main checkout's root, `/diagram/development-secrets.ini`, where every tree under `/diagram/.worktrees/` finds it. Git ignores the file,
+so a fresh checkout has none; never commit it. Its whole contents, the token put after the `=`:
+
+```
+[github]
+codebuild_pat =
+```
+
+The value is a GitHub fine-grained personal access token that may push to `EliAndrewC/diagram`. The first of these that can be read is
+used, alone: the file the `DIAGRAM_SECRETS` environment variable names, the working tree's own, the main checkout's, then
+`/host-l7r-repo/gm-assistant/webapp/development-secrets.ini` (`rust/gate/crates/ci/src/ci/config.rs`).
+
+**INSTALL WHAT YOU NEED - never work around a missing dependency.** This container has **passwordless sudo** precisely so a session can `sudo apt-get install` anything it wants without asking, and pip installs are equally free. Adding a dependency is a normal, cheap decision here, not a last resort: if a library would make an approach simpler, faster, or more correct, install it and use it. Never reject a design *because* the dependency is not currently installed - that reasoning is invalid in this repo. (When a new dependency becomes permanent, add its install and a check of it to `setup-dev-env.sh` so the next container gets it too. A one-off exploratory install needs none of that.)
 
 `scripts/container/` holds the container's own setup: `setup-dev-env.sh`, the system-prompt text its `claude()` wrapper loads, and the page-session rules. `setup-dev-env.sh` may freely `apt-get install`; it refuses to run outside a container so it cannot spray packages across the GM's laptop. (It was a separate top-level directory until 2026-10-08; everything in `scripts/` runs inside the container, the hooks included, so the split marked nothing.)
 
