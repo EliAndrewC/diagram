@@ -1123,6 +1123,7 @@ dōsojin	dosojin
 ear mound	ear mound
 early modern	early modern period
 early modern period	early modern period
+earnest money	earnest money
 earth floor	doma
 earth floors	doma
 earth god	tudi miao
@@ -1378,7 +1379,9 @@ five dynasties	Five Dynasties
 five festivals	five festivals
 five grains	five grains
 five highways	Five Highways
+five men's rations	men's rations
 five punishments	five-punishments
+five rations	men's rations
 five seasonal festivals	five festivals
 five watches	night watch
 five-household group	five-household group
@@ -2802,6 +2805,7 @@ kyunins	kyunin
 kyushu	Kyushu
 kyusu	kyusu
 kyuyo	Kyuyo
+kyôhô	Kyoho
 kyō-ma	Kyoto measure
 kyōgen	kyogen
 kyōhō	Kyoho
@@ -3106,6 +3110,7 @@ memorial arches	memorial arch
 memorialize	memorial
 memorialized	memorial
 memorials	memorial
+men's rations	men's rations
 men-hai	taiping-gang
 menbansho	menbansho
 mencius	Mencius
@@ -3921,6 +3926,7 @@ rat-guard	nezumi-gaeshi
 rat-guards	nezumi-gaeshi
 rations for 6	rations for two
 rations for six	rations for two
+rations for three	men's rations
 rations for two	rations for two
 ray skin	ray-skin
 ray-skin	ray-skin
@@ -4117,6 +4123,7 @@ ryukyu wax tree	Ryukyu wax tree
 ryukyu-kan	Ryukyu-kan
 ryukyu-koku yuraiki	Ryukyu-koku yuraiki
 ryukyus	Ryukyu kingdom
+ryô	ryo
 ryō	ryo
 rōjū	Roju
 rōnin	ronin
@@ -5016,6 +5023,7 @@ three arresting tools	three arresting tools
 three bays	bay
 three kingdoms	Three Kingdoms
 three kingdoms period	Three Kingdoms
+three rations	men's rations
 three-bay two-corridor house	three-bay two-corridor house
 three-bay two-corridor houses	three-bay two-corridor house
 three-squads	three-squads courtyard
@@ -5126,6 +5134,7 @@ toshuko	toshuko
 total length and fall	fall
 totomi	Totomi
 totomi province	Totomi
+tottori	Tottori
 town elder	toshiyori
 town elders	toshiyori
 town grain	town grain
@@ -5197,6 +5206,7 @@ tsukaiban	tsukaiban
 tsuke-shoin	tsuke-shoin
 tsuke-tsubo	tsuke-tsubo
 tsukigomeya	tsukigomeya
+tsukiji	Tsukiji
 tsukiyama	tsukiyama
 tsukiyama-style	tsukiyama
 tsukubo	tsukubo
@@ -5749,6 +5759,7 @@ zuo zhuan	Zuo Zhuan
 zushi nikai	half-story
 zushi-nikai	half-story
 zōkibayashi	zokibayashi
+ôban	oban
 ôsaka-shintô	Osaka-Shinto
 ō-aza	ō-aza
 ōdo	ōdo

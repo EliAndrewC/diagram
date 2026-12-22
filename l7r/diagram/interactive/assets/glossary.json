@@ -207,7 +207,8 @@
   "def": "The Kyoho era, 1716-1736, of the shogunate's reforms and of many surviving village registers.",
   "variants": [
    "Kyoho",
-   "Kyōhō"
+   "Kyōhō",
+   "Kyôhô"
   ]
  },
  "Lower Yangzi": {
@@ -3276,7 +3277,8 @@
   "def": "The gold coin of Edo Japan, the largest unit of its money, far above the copper mon.",
   "variants": [
    "ryo",
-   "ryō"
+   "ryō",
+   "ryô"
   ]
  },
  "ryobosei": {
@@ -16848,7 +16850,8 @@
   "def": "The large gold coin of Edo-period Japan; the record meets one as the price of a box at a fund-raising noh.",
   "variants": [
    "oban",
-   "obans"
+   "obans",
+   "ôban"
   ]
  },
  "Hui ink": {
@@ -20947,6 +20950,34 @@
   "def": "The name of a swordsmith of Bizen province. A sword called \"a Morimitsu\" is a blade made by, or credited to, that smith.",
   "variants": [
    "Morimitsu"
+  ]
+ },
+ "Tottori": {
+  "def": "A castle town on the Sea of Japan coast of western Honshu, the seat of the Tottori domain in the Edo period; today a city and a prefecture.",
+  "variants": [
+   "Tottori"
+  ]
+ },
+ "men's rations": {
+  "def": "Part of a retainer's or craftsman's stipend, counted as the daily rice of so many men. One ration was 5 go of brown rice a day, about 1.8 koku a year, so five rations were about 9 koku a year.",
+  "variants": [
+   "men's rations",
+   "five men's rations",
+   "three rations",
+   "five rations",
+   "rations for three"
+  ]
+ },
+ "earnest money": {
+  "def": "A first payment handed over when an order is placed, to show that the buyer means it; the rest is paid later.",
+  "variants": [
+   "earnest money"
+  ]
+ },
+ "Tsukiji": {
+  "def": "A district of Edo on the shore of the bay, built on reclaimed ground.",
+  "variants": [
+   "Tsukiji"
   ]
  }
 }
