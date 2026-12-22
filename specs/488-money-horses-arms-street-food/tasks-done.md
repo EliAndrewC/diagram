@@ -17,6 +17,9 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0373 to 0376 and 0276 on staging at dc8954edbe, their checks answered
+- [x] T06 [kind: docs/map] 0276: the Tsuyama register's 1665 day wages (its p. 125) where the page image bears NDL's OCR, or left with the reason - S2b and C2b in queue 2, under make research-claim Q=0276 (D5)
+      research: rendering
+      verify: DONE. 0373 to 0376 and 0276 on staging at dc8954edbe, their checks answered
 - [x] T08 [kind: docs/map] Pass c's follow-up archive batches (KEY=488c-streetfood, 488c-fruit and 488c-trade), alone, after queue 2 lands - into passes/c-street-food-4-archive-followup.md (D1)
       research: rendering
       verify: DONE. passes/c-street-food-4-archive-followup.md, three keys read
