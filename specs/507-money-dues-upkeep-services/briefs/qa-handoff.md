@@ -279,3 +279,4 @@ FOR THE MERGE: none
 FOR A CORRECTION TASK: none
 FOR T07: none
 FOR T08: none
+S3, AFTER THE READERS WERE RECORDED: owed now on 0404 39 units, 0405 50, 0406 66. Six are source-reader: `0404#ikeda-1979-daimon-juku-5`, `0404#kobayakawa-1942-minji-saiban-ndl-3`, `0405#koda-1928-nihon-keizaishi-kenkyu`, `0405#miyamoto-1934-myogakin-4`, `0406#kaei-senyo-ruishu-56-ndl-6`, `0406#nenban-toriatsukai-1843-ndl-5`. The tool counts `ikeda-1979-daimon-juku-3`, `osharei-20-ndl` and `anzai-1965-shinagawa-sukego-2` as read, but no reader saw the passages S3 added to them: their quote-check and translation-check are to look at those.
