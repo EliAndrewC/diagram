@@ -4,7 +4,7 @@
 
 ## Summary
 
-T01 rewrites the comments of four files as a trial. T02 is the GM's answer to it. The rest is phase 2: 76 batches, each one builder's,
+T01 rewrites the comments of four files as a trial. T02 is the GM's answer to it. The rest is phase 2: 85 batches, each one builder's,
 listed in "The batches" below and filed as tasks once this plan is reviewed (D8). None can be handed out until T02 is ticked. No code
 changes, so every task but T02, the session's own, is built in a light tree.
 
@@ -50,7 +50,8 @@ FR-006's reader is dispatched by the batch's builder before the hand-in: read-on
 standard, and asked for the three faults FR-006 names. `rust/guard/command_rules/src/guards/context_cap_hooks/split.rs` refuses a
 builder any agent that is no defined check, unless its prompt states `SPLIT_OK="<reason>"`; its process decision keeps that for a
 dispatch the session or the GM has asked of that builder. The session asked for this reader when it ordered this plan; the marker is
-for that one dispatch in each batch and for no other. CHOICE: a defined reader agent of its own was not taken, since it needs a compiled change first and T01 is to start at once.
+for that one dispatch in each batch and for no other. CHOICE: no defined reader agent, which needs a compiled change first, while T01
+is to start at once.
 
 ### D4 Where the records go
 
@@ -74,26 +75,33 @@ that ran out of room, is still read.
 
 ### D6 The batches
 
-Counted 2026-12-22 on commit 421d26c82c, method: over the `.rs` files `git ls-files` lists, less `docs/records/measurements/`, the lines
-whose first characters are `//`, each file placed in the nearest directory above it that holds a `Cargo.toml` (`rust/parked/` as
-one). It finds 111,222 comment lines, 10.8 MB, in 3,728 files: T01 has four, the 76 batches the rest.
+Counted 2026-12-22 on commit e1f6020b2e, method: over the `.rs` files `git ls-files` lists, less `docs/records/measurements/`, the bytes
+of each file and of its lines whose first characters are `//`, each file placed in the nearest directory above it that holds a
+`Cargo.toml` (`rust/parked/` as one). It finds 111,237 comment lines, 10.8 MB of 39.1 MB, in 3,729 files: T01 has four, the 85 batches the rest.
 
-- A batch holds at most about 180 kB of comments (GUESS; the largest is 183). A crate above that is split, 24 with `rust/parked/`;
-  smaller ones share a batch with crates near them. T01's builder shows what a kB of comments costs in context, and T02 corrects the
-  number, and the batches with it, before anything of phase 2 starts.
+- A batch has two bounds, both GUESSES: 180 kB of comments, which its builder rewrites, and 600 kB of whole files, which it reads, since
+  S11 and FR-009 ask whether each comment matches its code. At about 4 bytes a token, itself a GUESS, 600 kB is 150,000 tokens, half of
+  the 300,000 at which a builder is stopped.
+- A crate over either bound is split, 26 with `rust/parked/`; smaller ones share a batch with crates near them.
+- T02 corrects both bounds from what T01's builder used, before anything of phase 2 starts (its step 4).
 - `rust/parked/` is last: its two tasks wait on every other batch by their box lines.
 - The queue lines name their files, so the queue hands no batch out while a builder holds a task on the same files, nor the reverse.
 
 ### D7 What is noticed on the way
 
 A possible bug (FR-009) is filed with `make task-add` in the open follow-ups feature, not here, and named in the batch's record. CHOICE:
-this feature holds 78 of the 100 tasks a feature may have.
+this feature's own ids are nearly all taken (D8). A part queued as a `build-half`, 34 of the 85 batches, is refused that command
+(`rust/gate/crates/task_add/src/task_add/held.rs`): it puts the bug in its report as `NOT filed: <line>` and in its batch record, and the
+coordinating session files it.
 
 ### D8 Filing the batches
 
 `make task-add` in a paperwork tree puts each box onto `staging` and `develop` at once (477 T542), so the batches are filed once this plan
-is FAITHFUL, not before. CHOICE. Each row is one task, `KIND=docs/tooling`, its title `(waits: T02 lands) the comments of <the row> made
-to follow spec 505's standard as it then stands (plan D2)`; the two of `rust/parked/` open `(waits: T02-T<the last other batch> land)`.
+is FAITHFUL, not before. CHOICE. Each row is one task, `KIND=docs/tooling`, its title `(waits: T02 lands) the comments of <the row, its
+paths in full> made to follow spec 505's standard as it then stands (plan D2)`; the two of `rust/parked/` open `(waits: T02-T<the last other batch> land)`.
+
+A feature may hold 99 ids, withdrawn ones counted (`rust/gate/crates/task_add/src/task_add/cap.rs`). T01, T02 and the batches take 87. The
+12 left are for T02's correction, a task for the trial's files where a rule changes, and any batch row 85 adds.
 
 `make queue-add` runs only in the coordinator's tree, so the lines are the coordinating session's:
 
@@ -105,86 +113,99 @@ to follow spec 505's standard as it then stands (plan D2)`; the two of `rust/par
 
 ## The batches
 
-Files, and kB of comments, by D6's count.
+Files, kB of comments and kB of whole files, by D6's count; each path is under `rust/`, but for `tests/fixtures/`.
 
-| | what it reads | files | kB |
-|---|---|---:|---:|
-| 1 | rust/guard/shared/base, part 1 of 2: src/builder_pool.rs, src/layout, src/session, src/shape, src/tempdir, src/testkit, src/tool.rs, src/wait | 23 | 103 |
-| 2 | rust/guard/shared/base, part 2 of 2: every other file of it | 63 | 125 |
-| 3 | rust/guard/shared/queue, part 1 of 3: src/builder_queue/policy/tests, src/builder_queue/repairs | 41 | 155 |
-| 4 | rust/guard/shared/queue, part 2 of 3: src/builder_queue.rs, src/builder_queue/facts, src/builder_queue/policy.rs, src/builder_queue/readings, src/builder_queue/tests, src/handout | 32 | 158 |
-| 5 | rust/guard/shared/queue, part 3 of 3: every other file of it | 43 | 160 |
-| 6 | rust/guard/shared/lane, part 1 of 2: src/lane_log, src/lane_wake | 30 | 147 |
-| 7 | rust/guard/shared/lane, part 2 of 2: every other file of it | 49 | 165 |
-| 8 | rust/guard/shared/records, part 1 of 2: src/features.rs, src/features/archive | 22 | 92 |
-| 9 | rust/guard/shared/records, part 2 of 2: every other file of it | 32 | 96 |
-| 10 | rust/guard/shared/tree_walk, part 1 of 2: src/tree/bind, src/tree/program, src/tree/tests | 20 | 104 |
-| 11 | rust/guard/shared/tree_walk, part 2 of 2: every other file of it | 28 | 106 |
-| 12 | rust/guard/shared/event_log, rust/guard/shared/set_down | 47 | 180 |
-| 13 | rust/guard/shared/check_rounds, rust/guard/shared/hooks (less the trial's file) | 44 | 146 |
-| 14 | rust/guard/session, part 1 of 3: src/guards/builder_confine_hooks, src/guards/pool_idle_hooks | 37 | 139 |
-| 15 | rust/guard/session, part 2 of 3: src/guards/coordinator_hooks, src/guards/escalation_hooks | 39 | 140 |
-| 16 | rust/guard/session, part 3 of 3: every other file of it | 35 | 123 |
-| 17 | rust/guard/command_rules, part 1 of 2: src/guards/context_cap_hooks, src/guards/gate_write_hooks, src/guards/readme_hooks | 17 | 110 |
-| 18 | rust/guard/command_rules, part 2 of 2: every other file of it | 27 | 103 |
-| 19 | rust/guard/tree_rules, rust/guard/src | 76 | 160 |
-| 20 | rust/guard/run_state | 41 | 131 |
-| 21 | rust/guard/upkeep | 44 | 172 |
-| 22 | rust/gate/crates/lane, part 1 of 2: src/hold, src/segment | 35 | 95 |
-| 23 | rust/gate/crates/lane, part 2 of 2: every other file of it | 57 | 103 |
-| 24 | rust/gate/crates/lane_batch, part 1 of 2: src/fixup_carry, src/run/attempt, src/run/fixup, src/run/unowned | 47 | 170 |
-| 25 | rust/gate/crates/lane_batch, part 2 of 2: every other file of it | 68 | 178 |
-| 26 | rust/gate/crates/lane_dispatch, part 1 of 2: src/dispatch/run, src/review | 56 | 148 |
-| 27 | rust/gate/crates/lane_dispatch, part 2 of 2: every other file of it | 36 | 151 |
-| 28 | rust/gate/crates/lane_snapshot, part 1 of 2: src/run/snapshot/red, src/run/tests | 37 | 103 |
-| 29 | rust/gate/crates/lane_snapshot, part 2 of 2: every other file of it | 40 | 117 |
-| 30 | rust/gate/crates/lane_tier | 58 | 165 |
-| 31 | rust/gate/crates/lane_watch, rust/gate/crates/wait_reply (less the trial's file) | 46 | 144 |
-| 32 | rust/gate/crates/lane_runner, rust/gate/crates/pool, rust/gate/crates/ci | 63 | 160 |
-| 33 | rust/gate/crates/lane_base, rust/gate/crates/land_base, rust/gate/crates/land | 84 | 148 |
-| 34 | rust/gate/crates/land_carry, part 1 of 2 (less the trial's file): src/carry/tests, src/eject_revert, src/take_main | 44 | 108 |
-| 35 | rust/gate/crates/land_carry, part 2 of 2 (less the trial's file): every other file of it | 50 | 128 |
-| 36 | rust/gate/crates/land_hand_in, part 1 of 2: src/hand_in.rs, src/hand_in/fixup, src/hand_in/tests | 41 | 105 |
-| 37 | rust/gate/crates/land_hand_in, part 2 of 2: every other file of it | 59 | 120 |
-| 38 | rust/gate/crates/land_filing | 64 | 172 |
-| 39 | rust/gate/crates/land_run | 51 | 170 |
-| 40 | rust/gate/crates/task_tree, part 1 of 2: src/builder_tree.rs, src/builder_tree/layout, src/builder_tree/tests | 48 | 133 |
-| 41 | rust/gate/crates/task_tree, part 2 of 2: every other file of it | 51 | 135 |
-| 42 | rust/gate/crates/task_brief, part 1 of 2: src/builder_brief | 36 | 125 |
-| 43 | rust/gate/crates/task_brief, part 2 of 2: every other file of it | 60 | 133 |
-| 44 | rust/gate/crates/task_tick, rust/gate/crates/task_base | 59 | 142 |
-| 45 | rust/gate/crates/task_add, rust/gate/crates/task | 65 | 141 |
-| 46 | rust/gate/crates/plan, part 1 of 2: src/plan/bundle, src/plan/lint, src/plan/procedure, src/plan/tests | 46 | 158 |
-| 47 | rust/gate/crates/plan, part 2 of 2: every other file of it | 47 | 159 |
-| 48 | rust/gate/crates/reviews, part 1 of 2: src/reviews/ledger_passes, src/reviews/owed | 39 | 160 |
-| 49 | rust/gate/crates/reviews, part 2 of 2: every other file of it | 51 | 171 |
-| 50 | rust/gate/crates/owed, rust/gate/crates/arbiter | 65 | 165 |
-| 51 | rust/gate/crates/process_checks, part 1 of 2: src/checks/decision_quiz, src/checks/process_idents/tests, src/checks/process_self_assessment | 50 | 82 |
-| 52 | rust/gate/crates/process_checks, part 2 of 2: every other file of it | 37 | 101 |
-| 53 | rust/gate/crates/checks, rust/gate/crates/uncited | 95 | 181 |
-| 54 | rust/gate/crates/claims, part 1 of 2: src/claims/carry, src/claims/commands, src/claims/index, src/claims/ports, src/claims/process, src/claims/triage | 32 | 99 |
-| 55 | rust/gate/crates/claims, part 2 of 2: every other file of it | 47 | 99 |
-| 56 | rust/gate/crates/research, rust/gate/crates/downloads, rust/gate/crates/semantic, rust/embed | 135 | 183 |
-| 57 | rust/gate/crates/record, rust/gate/crates/archive, rust/gate/crates/bundle, rust/gate/crates/author | 77 | 165 |
-| 58 | rust/gate/crates/pages, rust/gate/crates/tree, rust/gate/crates/registry, rust/browser | 77 | 179 |
-| 59 | rust/gate/crates/rustc, part 1 of 3: src/rustc/lint, src/rustc/tests | 75 | 170 |
-| 60 | rust/gate/crates/rustc, part 2 of 3: src/rustc/cover, src/rustc/kept, src/rustc/slot | 26 | 154 |
-| 61 | rust/gate/crates/rustc, part 3 of 3: every other file of it, and tests/fixtures/rust/fixture/src/lib.rs | 46 | 174 |
-| 62 | rust/gate/crates/measure_time, part 1 of 3: src/measure/task_time/progress, src/measure/usage_log, src/measure/where_time | 39 | 140 |
-| 63 | rust/gate/crates/measure_time, part 2 of 3: src/measure/sampler, src/measure/task_time/book | 47 | 145 |
-| 64 | rust/gate/crates/measure_time, part 3 of 3: every other file of it | 70 | 158 |
-| 65 | rust/gate/crates/measure_session, rust/gate/crates/cohort | 77 | 164 |
-| 66 | rust/gate/crates/measure_lane, rust/gate/crates/diffrun (less the trial's file) | 59 | 155 |
-| 67 | rust/gate/crates/measure, rust/gate/crates/trials | 69 | 159 |
-| 68 | rust/gate/crates/core, rust/gate/src, the crates of rust/gate/programs | 98 | 118 |
-| 69 | rust/mode_a, part 1 of 3: src/audit, src/page, src/parse, src/types | 43 | 179 |
-| 70 | rust/mode_a, part 2 of 3: src/compound, src/diagnostics, src/labels, src/py.rs, src/raster, src/sheet | 45 | 179 |
-| 71 | rust/mode_a, part 3 of 3: every other file of it | 47 | 179 |
-| 72 | rust/phases, part 1 of 3: src/driver, src/field/build.rs | 16 | 139 |
-| 73 | rust/phases, part 2 of 3: src/field/dry, src/field/polder, src/seat, src/sink | 17 | 133 |
-| 74 | rust/phases, part 3 of 3: every other file of it | 27 | 136 |
-| 75 | rust/parked, part 1 of 2: src/homesteads/fixtures.rs, src/homesteads/place.rs, src/homesteads/rows.rs, src/law, src/ways | 33 | 139 |
-| 76 | rust/parked, part 2 of 2: every other file of it | 47 | 153 |
+| | what it reads | files | comments | whole |
+|---|---|---:|---:|---:|
+| 1 | guard/shared/base, part 1 of 2: src/builder_pool.rs, src/layout, src/session, src/testkit, src/tool.rs, src/wait | 16 | 80 | 262 |
+| 2 | guard/shared/base, part 2 of 2: every other file of it | 70 | 149 | 468 |
+| 3 | guard/shared/queue, part 1 of 3: src/builder_queue/policy/tests, src/builder_queue/repairs | 41 | 155 | 499 |
+| 4 | guard/shared/queue, part 2 of 3: src/builder_queue.rs, src/builder_queue/policy.rs, src/builder_queue/readings, src/builder_queue/tests, src/handout | 30 | 138 | 367 |
+| 5 | guard/shared/queue, part 3 of 3: every other file of it | 45 | 179 | 418 |
+| 6 | guard/shared/lane, part 1 of 2: src/lane_log, src/lane_wake | 30 | 147 | 360 |
+| 7 | guard/shared/lane, part 2 of 2: every other file of it | 49 | 165 | 428 |
+| 8 | guard/shared/records, part 1 of 2: src/features/archive | 21 | 77 | 248 |
+| 9 | guard/shared/records, part 2 of 2: every other file of it | 33 | 112 | 409 |
+| 10 | guard/shared/tree_walk, part 1 of 2: src/tree/program, src/tree/tests | 18 | 89 | 302 |
+| 11 | guard/shared/tree_walk, part 2 of 2: every other file of it | 30 | 121 | 362 |
+| 12 | guard/shared/event_log, guard/shared/hooks (less T01's house_style_hooks.rs) | 45 | 172 | 537 |
+| 13 | guard/shared/set_down, guard/src | 38 | 128 | 465 |
+| 14 | guard/shared/check_rounds | 32 | 94 | 450 |
+| 15 | guard/session, part 1 of 3: src/guards/builder_confine_hooks, src/guards/pool_idle_hooks | 37 | 139 | 383 |
+| 16 | guard/session, part 2 of 3: src/guards/coordinator_hooks, src/guards/escalation_hooks | 39 | 140 | 477 |
+| 17 | guard/session, part 3 of 3: every other file of it | 35 | 123 | 477 |
+| 18 | guard/command_rules, part 1 of 2: src/guards/context_cap_hooks, src/guards/gate_write_hooks | 15 | 91 | 277 |
+| 19 | guard/command_rules, part 2 of 2: every other file of it | 29 | 121 | 446 |
+| 20 | guard/tree_rules | 52 | 92 | 428 |
+| 21 | guard/run_state | 41 | 131 | 588 |
+| 22 | guard/upkeep | 44 | 172 | 546 |
+| 23 | gate/crates/lane, part 1 of 2: src/segment | 31 | 83 | 255 |
+| 24 | gate/crates/lane, part 2 of 2: every other file of it | 61 | 114 | 478 |
+| 25 | gate/crates/lane_batch, part 1 of 2: src/fixup_carry, src/run/fixup, src/run/stream, src/run/unowned | 50 | 179 | 506 |
+| 26 | gate/crates/lane_batch, part 2 of 2: every other file of it | 65 | 169 | 479 |
+| 27 | gate/crates/lane_dispatch, part 1 of 2: src/dispatch/run, src/moot | 53 | 140 | 493 |
+| 28 | gate/crates/lane_dispatch, part 2 of 2: every other file of it | 39 | 159 | 526 |
+| 29 | gate/crates/lane_snapshot, part 1 of 2: src/run/snapshot/red, src/run/tests | 37 | 103 | 352 |
+| 30 | gate/crates/lane_snapshot, part 2 of 2: every other file of it | 40 | 117 | 326 |
+| 31 | gate/crates/lane_tier | 58 | 165 | 541 |
+| 32 | gate/crates/lane_watch (less T01's wake.rs), gate/crates/wait_reply | 47 | 145 | 543 |
+| 33 | gate/crates/lane_runner, gate/crates/pool | 51 | 149 | 512 |
+| 34 | gate/crates/lane_base, gate/crates/land_base, gate/crates/land, gate/crates/ci | 96 | 159 | 495 |
+| 35 | gate/crates/land_carry (less T01's follow.rs), part 1 of 2: src/carry/tests, src/eject_revert | 35 | 86 | 356 |
+| 36 | gate/crates/land_carry (less T01's follow.rs), part 2 of 2: every other file of it | 59 | 150 | 430 |
+| 37 | gate/crates/land_hand_in, part 1 of 2: src/hand_in/tests | 34 | 61 | 317 |
+| 38 | gate/crates/land_hand_in, part 2 of 2: every other file of it | 66 | 164 | 433 |
+| 39 | gate/crates/land_filing | 64 | 172 | 582 |
+| 40 | gate/crates/land_run | 51 | 170 | 540 |
+| 41 | gate/crates/task_tree, part 1 of 2: src/builder_tree/layout, src/builder_tree/tests | 47 | 113 | 539 |
+| 42 | gate/crates/task_tree, part 2 of 2: every other file of it | 52 | 155 | 432 |
+| 43 | gate/crates/task_brief, part 1 of 2: src/builder_brief | 36 | 125 | 423 |
+| 44 | gate/crates/task_brief, part 2 of 2: every other file of it | 60 | 133 | 487 |
+| 45 | gate/crates/task_tick, gate/crates/task_base | 59 | 142 | 513 |
+| 46 | gate/crates/task_add, gate/crates/task | 65 | 141 | 514 |
+| 47 | gate/crates/plan, part 1 of 3: src/plan/bundle, src/plan/procedure | 27 | 99 | 383 |
+| 48 | gate/crates/plan, part 2 of 3: src/plan/lint, src/plan/status, src/plan/tests | 25 | 84 | 346 |
+| 49 | gate/crates/plan, part 3 of 3: every other file of it | 41 | 134 | 525 |
+| 50 | gate/crates/reviews, part 1 of 3: src/reviews/owed, src/reviews/prereq | 26 | 111 | 403 |
+| 51 | gate/crates/reviews, part 2 of 3: src/reviews/gm_review, src/reviews/ledger_passes | 29 | 100 | 404 |
+| 52 | gate/crates/reviews, part 3 of 3: every other file of it | 35 | 121 | 442 |
+| 53 | gate/crates/owed | 40 | 107 | 494 |
+| 54 | gate/crates/arbiter, gate/crates/uncited | 47 | 94 | 550 |
+| 55 | gate/crates/process_checks, part 1 of 2: src/checks/process_idents/tests, src/checks/process_self_assessment | 33 | 56 | 379 |
+| 56 | gate/crates/process_checks, part 2 of 2: every other file of it | 54 | 127 | 517 |
+| 57 | gate/crates/checks, part 1 of 2: src/checks/audit_register, src/checks/documents, src/checks/spec_lint | 28 | 72 | 297 |
+| 58 | gate/crates/checks, part 2 of 2: every other file of it | 45 | 73 | 401 |
+| 59 | gate/crates/claims, part 1 of 2: src/claims/commands, src/claims/ports, src/claims/process, src/claims/triage | 25 | 75 | 400 |
+| 60 | gate/crates/claims, part 2 of 2: every other file of it | 54 | 123 | 542 |
+| 61 | gate/crates/research, part 1 of 2: src/record | 44 | 64 | 371 |
+| 62 | gate/crates/research, part 2 of 2: every other file of it | 46 | 68 | 409 |
+| 63 | gate/crates/bundle, gate/crates/author, gate/crates/downloads | 39 | 81 | 542 |
+| 64 | gate/crates/record, gate/crates/archive | 49 | 100 | 585 |
+| 65 | gate/crates/pages, gate/crates/tree, browser | 59 | 143 | 584 |
+| 66 | gate/crates/registry, gate/crates/cohort, gate/crates/semantic, embed | 69 | 116 | 569 |
+| 67 | gate/crates/rustc, part 1 of 3: src/rustc/kept, src/rustc/lint, src/rustc/slot, src/rustc/tests/prewarm.rs | 30 | 177 | 422 |
+| 68 | gate/crates/rustc, part 2 of 3: src/rustc.rs, src/rustc/alive, src/rustc/changed.rs, src/rustc/cover, src/rustc/fn_length, src/rustc/phase.rs, src/rustc/prewarm, src/rustc/run.rs, src/rustc/runlock.rs, src/rustc/stale.rs, src/rustc/tests.rs, src/rustc/tests/alive.rs, src/rustc/tests/alone.rs, src/rustc/tests/alone_units.rs, src/rustc/tests/cover.rs, src/rustc/tests/fmtfile.rs, src/rustc/tests/kept.rs, src/rustc/tests/lint.rs, src/rustc/tests/lint_fix.rs, src/rustc/tests/reach.rs, src/rustc/tests/readers.rs, src/rustc/tests/slot.rs, src/rustc/under_load | 34 | 178 | 570 |
+| 69 | gate/crates/rustc, part 3 of 3: every other file of it, and tests/fixtures/rust/fixture/src/lib.rs | 83 | 145 | 571 |
+| 70 | gate/crates/measure_time, part 1 of 3: src/measure/sampler, src/measure/where_time | 40 | 160 | 541 |
+| 71 | gate/crates/measure_time, part 2 of 3: src/measure/feature_report, src/measure/task_time/book, src/measure/task_time/progress, src/measure/usage_log | 52 | 140 | 578 |
+| 72 | gate/crates/measure_time, part 3 of 3: every other file of it | 64 | 143 | 557 |
+| 73 | gate/crates/measure_session | 60 | 119 | 586 |
+| 74 | gate/crates/measure_lane (less T01's leftover.rs) | 46 | 116 | 581 |
+| 75 | gate/crates/measure, gate/crates/diffrun | 46 | 108 | 528 |
+| 76 | gate/crates/trials | 36 | 90 | 589 |
+| 77 | gate/crates/core, gate/src, the crates of gate/programs | 98 | 118 | 479 |
+| 78 | mode_a, part 1 of 3: src/audit/shared, src/caption_place/index.rs, src/caption_place/search, src/compound/layout.rs, src/diagnostics, src/labels, src/page/held, src/parse, src/raster | 39 | 179 | 595 |
+| 79 | mode_a, part 2 of 3: src/audit/armory, src/audit/checks, src/audit/mapmatch, src/audit/program_rules.rs, src/audit/sun.rs, src/caption_place/captions.rs, src/caption_place/tests, src/census, src/compound/emit.rs, src/compound/gen_tests_seat.rs, src/compound/parts.rs, src/place, src/sheet, src/size_table, src/types | 37 | 179 | 544 |
+| 80 | mode_a, part 3 of 3: every other file of it | 59 | 179 | 597 |
+| 81 | phases, part 1 of 3: src/driver | 15 | 115 | 300 |
+| 82 | phases, part 2 of 3: src/field/build.rs, src/field/dry, src/field/polder, src/seat | 12 | 133 | 274 |
+| 83 | phases, part 3 of 3: every other file of it | 33 | 159 | 366 |
+| 84 | parked, part 1 of 2: src/homesteads/fixtures.rs, src/homesteads/rows.rs, src/law, src/ways | 32 | 126 | 398 |
+| 85 | parked, part 2 of 2: every other file of it | 48 | 167 | 569 |
+
+**Row 85, the last to run, also closes FR-001 and SC-006.** The rows were counted at one commit, and files are added and moved while
+the batches run. Its builder compares `git ls-files '*.rs'`, less `docs/records/measurements/`, with the files the records in `batches/`
+name as read. It reads each file no record names, or, where they are more than its context holds, files them as a further batch.
 
 ## The tasks
 
@@ -207,13 +228,22 @@ Files, and kB of comments, by D6's count.
   2. It writes his answer into `request.md`, in his words.
   3. A rule he changes is changed in `spec.md` first, through the spec's review; the trial's four files are then made to follow it, by a
      task filed for that.
-  4. It reads how much context T01's builder used, and corrects the size of a batch (D6) if the number does not hold.
-  5. It ticks this task once he has said to go on. The tick is what lets phase 2 start (D1), so nothing else ticks it.
+  4. It corrects D6's two bounds from T01's transcript: the tokens reading took for each kB of whole file, and the tokens rewriting took
+     for each kB of comments. Where a bound falls, the rows over it are split again. A task keeps its id with a smaller share, and only
+     an added part takes a new one, of those left (D8). Where they do not suffice, whole crates go to this feature's successor, which
+     the task cap names. Their open tasks are held by `make pool-hold` before step 5's tick; after it they are moved by
+     `make task-move` and their added parts filed there, so none is handed out before the GM's answer or at its old size.
+  5. It ticks this task once he has said to go on and, where he changed a rule, the changed spec is FAITHFUL and step 3's task has
+     landed. The tick is what lets phase 2 start (D1), so nothing else ticks it.
 
 ### T02 Filing checklist (in place of the plan review)
 
-1. **Every figure the line names.** None is asked for; the batch size of D6 is confirmed or corrected.
+1. **Every figure the line names.** None is asked for; the two bounds of D6 are confirmed or corrected.
 2. **The population and the share sampled.** No figures: the GM reads the examples chosen from T01's four files.
 3. **What it must run before.** Every phase 2 task waits for it; it waits for T01.
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
+## Review history
+
+- 2026-12-22, round 1: CHANGES REQUIRED, 4 items (whole files bounded too; a build half's bugs; T02's tick waits for a changed rule;
+  files no row names), applied.
