@@ -159,3 +159,24 @@ load beside each run.
 **Weighed and not taken**: reading the census from 477 T624's record, which D2 rules out ("taken, not read from the record").
 
 **Falsifier**: a census before T04 whose `runner::run` groups put `tests::snapshot::review` below the rest of `tests::snapshot`.
+
+## Every Rust test timed again; 47 follow-ups hold every test of 100 ms or more (491 T24, measured by its builder, 2026-12-21)
+
+**Taken, on the GM's words** of 2026-12-21 (491 T24's line): a unit test over 100 ms is rewritten, one over 10 ms too unless a named
+list gives its reason, and the work is not limited to the slowest. **Measured**:
+`docs/records/measurements/2026-12-21/test-census/results.md`, with its scripts, `tests.tsv` and `tasks.tsv`.
+
+- **The count.** Of 10,749 tests, 4,516 took 100 ms or more: 97% of the 4,311 s they take one at a time. The host's load was 44 to
+  112. Divided by the median slow-down against 491 T02's census (2.12 times), about 3,300 would be over the bar on a quieter host.
+- **The cause.** Where process starts were counted (1,458 of the 4,516), 89% of the slow tests start `git`. Tests that read the real
+  repository are 89 of the slow ones, 301 s together.
+- **Filed.** 47 tasks, T25 and T27 to T72, each a module or two of 32 to 142 slow tests, ranked by minutes a day saved for
+  each builder-hour. 33 tests stay with the open T09, T13 and T14.
+
+**Command**: the record's `binaries.sh`, `run-binaries.sh`, `tests-tsv.sh`, `spy.sh` and `assign.sh`.
+
+**Weighed and not taken**: moving slow tests to a later tier (477 T647, held for the GM's ruling); waiting for a quiet host, since the
+ranking needs no exact time and each task times its own tests again; a smaller set of only the largest modules, which the GM ruled out.
+
+**Falsifier**: the first three follow-ups to land, timed before and after on one host, saving less than half of their tests'
+seconds, or a follow-up whose tests are mostly under 100 ms when timed again.

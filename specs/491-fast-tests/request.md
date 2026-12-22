@@ -93,6 +93,16 @@ The GM's words this feature comes from.
 
 (the GM, 2026-12-21, about 13:45-14:00Z, on 491 T24: the crates whose test runs take minutes)
 
+## 2026-12-21: minutes for unit tests, and the low hanging fruit (491 T24)
+
+> Because multiple **minutes** for Rust unit tests sounds kind of crazy TBH.
+
+(the GM, 2026-12-21, 13:37Z)
+
+> ok, but even if we don't have a check, you're looking at all the low hanging fruit of slow tests, definitely fixing anything over 100ms and probably anything over 10ms if that seems doable?
+
+(the GM, 2026-12-21, 13:58Z, on 491 T24)
+
 ## 2026-12-21: no test takes gigabytes; heavy integration tests are one-offs (RN-225)
 
 > Yikes. Yeah, I mean, like, we've been talking about time as a measure of, uh, tests, but, uh, obviously no test should be taking up multiple gigabytes of, uh, of space. I mean, that's not a unit test anyway. I mean, there might be certain types of integration tests that can only be run when taking up that much space, but those are certainly not the types of integration tests that should be running on builds or kind of at promotion or even on validation. You know, that should be like a one-off thing, right? I assume that our project guidelines and what have you distinguish between, like, unit tests and integration tests of that sort, but, uh, what do you think?
