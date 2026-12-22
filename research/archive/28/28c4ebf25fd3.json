@@ -1,0 +1,25 @@
+{
+ "captured": "2026-12-22T17:04:48+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/991467/1/225",
+ "first": "28/28c4ebf25fd3/20261222T170436Z",
+ "gm_copies": [
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-001-060.pdf",
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-061-120.pdf",
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-121-180.pdf",
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-181-240.pdf",
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-241-300.pdf",
+  "gm-copies/ruiju-kinsei-fuzokushi-ge-ndl991467-part-301-333.pdf"
+ ],
+ "keys": [
+  "ruiju-kinsei-fuzokushi-ge"
+ ],
+ "notes": [
+  "0377-what-did-street-food-cost.notes.html"
+ ],
+ "outcome": "archived",
+ "path": "28/28c4ebf25fd3/20261222T170436Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/991467/1/225"
+}
