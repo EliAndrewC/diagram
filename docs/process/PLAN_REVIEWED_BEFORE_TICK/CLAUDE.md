@@ -7,7 +7,7 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 
 - `tick_held`: `make tick`, a landing's first pass or a hand-in, while a block the task answers for is owed - no `plan.md`,
   no `plan-review.json`, a block changed since its CLEAR verdict by more than a typo, or one ruled BLOCKED; a procedure task is held on its
-  close-out row instead;
+  close-out row instead, which a hand-in does not ask;
 - `push_held`: the push to `main` and each first pass, for a feature its delta touches that has a ticked task, read at HEAD,
   while a block the push answers for is owed, or a procedure task it ticks has no close-out row.
 
@@ -16,13 +16,14 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 - `tick_scope`: the task's own section (its bundle's, or its host's) and the ticked sections and `D<n>` blocks it cites; the
   rest is named, never refused on;
 - `push_scope`: each task it ticks, as its tick does, and each block it changes that a ticked task or no task owns; nothing
-  where it ticks no task and changes no plan section, a feature with no `plan-review.json` included;
+  where it ticks no task, changes no plan section and takes no review record away, a feature with no `plan-review.json` included;
 - `blocks_judged`: a verdict per block at its digest, given to the code handed in with it: a repair of an ejected change
   whose section is unchanged owes it again (a procedure task its close-out); none for a section whose filing checklist is
   answered, on work that lands no code;
 - `build_half_later`: a build half's hand-in owes no section nor the feature-close check; its closing half's does;
-- `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone, with no escape; a procedure
-  task's row by `make procedure-close` alone (`RULED=<trigger>` waives scope), its close-out task's with it.
+- `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone, with no escape, or, past the
+  round cap, by the round arbiter's accept (`ARBITER=<trigger>`); a procedure task's row by `make procedure-close` alone
+  (`RULED=<trigger>` waives scope), its close-out task's with it.
 
 **Escape**: `PLAN_REVIEW_OK="<reason>"` for `tick_held` and `push_held`, every row the push owes.
 
