@@ -10,9 +10,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T07 [kind: docs/map] The reply on diagram#30, after queue 2 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, 0276's change named (D4, D5, D8; FR-001, FR-002, FR-006)
+- [x] T07 [kind: docs/map] The reply on diagram#30, after queue 2 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, 0276's change named (D4, D5, D8; FR-001, FR-002, FR-006)
       research: rendering
-      verify: the reply is on diagram#30
+      verify: DONE. the reply posted on diagram#30 on 2026-12-22
 - [ ] GM review (make gm-reviewed F=488) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
