@@ -73,8 +73,9 @@ In its own parts, under the 20,000-byte md-size bar:
   the nearest and the leads not tried named under "what is still open".
 - **FR-007**: Findings state the history as found. No fragment says what a boat, a fare, a net or a fish costs or earns in Rokugan; no
   code, map or canon file changes.
-- **FR-008**: Each price or wage stands "beside the same place and period's day wages (0250, 0275)", the wage's source said (where none is
-  found, acceptance scenario 2's exception); two sources that disagree are both given; a figure from one source only says so.
+- **FR-008**: Each money figure (a price, wage, fare, due, toll, license or share price, upkeep, capital, takings or other sum of money)
+  stands "beside the same place and period's day wages (0250, 0275)", the wage's source said (where none is found, acceptance scenario 2's
+  exception); two sources that disagree are both given; a figure from one source only says so.
 - **FR-009**: What another question of the record already answers is answered BY REFERENCE, its file named with the figure it holds, and is
   neither searched nor written twice. The overlaps are listed in acceptance scenario 5, among them two questions feature 504 is to write,
   for diagram#33 Q4 and diagram#39 Q2: an answer by reference waits until the file it names exists, and if that file does not land, or is
@@ -100,11 +101,13 @@ In its own parts, under the 20,000-byte md-size bar:
 - **SC-002** (FR-003, FR-004, FR-005): `make record-owed` shows no unanswered unit for the touched questions at landing, no write session
   writes more than four questions or ten new registry keys (its brief and its reservations), and `make impl-check F=508` reports nothing
   missing.
-- **SC-003** (FR-007, FR-008, FR-011): no fragment states a Rokugani price or wage, every price or wage that has a day wage beside it names
-  where that wage comes from, and none of the twelve questions cites a source of the kind `comparative`, as `make record` and the check
-  rounds read them.
+- **SC-003** (FR-007, FR-008, FR-011): no fragment states a Rokugani price or wage, every money figure has a day wage beside it, its source
+  named, or the nearest one under acceptance scenario 2's exception, and none of the twelve questions cites a
+  source of the kind `comparative`, as `make record` and the check rounds read them.
 
 ## Review history
+
+- 2026-12-22, round 1: CHANGES REQUIRED, 2 items (every money figure beside a wage; the record's standing fish prices), applied.
 
 ## Assumptions
 

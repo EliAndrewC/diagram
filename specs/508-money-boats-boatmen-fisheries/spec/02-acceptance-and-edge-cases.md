@@ -8,9 +8,10 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
 1. Each part and each figure carries one of the four verdicts of `research/money-requests.md` (ATTESTED, ATTESTED ONLY FOR, NOT ATTESTED,
    SILENT). A figure for a neighboring boat, net, fish, trade, place or century is not an answer to the figure asked: that figure is
    SILENT, the nearest named, and a neighbor's figure never lifts the verdict of the one asked.
-2. Each price or wage stands beside the same place and period's day wage (0250 and 0275 where they hold it), and says where that wage
-   comes from. A count, a ratio, a percent, a length of time or a distance stands without one (this spec's reading: it is no money figure,
-   and the issues ask it of "each money figure"): a boat's working life (#40 Q1), its passengers or cargo (#40 Q2), nets' share of capital
+2. Each money figure (a price, wage, fare, due, toll, license or share price, upkeep, capital, takings or other sum of money) stands beside
+   the same place and period's day wage (0250 and 0275 where they hold it), and says where that wage comes from. A count,
+   a ratio, a percent, a length of time or a distance stands without one (this spec's reading: it is no money figure, and the issues ask it
+   of "each money figure"): a boat's working life (#40 Q1), its passengers or cargo (#40 Q2), nets' share of capital
    (#40 Q3), shipwright-days (#40 Q4), the number of licensed boats and the owner's share (#41 Q3), the crew and the owner's share (#45 Q1),
    whales a season and men in a group (#45 Q2), the share processed, the ratio of fresh to processed and how far it traveled (#45 Q3),
    fish's share of food spending (#45 Q4). EXCEPTION (this spec's, as 504's): where no wage of that place and period is found, the nearest
@@ -37,8 +38,11 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
      pay), 0086, 0177 (river watch posts), 0225, 0250, 0275, 0311; and feature 504's question for diagram#33 Q4 (ferries, a boat hired for
      a day, what boatmen earned; 504 T03). The issue: "Read together; answer each where it fits."
    - #45: 0353 (a voyage's returns), 0339 to 0345 (producer-to-market spread), 0352 (the wholesaler's margin), 0180 (fish and produce
-     markets at the landing), 0018 and 0024 (fish ponds), 0315 (what a city household bought), 0250, 0275, 0311; and feature 504's question
-     for diagram#39 Q2 (fishermen's shares, sailors' pay; 504 T05).
+     markets at the landing), 0018 and 0024 (fish ponds), 0315 (what a city household bought), 0250, 0275, 0311; for Q4, 0249 (fish in
+     a Kyoto laborer's yearly basket, 1745-1754), 0301 (which fish prices in the Japanese baskets were reconstructed), 0288 (meat or fish
+     in Beijing about 1750, salted fish at Canton in 1835) and 0302 (white fish in 1821); and feature 504's question for diagram#39 Q2
+     (fishermen's shares, sailors' pay; 504 T05). 0249's fish price is a reconstruction, as 0301 records, and is not cited as an observed
+     price.
 
    Feature 504's two questions do not exist yet (2026-12-22): the parts answered by reference to them, and the replies those parts stand
    in, wait until each file exists and can be named. If one does not land, or is silent on the part, this feature searches and answers that
