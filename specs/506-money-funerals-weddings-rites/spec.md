@@ -71,10 +71,12 @@ In its own parts, under the 20,000-byte md-size bar:
 - **FR-008**: Each price, fee, gift or payment stands beside the same place and period's day wage, the wage's source said, so that it
   "reads in laborer-days" (where none is found, acceptance scenario 2's exception); two sources that disagree are both given; a figure
   from one source only says so.
-- **FR-009**: What another question of the record already answers is answered BY REFERENCE, its file named with the figure it holds, and is
-  neither searched nor written twice. The overlaps are listed in acceptance scenario 5. What another open request asks stays with it: the
-  interest on a loan for a wedding or a dowry, and a temple's lending, are diagram#38 Q4's and diagram#50's; a travel pass from a temple
-  is diagram#36's; the repair of a temple's buildings is diagram#37's (a levy on parishioners for rebuilding is #34 Q4's).
+- **FR-009**: A figure another question of the record already holds is answered BY REFERENCE, its file named with the figure, and is neither
+  searched nor written twice. Only a figure held is answered so: where the other question found nothing, or only a nearest figure, this
+  feature searches and answers that part itself, and names the earlier silence as a lead. The overlaps are listed in acceptance scenario 5.
+  What another open request asks stays with it: a midwife's fee is diagram#38 Q1's, and the reply on #35 Q3 names it as answered there; the
+  interest on a loan for a wedding or a dowry, and a temple's lending, are diagram#38 Q4's and diagram#50's; a travel pass from a temple is
+  diagram#36's; the repair of a temple's buildings is diagram#37's (a levy on parishioners for rebuilding is #34 Q4's).
 - **FR-010**: Each question gives the RANGE, "cheapest to dearest, by class of customer", and how the figure "moved OVER TIME": early Edo
   (the seventeenth century), middle (the eighteenth), late (1800 to the Restoration), "and Muromachi or Sengoku where a figure survives",
   each figure beside the same place and period's day wage. A period or a class for which nothing is found is named as empty in the
@@ -92,6 +94,9 @@ In its own parts, under the 20,000-byte md-size bar:
   comes from, as the check rounds read them.
 
 ## Review history
+
+- 2026-12-22, round 1: CHANGES REQUIRED, 3 items (a recorded silence no answer; the canon list's missed lines and search; the midwife's
+  fee), applied.
 
 ## Assumptions
 

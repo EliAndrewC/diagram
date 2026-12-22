@@ -16,22 +16,31 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
 3. Japan comes first, then China, in each question, as each issue orders.
 4. The canon stands beside the history, quoted, never altered or applied to a figure. The issues name one line: #34 Q2 "the ledger's stone
    lanterns (0268: a pair 4 ryo 3 bu)"; every other question says "none". Where the setting holds a line on the thing that the issue does not
-   name, that line is quoted as the canon's too, the issue's "none" as the issue's. Known on 2026-12-22, all in `/host-l7r-repo/setting/`:
+   name, that line is quoted as the canon's too, the issue's "none" as the issue's. The list below is a SAMPLE, known on 2026-12-22; the
+   full search of `/host-l7r-repo/setting/` for each question's terms, its command and every hit classified as on the thing or a false hit,
+   is the plan's. All in `/host-l7r-repo/setting/`:
+   - `RokuganHistory.md` 1170-1171: "the adoption of cremation as the funeral custom of Rokugan" (#34 Q1, Q2), set beside 0238, which
+     records cremation as the custom of only some regions of Japan;
    - `l7r.md`: the Ministry of Rites and the country monks record births, marriages and deaths (#34 Q4, #35 Q1); the two higan festivals,
-     when families visit and clean the graves (#34 Q3); the Temple of Bishamon's income table, donations and "income from performing religious
-     services and ceremonies" among its lines (#34 Q4, #35 Q4); gempukku at 14, and the ages of adulthood, 60 and 80 celebrated on Risshun
-     (#35 Q3); the Temple of Benten's loans for weddings and dowries (#35 Q1, Q2);
-   - `budgets.md`: a magistrate's and a governor's expected donations to temples and shrines (#34 Q4).
+     when families visit and clean the graves (#34 Q3); Obon, with its offerings and mortuary tablets (1495-1497; #34 Q3); cremators, and
+     morticians, whose work is often done by monks (248-249; #34 Q1); the Temple of Bishamon's income table, donations and "income from
+     performing religious services and ceremonies" among its lines (#34 Q4, #35 Q4); gempukku at 14, and the ages of adulthood, 60 and 80
+     celebrated on Risshun (#35 Q3); the Temple of Benten's loans for weddings and dowries (#35 Q1, Q2); amulets worn at the Iris Festival
+     (1435; #35 Q4); the "Soothsaying" section, fortunetelling and astrology in it (from 2342; #35 Q4);
+   - `budgets.md`: a magistrate's and a governor's expected donations to temples and shrines (#34 Q4); a daimyo's religious patronage,
+     ~3,000 koku (838; #34 Q4), and a daimyo's household line that includes gempukku ceremonies (844; #35 Q3).
 
    Where the history contradicts the canon, the reply says so and the contradiction goes to the GM through `escalation-check`
    (`research/money-requests.md`).
-5. What the record already holds is answered by reference, named by file and not repeated (FR-009). The overlaps:
-   - #34: 0271 (rites for the dead and a shrine's dedication: no fee for perpetual memorial, the mounds for the famine dead of 1784-1785, a
-     Fuzhou widow's coffin money), 0258 (a shrine's rites and furnishings; no fee for keeping a portion of the remains), 0268 and 0269
-     (stonework, lanterns and masons), 0257 (stonework and earthwork), 0229 and 0232 (village temples; how a temple earned its keep), 0235
-     to 0238 (burial and cremation grounds, no price in them), 0250, 0275 and 0288 (day wages).
-   - #35: 0274 (an Ise agent's takings of 1813; no price of a single amulet), 0258 and 0271 (no fee found for a priest's rites), 0261 (cloth
-     and clothing), 0262 (sake), 0362 (women servants; no dowry found on leaving), 0364 (what a servant got beyond the wage), 0250, 0275, 0288.
+5. A figure the record already holds is answered by reference, named by file and not repeated (FR-009). What is marked SILENCE answers
+   nothing: this feature searches and answers that part itself, the earlier silence named as a lead. The overlaps:
+   - #34: 0271 (rites for the dead and a shrine's dedication; SILENCE: no fee for perpetual memorial; the mounds for the famine dead of
+     1784-1785, a Fuzhou widow's coffin money), 0258 (a shrine's rites and furnishings; SILENCE: no fee for keeping a portion of the
+     remains), 0268 and 0269 (stonework, lanterns and masons), 0257 (stonework and earthwork), 0229 and 0232 (village temples; how a temple
+     earned its keep), 0235 to 0238 (burial and cremation grounds; SILENCE: no price in them), 0250, 0275 and 0288 (day wages).
+   - #35: 0274 (an Ise agent's takings of 1813, a nearest figure; SILENCE: no price of a single amulet), 0258 and 0271 (SILENCE: no fee
+     found for a priest's rites), 0261 (cloth and clothing), 0262 (sake), 0362 (women servants; SILENCE: no dowry found on leaving), 0364
+     (what a servant got beyond the wage), 0250, 0275, 0288.
 
    Which of these give a figure asked, and every hit of the searches below classified held or a false hit, is the plan's (this spec's
    choice, as 504's). The searches, run 2026-12-22, each
