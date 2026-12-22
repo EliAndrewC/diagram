@@ -105,6 +105,8 @@ In its own parts, under the 20,000-byte md-size bar:
 
 ## Review history
 
+- 2026-12-22, round 1: FAITHFUL.
+
 ## Assumptions
 
 - Which sources the passes try is the plan's choice; a lead still unreadable after one try is named as open.
