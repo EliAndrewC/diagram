@@ -158,16 +158,17 @@ requirements stand in its parts.
 - `plan/04-t37-to-t50.md`
 - `plan/05-t51-to-t64.md`
 - `plan/06-t65-to-t77.md`
+- `plan/07-t83-to-t82.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T83 (<why: the finding or measurement that files it>)
+### T85 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T83 Approach (checklist part A)
+### T85 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
