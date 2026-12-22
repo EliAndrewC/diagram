@@ -12,7 +12,8 @@ has its rule: the same run with nothing changed (`streak_refused_once`), and a g
   environment, so it can be moved on evidence. The refusal empties the count, so the same command again runs and is a first
   run: a guard that kept refusing could leave a session stuck. It names `make static` because a session measuring again is
   usually asking which lines a test reaches. The streak is kept for each session, so another session starts its own. No source
-  gives a reason for that.
+  gives a reason for that. A guard log that cannot be written does not take the guard down: the first run still goes through and
+  the second is still refused, only their entries lost.
 - **`first_run_reminded`**: the first run is the one place the session can be told to batch before the second is refused. It gives
   the recorded median time of such a run, or no figure where the record has none, and comes once a streak because a repeated
   reminder is skimmed. It refuses nothing, so it needs no escape.
