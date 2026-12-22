@@ -39,6 +39,102 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T27": {
+   "section_sha256": "447e0eb8ad1e0b1de8251e616f99377473473d3cbc5f8acd81371b3c1f6f4b3c",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:502-lane-builder-followups-9#T27@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T27's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "e6843935836cf6d8f11f71fb0ff2067ee81e7eb473c2cbe26c65b1fa8041846e",
+    "reviewed": "2026-12-22",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "Approach",
+      "summary": "serve holds no model and relays each batch to one host, started by the first search and ended after an idle time",
+      "class": "within",
+      "why": "It is the task line's own build: one server for the container, started by the first search, ended after some idle minutes, answering over a socket. The GM asked for several research tasks at once with the memory-heavy step throttled."
+     },
+     {
+      "id": "D1",
+      "summary": "An abstract socket name, taken before the model loads, is also the lock on the model",
+      "class": "within",
+      "why": "A mechanism for one model in memory; it narrows nothing asked."
+     },
+     {
+      "id": "D2a",
+      "summary": "Trees with a different embedder (options or crate sources) do not share a server",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "The task line says one server answers every tree. A server built from one source cannot give another source's vectors, so sharing it would answer a tree wrongly. Such a tree is still served, by its own server in its turn, and one model is still held."
+     },
+     {
+      "id": "D2b",
+      "summary": "Servers of different code take turns at one slot, held from before the load until the model is dropped, so the container holds one model",
+      "class": "within",
+      "why": "This replaces the second model that round 1 ruled NOT LEGITIMATE. The slot covers the whole time a model is in memory, and the plan names a test that servers of different code never hold two."
+     },
+     {
+      "id": "D2c",
+      "summary": "A server of other code waits for the slot; a knocked-on holder ends after 2 s with no caller, so a long index build keeps its turn to its end",
+      "class": "within",
+      "why": "The GM's words accept the wait: only one of them can be doing an archive search at any given time. No search is refused, its callers stay queued, and the plan states the wait is what the lock imposes today."
+     },
+     {
+      "id": "D3",
+      "summary": "One batch of 8 a connection, so other searches get in between an index build's batches",
+      "class": "within",
+      "why": "It serves searches in turn and leaves the vectors as they were."
+     },
+     {
+      "id": "D4",
+      "summary": "A server gone before it answers is not started again; the search ends saying so",
+      "class": "within",
+      "why": "Nothing asked for a restart, and memguard's notice forbids starting a killed program again at the same size. The failure is reported, not hidden."
+     },
+     {
+      "id": "D5",
+      "summary": "The server starts with every inherited file closed",
+      "class": "within",
+      "why": "It keeps the server from holding a caller's lock or build slot while idle, which would throttle more than the model's step."
+     },
+     {
+      "id": "D6",
+      "summary": "The idle time, the time to take the name, the quiet-caller time and the 2 s after a knock are GUESS knobs",
+      "class": "within",
+      "why": "The task line asks for some idle minutes and gives no figure; 120 s fits it, and the values are labeled as guesses."
+     },
+     {
+      "id": "D7",
+      "summary": "A caller that connects between an idle server's last look and its end is told the server stopped, and searches again by hand",
+      "class": "within",
+      "why": "It excludes no tree, search or kind of caller from what was asked. It states a leftover race a few instructions long, by the plan's account, that ends in a plain message and works when repeated; it follows from D4."
+     },
+     {
+      "id": "Deferral-lock",
+      "summary": "The archive-search lock stays in the briefs; T41 decides whether it goes",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "The task line says the lock then goes. A tree whose base lacks this commit still loads a model a search, so dropping the lock now would bring back the memory kills the request is meant to stop. The GM's words allow one archive search at a time, and the removal is filed as T41."
+     },
+     {
+      "id": "Deferral-measurement",
+      "summary": "Two and three searches at once, and the final form on the real model, are not measured here; filed as T41",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "The task line asks for these figures. The standing hold on archive searches forbids the run, the plan says plainly what is NOT measured, and the figures are filed as T41 and stay a condition of the lock leaving."
+     }
+    ],
+    "verdict": "CLEAR"
+   }
   }
  },
  "blocks": {
@@ -71,6 +167,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "df705eb22699487a472266821229e6312aea97771756359d3ec5efd35856e8f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -226,6 +328,187 @@
      "class": "within",
      "why": "The task line is about the promotion's --own pick; the keys' rerun at the landing is outside it, and is filed with its order, not dropped."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T27 (one search model for every tree: each search loaded its own, and a lock held all research to one search, 2026-12-22)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "serve holds no model; it relays batches to one host process the first search starts, ended after idle time; every caller of embed serve shares it",
+     "class": "within",
+     "why": "The task line asks for one server, started by the first search that needs it, ended when idle, answering over a socket."
+    },
+    {
+     "id": "D1",
+     "summary": "The server's name is an abstract socket taken before the model loads, and is itself the lock on the model",
+     "class": "within",
+     "why": "A means of holding one model per name; narrows nothing asked."
+    },
+    {
+     "id": "D2a",
+     "summary": "Trees with a different embedder (options or crate sources) do not share a server",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says one server answers every tree's searches. Read literally, a tree with an edited embedder would silently get other code's vectors, a wrong answer, which defeats the search itself."
+    },
+    {
+     "id": "D2b",
+     "summary": "Servers of different embedder code may each hold a model in memory at the same time",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line asks for one model in memory; the GM asked that only one archive search run at a time where memory is what needs throttling, as compiles are throttled. D2a's reason (no wrong vectors) requires separate servers, not two loaded at once: servers of different code can take turns at holding the model, which is the throttle he described. The plan gives no reason they cannot, its own goal says the container holds one model, and a second copy is the memory harm the task exists to end. It also weakens today's lock: an idle server keeps its model up to 120 s after its search lets the lock go, while a search on other code loads a second."
+    },
+    {
+     "id": "D3",
+     "summary": "One batch of 8 a connection, so searches interleave with an index build",
+     "class": "within",
+     "why": "This is answering searches in turn; the batches and vectors are unchanged."
+    },
+    {
+     "id": "D4",
+     "summary": "A server gone before it answers is not started again; the search ends saying so",
+     "class": "within",
+     "why": "Nothing asked for a retry, and restarting at the same size after a memory kill is what memguard's notice forbids."
+    },
+    {
+     "id": "D5",
+     "summary": "The server is started with every inherited file closed",
+     "class": "within",
+     "why": "Keeps the server from holding a caller's lock or build slot; serves the request's concurrency."
+    },
+    {
+     "id": "D6",
+     "summary": "Idle 120 s, 60 s to take the name, 10 s for a quiet caller, as GUESS knobs",
+     "class": "within",
+     "why": "The line leaves the idle time open (some idle minutes); the values are labeled guesses."
+    },
+    {
+     "id": "Deferral-lock",
+     "summary": "The archive-search lock stays in the briefs; T41 decides whether it goes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the lock then goes. The GM's own words allow one archive search at a time, so keeping it denies him nothing he asked for, and dropping it while trees on an older base still load a model a search would bring back the copies the lock prevents."
+    },
+    {
+     "id": "Deferral-measurement",
+     "summary": "Two and three searches at once, and the final form on the real model, are not measured here; filed as T41",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for these figures, but archive searches are on hold for memory, so the run is barred now, not merely awkward. The plan says plainly what is unmeasured, the lock stays until the figures exist, and they are owed under T41, not dropped."
+    }
+   ],
+   "tasks": [
+    "T27"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T27 (one search model for every tree: each search loaded its own, and a lock held all research to one search, 2026-12-22)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "serve holds no model and relays each batch to one host, started by the first search and ended after an idle time",
+     "class": "within",
+     "why": "It is the task line's own build: one server for the container, started by the first search, ended after some idle minutes, answering over a socket. The GM asked for several research tasks at once with the memory-heavy step throttled."
+    },
+    {
+     "id": "D1",
+     "summary": "An abstract socket name, taken before the model loads, is also the lock on the model",
+     "class": "within",
+     "why": "A mechanism for one model in memory; it narrows nothing asked."
+    },
+    {
+     "id": "D2a",
+     "summary": "Trees with a different embedder (options or crate sources) do not share a server",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says one server answers every tree. A server built from one source cannot give another source's vectors, so sharing it would answer a tree wrongly. Such a tree is still served, by its own server in its turn, and one model is still held."
+    },
+    {
+     "id": "D2b",
+     "summary": "Servers of different code take turns at one slot, held from before the load until the model is dropped, so the container holds one model",
+     "class": "within",
+     "why": "This replaces the second model that round 1 ruled NOT LEGITIMATE. The slot covers the whole time a model is in memory, and the plan names a test that servers of different code never hold two."
+    },
+    {
+     "id": "D2c",
+     "summary": "A server of other code waits for the slot; a knocked-on holder ends after 2 s with no caller, so a long index build keeps its turn to its end",
+     "class": "within",
+     "why": "The GM's words accept the wait: only one of them can be doing an archive search at any given time. No search is refused, its callers stay queued, and the plan states the wait is what the lock imposes today."
+    },
+    {
+     "id": "D3",
+     "summary": "One batch of 8 a connection, so other searches get in between an index build's batches",
+     "class": "within",
+     "why": "It serves searches in turn and leaves the vectors as they were."
+    },
+    {
+     "id": "D4",
+     "summary": "A server gone before it answers is not started again; the search ends saying so",
+     "class": "within",
+     "why": "Nothing asked for a restart, and memguard's notice forbids starting a killed program again at the same size. The failure is reported, not hidden."
+    },
+    {
+     "id": "D5",
+     "summary": "The server starts with every inherited file closed",
+     "class": "within",
+     "why": "It keeps the server from holding a caller's lock or build slot while idle, which would throttle more than the model's step."
+    },
+    {
+     "id": "D6",
+     "summary": "The idle time, the time to take the name, the quiet-caller time and the 2 s after a knock are GUESS knobs",
+     "class": "within",
+     "why": "The task line asks for some idle minutes and gives no figure; 120 s fits it, and the values are labeled as guesses."
+    },
+    {
+     "id": "D7",
+     "summary": "A caller that connects between an idle server's last look and its end is told the server stopped, and searches again by hand",
+     "class": "within",
+     "why": "It excludes no tree, search or kind of caller from what was asked. It states a leftover race a few instructions long, by the plan's account, that ends in a plain message and works when repeated; it follows from D4."
+    },
+    {
+     "id": "Deferral-lock",
+     "summary": "The archive-search lock stays in the briefs; T41 decides whether it goes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says the lock then goes. A tree whose base lacks this commit still loads a model a search, so dropping the lock now would bring back the memory kills the request is meant to stop. The GM's words allow one archive search at a time, and the removal is filed as T41."
+    },
+    {
+     "id": "Deferral-measurement",
+     "summary": "Two and three searches at once, and the final form on the real model, are not measured here; filed as T41",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for these figures. The standing hold on archive searches forbids the run, the plan says plainly what is NOT measured, and the figures are filed as T41 and stay a condition of the lock leaving."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T27 (one search model for every tree: each search loaded its own, and a lock held all research to one search, 2026-12-22)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:502-lane-builder-followups-9#T27@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T27's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T27"
    ]
   }
  ]

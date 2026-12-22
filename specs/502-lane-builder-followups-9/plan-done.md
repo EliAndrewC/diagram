@@ -103,6 +103,74 @@ Each gate cut, and where its rule stands:
 4. **What is left and where filed.** the tool that replays a week of real commands for question 10, filed as T24
 
 <!-- plan-archive: archived 2026-12-22 -->
+### T27 (one search model for every tree: each search loaded its own, and a lock held all research to one search, 2026-12-22)
+
+- **Approach**: `l7r-embed serve` holds no model now. It relays each batch of texts (`rust/embed/src/relay.rs`) to one `l7r-embed host`
+  (`rust/embed/src/host.rs`), which the first search starts, which answers one request a connection in the order they come, and which
+  ends after 120 s with no caller (`L7R_EMBED_IDLE_S`, a GUESS knob). The gate's side and its protocol are unchanged.
+- **Cause**: the model belonged to the search's own process, so N searches held N models, 1.13 GB each (measured 2026-12-22 (the task
+  line's own reading)), and only a lock around the whole search, its compile and its scan of the archive included, could keep them to one.
+- **Sites sharing it**: `git grep "embed serve"` finds one caller, `rust/gate/crates/semantic/src/embed.rs`, which `make research-search`,
+  `make semantic-find` and `make semantic-index` all go through; all three share the server. No other program here loads a model.
+- **The decisions**:
+  1. The server's name is a Linux abstract socket, taken before the model loads. One process alone can hold it and it is free when that
+     process dies, so two servers of one code never both load.
+  2. The name hashes the options and the crate's sources. Trees on the same code share a server, and a tree with an edited embedder is
+     never answered by other code's vectors. The container still holds ONE model: the server takes 501 T97's machine-wide place
+     (`rust/embed/src/places.rs`, the knob `embed-places`, 1), which each `serve` took before, from before the load until the model is
+     dropped. A server that finds it taken loads nothing, keeps its callers queued and marks that it waits; the holder, seeing the mark,
+     ends after 2 s (a GUESS knob) with no caller of its own, not after its idle time. A long index build therefore keeps its turn to its
+     end, as it does today, and so do searches of one code that keep coming with no pause of 2 s (a GUESS knob).
+  3. One batch of 8 a connection, so an index build lets other searches in between its batches; the vectors are the same, since
+     the batches are cut where they were.
+  4. A server gone before it answers is NOT started again; the search ends saying so. The first form asked twice, and memguard killed its
+     server on 2026-12-22 at 1:46 PM with a notice that no program may start it again at the same size.
+  5. The server starts through a line of bash that closes every inherited file. Without it, a server started under `flock` or a build
+     slot would hold that lock until it went idle.
+  6. `L7R_EMBED_IDLE_S` 120, the 60 s to take the name, the 10 s for a quiet caller and the 3 s a waiter's mark lasts are GUESS knobs,
+     recorded in `docs/process/audits/research-queues.md`.
+  7. T97 let a waiting search that was killed load nothing. A waiting server cannot tell whether a queued caller still lives, so it does
+     take its turn and load; nobody takes its answers, and it ends 2 s later (a GUESS knob). It holds the one place meanwhile, never a
+     second model.
+  8. A caller that connects in the moment between an idle server's last look and its end is told the server stopped, and searches again by
+     hand: the server lets its name go straight after that look, before it frees the model, so the moment is a few instructions long.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| none: no map code | n/a | n/a | n/a | n/a |
+
+### T27 Approach (checklist part A)
+
+1. **The goal, in the world.** Any number of research sessions search the archive at once, and the container holds one model.
+2. **The constraints.** The container's 11.0 GB cap (observed 2026-12-22, method: memguard's notice); the same vectors as before; a search in one tree never waits on another tree's compile.
+3. **Where each comes from.** G: the GM, 2026-12-22, wants several research tasks at once, the archive search throttled for its memory
+   (`specs/488-money-horses-arms-street-food/request.md`). O: the task line's figures; memguard's notices.
+4. **Do they describe the world here?** Yes: memguard killed copies on 2026-12-21 and 2026-12-22 (the task line), and T27's own server.
+5. **The order.** Before the lock leaves the research briefs (T41).
+6. **The exits.** Green: the tests below, then T41's figures. Red: what failed recorded and the task set down, a claim that it cannot be
+   done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** By tests on a stand-in network: four servers started at once load one model; servers of
+   different code never hold two; a model no caller waits for any more is let go at once; three searches at once get the vectors
+   of one process; a killed server is started no second time; a server inherits no file. On the real model, one search alone
+   held one model, 1,040 MB at its peak, and took 176.4 s on a machine stalled for memory (measured 2026-12-22 (the first form, VmRSS summed
+   over the tree's `l7r-embed` processes each 0.1 s)). NOT measured: two and three searches at once, and the final form on the real model. The archive
+   searches are on hold for memory (`specs/504-money-servants-carriers-incomes/briefs/launch.md` on staging). The one search above, and a
+   second that was stopped, ran before the builder had read that line. Both figures are T41's.
+10. **Before moving a constant.** n/a, no claim rests on one.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a map defect: it stops searches killing one another and waiting on one another.
+
+**Found and left?**
+
+- The lock stays in 504's briefs, and two and three searches at once are unmeasured. Not fixed here: the hold on archive searches forbids
+  the run, and a tree whose base lacks this commit still loads a model a search. Filed as T41.
+
+**Performance work?** no - it is memory and correctness of concurrent searches; T41 takes the minutes against the lock's.
+
+**Decided by a measurement?** no - the design follows from the task line's figures; T41 decides whether the lock goes.
+<!-- plan-archive: archived 2026-12-22 -->
 ### T34 (check-3583, 2026-12-22: a crate split off tested every crate)
 
 - **Approach**: `rustc/changed/shift.rs` reads `rust/Cargo.toml` and `rust/Cargo.lock` at the delta's two ends, and `changed::owns`
