@@ -27,7 +27,7 @@
   only named the push script. For the merge: ask approval again on the merging side, or count the other side as held. For the mention:
   match the script's name anywhere, or only a run of it.
 - **Taken**: `new_features_only` counts what the merge's other side holds as held; `landed_open` asks for a run of the script.
-- **Rejected**: asking again on the merging side, since the feature was approved where it was filed. The script's name matched anywhere,
+- **Rejected**: asking again on the merging side, which refused 370's merge, correct work. The script's name matched anywhere,
   since it refused a command that only named the script.
 - **Reopens**: a new feature is brought in unapproved through a merge.
 
@@ -36,7 +36,7 @@
 - **Weighed**: the box `make accept` writes under a closed status, which refused feature 375's landing after its own accept row: hold it as any
   added task, or let it through.
 - **Taken**: `hidden_task` lets that box alone through.
-- **Rejected**: the box held as any added task, since `make gm-review` tracks it.
+- **Rejected**: the box held as any added task, which refuses a landing whose acceptance is already recorded.
 - **Reopens**: the box stops being tracked by `make gm-review`.
 
 ## 2026-10-17: a command that writes the line and stages it is told why it was refused (commit 34ec0b0d80)

@@ -26,7 +26,7 @@ with open work grows. So the rules ask at the two moments it grows: a new featur
 - `asked_is_approved`: his standing words of 2026-10-18 make the asking the approval. Where he asked in this session, quote that
   message. Where gm-assistant filed the request, no message of his is in the transcript, so the guard takes his standing words, and
   only beside a `request.md` that opens `# Request: EliAndrewC/diagram#<n>` and carries gm-assistant's `**[gm-assistant]**` mark. It
-  stops there because only a session the inbox woke had no line the guard would take; one he speaks to can quote him.
+  stops there because only a session the inbox woke had no line the guard would take.
 - `overflow_line`: a feature at its task cap must send its next tasks to a successor, which adds no work he does not know of. The line
   passes only where the repository shows the overflow: the feature it names has filed at least 99 tasks, moved ones counted, and
   either `specs/task-map.tsv` moves a task from it to the new one or its `**Successors**:` line names the new one. The 99 is his own
