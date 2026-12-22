@@ -1,5 +1,8 @@
 # 502-lane-builder-followups-9 - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T03 [kind: docs/tooling] the signed-off question lists take their agreed changes and a home outside specs/: hooks.md gains the tenth question, 'Does it leave correct work alone?', its evidence the hook run over a week of real commands with everything it stopped or changed read, and says that a small change to a hook answers question 1 and those it touches; measurements.md says that question 3, does the name still say what was counted, is asked as well of a figure the session tells the GM in a message, that a new or changed measuring tool is run on a small case whose answer is known, and that a quick count answers 1, 3, 4 and 10 alone; the four rules for answering (specs/495-task-procedures-by-kind-3/question-lists/review.md, 'How much care an answer gets') stand with them; overhaul.md, changeover.md, types.md, shapes.md and the collected questions (questions-1.md, questions-2.md, questions-2-again.md) move with them, nothing else in them changed
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T22 [kind: docs/tooling] the plan template's rules check is cut to what a tool cannot judge: historical grounding, the GM's setting, and placing things right the first time (specs/495-task-procedures-by-kind-3/question-lists/checklists-in-use.md, Plan template's rules check)
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

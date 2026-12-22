@@ -1,14 +1,14 @@
 # The question list for a measurement
 
-A draft for the GM's review (495 T41, 2026-12-19; revised after his first round, 500 T37, 2026-12-21). Nothing reads this file, and
-nothing is in force until he signs it off.
+The GM signed this list off on 2026-12-22 (495 T43), with the additions to questions 3 and 9 and the lighter way for a quick count. No
+tool reads it yet: a list is attached to a task from 502 T04 on, and its answers are checked from 502 T05 on.
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
 ([types.md](types.md)). There are ten questions. The first two are asked before the work starts, because the answer may be not to do it.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
-review nobody asked for. The rules are in [review.md](review.md#how-much-care-an-answer-gets). A bar marked GUESS has not been measured.
+review nobody asked for. The rules are in [answering.md](answering.md). A bar marked GUESS has not been measured.
 
 | # | The question | When | One figure | Two compared | A tool |
 |---|---|---|---|---|---|
@@ -22,6 +22,11 @@ review nobody asked for. The rules are in [review.md](review.md#how-much-care-an
 | 8 | Could one odd case or chance explain it, and how much of the whole is it? | after | yes | yes | no |
 | 9 | Can someone else get the same figure, and has anyone checked it? | after | yes | yes | yes |
 | 10 | Is everything that was asked answered, and the rest written down? | after | yes | yes | yes |
+
+**A quick count** answers questions 1, 3, 4 and 10 alone. It is one figure, with nothing compared and no tool made or changed.
+
+**A figure the session tells the GM in a message** belongs to no task, and is asked one question, 3: does the name still say what was
+counted?
 
 # The questions
 
@@ -51,7 +56,8 @@ review nobody asked for. The rules are in [review.md](review.md#how-much-care-an
 ## 3. What exactly is being counted, and does the name say so?
 
 - **SETTLED BY**: one sentence saying what is counted and what is not, and three of the things counted, read by hand. That
-  sentence is laid beside the name the figure has wherever it is told to anyone. The name must not say more, or less.
+  sentence is laid beside the name the figure has wherever it is told to anyone. The name must not say more, or less. A message to the
+  GM is one such place: whoever writes it lays the name used there beside what was counted.
 - **DEEPER WHEN**: the result is a surprise, it makes someone or something look bad, or one of the three does not fit the
   sentence. Then read about ten.
 - **What happened**: a report's "compiles" left out the code checker's runs and the builds made in advance. The GM noticed, because
@@ -115,7 +121,8 @@ review nobody asked for. The rules are in [review.md](review.md#how-much-care-an
 
 ## 9. Can someone else get the same figure, and has anyone checked it?
 
-- **SETTLED BY**: the one command that gives it again, and where it is explained.
+- **SETTLED BY**: the one command that gives it again, and where it is explained. For a new or changed tool, also a small case whose
+  answer is already known: what the case is, its answer, and what the tool gave.
 - **DEEPER WHEN**: someone is about to act on it and the act would be costly to undo, or it goes against an earlier figure. Then
   someone other than its maker goes back to the source of that one figure, and says what they found.
 - **What happened**: three figures from one report were relied on and had to be corrected by later builders. And in one month 249
@@ -145,7 +152,7 @@ is filed and the last when it is done. A tool checks that each is filled in. Thi
 | What it must run before | 1 |
 | What is left and where filed | 10 |
 
-If the GM signs this off:
+The GM signed this off on 2026-12-22. So:
 
 - **For a measurement**, this list takes the checklist's place, once the tool checks these answers as it now checks those. Until that
   day the checklist stays as it is.
@@ -171,12 +178,12 @@ What the trial shows:
 - **Four of the five were caught, but only two of the three that count.**
 - **The lint row went wrong after the measuring was over.** The agent that measured it had called the row "lint, format, cargo
   check". The session shortened that when it passed the figure on. It was never a task, so a list attached to tasks would not have
-  been asked. This is put to the GM below.
+  been asked. So question 3 is now asked of such a message as well.
 - **The harsh reviewers** were found before anyone acted on them, by reading the 8. Question 3 asks for that reading when a result
   is a surprise, as this one was.
 - **The moving date shows a gap.** Nothing here asks whether the tool itself is right, and close agreement looked like proof. It did
   little harm: the count moved by about 0.1%. But the reviewer who found it had counted again his own way, and put the tool as much
-  as 11% out. That did not hold up either. This is put to the GM below.
+  as 11% out. That did not hold up either. Question 9 now asks for a small case whose answer is known, which might have caught it.
 - **The trial does not show** whether someone in a hurry would answer honestly, or how long ten answers take. That needs real use.
 
 **Does the cheap look still catch them?** Each case was gone through again on paper on 2026-12-21, with the two lines each question now
@@ -194,11 +201,11 @@ joined where they ask nearly the same thing. Two are not:
 Question 10 also carries one asked of every type, "is it what was asked for?", because the filing checklist already asks it here. The
 others of that kind are not repeated.
 
-# What the GM is asked
+# What the GM settled
 
-1. **Should question 3 also be asked of figures the session tells you in a message?** Those belong to no task. It would be one
-   question, not ten: does the name still say what was counted? We suggest yes.
-2. **Should question 9 also ask for the tool to be run on a small case whose answer is already known?** It might have caught the
-   moving date. It is more work each time, so we suggest it only for a new or changed tool.
-3. **Is ten too many for a quick count?** One could answer 1, 3, 4 and 10 alone, which already hold the filing checklist's four items.
-4. **Is any question here wrong, missing, or one you no longer care about?**
+On 2026-12-22 he accepted what the draft suggested, and left the rest to us:
+
+1. **Question 3 is also asked of a figure the session tells him in a message.** It is one question there, not ten.
+2. **A new or changed tool is run on a small case whose answer is already known** (question 9). Other measurements are not asked it.
+3. **A quick count answers 1, 3, 4 and 10 alone**, which already hold the filing checklist's four items. The draft had no suggestion
+   here, and this is the lighter way. The first twenty tasks that carry a list will show whether it is enough.

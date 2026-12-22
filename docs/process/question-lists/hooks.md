@@ -1,15 +1,15 @@
 # The question list for a hook
 
-A draft for the GM's review (495 T40, 2026-12-19; revised after his first round, 500 T37, 2026-12-21). Nothing reads this file, and
-nothing is in force until he signs it off.
+The GM signed this list off on 2026-12-22 (495 T43), its tenth question and the lighter way for a small change with it. No tool reads
+it yet: a list is attached to a task from 502 T04 on, and its answers are checked from 502 T05 on.
 
-A hook is a rule that steps in by itself while a session or a builder is working ([types.md](types.md)). These nine questions are for
+A hook is a rule that steps in by itself while a session or a builder is working ([types.md](types.md)). These ten questions are for
 a **new** hook, a **changed** one, and a **standing** one that is being looked at again. They go in order: if the first answer is
 "not needed", the hook is removed and the rest are not asked.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
-review nobody asked for. The rules are in [review.md](review.md#how-much-care-an-answer-gets). A bar marked GUESS has not been measured.
+review nobody asked for. The rules are in [answering.md](answering.md). A bar marked GUESS has not been measured.
 
 | # | The question | New | Changed | Standing |
 |---|---|---|---|---|
@@ -22,6 +22,10 @@ review nobody asked for. The rules are in [review.md](review.md#how-much-care-an
 | 7 | If it breaks, can everyone still work, and how does the fix reach them? | yes | yes | no |
 | 8 | Having fixed the fault we were shown, did we look for others like it? | no | yes | no |
 | 9 | What will show whether it works, and when do we look? | yes | yes | yes |
+| 10 | Does it leave correct work alone? | yes | yes | yes |
+
+**A small change to a hook** answers question 1 and the questions the change touches, not the whole column. It names the ones it
+touches: a change to how the hook recognizes a command, for instance, touches 10.
 
 # The questions
 
@@ -140,6 +144,20 @@ Breaking includes being too slow and being cut off. "Still work" includes still 
   record of whether they worked.
 - **From**: RN-001, RN-002, RN-013, RN-015, RN-020, RN-029, RN-136; reversed: coordinator-handover.
 
+## 10. Does it leave correct work alone?
+
+Question 5 asks whether each stop was needed. This one asks whether anything correct was stopped, or changed into something wrong.
+
+- **SETTLED BY**: the hook run over a week of real commands, with everything it stopped or changed read: how many commands there were,
+  how many it stopped or changed, and how many of those were correct as they stood.
+  The commands are in the sessions' transcripts. `make hookbench` is no such week: it keeps only the commands holding a British
+  spelling or a forbidden dash, so it settles this for the house-style hook alone.
+- **DEEPER WHEN**: one of them was correct. Then that command becomes a test, the hook is mended, and the week is run again.
+- **What happened**: the hook that limits waiting took the word "until", in the reason given for a wait, for the start of a loop. It
+  put its time limit in the wrong place, and the command could not run.
+- **It would have caught**: that hook, probably, if a command worded like it was in the week.
+- **From**: the trial below (467 T60); the GM's sign-off, 2026-12-22.
+
 # Tried on five past cases
 
 This was done on paper, from the records. All five are hooks that went wrong. The first two were named in the task. They are also
@@ -163,7 +181,7 @@ What the trial shows:
 - **On the idle-builder hook**, the slowness was older than the change: the version before was as slow. The change made more stops
   pay for it. Question 4 would have found it at either time.
 - **The broken wait shows a gap.** No question asks whether a hook leaves correct work alone. None of the notes or mistakes we
-  collected asks it either, so it is not on the list. It is put to the GM below.
+  collected asks it either, so it was not on the list then. The GM has since added it, as question 10.
 - **The trial does not show** whether someone in a hurry would answer honestly, or how long the answers take. That needs real use.
 
 **Does the cheap look still catch them?** The table was made before the questions had their two lines, so each case was gone through
@@ -173,7 +191,7 @@ again on paper, on 2026-12-21. The answer is the same four:
 - **The prompt sync** is not. It did serve a live rule, that new work starts from the latest code, so the cheap look says yes. It is
   caught only because its tasks were about speed, which is one of the things that sends question 1 deeper. That line was written with
   this case in mind, so it proves little.
-- **The broken wait** is still missed.
+- **The broken wait** was still missed by the nine questions of that day. Question 10 was added for it.
 
 # What was left out, and where it went
 
@@ -181,9 +199,10 @@ The two collections hold 9 questions under Hook and 8 under other types that nam
 two ask nearly the same thing. Question 3 and most of question 9 come from the questions asked of every type. The other questions of
 that kind, such as "is it what was asked for?", are not repeated here.
 
-# What the GM is asked
+# What the GM settled
 
-1. **Should a tenth question be added: "Does it leave correct work alone?"** The evidence would be the hook run over a week of real
-   commands, with everything it stopped or changed read. It would likely have caught the broken wait. We suggest yes.
-2. **Is nine or ten too many for a small change to a hook?** It could answer only question 1 and those it touches.
-3. **Is any question here wrong, missing, or one you no longer care about?**
+On 2026-12-22 he accepted what the draft suggested, and left the rest to us:
+
+1. **The tenth question is added**: "Does it leave correct work alone?"
+2. **A small change to a hook answers only question 1 and those it touches.** The draft had no suggestion here, and this is the lighter
+   way. The first twenty tasks that carry a list will show whether it is enough.
