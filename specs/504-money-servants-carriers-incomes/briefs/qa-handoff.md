@@ -165,3 +165,56 @@ LEADS NOT FOLLOWED: Fujimura Junichiro's article on Matsushiro's through-hired m
 
 FOR THE MERGE:
 - 0382 has about 250 bytes left under its cap: anything more on processions needs a question of its own.
+
+## Session S1c
+
+Written 2026-12-22 by the last write session of queue A. No continuation follows.
+
+SECTIONS:
+- SECTION=0408/how-much-of-a-lords-procession-was-hired-and-what-did-it-cost (NEW: the six procession bullets of 0382 with their notes and originals, plus Tottori 1810 and Kaga's hired men; T08 and the merge list it with the others)
+- SECTION=0380/how-many-servants-lived-in-the-masters-house-and-how-many-came-in
+- SECTION=0381/what-was-a-servant-who-lived-out-paid
+- SECTION=0382/how-were-servants-hired-by-the-day-or-the-season-through-a-broker (the procession bullets moved out, a class="moved" pointer in their place)
+- SECTION=0407/was-a-servant-in-china-hired-through-a-broker
+
+VERDICTS ADDED OR CHANGED (the rest of S1's and S1b's stand):
+- Q3 share of a journey's COST: ATTESTED ONLY FOR Tottori 1810, porters' wages 995 of 2,086 ryo, 48%; whether through-hired or post-station men is not stated.
+- Q3 a hired man's pay on the road: ATTESTED ONLY FOR Kaga, undated, 33.8 monme; trip and board not stated.
+- Q2 a hand's food and pay apart: ATTESTED ONLY FOR a model budget, Nerima 1855 (0.5 koku of rice and 1.8 of barley; a little over 1 ryo 2 bu). A farm hand; the house servant's pair is still SILENT.
+- Q2 a servant's wage beside a day hand's: ATTESTED ONLY FOR twelve villages near Tako, undated; a ceiling, neither the wage's term nor board stated.
+- Q3 China, shops that placed servants: ATTESTED ONLY FOR Shanghai, 1906 (that they existed). S1b's NOT DATED before 1912 is replaced. Share, day price and fee before 1912: still SILENT.
+- Q1 China: ATTESTED ONLY FOR Qimen, 1875-1908, bound tenants of one clan, 104 of 513 households (20%), 495 of 2,329 inhabitants; not house servants. Live-in share and house servants as a share: still SILENT.
+
+GRID: Edo-period processions are found for 1721 (a rule), 1810, 1812, 1827, 1855, 1859, 1864, 1865; the 1600s and the rest of the 1700s are empty. The great domains (Kaga, Tottori) and the middling (Matsushiro, Kuwana) are found; no small lord's.
+
+CANON BESIDE THE HISTORY: no new contradiction.
+
+THE BRIEF CORRECTED:
+- Qimen: a public copy was found, on Anhui Normal University's site. The register has 564 households by the paper's Table 1 and 513 that can be counted exactly; the brief's shares are of the 513.
+- Tako's 2 ryo 2 bu: no term is stated, so it is not called a year's wage. The penalty falls on payer and taker alike.
+- Nerima: the ward history says a work on 1818-1830 (Bunsei nenkan manroku) has about the same figures, so they may be older than 1855.
+
+LEFT OUT, WITH THE REASON: Zhou Lujing's Ming play with its go-between: no text of the play itself was found (one search, 2026-12-22).
+
+STILL OPEN: the Bunsei nenkan manroku passage; Kaga's order itself (Tamagawa Library 16.22-80), whose cursive lines after the 33 monme 8 bu may give its terms.
+
+NEW KEYS (six): imes-2012-sankin-kotai, kanazawa-library-sankin, nerima-rekishihen-noka-keiei, tako-choshi-idenuma, thepaper-jiantou-dian, liu-ling-2014-qimen-baojia.
+
+SEARCHES: no archive search owed, none run.
+
+CHECKS RUN: source-reader on the six new keys, 2026-12-22, three readers, 31 claims: 29 READ, 2 NOT-FOUND, both rewritten; the findings applied by hand. The passages added on their advice (0380's liu-ling-3, 0381's nerima-2 and the added quotations) were not read a second time. record CHECK=1, glossary, question-sizes, money-candidates CHECK=1: clean.
+
+CHECKS OWED (for C1), beside S1's and S1b's lists: quote-check, translation-check, record-format and intro-check on 0408, and again on 0380, 0381, 0382 and 0407 where their words moved; source-applicability on the six write-ups above.
+
+SCANS A CHECK MUST SEE (archive hash, PDF page):
+- imes-2012-sankin-kotai: 68/685d061671ae; PDF 10, the chart
+- kanazawa-library-sankin: 6b/6b50a1f336e9; PDF 2
+- liu-ling-2014-qimen-baojia: 34/34cef09f38e3; PDF 2 (p. 112, the form), 3 (p. 113), 6 (p. 116, Table 4), 7 (p. 117, Table 5)
+NOT-CHECKED by quote-verbatim: the four long passages of liu-ling-2014 (two-column text layer; read on their page images by the reader), and two of sanada-2011 that S1b already names.
+
+IMPLEMENTATION-CHECK LINES:
+- 0408: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'sankin|procession.*(hired|cost)|through-hired' l7r pool (hits are the glossary's alternate attendance alone; none decides a price)
+
+LEADS NOT FOLLOWED: the catalogs and papers S1b names; no new one.
+
+FOR THE MERGE: none. (specs/413-money-tooltip-on-the-record/backfill.md gained two lines for 0408, beside 0382's.)
