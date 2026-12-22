@@ -165,7 +165,8 @@ fn builder_next_says_the_run_list_left_and_done() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
-    let (_dir, root, _e, _tree) = queued("queue-next-runner");
+    let (told, root, _e, _tree) = queued("queue-next-runner");
+    told.real_locks();
     let common = common_of(&root);
     put(&root, "specs/9001-x/queue.txt", FREE_T02);
     let names = l7r_lane::pool_hold::run::parse("9001 T02").unwrap();

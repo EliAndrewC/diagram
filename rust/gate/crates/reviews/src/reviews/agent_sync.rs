@@ -9,7 +9,7 @@
 // prompt"*.
 //
 // A section is the source's text between `<!-- generated: <source> -->` and `<!-- /generated: <source> -->`; everything else in the
-// agent file is the agent's own and is left as it is. Edit the source (`docs/guidance/maps/modals.md`), never the copy. Files are read as Python's
+// agent file is the agent's own and is left as it is. Edit the source (`docs/guidance/maps/modals.md` and its parts), never the copy. Files are read as Python's
 // text mode read them (`\r\n` and `\r` as `\n`); an unreadable, missing or undecodable file, or an unwritable agent file, is the
 // Python's raise: exit 1, a `Traceback` line, and the agent files written before it left written.
 
@@ -26,17 +26,22 @@ use crate::record::bundle::rstrip;
 use crate::record::repo::universal;
 use crate::Reply;
 
-const MODALS: &[&str] = &[
-    "docs/guidance/maps/modals.md",
-    "docs/guidance/maps/modals-particular.md",
-];
+// Each check carries the rules it judges by, and no other (500 T66: the two guides whole, about 22 kB in each of the three files, held
+// them past the md-size bar). A particular modal's rules come in its bundle (`bundle`'s `modal.rs`).
+const COMMON: &str = "docs/guidance/maps/modals.md";
+const ABOUT: &str = "docs/guidance/maps/modals/about.md";
+const REFERENCES: &str = "docs/guidance/maps/modals/references.md";
+const DEPICTION: &str = "docs/guidance/maps/modals/depiction.md";
 // Each agent file and the sources it carries, in order.
 pub type SyncTable<'a> = &'a [(&'a str, &'a [&'a str])];
 // The agent files this tool writes.
 pub const SYNC: SyncTable<'static> = &[
-    (".claude/agents/modal-form.md", MODALS),
-    (".claude/agents/modal-depiction.md", MODALS),
-    (".claude/agents/modal-research.md", MODALS),
+    (".claude/agents/modal-form.md", &[COMMON, ABOUT]),
+    (".claude/agents/modal-depiction.md", &[COMMON, DEPICTION]),
+    (
+        ".claude/agents/modal-research.md",
+        &[COMMON, ABOUT, REFERENCES],
+    ),
 ];
 // The heading the generated part opens under.
 pub const HEAD: &str = "## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)";

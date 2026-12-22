@@ -48,6 +48,8 @@ fn record(d: &Path, name: &str, target: &str, start: &str, seconds: &Value, resu
     std::fs::write(month.join(name), r.to_string()).unwrap();
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded.
 #[test]
 fn the_second_expensive_measurement_is_refused_once() {
     let (root, s) = tree("streak");
@@ -66,6 +68,7 @@ fn the_second_expensive_measurement_is_refused_once() {
     assert!(run(&bash("make done FULL=1", &root), &wide).is_empty());
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded.
 #[test]
 fn the_reminder_carries_no_median_when_the_tool_answers_none() {
     let (root, s) = tree("nocost");
@@ -78,6 +81,7 @@ fn the_reminder_carries_no_median_when_the_tool_answers_none() {
     );
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_reset.
 #[test]
 fn an_engine_edit_and_a_commit_reset_the_streak_and_a_test_edit_does_not() {
     let (root, s) = tree("reset");
@@ -109,6 +113,7 @@ fn an_engine_edit_and_a_commit_reset_the_streak_and_a_test_edit_does_not() {
     );
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape.
 #[test]
 fn measure_ok_stands_aside_with_a_reason_and_refuses_without() {
     let (root, s) = tree("escape");
@@ -123,6 +128,7 @@ fn measure_ok_stands_aside_with_a_reason_and_refuses_without() {
     );
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
 #[test]
 fn a_gate_soon_after_a_green_one_is_refused_once_a_green_run() {
     let (root, s) = tree("cadence");
@@ -157,6 +163,7 @@ fn a_gate_soon_after_a_green_one_is_refused_once_a_green_run() {
 // 467 T03: the gate is a `make done` the command RUNS (`l7r_base::make::invoked`), not the words: of the sessions' transcripts to
 // 2026-12-01, a comment naming it (`# DISCARD_OK: ... the green make done`) and `make done-precheck` were read as a gate, and
 // `make --no-print-directory done` in a worktree was not.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
 #[test]
 fn the_gate_is_a_make_done_the_command_runs() {
     // a fresh tree each, since the cadence refuses once a green run
@@ -190,6 +197,8 @@ fn the_gate_is_a_make_done_the_command_runs() {
     }
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
 #[test]
 fn a_red_gate_an_old_one_and_no_record_let_the_gate_run() {
     let (root, s) = tree("cadence-not");
@@ -233,6 +242,8 @@ fn a_red_gate_an_old_one_and_no_record_let_the_gate_run() {
 // full gate is read from the ONE store under the common directory (`/diagram/.git/l7r-records`, `records::store` by the layout
 // resolver), and its red preflight from its OWN git directory (`/diagram/.git/worktrees/coordinator`), where the Makefile's
 // `git rev-parse --absolute-git-dir` writes it - so the main checkout's red marker does not let the coordinator's gate through.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free.
 #[test]
 fn in_the_develop_branch_layout_the_coordinators_gate_reads_the_common_store_and_its_own_red_marker(
 ) {
@@ -276,6 +287,7 @@ fn in_the_develop_branch_layout_the_coordinators_gate_reads_the_common_store_and
     assert!(run(&bash("make done", &coordinator), &fresh).is_empty());
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
 #[test]
 fn a_command_with_no_rule_is_not_a_measurement() {
     // `make perf` and `make test-full` left the Makefile (feature 449 T213, T223): the guard neither reminds nor counts them (T225)
@@ -305,6 +317,7 @@ fn status_prints_the_count() {
     );
 }
 
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_reset.
 #[test]
 fn the_command_reads_as_the_shells_sed_and_the_tree_as_git_does() {
     assert_eq!(
@@ -340,6 +353,7 @@ fn the_command_reads_as_the_shells_sed_and_the_tree_as_git_does() {
 
 // 451 T500: the median is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher with
 // no shebang and no exec bit still answers.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded.
 #[test]
 fn the_median_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     let (root, s) = tree("bash");

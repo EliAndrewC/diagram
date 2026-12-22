@@ -23,6 +23,7 @@ const ACROSS: &str = "L7R_KEPT_ACROSS";
 const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
 
 // RED FIRST (468 T19): before it, the fix-up's attempt ran both crates' tests again, their keys moved by the fix.
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_crate_green_at_the_red_attempt_is_kept_across_its_fix_up_and_its_next_run_runs_it() {
     let (root, world) = binary_world();
@@ -53,6 +54,7 @@ fn a_crate_green_at_the_red_attempt_is_kept_across_its_fix_up_and_its_next_run_r
 }
 
 // A check the fix-up keeps not, a red attempt the crate was not marked green at, a fresh run and a filtered one all run as before.
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_check_the_fix_up_does_not_keep_or_another_attempt_s_mark_runs_as_before() {
     let (root, world) = binary_world();
@@ -119,6 +121,7 @@ fn git(root: &Path, words: &[&str]) -> String {
 
 // RED FIRST (468 T23): a fix-up answering a coverage gap or a test red keeps its checks only in the crates its commit does not touch
 // (`untouched`): the crate it touched runs again, the other stands on its red attempt's green; a commit git cannot read keeps nothing.
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_other() {
     let (root, world) = binary_world();
@@ -182,6 +185,7 @@ fn fix_up(root: &Path, file: &str, text: &str) -> String {
 // reaches it, its own inputs or a crate it builds from (the kept key's reading, `Kept::reads_any`), and stands on its red
 // attempt's green elsewhere. rust/b builds from rust/a: a commit to rust/a runs both, one to rust/b runs rust/b alone. Before it
 // `reach` was a scope the run did not know, and kept nothing.
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest() {
     let (root, world) = binary_world();

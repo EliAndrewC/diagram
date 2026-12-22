@@ -1,0 +1,133 @@
+// 501 T68: the brief made again for a tree its task still holds names the handoff the builder before it left and says to go on from it;
+// on 2026-12-22 498 T06's and 491 T36's fresh builders did not read theirs. Its line in the pool's log keeps the arguments it was briefed
+// with, which `make builder-next` and the lane's runner brief it again by.
+
+use std::path::Path;
+use std::time::{Duration, UNIX_EPOCH};
+
+use l7r_base::builder_pool::Tree;
+use l7r_gate_core::ci::fixtures::put;
+
+use super::{checked, common_of, env, pool_of, run, words, world};
+use crate::builder_brief::handoffs::{earlier, go_on};
+
+const WORD: &str = "\nGO ON FROM IT: ";
+
+// The file `name` of the handoffs under `common` holding `text`, last written `secs` after the hold of 12:00:00Z.
+fn handoff(common: &Path, name: &str, text: &str, secs: i32) {
+    let file = format!("l7r-handoffs/{name}");
+    put(common, &file, text);
+    let at = l7r_base::iso::parse("2026-11-26T12:00:00Z").unwrap() + f64::from(secs);
+    let f = std::fs::File::options()
+        .append(true)
+        .open(common.join(file))
+        .unwrap();
+    f.set_modified(UNIX_EPOCH + Duration::from_secs_f64(at))
+        .unwrap();
+}
+
+// The block of a brief again, its cap not asked: its second line is its own, so it repeats no 2,000 characters of the one before.
+fn again(root: &Path, e: &crate::builder_tree::Env, a: &[&str]) -> String {
+    let r = run(&words(a), root, e, "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    r.stdout
+}
+
+#[test]
+fn a_brief_again_in_a_held_tree_names_the_handoff_and_says_to_go_on() {
+    let (dir, root) = world("brief-again");
+    let e = env(&dir);
+    let common = common_of(&root);
+    let first = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
+    assert!(!first.stdout.contains(WORD), "{}", first.stdout);
+    // none left: the tree's own changes
+    let said = again(&root, &e, &["T01", "9001", "fix"]);
+    assert!(said.contains("it left no handoff, so read `git status` and `git diff` there first. Go on from its next steps, keep the tree's changes, never start over.\n"), "{said}");
+    // the marker stays the first line, the word the second
+    assert!(said.starts_with("BUILDER-BRIEF 9001 T01 "), "{said}");
+    assert!(said.lines().nth(1).unwrap().starts_with(WORD.trim()));
+    let tree = pool_of(&root)[0].tree.display().to_string();
+    let opening = format!("# Handoff: 9001 T01, tree {tree} (branch x)\n");
+    handoff(&common, "T01-a1.md", &opening, 60);
+    handoff(&common, "9001-T01-notes.md", "what is left\n", 90);
+    // another tree's, one from before this hold, a conversion's source notes and a file of no handoff's form
+    let other = format!("# Handoff: 8000 T01, tree {tree}1\n");
+    handoff(&common, "T01-b2.md", &other, 60);
+    handoff(&common, "T01-old.md", &opening, -60);
+    handoff(&common, "9001-T01-sources.md", "sources\n", 60);
+    handoff(&common, "9001-T01-x.txt", "notes\n", 60);
+    let said = again(&root, &e, &["T01", "9001", "fix"]);
+    let at = common.join("l7r-handoffs");
+    let named = format!(
+        "read its handoff first, before anything else: {}, then {}. Go on from its next steps",
+        at.join("9001-T01-notes.md").display(),
+        at.join("T01-a1.md").display()
+    );
+    assert!(said.contains(&named), "{said}");
+}
+
+// Catches a mechanism's brief again refused as two builders' work, which it was sized past when first briefed.
+#[test]
+fn a_brief_again_is_not_sized_again_and_its_line_keeps_its_arguments() {
+    let (dir, root) = world("brief-again-args");
+    let e = env(&dir);
+    let args = [
+        "T02",
+        "9001",
+        "fix",
+        "2",
+        "",
+        "rust/a rust/b",
+        "9001 T03",
+        "1",
+    ];
+    let ok = "the line names the guard it repairs";
+    let r = run(&words(&args), &root, &e, ok);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let last = || {
+        let log = common_of(&root).join(l7r_base::names::POOL_LOG);
+        let lines = l7r_lane::lane_log::lines_with(&log, &["\"brief\""]);
+        lines.last().unwrap().clone()
+    };
+    assert_eq!(
+        last()["args"],
+        "JOBS=2 CRATE=\"rust/a rust/b\" BLOCKS=\"9001 T03\" LOAD=1"
+    );
+    assert!(again(&root, &e, &["T02", "9001", "fix"]).contains(WORD));
+    assert!(last()["args"].is_null());
+    // a value a shell would read further is left out
+    again(&root, &e, &["T02", "9001", "fix", "", "", "$(x)"]);
+    assert!(last()["args"].is_null());
+}
+
+// Catches a fix-up's brief again left without its handoff: its hold is of a batch's tasks, its handoff named by its session alone
+// (r692's, 2026-12-22).
+#[test]
+fn a_fix_up_s_hold_finds_the_handoff_its_session_named() {
+    let dir = l7r_base::tempdir::TempDir::new("brief-again-fixup");
+    let common = dir.path();
+    let hold = Tree {
+        tree: common.join("b11"),
+        feature: "491".to_owned(),
+        tasks: vec!["491:T19".to_owned(), "500:T04".to_owned()],
+        since: "2026-11-26T12:00:00Z".to_owned(),
+    };
+    l7r_base::builder_pool::write(common, std::slice::from_ref(&hold)).unwrap();
+    let tasks = ["491:T19".to_owned()];
+    assert_eq!(earlier("491", &tasks, common), None);
+    let brief = |utc: &str| {
+        let line = serde_json::json!({"utc": utc, "event": "brief", "tree": hold.tree});
+        put(common, l7r_base::names::POOL_LOG, &format!("{line}\n"));
+    };
+    // a brief of an earlier hold of the tree is none of this one's
+    brief("2026-11-26T11:00:00Z");
+    assert_eq!(earlier("491", &tasks, common), None);
+    brief("2026-11-26T12:00:01Z");
+    assert_eq!(earlier("491", &tasks, common), Some(hold.clone()));
+    let text = format!(
+        "# Handoff: lane-648's fix-up r692\n\nin `{}`\n",
+        hold.tree.display()
+    );
+    handoff(common, "50703cc0.md", &text, 60);
+    assert!(go_on(common, &hold).contains("50703cc0.md. Go on"));
+}

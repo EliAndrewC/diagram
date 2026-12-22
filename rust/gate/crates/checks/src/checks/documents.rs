@@ -20,6 +20,7 @@ mod one_root_claude_md;
 mod regex_scans;
 mod research_boxes;
 mod settlement_review_contract;
+mod source_tags_file;
 
 use std::path::{Path, PathBuf};
 

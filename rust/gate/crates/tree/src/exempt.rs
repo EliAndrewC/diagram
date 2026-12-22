@@ -27,6 +27,7 @@ fn path_of(entry: &Value) -> &str {
     entry["path"].as_str().unwrap_or_default()
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.exempt_record
 // The record, an absent file being an empty one; an entry naming no stages fails, naming it.
 fn load(root: &Path) -> Result<Value, String> {
     let path = root.join(RECORD);
@@ -61,6 +62,7 @@ fn accepted(root: &Path) -> Result<BTreeSet<String>, String> {
         .collect())
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.exempt_record
 fn stale_why(root: &Path, entry: &Value, done: &BTreeSet<String>) -> Option<String> {
     let stages = stages_of(entry);
     if !root.join(path_of(entry)).is_file() {

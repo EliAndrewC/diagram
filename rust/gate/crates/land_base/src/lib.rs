@@ -8,6 +8,7 @@ pub mod scratch_tree;
 pub mod taken_ids;
 #[cfg(any(test, feature = "testkit"))]
 pub mod testkit;
+pub mod tools_look;
 pub mod unfinished;
 
 use std::path::{Path, PathBuf};

@@ -100,11 +100,13 @@ pub fn holding(d: &Path, task: &str) -> PathBuf {
         .unwrap_or_else(|| d.join(OPEN))
 }
 
-// Whether `path` names a rolled-over part of a feature's open tasks, `specs/<feature>/tasks/<name>.md`: a file a task's box may
-// stand in beside tasks.md, read, held and merged as tasks.md is.
+// Whether `path` names a rolled-over part of a feature's open tasks, `specs/<feature>/tasks/<nn>-<first>-to-<last>.md`: a file a
+// task's box may stand in beside tasks.md, read, held and merged as tasks.md is. By its name, which opens with a digit: a task's own
+// file, `F498.T06.md`, stands in the same directory and is no part (498 T06, plan D1).
 #[must_use]
 pub fn is_part(path: &str) -> bool {
-    SERIES.is_part(path)
+    let name = path.rsplit('/').next().unwrap_or_default();
+    name.starts_with(|c: char| c.is_ascii_digit()) && SERIES.is_part(path)
 }
 
 // The split of a tasks.md's `text` ([`Series::split_room`], nothing added).

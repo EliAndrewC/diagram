@@ -17,7 +17,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use super::owed::{owed, pool_map_names};
+use super::owed::pool_map_names;
+use super::readings::Readings;
 use super::{py_path, reply};
 use crate::checks::{clauses, mask_spans};
 use crate::cohort::truthy;
@@ -381,12 +382,8 @@ fn maps_named(prompt: &str, pool: &[String]) -> Vec<String> {
 }
 
 // Each owed unit's slug -> the map or sheet it is reviewed on (feature 294).
-fn unit_maps(clone: &Path) -> BTreeMap<String, String> {
-    owed(clone, true)
-        .1
-        .into_iter()
-        .map(|u| (u.slug(), u.on))
-        .collect()
+fn unit_maps(by: &Readings) -> BTreeMap<String, String> {
+    (by.owed)().into_iter().map(|u| (u.slug(), u.on)).collect()
 }
 
 // Every reason this dispatch should not run, in the order a session would fix them. Empty means go.
@@ -396,6 +393,7 @@ fn check(
     prompt: &str,
     gate_green: bool,
     current: &mut Current,
+    by: &Readings,
 ) -> Result<Vec<String>, String> {
     let records = measurement_records(clone);
     let mut problems = Vec::new();
@@ -424,7 +422,7 @@ fn check(
     let on = if names.is_empty() {
         BTreeMap::new()
     } else {
-        unit_maps(clone)
+        unit_maps(by)
     };
     let mut snapshot_of = BTreeMap::new();
     let mut maps = BTreeSet::new();
@@ -453,7 +451,7 @@ fn check(
             .into_iter()
             .map(|p| format!("FR-005 {p}")),
     );
-    let figure = figure_pattern(&crate::record::repo::tree_of(clone))?;
+    let figure = (by.figure)()?;
     let figures = unresolved_figures(prompt, &records, &figure);
     if !figures.is_empty() {
         problems.push(format!(
@@ -505,7 +503,7 @@ fn accept(clone: &Path, name: &str, finding: &str, reason: &str) -> Option<Strin
 }
 
 // Has every one of these maps a PASS or NEEDS-WORK verdict for THIS engine key, or one [`carried`] to its sheet as it reads now? (FR-002)
-fn recorded(clone: &Path, names: &[String], key: &str) -> bool {
+fn recorded(clone: &Path, names: &[String], key: &str, by: &Readings) -> bool {
     if names.is_empty() || key.is_empty() {
         return false;
     }
@@ -513,7 +511,7 @@ fn recorded(clone: &Path, names: &[String], key: &str) -> bool {
         latest_verdict(clone, name).is_some_and(|v| {
             get(&v, "verdict") != Some(&json!(NR))
                 && (text_of(&v, "engine_key", "") == key
-                    || carried(&v, || unit_content_key(clone, name)))
+                    || carried(&v, || unit_key(clone, name, by)))
         })
     })
 }
@@ -540,17 +538,17 @@ pub fn carried(v: &Value, now: impl FnOnce() -> String) -> bool {
 // Is `unit` answered at `key`: its last verdict a PASS or NEEDS-WORK at that engine key, or [`carried`] to its sheet as it reads now
 // (`reviews prereq answered`, the review tree's busy check, 451 T176)?
 // PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
-fn answered(clone: &Path, unit: &str, key: &str) -> bool {
+fn answered(clone: &Path, unit: &str, key: &str, by: &Readings) -> bool {
     latest_verdict(clone, unit).is_some_and(|v| {
         let judged = matches!(text_of(&v, "verdict", "").as_str(), "PASS" | "NEEDS-WORK");
         (judged && !key.is_empty() && text_of(&v, "engine_key", "") == key)
-            || carried(&v, || unit_content_key(clone, unit))
+            || carried(&v, || unit_key(clone, unit, by))
     })
 }
 
 // The paired gate of `unit`: its snapshot's gate where the review tree took it (451 T164, `tree.rs`), else the clone's.
-fn unit_gate_state(clone: &Path, unit: &str) -> &'static str {
-    tree::of_unit(clone, unit).map_or_else(|| gate_state(clone), |snap| tree::gate(clone, &snap))
+fn unit_gate_state(clone: &Path, unit: &str, by: &Readings) -> &'static str {
+    tree::of_unit(clone, unit).map_or_else(|| (by.gate)(), |snap| tree::gate(clone, &snap))
 }
 
 // The state [`gate_state`] answers where the finished-run probe itself failed to run (474 T02): whether a gate is live is unknown, so
@@ -567,7 +565,7 @@ scripts/, export L7R_GUARD_TARGET as the real tree's target directory; then ask 
 
 // `green` (a green gate has seen this engine content), `running` (a gate target is live in this clone), [`PROBE_FAILED`] (the probe
 // of live runs failed to run, 474 T02) or `red`.
-fn gate_state(clone: &Path) -> &'static str {
+pub(super) fn gate_state(clone: &Path) -> &'static str {
     let fresh = Command::new(clone.join("scripts/gates/l7r-gate.sh"))
         .args(["stamp", "--fresh", "diagram"])
         .current_dir(clone)
@@ -601,9 +599,8 @@ fn gate_state(clone: &Path) -> &'static str {
 }
 
 // The map or sheet an owed review unit is judged on, or "" where the unit is not owed now.
-fn unit_sheet(clone: &Path, unit: &str) -> String {
-    owed(clone, true)
-        .1
+fn unit_sheet(unit: &str, by: &Readings) -> String {
+    (by.owed)()
         .into_iter()
         .find(|u| u.slug() == unit)
         .map(|u| u.on)
@@ -639,7 +636,12 @@ fn files_key(sheet: &str, svg: &[u8], notes: &[u8]) -> String {
 // A unit's content key, its sheet looked up (`content-key`): what the review gate and the round arbiter ask.
 #[must_use]
 pub fn unit_content_key(clone: &Path, unit: &str) -> String {
-    content_key_on(clone, unit, || unit_sheet(clone, unit))
+    unit_key(clone, unit, &Readings::of(clone))
+}
+
+// [`unit_content_key`] with what it reads by command handed in (491 T44).
+fn unit_key(clone: &Path, unit: &str, by: &Readings) -> String {
+    content_key_on(clone, unit, || unit_sheet(unit, by))
 }
 
 // [`unit_content_key`] where the caller knows the sheet the unit is judged `on`, which is asked only where the review tree did not
@@ -653,8 +655,8 @@ pub fn content_key_on(clone: &Path, unit: &str, on: impl FnOnce() -> String) -> 
 }
 
 // The folder whose files [`unit_content_key`] hashes, and the sheet's name: the snapshot's copy, else the sheet's pool folder.
-fn unit_folder(clone: &Path, unit: &str) -> Option<(PathBuf, String)> {
-    unit_folder_on(clone, unit, || unit_sheet(clone, unit))
+fn unit_folder(clone: &Path, unit: &str, by: &Readings) -> Option<(PathBuf, String)> {
+    unit_folder_on(clone, unit, || unit_sheet(unit, by))
 }
 
 // [`unit_folder`] where the caller knows the sheet the unit is judged `on`, asked only where the review tree did not snapshot the unit.
@@ -678,6 +680,7 @@ fn write_verdict(
     verdict: &str,
     mut findings: Vec<Map<String, Value>>,
     state: &str,
+    by: &Readings,
 ) -> (String, Value) {
     let pairing =
         read_json(&common_git_dir(clone).join("pairing-state.json")).unwrap_or(Value::Null);
@@ -705,7 +708,7 @@ fn write_verdict(
     );
     rec.insert("strict".to_owned(), json!(true));
     // the content key's own folder, which [`unit_content_key`] hashes
-    if let Some((folder, on)) = unit_folder(clone, name) {
+    if let Some((folder, on)) = unit_folder(clone, name, by) {
         rec.insert("content_key".to_owned(), json!(folder_key(&folder, &on)));
         // what the review read, kept: a later change-scoped round pairs it with the sheet as edited (451 T199)
         scoped::keep(clone, name, &folder, &on);
@@ -786,6 +789,11 @@ fn specs() -> [Spec; 12] {
 
 // `review_prereq.py`'s command line.
 pub fn cli(args: &[String]) -> Reply {
+    cli_by(args, &|clone| Readings::of(clone))
+}
+
+// [`cli`] with what its commands read by command handed in: `by` gives the readings of the clone the line names (491 T44).
+fn cli_by(args: &[String], by: &dyn for<'a> Fn(&'a Path) -> Readings<'a>) -> Reply {
     let p = match parse_with(args, &specs(), 1) {
         Ok(p) => p,
         Err(why) => return usage(&why),
@@ -809,16 +817,18 @@ pub fn cli(args: &[String]) -> Reply {
             py_repr(green)
         ));
     }
-    run(command, &p)
+    let clone = py_path(p.text("--clone", ""));
+    let by = by(&clone);
+    run(command, &p, &clone, &by)
 }
 
-fn run(command: &str, p: &Parsed) -> Reply {
-    let clone = py_path(p.text("--clone", ""));
+// `command` over `clone`, with what it reads by command handed in (491 T44).
+fn run(command: &str, p: &Parsed, clone: &Path, by: &Readings) -> Reply {
     let map = p.last_of(&["--map", "--unit"], "").to_owned();
     match command {
-        "content-key" => reply(unit_content_key(&clone, &map) + "\n", String::new(), 0),
+        "content-key" => reply(unit_key(clone, &map, by) + "\n", String::new(), 0),
         "gate-state" => {
-            let state = unit_gate_state(&clone, &map);
+            let state = unit_gate_state(clone, &map, by);
             let fix = if state == PROBE_FAILED {
                 format!("l7r-gate reviews prereq gate-state: {PROBE_FIX}")
             } else {
@@ -826,7 +836,7 @@ fn run(command: &str, p: &Parsed) -> Reply {
             };
             reply(format!("{state}\n"), fix, 0)
         }
-        "verdict" => verdict_cli(&clone, &map, p),
+        "verdict" => verdict_cli(clone, &map, p, by),
         "recorded" => {
             let maps: Vec<String> = p
                 .text("--maps", "")
@@ -836,7 +846,7 @@ fn run(command: &str, p: &Parsed) -> Reply {
             reply(
                 String::new(),
                 String::new(),
-                i32::from(!recorded(&clone, &maps, p.text("--key", ""))),
+                i32::from(!recorded(clone, &maps, p.text("--key", ""), by)),
             )
         }
         "fixed" => {
@@ -846,7 +856,7 @@ fn run(command: &str, p: &Parsed) -> Reply {
                 .filter(|s| !s.is_empty())
                 .map(str::to_owned)
                 .collect();
-            match scoped::declare(&clone, &map, &named) {
+            match scoped::declare(clone, &map, &named, by) {
                 Ok(scoped::Fixed::Declared(prompt)) => reply(
                     scoped::declared_text(&scoped::unit_of(&map), &prompt),
                     String::new(),
@@ -857,19 +867,19 @@ fn run(command: &str, p: &Parsed) -> Reply {
             }
         }
         "standing" => reply(
-            stands::standing(&clone, p.text("--maps", "")),
+            stands::standing(clone, p.text("--maps", ""), by),
             String::new(),
             0,
         ),
         "answered" => reply(
             String::new(),
             String::new(),
-            i32::from(!answered(&clone, &map, p.text("--key", ""))),
+            i32::from(!answered(clone, &map, p.text("--key", ""), by)),
         ),
         "named" => {
             let maps = p.text("--maps", "");
             let pool: Vec<String> = if maps.is_empty() {
-                pool_map_names(&clone)
+                pool_map_names(clone)
             } else {
                 maps.split_whitespace().map(str::to_owned).collect()
             };
@@ -887,19 +897,18 @@ fn run(command: &str, p: &Parsed) -> Reply {
         }
         "accept" => {
             let (finding, reason) = (p.text("--finding", ""), p.text("--reason", ""));
-            accept(&clone, &map, finding, reason).map_or_else(
+            accept(clone, &map, finding, reason).map_or_else(
                 || reply(format!("accepted {finding} on {map}\n"), String::new(), 0),
                 |r| reply(r + "\n", String::new(), 1),
             )
         }
-        _ => check_cli(&clone, p),
+        _ => check_cli(clone, p, by),
     }
 }
 
-fn check_cli(clone: &Path, p: &Parsed) -> Reply {
-    check_asking(clone, p, &mut |map| {
-        Ok(Value::Bool(l7r_gate_pool::is_current(clone, map)))
-    })
+fn check_cli(clone: &Path, p: &Parsed, by: &Readings) -> Reply {
+    let mut ask = |map: &str| Ok(Value::Bool(l7r_gate_pool::is_current(clone, map)));
+    check_asking(clone, p, &mut ask, by)
 }
 
 // `check` with the generation cache's answers from `ask`: the pool crate's cache, asked in process, in a run (feature 449 T221); a
@@ -908,6 +917,7 @@ fn check_asking(
     clone: &Path,
     p: &Parsed,
     ask: &mut dyn FnMut(&str) -> Result<Value, String>,
+    by: &Readings,
 ) -> Reply {
     let prompt = match read_prompt(p.text("--prompt-file", "")) {
         Ok(t) => t,
@@ -932,6 +942,7 @@ fn check_asking(
         &prompt,
         p.text("--gate-green", "no") == "yes",
         &mut current,
+        by,
     );
     let problems = match (problems, failed) {
         (Ok(p), None) => p,

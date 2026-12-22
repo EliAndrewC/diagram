@@ -244,9 +244,7 @@ impl Reads {
             return;
         };
         let clone = first.parent().and_then(Path::parent).unwrap_or(first);
-        if !l7r_lane::tiers::value(clone, l7r_lane::tiers::HAND_IN_BASE)
-            .is_ok_and(|v| v == "staged")
-        {
+        if !super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged") {
             return;
         }
         let mut asked: Vec<(std::path::PathBuf, String)> = Vec::new();
@@ -533,7 +531,7 @@ pub(super) fn promoted(
     ticked: &BTreeSet<String>,
     waits: bool,
 ) -> BTreeSet<String> {
-    if !l7r_lane::tiers::value(clone, l7r_lane::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged") {
+    if !super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged") {
         return ticked.clone();
     }
     if !waits {
@@ -613,7 +611,7 @@ pub(super) fn unlanded(
 // is met on `staging` too ([`staging_met`], lane-259 f329). Any other entry's commit on `staging` alone still waits (470 T19).
 // A knob the record cannot give reads as `origin`, the stricter.
 pub(super) fn develop_start(clone: &Path) -> bool {
-    l7r_lane::tiers::value(clone, l7r_lane::tiers::START_BASE).is_ok_and(|v| v == "develop")
+    super::memo::knob_is(clone, l7r_lane::tiers::START_BASE, "develop")
 }
 
 // THE WAITS A `staging` START MEETS (477 T61, lane-259 f329): at `start-base` `develop` (`develop`), each entry some of whose
@@ -677,8 +675,7 @@ pub const STAGING: &str = l7r_base::names::STAGING;
 #[must_use]
 pub fn spec_text(dir: &Path, name: &str) -> String {
     let clone = dir.parent().and_then(Path::parent).unwrap_or(dir);
-    let staged =
-        l7r_lane::tiers::value(clone, l7r_lane::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
     if !staged {
         return std::fs::read_to_string(dir.join(name)).unwrap_or_default();
     }
@@ -698,8 +695,7 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
 #[must_use]
 pub fn done_text(dir: &Path) -> String {
     let clone = dir.parent().and_then(Path::parent).unwrap_or(dir);
-    let staged =
-        l7r_lane::tiers::value(clone, l7r_lane::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
     if !staged {
         return l7r_records::features::tasks::done_text(dir).unwrap_or_default();
     }
@@ -716,8 +712,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
         return Vec::new();
     };
     let clone = first.parent().and_then(Path::parent).unwrap_or(first);
-    let staged =
-        l7r_lane::tiers::value(clone, l7r_lane::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
     if !staged {
         return dirs
             .iter()

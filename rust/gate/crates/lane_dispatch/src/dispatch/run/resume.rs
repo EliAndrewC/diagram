@@ -112,7 +112,7 @@ pub fn again(
         return Again::No;
     }
     let at = restart::At { common, env, now };
-    let n = restart::attempts(lines, d).len();
+    let n = attempted(lines, d);
     if n > RESUMES {
         return restart::review(at, &program, (lines, d));
     }
@@ -121,6 +121,16 @@ pub fn again(
         Ok(kept) => Again::Started(n, kept),
         Err(why) => Again::Unstarted(why),
     }
+}
+
+// How many builders the task of dispatch `d` has had in `lines`: its dispatches ([`restart::attempts`]) and the briefs of its hold before
+// the first, a hand builder's that stopped (501 T68, [`super::stopped`]), so its restart's review comes at the same total.
+pub(super) fn attempted(lines: &[Value], d: &Value) -> usize {
+    let tries = restart::attempts(lines, d);
+    let before = tries
+        .first()
+        .and_then(|f| f[super::stopped::BEFORE].as_u64());
+    tries.len() + usize::try_from(before.unwrap_or(0)).unwrap_or(0)
 }
 
 // The ended dispatch `d` briefed again in its held tree as `program`, its task's `n`th resume, under the run list set at `run`: its
@@ -304,7 +314,10 @@ pub(super) fn handoffs(at: restart::At<'_>, tries: &[&Value]) -> Vec<PathBuf> {
         .filter(|p| {
             left.as_ref() == Some(p) || p.file_name().is_some_and(|f| ours(&f.to_string_lossy()))
         })
-        .filter(|p| super::super::reap::written(&p.to_string_lossy()).is_some_and(|t| t >= since))
+        .filter(|p| {
+            super::super::reap::written(&p.to_string_lossy())
+                .is_some_and(|t| super::not_before(t, since))
+        })
         .collect();
     let named = |d: &&Value| last_words::named(common, &final_message(d));
     found.extend(tries.iter().filter_map(named));

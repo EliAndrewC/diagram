@@ -265,6 +265,12 @@ arun L7R_LANE_ATTEMPT=lane-1-1 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh 
 check "a green suite is marked at its attempt, with its key" '[ "$(cat "$A/g/hooks-test/ac.sh.attempts" 2>/dev/null)" = "lane-1-1 k1" ]'
 printf '#!/bin/sh\nexit 1\n' > "$A/test-ac.sh"
 arun L7R_LANE_ATTEMPT=lane-1-2 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k2
+# 501 T77: told to the lane as it ends, by its kept log, in the attempt's own file
+check "a red suite is named at its attempt with its kept log, a green one is not" '[ "$(cat "$A/g/hooks-test/reds/lane-1-2" 2>/dev/null)" = "ac.sh $(cat "$A/w/ac.sh.kept")" ] && [ ! -e "$A/g/hooks-test/reds/lane-1-1" ]'
+arun env -u L7R_LANE_ATTEMPT bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k2
+check "a red suite of no lane attempt is named at none" '[ "$(ls "$A/g/hooks-test/reds")" = lane-1-2 ]'
+for n in 1 2 3; do arun HOOKS_ATTEMPT_KEEP=2 L7R_LANE_ATTEMPT="lane-3-$n" bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k2; touch -d "-$((9 - n)) minutes" "$A/g/hooks-test/reds/lane-3-$n"; done
+check "the last attempts' files alone are kept" '[ "$(ls "$A/g/hooks-test/reds" | wc -l)" = 2 ] && [ -e "$A/g/hooks-test/reds/lane-3-3" ]'
 check "a red suite is not marked" '[ "$(cat "$A/g/hooks-test/ac.sh.attempts" 2>/dev/null)" = "lane-1-1 k1" ]'
 arun L7R_LANE_ATTEMPT=lane-2-1 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" sp.sh test-sp.1.sh k3
 check "a shard's job marks nothing" '[ ! -e "$A/g/hooks-test/sp.sh.attempts" ]'

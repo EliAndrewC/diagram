@@ -344,6 +344,13 @@ pub fn bundle(
 // `coverage-bundle [--ids <a,b>]`, in the gate's tree.
 #[must_use]
 pub fn bundle_cli(args: &[String], root: &Path) -> Reply {
+    bundle_by(args, root, &|| {
+        super::git(root, &["log", "-1", "--format=%H", "--", LEDGER])
+    })
+}
+
+// [`bundle_cli`] with the ledger's newest commit handed in, none or "" where it has none (491 T44).
+fn bundle_by(args: &[String], root: &Path, ledger_commit: &dyn Fn() -> Option<String>) -> Reply {
     let ids: Option<Vec<String>> = args
         .windows(2)
         .find(|w| w[0] == "--ids")
@@ -364,7 +371,7 @@ pub fn bundle_cli(args: &[String], root: &Path) -> Reply {
             1,
         );
     };
-    let commit = super::git(root, &["log", "-1", "--format=%H", "--", LEDGER])
+    let commit = ledger_commit()
         .filter(|c| !c.is_empty())
         .unwrap_or_else(|| "uncommitted".to_owned());
     let stamp = crate::record::repo::utc_now().replace([':', '-'], "");

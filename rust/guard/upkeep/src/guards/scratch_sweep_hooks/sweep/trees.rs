@@ -29,6 +29,7 @@ pub(crate) fn layout_trees(c: &Config) -> Option<PathBuf> {
 // repository's pool registry names (463 T143: step 7 registers the new layout's trees FREE before the cutover writes the coordinator's
 // hold, so the shape is still today's - on 2026-12-02 the land gate's notice named all eleven as idle scratch with a
 // `worktree remove --force` for each). The floor's notice (`disk.rs`) asks the same.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(crate) fn scratch(c: &Config, own: Option<&Path>, w: &Worktree) -> bool {
     !w.tree.starts_with(&c.clones)
         && w.tree != c.mirror
@@ -44,6 +45,7 @@ fn registered(w: &Worktree) -> bool {
 }
 
 // The scratch worktrees (a) to (c) allow, before git's own check.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 fn removable(c: &Config, cutoff: SystemTime, live: &[PathBuf]) -> Vec<Worktree> {
     let own = layout_trees(c);
     worktrees(c)

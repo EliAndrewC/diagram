@@ -566,16 +566,27 @@ fn settled(later: Option<&Value>, owed: &Value) -> bool {
 // `origin/main`, committed or not; at a hand-in, against the base it names, `l7r_gate_core::delta_base`, 461 T37): a feature does not
 // land with one unjudged (feature 432, FR-002). A question judged on develop or staging since is not owed ([`SETTLED_ON`], 468 T105).
 fn owed_in_delta(root: &Path) -> R<Vec<String>> {
-    let git = |args: &[&str]| {
-        Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(args)
-            .output()
-            .ok()
-            .filter(|o| o.status.success())
-            .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-    };
+    owed_in(root, &delta(root), &|reff, f| {
+        let at = spec_dir::rel_at(root, reff, f);
+        git_out(root, &["show", &format!("{reff}:{at}/{ROWS}")])
+    })
+}
+
+// `git <args>`'s whole output in `root`, or None where it failed.
+fn git_out(root: &Path, args: &[&str]) -> Option<String> {
+    Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+}
+
+// The paths the push changes, committed or not, against the base it is judged on.
+fn delta(root: &Path) -> Vec<String> {
+    let git = |args: &[&str]| git_out(root, args);
     let base = l7r_gate_core::delta_base::named(root)
         .or_else(|| git(&["merge-base", "HEAD", "origin/main"]))
         .unwrap_or_default();
@@ -591,6 +602,15 @@ fn owed_in_delta(root: &Path) -> R<Vec<String>> {
     }
     let others = git(&["ls-files", "--others", "--exclude-standard"]).unwrap_or_default();
     paths.extend(split(&others).into_iter().map(str::to_owned));
+    paths
+}
+
+// [`owed_in_delta`] over the `paths` changed, `on_ref` giving a feature's queue as a ref of [`SETTLED_ON`] holds it (491 T44).
+fn owed_in(
+    root: &Path,
+    paths: &[String],
+    on_ref: &dyn Fn(&str, &str) -> Option<String>,
+) -> R<Vec<String>> {
     let mut feats: Vec<String> = paths
         .iter()
         .filter(|p| p.ends_with(&format!("/{ROWS}")))
@@ -603,10 +623,7 @@ fn owed_in_delta(root: &Path) -> R<Vec<String>> {
         let d = spec_dir::dir(root, &f);
         let later: Vec<Vec<Value>> = SETTLED_ON
             .iter()
-            .filter_map(|reff| {
-                let at = spec_dir::rel_at(root, reff, &f);
-                git(&["show", &format!("{reff}:{at}/{ROWS}")])
-            })
+            .filter_map(|reff| on_ref(reff, &f))
             .map(|t| {
                 t.lines()
                     .filter_map(|l| serde_json::from_str(l).ok())

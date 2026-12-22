@@ -307,6 +307,21 @@ fn handed(common: &Path, key: &str, tasks: &[String]) -> Option<String> {
     Some(format!("builder-brief: refused - {} was handed out for {key} {} by a hand brief at {utc}, and no report or handoff of its builder stands since: the run list's brief would start a second builder in it (495 T55, 2026-12-20)\n", held.tree.display(), held.tasks.join(",")))
 }
 
+// GUESS knob: the seconds a file's last write may read before a time stamp taken ahead of it ([`not_before`]): ten ticks of the
+// slowest kernel clock (100 a second), no builder's start following another's last write that closely.
+// PROCESS: GUESS
+pub const CLOCK_SLACK_S: f64 = 0.1;
+
+// Whether a file last written at `written` was written at or after `stamp`, a log line's `utc` (epoch seconds, both). The one
+// reading of every site that asks whether a report or handoff is its own builder's (477 T543) or stands since a start. WHY A SLACK
+// (499 T43's repair r691): a file's last write is read off the kernel's coarse clock, up to a tick behind the clock a stamp is cut
+// from, so a report written just after a second turned read older than a start in that second: 20 of 25 written so, by at most
+// 1.5 ms (2026-12-22, method: a probe writing each file as its second turned), and `outlived` left its builder unended.
+#[must_use]
+pub fn not_before(written: f64, stamp: f64) -> bool {
+    written + CLOCK_SLACK_S >= stamp
+}
+
 // Whether a builder of one of `tasks` of feature `key` ended since `utc`: a file of its reports or handoffs under `common`
 // (`<key>-<task>...`) written then or later. Its notes for a later builder (`-notes.md`) are written before its end and say none.
 fn ended_since(common: &Path, key: &str, tasks: &[String], utc: &str) -> bool {
@@ -321,7 +336,7 @@ fn ended_since(common: &Path, key: &str, tasks: &[String], utc: &str) -> bool {
     let written = |e: &std::fs::DirEntry| {
         let at = e.metadata().and_then(|m| m.modified()).ok();
         at.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-            .is_some_and(|d| d.as_secs_f64() >= since)
+            .is_some_and(|d| not_before(d.as_secs_f64(), since))
     };
     ["l7r-reports", "l7r-handoffs"]
         .iter()

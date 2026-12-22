@@ -3,7 +3,7 @@
 A draft for the GM's review (500 T37, 2026-12-21). Nothing reads this file, and nothing is in force until he signs it off.
 
 An overhaul is one change made many times over, too costly to redo if it turns out wrong
-([types.md](types.md#the-shape-of-a-feature)). It goes through four phases, and a phase's questions are answered **once, for the
+([shapes.md](shapes.md)). It goes through four phases, and a phase's questions are answered **once, for the
 feature**, at the gate where that phase ends. A task answers only what the last section adds to it.
 
 As in the other lists, **SETTLED BY** is the cheap look that answers a question in the common case, and **DEEPER WHEN** says what
@@ -146,7 +146,8 @@ These come after the questions of the task's own types.
 # What this draft does not show
 
 - **It has not been tried on another overhaul.** A test on the conversions would prove nothing, as the questions were written from
-  them. The port to Rust is the obvious one to try it on.
+  them. The port to Rust, now counted as a changeover, is the nearest thing to try it on: it did its map
+  engine on a pilot first.
 - **Whether 14 trials is too many.** Questions 4 and 6 would likely have saved some. We cannot say how many.
 - **An overhaul can spread over several features.** This one runs through seven, some of which also hold tasks of other kinds. The
   answers have to move with the work, or each new feature will be asked again.

@@ -122,6 +122,7 @@ fn own(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
 // Each file's lines no test ran and the first line of each function no test called: the one reader of the floor (a closure never
 // called counts though its line runs, as llvm-cov's `--fail-under-lines` summary counts it).
 fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
@@ -306,6 +307,7 @@ fn stepped(
     done
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full
 // A crate's coverage verdict: each file with the lines no test reaches, and what a red run says of the step that failed (`cover/red.rs`,
 // 462 T584), which so stands under the crate's `FAILED` line in whatever keeps the check's output.
 fn cover_ran((got, why): &(cover::Missed, String)) -> Ran {
@@ -555,6 +557,7 @@ impl Said {
             across::mark(world, cmd, manifest, inputs);
             return;
         }
+        kept::after_red(world, cmd, manifest, inputs);
         let said = if caller_reads(world, cmd, manifest, inputs) {
             self.bad += 1;
             format!("rust-checks: {cmd} FAILED on {shown}")

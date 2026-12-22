@@ -126,16 +126,21 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 - `plan/18-t62-to-t66.md`
 - `plan/19-t67-to-t71.md`
 - `plan/20-t72.md`
+- `plan/21-t73-to-t74.md`
+- `plan/22-t75-to-t77.md`
+- `plan/23-t78.md`
+- `plan/24-t79-to-t83.md`
+- `plan/25-t80.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T73 (<why: the finding or measurement that files it>)
+### T82 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T73 Approach (checklist part A)
+### T82 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -156,23 +161,10 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T73 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+### T82 Filing checklist (in place of the plan review)
 
-1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
-2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
-   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
-3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
-4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
-5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
-   time with the host's load - evidence, not a pass>
-6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
-7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process/process-decisions.md
-   or docs/process/audits/<slug>.md, naming each results file under docs/records/measurements/ - the push refuses one no entry names (451 T320)>
-
-### T73 Filing checklist (in place of the plan review)
-
-1. **Every figure the line names.** each test's time in the two crates, the tests of 100 ms or more
-2. **The population and the share sampled.** every Rust test of rust/mode_a and rust/phases
-3. **What it must run before.** nothing waits for it
+1. **Every figure the line names.** the tier's test-side minutes and step split before and after; each module's branches covered of all
+2. **The population and the share sampled.** the check-tier runs of the days before and after each landing; the modules of T27 to T72
+3. **What it must run before.** none: it waits for the follow-ups to land
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 

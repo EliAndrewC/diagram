@@ -67,11 +67,12 @@ fn standing(g: &Ground) -> Option<Run> {
     l7r_lane::pool_hold::run::read(&super::super::common_of(g.clone))
 }
 
-// The tasks the run lists, `<key> <task>` (a repair's id left out): put forward by `unlisted_of` whatever their feature's form.
+// The tasks the run lists, `<key> <task>` (a repair's id left out), or with no run standing the priority's (501 T62: ranked first,
+// a task of a feature not put forward was yet dropped): put forward by `unlisted_of` whatever their feature's form.
 pub(super) fn listed(g: &Ground) -> Vec<String> {
-    standing(g)
-        .map(|r| r.tasks.into_iter().filter(|t| t.contains(' ')).collect())
-        .unwrap_or_default()
+    let mut names = standing(g).map_or_else(|| priority_of(g.clone), |r| r.tasks);
+    names.retain(|t| t.contains(' '));
+    names
 }
 
 // GUARD_EDIT_OK: feature 477 T493 - every lane repair is the run's: the lane's own work, never confined by the list
@@ -271,25 +272,6 @@ pub fn passed_over(r: &super::Ranking, pick: Option<&Work>) -> Vec<(usize, Passe
         .and_then(at)
         .or_else(|| r.work.iter().find_map(|w| at(&w.work)))
         .unwrap_or(run.tasks.len());
-    let has = |key: &str, tasks: &[String], name: &str| {
-        tasks.iter().any(|t| name == format!("{key} {t}"))
-    };
-    let why = |name: &String| {
-        let said = r.passed.iter().find(|p| {
-            let (key, tasks) = p.name.split_once(' ').unwrap_or_default();
-            tasks.split(',').any(|t| *name == format!("{key} {t}"))
-        });
-        said.map(|p| p.why.clone())
-            .or_else(|| r.boards.iter().find_map(|b| entry_why(b, name)))
-            // GUARD_EDIT_OK: feature 499 T17 - an unlisted task set aside by the sizing rule said with its reason
-            .or_else(|| {
-                r.oversized
-                    .iter()
-                    .find(|u| u.name == *name)
-                    .map(|u| sized_out(&u.why))
-            })
-            .unwrap_or_else(|| UNSAID.to_owned())
-    };
     run.tasks
         .iter()
         .take(end)
@@ -298,10 +280,90 @@ pub fn passed_over(r: &super::Ranking, pick: Option<&Work>) -> Vec<(usize, Passe
         .filter(|(_, t)| !r.held.iter().any(|h| has(&h.feature, &h.tasks, t)))
         .filter(|(_, t)| !r.work.iter().any(|w| has(&w.work.key, &w.work.tasks, t)))
         .map(|(n, t)| {
-            let (name, why) = (t.clone(), why(t));
+            let (name, why) = (t.clone(), why_of(r, t));
             (n + 1, Passed { name, why })
         })
         .collect()
+}
+
+// Why a prioritized task with a hand-in ref is left out ([`unticked`]).
+pub const HANDED: &str = "handed in, its hand-in waiting on the lane";
+
+// Is `name` (`462 T301`) one of `tasks` of the feature keyed `key`?
+fn has(key: &str, tasks: &[String], name: &str) -> bool {
+    tasks.iter().any(|t| name == format!("{key} {t}"))
+}
+
+// Why the ranking `r` offers no work of the task `name`: its own reason for passing it over, its queue line's, the sizing rule's,
+// else [`UNSAID`].
+fn why_of(r: &super::Ranking, name: &str) -> String {
+    let said = r.passed.iter().find(|p| {
+        let (key, tasks) = p.name.split_once(' ').unwrap_or_default();
+        tasks.split(',').any(|t| name == format!("{key} {t}"))
+    });
+    said.map(|p| p.why.clone())
+        .or_else(|| r.boards.iter().find_map(|b| entry_why(b, name)))
+        // GUARD_EDIT_OK: feature 499 T17 - an unlisted task set aside by the sizing rule said with its reason
+        .or_else(|| {
+            r.oversized
+                .iter()
+                .find(|u| u.name == name)
+                .map(|u| sized_out(&u.why))
+        })
+        .unwrap_or_else(|| UNSAID.to_owned())
+}
+
+// GUARD_EDIT_OK: feature 501 T62 - adding an operation, every prioritized task left out of the offers named with its reason
+// THE PRIORITY'S TASKS LEFT OUT (501 T62): each task `make prioritize` ranks with no run standing that the ranking `r` offers no work
+// of, by its place in the priority (from 1), with why - wherever the pick stands, since the priority confines nothing and a task
+// left out of it is seen nowhere else. A ticked one is no longer the priority's ([`unticked`]). WHY: on 2026-12-21 501 T49, place 1,
+// stood left out while lower-ranked tasks were built, and `make builder-next` said its reason only where it named no pick at all.
+#[must_use]
+pub fn priority_over(r: &super::Ranking) -> Vec<(usize, Passed)> {
+    let offered = |t: &str| r.work.iter().any(|w| has(&w.work.key, &w.work.tasks, t));
+    let why = |t: &str| {
+        let tree = r.held.iter().find(|h| has(&h.feature, &h.tasks, t));
+        let owed = r.owed.iter().find(|o| o.name() == t);
+        match (tree, owed) {
+            (Some(h), _) => format!("in flight ({})", h.tree.display()),
+            (None, Some(o)) => format!("handed in: {}", o.why()),
+            (None, None) => why_of(r, t),
+        }
+    };
+    r.priority
+        .iter()
+        .filter(|(_, t)| !offered(t))
+        .map(|(n, t)| {
+            let (name, why) = (t.clone(), why(t));
+            (*n, Passed { name, why })
+        })
+        .collect()
+}
+
+// The names of the priority `first` whose box is not ticked, each with its place in it (from 1); one whose hand-in waits on the
+// lane, which the ranking drops in silence, said in `passed`.
+pub(super) fn unticked(
+    g: &Ground,
+    first: &[String],
+    passed: &mut Vec<Passed>,
+) -> Vec<(usize, String)> {
+    let mut features: std::collections::BTreeMap<&str, Listed> = std::collections::BTreeMap::new();
+    let mut out = Vec::new();
+    for (n, name) in first.iter().enumerate() {
+        let (key, id) = name.split_once(' ').unwrap_or_default();
+        let f = features.entry(key).or_insert_with(|| Listed::read(g, key));
+        if f.mark(g, id) == Mark::Ticked {
+            continue;
+        }
+        if g.uncarried.contains(&format!("{key}-{id}")) {
+            passed.push(Passed {
+                name: name.clone(),
+                why: HANDED.to_owned(),
+            });
+        }
+        out.push((n + 1, name.clone()));
+    }
+    out
 }
 
 // How a task set aside by the brief's sizing rule for `why` is said.

@@ -1,0 +1,127 @@
+
+12-01..12-13 single done: n=24 of 170, median 12.1, max 52, total 447; open-to-brief median 3.1 max 60
+   compile                                  117  26.1%  median   2.1
+   test                                      63  14.0%  median   0.3
+   reads, edits, waits, other                62  13.9%  median   1.5
+   slot wait                                 54  12.0%  median   0.6
+   model                                     46  10.2%  median   1.8
+   tool build                                42   9.5%  median   1.5
+   checks (rest)                             24   5.4%  median   0.5
+   plan section, review and its tools        21   4.7%  median   0.7
+   launch                                    10   2.3%  median   0.3
+   hand-in (rest)                             6   1.4%  median   0.2
+   coverage                                   2   0.4%  median   0.0
+   lint                                       0   0.1%  median   0.0
+   no builder: between two                    0   0.0%  median   0.0
+
+12-01..12-13 single moot: n=3 of 21, median 3.5, max 52, total 57; open-to-brief median 1.1 max 247
+   launch                                    38  67.2%  median   0.4
+   no builder: between two                   12  20.9%  median   0.0
+   model                                      3   4.8%  median   0.7
+   slot wait                                  2   3.5%  median   0.0
+   tool build                                 1   1.8%  median   0.3
+   reads, edits, waits, other                 1   1.2%  median   0.1
+   hand-in (rest)                             0   0.2%  median   0.1
+   plan section, review and its tools         0   0.2%  median   0.1
+
+12-01..12-13 fixup: n=16 of 182, median 22.6, max 118, total 497; open-to-brief median 3.7 max 67
+   lint                                     219  44.1%  median   8.0
+   compile                                   53  10.6%  median   2.2
+   coverage                                  46   9.3%  median   1.3
+   slot wait                                 44   8.8%  median   0.4
+   reads, edits, waits, other                40   8.0%  median   1.3
+   tool build                                34   6.7%  median   2.0
+   model                                     30   6.0%  median   1.8
+   hand-in (rest)                            11   2.2%  median   0.7
+   checks (rest)                              9   1.8%  median   0.4
+   test                                       8   1.6%  median   0.2
+   launch                                     4   0.7%  median   0.2
+   plan section, review and its tools         0   0.0%  median   0.0
+
+12-14..12-19 single done: n=65 of 65, median 18.5, max 554, total 2142; open-to-brief median 0.2 max 157
+   no builder: between two                  512  23.9%  median   0.0
+   slot wait                                374  17.5%  median   1.6
+   compile                                  337  15.7%  median   2.8
+   tool build                               187   8.7%  median   2.1
+   reads, edits, waits, other               121   5.7%  median   1.2
+   model                                    102   4.8%  median   1.2
+   checks (rest)                             98   4.6%  median   0.8
+   test                                      97   4.5%  median   0.9
+   plan section, review and its tools        80   3.8%  median   0.8
+   launch                                    58   2.7%  median   0.2
+   dependents check                          55   2.6%  median   0.0
+   coverage                                  50   2.3%  median   0.0
+   lint                                      45   2.1%  median   0.0
+   hand-in (rest)                            25   1.2%  median   0.2
+
+12-14..12-19 single moot: n=9 of 9, median 19.7, max 119, total 343; open-to-brief median 0.3 max 18
+   no builder: after its last               124  36.1%  median   0.0
+   launch                                    52  15.2%  median   0.2
+   no builder: between two                   48  13.9%  median   0.0
+   reads, edits, waits, other                31   8.9%  median   0.2
+   hand-in (rest)                            28   8.2%  median   0.1
+   slot wait                                 20   5.8%  median   1.0
+   compile                                   15   4.3%  median   1.1
+   model                                     10   2.9%  median   0.6
+   tool build                                 8   2.4%  median   0.8
+   checks (rest)                              5   1.5%  median   0.0
+   plan section, review and its tools         1   0.4%  median   0.0
+   test                                       1   0.4%  median   0.0
+
+12-14..12-19 fixup: n=63 of 63, median 22.1, max 343, total 2365; open-to-brief median 4.2 max 31
+   lint                                     575  24.3%  median   8.1
+   checks (rest)                            357  15.1%  median   0.2
+   slot wait                                268  11.3%  median   0.5
+   tool build                               262  11.1%  median   1.9
+   compile                                  191   8.1%  median   1.9
+   coverage                                 170   7.2%  median   1.1
+   reads, edits, waits, other               128   5.4%  median   0.9
+   model                                    110   4.7%  median   0.8
+   no builder: between two                  109   4.6%  median   0.0
+   launch                                   101   4.3%  median   0.2
+   test                                      50   2.1%  median   0.1
+   hand-in (rest)                            43   1.8%  median   0.6
+   plan section, review and its tools         0   0.0%  median   0.0
+
+12-20 on single done: n=21 of 21, median 30.8, max 313, total 1113; open-to-brief median 0.3 max 19
+   no builder: between two                  185  16.6%  median   0.0
+   compile                                  176  15.8%  median   5.3
+   launch                                   154  13.8%  median   0.5
+   slot wait                                146  13.1%  median   2.5
+   checks (rest)                            103   9.3%  median   2.9
+   tool build                                90   8.1%  median   4.1
+   reads, edits, waits, other                69   6.2%  median   1.7
+   model                                     62   5.6%  median   1.8
+   dependents check                          37   3.3%  median   1.5
+   hand-in (rest)                            32   2.9%  median   0.6
+   test                                      32   2.9%  median   0.8
+   plan section, review and its tools        17   1.6%  median   0.7
+   lint                                       7   0.6%  median   0.0
+   coverage                                   3   0.2%  median   0.0
+
+12-20 on single moot: n=7 of 7, median 3.1, max 63, total 100; open-to-brief median 5.1 max 19
+   launch                                    60  60.7%  median   0.6
+   compile                                   23  22.6%  median   0.0
+   reads, edits, waits, other                 6   5.7%  median   0.7
+   slot wait                                  5   4.7%  median   0.0
+   model                                      3   2.7%  median   0.4
+   checks (rest)                              1   1.4%  median   0.1
+   test                                       1   1.1%  median   0.0
+   hand-in (rest)                             1   0.7%  median   0.1
+   plan section, review and its tools         0   0.4%  median   0.0
+
+12-20 on fixup: n=11 of 11, median 51.0, max 142, total 618; open-to-brief median 6.0 max 34
+   lint                                     140  22.7%  median   7.7
+   slot wait                                 90  14.5%  median   2.3
+   checks (rest)                             86  14.0%  median   6.9
+   tool build                                79  12.8%  median   4.9
+   coverage                                  59   9.5%  median   4.1
+   compile                                   58   9.4%  median   5.2
+   model                                     44   7.1%  median   2.9
+   reads, edits, waits, other                26   4.2%  median   1.9
+   hand-in (rest)                            20   3.3%  median   1.2
+   test                                      10   1.6%  median   0.7
+   launch                                     6   0.9%  median   0.3
+   dependents check                           1   0.1%  median   0.0
+   plan section, review and its tools         0   0.0%  median   0.0
+

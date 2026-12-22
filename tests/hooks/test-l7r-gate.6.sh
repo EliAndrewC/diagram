@@ -303,6 +303,33 @@ for _ in $(seq 100); do flock -n "$TMP/b1-target/tool/.gate-detached.lock" true 
 tree staging
 is "the next call at staging: its shared build" "develop s4 l7r-gate x" "$(lgate x)"
 
+# A TIP THAT MOVES WHILE A LOOK RUNS IS LOOKED AT WHEN IT ENDS (501 T73): `check` alone, as staging's mover runs it, and no gate call
+# after. The first look's cargo is held on `go`; the second tip's own `check` finds the lock held and leaves. A tree at the first tip,
+# waiting meanwhile, leaves with that tip's build though the lock is held on through the second's.
+cat > "$TMP/cargo-held" <<EOF
+#!/usr/bin/env bash
+v=\$(cat VERSION); : > "$TMP/began.\$v"
+for _ in \$(seq 300); do [ -e "$TMP/go.\$v" ] && break; sleep 0.1; done
+exec "$TMP/cargo-tools" "\$@"
+EOF
+chmod +x "$TMP/cargo-held"
+until_there() { local _; for _ in $(seq 300); do [ -e "$1" ] && return 0; sleep 0.1; done; return 1; }
+look() { L7R_TOOLS_CARGO="$TMP/cargo-held" L7R_TOOLS_DIR="$TOOLS" HOME="$TMP" bash "$C/scripts/hooks/lib/tool-source.sh" check "$C"; }
+BASE=staging staging s5 rust/gate/lib.rs s5; st5=$(git -C "$C" rev-parse staging); look
+until_there "$TMP/began.s5"
+is "staging moved: the look at its tip starts, no gate call asking" yes "$([ -e "$TMP/began.s5" ] && echo yes || echo no)"
+tree staging; L7R_GATE_TARGET="$TMP/b1-target" "$L/scripts/gates/l7r-gate.sh" x > "$TMP/waited" 2> "$TMP/waiting" & waiter=$!
+for _ in $(seq 100); do grep -q "waiting for the shared build of staging's tools" "$TMP/waiting" && break; sleep 0.1; done
+BASE=staging staging s6 rust/gate/lib.rs s6; st6=$(git -C "$C" rev-parse staging); look
+: > "$TMP/go.s5"; until_there "$TMP/began.s6"
+is "moved again meanwhile: the running look takes the newer tip next" yes "$([ -e "$TMP/began.s6" ] && echo yes || echo no)"
+for _ in $(seq 100); do kill -0 "$waiter" 2>/dev/null || break; sleep 0.1; done
+is "a tree waiting at the first tip leaves with its build, the second still compiling" "develop s5 l7r-gate x" "$(cat "$TMP/waited")"
+: > "$TMP/go.s6"; wait "$waiter"; until_there "$TOOLS/good.$st6/clone"
+is "both tips' tools kept, each built once" "yes yes 1 1" \
+  "$([ -e "$TOOLS/good.$st5/clone" ] && echo yes) $([ -e "$TOOLS/good.$st6/clone" ] && echo yes) $(staged_build s5) $(staged_build s6)"
+flock "$TOOLS/staging/lock" true
+
 # develop taking staging's tip takes its kept build, not built again: the promotion's runner waits on no compile
 git -C "$C" update-ref refs/heads/develop "$st4"; refresh
 is "develop promoted to staging's tip: its kept build is the good one" "$st4 develop s4 l7r-gate lane" \

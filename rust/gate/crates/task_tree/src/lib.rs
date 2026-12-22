@@ -6,6 +6,8 @@ pub mod go;
 pub mod overlap;
 pub mod tasks_of;
 #[cfg(any(test, feature = "testkit"))]
+pub mod told;
+#[cfg(any(test, feature = "testkit"))]
 pub mod world;
 
 use l7r_gate_core::Reply;

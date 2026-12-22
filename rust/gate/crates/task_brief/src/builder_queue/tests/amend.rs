@@ -4,7 +4,7 @@
 // and only a guard-escaped plain edit of queue.txt set their waits.
 
 use super::ask;
-use crate::world::layout_world;
+use crate::told::layout_world;
 
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]

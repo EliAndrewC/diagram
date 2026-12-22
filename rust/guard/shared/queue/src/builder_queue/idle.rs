@@ -265,7 +265,8 @@ fn unpassed<'a>(work: &'a [policy::Ranked], skip: &str) -> Vec<&'a policy::Ranke
 // builders running and no pool tree free, so the walk was quiet): where the Rust trees of `trees` are fewer than `builders` and one
 // for each repair's or fix-up's tree outside the count ([`repairs::runner_held_in`] over `read`), a new tree is room - the take
 // makes it, its cap passing over those trees as well (`builder_tree.rs`'s `over_cap`). No such tree, no room: a pool short of the
-// count makes no tree here, as before.
+// count makes no tree here, as before. 501 T09: a tree held idle (`handout::idle`) is such a tree too, no builder in it.
+// GUARD_EDIT_OK: feature 501 T09 - adding an operation: a held-idle tree makes room for a new one, as a fix's does
 #[must_use]
 pub fn fix_room(
     read: &l7r_lane::lane_wake::Reading,
@@ -278,7 +279,8 @@ pub fn fix_room(
     if held == 0 || rust.len() >= builders + held {
         return false;
     }
-    let outside = repairs::runner_held_in(read, &rust).len();
+    let theirs = repairs::runner_held_in(read, &rust);
+    let outside = theirs.len() + held_idle(read, &rust, &theirs);
     outside > 0 && rust.len() < builders + outside
 }
 
@@ -306,12 +308,20 @@ pub fn held_at(
     if held < builders {
         return None;
     }
-    let proc = std::path::Path::new("/proc");
-    let idle = crate::handout::idle::held_idle_in(read.common(), proc, trees)
+    let idle = held_idle(read, trees, &theirs);
+    Some(held - idle).filter(|h| *h >= builders)
+}
+
+// How many of `trees` are held idle (`handout::idle`), the repairs' and fix-ups' own `theirs` left out: each tree is passed over once.
+fn held_idle(
+    read: &l7r_lane::lane_wake::Reading,
+    trees: &[l7r_base::builder_pool::Tree],
+    theirs: &[&l7r_base::builder_pool::Tree],
+) -> usize {
+    crate::handout::idle::held_idle_in(read.common(), Path::new("/proc"), trees)
         .into_iter()
         .filter(|(t, _)| !theirs.contains(t))
-        .count();
-    Some(held - idle).filter(|h| *h >= builders)
+        .count()
 }
 
 // GUARD_EDIT_OK: feature 470 T164 - the walk to the first pick the handout serves, shared by the pool-idle Stop and make builder-next

@@ -146,7 +146,9 @@ fn take(
         now_stamp(std::time::SystemTime::now()),
     );
     let place = Place::read(tree, &events);
-    let output = output + &super::stream::steps(l.common, &events, (span.0, &span.1), &place);
+    let output = output
+        + &super::stream::steps(l.common, &events, (span.0, &span.1), &place)
+        + &super::stream::hook_reds(l.common, (&b.id, n), span.0);
     let reds = attribute::reds(&events, (span.0, &span.1), &place, &output);
     let head_start = fixup::head::of(&reds);
     let units: Vec<String> = reds.into_iter().map(|x| x.unit).collect();

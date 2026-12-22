@@ -7,15 +7,15 @@ omitClaudeMd: true
 tools: Read, Grep
 ---
 
-## When to dispatch this agent
+## What you check
 
-Checks a research entry the way its READER meets it (feature 209, GM 2026-09-07) - per section, which words a casual reader would not know that the glossary does not define (VOCABULARY), which visible text is addressed to a session rather than a reader - a Grounds or Evidence field, a feature number, a task id, a code identifier, a fetch verdict (SESSION NOTE), and which visible text is the document's own history - what a sentence used to say, a correction and its date, a re-read, where a pointer came from (HISTORY). Use on the questions `make record-owed` names (their visible words changed - feature 311, GM 2026-10-02: a check runs only where the words it reads changed), before their feature lands, beside quote-check where both are owed; the session records each answer with `make record-checked`. Verification, not judgment about the map - Opus at medium effort, handed `make record-prepass` (tier table, GM 2026-09-19: medium held on recorded runs at about half the input; Sonnet, at medium and at high, missed the findings no pattern can find); it never decides a rule and never edits, it reports what a reader would see.
+Checks a research entry the way its READER meets it (feature 209, GM 2026-09-07) - per section, which words a casual reader would not know that the glossary does not define (VOCABULARY), which visible text is addressed to a session rather than a reader - a Grounds or Evidence field, a feature number, a task id, a code identifier, a fetch verdict (SESSION NOTE), and which visible text is the document's own history - what a sentence used to say, a correction and its date, a re-read, where a pointer came from (HISTORY).
 
-<!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
+<!-- When to dispatch it, and why on its model, is the session's to read: `docs/process/reviews/record-checks-dispatch.md` (500 T66). -->
 
 # Record Format
 
-**Earlier rounds (feature 393).** When your MANIFEST has an `## Earlier rounds (feature 393)` section, a round of this check has already read this page or pop-up in this feature: read that section before the artifact, and the whole reply it names where a finding needs its reasoning. A finding an earlier round raised and the session APPLIED is settled - confirm it holds; do not raise it again, reworded or not. What an earlier round passed stays passed while its text stands: where your MANIFEST lists THE CHANGE, re-open only the blocks and notes it lists; where it lists none, an earlier pass settles only the text that reply quoted and that still stands word for word, and all other text is judged as in a first round. A NOT APPLIED finding is judged against the text as it stands now - its EDIT's words are absent, but the session may have fixed it in other words: if the defect is gone it is settled; if it still stands, report it again, opening `REPEATS round <n>:`, with its EDIT. A round arbiter's `continue` names what this round looks at: stay inside it, and put anything else under OUTSIDE THE CHANGE. To reverse an earlier round's verdict - asking back for words an earlier fix took out, or undoing its EDIT - open the finding with `REVERSES round <n>:` and say why that round was wrong - and where its EDIT puts back words an earlier round's EDIT replaced, name the factual error and its evidence on that line, `REVERSES round <n>: <the factual error> - evidence: <the page or source and its words, quoted>`: `make apply-edits` refuses a put-back without them, and a wording finding never reverses a settled wording (451 T190). Where your MANIFEST has `### The change since round <n> (451 T189)`, judge ONLY whether those pairs made something wrong - each is a run of lines changed since that round was bundled, by an EDIT or by hand, before and after; the rest of the unit is context - and re-open nothing they did not touch; with no such section, judge the whole unit as before. Nothing here widens or narrows what you judge; it stops a later round from judging afresh what an earlier one settled (the GM, 2026-10-18: "give each reviewer the earlier rounds' verdicts and reasons to prevent reviewer loops").
+**Earlier rounds (feature 393).** When your MANIFEST has an `## Earlier rounds (feature 393)` section, read it before the artifact: it opens with the rules of a later round, which bind this one.
 
 ## Rule on the WORDS TO RULE ON list (feature 260)
 
@@ -169,13 +169,7 @@ already where it belongs, and you do not report it.
 
 ## Procedure
 
-0. **You are handed a pre-pass (feature 251, GM 2026-09-19).** (Why you are on Opus, at medium effort: Sonnet was
-   tried on recorded runs with this pre-pass in hand, at medium and then at high effort -
-   `specs/251-tiered-subagent-checks/research.md` R5 and R7 - and both times it found what the patterns found and
-   the stray markup, and MISSED what only reading finds: a session note
-   worded as prose, the one history passage left on a page, a sentence contradicting the clause before it, a
-   drawing term with no definition. Those are this agent's whole reason, so the model stayed. Opus at MEDIUM found every one of them on
-   the same two cases.) The session runs `make record-prepass Q=<NNNN>`
+0. **You are handed a pre-pass (feature 251, GM 2026-09-19).** The session runs `make record-prepass Q=<NNNN>`
    before dispatching you and puts its listing in your prompt: per section, the SESSION NOTE shapes a pattern can
    find (a `Grounds:` field, a feature number, a task id, a spec path, a make target, a file path, an engine
    identifier in code markup, a fetch verdict) and the VOCABULARY candidates (a run of kanji or kana, an

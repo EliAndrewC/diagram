@@ -50,6 +50,7 @@
 // environment's [`WAKE_KNOB`] over it), or at the gate's end, naming every red held. Where every red crate of the repair builds on
 // one red crate, the wake names it as the likely root ([`root::of`]).
 
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::{Child, ExitStatus};
 use std::time::{Duration, Instant, SystemTime};
@@ -245,13 +246,41 @@ pub fn steps(
     text
 }
 
-// The attempt's reds so far, and the changes of its set.
-fn so_far(l: &Lane, w: &Watch) -> (Vec<Red>, Vec<Change>) {
+// THE RED HOOK SUITES OF ATTEMPT `n` OF BATCH `id` SINCE `t0` (501 T77), as `make hooks-test` would name them at its end, a line each:
+// read from the file each red suite adds itself to as it ends (`tests/hooks/hookrun.sh`'s `red_at_attempt`), so a run killed
+// before its summary still names them. A gate beside the review shares its number with the next attempt, so a suite whose kept log
+// was stamped before `t0` is the other gate's.
+pub fn hook_reds(common: &Path, (id, n): (&str, usize), t0: &str) -> String {
+    let file = common.join("hooks-test/reds").join(format!("{id}-{n}"));
+    let since: String = t0.chars().filter(|c| !matches!(c, '-' | ':')).collect();
+    let since = since.trim_end_matches('Z');
+    let mut text = String::new();
+    for line in std::fs::read_to_string(file).unwrap_or_default().lines() {
+        let Some((job, log)) = line.split_once(' ') else {
+            continue;
+        };
+        let stamp = log.rsplit('/').next().unwrap_or_default();
+        if stamp >= since {
+            let log = common.join(log);
+            let _ = write!(
+                text,
+                "\nHOOK TESTS FAILED: {job} (whole log kept: {})\n",
+                log.display()
+            );
+        }
+    }
+    text
+}
+
+// The attempt's reds so far, the changes of its set, and the text they were read from.
+fn so_far(l: &Lane, w: &Watch) -> (Vec<Red>, Vec<Change>, String) {
     let output = std::fs::read_to_string(w.attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(w.tree, w.spec, l.env));
     let now = now_stamp(SystemTime::now());
     let place = Place::read(w.tree, &events);
-    let output = output + &steps(l.common, &events, (w.t0, &now), &place);
+    let output = output
+        + &steps(l.common, &events, (w.t0, &now), &place)
+        + &hook_reds(l.common, (w.id, w.n), w.t0);
     let changes: Vec<Change> = w
         .todo
         .iter()
@@ -260,12 +289,13 @@ fn so_far(l: &Lane, w: &Watch) -> (Vec<Red>, Vec<Change>) {
     (
         attribute::reds(&events, (w.t0, &now), &place, &output),
         changes,
+        output,
     )
 }
 
 // One reading of the running attempt: true where it owed the fix-up.
 fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
-    let (reds, changes) = so_far(l, w);
+    let (reds, changes, _) = so_far(l, w);
     // the reds so far as the head start reads them, for a gate beside the review (468 T207, `fixup::early`) and, where the runner
     // starts the builder, for every gate (468 T227: its builder started at this early red, the head start made beside it)
     let lint = fixup::head::of(&reds);
@@ -291,8 +321,8 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
 // (`fixup::amend`): the repair's id and the units added ([`step::joining`]), whose wake [`Held`] says (468 T37).
 fn later(l: &Lane, w: &Watch) -> Result<(String, Vec<String>), String> {
     let at = w.attempt.to_string_lossy();
-    let (reds, _) = so_far(l, w);
-    let units = step::joining(&reds);
+    let (reds, _, output) = so_far(l, w);
+    let units = step::joining(&reds, &output);
     // asked only while this attempt's fix-up is owed, an early one (`early` wrote it) and with a red to add
     let asked = fixup::early_at(l.common, w.id, w.n, &at).filter(|_| !units.is_empty());
     asked.map_or(Ok((String::new(), Vec::new())), |asked| {

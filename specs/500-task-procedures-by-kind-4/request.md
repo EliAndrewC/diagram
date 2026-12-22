@@ -25,3 +25,39 @@ Load this file when: you need feature 500's request - the GM's words verbatim, t
   - 2026-12-21: fix causes, not symptoms; the stopping rule stands; the tooling as an experiment (RN-229, RN-230)
 
 <!-- the index ends here: a section below it was added since the last split and follows every part -->
+
+## 2026-12-22: split the documents near the size limit again (500 T53)
+
+(the GM, 2026-12-22, 04:19Z, on conversion trial 15's citation lines refused by documents at their size limit)
+
+> So for the document already at its size limit, having no room for the citation line of conversion adds, we had addressed this previously by preemptively splitting up every document that was close to its size limit. And so I'm guessing that what happened between then and now is that some of the documents just grew and then approached their size limit. Is that right? If so, we should probably do the preemptive split again as the solution to that.
+
+## 2026-12-22: the trials in batches of five
+
+(the GM, 2026-12-22, about 05:07Z)
+
+> For the process decision rewrites, please change it to roll out the trials in batches of 5 instead of 1 at a time.  I'd like to see how that goes if we do it overnight.
+
+The coordinator's reading: five conversions at once, on doc trees; the fixes they find come between batches, each fault filed once; the first batch does not wait on trial 15's four fixes; and "three clean in a row" becomes a batch of five with no fix to the conversion process, after which he is asked about the rollout.
+
+> What is our max number of doc tasks again?  This would also be a good chance to see how well different numbers work if we have qualms about a bigger number
+
+It was 4, made 6 for the night.
+
+## 2026-12-22: close-outs their own type of task; the full rollout approved
+
+(the GM, 2026-12-22, about 05:10Z to 05:25Z)
+
+> Okay, but should we make close-outs just another  type of doc task rather than how we're doing them now?
+
+> Why can't doc trees mark a task as finished?  Shouldn't a doc task be able to at least mark itself as finished?  Whycan't it mark another task asfinished too? I don'tsee why not.
+
+> Okay yes, that sounds good, please proceed with making close-outs their own type of task as a top priority task, which touycandowhile the first batch is running.  I approve of doing the full roll-out in the manner you described in your earlier message under your suggestion about approving itwith that condition. Thanks.
+
+The manner and the condition, as put to him: the first five go first; if their results are sound the rest carry on without stopping between batches, fixes built alongside. If a conversion comes out wrong (a rule lost or changed), or the same new fault hits two of them, no more start until that is fixed. The decisions other open tasks name come last.
+
+## 2026-12-22: the four feature shapes approved, Changeover's questions to be written (500 T63)
+
+(the GM, 2026-12-22, on question 1 of 495's question-lists/review.md, round 3; copied from 495's request.md)
+
+> yes those 4 shapes are right and you should write the questions for Changeover, thanks

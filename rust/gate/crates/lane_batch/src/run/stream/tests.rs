@@ -184,6 +184,36 @@ fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
     );
 }
 
+// 501 T77: a `make hooks-test` ended mid-run and one red suite kept - no FAIL line in the attempt's file, the suite in the repair.
+#[test]
+fn a_hooks_test_ended_mid_run_leaves_its_red_suite_in_the_one_repair() {
+    let t = TempDir::new("lane-stream-ended");
+    let l = lane(t.path());
+    let attempt = t.path().join("lane-9-1.log");
+    std::fs::write(&attempt, "lib/a.txt - lines no test reaches: 3\nmake[2]: *** [Makefile:368: hooks-test] Terminated\n\u{1b}[1mGATE FAILED: static hooks-test\u{1b}[0m (every phase ran)\n").unwrap();
+    let w = watch(t.path(), &attempt);
+    let r = entry(t.path(), &["lib lint"]);
+    let asked = json!({"batch": "lane-9", "n": 1, "repair": r, "early": true, "attempt": attempt});
+    l.append(fixup::KIND, &asked).unwrap();
+    // the first of them red in the gate beside the review, before this attempt began; a line with no log names none
+    let dir = t.path().join("hooks-test/reds");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("lane-9-1"), "old.sh l7r-hooks-failed/20261128T025959.999000000Z-old.sh-p1.log\ntorn\ng.sh.5 l7r-hooks-failed/20261128T030100.000000000Z-g.sh.5-p2.log\n").unwrap();
+    let log = t
+        .path()
+        .join("l7r-hooks-failed/20261128T030100.000000000Z-g.sh.5-p2.log");
+    let suite = format!("hooks g.sh.5 (log {})", log.display());
+    let added = vec!["lib/a.txt cover-run".to_owned(), suite];
+    assert_eq!(later(&l, &w), Ok((r.clone(), added)));
+    // killed with no suite's log kept: the phase is said unread
+    std::fs::remove_file(dir.join("lane-9-1")).unwrap();
+    let (_, added) = later(&l, &w).unwrap();
+    assert_eq!(
+        added,
+        ["phase hooks-test unread: it failed and named no red, so this list is not whole"]
+    );
+}
+
 #[test]
 fn a_wait_that_failed_says_its_error() {
     assert_eq!(words(std::io::Error::other("no child")), "no child");

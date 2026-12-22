@@ -272,9 +272,11 @@ fn reds_of(
     (n, at): (usize, &str),
 ) -> (Redden, Refusal) {
     let events = log::lines_of(&log_path_in(tree, spec, l.env));
+    // a hooks-test killed before its summary still names its red suites (501 T77)
+    let output = &format!("{output}{}", stream::hook_reds(l.common, (id, n), t.0));
     let reds = attribute::reds(&events, t, &Place::read(tree, &events), output);
     let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
-    let redden = Redden {
+    let mut redden = Redden {
         n,
         attempt: at.to_owned(),
         units: reds.iter().map(|r| r.unit.clone()).collect(),
@@ -285,6 +287,7 @@ fn reds_of(
         stray: fixup::stray(&reds, &changes),
         lint: fixup::head::of(&reds),
     };
+    fixup::not_whole(&mut redden.units, &mut redden.one_pass, &reds, output);
     // a failing line's file is its last writer's alone (494 T74)
     let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
     let changes = last_wrote::narrowed(tree, &reds, &changes, &shas);

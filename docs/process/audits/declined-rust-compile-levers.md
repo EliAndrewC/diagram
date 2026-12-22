@@ -88,6 +88,15 @@ the tree's base and the idle tests to `l7r_guard_upkeep` (12.2k), keeping 14.7k.
 recompile 20.7k lines against 43.3k, and with what is built on them 38.7k against 76.1k, because `l7r_guard_session` (28.7k) builds on
 `run_state` alone. The last crate, `l7r_gate_measure_time`, is filed as its own task. Compile memory and seconds were not measured.
 
+Four crates no split list named, measured by 501 T90
+(`docs/records/measurements/2026-12-22/501-t90-four-crate-splits/results.md`, 2026-12-22): the 694 commits to `rust/` since 2026-12-15 replayed
+over candidate cuts, nothing compiled. Decided: `l7r_gate_reviews` (32.5k lines) gives `wait_reply` to a crate above it (8.94M lines a week
+not recompiled); `l7r_gate_plan` (28.0k) gives its procedures' verbs to one above it (6.23M); `l7r_guard_session` (29.1k) is cut in three by
+its guards (1.35M, but its builders wait 3,840 s a day on its own builds, the most of the four). Declined: a split of `l7r_gate_rustc`
+(35.7k), whose modules are one knot; three names the lane reads move below it instead, so 2 crates build on it, not 11 (6.50M).
+What would reopen it: a week in which `rustc`'s own builds cost its builders more than `session`'s. Compile seconds and memory after a
+cut are modeled.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

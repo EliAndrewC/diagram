@@ -1,0 +1,40 @@
+# 491 T58: this task's 179 tests of the census kept at 10 ms or more, or on a real program. Milliseconds: libtest's own, one test at a time, by the census's run-binaries.sh, 2026-12-21 - before, one pass at load 29 to 35; after, the least of five passes at load 44 to 75 - so a rise between the two is the load's or noise. All 179 together: 7.98 s before, 2.88 s after; at 100 ms or more 18 before, 5 after; at 10 ms or more 136 before, 38 after. No test was removed: five stand in their module's `e2e` (`tests::<name>` is `tests::e2e::<name>`)
+test	crate	ms before	ms after	why it is kept
+guards::case_tables::the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts	rust/guard	388	649	97 recorded commands, 151,622 characters, each judged by the guard in process, nothing started: a second pass over them in one process takes half of the first or more, so the time is the judging, not a set-up (T76 holds the guard's own time)
+suite_tools::bench::tests::e2e::a_rust_baseline_is_built_at_the_ref_and_a_ref_with_no_guard_says_why	rust/guard	128	218	real git, tar and a built program: the bench takes a guard out of `git archive`, builds it and runs it, and nothing else tests that
+guards::main_tree_hooks::tests::a_python_program_run_from_stdin_is_judged_by_its_body	rust/guard/tree_rules	72	194	recorded commands walked by the guard in process, nothing started
+guards::case_tables::house_style_cases_hold	rust/guard	98	174	49 cases through the guard in process, nothing started; the first row alone was 173 of 451 ms (its patterns built)
+guards::case_tables::the_r6_corpus_replayed	rust/guard	84	118	real bash: 239 recorded commands each asked of `bash -n`, whose verdict is what the corpus holds the guard to
+guards::case_tables::shell_check_cases	rust/guard	89	85	real bash: the parse rule's verdict is `bash -n`'s own, asked for 45 cases
+suite_tools::bench::tests::e2e::a_baseline_is_the_guard_as_it_stood_at_the_ref	rust/guard	63	85	real git and tar: the bench runs the shell guard it takes out of `git archive` at two refs
+guards::conflict_marker_hooks::tests::e2e::a_merges_commit_over_a_half_resolved_file_is_refused	rust/guard/shared/hooks	38	81	real git: the marks a merge leaves in the file and the index
+guards::repo_safety_hooks::tests::a_git_write_at_the_mount_is_refused_a_read_is_not_and_the_escape_lifts_it	rust/guard/tree_rules	79	78	five commands judged in process, nothing started: the first builds the guard's eight patterns
+guards::case_tables::repo_safety_cases	rust/guard	73	66	29 cases in process, nothing started; two rows were 302 of 320 ms (the guard's patterns built once), the rest under 8 ms each
+suite_tools::trace::tests::trees_of_different_content_keep_each_others_traces	rust/guard	76	44	repository in memory; no process started
+guards::case_tables::a_rewrite_row_holds_on_its_rewritten_command_alone	rust/guard	31	42	the guard run in process, nothing started
+guards::feature_approval_hooks::tests::a_successor_claimed_at_the_task_cap_needs_no_words_of_the_gm	rust/guard/shared/hooks	117	41	repository in memory; no git started, one to four bash in four tests of the module (spy.sh)
+guards::feature_approval_hooks::tests::a_successor_the_move_claimed_needs_no_words_of_the_gm	rust/guard/shared/hooks	109	36	repository in memory; no git started, one to four bash in four tests of the module (spy.sh)
+tests::the_idle_check_s_block_is_exit_2	rust/guard	23	35	the idle check whole through the command line, its repository in memory; two `git` and two other starts are the check's own
+suite_tools::messages::tests::a_check_of_one_guard_holds_that_guard_s_worst_cases_alone	rust/guard	62	34	repository in memory; no process started
+guards::feature_approval_hooks::tests::a_close_check_the_launcher_never_answers_reads_the_feature_closed	rust/guard/shared/hooks	74	31	repository in memory; no git started, one to four bash in four tests of the module (spy.sh)
+protocol::tests::each_guard_of_a_stop_leaves_a_timing_row	rust/guard/shared/hooks	30	31	timing rows written to files, nothing started
+guards::conflict_marker_hooks::tests::every_spelling_of_an_add_is_read	rust/guard/shared/hooks	370	30	repository in memory; no process started
+guards::conflict_marker_hooks::tests::e2e::what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was	rust/guard/shared/hooks	19	28	real git: the index file under another's lock, and its bytes after the read
+guards::case_tables::a_suites_corpus_keeps_what_a_table_renders	rust/guard	33	27	the guard run in process, nothing started
+guards::budget_change_hooks::tests::each_refusal_says_why_and_names_the_compliant_command	rust/guard/tree_rules	31	27	the guard run in process, nothing started
+guards::repo_safety_hooks::tests::a_force_push_is_refused_however_it_is_prefixed	rust/guard/tree_rules	34	27	the guard's patterns built and run in process, nothing started
+guards::conflict_marker_hooks::tests::a_change_after_the_add_is_no_resolution	rust/guard/shared/hooks	163	26	repository in memory; no process started
+suite_tools::trace::tests::the_recorder_is_built_once_per_version_of_its_source	rust/guard	11	23	repository in memory; no process started
+suite_tools::messages::tests::the_worst_cases_are_checked_in_the_tree_holding_the_record	rust/guard	65	22	repository in memory; no process started
+guards::feature_approval_hooks::tests::a_new_feature_is_refused_without_an_approval	rust/guard/shared/hooks	67	22	repository in memory; no git started, one to four bash in four tests of the module (spy.sh)
+guards::feature_approval_hooks::tests::a_feature_one_gm_box_from_done_stays_settled	rust/guard/shared/hooks	86	21	repository in memory; no git started, one to four bash in four tests of the module (spy.sh)
+guards::ledger_hooks::tests::e2e::what_a_commit_stages_is_read_without_rewriting_the_index	rust/guard/tree_rules	18	20	real git: the index file's bytes after the read
+protocol::timing::tests::a_guards_parts_leave_rows_after_its_own	rust/guard/shared/hooks	20	20	timing rows written to files, nothing started
+guards::feature_approval_hooks::tests::a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_nothing	rust/guard/shared/hooks	116	19	repository in memory; no git started, one to four bash in four tests of the module (spy.sh)
+guards::conflict_marker_hooks::tests::assignments_are_followed_as_a_shell_follows_them	rust/guard/shared/hooks	174	16	repository in memory; no process started
+guards::conflict_marker_hooks::tests::an_add_of_a_file_the_command_resolves_passes	rust/guard/shared/hooks	108	14	repository in memory; no process started
+guards::feature_approval_hooks::tests::the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_passes	rust/guard/shared/hooks	230	13	repository in memory; no git started, one to four bash in four tests of the module (spy.sh)
+guards::feature_approval_hooks::tests::a_task_hidden_under_a_closed_status_and_the_gm_review_box	rust/guard/shared/hooks	78	13	repository in memory; no git started, one to four bash in four tests of the module (spy.sh)
+guards::conflict_marker_hooks::tests::git_is_asked_what_would_be_staged	rust/guard/shared/hooks	106	11	repository in memory; no process started
+guards::spec_commit_hooks::tests::a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused	rust/guard/tree_rules	72	11	repository in memory; no process started
+guards::feature_approval_hooks::tests::a_reopened_feature_needs_the_gm_s_own_words_at_a_push	rust/guard/shared/hooks	76	10	repository in memory; no git started, one to four bash in four tests of the module (spy.sh)

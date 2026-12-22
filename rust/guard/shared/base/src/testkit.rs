@@ -2,10 +2,46 @@
 // test's directory, a clone and the develop branch layout made from files, and the command cases two crates' readers are held to.
 // Compiled for a test build alone (`test-env`).
 
+use std::cell::RefCell;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use crate::tempdir::{Held, TempDir};
-use crate::tool::ask;
+use crate::tool::{ask, Said};
+
+pub mod git;
+
+// What a stand-in launcher answers the words it is run with.
+type Says = dyn Fn(&[&str]) -> Said;
+
+thread_local! {
+    // The launchers this test thread stands in for, by their script's path (491 T58).
+    static LAUNCHERS: RefCell<BTreeMap<PathBuf, Rc<Says>>> = const { RefCell::new(BTreeMap::new()) };
+}
+
+// `bash <script> ...`, asked through [`crate::tool`] on this thread, answered by `says` with no process started (491 T58): a guard's
+// question of its gate launcher, where the test is of what the guard does with the answer.
+pub fn launcher(script: &Path, says: impl Fn(&[&str]) -> Said + 'static) {
+    LAUNCHERS.with_borrow_mut(|l| l.insert(script.to_path_buf(), Rc::new(says)));
+}
+
+// What the launcher this thread stands in for answers; None for any other script, which is run.
+pub(crate) fn launched(args: &[&str]) -> Option<Said> {
+    let (script, words) = args.split_first()?;
+    let says = LAUNCHERS.with_borrow(|l| l.get(Path::new(script)).cloned())?;
+    Some(says(words))
+}
+
+// A program's answer: its exit and what it printed.
+#[must_use]
+pub fn says(code: i32, out: &str) -> Said {
+    Said {
+        code,
+        out: out.to_owned(),
+        ..Said::default()
+    }
+}
 
 // A fresh directory for one test, removed when the test lets it go.
 pub fn dir(name: &str) -> TempDir {

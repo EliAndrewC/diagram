@@ -13,6 +13,7 @@ expect_out "synced with GitHub main"
 }
 
 case_02() {  # 494 T93: not yet measured
+# Asserts SYNC_IN_LOCK_BOUNDED.settings_not_checked.
 echo "2. no run asks or sets a git setting: a missing one is named, with the command that sets it, where a run stops (494 T93)"
 # red before T93: every run of the script read and set the identity on two trees, the push setting, the include, the merge driver and
 # the origin (about ten git calls a prompt). GIT_TRACE names every git call the script and its children make
@@ -90,6 +91,8 @@ case "$OUT" in *"git clone"*) echo "FAIL  the refusal still names a clone: $OUT"
 }
 
 case_17() {  # 12 s measured 2026-10-11
+# Asserts SYNC_IN_LOCK_BOUNDED.render_detached.
+# Asserts SYNC_IN_LOCK_BOUNDED.lock_wait_bounded.
 echo "12. a sync-in's render: render-sync detached, one runner at a time, a bounded lock wait (2026-10-02)"
 D=$(topology bg)
 mkdir -p "$D/main"
@@ -166,6 +169,8 @@ grep -qx B "$C/dev/x.md" 2>/dev/null && yes_ || no_ "the clone's edit did not la
 }
 
 case_28() {  # 3 s
+# Asserts SYNC_IN_LOCK_BOUNDED.no_lock_at_tip.
+# Asserts SYNC_IN_LOCK_BOUNDED.lock_wait_bounded.
 echo "X. sync-in with the mirror lock held: no lock taken when the mirror is at the tip; the bounded wait when main moved (feature 442)"
 D=$(topology bh)
 # NO CLOCK IN THIS CASE (469 T14): the holder keeps the lock until $LREL exists (120 s at most), so "gave up" is read from the holder
@@ -269,6 +274,7 @@ expect_out "layout switch-home, then run this again; nothing was handed in"
 }
 
 case_30() {  # 1 s
+# Asserts SYNC_IN_LOCK_BOUNDED.render_detached.
 echo "Z. a render-sync that fails is FAILED in the runner's status, never ok (449 T222)"
 # found by T222: the runner calls `render_sync || rc=$?`, and bash ignores `set -e` inside a `||` context, so the function went on past a
 # failed `make render-sync` to the dirty check and returned its 0 - the status read ok over a failed render, and the next sync-in
@@ -413,6 +419,7 @@ git -C "$c" merge-base --is-ancestor "$(git -C "$D/github.git" rev-parse main)" 
 }
 
 case_35() {  # 461 T232: not yet measured
+# Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
 echo "35. mirror refreshes the mirror alone from GitHub main (the correctness tier's direct push), the clone left alone"
 D=$(topology mirror)
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
@@ -635,6 +642,7 @@ staged_c() { # <topology dir>: the coordinator's tree at the staged tiers, devel
 }
 
 case_46() {  # 494 T45: not yet measured
+# Asserts SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded.
 echo "46. a hook's sync-in in the staged coordinator's tree asks GitHub nothing, so a remote that hangs holds no prompt (494 T45)"
 # red before T45: step fetch asked origin with no bound (2026-12-18T23:41:46Z, 59.2 s; 2026-12-19T00:52:34Z, never ended), past the
 # prompt hook's 60 s. No clock here: the stub marks that it was asked
@@ -658,6 +666,7 @@ expect_out "AHEAD of GitHub main"
 }
 
 case_47() {  # 494 T45: not yet measured
+# Asserts SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded.
 echo "47. a tree that takes main: its edit hook cuts a fetch that hangs and goes on, a hand run waits (494 T45)"
 D=$(topology hang-main)
 local M c have; M="$D/main"; c="$M/.worktrees/c"
@@ -678,6 +687,7 @@ expect_out "cannot fetch GitHub main"
 }
 
 case_48() {  # 494 T45: not yet measured
+# Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
 echo "48. a push to GitHub from elsewhere, is met by the landing's own fetch (494 T45)"
 D=$(topology elsewhere)
 local M c l gh; M="$D/main"; c="$M/.worktrees/c"; l="$M/.worktrees/lane"

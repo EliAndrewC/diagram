@@ -13,6 +13,7 @@ cadence-days: 30
 covers: .claude/agents/quote-check.md
 covers: .claude/agents/source-reader.md
 covers: .claude/agents/record-format.md
+covers: docs/process/reviews/record-checks-dispatch.md
 covers: .claude/agents/record-style.md
 covers: .claude/agents/intro-check.md
 covers: .claude/agents/translation-check.md

@@ -1,0 +1,17 @@
+2026-11-21T17:37:16Z	blocked-cadence	blocked-cadence	/diagram/.clones/diagram-backlog	
+2026-11-21T17:37:20Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	451 T88 measures the landing worktree gate cost
+2026-11-21T17:43:08Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	451 T88 measures a landing of a land plus shared change in the worktree
+2026-11-21T17:59:08Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	451 T88 measures a second shared change in the warm landing worktree
+2026-11-25T12:30:42Z	blocked-cadence	blocked-cadence	/diagram/.clones/diagram-backlog-land	
+2026-11-25T12:30:48Z	escaped	measure-ok	/diagram/.clones/diagram-backlog-land	the push of T238's tick needs a green make done on this exact HEAD; the landing's own gate ran on the commit before its tick
+2026-11-26T03:22:24Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	the push of the session records needs a green make done on this HEAD; the last gate ran on the commit before them
+2026-11-26T03:23:10Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	the push of the session records needs a green make done on this HEAD; the last run stopped at preflight on two spellings, now fixed
+2026-11-26T03:40:12Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	the push of the decisions and measurement records needs a green make done on this HEAD
+2026-11-26T07:08:06Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	the gate stamp asks for a green gate before a docs push
+2026-11-26T14:28:57Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	the gate for T270's code, left out of its landing
+2026-11-26T15:41:51Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	the gate stamp asks for a green gate before a docs and filings push
+2026-11-26T17:12:08Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	the gate for the first-tier command and the day's records
+2026-11-28T02:58:25Z	blocked-cadence	blocked-cadence	/diagram/.clones/diagram-backlog	
+2026-11-28T21:10:15Z	blocked-cadence	blocked-cadence	/diagram/.clones/diagram-backlog	
+2026-11-28T21:10:39Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	a batch close: the hand landing of 461 T130's repair, the gated route's one gate
+2026-11-28T22:02:26Z	escaped	measure-ok	/diagram/.clones/diagram-backlog	a batch close: the one full gate owed on main after the expedited pushes (the escape, 461 T152, 462 T586)

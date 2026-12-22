@@ -1,6 +1,7 @@
 // The operative documents must describe the coverage mechanism the tree ACTUALLY has - the port of
 // `tests/tooling/test_docs_match_the_mechanism.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
 //
+// PROCESS: COVERAGE_FLOOR_FULL
 // WHY THIS EXISTS, and it is not a style rule. Feature 174 spent SIX consecutive `spec-fidelity` rounds on one failure: an item settled
 // in the spec while a sentence asserting the old state stood in a document a session reads before acting. Two of them were ACTIVELY
 // WRONG - `CLAUDE.md` and the settlements index each told a reader the floor is `fail_under = 100` in `[tool.coverage.report]`, and a
@@ -123,6 +124,7 @@ fn prescribed(root: &Path) -> Vec<String> {
     bad
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes
 // GM 2026-09-02: *"a new tool absolutely should silently owe one hundred percent coverage the day it lands ... for everything."* Four
 // modules carried such a claim in their own docstrings and the first sweep found only three - the fourth said "NOT UNDER THE COVERAGE
 // GATE" where the others said "not under the 100% rule". This asks for the CLAIM in any wording rather than for one phrase.
@@ -176,6 +178,7 @@ fn no_operative_document_names_a_coverage_key_the_config_does_not_set() {
     assert_eq!(prescribed(&root()), Vec::<String>::new());
 }
 
+// Asserts COVERAGE_FLOOR_FULL.every_crate_owes.
 #[test]
 fn no_engine_module_claims_exemption_from_the_coverage_rule() {
     assert_eq!(exempt_claims(&root()), Vec::<String>::new());
@@ -227,6 +230,7 @@ fn a_split_operative_documents_parts_are_read_and_a_non_md_file_beside_them_is_n
     assert_eq!(deferred(&dir), ["docs/process/efficiency-tooling/part-2.md:1: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
 }
 
+// Asserts COVERAGE_FLOOR_FULL.every_crate_owes.
 #[test]
 fn a_seeded_document_and_module_are_caught() {
     let dir = crate::checks::scratch("docs-mechanism");

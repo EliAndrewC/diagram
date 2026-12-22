@@ -11,6 +11,7 @@ use std::path::Path;
 
 use l7r_gate_pool::walk;
 
+use super::super::super::readings::Readings;
 use super::super::files_key;
 use super::files;
 use crate::record::repo::cat_blobs;
@@ -19,17 +20,9 @@ use crate::record::repo::cat_blobs;
 // at the busiest, measured 2026-11-24: the round-trip sheet's 15 commits over seven weeks).
 const DEPTH: &str = "200";
 
-// Find the sheet `on` as the review that wrote content key `at` read it - its files now in `folder`, or a version git holds - and
-// keep it in `kept`, as [`super::keep`] would have: whether it was found.
-pub fn recover(clone: &Path, folder: &Path, on: &str, at: &str, kept: &Path) -> bool {
-    // the sheet's own pool folder holds its history, wherever the review tree's copy of it is
-    let pool = walk(clone);
-    let pool = pool.folder(on).map_or(folder, |m| m.dir.as_path());
-    let rel = pool.strip_prefix(clone).unwrap_or(pool);
-    let names = files(on);
-    let paths = names
-        .clone()
-        .map(|f| rel.join(f).to_string_lossy().into_owned());
+// The two `paths`' texts at each commit that changed either, newest first, [`DEPTH`] commits back at most.
+#[must_use]
+pub fn history(clone: &Path, paths: &[String; 2]) -> Vec<[String; 2]> {
     let log = super::super::super::git(
         clone,
         &[
@@ -48,12 +41,34 @@ pub fn recover(clone: &Path, folder: &Path, on: &str, at: &str, kept: &Path) -> 
         .filter(|c| !c.is_empty())
         .flat_map(|c| paths.iter().map(move |p| format!("{c}:{p}")))
         .collect();
-    let blobs = cat_blobs(clone, &objects);
+    cat_blobs(clone, &objects)
+        .chunks(2)
+        .map(|pair| [pair[0].clone(), pair[1].clone()])
+        .collect()
+}
+
+// Find the sheet `on` as the review that wrote content key `at` read it - its files now in `folder`, or a version git holds - and
+// keep it in `kept`, as [`super::keep`] would have: whether it was found.
+pub fn recover(
+    clone: &Path,
+    (folder, on): (&Path, &str),
+    at: &str,
+    kept: &Path,
+    by: &Readings,
+) -> bool {
+    // the sheet's own pool folder holds its history, wherever the review tree's copy of it is
+    let pool = walk(clone);
+    let pool = pool.folder(on).map_or(folder, |m| m.dir.as_path());
+    let rel = pool.strip_prefix(clone).unwrap_or(pool);
+    let names = files(on);
+    let paths = names
+        .clone()
+        .map(|f| rel.join(f).to_string_lossy().into_owned());
     let now = |f: &str| std::fs::read(folder.join(f)).unwrap_or_default();
     let (mut svgs, mut notes) = (vec![now(&names[0])], vec![now(&names[1])]);
-    for pair in blobs.chunks(2) {
-        svgs.push(pair[0].clone().into_bytes());
-        notes.push(pair[1].clone().into_bytes());
+    for [svg, note] in (by.history)(&paths) {
+        svgs.push(svg.into_bytes());
+        notes.push(note.into_bytes());
     }
     for v in [&mut svgs, &mut notes] {
         v.sort();

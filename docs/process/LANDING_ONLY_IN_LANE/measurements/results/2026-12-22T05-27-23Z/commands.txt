@@ -1,0 +1,3 @@
+make guard-log GUARD=land-here FULL=1    # firings.tsv: 25 firings, 21 escaped and 4 refused
+git log origin/develop --since=2026-11-28T06:25:58Z --format=%s | grep -oE '^[0-9]{3} T[0-9]+' | sort -u | wc -l    # 2635 tasks landed since 461 T29's commit (59c525493c)
+git log origin/develop --format='%cI %s'    # the 50th distinct task back from the tip landed 2026-12-21T14:33:17-05:00 (501 T34)

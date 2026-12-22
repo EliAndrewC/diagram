@@ -1,5 +1,6 @@
 // The assert lines a format pass makes that no passing test runs (feature 451 T114).
 //
+// PROCESS: COVERAGE_FLOOR_FULL
 // WHY: rustfmt (no `rustfmt.toml`: `max_width` 100, `fn_call_width` 60) splits an `assert!` or `assert_eq!` too long for one line
 // into one argument a line, so its message stands on a line of its own - a line that runs only when the assert fails, which the
 // coverage floor names. T108's builder ran lint, tests and cover green, then `make format`, and its landing's cover refused the lines

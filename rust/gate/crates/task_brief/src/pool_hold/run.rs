@@ -269,6 +269,26 @@ pub(crate) fn over_lines(
     verb: &str,
     over: &[(usize, l7r_queue::builder_queue::policy::Passed)],
 ) -> String {
+    by_reason(
+        &format!("{verb}: passed over on the run list, above its pick"),
+        over,
+    )
+}
+
+// 501 T62: `verb`'s lines of the priority's tasks `over` left out of its offers, no run list standing, a line a reason as
+// [`over_lines`] says the run list's; empty where none is.
+pub(crate) fn first_lines(
+    verb: &str,
+    over: &[(usize, l7r_queue::builder_queue::policy::Passed)],
+) -> String {
+    by_reason(
+        &format!("{verb}: left out of the priority (make prioritize)"),
+        over,
+    )
+}
+
+// `over` as lines opening `lead`, one a reason in order, every task named with its place.
+fn by_reason(lead: &str, over: &[(usize, l7r_queue::builder_queue::policy::Passed)]) -> String {
     let mut by: Vec<(&str, Vec<String>)> = Vec::new();
     for (n, p) in over {
         let name = format!("{n}. {}", p.name);
@@ -278,11 +298,7 @@ pub(crate) fn over_lines(
         }
     }
     by.iter().fold(String::new(), |mut out, (why, names)| {
-        let _ = writeln!(
-            out,
-            "{verb}: passed over on the run list, above its pick: {} - {why}",
-            names.join(", ")
-        );
+        let _ = writeln!(out, "{lead}: {} - {why}", names.join(", "));
         out
     })
 }

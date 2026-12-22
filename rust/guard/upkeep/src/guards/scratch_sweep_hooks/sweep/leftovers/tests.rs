@@ -59,6 +59,7 @@ fn names(found: &[(PathBuf, &str)], top: &Path) -> Vec<String> {
     v
 }
 
+// Asserts DISK_SWEPT_BY_AGE.snapshots_by_age.
 #[test]
 fn a_snapshot_goes_idle_a_week_unless_it_carries_a_verdict() {
     let (base, c) = world();
@@ -131,6 +132,7 @@ fn tree_snap(top: &Path, git: &Path, unit: &str, days: u64, verdict: Option<&str
 // 473 T09: a review tree's snapshot is kept, whatever its age, only while a verdict is carried by its copy (`prereq::carried`: a
 // PASS or NEEDS-WORK whose content key, or whose clean change-scoped round's `to`, is the copy's key); one carrying none goes idle
 // past the snapshot age like any other - 33 of the mirror's 58 had no verdict at all and 10 a verdict on another key (2026-12-03).
+// Asserts DISK_SWEPT_BY_AGE.snapshots_by_age.
 #[test]
 fn a_review_tree_s_snapshot_goes_idle_once_it_carries_no_verdict() {
     let (base, c) = world();
@@ -184,6 +186,7 @@ fn stub_gate(base: &Path) -> PathBuf {
 // 473 T10: a review tree's snapshot carried by its verdict goes idle past the snapshot age once no tree owes its unit (12 of the
 // mirror's 58 on 2026-12-03, about 48 MB, their live sheets moved since): every tree is asked `reviews owed --units --landing`, the
 // mirror (never a workspace) excepted; a tree that cannot answer keeps every carried one, and so does no gate to ask.
+// Asserts DISK_SWEPT_BY_AGE.snapshots_by_age.
 #[test]
 fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
     let (base, mut c) = world();
@@ -239,6 +242,7 @@ fn the_gate_asked_is_the_newest_built() {
 // 473 T09: a hand-made copy of an event log beside it (`449-rust-codebase.jsonl.pre-t168`, 27 MB, made before a refile on
 // 2026-11-23 and read by nothing since) goes idle past the sweep's age; the logs themselves, and the layout cutover's `.pre-463`
 // files outside the event logs' directory, never.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn an_event_log_s_copy_goes_idle_and_the_log_never() {
     let (base, c) = world();
@@ -263,6 +267,7 @@ fn an_event_log_s_copy_goes_idle_and_the_log_never() {
     );
 }
 
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_dead_store_of_the_generation_cache_goes_idle_and_the_live_one_never() {
     let (base, c) = world();
@@ -281,6 +286,7 @@ fn a_dead_store_of_the_generation_cache_goes_idle_and_the_live_one_never() {
     );
 }
 
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn a_landing_takes_its_tasks_directories_in_the_git_directory_and_never_a_note_or_a_log() {
     let (base, c) = world();
@@ -317,6 +323,7 @@ fn a_landing_takes_its_tasks_directories_in_the_git_directory_and_never_a_note_o
     assert_eq!(number("probe", 'T'), None);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn a_landing_takes_its_tasks_scratch_worlds_in_its_own_session_s_scratchpad_by_whole_number() {
     let (base, mut c) = world();
@@ -349,6 +356,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_its_own_session_s_scratchpad_by_w
     assert!(scratchpad(&c, "9", &[51], &[]).is_empty());
 }
 
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn an_entry_naming_its_feature_is_taken_by_that_feature_s_landing_alone() {
     let (base, mut c) = world();
@@ -389,6 +397,7 @@ fn an_entry_naming_its_feature_is_taken_by_that_feature_s_landing_alone() {
     assert_eq!(feature_named("-t05"), None);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn another_feature_s_start_holds_the_number_while_its_task_is_open_whatever_its_age() {
     let base = TempDir::new("guard-sweep-open-elsewhere");
@@ -429,6 +438,7 @@ fn another_feature_s_start_holds_the_number_while_its_task_is_open_whatever_its_
     assert!(open_elsewhere(&base.join("none.jsonl"), "451", &[163]).is_empty());
 }
 
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn every_open_number_of_another_feature_holds_whether_started_or_not() {
     let base = TempDir::new("guard-sweep-open-unstarted");
@@ -476,6 +486,7 @@ fn every_open_number_of_another_feature_holds_whether_started_or_not() {
 
 // 464 T60: the GitHub credential file, and a directory holding it, are never an entry of any plan - here a landed task's scratch
 // directory holding one (a dummy) is left while its neighbor goes.
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
 #[test]
 fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
     let (base, c) = world();
@@ -512,6 +523,8 @@ fn name_coordinator(common: &Path, tree: &Path) {
 
 // 463 T023 (FR-008): in the develop branch layout the trees stand under the main checkout's `.worktrees/`, each `.git` a file naming
 // the mirror's common directory: their dead stores go as a clone's do, and their scratch is the mirror's git directory's, read once.
+// Asserts DISK_SWEPT_BY_AGE.snapshots_by_age.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn in_the_develop_branch_layout_the_worktrees_leftovers_are_swept() {
     let (base, c) = world();
@@ -546,6 +559,7 @@ fn in_the_develop_branch_layout_the_worktrees_leftovers_are_swept() {
 
 // 463 T023 (FR-008): in the develop branch layout `task-starts.jsonl` is in the main checkout's git directory, whose parent is the
 // main checkout - not where the open boxes are read: the coordinator's tree, the layout resolver's word, holds the live `specs/`.
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
     let base = TempDir::new("guard-sweep-open-layout");

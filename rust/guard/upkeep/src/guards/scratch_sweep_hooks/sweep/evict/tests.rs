@@ -117,6 +117,7 @@ fn cutoff() -> SystemTime {
     SystemTime::now() - Duration::from_secs(12 * HOUR)
 }
 
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn past_the_budget_idle_trees_profiles_go_least_recently_built_first_then_an_active_tree_s() {
     let (_base, c) = world();
@@ -146,6 +147,7 @@ fn past_the_budget_idle_trees_profiles_go_least_recently_built_first_then_an_act
     assert!(choose(&c, 0, cutoff(), &held).is_empty());
 }
 
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn a_tree_a_live_process_works_in_is_active_however_old_its_head() {
     let (_base, c) = world();
@@ -160,6 +162,7 @@ fn a_tree_a_live_process_works_in_is_active_however_old_its_head() {
 }
 
 // A builder pool tree's build directory is never the budget's (451 T285): free, it is idle, and its cache is what the pool keeps.
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn a_pool_tree_s_profiles_are_never_taken() {
     let (_base, c) = world();
@@ -204,6 +207,7 @@ fn taken(c: &Config, held: &[PathBuf], of: &[&str]) -> Vec<String> {
 // 451 T526: a free pool tree past the trees `L7R_BUILDERS` (3) can hand out - a handout takes the first free tree in the registry's
 // order - has its profiles taken, coverage and all; the first three are kept warm, the coordinator's tree (a reserved holder's,
 // 463 T013) uncounted, and an entry with no tree's name passed over and counted for nothing.
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn a_free_pool_tree_past_the_builder_count_has_its_profiles_taken() {
     let (_base, c) = world();
@@ -227,6 +231,7 @@ fn a_free_pool_tree_past_the_builder_count_has_its_profiles_taken() {
 }
 
 // Past the count, a held tree and a tree a live process works in are still never taken; at a count of four, the fourth is kept.
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn past_the_count_a_held_or_busy_tree_is_kept_and_the_knob_moves_the_line() {
     let (_base, mut c) = world();
@@ -250,6 +255,7 @@ fn past_the_count_a_held_or_busy_tree_is_kept_and_the_knob_moves_the_line() {
 // 461 T161: where the environment names no count, the recorded count (`make builders-set`, in the coordinator's tree's switch
 // record, 463 T003) moves the line: at a recorded two, the third tree is taken; with none recorded, the settled count keeps the
 // first four.
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
     let (_base, mut c) = world();
@@ -276,6 +282,7 @@ fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
 // 499 T96: the spare trees the pool holds past the builder count, for repairs and fix-ups, keep their profiles past the budget as the
 // builders' own do - three by default, as many as the clone records, and three where its record does not read; the tree past them all
 // is the budget's.
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn the_pool_s_spare_trees_are_kept_warm_past_the_builder_count() {
     let (_base, mut c) = world();
@@ -295,6 +302,7 @@ fn the_pool_s_spare_trees_are_kept_warm_past_the_builder_count() {
 
 // The landing lane's tree (feature 461 D1) is kept wherever it stands and is not counted, whether its role's place
 // (`.worktrees/land`) or its holder marks it; a tree gone from disk is not counted either, since a handout skips it.
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn the_lane_s_tree_is_kept_uncounted_and_a_gone_tree_is_not_counted() {
     let (_base, c) = world();
@@ -330,6 +338,7 @@ fn the_lane_s_tree_is_kept_uncounted_and_a_gone_tree_is_not_counted() {
 
 // A worktree's `.git` file may name its administrative directory relative to itself (`worktree.useRelativePaths`): its HEAD log is
 // read there, so a tree whose HEAD moved within the knob is active.
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn a_relative_gitdir_s_head_log_is_read() {
     let (_base, c) = world();
@@ -347,6 +356,7 @@ fn a_relative_gitdir_s_head_log_is_read() {
 
 // GUARD_EDIT_OK: feature 497 T07 - the light builders' trees outside the sweep's count: their own test
 // 497 T07: a light builder's tree takes no warm tree's place in the count: the three Rust trees after it are all kept.
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn a_light_tree_takes_no_warm_tree_s_place() {
     let (_base, c) = world();

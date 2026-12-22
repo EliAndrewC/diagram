@@ -81,6 +81,7 @@ fn cutoff() -> SystemTime {
     SystemTime::now() - Duration::from_secs(3 * DAY)
 }
 
+// Asserts DISK_SWEPT_BY_AGE.dead_directory.
 #[test]
 fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_nothing_within_the_budget() {
     let (_base, c) = world();
@@ -122,6 +123,7 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_nothing_within_the_budget
 // `fixture.profdata`, cargo's `.rustc_info.json` of a run that used the root as its target), and a shell that holds nothing but
 // cargo's two markers (`tree/`, its profile evicted) - whatever its name, `tree` and `main-tree` no longer built into; never the
 // root's `CACHEDIR.TAG`, a fresh one, a held one, a live tree's shell, or a directory with anything else in it.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn what_at_the_root_is_no_build_directory_goes_once_idle() {
     let (_base, c) = world();
@@ -170,6 +172,7 @@ fn what_at_the_root_is_no_build_directory_goes_once_idle() {
 // directories' `rust-<pid>-<id>.profraw` of 2026-11-11, before 449 T108 gave each crate's run its own `view/`), are planned and taken
 // while a build runs elsewhere - no build reads or writes either, and the cache's share otherwise waited on 28 of 30 samples - but
 // never `CACHEDIR.TAG`, a fresh one, a held one, or anything inside a profile.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_loose_file_and_a_stray_profile_go_while_a_build_runs() {
     let (base, mut c) = world();
@@ -233,6 +236,7 @@ fn built_from(top: &Path, target: &Path, tree: &Path, days: u64) {
     age(top, &d, days);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.dead_directory.
 #[test]
 fn a_target_is_taken_whole_only_once_proven_dead() {
     let (base, c) = world();
@@ -271,6 +275,8 @@ fn a_target_is_taken_whole_only_once_proven_dead() {
     );
 }
 
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+// Asserts DISK_SWEPT_BY_AGE.dead_directory.
 #[test]
 fn a_registered_worktree_s_name_and_the_tooling_landing_s_are_live_and_a_used_target_is_kept_whole()
 {
@@ -329,6 +335,7 @@ fn within() -> super::Budget {
     }
 }
 
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn past_the_budget_a_live_tree_s_idle_profile_goes_whole_and_a_fresh_one_stays() {
     let (_base, c) = world();
@@ -346,6 +353,7 @@ fn past_the_budget_a_live_tree_s_idle_profile_goes_whole_and_a_fresh_one_stays()
 // 463 T013 (FR-008): in the develop branch layout (the main checkout's registry naming the coordinator's tree) the live trees are
 // the main checkout's registered worktrees and its landing trees' roles (`land`, `tooling`, `land-tooling`), so with no clones
 // directory a dead build directory still goes whole.
+// Asserts DISK_SWEPT_BY_AGE.dead_directory.
 #[test]
 fn in_the_develop_branch_layout_the_main_checkout_names_the_live_trees() {
     let (base, mut c) = world();
@@ -361,6 +369,7 @@ fn in_the_develop_branch_layout_the_main_checkout_names_the_live_trees() {
 // THE OLD SHAPE'S ONE CASE, kept until `trees`' clones-directory arm goes (476 T100; step 11's R0 removes the resolver's old arm
 // first): a mirror in no develop branch layout (its registry naming no coordinator) whose clones directory cannot be listed reads
 // no live tree, so no build directory is removed whole - only the old shape reaches it, and it is that arm's only test.
+// Asserts DISK_SWEPT_BY_AGE.dead_directory.
 #[test]
 fn in_the_old_shape_a_clones_directory_unread_keeps_every_build_directory_whole() {
     let (base, mut c) = world();
@@ -373,6 +382,8 @@ fn in_the_old_shape_a_clones_directory_unread_keeps_every_build_directory_whole(
 
 // 473 T03: a dead build directory is planned while a build runs elsewhere, and at removal asked again - a worktree of its name
 // registered since the plan, a process holding a path under it, or a process table that cannot be read keeps it.
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+// Asserts DISK_SWEPT_BY_AGE.dead_directory.
 #[test]
 fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_dead() {
     let (base, mut c) = world();

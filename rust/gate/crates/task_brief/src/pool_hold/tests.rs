@@ -5,7 +5,8 @@ use l7r_lane::pool_hold;
 
 use super::run;
 use crate::builder_tree::{self};
-use crate::world::{common_of, env, layout_world, words};
+use crate::told::layout_world;
+use crate::world::{common_of, env, words};
 
 #[test]
 fn a_hold_is_set_listed_and_lifted() {
@@ -334,27 +335,31 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
     assert_eq!(crate::pool_hold::pause_cli(&root).code, 2);
 }
 
-// 494 T49: a hold waits for a brief of its task under way, whose handout would lift it as the GM's go acted on.
+// 494 T49: a hold waits for a brief of its task under way, whose handout would lift it as the GM's go acted on: it is written only
+// once its task's turn is taken, and that turn is held till it is. What the wait itself does is `run_held`'s own tests'.
 #[test]
 fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
-    use crate::run_held::{briefing, briefing_path};
+    use crate::run_held::{briefing_path, turn, HOLDS, TURN_WAIT_S};
     let (_dir, root) = layout_world("pool-hold-briefing");
     let common = common_of(&root);
+    let utc = "2026-12-19T01:43:01Z";
     // a task by its feature and id, a lane repair by its turn's own lock (`repair-r5.lock`)
-    for (lock, name) in [("9001 T01", "9001 T01"), ("repair r5", "r5")] {
-        let brief = briefing(&common, lock, 4343);
-        std::thread::scope(|s| {
-            let set = s.spawn(|| run(&root, name, "waits its turn", false, "2026-12-19T01:43:01Z"));
-            std::thread::sleep(std::time::Duration::from_millis(400));
-            let before = pool_hold::read(&common);
-            drop(brief);
-            assert_eq!(set.join().unwrap().code, 0);
-            assert!(before.is_empty(), "{before:?}");
-        });
+    for (name, key, id) in [("9001 T01", "9001", "T01"), ("r5", "repair", "r5")] {
+        let asked = std::cell::Cell::new(false);
+        let waited = |at: &std::path::Path, of: (&str, &[String]), by: (&str, f64)| {
+            assert_eq!((of.0, of.1), (key, &[id.to_owned()][..]));
+            assert_eq!(by, (HOLDS, TURN_WAIT_S));
+            assert!(pool_hold::read(at).is_empty());
+            asked.set(true);
+            turn(at, std::path::Path::new("/proc"), of, (by.0, 0.0))
+        };
+        let set = super::run_turned(&root, name, "waits its turn", (false, utc), &waited);
+        assert_eq!((set.code, asked.get()), (0, true), "{}", set.stderr);
         assert_eq!(pool_hold::clear(&common, &[]), [name.to_owned()]);
     }
-    // 494 T78: the hold names itself in the lock it takes
-    let stamp = std::fs::read_to_string(briefing_path(&common, "9001", "T01")).unwrap();
+    // 494 T78: the hold names itself in the lock it takes, by the verb itself
+    assert_eq!(run(&root, "9001 T02", "waits its turn", false, utc).code, 0);
+    let stamp = std::fs::read_to_string(briefing_path(&common, "9001", "T02")).unwrap();
     assert_eq!(stamp, format!("{} make pool-hold", std::process::id()));
 }
 

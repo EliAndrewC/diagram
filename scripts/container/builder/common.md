@@ -24,6 +24,7 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
 - Defects (`docs/process/feature-work/part-2.md`): a defect is a wrong outcome, not a difference; fix bugs you find in the work at hand and report
   them; no known regressions (the same file); do the literal thing (`docs/process/feature-work/part-1.md`). No port or change is held to its bytes: tests pass, research
   claims hold.
+<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->
 - Code: write the tests with the code and run both together, with no run of the new tests before the code (494 T94, the GM
   2026-12-19; `docs/process/audits/red-first-dropped.md`). THE ONE CASE KEPT: a bug fix whose fault you have not seen happen, in a
   log, a transcript or a run, shows its test failing on the old code first. A test still states what it would catch. A task line
@@ -79,6 +80,7 @@ kind that changes source stops at the FIRST TIER's checks.
 - A FUNCTION REFUSED AS TOO LONG IS SPLIT BY ITS STEPS, not trimmed to just under the bar (497 T37, the GM 2026-12-19): name its steps,
   give each its own function. Once refused, it and each function split from it pass only at 70 lines or fewer, or under `// ONE STEP:
   <reason>` directly above it where it is truly one step; a function no check refused keeps 100.
+<!-- PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only -->
 - TWO TIERS (`docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
   builder-checks CRATE="<the crates it changed>"` (format applied, then every check that compiles nothing - function length, the 1,000-line bar, spec-lint,
   process citations, comment form -, a red there ending the run, 497 T36; then tests, then every crate built on a changed one compiled, 477 T281)

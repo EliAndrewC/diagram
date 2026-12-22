@@ -51,3 +51,39 @@ fn a_listed_task_passed_over_above_the_pick_is_named_with_why() {
     let said = ask("builder-next", &["9001"], &root).stdout;
     assert!(!said.contains("passed over on the run list"), "{said}");
 }
+
+// 501 T62: with no run list, the priority's tasks left out of the offers named the same way, a pick standing.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn a_prioritized_task_left_out_is_named_with_why_beside_the_pick() {
+    let (_dir, root, _e, _tree) = queued("queue-priority-over");
+    put(
+        &root,
+        "specs/9002-y/spec.md",
+        "# Y\n\n**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n",
+    );
+    put(
+        &root,
+        "specs/9002-y/tasks.md",
+        "- [ ] T1 a stall, as rust/guard/src/lib.rs:40 showed\n- [ ] T3 a doc, docs/c.md\n",
+    );
+    let first = ["9002 T3".to_owned(), "9002 T1".to_owned()];
+    l7r_lane::pool_hold::run::write_priority(
+        &crate::builder_tree::pool(&root).unwrap().common,
+        &first,
+        "u",
+    )
+    .unwrap();
+    let line = "builder-next: left out of the priority (make prioritize): 2. 9002 T1 - overlaps 9001 T01's held tree at rust/guard, a path its line names";
+    // asked of a feature with a queue, and of one with none
+    for f in ["9001", "9002"] {
+        let said = ask("builder-next", &[f], &root).stdout;
+        assert!(
+            said.contains("make builder-brief T=T3 F=9002") && said.contains(line),
+            "{f}: {said}"
+        );
+    }
+    // `make queue` lists the queues alone
+    let said = ask("queue", &["9001"], &root).stdout;
+    assert!(!said.contains("left out of the priority"), "{said}");
+}

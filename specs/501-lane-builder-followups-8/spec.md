@@ -6,6 +6,8 @@
 
 **Status**: Open
 
+**Successors**: 502
+
 **Affects**: tooling
 
 **Approved**: overflow of 499 (the GM, 2026-12-18)
@@ -67,3 +69,4 @@ Out: 499's own tasks, which stay in 499; the cap and its refusal (489's).
 ## Review history
 
 - 2026-12-21, round 1: FAITHFUL.
+- 2026-12-22, round 1 (the Successors line, 489 D3, 55c8ec84aa): FAITHFUL.

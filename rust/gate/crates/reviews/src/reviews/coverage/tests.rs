@@ -455,11 +455,12 @@ fn a_rulings_file_with_no_last_newline_is_appended_on_a_line_of_its_own() {
 #[test]
 fn the_commands_bundle_in_a_repository_and_record_a_saved_reply() {
     let d = world("cov-cli");
-    sh(
-        &d,
-        "git init -q . && git add -A && git -c user.email=a@b -c user.name=a commit -qm x",
-    );
-    let got = bundle_cli(&["--ids".to_owned(), "RN-001,RN-004".to_owned()], &d);
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let bundle = |ids: &str| {
+        let args = ["--ids".to_owned(), ids.to_owned()];
+        bundle_by(&args, &d, &|| Some("c0".to_owned()))
+    };
+    let got = bundle("RN-001,RN-004");
     assert_eq!(got.code, 0, "{}", got.stderr);
     let md = got
         .stdout
@@ -472,16 +473,12 @@ fn the_commands_bundle_in_a_repository_and_record_a_saved_reply() {
         .to_owned();
     assert!(md.contains("/l7r-coverage/"), "{md}");
     let text = std::fs::read_to_string(&md).unwrap();
-    let commit = super::super::git(&d, &["rev-parse", "HEAD"]).unwrap();
-    assert!(text.contains(&format!("LEDGER: {commit}")), "{text}");
+    assert!(text.contains("LEDGER: c0\n"), "{text}");
     put(&d, "reply.txt", &reply(Path::new(&md), GOOD));
     let rec = checked_cli(&[d.join("reply.txt").display().to_string()], &d);
     assert_eq!(rec.code, 0, "{}", rec.stderr);
     assert_eq!(rulings(&d).len(), 2);
-    assert_eq!(
-        bundle_cli(&["--ids".to_owned(), "RN-002".to_owned()], &d).code,
-        1
-    );
+    assert_eq!(bundle("RN-002").code, 1);
     assert_eq!(checked_cli(&[], &d).code, 2);
     let missing = checked_cli(&[d.join("none.txt").display().to_string()], &d);
     assert!(missing.stderr.contains("none.txt cannot be read"));
@@ -503,11 +500,8 @@ fn a_split_child_is_marked_an_uncommitted_ledger_named_and_a_record_not_json_ref
         LEDGER,
         "{\"id\": \"RN-300\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"Second block words.\", \"status\": \"COVERED\", \"by\": [\"A_B\"], \"split_from\": \"RN-002\"}\n",
     );
-    sh(
-        &d,
-        "git init -q . && git add docs/process/MEASURED_MAX_BUILDERS && git -c user.email=a@b -c user.name=a commit -qm x",
-    );
-    let got = bundle_cli(&[], &d);
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let got = bundle_by(&[], &d, &|| None);
     assert_eq!(got.code, 0, "{}", got.stderr);
     let md = got
         .stdout
@@ -567,4 +561,24 @@ fn a_pointer_that_finds_no_words_says_why() {
     // the notes read alone, by a reader that finds no file, say the same
     let alone = words::of_notes(&notes, "RN-001", &unread).text.unwrap_err();
     assert_eq!(alone, why());
+}
+
+// The tests kept on the real program (491 plan D4), each saying why no value stands in for it.
+mod e2e {
+    use super::*;
+
+    // KEPT ON REAL `git` (491 T44, `kept-slow/T44.tsv`): the command's one reading, the newest commit that changed the ledger.
+    #[test]
+    fn a_bundle_names_the_commit_that_last_changed_the_ledger() {
+        let d = world("cov-ledger-commit");
+        sh(
+            &d,
+            "git init -q . && git add docs && git -c user.email=a@b -c user.name=a commit -qm x",
+        );
+        let id = super::super::super::git(&d, &["rev-parse", "HEAD"]).unwrap();
+        let got = bundle_cli(&["--ids".to_owned(), "RN-001".to_owned()], &d);
+        let at = got.stdout.split("Read the bundle ").nth(1).unwrap();
+        let text = std::fs::read_to_string(at.split(" and rule").next().unwrap()).unwrap();
+        assert!(text.contains(&format!("LEDGER: {id}\n")), "{text}");
+    }
 }

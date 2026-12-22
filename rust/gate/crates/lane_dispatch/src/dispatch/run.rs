@@ -53,6 +53,7 @@ use l7r_queue::builder_queue::{Idle, Verdict};
 use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
+use super::reap::not_before;
 use super::{cache_flags, outputs};
 use crate::{log, moves};
 
@@ -80,7 +81,7 @@ pub const RETRY_S: f64 = 60.0;
 // its builder stopped there with the work uncommitted, unreviewed; past it each restart is a reviewer's to decide ([`restart`],
 // 489 T98). Two: 486 T09 and 486 T16 each needed one fresh builder (2026-12-14).
 // PROCESS: GUESS
-pub const RESUMES: usize = 2;
+pub const RESUMES: usize = l7r_queue::handout::idle::stopped::RESUMES;
 
 // The run list's next task as `make builder-next` would hand it a free tree now: its name and its `make builder-brief` command,
 // where the run list stands and the pick is one of its tasks; none otherwise. A task `back` names (`477 T446`, [`held_back`]) is
@@ -249,6 +250,17 @@ pub fn next(
     now: &str,
     pick: Option<(String, String)>,
 ) -> Vec<Value> {
+    next_as(common, env, now, pick, &json!({}))
+}
+
+// [`next`], its [`DISPATCHED`] move carrying the fields of `more` too (501 T68, [`stopped`]).
+fn next_as(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+    pick: Option<(String, String)>,
+    more: &Value,
+) -> Vec<Value> {
     let (Some((name, cmd)), Some(run)) = (pick, l7r_lane::pool_hold::run::read(common)) else {
         return Vec::new();
     };
@@ -311,10 +323,13 @@ pub fn next(
     if briefing.missed() {
         return unstarted(launch::Unlaunched::brief(resume::MISSED.to_owned()));
     }
-    let mv = match started(common, env, &program, (&name, &cmd), "") {
+    let mut mv = match started(common, env, &program, (&name, &cmd), "") {
         Ok(mv) => mv,
         Err(why) => return unstarted(why),
     };
+    for (k, v) in more.as_object().into_iter().flatten() {
+        mv[k] = v.clone();
+    }
     dispatched(common, now, mv, &run.utc)
 }
 
@@ -476,7 +491,7 @@ pub fn ended(
         }
         let mut report = d["report"].as_str().unwrap_or_default().to_owned();
         // 477 T543: a report written before this builder started is another's of the same name, never its own
-        let stale = super::reap::written(&report).is_some_and(|t| t < started_at(d));
+        let stale = super::reap::written(&report).is_some_and(|t| !not_before(t, started_at(d)));
         let text = (!report.is_empty() && !stale)
             .then(|| std::fs::read_to_string(&report).ok())
             .flatten();
@@ -631,7 +646,7 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
         let out = d["agent_log"].as_str().unwrap_or_default();
         let path = d["report"].as_str().unwrap_or_default();
         // 477 T543: a report older than its builder's start is another's: r526's three builders were each ended 900 s in by r525's
-        let reported = super::reap::written(path).filter(|t| *t >= started_at(d));
+        let reported = super::reap::written(path).filter(|t| not_before(*t, started_at(d)));
         if let (Some(r), Some(w)) = (reported, withdrawn_at(&pool, d)) {
             made.extend(at_once.end(pid, (r.max(w), WITHDRAWN), out, ("agent_log", out)));
             continue;
@@ -740,6 +755,8 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
     if l7r_lane::lane_hold::winding(common).is_some() {
         return made;
     }
+    // 501 T68: a stopped builder's task briefed again before any new pick
+    made.extend(stopped::again(common, env, (now, retry_s), keyed));
     // the light builders' places too, their trees made as they are first taken (497 T07)
     let most = l7r_base::builder_pool::read(common).len() + l7r_base::builder_pool::lights();
     made.extend(dispatch_all(
@@ -881,6 +898,8 @@ pub mod sized;
 pub mod stop;
 // 477 T522: a run-list task briefed again in the tree its stopped builder left it
 pub mod resume;
+// 501 T68: a task whose hand or repair builder stopped in its held tree, briefed again first
+pub mod stopped;
 // 499 T10: the pool paused by the runner at the weekly soft cap
 pub mod soft_cap;
 // the run list's landing said (477 T468, T546), moved out at the 1,000-line bar (499 T40)

@@ -1,49 +1,67 @@
-# Your review, round 2: the question lists
+# Your review, round 4: the question lists
 
-For the GM (500 T37, 2026-12-21). Nothing new here is in force. It waits for your sign-off, in as many rounds as you want.
+For the GM (500 T63, 2026-12-22). Nothing here is in force but the four shapes, which you have approved. The rest waits for your
+sign-off, in as many rounds as you want.
 
-**What we ask of you:** say whether the two answers below are what you had in mind. The questions from round 1 that you have not
-answered yet are at the end, with our suggestions.
+**What we ask of you:** read [the ten questions for a Changeover](changeover.md) and say whether they are the right ones. That list is
+the only new thing in this round. The questions you have not answered yet are at the end, with our suggestions.
 
 # What changed, and why
 
-| You asked | What we did | Where |
-|---|---|---|
-| Does the overhaul need its own category, at the level of a feature? Are there others like it? | Yes. A feature now has a **shape**. There are four, and a task inherits its feature's. | [types.md](types.md#the-shape-of-a-feature) |
-| What does an overhaul have to think about? | Ten questions in four phases, drafted from the conversion trials. | [overhaul.md](overhaul.md) |
-| Should a question say how its answer is found, so that it gets the right amount of care? | Yes. Every question now has two lines: what settles it cheaply, and what sends you deeper and how far. | [hooks.md](hooks.md), [measurements.md](measurements.md) |
+| You said | What we did |
+|---|---|
+| The four shapes are right. | Overhaul, Changeover, Target and Research request are marked approved in [shapes.md](shapes.md). |
+| Write the questions for Changeover. | Drafted: ten questions in the same form as the overhaul's. |
 
-The questions themselves are the same as in round 1, and so are the eleven types. The details about each checklist we already use
-moved to [a page of their own](checklists-in-use.md), to keep this one short.
+# The new list: Changeover
 
-# The shape of a feature
+A changeover replaces the way something works with a new way, while work goes on. The danger is in between: work lost in the move, or
+two ways acting at once. Each question comes from something that went wrong, or nearly did, in one of our seven changeovers.
 
-You said that an overhaul is a category a feature has, and that a task might inherit it while having categories of its own. We
-think that is right, and that they are two different things:
+| The question | Where it comes from |
+|---|---|
+| **Settle the new way** | |
+| 1. Does everything the old way does have a place in the new one? | Ten rules about the research record were checked only by the old Python tests. When those were deleted, nothing checked them for more than five weeks, and nobody noticed. |
+| 2. Who still reads or writes the old one? | The check that asks for a review of a changed drawing did not know about the new Rust code, so it asked for none. |
+| 3. What happens to work already under way? | Builders' work could have been refused or lost when they moved to branches of their own. Found about three hours before the switch. |
+| 4. Can both act at once, and if so, which one decides? | Work was put on main by hand while the new landing lane also ran. The lane did not know, and undid 90 files of other work. |
+| **Build it** | |
+| 5. Has an ordinary day's work been done the new way before the move? | Minutes after the move to the develop branch, the session could no longer file anything. |
+| 6. What must be true before the move, who makes it, and how long does work stop? | That move went well, with ten conditions checked and an 8-minute stop. But it was nearly handed to builders, and it was the session's to make. |
+| 7. How is the move undone, and until when can it be? | The undo command still printed instructions for an older order of the steps. Caught in time. |
+| **Move over** | |
+| 8. Did everything arrive, and has real work gone through? | One setting went on pointing at the old copy for about 11 hours, and builds were slow until someone found it. |
+| **Delete the old** | |
+| 9. What shows that nothing uses the old one? | A folder of 46 entries was deleted after only 44 had been compared with their copies. |
+| 10. Is the old one gone, in the code and in what people read? | The develop branch was called done on 6 December. The last of its clean-up still has 26 open tasks. |
 
-- **The type says what a task is about**: a hook, a measurement. There are eleven, and a task can have several.
-- **The shape says how a whole feature runs**, from start to end. A feature has one, or none.
+**We tried it on standalone tasks (498)**, whose move is still ahead. Seven of the ten could be answered from what that feature already
+has. It showed gaps in three others, and a small one in question 10:
 
-| Shape | What it is | Its phases |
-|---|---|---|
-| **Overhaul** | one change made many times over, too costly to redo | design, reference change, trials one at a time, rollout |
-| **Sweep** | a pile of follow-ups with no one goal | sort, work through, close |
-| **Incident** | something broke and did harm | stop the harm, find the cause, fix it and its like, look back |
-| **Experiment** | a question answered by trying | the question and what settles it, the run, the decision |
+- **Trying it first (5).** Each step has a test, but nobody will do a day's work on a copy that has been moved.
+- **The day of the move (6).** It is to happen "at a quiet moment", but nothing says what that is, or how long work will stop.
+- **Undoing it (7).** Nothing says how, or what would happen to tasks filed after the move.
+- **The guidance (10).** New tasks will be filed the new way for a while before the guidance says so.
 
-Of our last 41 features, going by their titles, 8 are parts of an overhaul, 20 are sweeps and one looks into an incident. The
-other 12 are plain features and need no shape. Experiments were features of their own in earlier months.
+We have not filed tasks for these. All four can still be settled before the move, and we suggest doing so (question 2 below).
 
-**How it reaches a task.** A shape's questions are answered once, for the feature, at the end of each phase. A task never answers
-them again. It gets its own types' questions, and perhaps one or two more from the phase. For example, take a task that mends a
-check between two conversion trials. Its type is Check. From the feature it also gets: is the cause fixed, or only the case we
-saw?
+**What it does not prove.** The questions were written from the old mistakes, so they are bound to catch those.
 
-**What the trials taught.** The overhaul's list asks for things we did late or not at all. We ran the tools over every decision at
-once only after trial 11. We agreed on what counts as a fault only after trial 12. We had no table of the trials until you asked,
-after trial 14, if so many was normal.
+# The four shapes, approved
+
+| Shape | What it is | A real one | Has questions? |
+|---|---|---|---|
+| **Overhaul** | one change made many times over, too costly to redo | rewriting about 100 process decisions in the new format | [ten](overhaul.md), a draft |
+| **Changeover** | the way something works is replaced by a new way, while work goes on | standalone tasks (498) | [ten](changeover.md), a draft |
+| **Target** | a figure is to be brought to where we want it | fast tests (491) | no, a label only |
+| **Research request** | a set of questions about the world, answered for the record | what horses, swords and street food cost (488) | no, its steps are already written down |
+
+A task inherits its feature's shape. The shape's questions are answered once, for the feature, and a task gets at most one or two more
+from it. A standalone task has types and no shape.
 
 # How much care an answer gets
+
+Unchanged since round 2, and waiting for your answer.
 
 You named the two ways this goes wrong: every item ticked without a thought, or one item setting off a costly review whose answer
 was plain from the start. The two lines are meant to steer between them.
@@ -61,8 +79,9 @@ was plain from the start. The two lines are meant to steer between them.
 2. Go deeper only for a reason the question gives, and only as far as it says. Write down which reason it was.
 3. If the cheap look does not settle it and none of the reasons fits, write "not settled" and what is missing. The reviewer
    decides.
-4. Start no other agent unless the question says so. Three of the 29 do, each in one narrow case: a hook that protects work from
-   being lost, a comparison that would be costly to undo, and a figure someone is about to act on where a mistake would be costly.
+4. Start no other agent unless the question says so. Three of the 29 questions for hooks, measurements and overhauls do, each in one
+   narrow case: a hook that protects work from being lost, a comparison that would be costly to undo, and a figure someone is about to
+   act on where a mistake would be costly.
 
 **What keeps it from being ticked through.** An answer has to name something that can be looked up: a decision, a test, a line in
 a log. A tool can see that something is named. The plan's reviewer already reads the answers, and would open what one or two of
@@ -83,7 +102,7 @@ and two measurement cases need the deeper line. That is weak proof, since the li
 
 # How a list would reach a task
 
-As in round 1, and still not built:
+Unchanged since round 1, and still not built:
 
 1. When a task is filed, a tool suggests its types from the files, commands and words its line names. The feature's shape and
    phase come along.
@@ -118,21 +137,24 @@ of what these checklists catch**, as nothing writes down that a question changed
 
 **New in this round**
 
-1. Is the shape what you had in mind? Should we start with all four, or with Overhaul alone? We suggest Overhaul alone at first:
-   it is the only one with questions, and the others rest on less.
-2. Are the two lines, and the four rules for answering, the right amount of care? Please look at a few in [hooks.md](hooks.md).
-3. Is anything wrong or missing in [the overhaul's ten questions](overhaul.md)?
+1. Are [the ten questions for a Changeover](changeover.md) the right ones? Is one missing, or not worth asking?
+2. Should we settle the four gaps in standalone tasks before its move? We suggest yes.
+
+**Still open from round 2**
+
+3. Are the two lines, and the four rules for answering, the right amount of care? Please look at a few in [hooks.md](hooks.md).
+4. Is anything wrong or missing in [the overhaul's ten questions](overhaul.md)?
 
 **Still open from round 1**
 
-4. Are the eleven types right, or would you join some? Research and Map are used least.
-5. Should procedures go by how far a change reaches, as they do now, and question lists by type?
-6. For a hook, should we add a tenth question, "Does it leave correct work alone?" We suggest yes.
-7. May a small change to a hook answer only question 1 and the ones it touches?
-8. When a session tells you a figure, should it also check that the name still says what was counted? We suggest yes.
-9. Should a new or changed measuring tool be run on a small case whose answer we know? We suggest yes, for tools only.
-10. May a quick count answer only questions 1, 3, 4 and 10?
-11. Do you agree with the last column of the table above? The largest change is cutting the approach checklist for tooling work.
+5. Are the eleven types right, or would you join some? Research and Map are used least.
+6. Should procedures go by how far a change reaches, as they do now, and question lists by type?
+7. For a hook, should we add a tenth question, "Does it leave correct work alone?" We suggest yes.
+8. May a small change to a hook answer only question 1 and the ones it touches?
+9. When a session tells you a figure, should it also check that the name still says what was counted? We suggest yes.
+10. Should a new or changed measuring tool be run on a small case whose answer we know? We suggest yes, for tools only.
+11. May a quick count answer only questions 1, 3, 4 and 10 of the measurement list?
+12. Do you agree with the last column of the table above? The largest change is cutting the approach checklist for tooling work.
 
 Round 1 also asked whether to record when a question changes what someone does. The trial of twenty tasks above would do that, so
-a yes to question 2 covers it.
+a yes to question 3 covers it.

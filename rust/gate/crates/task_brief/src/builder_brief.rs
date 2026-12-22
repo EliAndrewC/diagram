@@ -116,6 +116,36 @@ fn entry(a: &Ask) -> Option<u64> {
     a.entry.parse::<u64>().ok().filter(|k| *k > 0)
 }
 
+// The arguments of `a` beside its task, feature, kind, entry and repair, which the line has as fields, as `make builder-brief` reads them (501 T68): empty for a plain one,
+// a value a shell would read as more than a word in quotes left out.
+fn args_of(a: &Ask) -> String {
+    let jobs = if a.jobs == 1 {
+        String::new()
+    } else {
+        a.jobs.to_string()
+    };
+    let load = if a.load { "1" } else { "" };
+    [
+        ("MEASURES", a.measures),
+        ("JOBS", &jobs),
+        ("CRATE", a.crates),
+        ("BLOCKS", a.blocks),
+        ("LOAD", load),
+        ("CLOSE_OUT", a.close_out),
+    ]
+    .iter()
+    .filter(|(_, v)| !v.is_empty() && !v.contains(['"', '$', '`', '\\', '\n']))
+    .map(|(k, v)| {
+        if v.contains(' ') {
+            format!("{k}=\"{v}\"")
+        } else {
+            format!("{k}={v}")
+        }
+    })
+    .collect::<Vec<_>>()
+    .join(" ")
+}
+
 // The brief line's mark of a tree outside the builder count (499 T81): a repair's or a fix-up's, whoever briefed it - the count
 // itself reads the repair the line names (`l7r_lane::lane_log::DoneLines::repair_briefed`), this mark says so to a reader of the log.
 const OUTSIDE: &str = "outside";
@@ -157,6 +187,11 @@ fn logged(
     line["tier"] = json!(l7r_lane::tiers::review_tier_at(tree).word());
     if hand {
         line[run_held::HAND] = json!(true);
+    }
+    // 501 T68: its other arguments, for the brief again of a builder that stopped (`handout::idle::stopped`'s command)
+    let args = args_of(a);
+    if !args.is_empty() {
+        line["args"] = json!(args);
     }
     builder_tree::log_in(common, &line);
 }
@@ -534,18 +569,8 @@ fn block(
     out
 }
 
-// The report file's name (`.md` left off) of a brief of feature `key` whose first task is `first`, serving lane repair `repair`
-// (empty for none): `<key>-<first>`, a repair's id after it where its task is not that id (`486-T12-r526`). WHY (477 T543): r525
-// and r526 were both 486 T12's and named one `486-T12.md`, so the runner read r525's `handed in, nothing owed` there as each of
-// r526's three empty ends.
-#[must_use]
-pub fn report_name(key: &str, first: &str, repair: &str) -> String {
-    if repair.is_empty() || repair == first {
-        format!("{key}-{first}")
-    } else {
-        format!("{key}-{first}-{repair}")
-    }
-}
+// The report file's name of a brief, read by what briefs a stopped task again too (501 T68).
+pub use l7r_queue::handout::idle::stopped::report_name;
 
 // `l7r-gate builder-brief <task(s)> <feature> <kind> [jobs] [measures] [crates] [blocks] [load]` from `cwd`, `SIZING_OK` its escape.
 #[must_use]
@@ -676,6 +701,8 @@ pub(crate) fn hinted(
         Ok(note) => notes.push_str(&note),
         Err(why) => return refused(why),
     }
+    // 501 T68: the hold an earlier builder of this work stopped in, read before this brief's own line is logged
+    let earlier = handoffs::earlier(held_key, held_tasks, &common);
     // A `why` `main` repair (464 T03) is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
     let (name, all) = match spec_of(&clone, &key, main, env.staged) {
@@ -806,7 +833,9 @@ pub(crate) fn hinted(
         .iter()
         .find_map(|(t, line)| mechanism(line, &known).map(|what| (*t, what)));
     // a repair is briefed as the lane filed it: its task's line already built once, so no split is owed
-    if let Some((task, what)) = named.filter(|_| a.kind == "fix" && repair.is_none()) {
+    // ...nor for a brief again in the tree it holds (501 T68), sized when it was first briefed
+    let first = repair.is_none() && earlier.is_none();
+    if let Some((task, what)) = named.filter(|_| a.kind == "fix" && first) {
         if !l7r_base::escape::enough(sizing_ok) {
             return refused(format!(
                 "builder-brief: refused - {task}'s line names a new mechanism ({what}), which is TWO builders from the start (three of three such tasks briefed as one reached the cap, 2026-11-26):\n  {}   (builds and tests, ends at a handoff)\n  {}   (after it reports: the owed tests, the plan section, the review)\nIf the line only names a mechanism this task repairs: SIZING_OK=\"<reason, two words or more>\"\n",
@@ -868,8 +897,13 @@ pub(crate) fn hinted(
         let _ = writeln!(notes, "builder-brief: NOTE - the build half's handoff {} is not written yet; the closing half reads it first", handoff.display());
     }
     let sources = sources_of(&common, &key, &bundle);
+    // 501 T68: the block's first line stays its marker
+    let resumed = |block: String| match &earlier {
+        Some(t) => block.replacen('\n', &format!("\n{}", handoffs::go_on(&common, t)), 1),
+        None => block,
+    };
     reply(
-        block(
+        resumed(block(
             &a,
             (&key, &name),
             &tree,
@@ -891,7 +925,7 @@ pub(crate) fn hinted(
                     },
                 ),
             ),
-        ),
+        )),
         format!("{}{notes}", took.stderr),
         0,
     )

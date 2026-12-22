@@ -1,0 +1,129 @@
+=== rust/gate/crates/rustc
+kept: lib 4428 test 1452 -> (root)(14), phase(5), run(3), changed(2), dependents(2), lint(1), dead(1), cover(1), slot(1); tests-> tests:*(1); root items: Ran World cargo cargo_current cargo_small crates family own re rust_sources rust_text shown
+prewarm: lib 1602 test 2336 -> (root)(7), kept(6), alive(2), cover(1), lint(1), phase(1), runlock(1), slot(1), map_work(1); tests-> tests:world_with(9), tests:alone(7), tests:World(4), tests:phases(3), tests:calls(2), tests:pool(1), tests:answer(1), tests:compiled(1), tests:room(1); root items: World cargo_call crates shown test_args
+lint: lib 1153 test 1534 -> (root)(25), phase(4), own_writes(3), fn_length(2), cover(2), slot(2), run(2), kept(1), assertline(1); tests-> tests:alone(8), tests:phases(5), tests:calls(3), tests:two_crates(3), tests:world_with(3), tests:dispatch(2), tests:answer(1), tests:*(1), tests:pool(1), tests:parse(1); root items: Kept Ran Reads Told Verdict World cargo_call crates family names_itself run_in shown
+slot: lib 2037 test 643 -> (root)(6), phase(3), runlock(2), target_lock(2), alive(2), prewarm(1); tests-> tests:phases(1), tests:calls(1), tests:two_crates(1), tests:world_with(1), tests:World(1); root items: World shown
+(root): lib 928 test 843 -> kept(17), run(12), phase(10), manifests(7), lint(6), slot(5), only(5), runlock(5), cover(4), prewarm(4), under_load(4), changed(3), words(3), across(3), fmtfile(3), times(3), tmpfs(2), dependents(2), map_work(2), dead(1), assertline(1), stale(1), failed(1), side(1), alive(1), nice(1), named(1), light(1), reaching(1)
+cover: lib 752 test 540 -> (root)(14), phase(3), kept(2), slot(2), alive(1), stale(1); tests-> tests:World(11), tests:LCOV_CARGO(5), tests:scratch(2), tests:phases(2), tests:answer(1), tests:calls(1), tests:check(1), tests:nested_crates(1), tests:two_crates(1), tests:world_with(1), tests:pool(1); root items: Ran World crates family lcov_missed leak_checked own re run_in run_seen shown tail tests_tmp
+under_load: lib 586 test 455 -> (root)(2), phase(1); tests-> tests:phases(1), kept(1), tests:world_with(1); root items: World
+alive: lib 629 test 410 -> (root)(2); tests-> tests:phases(1), side(1), tests:*(1); root items: World shown
+fn_length: lib 561 test 221 -> kept(5), comments(1); tests-> (root)(1)
+runlock: lib 388 test 376 -> (root)(1); tests-> tests:two_crates(1), tests:world_with(1), phase(1); root items: World
+fmtfile: lib 293 test 398 -> (root)(2), assertline(1), own_writes(1), phase(1), kept(1); tests-> tests:dispatch(1), tests:two_crates(1), tests:world_with(1); root items: World re
+tests:reach: lib 0 test 680 -> -; tests-> tests:held(3), slot(3), (root)(2), tests:*(1), dependents(1), kept(1), tmpfs(1), only(1), runlock(1)
+changed: lib 183 test 360 -> kept(6), (root)(3); tests-> side(1), tests:*(1); root items: World crates shown
+assertline: lib 312 test 206 -> (root)(5); tests-> tests:cond_grammar(2), tests:dispatch(1), tests:two_crates(1), tests:world_with(1), tests:masked(1); root items: Ran World cargo crates rust_sources
+reaching: lib 214 test 302 -> kept(5), dependents(4), (root)(3), changed(1), named(1), only(1); tests-> tests:reach(1), tests:*(1), tests:held(1), tests:other(1), tests:warm(1), tests:own(1), runlock(1); root items: World crates shown
+tests:alone: lib 0 test 474 -> -; tests-> slot(10), stale(3), kept(3), (root)(2), tests:phases(1), runlock(1), tests:answer(1), tests:test_binary(1), tests:world_with(1), tests:Reads(1), tests:World(1), tests:BINARY_CARGO(1)
+tests:pool: lib 0 test 420 -> -; tests-> slot(15), tests:alone(2), tests:world_with(1), tests:World(1)
+dependents: lib 266 test 143 -> (root)(5), kept(1), phase(1), start(1); tests-> tests:calls(1), tests:dispatch(1), tests:scratch(1), tests:world_with(1), tests:World(1); root items: Ran Told World crates shown
+tests:alone_units: lib 0 test 403 -> -; tests-> tests:alone(5), slot(4), (root)(2), tests:phases(1), tests:pool(1), tests:calls(1), tests:dispatch(1), tests:Reads(1), tests:World(1), kept(1)
+times: lib 259 test 140 -> (root)(8), tmpfs(2), cover(1), kept(1); tests-> tests:*(1); root items: Ran World cargo_in crates own run_in rust_sources tests_tmp
+only: lib 106 test 292 -> (root)(2), dependents(2); tests-> tests:phases(1), side(1), tests:*(1); root items: Ran World
+across: lib 145 test 240 -> kept(2), (root)(1), changed(1); tests-> tests:*(1); root items: World
+tmpfs: lib 203 test 156 -> -; tests-> run(3), tests:*(1)
+target_lock: lib 87 test 264 -> slot(3); tests-> runlock(1), tests:calls(1), tests:two_crates(1), tests:world_with(1), tests:World(1), (root)(1)
+stale: lib 195 test 156 -> (root)(4), phase(1), kept(1); tests-> tests:phases(1), tests:calls(1), tests:two_crates(1), tests:world_with(1); root items: Ran Told World cargo
+tests:readers: lib 0 test 341 -> -; tests-> tests:*(1), tests:own(1)
+nice: lib 166 test 166 -> slot(1)
+run: lib 326 test 0 -> (root)(4), tmpfs(2), alive(1), drain(1), left(1), own_writes(1), slot(1); root items: World own shown test_args
+own_writes: lib 142 test 179 -> run(1), (root)(1); tests-> slot(4), tests:dispatch(1), fmtfile(1), tests:scratch(1), tests:two_crates(1), tests:world_with(1); root items: World
+drain: lib 179 test 110 -> -; tests-> tests:*(1)
+side: lib 129 test 157 -> (root)(6), cover(3), kept(1), alive(1), failed(1), phase(1); tests-> tests:*(1); root items: Ran World leak_checked own run_seen tests_tmp
+tests:phases: lib 0 test 282 -> -; tests-> phase(3), side(1), tests:*(1)
+tests:borrow: lib 0 test 268 -> -; tests-> slot(8), tests:pool(4)
+tests:joined: lib 0 test 261 -> -; tests-> tests:alone(1), tests:phases(1), tests:reach(1), slot(1), tests:*(1), runlock(1), (root)(1)
+failed: lib 110 test 138 -> (root)(3), alive(1); tests-> tests:phases(1), side(1), tests:*(1); root items: Ran World shown
+tests:room: lib 0 test 243 -> -; tests-> slot(17), tests:two_crates(1), tests:world_with(1), tests:World(1)
+tests:hold_mark: lib 0 test 226 -> -; tests-> slot(15), tests:pool(1), tests:two_crates(1), tests:world_with(1), tests:World(1)
+comments: lib 90 test 135 -> changed(1); tests-> (root)(1)
+phase: lib 221 test 0 -> (root)(3), slot(1); root items: Ran World shown
+tests:fn_split: lib 0 test 220 -> -; tests-> fn_length(1)
+tests:test_only: lib 0 test 194 -> -; tests-> kept(3), tests:*(1)
+tests:overflow: lib 0 test 192 -> -; tests-> slot(10), tests:alone(2), tests:phases(1), runlock(1), tests:world_with(1), tests:World(1)
+dead: lib 107 test 74 -> (root)(4), kept(1); root items: crates family re rust_text
+tests:ninth: lib 0 test 174 -> -; tests-> slot(7), tests:pool(4), tests:borrow(3)
+tests:critical_wait: lib 0 test 163 -> -; tests-> prewarm(9), slot(6), tests:critical(3), tests:phases(1), tests:world_with(1), tests:alone(1)
+left: lib 75 test 84 -> alive(1); tests-> tests:*(1)
+named: lib 72 test 86 -> (root)(1); tests-> tests:dispatch(1), tests:two_crates(1), tests:world_with(1); root items: crates
+tests:critical: lib 0 test 154 -> -; tests-> slot(9), tests:alone(2), tests:world_with(1), tests:World(1), (root)(1)
+map_work: lib 44 test 101 -> kept(2), manifests(1); tests-> tests:answer(1), tests:calls(1), tests:two_crates(1), tests:world_with(1)
+tests:part: lib 0 test 144 -> -; tests-> side(2), tests:reach(1), tests:*(1), runlock(1), (root)(1)
+tests:orphan: lib 0 test 140 -> -; tests-> slot(3), tests:pool(2), alive(1)
+tests:caller: lib 0 test 125 -> -; tests-> (root)(2), tests:*(1)
+manifests: lib 124 test 0 -> (root)(1); root items: re
+tests:stood: lib 0 test 120 -> -; tests-> kept(4), tests:*(1)
+start: lib 40 test 73 -> comments(1); tests-> dependents(1), (root)(1)
+tests:hung: lib 0 test 102 -> -; tests-> slot(9)
+tests:compiled: lib 0 test 102 -> -; tests-> phase(2), run(1), tests:phases(1), tests:answer(1), kept(1), tests:world_with(1), tests:World(1)
+tests:ceiling: lib 0 test 97 -> -; tests-> cover(1), tests:*(1)
+tests:critical_repair: lib 0 test 86 -> -; tests-> slot(3), tests:critical(2), tests:World(1), prewarm(1), tests:alone(1), (root)(1)
+light: lib 40 test 35 -> comments(1), fn_length(1), nice(1), slot(1), start(1)
+words: lib 74 test 0 -> changed(1), dependents(1), kept(1), lint(1), only(1), reaching(1)
+knots (the root left out): [['changed', 'comments', 'cover', 'dead', 'dependents', 'fn_length', 'kept', 'lint', 'map_work', 'own_writes', 'phase', 'prewarm', 'run', 'slot', 'stale', 'start', 'target_lock']] total 17266 lib 18416 test
+=== rust/gate/crates/reviews
+owed: lib 3848 test 3246 -> (root)(12), glyph(2), readings(2); tests-> tests:dir(6), tests:commit(5), tests:hamlet(5), tests:put(5), tests:repo(5), tests:sh(5), tests:compound(4), tests:drawn(4), tests:feature(2), tests:map(2), tests:started(2), tests:redraw(2), tests:drawn_as(1), tests:events(1), tests:sheet(1), tests:tools(1), tests:unstarted(1); root items: git py_path reply write_json
+ledger_passes: lib 3020 test 3071 -> (root)(2), clone_lock(2), ledger(1), gm_review(1), census(1); tests-> tests:put(9), tests:sh(3), tests:dir(2); root items: py_path reply
+gm_review: lib 2064 test 1238 -> closing(4), (root)(1); tests-> tests:dir(3), tests:put(2), tests:commit(1), tests:repo(1); root items: reply
+prereq: lib 1618 test 1237 -> (root)(6), readings(4), owed(3); tests-> tests:bare(4), tests:put(4), tests:sheet(4), tests:map(1), tests:tools(1), tests:dir(1), tests:linked_files(1); root items: git py_path reply write_json
+wait_reply: lib 2083 test 513 -> (root)(3), tier_review(1); root items: reply
+tier_review: lib 1298 test 988 -> -
+coverage: lib 821 test 584 -> (root)(8); tests-> tests:dir(1), tests:put(1), tests:sh(1); root items: git gitdir reply
+checkpoint: lib 634 test 574 -> (root)(11), glyph(7), prereq(2), readings(1), owed(1); tests-> tests:dir(5), tests:bare(1), tests:events(1), tests:feature(1), tests:linked_files(1), tests:map(1), tests:put(1); root items: as_float gitdir int_of iso_seconds local_time now py_path read_object reply top_of write_json
+closing: lib 568 test 478 -> gm_review(2); tests-> tests:dir(2), tests:put(2), tests:sh(1)
+calibration: lib 522 test 469 -> census(3), (root)(2), ledger(1); tests-> tests:dir(1), tests:put(1); root items: py_path reply
+snapshot: lib 510 test 377 -> owed(2), (root)(1); tests-> readings(1), tests:bare(1), tests:dir(1), tests:linked_at(1), tests:map(1), tests:put(1), tests:sheet(1); root items: reply
+(root): lib 246 test 399 -> ledger_passes(4), owed(3), ledger(3), agent_sync(2), coverage(2), prereq(1), checkpoint(1), snapshot(1), census(1), calibration(1), wait_reply(1)
+glyph: lib 319 test 308 -> (root)(9), owed(1), readings(1); tests-> tests:dir(2), tests:bare(1), tests:commit(1), tests:events(1), tests:feature(1), tests:put(1), tests:repo(1); root items: as_float git gitdir int_of iso_seconds local_time now read_object write_json
+census: lib 318 test 199 -> (root)(2), ledger(1); tests-> tests:dir(1), tests:put(1); root items: py_path reply
+agent_sync: lib 171 test 156 -> ledger(1), (root)(1); tests-> tests:dir(1), tests:put(1); root items: reply
+ledger: lib 140 test 157 -> (root)(1); tests-> tests:dir(1), tests:put(1); root items: reply
+readings: lib 51 test 111 -> prereq(3), owed(2), glyph(1), checkpoint(1), (root)(1); tests-> tests:commit(1), tests:feature(1), tests:hamlet(1), tests:put(1), tests:repo(1); root items: git
+clone_lock: lib 72 test 55 -> (root)(1); tests-> tests:bare(1), tests:dir(1), tests:linked_files(1); root items: top_of
+knots (the root left out): [['checkpoint', 'glyph', 'owed', 'prereq', 'readings'], ['closing', 'gm_review']] total 18303 lib 14160 test
+=== rust/guard/session
+escalation_hooks: lib 3479 test 3502 -> agent_prefix_hooks(1)
+pool_idle_hooks: lib 2054 test 3223 -> -
+coordinator_hooks: lib 1366 test 1927 -> builder_brief_hooks(1)
+builder_confine_hooks: lib 1469 test 1428 -> builder_stop_hooks(1), last_run_hooks(1)
+review_round_hooks: lib 1282 test 1542 -> agent_prefix_hooks(1)
+builder_brief_hooks: lib 680 test 1087 -> -
+workflow_hooks: lib 778 test 736 -> agent_model_hooks(5), builder_brief_hooks(2)
+builder_stop_hooks: lib 625 test 850 -> -
+last_run_hooks: lib 142 test 1047 -> builder_confine_hooks(2)
+wake_calls_hooks: lib 333 test 421 -> escalation_hooks(2), coordinator_hooks(1)
+agent_prefix_hooks: lib 346 test 237 -> workflow_hooks(1)
+agent_model_hooks: lib 256 test 269 -> -
+(root): lib 18 test 0 -> -
+knots (the root left out): [['builder_confine_hooks', 'last_run_hooks']] total 12828 lib 16269 test
+=== rust/gate/crates/plan
+procedure: lib 1839 test 2513 -> (root)(6), task(3), status(2), sections(2), once(2); tests-> tests:git(5), tests:repo(5), tests:feature_at(4), tests:run(4), tests:PLAN_TASKS(2), lint(2), history(1), tests:current(1), tests:write_json(1); root items: bypass_record guard_log held_row pretty tier_review_owed
+bundle: lib 1911 test 1997 -> sections(17), status(4), once(4), history(1), lint(1); tests-> tests:repo(7), approach(2), tests:git(2), (root)(1), tests:feature_at(1), tests:run(1), tests:write_json(1), record(1)
+lint: lib 1363 test 1466 -> once(6), sections(2), inside(2), template(1), procedure(1); tests-> tests:feature_at(2), tests:run(1)
+status: lib 1174 test 877 -> sections(28), once(8), procedure(8), template(3), history(2), show(2), checklist(1), inside(1); tests-> record(8), tests:current(2), tests:feature(2), tests:git(2), tests:narrow_bad(1), tests:narrow_ok(1), tests:within(1), tests:PLAN(1), tests:PLAN_TASKS(1), tests:feature_at(1)
+(root): lib 1002 test 994 -> approach(13), procedure(11), task(11), defer(11), record(10), inside(6), status(6), checklist(5), lint(4), merge(4), bundle(4), sections(4), once(4), show(3), split(3), history(1), engine_edit(1)
+record: lib 803 test 869 -> sections(9), status(7), once(4), approach(2), history(2), (root)(2), elsewhere(1); tests-> tests:feature(2), tests:narrow_bad(2), tests:current(1), tests:git(1), tests:narrow_ok(1), tests:within(1), tests:PLAN(1), tests:PLAN_TASKS(1), task(1); root items: pretty today
+history: lib 950 test 703 -> sections(5); tests-> tests:git(1), tests:repo(1)
+task: lib 614 test 841 -> status(10), sections(9), (root)(4), procedure(3), checklist(2), history(1), lint(1), once(1), template(1); tests-> tests:feature_at(3), tests:git(3), tests:repo(3), record(2), tests:current(2), tests:within(1), tests:PLAN(1), tests:PLAN_TASKS(1), tests:TASKS(1), tests:run(1), tests:write_json(1), tests:repo_at(1); root items: git_line today
+approach: lib 547 test 666 -> (root)(4), once(4), task(2), inside(2), sections(1); tests-> tests:git(1), tests:repo(1), tests:no_claims(1); root items: git_line now_utc pretty
+sections: lib 514 test 609 -> template(1)
+merge: lib 310 test 637 -> (root)(4), sections(2), procedure(1); tests-> tests:run(1); root items: fail pretty said
+show: lib 432 test 384 -> (root)(6), sections(5), template(2), folded(1), once(1); tests-> tests:feature_at(1), tests:repo(1), tests:run(1), tests:TASKS(1); root items: USAGE fail resolve said
+inside: lib 271 test 333 -> once(4), status(3), sections(2), history(1), template(1); tests-> lint(4)
+split: lib 312 test 284 -> sections(4), (root)(3), once(2), status(1), task(1); tests-> tests:current(1), tests:feature_at(1), tests:repo(1), tests:run(1), tests:write_json(1); root items: fail pretty said
+checklist: lib 262 test 253 -> sections(2), lint(1); tests-> template(3), status(1), task(1), tests:feature_at(1), tests:git(1), tests:repo(1), tests:run(1)
+tests:tier: lib 0 test 291 -> -; tests-> (root)(6), tests:feature_at(1), tests:git(1), tests:repo(1), tests:repo_at(1), tests:run(1), tests:PLAN(1), tests:TASKS(1)
+defer: lib 80 test 206 -> (root)(2); tests-> tests:current(1), tests:feature_at(1), tests:repo(1), tests:run(1), tests:run_deferred(1), tests:write_json(1), tests:quiet_census(1); root items: bypass_record guard_log
+template: lib 183 test 101 -> checklist(2)
+once: lib 125 test 118 -> status(1); tests-> tests:feature_at(1), tests:git(1), tests:repo(1), tests:run(1)
+folded: lib 152 test 58 -> -
+tests:stub: lib 0 test 192 -> -; tests-> sections(4), record(1), status(1), template(1), tests:repo(1), tests:run(1), tests:write_json(1), tests:feature_at(1), tests:narrow_bad(1)
+elsewhere: lib 62 test 104 -> once(1); tests-> sections(4), record(3), tests:feature_at(1), tests:git(1), tests:repo(1), tests:within(1), tests:PLAN_TASKS(1)
+engine_edit: lib 50 test 109 -> -; tests-> tests:git(1), tests:repo(1)
+tests:parts: lib 0 test 152 -> -; tests-> tests:current(1), tests:feature_at(1), tests:repo(1), tests:run(1), tests:write_json(1)
+tests:cited: lib 0 test 106 -> -; tests-> (root)(1), tests:current(1), tests:feature_at(1), tests:repo(1), tests:run(1), tests:write_json(1)
+tests:withdrawn: lib 0 test 102 -> -; tests-> template(1), (root)(1), tests:current(1), tests:feature_at(1), tests:git(1), tests:repo(1), tests:run(1), tests:write_json(1), tests:PLAN_TASKS(1)
+tests:shared: lib 0 test 60 -> -; tests-> (root)(3), status(1), tests:current(1), tests:feature_at(1), tests:git(1), tests:repo(1), tests:run(1), tests:write_json(1), tests:PLAN_TASKS(1)
+tests:mention: lib 0 test 42 -> -; tests-> (root)(1), tests:current(1), tests:feature_at(1), tests:repo(1), tests:run(1), tests:write_json(1), tests:PLAN_TASKS(1)
+tests:parse: lib 0 test 26 -> -; tests-> status(3), sections(2), tests:current(1)
+knots (the root left out): [['checklist', 'history', 'inside', 'lint', 'once', 'procedure', 'sections', 'show', 'status', 'task', 'template']] total 12956 lib 15093 test

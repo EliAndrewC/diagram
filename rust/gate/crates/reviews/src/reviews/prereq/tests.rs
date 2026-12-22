@@ -4,15 +4,29 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::super::tests::{map, put, repo, sheet};
+use super::super::readings::tests::{stub, HAMLET};
+use super::super::tests::{bare, map, put, sheet, tools};
 use super::*;
 
+// The sheet `s` owed its review, as `.git/owed` says it.
+const SHEET: &str = "building-review s s\n";
 const V: &str = ".git/review-verdicts/settlement-review--m.json";
 
 fn run_in(root: &Path, a: &[&str]) -> Reply {
     let mut all: Vec<String> = a.iter().map(|s| (*s).to_owned()).collect();
     all.extend(["--clone".to_owned(), root.to_string_lossy().into_owned()]);
-    cli(&all)
+    cli_by(&all, &|clone| stub(clone))
+}
+
+// `run_in` with the gate's state and the figure pattern asked of the tree's own scripts, the `tools` stubs.
+fn by_script(root: &Path, a: &[&str]) -> Reply {
+    let mut all: Vec<String> = a.iter().map(|s| (*s).to_owned()).collect();
+    all.extend(["--clone".to_owned(), root.to_string_lossy().into_owned()]);
+    cli_by(&all, &|clone| Readings {
+        gate: Box::new(|| gate_state(clone)),
+        figure: Box::new(|| figure_pattern(clone)),
+        ..stub(clone)
+    })
 }
 
 fn read(root: &Path, rel: &str) -> Value {
@@ -25,7 +39,8 @@ fn verdict() -> Value {
 
 #[test]
 fn a_verdict_record_is_the_reviews_last_act() {
-    let r = repo("verdict");
+    let r = bare("verdict");
+    put(&r, ".git/owed", HAMLET);
     map(&r, "pool", "m", &["well"]);
     put(
         &r,
@@ -120,7 +135,7 @@ fn a_verdict_record_is_the_reviews_last_act() {
 // read as fine).
 #[test]
 fn an_outside_finding_is_recorded_only_with_the_wrong_outcome_it_names() {
-    let r = repo("verdict-outside");
+    let r = bare("verdict-outside");
     map(&r, "pool", "m", &["well"]);
     put(&r, ".git/green", "");
     let run = |findings: &str| {
@@ -160,7 +175,7 @@ fn an_outside_finding_is_recorded_only_with_the_wrong_outcome_it_names() {
 
 #[test]
 fn a_finding_is_accepted_with_a_reason_for_its_round() {
-    let r = repo("accept");
+    let r = bare("accept");
     let acc = |finding: &str, reason: &str| {
         run_in(
             &r,
@@ -211,7 +226,7 @@ fn a_finding_is_accepted_with_a_reason_for_its_round() {
 
 #[test]
 fn a_verdict_with_no_findings_owes_no_record() {
-    let r = repo("nofindings");
+    let r = bare("nofindings");
     put(
         &r,
         V,
@@ -223,7 +238,7 @@ fn a_verdict_with_no_findings_owes_no_record() {
 
 #[test]
 fn a_review_is_recorded_only_at_its_engine_key() {
-    let r = repo("recorded");
+    let r = bare("recorded");
     let rec = |maps: &str, key: &str| run_in(&r, &["recorded", "--maps", maps, "--key", key]).code;
     assert_eq!(rec("settlement-review--m", "K"), 1);
     put(
@@ -246,7 +261,8 @@ fn a_review_is_recorded_only_at_its_engine_key() {
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_verdict_at_an_older_key_is_carried_while_its_sheet_hashes_as_reviewed() {
-    let r = repo("carried");
+    let r = bare("carried");
+    put(&r, ".git/owed", SHEET);
     sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
     let v = ".git/review-verdicts/building-review--s.json";
     let reviewed = content_key(&r, "s");
@@ -303,7 +319,7 @@ fn a_verdict_at_an_older_key_is_carried_while_its_sheet_hashes_as_reviewed() {
 
 #[test]
 fn a_dispatch_names_its_units_else_its_maps() {
-    let r = repo("named");
+    let r = bare("named");
     map(&r, "pool", "inashiro", &[]);
     map(&r, "pool", "m", &[]);
     let named = |prompt: &str, maps: &[&str]| {
@@ -325,7 +341,8 @@ fn a_dispatch_names_its_units_else_its_maps() {
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn the_content_key_is_the_sheets_drawing_and_notes() {
-    let r = repo("ck");
+    let r = bare("ck");
+    put(&r, ".git/owed", SHEET);
     assert_eq!(content_key(&r, ""), "");
     assert_eq!(content_key(&r, "s"), "");
     sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
@@ -348,14 +365,15 @@ fn the_content_key_is_the_sheets_drawing_and_notes() {
 
 #[test]
 fn the_paired_gate_is_green_running_or_red() {
-    let r = repo("gate");
-    assert_eq!(run_in(&r, &["gate-state"]).stdout, "red\n");
+    let r = bare("gate");
+    tools(&r);
+    assert_eq!(by_script(&r, &["gate-state"]).stdout, "red\n");
     put(&r, ".git/live", "9 make verify\n");
-    assert_eq!(run_in(&r, &["gate-state"]).stdout, "running\n");
+    assert_eq!(by_script(&r, &["gate-state"]).stdout, "running\n");
     put(&r, ".git/live", "9 make quick\n");
-    assert_eq!(run_in(&r, &["gate-state"]).stdout, "red\n");
+    assert_eq!(by_script(&r, &["gate-state"]).stdout, "red\n");
     put(&r, ".git/green", "");
-    assert_eq!(run_in(&r, &["gate-state"]).stdout, "green\n");
+    assert_eq!(by_script(&r, &["gate-state"]).stdout, "green\n");
 }
 
 // A probe that failed to run is its own state, never red (474 T02): `finished-run-hooks.sh live` exiting 1 with no output - no guard
@@ -363,9 +381,10 @@ fn the_paired_gate_is_green_running_or_red() {
 // its fix, and a verdict is not written beside it - neither recorded NOT-REVIEWABLE as on a red gate nor carried as on a running one.
 #[test]
 fn a_probe_that_failed_to_run_is_named_never_red() {
-    let r = repo("probe");
+    let r = bare("probe");
+    tools(&r);
     put(&r, ".git/probe-dead", "");
-    let said = run_in(&r, &["gate-state"]);
+    let said = by_script(&r, &["gate-state"]);
     assert_eq!((said.code, said.stdout.as_str()), (0, "probe-failed\n"));
     assert!(
         said.stderr.contains("finished-run-hooks.sh live"),
@@ -375,9 +394,9 @@ fn a_probe_that_failed_to_run_is_named_never_red() {
     assert!(said.stderr.contains("L7R_GUARD_TARGET"), "{}", said.stderr);
     // a green stamp needs no probe: it stands whatever the probe does
     put(&r, ".git/green", "");
-    assert_eq!(run_in(&r, &["gate-state"]).stdout, "green\n");
+    assert_eq!(by_script(&r, &["gate-state"]).stdout, "green\n");
     std::fs::remove_file(r.join(".git/green")).unwrap();
-    let said = run_in(
+    let said = by_script(
         &r,
         &[
             "verdict",
@@ -407,14 +426,18 @@ fn check_in(root: &Path, a: &[&str]) -> Reply {
     let mut all: Vec<String> = a.iter().map(|s| (*s).to_owned()).collect();
     all.extend(["--clone".to_owned(), root.to_string_lossy().into_owned()]);
     let p = parse_with(&all, &specs(), 1).unwrap();
-    check_asking(root, &p, &mut |map| {
-        Ok(json!(!root.join(map).join(".stale").exists()))
-    })
+    check_asking(
+        root,
+        &p,
+        &mut |map| Ok(json!(!root.join(map).join(".stale").exists())),
+        &stub(root),
+    )
 }
 
 // A pool map `m` whose folder holds every render but its manifest, and the prompt file `.git/p.md`.
 fn checked(name: &str) -> (l7r_base::tempdir::Held<std::path::PathBuf>, String) {
-    let r = repo(name);
+    let r = bare(name);
+    put(&r, ".git/owed", HAMLET);
     map(&r, "pool", "m", &["well"]);
     for ext in [".svg", ".png", ".html"] {
         put(&r, &format!("pool/hamlets/m/m{ext}"), "x");
@@ -523,6 +546,7 @@ fn a_map_missing_a_render_or_no_live_map_is_refused_and_a_whole_one_passes() {
 #[test]
 fn a_sheet_is_checked_against_the_snapshot_its_unit_names() {
     let (r, p) = checked("sheet");
+    put(&r, ".git/owed", SHEET);
     sheet(&r, "pool", "s", &["gate"]);
     for ext in [".png", ".html"] {
         put(&r, &format!("pool/compounds/s/s{ext}"), "x");
@@ -541,6 +565,7 @@ fn a_sheet_is_checked_against_the_snapshot_its_unit_names() {
 #[test]
 fn the_cache_failing_or_the_figure_pattern_failing_fails_the_check() {
     let (r, p) = checked("broken");
+    tools(&r);
     put(&r, ".git/p.md", "x");
     let mut all: Vec<String> = ["check", "--prompt-file", &p, "--maps", "m", "--clone"]
         .iter()
@@ -548,7 +573,12 @@ fn the_cache_failing_or_the_figure_pattern_failing_fails_the_check() {
         .collect();
     all.push(r.to_string_lossy().into_owned());
     let parsed = parse_with(&all, &specs(), 1).unwrap();
-    let broken = check_asking(&r, &parsed, &mut |_| Err("the cache: broken".to_owned()));
+    let broken = check_asking(
+        &r,
+        &parsed,
+        &mut |_| Err("the cache: broken".to_owned()),
+        &stub(&r),
+    );
     assert_eq!(
         (broken.code, broken.stdout.as_str(), broken.stderr.as_str()),
         (1, "", "the cache: broken")
@@ -556,7 +586,7 @@ fn the_cache_failing_or_the_figure_pattern_failing_fails_the_check() {
     let check = |extra: &[&str]| {
         let mut a = vec!["check", "--prompt-file", &p];
         a.extend_from_slice(extra);
-        run_in(&r, &a)
+        by_script(&r, &a)
     };
     assert!(check(&["--maps", "m"])
         .stdout
@@ -610,7 +640,8 @@ fn the_command_line_reads_as_argparse_did() {
 
 #[test]
 fn the_figure_pattern_is_the_spec_lints() {
-    let r = repo("pattern");
+    let r = bare("pattern");
+    tools(&r);
     let re = figure_pattern(&r).unwrap();
     assert!(re.is_match("12 px").unwrap() && !re.is_match("12 pxs").unwrap());
     let none = super::super::tests::dir("nopattern");
@@ -629,7 +660,8 @@ fn the_figure_pattern_is_the_spec_lints() {
 // still labels it; a label quoted in backticks names one and labels nothing.
 #[test]
 fn a_one_shot_label_labels_its_own_clause_not_the_paragraph() {
-    let figure = figure_pattern(&repo("oneshot")).unwrap();
+    let none = bare("oneshot");
+    let figure = (stub(&none).figure)().unwrap();
     let said = |prompt: &str| unresolved_figures(prompt, &[], &figure);
     assert_eq!(
         said("It took 17 s, observed 2026-11-11, method: a stopwatch. The gate then ran 40 s."),

@@ -1,23 +1,156 @@
-# DISK_SWEPT_BY_AGE: history
+## 2026-11-11: scratch and dead caches swept by age (449 T102, T103)
 
-Append-only: one dated entry a change.
+- **Weighed**: a finished session's scratch and a gone tree's build cache, 38 GB and 54 GB, which nothing removed.
+- **Taken**: `scratch_by_age` at 3 days, started by `swept_at_prompt` and stopped by `live_kept`. A crate's variants past its
+  newest four went once idle 3 days (both GUESSES), four for a reason not recorded here.
+- **Reopens**: a sweep takes a live session's file.
 
-## 2026-12-07
+## 2026-11-22: the full disk (451 T158)
 
-Made by feature 481 T15 (spec FR-011, FR-005; plan D16, D18), label `GUESS`. Moved verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50, under `## Its knobs`: the knob row(s) "`IDLE_HOURS`, `L7R_CACHE_IDLE_HOURS` (guard `guards/scratch_sweep_hooks/disk.rs`)" (line 32), "`STALE_HOURS`, `L7R_CACHE_STALE_HOURS` (same file)" (line 33), "`FREE_PCT`, `L7R_DISK_FREE_PCT` (same file)" (line 34), "`SNAPSHOT_DAYS`, `SCRATCH_SWEEP_SNAPSHOT_DAYS` (same file)" (line 35). Cited by `rust/guard/src/guards/scratch_sweep_hooks/disk.rs`, in each knob constant's doc comment, each constant's value a `values` entry.
+- **Weighed**: the disk at 100% with every coverage run failing; 63 GB of `/tmp/t<N>` scratch, 27 GB of it idle over a day; and the
+  caches of scratch trees, hours old, which a rule of days could not reach.
+- **Taken**: `scratch_by_age`'s 24 h for scratch a tool names, `landed_scratch`, `dead_directory` on proof, `idle_profiles`' 100 GB
+  budget, a session's first prompt sweeping (`swept_at_prompt`), and a crate's newest 16 variants kept in place of 4, since one
+  landing's gate touched 13 of one crate's and keeping 4 took live ones. `make cache-clean` took those past the 16 once idle 12 h
+  (a GUESS, past any one builder's run), where the day's sweep waited 3 days; past the budget, either took them at any age. No source
+  is recorded here for the 13, the live variants taken or the 12 h.
+- **Rejected**: a missing worktree's name as proof that a build directory is dead, since a plain scratch clone builds under its own name.
+- **Reopens**: a build directory taken that a live tree still built into.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16, copied on by 481 T25)
+## 2026-11-25: the budget made to hold, and the low-disk start (451 T245)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50, and copied on here by 481 T25 once 481 T15 wrote this ident: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 6 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-6: sorted by T16 to the archive (`specs/481-guard-process-idents/archive/old-claude-md-guards.md`), T15's knob ident not yet written; moved on from there by T25: scratch_sweep_hooks.rs cites no ident, its `disk.rs` this one, and the row is the disk sweep.
+- **Weighed**: a cache of 190 GB against its 100 GB budget, of which the cleanup could free 27 MB because every tree it held was live;
+  and the GM's words in 451 T245 on a share of free space.
+- **Taken**: `idle_profiles` and `low_disk`, at the price of a cold rebuild of each profile taken.
+- **Rejected**: a larger budget, since the working set grows with each parallel tree; taking only gone trees' caches, 27 MB that day;
+  and judging by tree, not profile, since the landing tree's tool build at 13:28 would have kept its 25 GB coverage
+  set, last built at 07:34 (measured 2026-11-25, 451 T245's plan).
+- **Reopens**: over 5% of the last 50 landed tasks (a GUESS) waited on a cold rebuild of a profile taken, or a gate meets the disk floor
+  with the trigger on.
 
-| guard | what it does | escape |
-|---|---|---|
-| `scratch_sweep_hooks.rs` (449 T103, FR-013) | a prompt starts one detached sweep a day (a stamp and a lock in `~/.claude/scratch-sweep/`) of `/tmp/claude-<uid>`: a `<slug>/<session>/` whose transcript is idle 3 days (no transcript: nothing inside changed in 3 days), and a loose top-level entry with nothing inside changed in 3 days; never the prompting session's, never one a live process has as its cwd, binary or an open file, never through a symlink; and (T102) in `~/.cache/l7r-cargo-target` a build directory of no clone and not the mirror's with nothing built in 3 days, and in every other each crate's build variants in `deps`, `incremental`, `.fingerprint` and `build` beyond its newest four once idle 3 days; each removal and the total on the guard log (38 GB had built up, the cargo cache 54 GB). Since 451 T246 (`sweep/leftovers.rs`): a finished session's `scratchpad/` entries idle 3 days though its transcript moved, each clone's and the mirror's review snapshots idle `SCRATCH_SWEEP_SNAPSHOT_DAYS` (7) unless the review tree took them (`tree.json`, kept), and the generation caches' dead stores (every `.gencache/<store>` but `rust`) idle 3 days; the low-disk trigger runs these age shares too, a build running or not; `make land` takes its tasks' `.git/t<N>*/` and `.git/l7r-handoffs/T<N>-*/` directories, never a note or a log; `make disk-audit` sizes each, and this project's transcripts alone. `make scratch-sweep [DRY=1]` | - |
+## 2026-11-25: what each tree leaves behind (451 T246)
+
+- **Weighed**: a landed task's copies in the git directory, one of them 335 MB, 1.7 GB of review snapshots and 6.2 GB of the working tree's
+  `.gencache`.
+- **Taken**: `snapshots_by_age` at a week, sized from the oldest read (the second line of `measurements.jsonl`); `landed_scratch` for the
+  git directory; the dead stores and a finished session's scratchpad under `scratch_by_age`; the age shares run by `low_disk` too.
+- **Reopens**: a review asks for a snapshot the sweep took.
+
+## 2026-11-27: inside a live build directory (451 T515)
+
+- **Weighed**: a reused tree is never idle, so its cache, 246.8 GB in all, was never reduced and the low-disk start freed nothing.
+- **Taken**: `incremental_by_age` at 48 h, then of build units too, pool trees included; the three ages priced are the first line of
+  `measurements.jsonl`.
+- **Rejected**: the age counted back from now, at the cost of a cold build in a tree left alone.
+- **Reopens**: over 5% of the last 50 landed tasks (a GUESS) had a gate or first build slowed by over a minute (a GUESS) by a directory
+  taken.
+
+## 2026-11-27: a landed task's scratch in the scratchpad (451 T517)
+
+- **Weighed**: 21.8 GB in a live session's scratchpad, where no age applies while the session runs.
+- **Taken**: `landed_scratch` reaches the landing session's scratchpad, by whole task number.
+- **Reopens**: a landing takes another task's scratch.
+
+## 2026-11-27: which pool trees stay warm (451 T526, 499 T96)
+
+- **Weighed**: a pool tree no handout could reach held 15 GiB; taken, its next builder's first checks take minutes in place of seconds.
+  The GM's words in 451 T301 put time before disk.
+- **Taken**: `idle_profiles` passes over the first trees in the registry's order, as many as the pool holds: the builder count and, since
+  499 T96, the spare trees a repair takes.
+- **Rejected**: keeping the count less the trees held, which chills a tree the next handout takes; and taking the kept trees' coverage
+  profiles, 23.2 GB, since coverage repairs build in them.
+- **Reopens**: the pool hands out a tree whose cache was taken.
+
+## 2026-11-28: scratch no name explains, and what a build cannot hold (451 T523, 462 T301, 473 T03)
+
+- **Weighed**: 5.3 GB of scratch over 3 days old, 2.1 GB of it under `/tmp/claude-1000`; stray coverage files at the cache's root; and a cache share that waited for
+  no build to run, where a build nearly always ran. The GM's words in 462 T301 bar taking an idle cache a later run would reuse.
+- **Taken**: `scratch_by_age` covers every other `/tmp` name at 3 days but those a later step reads, and the cache root's loose files;
+  those files and `dead_directory` no longer wait for a build elsewhere.
+- **Rejected**: an idle age for a whole cache at any free space, on those words.
+- **Reopens**: a later step finds a `/tmp` entry it reads gone.
+
+## 2026-11-30: the credential file (464 T60)
+
+- **Weighed**: a tree's GitHub credential file found missing and a sweep suspected, though no rule matched its name.
+- **Taken**: `live_kept` passes over it and a directory holding it, whatever a later rule matches.
+- **Reopens**: the container makes the file again by itself.
+
+## 2026-12-01: four variants in a coverage directory (473 T04)
+
+- **Weighed**: keeping 16, 8, 4 or 3 units of a crate. At 4 the coverage directories gave back 11.5 GB with the same 27 units compiled
+  after an edit; at 3 a live build script's run went.
+- **Taken**: `variants_last` keeps 4 there and 16 elsewhere, counted by a unit's kind and not its crate's name alone.
+- **Reopens**: a coverage build compiles again a unit the rule took.
+
+## 2026-12-01: a scratch name that gives its feature (473 T05, 497 T81)
+
+- **Weighed**: a bare task number is shared by features, so a landing had to leave scratch another feature might own.
+- **Taken**: `landed_scratch` takes a name giving feature and task at that feature's landing whatever another started: in the scratchpad
+  (473 T05), and in `/tmp` (497 T81).
+- **Rejected**: keying an entry to the pool window its last write falls in, since the pool log attributes neither the coordinator's own
+  entries nor those older than the log (473 T05).
+- **Reopens**: scratch names change form.
+
+## 2026-12-02: a registered tree is never scratch (463 T023, T143)
+
+- **Weighed**: the pool's trees, moved under the main checkout's `.worktrees/`, were named as idle scratch with a command to remove them.
+- **Taken**: `scratch_by_age` leaves out the trees of that directory and every tree the pool's registry names, held or free.
+- **Reopens**: a pool tree is named or taken as scratch.
+
+## 2026-12-03: a review tree's snapshots (473 T09, T10)
+
+- **Weighed**: 58 snapshots kept whatever their age, 12 of them (about 48 MB) carried by their verdict though no tree owed the unit.
+- **Taken**: `snapshots_by_age` keeps one only while it carries its unit's verdict and some tree owes the unit; an event log's hand-made
+  copy goes under `scratch_by_age`.
+- **Reopens**: a verdict's carry is refused because its snapshot was taken.
 
 ## 2026-12-19: the dead builds, and no unit by age (494 T97)
 
-On the GM's go-ahead (`specs/494-lane-builder-followups-5/request.md`, "the build cache drops what nothing can use any more"): a unit whose package or workspace dependency left its own tree's Cargo.lock goes with its incremental directory, beside builds elsewhere, from a prompt after the file moved, at the disk floor and before the other cache shares (105.8 GB dead on 2026-12-19, `docs/records/measurements/2026-12-19/dead-builds/results.md`). `STALE_HOURS` now judges incremental directories alone, by their last write: the disk is mounted `noatime`, so a unit unread and a unit only unwritten could not be told apart. Rejected: a record of the units our builds used, since the tool, guard, lint and coverage builds keep none.
+- **Weighed**: 105.8 GB of builds no code could use after crates were split, and an age rule reading a disk that records no reads,
+  so that unread and unwritten could not be told apart.
+- **Taken**: `dead_builds`, on the GM's go-ahead in 494 T97; `incremental_by_age` judges incremental directories alone, by their writes.
+- **Rejected**: a record of the units our builds used, since the record would cost build time; and a disk that records
+  reads, which the GM declined because it slows the builds.
+- **Reopens**: a live unit rebuilt because it was taken, or a dead unit standing a day after its tree's `Cargo.lock` changed.
+- **Measurements**:
+  - `measurements/results/2026-12-22T05-33-33Z/`: the removals since 2026-12-20 by reason: 379.7 GB of dead builds against 6.1 GB of profiles and variants taken
+    for space; 14.7% of the disk free.
 
-## 2026-12-19: the variants rule takes no unit by age (497 T29)
+## 2026-12-19: live variants last, and only for the shortfall (497 T29)
 
-494 T97 left one rule that took build units by age: a crate kind's units past its newest 16 (4 in a coverage directory) went once unwritten 12 h, or at any age past the budget. On a `noatime` disk that could take a library in use. Within the budget, and with the disk not short of `FREE_PCT`, the rule now takes nothing; a Cargo.lock's dead units and the 48 h prune of incremental directories are all that goes. Past either it takes whole units and incremental directories past the same counts, oldest written first, and only for what the dead builds, the prune and the idle profiles leave short. Each is on the guard log with its reason. Rejected: keeping the 12 h age for incremental directories, since `STALE_HOURS` already judges those.
+- **Weighed**: the one rule still taking units by age, once unwritten 12 h, which could take a library in use.
+- **Taken**: `variants_last` takes nothing within the budget and above 20% free; past either, only what the dead builds, the
+  incremental directories and the idle profiles leave short.
+- **Rejected**: the 12 h kept for incremental directories, since `incremental_by_age` judges those.
+- **Reopens**: the cache stays past its budget with nothing left for this rule to take.
+
+## Where the code and the text disagreed at the close-out (500 T60, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `evict` in `low.rs` (500 T78): the `Some((items, Err(build)))` arm writes no `said(c)` line although `items` were removed. `credentials_kept` in `leftovers.rs` (500 T79): only the file and its direct parent are kept, so an entry holding it deeper is taken whole. `SAME_NUMBER` in `tmp.rs` (500 T80): another feature's start holds a shared number for one day only. `idle_scratch` in `tmp.rs` (500 T80): `rendezvous` is asked only of the names no rule reads. `landed` in `tmp.rs` (500 T80): `shared` counts only starts since `SAME_NUMBER`, so a task another feature started over a day ago and still works is not shared. `outputs` in `tmp.rs` (500 T80): it takes idle `.output` files "under every session of every slug", and its caller `aged` does not filter them by `running` or `c.keep`.
+- **Taken**: the text stands and the code is to follow, filed as 500 T78, 500 T79, 500 T80.
+- **Rejected**: the text brought to the code: it would accept what the faults do: when a build runs during a low-disk eviction, the scratch and dead builds it removed are never reported at the next prompt; a wrong write passes - a sweep of an idle entry such as /tmp/t`<N>` deletes a github-credentials two or more levels down, which nothing can make again; a wrong write passes - see tmp.rs::landed, the same defect, which this window causes; a wrong write passes - a listening server's socket under /tmp/t`<N>` or /tmp/tmp.* is deleted after 24 h, as no /proc link names it; a wrong write passes - a landing deletes another feature's /tmp/t`<N>` while that task is open, unless a process holds it; a wrong write passes - a running session's task output is deleted 24 h after its last write, and the session can no longer read it.
+- **Reopens**: a fault of 500 T78, 500 T79 or 500 T80 whose mend would leave dead scratch standing that the sweep must take, or would
+  slow the sweep or a landing past use.
+
+## 2026-12-04: the main checkout not asked which units it owes (473 T10)
+
+- **Weighed**: the main checkout asked as every other tree is. Asked on 2026-12-04, it listed 110 units, 53 of them the snapshots' own,
+  though it is never a workspace.
+- **Taken**: `snapshots_by_age` asks every tree but the main checkout. The choice is in commit
+  f6d2946ba7's message; 500 T60 wrote it into the text.
+- **Rejected**: asking it: nearly every snapshot would have been kept.
+- **Reopens**: the main checkout becomes a workspace, or a verdict's carry is refused because the snapshot taken was owed there alone.
+
+## 2026-12-22: the builds an added dependency leaves (501 T89)
+
+- **Weighed**: 95.7 GB of builds the crate splits had left, of which `dead_builds` found 0.5 GB, since a crate that gains a dependency
+  leaves nothing gone from the `Cargo.lock`; 27 GiB of disk free, and the GM's words in 501 T89: "freeing up more space than we have to
+  is bad if it makes compiles take longer".
+- **Taken**: `dead_builds` reads each crate's `Cargo.toml` too, and starts when one moves. A prompt's start passes over the trees that
+  have not moved. Swept on a copy, the next build compiled none of the units taken; the real run freed 82.2 GB beside running builds
+  (`docs/records/measurements/2026-12-22/501-t89-dead-units/results.md`).
+- **Rejected**: taking what is merely old. And a change to `low_disk`, whose last two shares any running build holds: with 107 GB of
+  317 free after the run, above its 20%, nothing calls for them now.
+- **Reopens**: a live unit rebuilt because it was taken; or the disk below 20% free with the dead builds swept and a build always
+  running, when `idle_profiles` and `variants_last` would never get their turn.

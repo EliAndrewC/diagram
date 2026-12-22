@@ -46,7 +46,7 @@ fn a_repair_the_run_list_started_is_no_builder_of_the_count_until_its_hand_in() 
     builder_pool::write(&w.common, &trees).unwrap();
     let busy: String = trees
         .iter()
-        .map(|t| json!({"t": now, "ev": "Phase", "clone": t.tree}).to_string() + "\n")
+        .map(|t| json!({"t": now, "ev": "Phase", "tree": t.tree}).to_string() + "\n")
         .collect();
     put(&w.root, ".git/l7r-events/_unassigned.jsonl", &busy);
     let name = format!("900 T29 (repair {repair})");

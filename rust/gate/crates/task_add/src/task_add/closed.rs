@@ -32,11 +32,11 @@ pub(super) fn elsewhere(d: &Path, text: &str) -> Option<String> {
     if named.is_empty() {
         return None;
     }
-    let root = d.parent().and_then(Path::parent).unwrap_or(d);
+    let (root, _) = l7r_records::features::lookup::place_of(d);
     let open = named
         .iter()
         .rev()
-        .find(|n| spec_dir(root, n).is_none_or(|s| !closed_by_status(&s).unwrap_or(false)));
+        .find(|n| spec_dir(&root, n).is_none_or(|s| !closed_by_status(&s).unwrap_or(false)));
     let list = named.join(", ");
     Some(match open {
         Some(n) => format!("File it in a successor its spec's **Successors**: line names - {list} - `make task-add F={n}` (the last one whose spec is not Closed, 489 D1)"),

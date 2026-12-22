@@ -64,6 +64,7 @@ case $out in
 esac
 
 echo "3. make cache-clean takes the dead tree's idle build directory, never the live tree's"
+# Asserts DISK_SWEPT_BY_AGE.dead_directory.
 out=$(make -C "$ROOT" --no-print-directory cache-clean DRY=1 </dev/null 2>&1); rc=$?
 case $out in *"would remove $T/cargo/gone-trial "*) ok "DRY=1 lists the dead one" ;; *) no "DRY=1 lists" "exit $rc: $out" ;; esac
 [ -d "$T/cargo/gone-trial" ] && ok "DRY=1 removes nothing" || no "DRY=1 removes nothing"

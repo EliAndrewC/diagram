@@ -36,6 +36,7 @@
 // hand-in (check-1199) fast-forwarded main over 463 T194, which reached main with no gate and no batch review, and lane-208, gating
 // it, was ended as superseded with its review owed no more. A move with no blocking change of its own still pushes nothing.
 //
+// PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked
 // WHAT THE ROUTE'S GATE RAN (477 T32): the correctness tier's checks alone, and on `develop`'s tip, not on what main takes - the
 // tests of the crates whose own files changed (`rust test --own develop`; not the crates built on them) and the changed guards'
 // suites. No coverage, no lint and no dependent crate run before main moves: the GM's ruling that files the route accepts it
@@ -150,6 +151,7 @@ pub fn push(tree: &Path, to: &str) -> Result<(), String> {
 // # Errors
 //
 // The refresh's failure, its last line.
+// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
 pub fn mirror(tree: &Path) -> Result<(), String> {
     let done = Command::new(tree.join("scripts/sync-with-main.sh"))
         .arg("mirror")
@@ -357,6 +359,7 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
         // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
         // each hand-in's commit holds its tick (486 T05): main takes it with the work, and the route ticks nothing (486 T06)
         Ok(()) => {
+            // PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
             let refreshed = (t.mirror)(tree);
             fields["mirror"] = Value::from(refreshed.is_ok());
             if let Err(e) = refreshed {

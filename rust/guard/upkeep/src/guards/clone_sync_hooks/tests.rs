@@ -584,6 +584,7 @@ fn a_tree_behind_that_cannot_fast_forward_is_refused() {
     ));
 }
 
+// Asserts SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded.
 #[test]
 fn a_tree_behind_is_fast_forwarded() {
     let w = World::new("ff-ok");

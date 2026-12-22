@@ -1,0 +1,52 @@
+test (task_brief)	ms (least of 11 runs, load 42 to 76)	instructions	kernel calls	takes	rankings	briefs	reason
+tree_tests::grow::e2e::a_task_handed_in_before_a_grow_stays_handed_in_and_the_last_hand_in_releases_the_tree	993.8	-	-	-	-	-	real git: three hand-ins of a grown hold, each committed in its pool tree and applied onto staging by the hand-in's own chain of git commands, whose outcome is git's
+tree_tests::rehand::e2e::a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge	784.6	-	-	-	-	-	real git: a merge stopped part way in a pool tree (MERGE_HEAD, its index and its files), then put back: git's own state, which the description does not hold
+builder_queue::tests::a_handout_by_hand_names_the_held_trees_its_task_line_overlaps	45.4	67M	9540	11	0	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_printed	39.7	67M	7830	3	5	1	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps	33.5	55M	8751	11	0	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::said::builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes	30.4	31M	4180	1	2	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::the_named_brief_for_performance_work_meets_no_performance_first_refusal	30.2	75M	6099	2	4	1	described, no git: the asks its columns count, one after another on one world
+pool_hold::run::tests::prioritize::a_task_prioritized_goes_first_with_what_it_waits_on_ahead_and_its_follow_ups_beside	29.8	99M	4461	0	3	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+builder_queue::tests::the_next_entry_is_named_with_its_command_and_what_it_passed_over	29.7	56M	8135	3	6	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::run_passed::a_listed_task_passed_over_above_the_pick_is_named_with_why	29.1	64M	6524	1	5	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::an_open_repair_entry_is_named_where_the_policy_ranks_it_first	27.2	57M	7052	1	7	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::with_no_feature_named_a_queue_of_another_form_is_passed_over_once	26.2	39M	5061	1	5	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_command	23.7	37M	4672	1	4	2	described, no git: the asks its columns count, one after another on one world
+tree_tests::in_flight::a_repair_the_run_list_started_holds_no_place_of_the_count	23	23M	4441	4	0	0	described, no git: the asks its columns count, one after another on one world
+pool_hold::run::tests::prioritize::a_prioritized_task_s_hold_is_lifted_and_said	22.9	75M	3598	0	1	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+builder_queue::tests::the_queue_is_listed_with_each_state_computed	22.8	33M	4093	1	4	0	described, no git: the asks its columns count, one after another on one world
+tree_tests::repair::a_staged_repair_s_conflict_its_rules_resolve_whole_is_handed_out_and_a_failing_door_refuses	22.6	20M	5218	3	0	2	described, no git: the asks its columns count, one after another on one world
+tree_tests::grow::an_apply_that_cannot_end_puts_the_tree_back_as_it_stood_and_grows_no_hold	21.2	24M	5993	3	0	3	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap	20.8	33M	5314	5	0	0	described, no git: the asks its columns count, one after another on one world
+tree_tests::rehand::a_repair_s_brief_hands_a_clean_tree_a_plain_brief_took_out_again_at_staging_with_its_change_applied	20.3	29M	5609	3	1	3	described, no git: the asks its columns count, one after another on one world
+pool_hold::run::tests::make_pool_resume_ends_a_run_and_a_pause	20.2	37M	3917	0	3	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+tree_tests::repair::a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_uncommitted	19.9	20M	5132	3	0	2	described, no git: the asks its columns count, one after another on one world
+tree_tests::grow::a_restart_s_brief_grows_its_tree_s_hold_and_carries_its_work_onto_staging_with_the_joined_change	18.7	25M	5393	3	0	3	described, no git: the asks its columns count, one after another on one world
+pool_hold::run::tests::carried::a_new_list_carries_the_standing_list_s_refused_open_tasks	18.4	32M	3291	0	3	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+builder_queue::tests::walk::at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first	18.1	34M	4196	0	3	0	described, no git: the asks its columns count, one after another on one world
+tree_tests::grow::work_whose_conflict_its_rules_resolve_is_carried_uncommitted_and_the_joined_change_applied_after_it	17.8	19M	4701	2	0	2	described, no git: the asks its columns count, one after another on one world
+pool_hold::run::tests::follow_ups_are_capped_by_their_parent_s_kind	17.7	47M	2577	0	1	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+tree_tests::grow::work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined_change_named_in_the_rest	17.3	23M	5028	3	0	3	described, no git: the asks its columns count, one after another on one world
+pool_hold::run::tests::a_run_is_set_in_order_listed_and_ended	17.2	38M	3839	0	4	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+builder_queue::tests::said::builder_next_says_the_run_list_left_and_done	16.4	30M	3631	1	2	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::said::the_lane_s_runners_builders_are_said_outside_the_count	16.3	36M	4292	2	1	0	described, no git: the asks its columns count, one after another on one world
+tree_tests::grow::a_grow_moves_no_task_branch_onto_staging_s_tip_and_drops_the_branch_its_hold_started_on	15.8	18M	4523	2	0	2	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::owed_tick::a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_tick	15.8	29M	3510	1	2	0	described, no git: the asks its columns count, one after another on one world
+tree_tests::rehand::a_repair_s_brief_on_a_plain_brief_s_tree_holding_work_is_refused_its_work_untouched	15.7	23M	4024	3	1	3	described, no git: the asks its columns count, one after another on one world
+tree_tests::grow::a_refused_grow_leaves_the_tree_on_its_task_branch_where_it_stood	15.5	17M	4489	2	0	2	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::said::builder_next_lists_the_set_asides_kept_over_an_hour	15.4	26M	3165	1	2	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::an_entry_is_appended_as_one_line_or_refused	15.1	27M	3237	1	1	0	described, no git: the asks its columns count, one after another on one world
+tree_tests::grow::a_tree_with_no_work_and_no_change_new_to_it_is_grown_at_staging_s_tip_with_nothing_carried	14.9	18M	4753	2	0	2	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::with_no_pick_the_open_tasks_passed_over_are_said_by_reason	13.3	37M	3790	1	2	0	described, no git: the asks its columns count, one after another on one world
+pool_hold::run::tests::reset::a_re_set_keeps_joined_and_in_flight_names_and_drops_ticked_ones	13.2	31M	2955	0	2	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+builder_queue::tests::said::builder_next_lists_a_repair_set_aside_over_an_hour	13.2	25M	2967	1	1	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::a_queue_that_is_missing_or_malformed_is_an_error_naming_the_line	13	20M	3698	0	7	0	described, no git: the asks its columns count, one after another on one world
+pool_hold::run::tests::prioritize::no_repository_a_bad_knob_or_an_unwritable_priority_is_refused	12.9	72M	2859	0	1	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+pool_hold::run::tests::prioritize::with_no_run_standing_the_priority_is_the_policy_s_and_a_run_set_later_keeps_it	12.3	72M	2613	0	1	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+pool_hold::run::tests::prioritize::a_wait_pulled_twice_or_in_no_feature_is_said_once_and_the_verb_wants_its_words	11.8	44M	2484	0	2	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+tree_tests::grow::work_that_cannot_be_kept_as_a_commit_is_refused_and_grows_no_hold	11.7	15M	4018	2	0	2	described, no git: the asks its columns count, one after another on one world
+pool_hold::run::tests::prioritize::a_ticked_unknown_or_unnamed_task_is_refused	11.6	79M	2736	0	1	0	described, no git: the asks its columns count, one after another on one world, and the run list's own verbs
+builder_queue::tests::walk::while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named	11.6	23M	3048	0	3	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::elsewhere::a_wait_on_another_feature_s_task_is_queued_and_one_with_no_box_refused	10.9	27M	2993	0	1	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::owed_tick::a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick	10.6	23M	2758	1	1	0	described, no git: the asks its columns count, one after another on one world
+builder_queue::tests::said::builder_next_lists_no_set_aside_whose_pick_has_changed	10.5	24M	2817	1	1	0	described, no git: the asks its columns count, one after another on one world

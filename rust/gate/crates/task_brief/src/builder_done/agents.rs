@@ -4,14 +4,12 @@
 // types meet the same case. A notice only, never a mechanism (the session's brief, 2026-12-12): said by the hand-in, where the
 // builder carries it to the session in its report's FOR THE SESSION line.
 
-use std::path::Path;
-
 // Where the project's agent definitions stand.
 const DIR: &str = ".claude/agents/";
 
-// The agent types the commit `sha` in `clone` adds - each `.claude/agents/<name>.md` new to it - sorted.
-fn added(clone: &Path, sha: &str) -> Vec<String> {
-    let args = [
+// The git words asking which paths under [`DIR`] the commit `sha` adds.
+pub(super) fn ask(sha: &str) -> [&str; 8] {
+    [
         "diff-tree",
         "--no-commit-id",
         "--name-only",
@@ -20,9 +18,12 @@ fn added(clone: &Path, sha: &str) -> Vec<String> {
         sha,
         "--",
         DIR,
-    ];
-    let mut names: Vec<String> = super::git(clone, &args)
-        .1
+    ]
+}
+
+// The agent types among the paths a commit adds (`paths`, [`ask`]'s answer) - each `.claude/agents/<name>.md` - sorted.
+fn added(paths: &str) -> Vec<String> {
+    let mut names: Vec<String> = paths
         .lines()
         .filter_map(|p| p.strip_prefix(DIR)?.strip_suffix(".md"))
         .filter(|n| !n.contains('/'))
@@ -32,9 +33,9 @@ fn added(clone: &Path, sha: &str) -> Vec<String> {
     names
 }
 
-// The notice for the agent types `sha` adds, "" where it adds none.
-pub(super) fn notice(clone: &Path, sha: &str) -> String {
-    let names = added(clone, sha);
+// The notice for the agent types among a commit's added `paths`, "" where it adds none.
+pub(super) fn notice(paths: &str) -> String {
+    let names = added(paths);
     if names.is_empty() {
         return String::new();
     }

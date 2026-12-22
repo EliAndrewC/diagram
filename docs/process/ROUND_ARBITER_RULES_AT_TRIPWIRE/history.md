@@ -73,6 +73,16 @@
   unchanged not held, for the reasons why.md gives.
 - **Reopens**: a footnote held where no fix was tried.
 
+## A ruling: a row of the GM's review, or the arbiter's own record (2026-10-26, 432 T02)
+
+- **Weighed**: each ruling queued as a row of the GM's review, as 375 FR-012 had it and the `decision.md` this directory replaced
+  still said, against the ruling kept in `arbiter.jsonl` and a question alone put to him.
+- **Rejected**: the row: 443 of the queue's 465 open rows were not his to decide (observed 2026-10-26, 432's audit), and the GM
+  had come to ignore the queue; he asked that what ends up in it be known to be important (432's `request.md`).
+- **Taken**: `ruling_binds` recorded in `arbiter.jsonl` alone, a question for him written in `for_gm` (432 FR-001, T02); the queue
+  itself is `GM_REVIEW_AFTER_LANDING`'s.
+- **Reopens**: a ruling that decided what was his, found with no `for_gm`.
+
 ## A second red gate: a typed `make done`, or the gate itself (2026-10-21, 405 T44)
 
 - **Weighed**: the hook asking a typed `make done` alone, against the gate's own recipe and `make land` asking, after 405

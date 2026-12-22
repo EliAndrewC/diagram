@@ -33,6 +33,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
+use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use serde_json::Value;
@@ -82,6 +83,9 @@ pub struct Row {
     pub over: String,
     pub head: String,
 }
+
+// Built once a process (491 T58): each command read them anew, 20 ms and more of a run of several.
+static MASKS: LazyLock<Masks> = LazyLock::new(Masks::new);
 
 struct Masks {
     ansi: Regex,
@@ -146,7 +150,7 @@ pub fn key(guard: &str, kind: &str, wording: &str) -> String {
 // Every wording the corpus directory's `*.jsonl` files hold, by key, each at its longest rendering.
 #[must_use]
 pub fn corpus(dir: &Path) -> BTreeMap<String, Message> {
-    let masks = Masks::new();
+    let masks = &*MASKS;
     let mut files: Vec<_> = std::fs::read_dir(dir)
         .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
         .unwrap_or_default();
@@ -216,7 +220,7 @@ pub fn record(path: &Path) -> BTreeMap<String, Row> {
 }
 
 fn write_record(path: &Path, rows: &BTreeMap<String, Row>) -> std::io::Result<()> {
-    let masks = Masks::new();
+    let masks = &*MASKS;
     let mut out = format!("{HEADER}\n");
     for (k, r) in rows {
         let _ = writeln!(
@@ -583,7 +587,7 @@ pub fn cli(args: &[String]) -> Reply {
             if !rows.is_empty() {
                 return reply(String::new(), format!("guard-messages: {} already holds the baseline - a message new or changed since is reviewed: make guard-messages BUNDLE=1\n", path.display()), 1);
             }
-            let masks = Masks::new();
+            let masks = &*MASKS;
             for (k, m) in &found {
                 rows.insert(
                     k.clone(),
@@ -644,7 +648,7 @@ fn verdict(
     } else {
         (v, by.to_owned())
     };
-    rows.insert(k.to_owned(), row(&Masks::new(), m, v, &by, over));
+    rows.insert(k.to_owned(), row(&MASKS, m, v, &by, over));
     written(path, &rows, &format!("guard-messages: {k} recorded {v}\n"))
 }
 
@@ -678,13 +682,7 @@ fn baselined(
     }
     rows.insert(
         k.to_owned(),
-        row(
-            &Masks::new(),
-            m,
-            "BASELINE",
-            &format!("unreviewed - {why}"),
-            "",
-        ),
+        row(&MASKS, m, "BASELINE", &format!("unreviewed - {why}"), ""),
     );
     written(
         path,
@@ -705,7 +703,7 @@ fn worst_cases(record: &Path) -> BTreeMap<String, Message> {
         return BTreeMap::new();
     }
     let root = Path::new(&top);
-    let masks = Masks::new();
+    let masks = &*MASKS;
     worst::worst(&worst::tree_crates(root), root)
         .into_iter()
         .map(|(m, keyed)| (key(&m.guard, &m.kind, &masks.wording(&keyed)), m))

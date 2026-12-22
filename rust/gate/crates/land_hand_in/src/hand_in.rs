@@ -481,6 +481,8 @@ struct Hand<'a> {
     base: String,
     // The base the work was last built on, "" until asked (501 T42, `crossed.rs`).
     built: String,
+    // The base this run last wrote the generated records on, "" until written (501 T75, `generated.rs`).
+    listed: String,
     // The knob's value this hand-in runs under.
     knob: Base,
     // How many times a lost swap of `staging` was carried onto its new tip in this run (461 T133).
@@ -646,6 +648,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
         held: String::new(),
         base: String::new(),
         built: String::new(),
+        listed: String::new(),
         knob: base,
         tries: 0,
         carried: false,
@@ -894,6 +897,7 @@ mod fixup;
 pub use fixup::lane_pass;
 mod generated;
 mod integrate;
+mod kept_times;
 mod late;
 mod light;
 mod page;

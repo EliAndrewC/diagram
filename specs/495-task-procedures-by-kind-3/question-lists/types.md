@@ -1,7 +1,7 @@
-# The types of work, and the shapes of features
+# The types of work
 
-A draft for the GM's review (495 T37, 2026-12-19; the shapes added after his first round, 500 T37, 2026-12-21). Nothing reads this
-file, and nothing is in force until he signs it off.
+A draft for the GM's review (495 T37, 2026-12-19; the shapes added after his first round and moved to [shapes.md](shapes.md) after
+his second, 500 T54, 2026-12-22). Nothing reads this file, and nothing is in force until he signs it off.
 
 A **type** says what a piece of work is about, so that the questions worth asking about such work can be kept in one place. There
 are eleven, in two groups. The first eight say what the work touches; the last three say what it does. A task can be of several
@@ -25,7 +25,7 @@ The counts are a tool's reading of each task's line and are rough (see "How this
 because a task can be of several types.
 
 A **shape** belongs to a whole feature, not to a task. It says how the feature goes from start to end. See
-[The shape of a feature](#the-shape-of-a-feature).
+[shapes.md](shapes.md).
 
 ## Each type
 
@@ -159,37 +159,9 @@ old place.
 
 ## The shape of a feature
 
-The type says what one task is about. The shape says how the whole feature runs, and in which order. Four are proposed:
-
-| Shape | What it is | Its phases | Of the 41 features 460 to 501 |
-|---|---|---|---|
-| **Overhaul** | one change made many times over, too costly to redo if it is wrong | design, reference change, trials one at a time, rollout | 8 |
-| **Sweep** | a pile of follow-ups with a common subject and no one goal | sort, work through, close | 20 |
-| **Incident** | something broke and did harm | stop the harm, find the cause, fix it and its like, look back | 1 |
-| **Experiment** | a question answered by trying, where "no" is a good answer | the question and what settles it, the run, the decision | 0 |
-
-The other 12 are **plain** features, such as a thing built once or a question researched. They need no shape and get no extra questions.
-
-- **Overhaul**: the process decisions' new format (479, 481, 483, 485, 490, 495, 500), and the port to Rust before it (449, its rest in
-  478), whose map engine went by a pilot first and then a few pieces at a time. Its questions are drafted in [overhaul.md](overhaul.md).
-- **Sweep**: 467 to 474, one pile sorted into eight, and the lane and builder follow-ups (477 and those after it).
-- **Incident**: 460 looks into the GM's desktop freezing. Most incidents never become a feature: when a test killed the whole
-  container twice on 2026-12-05, two tasks inside 468 mended it (T190, T191). There the shape belongs to those tasks.
-- **Experiment**: 437 tried faster geometry in about 17 minutes, found it slower, and dropped it. 293 compared two effort levels. Most
-  experiments since are single Measurement tasks, and that list is enough for them.
-
-How a task gets its feature's shape:
-
-1. **The feature names its shape and the phase it is in.** A successor that takes over the work takes both over.
-2. **Each phase ends at a gate.** The shape's questions for that phase are answered there once, for the feature. No task answers them again.
-3. **A task inherits the shape and the phase.** The phase may add a question or two of its own to the task, after those of its types.
-   Fixing a tool between two trials is Check or Lane by type, and the phase adds: is the cause fixed, or only the case we saw?
-4. **A task that has nothing to do with the shape says so** and inherits nothing. These lists are themselves such a task: they stand in
-   500, beside the conversion trials.
-
-Only Overhaul has questions so far. The counts come from the features' titles and the opening
-lines of some of their specifications, so they are rough. A Sweep and an Overhaul can look alike, and one thing parts them: in an
-overhaul every piece is the same change.
+The type says what one task is about. The shape says how the whole feature runs, and in which order. There are four, Overhaul,
+Changeover, Target and Research request, and a feature has one of them or none. They have a page of their own, [shapes.md](shapes.md),
+which says where each comes from, which have questions, and where every feature since 400 falls.
 
 ## How the types stand to what a task already carries
 
@@ -269,4 +241,3 @@ worth its questions. The nine are:
    next. Joining them would put questions about sources beside questions about drawing, and questions about programs beside questions
    about agents.
 2. **Is it right that procedures hang from the change kind and question lists from the type?**
-3. **Are these the right four shapes?** Incident and Experiment rest on few cases. We could start with Overhaul alone.

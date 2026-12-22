@@ -76,12 +76,9 @@ pub(super) fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, Strin
             "the gate binary is not known, so its land doors cannot run\n".to_owned(),
         );
     };
-    match Command::new(exe)
-        .args(first)
-        .args(args)
-        .current_dir(tree)
-        .output()
-    {
+    let mut door = Command::new(exe);
+    door.args(first).args(args).current_dir(tree);
+    match l7r_base::spawn::output(&mut door) {
         Ok(o) => (
             o.status.code().unwrap_or(2),
             String::from_utf8_lossy(&o.stdout).into_owned(),

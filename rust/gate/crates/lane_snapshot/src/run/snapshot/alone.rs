@@ -267,6 +267,7 @@ fn pushed(
         let what = format!("git push of the candidate: {e}");
         return ended(l, s, n, "push", std::slice::from_ref(&e), &what);
     }
+    // PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
     let mirror = crate::snapshot::direct::mirror(&l.coordinator_tree());
     let _ = git(tree, &["reset", "-q", "--hard"]);
     super::after_push(l, id, tree)?;

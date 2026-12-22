@@ -5,7 +5,8 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::super::tests::{events, feature, hamlet, linked, put, repo};
+use super::super::readings::tests::{stub, HAMLET};
+use super::super::tests::{bare, events, feature, linked_files, map, put};
 use super::*;
 
 // Worked from `secs` ago to a minute ago, an event every ten minutes: no idle gap.
@@ -27,7 +28,7 @@ fn clock_of(root: &Path) -> Value {
 fn cp(root: &Path, a: &[&str]) -> Reply {
     let mut all: Vec<String> = a.iter().map(|s| (*s).to_owned()).collect();
     all.extend(["--root".to_owned(), root.to_string_lossy().into_owned()]);
-    cli_in(&all, &own(Path::new(".")))
+    cli_by(&all, &own(Path::new(".")), &|r| stub(r))
 }
 
 // Each test reads its own environment, never the session's exports (feature 451 T38): the readers below shadow the crate's,
@@ -37,19 +38,19 @@ fn own(root: &Path) -> Rooted {
 }
 
 fn state(root: &Path, at: Option<f64>) -> Map<String, Value> {
-    super::state_in(&own(root), at)
+    super::state_by(&own(root), at, &stub(root))
 }
 
 fn hold(root: &Path, at: Option<f64>) -> String {
-    super::hold_in(&own(root), at)
+    super::hold_by(&own(root), at, &stub(root))
 }
 
 fn due(root: &Path, tool: &str, atype: &str, at: f64) -> String {
-    super::due(&own(root), tool, atype, at)
+    super::due(&own(root), tool, atype, at, &stub(root))
 }
 
 fn open_checkpoint(root: &Path, at: f64, exported: &str) -> Result<String, String> {
-    super::open_checkpoint(&own(root), at, exported)
+    super::open_checkpoint(&own(root), at, exported, &stub(root))
 }
 
 #[test]
@@ -62,13 +63,9 @@ fn the_process_readers_answer_as_their_own_on_a_tree_with_no_feature() {
 
 #[test]
 fn the_switch_suspends_and_resumes_with_a_reason() {
-    let r = repo("switch");
+    let r = bare("switch");
     assert!(suspended(&r).is_empty());
     let off = cp(&r, &["switch", "off", "--why", "a test reason"]);
-    // 7140 s of gap, idle
-    // 7200 s less a 3000 s wait and 540 s idle
-    // an admitted dispatch marks the message
-    // the same message's later dispatch
     assert_eq!(
         (off.code, off.stdout.as_str()),
         (0, "step-back: suspended - a test reason\n")
@@ -76,7 +73,7 @@ fn the_switch_suspends_and_resumes_with_a_reason() {
     let sw = suspended(&r);
     assert_eq!(
         (sw["who"].clone(), sw["why"].clone()),
-        (json!("T Tester"), json!("a test reason"))
+        (json!("unknown"), json!("a test reason"))
     );
     let on = cp(&r, &["switch", "on", "--why", "  resume it  "]);
     assert_eq!(on.stdout, "step-back: resumed - resume it\n");
@@ -91,15 +88,18 @@ fn the_switch_suspends_and_resumes_with_a_reason() {
     );
     assert_eq!(cp(&r, &["switch", "--why", "two words"]).code, 2);
     let nogit = super::super::tests::dir("who");
-    assert_eq!(
-        throw(&nogit, "on", "two words", 0.0).unwrap()["utc"],
-        json!("1970-01-01T00:00:00Z")
-    );
+    let by = Readings {
+        user: Box::new(|| "T Tester".to_owned()),
+        ..stub(&nogit)
+    };
+    let thrown = throw(&nogit, ("on", "two words"), 0.0, &by).unwrap();
+    assert_eq!(thrown["utc"], json!("1970-01-01T00:00:00Z"));
+    assert_eq!(thrown["who"], json!("T Tester"));
 }
 
 #[test]
 fn the_state_counts_the_hour_less_the_waits_and_the_idle_gaps() {
-    let r = repo("state");
+    let r = bare("state");
     assert_eq!(
         Value::Object(state(&r, None)),
         json!({"feature": "", "due": false})
@@ -188,7 +188,7 @@ fn the_state_counts_the_hour_less_the_waits_and_the_idle_gaps() {
 // split the stretch in two and booked 540 s.
 #[test]
 fn a_phase_or_a_bgend_line_never_splits_an_idle_stretch() {
-    let r = repo("idle-aside");
+    let r = bare("idle-aside");
     events(
         &r,
         "900-x",
@@ -211,12 +211,23 @@ fn a_phase_or_a_bgend_line_never_splits_an_idle_stretch() {
 // the whole log, 50 MB in the clone, once for each.
 #[test]
 fn the_state_reads_the_event_log_once() {
-    let r = repo("one-read");
+    let r = bare("one-read");
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
     READS.with(|c| c.set(0));
     assert_eq!(state(&r, None)["due"], json!(true));
     assert_eq!(READS.with(std::cell::Cell::get), 1);
+}
+
+// The readings of `root`, each ask of the feature's reopening - the start's read - counted in `asked`.
+fn counting<'a>(root: &'a Path, asked: &'a std::cell::Cell<u32>) -> Readings<'a> {
+    Readings {
+        reopened: Box::new(|_, _| {
+            asked.set(asked.get() + 1);
+            None
+        }),
+        ..stub(root)
+    }
 }
 
 fn events_of(root: &Path) -> Vec<(f64, Value)> {
@@ -229,9 +240,10 @@ fn events_log(root: &Path, feature: &str) -> Vec<(f64, Value)> {
 
 #[test]
 fn the_hold_names_what_the_checkpoint_owes() {
-    let r = repo("hold");
+    let r = bare("hold");
     assert_eq!(hold(&r, None), "");
-    hamlet(&r, "m", &["well"]);
+    map(&r, "pool", "m", &["well"]);
+    put(&r, ".git/owed", HAMLET);
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
     assert!(hold(&r, None).starts_with("the feature has run an hour since its last checkpoint"));
@@ -250,8 +262,9 @@ fn the_hold_names_what_the_checkpoint_owes() {
 // holds, each reading what is owed through git, took 127 ms against FR-008's tenth of a second).
 #[test]
 fn the_hold_names_the_units_the_last_checkpoint_owed_until_each_is_answered_or_dispatched() {
-    let r = repo("hold-units");
-    hamlet(&r, "m", &["well"]);
+    let r = bare("hold-units");
+    map(&r, "pool", "m", &["well"]);
+    put(&r, ".git/owed", HAMLET);
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
     let t = int_of(now());
@@ -286,8 +299,9 @@ fn the_hold_names_the_units_the_last_checkpoint_owed_until_each_is_answered_or_d
 // answers while its sheet's drawing and notes hash as the review read them (`content_key`); a moved sheet, or no key recorded, does not.
 #[test]
 fn a_verdict_at_an_older_key_answers_while_its_sheet_hashes_as_reviewed() {
-    let r = repo("hold-carried");
-    hamlet(&r, "m", &["well"]);
+    let r = bare("hold-carried");
+    map(&r, "pool", "m", &["well"]);
+    put(&r, ".git/owed", HAMLET);
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
     let t = int_of(now());
@@ -315,7 +329,7 @@ fn a_verdict_at_an_older_key_answers_while_its_sheet_hashes_as_reviewed() {
 
 #[test]
 fn past_the_hour_a_gate_or_a_dispatch_is_refused_until_the_step_back() {
-    let r = repo("due");
+    let r = bare("due");
     feature(&r, "900-x", "- [ ] T1\n");
     let t = now();
     assert_eq!(due(&r, "Agent", "x", t), "");
@@ -341,48 +355,52 @@ fn past_the_hour_a_gate_or_a_dispatch_is_refused_until_the_step_back() {
 
 // An off switch answers "not due" before the feature's start is read (451 T491): the start's read of the whole event log, and the
 // reopening walk that keeps its answer in the clock, cost every Agent call 50 ms for an answer the switch had already given. The
-// clock left unwritten is the sign the start was never asked; a dispatch is still admitted (its mark written), as when not due.
+// reopening is asked only for the start; a dispatch is still admitted (its mark written), as when not due.
 #[test]
 fn an_off_switch_answers_not_due_without_reading_the_start() {
-    let r = repo("due-off");
+    let r = bare("due-off");
     feature(&r, "900-x", "- [ ] T1\n");
-    super::super::tests::commit(&r, "filed");
     worked(&r, 7200);
     put(&r, "docs/settings/step-back.json", r#"{"state": "off"}"#);
-    let t = now();
-    assert_eq!(due(&r, "Bash", "", t), "");
-    assert_eq!(due(&r, "Agent", "x", t), "");
+    let (t, asked) = (now(), std::cell::Cell::new(0));
+    let by = counting(&r, &asked);
+    let due = |tool: &str, atype: &str| super::due(&own(&r), tool, atype, t, &by);
+    assert_eq!(due("Bash", ""), "");
+    assert_eq!(due("Agent", "x"), "");
     assert!(r.join(".git").join(ADMITTED).is_file());
-    assert!(!r.join(".git").join(CLOCK).exists());
-    // switched on, the same tree is due, and the start was read (its reopening kept in the clock)
+    assert_eq!(asked.get(), 0);
+    // switched on, the same tree is due, and the start was read
     std::fs::remove_file(r.join("docs/settings/step-back.json")).unwrap();
-    assert!(due(&r, "Bash", "", t).starts_with("the feature's hour is up"));
-    assert!(clock_of(&r)["900-x"].get("reopened").is_some());
+    assert!(due("Bash", "").starts_with("the feature's hour is up"));
+    assert_eq!(asked.get(), 1);
 }
 
 // An off switch holds nothing before the feature's start is read (477 T716): the tick asks the hold of every hand-in, and the start's
 // reopening walk - up to 200 commits of the feature's directory, each read whole with one git process a file of its archive -
 // ran 315 s and 341 s of 477's hand-ins' `tick:tick` on 2026-12-17, its kept answer missed each time (the hand-in moves the
-// directory's newest commit). The clock left unwritten is the sign the start was never asked.
+// directory's newest commit). The reopening is asked only for the start.
 #[test]
 fn an_off_switch_holds_nothing_without_reading_the_start() {
-    let r = repo("hold-off");
+    let r = bare("hold-off");
     feature(&r, "900-x", "- [ ] T1\n");
-    super::super::tests::commit(&r, "filed");
     worked(&r, 7200);
     put(&r, "docs/settings/step-back.json", r#"{"state": "off"}"#);
-    assert_eq!(hold(&r, None), "");
-    assert!(!r.join(".git").join(CLOCK).exists());
-    // switched on, the same tree holds, and the start was read (its reopening kept in the clock)
+    let asked = std::cell::Cell::new(0);
+    let by = counting(&r, &asked);
+    let hold = || super::hold_by(&own(&r), None, &by);
+    assert_eq!(hold(), "");
+    assert_eq!(asked.get(), 0);
+    // switched on, the same tree holds, and the start was read
     std::fs::remove_file(r.join("docs/settings/step-back.json")).unwrap();
-    assert!(hold(&r, None).starts_with("the feature has run an hour since its last checkpoint"));
-    assert!(clock_of(&r)["900-x"].get("reopened").is_some());
+    assert!(hold().starts_with("the feature has run an hour since its last checkpoint"));
+    assert_eq!(asked.get(), 1);
 }
 
 #[test]
 fn the_hour_opens_once_and_its_ruling_closes_it() {
-    let r = repo("open");
-    hamlet(&r, "m", &["well"]);
+    let r = bare("open");
+    map(&r, "pool", "m", &["well"]);
+    put(&r, ".git/owed", HAMLET);
     let opened = |exported: &str| open_checkpoint(&r, now(), exported);
     assert_eq!(opened("").unwrap_err(), "the checkpoint is not due - the feature's next hour is up at never (no feature or event log)");
     feature(&r, "900-x", "- [ ] T1\n");
@@ -449,7 +467,7 @@ fn the_hour_opens_once_and_its_ruling_closes_it() {
 
 #[test]
 fn the_command_line_reads_as_argparse_did() {
-    let r = repo("cli");
+    let r = bare("cli");
     assert_eq!(cp(&r, &["nope"]).code, 2);
     assert_eq!(cp(&r, &["switch", "maybe"]).code, 2);
     assert_eq!(cli(&[]).code, 2);
@@ -467,7 +485,7 @@ fn the_command_line_reads_as_argparse_did() {
 // the tree's own, a verdict the review recorded held its unit as unanswered.
 #[test]
 fn a_linked_worktree_reads_the_clones_checkpoint_state() {
-    let r = repo("linked-checkpoint");
+    let r = bare("linked-checkpoint");
     worked(&r, 7200);
     put(
         &r,
@@ -479,7 +497,7 @@ fn a_linked_worktree_reads_the_clones_checkpoint_state() {
         ".git/review-verdicts/settlement-review--m.json",
         r#"{"verdict": "PASS", "engine_key": "K"}"#,
     );
-    let wt = linked(&r);
+    let wt = linked_files(&r);
     assert!(!events_log(&wt, "900-x").is_empty());
     assert_eq!(clock(&wt).1["900-x"]["checkpoint_at"], json!(5));
     assert!(answered(&wt, "settlement-review--m", "m", "K"));
@@ -489,7 +507,7 @@ fn a_linked_worktree_reads_the_clones_checkpoint_state() {
 // a path the coordinator's tree had moved it from, and refused every dispatch with "the feature's hour is up" alone.
 #[test]
 fn a_switch_missing_from_a_tree_of_this_project_leads_the_refusal() {
-    let r = repo("due-moved");
+    let r = bare("due-moved");
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
     put(&r, "rust/Cargo.toml", "");
@@ -523,27 +541,27 @@ fn built(root: &Path, said: &str) -> Rooted {
 // the step-back is suspended and no dispatch is refused; one that says it runs, or a tree with no build, keeps the refusal.
 #[test]
 fn a_moved_switch_is_read_by_the_judged_trees_own_build() {
-    let r = repo("due-own-build");
+    let r = bare("due-own-build");
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
     put(&r, "rust/Cargo.toml", "");
     let off = built(&r, r#"{"suspended": true}"#);
-    assert_eq!(super::due(&off, "Bash", "", now()), "");
+    assert_eq!(super::due(&off, "Bash", "", now(), &stub(&r)), "");
     let on = built(&r, r#"{"suspended": false}"#);
-    let got = super::due(&on, "Bash", "", now());
+    let got = super::due(&on, "Bash", "", now(), &stub(&r));
     let said = got.contains("is missing") && got.contains("the feature's hour is up");
     assert!(said, "{got}");
     let none = Rooted::with(
         &*r,
         &[("L7R_GATE_TARGET", &r.join("absent").to_string_lossy())],
     );
-    assert!(super::due(&none, "Bash", "", now()).contains("is missing"));
+    assert!(super::due(&none, "Bash", "", now(), &stub(&r)).contains("is missing"));
 }
 
 // This build is never asked as the tree's own: it would read the same missing path again.
 #[test]
 fn this_build_is_not_asked_as_the_trees_own() {
-    let r = repo("due-own-self");
+    let r = bare("due-own-self");
     let target = r.join("target");
     std::fs::create_dir_all(target.join("tool")).unwrap();
     std::os::unix::fs::symlink(

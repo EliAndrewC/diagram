@@ -19,6 +19,7 @@ use l7r_hooks::protocol::Reply;
 
 // At most one eviction this often (GUESS, a constant): an eviction's walk of the measured cache took 23 s (2026-11-25, `time make
 // cache-clean DRY=1`); an hour lets a disk filling under a day's builds be caught within it.
+// PROCESS: DISK_SWEPT_BY_AGE.low_disk
 const EVERY: Duration = Duration::from_secs(3600);
 
 fn stamp(c: &Config) -> PathBuf {
@@ -44,6 +45,7 @@ fn short(c: &Config) -> u64 {
 }
 
 // The hook's half: below the share free and no eviction within the hour, start one, detached; whether it started.
+// PROCESS: DISK_SWEPT_BY_AGE.low_disk
 pub(in super::super) fn trigger(c: &Config, keep: &str, now: SystemTime) -> bool {
     if short(c) == 0 {
         return false;
@@ -75,6 +77,7 @@ pub(in super::super) fn note(c: &Config) -> Option<String> {
 }
 
 // `evict` (the trigger's) and `evict-dry` (what it would take): the cache's plan with the disk's shortfall, under the sweep's lock.
+// PROCESS: DISK_SWEPT_BY_AGE.low_disk
 pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
     let short = short(c);
     let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);

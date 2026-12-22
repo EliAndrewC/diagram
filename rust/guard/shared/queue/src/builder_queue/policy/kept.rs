@@ -42,11 +42,12 @@ pub const RACY_SECS: u64 = 2;
 // The common directory's files the ranking reads (the trace's, and the readers' names).
 // GUARD_EDIT_OK: feature 486 T22 - arbiter-fix-landing.json no longer read (a fix's pending row is read at staging and develop,
 // which the print's refs hold)
-pub const COMMON: [&str; 12] = [
+pub const COMMON: [&str; 13] = [
     "builder-pool.json",
     "builder-pool.log",
     "pool-clone-refused.json",
     "pool-hold.json",
+    "pool-priority.json", // GUARD_EDIT_OK: feature 501 T62 - a priority set or ended ranks afresh
     "sched-pass.json",
     "set-downs.jsonl",
     "task-starts.jsonl",

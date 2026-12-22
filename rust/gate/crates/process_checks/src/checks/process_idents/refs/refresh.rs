@@ -90,11 +90,25 @@ fn listed(stored: &Value) -> BTreeSet<String> {
     files
 }
 
-// The new-layout idents `changed` touches (the module's four ways), by name.
-fn touched(root: &Path, changed: &[String]) -> Vec<String> {
-    // each changed path and each directory it stands in, as `names` tells a path
+// Whether some new-layout ident is touched both by `work` and by `moved`, another's change laid under it since the lists were written
+// (501 T75): where none is, each list the work wrote stands as it was written, and nothing is grepped to say so. `placed` is what of
+// `moved` was added or deleted, the paths whose standing it moves: a file only modified moves no `names` by the fourth way.
+pub(in super::super) fn shared(
+    root: &Path,
+    work: &[String],
+    moved: &[String],
+    placed: &[String],
+) -> bool {
+    let theirs = touched(root, moved, placed);
+    !theirs.is_empty() && touched(root, work, work).iter().any(|n| theirs.contains(n))
+}
+
+// The new-layout idents `changed` touches (the module's four ways), by name; `placed`, those of its paths whose standing it may move,
+// is what the fourth way reads.
+fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
+    // each such path and each directory it stands in, as `names` tells a path
     let mut paths = BTreeSet::new();
-    for file in changed {
+    for file in placed {
         let mut at = file.as_str();
         paths.insert(at.to_owned());
         while let Some((dir, _)) = at.rsplit_once('/') {
@@ -155,7 +169,7 @@ pub(in super::super) fn refresh(
     changed: &[String],
     hold: bool,
 ) -> Result<Refreshed, String> {
-    settle(root, touched(root, changed), hold)
+    settle(root, touched(root, changed, changed), hold)
 }
 
 // The `refs.json` of each ident of `start` written where it differs, and of each ident a written one moves, until none moves (the

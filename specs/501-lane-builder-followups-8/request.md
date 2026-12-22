@@ -39,3 +39,46 @@ Load this file when: you need feature 501's request - the GM's words verbatim, t
 (the GM, 2026-12-19, at about 22:27 EST, as `specs/495-task-procedures-by-kind-3/request.md` quotes him; the part 501 T17 builds on)
 
 > ... So maybe it's like multiple tasks where one of the tasks is making the lists, and then there's a task that, like, waits on me where you as the orchestrator would let me know when that is ready, and then I can look and then tell you whether to proceed. ...
+
+## 2026-12-22: the other crates split, and when a crate is too big (RN-233)
+
+(the GM, 2026-12-22, about 12:35Z; asked whether to rank and split rustc, reviews, session and plan, over 20k lines and on no list)
+
+> Yes please file the tasks for the other splits as per your recommendation, thanks.  However, we should leave map_a alone and not file for that ne sine we're not touching the map engine at this point.  And then please pass along to our process reviewer notes the question of what kinbd of automated "is a crate too big" checks we should add for the future and when it's good to split, not only based on dize butalso usage, frequency of being modified, etc - this question probably gets its own checklist.
+
+Dictation: map_a is the crate rust/mode_a.
+
+## 2026-12-22: several research sessions at once, the archive search one at a time
+
+(the GM, 2026-12-22, about 14:31Z; told that the plans run one research queue at a time for memory)
+
+> So yeah, um... If you can figure out what it would take to run multiple research tasks at a time, that would be really good, 'cause I want to be able to do that. And if the archive search is a thing that takes a lot of RAM, then we could throttle archive searching in the same way that we, like, throttle container builds. Uh, or sorry, not container builds, but like, uh, Rust compiles, where, like, you can have more builders running than you can have compilers running, and that's fine. That's, like, by design. And so similarly, we could have, like, several research tasks running, but only one of them can be doing an archive search at any given time, if that is the thing that needs to be throttled for memory reasons. And I would like you to do that as a very high priority, kind of figuring that out, because again, that will massively increase our research throughput, and I really want to do a bunch of research today, actually. So, having to do it one research task at a time is gonna slow things down considerably. So, thank you.
+
+> Why would we not have research sessions just use, like, their own, uh, work tree or whatever basically, uh the same way that, like, documentation tasks do?
+
+## 2026-12-22: a quiet researcher is the watchdog's to notice, not the status line's
+
+(the GM, 2026-12-22, about 14:05Z)
+
+> Also, uh, I think we can just eliminate the researcher quiet from the status line. Because if there is a problem, then I want the watchdog or whatever to detect it. And if there's not a problem, then I don't need to see that it's quiet.
+
+## 2026-12-22: the status line's promotion says testing, not checking
+
+(the GM, 2026-12-22, about 14:20Z)
+
+> Also, on our status line, do you think we should say testing and test instead of checking and check for promotion? 'Cause that's what checking is, right? It's just like basically doing our tests and stuff.
+
+(the GM, the same day, about 14:25Z, told it would be a small code change)
+
+> Yeah, that's fine. I'm not worried about the internal names, just the status line. But I thought that we had made it so that that kind of thing could be changed without us needing a new task. It sounds like our configurability still leaves something to be desired. Um, can you not just hard code it, but like, uh, I don't know, just make it a little bit more flexible so that this kind of change is doable in the future? I mean, I think it would be nice if things like if statements and math could be done in the, like, kind of templating level so that we don't need new tasks in order to experiment with the status line, you know?  I do agree that, uh, this is a, uh, lower priority wording change. Although I would probably call it moderate priority rather than low priority. I mean, definitely, uh, behind empty trees fixes, but I would not put it at the back of the queue. I would like it done, um, I guess after our high priority, like, throughput fixes. But then kind of before other stuff, I guess.
+
+## 2026-12-22: the cleanup works beside active builders, and speed comes before space (501 T89)
+
+(the GM, 2026-12-22, in the coordinating session, at 12:20Z and 12:21Z)
+
+> Sounds good, yeah - by design we expect all builders to be active pretty much all the time, so we need our cleanup to work for active builders.
+
+> And for the disk space, remember that performance is most important, so freeing up more spacethan we have to is bad is it makes compiles take longer
+
+(The second as T89's line reads it, its two typing slips mended: "performance is most important, so freeing up more space than we have to is
+bad if it makes compiles take longer".)

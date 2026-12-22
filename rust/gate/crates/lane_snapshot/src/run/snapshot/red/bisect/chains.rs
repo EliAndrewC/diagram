@@ -7,8 +7,8 @@
 // - each later commit of the chain, a merge none, that rewrites a line the repair wrote: the lines its diff takes out, over the files
 //   the repair touched, blamed in its parent ([`menders_in`]) - the commits that mend it.
 //
-// Its first and last place are one of [`super::step::Desc::chains`], and the search cuts inside none (`step::cuts`); a lone repair
-// cuts nothing. WHY: lane-628 (2026-12-20) cut its first half at staging 0c350f4286, inside the chain from 495 T77 (4f0b059323),
+// Its first and last place, with the repair's own, are one of [`super::step::Desc::chains`], and the search cuts inside none
+// (`step::cuts`), a red over it read on the chain's changes, its repair first (`Replay::blamed`, 499 T43); a lone repair cuts nothing. WHY: lane-628 (2026-12-20) cut its first half at staging 0c350f4286, inside the chain from 495 T77 (4f0b059323),
 // through its revert cf4392820c and its repair r663 (fa63228f1e, which laid 495's T78 and T79 plan stubs back) to 770b8aab7c (495
 // T83), which took them out again: spec-lint refused a state no change handed in.
 //
@@ -21,7 +21,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::step::Point;
+use super::step::{Chain, Point};
 use crate::log::{self, HandIn};
 use crate::run::git;
 
@@ -35,8 +35,8 @@ pub(in crate::run) struct Links<'a> {
 }
 
 // Each repair chain of `chain` (its commits read as `origin`, a hold-out's copy as the change it was picked from): its first and last
-// place, where they differ.
-pub(in crate::run) fn of(chain: &[Point], origin: &[String], links: &Links) -> Vec<(usize, usize)> {
+// place, where they differ, and the repair's.
+pub(in crate::run) fn of(chain: &[Point], origin: &[String], links: &Links) -> Vec<Chain> {
     let at = |sha: &str| {
         (0..chain.len()).find(|&k| log::names(&chain[k].sha, sha) || log::names(&origin[k], sha))
     };
@@ -77,7 +77,11 @@ pub(in crate::run) fn of(chain: &[Point], origin: &[String], links: &Links) -> V
         let first = places.iter().copied().min().unwrap_or(p);
         let last = places.iter().copied().max().unwrap_or(p);
         if first < last {
-            out.push((first, last));
+            out.push(Chain {
+                first,
+                repair: p,
+                last,
+            });
         }
     }
     out

@@ -4,6 +4,7 @@
 // owed - under `<git common dir>/l7r-process-format/<UTC stamp>/<IDENT>.md`, holding the standards file and every file of the
 // ident's directory but its measurement runs, which it names, and prints one `process-format` dispatch line each, a wave. Beside it
 // `<IDENT>.files.json` keeps those files' text for the next run's diff (490 T68).
+// A converted ident's bundle carries the `decision.md` it replaced too (`replaced.rs`, 500 T85).
 //
 // WHY one bundle an ident: the roll-out reviews 106 idents, each a fresh agent that reads one file and nothing under the
 // repository, so it never loads the instructions a read attaches (`coverage-check`'s bundles, 479 T04). The verdicts are review
@@ -133,6 +134,8 @@ fn bundle_with(
     if let Some(prev) = previous {
         md.push_str(&super::later::section(name, prev, &now));
     }
+    // the decision a conversion replaced, its rules compared with the new ones (500 T85)
+    md.push_str(&super::replaced::section(root, name, previous.is_some()));
     let _ = write!(md, "\n## The ident's files ({})\n", place(name));
     let mut unchanged = Vec::new();
     for (at, text) in &now {

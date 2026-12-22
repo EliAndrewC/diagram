@@ -82,3 +82,39 @@ fn a_kept_time_s_age_reads_in_its_largest_whole_unit() {
         assert_eq!(ago(secs), said);
     }
 }
+
+// A cargo as `BINARY_CARGO`, its test run red while the file `host` lies beside it: a state of the machine no key of a crate reads.
+const HOST_CARGO: &str = r#"d=$(dirname "$0")
+[ "$1" = clippy ] && exit 101
+case "$1 $2" in
+  "test --no-run") echo '{"executable":"'"$d"'/exe","target":{"kind":["lib"],"name":"a"}}';;
+  "test --tests") [ -f "$d/host" ] && exit 101; echo 'test result: ok. 1 passed';;
+esac
+exit 0"#;
+
+// 501 T60: what a test depends on outside the tree changes under an unchanged crate. A kept green cannot see it and stands; a fresh run
+// is red, and drops that green, by its key and by its binary, so the next run that is not fresh runs the tests again.
+#[test]
+fn a_fresh_red_over_a_standing_green_drops_it() {
+    let (root, _, _) = kept_crates();
+    let world = world_with(&root, HOST_CARGO);
+    test_binary(&world.target.join("exe"), "one");
+    let a = ["rust/a".to_owned()];
+    assert_eq!(answer(&world, "test", &a, false).code, 0);
+    let fresh = world_with(&root, HOST_CARGO).map(|w| World {
+        no_reuse: true,
+        ..w
+    });
+    std::fs::write(fresh.target.join("host"), "").unwrap();
+    // a fresh red of another check takes no test green, and the kept one stands though the host changed
+    assert_eq!(answer(&fresh, "lint", &a, false).code, 1);
+    let stands = answer(&world, "test", &a, false);
+    assert!(stands.stdout.contains("test unchanged on rust/a"));
+    let before = super::kept::test_runs(&world);
+    let red = answer(&fresh, "test", &a, false);
+    assert_eq!(red.code, 1, "{}", red.stdout);
+    assert!(!kept_file(&root, "test").exists() && !kept_file(&root, "binary").exists());
+    let again = answer(&world, "test", &a, false);
+    assert!(!again.stdout.contains("unchanged"), "{}", again.stdout);
+    assert_eq!(super::kept::test_runs(&world), before + 1);
+}

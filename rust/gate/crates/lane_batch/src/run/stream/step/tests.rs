@@ -259,13 +259,33 @@ fn only_a_red_one_pass_fixes_placed_on_a_change_owes_the_fix_up_early_the_review
 fn a_later_reading_adds_every_red_one_pass_fixes_wherever_it_is_placed_but_a_first_pass_row() {
     let events = [phase("lint", "lib"), phase("test", "lib")];
     let read = reds(&events, &(gap("z.txt") + MESSAGE));
-    let joins = joining(&read);
+    let joins = joining(&read, "");
     assert_eq!(joins.len(), 3, "{joins:?}");
     assert!(joins[0] == "lib lint" || joins.contains(&"lib lint".to_owned()));
     assert!(joins.contains(&"z.txt cover-run".to_owned()));
     assert!(joins.iter().any(|u| u.starts_with("guard-message ")));
     let claim = "claims-gate.sh: a claim owed (lib/a.txt::reach#the-reach): make claims-owed";
-    assert!(joining(&reds(&[], &row(claim))).is_empty());
+    assert!(joining(&reds(&[], &row(claim)), "").is_empty());
+}
+
+// 501 T77: lane-648's attempt 1, its hooks-test ended with no summary: each red suite by its log, and the phase left unnamed.
+#[test]
+fn a_later_reading_adds_each_red_suite_by_its_log_and_a_failed_phase_that_named_no_red() {
+    let lint = [phase("lint", "lib")];
+    let unread = "phase hooks-test unread: it failed and named no red, so this list is not whole";
+    let ended =
+        "GATE FAILED: static hooks-test (every phase ran - fix them together, then re-run once)\n";
+    assert_eq!(joining(&reds(&lint, ended), ended), ["lib lint", unread]);
+    let kept = "HOOK TESTS FAILED: g.sh.1 (whole log kept: /c/a.log)\nHOOK TESTS FAILED: g.sh.5 (whole log kept: /c/b.log)\n";
+    let text = format!("{kept}{ended}");
+    assert_eq!(
+        joining(&reds(&lint, &text), &text),
+        [
+            "lib lint",
+            "hooks g.sh.1 (log /c/a.log)",
+            "hooks g.sh.5 (log /c/b.log)"
+        ]
+    );
 }
 
 #[test]

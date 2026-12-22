@@ -44,6 +44,7 @@ type Version = (
     BTreeSet<String>,
 );
 
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_crate_s_key_moves_with_its_own_inputs_and_not_the_other_crates() {
     let (root, a, b) = two_crates();
@@ -493,6 +494,7 @@ fn a_coverage_pass_keeps_the_tests_of_a_crate_with_unit_tests_alone() {
 // the crate's plain tests: `make rust-test` after it stands on it, building and running nothing. Before T57 such a crate's plain
 // test binary was built and run again after every coverage pass (the guard's alone: 25 builds, 4.5 min, and 23 runs, 2.1 min, after
 // a green coverage run with no edit between, measured 2026-11-21 over the event log's Phase lines since 2026-11-20T12:35Z).
+// Asserts COVERAGE_FLOOR_FULL.whole_gate_full.
 #[test]
 fn a_failing_test_is_caught_by_the_covered_run_alone_and_a_green_one_answers_for_the_plain_run() {
     let (root, _, _) = kept_crates();
@@ -548,6 +550,7 @@ fn a_failing_test_is_caught_by_the_covered_run_alone_and_a_green_one_answers_for
 
 // A comment-only edit moves no lint, test or coverage key, and moves format's and dead's, which read comments; a file the crate's
 // tests declare they read keeps its whole text in the key (T112).
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_comment_only_edit_moves_no_lint_test_or_coverage_key() {
     let (root, a, b) = two_crates();
@@ -648,6 +651,7 @@ fn a_comment_reading_lint_is_found_where_it_is_configured() {
 
 // A dependency's body-only edit moves no lint key of the crate built on it, and moves its test and coverage keys, the dependency's own
 // lint key and, with a signature edit, the dependent's lint key (T113).
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_dependency_s_body_edit_moves_its_dependents_lint_key_only_through_its_interface() {
     let (root, g, mid, _low) = nested_crates();
@@ -697,6 +701,7 @@ fn a_dependency_s_body_edit_moves_its_dependents_lint_key_only_through_its_inter
 }
 
 // A test or coverage key reads the files the crate's sources compile in, wherever they are; a lint key does not (found under T113).
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_test_key_reads_what_the_crate_s_sources_include() {
     let (root, a, b) = two_crates();

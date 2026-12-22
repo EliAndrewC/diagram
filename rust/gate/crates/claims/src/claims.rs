@@ -48,6 +48,10 @@ mod triage;
 mod tunables;
 mod units;
 
+// The files `claims rekey` carries rows in and by: the index, the deferred list and the port map (501 T75: a hand-in's carry asks the
+// rekey again only where one of them moved).
+pub const REKEYED: [&str; 3] = [index::INDEX, index::DEFERRED, ports::PORTS];
+
 // Each Rust item of `source` as the claims walk reads it - (qualname, kind, first line, last line, doc, item text), an `impl` block's
 // items inside it, a `mod` block and a function's body not entered: the reader `check process-idents` asks of the tooling crates, which
 // the walk itself prunes (feature 479 T06, plan D14).

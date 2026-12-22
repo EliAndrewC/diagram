@@ -276,6 +276,7 @@ pub(crate) fn judge(event: &Event, c: &Config, now: SystemTime) -> Vec<Answer> {
 // `judge`'s work, saying whether it started the sweep: the test of a prompt within the day asks this where it slept 0.3 s to see no
 // detached sweeper appear, a wait past FR-008's tenth of a second that proved nothing a slower start would not also pass (feature 449
 // T167).
+// PROCESS: DISK_SWEPT_BY_AGE.swept_at_prompt
 fn start(event: &Event, c: &Config, now: SystemTime) -> bool {
     let keep = event
         .input
@@ -383,7 +384,8 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
 
 // The dead builds (494 T97, `sweep/dead.rs`) removed, each profile's on the guard log as `by`; only listed where `dry`.
 fn dead_builds(c: &Config, dry: bool, by: &str) -> Vec<sweep::Item> {
-    let items = sweep::dead_builds(c, dry);
+    // a prompt's own start reads only the trees that moved; the others, asked for space, read all
+    let items = sweep::dead_builds(c, dry, by == "dead-builds" && !dry);
     for item in items.iter().filter(|_| !dry) {
         record(
             &json!({ "session_id": c.keep }),
@@ -405,6 +407,7 @@ fn locked_by<T>(c: &Config, work: impl FnOnce() -> T) -> Option<T> {
 
 // The sweep under the lock (`locked_by`: one about to be let go is waited for, 497 T29). None where another holds it, or `periodic` and
 // a sweep ran within the period.
+// PROCESS: DISK_SWEPT_BY_AGE.swept_at_prompt
 fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
     locked_by(c, || swept(c, now, periodic)).flatten()
 }

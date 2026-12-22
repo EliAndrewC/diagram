@@ -30,7 +30,9 @@ pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
 // sides each appending within the bar to one part merge by row (the carry's `ledger::merged`, the pulls' `--merge-union` driver,
 // `scripts/take-tip.sh`) into a part over it - the series' last part, or one the other side already rolled past - and the next
 // append rolls over. Each side's copy within the bar, their merge holds at most both: twice the bar. A part already over the bar
-// at the base is grown no more, so a tool that stopped rolling is still refused on its second change.
+// at the base is grown no more, so a tool that stopped rolling is still refused on its second change. A part the base lacks is one
+// both sides may have appended to since it was born, so it is read as within the bar there (500 T45: 2026-12-48.md, 20,561 bytes at
+// merge 8bf8939a3d and absent on origin/main, was red in every tree judged against main until the next promotion).
 // PROCESS: GUESS
 const MERGED: usize = 2 * CAP;
 const USAGE: &str = "usage: l7r-gate check md-size [--report | --all] [--base <rev>]\n";
@@ -217,8 +219,8 @@ fn judge(
         .find(|r| r.file == file || fnmatches(file, &r.file))
     {
         if r.rolls {
-            // a merge's overflow, let through once ([`MERGED`], 484 T40)
-            let merged = was.is_some_and(|w| w <= CAP) && n <= MERGED;
+            // a merge's overflow, let through once ([`MERGED`], 484 T40), a part the base lacks too (500 T45)
+            let merged = was.is_none_or(|w| w <= CAP) && n <= MERGED;
             // a part already over the bar when the check armed holds to its baseline row, as any baseline file does (484 T08)
             let held = row.is_some_and(|b| n <= b);
             return (n > CAP && !merged && !held).then(|| format!("md-size: {file} is {bytes} bytes, over the {}-byte bar, a file of the rolling series {} whose tool rolls over - start its next file at the bar, as its tool does, and write the rest there{}.\n", with_commas(CAP), r.file, by_hand(file)));
@@ -343,7 +345,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
         let _ = writeln!(err, "md-size: {BASELINE} names {file}, no file - a moved file's row takes its new path, a removed file's row goes.");
     }
     if all {
-        // no base to read: a rolling part is judged as one a merge took past the bar from a copy within it, up to [`MERGED`]
+        // no base to read: a rolling part is judged as one the base lacks, up to [`MERGED`]
         for file in git_z(root, &["ls-files", "-z", "--", "*.md"]).unwrap_or_default() {
             err.extend(judge(
                 &file,
@@ -351,7 +353,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
                 &listed,
                 &rolling,
                 None,
-                Some(0),
+                None,
             ));
         }
         return if err.is_empty() {
@@ -368,7 +370,12 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
             &listed,
             &rolling,
             from.as_deref(),
-            base_size(root, if base.is_empty() { "HEAD" } else { &base }, file),
+            // a moved file's by its old path, so one past the bar there is no part the base lacks
+            base_size(
+                root,
+                if base.is_empty() { "HEAD" } else { &base },
+                from.as_ref().unwrap_or(file),
+            ),
         ));
     }
     let moved: BTreeMap<&str, &str> = changed

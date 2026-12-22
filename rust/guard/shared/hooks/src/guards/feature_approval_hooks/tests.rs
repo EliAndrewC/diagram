@@ -9,25 +9,14 @@ use serde_json::json;
 use super::{decide, form_problem, is_new, judge, judge_staging, problem, standing, why};
 use crate::protocol::{Answer, Event};
 use l7r_base::session::Session;
+use l7r_base::testkit::launcher as launcher_says;
 use l7r_base::tool::ask;
 
 const QUOTE: &str = "please file the widget cache";
 
+// The repository is held in memory (491 T58): no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    let all: Vec<&str> = [
-        "-C",
-        dir,
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "-c",
-        "commit.gpgsign=false",
-    ]
-    .into_iter()
-    .chain(args.iter().copied())
-    .collect();
-    assert!(ask(Path::new("/"), "git", &all, "").ok());
+    assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 fn spec(root: &str, feature: &str, text: &str) {
@@ -687,24 +676,30 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
     assert_eq!(super::close_owed(&at, "376-older"), Owes);
     std::fs::remove_file(format!("{at}/specs/376-older/close-owed")).unwrap();
     assert_eq!(super::close_owed(&at, "376-older"), Owes);
-    let script = format!("{at}/scripts/gates/l7r-gate.sh");
-    let says = |body: &str| std::fs::write(&script, body).unwrap();
+    // what the launcher answered, each read for the same check (491 T58: stood in for, its limit the asker's, held in `tool`)
+    let script = std::path::PathBuf::from(format!("{at}/scripts/gates/l7r-gate.sh"));
+    let says = |code: i32, out: &'static str, err: &'static str| {
+        launcher_says(&script, move |_| l7r_base::tool::Said {
+            code,
+            out: out.to_owned(),
+            err: err.to_owned(),
+        });
+    };
     // the check's own raise, as `close-check` reports one, owes
-    says("printf 'Traceback (most recent call last):\\n  l7r-gate close-check\\nboom\\n' >&2\nexit 1\n");
+    let raise = "Traceback (most recent call last):\n  l7r-gate close-check\nboom";
+    says(1, "", raise);
     assert_eq!(ask("377-new", None), Owes);
-    // a launcher that fails, or answers what is no list, never answered
-    for body in [
-        "echo building >&2\nexit 101\n",
-        "echo 'not json'\n",
-        "exit 1\n",
+    // a launcher that fails, or answers what is no list, never answered - nor one stopped at its limit (-1), as a stale gate
+    // rebuilding inside the push's hook can be
+    for (code, out, err) in [
+        (101, "", "building"),
+        (0, "not json", ""),
+        (1, "", ""),
+        (-1, "", ""),
     ] {
-        says(body);
-        assert_eq!(ask("377-new", None), Unasked);
+        says(code, out, err);
+        assert_eq!(ask("377-new", None), Unasked, "{code} {out}");
     }
-    // one that outlasts its limit, as a stale gate rebuilding inside the push's hook can
-    says("exec sleep 5\n");
-    let quick = std::time::Duration::from_millis(200);
-    assert_eq!(super::owes_close(&at, "377-new", None, quick), Unasked);
 }
 
 // 477 T14: a launcher that never answers - one that answers nothing, fails, or (below) outlasts its limit - leaves the close check

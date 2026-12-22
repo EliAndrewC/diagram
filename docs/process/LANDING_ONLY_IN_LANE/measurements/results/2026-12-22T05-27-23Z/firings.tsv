@@ -1,0 +1,26 @@
+time (UTC)	event/rule	detail
+2026-11-28T13:31:37	escaped/land-here-ok	462 T563 in /diagram/.clones/diagram-backlog: the GM asked 462 T565 be high priority, and T565 waits on T563 on main; the clone's carried T563 holds every handout (D13)
+2026-11-28T13:32:51	escaped/land-here-ok	462 T563 in /diagram/.clones/diagram-backlog: the GM asked 462 T565 be high priority, and T565 waits on T563 on main; the clone's carried T563 holds every handout (D13)
+2026-11-28T15:26:44	escaped/land-here-ok	461 T104 T113 T95 T96 T109 T110 in /diagram/.clones/diagram-backlog: the lane's own fixes, landed around the lane because the lane is what they repair (the GM 2026-11-28: bypass it to get a working sy
+2026-11-28T15:29:08	escaped/land-here-ok	461 T104 T113 T95 T96 T109 T110 in /diagram/.clones/diagram-backlog: the lane's own fixes, landed around the lane because the lane is what they repair (the GM 2026-11-28: bypass it to get a working sy
+2026-11-28T15:37:41	escaped/land-here-ok	461 T104 T113 T95 T96 T109 T110 in /diagram/.clones/diagram-backlog: the lane's own fixes, landed around the lane because the lane is what they repair (the GM 2026-11-28: bypass it to get a working sy
+2026-11-28T15:38:20	escaped/land-here-ok	461 T104 T113 T95 T96 T109 T110 in /diagram/.clones/diagram-backlog: the lane's own fixes, landed around the lane because the lane is what they repair (the GM 2026-11-28: bypass it to get a working sy
+2026-11-28T17:33:17	escaped/land-here-ok	461 T125 in /diagram/.clones/diagram-backlog: the round arbiter's tooling fix T125, which every 461 landing is held on and which its builder cannot hand in (the hand-in's tick refusal and arbiter-fix-
+2026-11-28T19:10:24	escaped/land-here-ok	461 T101 in /diagram/.clones/diagram-backlog: 461 T101, the GM's first concern (the lane's batch limit), ejected three times by landings ahead of it on shared files; landed at once with the lane held
+2026-11-28T19:24:14	escaped/land-here-ok	461 T101 in /diagram/.clones/diagram-backlog: 461 T101, the GM's first concern (the lane's batch limit), ejected three times by landings ahead of it on shared files; landed at once with the lane held
+2026-11-28T19:25:52	escaped/land-here-ok	461 T101 in /diagram/.clones/diagram-backlog: 461 T101, the GM's first concern (the lane's batch limit), ejected three times by landings ahead of it on shared files; landed at once with the lane held
+2026-12-01T03:00:06	blocked/outside-the-lane	464-develop-to-main-tier T158 in /diagram/.clones/diagram-backlog
+2026-12-01T03:12:32	escaped/land-here-ok	464-develop-to-main-tier T158 in /diagram/.clones/diagram-backlog: 464 T158 is on origin/main by the direct route (check-360) so the lane never lands it, and its pending arbiter fix ask:lane-43-end bl
+2026-12-01T03:14:12	escaped/land-here-ok	464-develop-to-main-tier T158 in /diagram/.clones/diagram-backlog: 464 T158 is on origin/main by the direct route (check-360) so the lane never lands it, and its pending arbiter fix ask:lane-43-end bl
+2026-12-01T03:15:02	escaped/land-here-ok	464-develop-to-main-tier T158 in /diagram/.clones/diagram-backlog: 464 T158 is on origin/main by the direct route (check-360) so the lane never lands it, and its pending arbiter fix ask:lane-43-end bl
+2026-12-02T21:02:47	blocked/outside-the-lane	463 T144 in /diagram/.worktrees/coordinator
+2026-12-02T21:02:55	escaped/land-here-ok	463 T144 in /diagram/.worktrees/coordinator: 463 T144 was the session's own arbiter fix, filed not handed in, so the lane holds no done ref to land it by
+2026-12-02T21:11:50	escaped/land-here-ok	463 T144 in /diagram/.worktrees/coordinator: 463 T144 was the session's own arbiter fix, filed not handed in, so the lane holds no done ref to land it by
+2026-12-02T21:17:52	escaped/land-here-ok	463 T144 in /diagram/.worktrees/coordinator: 463 T144 was the session's own arbiter fix, filed not handed in, so the lane holds no done ref to land it by
+2026-12-02T21:49:43	escaped/land-here-ok	463 T144 in /diagram/.worktrees/coordinator: 463 T144 was the session's own arbiter fix, filed not handed in, so the lane holds no done ref to land it by
+2026-12-02T21:51:16	escaped/land-here-ok	463 T144 in /diagram/.worktrees/coordinator: 463 T144 was the session's own arbiter fix, filed not handed in, so the lane holds no done ref to land it by
+2026-12-02T23:19:59	escaped/land-here-ok	463 T144 in /diagram/.worktrees/coordinator: 463 T144 was the session's own arbiter fix, filed not handed in, so the lane holds no done ref to land it by
+2026-12-03T01:59:08	escaped/land-here-ok	463 T144 in /diagram/.worktrees/coordinator: 463 T144 was the session's own arbiter fix, filed not handed in, so the lane holds no done ref to land it by
+2026-12-09T13:59:54	blocked/outside-the-lane	477 T01 in /diagram/.worktrees/coordinator
+2026-12-09T14:00:08	escaped/land-here-ok	477 T01 in /diagram/.worktrees/coordinator: T01's commit 33f5675903 already landed with lane-364; its tick waited only on its Leaves-open rest T270, now withdrawn, so no lane batch will tick it
+2026-12-17T08:17:02	blocked/outside-the-lane	477 T620 in /diagram/.worktrees/coordinator

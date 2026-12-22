@@ -288,6 +288,66 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T53 (the GM 2026-12-22: \"we should probably do the preemptive split again as the solution to that\" - rust/gate/CLAUDE.md split before a conversion's citation meets the md-size bar)": {
+   "sha256": "59e728e76069203acc1aa37c64317824234a05c1c95ecdca26408bfa8d73d7af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T53 Approach (checklist part A)": {
+   "sha256": "4d74b07cead202bf0f3e801fa322880521e3b3f215b98e0f2f2402f5f2be9d31",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T42 (the close-out workflow files code faults with no rank, which task-add refuses: conversion trial 15 stopped there, 2026-12-21)": {
+   "sha256": "5507c4ae28daf926c2be7863369b5dfe9a612b0827aec1be6bf6e8ee6f49e082",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "66d89836221cf50dee4849e619f43d83e218cfa1f6dd936edbc621f27bb1a3a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T45 (500 T33's conversion refused at the hand-in for its citation's bytes; a ledger part newer than main red in every tree judged against main)": {
+   "sha256": "96aa05a07e589c59b6686fe5b0cca174b6db1390a91afb362a95d1ba2a79d4b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "f00f6718fbc8f09d3dc97de92558c230d32a4be7378e14fa99173cd94a302ab0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T85 (a conversion's process-format bundle never held the decision it replaced, so 500 T58 passed with a rule narrowed)": {
+   "sha256": "10cb3e6d194ae7100d45563b6c4f547a5eb09dffe9f20d9352ed0dd273c517a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "ee45b998d2d19deaf1ddf7a9c574a9190e0fb64cc13c690dc3ba6c6a6917be83",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T66 (500 T45's find: agent files at their md-size rows, so a conversion's citation line there is refused at the hand-in)": {
+   "sha256": "9518264e2e3d67fb6642e97cbbc44a556831e96de34846021b5701b211fb749d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "89c45872a09b49d4a0cbf31f1924eeb6db32503cdf8ccd625b5a9c6510661555",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1567,6 +1627,420 @@
      "why": "The task's subject is comments and it sets strings apart; the fault is not dropped but filed with an order, since this tree compiles nothing. That T52 and T39 carry it is the plan's statement, not checked from the bundle."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T53 (the GM 2026-12-22: \"we should probably do the preemptive split again as the solution to that\" - rust/gate/CLAUDE.md split before a conversion's citation meets the md-size bar)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T53-scope",
+     "summary": "The split covers rust/gate/CLAUDE.md alone",
+     "class": "within",
+     "why": "The GM asked for the documents close to the limit to be split again; the task line states this is the one live document left within one kilobyte of the bar since 500 T10 to T12. The plan adds no limit of its own. The task line's census was not re-run: the bundle carries no command for it."
+    },
+    {
+     "id": "T53-what-moves",
+     "summary": "The Mode A engine's paragraph and the browser's and embedder's paragraphs move whole into two topic files, guide/01-mode-a.md and guide/02-browser-embedder.md, with an index row each",
+     "class": "within",
+     "why": "This is the preemptive split asked for; the choice of which prose moves is left open by the request and the task line, and an index line each is what the task line requires."
+    },
+    {
+     "id": "T53-find-rs",
+     "summary": "The sentence on programs/rest/src/find.rs stays in the index as its own paragraph instead of moving with the Mode A paragraph it ended",
+     "class": "within",
+     "why": "Placement of one sentence about a gate program; nothing is dropped and the size target is still met."
+    },
+    {
+     "id": "T53-table-pointers",
+     "summary": "The crate table stays in place and no pointer is changed, since readers name the file's path alone and no file points at a moved paragraph",
+     "class": "within",
+     "why": "The task line asks for links to moved sections followed and for readers of the table by path to keep working; the plan states the search (git grep of the path and of the paragraphs' opening words) that found none to change."
+    },
+    {
+     "id": "T53-size",
+     "summary": "The index is left at 14,904 bytes, against a target of about 15,000",
+     "class": "within",
+     "why": "Meets the task line's bound and leaves about 5 KB for citation lines, the purpose the GM gave. The bound is the task line's, not the GM's words."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T53 (the GM 2026-12-22: \"we should probably do the preemptive split again as the solution to that\" - rust/gate/CLAUDE.md split before a conversion's citation meets the md-size bar)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T53-1",
+     "summary": "The Mode A engine's paragraph moves whole to rust/gate/guide/01-mode-a.md and the browser's and embedder's to guide/02-browser-embedder.md, each with an index row",
+     "class": "within",
+     "why": "This is the preemptive split the GM asked for on 2026-12-22; which paragraphs move, and to where, he left open."
+    },
+    {
+     "id": "T53-2",
+     "summary": "The find.rs sentence stays in the index as its own paragraph",
+     "class": "within",
+     "why": "Placement of a sentence inside the split; nothing is dropped."
+    },
+    {
+     "id": "T53-3",
+     "summary": "The crate table and how the binary and its checks are put together stay in the same file, so no pointer or path reader moves",
+     "class": "within",
+     "why": "Keeps the file's readers working while the split still makes the room asked for."
+    },
+    {
+     "id": "T53-4",
+     "summary": "Close to the limit is read as 19,000 to 20,000 bytes, and one file is split: the other tracked .md files in that range are ledger parts, saved records, features' files under specs/ and rolled series' parts",
+     "class": "within",
+     "why": "The GM asked for the documents close to the limit to be split so a conversion's citation line has room, and set no number. The blocks census every tracked .md with a stated command and find no other live document in that range; the ones left are records and closed parts, not live documents taking citation lines."
+    },
+    {
+     "id": "T53-5",
+     "summary": "The index is left at most about 15,000 bytes (14,904 reached), the bound now attributed to the task line and no longer to the GM",
+     "class": "within",
+     "why": "The GM named no size. About 5,000 bytes of room serves his purpose, and the changed attribution is the correct one."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T42 (the close-out workflow files code faults with no rank, which task-add refuses: conversion trial 15 stopped there, 2026-12-21)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42-1 rank passed",
+     "summary": "fileCode and the fix round's rule pass BLOCKING=0 where no DETECTION=1 is given",
+     "class": "within",
+     "why": "The fix T42's line names at both sites; it removes a stop conversions keep meeting, which the GM counts as a procedure fix (2026-12-21)."
+    },
+    {
+     "id": "T42-2 other callers",
+     "summary": "common-end.md's filing form gains the rank; the fix round's KIND=docs/tooling filing and the lane's carried filings are unchanged, being asked no rank",
+     "class": "within",
+     "why": "Follows the cause to the other callers (the GM, 2026-12-21: fix causes rather than symptoms), its search space stated; the unchanged filings are not refused on the block's account."
+    },
+    {
+     "id": "T42-3 hints left",
+     "summary": "Hints in refusals and agent files that name task-add without a kind or a rank are left as they are",
+     "class": "within",
+     "why": "T42's line asks for the automated callers and the test. These hints are incomplete pointers, not commands run unattended; the refusal names the missing answer and the filing goes through on the next ask, so no wrong outcome is left."
+    },
+    {
+     "id": "T42-4 the class test",
+     "summary": "One test runs the workflow on the shared dry-run harness and files every make task-add command through task_add's own entry, is red on a filing in the source the run did not reach, and asserts the rankless command refused; make's variable hand-over is copied, not run",
+     "class": "within",
+     "why": "The test T42's line asks for, enforcing the requested behavior only; the limit is stated and leaves task_add's own checks exercised."
+    },
+    {
+     "id": "T42-5 501 T23's ask stands",
+     "summary": "task-add's required rank is unchanged; the callers are changed to answer it",
+     "class": "within",
+     "why": "T42's line puts the fix at the callers; no process rule changes."
+    },
+    {
+     "id": "T42-6 order and exits",
+     "summary": "Lands before trial 16 (T50); green is builder-checks over reviews and task_add; red is recorded and set down, a cannot-be-done claim going to the arbiter",
+     "class": "within",
+     "why": "The GM: fixes to the procedure land before the next trial, one at a time."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T45 (500 T33's conversion refused at the hand-in for its citation's bytes; a ledger part newer than main red in every tree judged against main)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1-citation-bytes-uncounted",
+     "summary": "md-size leaves every line that is only a PROCESS: citation comment out of a .md's bytes, in the tree and at the base, in every .md file and with no limit on how many",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It is a carve-out from the GM's size bar (484 request.md, 'The size bar': file size, something like 20 KB), for a problem he has already answered another way. In this feature's request.md, 2026-12-22 (500 T53), on trial 15's citation lines refused by documents at their size limit: 'we should probably do the preemptive split again as the solution to that.' The section never mentions those words; its item 3 names the 484 bar alone. The literal rule is not impossible here: a split makes the room, and he chose it. The bar's stated purpose is a reader's tokens, and an agent loading the file reads the comment lines too, so leaving them out lets the read size grow past the bar unseen. That a citation is written for tools does not make it free to read. Instead: make the room by splitting the files at their bar that the task line names (.claude/agents/spec-fidelity.md, .claude/agents/round-arbiter.md, scripts/container/builder/common.md), or, if the exemption is still wanted, get it ruled first with his 2026-12-22 words quoted in the question."
+    },
+    {
+     "id": "2-new-rolling-part-to-MERGED",
+     "summary": "a rolling part the base lacks may reach MERGED (twice the bar), as one within the bar at the base already may; a moved part is read at its old path",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It loosens the bar, but only for append-only parts a tool rolls, up to a limit the check already grants the same parts once the base holds them, and only until the base does. Two sides appending to one part can pass the bar at the merge with neither side's tool able to roll it, so the literal rule reds every tree for growth no builder made; the twice-the-bar limit still catches a tool that stopped rolling. Correct the text: the section says 'the task line asks for this reading', but T45's line in the bundle speaks only of citation bytes and names no rolling part. State the refusal it was observed in instead."
+    },
+    {
+     "id": "3-other-readers-keep-raw-count",
+     "summary": "the tools that roll a file over by themselves (plan, tasks and request files, task-add, the crate index, the quiz's parts) keep the raw byte count",
+     "class": "within",
+     "why": "It leaves the bar as the GM set it at those readers; the task line only asks that they be weighed, and the section gives its reason."
+    },
+    {
+     "id": "4-baseline-rows-lowered",
+     "summary": "the baseline rows of round-arbiter.md and spec-fidelity.md are lowered by their citation bytes (112 and 250)",
+     "class": "within",
+     "why": "It gives neither file room for prose. It follows from decision 1 and falls with it."
+    }
+   ],
+   "tasks": [
+    "T45"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T45 (500 T33's conversion refused at the hand-in for its citation's bytes; a ledger part newer than main red in every tree judged against main)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-split-two-agent-files",
+     "summary": "Room for a citation is made by splitting spec-fidelity.md (MODE 2) and round-arbiter.md (the hour trigger) into files read whole on their occasion; no rule lost",
+     "class": "within",
+     "why": "The GM's own remedy on this very problem, 2026-12-22: 'we should probably do the preemptive split again as the solution to that.'"
+    },
+    {
+     "id": "2-citation-bytes-still-counted",
+     "summary": "The task line's idea of leaving citation comment lines out of the byte count is weighed and not taken",
+     "class": "within",
+     "why": "The task line only asks to weigh it and is not the GM's words. Counting every byte keeps the 484 size bar whole and removes the exception ruled NOT LEGITIMATE in round 1. With the count unchanged, the line's test of a file at its bar gaining a citation has nothing to test."
+    },
+    {
+     "id": "3-baseline-rows-removed",
+     "summary": "Both split files' rows leave the md-size baseline, so the 20,000-byte bar holds them",
+     "class": "within",
+     "why": "It tightens the baseline to the GM's bar."
+    },
+    {
+     "id": "4-new-rolling-part-to-MERGED",
+     "summary": "A rolling part the base lacks may reach MERGED (twice the bar), as one within the bar at the base already may; a moved part is read at its old path",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It relaxes the 484 size bar for new rolling parts until the base holds them. Two sides appending to one part make a union past the bar that neither side wrote, so the literal bar refuses correct work in every tree judged against main; the GM counts such general faults as procedure fixes (2026-12-21). The bar's purpose, no file growing without limit, holds: the part is bounded at twice the bar, a runaway tool is still refused there, and a moved oversize part is not taken for new. Same ruling as round 1."
+    },
+    {
+     "id": "5-seven-other-agent-files-to-T66",
+     "summary": "Seven other .claude/agents files at their baseline rows are not split here; filed as T66, landing before T58",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words reach every document near its limit, so leaving these for good would not be allowed. The plan drops none: the split is owed in the same feature, ordered ahead of the conversion trials the plan says are still to come, so his purpose (no conversion refused for want of room) is met before it is next needed. The ruling rests on T66 being filed with that order, which this bundle states and does not show."
+    },
+    {
+     "id": "6-common-md-already-split",
+     "summary": "scripts/container/builder/common.md, the task line's third file, needs nothing: 500 T12 split it (14,466 bytes)",
+     "class": "within",
+     "why": "It stands well under the bar, so the citation has its room."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T85 (a conversion's process-format bundle never held the decision it replaced, so 500 T58 passed with a rule narrowed)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "old-decision-in-bundle",
+     "summary": "The bundle carries the replaced decision.md from the conversion's base commit; written in process_checks rather than the plan crate the line names.",
+     "class": "within",
+     "why": "It is what the task line asks; only the crate differs, because the bundle writer lives there."
+    },
+    {
+     "id": "task-as-license",
+     "summary": "A CHANGED or LOST old rule is not BROKEN when a history.md entry records 'the ruling or task' that changed it; the task line excuses only 'the ruling that changed it'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM calls a conversion wrong when a rule is lost or changed (2026-12-22), and the task line excuses only a recorded ruling. The plan adds 'or task', unlabeled and unreasoned. The compared text is decision.md at the base commit, so a task whose change was taken into the decision is already in it; the added words matter only where a task changed the code and the decision was never changed, which is the kind of silent narrowing this task exists to stop. Decision 3 does not close it: an entry saying task X made the hook do Y can be read as the task that changed the rule or as a description of the code. Fix: excuse a recorded ruling only, or a task only where the entry gives the ruling that task carried out."
+    },
+    {
+     "id": "D1",
+     "summary": "Later runs carry the old decision too, and rule only the old rules the diff touches or the last verdict broke.",
+     "class": "within",
+     "why": "The line asks for a first run's bundle; this adds to it, and the first run still rules every old rule."
+    },
+    {
+     "id": "D2",
+     "summary": "The comparison is the agent's judgment, not a program's, with one reply line per old rule.",
+     "class": "within",
+     "why": "The line itself gives the ruling to the process-format agent."
+    },
+    {
+     "id": "D3",
+     "summary": "A history entry that describes the code or files its fault records no change of rule.",
+     "class": "within",
+     "why": "It tightens the check, in line with the GM's 2026-12-21 words that code out of line with a decision is a fault to be found."
+    },
+    {
+     "id": "close-out-unchanged",
+     "summary": "close-out.js and procedure-close are left as they are, because a BROKEN item already stops the close-out.",
+     "class": "within",
+     "why": "The line asks that the close-out stop on a lost or changed rule; the plan meets that through the existing refusal."
+    },
+    {
+     "id": "T59-expectation",
+     "summary": "The line says 500 T59's hand-in must not come out BROKEN; it did, 2 of 2, and the plan accepts that and shows the passing case on a corrected T59 text instead.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The expectation assumed T59 kept its rules. The plan quotes the old and new words of LAND_HERE_OK, and the new are wider with no entry recording it. Loosening the rule to pass it would defeat the task's purpose, a stop on a changed rule. The control, with that one case put back, shows that a conversion which keeps its rules passes."
+    },
+    {
+     "id": "found-faults-filed",
+     "summary": "The 26 earlier conversions, LANDING_ONLY_IN_LANE's widened escape and EXPENSIVE_RUN_NOT_REPEATED's gap are filed as T94, T95 and T96, to land before T51.",
+     "class": "within",
+     "why": "The T85 line asks for the mechanism, not these repairs, and none is dropped. The GM's hold (no more conversions start until a wrong one is fixed) still applies to T95 on its own; the bundle does not say what T51 is, so this ruling does not confirm that 'before T51' meets that hold."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T85 (a conversion's process-format bundle never held the decision it replaced, so 500 T58 passed with a rule narrowed)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "task-as-license",
+     "summary": "A CHANGED or LOST old rule is BROKEN unless a history.md entry records the ruling that changed it; a task counts only where the entry gives the ruling it carried out.",
+     "class": "within",
+     "why": "Round 1's finding, fixed: the excuse is now the task line's own, a recorded ruling. A bare task no longer excuses a change. Approach and item 9 agree."
+    },
+    {
+     "id": "T59-expectation",
+     "summary": "The line says 500 T59's hand-in must not come out BROKEN; it did, 2 of 2, and the plan accepts that and shows the passing case on a corrected T59 text instead.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The hand-in does change a rule (why.md widens LAND_HERE_OK, no entry records it), so meeting the expectation would mean passing a changed rule, which defeats the GM's condition that a conversion with a rule lost or changed is wrong. The expectation is the session's, not the GM's words, and its purpose, that a rule-keeping conversion passes, is shown by the control."
+    },
+    {
+     "id": "base-commit",
+     "summary": "The old text is read at HEAD for an uncommitted conversion, else at the parent of the last commit that removed decision.md.",
+     "class": "within",
+     "why": "It is how the line's 'at the conversion's base commit' is found."
+    },
+    {
+     "id": "crate",
+     "summary": "The change is in rust/gate/crates/process_checks, not the line's rust/gate/crates/plan.",
+     "class": "within",
+     "why": "The bundle writer is there; the same bundle gets the same text."
+    },
+    {
+     "id": "Decision 1",
+     "summary": "A later run carries the old decision too, and rules only the old rules the diff touches or the last verdict broke.",
+     "class": "within",
+     "why": "The line asks for a first run's bundle; this adds to it and takes nothing from the first run's full reading."
+    },
+    {
+     "id": "Decision 2",
+     "summary": "KEPT/CHANGED/LOST is ruled by the agent, one line an old rule, with no program check.",
+     "class": "within",
+     "why": "The line gives the ruling to .claude/agents/process-format.md."
+    },
+    {
+     "id": "Decision 3",
+     "summary": "An entry that only describes the code or files its fault does not record a change of rule.",
+     "class": "within",
+     "why": "It keeps the excuse to a ruling, as the line says."
+    },
+    {
+     "id": "close-out-unchanged",
+     "summary": "close-out.js and procedure-close are left as they are, since a BROKEN finding already stops the close-out.",
+     "class": "within",
+     "why": "The stop the line asks for happens by the existing refusal."
+    },
+    {
+     "id": "excuse-tightened-after-runs",
+     "summary": "The excuse was tightened after the measured runs and they were not repeated.",
+     "class": "within",
+     "why": "A narrower excuse can only break more: the T58 and T59 hand-ins stay BROKEN, and the control, all KEPT, used no excuse."
+    },
+    {
+     "id": "T94-deferred",
+     "summary": "The 26 earlier conversions, judged without the old text, are not read here; filed as T94, before T51.",
+     "class": "within",
+     "why": "The line asks for the mechanism in a conversion's close-out. The GM's stop is for a conversion that comes out wrong and its cause; none of the 26 is known to be wrong, the cause is fixed here, and the gap is filed and stated."
+    },
+    {
+     "id": "T95-T96-deferred",
+     "summary": "The faults found in LANDING_ONLY_IN_LANE and EXPENSIVE_RUN_NOT_REPEATED are filed as T95 and T96, landing before T87, which every new conversion waits on.",
+     "class": "within",
+     "why": "The GM: if a conversion comes out wrong, no more start until that is fixed. As the plan orders them, both repairs come before a new conversion starts."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T66 (500 T45's find: agent files at their md-size rows, so a conversion's citation line there is refused at the hand-in)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Text read on one occasion alone leaves each of the seven agent files, whole, for the place its reader has it on that occasion (the bundle, for an agent that opens no repository file)",
+     "class": "within",
+     "why": "This is the preemptive split the GM asked for on 2026-12-22, by the method the task line states."
+    },
+    {
+     "id": "D2",
+     "summary": "escalation-check's MODE: PROMISE moves to its own file, read whole on that mode",
+     "class": "within",
+     "why": "A split; the text is still read whenever its mode is dispatched."
+    },
+    {
+     "id": "D3",
+     "summary": "The later round's rules are written by earlier.rs into the MANIFEST's Earlier rounds section, each agent file keeping a pointer; the five other agents repeating the paragraph change too",
+     "class": "within",
+     "why": "Only a later round needs the text and every later round has that section. Reaching the sites that share the cause widens the split and narrows nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "modals.md is split into itself and five parts, rule numbers unchanged; agent_sync gives each modal check the parts it rules by and no other",
+     "class": "within",
+     "why": "No rule is removed, and each check keeps every rule it rules by."
+    },
+    {
+     "id": "D5",
+     "summary": "A particular modal's P-rules come in its bundle's guidelines.txt instead of the agent file, departing from 383 D35",
+     "class": "within",
+     "why": "D35 placed the text for prompt-cache cost, a session's design decision. The P-rules still reach each dispatch that needs them, and the plan states the cost."
+    },
+    {
+     "id": "D6",
+     "summary": "source-applicability's Tags section becomes source-tags.md, carried as tags.md in a registered source's bundle only",
+     "class": "within",
+     "why": "The plan states an unregistered source has no tags, so the section has nothing to govern there; it still reaches every dispatch it applies to."
+    },
+    {
+     "id": "D7",
+     "summary": "When to dispatch quote-check and record-format, and why on their model, moves to a file for the session",
+     "class": "within",
+     "why": "The session is that text's only reader; it is moved, not dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is every .claude/agents file at or under 20,000 bytes, their baseline rows gone, builder-checks green",
+     "class": "within",
+     "why": "It meets the task's bar for all seven files and removes the refusal the GM's words answer. The smallest room left is 408 bytes (modal-research), enough for a citation line."
+    },
+    {
+     "id": "D9",
+     "summary": "A new check, source_tags_file.rs, holds the tags file to its vocabulary, which the old text claimed and no test did",
+     "class": "within",
+     "why": "A known defect in the moved text fixed in the same step, as the GM's fix-as-we-go rule asks."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1768,6 +2242,163 @@
     "format": "/diagram/.git/l7r-close-out/500-T33-format-close.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T45": {
+   "section_sha256": "93c5c509bdf0f444ef7bfecb4753880ae7bec0a15d28beffd113323d9f6d7e2b",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-split-two-agent-files",
+     "summary": "Room for a citation is made by splitting spec-fidelity.md (MODE 2) and round-arbiter.md (the hour trigger) into files read whole on their occasion; no rule lost",
+     "class": "within",
+     "why": "The GM's own remedy on this very problem, 2026-12-22: 'we should probably do the preemptive split again as the solution to that.'"
+    },
+    {
+     "id": "2-citation-bytes-still-counted",
+     "summary": "The task line's idea of leaving citation comment lines out of the byte count is weighed and not taken",
+     "class": "within",
+     "why": "The task line only asks to weigh it and is not the GM's words. Counting every byte keeps the 484 size bar whole and removes the exception ruled NOT LEGITIMATE in round 1. With the count unchanged, the line's test of a file at its bar gaining a citation has nothing to test."
+    },
+    {
+     "id": "3-baseline-rows-removed",
+     "summary": "Both split files' rows leave the md-size baseline, so the 20,000-byte bar holds them",
+     "class": "within",
+     "why": "It tightens the baseline to the GM's bar."
+    },
+    {
+     "id": "4-new-rolling-part-to-MERGED",
+     "summary": "A rolling part the base lacks may reach MERGED (twice the bar), as one within the bar at the base already may; a moved part is read at its old path",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It relaxes the 484 size bar for new rolling parts until the base holds them. Two sides appending to one part make a union past the bar that neither side wrote, so the literal bar refuses correct work in every tree judged against main; the GM counts such general faults as procedure fixes (2026-12-21). The bar's purpose, no file growing without limit, holds: the part is bounded at twice the bar, a runaway tool is still refused there, and a moved oversize part is not taken for new. Same ruling as round 1."
+    },
+    {
+     "id": "5-seven-other-agent-files-to-T66",
+     "summary": "Seven other .claude/agents files at their baseline rows are not split here; filed as T66, landing before T58",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words reach every document near its limit, so leaving these for good would not be allowed. The plan drops none: the split is owed in the same feature, ordered ahead of the conversion trials the plan says are still to come, so his purpose (no conversion refused for want of room) is met before it is next needed. The ruling rests on T66 being filed with that order, which this bundle states and does not show."
+    },
+    {
+     "id": "6-common-md-already-split",
+     "summary": "scripts/container/builder/common.md, the task line's third file, needs nothing: 500 T12 split it (14,466 bytes)",
+     "class": "within",
+     "why": "It stands well under the bar, so the citation has its room."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T60": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-22T08:26:50Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/500-T60-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/500-T60-triage2.md"
+   }
+  },
+  "T58": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-22T08:05:06Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/500-T58-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
+  },
+  "T59": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-22T07:33:11Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/500-T59-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
+  },
+  "T61": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-22T12:58:22Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/500-T61-COVERAGE_FLOOR_FULL-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/500-T61-triage2.md",
+    "ruled": "ask:500-T61-close-scope",
+    "waived": [
+     "docs/records/review-ledger/2026-12-50.md"
+    ]
+   }
+  },
+  "T50": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-22T13:25:21Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/500-T50-SYNC_IN_LOCK_BOUNDED-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
+  },
+  "T66": {
+   "section_sha256": "5e3b9a7c4f46863d51cbed1f3705e3a6236cc8f52f341dc996939fe21707f5f8",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Text read on one occasion alone leaves each of the seven agent files, whole, for the place its reader has it on that occasion (the bundle, for an agent that opens no repository file)",
+     "class": "within",
+     "why": "This is the preemptive split the GM asked for on 2026-12-22, by the method the task line states."
+    },
+    {
+     "id": "D2",
+     "summary": "escalation-check's MODE: PROMISE moves to its own file, read whole on that mode",
+     "class": "within",
+     "why": "A split; the text is still read whenever its mode is dispatched."
+    },
+    {
+     "id": "D3",
+     "summary": "The later round's rules are written by earlier.rs into the MANIFEST's Earlier rounds section, each agent file keeping a pointer; the five other agents repeating the paragraph change too",
+     "class": "within",
+     "why": "Only a later round needs the text and every later round has that section. Reaching the sites that share the cause widens the split and narrows nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "modals.md is split into itself and five parts, rule numbers unchanged; agent_sync gives each modal check the parts it rules by and no other",
+     "class": "within",
+     "why": "No rule is removed, and each check keeps every rule it rules by."
+    },
+    {
+     "id": "D5",
+     "summary": "A particular modal's P-rules come in its bundle's guidelines.txt instead of the agent file, departing from 383 D35",
+     "class": "within",
+     "why": "D35 placed the text for prompt-cache cost, a session's design decision. The P-rules still reach each dispatch that needs them, and the plan states the cost."
+    },
+    {
+     "id": "D6",
+     "summary": "source-applicability's Tags section becomes source-tags.md, carried as tags.md in a registered source's bundle only",
+     "class": "within",
+     "why": "The plan states an unregistered source has no tags, so the section has nothing to govern there; it still reaches every dispatch it applies to."
+    },
+    {
+     "id": "D7",
+     "summary": "When to dispatch quote-check and record-format, and why on their model, moves to a file for the session",
+     "class": "within",
+     "why": "The session is that text's only reader; it is moved, not dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is every .claude/agents file at or under 20,000 bytes, their baseline rows gone, builder-checks green",
+     "class": "within",
+     "why": "It meets the task's bar for all seven files and removes the refusal the GM's words answer. The smallest room left is 408 bytes (modal-research), enough for a citation line."
+    },
+    {
+     "id": "D9",
+     "summary": "A new check, source_tags_file.rs, holds the tags file to its vocabulary, which the old text claimed and no test did",
+     "class": "within",
+     "why": "A known defect in the moved text fixed in the same step, as the GM's fix-as-we-go rule asks."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

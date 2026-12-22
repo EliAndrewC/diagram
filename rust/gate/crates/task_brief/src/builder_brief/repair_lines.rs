@@ -3,7 +3,7 @@
 // (474 T31).
 
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_queue::builder_queue::repairs::{self, staged, Repair};
 
@@ -97,6 +97,17 @@ fn joined(r: &Repair) -> bool {
 // ([`joined`]); an integrate entry's (461 T95) is a change the lane could not bring onto main whole, its conflict left unmerged
 // in the tree for this builder to resolve.
 pub(super) fn repair_line(r: &Repair, tree: &Path) -> String {
+    // the changes after the one in conflict wait in a file, one command a change (461 T102)
+    let rest = || {
+        l7r_gate_task_tree::dones::rest::path(tree)
+            .ok()
+            .filter(|r| r.is_file())
+    };
+    line_over(r, &rest)
+}
+
+// [`repair_line`]'s words, `rest` answering the file of an integrate repair's changes left to apply, asked of no other entry.
+pub(super) fn line_over(r: &Repair, rest: &dyn Fn() -> Option<PathBuf>) -> String {
     if r.kind == repairs::FIXUP {
         return fixup_line(r);
     }
@@ -115,11 +126,7 @@ pub(super) fn repair_line(r: &Repair, tree: &Path) -> String {
             "with" => "carried back, it stops",
             _ => "carry failed",
         };
-        // the changes after the one in conflict wait in a file, one command a change (461 T102)
-        let rest = l7r_gate_task_tree::dones::rest::path(tree)
-            .ok()
-            .filter(|r| r.is_file());
-        let then = if let Some(rest) = rest {
+        let then = if let Some(rest) = rest() {
             format!(
                 ", then run each line of {} in the tree in order, each the same way",
                 rest.display()
@@ -179,9 +186,17 @@ pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR a
 // characters however many files a batch left unreached (a GUESS knob, a reading aid; the gate's output names every one).
 const REDS: usize = 4;
 
+// The [`REDS`] of `units` the line names: a red suite by its log and a phase that named no red first (501 T77), since the gate's
+// output may name neither.
+pub(super) fn shown_reds(units: &[String]) -> Vec<String> {
+    let apart = |u: &&String| u.starts_with("hooks ") || u.starts_with("phase ");
+    let (first, rest): (Vec<_>, Vec<_>) = units.iter().partition(apart);
+    first.into_iter().chain(rest).take(REDS).cloned().collect()
+}
+
 // The block's line for a batch's fix-up (461 T155): where the tree stands, what is red, and what is read first.
 fn fixup_line(r: &Repair) -> String {
-    let shown = r.units.iter().take(REDS).cloned().collect::<Vec<_>>();
+    let shown = shown_reds(&r.units);
     let more = r.units.len().saturating_sub(REDS);
     let rest = if more == 0 {
         String::new()

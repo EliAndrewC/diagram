@@ -2,102 +2,79 @@
 // subset of them, the tree kept held for the rest, each done line answering its own tasks of the entry; a task handed in already
 // is refused, and the last of them releases the tree.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use serde_json::json;
 
-use super::repairs::{stacking, two_dones};
-use super::{done, held};
-use crate::world::{common_of, pool_of, words};
-
-// The pool log's last `done` line.
-fn last_done(root: &std::path::Path) -> String {
-    let log = std::fs::read_to_string(common_of(root).join("builder-pool.log")).unwrap();
-    log.lines()
-        .rfind(|l| l.contains("\"event\":\"done\""))
-        .unwrap()
-        .to_owned()
-}
+use super::{world, OLD, SHA, T01};
 
 // RED FIRST: on the old code the first hand-in, `T=T01` of a tree held by `T01,T02`, was refused ("is held by 9001 T01,T02"), so
 // one builder briefed for both handed both in as one commit.
 #[test]
 fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
-    let (dir, root, mut e, b1) = held("done-repair-subset", "T01");
-    e.apply = stacking(&dir);
-    let (one, two) = two_dones(&root, &e, &b1);
-    let lane_dir = common_of(&root).join("l7r-lane");
-    put(&lane_dir, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\", \"T02\"], \"kind\": \"fix\", \"ejected\": [\"{one}\", \"{two}\"], \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/c/a.log\"}}\n"));
-    put(&lane_dir, "lane.jsonl", &[&one, &two].map(|c| format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"red\"}}\n")).concat());
-    let r = crate::builder_brief::run(
-        &words(&["T01,T02", "9001", "fix", "", "", "", "", "", "", "r1"]),
-        &root,
-        &e,
-        "",
-    );
-    assert_eq!(r.code, 0, "{}", r.stderr);
+    let w = world("done-repair-subset", "T01,T02");
+    w.repair(&["T01", "T02"], OLD);
+    let brief = json!({"kind": "fix", "repair": "r1"});
+    w.log("brief", "9001 T01,T02", &brief);
     // a hand-in's form (the land crate's) says the lane's line after the tree's
-    let f = crate::builder_done::found(&words(&["T01", "9001"]), &root, "9001 T01: x", "").unwrap();
-    assert_eq!(f.tasks(), ["T01"]);
-    let said = f.stays("abc", &[], Some("staged")).stdout;
-    assert!(
-        said.ends_with("the tree is not free\nhanded in to the lane (make lane for its place)\n"),
-        "{said}"
-    );
-    // T01's repair first: T02's change set aside
-    git(&b1, &["rm", "-q", "--cached", "scripts/m.py"]);
-    std::fs::remove_file(b1.join("scripts/m.py")).unwrap();
-    put(&b1, "scripts/n.py", "n = 2\n");
-    let first = done(&root, &e, "T01", "9001 T01: the repair", "");
-    assert_eq!(first.code, 0, "{}", first.stderr);
-    let stays = format!("builder-done: {} stays held by 9001 T01,T02 for T02 (repair r1): build it there, then make builder-done T=T02 F=9001 MSG=\"<subject>\" - no next dispatch, the tree is not free\n", b1.display());
-    assert!(first.stdout.contains(&stays), "{}", first.stdout);
-    let held_now: Vec<_> = pool_of(&root).into_iter().filter(|t| !t.free()).collect();
-    assert_eq!(held_now.len(), 1);
-    assert_eq!(held_now[0].tasks, ["T01", "T02"]);
-    let line = last_done(&root);
-    assert!(line.contains("\"detail\":\"9001 T01\""), "{line}");
-    assert!(line.contains("\"repair_of\":\"r1\""), "{line}");
-    let open = l7r_queue::builder_queue::repairs::open(&common_of(&root));
-    assert_eq!(open.len(), 1);
-    assert_eq!(open[0].tasks, ["T02"]);
-    let t01 = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
-    assert_eq!(git(&b1, &["rev-parse", "HEAD"]), t01);
+    let f = w.found("T01", "9001 T01: x").ok().unwrap();
     assert_eq!(
-        git(&root, &["show", "--name-only", "--format=", &t01]),
-        "scripts/n.py"
+        (f.tasks(), &f.rest[..]),
+        (&["T01".to_owned()][..], &["T02".to_owned()][..])
     );
-    // a task handed in already from this tree is refused, nothing done
-    put(&b1, "scripts/m.py", "m = 2\n");
-    let again = done(&root, &e, "T01,T02", "9001 T01 T02: again", "");
-    assert_eq!(again.code, 2, "{}", again.stdout);
-    let refused = format!("builder-done: refused - 9001 T01 was handed in from {} already: hand in the rest, make builder-done T=T02 F=9001 MSG=...\n", b1.display());
-    assert_eq!(again.stderr, refused);
+    let said = f.stays("abc", &[], Some("staged")).stdout;
+    let lane = "the tree is not free\nhanded in to the lane (make lane for its place)\n";
+    assert!(said.ends_with(lane), "{said}");
+    // T01's repair first: kept and logged, the tree not released
+    w.change("??", "scripts/n.py", "n = 2\n");
+    let first = w.done("T01", "9001 T01: the repair");
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    let at = w.b1.display();
+    let stays = format!("builder-done: {at} stays held by 9001 T01,T02 for T02 (repair r1): build it there, then make builder-done T=T02 F=9001 MSG=\"<subject>\" - no next dispatch, the tree is not free\n");
+    assert!(first.stdout.ends_with(&stays), "{}", first.stdout);
+    assert_eq!(w.acts()[2..], [format!("update-ref {T01} {SHA}")]);
+    let line = w.last("done");
+    assert_eq!(
+        (&line["detail"], &line["repair_of"]),
+        (&json!("9001 T01"), &json!("r1"))
+    );
+    // the entry stays open for the rest
+    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    assert_eq!(
+        (open.len(), &open[0].tasks[..]),
+        (1, &["T02".to_owned()][..])
+    );
+}
+
+// Catches a task handed in already from the tree taken again, or the last of a repair's tasks not releasing the tree or not
+// answering the entry.
+#[test]
+fn a_task_handed_in_is_not_taken_again_and_the_last_releases_the_tree() {
+    let w = world("done-repair-last", "T01,T02");
+    w.repair(&["T01", "T02"], OLD);
+    let brief = json!({"kind": "fix", "repair": "r1"});
+    w.log("brief", "9001 T01,T02", &brief);
+    let first = json!({"commit": SHA, "repair_of": "r1"});
+    w.log("done", "9001 T01", &first);
+    w.change("??", "scripts/n.py", "n = 2\n");
+    let at = w.b1.display();
+    let again = w.done("T01,T02", "9001 T01 T02: again");
+    let refused = format!("builder-done: refused - 9001 T01 was handed in from {at} already: hand in the rest, make builder-done T=T02 F=9001 MSG=...\n");
+    assert_eq!((again.code, again.stderr), (2, refused));
+    assert!(w.acts().is_empty());
     // the last task: its own commit, the tree released, the entry answered
-    let last = done(&root, &e, "T02", "9001 T02: the repair", "");
+    let last = w.done("T02", "9001 T02: the repair");
     assert_eq!(last.code, 0, "{}", last.stderr);
     assert!(!last.stdout.contains("stays held"), "{}", last.stdout);
-    assert!(pool_of(&root)
-        .iter()
-        .all(l7r_base::builder_pool::Tree::free));
-    assert!(last_done(&root).contains("\"detail\":\"9001 T02\""));
-    let t02 = git(&root, &["rev-parse", "refs/l7r/done/9001-T02"]);
-    assert_eq!(
-        git(&root, &["show", "--name-only", "--format=", &t02]),
-        "scripts/m.py"
-    );
-    assert!(l7r_queue::builder_queue::repairs::open(&common_of(&root)).is_empty());
+    assert_eq!(w.acts()[3], "release 9001 T02");
+    assert_eq!(w.last("done")["detail"], "9001 T02");
+    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
 }
 
 // A tree briefed for no repair still hands in its whole hold: a subset is refused as before.
 #[test]
 fn a_subset_of_a_hold_briefed_for_no_repair_is_refused() {
-    let (_dir, root, e, b1) = held("done-subset-plain", "T01,T02");
-    put(&b1, "scripts/n.py", "n = 1\n");
-    let part = done(&root, &e, "T01", "9001 T01: one", "");
-    assert_eq!(part.code, 2);
-    assert!(
-        part.stderr
-            .contains("is held by 9001 T01,T02: make builder-done T=T01,T02 F=9001"),
-        "{}",
-        part.stderr
-    );
+    let w = world("done-subset-plain", "T01,T02");
+    w.log("brief", "9001 T01,T02", &json!({"kind": "fix"}));
+    w.change("??", "scripts/n.py", "n = 1\n");
+    let whole = "is held by 9001 T01,T02: make builder-done T=T01,T02 F=9001";
+    w.refused(&w.done("T01", "9001 T01: one"), whole);
 }

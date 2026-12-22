@@ -19,10 +19,7 @@ use super::{Ground, Source, Work};
 // standing, dropped and said in `passed` with its wait - unless its tree starts at `staging`'s tip ([`staging_start`]).
 pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>) {
     let common = super::super::common_of(g.clone);
-    if !matches!(
-        l7r_lane::tiers::start_base(&common),
-        Ok(l7r_lane::tiers::Start::Develop)
-    ) {
+    if !super::super::memo::shared_knob_is(&common, l7r_lane::tiers::START_BASE, "develop") {
         return;
     }
     // no develop: the handout refuses on its own (`builder_tree/base.rs`), so nothing is held back here for it
@@ -109,10 +106,8 @@ pub fn known(clone: &Path, develop: bool) -> BTreeSet<String> {
 #[must_use]
 pub fn known_here(clone: &Path) -> BTreeSet<String> {
     let common = super::super::common_of(clone);
-    let develop = matches!(
-        l7r_lane::tiers::start_base(&common),
-        Ok(l7r_lane::tiers::Start::Develop)
-    );
+    let develop =
+        super::super::memo::shared_knob_is(&common, l7r_lane::tiers::START_BASE, "develop");
     known(clone, develop)
 }
 

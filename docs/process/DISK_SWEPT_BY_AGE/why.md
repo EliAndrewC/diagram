@@ -1,0 +1,62 @@
+The disk is shared by every build and nothing else empties it: each tree that builds keeps its own cache, each session its own
+scratch. A full disk fails every build and coverage run. But a cache taken is a cold build later, and time
+is worth more here than disk. So what can never be used again goes first and at once, what may be used goes by age, and a warm build
+goes only when space is short.
+
+- **`live_kept`: what is in use is never taken.** In use is read from `/proc`: a path that is a live process's working directory,
+  binary or open file, and a session whose process runs, however quiet its transcript. Where `/proc` cannot be read, nothing is
+  removed. One exception: a landing takes its own tasks' scratch from its session's scratchpad though the session runs
+  (`landed_scratch`). A running build holds the shares of the cache that a build could be reading (`idle_profiles`, `variants_last`); the
+  proven dead, the stale incremental directories and the loose files go beside a build elsewhere, since no build there reads them.
+  `github-credentials` is kept, with a directory holding it, because nothing in a tree can make it again.
+- **`swept_at_prompt`: the prompt starts it, detached.** The prompt itself only reads a stamp, so a walk of gigabytes delays no one.
+  The day between sweeps (`period`) is a GUESS. The stamp is written before the walk, so a sweep that dies is not tried again at
+  every prompt. A session's first prompt sweeps whatever the day's stamp says, to clear what a crash left. A second sweep finds the lock held and does nothing.
+- **`scratch_by_age`: three ages.** The 24 h (`TMP_HOURS`, a GUESS) is for names a tool makes, which held 63 GB on 2026-11-22, 27 GB of
+  it idle over a day; a builder back at a trial after a night still finds it. The 3 days (`SCRATCH_SWEEP_DAYS`, a GUESS) is for
+  everything whose use no name tells: a finished session's directory or scratchpad entries, other `/tmp` entries, dead `.gencache`
+  stores and hand-made copies of an event log. It stops at the `/tmp` names a later step reads (the list `READ_LATER` in
+  `sweep/tmp.rs`), and at a worktree with uncommitted work, a commit no ref holds or a row in the pool's registry, since taking one
+  would lose work or a pool tree. It stops at a socket or a pipe too, for a reason not recorded here. Only this user's `/tmp`
+  entries are judged, for a reason not recorded here either.
+  The third age is the build cache's: a loose file there, one at the cache's root and outside every build directory (stray
+  coverage output), goes at its 12 h (`IDLE_HOURS`, `idle_profiles`). The line is at the root because no build elsewhere reads
+  those files (`live_kept`); why they take `idle_profiles`' 12 h and not a scratch age is not recorded here.
+- **`snapshots_by_age`: a week, unless a verdict hangs on it.** The 7 days (`SNAPSHOT_DAYS`) is a GUESS, 16 times the oldest read
+  measured: 245 reads, none more than 10.6 h after the snapshot. A review tree's snapshot carrying its unit's verdict is read long
+  after, so it stays until no tree but the main checkout owes that unit; where a tree cannot say, it stays. The main checkout is
+  not asked, because it is never a workspace: asked on 2026-12-04, it listed 110 units.
+- **`landed_scratch`: the landing knows the work is over.** Age would keep a landed task's scratch another day. It looks in
+  `/tmp`, the git directory and the landing session's own scratchpad, and no further: another running session's directory is
+  `live_kept`'s, and a finished one's goes by `scratch_by_age`. A scratch name often
+  gives a task's number and not its feature, so a number another feature shares is left; a name giving the feature is taken
+  by that feature's landing. Handoff notes and landing logs stay, because other tools read them.
+- **`dead_directory`: only on proof.** A directory goes when nothing builds into its name and every tree its records name is gone.
+  One whose records cannot be read is kept, since nothing proves it dead.
+- **`dead_builds`: the tree's own `Cargo.lock` is the proof.** Splitting a crate leaves its old builds in every tree, and
+  age would hold them for days. A unit is dead where its package, or a workspace crate it was built on, has left the
+  lock, or where its crate's `Cargo.toml` now asks for a crate it was built without, since cargo gives a crate's every build all of
+  its `[dependencies]`. Optional, target-specific and development dependencies prove nothing, nor does a build script's build. A directory whose name two trees share, or none has, is not judged, since no single `Cargo.lock` can be named as the
+  proof. An incremental directory tied to no unit is left to `incremental_by_age`. A prompt starts it after a `Cargo.lock` or a `Cargo.toml` moves, at most
+  every 10 minutes (`RETRY`, a GUESS), because a profile in use is left for the next start.
+- **`incremental_by_age`: only what is written at every compile can be judged by age.** The cache's disk records no reads, so a library
+  every build reads looks as old as one nobody uses; a unit is therefore never taken by age. An incremental directory is written at
+  each compile of its crate, and one wrongly taken costs one compile. The 48 h (`STALE_HOURS`, a GUESS) is counted back from the
+  profile's last build, so a tree left alone keeps its set whole. A crate's newest directory stays while the tree still names the crate.
+- **`idle_profiles`: idle trees' profiles first, the least recently built first within each group.** A tree is idle when its `HEAD`
+  has not moved for 12 h and no live process works in it; a build directory whose tree is gone, or that the test suites build into,
+  counts as an idle tree's. An active tree's idle profiles go only after all of those, however cold, so a tree in use keeps its
+  working set longest. The 100 GB (`BUDGET_GB`, a GUESS) is a working set near 80 GB and one cold build
+  beside it; the 12 h (`IDLE_HOURS`, a GUESS) is past any builder's run. Removal stops as soon as the shortfall is met. Never
+  taken: the main checkout's profiles, since the guard runs its binary, and those of the pool trees a handout can reach, since a
+  cold one costs the next builder minutes.
+- **`variants_last`: these may be in use, so they go last.** They stand in profiles built that day, where an idle profile has been left
+  for half a day. The 16 (`KEPT`) is above the 13 one landing's gate was seen to touch; coverage directories build one feature set, and
+  keeping 4 (`KEPT_COVER`) there cost no build time when measured. A unit goes whole, since cargo rebuilds it once any part is gone.
+- **`low_disk`: a share of the disk, because the budget cannot see what others write.** The 20% (`FREE_PCT`, a GUESS) is 92 GB of 461 GB,
+  room for two cold full coverage builds. The hour between starts (`EVERY`, a GUESS) keeps a disk with nothing to give up from being
+  walked at every prompt. A start runs `scratch_by_age` and `snapshots_by_age` first, then `dead_builds`, `dead_directory` and
+  `incremental_by_age`, and, where no build runs, `idle_profiles` and `variants_last`; the next prompt says what was freed. It does
+  not run `landed_scratch`, which only a landing can, nor remove `scratch_by_age`'s clean worktrees, which the prompt's sweep and a
+  landing do, for a reason not recorded here. The rule starts removals and refuses
+  nothing: the floor of free space below which a gate refuses to start is separate, and no process ident owns it yet.

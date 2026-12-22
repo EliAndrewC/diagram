@@ -1,0 +1,376 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
+    },
+    {
+      "file": "docs/guidance/engine/loop.md",
+      "citation": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-2.md",
+      "citation": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once -->"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-3.md",
+      "citation": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "citation": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "citation": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/ticks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_reset"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_reset"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "citation": "// PROCESS: `EXPENSIVE_RUN_NOT_REPEATED`"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/guidance/engine/loop.md",
+    "docs/process/STATIC_RUNS_PER_TASK/history.md",
+    "docs/process/audits/citation-trials.md",
+    "docs/process/claims-index.json",
+    "docs/process/efficiency-tooling/part-2.md",
+    "docs/process/efficiency-tooling/part-3.md",
+    "docs/process/efficiency-tooling/part-4.md",
+    "docs/process/iteration-loop.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+    "docs/records/review-ledger/2026-12-50.md",
+    "docs/records/review-ledger/2026-12-51.md",
+    "rust/gate/crates/land_run/src/ticks.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
+    "rust/guard/run_state/src/guards/measure_hooks.rs",
+    "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
+    "tests/hooks/test-measure-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
+      "name": "rust/guard/run_state/src/guards/measure_hooks.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "specs/449-rust-codebase/archive/plan-done/001-T001-T033.md"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "162 T07"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "162 T08"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "164 T06"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "169 T05"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "170 T03"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "385 T103"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "449 T008"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "449 T213"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "449 T218"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "449 T225"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "462 T595"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "463 T020"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "467 T03"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "481 T06"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "481 T16"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "500 T58"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "500 T68"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "500 T81"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "500 T82"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "500 T83"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "500 T84"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "rust/guard/run_state/src/guards/measure_hooks.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "rust/guard/run_state/src/guards/measure_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "tests/hooks/test-measure-hooks.sh"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/results/2026-12-22T05-55-11Z/rows.tsv",
+      "name": "451 T88"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/results/2026-12-22T05-55-11Z/rows.tsv",
+      "name": "461 T130"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/results/2026-12-22T05-55-11Z/rows.tsv",
+      "name": "461 T152"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/results/2026-12-22T05-55-11Z/rows.tsv",
+      "name": "462 T586"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
+      "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "Makefile",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
+    },
+    {
+      "file": "docs/guidance/engine/loop.md",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_reset"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-2.md",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-3.md",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-4.md",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/ticks.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_reset"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_reset"
+    },
+    {
+      "file": "tests/hooks/test-measure-hooks.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded"
+    },
+    {
+      "file": "tests/hooks/test-measure-hooks.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls"
+    },
+    {
+      "file": "tests/hooks/test-measure-hooks.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "tests/hooks/test-measure-hooks.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
+    },
+    {
+      "file": "tests/hooks/test-measure-hooks.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
+    },
+    {
+      "file": "tests/hooks/test-measure-hooks.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once"
+    },
+    {
+      "file": "tests/hooks/test-measure-hooks.sh",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_reset"
+    }
+  ]
+}

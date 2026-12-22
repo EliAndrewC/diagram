@@ -18,6 +18,7 @@ fn block(kind: &str, repair: &str, notes: &str) -> String {
     )
 }
 
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn a_note_under_the_block_that_asks_a_coverage_run_is_refused() {
     for kind in ["fix", "build-half", "closing-half"] {
@@ -38,6 +39,7 @@ fn a_note_under_the_block_that_asks_a_coverage_run_is_refused() {
     }
 }
 
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn the_block_a_mention_and_a_coverage_repair_pass() {
     for notes in [
@@ -84,6 +86,7 @@ fn the_block_a_mention_and_a_coverage_repair_pass() {
 
 // 477 T75, RED FIRST: T71's rule read only the notes after the REPORT line, so an ask written above the marker still reached the
 // builder. Every line outside the block - above its marker or after its REPORT line - is read; before it each refusal here passed.
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn a_note_above_the_marker_that_asks_a_coverage_run_is_refused() {
     let m = marker("closing-half", 1, "T334", T271);
@@ -115,6 +118,7 @@ fn a_note_above_the_marker_that_asks_a_coverage_run_is_refused() {
     assert_eq!(said(&held), Said::Pass);
 }
 
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn the_escape_is_a_note_line_with_a_reason() {
     let ask = "Prove 100% coverage of the new module.";
@@ -138,6 +142,7 @@ fn the_escape_is_a_note_line_with_a_reason() {
     }
 }
 
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn the_refusal_quotes_the_ruling_and_names_the_landing_tier() {
     assert_eq!(refusal(&Said::CoverageOk("a b c".to_owned())), None);
@@ -153,6 +158,7 @@ fn the_refusal_quotes_the_ruling_and_names_the_landing_tier() {
     }
 }
 
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn notes_are_read_only_under_a_marker_s_report_line() {
     assert_eq!(
@@ -172,6 +178,7 @@ fn notes_are_read_only_under_a_marker_s_report_line() {
     );
 }
 
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn the_guard_refuses_the_note_and_records_its_escape() {
     l7r_base::log::quiet();
@@ -203,6 +210,7 @@ fn the_guard_refuses_the_note_and_records_its_escape() {
 // (`check-process-coverage`, whose `coverage` read as the word and whose sentence held `check`), and 477 T94's own first send,
 // whose note told what the guard refuses ("which refuses a note ... that asks the builder to run coverage"). Both pass now; the
 // genuine asks beside them, an ask before a refusal named in its sentence and the `cover-run` step, are still refused.
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn a_named_check_and_a_told_refusal_pass_and_a_genuine_ask_does_not() {
     for notes in [
@@ -230,6 +238,7 @@ fn a_named_check_and_a_told_refusal_pass_and_a_genuine_ask_does_not() {
 // 477 T97, RED FIRST: T94's told-refusal cut took a third-person ask to a builder ("asks the builder to") as a told refusal on its
 // own, so a genuine ask written as a report passed. The third-person form now cuts a sentence only where it also names a refusal
 // (`refuses`, `refused`); T94's notes above still pass.
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn a_third_person_ask_with_no_refusal_named_is_refused() {
     let m = marker("fix", 1, "T334", T271);
@@ -249,6 +258,7 @@ fn a_third_person_ask_with_no_refusal_named_is_refused() {
 // sentence passed ("The batch gate refuses anything under 100%, so prove 100% coverage." kept "The batch gate " alone) - a
 // genuine ask the guard refused before T94. A clause opened after the refusal (`, so`, `, then`, `: therefore` ...) is judged
 // too; the told refusals of T94 and T97 above, whose ask is the refusal's own object, still pass.
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn an_ask_in_a_clause_after_a_refusal_named_is_refused() {
     let m = marker("fix", 1, "T334", T271);
@@ -277,6 +287,7 @@ fn an_ask_in_a_clause_after_a_refusal_named_is_refused() {
 // own (`The GM asks the builder to run coverage, or the gate refuses it`) was cut at its ask and passed. The cut now stands only
 // where the ask is a relative clause telling of a note (`a note that asks the builder to`, `a note asking its builder to`). Both
 // orders of ask and refusal in one sentence are pinned here, held and passing, beside T94's, T97's and T107's cases above.
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn both_orders_of_ask_and_refusal_in_one_sentence() {
     let m = marker("fix", 1, "T334", T271);
@@ -314,6 +325,7 @@ fn both_orders_of_ask_and_refusal_in_one_sentence() {
 // followed by a connective word, so an ask after a colon or a spaced dash alone, or after a bare `and`, passed - asks the guard
 // refused before T94. A colon or spaced dash alone opens the clause now, and so does `and` where no told ask to a builder stands
 // before it; a told ask in the later clause is still cut, and a bare comma still opens nothing.
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn an_ask_after_a_colon_a_spaced_dash_or_and_is_refused() {
     let m = marker("fix", 1, "T334", T271);

@@ -3,12 +3,13 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 
 use super::run;
 use crate::builder_tree::{self, Env};
-use crate::world::{common_of, env, layout_world, words};
+use crate::told::layout_world;
+use crate::world::{common_of, env, words};
 
 const QUEUE: &str = "# the order\nT01 fix crates=rust/guard files=-\nT02 fix files=rust/guard/src/lib.rs\nT03 fix files=docs/a.md waits=T05\nT05 measurement measures=2 files=- waits=GM\nT08 fix files=docs/b.md\n";
 
@@ -21,7 +22,7 @@ fn ask(verb: &str, args: &[&str], root: &Path) -> Reply {
 }
 
 // The fixture's clone with [`QUEUE`], T08 ticked, and T01 holding a pool tree.
-fn queued(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
+fn queued(tag: &str) -> (crate::told::Told, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "specs/9001-x/queue.txt", QUEUE);
     put(&root, "specs/9001-x/gm-review.jsonl", ASKED);
@@ -354,7 +355,7 @@ fn a_second_line_of_an_entry_already_open_is_refused_naming_its_line() {
 }
 
 // The started feature 9001 with an open `[perf]` task T06 on top of [`queued`]'s fixture.
-fn with_perf(tag: &str, queue: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env) {
+fn with_perf(tag: &str, queue: &str) -> (crate::told::Told, PathBuf, Env) {
     let (dir, root, e, _tree) = queued(tag);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     put(
@@ -571,7 +572,7 @@ fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
 
 // The fixture's clone with a queue whose fix entries' task lines name a new mechanism (451 T412): T10 by a phrase, T12 by a
 // `make -C` the mechanism test misreads (451 T431's half), T11 typed a measurement, T02 named by no line, and a bundle behind T10.
-fn mechanisms(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
+fn mechanisms(tag: &str) -> (crate::told::Told, PathBuf) {
     let (dir, root) = layout_world(tag);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     put(
@@ -849,16 +850,8 @@ fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
     // committed, a waiting line says its age; uncommitted, nothing
     let listed = ask("queue", &["9001"], &root).stdout;
     assert!(listed.contains("on the GM (question 9001#0)\n"), "{listed}");
-    let git = |a: &[&str]| {
-        let mut c = std::process::Command::new("git");
-        c.arg("-C")
-            .arg(&root)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(a);
-        assert!(c.status().unwrap().success());
-    };
-    git(&["add", "specs/9001-x/queue.txt"]);
-    git(&["commit", "-q", "-m", "queue"]);
+    git(&root, &["add", "specs/9001-x/queue.txt"]);
+    git(&root, &["commit", "-q", "-m", "queue"]);
     let listed = ask("queue", &["9001"], &root).stdout;
     let aged = listed.contains("(question 9001#0) (held 0h0");
     let why = listed.contains("m, by its line's last change)\n");
@@ -888,16 +881,8 @@ fn a_lane_wait_on_no_batch_is_refused_and_one_on_an_open_batch_waits_and_says_ho
     );
     let said = ask("queue-add", &args, &root).stdout;
     assert!(said.ends_with(" waits=lane:r7\n"), "{said}");
-    let git = |a: &[&str]| {
-        let mut c = std::process::Command::new("git");
-        c.arg("-C")
-            .arg(&root)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(a);
-        assert!(c.status().unwrap().success());
-    };
-    git(&["add", "specs/9001-x/queue.txt"]);
-    git(&["commit", "-q", "-m", "queue"]);
+    git(&root, &["add", "specs/9001-x/queue.txt"]);
+    git(&root, &["commit", "-q", "-m", "queue"]);
     let listed = ask("queue", &["9001"], &root).stdout;
     let aged = listed.contains("on the lane (repair r7's batch lane-3 carrying) (held 0h0");
     assert!(aged, "{listed}");
@@ -909,9 +894,7 @@ fn a_blame_whose_git_did_not_start_ages_no_line() {
     let (_dir, root, _e, _tree) = queued("queue-ages-unstarted");
     let p = builder_tree::pool(&root).unwrap();
     let at = "specs/9001-x/queue.txt";
-    let mut add = std::process::Command::new("git");
-    add.arg("-C").arg(&root).args(["add", at]);
-    assert!(add.status().unwrap().success());
+    git(&root, &["add", at]);
     // a tracked file git starts to blame: a line's age each, uncommitted ones none
     assert!(!super::ages(&p, at).is_empty());
     let none = l7r_gate_task_base::with_git(root.join("no-such-git"), || super::ages(&p, at));
@@ -927,4 +910,5 @@ mod procedure;
 mod run_passed;
 mod said;
 mod staged_box;
+mod step;
 mod walk;

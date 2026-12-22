@@ -83,6 +83,9 @@
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/DISK_SWEPT_BY_AGE/refs.json",
+    "docs/process/LANDING_ONLY_IN_LANE/CLAUDE.md",
+    "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/POOL_TREE_PREWARMED/history.md",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -99,6 +102,7 @@
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
     "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+    "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
     "docs/records/review-ledger/2026-12-41.md",
     "docs/records/review-ledger/2026-12-45.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
@@ -122,7 +126,8 @@
     "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
     "rust/guard/shared/base/src/builder_pool.rs",
     "scripts/container/builder-brief.md",
-    "scripts/sync-with-main.sh"
+    "scripts/sync-with-main.sh",
+    "tests/hooks/test-builder-pool-hooks.sh"
   ],
   "names": [
     {
@@ -456,6 +461,10 @@
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
+      "file": "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/parity.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
@@ -561,6 +570,14 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "tests/hooks/test-builder-pool-hooks.sh",
+      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "tests/hooks/test-builder-pool-hooks.sh",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     }
   ]

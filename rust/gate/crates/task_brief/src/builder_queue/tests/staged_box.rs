@@ -7,7 +7,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::ask;
-use crate::world::layout_world;
+use crate::told::layout_world;
 
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]

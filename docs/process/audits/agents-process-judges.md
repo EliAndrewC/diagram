@@ -11,9 +11,12 @@ cost: plan review agents 1,696.2 min (19.2% of the tasks' side) and arbiter agen
 last-audited: never
 cadence-days: 30
 covers: .claude/agents/spec-fidelity.md
+covers: docs/process/reviews/spec-fidelity-mode-2.md
 covers: .claude/agents/spec-fidelity-verify.md
 covers: .claude/agents/escalation-check.md
+covers: docs/process/reviews/escalation-check-promise.md
 covers: .claude/agents/round-arbiter.md
+covers: docs/process/reviews/round-arbiter-hour.md
 covers: .claude/agents/message-check.md
 covers: .claude/agents/work-budget.md
 covers: standing orders of .claude/agents/spec-fidelity.md: every figure with a unit checked for an m:<key> or a one-shot label before anything else, else NOT-REVIEWABLE; each keyed figure's command re-run (make figures); MODE 2 the request walked clause by clause, eight questions in order; MODE 4 the plan's sha256 recorded, the whole plan read, every decision classed and recorded (make plan-verdict); a long job waited on in its own turn (timeout 170 tail); reads batched in one message

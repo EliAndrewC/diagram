@@ -714,6 +714,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T43 (499 T35's found-and-left item: a red cut over lane-628's repair chain 22..113 would eject 495 T85's mender for a red r663 laid)": {
+   "sha256": "239d994e43a1ba6a6bdc62456fb45aa9bdbb730d86f7d923a031c6be2a075024",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "4c53334a39ecb9d6a6f55defeb3b02a7e30e7f456d57526ee5efca62387d8f6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T43 repair r691 (check-3527 red in the lane crate's flow test of a draft report, a clock race T43 did not lay)": {
+   "sha256": "2cc05d655622af2d2f2288b24a178dfe147b671d53831c243a897c14d88c3b6c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5035,6 +5053,148 @@
      "summary": "One test covers the default and unreadable-record cases, a recorded spare of 1 and 5 recorded builders, and was seen to fail with the spare trees uncounted (items 4, 9)",
      "class": "within",
      "why": "It enforces the asked behavior only, and is the test the task line names."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T43 (499 T35's found-and-left item: a red cut over lane-628's repair chain 22..113 would eject 495 T85's mender for a red r663 laid)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T43-1",
+     "summary": "Read the red on the chain's repair first, with no gate at each change inside the chain",
+     "class": "within",
+     "why": "The task line offers either reading (its repair first, or each change of the chain); this takes the first and keeps 499 T35's cuts."
+    },
+    {
+     "id": "T43-2",
+     "summary": "Changes the red's units name, where any is in the cut, go ahead of the repair; names touching no change of the cut are not read",
+     "class": "within",
+     "why": "Still reads the red on the chain's own changes rather than on the commit that closes it, and avoids ejecting a repair the record does not name; nothing asked for is left out."
+    },
+    {
+     "id": "T43-3",
+     "summary": "A wrong reading is accepted and corrected by the next search, at the cost of one innocent repair held out, its integrate repair and one more search",
+     "class": "within",
+     "why": "A stated consequence of the repair-first reading the task line itself offers, not a case carved out of it."
+    },
+    {
+     "id": "T43-4",
+     "summary": "Where one cut closes two overlapping chains, the earliest repair on the chain is ejected",
+     "class": "within",
+     "why": "Settles a tie the task line leaves open, by the same repair-first rule."
+    },
+    {
+     "id": "T43-5",
+     "summary": "With no named change and no repair still to land in the cut, the last change is ejected; a one-commit cut is read as before",
+     "class": "within",
+     "why": "The task concerns a cut over a whole repair chain; the fallback covers cuts with no repair left to read."
+    },
+    {
+     "id": "T43-6",
+     "summary": "The correctness tier's search is left as it is",
+     "class": "within",
+     "why": "The plan states it reads no repair chains and probes every commit's prefix, so the cause does not arise there; the search that found the two sites is named."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T43-1",
+     "summary": "A red cut over a whole repair chain is read on the chain's repair, or on the changes its units name, not on the commit that closes the chain",
+     "class": "within",
+     "why": "It is the task line's own ask: its repair first, or each change of the chain."
+    },
+    {
+     "id": "T43-2",
+     "summary": "The mender lands, or is held out only because it is built on the ejected repair",
+     "class": "within",
+     "why": "It follows from ejecting the change that laid the red; the task line names ejecting 495 T85 for r663's red as the fault."
+    },
+    {
+     "id": "T43-3",
+     "summary": "499 T35's cuts, the re-check before an ejection, the base asked at the first cut and a merge's and a filing's ends stay unchanged",
+     "class": "within",
+     "why": "The task line asks only for how the red is read on a chain; nothing in it or the request asks for these to change."
+    },
+    {
+     "id": "T43-4",
+     "summary": "Item 3 rests the split-only-at-a-chain's-ends rule on 499 T35's task line and says request.md does not hold the GM's words",
+     "class": "within",
+     "why": "A statement of source: request.md indeed holds no such words, and the rule's use in the block is unchanged."
+    },
+    {
+     "id": "T43-5",
+     "summary": "A red placed on several changes names them for the search",
+     "class": "within",
+     "why": "It carries the task line's second reading, each change of the chain."
+    },
+    {
+     "id": "T43-6",
+     "summary": "The correctness tier's search is left as it is, since it reads no repair chains and probes every commit's prefix",
+     "class": "within",
+     "why": "The task line names bisect/step.rs ends; by the block's account the fault cannot arise in the other search, so no defect is left."
+    },
+    {
+     "id": "T43-7",
+     "summary": "Done in one landing, shown by unit tests and a flow test that was red on the old reading",
+     "class": "within",
+     "why": "Tests that enforce the asked behavior serve the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T43 repair r691 (check-3527 red in the lane crate's flow test of a draft report, a clock race T43 did not lay)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r691-1",
+     "summary": "T43's ejected change is laid again as it was handed in (dc4366443f), unaltered",
+     "class": "within",
+     "why": "Restores the whole of the task's change; nothing of the task line is dropped."
+    },
+    {
+     "id": "r691-2",
+     "summary": "A file dated up to CLOCK_SLACK_S (0.1 s, a GUESS knob) before a start's second counts as written after it",
+     "class": "within",
+     "why": "Fixes a builder's own report being missed. The block keeps 477 T543's rule as its constraint, and a test holds that a file a whole second older is another's; the slack is a tenth of the second the stamp is already cut to. No words of the GM's are narrowed."
+    },
+    {
+     "id": "r691-3",
+     "summary": "All seven comparisons of a file's last write with a log line's stamp ask one function, run_held::not_before",
+     "class": "within",
+     "why": "Same cause, same fix at every site the block's search found; reach is the defect's own."
+    },
+    {
+     "id": "r691-4",
+     "summary": "The guards' two sites, the status line's active.rs and the measures' windows are left as they are",
+     "class": "within",
+     "why": "The block gives each one's reason: its own slack, a window back from now, or a choice of files for a report that ends nothing. No wrong outcome is left by them as described."
+    },
+    {
+     "id": "r691-5",
+     "summary": "The flow test dates its report a tick before its start, and a unit test holds the slack's two sides",
+     "class": "within",
+     "why": "Verification of the repair: with the slack at 0 the flow test fails as check-3527 did."
+    },
+    {
+     "id": "r691-6",
+     "summary": "The repair goes ahead on an inferred cause for check-3527, stated as inferred",
+     "class": "within",
+     "why": "The race is measured on this machine and reproduced in the test; the block says plainly that the run itself kept no times. Nothing asked is narrowed."
     }
    ]
   }

@@ -342,6 +342,7 @@ fn the_hooks_key_is_one_for_every_tree_at_that_content() {
     assert_eq!(fresh(&two), 1);
 }
 
+// Asserts COVERAGE_FLOOR_FULL.older_standard_refused.
 #[test]
 fn the_hash_is_salted_with_the_gate_s_standard_and_keeps_a_gone_file() {
     let dir = repo("hash");

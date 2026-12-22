@@ -176,33 +176,6 @@ fn the_stand_ins_refuse_the_push_and_pass_the_mirror_and_the_lane_s_io_error_nam
     );
 }
 
-// The tools' refresh with no script in the clone: no stop.
-#[test]
-fn the_tools_refresh_with_no_script_is_no_stop() {
-    let w = World::new("check-tools");
-    super::tools(&w.common);
-}
-
-// The refresh is the coordinator's tree's script, given that tree - the switch home whose record `tools_check` reads - never the
-// main checkout's (463 T068).
-#[test]
-fn the_tools_refresh_runs_the_coordinator_s_script_for_the_coordinator() {
-    let w = World::new("check-tools-layout");
-    let coordinator = l7r_base::layout::Layout::from_common(&w.common).coordinator();
-    assert_eq!(coordinator, w.root.join(".worktrees/coordinator"));
-    let said = w.common.join("t068-refreshed");
-    let script = coordinator.join("scripts/hooks/lib/tool-source.sh");
-    std::fs::create_dir_all(script.parent().unwrap()).unwrap();
-    std::fs::write(
-        &script,
-        format!("printf '%s %s\\n' \"$1\" \"$2\" > '{}'\n", said.display()),
-    )
-    .unwrap();
-    super::tools(&w.common);
-    let ran = std::fs::read_to_string(&said).unwrap_or_default();
-    assert_eq!(ran, format!("check {}\n", coordinator.display()));
-}
-
 // The tier's tree is the pool's `check` tree under the checkout's `.worktrees/`, asked from the coordinator's tree (463 T068).
 #[test]
 fn the_production_tree_is_the_pool_s_check_tree() {

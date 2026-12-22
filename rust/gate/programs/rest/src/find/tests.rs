@@ -56,6 +56,28 @@ fn a_reference_prints_its_path_and_a_miss_its_code() {
     }
 }
 
+// 498 T06: every task's own file, a malformed one in its place with its fault.
+#[test]
+fn the_tasks_that_are_files_are_listed_the_malformed_ones_too() {
+    let d = tree();
+    std::fs::create_dir_all(d.join("specs/498-tasks/tasks/closed")).unwrap();
+    for (rel, id) in [("", "F498.T08"), ("closed/", "F498.T01")] {
+        let path = format!("specs/498-tasks/tasks/{rel}{id}.md");
+        let good = format!("---\nid: {id}\ntitle: the {id}\n---\n");
+        std::fs::write(d.join(path), good).unwrap();
+    }
+    let own = "F498.T08\topen\tthe F498.T08\nF498.T01\tclosed\tthe F498.T01\n";
+    let bad = "S7\topen\tMALFORMED specs/open/standalone-tasks/S7.md: no line `---` ends its header within 40 lines\n";
+    let every = find(&d, &["--tasks"], "");
+    assert_eq!(every, (format!("{bad}{own}"), String::new(), 0));
+    let one = find(&d, &["--tasks", "498"], "");
+    assert_eq!(one, (own.to_owned(), String::new(), 0));
+    let none = find(&d, &["--tasks", "777"], "");
+    assert_eq!(none.1, "l7r-gate find: no feature 777 in this tree\n");
+    assert_eq!(none.2, 1);
+    assert_eq!(find(&d, &["--tasks", "498", "499"], "").2, 2);
+}
+
 #[test]
 fn another_tree_or_a_revision_is_asked_by_its_option() {
     let (d, here) = (tree(), TempDir::new("gate-find-here"));

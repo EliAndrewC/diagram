@@ -173,7 +173,10 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
 // characters while the fixture's counted under 2,000). The fixture's checkout reads as the real one, `/diagram` (476 T86: its
 // pool trees are `/diagram/.worktrees/<role>` as the fixture's are), and the rest of its temp directory as the same: its paths
 // under `TempDir`'s own subdirectory (462 T371) are longer than a real tree's, which is not what the cap is about.
+// A brief again's line of its own is left out (501 T68): it stands second, so what it repeats of the brief before is the rest alone.
 fn real_length(out: &str, dir: &Path) -> usize {
+    let own = |l: &&str| !l.starts_with("GO ON FROM IT: ");
+    let out: String = out.split_inclusive('\n').filter(own).collect();
     out.replace(&*root_of(dir).to_string_lossy(), "/diagram")
         .replace(&*dir.to_string_lossy(), "/diagram")
         .replace("9001-x", "462-efficiency-backlog")
@@ -769,6 +772,7 @@ mod alive;
 mod arbiter;
 // 477 T159: a task whose line names its standing evidence of being built
 mod built;
+mod cap;
 mod crate_checks;
 mod departs;
 mod develop;
@@ -786,6 +790,8 @@ mod repairs;
 mod runner;
 // 477 T410: a fix round of a conversion reads the conversion's source notes
 mod sources;
+// 501 T68: a brief again in a held tree
+mod again;
 mod taskless;
 // 477 T396: an alone repair names the feature its reds trace to, the plan steps' form
 mod traced;
@@ -924,16 +930,6 @@ fn a_measurement_s_block_names_where_its_decision_entry_goes() {
     );
     let n = real_length(&r.stdout, &dir);
     assert!(n < 2000, "{n}");
-}
-
-// RED FIRST (477 T543): r525 and r526 were both repairs of 486 T12, and their briefs named one report, `486-T12.md` - r526's runner
-// read r525's `handed in, nothing owed` there for each of its own three empty ends. A repair's report carries its id; a task's own
-// brief, and a repair whose task is its id (`T=r5 F=main`), keep the name they had.
-#[test]
-fn a_repair_s_report_is_named_for_its_repair() {
-    assert_eq!(super::report_name("486", "T12", "r526"), "486-T12-r526");
-    assert_eq!(super::report_name("486", "T12", ""), "486-T12");
-    assert_eq!(super::report_name("main", "r5", "r5"), "main-r5");
 }
 
 // The brief's feature directory is where the feature stands, the new layout too; today's form where it stands nowhere (498 T04).

@@ -387,6 +387,7 @@ fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String
     (done, Step::Report)
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.cut_profile_rerun
 // One crate's tests and report (`run_once`) - and both once more where every test passed and the report refused a profile cut short
 // (462 T584, T575's case; why the whole run and not a report over the profiles left: `red.rs`). Inside the one `cover-run` span and
 // the one leak pin of `run_job`, so the record holds one line for the crate, with the code it ended at: a red line beside a crate
@@ -426,6 +427,7 @@ pub(super) fn uncovered_each(
     (each, said)
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands
 // Each owed crate's lines no test reaches, by manifest, and the timing lines to print: the binaries built together a family, then
 // every crate's tests and report side by side (`run_one`). A crate whose run failed answers its directory and line 0, and what its
 // red run says (`red::said`, 462 T584), empty for a run that passed. Given the run's kept inputs, a crate whose instrumented binary
@@ -556,6 +558,7 @@ fn run_job(world: &World, job: Result<Job, (PathBuf, Ran)>) -> Done {
     }
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
 // One crate's lines no test reaches, from its report; a failed run names the crate, not a line, and says which step failed, with
 // its whole output kept beside the family's reports (`red.rs`, 462 T584). A report that exited 0 and left nothing to read is the
 // report's failure.

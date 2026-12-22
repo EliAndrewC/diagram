@@ -26,6 +26,7 @@ pub mod ledger;
 pub mod ledger_passes;
 pub mod owed;
 pub mod prereq;
+pub mod readings;
 pub mod snapshot;
 pub mod tier_review;
 pub mod wait_reply;
@@ -101,30 +102,23 @@ pub fn git(root: &Path, args: &[&str]) -> Option<String> {
     })
 }
 
-thread_local! {
-    // Each root's git directory once found: one `glyph-gate` asked git for it nine times, a third of the git a glyph test started
-    // (feature 449 T167, FR-008). A repository's git directory does not move while a command runs; a root with none is asked again, so
-    // one made later is found.
-    static GITDIRS: std::cell::RefCell<std::collections::HashMap<PathBuf, PathBuf>> =
-        std::cell::RefCell::new(std::collections::HashMap::new());
-}
-
 // `_gitdir`: the repository's absolute COMMON git directory - in a linked worktree of the clone (a builder's pool tree, the landing
 // worktree) the clone's own, since every state read through here is the clone's: the review verdicts and discharges, the pairing
 // state, the glyph clock and landing marker, the checkpoint's mark and the feature's event log, each written there by the review, the
-// hooks or the clone's session (451 T442; T275 moved the prerequisite's own readers). None outside a repository.
+// hooks or the clone's session (451 T442; T275 moved the prerequisite's own readers). None outside a repository. Read from the files
+// by the layout resolver, no `git` started (491 T44): each reader asked it at every call, a fifth of the crate's tests' `git` starts.
 pub fn gitdir(root: &Path) -> Option<PathBuf> {
-    if let Some(known) = GITDIRS.with(|m| m.borrow().get(root).cloned()) {
-        return Some(known);
-    }
-    let found = git(
-        root,
-        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
-    )
-    .filter(|g| !g.is_empty())
-    .map(PathBuf::from)?;
-    GITDIRS.with(|m| m.borrow_mut().insert(root.to_owned(), found.clone()));
-    Some(found)
+    l7r_base::layout::common_dir(root)
+}
+
+// The top of the work tree `path` stands in, the answer `git rev-parse --show-toplevel` gives, with no process started: the nearest
+// directory of its real path holding a `.git`. None outside a repository, or where `path` is no directory.
+#[must_use]
+pub fn top_of(path: &Path) -> Option<PathBuf> {
+    let real = std::fs::canonicalize(path).ok().filter(|p| p.is_dir())?;
+    real.ancestors()
+        .find(|d| d.join(".git").exists())
+        .map(Path::to_path_buf)
 }
 
 // `Path(text)` as pathlib reads it: `.` components and a trailing slash dropped, `.` for nothing.

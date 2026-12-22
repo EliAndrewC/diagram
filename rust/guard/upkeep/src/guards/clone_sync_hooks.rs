@@ -402,6 +402,7 @@ waits until it ends. Write nothing to the tree meanwhile."
     let merging = mid_merge(clone);
     // GUARD_EDIT_OK: 477 T189 - a hook's run is marked as one (`--hook`: logged `hook`, its gate queries build nothing), nothing
     // refused is loosened
+    // PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded
     if sync.is_file()
         && within(
             clone,
@@ -543,6 +544,7 @@ fn said(cx: &Ctx, clone: &Path) -> Option<PathBuf> {
 // now"): the sync dated from one clone a session, and the prompt of 14:58Z that day waited 8.6 s in it. The tree takes its base at an
 // edit ([`behind`]), at `make file-staged` and at a sync-in by hand; the push moves the mirror and draws it.
 // GUARD_EDIT_OK: 494 T93 - the GM's removal of the prompt's sync; every refusal of an edit stands
+// PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing
 fn prompt(cx: &Ctx) -> Vec<String> {
     let sid = cx.input("session_id");
     if sid.is_empty() {

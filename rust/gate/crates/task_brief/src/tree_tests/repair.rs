@@ -6,34 +6,14 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_core::write_executable;
 
 use crate::builder_tree::Env;
-use crate::world::{common_of, env, layout_world, words};
+use crate::told::{doors, layout_world, staged};
+use crate::world::{common_of, words};
 
 const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
-
-// The gate binary's `land` doors as r77's world asks them: main already taken, `origin/main` already in `develop`.
-fn doors(dir: &Path) -> Vec<String> {
-    let script = dir.join("land-doors");
-    write_executable(&script, "#!/bin/sh\ncase \"$2\" in\nesac\nexit 2\n");
-    vec![script.to_string_lossy().into_owned(), "land".to_owned()]
-}
-
-// The no-commit carry's door (`land --carry --no-commit [--stacked] "" <sha>`): `git cherry-pick -n` of its last word, its words
-// written beside it.
-fn apply(dir: &Path) -> Vec<String> {
-    let script = dir.join("apply.sh");
-    write_executable(
-        &script,
-        "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$0.args\"\neval last=\\${$#}\nexec git cherry-pick -n \"$last\"\n",
-    );
-    [&*script.to_string_lossy(), "land", "--carry", "--no-commit"]
-        .map(str::to_owned)
-        .to_vec()
-}
 
 // r77's shape: the change C committed on `develop`, `staging` holding C and the lane's revert of it, the clone's HEAD and
 // `origin/main` before C; the lane's repair entry ejecting C. C's sha and `staging`'s tip.
@@ -50,18 +30,6 @@ fn ejected_on_staging(root: &Path) -> (String, String) {
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-30T10:46:44Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"review f1 edge\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-30T10:46:44Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"{change}\", \"repair\": \"r1\", \"why\": \"red\", \"revert\": \"{staging}\"}}\n"));
     (change, staging)
-}
-
-fn staged(dir: &Path) -> Env {
-    Env {
-        origin: true,
-        staged: true,
-        develop: true,
-        prewarm: false,
-        land: doors(dir),
-        apply: apply(dir),
-        ..env(dir)
-    }
 }
 
 #[test]
@@ -141,9 +109,11 @@ fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     let (_, staging) = ejected_on_staging(&root);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let e = Env {
-        prewarm: false,
-        apply: apply(&dir),
-        ..env(&dir)
+        origin: false,
+        staged: false,
+        develop: false,
+        land: Vec::new(),
+        ..staged(&dir)
     };
     let r = crate::builder_brief::run(
         &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
@@ -162,17 +132,6 @@ fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     assert!(!r.stderr.contains("the lane's ejected"), "{}", r.stderr);
 }
 
-// The gate binary's doors as r116's world asks them: [`doors`]' and the keep's `resolve` form, which here resolves every unmerged
-// path under `specs/` by the change's side (standing in for the carry's rules) and names the rest, exit 3 while any stands.
-fn resolving_doors(dir: &Path) -> Vec<String> {
-    let script = dir.join("land-doors-resolve");
-    write_executable(
-        &script,
-        "#!/bin/sh\ncase \"$2\" in\n--keep) [ \"$3\" = resolve ] || exit 2\n  for p in $(git diff --name-only --diff-filter=U); do case \"$p\" in specs/*) git checkout -q --theirs -- \"$p\" && git add -- \"$p\";; esac; done\n  left=$(git diff --name-only --diff-filter=U)\n  [ -z \"$left\" ] && { echo \"keep: resolved\" >&2; exit 0; }\n  echo \"$left\"; echo \"keep: $4 applied uncommitted, IN CONFLICT - left unmerged: $left\" >&2; exit 3;;\nesac\nexit 2\n",
-    );
-    vec![script.to_string_lossy().into_owned(), "land".to_owned()]
-}
-
 // r116's shape: the change C (a script and its feature's plan) ejected, `staging` holding C, its revert and then a later commit
 // to its plan and, with `script`, its script - so C no longer applies cleanly onto `staging`'s tip; with `then`, a second ejected
 // change D after C. The ejected changes and `staging`'s tip.
@@ -186,11 +145,9 @@ fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, St
         ejected.push(git(root, &["rev-parse", "HEAD"]));
     }
     git(root, &["update-ref", DEVELOP, "HEAD"]);
-    let reverts = ejected.len().to_string();
-    git(
-        root,
-        &["revert", "--no-edit", &format!("HEAD~{reverts}..HEAD")],
-    );
+    for change in ejected.iter().rev() {
+        git(root, &["revert", "--no-edit", change]);
+    }
     if script {
         put(root, "scripts/n.py", "n = 2\n");
     }
@@ -232,7 +189,7 @@ fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolv
     let (ejected, staging) = ejected_then_moved(&root, true, false);
     let change = &ejected[0];
     let e = Env {
-        land: resolving_doors(&dir),
+        land: doors("specs/"),
         ..staged(&dir)
     };
     let (r, tree) = briefed(&root, &e);
@@ -269,7 +226,7 @@ fn a_staged_repair_s_conflict_its_rules_resolve_whole_is_handed_out_and_a_failin
     let (dir, root) = layout_world("pool-repair-resolved");
     let (ejected, _) = ejected_then_moved(&root, false, false);
     let e = Env {
-        land: resolving_doors(&dir),
+        land: doors("specs/"),
         ..staged(&dir)
     };
     let (r, tree) = briefed(&root, &e);
@@ -297,7 +254,7 @@ fn a_staged_repair_s_later_change_after_a_kept_conflict_is_named_in_the_rest() {
     let (dir, root) = layout_world("pool-repair-rest");
     let (ejected, _) = ejected_then_moved(&root, true, true);
     let e = Env {
-        land: resolving_doors(&dir),
+        land: doors("specs/"),
         ..staged(&dir)
     };
     let (r, tree) = briefed(&root, &e);

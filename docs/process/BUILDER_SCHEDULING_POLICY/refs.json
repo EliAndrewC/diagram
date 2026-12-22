@@ -175,6 +175,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
     "rust/gate/crates/task_add/src/task_add/rank.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
     "rust/gate/crates/task_add/src/task_add/tests/rank.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
@@ -493,6 +494,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs"
     },
     {
@@ -525,6 +530,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/alive.rs"
     },
     {
@@ -534,6 +543,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/built.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/cap.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -622,6 +635,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -863,6 +880,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/rank.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {

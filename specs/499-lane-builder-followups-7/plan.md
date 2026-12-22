@@ -30,4 +30,4 @@
 - `plan/33-t93-to-t90.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T91 to T96 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->
+<!-- plan-archive: T91 to T43 moved to plan-done.md, 2026-12-22 (feature 375 FR-044) -->

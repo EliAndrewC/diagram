@@ -58,6 +58,7 @@ else
 fi
 # PROCESS: RUST_FORMATTED_ON_COMMIT.gate_check_kept
 step "rust format --check"            "$G" rust format --check
+# PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full
 step "rust cover"                     "$G" rust cover
 step "rust dead"                      "$G" rust dead
 step "check spec-lint --selftest"     "$G" check spec-lint --selftest

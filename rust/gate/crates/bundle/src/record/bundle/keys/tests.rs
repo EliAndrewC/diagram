@@ -99,6 +99,7 @@ fn a_source_bundle_escaped_holds_its_quotes() {
             "an original long enough to keep"
         ])
     );
+    assert!(root.join("out/tags.md").is_file());
 }
 
 // A key's whole bundle for a question: the claims to read, what changed since the last round, the images given.
@@ -130,6 +131,8 @@ fn a_source_bundle_whole_for_a_question() {
             && text.contains("```diff\n--- at the last round\n+++ now\n")
             && text.contains("- `images/key-b-r.md`")
     );
+    // source-reader judges no tag
+    assert!(!root.join("out/w/tags.md").exists());
 }
 
 // A source-pages helper that fails fails the bundle with its words; below, a key whose write-up has no pointer still bundles.
@@ -213,6 +216,14 @@ fn several_keys_and_the_intro_batch() {
     );
     assert_eq!(r.code, 0);
     assert!(root.join("out/pages/key-c.quotes.json").is_file());
+    // the source tags, out of the agent's file since 500 T66, are in the bundle once whatever the keys
+    let text = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
+    assert_eq!(
+        text.matches("## `tags.md` - origin `docs/guidance/research/source-tags.md`")
+            .count(),
+        1
+    );
+    assert!(text.contains("- `kind=primary` - **Primary**"));
     assert!(bundle(&root, &["--keys", " "])
         .stderr
         .contains("IndexError"));

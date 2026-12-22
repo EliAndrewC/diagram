@@ -14,8 +14,9 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   `make task-add` wrote, deleted - `make decide` refuses a member whose section stands apart, or a `T=` that is not the heading's
   list. `make closing-checks T=Ta,Tb,Tc F=` judges the members' files together as one task's, another task's red still apart;
   `make decide F= T=Ta,Tb,Tc` prints one MODE 4 dispatch judging every task in it; its one verdict, recorded under the first task,
-  is written under each member, so the tick, the push, `plan decided` and the builder-stop guard read it as each task's; `make land
-  F= T=Ta,Tb,Tc` lands and ticks them all. Median fixed cost a bundle shares, over 451's 107 landed tasks (measured 2026-11-22,
+  is written under each member, so the tick, the push, `plan decided` and the builder-stop guard read it as each task's; the hand-in,
+  `make builder-done F= T=Ta,Tb,Tc MSG=`, ticks them all, and the lane lands them.
+  Median fixed cost a bundle shares, over 451's 107 landed tasks (measured 2026-11-22,
   `make where-time` and `make feature-report`): 1 builder, 2 review rounds, about 10 min of closing-run time.
 - Run the chain end to end, unattended. The GM starts work and leaves: answer each stage's own
   questions, record each decision in the artifact where it arose, and stop only when a wrong guess

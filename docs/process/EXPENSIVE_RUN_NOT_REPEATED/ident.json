@@ -1,19 +1,45 @@
 {
-  "label": "CONVENTION",
+  "label": "RULED",
+  "summary": "A full gate is not run again when nothing has changed or one has just passed; the cheap checks are never held",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "the measure guard's refusals and escapes, each taken as a task of its own, pass 2% of the last 500 landed tasks (a GUESS; none measured 2026-12-22 over the tasks landed since 2026-11-28), or it refuses a gate after a real change"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/measure_hooks.rs refuses a repeated or too-soon full gate, escape MEASURE_OK"
+      "what": "rust/guard/run_state/src/guards/measure_hooks.rs refuses a repeated or too-soon full gate once, escape MEASURE_OK with a reason"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the measure guard's rows of the guard log counted by rule and by day, with the tasks landed since the last of them, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/run_state/src/guards/measure_hooks/tests.rs::status_prints_the_count",
+      "why": "the status event's printed count, which no rule holds"
+    },
+    {
+      "tests": "tests/hooks/test-measure-hooks.sh::status",
+      "why": "the status event's printed count, which no rule holds"
+    },
+    {
+      "tests": "tests/hooks/test-measure-hooks.sh::a $want entry was written",
+      "why": "the guard log's rows, GUARD_FIRINGS_LOGGED's to hold"
+    },
+    {
+      "tests": "tests/hooks/test-measure-hooks.sh::the entry records the command, parsed rather than greedily matched",
+      "why": "the guard log's rows, GUARD_FIRINGS_LOGGED's to hold"
+    },
+    {
+      "tests": "tests/hooks/test-measure-hooks.sh::the guard log stayed isolated from the real census",
+      "why": "the suite's own log kept apart from the live one"
+    }
+  ]
 }

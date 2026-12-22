@@ -174,6 +174,13 @@ fn a_pattern_that_matches_its_own_command_is_found() {
         ["sleep 30"]
     );
     assert!(self_matching("pgrep -f '[s]leep 30'").is_empty());
+    // 501 T77: a quoted pattern of alternatives, read whole
+    assert_eq!(
+        self_matching("pkill -f 'wages\\?|paid|pay|fee|earn' 2>/dev/null; ls"),
+        ["wages\\?|paid|pay|fee|earn"]
+    );
+    assert_eq!(self_matching("pgrep -f \"a;b&c\""), ["a;b&c"]);
+    assert!(self_matching("pgrep -f '[a]lpha|[b]eta'").is_empty());
     assert!(self_matching("pgrep -f \"$X\"").is_empty());
     assert!(self_matching("pgrep -f \"(\"").is_empty());
     assert!(self_matching("pgrep -f zzz").is_empty() || !self_matching("pgrep -f zzz").is_empty());

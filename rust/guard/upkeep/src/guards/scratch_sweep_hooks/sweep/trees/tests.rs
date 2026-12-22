@@ -8,6 +8,7 @@ use super::remove_clean;
 use crate::guards::scratch_sweep_hooks::Config;
 use l7r_base::tempdir::TempDir;
 
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_clean_idle_worktree_on_a_ref_goes_and_every_other_stays() {
     let base = TempDir::new("guard-sweep-trees");
@@ -47,6 +48,7 @@ fn a_clean_idle_worktree_on_a_ref_goes_and_every_other_stays() {
 // 463 T023 (FR-008): in the develop branch layout - the mirror's registry naming the coordinator's tree, the layout resolver's switch
 // - the mirror's own trees under `.worktrees/` (the coordinator's, a builder's) are the pool's, never scratch, however clean and
 //   idle; a worktree of the mirror elsewhere still goes.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn in_the_develop_branch_layout_the_main_checkout_s_own_trees_are_never_scratch() {
     let base = TempDir::new("guard-sweep-trees-layout");
@@ -90,6 +92,7 @@ fn in_the_develop_branch_layout_the_main_checkout_s_own_trees_are_never_scratch(
 
 // 463 T143: step 7's trees, registered in the mirror's registry FREE (no coordinator's hold, today's shape), clean and idle, are the
 // pool's: the sweep keeps them; an unregistered worktree of the mirror beside them still goes.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_tree_the_registry_names_free_is_never_swept() {
     let base = TempDir::new("guard-sweep-trees-registered");

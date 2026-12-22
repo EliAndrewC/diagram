@@ -46,7 +46,9 @@ mod run_dry;
 mod run_repair;
 mod run_stop;
 mod soft_cap;
+// 501 T68: a stopped builder's task briefed again first
 mod stop_one;
+mod stopped;
 mod tick;
 mod unreviewed;
 mod withdrawn;

@@ -96,6 +96,7 @@
     "rust/gate/crates/task_brief/src/builder_done/tests.rs",
     "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
     "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests.rs",
+    "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests/e2e.rs",
     "rust/guard/shared/tree_walk/src/tree/written/acts.rs",
     "scripts/gates/static-run.sh",
     "tests/hooks/test-conflict-marker-hooks.sh"
@@ -229,10 +230,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
     },
     {
@@ -290,6 +287,14 @@
     {
       "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests.rs",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests/e2e.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests/e2e.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/written/acts.rs",

@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 
 use l7r_base::env::Rooted;
 
+use super::super::readings::Readings;
 use super::super::{git, glyph, py_path, reply};
 use super::{
     check_declared_as, check_drawn, folders, owed_discharged, ruling, undrawn, Started, Unit,
@@ -128,13 +129,19 @@ fn run(root: &Rooted, p: &crate::record::args::Parsed, mark: &str) -> Reply {
         return reply(out, String::new(), 0);
     }
     if !mark.is_empty() {
-        glyph::mark_landing(root, mark == "on");
+        glyph::mark_landing(root, mark == "on", &Readings::of(root));
         return reply(String::new(), String::new(), 0);
     }
     let (gate, dispatched) = (p.text("--glyph-gate", ""), p.text("--glyph-dispatched", ""));
     if !gate.is_empty() || !dispatched.is_empty() {
         let slug = if gate.is_empty() { dispatched } else { gate };
-        let (code, out) = glyph::glyph_cli(root, slug, !gate.is_empty(), p.on("--escaped"));
+        let (code, out) = glyph::glyph_cli(
+            root,
+            slug,
+            !gate.is_empty(),
+            p.on("--escaped"),
+            &Readings::of(root),
+        );
         return reply(out, String::new(), code);
     }
     let landing = p.on("--landing");
@@ -142,7 +149,7 @@ fn run(root: &Rooted, p: &crate::record::args::Parsed, mark: &str) -> Reply {
     let (due, waiting) = if landing {
         (all.clone(), Vec::new())
     } else {
-        glyph::glyph_due(root, &all, None)
+        glyph::glyph_due(root, &all, None, &Readings::of(root))
     };
     let units: Vec<Unit> = all
         .into_iter()

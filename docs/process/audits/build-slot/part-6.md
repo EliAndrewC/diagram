@@ -114,3 +114,14 @@ T90's falsifier read literally fires 23 times, but none of those builds is a lau
 - 7 builds (727 s) repeated a key whose earlier build had failed. Nothing was kept to serve them.
 
 The store stands. Falsifier: a `built` line whose key's earlier `built` line was neither pruned nor failed, read the same way.
+
+## Staging's tools built as its tip moves (501 T73)
+
+Adopted 2026-12-22, on `docs/records/measurements/2026-12-22/501-t73-staging-tip-tools/results.md`. The move of `staging` itself now starts
+the shared build of its guard, `l7r-gate` and `l7r-rust` (`land_base`'s `tools_look.rs`), and a tip that arrives during such a build is
+taken when it ends. Until now the next gate call started it: `l7r-gate` was kept a median of 1.9 minutes after the move, 8.5 at the 90th
+percentile, and 15 of 193 never. Trees at such a tip built their own 23 times, 103 minutes in 1.7 days. The area programs are not
+built ahead: the kept `l7r-gate` answers their commands.
+
+Price: about 21 more minutes of shared builds in 1.7 days, in a common build slot, never the critical one. Falsifier: `reach.py` there, run
+over two days after this lands, still finding more than 30 minutes of tree builds whose tip's shared build was never kept or kept later.

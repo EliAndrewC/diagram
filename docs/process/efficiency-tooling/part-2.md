@@ -10,6 +10,8 @@ is trying to save. The ladder: REWRITE where the guard already knows the complia
 FREE where a block cannot be avoided but the lesson can arrive earlier; refuse only where the action
 is destructive or the refusal is itself the content.
 
+<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once -->
+
 | guard | the degenerate case it exists for | what it does now |
 |---|---|---|
 | **`measure-hooks`** | *"rerunning five minutes of tests after many small quick changes"* | counts expensive runs (`make done FULL=1`; `make test-full` left with pytest, feature 449 T213) since the last thing that made the numbers stale - an **engine edit** or a **commit**. A *test* edit deliberately does NOT reset it. Blocks the **second**; the **first** carries the batching reminder for free. Escape `MEASURE_OK` |

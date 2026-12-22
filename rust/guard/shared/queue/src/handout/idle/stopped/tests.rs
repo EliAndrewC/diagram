@@ -1,0 +1,221 @@
+// 501 T68: a task whose builder stopped in its held tree is named to be briefed again, oldest hold first, up to the restart limit.
+// GUARD_EDIT_OK: feature 501 T68 - the stopped tasks' tests
+
+use std::path::PathBuf;
+use std::time::{Duration, UNIX_EPOCH};
+
+use super::*;
+use l7r_base::tempdir::TempDir;
+use serde_json::json;
+
+const NOW: &str = "2026-12-22T03:58:00Z";
+
+fn secs(utc: &str) -> f64 {
+    l7r_base::iso::parse(utc).unwrap()
+}
+
+// A git common directory with a pool, its log and a fake `/proc`.
+struct World {
+    dir: TempDir,
+    trees: Vec<Tree>,
+}
+
+impl World {
+    fn new(tag: &str) -> Self {
+        let dir = TempDir::new(&format!("stopped-{tag}"));
+        std::fs::create_dir_all(dir.path().join("proc")).unwrap();
+        World {
+            dir,
+            trees: Vec::new(),
+        }
+    }
+
+    fn common(&self) -> &Path {
+        self.dir.path()
+    }
+
+    fn tree(&self, name: &str) -> PathBuf {
+        self.dir.path().join(".worktrees").join(name)
+    }
+
+    fn hold(&mut self, name: &str, task: &str, since: &str) {
+        self.trees.push(Tree {
+            tree: self.tree(name),
+            feature: "491".to_owned(),
+            tasks: vec![task.to_owned()],
+            since: since.to_owned(),
+        });
+        l7r_base::builder_pool::write(self.common(), &self.trees).unwrap();
+    }
+
+    fn line(&self, mut line: Value, name: &str, utc: &str) {
+        line["utc"] = json!(utc);
+        line["tree"] = json!(self.tree(name));
+        let log = self.common().join(l7r_base::names::POOL_LOG);
+        let was = std::fs::read_to_string(&log).unwrap_or_default();
+        std::fs::write(&log, format!("{was}{line}\n")).unwrap();
+    }
+
+    fn brief(&self, name: &str, utc: &str) {
+        self.line(
+            json!({"event": "brief", "kind": "fix", "hand": true}),
+            name,
+            utc,
+        );
+    }
+
+    fn end(&self, name: &str, started: &str, utc: &str) {
+        let gone = self.dir.path().join("gone.jsonl");
+        self.line(
+            json!({"event": super::super::hand::EVENT, "started": started, "transcript": gone}),
+            name,
+            utc,
+        );
+    }
+
+    fn claude_in(&self, name: &str) {
+        let p = self.dir.path().join("proc/42");
+        std::fs::create_dir_all(&p).unwrap();
+        std::fs::write(p.join("cmdline"), "claude\0-p\0").unwrap();
+        std::os::unix::fs::symlink(self.tree(name), p.join("cwd")).unwrap();
+    }
+
+    fn at(&self, now: &str) -> Vec<Stopped> {
+        let now = UNIX_EPOCH + Duration::from_secs_f64(secs(now));
+        stopped(self.common(), &self.dir.path().join("proc"), now)
+    }
+
+    fn names(&self) -> Vec<String> {
+        self.at(NOW).iter().map(Stopped::name).collect()
+    }
+}
+
+// The night of 2026-12-22: 491 T35 and T36 stopped at 03:18 and 03:31Z.
+fn night(tag: &str) -> World {
+    let mut w = World::new(tag);
+    w.hold("b2", "T36", "2026-12-22T01:30:00Z");
+    w.hold("b1", "T35", "2026-12-22T01:00:00Z");
+    w.brief("b2", "2026-12-22T01:30:01Z");
+    w.brief("b1", "2026-12-22T01:00:01Z");
+    w.end("b1", "2026-12-22T01:00:30Z", "2026-12-22T03:18:00Z");
+    w.end("b2", "2026-12-22T01:30:30Z", "2026-12-22T03:31:00Z");
+    w
+}
+
+// Catches a stopped builder's tree left to stand until someone looks.
+#[test]
+fn a_task_whose_builder_ended_is_named_with_its_brief_oldest_hold_first() {
+    let w = night("ends");
+    let found = w.at(NOW);
+    assert_eq!(w.names(), ["491 T35", "491 T36"]);
+    assert_eq!(
+        found[0].said("builder-next"),
+        "builder-next: FIRST, ahead of any new pick - 491 T35 holds b1 with no builder in it (its builder ended 2026-12-22T03:18:00Z): brief it again there (resume 1 of 2)\n  make builder-brief T=T35 F=491 KIND=fix\n"
+    );
+    // a builder in its tree again: only the other
+    w.claude_in("b1");
+    assert_eq!(w.names(), ["491 T36"]);
+}
+
+// Catches a brief again offered while the one before is being started, and an empty pool or a hold with no brief read as stopped.
+#[test]
+fn a_builder_being_started_is_waited_for_and_one_that_died_is_named() {
+    let mut w = night("again");
+    assert_eq!(w.names().len(), 2);
+    w.brief("b1", "2026-12-22T03:57:00Z");
+    assert_eq!(w.names(), ["491 T36"]);
+    // no builder five minutes on: it died, or never started
+    let found = w.at("2026-12-22T04:02:00Z");
+    assert_eq!(
+        (found[0].name(), found[0].briefs),
+        ("491 T35".to_owned(), 2)
+    );
+    let said = found[0].said("builder-next");
+    assert!(said.contains("(its builder died without a stop)"), "{said}");
+    assert!(said.contains("(resume 2 of 2)"), "{said}");
+    w.hold("b3", "T44", "2026-12-22T01:00:00Z");
+    assert_eq!(w.names(), ["491 T36"]);
+    assert!(World::new("none").names().is_empty());
+}
+
+// Catches a limit passed in silence: the third brief again is the session's to judge, its text holding no command to run.
+#[test]
+fn past_the_restart_limit_it_is_the_session_s() {
+    let w = night("over");
+    w.brief("b1", "2026-12-22T03:30:00Z");
+    w.brief("b1", "2026-12-22T03:40:00Z");
+    let found = w.at(NOW);
+    assert!(found[0].over() && !found[1].over());
+    let said = found[0].said("builder-next");
+    let judged = "briefed again 2 times already, so it is yours to judge";
+    assert!(said.contains(judged), "{said}");
+    assert!(!said.contains("make builder-brief"), "{said}");
+}
+
+// Catches the runner's own run-list builder briefed twice, once here and once by its resume.
+#[test]
+fn a_run_list_builder_is_the_runner_s_and_its_repair_builder_is_not() {
+    let mut w = World::new("whose");
+    w.hold("b1", "T35", "2026-12-22T01:00:00Z");
+    w.line(
+        json!({"event": "brief", "kind": "fix"}),
+        "b1",
+        "2026-12-22T01:00:01Z",
+    );
+    assert!(w.names().is_empty());
+    w.hold("b2", "T19", "2026-12-22T01:00:00Z");
+    w.line(
+        json!({"event": "brief", "kind": "fixup", "repair": "r692", "runner": true, "entry": 2, "args": "CRATE=\"rust/x\""}),
+        "b2",
+        "2026-12-22T01:00:01Z",
+    );
+    let found = w.at(NOW);
+    assert_eq!(w.names(), ["491 T19 (repair r692)"]);
+    assert_eq!(found[0].short(), "repair r692");
+    assert_eq!(
+        found[0].command(),
+        "make builder-brief T=T19 F=491 KIND=fixup REPAIR=r692 CRATE=\"rust/x\" ENTRY=2"
+    );
+}
+
+// Catches a refused hand-in, the session's to answer, briefed round again, and a held task briefed over its hold.
+#[test]
+fn a_refused_hand_in_and_a_held_task_are_left_to_the_session() {
+    let w = night("refused");
+    let reports = w.common().join("l7r-reports");
+    std::fs::create_dir_all(&reports).unwrap();
+    std::fs::write(
+        reports.join("491-T35.md"),
+        "STATE: hand-in refused, claims owed\n",
+    )
+    .unwrap();
+    assert_eq!(w.names(), ["491 T36"]);
+    // a report from before this brief is another builder's
+    let f = std::fs::File::options()
+        .append(true)
+        .open(reports.join("491-T35.md"));
+    f.unwrap().set_modified(UNIX_EPOCH).unwrap();
+    assert_eq!(w.names().len(), 2);
+    let hold =
+        |n: &str| l7r_lane::pool_hold::set(w.common(), &[n.to_owned()], "waits on the GM", NOW);
+    hold("491 T36").unwrap();
+    assert_eq!(w.names(), ["491 T35"]);
+    // a repair is held by its id
+    let mut r = World::new("held-repair");
+    r.hold("b2", "T19", "2026-12-22T01:00:00Z");
+    r.line(
+        json!({"event": "brief", "kind": "fixup", "repair": "r692", "hand": true}),
+        "b2",
+        "2026-12-22T01:00:01Z",
+    );
+    assert_eq!(r.names().len(), 1);
+    l7r_lane::pool_hold::set(r.common(), &["r692".to_owned()], "its batch waits", NOW).unwrap();
+    assert!(r.names().is_empty());
+}
+
+#[test]
+fn a_report_is_named_for_its_repair_where_its_task_is_not_that_repair() {
+    assert_eq!(report_name("486", "T12", "r526"), "486-T12-r526");
+    assert_eq!(report_name("486", "T12", ""), "486-T12");
+    assert_eq!(report_name("main", "r5", "r5"), "main-r5");
+}

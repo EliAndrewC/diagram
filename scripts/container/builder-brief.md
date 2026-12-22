@@ -91,6 +91,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   headline and reads the file only where it flags a need - a refusal, an unmet stop point, something owed.
 - THE BUILDER HANDS IN ITSELF (461 T43; `make builder-done`, its conflicts and refusals, and when each kind hands in:
   `builder/common.md` and the kind's file).
+<!-- PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only -->
 - AT A BUILDER'S END, your steps in this order (451 T394): where the builder has not handed in (a builder stopped short), `make builder-done T=<task(s)> F=<feature> MSG="<the commit's subject>" [GUARD="<guard-edit reason>"]`,
   as `builder/common.md` says; THEN THE NEXT DISPATCH (`make builder-brief` for the queue's next task no tree holds, the one `make builder-done` printed,
   or `make builder-next`); the lane lands it (`make lane-start`; a hand-in starts it), carrying the commit itself

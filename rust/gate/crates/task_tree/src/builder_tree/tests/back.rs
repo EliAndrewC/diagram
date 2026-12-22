@@ -39,7 +39,12 @@ fn back(tag: &str) -> (TempDir, PathBuf, Env, l7r_gate_core::Reply) {
     put(&tree, "rust/new.rs", "fn new() {}\n");
     let held = pool_of(&root).into_iter().find(|t| t.tree == tree).unwrap();
     crate::dones::builds_on(&p, &tree, "9001 T01", "abc123", &e);
-    let said = turned_back(&p, &held, &since, &["rust/new.rs".to_owned()], &e).unwrap();
+    // work that cannot be kept is not turned back, the tree as it stood and still held (497 T09)
+    let code = ["rust/new.rs".to_owned()];
+    assert!(turned_back(&p, &held, "no-such-commit", &code, &e).is_err());
+    assert!(tree.join("rust/new.rs").is_file());
+    assert!(pool_of(&root).iter().any(|t| t.tree == tree && !t.free()));
+    let said = turned_back(&p, &held, &since, &code, &e).unwrap();
     assert_eq!(git(&root, &["rev-parse", &format!("{KEPT}^")]), since);
     (dir, root, e, said)
 }

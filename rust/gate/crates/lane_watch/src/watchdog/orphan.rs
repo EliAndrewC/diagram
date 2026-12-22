@@ -85,7 +85,7 @@ pub fn state(common: &Path, t: &Tree) -> Option<String> {
         let path = dir.join(format!("{number}-{task}.md"));
         let at = std::fs::metadata(&path).ok()?.modified().ok()?;
         let at = at.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs_f64();
-        if at < since {
+        if !crate::dispatch::reap::not_before(at, since) {
             return None;
         }
         std::fs::read_to_string(&path)

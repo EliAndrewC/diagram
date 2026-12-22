@@ -1,3 +1,4 @@
+// PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only
 // A NOTE THAT ASKS A BUILDER FOR COVERAGE (477 T71): on 2026-12-07 the session's notes under four 479 closing halves' blocks (T09,
 // T15, T10, T13) asked their builders to "prove 100% coverage", each from its compacted summary, and one builder spent its run on
 // it - against the GM's ruling of 2026-11-26 that a builder runs no coverage (`scripts/container/builder/common.md`, TWO TIERS;

@@ -1,0 +1,26 @@
+# 491 T44: the reviews crate's tests outside owed and ledger_passes (T53's) kept at 10 ms or more, or on a real program, and where each removed test's decision is checked now. Milliseconds: the lesser of two passes of the census's run-binaries.sh, one test at a time, 2026-12-21, load 41 to 47. Names stand under `reviews::`. Every other test of the task keeps its name and its decision, its readings handed in
+test	status	ms	why, or checked by
+wait_reply::close_out_dry::a_close_out_in_a_session_lacking_its_types_runs_them_as_general_purpose	kept	180	starts the one node every dry run of close-out.js is asked of, whichever dry run comes first; the script is JavaScript, so a node must run it, and its start is the time
+readings::tests::e2e::each_reading_asks_the_tree_by_command	kept	72	the one test of the git, make and gate-wrapper commands Readings::of runs, which every other test is handed the answers of
+gm_review::tests::e2e::the_push_reads_its_delta_the_base_named_and_a_refs_queue	kept	65	the push's delta, a base named at a hand-in and a queue read from refs/heads/staging are git's own answers
+glyph::tests::e2e::a_reopening_is_read_from_the_history_once_and_kept_by_its_newest_commit	kept	50	the walk reads git log and a feature's state at a commit, and keeps the answer by the newest commit's id
+wait_reply::close_out_dry::filed::e2e::the_records_are_committed_before_the_filing_and_a_second_run_is_clean	kept	43	runs the close-out script's own command text by bash in a repository: whether that text commits the right files is what it tests
+coverage::tests::e2e::a_bundle_names_the_commit_that_last_changed_the_ledger	kept	13	the command's one reading, git log over the ledger
+prereq::tests::the_paired_gate_is_green_running_or_red	kept	27	gate_state's reading of the gate wrapper's exit and the probe's lines, on stub scripts
+prereq::tests::a_probe_that_failed_to_run_is_named_never_red	kept	16	the probe's exit 1 with no output (474 T02) is a process's, on a stub script
+prereq::tests::the_cache_failing_or_the_figure_pattern_failing_fails_the_check	kept	19	the wrapper refusing the figure pattern is a process's exit, on a stub script
+prereq::tests::the_figure_pattern_is_the_spec_lints	kept	12	figure_pattern's reading of the wrapper's output: a good one, none and one that is no pattern
+checkpoint::tests::a_moved_switch_is_read_by_the_judged_trees_own_build	kept	15	another build's binary is run and its answer read (477 T174, review f388), on a stub binary
+tier_review::tests::a_carrying_records_lock_reads_live_until_it_is_dropped	kept	5	the record's flock is what a killed process lets go, which no value stands in for
+wait_reply::close_out_dry::every_type_the_close_out_names_is_one_the_workflow_guard_admits_there	kept	259	no process, no wait: two files read and matched. 5 to 54 ms run alone (5 runs), 259 ms here: the host's load
+checkpoint::tests::the_hour_opens_once_and_its_ruling_closes_it	kept	10	one start, the flock of the arbiter's owed file, over nine openings
+glyph::tests::a_glyph_unit_is_due_on_the_hour_in_its_batch_or_at_landing	kept	14	no process and no wait: files written and read in the scratch directory, at the bar on a loaded host
+wait_reply::tests::the_close_out_workflow_dispatches_each_agent_and_the_quiz_agents_their_report_line	kept	12	no process and no wait: files written and read in the scratch directory, at the bar on a loaded host
+prereq::tests::a_check_names_every_unmet_prerequisite	kept	10	no process and no wait: files written and read in the scratch directory, at the bar on a loaded host
+gm_review::tests::at_a_hand_in_the_push_asks_the_questions_the_work_adds	removed	-	gm_review::tests::e2e::the_push_reads_its_delta_the_base_named_and_a_refs_queue
+gm_review::tests::the_push_refuses_a_question_still_owed (its delta read by git)	removed	-	the same name on paths given, and gm_review::tests::e2e::the_push_reads_its_delta_the_base_named_and_a_refs_queue for the delta and for a tree in no repository
+gm_review::tests::a_verdict_recorded_on_develop_or_staging_after_the_snapshot_settles_the_question (its refs read by git)	removed	-	the same name on the refs' queues given; the read of a ref: the e2e test above
+glyph::tests::a_reopening_is_the_commit_after_which_the_feature_is_open_again (its four commits)	removed	-	the same name on a log and states given; the walk and the kept answer: glyph::tests::e2e::a_reopening_is_read_from_the_history_once_and_kept_by_its_newest_commit
+coverage::tests::the_commands_bundle_in_a_repository_and_record_a_saved_reply (the commit read by git)	removed	-	the same name on a commit given; the read: coverage::tests::e2e::a_bundle_names_the_commit_that_last_changed_the_ledger
+tier_review::tests::a_carrying_record_killed_before_its_carry_leaves_its_finding_red (a held lock refuses a second record)	removed	-	tier_review::tests::a_carrying_records_lock_reads_live_until_it_is_dropped
+wait_reply::close_out_dry::filed::the_records_are_committed_before_the_filing_and_a_second_run_is_clean	removed	-	the same test under filed::e2e::

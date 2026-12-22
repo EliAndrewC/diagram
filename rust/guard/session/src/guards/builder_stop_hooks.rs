@@ -27,6 +27,10 @@
 // FIRST, ANY AGENT (464 T83, every agent since 489 T78, `background.rs`): its stop is held while a background shell it launched
 // still runs, whatever its kind or task, naming the foreground wait; `BACKGROUND_STOP_OK="<reason>"` and the context cap its exits.
 //
+// A STOP THAT STANDS IS RECORDED (501 T09): a builder's stop this guard does not hold, no review it launched still out, is written to
+// the pool's log as its end (`l7r_queue::handout::idle::hand`), so the tree it leaves held is no builder's place of the count.
+// A HEADLESS BUILDER'S TOO (501 T68): a `claude -p` ends by its own session's Stop, which this guard records and never holds.
+//
 // PROCESS: `BUILDER_STOPS_READY_TO_LAND`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
 
@@ -45,12 +49,13 @@ use l7r_event_log::agents::builder_brief;
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane::context::CAP_TOKENS as CONTEXT_CAP_TOKENS;
-use l7r_lane::context::{context, own_transcript};
+use l7r_lane::context::{context, headless, own_transcript};
+use l7r_queue::handout::idle::hand;
 
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "builder-stop-hooks",
-    events: &["SubagentStop"],
+    events: &["SubagentStop", "Stop"],
     matcher: "*",
     decide,
 };
@@ -81,6 +86,12 @@ pub(crate) type Ask<'a> = &'a dyn Fn(&Path, &[&str]) -> (i32, String);
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
     let clone = session.clone_dir().map(Path::to_path_buf);
+    // GUARD_EDIT_OK: 501 T68 - a new operation: a headless builder's end, its own session's Stop, recorded and never held
+    if event.name == "Stop" {
+        let lane = l7r_lane::lane_wake::agent::headless_here();
+        session_end(&event.input, lane, session_tree(&event.input, &here, clone));
+        return Vec::new();
+    }
     let ask = |root: &Path, args: &[&str]| {
         // through the shared gate asker, its walk shared with this hook process's other gate calls (451 T504)
         let script = root.join("scripts/gates/l7r-gate.sh");
@@ -91,7 +102,12 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         root: PathBuf::from("/proc"),
         mine: std::process::id(),
     };
-    let said = judge_at(&event.input, &here, clone, &ask, &procs);
+    let said = judge_at(&event.input, &here, clone.clone(), &ask, &procs);
+    // GUARD_EDIT_OK: 501 T09 - a new operation: the end of a builder whose stop stands, recorded for the builder count
+    if stands(&said) {
+        let tree = session_tree(&event.input, &here, clone);
+        record_end(agents_own(&event.input, tree.as_deref()), tree);
+    }
     let log = |kind: &str, detail: &str, rule: &str| {
         fire("builder-stop", kind, detail, rule, &event.input, session);
     };
@@ -128,12 +144,64 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
 }
 
+// Whether the stop `said` judges ends its builder: not held, and waiting on no review whose notification wakes it.
+fn stands(said: &Said) -> bool {
+    match said {
+        Said::Quiet => true,
+        Said::Passed(rule, _) => *rule != "review-in-flight",
+        Said::Held(..) | Said::Running(..) | Said::NoReason(..) => false,
+    }
+}
+
+// The stopping agent's own transcript, by the event's `input`: the path it names, else the session's subagents' (none for no agent).
+fn own_of(input: &Value) -> Option<PathBuf> {
+    let agent = Some(field(input, "agent_id")).filter(|a| plain(a))?;
+    match field(input, "agent_transcript_path") {
+        "" => own_transcript(field(input, "transcript_path"), agent),
+        p => Some(PathBuf::from(p)),
+    }
+}
+
+// The transcript of the agent the event's `input` stops ([`own_of`]) where its end may be a builder's: none for a defined check of its
+// session's `tree`, whose prompt may quote the brief of the builder it reviews.
+fn agents_own(input: &Value, tree: Option<&Path>) -> Option<PathBuf> {
+    let kind = field(input, "agent_type");
+    let check = |t: &Path| plain(kind) && l7r_lane::builder_brief::defined_check(t, kind);
+    own_of(input).filter(|_| !tree.is_some_and(check))
+}
+
+// A session's own Stop with payload `input`: its end recorded where it is a headless builder's (501 T68; `lane`, whether this process is
+// one's: `lane_wake::agent::headless_here`).
+fn session_end(input: &Value, lane: bool, tree: Option<PathBuf>) {
+    record_end(headless(input, lane).map(|(_, own)| own), tree);
+}
+
+// The end of the agent whose transcript is `own` recorded under the git common directory of its session's `tree` ([`hand::record`],
+// which writes a builder's alone).
+fn record_end(own: Option<PathBuf>, tree: Option<PathBuf>) {
+    if let (Some(own), Some(common)) = (own, tree.and_then(|t| layout::common_dir(&t))) {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+        hand::record(&common, &own, now.unwrap_or_default().as_secs());
+    }
+}
+
 // An id no path can take is no agent's.
 fn plain(name: &str) -> bool {
     !name.is_empty()
         && name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+}
+
+// The tree the stop is judged in: the session's `clone`, else the one the event's `cwd` (else `here`) stands in.
+fn session_tree(input: &Value, here: &Path, clone: Option<PathBuf>) -> Option<PathBuf> {
+    let cwd = match field(input, "cwd") {
+        "" => here.to_path_buf(),
+        c => PathBuf::from(c),
+    };
+    clone
+        .filter(|c| c.join(".git").exists())
+        .or_else(|| tree_of(&cwd))
 }
 
 fn tree_of(cwd: &Path) -> Option<PathBuf> {
@@ -165,21 +233,10 @@ pub(crate) fn judge_at(
     if !plain(agent) {
         return Said::Quiet;
     }
-    let cwd = match field(input, "cwd") {
-        "" => here.to_path_buf(),
-        c => PathBuf::from(c),
-    };
-    let Some(tree) = clone
-        .filter(|c| c.join(".git").exists())
-        .or_else(|| tree_of(&cwd))
-    else {
+    let Some(tree) = session_tree(input, here, clone) else {
         return Said::Quiet;
     };
-    let own = match field(input, "agent_transcript_path") {
-        "" => own_transcript(field(input, "transcript_path"), agent),
-        p => Some(PathBuf::from(p)),
-    };
-    let Some(own) = own else {
+    let Some(own) = own_of(input) else {
         return Said::Quiet;
     };
     // GUARD_EDIT_OK: 489 T78 - a new operation: the background rule asked of every agent, before any test of a builder

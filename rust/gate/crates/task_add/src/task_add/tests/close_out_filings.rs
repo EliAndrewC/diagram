@@ -1,0 +1,135 @@
+// 500 T42: every `make task-add` command the saved close-out workflow's prompts hold, taken through this crate's own checks. 501 T23
+// made a fix's rank a required answer and the workflow gave none, so conversion trial 15 (500 T33, 2026-12-21) stopped at `drift1 code
+// 1 file`; the workflow's dry run (`reviews`' `close_out_dry.rs`), whose filings are answered by canned replies, stayed green.
+
+use std::collections::BTreeSet;
+use std::io::Write as _;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+
+use fancy_regex::Regex;
+use l7r_base::regex::build;
+use l7r_gate_core::ci::fixtures::put;
+use serde_json::{json, Value};
+
+use super::{landed, quick_repo};
+use crate::tests::env_of;
+
+// The dry run's stub of `agent()`, the one `reviews` runs: a line of JSON in, a line out.
+const HARNESS: &str =
+    include_str!("../../../../reviews/src/reviews/wait_reply/close_out_dry/harness.js");
+
+// A filing, to the close of its title.
+const FILING: &str = r#"make task-add F=[^\n"]*? TITLE="[^"\n]*""#;
+
+fn workflow() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/workflows/close-out.js")
+}
+
+fn found(text: &str) -> Vec<String> {
+    let each = build(FILING).unwrap();
+    each.find_iter(text)
+        .map_while(Result::ok)
+        .map(|m| m.as_str().to_owned())
+        .collect()
+}
+
+// The filings the workflow's source writes, comments aside, each as a pattern its rendered command matches.
+fn written() -> Vec<Regex> {
+    let source = std::fs::read_to_string(workflow()).unwrap();
+    let code: Vec<&str> = source
+        .lines()
+        .filter(|l| !l.trim_start().starts_with("//"))
+        .collect();
+    let hole = build(r"\\\$\\\{.*?\\\}").unwrap();
+    found(&code.join("\n"))
+        .iter()
+        .map(|c| {
+            let quoted = fancy_regex::escape(c);
+            build(&format!("^{}$", hole.replace_all(&quoted, ".*"))).unwrap()
+        })
+        .collect()
+}
+
+// The filings in the prompts of a dry run whose process-drift finds a fault that lets no wrong write through, one that does, a claim whose
+// fix is the text and a citation, so that a builder is sent the rule of the fix round.
+fn rendered() -> BTreeSet<String> {
+    let verdicts = "VERDICT rust/guard/a.rs::sep#X DRIFTED - `sep` over-reads \"$x\"; fix: code; effect: a safe write is refused\n\
+        VERDICT rust/guard/b.rs::(file)#X DRIFTED - a directory is dropped; fix: code; effect: a wrong write passes: rm -r\n\
+        VERDICT rust/guard/c.rs::(file)#X MISLABELED - should be GUESS";
+    let brief = "BUILDER-BRIEF 9001 T999 KIND=fix JOBS=1 TREE=/b9\nTHE TASK: 9001 T999";
+    let scene = json!({
+        "format": [0],
+        "drift": [{"count": 3, "text": verdicts}],
+        "runner": {
+            "drift1 bundle": [{"line": "BUNDLE", "path": "/claims"}],
+            "drift1 code 1 file": [{"line": "T901"}],
+            "drift1 code 2 file": [{"line": "T902"}],
+            "process-drift fix round file": [{"line": "T999", "prompt": brief}],
+        },
+    });
+    let args = json!({"tree": "/t", "feature": "9001", "task": "T05", "ident": "X", "procedure": "process-decision-conversion", "brief_at": "z"});
+    let asked = json!({"args": args, "failType": "", "scene": scene});
+    let mut node = Command::new("node")
+        .args(["-e", HARNESS])
+        .arg(workflow())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    // the one ask, its stdin closed after it, which ends the node
+    writeln!(node.stdin.take().unwrap(), "{asked}").unwrap();
+    let out = node.wait_with_output().unwrap();
+    let said: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let calls = said["calls"].as_array().unwrap();
+    calls
+        .iter()
+        .flat_map(|c| found(c["prompt"].as_str().unwrap()))
+        .collect()
+}
+
+// `make task-add`'s reply to `command`, its variables handed on as the Makefile's recipe hands them.
+fn filed(command: &str, root: &std::path::Path) -> crate::Reply {
+    let (head, title) = command.split_once(" TITLE=").unwrap();
+    let (mut words, mut env) = (Vec::new(), Vec::new());
+    for given in head.split_whitespace().skip(2) {
+        let (name, value) = given.split_once('=').unwrap();
+        match name {
+            "F" => words.insert(0, value.to_owned()),
+            "DETECTION" => words.push("--detection".to_owned()),
+            _ => env.push((format!("TASK_{name}"), value.to_owned())),
+        }
+    }
+    let env: Vec<(&str, &str)> = env.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+    super::super::cli_kind_with(&words, root, title.trim_matches('"'), &env_of(&env))
+}
+
+// Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+#[test]
+fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
+    let commands = rendered();
+    // no filing the source writes goes unrun: one added needs its place in `rendered`'s scene
+    let source = written();
+    assert_eq!(source.len(), 3, "{source:?}");
+    for site in &source {
+        let ran = commands.iter().any(|c| site.is_match(c).unwrap());
+        assert!(ran, "{site}: {commands:?}");
+    }
+    // both ranks a code fault is filed with
+    for rank in [" BLOCKING=0 TITLE=\"X: ", " DETECTION=1 TITLE=\"X: "] {
+        assert!(commands.iter().any(|c| c.contains(rank)), "{commands:?}");
+    }
+    let (_dir, root) = quick_repo("task-add-close-out-filings");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T05 the close-out\n");
+    put(&root, "specs/9001-x/plan.md", "");
+    landed(&root);
+    for command in &commands {
+        let r = filed(command, &root);
+        assert_eq!(r.code, 0, "{command}: {}", r.stderr);
+    }
+    // the check bites: the filing trial 15 stopped at, its rank left out
+    let ranked = commands.iter().find(|c| c.contains(" BLOCKING=0 "));
+    let r = filed(&ranked.unwrap().replace(" BLOCKING=0", ""), &root);
+    assert_eq!(r.code, 2, "{}", r.stdout);
+    assert!(r.stderr.contains("BLOCKING=1 where it stops"));
+}

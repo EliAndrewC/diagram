@@ -47,6 +47,7 @@ pub(crate) fn plan(c: &Config, now: SystemTime, listed: u64) -> Vec<Item> {
 
 // The cache's whole share, planned while no build runs: what nothing can use and the idle profiles, then live variants for what those
 // leave short (497 T29, `variants.rs`).
+// PROCESS: DISK_SWEPT_BY_AGE.variants_last
 fn share(c: &Config, live: &[PathBuf], asked: &Asked) -> Vec<(PathBuf, &'static str)> {
     let dead = cargo::plan(c, asked.shells, live, asked.budget);
     let mut out = merge(dead, beside(c, live, asked.cutoff));
@@ -88,6 +89,7 @@ pub(crate) fn aged_plan(c: &Config, now: SystemTime) -> Vec<Item> {
 
 // Every share judged by age: the root's sessions, loose entries and finished sessions' scratchpad entries, the task outputs, `/tmp`'s
 // scratch, the first-prompt marks, and the clones' review snapshots and dead generation-cache stores (451 T246, `leftovers.rs`).
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)> {
     // a session whose process still runs is live however long its transcript has been quiet; where the registry cannot be read, no
     // session directory is judged at all
@@ -158,6 +160,7 @@ fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)
 
 // The landed tasks' own directories in the git directory `git` (451 T246, `leftovers::landed`), held by no live process; none where
 // `/proc` cannot be read.
+// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(crate) fn landed_leftovers(c: &Config, git: &Path, numbers: &[u64]) -> Vec<Item> {
     let Some(live) = live_paths(&c.proc) else {
         return Vec::new();
@@ -169,6 +172,7 @@ pub(crate) fn landed_leftovers(c: &Config, git: &Path, numbers: &[u64]) -> Vec<I
 // for a number of `numbers` another feature holds open, started or not (`leftovers::open_elsewhere`, 462 T550); an entry naming
 // this feature (`<F>-t<N>`, 473 T05) for every number of `landed`, the shared ones too. Held by no live process; none where `/proc`
 // cannot be read.
+// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(crate) fn landed_scratchpad(
     c: &Config,
     feature: &str,
@@ -198,6 +202,7 @@ struct Asked {
 // `evict.rs`) and then every crate's variants past its newest few (497 T29, `variants.rs`) until the cache is back within it, or
 // `short` more bytes are free (the low-disk trigger's shortfall), whichever asks more - never one in use, never while a build runs.
 // What a dry run `listed` and left on the disk is counted as gone.
+// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 fn budgeted(c: &Config, cutoff: SystemTime, now: SystemTime, (short, listed): (u64, u64)) -> Asked {
     let total: u64 = targets(c).iter().map(|t| t.bytes).sum();
     let need = total.saturating_sub(c.budget).max(short);
@@ -212,6 +217,7 @@ fn budgeted(c: &Config, cutoff: SystemTime, now: SystemTime, (short, listed): (u
 }
 
 // The landed tasks' own `/tmp` scratch (`tmp::landed`), held by no live process; with the numbers another feature shares.
+// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(crate) fn landed_plan(
     c: &Config,
     feature: &str,
@@ -226,6 +232,7 @@ pub(crate) fn landed_plan(
     (items(gone, &live), shared)
 }
 
+// PROCESS: DISK_SWEPT_BY_AGE.live_kept
 fn items(found: Vec<(PathBuf, &'static str)>, live: &[PathBuf]) -> Vec<Item> {
     found
         .into_iter()
@@ -263,6 +270,7 @@ pub(crate) fn cache_plan(
 // begun meanwhile holds its profile from the moment it starts); the prune's entry (451 T515) unless a build wrote it since;
 // a loose file (462 T301 part 4) whatever runs, no build reading or writing one; a dead build directory (473 T03) whatever runs
 // elsewhere, once proven dead and unheld again; whether it went.
+// PROCESS: DISK_SWEPT_BY_AGE.live_kept
 pub(crate) fn take(c: &Config, item: &Item) -> bool {
     let free = if item.why == prune::WHY {
         prune::still_stale(c, &item.path, SystemTime::now())
@@ -278,6 +286,7 @@ pub(crate) fn take(c: &Config, item: &Item) -> bool {
 
 // The first live cargo, rustc or clippy process (`/proc/<pid>/comm`), as `<pid> <name>`: a build runs, so the cache's share waits
 // (451 T158; the run lock's record alone misses a bare `cargo build`).
+// PROCESS: DISK_SWEPT_BY_AGE.live_kept
 pub(crate) fn building(proc: &Path) -> Option<String> {
     const BUILDERS: [&str; 4] = ["cargo", "rustc", "clippy-driver", "cargo-llvm-cov"];
     std::fs::read_dir(proc)
@@ -326,6 +335,7 @@ pub(crate) use trees::fixture;
 pub(crate) use trees::{layout_trees, scratch};
 
 // The clean, idle scratch worktrees, removed (451 T158, `sweep/trees.rs`): the trees that went; none where `/proc` cannot be read.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(crate) fn clean_trees(c: &Config, now: SystemTime) -> Vec<PathBuf> {
     let Some(live) = live_paths(&c.proc) else {
         return Vec::new();
@@ -459,6 +469,7 @@ fn bytes(path: &Path) -> u64 {
 // The ids of the sessions Claude Code records as running (`~/.claude/sessions/<pid>.json`: `pid`, `sessionId`, `procStart`), each
 // only while that pid still runs and started when the record says (`/proc/<pid>/stat`'s 22nd field), so a reused pid keeps nothing;
 // None where the registry cannot be listed.
+// PROCESS: DISK_SWEPT_BY_AGE.live_kept
 fn running_sessions(registry: &Path, proc: &Path) -> Option<Vec<String>> {
     let records = std::fs::read_dir(registry).ok()?;
     let started = |pid: u64| {
@@ -484,6 +495,7 @@ fn running_sessions(registry: &Path, proc: &Path) -> Option<Vec<String>> {
 }
 
 // Every live process's cwd, binary and open files that this user can read; None where the process table cannot be listed.
+// PROCESS: DISK_SWEPT_BY_AGE.live_kept
 fn live_paths(proc: &Path) -> Option<Vec<PathBuf>> {
     let pids = std::fs::read_dir(proc).ok()?;
     let mut out = Vec::new();

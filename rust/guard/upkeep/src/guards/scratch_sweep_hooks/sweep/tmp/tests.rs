@@ -44,6 +44,7 @@ fn ago(h: u64) -> SystemTime {
     SystemTime::now() - Duration::from_secs(h * HOUR)
 }
 
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_builder_s_scratch_and_a_mktemp_go_once_idle_a_day_but_one_holding_a_worktree_or_another_name_stays(
 ) {
@@ -85,6 +86,7 @@ fn a_builder_s_scratch_and_a_mktemp_go_once_idle_a_day_but_one_holding_a_worktre
 
 // 462 T301 part 3 and T374: every other name of this uid's goes once idle past the sessions' threshold (four days here, past three),
 // but the root, the directories later steps read, and an entry holding a socket or a pipe.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root_and_a_socket_s_stay(
 ) {
@@ -169,6 +171,7 @@ fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root
     assert_eq!(names(&idle_scratch(&c, ago(24), ago(100)), &t), ["t9"]);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_task_output_goes_once_idle_and_a_name_reads_as_its_task_number() {
     let (base, _c) = world();
@@ -189,6 +192,7 @@ fn a_task_output_goes_once_idle_and_a_name_reads_as_its_task_number() {
     assert_eq!(scratch_name("other"), None);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn a_landed_task_s_own_scratch_goes_unless_another_feature_started_that_number_within_the_day() {
     let (base, c) = world();
@@ -227,6 +231,7 @@ fn a_landed_task_s_own_scratch_goes_unless_another_feature_started_that_number_w
 }
 
 // 497 T81: the place the brief names. Catches a landed builder's scratch left behind, and another task's or feature's taken.
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn a_landed_task_s_scratch_naming_its_feature_goes_whatever_another_feature_started() {
     let (base, c) = world();

@@ -209,3 +209,23 @@ fn the_repair_s_id_names_the_handout_where_no_tree_holds_its_task_and_the_hand_i
     );
     assert!(briefed.stderr.contains(&there), "{}", briefed.stderr);
 }
+
+// CASE 8c, DEVELOP'S OWN RED THAT A KEPT GREEN HIDES (501 T60; check-3488, 2026-12-21): the stand-in answers a run of one crate from its
+// kept green unless it is asked fresh, as a test red from the host's own state was. The probe asks fresh, so the red is owed as
+// `develop`'s one repair and the hand-in on `staging` is not ejected.
+#[test]
+fn develop_s_own_red_is_found_by_a_fresh_probe_and_no_hand_in_is_blamed() {
+    let w = World::new("flow-repair-kept");
+    handed(&w.hand_in());
+    assert!(w.promote());
+    onto_staging(&w, "notes/one.txt");
+    let staged = w.tip(STAGING);
+    assert!(w.promote_by(&|tree, target| {
+        let kept = target.contains("CRATE=") && !target.contains("L7R_RUST_FRESH=1");
+        i32::from(!kept) * notes_red(&w, tree, target)
+    }));
+    let repairs = l7r_lane::lane_log::write::repairs(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    assert_eq!(repairs[0]["why"], "develop");
+    assert_eq!(w.tip(STAGING), staged, "nothing ejected");
+}

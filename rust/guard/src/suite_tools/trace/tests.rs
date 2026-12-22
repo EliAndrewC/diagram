@@ -1,19 +1,13 @@
 // What a suite read, kept and judged by content, over fixture repositories (the recorder itself is `tests/tooling/test_file_log.py`'s).
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use super::{answer, cli, fresh, reads, relpath, shim, stamp, trace_file};
 
+// The repository is held in memory (491 T58): no process is started, and the trace's questions are answered from it.
 fn git(root: &Path, args: &[&str]) {
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .unwrap()
-        .status
-        .success());
+    let done = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    assert!(done.ok(), "{args:?}");
 }
 
 fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {

@@ -53,8 +53,8 @@
 //
 // 4. A RED THAT IS DEVELOP'S OWN (464 T103; the GM 2026-11-30: "a single builder tasked with \"do everything necessary to reconcile
 //    these issues and land everything\""): before any placement's ejection or bisection, each crate the snapshot's red `test` units
-//    name is run again on `develop` alone (`rust-test CRATE=<dir>`, a `probe` line each, once a snapshot, the output
-//    `check-<n>-develop.log`). A unit whose every crate is red there too - in a test the snapshot fails, where both name their tests
+//    name is run again on `develop` alone ([`probe`], a `probe` line each, once a snapshot, the output
+//    `check-<n>-develop.log`), always FRESH, never on a kept green (501 T60). A unit whose every crate is red there too - in a test the snapshot fails, where both name their tests
 //    (501 T59) - is no change's own, and NO CHANGE IS EJECTED OR BISECTED for
 //    it (468 T156, the round arbiter's ruling `ask:tier-463-T149-T153-T155-stuck`): its red is owed as ONE `develop` repair - an
 //    `integrate` entry `why` `develop`, nothing ejected, held under `main` by the queue - the open one whose units meet its own where
@@ -394,6 +394,14 @@ struct Own {
     stands: Option<stands::Stands>,
 }
 
+// The probe's target for the crate at `dir`, run FRESH (`L7R_RUST_FRESH`): it asks whether `develop` is red now, here, and a kept green
+// answers another question. WHY (501 T60): a green is keyed by what the crate builds from and declares it reads, which holds nothing
+// of the host; check-3488 (2026-12-21T21:40:41Z) read run_state green on `develop` from a run 7 hours old, though its stall watchdog
+// test read the host's `/proc` and was red there, so the bisection blamed the batch and develop's own red was owed to no one.
+fn probe(dir: &str) -> String {
+    format!("rust-test CRATE={dir} L7R_RUST_FRESH=1")
+}
+
 // STEP 4's PROBE: the red `test` units of the snapshot whose every crate is red on `develop` alone too (468 T156: asked before
 // placement and bisection alike); none where no unit is - a unit no crate's `test`, a crate `develop` does not hold, a probe green.
 // Each crate is probed once a snapshot, in one tree brought once.
@@ -419,7 +427,7 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
         // a crate the change itself makes is no red of develop's
         // 501 T04: the probe timed as a check is
         let (code, minutes) = if here.join(dir).is_dir() {
-            let (c, said) = super::timed(t, &here, &format!("rust-test CRATE={dir}"), &attempt);
+            let (c, said) = super::timed(t, &here, &probe(dir), &attempt);
             (c, said["minutes"].clone())
         } else {
             (0, Value::from(0.0))

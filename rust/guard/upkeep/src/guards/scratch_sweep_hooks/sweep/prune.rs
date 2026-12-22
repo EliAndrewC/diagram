@@ -81,6 +81,7 @@ pub(super) fn profiles_in(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
 
 // A profile's stale incremental directories; with no `lock` (no one tree answers for the profile) every crate keeps its newest. One
 // something in which cannot be read is kept.
+// PROCESS: DISK_SWEPT_BY_AGE.incremental_by_age
 fn stale(profile: &Path, knob: Duration, lock: Option<&Lock>) -> Vec<PathBuf> {
     let units = children(&profile.join(".fingerprint"));
     let entries: Vec<(String, PathBuf, SystemTime)> = children(&profile.join("incremental"))
@@ -146,6 +147,7 @@ pub(super) fn kind_of(fingerprint: &Path) -> String {
 }
 
 // At removal: the directory still unwritten for the knob's hours before `now`.
+// PROCESS: DISK_SWEPT_BY_AGE.incremental_by_age
 pub(crate) fn still_stale(c: &Config, path: &Path, now: SystemTime) -> bool {
     path.exists() && newest(path).is_some_and(|t| t + c.stale < now)
 }

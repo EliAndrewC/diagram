@@ -284,7 +284,8 @@ fn attempt(at: At<'_>, lines: &[Value], d: &Value, (i, n): (usize, usize)) -> St
         path = resume::aside_of(&path, i);
     }
     // a report from before this builder's start is another's (477 T543)
-    let own = reap::written(&path.to_string_lossy()).is_some_and(|w| w >= super::started_at(d));
+    let own = reap::written(&path.to_string_lossy())
+        .is_some_and(|w| super::not_before(w, super::started_at(d)));
     let said = if own {
         let report = std::fs::read_to_string(&path).unwrap_or_default();
         format!("Its report ({}):\n\n{}", path.display(), report.trim())

@@ -141,7 +141,8 @@ fn each_file_of_a_rolling_series_is_held_within_the_bar() {
     put(&dir, "specs/1/tasks-done-2.md", "the next file");
     // an append the tool rolled over lands in a file within the bar
     assert_eq!(run(&dir).code, 0);
-    put(&dir, "specs/1/tasks-done-2.md", &bytes(CAP + 1));
+    // one the base holds, grown past what a merge makes of it
+    put(&dir, "specs/1/tasks-done.md", &bytes(2 * CAP + 1));
     let refused = run(&dir);
     assert!(
         refused.code == 1
@@ -594,4 +595,26 @@ fn a_feature_s_files_are_known_in_either_layout() {
     }
     assert_eq!(super::split("docs/request.md", "other"), "other");
     assert!(!super::open_file("specs/open/standalone-tasks/tasks.md"));
+}
+
+// 500 T45: a rolling part born since the base has no copy there, so its two sides' union past the bar is let through as one from a
+// copy within the bar is, up to twice the bar (2026-12-48.md, 20,561 bytes, absent on origin/main); one moved from a path past the bar at
+// the base is no such part.
+#[test]
+fn a_rolling_part_the_base_lacks_is_let_through_as_a_merge_s_overflow() {
+    let rows = "{\"file\":\"ledger/*.md\",\"rolls\":true,\"task\":\"484 T04\"}\n";
+    let dir = at_base(
+        "born",
+        &[("ledger/1.md", &bytes(CAP + 400)), (ROLLING, rows)],
+    );
+    put(&dir, "ledger/48.md", &"y".repeat(CAP + 561));
+    let said = run(&dir);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    put(&dir, "ledger/48.md", &"y".repeat(2 * CAP + 1));
+    let said = run(&dir).stderr;
+    assert!(said.contains("ledger/48.md is 40,001 bytes"), "{said}");
+    std::fs::remove_file(dir.join("ledger/48.md")).unwrap();
+    git(&dir, &["mv", "ledger/1.md", "ledger/2.md"]);
+    let said = run(&dir).stderr;
+    assert!(said.contains("ledger/2.md is 20,400 bytes"), "{said}");
 }

@@ -99,6 +99,33 @@ fn a_coordinator_s_filing_is_committed_alone_beside_a_draft_and_filed_at_once() 
     );
 }
 
+// 498 T06: a task's own file, no line of it on HEAD yet, is committed whole and alone.
+#[test]
+fn a_task_s_own_file_is_committed_alone_and_filed_at_once() {
+    let (dir, _, gate) = world("at-once-own-file", 0);
+    let (rel, text) = (
+        "specs/open/standalone-tasks/S1.md",
+        "---\nid: S1\n---\n\ntext\n",
+    );
+    put(&dir, rel, text);
+    let mut wrote = Wrote::default();
+    wrote.moved.push(l7r_gate_task_add::task_add::wrote::Moved {
+        path: dir.join(rel),
+        before: None,
+        after: Some(text.to_owned()),
+    });
+    let reply = Reply {
+        stdout: format!("task-add: S1 filed in {rel}\n"),
+        ..kept()
+    };
+    let said = super::filed(&dir, (reply, wrote), true, &gate);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(shown(&dir, rel).trim_end(), text.trim_end());
+    let files = git(&dir, &["show", "--name-only", "--format=", "HEAD"]);
+    assert_eq!(files.trim(), rel);
+    assert!(git(&dir, &["log", "-1", "--format=%s"]).starts_with("S1 filed from "));
+}
+
 // Off `staged` (or out of the coordinator's tree), a refused filing, and a kept one that wrote nothing: as they stand, nothing
 // committed or run.
 #[test]

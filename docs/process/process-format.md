@@ -138,6 +138,14 @@ each says what breaks it.
   tooling. `check process-idents --delta` refuses one citing a new-layout ident bare - it names `<IDENT>.<rule>`, on the card - and
   `make builder-done` refuses the work until, for each decision whose exits it changes, `history.md` changes with it, naming the
   task, or MSG says `Rule unchanged: <IDENT> - <why>` (`process_idents/exits.rs` in `rust/gate/crates/process_checks/`).
+- `old_rules_kept` (judged): a conversion keeps every rule of the `decision.md` it replaced. The bundle carries that file as it
+  stood at the conversion's base commit, and the agent rules each old rule KEPT, CHANGED (its condition, its reach, its figure or
+  its escape is another) or LOST (no file states it); a CHANGED or LOST one is BROKEN unless a `history.md` entry records the
+  ruling that changed it, a task counting only where the entry gives the ruling it carried out. That the code does otherwise changes no rule: the card keeps the old rule, `why.md` says where
+  the code falls short, and the fault is filed. An ident first written in the new layout replaced none and holds. Scenario: the
+  old decision lets "an engine edit or a commit" reset a streak and the card says an edit of a `.py` file does, the code never
+  having been moved to the Rust engine; four runs passed it, none holding the old text (500 T85, from
+  500 T58). The converting builder's half is `decision_as_decided` in `docs/process/conversion-content-rules.md` (500 T84).
 - `reasons_sourced` (judged): each entry's reasons are taken from the source it names - the feature and task, the ruling, the
   GM's words by feature and task - never restated from memory. The bundle carries, under each entry's heading, the task line of
   each `<feature> T<n>` it names and the ruling of each `ask:` trigger (or that none was found), and the agent judges each reason

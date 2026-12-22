@@ -5,8 +5,9 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::super::super::tests::{put, repo, sheet};
-use super::super::{cli, Reply};
+use super::super::super::readings::tests::stub;
+use super::super::super::tests::{bare, put, sheet};
+use super::super::{cli_by, Reply};
 use super::*;
 
 const UNIT: &str = "building-review--c";
@@ -14,7 +15,7 @@ const UNIT: &str = "building-review--c";
 fn run_in(root: &Path, a: &[&str]) -> Reply {
     let mut all: Vec<String> = a.iter().map(|s| (*s).to_owned()).collect();
     all.extend(["--clone".to_owned(), root.to_string_lossy().into_owned()]);
-    cli(&all)
+    cli_by(&all, &|clone| stub(clone))
 }
 
 // The review tree's snapshot of `UNIT` at commit `c1`, key `K1`, its copy whole.
@@ -42,7 +43,7 @@ fn state(root: &Path) -> String {
 // NOT-REVIEWABLE at the clone's last dispatch key; it is the review's verdict at the snapshot's key now.
 #[test]
 fn a_verdict_is_judged_by_its_snapshots_gate_not_the_clones() {
-    let r = repo("tree-verdict");
+    let r = bare("tree-verdict");
     sheet(&r, "pool", "c", &["gate"]);
     put(
         &r,
@@ -79,7 +80,7 @@ fn a_verdict_is_judged_by_its_snapshots_gate_not_the_clones() {
 // The snapshot's gate: green only on its own key, running while its runner lives, else red.
 #[test]
 fn the_snapshots_gate_is_green_on_its_key_running_while_alive_else_red() {
-    let r = repo("tree-gate");
+    let r = bare("tree-gate");
     snapped(&r);
     assert_eq!(state(&r), "red\n", "no record");
     gate_rec(&r, &json!({"state": "green", "key": "OTHER"}));
@@ -97,7 +98,7 @@ fn the_snapshots_gate_is_green_on_its_key_running_while_alive_else_red() {
 // A record with no commit or key, or no unit asked, is no snapshot.
 #[test]
 fn a_partial_record_is_no_snapshot() {
-    let r = repo("tree-partial");
+    let r = bare("tree-partial");
     assert_eq!(of_unit(&r, ""), None);
     put(
         &r,
@@ -111,7 +112,7 @@ fn a_partial_record_is_no_snapshot() {
 // A snapshotted unit's check asks nothing of the clone: not whether it is owed there, nor its currency - only that its copy is whole.
 #[test]
 fn a_snapshotted_unit_is_checked_on_its_snapshot_alone() {
-    let r = repo("tree-check");
+    let r = bare("tree-check");
     snapped(&r);
     put(
         &r,
@@ -138,17 +139,9 @@ fn a_snapshotted_unit_is_checked_on_its_snapshot_alone() {
 // clone), and read there from any tree of it.
 #[test]
 fn a_linked_worktree_reads_the_clones_review_state() {
-    let r = repo("tree-linked");
+    let r = bare("tree-linked");
     snapped(&r);
-    let wt = r.join("linked");
-    let added = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&*r)
-        .args(["worktree", "add", "-q", "--detach"])
-        .arg(&wt)
-        .status()
-        .unwrap();
-    assert!(added.success());
+    let wt = super::super::super::tests::linked_files(&r);
     let common = std::fs::canonicalize(r.join(".git")).unwrap();
     assert_eq!(of_unit(&wt, UNIT).map(|s| s.key).as_deref(), Some("K1"));
     assert_eq!(gate_file(&wt, "c1"), common.join("review-trees/c1.json"));

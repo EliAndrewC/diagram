@@ -1,0 +1,5 @@
+A=~/.claude/guard-log/archive    # 2026-11-21 to 2026-12-20, all 30 archives
+for f in $A/*.tar.gz; do tar -xzOf $f | jq -c 'select(.guard=="measure")'; done    # with the live rows below: rows.tsv, by-day.tsv
+cat ~/.claude/guard-log/*.json | jq -c 'select(.guard=="measure")'    # 2026-12-21 and 2026-12-22, none
+git log origin/develop --since=2026-11-28T22:02:26Z --format=%s | grep -oE '^[0-9]{3} T[0-9]+' | sort -u | wc -l    # tasks landed since the last row
+cat <git common dir>/l7r-records/run-log/2026-12/*.json | jq -r 'select(.target=="done")|.result|split(":")[0]' | sort | uniq -c    # counts.tsv, the gates run all the same

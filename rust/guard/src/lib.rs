@@ -8,6 +8,7 @@ pub mod guards;
 // the piece it reads, and the protocol alone is re-exported under its old name, so `l7r_hooks::protocol::...` reads as before
 pub use l7r_hooks::protocol;
 pub mod suite_tools;
+// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
 // the Stop's guards together held to the one-second budget, as a process of their own (477 T648); a time bar, left out of the
 // coverage build, whose instrumentation and parallel load measured it 1.737 s (1.120 CPU, lane-565's r593); ignored in the plain run
 // too since a loaded tier measured it 4.656 s (477 T711), it runs by hand with `-- --include-ignored stop_budget`
@@ -247,11 +248,7 @@ mod tests {
         let d = l7r_base::tempdir::TempDir::new("cli-idle-check");
         let c = d.join("c");
         std::fs::create_dir_all(c.join("specs/385-x")).unwrap();
-        let init = std::process::Command::new("git")
-            .args(["init", "-q"])
-            .arg(&c)
-            .status();
-        assert!(init.is_ok_and(|s| s.success()));
+        assert!(l7r_base::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
         std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 the next thing\n").unwrap();
         std::fs::write(c.join("specs/385-x/spec.md"), "# F\n\n**Status**: Draft\n").unwrap();
         let start = r#"{"feature": "385-x", "task": "T02", "utc": "2026-10-18T23:00:00Z"}"#;

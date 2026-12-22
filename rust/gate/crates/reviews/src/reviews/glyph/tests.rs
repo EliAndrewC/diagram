@@ -2,7 +2,8 @@
 
 use serde_json::{json, Value};
 
-use super::super::tests::{commit, events, feature, hamlet, put, repo};
+use super::super::readings::tests::{stub, HAMLET};
+use super::super::tests::{bare, commit, events, feature, put, repo};
 use super::*;
 use std::path::Path;
 
@@ -12,19 +13,23 @@ fn own(root: &Path) -> Rooted {
 }
 
 fn active_feature(root: &Path) -> String {
-    super::active_feature(&own(root))
+    super::active_feature(&own(root), &stub(root))
 }
 
 fn glyph_due(root: &Path, units: &[Unit], at: Option<f64>) -> (Vec<Unit>, Vec<(Unit, String)>) {
-    super::glyph_due(&own(root), units, at)
+    super::glyph_due(&own(root), units, at, &stub(root))
 }
 
 fn mark_landing(root: &Path, on: bool) {
-    super::mark_landing(&own(root), on);
+    super::mark_landing(&own(root), on, &stub(root));
 }
 
 fn glyph_cli(root: &Path, slug: &str, gate: bool, escaped: bool) -> (i32, String) {
-    super::glyph_cli(&own(root), slug, gate, escaped)
+    super::glyph_cli(&own(root), slug, gate, escaped, &stub(root))
+}
+
+fn feature_start(root: &Path, feature: &str) -> Option<f64> {
+    super::feature_start(root, feature, &stub(root))
 }
 
 fn glyph_unit() -> Unit {
@@ -36,35 +41,20 @@ fn glyph_unit() -> Unit {
     }
 }
 
-// Everything committed at a committer date, git started directly rather than through `sh` (feature 449 T167, FR-008).
-fn commit_at(root: &Path, msg: &str, date: &str) {
-    let run = |args: &[&str]| {
-        let done = std::process::Command::new("git")
-            .args(args)
-            .current_dir(root)
-            .env("GIT_COMMITTER_DATE", date)
-            .status()
-            .unwrap();
-        assert!(done.success(), "git {args:?}");
-    };
-    run(&["add", "-A"]);
-    run(&["commit", "-q", "-m", msg]);
-}
-
 fn clock(root: &Path) -> Value {
     serde_json::from_str(&std::fs::read_to_string(root.join(".git").join(CLOCK)).unwrap()).unwrap()
 }
 
 #[test]
 fn the_active_feature_is_the_open_one_the_pointer_names() {
-    let r = repo("active");
+    let r = bare("active");
     assert_eq!(active_feature(&r), "");
     feature(&r, "900-x", "- [ ] T1\n");
     assert_eq!(active_feature(&r), "900-x");
-    let c = repo("closed");
+    let c = bare("closed");
     feature(&c, "901-y", "- [x] T1\n");
     assert_eq!(active_feature(&c), "");
-    let n = repo("nospec");
+    let n = bare("nospec");
     put(
         &n,
         ".tooling/feature.json",
@@ -75,7 +65,7 @@ fn the_active_feature_is_the_open_one_the_pointer_names() {
 
 #[test]
 fn the_start_is_the_first_event_or_the_last_reopening() {
-    let r = repo("start");
+    let r = bare("start");
     assert_eq!(first_event(&r, "900-x"), None);
     assert_eq!(feature_start(&r, "900-x"), None);
     put(
@@ -84,12 +74,20 @@ fn the_start_is_the_first_event_or_the_last_reopening() {
         "{\"t\": \"1970-01-01T00:01:00Z\"}\n{\"t\": 5}\n",
     );
     assert_eq!(first_event(&r, "900-x"), Some(60.0));
-    // no commit to specs/900-x
-    // kept, keyed by the newest commit
-    // the hour is up
-    // due on the hour
-    assert_eq!(last_reopening(&r, "900-x", 0.0), None);
     assert_eq!(feature_start(&r, "900-x"), Some(60.0));
+    // reopened after its first event, or before it
+    let reopened_at = |at: f64| {
+        let by = Readings {
+            reopened: Box::new(move |f, since| {
+                assert_eq!((f, since), ("900-x", 60.0));
+                Some(at)
+            }),
+            ..stub(&r)
+        };
+        super::feature_start(&r, "900-x", &by)
+    };
+    assert_eq!(reopened_at(90.0), Some(90.0));
+    assert_eq!(reopened_at(30.0), Some(60.0));
     put(&r, ".git/l7r-events/900-y.jsonl", "not json\n");
     assert_eq!(first_event(&r, "900-y"), None);
 }
@@ -98,7 +96,7 @@ fn the_start_is_the_first_event_or_the_last_reopening() {
 // written first in the log, is passed over for the first event; a log of those alone has no start.
 #[test]
 fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
-    let r = repo("start-aside");
+    let r = bare("start-aside");
     put(
         &r,
         ".git/l7r-events/900-x.jsonl",
@@ -118,7 +116,7 @@ fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
 // Past the first event the log is never read - bytes no reader of the whole file could take (not UTF-8) do not move the answer.
 #[test]
 fn the_start_reads_the_log_only_to_its_first_event() {
-    let r = repo("start-first-line");
+    let r = bare("start-first-line");
     let path = r.join(".git/l7r-events/900-x.jsonl");
     put(&r, ".git/l7r-events/900-x.jsonl", "");
     let mut bytes = b"{\"ev\": \"Phase\", \"t\": \"1970-01-01T00:00:30Z\"}\n{\"t\": \"1970-01-01T00:01:00Z\"}\n".to_vec();
@@ -135,50 +133,35 @@ fn the_start_reads_the_log_only_to_its_first_event() {
     assert_eq!(first_event(&r, "900-x"), None);
 }
 
-// The reopening read from the feature's history (split from the test above, feature 449 T167: the two on one repository took 107 ms
-// against FR-008's tenth of a second).
+// The reopening read from the feature's changes, newest first, their states given (491 T44: four commits in a real repository until
+// then): the commit after which the feature is open again where the change before it left it closed.
 #[test]
 fn a_reopening_is_the_commit_after_which_the_feature_is_open_again() {
-    let r = repo("reopen");
-    put(
-        &r,
-        ".git/l7r-events/900-x.jsonl",
-        "{\"t\": \"1970-01-01T00:01:00Z\"}\n{\"t\": 5}\n",
-    );
-    // open, then closed, then reopened: the reopening is the commit after which it is open again
-    put(&r, "specs/900-x/tasks.md", "- [ ] T1\n");
-    commit(&r, "filed");
-    put(&r, "specs/900-x/tasks.md", "- [x] T1\n");
-    commit(&r, "closed");
-    put(&r, "specs/900-x/tasks.md", "- [x] T1\n- [ ] T2\n");
-    commit_at(&r, "reopened", "2030-01-01T00:00:00Z");
-    put(&r, "specs/900-x/tasks.md", "- [x] T1\n- [ ] T2\n- [ ] T3\n");
-    commit_at(&r, "worked", "2030-01-02T00:00:00Z");
-    put(
-        &r,
-        ".git/glyph-clock.json",
-        r#"{"900-x": {"reopened": {"key": "an older commit", "at": 1}}}"#,
-    );
-    let at = last_reopening(&r, "900-x", 0.0);
-    assert_eq!(at, Some(1_893_456_000.0));
-    let kept = clock(&r);
-    assert_eq!(kept["900-x"]["reopened"]["at"], json!(1_893_456_000.0));
-    assert_eq!(last_reopening(&r, "900-x", 0.0), at);
-    assert_eq!(feature_start(&r, "900-x"), Some(1_893_456_000.0));
+    let log = "d 400\nc 300\nb 200\na 100\n";
+    let read = |states: [&'static str; 4], since: f64| {
+        reopening(log, since, |h| states["dcba".find(h).unwrap()])
+    };
+    // filed, closed, reopened, worked
+    assert_eq!(read(["open", "open", "closed", "open"], 0.0), Some(300.0));
+    let pending = "done - GM review pending";
+    assert_eq!(read(["open", pending, "open", "open"], 0.0), Some(400.0));
+    // never closed; closed at its newest; a newer change whose state cannot be read
+    assert_eq!(read(["open"; 4], 0.0), None);
+    assert_eq!(read(["closed", "open", "open", "open"], 0.0), None);
+    assert_eq!(read(["", "closed", "open", "open"], 0.0), None);
     // the walk stops at a change older than the feature's first event
-    std::fs::remove_file(r.join(".git").join(CLOCK)).unwrap();
-    assert_eq!(last_reopening(&r, "900-x", 2.0e9), None);
-    assert_eq!(clock(&r)["900-x"]["reopened"]["at"], Value::Null);
+    assert_eq!(read(["open", "open", "closed", "open"], 350.0), None);
+    assert_eq!(reopening("", 0.0, |_| "open"), None);
     // a clock entry that is not an object is replaced
-    put(&r, ".git/glyph-clock.json", r#"{"900-x": 3}"#);
-    let mut c = read_object(Some(&r.join(".git").join(CLOCK)));
+    let mut c = Map::new();
+    c.insert("900-x".to_owned(), json!(3));
     entry(&mut c, "900-x").insert("k".to_owned(), json!(1));
     assert_eq!(c["900-x"], json!({"k": 1}));
 }
 
 #[test]
 fn the_landing_mark_names_its_feature() {
-    let r = repo("landing");
+    let r = bare("landing");
     assert!(!landing(&r, ""));
     mark_landing(&r, true);
     assert!(landing(&r, ""));
@@ -197,7 +180,7 @@ fn the_landing_mark_names_its_feature() {
 
 #[test]
 fn a_glyph_unit_is_due_on_the_hour_in_its_batch_or_at_landing() {
-    let r = repo("due");
+    let r = bare("due");
     let u = glyph_unit();
     let other = Unit {
         check: "settlement-review".to_owned(),
@@ -248,8 +231,8 @@ fn a_glyph_unit_is_due_on_the_hour_in_its_batch_or_at_landing() {
 // of a second).
 #[test]
 fn the_gate_passes_a_unit_not_owed_another_check_or_an_escape_and_holds_one_not_due() {
-    let r = repo("gate");
-    hamlet(&r, "m", &["well"]);
+    let r = bare("gate");
+    put(&r, ".git/owed", HAMLET);
     let slug = "glyph-check--well--m";
     assert_eq!(
         glyph_cli(&r, "glyph-check--nope", true, false),
@@ -267,8 +250,8 @@ fn the_gate_passes_a_unit_not_owed_another_check_or_an_escape_and_holds_one_not_
 
 #[test]
 fn a_dispatch_on_the_hour_or_escaped_opens_a_batch() {
-    let r = repo("batch");
-    hamlet(&r, "m", &["well"]);
+    let r = bare("batch");
+    put(&r, ".git/owed", HAMLET);
     let slug = "glyph-check--well--m";
     // no feature: a dispatch opens nothing
     assert_eq!(glyph_cli(&r, slug, false, true), (0, String::new()));
@@ -284,8 +267,8 @@ fn a_dispatch_on_the_hour_or_escaped_opens_a_batch() {
 // On the hour the gate passes and a plain dispatch opens the batch (split from the test above, feature 449 T167).
 #[test]
 fn on_the_hour_a_plain_dispatch_opens_the_batch() {
-    let r = repo("batch-hour");
-    hamlet(&r, "m", &["well"]);
+    let r = bare("batch-hour");
+    put(&r, ".git/owed", HAMLET);
     let slug = "glyph-check--well--m";
     feature(&r, "900-x", "- [ ] T1\n");
     events(&r, "900-x", &[(7200, "PreToolUse", false)]);
@@ -294,5 +277,32 @@ fn on_the_hour_a_plain_dispatch_opens_the_batch() {
     assert_eq!(glyph_cli(&r, slug, false, false), (0, String::new()));
     assert_eq!(clock(&r)["900-x"]["batch"], json!([slug]));
     let nogit = super::super::tests::dir("nogit-batch");
-    open_batch(&own(&nogit), &[glyph_unit()], 1.0);
+    open_batch(&own(&nogit), &[glyph_unit()], 1.0, &stub(&nogit));
+}
+
+// The tests kept on the real program (491 plan D4), each saying why no value stands in for it.
+mod e2e {
+    use super::*;
+
+    // KEPT ON REAL `git` (491 T44, `kept-slow/T44.tsv`): the walk's own reading - `git log` of the feature's directory and its state at
+    // each commit - and the answer kept in the clock by the newest commit, read again from there.
+    #[test]
+    fn a_reopening_is_read_from_the_history_once_and_kept_by_its_newest_commit() {
+        let r = repo("reopen");
+        assert_eq!(last_reopening(&r, "900-x", 0.0), None, "no commit to it");
+        put(&r, "specs/900-x/tasks.md", "- [x] T1\n");
+        commit(&r, "closed");
+        put(&r, "specs/900-x/tasks.md", "- [x] T1\n- [ ] T2\n");
+        commit(&r, "reopened");
+        let older = r#"{"900-x": {"reopened": {"key": "an older commit", "at": 1}}}"#;
+        put(&r, ".git/glyph-clock.json", older);
+        let at = last_reopening(&r, "900-x", 0.0);
+        assert!((at.unwrap() - now()).abs() < 600.0, "{at:?}");
+        let mut kept = clock(&r);
+        assert_eq!(kept["900-x"]["reopened"]["at"], json!(at));
+        // the newest commit's answer is the clock's, no walk
+        kept["900-x"]["reopened"]["at"] = json!(5.0);
+        put(&r, ".git/glyph-clock.json", &kept.to_string());
+        assert_eq!(last_reopening(&r, "900-x", 0.0), Some(5.0));
+    }
 }

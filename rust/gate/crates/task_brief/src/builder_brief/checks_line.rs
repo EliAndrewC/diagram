@@ -16,6 +16,7 @@ pub(super) fn first_tier(
     fixing: Option<&Repair>,
     crates: &str,
 ) -> (String, &'static str) {
+    // PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only
     // TWO TIERS (451 T308; the GM 2026-11-26, docs/process/process-decisions.md "Two tiers of checking"): every kind that changes source runs
     // the first tier and no coverage - the closing half too, which ran `make crate-checks` until the GM's ruling that coverage is the
     // second tier's alone. The one builder that runs coverage is the one whose job is the repair of a batch gate red on it.

@@ -96,6 +96,21 @@ pub fn one_pass(reds: &[Red]) -> Vec<String> {
     fixed.map(|r| r.unit.clone()).collect()
 }
 
+// THE LIST SAID NOT WHOLE (501 T77): the red attempt's `units`, and where a fix-up can be asked its `one_pass`, with each phase of its
+// `output` that failed naming no red (`attribute::phases::unread`) - so a fix-up opened on them reads that it lacks that phase's. Asked
+// after the reds are placed: such a phase names no change, and placed on none it would bisect the batch. A red naming no unit at all
+// keeps none, as the road of a red the record does not hold reads it.
+pub fn not_whole(units: &mut Vec<String>, one_pass: &mut Vec<String>, reds: &[Red], output: &str) {
+    if units.is_empty() {
+        return;
+    }
+    let unread = attribute::phases::unread(output, reds);
+    if !one_pass.is_empty() {
+        one_pass.extend(unread.iter().cloned());
+    }
+    units.extend(unread);
+}
+
 // THE VERDICT ON THE REDS NO FIX-UP ANSWERS (the module's doc, both kinds; 461 T165): `reds` less every one-pass red that names a change
 // of `changes`, attributed alone - a red of another kind, or a one-pass red placed on no change.
 pub fn stray(reds: &[Red], changes: &[Change]) -> Verdict {

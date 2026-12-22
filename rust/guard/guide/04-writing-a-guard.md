@@ -52,6 +52,12 @@ section). Since 451 T453 the rest read `spelled` too: a quoted `"git"` at the hi
 `shared/parked.rs`'s `git mv`, phase-source's readers, house-style's held `$(git grep ...)` and shell-check's `is_git_commit` -
 which also read `git -C <dir> commit` as no commit, 456 real calls in the week, their `-m` messages never judged.
 
+**A GUARD'S TEST STARTS NO PROCESS** (491 T58): a fixture that wants a repository calls `l7r_base::testkit::git::run(<dir>, &["init"])`
+and the rest with git's own words, and every `git` the guard then asks through `l7r_base::tool` is answered from memory; a gate
+launcher is stood in for by `testkit::launcher(<script>, |words| testkit::says(<exit>, <out>))`. A command or option the in-memory
+git does not know stops the test: add it in `rust/guard/shared/base/src/testkit/git/` with its line in `git/tests/e2e.rs`, which
+holds both gits to one answer. A test of the real git stands in its module's `tests/e2e.rs`.
+
 <!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->
 <!-- PROCESS: GUARD_MESSAGE_TERSE.list_capped -->
 **A MESSAGE COSTS ITS READER EVERY CHARACTER, SO EACH IS HELD TO A BUDGET AND REVIEWED** (feature 451 T170; the GM 2026-11-23,

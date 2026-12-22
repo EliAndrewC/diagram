@@ -1,16 +1,118 @@
-# EXPENSIVE_RUN_NOT_REPEATED: history
+## 2026-08-28: a repeated full measurement is refused (146)
 
-Append-only: one dated entry a change.
+- **Weighed**: the standing instruction to run the full test bed once, at the end, against a guard, after feature 146 ran the full
+  suite 20 times at 2.5 to 4 minutes (commit 52298d0980, which records the GM's request; no feature file holds his words).
+- **Taken**: the guard, holding the full measurement alone and refusing once; `why.md`'s `streak_refused_once`, `streak_reset`,
+  `full_gate_calls` and `reasoned_escape`. It then refused the third run in a row.
+- **Rejected**: the batching guard doing it: that guard never holds a long command, by its own design.
+- **Reopens**: the measured share under 2026-12-22 below.
 
-## 2026-12-07
+## 2026-08-29: the refusal names the command that lists the lines no test reaches
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "a repeated EXPENSIVE MEASUREMENT with nothing changed" (line 59) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `CONVENTION`; cited by `rust/guard/src/guards/measure_hooks.rs`.
+- **Weighed**: naming the cheap loop alone, against naming too the command that answers the question a session is asking (the GM,
+  recorded in commit 9179e373fb and in no feature).
+- **Taken**: both are named; `why.md`'s `streak_refused_once`.
+- **Rejected**: `make quick` alone: it cannot say which lines a test reaches.
+- **Reopens**: the command named leaves the Makefile, as `make cov-file` did (2026-11-19 below).
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-08-30: the second run, not the third, and a reminder on the first (162 T07, 162 T08)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 3 of `docs/process/guards/11-old-claude-md.md`; line 6 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-3: sorted: static_runs_hooks.rs cites no ident; its count of make static runs (T15's knob ident STATIC_RUNS_PER_TASK is not yet written); 11-6: cited.
+- **Weighed**: a budget of 3, 2 or 1 replayed over 715 MB of transcripts: 17, 30 and 56 runs refused. Of 9 real refusals, 5 were
+  followed at once by the run anyway.
+- **Taken**: a budget of 1 and a reminder on the first run, both the GM's (162's `request.md`): `streak_refused_once`,
+  `first_run_reminded`.
+- **Rejected**: staying at 2: the GM asked for the tighter one with its cost stated (162's `research.md`, R1).
+- **Reopens**: the measured share under 2026-12-22 below.
 
-| guard | what it does | escape |
-|---|---|---|
-| the static-runs guard (`rust/guard/src/guards/static_runs_hooks.rs`) | a task's third `make static` since its last landing (an `end` line reading `landed`), or since its first start, refused - every session's and agent's run of that task counted, a run another guard refused not; the refusal names the crate-scoped checks for the crates the task changed (451 T14, FR-007); a `make closing-checks` is one run of it (451 T55). The closing step's order (451 T55, `static_runs_hooks/order.rs`): a `make decide` whose caller's last code edit has no `make closing-checks` started after it is told the order, a notice - a refusal was priced and declined: replayed over 451's log, 30 of its 75 firings were a decide in mid-build; a foreground `make static`, `make hooks-test` or `make closing-checks` is refused, naming `run_in_background` and `make closing-checks` - replayed over 451's log, 5 of its 55 foreground static and hooks-test calls had a result the caller needed at once, none was the main session's or a landing's. The notice and both refusals name the closing run as the caller starts it, `make closing-checks T=<task> F=<feature>`, from the task and feature its own call's line is filed under (451 T86: a bare one judges the whole clone, another builder's half-done crate counted); under the two tiers of checking (451 T308) the notice names the check its reader runs - a builder (a caller with an `agent_id`) is told `make builder-checks CRATE="<the crates it changed>"` first, and one it started since its last code edit silences the notice; the main session with work carried into its clone for a batch landing (a `make carry` it ran since the last landing that went out) is told `make land` for the batch, the batch gate being that edit's check, and nothing while a landing it started since the edit has no `end` line yet (a bundle, `make task-start T=Ta,Tb,Tc`, is one task: its lines are filed under its first task, so its runs count once, 451 T141); a `make closing-checks` with no `T=` of its own is refused, naming that closing run (451 T451: counted by its call, a bare start that died at the disk floor cost a run; 54 bare calls in a week's transcripts, all on 2026-11-21, 0 of the 625 since) | `STATIC_OK="<reason>"` (the count); `FOREGROUND_OK="<reason>"` (the foreground rule; STATIC_OK does not stand it aside); knob `STATIC_RUNS_A_TASK` (GUESS, 2); `CLOSING_BARE_OK="<reason>"` (the bare-closing refusal: a call whose task the pattern misreads, counted by its call as before) |
-| the measure-hooks guard (`rust/guard/src/guards/measure_hooks.rs`) | a second expensive run with nothing changed between; a full gate within 3 h of a GREEN one, once, edits and commits notwithstanding (batch the gate; quick tests between); (a `make perf` reminder went with that target, T225) | `MEASURE_OK` |
+## 2026-08-30: a mention is neither a run nor an escape (164 T06, 169 T05, 170 T03)
+
+- **Weighed**: matching the command's raw text against matching it with quotes and heredocs taken out.
+- **Taken**: the second, for the run (`full_gate_calls`) and for `MEASURE_OK` (`reasoned_escape`), whose reason is asked for as every
+  command guard's is.
+- **Rejected**: the raw text: writing a spec that named the gate spent a session's one run, and `grep -rn MEASURE_OK scripts/`
+  was recorded as an escape and emptied the count.
+- **Reopens**: a command that only names the gate or the escape is counted or let through.
+
+## 2026-10-08: no gate within 3 hours of a green one (328)
+
+- **Weighed**: the streak alone, against a rule that edits and commits do not lift: a gate after each small wave passed the streak
+  every time, and the streak never counted the plain gate (commit 42daca1948).
+- **Taken**: `green_gate_cadence`, on the GM's ruling to batch the long tests (328's `spec.md`, the decision table's row on the full
+  gate), with `red_rerun_free`.
+- **Rejected**: a gate a wave: its gates found mostly mechanical misses (the same row).
+- **Reopens**: a measured cost for a batch's gate that would set the hours, a GUESS now.
+
+## 2026-10-19: a red preflight counts as a red gate (385 T103)
+
+- **Weighed**: a mark in the git directory, against a run record written for a gate that stops at preflight: such a gate wrote none,
+  so the guard refused its fix's re-run by the green gate before it.
+- **Taken**: the mark; `red_rerun_free` (385's D120).
+- **Rejected**: the run record: records were then tracked files that a landing swept up.
+- **Reopens**: a gate that stops at preflight writes a run record of its own.
+
+## 2026-11-08: a commit is read as the shell version read it (449 T008)
+
+- **Weighed**: at the port to Rust, looking for `git commit` in the command alone, or from the command to the end of the input.
+- **Taken**: the wider reading; `why.md`'s `streak_reset`.
+- **Rejected**: the command alone: it makes the guard stricter, and the port kept every verdict (449's FR-002) save where a guard
+  refused correct work (constitution XIV's exception). The review of T008's plan on 2026-11-08 ruled so: decision (b) of T008's
+  Approach in `specs/449-rust-codebase/archive/plan-done/001-T001-T033.md`, and commit 8c91d048ac.
+- **Reopens**: a description naming a commit restarts a streak that should have been refused.
+
+## 2026-11-19: only commands that exist are held or named (449 T213, 449 T218, 449 T225)
+
+- **Weighed**: keeping the rules on `make test-full` and `make perf` and the advice to run `make cov-file`, against dropping them once
+  those targets had gone.
+- **Taken**: dropped; `full_gate_calls` is `make done` alone, and `streak_refused_once` names `make static` for uncovered lines.
+- **Rejected**: keeping them: a message that names a command that does not run is a defect.
+- **Reopens**: another long measurement gets a target of its own.
+
+## 2026-11-28: every tree's gates are read from one store (462 T595)
+
+- **Weighed**: run records committed in each tree, against one store under the common git directory. The task weighs where records
+  are kept; what that does to this guard is in none of its words.
+- **Taken**: the one store, for the records' sake. It widened what the guard reads from this tree's last gate to any tree's, a fault
+  against `green_gate_cadence`. 463 T020 kept the widened reading and reads the `red_rerun_free` mark from the tree's own git directory.
+- **Rejected**: committed records, about 10,000 of the 31,652 tracked files.
+- **Reopens**: a record that no longer names its tree, by which 500 T68 is to tell this tree's gate.
+
+## 2026-12-01: the gate is what the command runs (467 T03)
+
+- **Weighed**: the words `make done` against the shared reader of what a command runs, over 79,075 distinct commands (commit
+  4e28bce07c): the words were wrong on 6.
+- **Taken**: the reader, and every form of dry run, for the plain gate; `full_gate_calls`. The streak's own words `done FULL=1` stayed.
+- **Rejected**: the words: they held a comment and `make done-precheck`, and missed `make --no-print-directory done`.
+- **Reopens**: a real command the streak's words misjudge.
+
+## 2026-12-07: the label of the record (481 T06, 481 T16)
+
+- **Weighed**: the guard table quoted the GM, and no record of his words was found then.
+- **Taken**: `CONVENTION`; RULED since 500 T58, his words being in 162's `request.md` and 328's `spec.md`.
+- **Rejected**: RULED at the time, for want of that record.
+- **Reopens**: a ruling that changes the budget or the batching.
+
+## 2026-12-22: how often it fires now (500 T58)
+
+- **Weighed**: whether the rules still meet anyone: the lane runs the gates now, and `full_gate_calls` does not reach them.
+- **Taken**: the rules stand as they are, measured. The faults found in reading them are filed as 500 T68: `streak_reset` knows no
+  Rust edit, a dry run counts in the streak, and `green_gate_cadence` reads every tree's gate and a reused verdict.
+- **Rejected**: retiring the guard on this count: a session may still run a gate by hand, and a count of none cannot tell a habit
+  gone from one prevented.
+- **Reopens**: refusals and escapes, each taken as a task of its own, past 2% of the last 500 landed tasks (a GUESS, and a bound from
+  above, since a row names no task).
+- **Measurements**:
+  - `2026-12-22T05-55-11Z`: 4 refusals, all by `green_gate_cadence`, and 13 escapes between 2026-11-21 and 2026-12-22, the last on
+    2026-11-28; none over the tasks landed after it.
+
+## Where the code and the text disagreed at the close-out (500 T58, drift run 1; 500 T84)
+
+- **Weighed**: the code brought to the decision, against the decision to the code, for each place they differ. 500 T58 had written the
+  guard's reading into two rules, `streak_reset` as an edit of a `.py` file and `green_gate_cadence` as any tree's gate, so
+  process-drift faulted the guard's messages and the guard table's row, whose words were the decision's.
+- **Taken**: the decision stands and the code is to follow. 500 T84 put both rules back, and a dry run in `full_gate_calls`; 500 T68
+  mends the guard to them, 500 T82 is withdrawn, and the three findings of 500 T83 on the messages' words are taken out. Still filed:
+  500 T81, a gate stopped by the bypass audit or the run-plausible check leaves no red mark; and 500 T83, a red preflight looked for
+  in the session's tree and not the gated one, and a dry run that exempts a real gate beside it.
+- **Rejected**: the decision brought to the code: no ruling changed it. A session that edited the Rust engine would be told it had
+  changed nothing, and one held by another tree's green gate could take ungated work as gated.
+- **Reopens**: a fault of 500 T68, 500 T81 or 500 T83 that cannot be mended without refusing correct work.

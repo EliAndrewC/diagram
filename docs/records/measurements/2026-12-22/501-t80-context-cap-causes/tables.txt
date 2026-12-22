@@ -1,0 +1,440 @@
+sessions 646; past the cap 108, of them stopped 80, handed in within the band 28
+handed in under the cap 417; matched 108, 9 without one of their kind and day
+capped by kind {'fix': 97, 'build-half': 4, 'fixup': 7} matched {'fix': 105, 'build-half': 3}
+
+## By start day and model
+| day | model | sessions | past the cap | kB a call, median | calls, median |
+|---|---|---:|---:|---:|---:|
+| 2026-12-18 | claude-opus-5-5, other | 6 | 3 | 9.8 | 44.0 |
+| 2026-12-19 | claude-opus-5-5, 491 | 21 | 12 | 14.5 | 25 |
+| 2026-12-19 | claude-opus-5-5, other | 164 | 41 | 11.0 | 27.0 |
+| 2026-12-20 | claude-opus-5-5, 491 | 2 | 0 | 3.4 | 74.5 |
+| 2026-12-20 | claude-opus-5-5, other | 188 | 28 | 7.2 | 37.0 |
+| 2026-12-21 | claude-opus-5-5, 491 | 5 | 0 | 2.8 | 95 |
+| 2026-12-21 | claude-opus-5-5, other | 179 | 4 | 3.0 | 55 |
+| 2026-12-21 | claude-opus-5-6, 491 | 1 | 1 | 4.1 | 107 |
+| 2026-12-21 | claude-opus-5-6, other | 25 | 5 | 8.4 | 34 |
+| 2026-12-22 | claude-opus-5-6, 491 | 10 | 8 | 14.3 | 35.0 |
+| 2026-12-22 | claude-opus-5-6, other | 45 | 6 | 9.2 | 28 |
+
+## What filled the context
+
+### past the cap: 108 sessions
+context, median tokens: first turn 28,034; first edit 192,787 (105 edited); end 317,089. API calls 36.0, results 77.0, minutes 47
+| what brought it in | tokens a session | share |
+|---|---:|---:|
+| part read | 87,413 | 29.9% |
+| whole-file read | 78,088 | 26.7% |
+| own words | 62,936 | 21.6% |
+| make, every target | 30,760 | 10.5% |
+| brief and rules | 10,217 | 3.5% |
+| saved output re-read | 9,197 | 3.2% |
+| attachment | 7,917 | 2.7% |
+| shell other | 2,224 | 0.8% |
+| search | 1,564 | 0.5% |
+| tool Agent | 537 | 0.2% |
+| git | 358 | 0.1% |
+| tool Edit | 270 | 0.1% |
+
+### matched, handed in under it: 108 sessions
+context, median tokens: first turn 28,037; first edit 115,327 (104 edited); end 182,407. API calls 31.0, results 54.5, minutes 33
+| what brought it in | tokens a session | share |
+|---|---:|---:|
+| part read | 46,570 | 29.1% |
+| own words | 33,468 | 20.9% |
+| whole-file read | 31,628 | 19.8% |
+| make, every target | 27,585 | 17.2% |
+| brief and rules | 9,440 | 5.9% |
+| saved output re-read | 4,840 | 3.0% |
+| attachment | 3,221 | 2.0% |
+| shell other | 1,210 | 0.8% |
+| search | 694 | 0.4% |
+| tool Agent | 637 | 0.4% |
+| git | 380 | 0.2% |
+| tool Edit | 94 | 0.1% |
+
+### past the cap, fix: 97 sessions
+context, median tokens: first turn 28,033; first edit 193,022 (94 edited); end 316,470. API calls 36, results 78, minutes 47
+| what brought it in | tokens a session | share |
+|---|---:|---:|
+| part read | 85,607 | 29.4% |
+| whole-file read | 78,120 | 26.8% |
+| own words | 62,969 | 21.6% |
+| make, every target | 32,699 | 11.2% |
+| brief and rules | 9,933 | 3.4% |
+| saved output re-read | 8,200 | 2.8% |
+| attachment | 8,127 | 2.8% |
+| shell other | 2,461 | 0.8% |
+| search | 1,642 | 0.6% |
+| tool Agent | 593 | 0.2% |
+| git | 373 | 0.1% |
+| tool Edit | 286 | 0.1% |
+
+### matched, fix: 105 sessions
+context, median tokens: first turn 28,037; first edit 115,208 (101 edited); end 182,023. API calls 31, results 54, minutes 32
+| what brought it in | tokens a session | share |
+|---|---:|---:|
+| part read | 46,446 | 29.1% |
+| own words | 33,268 | 20.8% |
+| whole-file read | 31,427 | 19.7% |
+| make, every target | 27,779 | 17.4% |
+| brief and rules | 9,415 | 5.9% |
+| saved output re-read | 4,957 | 3.1% |
+| attachment | 3,124 | 2.0% |
+| shell other | 1,245 | 0.8% |
+| search | 707 | 0.4% |
+| tool Agent | 639 | 0.4% |
+| git | 391 | 0.2% |
+| tool Edit | 97 | 0.1% |
+
+### past the cap, fixup: 7 sessions
+context, median tokens: first turn 28,993; first edit 237,975 (7 edited); end 323,989. API calls 35, results 67, minutes 44
+| what brought it in | tokens a session | share |
+|---|---:|---:|
+| part read | 103,128 | 34.8% |
+| whole-file read | 81,068 | 27.4% |
+| own words | 54,725 | 18.5% |
+| saved output re-read | 27,542 | 9.3% |
+| brief and rules | 16,209 | 5.5% |
+| make, every target | 8,299 | 2.8% |
+| attachment | 3,514 | 1.2% |
+| search | 830 | 0.3% |
+| git | 357 | 0.1% |
+| tool Write | 140 | 0.0% |
+| tool TaskStop | 90 | 0.0% |
+| shell other | 68 | 0.0% |
+
+### matched, fixup: none
+
+### past the cap, build-half: 4 sessions
+context, median tokens: first turn 27,442; first edit 179,760 (4 edited); end 323,838. API calls 61.0, results 108.0, minutes 98
+| what brought it in | tokens a session | share |
+|---|---:|---:|
+| part read | 103,712 | 35.0% |
+| own words | 76,513 | 25.8% |
+| whole-file read | 72,100 | 24.3% |
+| make, every target | 23,038 | 7.8% |
+| attachment | 10,542 | 3.6% |
+| brief and rules | 6,625 | 2.2% |
+| saved output re-read | 1,268 | 0.4% |
+| search | 940 | 0.3% |
+| tool WebSearch | 425 | 0.1% |
+| tool Edit | 372 | 0.1% |
+| tool Workflow | 346 | 0.1% |
+| shell other | 246 | 0.1% |
+
+### matched, build-half: 3 sessions
+context, median tokens: first turn 27,978; first edit 129,220 (3 edited); end 188,442. API calls 36, results 56, minutes 57
+| what brought it in | tokens a session | share |
+|---|---:|---:|
+| part read | 50,883 | 30.1% |
+| own words | 40,470 | 23.9% |
+| whole-file read | 38,647 | 22.8% |
+| make, every target | 20,817 | 12.3% |
+| brief and rules | 10,328 | 6.1% |
+| attachment | 6,618 | 3.9% |
+| saved output re-read | 730 | 0.4% |
+| tool Agent | 568 | 0.3% |
+| search | 229 | 0.1% |
+| tool Write | 17 | 0.0% |
+
+### past the cap, started before the read bar (12-20 16:31Z): 80 sessions
+context, median tokens: first turn 28,037; first edit 202,973 (77 edited); end 316,798. API calls 33.0, results 70.5, minutes 40
+| what brought it in | tokens a session | share |
+|---|---:|---:|
+| whole-file read | 87,042 | 29.8% |
+| part read | 82,086 | 28.1% |
+| own words | 60,074 | 20.6% |
+| make, every target | 29,975 | 10.3% |
+| brief and rules | 10,821 | 3.7% |
+| saved output re-read | 10,510 | 3.6% |
+| attachment | 7,480 | 2.6% |
+| search | 1,430 | 0.5% |
+| shell other | 934 | 0.3% |
+| tool Agent | 523 | 0.2% |
+| git | 447 | 0.2% |
+| tool Edit | 264 | 0.1% |
+
+### past the cap, started 12-21 on: 24 sessions
+context, median tokens: first turn 27,089; first edit 181,362 (24 edited); end 319,753. API calls 48.0, results 84.0, minutes 58
+| what brought it in | tokens a session | share |
+|---|---:|---:|
+| part read | 102,311 | 34.8% |
+| own words | 70,183 | 23.9% |
+| whole-file read | 56,323 | 19.1% |
+| make, every target | 35,079 | 11.9% |
+| brief and rules | 8,421 | 2.9% |
+| shell other | 6,474 | 2.2% |
+| saved output re-read | 6,350 | 2.2% |
+| attachment | 5,358 | 1.8% |
+| search | 1,724 | 0.6% |
+| user text | 834 | 0.3% |
+| tool Agent | 640 | 0.2% |
+| tool Edit | 183 | 0.1% |
+
+## The levers, estimated
+
+### Levers, all: 108 capped, 80 stops, 54 whose remaining work a later hand-in shows (median 113,149 tokens)
+| lever | tokens off the peak, median: none read back / half | stops that would have finished under the cap: none / half |
+|---|---:|---:|
+| a range over 8 kB refused as a whole read is | 7,250 / 3,625 | 0 / 0 of 54 |
+| the same, and WHOLE_READ_OK gone | 7,914 / 3,957 | 0 / 0 of 54 |
+| one call's reads return at most 16 kB | 21,624 / 10,812 | 3 / 0 of 54 |
+| one call's reads return at most 12 kB | 43,426 / 21,713 | 5 / 3 of 54 |
+| one call's reads return at most 8 kB | 71,544 / 35,772 | 14 / 5 of 54 |
+| the rules read at launch half as long | 6,365 / 3,182 | 0 / 0 of 54 |
+
+### Levers, started 12-21 on: 24 capped, 18 stops, 5 whose remaining work a later hand-in shows (median 142,897 tokens)
+| lever | tokens off the peak, median: none read back / half | stops that would have finished under the cap: none / half |
+|---|---:|---:|
+| a range over 8 kB refused as a whole read is | 7,350 / 3,675 | 0 / 0 of 5 |
+| the same, and WHOLE_READ_OK gone | 8,536 / 4,268 | 0 / 0 of 5 |
+| one call's reads return at most 16 kB | 8,016 / 4,008 | 0 / 0 of 5 |
+| one call's reads return at most 12 kB | 23,200 / 11,600 | 0 / 0 of 5 |
+| one call's reads return at most 8 kB | 56,144 / 28,072 | 0 / 0 of 5 |
+| the rules read at launch half as long | 8,291 / 4,146 | 0 / 0 of 5 |
+
+## The stop and the next builder
+66 of 80 stops had a next session; minutes to it: median 0.7, max 74; its minutes to its first edit: median 1.3, sum 199 over 61; its context there: median 85,048; next past the cap too: 18
+
+## What the stops still needed
+tokens at the stop + the later sessions' growth past their first edits, to the hand-in
+54 known: median 448,789; at most 340,000: 6; at most 360,000: 10; at most 400,000: 20; at most 500,000: 38; at most 600,000: 45
+
+## Each session past the cap
+| task | kind | start | min | calls | first | at first edit | end | outcome | min to next | next's min to edit | reads | own words |
+|---|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| 494 T40 | fix | 12-18T22:09 | 211 | 68 | 27,969 | 137,334 | 331,006 | stopped | 6 | 0 | 174,519 | 82,883 |
+| 489 T99 | fix | 12-18T23:28 | 127 | 53 | 27,920 | 139,860 | 321,781 | handed in | - | - | 174,025 | 67,593 |
+| 489 T84 | fix | 12-18T23:29 | 72 | 49 | 27,920 | 145,292 | 319,339 | handed in | - | - | 161,895 | 66,543 |
+| 491 T04 | fix | 12-19T00:41 | 29 | 25 | 27,909 | 265,123 | 338,934 | stopped | 0 | 6 | 203,111 | 71,533 |
+| 496 T01 | fix | 12-19T00:44 | 3 | 15 | 27,915 | 0 | 323,094 | stopped | 1 | 3 | 233,928 | 20,939 |
+| 490 T81 | fix | 12-19T00:57 | 31 | 30 | 27,979 | 247,221 | 303,328 | handed in | - | - | 132,558 | 41,754 |
+| 489 T77 | fix | 12-19T01:21 | 48 | 34 | 28,034 | 212,502 | 324,414 | stopped | 0 | 1 | 179,246 | 56,549 |
+| 496 T02 | fix | 12-19T01:28 | 19 | 22 | 28,029 | 265,895 | 300,055 | handed in | - | - | 203,121 | 39,190 |
+| 490 490:T69,48 | fixup | 12-19T01:47 | 44 | 31 | 28,938 | 177,341 | 316,593 | stopped | - | - | 221,010 | 50,601 |
+| 496 T03 | fix | 12-19T01:48 | 10 | 21 | 28,029 | 306,362 | 326,492 | handed in | - | - | 198,338 | 38,554 |
+| 494 T51 | fix | 12-19T02:02 | 47 | 34 | 28,034 | 137,303 | 314,294 | handed in | - | - | 143,465 | 66,525 |
+| 496 T06 | fix | 12-19T02:23 | 5 | 16 | 28,029 | 312,727 | 331,012 | stopped | 1 | 1 | 224,956 | 34,370 |
+| 494 T52 | fix | 12-19T03:30 | 21 | 31 | 28,034 | 233,965 | 312,636 | stopped | 1 | 2 | 192,474 | 59,286 |
+| 491 T06 | fix | 12-19T03:50 | 38 | 20 | 28,023 | 340,492 | 65,764 | stopped | 0 | 4 | 266,993 | 44,383 |
+| 491 T06 | fix | 12-19T04:28 | 40 | 25 | 28,168 | 189,534 | 327,888 | stopped | 0 | 2 | 159,326 | 90,119 |
+| 494 T58 | fix | 12-19T05:33 | 83 | 32 | 28,029 | 205,824 | 321,307 | stopped | 1 | 0 | 169,794 | 58,713 |
+| 489 T78 | fix | 12-19T05:52 | 65 | 43 | 28,029 | 175,418 | 313,334 | stopped | 1 | - | 161,757 | 63,923 |
+| 496 T09 | fix | 12-19T05:53 | 23 | 34 | 28,024 | 229,341 | 308,441 | handed in | - | - | 170,606 | 44,871 |
+| 491 T07 | fix | 12-19T05:56 | 24 | 19 | 28,018 | 286,398 | 323,029 | stopped | 0 | 1 | 225,570 | 44,385 |
+| 496 T10 | fix | 12-19T06:16 | 15 | 25 | 28,024 | 270,586 | 315,310 | handed in | - | - | 190,974 | 48,536 |
+| 491 T07 | fix | 12-19T06:21 | 31 | 32 | 28,168 | 101,384 | 311,066 | stopped | 1 | - | 155,278 | 76,179 |
+| 494 T61 | fix | 12-19T07:16 | 50 | 36 | 28,029 | 215,005 | 313,592 | stopped | 1 | 0 | 170,128 | 54,071 |
+| 491 T05 | fix | 12-19T07:17 | 4 | 11 | 28,018 | 0 | 333,071 | stopped | 4 | 1 | 247,612 | 16,022 |
+| 491 T05 | fix | 12-19T07:25 | 48 | 37 | 28,168 | 85,048 | 315,175 | stopped | 0 | 0 | 149,703 | 88,924 |
+| 494 494:T40,49 | fixup | 12-19T07:58 | 32 | 28 | 28,886 | 275,154 | 324,407 | stopped | - | - | 226,027 | 52,025 |
+| 491 T08 | fix | 12-19T09:20 | 8 | 13 | 28,018 | 347,481 | 41,623 | stopped | 0 | 2 | 272,027 | 32,904 |
+| 491 T08 | fix | 12-19T09:28 | 21 | 19 | 28,192 | 141,068 | 346,569 | stopped | 7 | 3 | 187,182 | 97,247 |
+| 495 T22 | fix | 12-19T09:39 | 63 | 31 | 28,033 | 180,163 | 305,570 | stopped | 1 | 0 | 166,398 | 60,048 |
+| 496 T13 | fix | 12-19T09:44 | 33 | 27 | 28,024 | 178,320 | 322,628 | handed in | - | - | 212,652 | 51,286 |
+| 491 T08 | fix | 12-19T09:56 | 29 | 25 | 28,192 | 135,651 | 310,428 | stopped | 3 | 0 | 183,209 | 56,660 |
+| 496 T18 | fix | 12-19T10:27 | 94 | 41 | 28,024 | 211,771 | 318,355 | stopped | 0 | 1 | 177,125 | 52,370 |
+| 491 T11 | fix | 12-19T11:03 | 15 | 17 | 28,018 | 291,015 | 320,779 | stopped | 1 | 2 | 222,785 | 44,139 |
+| 491 T11 | fix | 12-19T11:18 | 35 | 36 | 28,163 | 81,835 | 314,617 | stopped | 1 | 1 | 167,422 | 73,829 |
+| 496 496:T21,48 | fixup | 12-19T11:33 | 73 | 35 | 28,858 | 237,975 | 312,503 | stopped | - | - | 209,911 | 36,191 |
+| 494 T56 | fix | 12-19T12:15 | 57 | 32 | 28,029 | 192,787 | 300,802 | handed in | - | - | 168,727 | 66,220 |
+| 495 T23 | fix | 12-19T12:38 | 5 | 14 | 28,090 | 318,876 | 336,805 | stopped | 0 | 1 | 254,908 | 34,276 |
+| 494 T83 | fix | 12-19T13:49 | 38 | 23 | 28,029 | 202,753 | 333,822 | stopped | 1 | 3 | 232,809 | 58,338 |
+| 494 T79 | fix | 12-19T14:06 | 63 | 31 | 28,029 | 222,158 | 318,898 | stopped | 1 | 0 | 178,477 | 50,676 |
+| 494 T41 | fix | 12-19T14:09 | 106 | 34 | 28,029 | 208,651 | 320,028 | stopped | 0 | 2 | 198,640 | 58,261 |
+| 496 496:T34,49 | fixup | 12-19T14:31 | 36 | 22 | 28,993 | 293,640 | 330,836 | stopped | - | - | 217,426 | 55,526 |
+| 494 T63 | fix | 12-19T14:47 | 90 | 41 | 28,029 | 215,189 | 317,649 | stopped | 1 | 1 | 189,992 | 57,919 |
+| 489 T47 | fix | 12-19T15:12 | 33 | 25 | 28,048 | 140,311 | 312,615 | stopped | 0 | 2 | 198,247 | 61,509 |
+| 494 T90 | fix | 12-19T15:23 | 34 | 30 | 28,048 | 220,282 | 309,001 | stopped | 1 | 1 | 184,387 | 63,091 |
+| 494 T41 | fix | 12-19T15:56 | 437 | 94 | 28,174 | 56,639 | 316,470 | handed in | - | - | 93,165 | 104,554 |
+| 494 T95 | fix | 12-19T15:58 | 83 | 45 | 28,048 | 105,542 | 317,286 | stopped | 1 | 0 | 140,113 | 74,446 |
+| 495 T29 | fix | 12-19T17:05 | 78 | 41 | 28,052 | 194,880 | 310,036 | stopped | 1 | 0 | 159,804 | 73,326 |
+| 497 T07 | fix | 12-19T17:58 | 33 | 17 | 28,048 | 279,781 | 337,721 | stopped | 0 | 3 | 259,788 | 32,117 |
+| 497 T07 | fix | 12-19T18:31 | 4 | 16 | 28,182 | 314,509 | 330,526 | stopped | 1 | 3 | 260,592 | 25,263 |
+| 497 T07 | fix | 12-19T18:35 | 123 | 55 | 28,187 | 117,696 | 324,111 | stopped | 2 | 1 | 166,091 | 85,057 |
+| 494 T91 | fix | 12-19T18:40 | 24 | 31 | 28,037 | 51,457 | 317,175 | stopped | 0 | 6 | 185,560 | 69,146 |
+| 494 T87 | fix | 12-19T18:40 | 9 | 24 | 28,037 | 273,687 | 317,003 | stopped | 0 | 1 | 200,719 | 59,033 |
+| 495 T46 | fix | 12-19T19:40 | 29 | 36 | 28,100 | 244,880 | 308,082 | handed in | - | - | 178,026 | 44,413 |
+| 497 T08 | fix | 12-19T20:03 | 55 | 40 | 28,037 | 210,420 | 310,926 | handed in | - | - | 159,391 | 42,352 |
+| 494 T84 | build-half | 12-19T21:17 | 86 | 59 | 27,992 | 191,637 | 315,853 | handed in | - | - | 146,631 | 86,585 |
+| 495 T52 | fix | 12-19T21:55 | 13 | 27 | 28,104 | 254,038 | 325,013 | stopped | 1 | 2 | 138,372 | 49,742 |
+| 497 T09 | build-half | 12-19T23:40 | 111 | 63 | 27,992 | 167,883 | 338,813 | stopped | 0 | 0 | 171,487 | 96,063 |
+| 494 T48 | fix | 12-20T00:43 | 74 | 44 | 28,037 | 191,590 | 309,858 | stopped | 1 | 0 | 149,779 | 66,457 |
+| 494 T93 | fix | 12-20T01:58 | 25 | 28 | 28,037 | 229,262 | 313,028 | stopped | 1 | 1 | 207,968 | 45,785 |
+| 496 T12 | fix | 12-20T02:10 | 80 | 44 | 28,032 | 202,973 | 320,828 | stopped | 1 | 1 | 144,538 | 61,391 |
+| 494 T93 | fix | 12-20T02:24 | 71 | 57 | 28,182 | 139,849 | 330,126 | stopped | 1 | 2 | 145,422 | 60,247 |
+| 497 T46 | fix | 12-20T03:46 | 47 | 43 | 28,037 | 124,808 | 310,160 | stopped | 1 | 0 | 165,119 | 74,656 |
+| 498 T01 | fix | 12-20T05:34 | 13 | 30 | 28,072 | 90,536 | 313,626 | handed in | - | - | 195,858 | 49,914 |
+| 498 T02 | fix | 12-20T06:05 | 120 | 61 | 28,030 | 163,829 | 311,821 | stopped | 1 | - | 135,122 | 106,343 |
+| 494 T74 | fix | 12-20T06:32 | 32 | 30 | 28,037 | 230,411 | 324,004 | stopped | 1 | 1 | 198,183 | 57,549 |
+| 494 T75 | fix | 12-20T07:02 | 93 | 55 | 28,037 | 199,288 | 320,415 | handed in | - | - | 148,675 | 71,058 |
+| 497 T54 | fix | 12-20T07:06 | 12 | 19 | 28,037 | 0 | 323,855 | stopped | 1 | 12 | 216,236 | 33,276 |
+| 497 T54 | fix | 12-20T07:19 | 41 | 35 | 28,187 | 174,868 | 317,253 | stopped | 1 | 1 | 154,712 | 64,987 |
+| 497 T16 | fix | 12-20T08:21 | 81 | 53 | 28,037 | 210,413 | 309,635 | handed in | - | - | 156,097 | 60,472 |
+| 497 T67 | fix | 12-20T08:29 | 63 | 46 | 28,037 | 127,815 | 311,112 | handed in | - | - | 156,844 | 61,539 |
+| 497 T71 | fix | 12-20T08:35 | 35 | 29 | 28,037 | 215,507 | 312,824 | stopped | 1 | 71 | 183,516 | 58,307 |
+| 497 T72 | fix | 12-20T09:09 | 38 | 30 | 28,037 | 227,569 | 308,600 | stopped | 1 | 10 | 153,591 | 55,239 |
+| 494 T81 | fix | 12-20T10:05 | 75 | 50 | 28,037 | 230,330 | 320,294 | handed in | - | - | 183,860 | 48,651 |
+| 494 494:T48,49 | fixup | 12-20T11:23 | 142 | 62 | 29,729 | 246,773 | 345,345 | stopped | - | - | 210,031 | 70,242 |
+| 497 T86 | fix | 12-20T11:34 | 38 | 36 | 28,037 | 170,549 | 300,221 | handed in | - | - | 126,970 | 60,237 |
+| 497 T90 | fix | 12-20T11:45 | 58 | 37 | 28,037 | 193,256 | 320,042 | stopped | 1 | 3 | 174,076 | 84,724 |
+| 497 T92 | fix | 12-20T12:02 | 77 | 45 | 28,037 | 106,431 | 310,056 | stopped | 1 | 1 | 170,645 | 80,425 |
+| 497 T98 | fix | 12-20T12:29 | 109 | 56 | 28,037 | 207,490 | 312,122 | handed in | - | - | 156,822 | 70,735 |
+| 497 T92 | fix | 12-20T13:20 | 60 | 35 | 28,397 | 100,055 | 300,705 | stopped | 1 | 3 | 204,950 | 50,427 |
+| 497 T92 | fix | 12-20T14:20 | 162 | 215 | 28,330 | 49,416 | 306,343 | stopped | 2 | 0 | 100,590 | 106,475 |
+| 498 T04 | fix | 12-20T16:10 | 31 | 167 | 28,033 | 111,284 | 306,279 | stopped | 1 | 0 | 137,869 | 75,693 |
+| 498 T03 | fix | 12-20T16:45 | 29 | 147 | 28,033 | 98,888 | 306,896 | stopped | 2 | 15 | 134,236 | 77,855 |
+| 497 T92 | fix | 12-20T20:49 | 20 | 135 | 28,151 | 98,367 | 318,587 | stopped | 62 | 5 | 152,875 | 74,143 |
+| 499 T34 | fix | 12-20T21:38 | 77 | 161 | 28,339 | 180,385 | 306,081 | handed in | - | - | 140,572 | 74,584 |
+| 497 T92 | fix | 12-20T22:12 | 65 | 139 | 27,552 | 122,206 | 300,906 | stopped | - | - | 132,915 | 80,242 |
+| 499 T38 | fix | 12-21T02:00 | 62 | 133 | 28,259 | 171,384 | 353,628 | stopped | 52 | 2 | 122,513 | 143,489 |
+| 497 T59 | fix | 12-21T02:04 | 64 | 135 | 28,259 | 174,098 | 306,780 | handed in | - | - | 114,216 | 88,472 |
+| 499 T83 | build-half | 12-21T05:19 | 168 | 184 | 26,517 | 135,107 | 308,679 | handed in | - | - | 141,010 | 88,757 |
+| 499 T82 | fix | 12-21T08:32 | 123 | 196 | 27,189 | 157,350 | 344,181 | handed in | - | - | 119,562 | 96,306 |
+| 501 T42 | fix | 12-21T20:04 | 105 | 62 | 26,967 | 228,962 | 320,030 | handed in | - | - | 162,695 | 81,273 |
+| 501 T32 | fix | 12-21T20:29 | 53 | 49 | 27,052 | 230,066 | 320,792 | stopped | - | - | 185,944 | 65,520 |
+| 499 T28 | fix | 12-21T20:41 | 36 | 47 | 27,003 | 190,725 | 318,176 | stopped | - | - | 161,574 | 72,116 |
+| 491 T24 | fix | 12-21T22:23 | 208 | 107 | 27,061 | 211,354 | 326,404 | handed in | - | - | 144,776 | 88,348 |
+| 501 T46 | fix | 12-21T23:31 | 122 | 58 | 27,016 | 101,223 | 315,753 | stopped | 53 | 1 | 146,591 | 62,791 |
+| 501 T51 | fix | 12-21T23:41 | 98 | 49 | 26,331 | 167,248 | 309,571 | stopped | 74 | 1 | 159,258 | 64,466 |
+| 491 T35 | fix | 12-22T03:12 | 6 | 17 | 27,325 | 289,711 | 315,468 | stopped | 41 | 1 | 229,193 | 33,291 |
+| 491 T36 | fix | 12-22T03:14 | 17 | 32 | 27,236 | 279,304 | 308,990 | stopped | 28 | 5 | 195,950 | 51,195 |
+| 491 T44 | fix | 12-22T03:20 | 16 | 31 | 27,213 | 179,029 | 321,825 | stopped | 22 | 2 | 213,067 | 51,204 |
+| 491 T58 | fix | 12-22T03:30 | 22 | 38 | 27,325 | 198,536 | 315,285 | stopped | 7 | 3 | 187,993 | 67,679 |
+| 491 T36 | fix | 12-22T03:59 | 175 | 71 | 27,089 | 102,167 | 319,476 | stopped | 8 | - | 142,685 | 79,896 |
+| 491 T58 | fix | 12-22T03:59 | 135 | 92 | 27,102 | 125,417 | 335,936 | stopped | - | - | 171,666 | 74,313 |
+| 491 T44 | fix | 12-22T03:59 | 61 | 64 | 27,102 | 183,696 | 326,593 | handed in | - | - | 187,261 | 62,223 |
+| 491 T35 | fix | 12-22T03:59 | 22 | 28 | 27,089 | 85,188 | 316,215 | stopped | 1 | 2 | 164,142 | 70,030 |
+| 498 T06 | fix | 12-22T04:53 | 79 | 43 | 26,923 | 187,209 | 315,526 | stopped | - | - | 131,235 | 90,879 |
+| 500 T62 | build-half | 12-22T05:43 | 7 | 23 | 26,893 | 321,088 | 331,824 | stopped | - | - | 253,946 | 34,648 |
+| 500 T61 | fix | 12-22T05:45 | 48 | 46 | 27,005 | 231,209 | 323,342 | stopped | - | - | 199,337 | 50,321 |
+| lane-648 fix-up | fixup | 12-22T05:47 | 56 | 44 | 29,291 | 69,975 | 323,150 | stopped | 20 | - | 194,601 | 68,005 |
+| lane-648 fix-up | fixup | 12-22T07:04 | 28 | 36 | 30,001 | 155,013 | 323,989 | stopped | - | - | 211,949 | 50,487 |
+| 501 T68 | fix | 12-22T07:07 | 8 | 23 | 27,051 | 274,482 | 315,215 | stopped | - | - | 217,375 | 48,677 |
+
+## The ten largest results of each session past the cap, tokens and kind
+- 494 T40 12-18T22:09: 13,758 part read; 12,585 whole-file read; 11,516 part read; 11,376 part read; 8,634 whole-file read; 7,620 whole-file read; 7,272 brief and rules; 6,927 part read; 6,390 part read; 6,333 whole-file read
+- 489 T99 12-18T23:28: 11,121 make tiers; 10,834 part read; 10,134 make plan-section; 10,010 whole-file read; 9,015 whole-file read; 7,930 part read; 7,796 part read; 7,590 whole-file read; 7,583 part read; 7,379 part read
+- 489 T84 12-18T23:29: 12,138 part read; 11,427 whole-file read; 11,178 whole-file read; 10,212 brief and rules; 9,211 whole-file read; 8,873 part read; 8,278 attachment; 7,572 part read; 6,563 make builder-done; 6,520 part read
+- 491 T04 12-19T00:41: 12,243 part read; 10,700 part read; 9,779 whole-file read; 9,513 whole-file read; 9,296 whole-file read; 9,193 whole-file read; 8,703 whole-file read; 8,221 part read; 8,121 part read; 8,120 brief and rules
+- 496 T01 12-19T00:44: 11,863 saved output re-read; 10,948 whole-file read; 10,821 part read; 10,065 whole-file read; 9,262 whole-file read; 8,184 whole-file read; 7,845 brief and rules; 7,588 part read; 7,419 part read; 7,355 whole-file read
+- 490 T81 12-19T00:57: 13,268 search; 13,022 make guard-log; 12,549 brief and rules; 11,130 brief and rules; 9,268 whole-file read; 9,021 brief and rules; 8,109 make process-refs; 8,089 whole-file read; 7,141 whole-file read; 6,855 part read
+- 489 T77 12-19T01:21: 10,704 whole-file read; 10,411 saved output re-read; 9,665 part read; 8,764 part read; 8,364 part read; 8,194 whole-file read; 8,103 whole-file read; 7,926 brief and rules; 7,898 attachment; 7,879 whole-file read
+- 496 T02 12-19T01:28: 12,615 whole-file read; 12,075 whole-file read; 10,275 whole-file read; 10,254 whole-file read; 9,871 whole-file read; 8,672 part read; 8,285 whole-file read; 8,047 brief and rules; 7,803 part read; 7,269 part read
+- 490 490:T69,48 12-19T01:47: 13,262 whole-file read; 12,414 whole-file read; 11,368 part read; 11,016 brief and rules; 10,078 part read; 9,449 part read; 9,374 whole-file read; 8,922 whole-file read; 8,233 whole-file read; 7,934 part read
+- 496 T03 12-19T01:48: 10,924 whole-file read; 10,548 whole-file read; 9,738 whole-file read; 9,426 attachment; 9,387 part read; 8,514 whole-file read; 8,508 whole-file read; 8,371 brief and rules; 8,266 part read; 8,052 whole-file read
+- 494 T51 12-19T02:02: 17,941 part read; 15,326 whole-file read; 11,191 part read; 9,940 whole-file read; 9,398 make owe; 8,985 part read; 7,992 brief and rules; 7,376 part read; 7,251 whole-file read; 6,706 whole-file read
+- 496 T06 12-19T02:23: 12,289 whole-file read; 11,429 saved output re-read; 10,234 part read; 9,499 part read; 9,418 whole-file read; 8,913 make audit; 8,653 part read; 8,460 whole-file read; 8,300 brief and rules; 8,211 whole-file read
+- 494 T52 12-19T03:30: 13,373 part read; 10,404 whole-file read; 10,385 part read; 10,251 part read; 8,209 whole-file read; 8,205 whole-file read; 8,051 brief and rules; 7,824 whole-file read; 7,636 part read; 7,351 whole-file read
+- 491 T06 12-19T03:50: 17,019 whole-file read; 14,333 whole-file read; 12,133 whole-file read; 11,670 whole-file read; 11,652 part read; 11,414 whole-file read; 11,385 part read; 10,487 whole-file read; 10,448 part read; 10,299 brief and rules
+- 491 T06 12-19T04:28: 11,927 whole-file read; 11,326 whole-file read; 10,839 whole-file read; 10,736 whole-file read; 10,590 whole-file read; 10,303 whole-file read; 10,132 brief and rules; 9,314 saved output re-read; 8,790 whole-file read; 8,231 attachment
+- 494 T58 12-19T05:33: 13,253 saved output re-read; 11,747 whole-file read; 9,901 whole-file read; 9,538 saved output re-read; 8,652 make plan-section; 8,552 whole-file read; 8,530 whole-file read; 8,250 whole-file read; 7,795 part read; 7,564 saved output re-read
+- 489 T78 12-19T05:52: 12,572 whole-file read; 11,484 whole-file read; 10,713 whole-file read; 10,650 brief and rules; 10,153 whole-file read; 9,408 whole-file read; 9,043 whole-file read; 8,619 part read; 7,593 whole-file read; 7,425 make plan-section
+- 496 T09 12-19T05:53: 10,235 whole-file read; 10,097 whole-file read; 8,758 whole-file read; 8,452 whole-file read; 8,319 brief and rules; 8,283 part read; 7,987 whole-file read; 7,800 whole-file read; 7,753 make plan-section; 7,289 part read
+- 491 T07 12-19T05:56: 12,935 whole-file read; 12,476 whole-file read; 11,987 part read; 10,972 whole-file read; 10,356 whole-file read; 9,892 whole-file read; 9,690 whole-file read; 9,307 part read; 8,826 part read; 8,488 part read
+- 496 T10 12-19T06:16: 10,021 make tiers; 9,579 part read; 9,065 brief and rules; 8,941 whole-file read; 8,702 whole-file read; 8,458 part read; 7,554 whole-file read; 7,540 whole-file read; 7,352 whole-file read; 7,120 part read
+- 491 T07 12-19T06:21: 12,680 whole-file read; 12,299 part read; 12,281 whole-file read; 10,978 whole-file read; 9,743 brief and rules; 9,737 whole-file read; 9,511 make plan-section; 8,907 make tiers; 8,875 whole-file read; 7,947 whole-file read
+- 494 T61 12-19T07:16: 12,602 part read; 12,298 whole-file read; 11,744 whole-file read; 11,670 whole-file read; 11,573 whole-file read; 8,911 part read; 8,769 whole-file read; 8,674 brief and rules; 8,299 brief and rules; 8,097 whole-file read
+- 491 T05 12-19T07:17: 21,231 whole-file read; 17,153 whole-file read; 12,799 whole-file read; 12,522 whole-file read; 11,292 part read; 11,212 whole-file read; 10,573 whole-file read; 10,489 part read; 10,375 whole-file read; 10,036 whole-file read
+- 491 T05 12-19T07:25: 12,232 part read; 11,796 whole-file read; 11,181 part read; 9,942 part read; 9,765 whole-file read; 8,978 whole-file read; 8,352 brief and rules; 7,626 make rust-test; 7,273 whole-file read; 6,903 part read
+- 494 494:T40,49 12-19T07:58: 12,600 whole-file read; 12,444 whole-file read; 12,407 whole-file read; 12,250 saved output re-read; 11,806 whole-file read; 9,841 whole-file read; 8,866 brief and rules; 8,726 whole-file read; 8,639 whole-file read; 8,331 whole-file read
+- 491 T08 12-19T09:20: 12,988 whole-file read; 12,632 whole-file read; 12,389 whole-file read; 11,784 whole-file read; 11,189 whole-file read; 11,139 whole-file read; 10,841 whole-file read; 10,316 whole-file read; 10,081 whole-file read; 9,803 whole-file read
+- 491 T08 12-19T09:28: 14,845 whole-file read; 12,889 part read; 12,578 whole-file read; 11,453 part read; 10,669 part read; 9,907 whole-file read; 9,491 whole-file read; 8,720 whole-file read; 8,401 part read; 7,963 part read
+- 495 T22 12-19T09:39: 10,620 whole-file read; 10,609 part read; 10,095 part read; 9,760 whole-file read; 9,332 whole-file read; 8,533 part read; 8,333 part read; 8,300 whole-file read; 8,243 whole-file read; 8,164 brief and rules
+- 496 T13 12-19T09:44: 31,120 whole-file read; 22,094 whole-file read; 17,852 whole-file read; 12,175 saved output re-read; 12,047 whole-file read; 12,036 whole-file read; 10,439 part read; 10,407 part read; 9,452 whole-file read; 8,293 brief and rules
+- 491 T08 12-19T09:56: 12,704 whole-file read; 11,987 brief and rules; 11,523 part read; 10,583 whole-file read; 9,669 whole-file read; 9,336 saved output re-read; 9,242 part read; 8,947 whole-file read; 8,857 search; 8,600 shell other
+- 496 T18 12-19T10:27: 12,779 saved output re-read; 12,499 part read; 12,499 part read; 10,004 part read; 9,735 whole-file read; 9,519 part read; 8,923 part read; 8,732 part read; 8,174 brief and rules; 7,988 part read
+- 491 T11 12-19T11:03: 12,546 whole-file read; 11,077 part read; 10,931 part read; 10,257 whole-file read; 9,866 saved output re-read; 9,787 whole-file read; 9,204 saved output re-read; 9,084 saved output re-read; 9,020 saved output re-read; 8,870 whole-file read
+- 491 T11 12-19T11:18: 13,718 whole-file read; 12,666 part read; 10,725 whole-file read; 10,288 part read; 9,886 part read; 9,521 whole-file read; 9,157 whole-file read; 8,288 brief and rules; 7,625 whole-file read; 7,481 part read
+- 496 496:T21,48 12-19T11:33: 13,044 part read; 12,404 whole-file read; 12,138 whole-file read; 11,947 part read; 10,696 whole-file read; 10,635 part read; 10,328 whole-file read; 10,102 part read; 8,936 brief and rules; 8,077 whole-file read
+- 494 T56 12-19T12:15: 11,775 whole-file read; 11,034 part read; 10,193 part read; 9,876 part read; 9,491 whole-file read; 9,246 whole-file read; 8,802 part read; 8,358 brief and rules; 7,419 part read; 7,286 part read
+- 495 T23 12-19T12:38: 12,283 whole-file read; 12,185 whole-file read; 11,709 part read; 11,305 whole-file read; 10,997 part read; 10,404 part read; 10,245 whole-file read; 9,565 whole-file read; 9,546 whole-file read; 8,618 part read
+- 494 T83 12-19T13:49: 13,017 saved output re-read; 12,131 saved output re-read; 10,553 part read; 10,409 whole-file read; 9,499 whole-file read; 9,446 whole-file read; 9,212 whole-file read; 9,171 whole-file read; 9,057 part read; 8,979 whole-file read
+- 494 T79 12-19T14:06: 12,402 part read; 12,275 whole-file read; 12,238 part read; 12,015 make owed; 11,446 whole-file read; 11,018 whole-file read; 10,530 part read; 9,388 whole-file read; 8,581 part read; 8,232 brief and rules
+- 494 T41 12-19T14:09: 14,398 whole-file read; 10,876 whole-file read; 10,802 whole-file read; 10,564 whole-file read; 10,380 make plan-section; 9,747 part read; 9,250 part read; 8,895 whole-file read; 8,126 whole-file read; 7,369 make plan-section
+- 496 496:T34,49 12-19T14:31: 13,927 saved output re-read; 13,767 part read; 13,591 saved output re-read; 12,428 saved output re-read; 12,124 saved output re-read; 12,124 saved output re-read; 11,689 saved output re-read; 11,672 whole-file read; 10,406 whole-file read; 10,127 whole-file read
+- 494 T63 12-19T14:47: 11,913 whole-file read; 11,179 part read; 11,023 git; 10,095 whole-file read; 9,286 whole-file read; 8,994 part read; 8,243 brief and rules; 7,675 part read; 7,354 whole-file read; 7,053 part read
+- 489 T47 12-19T15:12: 13,000 part read; 12,031 whole-file read; 12,018 whole-file read; 11,990 whole-file read; 11,988 part read; 9,671 whole-file read; 9,482 part read; 8,241 brief and rules; 8,231 part read; 7,846 whole-file read
+- 494 T90 12-19T15:23: 11,943 part read; 10,897 whole-file read; 10,036 whole-file read; 9,912 part read; 9,741 part read; 9,407 part read; 9,116 whole-file read; 8,704 whole-file read; 8,508 whole-file read; 8,487 part read
+- 494 T41 12-19T15:56: 13,370 saved output re-read; 9,449 whole-file read; 8,098 make builder-checks; 7,838 make builder-done; 6,721 brief and rules; 6,433 make builder-checks; 5,125 whole-file read; 4,995 make plan-section; 4,706 brief and rules; 4,282 saved output re-read
+- 494 T95 12-19T15:58: 11,141 whole-file read; 10,132 part read; 9,519 part read; 8,128 brief and rules; 7,830 whole-file read; 7,773 whole-file read; 7,165 make plan-section; 7,036 part read; 6,472 part read; 6,346 attachment
+- 495 T29 12-19T17:05: 10,511 part read; 10,448 brief and rules; 9,530 whole-file read; 8,960 whole-file read; 8,935 whole-file read; 8,700 part read; 7,920 whole-file read; 7,836 part read; 7,688 part read; 7,495 make tiers
+- 497 T07 12-19T17:58: 11,686 part read; 11,645 whole-file read; 11,555 whole-file read; 10,971 whole-file read; 10,474 brief and rules; 10,212 part read; 10,088 part read; 9,967 whole-file read; 9,677 whole-file read; 9,132 part read
+- 497 T07 12-19T18:31: 13,095 part read; 11,598 whole-file read; 11,038 whole-file read; 10,352 part read; 10,350 part read; 9,826 whole-file read; 9,749 part read; 9,257 whole-file read; 9,182 whole-file read; 9,016 whole-file read
+- 497 T07 12-19T18:35: 9,547 brief and rules; 8,083 make builder-done; 7,815 part read; 7,684 whole-file read; 7,667 part read; 6,141 whole-file read; 6,053 part read; 6,036 part read; 6,019 part read; 5,960 whole-file read
+- 494 T91 12-19T18:40: 11,551 whole-file read; 11,127 whole-file read; 10,871 whole-file read; 10,506 brief and rules; 10,014 whole-file read; 9,287 whole-file read; 8,642 whole-file read; 8,590 whole-file read; 8,376 whole-file read; 8,316 whole-file read
+- 494 T87 12-19T18:40: 12,430 part read; 11,771 whole-file read; 10,676 whole-file read; 9,582 part read; 8,977 part read; 8,817 part read; 8,332 brief and rules; 8,302 whole-file read; 8,080 whole-file read; 7,769 whole-file read
+- 495 T46 12-19T19:40: 12,225 whole-file read; 10,038 whole-file read; 9,079 whole-file read; 8,835 whole-file read; 8,726 whole-file read; 8,400 brief and rules; 8,371 whole-file read; 8,335 attachment; 8,062 make process-refs; 7,130 part read
+- 497 T08 12-19T20:03: 12,575 part read; 11,936 whole-file read; 11,423 whole-file read; 11,105 whole-file read; 10,952 part read; 10,410 part read; 10,389 whole-file read; 10,215 whole-file read; 9,485 part read; 8,945 whole-file read
+- 494 T84 12-19T21:17: 12,202 whole-file read; 10,726 whole-file read; 10,334 whole-file read; 8,901 whole-file read; 8,648 whole-file read; 8,310 whole-file read; 8,153 make plan-section; 8,097 whole-file read; 7,025 whole-file read; 6,595 brief and rules
+- 495 T52 12-19T21:55: 11,858 whole-file read; 11,118 make plan-section; 10,895 make plan-section; 10,463 whole-file read; 10,144 whole-file read; 8,965 whole-file read; 8,483 part read; 8,310 brief and rules; 8,188 make tests; 7,395 make decide
+- 497 T09 12-19T23:40: 10,004 brief and rules; 8,739 whole-file read; 8,084 part read; 7,858 part read; 6,549 part read; 6,251 part read; 6,187 part read; 6,058 whole-file read; 5,710 whole-file read; 5,497 whole-file read
+- 494 T48 12-20T00:43: 12,357 whole-file read; 10,933 whole-file read; 9,877 part read; 8,762 part read; 8,547 brief and rules; 7,793 attachment; 7,485 part read; 7,439 whole-file read; 7,438 part read; 7,208 whole-file read
+- 494 T93 12-20T01:58: 13,499 part read; 12,254 saved output re-read; 11,279 part read; 10,789 whole-file read; 10,397 part read; 9,662 part read; 9,544 part read; 9,469 part read; 8,623 brief and rules; 8,511 part read
+- 496 T12 12-20T02:10: 11,699 brief and rules; 10,729 part read; 10,448 part read; 9,810 part read; 9,356 whole-file read; 8,835 part read; 8,683 brief and rules; 8,598 whole-file read; 8,424 make switches; 8,402 part read
+- 494 T93 12-20T02:24: 12,744 part read; 12,382 saved output re-read; 9,406 brief and rules; 9,382 part read; 9,332 part read; 9,219 part read; 7,627 part read; 7,337 attachment; 7,003 make help; 6,675 part read
+- 497 T46 12-20T03:46: 13,241 whole-file read; 11,849 part read; 10,688 part read; 10,229 whole-file read; 9,969 whole-file read; 8,897 whole-file read; 8,584 brief and rules; 8,050 whole-file read; 7,132 part read; 6,773 part read
+- 498 T01 12-20T05:34: 13,101 part read; 11,470 part read; 11,289 whole-file read; 11,075 part read; 10,034 whole-file read; 9,932 whole-file read; 9,461 part read; 8,640 brief and rules; 8,165 part read; 8,085 whole-file read
+- 498 T02 12-20T06:05: 11,477 whole-file read; 11,408 saved output re-read; 10,658 whole-file read; 9,342 saved output re-read; 9,179 brief and rules; 8,775 make plan-section; 8,294 saved output re-read; 8,018 saved output re-read; 7,898 saved output re-read; 7,728 part read
+- 494 T74 12-20T06:32: 10,871 part read; 9,951 part read; 9,659 whole-file read; 9,268 whole-file read; 9,220 whole-file read; 9,076 whole-file read; 8,764 brief and rules; 8,676 part read; 8,631 whole-file read; 8,499 part read
+- 494 T75 12-20T07:02: 11,596 make plan-section; 11,271 whole-file read; 9,786 whole-file read; 9,551 make plan-section; 8,858 whole-file read; 7,957 git; 7,514 whole-file read; 7,485 whole-file read; 7,289 part read; 7,201 whole-file read
+- 497 T54 12-20T07:06: 13,677 part read; 12,410 part read; 12,361 whole-file read; 11,544 make tiers; 10,639 part read; 10,321 whole-file read; 9,676 part read; 9,416 part read; 9,195 part read; 9,057 make plan-section
+- 497 T54 12-20T07:19: 12,590 whole-file read; 12,269 part read; 11,815 whole-file read; 11,266 part read; 10,144 brief and rules; 9,656 part read; 8,612 attachment; 7,508 part read; 6,436 attachment; 6,373 part read
+- 497 T16 12-20T08:21: 11,286 whole-file read; 9,667 part read; 9,565 part read; 9,414 brief and rules; 8,880 whole-file read; 8,704 whole-file read; 8,207 whole-file read; 8,190 whole-file read; 7,511 part read; 7,285 part read
+- 497 T67 12-20T08:29: 11,435 whole-file read; 10,756 part read; 9,392 whole-file read; 9,242 part read; 9,226 brief and rules; 9,141 whole-file read; 8,715 whole-file read; 8,600 whole-file read; 8,508 part read; 8,384 whole-file read
+- 497 T71 12-20T08:35: 11,570 whole-file read; 10,493 make tiers; 10,452 whole-file read; 9,825 whole-file read; 9,737 whole-file read; 9,541 whole-file read; 9,450 whole-file read; 9,247 brief and rules; 8,740 part read; 7,848 part read
+- 497 T72 12-20T09:09: 11,489 whole-file read; 11,430 whole-file read; 10,407 whole-file read; 9,779 whole-file read; 9,623 whole-file read; 9,533 part read; 9,473 make builder-checks; 9,286 brief and rules; 9,017 whole-file read; 8,455 whole-file read
+- 494 T81 12-20T10:05: 11,805 part read; 11,724 whole-file read; 11,484 make plan-section; 10,476 part read; 10,119 whole-file read; 9,596 part read; 9,203 whole-file read; 9,123 whole-file read; 8,302 part read; 7,973 part read
+- 494 494:T48,49 12-20T11:23: 12,745 whole-file read; 12,642 whole-file read; 12,292 part read; 11,903 saved output re-read; 10,972 whole-file read; 10,685 whole-file read; 10,675 brief and rules; 10,510 whole-file read; 10,312 part read; 10,185 saved output re-read
+- 497 T86 12-20T11:34: 11,422 part read; 10,594 whole-file read; 10,559 make builder-checks; 10,044 part read; 9,119 brief and rules; 8,692 whole-file read; 8,247 whole-file read; 7,444 saved output re-read; 6,516 attachment; 6,474 saved output re-read
+- 497 T90 12-20T11:45: 14,010 part read; 13,854 part read; 13,457 part read; 13,375 whole-file read; 12,633 part read; 12,452 part read; 10,600 whole-file read; 9,243 brief and rules; 8,450 whole-file read; 7,647 part read
+- 497 T92 12-20T12:02: 14,659 whole-file read; 13,778 part read; 12,126 whole-file read; 11,690 whole-file read; 10,720 whole-file read; 10,128 whole-file read; 9,737 make plan-section; 9,343 whole-file read; 8,540 part read; 7,630 make tiers
+- 497 T98 12-20T12:29: 11,501 brief and rules; 11,405 part read; 11,205 part read; 10,107 whole-file read; 9,106 whole-file read; 8,566 attachment; 8,298 whole-file read; 8,171 whole-file read; 8,070 part read; 7,730 whole-file read
+- 497 T92 12-20T13:20: 13,400 whole-file read; 12,932 part read; 12,624 whole-file read; 11,935 saved output re-read; 11,731 part read; 11,444 whole-file read; 10,735 saved output re-read; 9,934 whole-file read; 9,747 part read; 9,062 whole-file read
+- 497 T92 12-20T14:20: 12,060 brief and rules; 6,896 attachment; 6,301 attachment; 4,806 attachment; 4,704 make task-add; 3,943 part read; 3,674 part read; 3,438 whole-file read; 3,234 shell other; 3,045 part read
+- 498 T04 12-20T16:10: 9,256 brief and rules; 8,346 attachment; 8,167 whole-file read; 7,991 attachment; 7,242 part read; 6,976 make plan-section; 6,432 attachment; 5,008 whole-file read; 4,968 attachment; 3,909 attachment
+- 498 T03 12-20T16:45: 12,900 part read; 11,880 part read; 9,260 brief and rules; 8,415 part read; 8,389 part read; 8,348 attachment; 7,332 make plan-section; 6,632 part read; 6,436 attachment; 4,686 attachment
+- 497 T92 12-20T20:49: 9,320 brief and rules; 8,571 whole-file read; 7,536 attachment; 7,294 attachment; 6,865 attachment; 6,439 part read; 6,136 attachment; 5,169 attachment; 5,000 make plan-section; 4,448 whole-file read
+- 499 T34 12-20T21:38: 10,843 whole-file read; 10,188 make plan-section; 7,307 attachment; 6,001 attachment; 5,935 part read; 5,613 whole-file read; 5,551 part read; 4,965 whole-file read; 4,933 attachment; 4,310 part read
+- 497 T92 12-20T22:12: 9,568 brief and rules; 7,762 attachment; 7,547 part read; 6,321 attachment; 6,289 part read; 5,953 whole-file read; 5,458 whole-file read; 4,853 part read; 4,620 whole-file read; 4,523 part read
+- 499 T38 12-21T02:00: 22,681 part read; 14,451 part read; 9,131 brief and rules; 7,449 attachment; 6,925 attachment; 6,852 whole-file read; 5,889 part read; 4,219 whole-file read; 3,863 part read; 3,812 part read
+- 497 T59 12-21T02:04: 9,157 brief and rules; 7,356 attachment; 6,559 whole-file read; 5,947 whole-file read; 5,385 part read; 5,195 make owed; 5,112 attachment; 4,977 part read; 3,732 part read; 3,702 part read
+- 499 T83 12-21T05:19: 8,810 part read; 8,452 part read; 7,306 attachment; 7,011 attachment; 6,342 part read; 5,239 attachment; 4,891 part read; 4,787 part read; 4,769 whole-file read; 4,288 whole-file read
+- 499 T82 12-21T08:32: 7,804 attachment; 7,338 attachment; 7,192 attachment; 6,895 brief and rules; 5,333 part read; 5,061 attachment; 4,679 whole-file read; 4,613 part read; 4,415 part read; 4,292 whole-file read
+- 501 T42 12-21T20:04: 13,091 whole-file read; 9,548 make tiers; 8,779 make plan-section; 8,185 part read; 7,588 part read; 7,356 whole-file read; 7,230 whole-file read; 5,738 part read; 5,701 part read; 5,457 part read
+- 501 T32 12-21T20:29: 11,850 make tiers; 8,876 make plan-section; 8,445 part read; 7,483 whole-file read; 7,003 part read; 6,995 whole-file read; 6,732 whole-file read; 6,663 part read; 6,505 whole-file read; 6,219 saved output re-read
+- 499 T28 12-21T20:41: 11,566 part read; 11,375 whole-file read; 10,358 make plan-section; 9,329 whole-file read; 8,324 whole-file read; 8,192 part read; 8,138 part read; 8,020 whole-file read; 7,962 make plan-section; 7,102 whole-file read
+- 491 T24 12-21T22:23: 9,545 part read; 9,260 make tiers; 7,629 whole-file read; 7,571 whole-file read; 7,390 brief and rules; 7,129 part read; 6,039 whole-file read; 5,916 part read; 5,187 part read; 4,692 make help
+- 501 T46 12-21T23:31: 10,940 part read; 10,464 make plan-section; 9,162 whole-file read; 9,125 whole-file read; 9,072 make plan-section; 8,098 part read; 7,509 whole-file read; 7,109 whole-file read; 7,046 whole-file read; 6,472 whole-file read
+- 501 T51 12-21T23:41: 11,902 part read; 11,689 saved output re-read; 10,401 saved output re-read; 10,264 saved output re-read; 9,970 whole-file read; 9,520 part read; 8,165 make plan-section; 8,071 part read; 7,981 make tiers; 7,284 whole-file read
+- 491 T35 12-22T03:12: 13,300 shell other; 12,820 shell other; 11,242 whole-file read; 11,094 shell other; 10,694 shell other; 10,072 whole-file read; 9,485 whole-file read; 9,066 part read; 9,027 shell other; 7,994 shell other
+- 491 T36 12-22T03:14: 9,198 part read; 8,941 part read; 8,473 part read; 7,945 whole-file read; 7,796 make plan-section; 7,688 part read; 7,644 part read; 7,271 part read; 6,636 part read; 6,502 part read
+- 491 T44 12-22T03:20: 10,067 part read; 10,062 part read; 9,630 brief and rules; 9,456 part read; 7,091 whole-file read; 6,688 whole-file read; 6,451 part read; 6,413 part read; 6,401 part read; 6,401 part read
+- 491 T58 12-22T03:30: 11,135 whole-file read; 9,255 part read; 7,679 part read; 7,327 whole-file read; 7,018 brief and rules; 6,723 part read; 6,085 part read; 6,080 make rust-test; 6,077 part read; 5,947 part read
+- 491 T36 12-22T03:59: 10,916 whole-file read; 8,126 make plan-section; 8,091 part read; 6,938 whole-file read; 6,862 whole-file read; 6,333 whole-file read; 6,331 whole-file read; 6,001 part read; 5,953 search; 5,687 part read
+- 491 T58 12-22T03:59: 7,934 part read; 7,511 brief and rules; 7,007 make tiers; 6,843 part read; 6,748 part read; 6,667 part read; 5,601 part read; 5,595 part read; 5,513 whole-file read; 5,293 part read
+- 491 T44 12-22T03:59: 12,810 whole-file read; 12,681 whole-file read; 11,355 part read; 11,352 saved output re-read; 10,665 part read; 10,417 shell other; 10,026 brief and rules; 7,841 saved output re-read; 7,507 whole-file read; 6,726 whole-file read
+- 491 T35 12-22T03:59: 13,253 part read; 9,365 part read; 8,601 part read; 8,561 whole-file read; 8,173 part read; 7,877 make builder-done; 7,765 part read; 7,515 whole-file read; 7,485 brief and rules; 7,398 part read
+- 498 T06 12-22T04:53: 8,578 whole-file read; 8,428 make plan-section; 8,425 whole-file read; 7,493 whole-file read; 7,480 whole-file read; 7,412 whole-file read; 7,227 part read; 7,176 part read; 7,051 brief and rules; 7,043 whole-file read
+- 500 T62 12-22T05:43: 10,378 part read; 9,895 part read; 8,213 part read; 8,154 part read; 7,940 make plan-section; 7,319 part read; 7,195 whole-file read; 6,982 part read; 6,498 whole-file read; 6,365 part read
+- 500 T61 12-22T05:45: 10,470 part read; 10,389 part read; 7,642 part read; 7,395 whole-file read; 7,279 part read; 7,275 brief and rules; 7,225 saved output re-read; 7,209 shell other; 7,142 whole-file read; 6,498 shell other
+- lane-648 fix-up 12-22T05:47: 12,270 brief and rules; 11,082 part read; 10,457 brief and rules; 10,344 whole-file read; 9,392 part read; 8,907 whole-file read; 8,889 part read; 6,629 part read; 6,369 part read; 6,001 whole-file read
+- lane-648 fix-up 12-22T07:04: 10,655 brief and rules; 10,539 whole-file read; 9,285 whole-file read; 7,733 brief and rules; 7,443 part read; 7,285 part read; 7,257 part read; 7,136 whole-file read; 7,072 whole-file read; 6,742 part read
+- 501 T68 12-22T07:07: 11,229 whole-file read; 9,737 part read; 9,362 saved output re-read; 9,028 part read; 8,748 make plan-section; 8,508 whole-file read; 8,253 part read; 8,159 part read; 8,136 whole-file read; 7,548 make tiers
+
+## Context at the first edit, and whether the session then passed the cap
+- 0 to 100,000: 259 sessions, 10 past the cap, 206 handed in
+- 100,000 to 150,000: 167 sessions, 21 past the cap, 139 handed in
+- 150,000 to 200,000: 80 sessions, 26 past the cap, 61 handed in
+- 200,000 to 250,000: 40 sessions, 28 past the cap, 20 handed in
+- 250,000 to 400,000: 22 sessions, 20 past the cap, 5 handed in
+
+## One call holding several reads (its result over 8 kB, no range or named whole read over the bar)
+- past the cap, 12-21 on: reads 173,272 tokens a session; in results over 8 kB 126,452; of that by many reads in one call 83,756
+- past the cap, before the bar: reads 182,449 tokens a session; in results over 8 kB 152,265; of that by many reads in one call 119,116
+
+## `make` output by target, tokens a session: past the cap / matched
+make plan-section 8,819 / 7,079; make builder-checks 5,397 / 5,363; make tiers 3,747 / 3,177; make rust-test 2,834 / 1,489; make builder-done 1,123 / 2,284; make decide 1,051 / 1,122; make task-add 573 / 603; make process-refs 555 / 780
+
+own words: tool inputs typed 94 kB a session past the cap, 48 matched; text said 2.5 and 1.8 kB

@@ -8,7 +8,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use super::owed::{all_owed, Unit};
+use super::owed::Unit;
+use super::readings::Readings;
 use super::{as_float, git, gitdir, int_of, iso_seconds, local_time, now, read_object, write_json};
 
 // An hour of the feature's time.
@@ -31,13 +32,12 @@ fn nowhere() -> PathBuf {
 // The feature whose hour a glyph check keeps, or "" (D54): `.tooling/feature.json` names one, it exists, and `make open-features`
 // does not read it closed.
 #[must_use]
-pub fn active_feature(root: &Rooted) -> String {
+pub fn active_feature(root: &Rooted, by: &Readings) -> String {
     let Some(d) = l7r_check_rounds::checks::arbiter::feature_dir_in(root, "", root.reader()) else {
         return String::new();
     };
     // the state asked in process (feature 449 T118, `ask:449-T83-scope`); one the Python could not read answered "", which is not closed
-    let state = || l7r_records::features::state(&d).unwrap_or_default();
-    if !d.join("spec.md").is_file() || CLOSED.contains(&state().as_str()) {
+    if !d.join("spec.md").is_file() || CLOSED.contains(&(by.state)(&d).as_str()) {
         return String::new();
     }
     d.file_name()
@@ -97,13 +97,26 @@ pub fn last_reopening(root: &Path, feature: &str, since: f64) -> Option<f64> {
     let walk = format!("-{}", REOPEN_WALK + 1);
     let log = git(root, &["log", &walk, "--format=%H %ct", "--", &dir]).unwrap_or_default();
     let top = root.to_string_lossy();
-    let mut at = None;
+    let at = reopening(&log, since, |h| {
+        l7r_hooks::guards::feature_approval_hooks::at_rev(&top, h, feature).map_or("", |r| r.state)
+    });
+    if let Some(g) = g {
+        let mut clock = read_object(Some(&g.join(CLOCK)));
+        let mine = entry(&mut clock, feature);
+        mine.insert("reopened".to_owned(), json!({"key": newest, "at": at}));
+        let _ = write_json(&g.join(CLOCK), &Value::Object(clock));
+    }
+    at
+}
+
+// The reopening in `log`, the feature's changes newest first as `<commit> <its time>`: the time of the newest one after which
+// `state_at` reads the feature open where the change before it left it closed. The walk ends at a change before `since`.
+fn reopening(log: &str, since: f64, mut state_at: impl FnMut(&str) -> &'static str) -> Option<f64> {
     let mut newer: Option<(i64, &'static str)> = None;
     for line in log.lines() {
         let (h, ct) = line.split_once(' ').unwrap_or((line, "0"));
         let ct: i64 = ct.trim().parse().unwrap_or(0);
-        let state = l7r_hooks::guards::feature_approval_hooks::at_rev(&top, h, feature)
-            .map_or("", |r| r.state);
+        let state = state_at(h);
         if let Some((t, s)) = newer {
             if !s.is_empty() && !CLOSED.contains(&s) && CLOSED.contains(&state) {
                 #[expect(
@@ -111,8 +124,7 @@ pub fn last_reopening(root: &Path, feature: &str, since: f64) -> Option<f64> {
                     reason = "a commit time is far below 2^53"
                 )]
                 let t = t as f64;
-                at = Some(t);
-                break;
+                return Some(t);
             }
         }
         #[expect(
@@ -124,13 +136,7 @@ pub fn last_reopening(root: &Path, feature: &str, since: f64) -> Option<f64> {
         }
         newer = Some((ct, state));
     }
-    if let Some(g) = g {
-        let mut clock = read_object(Some(&g.join(CLOCK)));
-        let mine = entry(&mut clock, feature);
-        mine.insert("reopened".to_owned(), json!({"key": newest, "at": at}));
-        let _ = write_json(&g.join(CLOCK), &Value::Object(clock));
-    }
-    at
+    None
 }
 
 // `clock.setdefault(feature, {})`.
@@ -146,9 +152,9 @@ pub fn entry<'a>(clock: &'a mut Map<String, Value>, feature: &str) -> &'a mut Ma
 
 // When the feature's hour began (D53, D58): the later of its first event and its most recent reopening, or None with no event log.
 #[must_use]
-pub fn feature_start(root: &Path, feature: &str) -> Option<f64> {
+pub fn feature_start(root: &Path, feature: &str, by: &Readings) -> Option<f64> {
     let first = first_event(root, feature)?;
-    Some(last_reopening(root, feature, first).map_or(first, |r| first.max(r)))
+    Some((by.reopened)(feature, first).map_or(first, |r| first.max(r)))
 }
 
 // Is the work landing - the push refused for an unanswered glyph unit, the marker naming this feature (or none)?
@@ -171,6 +177,7 @@ pub fn glyph_due(
     root: &Rooted,
     units: &[Unit],
     at: Option<f64>,
+    by: &Readings,
 ) -> (Vec<Unit>, Vec<(Unit, String)>) {
     let now = at.unwrap_or_else(now);
     let glyph: Vec<Unit> = units
@@ -181,14 +188,14 @@ pub fn glyph_due(
     if glyph.is_empty() {
         return (Vec::new(), Vec::new());
     }
-    let feature = active_feature(root);
+    let feature = active_feature(root, by);
     if landing(root, &feature) {
         return (glyph, Vec::new());
     }
     let start = if feature.is_empty() {
         None
     } else {
-        feature_start(root, &feature)
+        feature_start(root, &feature, by)
     };
     let Some(start) = start else {
         return (
@@ -231,8 +238,8 @@ pub fn glyph_due(
 }
 
 // A glyph dispatch passed on the hour, or under `GLYPH_DUE_OK`, opens a batch (D53, D55).
-fn open_batch(root: &Rooted, units: &[Unit], at: f64) {
-    let feature = active_feature(root);
+fn open_batch(root: &Rooted, units: &[Unit], at: f64, by: &Readings) {
+    let feature = active_feature(root, by);
     let Some(g) = gitdir(root) else { return };
     if feature.is_empty() {
         return;
@@ -251,10 +258,10 @@ fn open_batch(root: &Rooted, units: &[Unit], at: f64) {
 }
 
 // `review-gate.sh`'s refusal for an unanswered glyph unit sets the marker; a clean push clears it (D55).
-pub fn mark_landing(root: &Rooted, on: bool) {
+pub fn mark_landing(root: &Rooted, on: bool, by: &Readings) {
     let Some(g) = gitdir(root) else { return };
     if on {
-        let body = json!({"feature": active_feature(root), "at": now()});
+        let body = json!({"feature": active_feature(root, by), "at": now()});
         let _ = std::fs::write(
             g.join(LANDING),
             l7r_base::pyjson::dumps(&body, None, true) + "\n",
@@ -267,8 +274,14 @@ pub fn mark_landing(root: &Rooted, on: bool) {
 // `--glyph-gate SLUG` (`gate`): 0 when the unit may be dispatched now, else 1 naming when it comes due. `--glyph-dispatched
 // SLUG`: a passed dispatch on the hour or under the escape opens a batch. `(exit, stdout)`.
 #[must_use]
-pub fn glyph_cli(root: &Rooted, slug: &str, gate: bool, escaped: bool) -> (i32, String) {
-    let units = all_owed(root).1;
+pub fn glyph_cli(
+    root: &Rooted,
+    slug: &str,
+    gate: bool,
+    escaped: bool,
+    by: &Readings,
+) -> (i32, String) {
+    let units = (by.owed)();
     let Some(unit) = units.iter().find(|u| u.slug() == slug) else {
         return (0, String::new());
     };
@@ -276,7 +289,7 @@ pub fn glyph_cli(root: &Rooted, slug: &str, gate: bool, escaped: bool) -> (i32, 
         return (0, String::new());
     }
     let at = now();
-    let (due, waiting) = glyph_due(root, &units, Some(at));
+    let (due, waiting) = glyph_due(root, &units, Some(at), by);
     if gate {
         if due.contains(unit) || escaped {
             return (0, String::new());
@@ -287,17 +300,17 @@ pub fn glyph_cli(root: &Rooted, slug: &str, gate: bool, escaped: bool) -> (i32, 
             .map_or("later", |(_, w)| w.as_str());
         return (1, format!("{slug} is owed but not yet due - due {when} (a glyph check runs on the feature's hour, all owed units together, or at landing; feature 375 amendment 9)\n"));
     }
-    let feature = active_feature(root);
+    let feature = active_feature(root, by);
     let start = if feature.is_empty() {
         None
     } else {
-        feature_start(root, &feature)
+        feature_start(root, &feature, by)
     };
     let batch_at = as_float(mine(root, &feature).get("batch_at"));
     let on_the_hour =
         start.is_some_and(|s| !landing(root, &feature) && at - s.max(batch_at) >= GLYPH_HOUR_S);
     if on_the_hour || escaped {
-        open_batch(root, &units, at);
+        open_batch(root, &units, at, by);
     }
     (0, String::new())
 }

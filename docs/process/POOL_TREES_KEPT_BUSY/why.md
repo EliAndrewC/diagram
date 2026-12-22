@@ -24,15 +24,23 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   the done commit; a later entry waiting on the task still waits for the carry. A tree held for a task no queue line names is
   said `not checked` and holds nothing: its files are unknown. A tree handed out by hand over an overlap is noticed on stderr,
   naming the tasks it overlaps, never refused.
+  An unlisted `[blocking]` or `[detection]` task is offered whatever its line's words overlap: those paths are a guess, wrong where the
+  line only cites a file, and a clash guessed right costs a merge at the hand-in. A queue entry's paths, its author's, hold it.
 - **`next_named`: one reading of the pick, wherever it is asked.** The command a builder's end prints and the one the watchdog's wake
   names are the same pick, the scheduling policy's, with the `make builder-brief` command to paste; an open task no queue line names is
   offered too, since tasks are briefed without a queue line, and a lane repair the policy ranks first is offered before them. A
   fix entry whose task line names a new mechanism (a command or a guard) stays READY but is flagged, in `make queue` and `make
-  builder-next`, with the build-half command its brief takes, since `make builder-brief` refuses it as a fix.
+  builder-next`, with the build-half command its brief takes, since `make builder-brief` refuses it as a fix. Before the pick
+  `make builder-next` names each task whose builder stopped in the tree it still holds, with its brief again: the work begun there
+  is nearer its hand-in than any new task's, and a tree with no builder is a place lost. That brief names the handoff the stopped
+  builder left. One briefed again twice already is named as the session's to judge, with no command to run. Each task of the run list
+  above the pick, or anywhere in the priority with no run list, that is not offered is named beside it with its reason: one left out
+  unsaid is found only by someone who misses it.
 - **`idle_pick`: a free tree with work is named, never demanded of each turn.** A pick stands while a builder's tree of the
   coordinator's pool (a role tree, such as `review`, is none) stands free and on disk, fewer than the builder count of trees are
   held (`L7R_BUILDERS`, `MEASURED_MAX_BUILDERS`'s; the lane runner's fix-up and repair builders' trees and the coordinator's own
-  tree are outside the count) and a pick is there - a READY entry, a lane repair or an open task no queue line names. A free
+  tree are outside the count, and so is a tree held idle: its builder ended, the runner's or the session's own, no brief
+  since and no live builder in it) and a pick is there - a READY entry, a lane repair or an open task no queue line names. A free
   tree belongs to no feature, so every queue of the coordinator's tree is read. A `queue.txt` in another form (the page
   sessions' queues) hides no other: the walk goes on past it, since a malformed line is `make queue`'s error. No Stop is held
   over a pick: the run list's picks are the lane's runner's (`runner_dispatches`) and any other wakes an idle session
@@ -100,7 +108,8 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   twelve polls, well inside a builder's minutes, so a refusal for the count is asked again soon) or until `staging` or the coordinator's `HEAD` moves, the walk
   going on to the next listed task; only its first refusal under that list wakes the session. A run builder that stopped short
   with its work uncommitted in the tree its task still holds is briefed again there from its report or handoff, its end then
-  waking no one, up to twice (`RESUMES`, 2, a GUESS: the stopped builders seen each needed one more). From the third stop on a
+  waking no one, up to twice (`RESUMES`, 2, a GUESS: the stopped builders seen each needed one more). A task the session briefed, or
+  a repair, that stopped so is briefed again by the runner before the run list's next task, its earlier briefs counted. From the third stop on a
   fresh read-only agent, `restart-review`, decides each further restart from every attempt's report and handoff, the task line and
   the tree's change, with no fixed maximum: a count cannot tell a task nearly done from one going nowhere. It looks for evidence of
   progress, not for reasons to stop. On CONTINUE the runner briefs the task again with the review's notes; on SPLIT or STOP, or

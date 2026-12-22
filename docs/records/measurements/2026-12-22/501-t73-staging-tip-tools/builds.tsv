@@ -1,0 +1,49 @@
+never kept	9	35 min
+kept later	14	68 min
+kept before the build began	23	65 min
+2026-12-20T13:13:35Z	b7	l7r-gate	8.0	never kept	38.3
+2026-12-20T13:27:17Z	b7	l7r-gate	4.7	kept later	1.9
+2026-12-20T14:03:49Z	b7	l7r-gate	4.4	never kept	32.6
+2026-12-20T16:57:14Z	check	l7r-guard	2.2	kept later	39.8
+2026-12-20T17:09:58Z	check	l7r-guard	1.1	kept later	24.6
+2026-12-21T00:03:44Z	coordinator	l7r-gate	4.7	kept before the build began	135.1
+2026-12-21T02:04:54Z	check	l7r-guard	1.2	kept later	7.9
+2026-12-21T05:05:56Z	coordinator	l7r-gate-land	2.3	kept before the build began	5.2
+2026-12-21T05:07:31Z	coordinator	l7r-gate-checks	0.0	kept before the build began	9.1
+2026-12-21T05:10:41Z	coordinator	l7r-gate-lane	0.8	kept before the build began	11.5
+2026-12-21T05:14:46Z	coordinator	l7r-gate-lane	2.9	kept later	1.0
+2026-12-21T05:15:25Z	coordinator	l7r-gate-rest	0.5	kept before the build began	4.0
+2026-12-21T06:01:09Z	coordinator	l7r-gate-reviews	1.2	kept later	2.6
+2026-12-21T06:06:31Z	coordinator	l7r-gate-task	0.3	kept later	8.9
+2026-12-21T06:30:57Z	coordinator	l7r-gate-lane	4.1	kept later	8.1
+2026-12-21T08:24:14Z	b4	l7r-gate	12.2	never kept	15.3
+2026-12-21T10:54:14Z	check	l7r-rust	1.1	kept before the build began	295.8
+2026-12-21T11:50:19Z	check	l7r-guard	1.9	kept before the build began	351.1
+2026-12-21T11:59:40Z	check	l7r-gate	8.5	kept before the build began	353.8
+2026-12-21T12:04:09Z	check	l7r-gate-rest	0.0	kept before the build began	366.8
+2026-12-21T12:05:55Z	check	l7r-rust	0.3	kept before the build began	409.5
+2026-12-21T12:08:51Z	check	l7r-guard	0.2	kept before the build began	412.6
+2026-12-21T12:11:09Z	check	l7r-gate	2.1	kept before the build began	413.0
+2026-12-21T12:19:28Z	b7	l7r-gate	9.2	kept before the build began	460.2
+2026-12-21T12:33:08Z	coordinator	l7r-gate-rest	12.3	kept before the build began	362.1
+2026-12-21T12:38:59Z	coordinator	l7r-gate-land	6.3	kept later	2.1
+2026-12-21T12:43:57Z	coordinator	l7r-gate-lane	1.6	kept before the build began	11.8
+2026-12-21T13:15:36Z	coordinator	l7r-gate-land	1.8	kept later	0.5
+2026-12-21T13:16:34Z	coordinator	l7r-gate-lane	1.4	kept later	1.9
+2026-12-21T13:27:15Z	coordinator	l7r-gate-lane	0.8	kept before the build began	3.2
+2026-12-21T17:35:04Z	coordinator	l7r-gate-task	12.0	kept later	6.1
+2026-12-21T17:44:11Z	coordinator	l7r-gate-land	21.1	kept later	6.2
+2026-12-21T18:20:18Z	b7	l7r-rust	3.8	never kept	5.3
+2026-12-21T18:25:20Z	b7	l7r-gate-checks	3.6	never kept	10.5
+2026-12-21T18:46:04Z	b6	l7r-rust	0.6	never kept	3.4
+2026-12-21T18:52:22Z	coordinator	l7r-gate-task	0.7	never kept	9.6
+2026-12-21T19:10:59Z	b5	l7r-rust	0.4	never kept	1.9
+2026-12-21T19:30:23Z	check	l7r-rust	7.7	kept before the build began	243.0
+2026-12-21T19:44:27Z	check	l7r-rust	2.1	kept before the build began	316.7
+2026-12-21T19:51:44Z	coordinator	l7r-gate-lane	1.4	never kept	2.4
+2026-12-21T20:17:05Z	check	l7r-rust	0.5	kept before the build began	377.8
+2026-12-21T21:42:25Z	check	l7r-rust	1.3	kept before the build began	346.5
+2026-12-21T22:06:05Z	check	l7r-rust	2.5	kept before the build began	457.9
+2026-12-21T22:28:56Z	check	l7r-rust	0.2	kept before the build began	509.9
+2026-12-21T23:26:42Z	coordinator	l7r-gate-task	7.5	kept later	3.0
+2026-12-22T01:03:07Z	check	l7r-rust	4.9	kept before the build began	258.0

@@ -38,11 +38,13 @@ definition.
 
 The machinery in one picture, with the GM's rulings and the measurements: `docs/process/efficiency-tooling.md`.
 
+<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->
 - Everything runs through `make`; the hooks refuse or rewrite anything else. The ladder in the skill:
   `make quick` while iterating (testmon selects by change; `ALL=1` runs every quick test), `make done`
   once at the end (the whole gate: lint, the static checks, the pool roll, 100% coverage - but `docs/settings/coverage-exempt.json`, feature 448 - over the
   whole engine), `make done FULL=1` (prompts; adds the perf bookends). What each costs is asked of
   the record (`make audit`, `l7r-gate measure gatecost <target>`), never written here.
+<!-- PROCESS: NO_POLLING.busy_waits -->
 - `make done` reports every failure together: fix them all, re-run once. Background the final gate
   and act on its notification; never poll.
 - **Speed work may ALWAYS change maps** (the GM, 2026-10-18, `specs/387-scale-the-placement-loops/request.md`, "Amendment 1, continued - the GM, 2026-10-18 (verbatim, mid-turn)"; earlier 2026-09-30, feature 297). A faster

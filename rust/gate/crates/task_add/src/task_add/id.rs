@@ -7,10 +7,11 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::py_text::SPACE_CLASS;
+use l7r_records::features::lookup::{self, At};
 #[cfg(test)]
 pub(super) use l7r_records::features::tasks::RESERVED;
 use l7r_records::features::tasks::{reserved, reserved_path};
-use l7r_records::features::{archive, moved};
+use l7r_records::features::{archive, moved, task_file};
 
 use crate::re;
 use crate::read_strict;
@@ -66,8 +67,8 @@ pub(super) fn count(d: &Path) -> Result<usize, String> {
         .collect();
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let num = name.split('-').next().unwrap_or_default();
-    let root = d.parent().and_then(Path::parent).unwrap_or(d);
-    for m in moved::read(root).unwrap_or_default() {
+    let (root, _) = lookup::place_of(d);
+    for m in moved::read(&root).unwrap_or_default() {
         if m.from.0 == num {
             let digits: String = m.from.1[1..]
                 .chars()
@@ -125,12 +126,63 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
         text += &index(r);
         text += &parts(r);
     }
+    // ...and the tasks that are files of their own (498 T06), here and on [`REFS`]
+    let (root, _) = lookup::place_of(d);
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    for id in filed(&root, Some(&name)) {
+        let _ = writeln!(text, "- [x] {id}");
+    }
     let digits: Vec<String> = ID
         .captures_iter(&text)
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())
         .collect();
     Ok((digits, reserved(d)))
+}
+
+// The ids of the tasks that are files of their own (498 T06, plan D2), in the tree `root` and on each of [`REFS`]: the feature `name`'s,
+// each `T<n>`, or with none the standalone ones, each `S<n>`. A ref the clone lacks, or one with no such feature, has none.
+fn filed(root: &Path, name: Option<&str>) -> Vec<String> {
+    let mut found = Vec::new();
+    for at in std::iter::once(At::Tree(root)).chain(REFS.map(|r| At::Rev(root, r))) {
+        let home = name.map(|n| lookup::feature(at, n)).transpose();
+        let ids = home.map(|home| task_file::ids(at, home.as_ref()).unwrap_or_default());
+        found.extend(ids.unwrap_or_default().into_iter().map(|id| {
+            let own = id.split_once('.').map(|(_, own)| own.to_owned());
+            own.unwrap_or(id)
+        }));
+    }
+    found
+}
+
+// The next standalone id (498 T06, plan D2): one past every one that stands in the tree `root` or on [`REFS`], open or closed, and past
+// those [`RESERVED`] holds for `d`, the folder they are written in.
+pub(super) fn next_standalone(root: &Path, d: &Path) -> String {
+    let stand = filed(root, None);
+    let top = stand
+        .iter()
+        .filter_map(|id| id[1..].parse::<u128>().ok())
+        .chain(reserved(d))
+        .max()
+        .unwrap_or(0);
+    format!("S{}", top + 1)
+}
+
+// `id` (`S12`, `F498.T06`) free to file (498 T06, plan D2): refused where a task already stands under it, as a file or a line, in the
+// tree `root` or on `develop` or `staging`.
+pub(super) fn free(root: &Path, id: &str) -> Result<(), String> {
+    let refs = ["refs/heads/develop", "refs/heads/staging"].map(|r| At::Rev(root, r));
+    for at in std::iter::once(At::Tree(root)).chain(refs) {
+        let stands = match lookup::task(at, id) {
+            Ok(task) => task.path,
+            Err(lookup::Missed::Many(_, why)) => why,
+            Err(_) => continue,
+        };
+        return Err(format!(
+            "{id} is taken {at} ({stands}): an id is never given twice (498 D2)"
+        ));
+    }
+    Ok(())
 }
 
 // The refs whose files' ids are taken beside the tree's own: `main` and `origin/main` as last fetched (451 T255), and the lane's

@@ -258,6 +258,90 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T09 (a tree a hand-dispatched builder left held counts as a builder at work: 501 T01 in b7, 2026-12-21)": {
+   "sha256": "ca370e829421ad2e06eb0fa93fc4b046f2c993d0104584fb8305e66220cb16b3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "4c1315958b24803321eeb1e755fb666c7f60b2ce191df90a2f12f84d329943c2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T73 (staging's tools reached the store late or never: started by the next gate call, a tip that came during a build skipped)": {
+   "sha256": "b10e5920112f908e603ae53371a73acce8436bf26e17b252fa792bc065d7dd82",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Approach (checklist part A)": {
+   "sha256": "dce8c51a10f1b3654a9ff7d7cdfbc332b9ff6294f0c20d299fd8f85ada4d32c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "c8bfa4d32b113db63d359214f15074ecfbedc60a0ea484f70ee738f76742e715",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T60 (the round arbiter's develop-green on ask:501-tier-51ae244124-stuck, 2026-12-21, rested on a 7-hour-old green)": {
+   "sha256": "b4cc22064281043264dbd5fccb928f18082ab741b05368aaf11b0a7d918d3253",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "0b3ffc014a828c5b97cd4c82c64f11048d16d4552a8a06c582d6e4eab7f29642",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "b6345bfda9cae289f2be5200c9465a1d6684e25d011e2607d6d7abadc05acc19",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T68 (a builder that stops at its context cap is followed by a fresh one in its tree, by the tooling)": {
+   "sha256": "e8c5ca060b79fe19e128c62b31c1e39f157f5487dad89ab098da6397cdc6daf9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "8541666007507906d1cfae232a6f6061f14e0fecc0ab769016380cff4364ae31",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "0a98886afb1e45da7750fb1131fd616ebb945a7f6d6ab15a198185632cecf399",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "b21699a129c8209576f221b2ce0e3247d2270b73a6fd72def598a9f30de5e0b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T89 (95.7 GB of builds no build can use again, measured 2026-12-22 (the host session's script))": {
+   "sha256": "2733e304000e0a790cb72e0bd9fde3e78e885a5a5e97fb2ababcaa6c428a1974",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T89 Approach (checklist part A)": {
+   "sha256": "fbebb649842a7cad357de9457624febae71772152d6e6911a602e6c47fddef74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1733,6 +1817,557 @@
      "why": "The task line asks for a test of exactly this batch's shape; the helper only serves tests."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T09 (a tree a hand-dispatched builder left held counts as a builder at work: 501 T01 in b7, 2026-12-21)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A hand-dispatched builder's end is recorded by the builder-stop guard at its stop, not inferred from silence; a held stop or one waiting on its plan review is no end",
+     "class": "within",
+     "why": "It supplies the 'no live builder' fact the task line asks the count to use; a held or review-waiting builder is still on its task, not handed in or parked."
+    },
+    {
+     "id": "D2",
+     "summary": "An end is matched to a hold by time: the builder started at or after the hold's since, with no later brief of the tree",
+     "class": "within",
+     "why": "It keeps an earlier builder's late stop from freeing the next task's tree; nothing asked for is left out."
+    },
+    {
+     "id": "D3",
+     "summary": "A builder woken after its stop counts again once its transcript moves more than 30 s (GUESS) past the end",
+     "class": "within",
+     "why": "Only a tree with no live builder was to leave the count; a woken builder is live."
+    },
+    {
+     "id": "D4",
+     "summary": "A held-idle tree makes room for a new tree as a repair's does",
+     "class": "within",
+     "why": "The task line says the tree stands outside the count as 499 T81 does for repairs; without a tree the freed place starts no builder."
+    },
+    {
+     "id": "D5",
+     "summary": "The tree is kept with its work; the kept-ref-and-release choice is not taken",
+     "class": "within",
+     "why": "The task line offers the two as alternatives, joined by 'or'; the plan takes the first."
+    },
+    {
+     "id": "b4-already-fixed",
+     "summary": "The b4 case gets no new code: r682's builder was at work until its hand-in, and 499 T81 already put a repair's tree outside the count",
+     "class": "within",
+     "why": "The task line itself names 499 T81 as the treatment of repairs; the case is covered, not dropped."
+    },
+    {
+     "id": "killed-builder",
+     "summary": "A builder killed without a stop leaves no end, so its hold counts as before",
+     "class": "within",
+     "why": "The task line covers a held tree whose work is handed in or parked; a killed builder did neither. The plan states the limit openly."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T73 (staging's tools reached the store late or never: started by the next gate call, a tip that came during a build skipped)",
+    "### T73 Approach (checklist part A)",
+    "### T73 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "start-at-move",
+     "summary": "branches::advance starts the store's look right after its swap of staging, for every mover; no new store is built",
+     "class": "within",
+     "why": "It is the task line's own ask (built into the store as the tip moves), which FR-001 has worked as written, and serves the GM's early scheduling of throughput fixes (2026-12-21)."
+    },
+    {
+     "id": "reread-after-look",
+     "summary": "The staging step reads the branch again after each look, so a tip that moved during a build is taken next",
+     "class": "within",
+     "why": "Without it a new tip that arrives mid-build is never held, which the task line asks against."
+    },
+    {
+     "id": "waiter-let-go",
+     "summary": "A tree waiting on staging's build polls the lock each second and leaves once its own tip is settled",
+     "class": "within",
+     "why": "Keeps the longer hold from adding builder wait, in line with the GM's words against slowing builders (2026-12-21, RN-232)."
+    },
+    {
+     "id": "background-not-critical",
+     "summary": "The look never fails or delays the swap, no call waits for the refresh, and staging's build stays off the critical slot",
+     "class": "within",
+     "why": "Answers the line's 'weighed against the lane's own CPU' and keeps the GM's reserved promotion slot (2026-12-17); an earlier start of a build the store already makes."
+    },
+    {
+     "id": "not-built-ahead",
+     "summary": "Area programs and engines are not built ahead",
+     "class": "within",
+     "why": "The task line names l7r-gate and l7r-guard only; the GM's words ask for neither of the others here."
+    },
+    {
+     "id": "r684-out",
+     "summary": "r684's guard build, one of the line's cited cases, is left uncured: the tree had edited the guard itself",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Impossible rather than awkward: a store keyed on a staging tip's files cannot hold a build of a tree's own unlanded edit. The ask is the tools of staging's tip, and the guard at the tip is still built ahead."
+    },
+    {
+     "id": "develop-filings",
+     "summary": "fast_track's moves of develop start no look of their own, since each filing also moves staging, whose look asks develop's refresh too",
+     "class": "within",
+     "why": "The line asks only about staging's tip; develop is still refreshed by the same event."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T60 (the round arbiter's develop-green on ask:501-tier-51ae244124-stuck, 2026-12-21, rested on a 7-hour-old green)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "remedy-fresh-not-key",
+     "summary": "The task line's remedy (a reused result keyed by everything the test depends on) is not built; the develop probe runs fresh instead, since the key already holds the tree's inputs and the missed input was the host's /proc",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The missed dependency is live machine state, which no key over the tree can hold, so the literal remedy is impossible for this case, not merely awkward. The line's purpose (develop's own red read as red, never hidden by an old green, the batch not blamed) is reached by the fresh probe, and the pin it asks for is kept: a dependency outside the tree changes under an unchanged crate. The GM's request says nothing on the mechanism."
+    },
+    {
+     "id": "sites-left",
+     "summary": "The bisection's rust-changed prefixes, the snapshot's own checks, stray.rs's run again and flaky.rs still use kept greens",
+     "class": "within",
+     "why": "The task line's defect is the develop probe's reused green. The prefixes are only run after develop is probed fresh over the same red crates, and the others are ordinary runs or hold no stamp by the plan's reading; each is named with its reason."
+    },
+    {
+     "id": "hooks-named-no-stamp",
+     "summary": "A hook suite named to a tier run stands on no stamp",
+     "class": "within",
+     "why": "The same stale green in the same question (is develop or a prefix red), asked of a hook suite."
+    },
+    {
+     "id": "fresh-env-not-reason",
+     "summary": "The probe passes L7R_RUST_FRESH=1, not FRESH=1 REASON=, so no bypass-log row is written",
+     "class": "within",
+     "why": "A choice of mechanism; it runs more checking, not less, and the request and spec say nothing on it."
+    },
+    {
+     "id": "drop-all-crate-greens",
+     "summary": "A fresh red drops every kept test green of the crate, not only the one at its key",
+     "class": "within",
+     "why": "Serves the task's aim that no later run stands on a contradicted green; its cost is runs asked again."
+    },
+    {
+     "id": "probe-cost",
+     "summary": "The red crates' whole test runs are paid once per red snapshot",
+     "class": "within",
+     "why": "The cost of the fresh probe; nothing asked for is dropped."
+    },
+    {
+     "id": "no-red-first",
+     "summary": "No red-first run, the fault having been read in check-3488's log",
+     "class": "within",
+     "why": "Neither the request, the spec nor the task line asks for one; the pinning tests are still written."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T60 (the round arbiter's develop-green on ask:501-tier-51ae244124-stuck, 2026-12-21, rested on a 7-hour-old green)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "remedy-fresh-not-key",
+     "summary": "The task line's remedy (a reused result keyed by everything the test depends on) is not built; the develop probe runs fresh instead, and the pinned test shows a dependency outside the tree changing, the kept green standing, the fresh run red and the next plain run running",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The key already holds the crate's sources, the crates it builds from, manifests, compiled-in files and declared reads; the missed input was the host's /proc, which no key over the tree can hold, so the literal remedy is impossible for the case the task names. The task's purpose, develop's own red read red and the batch not blamed, is met by asking afresh. The remedy is the session's wording, not the GM's."
+    },
+    {
+     "id": "fresh-red-drops-every-green",
+     "summary": "A fresh run's red test drops every kept test green of its crate, not only the one at its key",
+     "class": "within",
+     "why": "Keeps a later run from standing on a green the fresh run contradicted; it costs re-runs and leaves nothing asked undone."
+    },
+    {
+     "id": "named-suite-no-stamp",
+     "summary": "A hook suite named to a tier run (HOOKS_NAMED) stands on no stamp",
+     "class": "within",
+     "why": "The same reused green on the same develop and prefix question, for hook suites."
+    },
+    {
+     "id": "probe-variable",
+     "summary": "The probe passes L7R_RUST_FRESH=1, not FRESH=1 REASON=",
+     "class": "within",
+     "why": "A choice of mechanism with the same fresh run."
+    },
+    {
+     "id": "probe-cost",
+     "summary": "The red crates' whole test runs are paid once per red snapshot",
+     "class": "within",
+     "why": "The cost of the asked behavior, bounded to red crates; no builder is slowed."
+    },
+    {
+     "id": "prefixes-left",
+     "summary": "The bisection's rust-changed prefixes keep reusing greens",
+     "class": "within",
+     "why": "The task is about the develop probe; develop is probed fresh over the same red crates first, so develop's own red is found before any bisection."
+    },
+    {
+     "id": "snapshot-and-flaky-left",
+     "summary": "The snapshot's own checks, stray.rs's run again and the landing tier's flaky.rs are left as they are",
+     "class": "within",
+     "why": "None is the develop probe the task names; a red crate or suite holds no green at its key and a failed suite holds no stamp, so those re-runs are real runs."
+    },
+    {
+     "id": "landing-base-red-to-T78",
+     "summary": "New this round: the landing tier's gate of origin/main alone (base_red) has the same fault by reading, is not fixed here and is filed as T78, to land before T72",
+     "class": "within",
+     "why": "The task asks for the correctness tier's probe of develop; this is another tier's question about main, not seen to happen, needing its own change of that search's design. It is recorded as a task with an order, not dropped, and the GM's words of 2026-12-21 (RN-232) put main's validation behind promotion to develop for now."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T62 (501 T49, `[blocking]`, left out of every offer for 3.5 hours of 2026-12-21 with no reason said)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1a",
+     "summary": "held::unclash no longer holds back an unlisted task ranked [blocking] or carrying [detection] for a path its line only cites",
+     "class": "within",
+     "why": "Fixes the cause T62's line asks to have found and fixed, and serves the GM's 2026-12-21 order that fixes blocking everything come before all else. [detection] widens what is offered; it narrows nothing asked."
+    },
+    {
+     "id": "1b",
+     "summary": "A blocking task with a queue entry is still held by that entry's paths",
+     "class": "within",
+     "why": "The omission came from paths guessed out of a line's words; an entry's paths are declared by its author. The line itself expects tasks left out with a stated reason, and change (2) states it."
+    },
+    {
+     "id": "2",
+     "summary": "make builder-next names every prioritized task not ticked and not offered, by place and with why, whatever its pick, and also where F= names a feature with no queue.txt",
+     "class": "within",
+     "why": "The line's clause that every task the priority lists and builder-next leaves out is named with its reason."
+    },
+    {
+     "id": "3",
+     "summary": "A prioritized task of a feature not put forward is now offered; without a priority it is still not",
+     "class": "within",
+     "why": "Fixes the 498 T06 case. The ask covers tasks the priority lists, so an unprioritized task of such a feature is outside it."
+    },
+    {
+     "id": "4",
+     "summary": "The kept ranking's print now includes pool-priority.json",
+     "class": "within",
+     "why": "Keeps a ranking made before the priority moved from being read; same omission, another site."
+    },
+    {
+     "id": "5",
+     "summary": "A prioritized task with a hand-in ref stays out of the offer and is now said",
+     "class": "within",
+     "why": "Handed-in work is not to be built again; the line asks that the reason be named, and it is."
+    },
+    {
+     "id": "6",
+     "summary": "A prioritized task of any other class (500 T42 at place 1) is still held by a path its line cites, now named with the reason and how to free it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "500 T42 had the same cause as T49 and is not freed, so this narrows 'the cause found and fixed'. It is implied by the line's own words: tasks may be left out if named with the reason, and the defect complained of is the silence. The GM's order sets rank, not freedom from a clash with a held tree, and he puts only blocking fixes ahead of everything. Dropping the hold for all classes would remove the overlap rule where 470 T27's regressions came from (lines naming their crate only so). The hold ends with the other tree's release or by the stated way to free it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T68 (a builder that stops at its context cap is followed by a fresh one in its tree, by the tooling)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1-headless-end",
+     "summary": "builder-stop-hooks records a headless builder's own Stop as its end and holds none",
+     "class": "within",
+     "why": "What lets the tooling see that a builder stopped; the task line asks for the follow-up to be the tooling's."
+    },
+    {
+     "id": "A2-at-work-reading",
+     "summary": "A tree is at work by a live claude process in it, or by a session's in-process builder's event-log line within 900 s with no end since",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says 'by a live process in the tree'; the log-line half departs from that. An in-process builder has no process of its own, so the literal rule cannot see it and would name a worked tree as empty and brief a second builder into it. The purpose, a count that hides no empty tree, holds: a recorded end removes the tree at once, and an unrecorded one shows within 900 s."
+    },
+    {
+     "id": "A3-stopped-set",
+     "summary": "Stopped tasks, oldest hold first: hand, stand-in, repair and fix-up briefs whose builder's end is recorded, or with no builder for 300 s (a GUESS)",
+     "class": "within",
+     "why": "Covers tasks and lane fix-ups alike, as the line asks; the grace only avoids briefing over a builder still starting."
+    },
+    {
+     "id": "A3a-leave-out-run-list",
+     "summary": "Left out: the runner's own run-list builders",
+     "class": "within",
+     "why": "dispatch/run/resume.rs already briefs them again; covered elsewhere, not dropped."
+    },
+    {
+     "id": "A3b-leave-out-refused-hand-in",
+     "summary": "Left out: a builder whose report says its hand-in was refused",
+     "class": "within",
+     "why": "The line is about a builder that stops at its cap and leaves a handoff; one that ended with a report of a refused hand-in is another kind of end. Its tree is still named empty by the status line."
+    },
+    {
+     "id": "A3c-leave-out-held",
+     "summary": "Left out: a task held by make pool-hold",
+     "class": "within",
+     "why": "The GM's own holds of 2026-12-21 stand until he lifts them; briefing a held task would break them."
+    },
+    {
+     "id": "A4-who-acts-and-limit",
+     "summary": "builder-next names each first with its brief; the runner briefs each before its run list; two briefs again, then the session's word or the restart review",
+     "class": "within",
+     "why": "The line asks for exactly this: ahead of any new pick, within 489 T98's limits."
+    },
+    {
+     "id": "A5-brief-names-handoff",
+     "summary": "The brief again says GO ON FROM IT and names the handoffs, for a task and a fix-up; it is not sized again",
+     "class": "within",
+     "why": "The line's last clause, for both kinds."
+    },
+    {
+     "id": "A6-status-line",
+     "summary": "Status line counts trees by reading 2 and names the empty held ones",
+     "class": "within",
+     "why": "As the line asks."
+    },
+    {
+     "id": "restart-under-review-is-empty",
+     "summary": "A tree whose restart is under review is now named empty; the runner still keeps its place in the count",
+     "class": "within",
+     "why": "It has no builder in it, so the line's words require it."
+    },
+    {
+     "id": "wait-release-to-T81",
+     "summary": "The release of a waiting builder's tree, with the wait written on its queue line, is not built here but filed as T81, before T69; until then such a stop is briefed again as any other unless held",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for it, so leaving it out narrows T68. The builder's lack of context is no ground. What makes it legitimate: no words of the GM in request.md ask for this clause or for it to land with the rest; FR-001 has a task worked as its line and its plan section say; and the clause is moved to a task of the same feature, which FR-003 keeps open until T81 is ticked or withdrawn. The purpose is not defeated meanwhile: such a tree is named empty, briefs again stop at two, and make pool-hold stops them at once. Rests on T81 carrying both halves, the release and the wait on the queue line, which the bundle does not show."
+    },
+    {
+     "id": "live-proof-after-landing",
+     "summary": "Done is shown by the flow test; the live pool is unproved until it lands",
+     "class": "within",
+     "why": "The hook and runner run develop's build, and the plan says so openly."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T77 (lane-648's attempt 1, observed 2026-12-22, method: its log beside `l7r-hooks-failed`: `make hooks-test` ended with no summary, five red suites in no list its fix-up read)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T77-who",
+     "summary": "The killer is named as another session's pkill, on a time and pattern match; no record names the signal's sender, and the plan says so",
+     "class": "within",
+     "why": "Want (1) asks that who ended it be found; the answer is given with its evidence and its limit stated."
+    },
+    {
+     "id": "T77-trap",
+     "summary": "The recipe traps the signal, prints each red suite and those with no verdict, and is red; for a SIGKILL, which no trap catches, hookrun.sh has already named each red suite with its kept log",
+     "class": "within",
+     "why": "Want (1), no longer dies without its summary. The SIGKILL case cannot print a summary, and the red names, which are what the want protects, are still kept."
+    },
+    {
+     "id": "T77-units",
+     "summary": "stream::hook_reds reads the kept names, attribute::phases makes each red suite a unit by its log, and step::joining adds them to the one fix-up",
+     "class": "within",
+     "why": "Want (2) as written, including the suites that were printed but left out of the repair entry (r678, r681)."
+    },
+    {
+     "id": "T77-unread-phase",
+     "summary": "A failed phase no red is of becomes a unit, fixup::not_whole marks the attempt's list, and the brief's line names them first",
+     "class": "within",
+     "why": "Want (3): the fix-up is not opened as if its list were whole, and the unread phase is said."
+    },
+    {
+     "id": "T77-guards",
+     "summary": "PROCMATCH reads a quoted pattern whole, and a pkill or killall pattern reaching a process under a live runner is refused",
+     "class": "within",
+     "why": "Closes the cause found under want (1); it adds protection and takes nothing from what was asked."
+    },
+    {
+     "id": "T77-sites",
+     "summary": "Every gate reader that opens or feeds a fix-up is changed; the correctness tier's readers are left because they open no fix-up",
+     "class": "within",
+     "why": "All three wants are about what a fix-up is given; a reader that opens none is outside them."
+    },
+    {
+     "id": "T77-no-unit-left",
+     "summary": "A red naming no unit at all is left as it is; its known case, a hooks-test ended by a signal with no red suite and no other red, still goes to a halving and is filed as T87, to land before T48",
+     "class": "within",
+     "why": "T77 asks that a red suite reach the fix-up and that no fix-up open on a list wrongly taken as whole. Here there is no red suite and no fix-up opens, so neither want is cut. The halving is a real wrong outcome (the GM's words under 499 T34 are about a batch bisected on a red no change holds), but it is a different fault, declared openly and filed in this same feature with a landing order, not dropped."
+    },
+    {
+     "id": "T77-shown",
+     "summary": "One new number, SHOWN: 60 characters of a command line in a refusal, labeled a GUESS",
+     "class": "within",
+     "why": "A display length in a message, not a count or toggle of the sort the GM asked on 2026-12-21 to tweak without a task (builders, slots, lanes)."
+    },
+    {
+     "id": "T77-pin",
+     "summary": "Pinned by a real recipe ended mid-run in a fixture and by a test holding its one red suite in the one repair",
+     "class": "within",
+     "why": "The pin the task line asks for: a hooks-test ended mid-run and one red suite kept."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T75 (a lost swap's carry wrote every generated record again, minutes in which `staging` moved again)",
+    "### T75 Approach (checklist part A)",
+    "### T75 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T75-a",
+     "summary": "On a carry, the refs.json lists are written again only where an ident is touched by both the work and the move, or the work changes the lists' own crate",
+     "class": "within",
+     "why": "The task line asks that the lists be refreshed without a rebuild; skipping lists the move does not reach serves the same end (a carry that does not lose the swap again) and leaves no reached list unwritten."
+    },
+    {
+     "id": "T75-b",
+     "summary": "On a carry, the claims' rows are written again only where the move changes the index, the deferred list or the port map",
+     "class": "within",
+     "why": "The same cause at the sibling record; it adds to the task line and takes nothing from it."
+    },
+    {
+     "id": "T75-c",
+     "summary": "A rebuild is owed only where the work changes the writer and the move changes the writer's code too, comments aside",
+     "class": "within",
+     "why": "The task line says to rebuild ONLY where what moved reaches the crates that write the lists; this is inside that bound, and its case is a work that changes the writer (497 T20). The block's 'Left as it is' line words it more loosely (a move that changes the writer's code still owes its build); the fuller rule is the one judged."
+    },
+    {
+     "id": "T75-d",
+     "summary": "kept_times.rs puts back the times of files whose bytes are the same, so the build is kept over the carry's checkout",
+     "class": "within",
+     "why": "It is the task line's 'else keep the build'."
+    },
+    {
+     "id": "T75-e",
+     "summary": "One git grep pattern of alternatives in place of one an ident, for every caller of the scan",
+     "class": "within",
+     "why": "The measured cost of the carries; the same output, nothing asked for is dropped."
+    },
+    {
+     "id": "T75-f",
+     "summary": "The change stands in hand_in/generated.rs and kept_times.rs, not in staged.rs alone as the task line names",
+     "class": "within",
+     "why": "Placement in the same crate; no outcome changes."
+    },
+    {
+     "id": "T75-g",
+     "summary": "The bound of 3 tries is left as it is",
+     "class": "within",
+     "why": "Neither the GM's words nor the task line asks for it to change."
+    },
+    {
+     "id": "T75-h",
+     "summary": "The after figure is taken by carry.sh over two days after the landing",
+     "class": "within",
+     "why": "The task line asks for a test, which the plan names; the later measurement is added to it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T89 (95.7 GB of builds no build can use again, measured 2026-12-22 (the host session's script))",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Rule (d) in dead.rs with manifest.rs: a workspace unit is dead where its fingerprint's deps lack a crate its [dependencies] name; rule (c) carries it on; proof, never age, under the profile's cargo lock",
+     "class": "within",
+     "why": "It is the task line's part (1), and it takes only builds nothing can use again, which is the GM's 'performance is most important'."
+    },
+    {
+     "id": "D2",
+     "summary": "Manifests read by line, no TOML crate; a form not read asks for nothing, so its crate's builds stay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It can leave a dead build of a crate whose manifest form is not read. The alternatives are a new crate compiled in every tree, or removing on an unread form; both cost compile time, which the GM ranked above space ('bad if it makes compiles take longer'). By the block's figures the dry run found 96.9 GB against the script's 95.7 and the same 111 units in b2's tool profile, so the purpose is not lost."
+    },
+    {
+     "id": "D3",
+     "summary": "A dependency is known by its key, or by a member's library name where that differs",
+     "class": "within",
+     "why": "How the task line's name comparison is made correct; excludes nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "An outside crate's name counts only where some build of the profile was given it; a build lacking one no build there has yet stays",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied literally, a package whose library is named otherwise makes every live build of its dependents look dead, so warm builds are removed and compiles take longer: the exact harm the GM named. The gap ends once a build in that profile is given the crate."
+    },
+    {
+     "id": "D5",
+     "summary": "Not judged by (d): build-script units, and a unit whose fingerprint is not written yet",
+     "class": "within",
+     "why": "The task line leaves build scripts out; a unit with no fingerprint has no deps to compare and may be a running build's, and the GM requires the cleanup to work beside active builders."
+    },
+    {
+     "id": "D6",
+     "summary": "Dev-dependencies are not asked for",
+     "class": "within",
+     "why": "The task line names [dependencies] only, and a library's plain build is never given them, so asking would remove live builds."
+    },
+    {
+     "id": "D7",
+     "summary": "The swept mark and the check before each removal read the newest time and count of Cargo.lock and the manifests; a manifest edit starts a sweep, at most every 10 minutes, knob unchanged",
+     "class": "within",
+     "why": "The task line asks that an added dependency start the sweep as a changed Cargo.lock does. The time detects change; it does not decide that a build is dead."
+    },
+    {
+     "id": "D8",
+     "summary": "A prompt's start passes over trees unmoved since they were swept whole; the disk floor, the eviction and the day's sweep read every tree",
+     "class": "within",
+     "why": "A tree not moved since a whole sweep has no newly added dependency for (d) to find, and three other paths still read it; nothing asked for is dropped."
+    },
+    {
+     "id": "D9",
+     "summary": "The sweep's printed reason names Cargo.toml too, so the log counts under two reasons",
+     "class": "within",
+     "why": "Wording of a message that follows the new rule."
+    },
+    {
+     "id": "D10",
+     "summary": "Part (4): no change to the low-disk eviction now, history.md saying what reopens it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said the cleanup must work for active builders, and the eviction's remainder still waits on them. But the dead builds are taken beside a running build, by the block's account, and what is left for the eviction is usable builds, which his second message says not to free beyond need; 34% was free after the run. The task line asks for this to be recorded, not built."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1865,6 +2500,318 @@
      "summary": "poll::tests cover each half of the condition; cut_call and detached drop a world with its run at the gate and find no process naming it; the other sites get no such test",
      "class": "within",
      "why": "These tests enforce exactly what the task asks. The spec asks for no test at each site."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T73": {
+   "section_sha256": "716f47424f0aa275e15ad56c2a1bdcda24c7c8119780081cc28cc05da705ef17",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "start-at-move",
+     "summary": "branches::advance starts the store's look right after its swap of staging, for every mover; no new store is built",
+     "class": "within",
+     "why": "It is the task line's own ask (built into the store as the tip moves), which FR-001 has worked as written, and serves the GM's early scheduling of throughput fixes (2026-12-21)."
+    },
+    {
+     "id": "reread-after-look",
+     "summary": "The staging step reads the branch again after each look, so a tip that moved during a build is taken next",
+     "class": "within",
+     "why": "Without it a new tip that arrives mid-build is never held, which the task line asks against."
+    },
+    {
+     "id": "waiter-let-go",
+     "summary": "A tree waiting on staging's build polls the lock each second and leaves once its own tip is settled",
+     "class": "within",
+     "why": "Keeps the longer hold from adding builder wait, in line with the GM's words against slowing builders (2026-12-21, RN-232)."
+    },
+    {
+     "id": "background-not-critical",
+     "summary": "The look never fails or delays the swap, no call waits for the refresh, and staging's build stays off the critical slot",
+     "class": "within",
+     "why": "Answers the line's 'weighed against the lane's own CPU' and keeps the GM's reserved promotion slot (2026-12-17); an earlier start of a build the store already makes."
+    },
+    {
+     "id": "not-built-ahead",
+     "summary": "Area programs and engines are not built ahead",
+     "class": "within",
+     "why": "The task line names l7r-gate and l7r-guard only; the GM's words ask for neither of the others here."
+    },
+    {
+     "id": "r684-out",
+     "summary": "r684's guard build, one of the line's cited cases, is left uncured: the tree had edited the guard itself",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Impossible rather than awkward: a store keyed on a staging tip's files cannot hold a build of a tree's own unlanded edit. The ask is the tools of staging's tip, and the guard at the tip is still built ahead."
+    },
+    {
+     "id": "develop-filings",
+     "summary": "fast_track's moves of develop start no look of their own, since each filing also moves staging, whose look asks develop's refresh too",
+     "class": "within",
+     "why": "The line asks only about staging's tip; develop is still refreshed by the same event."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T60": {
+   "section_sha256": "9c0aad3c323fa437fbba95d001cf3a62e60f4916b13838485f0e887245339325",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "remedy-fresh-not-key",
+     "summary": "The task line's remedy (a reused result keyed by everything the test depends on) is not built; the develop probe runs fresh instead, and the pinned test shows a dependency outside the tree changing, the kept green standing, the fresh run red and the next plain run running",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The key already holds the crate's sources, the crates it builds from, manifests, compiled-in files and declared reads; the missed input was the host's /proc, which no key over the tree can hold, so the literal remedy is impossible for the case the task names. The task's purpose, develop's own red read red and the batch not blamed, is met by asking afresh. The remedy is the session's wording, not the GM's."
+    },
+    {
+     "id": "fresh-red-drops-every-green",
+     "summary": "A fresh run's red test drops every kept test green of its crate, not only the one at its key",
+     "class": "within",
+     "why": "Keeps a later run from standing on a green the fresh run contradicted; it costs re-runs and leaves nothing asked undone."
+    },
+    {
+     "id": "named-suite-no-stamp",
+     "summary": "A hook suite named to a tier run (HOOKS_NAMED) stands on no stamp",
+     "class": "within",
+     "why": "The same reused green on the same develop and prefix question, for hook suites."
+    },
+    {
+     "id": "probe-variable",
+     "summary": "The probe passes L7R_RUST_FRESH=1, not FRESH=1 REASON=",
+     "class": "within",
+     "why": "A choice of mechanism with the same fresh run."
+    },
+    {
+     "id": "probe-cost",
+     "summary": "The red crates' whole test runs are paid once per red snapshot",
+     "class": "within",
+     "why": "The cost of the asked behavior, bounded to red crates; no builder is slowed."
+    },
+    {
+     "id": "prefixes-left",
+     "summary": "The bisection's rust-changed prefixes keep reusing greens",
+     "class": "within",
+     "why": "The task is about the develop probe; develop is probed fresh over the same red crates first, so develop's own red is found before any bisection."
+    },
+    {
+     "id": "snapshot-and-flaky-left",
+     "summary": "The snapshot's own checks, stray.rs's run again and the landing tier's flaky.rs are left as they are",
+     "class": "within",
+     "why": "None is the develop probe the task names; a red crate or suite holds no green at its key and a failed suite holds no stamp, so those re-runs are real runs."
+    },
+    {
+     "id": "landing-base-red-to-T78",
+     "summary": "New this round: the landing tier's gate of origin/main alone (base_red) has the same fault by reading, is not fixed here and is filed as T78, to land before T72",
+     "class": "within",
+     "why": "The task asks for the correctness tier's probe of develop; this is another tier's question about main, not seen to happen, needing its own change of that search's design. It is recorded as a task with an order, not dropped, and the GM's words of 2026-12-21 (RN-232) put main's validation behind promotion to develop for now."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T62": {
+   "section_sha256": "ca3662173b90686abf6f09fd27253044fb22d5dab301af16ed7fb8fd57ee240c",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1a",
+     "summary": "held::unclash no longer holds back an unlisted task ranked [blocking] or carrying [detection] for a path its line only cites",
+     "class": "within",
+     "why": "Fixes the cause T62's line asks to have found and fixed, and serves the GM's 2026-12-21 order that fixes blocking everything come before all else. [detection] widens what is offered; it narrows nothing asked."
+    },
+    {
+     "id": "1b",
+     "summary": "A blocking task with a queue entry is still held by that entry's paths",
+     "class": "within",
+     "why": "The omission came from paths guessed out of a line's words; an entry's paths are declared by its author. The line itself expects tasks left out with a stated reason, and change (2) states it."
+    },
+    {
+     "id": "2",
+     "summary": "make builder-next names every prioritized task not ticked and not offered, by place and with why, whatever its pick, and also where F= names a feature with no queue.txt",
+     "class": "within",
+     "why": "The line's clause that every task the priority lists and builder-next leaves out is named with its reason."
+    },
+    {
+     "id": "3",
+     "summary": "A prioritized task of a feature not put forward is now offered; without a priority it is still not",
+     "class": "within",
+     "why": "Fixes the 498 T06 case. The ask covers tasks the priority lists, so an unprioritized task of such a feature is outside it."
+    },
+    {
+     "id": "4",
+     "summary": "The kept ranking's print now includes pool-priority.json",
+     "class": "within",
+     "why": "Keeps a ranking made before the priority moved from being read; same omission, another site."
+    },
+    {
+     "id": "5",
+     "summary": "A prioritized task with a hand-in ref stays out of the offer and is now said",
+     "class": "within",
+     "why": "Handed-in work is not to be built again; the line asks that the reason be named, and it is."
+    },
+    {
+     "id": "6",
+     "summary": "A prioritized task of any other class (500 T42 at place 1) is still held by a path its line cites, now named with the reason and how to free it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "500 T42 had the same cause as T49 and is not freed, so this narrows 'the cause found and fixed'. It is implied by the line's own words: tasks may be left out if named with the reason, and the defect complained of is the silence. The GM's order sets rank, not freedom from a clash with a held tree, and he puts only blocking fixes ahead of everything. Dropping the hold for all classes would remove the overlap rule where 470 T27's regressions came from (lines naming their crate only so). The hold ends with the other tree's release or by the stated way to free it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T68": {
+   "section_sha256": "4bb69363f57102864726e531f9f3fdb6d26e03acc4b1b536dba5a2f22a7b7313",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1-headless-end",
+     "summary": "builder-stop-hooks records a headless builder's own Stop as its end and holds none",
+     "class": "within",
+     "why": "What lets the tooling see that a builder stopped; the task line asks for the follow-up to be the tooling's."
+    },
+    {
+     "id": "A2-at-work-reading",
+     "summary": "A tree is at work by a live claude process in it, or by a session's in-process builder's event-log line within 900 s with no end since",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says 'by a live process in the tree'; the log-line half departs from that. An in-process builder has no process of its own, so the literal rule cannot see it and would name a worked tree as empty and brief a second builder into it. The purpose, a count that hides no empty tree, holds: a recorded end removes the tree at once, and an unrecorded one shows within 900 s."
+    },
+    {
+     "id": "A3-stopped-set",
+     "summary": "Stopped tasks, oldest hold first: hand, stand-in, repair and fix-up briefs whose builder's end is recorded, or with no builder for 300 s (a GUESS)",
+     "class": "within",
+     "why": "Covers tasks and lane fix-ups alike, as the line asks; the grace only avoids briefing over a builder still starting."
+    },
+    {
+     "id": "A3a-leave-out-run-list",
+     "summary": "Left out: the runner's own run-list builders",
+     "class": "within",
+     "why": "dispatch/run/resume.rs already briefs them again; covered elsewhere, not dropped."
+    },
+    {
+     "id": "A3b-leave-out-refused-hand-in",
+     "summary": "Left out: a builder whose report says its hand-in was refused",
+     "class": "within",
+     "why": "The line is about a builder that stops at its cap and leaves a handoff; one that ended with a report of a refused hand-in is another kind of end. Its tree is still named empty by the status line."
+    },
+    {
+     "id": "A3c-leave-out-held",
+     "summary": "Left out: a task held by make pool-hold",
+     "class": "within",
+     "why": "The GM's own holds of 2026-12-21 stand until he lifts them; briefing a held task would break them."
+    },
+    {
+     "id": "A4-who-acts-and-limit",
+     "summary": "builder-next names each first with its brief; the runner briefs each before its run list; two briefs again, then the session's word or the restart review",
+     "class": "within",
+     "why": "The line asks for exactly this: ahead of any new pick, within 489 T98's limits."
+    },
+    {
+     "id": "A5-brief-names-handoff",
+     "summary": "The brief again says GO ON FROM IT and names the handoffs, for a task and a fix-up; it is not sized again",
+     "class": "within",
+     "why": "The line's last clause, for both kinds."
+    },
+    {
+     "id": "A6-status-line",
+     "summary": "Status line counts trees by reading 2 and names the empty held ones",
+     "class": "within",
+     "why": "As the line asks."
+    },
+    {
+     "id": "restart-under-review-is-empty",
+     "summary": "A tree whose restart is under review is now named empty; the runner still keeps its place in the count",
+     "class": "within",
+     "why": "It has no builder in it, so the line's words require it."
+    },
+    {
+     "id": "wait-release-to-T81",
+     "summary": "The release of a waiting builder's tree, with the wait written on its queue line, is not built here but filed as T81, before T69; until then such a stop is briefed again as any other unless held",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for it, so leaving it out narrows T68. The builder's lack of context is no ground. What makes it legitimate: no words of the GM in request.md ask for this clause or for it to land with the rest; FR-001 has a task worked as its line and its plan section say; and the clause is moved to a task of the same feature, which FR-003 keeps open until T81 is ticked or withdrawn. The purpose is not defeated meanwhile: such a tree is named empty, briefs again stop at two, and make pool-hold stops them at once. Rests on T81 carrying both halves, the release and the wait on the queue line, which the bundle does not show."
+    },
+    {
+     "id": "live-proof-after-landing",
+     "summary": "Done is shown by the flow test; the live pool is unproved until it lands",
+     "class": "within",
+     "why": "The hook and runner run develop's build, and the plan says so openly."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T89": {
+   "section_sha256": "253465fe4bd2b33e41d3c32ac44f74706dd7af2b5a05d520826a4c460e14cfb6",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Rule (d) in dead.rs with manifest.rs: a workspace unit is dead where its fingerprint's deps lack a crate its [dependencies] name; rule (c) carries it on; proof, never age, under the profile's cargo lock",
+     "class": "within",
+     "why": "It is the task line's part (1), and it takes only builds nothing can use again, which is the GM's 'performance is most important'."
+    },
+    {
+     "id": "D2",
+     "summary": "Manifests read by line, no TOML crate; a form not read asks for nothing, so its crate's builds stay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It can leave a dead build of a crate whose manifest form is not read. The alternatives are a new crate compiled in every tree, or removing on an unread form; both cost compile time, which the GM ranked above space ('bad if it makes compiles take longer'). By the block's figures the dry run found 96.9 GB against the script's 95.7 and the same 111 units in b2's tool profile, so the purpose is not lost."
+    },
+    {
+     "id": "D3",
+     "summary": "A dependency is known by its key, or by a member's library name where that differs",
+     "class": "within",
+     "why": "How the task line's name comparison is made correct; excludes nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "An outside crate's name counts only where some build of the profile was given it; a build lacking one no build there has yet stays",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied literally, a package whose library is named otherwise makes every live build of its dependents look dead, so warm builds are removed and compiles take longer: the exact harm the GM named. The gap ends once a build in that profile is given the crate."
+    },
+    {
+     "id": "D5",
+     "summary": "Not judged by (d): build-script units, and a unit whose fingerprint is not written yet",
+     "class": "within",
+     "why": "The task line leaves build scripts out; a unit with no fingerprint has no deps to compare and may be a running build's, and the GM requires the cleanup to work beside active builders."
+    },
+    {
+     "id": "D6",
+     "summary": "Dev-dependencies are not asked for",
+     "class": "within",
+     "why": "The task line names [dependencies] only, and a library's plain build is never given them, so asking would remove live builds."
+    },
+    {
+     "id": "D7",
+     "summary": "The swept mark and the check before each removal read the newest time and count of Cargo.lock and the manifests; a manifest edit starts a sweep, at most every 10 minutes, knob unchanged",
+     "class": "within",
+     "why": "The task line asks that an added dependency start the sweep as a changed Cargo.lock does. The time detects change; it does not decide that a build is dead."
+    },
+    {
+     "id": "D8",
+     "summary": "A prompt's start passes over trees unmoved since they were swept whole; the disk floor, the eviction and the day's sweep read every tree",
+     "class": "within",
+     "why": "A tree not moved since a whole sweep has no newly added dependency for (d) to find, and three other paths still read it; nothing asked for is dropped."
+    },
+    {
+     "id": "D9",
+     "summary": "The sweep's printed reason names Cargo.toml too, so the log counts under two reasons",
+     "class": "within",
+     "why": "Wording of a message that follows the new rule."
+    },
+    {
+     "id": "D10",
+     "summary": "Part (4): no change to the low-disk eviction now, history.md saying what reopens it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said the cleanup must work for active builders, and the eviction's remainder still waits on them. But the dead builds are taken beside a running build, by the block's account, and what is left for the eviction is usable builds, which his second message says not to free beyond need; 34% was free after the run. The task line asks for this to be recorded, not built."
     }
    ],
    "verdict": "CLEAR"

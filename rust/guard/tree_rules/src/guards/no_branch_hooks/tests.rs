@@ -164,28 +164,28 @@ fn the_checkout_route_does_not_repeat_the_opening() {
 fn lane() -> (l7r_base::tempdir::TempDir, String, [String; 4]) {
     let dir = l7r_base::tempdir::TempDir::new("no-branch-descent");
     let repo = dir.path().to_string_lossy().into_owned();
+    // held in memory (491 T58): the guard's questions of it start no process
     let git = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .args(["-c", "user.name=t", "-c", "user.email=t@t", "-C", &repo])
-            .args(args)
-            .env_remove("GIT_DIR")
-            .env_remove("GIT_WORK_TREE")
-            .output()
-            .unwrap();
-        assert!(out.status.success(), "{args:?}");
-        String::from_utf8(out.stdout).unwrap().trim().to_owned()
+        let said = l7r_base::testkit::git::run(&repo, args);
+        assert!(said.ok(), "{args:?}");
+        said.out
     };
     git(&["init", "-q"]);
-    let tree = git(&["mktree"]);
-    let commit = |parent: Option<&str>, m: &str| match parent {
-        Some(p) => git(&["commit-tree", &tree, "-p", p, "-m", m]),
-        None => git(&["commit-tree", &tree, "-m", m]),
+    let commit = |parent: Option<&str>, m: &str| {
+        if let Some(p) = parent {
+            git(&["checkout", "-q", "--detach", p]);
+        }
+        git(&["commit", "-q", "--allow-empty", "-m", m]);
+        git(&["rev-parse", "HEAD"])
     };
     let a = commit(None, "a");
     let b = commit(Some(&a), "b");
     let c = commit(Some(&a), "c");
     let d = commit(Some(&b), "d");
     git(&["update-ref", "refs/heads/staging", &b]);
+    // HEAD on a branch with no commit yet
+    git(&["update-ref", "-d", "refs/heads/main"]);
+    git(&["symbolic-ref", "HEAD", "refs/heads/main"]);
     (dir, repo, [a, b, c, d])
 }
 
@@ -290,11 +290,8 @@ fn a_delete_of_staging_that_has_a_tip_is_refused() {
 #[test]
 fn a_hand_git_branch_of_staging_is_judged_as_an_update_ref_is() {
     let (_dir, repo, [_, b, c, d]) = lane();
-    let side = std::process::Command::new("git")
-        .args(["-C", &repo, "update-ref", "refs/heads/side", &c])
-        .status()
-        .unwrap();
-    assert!(side.success());
+    let side = ["update-ref", "refs/heads/side", c.as_str()];
+    assert!(l7r_base::testkit::git::run(&repo, &side).ok());
     let tip = &b[..10];
     for (args, words) in [
         (
@@ -507,11 +504,8 @@ fn a_forced_checkout_switch_or_local_push_of_staging_is_judged() {
 #[test]
 fn an_old_value_named_by_a_ref_is_no_old() {
     let (_dir, repo, [_, b, _, d]) = lane();
-    let head = std::process::Command::new("git")
-        .args(["-C", &repo, "symbolic-ref", "HEAD", "refs/heads/staging"])
-        .status()
-        .unwrap();
-    assert!(head.success());
+    let head = ["symbolic-ref", "HEAD", "refs/heads/staging"];
+    assert!(l7r_base::testkit::git::run(&repo, &head).ok());
     for old in ["staging", "refs/heads/staging", "HEAD", "staging@{0}"] {
         let cmd = format!(
             "NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d} {old}"
@@ -544,11 +538,7 @@ fn an_update_ref_from_an_input_the_guard_cannot_read_is_refused() {
     }
     let bare = l7r_base::tempdir::TempDir::new("no-branch-bare");
     let empty = bare.path().to_string_lossy().into_owned();
-    let init = std::process::Command::new("git")
-        .args(["init", "-q", &empty])
-        .status()
-        .unwrap();
-    assert!(init.success());
+    assert!(l7r_base::testkit::git::run(&empty, &["init", "-q"]).ok());
     for cmd in [
         format!("NO_BRANCH_OK=\"a hand repair\" git -C {empty} update-ref --stdin < moves.txt"),
         format!("git -C {empty} update-ref --stdin < moves.txt"),

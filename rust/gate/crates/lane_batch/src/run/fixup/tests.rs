@@ -33,6 +33,26 @@ fn the_owed_line_names_five_reds_and_counts_the_rest() {
     );
 }
 
+// 501 T77: a phase that failed naming no red stands on the attempt's list, and on the fix-up's where one can be asked.
+#[test]
+fn a_list_lacking_a_failed_phase_s_reds_says_so_beside_the_reds_it_holds() {
+    let output = "GATE FAILED: static hooks-test (every phase ran)\n";
+    let red = reds(&[phase("lint", "lib")], output);
+    let said = |units: &[&str], one: &[&str]| {
+        let (mut units, mut one) = (strings(units), strings(one));
+        not_whole(&mut units, &mut one, &red, output);
+        (units, one)
+    };
+    let unread = "phase hooks-test unread: it failed and named no red, so this list is not whole";
+    let whole = strings(&["lib lint", unread]);
+    assert_eq!(said(&["lib lint"], &["lib lint"]), (whole.clone(), whole));
+    assert_eq!(
+        said(&["lib test"], &[]),
+        (strings(&["lib test", unread]), Vec::new())
+    );
+    assert_eq!(said(&[], &[]), (Vec::new(), Vec::new()));
+}
+
 // 461 T156: a red only in a file the fix-up added is its own; one a change of the batch holds too is that change's.
 #[test]
 fn a_red_only_in_the_fix_up_s_own_files_is_its_own() {

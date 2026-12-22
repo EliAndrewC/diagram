@@ -71,17 +71,29 @@ pub fn held_and_subjects(
     ];
     args.extend(commits.iter().map(String::as_str));
     let (_, out, _) = git(clone, &args);
-    let keyed: Vec<(&str, u64, &str)> = out
-        .lines()
+    let keyed = keyed(&out);
+    let Some(oldest) = keyed.iter().map(|k| k.1).min() else {
+        return (BTreeSet::new(), BTreeMap::new());
+    };
+    matched(commits, &keyed, &keys_since(clone, rev, oldest))
+}
+
+// Each commit of a `git log --format=%H%x09%at%x09%s`: its sha, its author's time and its subject.
+fn keyed(out: &str) -> Vec<(&str, u64, &str)> {
+    out.lines()
         .filter_map(|l| {
             let mut parts = l.splitn(3, '\t');
             Some((parts.next()?, parts.next()?.parse().ok()?, parts.next()?))
         })
-        .collect();
-    let Some(oldest) = keyed.iter().map(|k| k.1).min() else {
-        return (BTreeSet::new(), BTreeMap::new());
-    };
-    let held = keys_since(clone, rev, oldest);
+        .collect()
+}
+
+// [`held_and_subjects`]' rule: the `commits` asked, as the object store has them (`keyed`), against the keys a history holds.
+fn matched(
+    commits: &[String],
+    keyed: &[(&str, u64, &str)],
+    held: &BTreeSet<String>,
+) -> (BTreeSet<String>, BTreeMap<String, String>) {
     let subjects = keyed
         .iter()
         .map(|(sha, _, subject)| ((*sha).to_owned(), (*subject).to_owned()))
@@ -110,3 +122,6 @@ pub fn holds(tree: &Path, commit: &str) -> bool {
 pub fn holds_at(tree: &Path, rev: &str, commit: &str) -> bool {
     !held_by(tree, rev, &[commit.to_owned()]).is_empty()
 }
+
+#[cfg(test)]
+mod tests;

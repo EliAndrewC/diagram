@@ -9,7 +9,7 @@
 // the command's own and are returned at once. [`SPAWN_TRIES`] bounds the starts, [`SPAWN_PAUSE_MS`] the pause between them; both are
 // GUESSes (`docs/process/audits/spawn-tries.md`).
 
-use std::io;
+use std::io::{self, Write as _};
 use std::process::{Child, Command, Output, Stdio};
 use std::time::Duration;
 
@@ -83,10 +83,61 @@ pub fn spawn(cmd: &mut Command) -> io::Result<Child> {
 //
 // The start's ([`retried`]), or the wait's, which is never retried: the child ran.
 pub fn output(cmd: &mut Command) -> io::Result<Output> {
+    if let Some(given) = answered(cmd, "") {
+        return Ok(given);
+    }
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     spawn(cmd)?.wait_with_output()
+}
+
+// GUARD_EDIT_OK: feature 491 T36 - the step two readers each held a copy of, made one
+// `cmd`'s output with `input` on its stdin, its start retried ([`spawn`]): stdout captured, stderr dropped. The input is written
+// from its own thread: a reply larger than the pipe would otherwise stop the child while the input is still being written.
+//
+// # Errors
+//
+// [`output`]'s.
+pub fn fed(cmd: &mut Command, input: String) -> io::Result<Output> {
+    if let Some(given) = answered(cmd, &input) {
+        return Ok(given);
+    }
+    cmd.stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    let mut child = spawn(cmd)?;
+    let writer = child.stdin.take().map(|mut stdin| {
+        std::thread::spawn(move || {
+            let _ = stdin.write_all(input.as_bytes());
+        })
+    });
+    let done = child.wait_with_output();
+    let _ = writer.map(std::thread::JoinHandle::join);
+    done
+}
+
+// A CHILD'S OUTPUT GIVEN AS A VALUE (feature 491 T36): what answers a command, unstarted, and the text on its stdin - what it would
+// have printed, or none where it is to be started all the same.
+pub type Answers = dyn Fn(&Command, &str) -> Option<Output>;
+
+std::thread_local! {
+    // The answers given on this thread; none in every run but a test's ([`answering`]).
+    // PROCESS: NONE - a test's seam, no process decision lies behind it.
+    static ANSWERS: std::cell::RefCell<Option<std::rc::Rc<Answers>>> = const { std::cell::RefCell::new(None) };
+}
+
+// `answers` given on this thread from here on (none: every child is started); what was given before, for its giver to put back.
+// WHY HERE: one verb over the builders' pool reads `git` in several crates, each through [`output`] or [`fed`], and asks its locks through
+// `crate::tool::flock`, so a test that describes the repository gives them all their values at this one place.
+pub fn answering(answers: Option<std::rc::Rc<Answers>>) -> Option<std::rc::Rc<Answers>> {
+    ANSWERS.with(|a| a.replace(answers))
+}
+
+// What this thread was given for `cmd` with `input` on its stdin, if anything.
+pub(crate) fn answered(cmd: &Command, input: &str) -> Option<Output> {
+    let given = ANSWERS.with(|a| a.borrow().clone())?;
+    given(cmd, input)
 }
 
 #[cfg(test)]

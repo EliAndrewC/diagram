@@ -32,6 +32,9 @@
 # `good` never points at it until develop takes that very commit, and then it is adopted, not built again. ITS OWN CHECKOUT, TARGET
 # AND LOCK, so develop's refresh, which the lane's runner waits on, never waits behind it: the price is a second target on the disk
 # (develop's is 3.8 GB, 2026-12-19) and one cold build.
+# THE LOOK STARTS AS STAGING MOVES (501 T73): `check`, run by the one function that moves the branch (`land_base`'s `tools_look.rs`), and a
+# tip that moved while a look ran is looked at when that one ends. WHY: started by the next gate call alone, a new tip's l7r-gate was
+# kept a median of 1.9 minutes after the move, 8.5 at the 90th percentile, and 15 of 193 never (docs/process/audits/build-slot.md).
 #
 # KEEP THE LAST GOOD BUILD: a develop that does not compile, or whose `l7r-guard --self-check` or `l7r-gate --version` fails, is
 # stamped `failed` and leaves `good` where it was; with no good build yet every call runs its tree's own build, as before.
@@ -206,19 +209,24 @@ tools_staging_owed() {
   [ "$kept" != failed ] && [ ! -d "$TOOLS/good.$kept" ]
 }
 
-# tools_staging <clone> [wait]: the look at staging's tip where one is owed (`tools_staged`, under staging's lock), detached, and then
-# never on the critical slot a caller may hold; with `wait`, in the foreground, behind the one running if there is one
+# tools_staging <clone>: the look at staging's tip where one is owed (`tools_staged`, under staging's lock), detached, and so never on
+# the critical slot a caller may hold
 tools_staging() {
   local lib=${BASH_SOURCE[0]} dir="$TOOLS/staging"
   [[ $lib == /* ]] || lib=$PWD/$lib  # run from `/` when detached (`tools_detached`)
   tools_staging_owed "$1" || return 0
   mkdir -p "$dir" || return 0
-  if [ -n "${2:-}" ]; then
-    L7R_TOOLS_DIR="$TOOLS" setsid -w flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$dir/lock" bash "$lib" staging "$1" < /dev/null >> "$TOOLS/build.log" 2>&1
-  else
-    tools_detached env -u L7R_BUILD_CRITICAL L7R_TOOLS_DIR="$TOOLS" setsid flock -n "$dir/lock" bash "$lib" staging "$1" < /dev/null >> "$TOOLS/build.log" 2>&1 &
-  fi
+  tools_detached env -u L7R_BUILD_CRITICAL L7R_TOOLS_DIR="$TOOLS" setsid flock -n "$dir/lock" bash "$lib" staging "$1" < /dev/null >> "$TOOLS/build.log" 2>&1 &
   return 0
+}
+
+# tools_tip_owed <clone> <tip>: true while no look has settled staging's <tip>: its own build is not kept, and `staging/at` names neither
+# it nor a later tip (staging moves only forward)
+tools_tip_owed() {
+  ! tools_kept "$2" || return 1
+  tools_first "$TOOLS/staging/at"
+  [ -n "$TOOLS_LINE" ] || return 0
+  [ "$TOOLS_LINE" != "$2" ] && ! git -C "$1" merge-base --is-ancestor "$2" "$TOOLS_LINE" 2>/dev/null
 }
 
 # tools_unedited <tree> <sha> <path>...: true where the tree's <path>s are commit <sha>'s, uncommitted and untracked files included
@@ -252,13 +260,19 @@ tools_develop_wait() {
 
 # tools_staging_wait <clone> <tree> <path>...: a tree that matched no kept build, its <path>s staging's tip's own (it edited no tool),
 # waits for staging's shared build where that is still owed, and true once it was looked at: the tree would else build the same program
-# at the same time. False, nothing waited on, for any other tree.
+# at the same time. False, nothing waited on, for any other tree. The lock is asked a second at a time, as `tools_develop_wait` asks
+# develop's, since a look holds it on through any newer tip (501 T73): the tree leaves once its own tip is settled.
 tools_staging_wait() {
-  local clone=$1 tree=$2
+  local clone=$1 tree=$2 lib=${BASH_SOURCE[0]} tip end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
   shift 2
   tools_staging_owed "$clone" && tools_unedited "$tree" "$TOOLS_REF" "$@" || return 1
   echo "l7r-gate: waiting for the shared build of staging's tools, ${TOOLS_REF:0:10}, in place of this tree's own (495 T36)" >&2
-  tools_staging "$clone" wait
+  tip=$TOOLS_REF; mkdir -p "$TOOLS/staging" || return 1
+  while tools_tip_owed "$clone" "$tip" && [ "$SECONDS" -lt "$end" ]; do
+    L7R_TOOLS_DIR="$TOOLS" setsid -w flock -E 75 -w 1 "$TOOLS/staging/lock" bash "$lib" staging "$clone" < /dev/null >> "$TOOLS/build.log" 2>&1
+    [ $? -eq 75 ] || break
+  done
+  return 0
 }
 
 # tools_use <clone> <name>: TOOLS_BIN, the good build's binary <name> where the tools are on for that clone and the good build is one
@@ -845,7 +859,7 @@ tools_prune() {
   return 0
 }
 
-# `check <clone>`: tools_check from outside a gate call (464 T71) - the correctness tier runs it right after it moves develop, so the
+# `check <clone>`: tools_check from outside a gate call (464 T71) - run right after develop or staging moves (501 T73), so the
 # refresh of develop's new tip starts then (detached, never waited on), not at the next gate call in the clone or runner's query;
 # under the account's home, as l7r-gate.sh's own call reads it. Off the staged tiers it does nothing.
 if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
@@ -855,11 +869,15 @@ if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   exit 0
 fi
 
-# `staging <clone>`, under staging's lock: staging's tip as it stands now; nothing where the look that held the lock before settled it
+# `staging <clone>`, under staging's lock: staging's tip as it stands now; nothing where the look that held the lock before settled it.
+# After each look the branch is read again and a newer tip looked at, as `refresh` does for develop: a move made meanwhile found the
+# lock held (`tools_staging`'s `flock -n`) and left (501 T73)
 if [ "${1:-}" = staging ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_at "$HOME"
-  tools_develop "$2"
-  tools_staging_owed "$2" && tools_staged "$2" "$TOOLS_REF"
+  sha=
+  while tools_develop "$2"; tools_staging_owed "$2" && [ "$TOOLS_REF" != "$sha" ]; do
+    sha=$TOOLS_REF; tools_staged "$2" "$sha"
+  done
   exit 0
 fi
 

@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
 use crate::builder_tree::Env;
-use crate::world::{apply, common_of, doors_keeping, layout_world, pool_of, staged, words};
+use crate::told::{doors, layout_world, staged, Told};
+use crate::world::{common_of, pool_of, words};
 
 const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
@@ -26,8 +27,16 @@ fn brief(root: &Path, tasks: &str, e: &Env) -> l7r_gate_core::Reply {
 // The world as the join leaves it: C1 (T01) and C2 (T02) committed, `staging` at C1's revert when r1's tree was handed out for
 // T01 (C2 still committed there) and its builder edited it; then C2 ejected too - reverted on `staging` (and, with `clash`, a
 // later commit there adding the file C1 adds), and joined to r1. The tree, C1, C2 and the tip it was handed out at.
-fn joined(tag: &str, clash: bool) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, [String; 3]) {
-    let (dir, root) = layout_world(tag);
+fn joined(tag: &str, clash: bool) -> (Told, PathBuf, PathBuf, [String; 3]) {
+    joined_in(layout_world(tag), staged, clash)
+}
+
+// [`joined`] in the fixture given, described or real, its briefs under `env` of its directory.
+fn joined_in<D: std::ops::Deref<Target = l7r_base::tempdir::TempDir>>(
+    (dir, root): (D, PathBuf),
+    env: fn(&Path) -> Env,
+    clash: bool,
+) -> (D, PathBuf, PathBuf, [String; 3]) {
     let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
     git(&root, &["update-ref", MAIN, "HEAD"]);
     commit(&root, "scripts/n.py", "n = 1\n");
@@ -48,7 +57,7 @@ fn joined(tag: &str, clash: bool) -> (l7r_base::tempdir::TempDir, PathBuf, PathB
     };
     put(&lane, "repairs.jsonl", &entry("\"T01\""));
     put(&lane, "lane.jsonl", &eject(&c1));
-    let e = staged(&dir);
+    let e = env(&dir);
     let r = brief(&root, "T01", &e);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let tree = pool_of(&root)
@@ -148,7 +157,6 @@ fn a_restart_s_brief_grows_its_tree_s_hold_and_carries_its_work_onto_staging_wit
 #[test]
 fn an_apply_that_cannot_end_puts_the_tree_back_as_it_stood_and_grows_no_hold() {
     let (dir, root, tree, [_, c2, s1]) = joined("pool-grow-back", false);
-    let fail = PathBuf::from(format!("{}.fail", apply(&dir)[0]));
     let stood = |why: &str| {
         assert_eq!(git(&tree, &["rev-parse", "HEAD"]), s1, "{why}");
         let n = std::fs::read_to_string(tree.join("scripts/n.py")).unwrap();
@@ -168,7 +176,7 @@ fn an_apply_that_cannot_end_puts_the_tree_back_as_it_stood_and_grows_no_hold() {
         assert_eq!(held[0].tasks, ["T01"], "{why}");
     };
     // the joined change's apply fails: refused, the tree put back
-    std::fs::write(&fail, &c2).unwrap();
+    dir.refuse(&c2);
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 2, "{}", r.stderr);
     stood(&r.stderr);
@@ -189,44 +197,6 @@ fn an_apply_that_cannot_end_puts_the_tree_back_as_it_stood_and_grows_no_hold() {
         .unwrap()
         .contains("\"detail\":\"9001 T01\"");
     assert!(holds, "{log}");
-}
-
-#[test]
-fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined_change_named_in_the_rest(
-) {
-    let (dir, root, tree, [_, c2, _]) = joined("pool-grow-conflict", true);
-    let r = brief(&root, "T01,T02", &staged(&dir));
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(
-        r.stderr
-            .contains("IN CONFLICT - left unmerged for the builder: scripts/n.py"),
-        "{}",
-        r.stderr
-    );
-    assert_eq!(
-        git(&tree, &["diff", "--name-only", "--diff-filter=U"]),
-        "scripts/n.py"
-    );
-    let rest =
-        std::fs::read_to_string(l7r_gate_task_tree::dones::rest::path(&tree).unwrap()).unwrap();
-    assert_eq!(rest, format!("make carry-stacked COMMIT={c2}\n"));
-    // a tree holding an unmerged path is not grown again: its builder resolves it first
-    let mut held = l7r_base::builder_pool::read_all(&common_of(&root));
-    for t in held.iter_mut().filter(|t| t.tree == tree) {
-        t.tasks = vec!["T01".to_owned()];
-    }
-    l7r_base::builder_pool::write(&common_of(&root), &held).unwrap();
-    let r = brief(&root, "T01,T02", &staged(&dir));
-    assert_eq!(r.code, 2, "{}", r.stderr);
-    assert!(
-        r.stderr.contains("with unmerged paths (scripts/n.py)"),
-        "{}",
-        r.stderr
-    );
-    assert_eq!(
-        git(&tree, &["diff", "--name-only", "--diff-filter=U"]),
-        "scripts/n.py"
-    );
 }
 
 // The hold under `tree` in `root`'s registry.
@@ -267,25 +237,6 @@ fn a_tree_with_no_work_and_no_change_new_to_it_is_grown_at_staging_s_tip_with_no
 }
 
 #[test]
-fn work_whose_conflict_its_rules_resolve_is_carried_uncommitted_and_the_joined_change_applied_after_it(
-) {
-    let (dir, root, tree, _) = joined("pool-grow-resolved", true);
-    // after `staged`, whose doors are written to the same file
-    let mut e = staged(&dir);
-    e.land = doors_keeping(&dir, "git add -A; exit 0");
-    let r = brief(&root, "T01,T02", &e);
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(!r.stderr.contains("IN CONFLICT"), "{}", r.stderr);
-    assert!(r.stderr.contains(") carried onto "), "{}", r.stderr);
-    assert_eq!(git(&tree, &["diff", "--name-only", "--diff-filter=U"]), "");
-    assert_eq!(
-        std::fs::read_to_string(tree.join("scripts/m.py")).unwrap(),
-        "m = 1\n"
-    );
-    assert_eq!(hold(&root, &tree), ["T01", "T02"]);
-}
-
-#[test]
 fn work_that_cannot_be_kept_as_a_commit_is_refused_and_grows_no_hold() {
     // the tree gone from under its registry line: git runs but writes no commit of its work
     let (dir, root, tree, _) = joined("pool-grow-gone", false);
@@ -305,83 +256,6 @@ fn work_that_cannot_be_kept_as_a_commit_is_refused_and_grows_no_hold() {
         std::fs::read_to_string(tree.join("scripts/n.py")).unwrap(),
         "n = 1\nfixed\n"
     );
-}
-
-// THE HAND-IN HISTORY KEPT ACROSS A GROW (468 T211, the tier review's f260): T01 handed in from a hold grown to T01,T02, then a
-// third ejection joins T03 and the restart grows the hold again. RED FIRST: the grow's `take` line ended the hold's reading, so
-// T01's `done` line was no longer counted - T01 handed in a second time, and the last hand-in left T01 in the rest, the tree never
-// released.
-#[test]
-fn a_task_handed_in_before_a_grow_stays_handed_in_and_the_last_hand_in_releases_the_tree() {
-    let (dir, root, tree, _) = joined("pool-grow-handed", false);
-    let e = staged(&dir);
-    let r = brief(&root, "T01,T02", &e);
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    let done = |tasks: &str| {
-        crate::builder_done::run(
-            &words(&[tasks, "9001"]),
-            &root,
-            &e,
-            &format!("9001 {tasks}: the repair"),
-            "",
-        )
-    };
-    std::fs::write(tree.join("scripts/n.py"), "n = 2\n").unwrap();
-    let first = done("T01");
-    assert_eq!(first.code, 0, "{}", first.stderr);
-    assert_eq!(hold(&root, &tree), ["T01", "T02"]);
-    // a third ejection joins T03 to r1: its change reverted on staging, the restart's brief names every task
-    let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
-    git(&root, &["checkout", "-q", "--detach", STAGING]);
-    commit(&root, "scripts/k.py", "k = 1\n");
-    let c3 = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["revert", "--no-edit", &c3]);
-    let s3 = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", STAGING, &s3]);
-    git(&root, &["checkout", "-q", &back]);
-    let lane = common_of(&root).join("l7r-lane");
-    let repairs = std::fs::read_to_string(lane.join("repairs.jsonl")).unwrap();
-    put(
-        &lane,
-        "repairs.jsonl",
-        &repairs.replace("\"T01\", \"T02\"]", "\"T01\", \"T02\", \"T03\"]"),
-    );
-    let ejects = std::fs::read_to_string(lane.join("lane.jsonl")).unwrap();
-    put(&lane, "lane.jsonl", &format!("{ejects}{{\"utc\": \"2026-12-05T10:00:02Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{c3}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
-    // the restart names the entry as it now stands: T01 answered, T02 and T03 open
-    let r = brief(&root, "T02,T03", &e);
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(
-        r.stderr
-            .contains("grown from 9001 T01,T02 to 9001 T01,T02,T03"),
-        "{}",
-        r.stderr
-    );
-    std::fs::write(tree.join("scripts/m.py"), "m = 2\n").unwrap();
-    let second = done("T02");
-    assert_eq!(second.code, 0, "{}", second.stderr);
-    assert!(
-        second
-            .stdout
-            .contains("stays held by 9001 T01,T02,T03 for T03 (repair r1)"),
-        "{}",
-        second.stdout
-    );
-    // T01 is not handed in twice
-    let again = done("T01");
-    assert_eq!(again.code, 2, "{}", again.stdout);
-    assert!(
-        again.stderr.contains("9001 T01 was handed in from"),
-        "{}",
-        again.stderr
-    );
-    std::fs::write(tree.join("scripts/k.py"), "k = 2\n").unwrap();
-    let last = done("T03");
-    assert_eq!(last.code, 0, "{}", last.stderr);
-    assert!(!last.stdout.contains("stays held"), "{}", last.stdout);
-    assert!(pool_of(&root)
-        .iter()
-        .all(l7r_base::builder_pool::Tree::free));
 }
 
 // The ref `tree`'s HEAD names, "" where it stands detached.
@@ -426,9 +300,69 @@ fn a_grow_moves_no_task_branch_onto_staging_s_tip_and_drops_the_branch_its_hold_
 fn a_refused_grow_leaves_the_tree_on_its_task_branch_where_it_stood() {
     let (dir, root, tree, [_, c2, s1]) = joined("pool-grow-branch-back", false);
     git(&tree, &["checkout", "-q", "-b", "task/9001-T01"]);
-    std::fs::write(format!("{}.fail", apply(&dir)[0]), &c2).unwrap();
+    dir.refuse(&c2);
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 2, "{}", r.stderr);
     assert_eq!(on_ref(&tree), T01_BRANCH);
     assert_eq!(at_ref(&tree, T01_BRANCH), s1);
 }
+
+#[test]
+fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined_change_named_in_the_rest(
+) {
+    let (dir, root, tree, [_, c2, _]) = joined("pool-grow-conflict", true);
+    let r = brief(&root, "T01,T02", &staged(&dir));
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stderr
+            .contains("IN CONFLICT - left unmerged for the builder: scripts/n.py"),
+        "{}",
+        r.stderr
+    );
+    assert_eq!(
+        git(&tree, &["diff", "--name-only", "--diff-filter=U"]),
+        "scripts/n.py"
+    );
+    let rest =
+        std::fs::read_to_string(l7r_gate_task_tree::dones::rest::path(&tree).unwrap()).unwrap();
+    assert_eq!(rest, format!("make carry-stacked COMMIT={c2}\n"));
+    // a tree holding an unmerged path is not grown again: its builder resolves it first
+    let mut held = l7r_base::builder_pool::read_all(&common_of(&root));
+    for t in held.iter_mut().filter(|t| t.tree == tree) {
+        t.tasks = vec!["T01".to_owned()];
+    }
+    l7r_base::builder_pool::write(&common_of(&root), &held).unwrap();
+    let r = brief(&root, "T01,T02", &staged(&dir));
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(
+        r.stderr.contains("with unmerged paths (scripts/n.py)"),
+        "{}",
+        r.stderr
+    );
+    assert_eq!(
+        git(&tree, &["diff", "--name-only", "--diff-filter=U"]),
+        "scripts/n.py"
+    );
+}
+
+#[test]
+fn work_whose_conflict_its_rules_resolve_is_carried_uncommitted_and_the_joined_change_applied_after_it(
+) {
+    let (dir, root, tree, _) = joined("pool-grow-resolved", true);
+    let e = Env {
+        land: doors(""),
+        ..staged(&dir)
+    };
+    let r = brief(&root, "T01,T02", &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(!r.stderr.contains("IN CONFLICT"), "{}", r.stderr);
+    assert!(r.stderr.contains(") carried onto "), "{}", r.stderr);
+    assert_eq!(git(&tree, &["diff", "--name-only", "--diff-filter=U"]), "");
+    assert_eq!(
+        std::fs::read_to_string(tree.join("scripts/m.py")).unwrap(),
+        "m = 1\n"
+    );
+    assert_eq!(hold(&root, &tree), ["T01", "T02"]);
+}
+
+mod e2e;

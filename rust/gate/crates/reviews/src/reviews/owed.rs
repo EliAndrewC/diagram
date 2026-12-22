@@ -760,7 +760,7 @@ pub fn owed_in(root: &Rooted, landing: bool) -> (String, Vec<Unit>, Vec<String>)
     if landing {
         return (desc, units, problems);
     }
-    let due = glyph::glyph_due(root, &units, None).0;
+    let due = glyph::glyph_due(root, &units, None, &super::readings::Readings::of(root)).0;
     let kept = units
         .into_iter()
         .filter(|u| u.check != "glyph-check" || due.contains(u))

@@ -1,0 +1,79 @@
+// 501 T68: a hand-briefed builder that stops at its context cap is followed by a fresh one in its tree, by the tooling: `make
+// builder-next` names its task first, the runner's sweep briefs it before any new pick, and the status line names its empty tree
+// meanwhile. On 2026-12-22 four such trees stood with no builder until the coordinator launched each by hand.
+
+use l7r_base::builder_pool;
+use l7r_gate_core::ci::fixtures::put;
+use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use serde_json::json;
+
+use super::World;
+use crate::dispatch::builder::SHELL;
+use crate::dispatch::run::{handouts, stopped::BEFORE, DISPATCHED};
+use crate::dispatch::PROGRAM;
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
+    let w = World::new("flow-stopped");
+    let (since, now) = ("2026-12-22T01:00:00Z", "2026-12-22T03:58:00Z");
+    let by = By {
+        why: "the flow of 501 T68",
+        who: "test",
+        utc: now,
+    };
+    set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
+    let mut trees = builder_pool::read_all(&w.common);
+    for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
+        t.since = since.to_owned();
+    }
+    builder_pool::write(&w.common, &trees).unwrap();
+    let gone = w.root.join("gone.jsonl");
+    let lines = [
+        json!({"utc": since, "event": "brief", "tree": w.tree, "detail": "900 T01", "kind": "fix", "hand": true}),
+        json!({"utc": "2026-12-22T03:18:00Z", "event": "builder-ended", "tree": w.tree, "started": "2026-12-22T01:00:30Z", "transcript": gone}),
+    ];
+    let log = format!(".git/{}", l7r_base::names::POOL_LOG);
+    put(&w.root, &log, &lines.map(|l| format!("{l}\n")).concat());
+    let name = w.tree.file_name().unwrap().to_string_lossy().into_owned();
+    let line = crate::segment::line(&w.common, &w.root);
+    assert!(line.contains(&format!("(empty: {name})")), "{line}");
+    let args = ["900".to_owned()];
+    let next =
+        || l7r_gate_task_brief::builder_queue::run("builder-next", &args, &w.root, "", 3).stdout;
+    let first = format!("builder-next: FIRST, ahead of any new pick - 900 T01 holds {name} with no builder in it (its builder ended 2026-12-22T03:18:00Z): brief it again there (resume 1 of 2)\n  make builder-brief T=T01 F=900 KIND=fix\n");
+    assert!(next().starts_with(&first), "{}", next());
+    // the runner's sweep: its brief again, its builder started in the tree it holds, the hold's one brief before counted
+    let (shell, claude) = (w.root.join("shell"), w.root.join("claude"));
+    let tree = w.tree.display();
+    let script = format!("#!/bin/sh\necho 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={tree}'\n");
+    l7r_gate_core::write_executable(&shell, &script);
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\ncat\n");
+    let env = |k: &str| match k {
+        PROGRAM => Some(claude.to_string_lossy().into_owned()),
+        SHELL => Some(shell.to_string_lossy().into_owned()),
+        _ => None,
+    };
+    let sent = || {
+        let made = handouts(&w.common, &env, now);
+        let all = made.into_iter().filter(|l| l["move"] == DISPATCHED);
+        all.collect::<Vec<_>>()
+    };
+    // no run list: the runner briefs nothing
+    assert!(sent().is_empty());
+    let listed = [("900 T02".to_owned(), None)];
+    l7r_lane::pool_hold::run::set(&w.common, &listed, ("the flow", since), (false, 2, 10)).unwrap();
+    // the pool paused: nothing briefed, nothing named
+    l7r_lane::pool_hold::pause(&w.common, "the GM's pause", now).unwrap();
+    assert!(sent().is_empty());
+    assert!(!next().contains("FIRST"));
+    l7r_lane::pool_hold::resume(&w.common).unwrap();
+    let made = sent();
+    assert_eq!(made[0]["task"], "900 T01");
+    assert_eq!(made[0]["cmd"], "make builder-brief T=T01 F=900 KIND=fix");
+    assert_eq!(made[0]["builder"], json!(w.tree));
+    assert_eq!(made[0][BEFORE], 1);
+    // its end not read yet: not briefed twice
+    assert!(sent().is_empty());
+}

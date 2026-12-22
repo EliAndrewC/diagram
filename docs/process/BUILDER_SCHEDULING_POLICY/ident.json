@@ -109,6 +109,10 @@
       "why": "a box staging holds queued (plumbing of the tasks read); asserts no rule of this card"
     },
     {
+      "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",
+      "why": "the next dispatch's words on a pick already ranked, POOL_TREES_KEPT_BUSY.next_named's; what is ranked first is the policy's own tests'"
+    },
+    {
       "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs",
       "why": "the handout's refusal walked below the pick, POOL_TREES_KEPT_BUSY.next_named's; asserts no rule of this card"
     },
@@ -221,6 +225,10 @@
       "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
     },
     {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs",
+      "why": "a brief made again for a held tree: the handoff it names, its size and its log line, POOL_TREES_KEPT_BUSY's; none asserts the departure test"
+    },
+    {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/alive.rs",
       "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
     },
@@ -231,6 +239,10 @@
     {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/built.rs",
       "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/cap.rs",
+      "why": "a repair's REPAIR line and its brief's length; no work is ranked and no departure asked"
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/close_out.rs",
@@ -339,6 +351,10 @@
     {
       "tests": "rust/gate/crates/task_add/src/task_add/tests/one_writer.rs",
       "why": "the archive left to its one writer, the filing's"
+    },
+    {
+      "tests": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "why": "a task filed as a file of its own, its fields and its id, the filing's; asserts no rule of this card"
     },
     {
       "tests": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",

@@ -5,8 +5,9 @@
 use std::path::{Path, PathBuf};
 
 use super::super::owed::Unit;
-use super::super::tests::{dir, map, put, repo, sheet};
-use super::{cli, copy2, flag_like, map_dir, parse, snapshot, stale_renders, Sides};
+use super::super::readings::tests::unit as owed_unit;
+use super::super::tests::{bare, dir, linked_at, map, put, sheet};
+use super::{copy2, flag_like, map_dir, parse, snapshot, stale_renders, Sides};
 
 // A snapshot taken in the clone itself, as before the review tree (451 T164).
 fn here(root: &Path) -> Sides<'_> {
@@ -26,6 +27,20 @@ fn unit(check: &str, subject: &str, on: &str) -> Unit {
     }
 }
 
+// `snapshot ...` where the delta owes the map `m`'s review and the compound `c`'s.
+fn cli(args: &[String]) -> crate::Reply {
+    let owed = || {
+        vec![
+            Unit {
+                occasion: "a map new to the pool".to_owned(),
+                ..owed_unit("settlement-review", "m", "m")
+            },
+            owed_unit("building-review", "c", "c"),
+        ]
+    };
+    super::cli_by(args, &|_| owed())
+}
+
 fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
@@ -35,15 +50,9 @@ fn words(w: &[&str]) -> Vec<String> {
 // `<mirror>/.clones/<name>` world removed and 463 T061's own layout case folded in).
 #[test]
 fn an_owed_map_is_snapshot_from_the_tree_and_the_main_checkout() {
-    let checkout = repo("snapshot-main");
+    let checkout = bare("snapshot-main");
     let tree = crate::layout_world::coordinator_of(&checkout);
-    let added = std::process::Command::new("git")
-        .current_dir(&*checkout)
-        .args(["worktree", "add", "-q", "--detach"])
-        .arg(&tree)
-        .status()
-        .unwrap();
-    assert!(added.success());
+    linked_at(&checkout, &tree);
     map(&tree, "pool", "m", &["house"]);
     put(&tree, "pool/hamlets/m/m.png", "png");
     map(&checkout, "pool", "m", &["house"]);
@@ -278,7 +287,7 @@ fn the_command_line_is_read_as_argparse_reads_it() {
 
 #[test]
 fn a_raise_is_a_trace_and_exit_one() {
-    let held = repo("snapshot-raise");
+    let held = bare("snapshot-raise");
     let root: &Path = &held;
     // the main checkout of the develop branch layout: the resolver names no mirror but itself
     crate::layout_world::coordinator_of(root);
@@ -309,8 +318,8 @@ fn a_raise_is_a_trace_and_exit_one() {
 // a prompt sending every `make` target but the clone's two to the review tree.
 #[test]
 fn a_review_trees_snapshot_is_kept_in_the_clone_with_its_tree() {
-    let tree = repo("snapshot-tree");
-    let clone = repo("snapshot-state");
+    let tree = bare("snapshot-tree");
+    let clone = bare("snapshot-state");
     // the review tree's repository in the develop branch layout: with `--mirror ""` the resolver names no mirror but itself
     crate::layout_world::coordinator_of(&tree);
     sheet(&tree, "pool", "c", &["gate"]);

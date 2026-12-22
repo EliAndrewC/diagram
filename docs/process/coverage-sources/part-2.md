@@ -6,7 +6,7 @@ Part 2 of [coverage-sources.md](../coverage-sources.md), which lists every part;
 
 | file:line | recorded as |
 |---|---|
-| `.claude/agents/escalation-check.md:201` | (d) make audit's counts named as for the reviewer |
+| `docs/process/reviews/escalation-check-promise.md:55` | (d) make audit's counts named as for the reviewer |
 | `Makefile:941` | (d) tier-findings' help text: the reviewer's figures |
 | `docs/process/audits/builder-count.md:17` | RN-102 |
 | `docs/process/audits/builder-reuse.md:21` | RN-103 |

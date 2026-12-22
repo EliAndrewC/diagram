@@ -111,15 +111,22 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
     // GUARD_EDIT_OK: feature 499 T17 - an unlisted task whose own brief the sizing refuses set aside as a READY entry's is
     let mut oversized = set_aside(&boards);
     oversized.extend(passed::unlisted_aside(&mut work));
+    // GUARD_EDIT_OK: feature 501 T62 - the priority's unticked names kept, so each one left out is said with its reason
+    let first = run
+        .is_none()
+        .then(|| run::priority_of(clone))
+        .unwrap_or_default();
+    let priority = run::unticked(&ground, &first, &mut passed);
     let mut work = rank(&read.policy, work, &held, prefer);
     if let Some(s) = &run {
         run::order(&mut work, &s.run);
     } else {
         // GUARD_EDIT_OK: feature 477 T436 - with no run standing, a priority set by make prioritize ranks first after an owed repair
-        run::prioritized(&mut work, &run::priority_of(clone));
+        run::prioritized(&mut work, &first);
     }
     Ranking {
         run,
+        priority,
         work,
         oversized,
         passed,

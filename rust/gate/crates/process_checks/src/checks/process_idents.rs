@@ -43,6 +43,7 @@ mod later;
 mod measurement;
 mod owed;
 mod refs;
+mod replaced;
 mod review;
 mod rewrite;
 mod rules;
@@ -115,6 +116,13 @@ pub fn refresh_refs(root: &Path, changed: &[String]) -> Result<Refreshed, String
 // A `refs.json` that could not be written.
 pub fn refresh_work(root: &Path, changed: &[String]) -> Result<Vec<String>, String> {
     Ok(refs::refresh(root, changed, false)?.written)
+}
+
+// Whether a new-layout ident is touched both by a hand-in's `work` and by `moved`, what its base gained since its lists were written,
+// `placed` the paths of it added or deleted (501 T75, `refs/refresh.rs`'s `shared`): where none is, the lists written stand.
+#[must_use]
+pub fn refs_shared(root: &Path, work: &[String], moved: &[String], placed: &[String]) -> bool {
+    refs::shared(root, work, moved, placed)
 }
 
 // What `--refresh-work` says of each `refs.json` it wrote, one a line, the path after it.

@@ -22,6 +22,7 @@ use l7r_base::state::{field, session_file};
 use l7r_base::tool::ask_gate;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls
 // A make call that only prints its recipes: `-n` alone or in a cluster (`-sn`), `--dry-run`, `--just-print` or `--recon`, anywhere
 // among its words (`make -C /diagram -n done`; it read `make -n` and `make --dry-run` alone before 467 T03).
 static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
@@ -104,6 +105,7 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
     let shown: String = cmd.chars().take(200).collect();
     let log = |kind: &str, rule: &str| fire("measure", kind, &shown, rule, &event.input, session);
     if event.tool() != "Bash" {
+        // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_reset
         // an engine edit resets the streak; a test edit does not - writing one test and re-measuring is the loop this stops
         let fp = field(&ti, "file_path");
         if !fp.contains("/tests/")
@@ -114,6 +116,7 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
         }
         return Vec::new();
     }
+    // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape
     match escape_or_refuse(cmd, "MEASURE_OK") {
         Escape::Escaped(why) => {
             fire(
@@ -133,6 +136,7 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
         }
         Escape::None => {}
     }
+    // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_reset
     if greedy_command(&event.input).contains("git commit") {
         reset(&s.streak);
         return Vec::new();
@@ -141,6 +145,7 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
         .filter(|c| !c.is_empty())
         .unwrap_or_else(|| cmd.to_owned());
     let has = |a: &str| scan.contains(a);
+    // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls
     // the gate is a `make done` the command RUNS (467 T03: a comment naming it and `make done-precheck` were read as one, `make
     // --no-print-directory done` was not), a dry run of it none
     let gate = l7r_base::make::invoked(cmd).iter().any(|t| t == "done");
@@ -149,6 +154,7 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
             return vec![refused];
         }
     }
+    // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls
     if has("done FULL=1") {
         return streak(event, s, &log);
     }
@@ -267,6 +273,7 @@ fn tree_of(cwd: &Path) -> (PathBuf, PathBuf) {
     (root, git)
 }
 
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence
 // A full gate within the cadence of a green one, refused once a green run (feature 328, the GM 2026-10-08).
 fn cadence(event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer> {
     let cwd = Some(field(&event.input, "cwd"))
@@ -278,6 +285,7 @@ fn cadence(event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer>
     let (root, git) = tree_of(&cwd);
     let (end, result, id) = last_gate(&root)?;
     let age = s.now - end;
+    // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free
     let red = std::fs::metadata(git.join("gate-preflight-red"))
         .and_then(|m| m.modified())
         .ok()
@@ -310,11 +318,13 @@ fn cadence(event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer>
 // The second expensive measurement of a streak refused once; the first reminded, with the last runs' median.
 fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
     let n = count(&s.streak) + 1;
+    // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once
     if n > s.budget {
         reset(&s.streak); // block ONCE - re-issuing goes straight through, so this cannot deadlock
         log("blocked", "");
         return vec![Answer::Refuse(STREAK_REFUSAL.to_owned())];
     }
+    // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded
     let _ = std::fs::write(&s.streak, n.to_string());
     if n != 1 {
         return Vec::new();

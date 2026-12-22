@@ -21,11 +21,22 @@ pub fn waits(
     feature: &str,
     on: &[String],
 ) -> Option<String> {
+    waits_in(p, &uncarried(&p.clone, dones), tasks, feature, on)
+}
+
+// [`waits`], asked of the done commits already read as not carried (`waiting`).
+#[must_use]
+pub fn waits_in(
+    p: &Pool,
+    waiting: &[&Done],
+    tasks: &[String],
+    feature: &str,
+    on: &[String],
+) -> Option<String> {
     let names: Vec<String> = tasks
         .iter()
         .map(|t| l7r_lane::lane_log::ref_name(feature, t))
         .collect();
-    let waiting = uncarried(&p.clone, dones);
     let bases = held_bases(p, tasks, feature);
     let waits = waiting
         .iter()
@@ -148,15 +159,14 @@ pub fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<Str
         .split_first()
         .map_or(("", &[][..]), |(p, a)| (p.as_str(), a));
     let stacked: &[&str] = if stacked { &["--stacked"] } else { &[] };
-    let applied = Command::new(program)
-        .args(args)
+    let mut door = Command::new(program);
+    door.args(args)
         .args(stacked)
         .args(["", sha])
         .current_dir(tree)
         // the tree's own gate, as the pre-warm runs it: an inherited gate tree would read another tree's scripts
-        .env_remove("L7R_GATE_TREE")
-        .stdin(std::process::Stdio::null())
-        .output()
+        .env_remove("L7R_GATE_TREE");
+    let applied = l7r_base::spawn::output(&mut door)
         .map_err(|e| format!("it did not start ({program}: {e})"));
     match applied {
         Ok(o) if o.status.success() => None,

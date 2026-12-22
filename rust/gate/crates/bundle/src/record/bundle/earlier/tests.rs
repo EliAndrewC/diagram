@@ -52,6 +52,12 @@ fn the_rounds_rulings_and_replies_of_a_unit() {
     );
     let text = section(&root, &out, manifest).unwrap();
     assert!(text.starts_with("\n## Earlier rounds (feature 393)\n\n"));
+    // the later round's rules, which no agent file carries since 500 T66, stand before the first unit's rounds
+    let rules = text.find("**The rules of a later round.**").unwrap();
+    assert!(rules < text.find("### quote-check on ").unwrap());
+    assert!(
+        text.contains("opening `REPEATS round <n>:`") && text.contains("`REVERSES round <n>:`")
+    );
     assert!(
         text.contains("**Round 1** - verdict: none read")
             && text.contains("- NEW: the first finding")
@@ -131,7 +137,8 @@ fn a_later_round_whose_last_bundle_was_not_kept_gets_no_change_section_and_reads
         "owed-checks: quote-check\nunit: quote-check:0094#k fp\n",
     )
     .unwrap();
-    assert!(text.contains("**Round 1**") && !text.contains("The change since round"));
+    // the heading at a line's start: the later round's rules name it inside a line
+    assert!(text.contains("**Round 1**") && !text.contains("\n### The change since round"));
 }
 
 #[test]
@@ -195,7 +202,7 @@ fn a_later_round_is_handed_every_change_since_what_the_last_round_was_bundled_a_
         }}),
     );
     let calm = section(&root, &out, manifest).unwrap();
-    assert!(calm.contains("**Round 2**") && !calm.contains("The change since round"));
+    assert!(calm.contains("**Round 2**") && !calm.contains("\n### The change since round"));
 }
 
 // 451 T196, T184's split of 0059 to 0333 in small: a later round pairs a change on a page the subject's pointer now reaches, the target
@@ -297,7 +304,7 @@ fn a_later_round_with_no_kept_snapshot_says_at_its_head_that_it_judges_the_whole
     let headed = text.starts_with(&head);
     assert!(headed, "{text}");
     assert_eq!(text.matches("451 T249").count(), 1, "{text}");
-    assert!(!text.contains("The change since round"), "{text}");
+    assert!(!text.contains("\n### The change since round"), "{text}");
     // a rebuild before the dispatch keeps the line: what it keeps is the next round's bundle, not the last
     assert!(at(manifest).contains(line));
     // the next round, its last bundle kept: no line, whether or not anything changed

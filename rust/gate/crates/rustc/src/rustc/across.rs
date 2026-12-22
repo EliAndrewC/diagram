@@ -24,6 +24,7 @@
 // `fixup-partial` the lane keeps a lint fix-up's tests and coverage everywhere (`test`, bare) and its other checks in `reach`
 // (`lint:reach`), what either the class table or the partial re-run keeps.
 
+// PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};

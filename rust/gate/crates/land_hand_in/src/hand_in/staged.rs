@@ -8,7 +8,8 @@
 //   committed on T, and `staging` moved from T to the commit by the swap ([`moved`], `branches::advance`, the one function that
 //   moves it);
 // - a LOST swap (another hand-in, or main taken, moved `staging` first) is carried ([`carried`]): the commit applied onto the tip
-//   that stands by the same no-commit carry, committed there and the swap tried again - its Decisions list not asked again - at most [`HAND_IN_TRIES`] times; a carry that
+//   that stands by the same no-commit carry, committed there and the swap tried again - its Decisions list not asked again, its
+//   generated records written again only where `staging`'s move reaches them (501 T75) - at most [`HAND_IN_TRIES`] times; a carry that
 //   stops in conflict is the conflict above, the builder's; past the bound the work is left as a stop the next run resumes;
 // - a swap git REFUSED, `staging` still at T (its lock held past `branches::REF_LOCK_WAIT_MS`), leaves the same stop ([`refused`],
 //   494 T53): before it HEAD stayed on the new commit, and the next run was refused as no longer on its base;
@@ -26,7 +27,7 @@ use l7r_gate_task_brief::builder_done::Found;
 
 use super::super::branches::{self, short, Swap, STAGING};
 use super::super::carry::apply::Applied;
-use super::{io, must, outcome, placed, said, scratch_ref, FirstPass, Hand, REFS};
+use super::{io, kept_times, must, outcome, placed, said, scratch_ref, FirstPass, Hand, REFS};
 
 // A lost swap of `staging` is carried onto the tip that stands and tried again at most this many times before the hand-in stops (a
 // GUESS knob, `docs/process/audits/hand-in-tries.md`: a swap is lost only to another hand-in or a tier's move during one commit's span,
@@ -116,7 +117,10 @@ pub fn carried(hand: &mut Hand, sha: &str, tip: String, first: FirstPass) -> Res
     hand.carried = true;
     // 462 T610: the carry onto the tip that stands is its own line, `carry`, as the first apply's is `apply`
     let began = std::time::SystemTime::now();
+    // ...and the work's sources keep their times across it, so a build of the work stands (501 T75, `kept_times.rs`)
+    let times = kept_times::read_kept(&hand.tree, sha)?;
     let applied = placed(hand);
+    kept_times::put_back(&times);
     stopped(hand.f, &applied);
     let unverified = !matches!(applied, Ok(Applied::Verified { .. }));
     super::stepped(hand.f, "carry", began, i32::from(unverified));

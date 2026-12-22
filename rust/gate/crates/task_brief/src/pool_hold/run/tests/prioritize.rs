@@ -10,7 +10,8 @@ use l7r_lane::pool_hold;
 
 use super::super::prioritize::run as put_first;
 use super::super::{run, Words};
-use crate::world::{common_of, layout_world};
+use crate::told::layout_world;
+use crate::world::common_of;
 
 const TASKS: &str = "# Tasks\n\n\
 - [ ] T01 the first\n\
@@ -40,7 +41,7 @@ fn prioritize(root: &std::path::Path, t: &str, f: &str) -> l7r_gate_core::Reply 
     put_first(root, (t, f, false), "u")
 }
 
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn world(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "specs/9001-x/tasks.md", TASKS);
     put(&root, "specs/9001-x/queue.txt", QUEUE);
