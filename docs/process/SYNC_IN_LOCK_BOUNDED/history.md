@@ -74,3 +74,10 @@
 - **Taken**: the text stands and the code is to follow, filed as 500 T91, 500 T92.
 - **Rejected**: the text brought to the code: it would accept what the faults do: none on a run, a reader of the doc expects a GitHub fetch the coordinator's edit never makes; a session whose stopped run names a missing origin is told a command sets it that by the decision's account only reports it.
 - **Reopens**: a fault of 500 T91, 500 T92 that cannot be mended without refusing correct work.
+
+## Where the code and the text disagreed at the close-out (500 T50, drift run 2)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `behind` in `clone_sync_hooks.rs` (500 T70): the --hook fetch rule is followed, but `Duration::from_secs(25)` on the whole sync is under the 30 s lock wait, so a lock held past 25 s ends the sync and refuses the edit.
+- **Taken**: the text stands and the code is to follow, filed as 500 T70.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a good edit is refused as on a stale base while a push or render holds the lock, until sync-in is run by hand.
+- **Reopens**: a fault of 500 T70 that cannot be mended without refusing correct work.
