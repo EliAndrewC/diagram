@@ -288,6 +288,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T60 (the round arbiter's develop-green on ask:501-tier-51ae244124-stuck, 2026-12-21, rested on a 7-hour-old green)": {
+   "sha256": "b4cc22064281043264dbd5fccb928f18082ab741b05368aaf11b0a7d918d3253",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "0b3ffc014a828c5b97cd4c82c64f11048d16d4552a8a06c582d6e4eab7f29642",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1869,6 +1881,118 @@
      "why": "The line asks only about staging's tip; develop is still refreshed by the same event."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T60 (the round arbiter's develop-green on ask:501-tier-51ae244124-stuck, 2026-12-21, rested on a 7-hour-old green)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "remedy-fresh-not-key",
+     "summary": "The task line's remedy (a reused result keyed by everything the test depends on) is not built; the develop probe runs fresh instead, since the key already holds the tree's inputs and the missed input was the host's /proc",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The missed dependency is live machine state, which no key over the tree can hold, so the literal remedy is impossible for this case, not merely awkward. The line's purpose (develop's own red read as red, never hidden by an old green, the batch not blamed) is reached by the fresh probe, and the pin it asks for is kept: a dependency outside the tree changes under an unchanged crate. The GM's request says nothing on the mechanism."
+    },
+    {
+     "id": "sites-left",
+     "summary": "The bisection's rust-changed prefixes, the snapshot's own checks, stray.rs's run again and flaky.rs still use kept greens",
+     "class": "within",
+     "why": "The task line's defect is the develop probe's reused green. The prefixes are only run after develop is probed fresh over the same red crates, and the others are ordinary runs or hold no stamp by the plan's reading; each is named with its reason."
+    },
+    {
+     "id": "hooks-named-no-stamp",
+     "summary": "A hook suite named to a tier run stands on no stamp",
+     "class": "within",
+     "why": "The same stale green in the same question (is develop or a prefix red), asked of a hook suite."
+    },
+    {
+     "id": "fresh-env-not-reason",
+     "summary": "The probe passes L7R_RUST_FRESH=1, not FRESH=1 REASON=, so no bypass-log row is written",
+     "class": "within",
+     "why": "A choice of mechanism; it runs more checking, not less, and the request and spec say nothing on it."
+    },
+    {
+     "id": "drop-all-crate-greens",
+     "summary": "A fresh red drops every kept test green of the crate, not only the one at its key",
+     "class": "within",
+     "why": "Serves the task's aim that no later run stands on a contradicted green; its cost is runs asked again."
+    },
+    {
+     "id": "probe-cost",
+     "summary": "The red crates' whole test runs are paid once per red snapshot",
+     "class": "within",
+     "why": "The cost of the fresh probe; nothing asked for is dropped."
+    },
+    {
+     "id": "no-red-first",
+     "summary": "No red-first run, the fault having been read in check-3488's log",
+     "class": "within",
+     "why": "Neither the request, the spec nor the task line asks for one; the pinning tests are still written."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T60 (the round arbiter's develop-green on ask:501-tier-51ae244124-stuck, 2026-12-21, rested on a 7-hour-old green)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "remedy-fresh-not-key",
+     "summary": "The task line's remedy (a reused result keyed by everything the test depends on) is not built; the develop probe runs fresh instead, and the pinned test shows a dependency outside the tree changing, the kept green standing, the fresh run red and the next plain run running",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The key already holds the crate's sources, the crates it builds from, manifests, compiled-in files and declared reads; the missed input was the host's /proc, which no key over the tree can hold, so the literal remedy is impossible for the case the task names. The task's purpose, develop's own red read red and the batch not blamed, is met by asking afresh. The remedy is the session's wording, not the GM's."
+    },
+    {
+     "id": "fresh-red-drops-every-green",
+     "summary": "A fresh run's red test drops every kept test green of its crate, not only the one at its key",
+     "class": "within",
+     "why": "Keeps a later run from standing on a green the fresh run contradicted; it costs re-runs and leaves nothing asked undone."
+    },
+    {
+     "id": "named-suite-no-stamp",
+     "summary": "A hook suite named to a tier run (HOOKS_NAMED) stands on no stamp",
+     "class": "within",
+     "why": "The same reused green on the same develop and prefix question, for hook suites."
+    },
+    {
+     "id": "probe-variable",
+     "summary": "The probe passes L7R_RUST_FRESH=1, not FRESH=1 REASON=",
+     "class": "within",
+     "why": "A choice of mechanism with the same fresh run."
+    },
+    {
+     "id": "probe-cost",
+     "summary": "The red crates' whole test runs are paid once per red snapshot",
+     "class": "within",
+     "why": "The cost of the asked behavior, bounded to red crates; no builder is slowed."
+    },
+    {
+     "id": "prefixes-left",
+     "summary": "The bisection's rust-changed prefixes keep reusing greens",
+     "class": "within",
+     "why": "The task is about the develop probe; develop is probed fresh over the same red crates first, so develop's own red is found before any bisection."
+    },
+    {
+     "id": "snapshot-and-flaky-left",
+     "summary": "The snapshot's own checks, stray.rs's run again and the landing tier's flaky.rs are left as they are",
+     "class": "within",
+     "why": "None is the develop probe the task names; a red crate or suite holds no green at its key and a failed suite holds no stamp, so those re-runs are real runs."
+    },
+    {
+     "id": "landing-base-red-to-T78",
+     "summary": "New this round: the landing tier's gate of origin/main alone (base_red) has the same fault by reading, is not fixed here and is filed as T78, to land before T72",
+     "class": "within",
+     "why": "The task asks for the correctness tier's probe of develop; this is another tier's question about main, not seen to happen, needing its own change of that search's design. It is recorded as a task with an order, not dropped, and the GM's words of 2026-12-21 (RN-232) put main's validation behind promotion to develop for now."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2052,6 +2176,63 @@
      "summary": "fast_track's moves of develop start no look of their own, since each filing also moves staging, whose look asks develop's refresh too",
      "class": "within",
      "why": "The line asks only about staging's tip; develop is still refreshed by the same event."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T60": {
+   "section_sha256": "9c0aad3c323fa437fbba95d001cf3a62e60f4916b13838485f0e887245339325",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "remedy-fresh-not-key",
+     "summary": "The task line's remedy (a reused result keyed by everything the test depends on) is not built; the develop probe runs fresh instead, and the pinned test shows a dependency outside the tree changing, the kept green standing, the fresh run red and the next plain run running",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The key already holds the crate's sources, the crates it builds from, manifests, compiled-in files and declared reads; the missed input was the host's /proc, which no key over the tree can hold, so the literal remedy is impossible for the case the task names. The task's purpose, develop's own red read red and the batch not blamed, is met by asking afresh. The remedy is the session's wording, not the GM's."
+    },
+    {
+     "id": "fresh-red-drops-every-green",
+     "summary": "A fresh run's red test drops every kept test green of its crate, not only the one at its key",
+     "class": "within",
+     "why": "Keeps a later run from standing on a green the fresh run contradicted; it costs re-runs and leaves nothing asked undone."
+    },
+    {
+     "id": "named-suite-no-stamp",
+     "summary": "A hook suite named to a tier run (HOOKS_NAMED) stands on no stamp",
+     "class": "within",
+     "why": "The same reused green on the same develop and prefix question, for hook suites."
+    },
+    {
+     "id": "probe-variable",
+     "summary": "The probe passes L7R_RUST_FRESH=1, not FRESH=1 REASON=",
+     "class": "within",
+     "why": "A choice of mechanism with the same fresh run."
+    },
+    {
+     "id": "probe-cost",
+     "summary": "The red crates' whole test runs are paid once per red snapshot",
+     "class": "within",
+     "why": "The cost of the asked behavior, bounded to red crates; no builder is slowed."
+    },
+    {
+     "id": "prefixes-left",
+     "summary": "The bisection's rust-changed prefixes keep reusing greens",
+     "class": "within",
+     "why": "The task is about the develop probe; develop is probed fresh over the same red crates first, so develop's own red is found before any bisection."
+    },
+    {
+     "id": "snapshot-and-flaky-left",
+     "summary": "The snapshot's own checks, stray.rs's run again and the landing tier's flaky.rs are left as they are",
+     "class": "within",
+     "why": "None is the develop probe the task names; a red crate or suite holds no green at its key and a failed suite holds no stamp, so those re-runs are real runs."
+    },
+    {
+     "id": "landing-base-red-to-T78",
+     "summary": "New this round: the landing tier's gate of origin/main alone (base_red) has the same fault by reading, is not fixed here and is filed as T78, to land before T72",
+     "class": "within",
+     "why": "The task asks for the correctness tier's probe of develop; this is another tier's question about main, not seen to happen, needing its own change of that search's design. It is recorded as a task with an order, not dropped, and the GM's words of 2026-12-21 (RN-232) put main's validation behind promotion to develop for now."
     }
    ],
    "verdict": "CLEAR"

@@ -16,6 +16,7 @@ use super::{crates, own, re, run, rust_text, World};
 
 pub(super) mod alone;
 mod code;
+mod forget;
 pub(super) mod joined;
 pub(super) mod part;
 mod reach;
@@ -25,6 +26,7 @@ pub(super) mod stood;
 mod test_files;
 use crate::Reply;
 pub(super) use alone::Told;
+pub(super) use forget::after_red;
 pub(super) use reach::{changed_lines, own as own_reached, reached};
 #[cfg(test)]
 pub(super) use readers::unnamed_readers;

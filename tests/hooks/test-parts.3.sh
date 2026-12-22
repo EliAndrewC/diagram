@@ -224,6 +224,9 @@ check "... and holds it on its own green at that key" '[ "$(runs "$A" fx-hooks)"
 out=$(mk "$A" hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=state-sync.sh,no-such-guard.sh)
 check "a suite HOOKS_NAMED names runs in a tier run though its hook did not change" '[ "$(runs "$A" state-sync)" = $((s0 + 1)) ] || { echo "$out"; false; }'
 check "... beside the changed suite, held on its own green as before" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] || { echo "$out"; false; }'
+# 501 T60: named again at the key it was just stamped green at, it runs again: a stamp says nothing of the host state a suite may read
+mk "$A" hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=state-sync.sh > /dev/null
+check "... and runs again when named again, its own green stamp at that key standing for nothing" '[ "$(runs "$A" state-sync)" = $((s0 + 2)) ]'
 s0=$(runs "$A" state-sync)
 mk "$A" hooks-test > /dev/null
 check "... which every other run counts as green too" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ]'

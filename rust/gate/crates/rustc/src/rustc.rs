@@ -555,6 +555,7 @@ impl Said {
             across::mark(world, cmd, manifest, inputs);
             return;
         }
+        kept::after_red(world, cmd, manifest, inputs);
         let said = if caller_reads(world, cmd, manifest, inputs) {
             self.bad += 1;
             format!("rust-checks: {cmd} FAILED on {shown}")

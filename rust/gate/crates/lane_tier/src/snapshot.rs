@@ -534,7 +534,7 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
 #[must_use]
 pub fn command(tree: &Path, target: &str) -> std::process::Command {
     let mut c = std::process::Command::new("make");
-    // a target's words each an argument (464 T103: the probe of `develop` alone is `rust-test CRATE=<dir>`)
+    // a target's words each an argument (464 T103: the probe of `develop` alone is `rust-test CRATE=<dir> L7R_RUST_FRESH=1`)
     c.args(["--no-print-directory", GOAL])
         .args(target.split_whitespace())
         .current_dir(tree)

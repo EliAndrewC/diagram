@@ -4,7 +4,7 @@
 
 use super::*;
 
-const PROBE: &str = "rust-test CRATE=crate_b";
+const PROBE: &str = "rust-test CRATE=crate_b L7R_RUST_FRESH=1";
 
 // A world whose base holds `files` (`crate_b`'s own among them), every branch there.
 fn world(tag: &str, files: &[&str]) -> World {
@@ -368,4 +368,43 @@ fn a_develop_red_in_another_test_of_the_crate_is_not_the_snapshot_s_red() {
     assert_eq!(ejected[0]["change"], bad.as_str());
     let repairs = crate::repairs::read(&w.common);
     assert!(repairs.iter().all(|r| r["why"] != "develop"), "{repairs:?}");
+}
+
+// 501 T60, check-3488's shape: `develop` is red in a test whose cause is outside the tree (the host's process table), while its crate's
+// kept green stands, so any run but a fresh one says green. The probe is fresh: develop's one repair is owed, nothing bisected or
+// ejected. Asked of the kept green it would find `develop` green and blame a change of the batch.
+#[test]
+fn a_develop_red_a_kept_green_hides_is_found_by_the_fresh_probe() {
+    let w = world("check-develop-kept", &["crate_b/lib.rs"]);
+    w.hand_in("crate_b/t1.rs");
+    let make = |tree: &Path, target: &str, _: &Path| {
+        if target == "rust-test" {
+            red_line(&w, ("test", &["crate_b"]), tree);
+            return 2;
+        }
+        i32::from(
+            target
+                .split_whitespace()
+                .any(|word| word == "L7R_RUST_FRESH=1"),
+        ) * 2
+    };
+    let checks = vec!["rust-test".to_owned()];
+    let t = |c: &str| tree(&w.common, c);
+    let tier = Tier {
+        common: &w.common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &t,
+        make: &make,
+        push: &no_push,
+        mirror: &no_mirror,
+        refresh: &refreshed,
+        env: &no_env,
+    };
+    step(&tier, &mut None).unwrap();
+    assert_eq!(of(&w, "probe")[0]["code"], 2);
+    assert!(of(&w, "eject").is_empty(), "{:?}", of(&w, "eject"));
+    assert!(of(&w, "run").iter().all(|l| l["prefix"].is_null()));
+    assert_eq!(crate::repairs::read(&w.common)[0]["why"], "develop");
 }
