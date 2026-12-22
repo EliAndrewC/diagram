@@ -6,7 +6,6 @@ rule has an escape token.
 - `no_lock_at_tip`: a `sync-in` that finds the main checkout at `origin/main` takes no lock and refreshes nothing.
 - `lock_wait_bounded`: otherwise it waits at most `SYNC_LOCK_WAIT` (30 s, a GUESS) for the lock. Past it the main checkout is left
   as it stands, a NOTE names both commits, and the tree still takes its base. Nothing to do: the next push or `sync-in` refreshes.
-  So an edit is not held behind a push or a render.
   A push and `sync-with-main.sh mirror` wait in full.
 - `diverged_checkout_stops`: a refresh that finds a commit in the main checkout that `origin/main` lacks stops, naming the commit or
   the `git log` that lists it; a `sync-in` then merges nothing into the tree. The session that made the commit copies it into its own

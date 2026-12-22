@@ -73,11 +73,11 @@
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `The stop-work procedure and render-sync` in `part-2.md` (500 T91): line 13 says without qualification that the edit hook's fetch "is cut at SYNC_FETCH_SECS (10 s)", dropping the rule's first half in CLAUDE.md, "asks GitHub nothing in the coordinator's tree under the staged tiers". `settings_missing() {` in `sync-with-main.sh` (500 T92): the comment says "the origin address" is set by `make git-settings`, and line 111 says "set it: make -C $MAIN git-settings" for remote.origin.url too.
 - **Taken**: the text stands and the code is to follow, filed as 500 T91, 500 T92.
 - **Rejected**: the text brought to the code: it would accept what the faults do: none on a run, a reader of the doc expects a GitHub fetch the coordinator's edit never makes; a session whose stopped run names a missing origin is told a command sets it that by the decision's account only reports it.
-- **Reopens**: a fault of 500 T91, 500 T92 that cannot be mended without refusing correct work.
+- **Reopens**: `make git-settings` made to set a missing origin (500 T92), or the staged coordinator's tree made to ask GitHub at an edit (500 T91).
 
 ## Where the code and the text disagreed at the close-out (500 T50, drift run 2)
 
-- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `behind` in `clone_sync_hooks.rs` (500 T70): the --hook fetch rule is followed, but `Duration::from_secs(25)` on the whole sync is under the 30 s lock wait, so a lock held past 25 s ends the sync and refuses the edit.
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `behind` in `clone_sync_hooks.rs` (500 T70): the edit hook's bound against the lock wait, the fault `why.md` states under `lock_wait_bounded`.
 - **Taken**: the text stands and the code is to follow, filed as 500 T70.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a good edit is refused as on a stale base while a push or render holds the lock, until sync-in is run by hand.
 - **Reopens**: a fault of 500 T70 that cannot be mended without refusing correct work.
