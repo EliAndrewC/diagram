@@ -59,6 +59,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T34 (check-3583, 2026-12-22: a crate split off tested every crate)": {
+   "sha256": "e2ad41bd0b51e85bcfb57b86cc0a248d1a47512ae70e8b756da00f93f2a09109",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "4513ce8db5ffa12ac240b6cf874ba25b744e2a475f6e5bf42cab32a052531271",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -101,6 +113,118 @@
      "summary": "docs/process/feature-work/part-1.md's sentence on the Rules Check names the three",
      "class": "within",
      "why": "Keeps the document that describes the check true after the cut."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T34 (check-3583, 2026-12-22: a crate split off tested every crate)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T34-pick",
+     "summary": "The pick reads Cargo.toml and Cargo.lock at both ends; a crate is left out where its lock entry, the outside packages it reaches, and the shared entries and overrides that name them are the same",
+     "class": "within",
+     "why": "It is the task line's own rule: a crate whose own resolved dependencies are the same at both ends is not picked."
+    },
+    {
+     "id": "T34-sites",
+     "summary": "All three callers of owns (the --own pick, test --reaching, the untouched keep) read the change",
+     "class": "within",
+     "why": "The same cause at each site; the full run at develop-to-main stays."
+    },
+    {
+     "id": "T34-every-crate",
+     "summary": "Workspace lints, a profile, resolver, patch, toolchain, cargo config, clippy's file and anything unreadable still pick every crate",
+     "class": "within",
+     "why": "Keeps the line's 'changed profile, toolchain' clause, and errs toward testing more."
+    },
+    {
+     "id": "T34-one-end-package-and-shared-entry",
+     "summary": "A new package or a shared dependency entry present at one end alone picks no crate by itself",
+     "class": "within",
+     "why": "A crate reaching a new package has a changed lock entry, and a shared entry is inherited only by a manifest that names it, so the crates it reaches are picked by their own files. Nothing it reaches is lost."
+    },
+    {
+     "id": "T34-one-end-override",
+     "summary": "A profile override present at one end alone (added or removed) picks no crate by itself, on the ground that it reaches a crate only through a manifest that names it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line (binding by FR-001), and this plan's own part A item 2, say a changed profile still picks all it reaches. The ground given is untrue of an override: [profile.<name>.package.<pkg>] stands in the workspace manifest and applies to a package already in the graph, so adding or removing one for an existing dependency (a transitive one included) or an existing member changes the build of every crate that reaches it with no crate's manifest changed. Those crates would be left out untested, against the plan's own 'costs time, never a missed test'. It holds only where the named package is itself new or gone. Picking the crates that reach the package is possible: the plan does it for an override whose value moved. Cure: an override at one end alone picks every crate that reaches the package it names; if the code already does so, correct the 'One end alone' sentence."
+    },
+    {
+     "id": "T34-log",
+     "summary": "A second log line names each crate left out and why, only where a workspace file moved",
+     "class": "within",
+     "why": "The line asks that the log say why each other crate was left; the case is a workspace file's change."
+    },
+    {
+     "id": "T34-kept-keys-T43",
+     "summary": "The kept keys still hash both files whole; filed as T43, before T35",
+     "class": "within",
+     "why": "The line asks for the promotion's pick. The rerun left is the full develop-to-main run, disclosed and filed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T34 (check-3583, 2026-12-22: a crate split off tested every crate)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-pick-by-change",
+     "summary": "The --own pick reads what changed in rust/Cargo.toml and rust/Cargo.lock at both ends; a crate is left out where its lock entry, the outside packages it reaches, and the shared dependencies and overrides naming one it reaches are unchanged",
+     "class": "within",
+     "why": "The task line's own rule, restated as the test."
+    },
+    {
+     "id": "T34-every-asker",
+     "summary": "The same reading serves all three askers of owns: the --own pick, test --reaching and the untouched keep across a fix-up",
+     "class": "within",
+     "why": "One cause fixed at each place that asks it, by the same rule the task line gives; none is left behind."
+    },
+    {
+     "id": "T34-stays-every-crates",
+     "summary": "Workspace lints, a profile, resolver, patch, toolchain, cargo config, clippy's file and anything unreadable still pick every crate",
+     "class": "within",
+     "why": "The task line keeps a changed profile or toolchain picking all it reaches; the rest errs toward testing more."
+    },
+    {
+     "id": "T34-one-end-package-or-entry",
+     "summary": "A package or shared entry added or gone picks no crate by itself, since only a manifest naming it brings it to a crate, and that manifest is the crate's own file",
+     "class": "within",
+     "why": "The task line says a crate is not picked for a member line added or a lock entry it does not resolve to; a crate that does reach an outside one has a changed entry and is picked."
+    },
+    {
+     "id": "T34-one-end-override",
+     "summary": "An override added, gone or changed picks every crate that reaches the package it names",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE: a changed profile picks all it reaches, whether the override is at one end or both."
+    },
+    {
+     "id": "T34-override-of-new-or-gone-package",
+     "summary": "An override added, gone or changed picks no crate by itself where the package it names is itself new or gone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No crate reached that package at both ends, so no unchanged dependency is being built differently. For an outside package, a crate reaching it has a changed outside entry and is picked on that test; for a member split off, the crates whose manifests name it changed their own files and are picked, and the crates beyond them are dependents, which the 461 T188 rule the block cites runs at develop-to-main. Applied literally, a split that carries its own override (check-3510's) would pick every dependent again, which defeats the task's purpose of picking the crates a split touched."
+    },
+    {
+     "id": "T34-log",
+     "summary": "A second log line names each crate left out and why, only where a workspace file moved",
+     "class": "within",
+     "why": "The task line asks that the log say why each other crate was left when a workspace file changes; that is when it is printed."
+    },
+    {
+     "id": "T34-kept-keys-T43",
+     "summary": "The kept keys still hash both files whole, filed as T43 to land before T35",
+     "class": "within",
+     "why": "The task line is about the promotion's --own pick; the keys' rerun at the landing is outside it, and is filed with its order, not dropped."
     }
    ]
   }
