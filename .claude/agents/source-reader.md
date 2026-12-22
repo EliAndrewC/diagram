@@ -8,7 +8,7 @@ tools: WebFetch, WebSearch, Read, Grep
 ---
 
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
-<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB -->
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
 
 ## When to dispatch this agent
 

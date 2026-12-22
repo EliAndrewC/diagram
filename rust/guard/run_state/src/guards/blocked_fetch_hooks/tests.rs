@@ -190,6 +190,7 @@ fn what_the_guard_does_not_record() {
     assert!(logged(&d).is_empty());
 }
 
+// Asserts ARCHIVE_READ_BEFORE_WEB.held_fetch_told.
 #[test]
 fn an_archived_page_is_pointed_at_the_archive() {
     let (d, at) = world("arch", "");
@@ -327,6 +328,7 @@ fn several_urls_tried_before_say_the_first_and_keep_the_rest() {
 }
 
 // 451 T170: a URL tried before and archived says both, the archive's pointer on a line of its own after the attempts.
+// Asserts ARCHIVE_READ_BEFORE_WEB.held_fetch_told.
 #[test]
 fn a_url_tried_before_and_archived_says_its_attempts_then_the_archive() {
     let row = r#"{"url": "held.org/q", "raw": "https://held.org/q", "key": "", "question": "0012", "sought": "the dike", "outcome": "not-found", "date": "2026-10-01", "feature": "312", "route": "webfetch"}"#;
@@ -388,6 +390,7 @@ fn in_the_old_shape_a_clone_under_the_clones_directory_is_the_tree() {
     assert_eq!(clone_of(&at("m"), &d), None);
 }
 
+// Asserts ARCHIVE_READ_BEFORE_WEB.held_fetch_told.
 #[test]
 fn a_row_that_holds_no_copy_is_not_called_archived() {
     // 454 T17: the Ng 1980 scan's row said `unreachable` with no path, and the notice still said a copy was archived
