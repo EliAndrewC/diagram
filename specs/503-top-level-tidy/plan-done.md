@@ -143,6 +143,16 @@ the same as before.
 4. **What is left and where filed.** The mention in `scripts/container/append-system-prompt.md`, a file `make decide` counts as code: filed as T87.
 
 <!-- plan-archive: archived 2026-12-22 -->
+### T22 (agents: specs and process)
+
+- **Serves**: FR-025.
+- **What it does**: for each agent below: what starts it, whether that still happens, and whether each command, path and rule its text names is live; the text is corrected, and the process decisions it carries out, those that exist, are named in it. "Mode A" and "Mode B" go from it as in T15.
+- **Agents**: spec-cycle, spec-amend, spec-fidelity, spec-fidelity-verify, round-arbiter, escalation-check, process-format, process-drift, process-assessor, process-measurer, coverage-check, verdict-apply, decision-quiz-writer, decision-quiz-reader, decision-quiz-grader.
+- **Not lost**: the front matter's model and effort, which a check holds; a quotation; each phrase a check or a tool looks for by name; escalation-check's line on `docs/gm-rulings.md`, which is T73's to change. No agent is deleted here: that verdict is T72's to carry out.
+- **Done**: `sorting/agents-c.md` has a line an agent: started by, last seen started, verdict, decisions named.
+- **Also**: `.claude/settings.json`, `.claude/issue-watch.json` and the two `workflows/` get a verdict; a documentation tree cannot change them, so a correction is T72's.
+
+<!-- plan-archive: archived 2026-12-22 -->
 ### T20 (agents: record and pop-ups)
 
 - **Serves**: FR-025.

@@ -42,6 +42,9 @@
 - [x] T24 [kind: docs/tooling] the review of the scripts folder, second half: gates, measure, pages and reviews, a verdict a file
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T22 [kind: docs/tooling] the agents on specs and process audited, their text corrected; the settings, the issue watch and the workflows of .claude given a verdict
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T25 [kind: docs/tooling] the words behind each reviewer's note copied whole into dated rulings files in this feature's folder, and the notes pointed at them
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

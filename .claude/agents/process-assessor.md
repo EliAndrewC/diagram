@@ -56,6 +56,8 @@ commands are the only Bash you run.
 
 ## A dispute round: rule again
 
+<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->
+
 The close records each item your verdict and the author's differ on. The author may answer one; you then rule again on the same
 figures, the author's answer beside them (the dispute is open, so you see it now). Change your verdict only where the author's
 answer shows a figure you misread or a requirement you misapplied; a figure you think the author is missing is not a reason to

@@ -27,8 +27,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to
       research: rendering
-- [ ] T22 [kind: docs/tooling] the agents on specs and process audited, their text corrected; the settings, the issue watch and the workflows of .claude given a verdict
-      research: rendering
 - [ ] T26 [kind: docs/tooling] the GM's rulings sorted, a line an entry: parts 1 and 2
       research: rendering
 - [ ] T27 [kind: docs/tooling] the GM's rulings sorted, a line an entry: part 3 and the entries of part 12 that belong to no reviewer's note
