@@ -39,10 +39,12 @@
 ## 2026-12-22: the escape measured over its first 25 days
 
 - **Weighed**: whether `escape_for_lane_failure` is still an exception, and whether its uses are the case it is for.
-- **Taken**: the rule stands as it is. Five of the seven occasions were work that the lane could not land, and the escape has not been
-  used since 2026-12-09.
-- **Rejected**: a guard that judges the reason given: two occasions of seven, both on the rule's first day, were for speed (462 T563 and
-  461 T101), and none since.
+- **Taken**: the rule stands as it is. Two of the seven occasions were the lane's own failure, both fixes of the lane itself (461 T104
+  with five more, and 461 T125, which the hand-in could not take). Five were another case, and the escape has not been used since
+  2026-12-09. 500 T95 counted them again: the first count gave five of seven, reading the case as any work the lane could not land,
+  which no ruling had made it.
+- **Rejected**: a guard that judges the reason given, though five of seven were outside the case: two for speed (462 T563 and 461 T101),
+  two for work that had already landed (464 T158 and 477 T01) and one for work never handed in (463 T144).
 - **Reopens**: the trigger of `ident.json`.
 - **Measurements**:
   - 2026-12-22T05-27-23Z: 25 firings, 4 refusals and 21 uses of the escape on 7 occasions, against 2,635 tasks landed;
@@ -54,3 +56,13 @@
 - **Taken**: the text stands and the code is to follow, filed as 500 T77.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a session following the refusal is sent to adopt the wrong path as the lane's tree.
 - **Reopens**: a fault of 500 T77 that cannot be mended without refusing correct work.
+
+## 2026-12-22: the refusals' words for the escape's case (500 T95)
+
+- **Weighed**: `make land`'s refusals, which offer `LAND_HERE_OK` wherever the lane cannot land the work, against the case 461 T29 decided
+  (461 plan D11: "for the lane's own failure").
+- **Taken**: `escape_for_lane_failure` keeps the case as decided, and the code is to follow, filed as 501 T95.
+- **Rejected**: the case widened to the refusals' words: no ruling or task did so, and it would pass work never handed in and work that has
+  already landed, where the lane has not failed.
+- **Reopens**: a ruling that gives the escape another case.
+- **Measurements**: none of its own; the uses are counted in the entry of the escape's first 25 days.
