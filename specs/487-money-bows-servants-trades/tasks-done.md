@@ -1,5 +1,10 @@
 # 487-money-bows-servants-trades - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T01 [kind: docs/map] S1+C1, queue 1: bows and bowstrings, diagram#26 (D1, D5, D6; FR-001 to FR-008) - briefs/s1-write.md, then briefs/c1-check.md, in the pages tree
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      built 2026-12-13 as question 0360 (5f59f9166c to 0c1a11816e): the pass passes/a-bows.md; S1's source-reader 34 claims READ, C1's checks in briefs/c1-checks.md; no source-reader ran on two units C1 changed (Gao's rows, Tiangong kaiwu's new passage), closed by the arbiter's ask:487-source-reader-0360-cap ACCEPT
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T08 [kind: local/tooling] specs/413-money-tooltip-on-the-record/backfill.md (108,952 bytes, appended to by the record's money tooltip backfill, rust/gate/crates/record/src/record/money.rs) is not declared in docs/settings/md-rolling.jsonl, so every money write session's filing is refused by md-size (487's S1/C1 queue run-ead0cd69, 2026-12-14): declare it rolling and make its appender roll it into parts as tasks-done.md does
       research: rendering
       verify: DONE. reached develop 69ca4f25a0 by the correctness tier's promotion (check-2624), its checks green - ticked there (477 T198, the GM 2026-12-08)

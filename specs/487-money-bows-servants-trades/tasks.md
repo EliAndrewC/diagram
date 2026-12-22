@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] S1+C1, queue 1: bows and bowstrings, diagram#26 (D1, D5, D6; FR-001 to FR-008) - briefs/s1-write.md, then briefs/c1-check.md, in the pages tree
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new question; `make record CHECK=1` passes
 - [ ] T02 [kind: docs/map] 0263: its 1736 Beijing wages converted at Gao 2022's 800 cash a tael where Gao's page bears the rate, or left with the reason - S1's second item, under make research-claim Q=0263 (D2)
       research: rendering
       verify: `make record-owed` names no unit of 0263; S1's handoff says what changed in 0263 or why nothing did
