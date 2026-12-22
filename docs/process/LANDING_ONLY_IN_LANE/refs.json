@@ -6,6 +6,10 @@
       "citation": "# PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only"
     },
     {
+      "file": "docs/process/worktrees/part-5.md",
+      "citation": "<!-- PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only -->"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/lib.rs",
       "citation": "// PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only"
     },
@@ -61,6 +65,7 @@
     "docs/process/LANE_HOLD_RELEASED/ident.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/worktrees/part-5.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -168,6 +173,10 @@
   "rules": [
     {
       "file": "Makefile",
+      "rule": "LANDING_ONLY_IN_LANE.lane_tree_only"
+    },
+    {
+      "file": "docs/process/worktrees/part-5.md",
       "rule": "LANDING_ONLY_IN_LANE.lane_tree_only"
     },
     {

@@ -37,7 +37,7 @@ A ruling's `tooling_fix` is made, not lost (feature 379, the GM 2026-10-10, `spe
 arbiter-fix-done` (what was built, its test), which stays in the arbiter's log, or, for an overhaul of a process, `make
 arbiter-fix-declined`, a question for the GM owed escalation-check (feature 432) - never a feature filed. A fix built in `rust/`
 inside the task being landed (which `make land-tooling` refuses) takes `LANDING=<the task> FILES="<the fix's files>"`: pending on
-that task until `make land` of it writes its done row into its own tick commit, fix and tick in one push (451 T182).
+that task, and done where the task's hand-in ticks it (451 T182, 486 T16); a landing settles no fix.
 
 ## Review subagents
 

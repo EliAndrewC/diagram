@@ -6,6 +6,10 @@
       "citation": "# PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
+      "file": "docs/process/worktrees/part-5.md",
+      "citation": "<!-- PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing -->"
+    },
+    {
       "file": "rust/gate/crates/land/src/verbs.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
     },
@@ -135,6 +139,7 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
+    "docs/process/worktrees/part-5.md",
     "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
     "docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
@@ -977,6 +982,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
+    },
+    {
+      "file": "docs/process/worktrees/part-5.md",
+      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {
       "file": "rust/gate/crates/land/src/verbs.rs",

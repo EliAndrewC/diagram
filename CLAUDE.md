@@ -106,8 +106,8 @@ section (463 step 11 rewords them).
 - Stop-work: commit, then, where `make tiers` shows `hand-in-base` `staged`, `make file-staged MSG=`, which files onto
   `staging` and never pushes to main - or, at `origin`, `scripts/sync-with-main.sh done`. The delta picks the route: no engine
   code -> DIRECT; engine code (`l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md`)
-  -> GATED on a green `make done`. `make land F= T= NOTE=` lands and ticks a task; `make land-tooling FILES=` lands tooling
-  alone; a builder hands in with `make builder-done`.
+  -> GATED on a green `make done`. A task's work goes in by its hand-in, `make builder-done`, which ticks its box;
+  the lane lands it (`make land` runs in the lane's tree alone and ticks nothing). `make land-tooling FILES=` lands tooling alone.
 - The three branches: a hand-in lands on `staging`; PROMOTION moves it to `develop` once the correctness tier's checks pass;
   VALIDATION (the lane, its gate and review) lands `develop` on main; nobody commits to either by hand.
   A fault first found at validation is no reason for an earlier check: one moves to a builder, the filing or promotion only
