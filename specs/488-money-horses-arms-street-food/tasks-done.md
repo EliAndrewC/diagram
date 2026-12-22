@@ -7,3 +7,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. its checks run in the queue, 0fe800a12a
+- [x] T03 [kind: docs/map] The reply on diagram#29, after queue 1 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, the setting's own horse prices named (D2, D8; FR-001, FR-002, FR-006)
+      research: rendering
+      verify: DONE. the reply posted on diagram#29 on 2026-12-22

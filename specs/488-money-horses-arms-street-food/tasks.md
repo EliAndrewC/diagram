@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T03 [kind: docs/map] The reply on diagram#29, after queue 1 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, the setting's own horse prices named (D2, D8; FR-001, FR-002, FR-006)
-      research: rendering
-      verify: the reply is on diagram#29
 - [ ] T04 [kind: docs/map] Pass b's follow-up archive batches (KEY=488-arms-work and 488-arms-words), alone, after queue 1 lands - into passes/b-arms-4-archive-followup.md (D1)
       research: rendering
       verify: `passes/b-arms-4-archive-followup.md` lists each batch read under both KEYs and what bears; no other embed run beside it
