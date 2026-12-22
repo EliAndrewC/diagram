@@ -15,17 +15,17 @@ anything #36, #37 or #38 asks unless a sum is quoted below. Bare numbers are `l7
   lands, coins left at a threshold stone, an offering and not a toll); `budgets.md` 888 ("The Emperor does **not** collect road tolls anywhere
   in the Empire"), 950-954, 1027-1033 (the policy, and *sekisho* named beside the waystation). **The history will differ here**: barriers and tolls existed in both
   countries. The canon chose otherwise knowingly, so that is no contradiction to raise.
-- **Q2, going to law**: `lawsuit|\blitigan|\bpetition(s|ed|er|ers)\b|files? suit|court fee|\bbribe`, 45 lines. On the thing: 954-956 (gifts to a
+- **Q2, going to law**: `lawsuit|\blitigan|\bpetition(s|ed|er|ers)\b|files? suit|court fee|\bbribe`, 46 lines. On the thing: 954-956 (gifts to a
   Minister of Justice from litigants; "celebration gifts" from those who won), 5380-5382 and 5486 (suits filed by a community leader and by a
   landlord), 779 (small disputes settled by the headman; not a hit of the terms); `budgets.md` 663 (gifts shading into bribery at a Ministry
   of Justice). Beside it, a registered bounty's "token gift" (6894). False: petitioners of a Fox library, an Emperor or a god.
-- **Q3, licenses and dues**: `licens(e|es|ed|ing) fee|business licens|\bguild|monopoly|licensed (trade|merchant|pawn|brew)`, 17 lines. On the
+- **Q3, licenses and dues**: `licens(e|es|ed|ing) fee|business licens|\bguild|monopoly|licensed (trade|merchant|pawn|brew)`, 13 lines. On the
   thing: 854, 867, 892 (business license fees; sake first; pawnbrokers licensed; "Small artisans and casual traders are generally not
   licensed"), 5418 (a traveling merchant must buy a license before selling in Toshi Ranbo), 7322 and 7488 (each licensed trade of Fox lands
   held by two temples); `budgets.md` 734 (large brewers' licenses "approach 100 koku"), 784, 819 (guild offerings), 870 and 886 (the salt
   monopoly).
 - **Q4, fines, service, levies**: `corv[eé]e|labor (service|requirement)|\bfine(s|d)\b (of|for|within|from|and)|statutory|fire (watch|brigade)|night watch|\blevy|levies`,
-  27 lines. On the thing: 681 and 926 (corvee, "typically 10 to 20 days in normal times" a household a year), 954 (fines "within statutory
+  22 lines. On the thing: 681 and 926 (corvee, "typically 10 to 20 days in normal times" a household a year), 954 (fines "within statutory
   limits"), 5382 (moneylenders fined), 5442 (a laborer who burned a building down: beaten, fined, two years of forced labor);
   `RokuganHistory.md` 333 (corvee levied yearly); `budgets.md` 940-942 and 1035 (corvee laborers are fed and paid a stipend). Nothing on a ward's
   own levies, a fire watch or service commuted to coin.
@@ -54,10 +54,10 @@ False: roads, the Kaiu Wall, armies' equipment, horses' upkeep, "ponder".
   fee; no midwife.
 - **Q2, barbers and baths**: `barber|hairdress|topknot|bathhouse|public bath`, 6 lines, all on the thing: 5436 (a "group rate" at a bathhouse),
   7351, 7355, 7361, 7387, 7433 (Fox lands' bathhouses, the Temples of Ebisu's and Jurojin's). No price; no barber.
-- **Q3, small trades**: `masseu|scribe|letter-writ|laundr|seamstress|umbrella|tinker`, 88 lines, most of them "describe". On the thing: 225
+- **Q3, small trades**: `masseu|scribe|letter-writ|laundr|seamstress|umbrella|tinker`, 81 lines, most of them "describe". On the thing: 225
   (masseurs among the hinin), 270 (scribes among the heimen), 1439 (umbrellas in the rains), 1591 (umbrellas made as winter work);
   `budgets.md` 654 (a county's clerks, "scribes by caste", ~4-5 koku a year), 1148 (masseurs at the Wall).
-- **Q4, borrowing**: `moneylen|pawn(broker|shop|ed)?\b|\bloans?\b|interest rate|rate of interest|\bdebts?\b|borrow`, 50 lines. On the thing: 1476
+- **Q4, borrowing**: `moneylen|pawn(broker|shop|ed)?\b|\bloans?\b|interest rate|rate of interest|\bdebts?\b|borrow`, 44 lines. On the thing: 1476
   (debts settled on the Autumn Setsubun), 2308 (a temple's loans among its spending), 5318-5324 (moneylenders of a district), 5378-5390 (the
   Debt Cases: "an illegally high rate of interest", copper lent for silver repaid, more paid back than was lent), 5606 (a samurai debtor's
   walls posted), 7318, 7344, 7360-7361, 7380 (Fox lands: the Temples of Ebisu and Fukurokujin; Benten's for weddings and dowries), 892
