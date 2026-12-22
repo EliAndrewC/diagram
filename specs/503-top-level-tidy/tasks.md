@@ -11,8 +11,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T05 [kind: docs/tooling] the CLAUDE.md files of the lane crates swept
       research: rendering
-- [ ] T06 [kind: docs/tooling] the CLAUDE.md files of the task crates and the plan crate swept
-      research: rendering
 - [ ] T07 [kind: docs/tooling] the CLAUDE.md files of the gate itself and its checks swept, and a short one added where a folder there needs it
       research: rendering
 - [ ] T08 [kind: docs/tooling] the CLAUDE.md files of the other crates and the scripts folder swept, and a short one added where a folder there needs it
