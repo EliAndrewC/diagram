@@ -54,3 +54,10 @@ transcripts, a smaller return from a read wins - a builder's whole read of a fil
 cut read back, keeps 67 of the 97 capped sessions under the cap and spends 6.5% less over all 502; the launch rules half as long
 keep 3 (3.2% less); every capped task split in two keeps all 97 but spends 5.5% more, and must be split before its size is known.
 Adopted and filed as 499 T20, its bar a knob; reopened by T20's re-measure after a week live.
+
+THE RE-MEASURE OF 2026-12-22 (501 T80, `docs/records/measurements/2026-12-22/501-t80-context-cap-causes/results.md`): of 646 builder sessions
+ended 2026-12-19 to 12-22, 108 passed the cap and 80 of them stopped with no hand-in. File reads are 61% of what those 108 took in,
+own words 22%. T20's bar judges each file alone, and many small reads in one call pass it: since 2026-12-21, 4 of 179 opus-5-5 sessions
+passed the cap and 11 of 70 on opus-5-6 (491's fixes left out), an association, the tasks differing. Filed: 501 T84 (the bar counts a
+call's reads together) and T85 (a notice at 200,000 tokens with nothing edited). The cap itself is left where it is; of 54 stops whose
+remaining work is known, 6 would fit in 340,000 tokens and 20 in 400,000.
