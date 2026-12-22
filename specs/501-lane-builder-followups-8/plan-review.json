@@ -342,6 +342,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "5049296b960d71c323bcea342d399719c16bbcfed1e452e521a55aa88b9835c0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "f149f751386df2b013b61e7cda71e5ad24ea9e661af9a9ef4358d1a864257a3a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T91 (hand-ins sent one another back to the start; a finished builder's work uncommitted in a held tree)": {
+   "sha256": "b3002f930c8bb41d90b3a9c3380750a2f71a4f038b2b8aee75b88cdec07b7c78",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2368,6 +2386,176 @@
      "why": "The GM said the cleanup must work for active builders, and the eviction's remainder still waits on them. But the dead builds are taken beside a running build, by the block's account, and what is left for the eviction is usable builds, which his second message says not to free beyond need; 34% was free after the run. The task line asks for this to be recorded, not built."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T91 (47 swaps lost for 9 won in one morning; a finished builder's work uncommitted in a held tree)",
+    "### T91 Approach (checklist part A)",
+    "### T91 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "keep-work-first",
+     "summary": "The whole tree, new files and a resume's resolutions included, is committed before anything else in every kind of hand-in and kept at a ref until handed in; a stop names it.",
+     "class": "within",
+     "why": "This is the GM's ask itself: a finished builder's work is no longer unsaved while its hand-in runs or after it stops."
+    },
+    {
+     "id": "own-ref",
+     "summary": "The kept commit stands at refs/l7r/hand-in-work/<feature>-<task>, not on the task branch as the task line says.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from the line FR-001 points at, not from the GM's words, which name no place. Taken literally, the readers of the hand-in refs would queue, land or sweep work whose hand-in was not made, which defeats the line's own purpose; a ref of its own keeps the work standing whatever stops the hand-in."
+    },
+    {
+     "id": "onto-staging-keeps-none",
+     "summary": "ONTO_STAGING=1 drops no kept commit.",
+     "class": "within",
+     "why": "It hands nothing in, so the work must stay kept; this is the protective reading."
+    },
+    {
+     "id": "turns",
+     "summary": "One hand-in at a time from reading the tip to the won swap, in order of arrival by process-locked tickets; an integrate repair takes a turn too.",
+     "class": "within",
+     "why": "Part (2) of the task line as written."
+    },
+    {
+     "id": "turn-bypass",
+     "summary": "Past an hour's wait, or with no ticket to be had, a hand-in goes on without a turn.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to the line's one hand-in at a time. Without it one hung hand-in would hold every finished builder's hand-in without end, against the purpose of getting finished work in. The swap still decides, so nothing is lost, and the work is already a commit."
+    },
+    {
+     "id": "filing-past",
+     "summary": "A move in specs/ alone and in no feature the work touches has the commit remade on the new tip by git merge-tree and the swap tried at once; it counts as one of HAND_IN_TRIES; anything else goes the whole way round.",
+     "class": "within",
+     "why": "The line asks that a filing not send the hand-in back where it touches nothing the hand-in reads. The apply and checks are not repeated; counting the swap as a try leaves the work kept if tries run out."
+    },
+    {
+     "id": "tree-held-until-end",
+     "summary": "The builder's tree is let go when its hand-in ends, not when the builder ends, though the task line says the hand-in runs from the commit and the tree is released.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words ask for the work to be protected and say nothing of freeing the tree. The line's stated harm is a builder's place held with nobody in it, and the plan states such a tree stands outside the builder count (501 T09, T68). Moving a running hand-in to a cold tree would put a compile from nothing inside the serialized turn, delaying every hand-in in line, against part (2) of the same line. When the hand-in ends, by a stop too, the tree is let go."
+    },
+    {
+     "id": "after-builder-end",
+     "summary": "Part (3)'s hand-in past its builder's end is taken as already met by 497 T14, 501 T09 and T68, with nothing new built.",
+     "class": "within",
+     "why": "The outcome asked for, a hand-in going on outside the builder count, is stated as standing already."
+    },
+    {
+     "id": "weighed-without-after-t75",
+     "summary": "The weighing against 501 T75 is by reasoning, the swaps lost after it landed not known.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for the weighing by the swaps lost after T75 lands. No hand-in had run on that code, so the count did not exist to be read. T75 shortens a carry and removes none, and uncommitted work is unprotected whatever that count would be. The same scripts are run over two days after this landing."
+    },
+    {
+     "id": "other-writers",
+     "summary": "Filings, the taking of main, a fix-up's merge into staging and ALREADY_BUILT take no turn.",
+     "class": "within",
+     "why": "The line's turns are for hand-ins that apply, check and swap; these hold staging for no checks, and D16's swap still protects each move."
+    },
+    {
+     "id": "done-measure-and-knobs",
+     "summary": "Done is under one swap lost for five won over two days after the landing; HAND_IN_TRIES stands; the two new waits are GUESS knobs with an audit.",
+     "class": "within",
+     "why": "Sets a measure and defaults the request leaves open and takes nothing away."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T91 (hand-ins sent one another back to the start; a finished builder's work uncommitted in a held tree)",
+    "### T91 Approach (checklist part A)",
+    "### T91 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "work-a-commit",
+     "summary": "The whole tree, new files and a resume's resolutions included, is committed before anything else and kept until handed in; every kind of hand-in keeps one and a stop names it.",
+     "class": "within",
+     "why": "This is the protection of unsaved work the GM asked for, from the hand-in's start and whatever stops it."
+    },
+    {
+     "id": "own-ref",
+     "summary": "The kept commit stands at refs/l7r/hand-in-work/<feature>-<task>, not on the task branch as the task line says.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words name no place for the commit; the branch is the session's build. A commit on the task branch would be read as a hand-in made (queued, landed, swept), so unfinished work could be taken for finished, which defeats the purpose. The work is protected the same."
+    },
+    {
+     "id": "turns",
+     "summary": "One hand-in at a time from reading the tip to the won swap, in order of arrival, by tickets locked by their process; an integrate repair takes a turn too.",
+     "class": "within",
+     "why": "The task line's (2)."
+    },
+    {
+     "id": "turn-bypass",
+     "summary": "Past an hour's wait, or with no ticket to be had, a hand-in goes on without a turn.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A bound on a wait: without it a hung holder or a failed ticket would stop every hand-in, against the purpose of finished work reaching staging. The swap still decides, so nothing is lost, and the work is already a commit."
+    },
+    {
+     "id": "filing-carry",
+     "summary": "A move in specs/ alone, in no feature the work's commit touches, costs a remade commit and the swap, counted as one of HAND_IN_TRIES; any other move goes the whole way round.",
+     "class": "within",
+     "why": "It is the task line's filing that touches nothing the hand-in reads, given a mechanical test."
+    },
+    {
+     "id": "outside-count",
+     "summary": "A held tree whose builder's end is recorded and that no live claude works in stands outside the builder count, a running hand-in's too, by 501 T09 and T68 as they stand.",
+     "class": "within",
+     "why": "The task line's (3) asks for a hand-in going on after its builder ended to be outside the count; a finished builder is one whose end is recorded."
+    },
+    {
+     "id": "tree-held-while-running",
+     "summary": "The builder's tree is not released while its hand-in runs, though the task line says it is.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words ask that the work be protected, not that the tree be freed. The apply, the builds and a conflict's files are in that tree, and moving to another would compile from nothing while others wait their turn. The builder's place is not held by it."
+    },
+    {
+     "id": "tree-held-after-stop",
+     "summary": "A hand-in that stops (a conflict, a refusal, four lost swaps) keeps its tree held, as before this task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the running case. The harm the GM asked about, a finished builder's work existing only as uncommitted files, is gone for every stop: the work is a commit whatever becomes of the tree. The held tree takes no builder's place once the end is recorded. Freeing the tree is the session's own addition to his words, and the plan sends it to T81."
+    },
+    {
+     "id": "stopped-hand-in-not-rerun",
+     "summary": "A hand-in that stops on lost swaps alone with its builder gone is not run again by any tool; it is counted first with the turns live and folded into T81, which lands before T56.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Running it again is no part of the GM's words, which are about protecting the work, and the kept commit does that in exactly this case (491 T58's). The task line's (3) can be read to include it, so it is a narrowing of the session's line; the plan says so openly and files it with a landing order instead of dropping it. 'Counted first' alone would not have carried this ruling."
+    },
+    {
+     "id": "weighed-without-after-t75",
+     "summary": "The weighing against 501 T75 is by reasoning; the swaps lost after it landed are not known.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No hand-in had run on T75's code when it was measured, so the figure did not exist. Waiting for it would leave finished work unprotected meanwhile, and T75 shortens a carry without committing the work or ordering hand-ins."
+    },
+    {
+     "id": "other-writers-no-turn",
+     "summary": "Filings, the taking of main, a fix-up's merge into staging and ALREADY_BUILT= take no turn.",
+     "class": "within",
+     "why": "The task line gives turns to hand-ins doing the apply, the checks and the swap; these hold staging for no checks."
+    },
+    {
+     "id": "done-measured",
+     "summary": "HAND_IN_TRIES stands, the two waits are GUESS knobs, and the same scripts two days after the landing must show under one swap lost for five won.",
+     "class": "within",
+     "why": "A falsifier and settings; it takes nothing from what was asked."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2812,6 +3000,92 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The GM said the cleanup must work for active builders, and the eviction's remainder still waits on them. But the dead builds are taken beside a running build, by the block's account, and what is left for the eviction is usable builds, which his second message says not to free beyond need; 34% was free after the run. The task line asks for this to be recorded, not built."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T91": {
+   "section_sha256": "723a03f5619379d1834b0e653413c640fd84c9d53417cc996e761f157dbcbdcf",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "work-a-commit",
+     "summary": "The whole tree, new files and a resume's resolutions included, is committed before anything else and kept until handed in; every kind of hand-in keeps one and a stop names it.",
+     "class": "within",
+     "why": "This is the protection of unsaved work the GM asked for, from the hand-in's start and whatever stops it."
+    },
+    {
+     "id": "own-ref",
+     "summary": "The kept commit stands at refs/l7r/hand-in-work/<feature>-<task>, not on the task branch as the task line says.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words name no place for the commit; the branch is the session's build. A commit on the task branch would be read as a hand-in made (queued, landed, swept), so unfinished work could be taken for finished, which defeats the purpose. The work is protected the same."
+    },
+    {
+     "id": "turns",
+     "summary": "One hand-in at a time from reading the tip to the won swap, in order of arrival, by tickets locked by their process; an integrate repair takes a turn too.",
+     "class": "within",
+     "why": "The task line's (2)."
+    },
+    {
+     "id": "turn-bypass",
+     "summary": "Past an hour's wait, or with no ticket to be had, a hand-in goes on without a turn.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A bound on a wait: without it a hung holder or a failed ticket would stop every hand-in, against the purpose of finished work reaching staging. The swap still decides, so nothing is lost, and the work is already a commit."
+    },
+    {
+     "id": "filing-carry",
+     "summary": "A move in specs/ alone, in no feature the work's commit touches, costs a remade commit and the swap, counted as one of HAND_IN_TRIES; any other move goes the whole way round.",
+     "class": "within",
+     "why": "It is the task line's filing that touches nothing the hand-in reads, given a mechanical test."
+    },
+    {
+     "id": "outside-count",
+     "summary": "A held tree whose builder's end is recorded and that no live claude works in stands outside the builder count, a running hand-in's too, by 501 T09 and T68 as they stand.",
+     "class": "within",
+     "why": "The task line's (3) asks for a hand-in going on after its builder ended to be outside the count; a finished builder is one whose end is recorded."
+    },
+    {
+     "id": "tree-held-while-running",
+     "summary": "The builder's tree is not released while its hand-in runs, though the task line says it is.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words ask that the work be protected, not that the tree be freed. The apply, the builds and a conflict's files are in that tree, and moving to another would compile from nothing while others wait their turn. The builder's place is not held by it."
+    },
+    {
+     "id": "tree-held-after-stop",
+     "summary": "A hand-in that stops (a conflict, a refusal, four lost swaps) keeps its tree held, as before this task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the running case. The harm the GM asked about, a finished builder's work existing only as uncommitted files, is gone for every stop: the work is a commit whatever becomes of the tree. The held tree takes no builder's place once the end is recorded. Freeing the tree is the session's own addition to his words, and the plan sends it to T81."
+    },
+    {
+     "id": "stopped-hand-in-not-rerun",
+     "summary": "A hand-in that stops on lost swaps alone with its builder gone is not run again by any tool; it is counted first with the turns live and folded into T81, which lands before T56.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Running it again is no part of the GM's words, which are about protecting the work, and the kept commit does that in exactly this case (491 T58's). The task line's (3) can be read to include it, so it is a narrowing of the session's line; the plan says so openly and files it with a landing order instead of dropping it. 'Counted first' alone would not have carried this ruling."
+    },
+    {
+     "id": "weighed-without-after-t75",
+     "summary": "The weighing against 501 T75 is by reasoning; the swaps lost after it landed are not known.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No hand-in had run on T75's code when it was measured, so the figure did not exist. Waiting for it would leave finished work unprotected meanwhile, and T75 shortens a carry without committing the work or ordering hand-ins."
+    },
+    {
+     "id": "other-writers-no-turn",
+     "summary": "Filings, the taking of main, a fix-up's merge into staging and ALREADY_BUILT= take no turn.",
+     "class": "within",
+     "why": "The task line gives turns to hand-ins doing the apply, the checks and the swap; these hold staging for no checks."
+    },
+    {
+     "id": "done-measured",
+     "summary": "HAND_IN_TRIES stands, the two waits are GUESS knobs, and the same scripts two days after the landing must show under one swap lost for five won.",
+     "class": "within",
+     "why": "A falsifier and settings; it takes nothing from what was asked."
     }
    ],
    "verdict": "CLEAR"
