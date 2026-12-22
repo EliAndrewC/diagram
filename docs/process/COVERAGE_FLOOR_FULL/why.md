@@ -81,6 +81,8 @@ decided to let off.
   brief's block has a `REPAIR` line naming a coverage red, or a `CHECKS:` line that opens with `make crate-checks`. A lint
   repair's note is held as any other. The guard reads the notes above and below the brief's own block and not the block, which
   names coverage in telling the builder what not to run. An ask in words outside its verb list (a GUESS) passes.
+  A fault of the code, its task in `history.md`: a sentence holding a negation word anywhere (no, not, never, without, skip)
+  passes even where the word does not negate the ask.
 
 ## `direct_route_unasked`
 

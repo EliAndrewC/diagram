@@ -123,6 +123,7 @@
     "Makefile",
     "docs/guidance/engine/rust-code.md",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-3.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -252,7 +253,19 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "500 T72"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "500 T84"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "500 T86"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "500 T88"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -618,6 +631,46 @@
     },
     {
       "file": "docs/guidance/engine/rust-code.md",
+      "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COVERAGE_FLOOR_FULL.cut_profile_rerun"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COVERAGE_FLOOR_FULL.every_crate_owes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COVERAGE_FLOOR_FULL.exempt_record"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COVERAGE_FLOOR_FULL.older_standard_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
     },
     {

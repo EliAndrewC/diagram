@@ -152,3 +152,10 @@
   filed as 500 T90.
 - **Rejected**: the rule brought to the code: a program's lines could stand untested on main with nobody having let them off.
 - **Reopens**: 500 T90 finds a binary whose lines no test of its crate can run.
+
+## Where the code and the text disagreed at the close-out (500 T61, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `9. The verification and iteration rules, as ruled` in `part-3.md` (500 T72): lines 76-78 tell as current a Python floor and an exempt record that lists engine files. `docs_mechanism.rs` (500 T72): `prescribed` refuses with "the floor is `coverage report --fail-under=100` in the Makefile: describe that". `exempt_claims` in `docs_mechanism.rs` (500 T72): line 138 reads only `.py` files under `l7r`. `How the Rust code is written` in `rust-code.md` (500 T86): lines 45-46 allow an unreachable boundary call an exclusion from the count. `coverage.rs` (500 T88): `judged` drops any sentence holding a negation word anywhere, even one that does not negate the ask.
+- **Taken**: for 500 T86 and 500 T88 the text stands and the code is to follow; 500 T72 retires the Python relics, and `exempt_record` leaves the card with them.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a session reading it looks for a floor and exemptions that are not there and is not told of the Rust one; an author it refuses is told to write a false description of the floor, and a document describing the retired Python floor as current passes; a Rust module whose comment claims it owes no coverage is never caught by this check, though the cover step still asks its lines; an author following the document marks production code out of the coverage build, and no check refuses that form; a wrong write passes: a note saying "Run coverage before you hand in, do not skip it" reaches the builder with no `COVERAGE_ASK_OK`.
+- **Reopens**: a fault of 500 T72, 500 T86, 500 T88 that cannot be mended without refusing correct work.
