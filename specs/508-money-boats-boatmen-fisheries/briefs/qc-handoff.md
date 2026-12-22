@@ -67,7 +67,7 @@ CHECKS RUN:
 
 CHECKS OWED (the check session):
 - quote-check, record-format, intro-check and translation-check on 0411 to 0414; source-applicability on the ten write-ups.
-- source-reader on the notes added or rewritten by hand after the readings, which only their author has read: 0411 uchiura-half, guangdong-deep-net, kotobank-jikata-hanreiroku; 0413 kujukuri-dried-part, kujukuri-1851-fresh, shirakawabe-1780, shirakawabe-table; 0414 ezo-salmon, yamagata-common, yamagata-ordered. `make record-owed Q=<n>` has the exact list.
+- source-reader on the notes added or rewritten by hand after the readings, which only their author has read: 0411 uchiura-half, guangdong-deep-net; 0413 kujukuri-dried-part, kujukuri-1851-fresh, shirakawabe-1780, shirakawabe-table; 0414 ezo-salmon, yamagata-common, yamagata-ordered. `make record-owed Q=<n>` has the exact list.
 
 SCANS A CHECK MUST SEE (NDL pid: frame archive-row; an image is `https://dl.ndl.go.jp/api/iiif/<pid>/R0000<frame, three digits>/full/2200,/0/default.jpg`):
 - gyoson-ijiho (1038203): 95 ee25e4a475ec, 96 4f841abc9e59, 97 40d8465f7662, 98 eb59139eb5e9, 99 ccb8b65c6280, 100 67b1963948a7
