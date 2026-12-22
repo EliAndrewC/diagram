@@ -7,7 +7,7 @@
     {"name": "AGENT_TICK_S", "value": 30, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"}
   ],
   "triggers": [
-    {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 1 agent reported as stalled that then went on by itself (a GUESS)"},
+    {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 1 agent reported as stalled that then went on by itself, each taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS)"},
     {"kind": "event", "case": "a stalled agent found by hand that neither the prompt nor a running watch reported"}
   ],
   "enforcement": [
