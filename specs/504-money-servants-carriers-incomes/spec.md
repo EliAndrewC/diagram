@@ -102,6 +102,7 @@ In its own parts, under the 20,000-byte md-size bar:
 
 - 2026-12-22, round 1: CHANGES REQUIRED, 4 items (registers and residence; the Chinese window of #32; 488's question not yet written; when
   #32 was filed), applied.
+- 2026-12-22, round 2: FAITHFUL.
 
 ## Assumptions
 
