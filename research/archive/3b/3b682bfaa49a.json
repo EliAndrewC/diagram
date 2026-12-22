@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T18:59:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/805254/R0000081/full/2400,/0/default.jpg",
+ "first": "3b/3b682bfaa49a/20261222T185955Z",
+ "gm_copies": [],
+ "keys": [
+  "dainihon-teikoku-ekitei-shiko-1882"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "3b/3b682bfaa49a/20261222T185955Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "05aadb35e78feb14667f620a1fb3ecdcc40596192faf21b980cbf971a1cccb67",
+ "url": "https://dl.ndl.go.jp/api/iiif/805254/R0000081/full/2400,/0/default.jpg"
+}

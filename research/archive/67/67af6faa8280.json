@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:01:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2542019/R0000115/full/2400,/0/default.jpg",
+ "first": "67/67af6faa8280/20261222T190138Z",
+ "gm_copies": [],
+ "keys": [
+  "oumayagashi-watashi-1865-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "67/67af6faa8280/20261222T190138Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "6646e10d17655341a008eeceb7d17b43739818ef0c3f1323e773c8ca28291dbe",
+ "url": "https://dl.ndl.go.jp/api/iiif/2542019/R0000115/full/2400,/0/default.jpg"
+}

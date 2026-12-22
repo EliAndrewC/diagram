@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:25:48+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2589017/R0000051/full/2400,/0/default.jpg",
+ "first": "df/df3f54b77abb/20261222T192545Z",
+ "gm_copies": [],
+ "keys": [
+  "tenpo-senyo-ruishu-69-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "df/df3f54b77abb/20261222T192545Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "cf62e75ea0f5dae1b64315a0ebb98de7cc11f6d3e4ef49db3b57f4648b91c246",
+ "url": "https://dl.ndl.go.jp/api/iiif/2589017/R0000051/full/2400,/0/default.jpg"
+}

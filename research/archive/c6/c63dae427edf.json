@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:01:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1915647/R0000084/full/2400,/0/default.jpg",
+ "first": "c6/c63dae427edf/20261222T190147Z",
+ "gm_copies": [],
+ "keys": [
+  "iwashimizu-monjo-4-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "c6/c63dae427edf/20261222T190147Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "b96fa064e807265d8eadbd46f01c273d9a0024455ab3d186c07ef40567c279b9",
+ "url": "https://dl.ndl.go.jp/api/iiif/1915647/R0000084/full/2400,/0/default.jpg"
+}

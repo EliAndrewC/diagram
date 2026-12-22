@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:01:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1211117/R0000075/full/2400,/0/default.jpg",
+ "first": "96/9620bd87bfdb/20261222T190111Z",
+ "gm_copies": [],
+ "keys": [
+  "shimada-oigawa-1931-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "96/9620bd87bfdb/20261222T190111Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "4e2131eb1c0af79ca038bc23cedbdc4da428f897c2e69cdf527cb9e16416246b",
+ "url": "https://dl.ndl.go.jp/api/iiif/1211117/R0000075/full/2400,/0/default.jpg"
+}

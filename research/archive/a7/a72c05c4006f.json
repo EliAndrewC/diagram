@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:26:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/951551/R0000296/full/2400,/0/default.jpg",
+ "first": "a7/a72c05c4006f/20261222T192622Z",
+ "gm_copies": [],
+ "keys": [
+  "nihonbashi-kushi-1916"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "a7/a72c05c4006f/20261222T192622Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "9aa15333129b4e6a26ee0adc2f048df0a0bd9c24374b688a75d875b3ff35442a",
+ "url": "https://dl.ndl.go.jp/api/iiif/951551/R0000296/full/2400,/0/default.jpg"
+}

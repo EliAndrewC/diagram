@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T18:59:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2571343/R0000029/full/2400,/0/default.jpg",
+ "first": "10/10e606e390e2/20261222T185929Z",
+ "gm_copies": [],
+ "keys": [
+  "shoho-jiroku-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "10/10e606e390e2/20261222T185929Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "f0f740e24dabb09ce3fed135a85bcfdd2bc55a0c787b6ad20968ad8bc3735600",
+ "url": "https://dl.ndl.go.jp/api/iiif/2571343/R0000029/full/2400,/0/default.jpg"
+}
