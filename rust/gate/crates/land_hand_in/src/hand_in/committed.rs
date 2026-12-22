@@ -213,11 +213,8 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
     let owed = claims_owed::owed(&commit);
     let common = l7r_base::layout::common_dir(&hand.tree);
     let mut kept = hand.f.kept(sha, Some(staged::word(hand.f, hand.knob)));
-    let owing = if kept.code == 0 {
-        claims_owed::notice(&commit, common.as_deref(), &owed)
-    } else {
-        String::new()
-    };
+    let noted = || claims_owed::notice(&commit, common.as_deref(), &owed);
+    let owing = (kept.code == 0).then(noted).unwrap_or_default();
     hand.spent()?;
     stepped(hand.f, "keep", began, kept.code);
     let direct = landed_direct(hand, sha, &made.tick_only, onto && kept.code == 0)?;

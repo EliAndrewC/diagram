@@ -2,6 +2,7 @@
 // once with its slot wait, each D and E class, each leftover class and the kept-build runs - each figure worked by hand below.
 
 use std::collections::{BTreeSet, HashMap};
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_check_rounds::checks::arbiter::epoch_iso;
@@ -433,7 +434,7 @@ fn a_kept_build_with_eight_newer_before_the_build_was_pruned() {
     let log = |others: usize| {
         let mut l = "l7r-tools: building develop's old from /d (2026-12-20T09:00:00Z) with c\nl7r-tools: develop's old is the tools' build\n".to_owned();
         for i in 0..others {
-            l.push_str(&format!("l7r-tools: building develop's n{i} from /d (2026-12-20T09:{:02}:00Z) with c\nl7r-tools: develop's n{i} is the tools' build\n", i + 1));
+            let _ = write!(l, "l7r-tools: building develop's n{i} from /d (2026-12-20T09:{:02}:00Z) with c\nl7r-tools: develop's n{i} is the tools' build\n", i + 1);
         }
         leftover::kept(&l)
     };
@@ -797,4 +798,12 @@ fn the_launchers_reason_splits_a_leftover_class() {
     holds(&tsv, "\ttask_crates\tkept_why\n");
     holds(&tsv, "\town paths edited\n");
     assert!(tsv.lines().last().unwrap().ends_with("\t-"));
+}
+
+// A Phase line of another step that names a tool build in its text is neither a build nor a wait.
+#[test]
+fn a_line_of_another_step_is_no_build() {
+    let line = r#"{"ev":"Phase","step":"test-run","name":"after tool-build","clone":"/diagram/.worktrees/b1","t0":"2026-12-20T00:00:00Z","t1":"2026-12-20T00:00:01Z"}"#;
+    let logs = [("499".to_owned(), line.to_owned())];
+    assert!(count::read(&logs, (0.0, f64::MAX)).is_empty());
 }

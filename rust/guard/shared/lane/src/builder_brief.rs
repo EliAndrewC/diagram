@@ -365,6 +365,17 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    // 499 T73: a refusal an edit alone clears stands; one a wait clears does not.
+    #[test]
+    fn a_refusal_only_an_edit_clears_is_one_that_stands() {
+        assert!(stands(
+            "builder-brief: refused - a brief holds at most 4 tasks"
+        ));
+        assert!(!stands(
+            "builder-brief: refused - every builder's place is taken"
+        ));
+    }
+
     #[test]
     fn a_marker_round_trips_and_a_mention_is_none() {
         let m = Marker {

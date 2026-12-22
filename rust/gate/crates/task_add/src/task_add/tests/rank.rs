@@ -10,12 +10,15 @@ use crate::tests::env_of;
 
 const ASK: &str = "a speed or fix filing says where the scheduling policy ranks it (501 T23";
 
+// A filing's variables, each with its value.
+type Env<'a> = &'a [(&'a str, &'a str)];
+
 // The filing world: feature 9001 with one ticked box, its `make task-add` (its kind asked) and its tasks.md's text.
 fn world(
     name: &str,
 ) -> (
     l7r_base::tempdir::TempDir,
-    impl Fn(&[&str], &str, &[(&str, &str)]) -> crate::Reply,
+    impl Fn(&[&str], &str, Env<'_>) -> crate::Reply,
     impl Fn() -> String,
 ) {
     let (dir, root) = quick_repo(name);
@@ -104,7 +107,7 @@ fn each_answer_files_and_another_kind_is_asked_nothing() {
     let (_dir, add, tasks) = world("task-add-rank-filed");
     // BLOCKING=0 as it is (T02), a [blocking] title (T03), PERF=1 with its benefit (T04), a blocking speed filing [blocking] and
     // [perf] (T05), a filing of another kind asked nothing (T06)
-    let filings: [(&[&str], &str, &[(&str, &str)]); 5] = [
+    let filings: [(&[&str], &str, Env<'_>); 5] = [
         (
             &["9001"],
             "the gate refuses",

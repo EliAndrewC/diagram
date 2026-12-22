@@ -52,12 +52,14 @@ const DAY_MICROS: i64 = 86_400 * 1_000_000;
 pub type Lands = HashMap<String, HashMap<String, i64>>;
 
 // An ISO time in microseconds past the epoch, UTC: a time without a zone read as UTC (a land line's `t1` carries its `Z`).
+#[must_use]
 pub fn instant(text: &str) -> Option<i64> {
     l7r_base::iso::moment(text).map(|(at, zone)| at - zone.unwrap_or(0))
 }
 
 // Now, in microseconds past the epoch: `L7R_WAITS_NOW` (an ISO time, the tests' seam, as `L7R_PERMIT_NOW` is the permit's), else the
 // clock.
+#[must_use]
 pub fn now() -> i64 {
     l7r_base::env::opt("L7R_WAITS_NOW")
         .and_then(|n| instant(&n))

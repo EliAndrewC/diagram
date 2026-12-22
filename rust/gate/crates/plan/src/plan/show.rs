@@ -80,6 +80,7 @@ fn is_decision(id: &str) -> bool {
 // `**D21 - ...`, or a bullet at the line's start `- **D21 <title>.** ...` (`- **D21** ...`, `- **D21, ...`; 477 T59: 49 plans write
 // their decisions so, 479's 27 of them), to the next heading or bold or bullet decision; None where `text` defines no such decision.
 // Also `process-format-bundle`'s reader of a spec's decision (`243 D1` is 243 spec.md's, 490 T41).
+#[must_use]
 pub fn decision_in(text: &str, id: &str) -> Option<String> {
     let opens = |rest: &str| rest.strip_prefix(id).is_some_and(|r| r.starts_with(" -"));
     let bullet = |line: &str| {
@@ -161,6 +162,7 @@ fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
 // (the file, decision `id`'s section) from plan.md, else plan-done.md, of the feature directory `dir` (also `process-format-bundle`'s
 // source of a history entry's `<feature> D<n>`, 490 T41). A split archive's index names tasks alone - a decision rides in
 // the part of the task before it - so the archive is read whole, only for a decision plan.md does not hold.
+#[must_use]
 pub fn decision(dir: &Path, id: &str) -> Option<(&'static str, String)> {
     FILES.into_iter().find_map(|name| {
         let text = if name == "plan.md" {

@@ -11,6 +11,7 @@ use super::{
 use crate::place::Place;
 
 // The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
+#[must_use]
 pub fn note_of(tree: &Path, id: &str, shas: &[&str]) -> String {
     let mut args = vec!["log", "--no-walk=unsorted", "--format=%s"];
     args.extend(shas.iter().copied());
@@ -253,11 +254,11 @@ pub fn stopped_by(
     stop: &Stop,
     at: &str,
 ) -> Result<Attempt, String> {
-    match stop {
-        Stop::Lock(line) => gate_lock::wait(l, id, n, tree, line, at)?,
-        Stop::Floor(line) => disk_floor::freed(l, id, n, line, at)?,
-    }
-    Ok(Attempt::Waited)
+    let waited = match stop {
+        Stop::Lock(line) => gate_lock::wait(l, id, n, tree, line, at),
+        Stop::Floor(line) => disk_floor::freed(l, id, n, line, at),
+    };
+    waited.and(Ok(Attempt::Waited))
 }
 
 // A red attempt `n` (its file `at`) of batch `id` read against the gate's record over `t`, its span (`attribute`, T15): its
@@ -325,6 +326,7 @@ impl LandArgs {
     }
 
     // `make land` in `tree` for batch `id`, its environment the module's doc's and `more`.
+    #[must_use]
     pub fn command(&self, tree: &Path, id: &str, more: &[(&str, &str)]) -> Command {
         let spec_dir = l7r_gate_core::spec_dir::rel(tree, &self.spec);
         let mut env = vec![
@@ -457,6 +459,7 @@ pub const OPEN: &str = "the runner stopped, the batch open";
 pub const PARKED_OPEN: &str = "the batch parked, the runner on and builders still dispatched";
 
 // A stop's `line` as the runner of `l` says it: [`OPEN`] read [`PARKED_OPEN`] where it parks the batch (499 T88), as written.
+#[must_use]
 pub fn said(l: &Lane, line: String) -> String {
     if l7r_lane::tiers::run_dispatches(l.common) {
         line.replace(OPEN, PARKED_OPEN)

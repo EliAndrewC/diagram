@@ -30,11 +30,16 @@ fn here() -> PathBuf {
     std::env::current_dir().unwrap_or_default()
 }
 
+// The environment's `k`, as the lane reads it.
+fn var(k: &str) -> Option<String> {
+    std::env::var(k).ok()
+}
+
 // The command line `args` where its verb is the lane's.
 #[must_use]
 pub fn dispatch(args: &[String]) -> Option<Reply> {
     Some(match args.first()?.as_str() {
-        "lane" => l7r_gate_lane::cli(&args[1..], &here(), &exe(), &|k| std::env::var(k).ok()),
+        "lane" => l7r_gate_lane::cli(&args[1..], &here(), &exe(), &var),
         "lane-step" => lane_steps::step(&args[1..], &mut std::io::stdin(), &here(), &exe()),
         _ => return None,
     })

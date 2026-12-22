@@ -6,7 +6,11 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put, repo};
 
-use super::super::same;
+use serde_json::json;
+
+use super::super::super::red::candidate::reform;
+use super::super::{hold_again, hold_out, ref_of, same};
+use crate::run::bare::{lane_at, ID};
 
 // In a repository: a commit picked onto another parent is read as the commit picked; another commit is not.
 #[test]
@@ -67,4 +71,59 @@ fn made(at: &Path, file: &str, subject: &str) -> String {
     git(at, &["add", "-A"]);
     git(at, &["commit", "-qm", subject]);
     git(at, &["rev-parse", "HEAD"])
+}
+
+// A hold-out over what git alone shows (468 T176): the batch's own revert `r` of the change `a` was made on the held change, so its
+// pick stops and the change is reverted again by itself, and the batch's fix-up, on the held change's line too, is read as the fix-up;
+// a candidate formed again holds the same change out again. Where a commit stands on `a`, the revert cannot be made again: the
+// hold-out's error, the tree left clean, for the ejected code would return.
+#[test]
+fn a_hold_out_makes_the_batch_s_revert_again_and_stops_where_it_cannot() {
+    let dir = repo("lane-out-revert");
+    let at = dir.path();
+    let common = at.join(".git");
+    let wrote = |files: &[(&str, &str)], subject: &str| {
+        for (file, text) in files {
+            put(at, file, text);
+        }
+        git(at, &["add", "-A"]);
+        git(at, &["commit", "-qm", subject]);
+        git(at, &["rev-parse", "HEAD"])
+    };
+    let main = wrote(&[("f.txt", "1\n"), ("g.txt", "one\n")], "main");
+    git(at, &["update-ref", "refs/remotes/origin/main", &main]);
+    let l = lane_at(&common, &|| 1000.0);
+    let name = ref_of(ID);
+    let a = wrote(&[("f.txt", "2\n")], "the change ejected");
+    let held = wrote(&[("f.txt", "3\n"), ("g.txt", "two\n")], "the change held");
+    let r = wrote(&[("f.txt", "1\n")], "its revert");
+    let fix = wrote(&[("g.txt", "three\n")], "the fix-up");
+    git(at, &["update-ref", &name, &fix]);
+    let line = json!({"batch": ID, "branch": name, "reverted": a, "to": r});
+    l.append("revert", &line).unwrap();
+    let made = hold_out(&l, ID, at, &[held.clone()], Some(&fix)).unwrap();
+    assert!(made.built_on.is_empty(), "{made:?}");
+    let text = |file: &str| git(at, &["show", &format!("{name}:{file}")]);
+    assert_eq!(text("f.txt"), "1");
+    assert_ne!(text("g.txt"), "two");
+    let dropped = hold_again(&l, ID, at, Some(&fix));
+    assert!(dropped.is_ok(), "{dropped:?}");
+    assert_eq!(text("f.txt"), "1");
+    // a commit on `a`'s line, before the held change
+    git(at, &["checkout", "-q", "--detach", &a]);
+    let on_it = wrote(&[("f.txt", "4\n")], "a change on it");
+    let held = wrote(&[("f.txt", "5\n")], "the change held");
+    let r = wrote(&[("f.txt", "1\n")], "its revert");
+    git(at, &["update-ref", &name, &r]);
+    let line = json!({"batch": ID, "branch": name, "reverted": a, "to": r});
+    l.append("revert", &line).unwrap();
+    let why = hold_out(&l, ID, at, &[held], None).unwrap_err();
+    assert!(
+        why.contains("cannot be made again past its held changes"),
+        "{why}"
+    );
+    assert_eq!(git(at, &["status", "--porcelain"]), "");
+    // nor is it at a candidate formed again there: the same error, the tree as clean
+    assert!(reform(&l, ID, at, &on_it).is_err());
+    assert_eq!(git(at, &["status", "--porcelain"]), "");
 }

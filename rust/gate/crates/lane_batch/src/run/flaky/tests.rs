@@ -193,3 +193,27 @@ fn the_tree_s_own_make_is_run_again_under_the_set_s_environment() {
     };
     assert!(c.get_envs().any(set));
 }
+
+// The wrapper over a real `make`: the suite its tree's `hooks-test` names red again is the red that stands, the set's changes read
+// from that tree for it.
+#[test]
+fn the_wrapper_narrows_the_red_by_the_tree_s_own_run() {
+    let b = bare("lane-flaky-make");
+    let two = [hand_in("461", &["T01"], "a"), hand_in("462", &["T01"], "b")];
+    let todo: Vec<&HandIn> = two.iter().collect();
+    std::fs::create_dir_all(b.common.join("l7r-lane/attempts")).unwrap();
+    std::fs::write(b.tree.join("said"), RED).unwrap();
+    std::fs::write(
+        b.tree.join("Makefile"),
+        "hooks-test:\n\t@cat said; exit 1\n",
+    )
+    .unwrap();
+    let attempt = b.dir.path().join("attempt.log");
+    let text = format!("{SHARD}{RED}");
+    std::fs::write(&attempt, &text).unwrap();
+    let mut out = redden(&reds(&[], &text), &files(&OF));
+    out.attempt = attempt.to_string_lossy().into_owned();
+    assert_eq!(alone(&b.lane(), ID, &b.tree, &todo, &mut out), Ok(false));
+    assert_eq!(out.units, ["hooks l7r-guard.sh"]);
+    assert_eq!(b.lines()[0]["suites"], json!(["set-down-hooks.sh"]));
+}

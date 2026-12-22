@@ -37,6 +37,7 @@ use crate::run::{short, Lane};
 
 // Each fix-up (`repair`, `batch`) among the lane's `lines` that the lane ended as superseded since the last fix-up it asked, not
 // folded yet: a `fixup` line of a batch not among them clears them (folded into that one, or ended before the fold was built).
+#[must_use]
 pub fn pending(lines: &[Value]) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     for (i, x) in lines.iter().enumerate() {

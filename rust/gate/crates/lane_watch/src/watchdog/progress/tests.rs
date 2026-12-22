@@ -252,10 +252,11 @@ fn found_says_each_in_order_and_the_knobs_read() {
         }),
         takers: vec![taker(1, "make", Some("12")), taker(2, "make", None)],
     };
-    let got = found(&seen, &[], at("2026-12-21T18:12:00Z"), &bounds(), &|_| None);
+    let unlogged = |_: &str| None;
+    let got = found(&seen, &[], at("2026-12-21T18:12:00Z"), &bounds(), &unlogged);
     let kinds: Vec<&str> = got.iter().map(|f| f.kind).collect();
     assert_eq!(kinds, [SLOW, DEVELOP, MAIN, SPLIT]);
-    assert!(found(&Seen::default(), &[], 0.0, &bounds(), &|_| None).is_empty());
+    assert!(found(&Seen::default(), &[], 0.0, &bounds(), &unlogged).is_empty());
     let env = |k: &str| (k == super::SLOW_KNOB).then(|| "4".to_owned());
     assert_eq!(
         Bounds::of(&env, 60.0),
@@ -269,3 +270,21 @@ fn found_says_each_in_order_and_the_knobs_read() {
 }
 
 mod live;
+
+// A slow run whose log holds a red so far says it, where one with none says `no red`.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_slow_run_says_whether_its_log_is_red() {
+    let seen = Seen {
+        lines: tier_before("check-3486"),
+        ..Seen::default()
+    };
+    let now = at("2026-12-21T18:12:00Z");
+    let clean = |_: &str| Some(("/a.log".to_owned(), "a line\n".to_owned()));
+    let got = found(&seen, &[], now, &bounds(), &clean);
+    assert!(got[0].line.contains("; no red;"), "{}", got[0].line);
+    let red = |_: &str| Some(("/a.log".to_owned(), "error: no such file\n".to_owned()));
+    let got = found(&seen, &[], now, &bounds(), &red);
+    let said = "; red: error: no such file;";
+    assert!(got[0].line.contains(said), "{}", got[0].line);
+}

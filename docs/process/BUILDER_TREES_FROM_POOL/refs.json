@@ -248,6 +248,10 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs"
     },
     {

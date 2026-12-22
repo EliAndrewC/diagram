@@ -306,7 +306,8 @@ fn another_batch_s_ask_of_the_change_does_not_refuse_this_batch_s() {
     let s = lane292("lane-eject-other", "snapshot");
     let other = json!({"event": EVENT, "batch": "lane-291", "change": s.b});
     let mut text = std::fs::read_to_string(s.common.join("l7r-lane/lane.jsonl")).unwrap();
-    text.push_str(&format!("{other}\n"));
+    text += &other.to_string();
+    text.push('\n');
     put(s.dir.path(), ".git/l7r-lane/lane.jsonl", &text);
     let r = s.eject("lane-292", &s.b, REASON);
     assert_eq!(r.code, 0, "{r:?}");

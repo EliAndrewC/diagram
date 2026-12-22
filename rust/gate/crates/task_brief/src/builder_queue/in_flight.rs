@@ -57,3 +57,14 @@ fn name_of(tree: &Path) -> String {
         |n| n.to_string_lossy().into_owned(),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{name_of, Path};
+
+    #[test]
+    fn a_tree_is_named_by_its_directory_and_one_with_no_name_by_its_path() {
+        assert_eq!(name_of(Path::new("/diagram/.worktrees/b1")), "b1");
+        assert_eq!(name_of(Path::new("/")), "/");
+    }
+}

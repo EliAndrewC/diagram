@@ -64,10 +64,10 @@ fn json(name: &str, bytes: &[u8]) -> Option<Value> {
 // over (an entry still in the directory is read from there) - for the log's other readers (483 T66: `make audit`, `tool-yield`,
 // `fix-yield`, `step-back`), which read each entry whole and so not through the index. The archives oldest first, each read in
 // memory, one at a time.
-pub fn each_archived(
+pub fn each_archived<S: std::hash::BuildHasher>(
     dir: &Path,
     day: impl Fn(&str) -> bool,
-    live: &HashSet<String>,
+    live: &HashSet<String, S>,
     mut f: impl FnMut(&str, &[u8]),
 ) {
     for (key, path) in archives(dir, None) {

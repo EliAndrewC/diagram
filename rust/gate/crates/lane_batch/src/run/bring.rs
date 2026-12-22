@@ -121,6 +121,7 @@ fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
 // compare found the tool moved and the runner started again, its step's reading thrown away - six restarts in a row, until
 // lane-369 formed at 15:56:17Z in a stretch with no promotion. Asked at the step's start, the window is the seconds between a
 // restart and its first step, not a step's minutes.
+#[must_use]
 pub fn current(l: &Lane) -> bool {
     let own = (l.env)(l7r_gate_core::build::ENV);
     let tip = || {

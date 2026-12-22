@@ -2,7 +2,8 @@
 // lane's tree under its `.worktrees/` in the pool's registry (476 T35) and two pool trees, the landing a stand-in `make land` in the
 // clone's own Makefile that pushes and, as the real one does, ticks nothing (TASK_TICK_BRANCH.landing_ticks_nothing). What the run
 // decides is tested beside the code on descriptions held in memory (feature 491, plan D1, D4); here stand the tests kept end to end
-// and those not yet rewritten, each with its reason in `specs/491-fast-tests/plan/map-runner-run.tsv`.
+// and those not yet rewritten, each with its reason in `specs/491-fast-tests/plan/map-runner-run.tsv`. `l7r_gate_lane_batch` runs these
+// files too (its `whole_run`), for the run they drive is its own: so they name every crate in full, never by `crate::`.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
@@ -13,10 +14,9 @@ use l7r_gate_core::ci::fixtures::{git, put, scratch};
 use serde_json::{json, Value};
 
 use super::{resume, step, Lane};
-use crate::log::{self, Batch};
-use crate::repairs;
+use l7r_gate_lane_base::log::{self, Batch};
+use l7r_gate_lane_base::repairs;
 
-mod resumed;
 mod world;
 
 use world::*;
@@ -110,7 +110,7 @@ fn now() -> f64 {
 }
 
 // A [`Lane::moved`] of its own for a lane no test reads it of: nothing is handed a build's id (`quiet_env`), so nothing sets it.
-fn unmoved() -> &'static std::cell::RefCell<Option<crate::built::Moved>> {
+fn unmoved() -> &'static std::cell::RefCell<Option<l7r_gate_lane_batch::built::Moved>> {
     Box::leak(Box::default())
 }
 

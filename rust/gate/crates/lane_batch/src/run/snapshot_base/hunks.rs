@@ -57,6 +57,7 @@ pub enum Outcome {
 // THE DECIDER: the next call after `outs`, or whether the fix-up was carried (the module's doc): a whole pick stands; a stopped one is
 // taken path by path, compiled and committed, and anything short of that puts the tree back. `leaving`: paths are left out, so even a
 // pick that goes through has them put back, and is compiled and committed.
+#[must_use]
 pub fn next(leaving: bool, outs: &[Outcome]) -> Action<Do, bool> {
     let mut at = outs.iter().cloned();
     let mut ask = |d: Do| at.next().ok_or(d);
@@ -96,6 +97,7 @@ fn carried(leaving: bool, ask: &mut impl FnMut(Do) -> Result<Outcome, Do>) -> Re
 // module's doc), as [`next`] decides. False, the tree back at HEAD, where the pick fails with no conflict, the result does not compile
 // ([`compiles`]) or cannot be committed. Each of `left`, paths of the fix-up's change, is put back as HEAD has it (the module's doc,
 // 499 T59).
+#[must_use]
 pub fn carry_leaving(tree: &Path, fix: &str, left: &[String]) -> bool {
     let at = head(tree);
     let leaving = !left.is_empty();
@@ -144,6 +146,7 @@ fn compiles(tree: &Path, fix: &str) -> bool {
 
 // The crates of the `.rs` paths among `files` (one a line), each the nearest directory above the file whose `Cargo.toml` in `tree` is
 // a `[package]`, once - also the ended batch's carry onto `staging` (468 T126).
+#[must_use]
 pub fn crates_of(tree: &Path, files: &str) -> Vec<String> {
     let rust = |f: &&str| Path::new(f).extension().is_some_and(|e| e == "rs");
     l7r_gate_land_hand_in::crates_of(tree, files.lines().filter(rust))
@@ -151,6 +154,7 @@ pub fn crates_of(tree: &Path, files: &str) -> Vec<String> {
 
 // `crates` checked in `tree` by one `make rust-compiles`: true where there are none, false where the check is red or cannot start. Its
 // start mark and Phase line are booked to `booked`, the lane's tree, where `tree` is a scratch repository (497 T54).
+#[must_use]
 pub fn rust_compiles(tree: &Path, crates: &[String], booked: &Path) -> bool {
     if crates.is_empty() {
         return true;

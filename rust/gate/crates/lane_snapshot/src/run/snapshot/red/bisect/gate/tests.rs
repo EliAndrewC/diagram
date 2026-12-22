@@ -18,12 +18,12 @@ fn ran(ran: Ran) -> Outcome {
 
 // The decider walked over `inside`, `answer` giving each call's outcome (a run's by its count so far): the calls, and the end.
 fn walk(inside: &[Span], answer: impl Fn(&Do, usize) -> Outcome) -> (Vec<Do>, bool) {
-    let (mut outs, mut calls) = (Vec::new(), Vec::new());
+    let (mut outs, mut calls, mut runs) = (Vec::new(), Vec::new(), 0);
     loop {
         match next(inside, &outs) {
             Action::Do(a) => {
-                let runs = calls.iter().filter(|c| matches!(c, Do::Run(_))).count();
                 outs.push(answer(&a, runs));
+                runs += usize::from(matches!(a, Do::Run(_)));
                 calls.push(a);
             }
             Action::End(end) => return (calls, end),
@@ -127,4 +127,12 @@ fn an_answer_to_a_judged_run_starts_the_clock_again() {
     assert_eq!(act(&l, &p, &mut began, stop), Ok(Outcome::Done(true)));
     assert!((began - 1000.0).abs() < f64::EPSILON);
     assert!(b.lines().is_empty());
+}
+
+// A gate the tree's lock or the disk floor refused is read as refused, with its line, never as green or red.
+#[test]
+fn a_gate_refused_before_it_judged_keeps_its_line() {
+    assert_eq!(as_ran(&Judged::Green(true)), Ran::Green(true));
+    assert_eq!(as_ran(&Judged::Lock("held")), Ran::Lock("held".to_owned()));
+    assert_eq!(as_ran(&Judged::Floor("low")), Ran::Floor("low".to_owned()));
 }

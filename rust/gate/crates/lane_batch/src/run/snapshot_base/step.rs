@@ -93,6 +93,7 @@ pub enum Fin {
 }
 
 // THE DECIDER: the next call after `outs`, or the step's end (the module's doc, 1 to 5).
+#[must_use]
 pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     match outs.last() {
         None => first(d),
@@ -160,6 +161,7 @@ pub fn commit_of(findings: &[Value], id: &str, fid: &str) -> Option<String> {
 }
 
 // Whether batch `id` already has its `owed` line for the review (`fixup` none) or for the fix-up `fixup`'s check.
+#[must_use]
 pub fn said(lane: &[Value], id: &str, fixup: Option<&str>) -> bool {
     lane.iter().any(|x| {
         x["event"] == "owed"
@@ -172,6 +174,7 @@ pub fn said(lane: &[Value], id: &str, fixup: Option<&str>) -> bool {
 // The gate beside the review that attempt `n` of batch `id` may read: the batch's last `beside` line, where it is of attempt `n` (no
 // `run` line has read it), over the tree the attempt gates (its `head` the candidate's now - a gate over a tree since moved is
 // never read: SC-008's "exactly what lands") and not dropped.
+#[must_use]
 pub fn standing<'a>(lane: &'a [Value], id: &str, n: usize, head: &str) -> Option<&'a Value> {
     let mut beside = lane.iter().rev();
     let last = beside.find(|x| x["event"] == BESIDE && x["batch"] == id)?;
@@ -185,6 +188,7 @@ fn asked(b: &Batch) -> Option<&Value> {
 }
 
 // Whether the open batch `b` waits for its review's reply ([`super::waits`]'s doc), read from the `findings` log.
+#[must_use]
 pub fn waiting(b: &Batch, findings: &[Value]) -> bool {
     let owed = || tier_review::state(findings, &b.id) == State::Owed;
     let line = asked(b);
@@ -199,6 +203,7 @@ pub fn waiting(b: &Batch, findings: &[Value]) -> bool {
 }
 
 // The reply's units for a fix-up owed beside the review ([`super::reply_units`]'s doc), from the `findings` log and the `lane`'s.
+#[must_use]
 pub fn reply(b: &Batch, findings: &[Value], lane: &[Value]) -> Vec<String> {
     let own = asked(b).is_some_and(|x| x[FIXUP].is_null());
     match tier_review::state(findings, &b.id) {

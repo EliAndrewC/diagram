@@ -180,7 +180,7 @@ pub(super) fn task_line(
             let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
             let mut lines = text
                 .lines()
-                .skip_while(|l| !task_box(l).is_some_and(|(t, ..)| t == n));
+                .skip_while(|l| task_box(l).is_none_or(|(t, ..)| t != n));
             if let Some(first) = lines.next() {
                 let wrapped =
                     lines.take_while(|l| l.starts_with([' ', '\t']) && !l.trim().is_empty());

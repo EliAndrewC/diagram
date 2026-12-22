@@ -515,9 +515,10 @@ fn layout(cx: &Ctx) -> Option<Layout> {
 // that is not its to lift, and given its release command; `LANE_HOLD_RELEASED` reads the coordinator's session alone. No record
 // names that session's id; the tree it stands in does.
 fn stands_in(cx: &Ctx, tree: &Path) -> bool {
-    let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
-    let cwd = cx.input("cwd");
-    !cwd.is_empty() && real(Path::new(cwd)).starts_with(real(tree))
+    let real = |p: &Path| p.canonicalize().ok();
+    let cwd = real(Path::new(cx.input("cwd")));
+    // an empty `cwd`, or a directory that is gone, stands nowhere
+    cwd.zip(real(tree)).is_some_and(|(at, t)| at.starts_with(t))
 }
 
 // Whether `tree` is a session's own tree: the coordinator's tree of its layout (463 T012, D2) - today's clone, the common

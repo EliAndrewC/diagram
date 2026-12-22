@@ -47,7 +47,7 @@ fn fake_gate(w: &World, lock: &std::path::Path) -> Gate {
             .is_some_and(|v| v["pid"] == pid)
     };
     assert!(
-        crate::locks::within(60.0, read),
+        l7r_gate_lane_base::locks::within(60.0, read),
         "the stand-in gate never named itself in {}",
         lock.display()
     );
@@ -95,8 +95,8 @@ fn reviewed_world() -> (World, impl Fn(&str) -> Option<String>) {
     let shell = program("shell", &block);
     let claude = program("claude", "#!/bin/sh\necho started\n");
     let env = move |k: &str| match k {
-        crate::dispatch::builder::SHELL => Some(shell.clone()),
-        crate::dispatch::PROGRAM => Some(claude.clone()),
+        l7r_gate_lane_dispatch::dispatch::builder::SHELL => Some(shell.clone()),
+        l7r_gate_lane_dispatch::dispatch::PROGRAM => Some(claude.clone()),
         _ => fast(k),
     };
     (w, env)

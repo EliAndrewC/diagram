@@ -115,6 +115,7 @@ fn alike(tree: &Path, a: &str, b: &str, p: &str) -> bool {
 // row of `rows` the candidate at the ref holds some part the row names otherwise than `tree` does, or settles every question the
 // gm-questions row refused on (468 T118, [`super::gm_later`]) - a later commit of the chain fixed it, so the row is no red of the
 // prefix.
+#[must_use]
 pub fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> bool {
     if frozen(&log::read(l.common), id).is_none() {
         return false;

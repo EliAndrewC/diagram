@@ -136,6 +136,7 @@ pub enum Fin {
 }
 
 // THE DECIDER: the next call after `outs`, or the step's end (the module's doc, 1 to 5).
+#[must_use]
 pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
     let Some(last) = outs.last() else {
         return first(d);
@@ -198,6 +199,7 @@ fn first(d: &Desc) -> Action<Do, Fin> {
 
 // The units of `one_pass` the fix-up answers wherever the record places them, read by their unit's form: the owed guard messages
 // (464 T142, `Red::rides`) and the first-pass rows a fix-up fixes (462 T627, only those of the rows are one-pass).
+#[must_use]
 pub fn riding(one_pass: &[String]) -> Vec<&String> {
     let rides =
         |u: &&String| u.starts_with(attribute::MESSAGE_UNIT) || u.starts_with(attribute::ROW_UNIT);
@@ -219,6 +221,7 @@ fn unplaced_messages(one_pass: &[String], verdict: &Verdict) -> Vec<String> {
 
 // Whether a first-pass refusal whose rows naming no change are `rows` is the one fix-up's ([`super::refused`]'s doc): there are some,
 // each and every other red of `units` is one pass's, and the fix-up is not `spent`.
+#[must_use]
 pub fn fixes(rows: &[String], units: &[String], one_pass: &[String], spent: bool) -> bool {
     let one = |u: &String| one_pass.contains(u);
     !spent && !rows.is_empty() && rows.iter().all(one) && units.iter().all(one)

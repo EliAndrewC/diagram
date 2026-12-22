@@ -48,6 +48,7 @@ pub const REPEAT: &str = "repeat";
 pub const CONTENT: &str = "content";
 
 // The candidate's content in the lane's `tree`: HEAD's tree, none where it cannot be read ([`content_of`] on git's reading).
+#[must_use]
 pub fn content(tree: &Path) -> String {
     let (code, out, _) = git(tree, &["rev-parse", "HEAD^{tree}"]);
     content_of(code, &out)
@@ -113,6 +114,7 @@ fn runner_line(x: &Value) -> bool {
 }
 
 // Whether a runner was started by hand after `lines[at]`: a `start` line of the lane's runner no supervisor's `restart` led to.
+#[must_use]
 pub fn answered(lines: &[Value], at: usize) -> bool {
     let mut restarted = false;
     for x in lines.iter().skip(at + 1) {
@@ -150,6 +152,7 @@ fn standing(lines: &[Value], own: &[(usize, &Value)]) -> Option<(u64, bool)> {
 }
 
 // The decision before batch `id`'s attempt over `set` on `content`, at `now` (seconds since the epoch), from the lane's `lines`.
+#[must_use]
 pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64) -> Before {
     let own = window(lines, id);
     let runs: Vec<&Value> = own

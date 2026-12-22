@@ -112,12 +112,14 @@ pub fn agent_builder(dir: &Path, id: &str) -> Option<(String, Vec<String>)> {
 }
 
 // Agent `id`'s meta file in the session's `subagents` directory `dir`, read.
+#[must_use]
 pub fn meta(dir: &Path, id: &str) -> Option<Value> {
     serde_json::from_str(&std::fs::read_to_string(dir.join(format!("agent-{id}.meta.json"))).ok()?)
         .ok()
 }
 
 // The agent that dispatched agent `id` (its meta's `parentAgentId`): None for one the session dispatched, or one with no meta.
+#[must_use]
 pub fn parent_of(dir: &Path, id: &str) -> Option<String> {
     Some(meta(dir, id)?.get("parentAgentId")?.as_str()?.to_owned())
 }
@@ -173,6 +175,7 @@ pub fn task_ids(text: &str) -> Vec<String> {
 
 // An agent's prompt: its own transcript's first record's text, "" where it has none (477 T489: the one reader,
 // `builder_brief::live::prompt`, which the status probe's live builders read too).
+#[must_use]
 pub fn prompt_text(transcript: &Path) -> String {
     l7r_lane::builder_brief::live::prompt(transcript)
 }

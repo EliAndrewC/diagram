@@ -309,3 +309,21 @@ fn work_that_cannot_be_kept_as_a_commit_is_refused_and_grows_no_hold() {
         "n = 1\nfixed\n"
     );
 }
+
+// 499 T77: a tree on its task branch whose growth is refused stands on that branch again, not detached: its index held by another
+// git, so its work cannot be kept as a commit.
+#[test]
+fn a_refused_growth_leaves_the_tree_on_its_task_branch() {
+    let (dir, root, tree, _) = joined("pool-grow-branch", false);
+    git(&tree, &["checkout", "-q", "-B", "task/9001-T01"]);
+    let lock = PathBuf::from(git(&tree, &["rev-parse", "--absolute-git-dir"])).join("index.lock");
+    std::fs::write(&lock, "").unwrap();
+    let r = brief(&root, "T01,T02", &staged(&dir));
+    std::fs::remove_file(&lock).unwrap();
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    let why = "could not be kept (git commit-tree failed)";
+    assert!(r.stderr.contains(why), "{}", r.stderr);
+    let on = git(&tree, &["symbolic-ref", "HEAD"]);
+    assert_eq!(on, "refs/heads/task/9001-T01");
+    assert_eq!(hold(&root, &tree), ["T01"]);
+}

@@ -3,9 +3,14 @@
 // runner's open batch resumed ([`resume`]). Every item and module of that run is read here as its own (the glob below), so the
 // modules here name it as they did when they were its children (`super::Lane`, `crate::run::seam`).
 
-use std::path::Path;
-
 use l7r_gate_lane_batch::run::sets::run_batch;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "every item and module of that run is read here as its own, the tests' too"
+    )
+)]
 use l7r_gate_lane_batch::run::*;
 use serde_json::Value;
 
@@ -152,10 +157,12 @@ fn kept(
         h.ok_or_else(|| format!("lane: batch {id}'s change {c} is no hand-in of the pool's log"))
     };
     let changes = remaining.iter().map(find).collect::<Result<Vec<_>, _>>()?;
-    let ahead = batch::carried_ahead(&changes, |c| crate::snapshot::waits::built_on(pool, c));
+    let ahead = batch::carried_ahead(&changes, &|c| crate::snapshot::waits::built_on(pool, c));
     let stays = |h: &HandIn| !log::superseded(h, all) || ahead.contains(&h.commit);
     Ok(changes.into_iter().filter(stays).collect())
 }
 
+#[cfg(test)]
+mod resumed;
 #[cfg(test)]
 mod tests;

@@ -33,22 +33,24 @@ const NAMED: usize = 3;
 pub(super) struct Reads<'a> {
     pub files: &'a dyn Fn(&HandIn) -> Vec<String>,
     pub owed: &'a dyn Fn(&[String]) -> Vec<Owed>,
-    pub in_flight: &'a dyn Fn() -> BTreeSet<String>,
+    pub tree: &'a Path,
+    pub in_flight: &'a dyn Fn(&Path) -> BTreeSet<String>,
 }
 
 // Each change of `todo` that a claim owed and judged by no check in flight bears on, by its index, and its row - read in the candidate `tree`; a
 // reading that fails holds nothing, the gate's own refusal still standing behind it. Public for the flow test (`lane`'s
 // `flow/tests/claims_owed.rs`).
+#[must_use]
 pub fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
     let files = |h: &HandIn| change_of(tree, h, false).files;
     let owed = |f: &[String]| l7r_gate_claims::claims::owed_in(tree, f).unwrap_or_default();
-    let in_flight = || l7r_gate_claims::claims::in_flight_keys(tree);
     held_by(
         todo,
         &Reads {
             files: &files,
             owed: &owed,
-            in_flight: &in_flight,
+            tree,
+            in_flight: &l7r_gate_claims::claims::in_flight_keys,
         },
     )
 }
@@ -63,7 +65,7 @@ pub(super) fn held_by(todo: &[&HandIn], r: &Reads) -> Vec<(usize, String)> {
     if due.is_empty() {
         return Vec::new();
     }
-    let judged = (r.in_flight)();
+    let judged = (r.in_flight)(r.tree);
     let mut out = Vec::new();
     for (i, h) in todo.iter().enumerate() {
         let mine: Vec<&Owed> = due

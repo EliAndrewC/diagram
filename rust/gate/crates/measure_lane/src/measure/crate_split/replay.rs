@@ -74,7 +74,12 @@ pub fn built(crates: &[Crate], touched: &BTreeSet<usize>) -> BTreeSet<usize> {
 
 // The crate holding the deepest part of a module path (its parts, `.rs` dropped), or the leaf.
 #[must_use]
-pub fn home(crates: &[Crate], held: &HashSet<String>, parts: &[&str], leaf: usize) -> usize {
+pub fn home<S: std::hash::BuildHasher>(
+    crates: &[Crate],
+    held: &HashSet<String, S>,
+    parts: &[&str],
+    leaf: usize,
+) -> usize {
     for k in (1..=parts.len()).rev() {
         let module = parts[..k].join("/");
         let holds = |c: &Crate| {
@@ -83,7 +88,7 @@ pub fn home(crates: &[Crate], held: &HashSet<String>, parts: &[&str], leaf: usiz
         };
         let holders: Vec<usize> = (0..crates.len()).filter(|i| holds(&crates[*i])).collect();
         match holders.as_slice() {
-            [] => continue,
+            [] => {}
             [one] => return *one,
             _ => return leaf,
         }
@@ -242,7 +247,13 @@ fn report(ask: &Ask, crates: &[Crate], tally: &Tally) -> String {
         .iter()
         .map(|(i, n)| format!("{} {n}", crates[*i].label()))
         .collect();
-    let n = tally.commits as f64;
+    #[expect(clippy::cast_precision_loss, reason = "counts far under 2^52")]
+    let (n, crates_read, lines, before) = (
+        tally.commits as f64,
+        tally.crates as f64,
+        tally.lines as f64,
+        whole.max(1) as f64,
+    );
     let _ = writeln!(
         out,
         "{} commits touched a source file of {}; commits touching each: {}",
@@ -250,12 +261,12 @@ fn report(ask: &Ask, crates: &[Crate], tally: &Tally) -> String {
         ask.old,
         touching.join(", ")
     );
-    let mean = tally.lines as f64 / n;
+    let mean = lines / n;
     let _ = writeln!(
         out,
         "before: 1 crate, {whole} lines a commit; after: a mean of {:.2} crates, {mean:.0} lines ({:.0}%)",
-        tally.crates as f64 / n,
-        100.0 * mean / whole.max(1) as f64
+        crates_read / n,
+        100.0 * mean / before
     );
     let leaf: Vec<String> = tally
         .leaf_paths

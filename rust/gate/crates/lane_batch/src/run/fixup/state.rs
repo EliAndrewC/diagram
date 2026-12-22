@@ -15,6 +15,7 @@ pub struct At {
 }
 
 // The last `fixup` line of batch `id` among `lines`.
+#[must_use]
 pub fn asked<'a>(lines: &'a [Value], id: &str) -> Option<&'a Value> {
     let own = |l: &&Value| l["event"] == KIND && l["batch"] == id;
     lines.iter().rev().find(own)
@@ -28,6 +29,7 @@ fn logged(lines: &[Value], id: &str) -> Option<String> {
 }
 
 // Whether a run of batch `id` dropped its fix-up: a `fixed` line, code not 0.
+#[must_use]
 pub fn dropped(lines: &[Value], id: &str) -> bool {
     lines
         .iter()
@@ -35,6 +37,7 @@ pub fn dropped(lines: &[Value], id: &str) -> bool {
 }
 
 // The fix-up's commit, where it arrived: the ref's tip, its parent the `fixup` line `line`'s `base` (the module's doc of [`super`]).
+#[must_use]
 pub fn taken(line: &Value, at: At) -> Option<String> {
     (at.parent == line["base"].as_str()? && !at.tip.is_empty()).then_some(at.tip)
 }
@@ -74,6 +77,7 @@ pub enum Carry {
 }
 
 // The reading of a carry that ended `code` with `output`, the tree's unmerged paths `conflict`.
+#[must_use]
 pub fn carried(code: i32, output: &str, conflict: &str) -> Carry {
     let refused = code == -1 || output.contains(CARRY_REFUSED);
     match code {

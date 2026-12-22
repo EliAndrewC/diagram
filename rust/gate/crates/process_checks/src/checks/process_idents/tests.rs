@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::{cli, judge, DIR};
-use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::tests::{put, repo};
 use crate::checks::Outcome;
 
 // An ident that passes: a convention, its trigger an event, its enforcement a tool, its self-assessment none with a why.
@@ -528,3 +528,10 @@ mod summary;
 mod tested;
 mod untested;
 mod view;
+
+// A tree git cannot be run in is the error, its command named.
+#[test]
+fn a_git_that_cannot_start_is_said() {
+    let why = super::git_lines(Path::new("/no/such/tree"), &["status"]).unwrap_err();
+    assert!(why.starts_with("git status: "), "{why}");
+}

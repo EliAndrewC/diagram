@@ -163,6 +163,7 @@ cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 case \$1 in rust | check) ;; *) exit 0 ;; esac
 step="\$1 \$2"; case "\$*" in *--dependents*) step="\$step --dependents" ;; esac
 [ "\$step" != "rust comments" ] || { cat "$T/kind"; exit 0; }
+[ "\$step" != "rust base" ] || exit 0
 echo "\$step" >> "$T/steps"
 while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
 EOF

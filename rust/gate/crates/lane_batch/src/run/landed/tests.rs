@@ -3,7 +3,8 @@
 
 use serde_json::{json, Value};
 
-use super::landed_line;
+use super::super::bare::bare;
+use super::{ended_batch, landed_line};
 
 // Lane-214's lines (2026-12-05) that bear on its runs: a gate beside its review (18:57-19:07Z), the fix-up, the re-run beside the
 // fix-up check (19:24-19:27Z), the review taken and the landing's `run` on that gate's stamp (19:27-19:29Z).
@@ -82,4 +83,19 @@ fn a_landing_that_gated_afresh_after_main_moved_counts_both_runs() {
     assert_eq!(landed_line(&lines, "lane-1", &[], 1).0["runs"], 2);
     lines[2]["took"] = json!(1);
     assert_eq!(landed_line(&lines, "lane-1", &[], 1).0["runs"], 1);
+}
+
+// 468 T144: a red merge's repair whose builder the runner started wakes nobody - its owed line is moved; one still to start is not.
+#[test]
+fn an_end_whose_repair_s_builder_runs_already_is_owed_moved() {
+    for (said, moved) in [
+        (super::super::snapshot_base::STARTED, json!(true)),
+        ("its builder to start", Value::Null),
+    ] {
+        let b = bare("lane-landed-moved");
+        let said = format!("lane: r1, {said}");
+        ended_batch(&b.lane(), "lane-1", &[], &[], Some(said), 1, None).unwrap();
+        assert_eq!(b.events(), ["landed", "owed"]);
+        assert_eq!(b.lines()[1][l7r_lane::lane_wake::agent::MOVED], moved);
+    }
 }

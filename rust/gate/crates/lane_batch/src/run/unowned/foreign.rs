@@ -110,6 +110,7 @@ pub fn ended(
 }
 
 // Whether the bisection batch `id` is in is of such a red: its `red` [`STALE`] line, no change held out of its candidate since.
+#[must_use]
 pub fn halved(lines: &[Value], id: &str) -> bool {
     let marked = |x: &Value| x["event"] == STALE && x["red"] == true;
     let of = |x: &&Value| x["batch"] == id && (marked(x) || x["event"] == HELD_OUT);

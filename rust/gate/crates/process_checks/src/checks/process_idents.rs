@@ -148,8 +148,7 @@ pub fn refresh_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
 // `git <args>` in `root`, its output's lines; a failure is the error, git's own words in it.
 fn git_lines(root: &Path, args: &[&str]) -> Result<Vec<String>, String> {
     let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
+        .current_dir(root)
         .args(args)
         .output()
         .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
@@ -168,7 +167,13 @@ fn git_lines(root: &Path, args: &[&str]) -> Result<Vec<String>, String> {
 // `--refresh-work BASE [ROOT]`: [`refresh_since`], each file written said as a [`WRITTEN`] line.
 fn refreshed_since(root: &Path, base: &str) -> Outcome {
     match refresh_since(root, base) {
-        Ok(written) => Outcome::out(written.iter().map(|p| format!("{WRITTEN}{p}\n")).collect()),
+        Ok(written) => Outcome::out(
+            written
+                .iter()
+                .map(|p| format!("{WRITTEN}{p}\n"))
+                .collect::<Vec<_>>()
+                .concat(),
+        ),
         Err(e) => Outcome::refuse(format!("check-process-idents: {e}\n")),
     }
 }

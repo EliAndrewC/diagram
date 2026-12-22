@@ -717,7 +717,7 @@ fn world_here(make: String) -> World {
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let root = l7r_base::env::Rooted::process(tree.clone());
-    nice::at_start(&root, &make, 0, &|said| eprint!("{said}"));
+    nice::at_start(&root, &make, 0, &nice::to_stderr);
     let [slots, small, critical] = slot::critical::sets(&root, &make, &home);
     World {
         slots,

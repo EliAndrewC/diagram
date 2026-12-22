@@ -29,6 +29,8 @@ fn a_repair_answered_on_staging_alone_holds_the_next_snapshot_until_develop_has_
     std::fs::write(log, format!("{done}\n")).unwrap();
     assert!(waits_by(at, (&spent, EVENT), &|_| false));
     assert!(!waits_by(at, (&spent, EVENT), &|c| c == "mend"));
+    // a clone git cannot read holds no commit
+    assert!(waits(at, at, (&spent, EVENT), "d1"));
 }
 
 // 499 T34: a red that named no unit ends its batch with a line of its own event, read by the same rule: its repair open holds the next

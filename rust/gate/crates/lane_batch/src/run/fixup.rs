@@ -91,6 +91,7 @@ const REFUSED: &str = l7r_queue::builder_queue::repairs::REFUSED;
 const NAMED: usize = 5;
 
 // The units of `reds` one pass fixes.
+#[must_use]
 pub fn one_pass(reds: &[Red]) -> Vec<String> {
     let fixed = reds.iter().filter(|r| r.one_pass());
     fixed.map(|r| r.unit.clone()).collect()
@@ -113,6 +114,7 @@ pub fn not_whole(units: &mut Vec<String>, one_pass: &mut Vec<String>, reds: &[Re
 
 // THE VERDICT ON THE REDS NO FIX-UP ANSWERS (the module's doc, both kinds; 461 T165): `reds` less every one-pass red that names a change
 // of `changes`, attributed alone - a red of another kind, or a one-pass red placed on no change.
+#[must_use]
 pub fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
     let placed =
         |r: &Red| attribute::attribute(std::slice::from_ref(r), changes) != Verdict::Unplaced;
@@ -127,6 +129,7 @@ pub fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
 
 // Whether the red attempt `out` is red only in one-pass reds each placed on a change of its set: a halving's run so red ejects
 // nothing - read green by the halving, its changes kept for the fix-up (461 T165 (d)).
+#[must_use]
 pub fn held(out: &Redden) -> bool {
     let only = !out.units.is_empty() && out.units.iter().all(|u| out.one_pass.contains(u));
     only && (out.verdict != Verdict::Unplaced || !step::riding(&out.one_pass).is_empty())
@@ -140,6 +143,7 @@ pub fn held(out: &Redden) -> bool {
 // the fix-up with the rows whole in its entry. Any other such refusal stops the runner as before: a row no fix-up fixes, a red
 // of another kind beside it (the algorithmically easier route: no ejection is read past a refusal), a spent fix-up, a halving
 // (the caller's: a prefix's refusal is no red it seeks).
+#[must_use]
 pub fn refused(l: &Lane, id: &str, rows: &[String], red: &Redden) -> bool {
     step::fixes(rows, &red.units, &red.one_pass, Fix::read(l, id).spent)
 }
@@ -214,6 +218,7 @@ fn arrived(common: &Path, line: &Value) -> Option<String> {
 }
 
 // Whether the open batch `b` still waits for its fix-up's commit: a resume passes it by.
+#[must_use]
 pub fn waits(l: &Lane, b: &Batch) -> bool {
     let line = asked(&b.lines, &b.id).filter(|_| b.state == BatchState::Fixing);
     line.is_some_and(|x| state::commit(&b.lines, &b.id, x, &|x| at(l.common, x)).is_none())
@@ -229,6 +234,7 @@ pub struct Ended {
 }
 
 // Batch `id`'s fix-up among its `lines`, where one was asked and its commit arrived.
+#[must_use]
 pub fn of_ended(common: &Path, lines: &[Value], id: &str) -> Option<Ended> {
     let line = asked(lines, id)?;
     let commit = state::commit(lines, id, line, &|x| at(common, x))?;
@@ -258,6 +264,7 @@ pub fn ended(l: &Lane, id: &str) {
 
 impl Fix {
     // Batch `id`'s fix-up as the log and its ref have it: asked or not, and its commit where it arrived and no carry of it stopped.
+    #[must_use]
     pub fn read(l: &Lane, id: &str) -> Self {
         state::fix(&log::read(l.common), id, &|x| at(l.common, x))
     }
@@ -366,6 +373,7 @@ impl Fix {
 }
 
 // The reds as the `owed` line names them: the first [`NAMED`], the rest counted.
+#[must_use]
 pub fn shown(units: &[String]) -> String {
     let first = units[..units.len().min(NAMED)].join(", ");
     if units.len() <= NAMED {
@@ -384,6 +392,7 @@ pub const T0: &str = "t0";
 // Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, among the log of the clone's `common` directory: the line's
 // `attempt`, where it names one, that attempt's file `attempt` (468 T25: the gate beside a tier review shares its number with the
 // next attempt, which a fix-up owed beside it must not answer). The line names its repair, as [`ask`] writes every one.
+#[must_use]
 pub fn early_at(common: &Path, id: &str, n: usize, attempt: &str) -> Option<Value> {
     let own = |x: &&Value| {
         x["event"] == KIND
@@ -672,6 +681,7 @@ pub fn brief_of(l: &Lane, r: &str) -> String {
 }
 
 // Repair `r`'s entry as `repairs.jsonl` now holds it (null where none).
+#[must_use]
 pub fn entry_of(l: &Lane, r: &str) -> Value {
     repairs::read(l.common)
         .into_iter()
@@ -686,6 +696,7 @@ fn strings(list: &Value) -> Vec<String> {
 }
 
 // The units of the repair entry, or of the `linted` line, `entry`.
+#[must_use]
 pub fn units_of(entry: &Value) -> Vec<String> {
     strings(&entry["units"])
 }

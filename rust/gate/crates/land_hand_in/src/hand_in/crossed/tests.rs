@@ -14,7 +14,7 @@ use super::super::tests::staged::{second, two, Seam};
 use super::super::tests::{commit, handed_out};
 use super::super::{none as clear, run};
 use super::meet::{met, Met};
-use super::{errors, CHECK};
+use super::{errors, keep_first, CHECK};
 
 const STAGING: &str = "refs/heads/staging";
 const CORE: &str = "rust/core/src/arbiter.rs";
@@ -24,10 +24,8 @@ const NEW_USE: &str = "use l7r_rounds::rulings_of;\npub fn placed() { rulings_of
 const MOVED: &str = "pub fn rulings_of(n: u8) {}\n";
 
 fn krate(name: &str, deps: &[&str]) -> String {
-    let deps: String = deps
-        .iter()
-        .map(|d| format!("l7r_{d} = {{ path = \"../{d}\" }}\n"))
-        .collect();
+    let line = |d: &&str| format!("l7r_{d} = {{ path = \"../{d}\" }}\n");
+    let deps = deps.iter().map(line).collect::<Vec<_>>().concat();
     format!("[package]\nname = \"l7r_{name}\"\n\n[dependencies]\n{deps}")
 }
 
@@ -274,4 +272,13 @@ fn a_manifest_s_change_meets_the_code_and_the_manifests_that_need_it() {
     let theirs = [("rust/core/Cargo.toml", lib), (CORE, "")];
     let found = met_of("crossed-lib", &theirs, &[(WATCH, OLD_USE)]);
     assert_eq!(dirs(&found), ["rust/watch"]);
+}
+
+#[test]
+fn a_repair_s_first_base_is_kept_over_a_later_carry_s() {
+    let d = TempDir::new("crossed-first");
+    let mark = d.join("files/461-T01.from");
+    keep_first(&mark, "a").unwrap();
+    keep_first(&mark, "b").unwrap();
+    assert_eq!(std::fs::read_to_string(&mark).unwrap(), "a");
 }

@@ -209,3 +209,10 @@ fn frontmatter_reads_both_keys_and_refuses_a_file_without_any() {
     assert_eq!(fm.get("description").map(String::as_str), Some("a: b"));
     assert_eq!(super::frontmatter("no frontmatter here"), None);
 }
+
+// Where no landing base is named and git finds none, the delta is read from HEAD.
+#[test]
+fn a_tree_with_no_base_reads_its_delta_from_head() {
+    let d = l7r_base::tempdir::TempDir::new("delta-base-none");
+    assert_eq!(super::delta_base(&d), "HEAD");
+}

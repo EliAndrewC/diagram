@@ -338,6 +338,9 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     bisect::bisect(t, snap, &lane, &hand_ins, &repairs, &units)
 }
 
+// The units placed on each change, by its index in the chain.
+type Placed = Vec<(usize, Vec<String>)>;
+
 // STEP 1's CHARGE: each change the record `placed` its units on ejected for them (`one`), but one that waits for a repair the snapshot
 // lacks (497 T61, `red/on_top.rs`), and a hook suite's red that stands on the prefix before its change too, each suite run by name
 // (499 T04, `named.rs`): that unit spared, a `spared` line saying so, and the change ejected for its other units alone. Whether
@@ -347,8 +350,8 @@ fn charge(
     snap: &Snap,
     ctx: (&[Value], &[log::HandIn], &[Repair]),
     held: &[(String, String)],
-    placed: Vec<(usize, Vec<String>)>,
-) -> Result<(bool, Vec<(usize, Vec<String>)>), String> {
+    placed: Placed,
+) -> Result<(bool, Placed), String> {
     let mut moved = false;
     let mut spared = Vec::new();
     for (i, mut units) in placed {

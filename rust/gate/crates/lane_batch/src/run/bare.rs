@@ -25,6 +25,7 @@ pub struct Bare {
     pub tree: PathBuf,
 }
 
+#[must_use]
 pub fn bare(tag: &str) -> Bare {
     let dir = TempDir::new(tag);
     let clone = dir.path().join("repo");
@@ -47,11 +48,13 @@ pub fn bare(tag: &str) -> Bare {
 }
 
 // A commit's name made of `c`.
+#[must_use]
 pub fn sha(c: &str) -> String {
     c.repeat(40)
 }
 
 // The hand-in of `feature`'s `tasks` at the commit `c` repeated.
+#[must_use]
 pub fn hand_in(feature: &str, tasks: &[&str], c: &str) -> HandIn {
     HandIn {
         feature: feature.to_owned(),
@@ -64,6 +67,7 @@ pub fn hand_in(feature: &str, tasks: &[&str], c: &str) -> HandIn {
 }
 
 // Hand-ins T01, T02, ... of 461, one a letter of `of`, their commits that letter's.
+#[must_use]
 pub fn hand_ins(of: &str) -> Vec<HandIn> {
     let one = |(i, c): (usize, char)| hand_in("461", &[&format!("T{:02}", i + 1)], &c.to_string());
     of.chars().enumerate().map(one).collect()
@@ -71,14 +75,17 @@ pub fn hand_ins(of: &str) -> Vec<HandIn> {
 
 impl Bare {
     // Its lane, the clock at 1000 s.
+    #[must_use]
     pub fn lane(&self) -> Lane<'_> {
         lane_at(&self.common, &|| 1000.0)
     }
 
+    #[must_use]
     pub fn lines(&self) -> Vec<Value> {
         log::read(&self.common).to_vec()
     }
 
+    #[must_use]
     pub fn events(&self) -> Vec<String> {
         let name = |x: &Value| x["event"].as_str().unwrap().to_owned();
         self.lines().iter().map(name).collect()
@@ -89,6 +96,7 @@ impl Bare {
     }
 
     // The repair entries, their stamps dropped.
+    #[must_use]
     pub fn entries(&self) -> Vec<Value> {
         let mut all = repairs::read(&self.common).clone();
         for e in &mut all {
@@ -125,20 +133,24 @@ pub fn lane_at<'a>(common: &'a Path, now: &'a dyn Fn() -> f64) -> Lane<'a> {
 }
 
 // [`lane_at`] with its clock at 0: no test of these reads it, so it is no closure of the crate's own, which would stand uncalled.
+#[must_use]
 pub fn lane(common: &Path) -> Lane<'_> {
     lane_at(common, &f64::default)
 }
 
+#[must_use]
 pub fn strings(of: &[&str]) -> Vec<String> {
     of.iter().map(|s| (*s).to_owned()).collect()
 }
 
 // A red Phase line of `step` over the crate `dir`, as the checks write it.
+#[must_use]
 pub fn phase(step: &str, dir: &str) -> Value {
     json!({"ev": "Phase", "src": "rust", "step": step, "t0": "2", "t1": "3", "code": 101, "clone": "/nonexistent", "crates": [dir]})
 }
 
 // The reds of an attempt whose Phase lines are `events` and output `text`, as the landing's reader reads them.
+#[must_use]
 pub fn reds(events: &[Value], text: &str) -> Vec<Red> {
     let place = Place {
         tree: "/nonexistent".into(),
@@ -149,6 +161,7 @@ pub fn reds(events: &[Value], text: &str) -> Vec<Red> {
 }
 
 // The changes T01, T02, ... each writing its file of `files`.
+#[must_use]
 pub fn changes(files: &[&str]) -> Vec<Change> {
     let one = |(i, f): (usize, &&str)| Change {
         files: strings(&[f]),
@@ -158,6 +171,7 @@ pub fn changes(files: &[&str]) -> Vec<Change> {
 }
 
 // The red attempt `reds` makes over `changes`, as `attempt.rs`'s `reds_of` builds it.
+#[must_use]
 pub fn redden(reds: &[Red], changes: &[Change]) -> Redden {
     Redden {
         n: 1,
@@ -172,16 +186,19 @@ pub fn redden(reds: &[Red], changes: &[Change]) -> Redden {
     }
 }
 
+#[must_use]
 pub fn gap(file: &str) -> String {
     format!("{file} - lines no test reaches: 3\n")
 }
 
 // A first pass refused with the one row `row`.
+#[must_use]
 pub fn row(row: &str) -> String {
     format!("land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  {row}\n")
 }
 
 // What the lane's log under `common` holds of `event`.
+#[must_use]
 pub fn of(common: &Path, event: &str) -> Vec<Value> {
     let own = |x: &Value| x["event"] == event;
     log::read(common)
