@@ -55,10 +55,10 @@ each task that deletes one looks for that itself.
 - **What that guarantees** (`docs/settings/builder-policy.txt` and `rust/guard/shared/queue/src/builder_queue/policy.rs`, read 2026-12-22): any
   task that carries a class goes first, whatever its feature; so do the features the policy names first (500 and 491); so does work of the
   same standing in every open feature numbered below 503.
-- **What it does not**: a real fix filed without a class, in a feature numbered above this one, stands behind this feature's compiled tasks; and a
-  builder whose last work was here is offered more of it first. The policy has no form that says "last", and its words are the GM's to change, so
-  none is invented here. Until he rules, the coordinating session can hold the compiled tasks with the levers it has (`make pool-hold`,
-  `make prioritize`).
+- **What it does not, by itself**: a real fix filed without a class, in a feature numbered above this one, would stand behind this feature's
+  compiled tasks; and a builder whose last work was here is offered more of it first. The policy has no form that says "last", and its words are
+  the GM's to change, so none is invented here. Whenever a real fix is ready, the coordinating session puts it first (`make prioritize`) or
+  holds the compiled tasks (`make pool-hold`) until it is handed out.
 - **Each documentation task** is likewise without a class, so it too stands behind tagged fixes, though it uses no compiling tree.
 
 ## Waits a line cannot carry
