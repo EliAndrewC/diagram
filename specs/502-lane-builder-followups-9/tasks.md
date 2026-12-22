@@ -74,3 +74,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T64 [kind: local/tooling] a tree's handout files the clone's sync merge through the program that holds land: rust/gate/crates/task_tree/src/builder_tree/env.rs runs its own executable with 'land', and since the gate's programs were split that is l7r-gate-task, which answers 'no subcommand land', so every launch is refused while the coordinator's tree is ahead of staging (14 documentation launches on 2026-12-22); every other place in the split programs that runs its own executable with another program's command is found and put right with it
       research: rendering
+- [ ] T66 [kind: local/tooling] [procedure: process-decision-conversion] conversion 26 of the rollout: `BUILDER_STOPS_READY_TO_LAND` (the GM, 2026-12-22, approving the full rollout: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
