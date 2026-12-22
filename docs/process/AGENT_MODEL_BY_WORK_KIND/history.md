@@ -14,8 +14,7 @@
   The GM asked that judging work inherit the session's model and that `sonnet` stay enforced for reading (451, `request.md`, 2026-11-24).
   Open was how a caller says so. The task line would have refused only a named `opus` or `fable` that is not the session's.
 - **Taken**: no `model` and a marked line (`judging_inherits_session`); every name but `sonnet` and `haiku` refused, the session's own
-  included (`other_names_refused`), stricter than the task line: the GM asked that the agent follow his switch, and a name equal to the
-  session's model today stops following at the next one (451 T216's plan section, Decision (b)); a script's calls the same
+  included (`other_names_refused`), stricter than the task line (451 T216's plan section, Decision (b)); a script's calls the same
   (`scripts_held_alike`), which until then had only to name some model. The line's reason must meet the floor and the refusal's own
   placeholder pasted back is refused (`judging_inherits_session`); a script's model is read from the call's options only
   (`scripts_held_alike`).
@@ -43,7 +42,7 @@
 - **Taken**: the guard reads the file (`file_decides_defined_type`). A `builder` with no model was probed on an Opus session, which was
   also the default and so showed no switch, then on a Sonnet session with the default still Opus: it ran Sonnet.
 - **Rejected**: a reading tier let through on `builder`, which does no reading-only work; the check of the agent files' own list of such
-  types, which the guard's crate does not build on, the file being what the harness reads; `model: inherit` pinned in the builder's file,
+  types, which the guard's crate does not build on; `model: inherit` pinned in the builder's file,
   which the task line offered: why it was not chosen is unexplained, no source recording a reason.
 - **Reopens**: a harness that stops running such a file on the session's model.
 
