@@ -57,3 +57,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T52 [kind: mechanism/tooling] A carried batch's fix-up lands whole on a set that lacks what an ejected or halved-off change made (rust/gate/crates/lane_batch/src/run/fixup.rs Fix::top, make carry COMMIT=<fix-up>, asked by run/sets.rs Do::Land): its clean pick can lay a file into a directory the set lacks, a crate with no Cargo.toml - leave out out::rests::lacked's paths there too (the reading moved into lane_batch), as 501 T29 did for a bisection's prefix and 499 T59 for hold_out
       research: rendering
+- [ ] T58 [blocking] [kind: speed/tooling] where a repair's minutes go: a repair holds every change in promotion while it runs, yet the last 12 took 1-114 min (median ~25) though a two-test fix is minutes of editing; measured by phase, and the largest fixed costs named with their cure (checks scoped to the failing tests' crates, no review round for a test-only fix; the trees' build caches are already warm) - the GM asked why a builder fixing two tests takes 30-60 minutes (2026-12-21)
+      research: rendering
