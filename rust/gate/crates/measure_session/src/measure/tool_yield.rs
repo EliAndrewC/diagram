@@ -29,6 +29,7 @@ pub mod records;
 
 // The spec's "too new": first seen under 7 days ago (FR-001).
 const TOO_NEW_DAYS: f64 = 7.0;
+// PROCESS: NONE (a unit, the seconds in a day, no process decision)
 const DAY: f64 = 86_400.0;
 const UNSEEN: [&str; 2] = [
     "the outcome of a target run no session made (a recipe, a script, the timer) - its run is counted, its outcome is not",
