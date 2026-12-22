@@ -10,7 +10,7 @@ THING where it speaks of a rite, a grave, a marriage, an amulet or a reading, or
 Terms `funeral|burial|buried|bury|coffin|cremat|mortician|gravestone|graveyard|tombstone|\bgraves?\b|mortuary|\btombs?\b|posthumous|mourn|\bObon\b|\bhigan\b|memorial|parishioner|donation`: 97 lines.
 
 - **Q1, the funeral**: `RokuganHistory.md` 1170-1171, "The Battle of Stolen Graves led to the adoption of cremation as the funeral custom of
-  Rokugan"; `l7r.md` 213, 248-249 and 588 (cremators and morticians are burakumin, the work often done by monks in cities; burakumin live in
+  Rokugan" (set beside 0238, cremation the custom of only some regions of Japan); `l7r.md` 213, 248-249 and 588 (cremators and morticians are burakumin, the work often done by monks in cities; burakumin live in
   towns and cities, not villages); 6764 (an uncle conducts funeral rites for his daughter: no cost); `budgets.md` 1487 (an Emperor's
   coronation and the last one's funeral together, 3-6 months of central revenue), 898, 1411 and 1491 (Imperial mourning observances and grain).
 - **Q2, the grave**: `l7r.md` 3699 (a thing buried in a cemetery), 3751-3753 (a companion buried and his grave marked on the road), 1360
@@ -41,7 +41,8 @@ Terms `wedding|marriage|marry|married|betroth|dowr|trousseau|matchmak|gempukku|g
   daimyo's ~6,000 koku of household spending).
 - **Q4, prayers, amulets, divination**: `l7r.md` 1435 (amulets of five-colored silk worn at the Iris Festival), 2342-2426 (the section
   "Soothsaying": augury, fortunetelling, astrology, divination), 2646 (one who asked abbots, shugenja and fortune tellers), 2866 (an
-  astrology reading), 4209 and 4257 (the soothsayers of Izumo), 7671 (amulets given); `budgets.md` 413 (the same soothsayers). No fee.
+  astrology reading), 4209 and 4257 (the soothsayers of Izumo), 7671 (amulets given), 2293-2300 (the Temple of Bishamon: 15% of its income from services
+  and ceremonies; not a hit of these terms); `budgets.md` 413 (the same soothsayers). No fee.
 
 Every other hit is false: a marriage in a character's story, a gempukku that only dates an event or bounds a head count, prophecy and omens
 with no reading sold, "naming" as a verb.

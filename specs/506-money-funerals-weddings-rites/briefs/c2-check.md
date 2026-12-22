@@ -5,7 +5,7 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 
 **FIRST, read `specs/506-money-funerals-weddings-rites/briefs/shared.md` whole**: its sections 1 and 2 bind you, and its section 4 is your procedure. Your queue's letter is `b`; name every bundle `OUT=/tmp/l7r-check/506b-<key or n>-<check>`.
 
-**What moved.** Session S2, and any continuation of it (the runner ran them before you), wrote the questions on weddings, dowries, the other rites of a life, and prayers, amulets and diviners (diagram#35) in commits opening `506: `. The handoff is `specs/506-money-funerals-weddings-rites/briefs/qb-handoff.md`: read each `## Session` section with `make lines`; they name the questions, the sections, the keys, the checks already run, and each scan's archive hash and page. If the last section says work is left for a continuation that did not run, check what stands and say so under `STILL OWED:`.
+**What moved.** Session S2, and any continuation of it (the runner ran them before you), wrote the questions on weddings, dowries, the other rites of a life, and prayers, amulets and diviners (diagram#35) in commits opening `506: `. The handoff is `specs/506-money-funerals-weddings-rites/briefs/qb-handoff.md`: read each `## Session` section with `make lines`; they name the questions, the sections, the keys, the checks already run, and each scan's archive hash and page. If the last section says work is left for a continuation that did not run, check what stands and say so under `STILL OWED:`; the queue's task is then not done and is not ticked.
 
 **Not yours:** any unit outside those sections. Other features' units may be owed in this tree; leave them. 0258, 0271 and 0274 are T05's: a fix one needs goes in your checks file under `FOR T05:`.
 
@@ -16,7 +16,7 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 - The Edo weddings of 1863 are a merchant's sons going out as adopted sons-in-law. Bannermen and an intendant are not called samurai of modest rank.
 - The Kawachi share is of a year's SPENDING, labeled this project's arithmetic; no share of income is claimed from it.
 - China's bride-price comes from homicide cases and is not a dowry. The Zhaoqing dowry is the greatest, not the usual. Yuan and Song figures carry no verdict.
-- Saikaku, a play and the Ming and Qing novels are called what they are, and answer for no payment. The diviners' fees of the 1840s are an official's report of hearsay; the 12-mon talisman is a memory printed in 1913; the fox-setter's takings are a swindle's.
+- Saikaku, a play and the Ming and Qing novels are called what they are, and answer for no payment. The diviners' fees of the Tenpo years (1830s-1840s) are an official's report of hearsay; the 12-mon talisman is a memory printed in 1913; the fox-setter's takings are a swindle's.
 - An offering to the agent who brought a talisman is not a price over a counter. What a village or a domain paid for a prayer is not a household's.
 - No midwife's fee stands in the questions (diagram#38 answers it).
 - A figure read through a student's paper or a popular article says so.

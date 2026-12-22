@@ -21,7 +21,7 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes; each question names its empty periods and classes
-- [ ] T04 [kind: docs/map] The reply on diagram#35, after queue B lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside (D3, D6; FR-001, FR-002, FR-006, FR-009, FR-010)
+- [ ] T04 [kind: docs/map] The reply on diagram#35, after queue B lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside; the midwife's fee named as answered on diagram#38 Q1 (D3, D6; FR-001, FR-002, FR-006, FR-009, FR-010)
       research: rendering
       verify: the reply is on diagram#35
 - [ ] T05 [kind: docs/map] The standing silences of 0258, 0269, 0271 and 0274, once both queues have landed and outside them: read the source behind each figure first; where it bears it and a new question now gives the figure one of them says was not found, its sentence points to that question's file; nothing else in the four moves (D7; FR-007, FR-009)

@@ -16,7 +16,7 @@ Shares stand without a day wage.
 
 **Not this issue's.** The midwife's fee is diagram#38 Q1's: you neither write nor search it; list what the passes met (S43, S44, Doolittle's round of gifts) in the handoff under `FOR #38:`. Interest on a loan for a wedding or a dowry, and a temple's lending, are #38's and #50's.
 
-**Canon beside the history** (quoted, never altered or applied). The issue says "none" at every question: quote that as the issue's. **The setting has more**: `passes/canon-search.md`, "diagram#35", sorts every line by question; quote those it lists as on the thing, with their limits (the Temple of Benten's loans for weddings and dowries name no cost of one; the Moto's law makes the MAN pay a dowry, one clan's; gempukku at 14; amulets of the Iris Festival; "Soothsaying"). None names a fee.
+**Canon beside the history** (quoted, never altered or applied). The issue says "none" at every question: quote that as the issue's. **The setting has more**: `passes/canon-search.md`, "diagram#35", sorts every line by question; quote those it lists as on the thing, with their limits (the Temple of Benten's loans for weddings and dowries name no cost of one; the Moto's law makes the MAN pay a dowry, one clan's; gempukku at 14; amulets of the Iris Festival; "Soothsaying"). For Q4 also `l7r.md` 2293-2300, the Temple of Bishamon's income table: about 15% from religious services and ceremonies, a share and no price. None names a fee.
 
 **Your passes** (leads, not citations: test each reading), in `specs/506-money-funerals-weddings-rites/passes/`: `b-life-1-` to `-5-` and `b2-life-1-` to `-4-`. S numbers run through both; `b2-life-4-` holds the grid of all four questions.
 
@@ -33,7 +33,7 @@ Shares stand without a day wage.
 
 Weddings and dowries
 - **S24, Osaka 1827** (new; Morimoto 2008): a middling fish wholesaler's daughter, part by part: tips, lanterns, coats, gifts; the outfit of 263 pieces without values. No total is printed: make none.
-- **S25, Kawachi 1833-1844** (new; Miyashita 1969): an upper farmer's spending in the years two daughters married. The passes' only Japanese SHARE: clothes over the usual, about 30% of that year's SPENDING and near half an ordinary year's. It is this project's arithmetic, over the historian's "it will be for the outfits", and a share of spending: the share of INCOME asked stays SILENT, this the nearest.
+- **S25, Kawachi 1833-1844** (new; Miyashita 1969): an upper farmer's spending in the years two daughters married. The passes' only Japanese SHARE: clothes over the usual, about 30% of that year's SPENDING and near half an ordinary year's for the elder (1834); for the younger, over 1841 and 1842, about 1,080 monme over the usual, some nine tenths of an ordinary year's. Give both. It is this project's arithmetic, over the historian's "it will be for the outfits", and a share of spending: the share of INCOME asked stays SILENT, this the nearest.
 - **S13, Kofu 1829** (new; Yoda and others): food 28,877 mon, about 10 ryo in all, by the authors' count. The GROOM's or the bride's side: say which the paper shows.
 - **S14, Edo 1863** (new; Kosakai 2021): 334 and 509 ryo, table by table, for a great timber merchant's two SONS going out as adopted sons-in-law: never a daughter's wedding; the match is this project's.
 - **S26, village youths' fees by the bride's goods** (new; Aichi 1937): Mikawa 1763, 200 to 800 mon; Owari 1816, 2 shu to 2 bu. The one ladder that reaches the poor bride.
@@ -51,7 +51,8 @@ Rites of a life
 Prayers, amulets, diviners
 - **S1** (new; Yamagata): an ascetic's 100 to 112 mon, later 200, 1775-1845, one branch house of a village headman. Its merged year cells need the image.
 - **S35** (new; Edo's market papers): an official's report of HEARSAY, 1 and 2 shu a reading, 500 to 1,000 biki a year. **S6** (new): 24 and 100 mon from a PLAY of 1857. **S40**: 8 mon, a play, undated.
-- **S33** (new; *Tamon'in nikki*, five volumes): 1 to 2 to of rice a rite, 1566-1592; 3 koku for twenty monks over a madman. That its fee "doubled" is the pass's guess; that a fox was meant is the pass's reading.
+- **S33** (new; *Tamon'in nikki*, five volumes): 1 to 2 to of rice a rite, 1566-1592; 3 koku the whole outlay for a madman's prayer, 1 to to each of twenty monks; a scroll lent out for prayer at 100 mon a time, its cheapest. That its fee "doubled" is the pass's guess; that a fox was meant is the pass's reading.
+- **S32 again**, for Q4: 100 mon for seven days' visits in prayer at Kasuga, 1563 and 1564, a court noble's, the one Sengoku household prayer priced wholly in coin. **S34 again**: 100 mon to the messenger for a yearly talisman left at the door, Edo 1831, twice.
 - **S5** (new; Kazusa 1858): 100 mon a head for a child's incantation. **S4** (new; Chichibu 1822): 24 to 200 mon, an OFFERING to the agent who brought the talisman. **S37** (new): 12 mon a talisman, as remembered in 1913. **S3** (new): 1 ryo 2 bu for three wolf talismans, if the gold was for them.
 - **S36** (new): a swindler's takings, 3,100 mon from thirteen cases; the 240 mon a head is arithmetic, not a fee. **S2, S7, S38** (new; villages' and a domain's rain prayers): the payer is a village or a lord, never a household. **S39**: an ascetic's or diviner's dues to his own superior.
 
