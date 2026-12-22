@@ -470,3 +470,19 @@ fn a_revert_too_wide_is_lined_as_a_fix_on_top_and_taken_at_staging() {
         words(&["take", "T01", "9001", "at=refs/heads/staging"])
     );
 }
+
+// 501 T77: lane-648's five red suites would have stood past the four reds the line names, after its 212 lint and cover ones.
+#[test]
+fn a_fix_up_s_line_names_its_red_suites_and_unread_phases_first() {
+    let units = [
+        "a lint",
+        "b lint",
+        "c lint",
+        "hooks g.sh.5 (log /c/x.log)",
+        "phase static unread: x",
+        "d lint",
+    ];
+    let shown = super::super::repair_lines::shown_reds(&units.map(str::to_owned));
+    let want = [units[3], units[4], units[0], units[1]];
+    assert_eq!(shown, want);
+}

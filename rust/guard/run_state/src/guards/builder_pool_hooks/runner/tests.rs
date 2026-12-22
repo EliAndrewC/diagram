@@ -29,7 +29,7 @@ fn proc(tag: &str) -> l7r_base::tempdir::TempDir {
     dir
 }
 
-fn ask(cmd: &str, proc: &Path) -> Option<&'static str> {
+fn ask(cmd: &str, proc: &Path) -> Option<String> {
     refusal(cmd, proc)
 }
 
@@ -53,7 +53,7 @@ fn a_kill_of_either_runner_is_refused() {
         // a line no shell parse reads is read by its words
         "kill 100 'unclosed",
     ] {
-        assert_eq!(ask(cmd, &p), Some(KILL), "{cmd}");
+        assert_eq!(ask(cmd, &p).as_deref(), Some(KILL), "{cmd}");
     }
 }
 
@@ -81,6 +81,51 @@ fn a_kill_of_anything_else_or_a_mention_passes() {
     }
     // no /proc to read: nothing is a runner
     assert_eq!(ask("kill 100", &p.join("none")), None);
+}
+
+// A process `pid` of `parent` added to `dir`, its command line and name.
+fn add(dir: &Path, pid: &str, parent: &str, argv: &str, comm: &str) {
+    let at = dir.join(pid);
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("cmdline"), argv).unwrap();
+    std::fs::write(at.join("comm"), format!("{comm}\n")).unwrap();
+    std::fs::write(at.join("stat"), format!("{pid} ({comm}) S {parent} 1 1 0")).unwrap();
+}
+
+// 501 T77: lane-648's hooks-test, its recipe's shell two processes under the runner (500, 501), beside a headless agent the runner
+// started (600) and the agent's own job (601), and another session's job (700).
+#[test]
+fn a_pattern_reaching_the_lane_s_gate_is_refused_and_one_held_or_missing_it_passes() {
+    let p = proc("gate");
+    add(&p, "500", "100", "make\0hooks-test\0", "make");
+    let recipe = "/bin/sh\0-c\0root=x; : feed the task time breakdown, and so on past the sixty\0";
+    add(&p, "501", "500", recipe, "sh");
+    add(&p, "600", "100", "claude\0-p\0", "claude");
+    add(&p, "601", "600", "sleep\0fee-of-the-agent\0", "sleep");
+    add(&p, "700", "1", "python3\0wages-paid.py\0", "python3");
+    let said = ask("pkill -f 'wages\\?|paid|pay|fee|earn' 2>/dev/null; ls", &p).unwrap();
+    let names = "the lane's running gate (pid 501: /bin/sh -c root=x; : feed the task time breakdown, and so on), which";
+    assert!(said.contains(names), "{said}");
+    for cmd in [
+        "pkill -f fee",
+        "pkill -f '[f]ee'",
+        "pkill make",
+        "killall make",
+    ] {
+        let said = ask(cmd, &p).unwrap_or_default();
+        assert!(said.contains("running gate"), "{cmd}");
+    }
+    for cmd in [
+        "kill 501",
+        "pkill -f wages-paid",
+        "pkill -f fee-of-the-agent",
+        "pkill -P 700 -f fee",
+        "pkill -0 -f fee",
+        "pgrep -f fee",
+        "pkill -f",
+    ] {
+        assert_eq!(ask(cmd, &p), None, "{cmd}");
+    }
 }
 
 #[test]

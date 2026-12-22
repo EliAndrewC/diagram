@@ -186,9 +186,17 @@ pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR a
 // characters however many files a batch left unreached (a GUESS knob, a reading aid; the gate's output names every one).
 const REDS: usize = 4;
 
+// The [`REDS`] of `units` the line names: a red suite by its log and a phase that named no red first (501 T77), since the gate's
+// output may name neither.
+pub(super) fn shown_reds(units: &[String]) -> Vec<String> {
+    let apart = |u: &&String| u.starts_with("hooks ") || u.starts_with("phase ");
+    let (first, rest): (Vec<_>, Vec<_>) = units.iter().partition(apart);
+    first.into_iter().chain(rest).take(REDS).cloned().collect()
+}
+
 // The block's line for a batch's fix-up (461 T155): where the tree stands, what is red, and what is read first.
 fn fixup_line(r: &Repair) -> String {
-    let shown = r.units.iter().take(REDS).cloned().collect::<Vec<_>>();
+    let shown = shown_reds(&r.units);
     let more = r.units.len().saturating_sub(REDS);
     let rest = if more == 0 {
         String::new()

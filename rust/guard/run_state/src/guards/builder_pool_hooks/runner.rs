@@ -9,6 +9,11 @@
 // line. A `kill` operand is a pid (or `-<pgid>`) read against `/proc`; a `pkill`'s or `killall`'s pattern is matched as each
 // would match it - `-f` against the whole command line, else the process's name - over the live processes. A pid the walk cannot
 // read (`$pid`, `$(...)`) is not guessed at. `LANE_KILL_OK` with a reason of two words or more is the escape, checked first.
+//
+// NOR IS ITS GATE BY A PATTERN (501 T77): at 05:23:29Z on 2026-12-22 a research session ran `pkill -f 'wages\?|paid|pay|fee|earn'` for a
+// job of its own, and `fee` matched the text of lane-648's `make hooks-test` recipe, whose shell it ended. A `pkill` or `killall`
+// pattern reaching a process under a live runner is refused, naming that process; a kill by pid names what it means and passes, as
+// does a `pkill` held to a parent, group or session. A headless agent the runner started (`claude`) and what it runs are no gate.
 
 use std::path::Path;
 
@@ -25,6 +30,20 @@ pub(super) const KILL: &str = "BLOCKED (builder-pool): don't kill the lane's run
 Run: make lane-stop NOW=1 TIER=lane (validation's runner) or TIER=check (promotion's); without NOW=1 it stops after its batch or check in flight.
 Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.";
 
+// The refusal of a pattern reaching the gate process `(pid, line, _)`, its command line cut to [`SHOWN`] characters.
+fn gate_refusal((pid, line, _): &Live) -> String {
+    let line: String = line.chars().take(SHOWN).collect();
+    format!(
+        "BLOCKED (builder-pool): this pattern also matches the lane's running gate (pid {pid}: {}), which the kill would end.
+
+Kill your own process by its pid: `pgrep -af <pattern>` lists the matches.
+Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.",
+        line.trim_end()
+    )
+}
+// PROCESS: GUESS - a knob: enough of a command line to know the process by, the refusal still short.
+const SHOWN: usize = 60;
+
 // A live runner: its pid, its command line (spaces for NULs) and its name (`comm`).
 type Live = (String, String, String);
 
@@ -33,28 +52,64 @@ pub(crate) fn is_runner(argv: &[&str]) -> bool {
     matches!(argv, [exe, "lane", "--work", ..] if exe.rsplit('/').next() == Some("l7r-gate"))
 }
 
-// Process `pid` under `proc`, where it is a lane runner.
-fn runner(proc: &Path, pid: String) -> Option<Live> {
-    let line = std::fs::read(proc.join(&pid).join("cmdline")).ok()?;
-    let line = String::from_utf8_lossy(&line);
-    let argv: Vec<&str> = line.split('\0').filter(|w| !w.is_empty()).collect();
-    if !is_runner(&argv) {
-        return None;
-    }
-    let comm = std::fs::read_to_string(proc.join(&pid).join("comm")).unwrap_or_default();
-    Some((pid, argv.join(" "), comm.trim_end().to_owned()))
+// The live lane runners under `proc`, and the processes of their gates: every one under a runner, but a headless agent and what
+// it runs.
+struct Lane {
+    runners: Vec<Live>,
+    gate: Vec<Live>,
 }
 
-// The live lane runners under `proc`.
-fn runners(proc: &Path) -> Vec<Live> {
-    std::fs::read_dir(proc)
+// Process `pid` under `proc`, whether it is a lane runner or an agent, and its parent.
+struct Seen {
+    live: Live,
+    runner: bool,
+    agent: bool,
+    parent: String,
+}
+
+fn seen(proc: &Path, pid: String) -> Option<Seen> {
+    let at = proc.join(&pid);
+    let line = std::fs::read(at.join("cmdline")).ok()?;
+    let line = String::from_utf8_lossy(&line);
+    let argv: Vec<&str> = line.split('\0').filter(|w| !w.is_empty()).collect();
+    let read = |name: &str| std::fs::read_to_string(at.join(name)).unwrap_or_default();
+    let comm = read("comm").trim_end().to_owned();
+    // `<pid> (<comm>) <state> <ppid> ...`, the comm's own parentheses passed by
+    let parent = read("stat")
+        .rsplit_once(')')
+        .and_then(|(_, rest)| rest.split_whitespace().nth(1).map(str::to_owned))
+        .unwrap_or_default();
+    Some(Seen {
+        runner: is_runner(&argv),
+        agent: comm == "claude",
+        parent,
+        live: (pid, argv.join(" "), comm),
+    })
+}
+
+fn lane(proc: &Path) -> Lane {
+    let (runners, mut left): (Vec<Seen>, Vec<Seen>) = std::fs::read_dir(proc)
         .into_iter()
         .flatten()
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .filter(|pid| pid.chars().all(|c| c.is_ascii_digit()))
-        .filter_map(|pid| runner(proc, pid))
-        .collect()
+        .filter_map(|pid| seen(proc, pid))
+        .partition(|s| s.runner);
+    let mut out = Lane {
+        runners: runners.into_iter().map(|s| s.live).collect(),
+        gate: Vec::new(),
+    };
+    let mut above: Vec<String> = out.runners.iter().map(|r| r.0.clone()).collect();
+    while !above.is_empty() {
+        let (under, rest) = left
+            .into_iter()
+            .partition::<Vec<Seen>, _>(|s| above.contains(&s.parent) && !s.agent);
+        left = rest;
+        above = under.iter().map(|s| s.live.0.clone()).collect();
+        out.gate.extend(under.into_iter().map(|s| s.live));
+    }
+    out
 }
 
 // A `kill`'s pid operands: each word past its options (a signal, `-s <sig>`, `-n <num>`), a group's `-<pgid>` past `--` as its
@@ -89,6 +144,23 @@ fn reaches(pat: &str, full: bool, exact: bool, r: &Live) -> bool {
     )
 }
 
+// The first process of `live` the pattern of `pkill` or `killall` (`name`) with words `rest` reaches.
+fn matched<'a>(name: &str, rest: &[String], live: &'a [Live]) -> Option<&'a Live> {
+    let full = rest
+        .iter()
+        .any(|w| w == "--full" || (w.starts_with('-') && !w.starts_with("--") && w.contains('f')));
+    let pat = rest.iter().rev().find(|w| !w.starts_with('-'))?;
+    live.iter()
+        .find(|r| reaches(pat, full, name == "killall", r))
+}
+
+// Whether a `pkill`'s words `rest` hold it to a parent, a process group or a session, or send no signal.
+fn held(rest: &[String]) -> bool {
+    let to = ["-P", "-g", "-s", "--parent", "--pgroup", "--session"];
+    rest.iter()
+        .any(|w| w == "-0" || to.iter().any(|t| w.starts_with(t)))
+}
+
 // Does the command `name` with words `rest` reach a runner of `live`?
 fn hits(name: &str, rest: &[String], live: &[Live]) -> bool {
     if name == "kill" {
@@ -100,18 +172,12 @@ fn hits(name: &str, rest: &[String], live: &[Live]) -> bool {
         let targets = if probe { Vec::new() } else { pids(rest) };
         return live.iter().any(|(pid, _, _)| targets.contains(pid));
     }
-    let full = rest
-        .iter()
-        .any(|w| w == "--full" || (w.starts_with('-') && !w.starts_with("--") && w.contains('f')));
-    rest.iter()
-        .rev()
-        .find(|w| !w.starts_with('-'))
-        .is_some_and(|p| live.iter().any(|r| reaches(p, full, name == "killall", r)))
+    matched(name, rest, live).is_some()
 }
 
-// The refusal `cmd` earns where one of its commands kills a live lane runner under `proc`.
-pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<&'static str> {
-    let mut live: Option<Vec<Live>> = None;
+// The refusal `cmd` earns where one of its commands kills a live lane runner under `proc`, or by a pattern its gate.
+pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<String> {
+    let mut live: Option<Lane> = None;
     for piece in commands(cmd) {
         let piece = shown(&piece);
         let toks =
@@ -121,10 +187,17 @@ pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<&'static str> {
             continue;
         };
         let name = spelled::name_of(first);
-        if matches!(name, "kill" | "pkill" | "killall")
-            && hits(name, rest, live.get_or_insert_with(|| runners(proc)))
-        {
-            return Some(KILL);
+        if !matches!(name, "kill" | "pkill" | "killall") {
+            continue;
+        }
+        let live = live.get_or_insert_with(|| lane(proc));
+        if hits(name, rest, &live.runners) {
+            return Some(KILL.to_owned());
+        }
+        if name != "kill" && !held(rest) {
+            if let Some(p) = matched(name, rest, &live.gate) {
+                return Some(gate_refusal(p));
+            }
         }
     }
     None
@@ -154,9 +227,10 @@ pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Vec<
     let proc = l7r_base::env::opt("BUILDER_POOL_PROC");
     let text = refusal(cmd, Path::new(proc.as_deref().unwrap_or("/proc")))?;
     fire("blocked", &shown, "lane-runner-killed");
-    Some(vec![Answer::Refuse(text.to_owned())])
+    Some(vec![Answer::Refuse(text)])
 }
 
 #[cfg(test)]
 mod tests;
+// GUARD_EDIT_OK: feature 501 T77 - adding a refusal, a pattern that reaches the lane's gate; no refusal removed
 // GUARD_EDIT_OK: feature 464 T89 - adding an operation, a kill of the lane runner refused naming make lane-stop NOW=1

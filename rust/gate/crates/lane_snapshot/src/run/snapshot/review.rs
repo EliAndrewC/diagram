@@ -412,6 +412,8 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     }
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(s.tree, spec, l.env));
+    // a hooks-test killed before its summary still names its red suites (501 T77)
+    let output = output + &stream::hook_reds(l.common, (s.id, n), &t0);
     let mut reds = attribute::reds(&events, (&t0, &t1), &Place::read(s.tree, &events), &output);
     // the batch's review as it stands now, read after the gate: its findings the review's own row names
     let findings = tier_review::read(l.common);
@@ -430,7 +432,8 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         read.refused = attribute::refusal(&reds, &changes);
         read
     };
-    let read = read.with(&rides);
+    let mut read = read.with(&rides);
+    fixup::not_whole(&mut read.units, &mut read.one_pass, &reds, &output);
     // the run's own minutes: a gate beside the review it took keeps its minutes on its `beside` line, and the run names its `n` in
     // `took` (468 T215: lane-211's run n=1 read 2.2 minutes, 1.9 of them its beside gate's, and was filed as a second gate)
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;

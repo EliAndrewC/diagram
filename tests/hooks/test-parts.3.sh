@@ -270,5 +270,18 @@ check "a red suite fails the run with its log, nothing judged" '[ "$rc" != 0 ] &
 out=$(mk "$A" hooks-test SUITE=fx-hooks); rc=$?
 check "hooks-test SUITE= fails on that suite red, with its log" '[ "$rc" != 0 ] && case $out in *"case 3: FAILED"*"hooks-test: test-fx-hooks.sh is red"*) true ;; *) echo "$out"; false ;; esac'
 
+# 501 T77: THE RECIPE'S SHELL ENDED MID-RUN STILL PRINTS ITS SUMMARY - lane-648's (2026-12-22) was ended by another session's pkill, and
+# make said only Terminated with five suites red. One suite here ends the fixture's own recipe shell (the parent of the nearest xargs
+# above it) and is red; another ends its own runner, so it has no verdict. Each finds
+# its process by the fixture's own path in the command line, never one of the run this suite is itself part of (a suite's user namespace
+# cannot read another process's cwd).
+above() { printf '#!/bin/sh\np=$$\nwhile [ "$p" -gt 1 ]; do case $(tr "\\0" " " < "/proc/$p/cmdline") in %s) break ;; esac; p=$(sed "s/.*) //" "/proc/$p/stat" | cut -d" " -f2); done\n[ "$p" -gt 1 ] || exit 3\n' "$1"; }
+fxrun="$(cd "$A" && pwd -P)/tests/hooks/hookrun.sh --swept"
+{ above "\"xargs \"*\"$fxrun\"*"; printf 'q=$(sed "s/.*) //" "/proc/$p/stat" | cut -d" " -f2)\n[ "$q" -gt 1 ] && kill -TERM "$q"\necho "case 9: red as the run is ended"\nexit 1\n'; } > "$A/tests/hooks/test-fx-hooks.sh"
+{ above "*\"$fxrun\"*"; printf 'kill -TERM "$p"\nsleep 5\n'; } > "$A/tests/hooks/test-state-sync.sh"
+out=$(mk "$A" hooks-test | sed 's/\x1b\[[0-9;]*m//g'; exit "${PIPESTATUS[0]}"); rc=$?
+check "a signal to the recipe leaves the run red with its red suite named by its log" '[ "$rc" != 0 ] && case $out in *"HOOK TESTS FAILED: fx-hooks.sh (whole log kept: "*"case 9: red as the run is ended"*) true ;; *) echo "$out"; false ;; esac'
+check "... and says so, naming the suite with no verdict" 'case $out in *"hooks-test was ended by a signal: every red suite so far is above; with no verdict: state-sync.sh"*"hooks-test FAILED: fx-hooks.sh ended-by-signal"*) true ;; *) echo "$out"; false ;; esac'
+
 echo "parts.3: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

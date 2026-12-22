@@ -2,7 +2,7 @@
 
 ## The decision
 
-The lane's runner is stopped by its own command, `make lane-stop NOW=1` with `TIER=lane` (validation's runner) or `TIER=check` (promotion's), which ends that runner's process group, writes its stop line and leaves the other running; a `kill`, `pkill` or `killall` reaching a live `l7r-gate lane --work` process is refused, since a hand kill leaves its gate running and writes no stop line.
+The lane's runner is stopped by its own command, `make lane-stop NOW=1` with `TIER=lane` (validation's runner) or `TIER=check` (promotion's), which ends that runner's process group, writes its stop line and leaves the other running; a `kill`, `pkill` or `killall` reaching a live `l7r-gate lane --work` process is refused, since a hand kill leaves its gate running and writes no stop line. A `pkill` or `killall` pattern reaching a process of its gate is refused too, naming that process; a kill by pid passes.
 
 Label `CONVENTION`: the rule follows the session's `kill` of the lane's runner on 2026-11-30 (464 T89); the row quotes no ruling of the GM's on it.
 

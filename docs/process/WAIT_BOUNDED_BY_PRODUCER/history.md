@@ -146,3 +146,10 @@
 - **Taken**: this card's five rules alone; the tooling waiters' ceilings beyond `wait_ceiling` (why.md), make wait-for's
   5400 s (477 T397) and make verify-wait's, are open in 485 T88 (`specs/485-task-procedures-by-kind/tasks.md`).
 - **Reopens**: a change to the guard one of the two decisions cannot hold alone.
+
+## 2026-12-22: 501 T77, `no_self_match` reads a quoted pattern of alternatives
+
+- **Weighed**: what `no_self_match` reads, its words unchanged. A quoted `pgrep -f` or `pkill -f` pattern holding `|`, `;` or `&` was read as no pattern at all, so
+  `pkill -f 'wages\?|paid|pay|fee|earn'` passed, matched its own shell and ended the lane's `make hooks-test` with it
+  (lane-648, 05:23:29Z).
+- **Taken**: a quoted pattern is read to its closing quote (`rust/guard/shared/base/src/wait.rs`, `PROCMATCH`).

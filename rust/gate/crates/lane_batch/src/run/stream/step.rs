@@ -8,7 +8,7 @@
 // attempt is read once more where its fix-up is owed (468 T20) and whatever is held is said (468 T37); a gate main overtook is
 // stopped and what is held said, the attempt read no more (468 T166).
 
-use crate::attribute::{self, Change, Red, Verdict};
+use crate::attribute::{self, phases, Change, Red, Verdict};
 use crate::run::seam::Action;
 
 // A later reading's words for a red read while the gate runs.
@@ -237,10 +237,16 @@ pub fn owing(reds: &[Red], changes: &[Change], also: &[String]) -> Vec<String> {
 // The units of `reds` a later reading adds to the fix-up's repair: every red one pass fixes, placed or not, an owed guard message
 // too, since the fix-up answers each wherever the record places it (`fixup::owed`'s doc) - never a first-pass row: its whole text,
 // which its unit cuts, is the brief's only at the asking (462 T627), and the attempt's end routes it to the fix-up already
-// (`read_refusal`).
-pub fn joining(reds: &[Red]) -> Vec<String> {
+// (`read_refusal`). And, though neither asks a fix-up by itself (501 T77): each red hook suite of the attempt's `output`, by its kept
+// log, and each phase the gate says failed with no red named - lane-648's fix-up was briefed on lint and coverage alone, its five red
+// suites in no list it could read.
+pub fn joining(reds: &[Red], output: &str) -> Vec<String> {
     let joins = reds.iter().filter(|r| r.one_pass() && !r.is_row());
-    joins.map(|r| r.unit.clone()).collect()
+    joins
+        .map(|r| r.unit.clone())
+        .chain(phases::suites(output))
+        .chain(phases::unread(output, reds))
+        .collect()
 }
 
 // Whether main, holding `held` of them, holds every one of `commits`; none of an empty set.

@@ -941,6 +941,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
 mod another;
 mod cases;
 mod findings;
+pub mod phases;
 pub mod preflight;
 mod words;
 use words::places;

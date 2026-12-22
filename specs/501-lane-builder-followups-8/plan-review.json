@@ -318,6 +318,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "0a98886afb1e45da7750fb1131fd616ebb945a7f6d6ab15a198185632cecf399",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2146,6 +2152,70 @@
      "summary": "Done is shown by the flow test; the live pool is unproved until it lands",
      "class": "within",
      "why": "The hook and runner run develop's build, and the plan says so openly."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T77 (lane-648's attempt 1, observed 2026-12-22, method: its log beside `l7r-hooks-failed`: `make hooks-test` ended with no summary, five red suites in no list its fix-up read)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T77-who",
+     "summary": "The killer is named as another session's pkill, on a time and pattern match; no record names the signal's sender, and the plan says so",
+     "class": "within",
+     "why": "Want (1) asks that who ended it be found; the answer is given with its evidence and its limit stated."
+    },
+    {
+     "id": "T77-trap",
+     "summary": "The recipe traps the signal, prints each red suite and those with no verdict, and is red; for a SIGKILL, which no trap catches, hookrun.sh has already named each red suite with its kept log",
+     "class": "within",
+     "why": "Want (1), no longer dies without its summary. The SIGKILL case cannot print a summary, and the red names, which are what the want protects, are still kept."
+    },
+    {
+     "id": "T77-units",
+     "summary": "stream::hook_reds reads the kept names, attribute::phases makes each red suite a unit by its log, and step::joining adds them to the one fix-up",
+     "class": "within",
+     "why": "Want (2) as written, including the suites that were printed but left out of the repair entry (r678, r681)."
+    },
+    {
+     "id": "T77-unread-phase",
+     "summary": "A failed phase no red is of becomes a unit, fixup::not_whole marks the attempt's list, and the brief's line names them first",
+     "class": "within",
+     "why": "Want (3): the fix-up is not opened as if its list were whole, and the unread phase is said."
+    },
+    {
+     "id": "T77-guards",
+     "summary": "PROCMATCH reads a quoted pattern whole, and a pkill or killall pattern reaching a process under a live runner is refused",
+     "class": "within",
+     "why": "Closes the cause found under want (1); it adds protection and takes nothing from what was asked."
+    },
+    {
+     "id": "T77-sites",
+     "summary": "Every gate reader that opens or feeds a fix-up is changed; the correctness tier's readers are left because they open no fix-up",
+     "class": "within",
+     "why": "All three wants are about what a fix-up is given; a reader that opens none is outside them."
+    },
+    {
+     "id": "T77-no-unit-left",
+     "summary": "A red naming no unit at all is left as it is; its known case, a hooks-test ended by a signal with no red suite and no other red, still goes to a halving and is filed as T87, to land before T48",
+     "class": "within",
+     "why": "T77 asks that a red suite reach the fix-up and that no fix-up open on a list wrongly taken as whole. Here there is no red suite and no fix-up opens, so neither want is cut. The halving is a real wrong outcome (the GM's words under 499 T34 are about a batch bisected on a red no change holds), but it is a different fault, declared openly and filed in this same feature with a landing order, not dropped."
+    },
+    {
+     "id": "T77-shown",
+     "summary": "One new number, SHOWN: 60 characters of a command line in a refusal, labeled a GUESS",
+     "class": "within",
+     "why": "A display length in a message, not a count or toggle of the sort the GM asked on 2026-12-21 to tweak without a task (builders, slots, lanes)."
+    },
+    {
+     "id": "T77-pin",
+     "summary": "Pinned by a real recipe ended mid-run in a fixture and by a test holding its one red suite in the one repair",
+     "class": "within",
+     "why": "The pin the task line asks for: a hooks-test ended mid-run and one red suite kept."
     }
    ]
   }

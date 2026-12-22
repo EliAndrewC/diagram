@@ -109,6 +109,17 @@ mark_attempt() { # <gitdir> <guard> <key>: the suite green at L7R_LANE_ATTEMPT, 
   case $k in '' | *[!0-9]* | 0) k=8 ;; esac
   mkdir -p "${f%/*}" && { if [ -f "$f" ]; then awk -v a="$a" '$1 != a' "$f"; fi; printf '%s %s\n' "$a" "$3"; } | tail -n "$k" > "$f.$$.part" && mv -f "$f.$$.part" "$f"
 }
+# A RED SUITE IS TOLD TO THE LANE AS IT ENDS (501 T77): the recipe's own FAIL lines come only after its last suite, so in lane-648's
+# attempt 1 (2026-12-22), its shell ended by another session's `pkill -f`, five red suites reached no reader. A red job run at a lane
+# attempt adds `<job> <kept log>` to `hooks-test/reds/<attempt>`, which the lane reads beside the attempt's output
+# (`stream::hook_reds`, rust/gate/crates/lane_batch/src/run/stream.rs); the last HOOKS_ATTEMPT_KEEP attempts' files are kept.
+red_at_attempt() { # <gitdir> <job> <kept log>
+  local a=${L7R_LANE_ATTEMPT:-} d=$1/hooks-test/reds k=${HOOKS_ATTEMPT_KEEP:-8}
+  case $a in '' | */* | *[[:space:]]*) return 0 ;; esac
+  case $k in '' | *[!0-9]* | 0) k=8 ;; esac
+  mkdir -p "$d" && printf '%s %s\n' "$2" "$3" >> "$d/$a"
+  ls -t -- "$d" | awk -v n="$k" 'NR > n' | while IFS= read -r f; do rm -f "$d/$f"; done
+}
 across_of() { # <gitdir> <guard>: `<key> <sha> <attempt>` where the fix-up keeps hooks and the suite is marked at its red attempt
   local sha at checks scope key
   read -r sha at checks scope _ <<< "${L7R_KEPT_ACROSS:-}"
@@ -470,6 +481,7 @@ else
   printf 'FAIL' > "$WORK/$ID.rc"
   # feature 451 T414: the whole log kept, the LEAK line above in it, and its name left for the FAIL line and the event line
   keep_failed "$GITDIR" "$ID" "$WORK/$ID.log" > "$WORK/$ID.kept" || rm -f "$WORK/$ID.kept"
+  red_at_attempt "$GITDIR" "$ID" "$(cat "$WORK/$ID.kept" 2>/dev/null)"
   [ -n "$SWEPT" ] || bound_failed "$GITDIR"
 fi
 exit 0   # never fail the fan-out; the collector reads the .rc files and reports every failure together

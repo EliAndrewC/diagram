@@ -33,16 +33,19 @@ expect_allow() {
 }
 
 # --- blocked: a builder's tree made by hand (2026-11-26's form), under any name, the landing tree's included
+# Asserts BUILDER_TREES_FROM_POOL.made_by_pool and WHO_MAY_WRITE_WHERE.pool_trees.
 expect_block "git -C $K worktree add --detach $D/b7 HEAD" 'make builder-tree T=<task>'
 expect_block "git worktree add -q --detach $D/land HEAD" 'make builder-tree T=<task>'
 expect_block "cd $K && git worktree add ../b7" 'make builder-tree T=<task>'
 # --- blocked: a pool tree, or its build cache, removed or moved by hand
+# Asserts BUILDER_TREES_FROM_POOL.removed_by_pool and WHO_MAY_WRITE_WHERE.pool_trees.
 expect_block "git -C $K worktree remove --force $D/b1" 'make builder-tree-drop TREE=<path> REASON='
 expect_block "git -C $K worktree move $D/b1 $D/b2" 'make builder-tree-release T=<task>'
 expect_block 'rm -rf ~/.cache/l7r-cargo-target/b1' 'make builder-tree-drop TREE=<path> REASON='
 expect_block "git -C $K worktree remove --force $D/b1 && rm -rf $W/h/.cache/l7r-cargo-target/b1" 'make builder-tree-drop'
 expect_block "git worktree add $D/x  # BUILDER_TREE_OK" 'with no reason'
 # --- blocked: the lane's tree and its warm cache (461 T45), which the builders' reading of the pool leaves out
+# Asserts BUILDER_TREES_FROM_POOL.removed_by_pool and WHO_MAY_WRITE_WHERE.pool_trees.
 expect_block "git -C $K worktree remove --force $D/land" 'make builder-tree-drop TREE=<path> REASON='
 expect_block 'rm -rf ~/.cache/l7r-cargo-target/land' 'make builder-tree-drop TREE=<path> REASON='
 
@@ -68,6 +71,10 @@ expect_block 'kill -9 200' 'make lane-stop NOW=1'
 expect_block "pkill -f 'lane --work'" 'make lane-stop NOW=1'
 expect_block 'kill 100  # LANE_KILL_OK' 'with no reason'
 expect_allow 'kill 300'
+# 501 T77: a pattern reaching the gate under the runner (400, its text holding `feed`) refused, as another session's ended lane-648's
+mkdir -p "$P/400"; printf '/bin/sh\0-c\0: they feed the breakdown\0' > "$P/400/cmdline"; echo sh > "$P/400/comm"; echo '400 (sh) S 100 1 1 0' > "$P/400/stat"
+expect_block "pkill -f 'paid|fee'" "the lane's running gate (pid 400"
+expect_allow 'pkill -f wages-paid'
 expect_allow 'kill -0 100'
 expect_allow 'echo kill 100'
 expect_allow 'make lane-stop NOW=1'

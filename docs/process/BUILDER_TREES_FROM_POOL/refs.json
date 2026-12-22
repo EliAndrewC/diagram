@@ -126,7 +126,8 @@
     "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
     "rust/guard/shared/base/src/builder_pool.rs",
     "scripts/container/builder-brief.md",
-    "scripts/sync-with-main.sh"
+    "scripts/sync-with-main.sh",
+    "tests/hooks/test-builder-pool-hooks.sh"
   ],
   "names": [
     {
@@ -569,6 +570,14 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "tests/hooks/test-builder-pool-hooks.sh",
+      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "tests/hooks/test-builder-pool-hooks.sh",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     }
   ]

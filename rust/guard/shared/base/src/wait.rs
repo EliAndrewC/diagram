@@ -70,9 +70,12 @@ pattern!(STDERR_NULL, r"\s2>\s*/dev/null");
 pattern!(SINGLE_PIPE, r"(?<!\|)\|(?!\|)");
 pattern!(JOIN, r"&&|\|\|");
 pattern!(QUOTE_PUNCT, r"[|<>;&]");
+// A quoted pattern is read to its closing quote, a `|`, `;` or `&` in it included (501 T77): the class once left them out quoted or not,
+// so `pkill -f 'paid|pay|fee'` was no process pattern, matched its own shell and the lane's gate beside it, and ended both
+// (2026-12-22 05:23:29Z, lane-648's hooks-test).
 pattern!(
     PROCMATCH,
-    r#"\b(pgrep|pkill)\b((?:\s+-[a-zA-Z]+)*\s+-[a-zA-Z]*f[a-zA-Z]*)\s+(['"]?)([^'"|;&]+)\3"#
+    r#"\b(pgrep|pkill)\b((?:\s+-[a-zA-Z]+)*\s+-[a-zA-Z]*f[a-zA-Z]*)\s+(['"]?)((?<=['"])[^'"]+(?=\3)|[^'"|;&]+)\3"#
 );
 pattern!(
     MAKEWAIT,
