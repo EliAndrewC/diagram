@@ -202,9 +202,9 @@ NEW KEYS (six): imes-2012-sankin-kotai, kanazawa-library-sankin, nerima-rekishih
 
 SEARCHES: no archive search owed, none run.
 
-CHECKS RUN: source-reader on the six new keys, 2026-12-22, three readers, 31 claims: 29 READ, 2 NOT-FOUND, both rewritten; the findings applied by hand. The passages added on their advice (0380's liu-ling-3, 0381's nerima-2 and the added quotations) were not read a second time. record CHECK=1, glossary, question-sizes, money-candidates CHECK=1: clean.
+CHECKS RUN: source-reader on the six new keys, 2026-12-22, three readers, 31 claims: 29 READ, 2 NOT-FOUND, both rewritten; the findings applied by hand. The passages added on their advice are ones the readers quoted themselves; no second read was sent. record CHECK=1, glossary, question-sizes, money-candidates CHECK=1: clean.
 
-CHECKS OWED (for C1), beside S1's and S1b's lists: quote-check, translation-check, record-format and intro-check on 0408, and again on 0380, 0381, 0382 and 0407 where their words moved; source-applicability on the six write-ups above.
+CHECKS OWED (for C1), beside S1's and S1b's lists: source-reader units on 0408's eight kaga, ooha and sanada notes, moved unchanged from 0382 and read there by S1b (record-owed names them as new); quote-check, translation-check, record-format and intro-check on 0408, and again on 0380, 0381, 0382 and 0407 where their words moved; source-applicability on the six write-ups above.
 
 SCANS A CHECK MUST SEE (archive hash, PDF page):
 - imes-2012-sankin-kotai: 68/685d061671ae; PDF 10, the chart
