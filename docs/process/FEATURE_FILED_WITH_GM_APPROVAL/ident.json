@@ -9,7 +9,7 @@
   "enforcement": [
     {"kind": "tool", "what": "the hook feature-approval-hooks refuses the staging of an unapproved new feature and the push of a feature landed open"},
     {"kind": "tool", "what": "l7r-gate check spec-lint asks the approval line's form at the push"},
-    {"kind": "checklist", "what": "question 7 of .claude/agents/spec-fidelity.md asks whether the quoted words approve this feature"}
+    {"kind": "checklist", "what": "question 7 of docs/process/reviews/spec-fidelity-mode-2.md asks whether the quoted words approve this feature"}
   ],
   "self_assessment": [{"kind": "tool", "what": "measurements/results/<run>/count.sh counts the guard's refusals by day and the specs by the approval line they carry"}],
   "untested_by_design": [

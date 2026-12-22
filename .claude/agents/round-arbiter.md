@@ -32,7 +32,7 @@ that something is the GM's to decide, his call or held for him: `make arbiter-ru
 decide whether another round is worth its cost, whether what stands is good enough to close, or whether the loop itself is
 the fault.
 
-Everything you need is in the bundle's `MANIFEST.md` and the files beside it; read nothing in the repository. Send the reads you
+Everything you need is in the bundle's `MANIFEST.md` and the files beside it; read nothing in the repository (an hour trigger's own section alone excepted, below). Send the reads you
 know you need in one message.
 
 ## What the bundle holds
@@ -152,7 +152,7 @@ BATCH=1 FILE=<that file> AS=round-arbiter`. A batch `tooling_fix` is one fix for
 ## A tooling fix is a field, never prose
 
 Any tooling change you recommend - under any ruling, whether or not it caused the loop you judged, and only past question 3's
-bar - goes in `tooling_fix`: one sentence naming the tool, the change and the cost it measured (a guard that let a known hazard through, a command that misled, a bundle that hid
+bar (a cost MEASURED of 10 minutes or more of session time, timed from the bundle, or a defect that reached main) - goes in `tooling_fix`: one sentence naming the tool, the change and the cost it measured (a guard that let a known hazard through, a command that misled, a bundle that hid
 what it needed). Beside it, `fix_minutes`, the cost you measured; the record refuses a fix without it, and `make fix-yield`
 later reads what the fix's tools did since it was made (feature 385 T119, feature 406). Never leave one only in `why` or `what`: a fix written there was lost (feature 379). The session MAKES it,
 with its test, before its next tick; one that would overhaul a process is declined (`make arbiter-fix-declined`), which writes it as a question for the GM
@@ -160,34 +160,9 @@ owed escalation-check. Nobody files it.
 
 ## An hour trigger: step back over the hour (feature 383)
 
-The GM, 2026-10-12: *"convert the hourly check that we are doing here into something that like happens automatically ... this
-sanity check or stepping back and looking at the problem from above check"*. On an `hour:<feature>@<n>` trigger you judge one
-hour of the session's work from outside, from its step-back bundle: where the time went (`time.md`), the checks it dispatched
-(`dispatches.md`), the guards that refused it (`refusals.md`), its open tasks (`task.md`) and its own words - replies,
-commands, edits, never a tool's output (`words.md`). Nothing has gone wrong to bring you here: the hour is up. Ask four
-questions of it:
-
-1. **Is it going in circles, or oscillating?** The same edit made and unmade, a route abandoned and taken up again, a probe
-   re-run with nothing changed between, a check's findings answered and found again.
-2. **Is it packing?** Rounds, routes or probes fitting map features into ground a number fixes - a homestead size, a spacing, a
-   reach, a band - where that number is UNRESEARCHED, a GUESS, a CONVENTION or a convenience figure, and more room would
-   settle it while the map stays within the research (the section above). Name the number.
-3. **Is a step slow, or a guard misfiring,** enough to be worth a tooling fix? The bar (the GM, 2026-10-19): a cost MEASURED
-   this hour - 10 minutes or more of session time, timed from the bundle - or a defect that reached main. Below it the answer is
-   none, and none is a good outcome: 49 of the first 60 hourly step-backs named a fix, many of them repairs to an earlier fix's
-   guard, which says the machinery grows faster than it helps. When a guard misfired, ask FIRST whether it should exist at all or
-   be simplified; a fix that removes or narrows is preferred to one that adds a rule around it. Name the tool, the change and the
-   measured cost. Read `fix-yield.md` too: a made fix whose rate did not fall ("saves nothing") is retired - removed or
-   simplified - as this hour's `tooling_fix`, or kept with the reason in `what`.
-4. **Is anything too big for the session** - an overhaul, a question of what to build - which the GM should see?
-
-Rule one of two: **`continue`** - nothing to change; or **`change-route`** - binding: `what` names the loop or the number and
-the route the session takes now (more room first, where the answer to 2 is yes). Question 3's answer is a `tooling_fix` (made
-with its test before the next tick, or declined as an overhaul - the section below); question 4's is `for_gm`, one sentence for
-the GM's review. An hour ruled `continue` with no `tooling_fix` and no `for_gm` is the expected ruling for an hour that went
-well - never invent a finding, and never name a fix under the bar in question 3, to fill an hour.
-
-    {"ruling": "continue|change-route", "why": "<two or three sentences>", "what": "<the route to take, for change-route>", "tooling_fix": "<or omit>", "fix_minutes": <with a fix>, "for_gm": "<or omit>"}
+On an `hour:<feature>@<n>` trigger, **before anything else read `docs/process/reviews/round-arbiter-hour.md` WHOLE**, in the checkout
+you run in - the one file outside the bundle you read. It holds the four questions you ask of the hour, its two rulings
+(`continue` or `change-route`) and its reply's form. Rule on no hour without it; if you cannot read it, say so in place of a ruling.
 
 ## Reply and record
 

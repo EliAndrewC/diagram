@@ -106,8 +106,8 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    its ground: the request quoted, the record's page, the figure re-run>, with a CHANGES REQUIRED item where the text must
    change; NOT RULABLE <n>: <why> only where the request, the record and a re-run leave it open (the GM's words silent, a
    genuine fork), which alone stops the cycle; an item of yours disputed is withdrawn or held, with its ground. The items: ` and
-   the latest report's `FOR REVIEW:` line verbatim - the prompt carries the rule, so `spec-fidelity.md` holds none of it (at
-   its md-size baseline). A `NOT RULABLE <n>:` line ends the cycle (step 7) after the round's verdict is read. A `RULED` item is the drafter's
+   the latest report's `FOR REVIEW:` line verbatim - the prompt carries the rule, so `spec-fidelity.md` holds none
+   of it. A `NOT RULABLE <n>:` line ends the cycle (step 7) after the round's verdict is read. A `RULED` item is the drafter's
    to apply as any verdict item, in the same round. WHY: on 2026-12-13 486's spec and plan cycles stopped six times (open
    items, a disputed fact, a figure's re-count, a hook notice), each a fresh dispatch of about 2 to 20 minutes, the session's
    every ruling a restatement of the record or "carry on".

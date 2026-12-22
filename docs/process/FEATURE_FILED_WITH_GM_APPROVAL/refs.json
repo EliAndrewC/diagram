@@ -14,10 +14,6 @@
       "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line -->"
     },
     {
-      "file": ".claude/agents/spec-fidelity.md",
-      "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.subject_judged -->"
-    },
-    {
       "file": "docs/process/feature-work/part-1.md",
       "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->"
     },
@@ -64,6 +60,10 @@
     {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.proposed_last -->"
+    },
+    {
+      "file": "docs/process/reviews/spec-fidelity-mode-2.md",
+      "citation": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.subject_judged -->"
     },
     {
       "file": "rust/gate/crates/author/src/claim.rs",
@@ -165,7 +165,6 @@
   "named_by": [
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
-    ".claude/agents/spec-fidelity.md",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
@@ -175,6 +174,7 @@
     "docs/process/feature-work/part-1.md",
     "docs/process/feature-work/part-3.md",
     "docs/process/feature-work/part-4.md",
+    "docs/process/reviews/spec-fidelity-mode-2.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -236,7 +236,7 @@
     },
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
-      "name": ".claude/agents/spec-fidelity.md"
+      "name": "docs/process/reviews/spec-fidelity-mode-2.md"
     },
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
@@ -283,10 +283,6 @@
     {
       "file": ".claude/agents/spec-cycle.md",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.overflow_line"
-    },
-    {
-      "file": ".claude/agents/spec-fidelity.md",
-      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.subject_judged"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -371,6 +367,10 @@
     {
       "file": "docs/process/feature-work/part-4.md",
       "rule": "FEATURE_FILED_WITH_GM_APPROVAL.proposed_last"
+    },
+    {
+      "file": "docs/process/reviews/spec-fidelity-mode-2.md",
+      "rule": "FEATURE_FILED_WITH_GM_APPROVAL.subject_judged"
     },
     {
       "file": "rust/gate/crates/author/src/claim.rs",

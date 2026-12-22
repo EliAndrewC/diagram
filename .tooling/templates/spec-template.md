@@ -135,7 +135,7 @@
   and is told what it is, why it is there, and whether that is historically accurate, a deliberate
   deviation, or a guess. List EVERY rendering decision this feature makes - a glyph, a size, a
   placement rule, a distance, a density - with its class and where the record landed. The spec
-  review (`.claude/agents/spec-fidelity.md`, MODE 2) checks this table against the diff. Delete the section only for a
+  review (`docs/process/reviews/spec-fidelity-mode-2.md`) checks this table against the diff. Delete the section only for a
   feature that draws and states nothing (tooling, docs, tests).
 -->
 

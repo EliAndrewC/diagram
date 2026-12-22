@@ -312,6 +312,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T45 (500 T33's conversion refused at the hand-in for its citation's bytes; a ledger part newer than main red in every tree judged against main)": {
+   "sha256": "96aa05a07e589c59b6686fe5b0cca174b6db1390a91afb362a95d1ba2a79d4b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "f00f6718fbc8f09d3dc97de92558c230d32a4be7378e14fa99173cd94a302ab0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1717,6 +1729,93 @@
      "why": "The GM: fixes to the procedure land before the next trial, one at a time."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T45 (500 T33's conversion refused at the hand-in for its citation's bytes; a ledger part newer than main red in every tree judged against main)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1-citation-bytes-uncounted",
+     "summary": "md-size leaves every line that is only a PROCESS: citation comment out of a .md's bytes, in the tree and at the base, in every .md file and with no limit on how many",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It is a carve-out from the GM's size bar (484 request.md, 'The size bar': file size, something like 20 KB), for a problem he has already answered another way. In this feature's request.md, 2026-12-22 (500 T53), on trial 15's citation lines refused by documents at their size limit: 'we should probably do the preemptive split again as the solution to that.' The section never mentions those words; its item 3 names the 484 bar alone. The literal rule is not impossible here: a split makes the room, and he chose it. The bar's stated purpose is a reader's tokens, and an agent loading the file reads the comment lines too, so leaving them out lets the read size grow past the bar unseen. That a citation is written for tools does not make it free to read. Instead: make the room by splitting the files at their bar that the task line names (.claude/agents/spec-fidelity.md, .claude/agents/round-arbiter.md, scripts/container/builder/common.md), or, if the exemption is still wanted, get it ruled first with his 2026-12-22 words quoted in the question."
+    },
+    {
+     "id": "2-new-rolling-part-to-MERGED",
+     "summary": "a rolling part the base lacks may reach MERGED (twice the bar), as one within the bar at the base already may; a moved part is read at its old path",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It loosens the bar, but only for append-only parts a tool rolls, up to a limit the check already grants the same parts once the base holds them, and only until the base does. Two sides appending to one part can pass the bar at the merge with neither side's tool able to roll it, so the literal rule reds every tree for growth no builder made; the twice-the-bar limit still catches a tool that stopped rolling. Correct the text: the section says 'the task line asks for this reading', but T45's line in the bundle speaks only of citation bytes and names no rolling part. State the refusal it was observed in instead."
+    },
+    {
+     "id": "3-other-readers-keep-raw-count",
+     "summary": "the tools that roll a file over by themselves (plan, tasks and request files, task-add, the crate index, the quiz's parts) keep the raw byte count",
+     "class": "within",
+     "why": "It leaves the bar as the GM set it at those readers; the task line only asks that they be weighed, and the section gives its reason."
+    },
+    {
+     "id": "4-baseline-rows-lowered",
+     "summary": "the baseline rows of round-arbiter.md and spec-fidelity.md are lowered by their citation bytes (112 and 250)",
+     "class": "within",
+     "why": "It gives neither file room for prose. It follows from decision 1 and falls with it."
+    }
+   ],
+   "tasks": [
+    "T45"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T45 (500 T33's conversion refused at the hand-in for its citation's bytes; a ledger part newer than main red in every tree judged against main)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-split-two-agent-files",
+     "summary": "Room for a citation is made by splitting spec-fidelity.md (MODE 2) and round-arbiter.md (the hour trigger) into files read whole on their occasion; no rule lost",
+     "class": "within",
+     "why": "The GM's own remedy on this very problem, 2026-12-22: 'we should probably do the preemptive split again as the solution to that.'"
+    },
+    {
+     "id": "2-citation-bytes-still-counted",
+     "summary": "The task line's idea of leaving citation comment lines out of the byte count is weighed and not taken",
+     "class": "within",
+     "why": "The task line only asks to weigh it and is not the GM's words. Counting every byte keeps the 484 size bar whole and removes the exception ruled NOT LEGITIMATE in round 1. With the count unchanged, the line's test of a file at its bar gaining a citation has nothing to test."
+    },
+    {
+     "id": "3-baseline-rows-removed",
+     "summary": "Both split files' rows leave the md-size baseline, so the 20,000-byte bar holds them",
+     "class": "within",
+     "why": "It tightens the baseline to the GM's bar."
+    },
+    {
+     "id": "4-new-rolling-part-to-MERGED",
+     "summary": "A rolling part the base lacks may reach MERGED (twice the bar), as one within the bar at the base already may; a moved part is read at its old path",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It relaxes the 484 size bar for new rolling parts until the base holds them. Two sides appending to one part make a union past the bar that neither side wrote, so the literal bar refuses correct work in every tree judged against main; the GM counts such general faults as procedure fixes (2026-12-21). The bar's purpose, no file growing without limit, holds: the part is bounded at twice the bar, a runaway tool is still refused there, and a moved oversize part is not taken for new. Same ruling as round 1."
+    },
+    {
+     "id": "5-seven-other-agent-files-to-T66",
+     "summary": "Seven other .claude/agents files at their baseline rows are not split here; filed as T66, landing before T58",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words reach every document near its limit, so leaving these for good would not be allowed. The plan drops none: the split is owed in the same feature, ordered ahead of the conversion trials the plan says are still to come, so his purpose (no conversion refused for want of room) is met before it is next needed. The ruling rests on T66 being filed with that order, which this bundle states and does not show."
+    },
+    {
+     "id": "6-common-md-already-split",
+     "summary": "scripts/container/builder/common.md, the task line's third file, needs nothing: 500 T12 split it (14,466 bytes)",
+     "class": "within",
+     "why": "It stands well under the bar, so the citation has its room."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1918,6 +2017,52 @@
     "format": "/diagram/.git/l7r-close-out/500-T33-format-close.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T45": {
+   "section_sha256": "93c5c509bdf0f444ef7bfecb4753880ae7bec0a15d28beffd113323d9f6d7e2b",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-split-two-agent-files",
+     "summary": "Room for a citation is made by splitting spec-fidelity.md (MODE 2) and round-arbiter.md (the hour trigger) into files read whole on their occasion; no rule lost",
+     "class": "within",
+     "why": "The GM's own remedy on this very problem, 2026-12-22: 'we should probably do the preemptive split again as the solution to that.'"
+    },
+    {
+     "id": "2-citation-bytes-still-counted",
+     "summary": "The task line's idea of leaving citation comment lines out of the byte count is weighed and not taken",
+     "class": "within",
+     "why": "The task line only asks to weigh it and is not the GM's words. Counting every byte keeps the 484 size bar whole and removes the exception ruled NOT LEGITIMATE in round 1. With the count unchanged, the line's test of a file at its bar gaining a citation has nothing to test."
+    },
+    {
+     "id": "3-baseline-rows-removed",
+     "summary": "Both split files' rows leave the md-size baseline, so the 20,000-byte bar holds them",
+     "class": "within",
+     "why": "It tightens the baseline to the GM's bar."
+    },
+    {
+     "id": "4-new-rolling-part-to-MERGED",
+     "summary": "A rolling part the base lacks may reach MERGED (twice the bar), as one within the bar at the base already may; a moved part is read at its old path",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It relaxes the 484 size bar for new rolling parts until the base holds them. Two sides appending to one part make a union past the bar that neither side wrote, so the literal bar refuses correct work in every tree judged against main; the GM counts such general faults as procedure fixes (2026-12-21). The bar's purpose, no file growing without limit, holds: the part is bounded at twice the bar, a runaway tool is still refused there, and a moved oversize part is not taken for new. Same ruling as round 1."
+    },
+    {
+     "id": "5-seven-other-agent-files-to-T66",
+     "summary": "Seven other .claude/agents files at their baseline rows are not split here; filed as T66, landing before T58",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words reach every document near its limit, so leaving these for good would not be allowed. The plan drops none: the split is owed in the same feature, ordered ahead of the conversion trials the plan says are still to come, so his purpose (no conversion refused for want of room) is met before it is next needed. The ruling rests on T66 being filed with that order, which this bundle states and does not show."
+    },
+    {
+     "id": "6-common-md-already-split",
+     "summary": "scripts/container/builder/common.md, the task line's third file, needs nothing: 500 T12 split it (14,466 bytes)",
+     "class": "within",
+     "why": "It stands well under the bar, so the citation has its room."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }
