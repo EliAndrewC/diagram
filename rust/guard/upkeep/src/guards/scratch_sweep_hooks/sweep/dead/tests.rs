@@ -268,6 +268,85 @@ fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due(
     assert_eq!(run(&mut c, "dead").code, 1);
 }
 
+// The manifests of the tree `name`: `l7r_a` asks for `deps`, `l7r_b` for `l7r_a`.
+fn manifests(c: &Config, name: &str, deps: &str) -> PathBuf {
+    let rust = c.mirror.join(".worktrees").join(name).join("rust");
+    put(
+        &rust.join("Cargo.toml"),
+        "[workspace]\nmembers = [\"a\", \"b\"]\n",
+    );
+    let a = rust.join("a/Cargo.toml");
+    put(
+        &a,
+        format!("[package]\nname = \"l7r_a\"\n[dependencies]\n{deps}"),
+    );
+    put(
+        &rust.join("b/Cargo.toml"),
+        "[package]\nname = \"l7r_b\"\n[dependencies]\nl7r_a = { path = \"../a\" }\n",
+    );
+    a
+}
+
+// Would catch a crate's builds from before it gained a dependency kept for good (501 T89: 95.7 GB of them), and one that may still be
+// used taken: a build script's, one whose fingerprint is not written yet, one short of an optional or an unvouched outside crate.
+// Asserts DISK_SWEPT_BY_AGE.dead_builds.
+#[test]
+fn a_build_without_a_dependency_its_crate_gained_goes_with_those_built_on_it() {
+    let (_base, mut c) = world();
+    let p = tree(&c, "b1", OLD);
+    let asked = "l7r_gone = { path = \"../gone\" }\nserde = \"1\"\nmaybe = { version = \"1\", optional = true }\nmd-5 = \"1\"\n";
+    manifests(&c, "b1", asked);
+    let (script, writing) = ("00000000000000d1", "00000000000000d2");
+    let script = p.join(format!(".fingerprint/l7r_a-{script}"));
+    put(&script.join("build-script-build.json"), "{\"deps\": []}");
+    let writing = p.join(format!(".fingerprint/l7r_a-{writing}"));
+    put(&writing.join("invoked.timestamp"), "");
+    let _ = run(&mut c, "dead");
+    // `l7r_a` built without `l7r_gone`, and `l7r_b` on it: the later builds of the fixture here
+    let mut want = vec![true; 9];
+    for at in [0, 1, 3, 4, 6, 7] {
+        want[at] = false;
+    }
+    assert_eq!(standing(&live_of(&p)), want);
+    assert_eq!(standing(&dead_of(&p)), vec![true; 11]);
+    assert!(script.exists() && writing.exists());
+}
+
+// Asserts DISK_SWEPT_BY_AGE.dead_builds.
+#[test]
+fn a_manifest_written_makes_the_tree_due_and_stops_a_sweep_under_way() {
+    let (_base, mut c) = world();
+    let p = tree(&c, "b1", OLD);
+    let manifest = manifests(&c, "b1", "serde = \"1\"\n");
+    let now = SystemTime::now();
+    let _ = run(&mut c, "dead");
+    assert!(!due(&c, now), "swept whole");
+    // a tree that has not moved since is passed over by a prompt's sweep, and read by one that wants space
+    let old = p.join(format!(".fingerprint/l7r_gone-{GONE}"));
+    let read = plan(&p, &super::lock_of(&c, "b1").unwrap());
+    assert!(read.is_empty(), "nothing dead yet");
+    unit(&p, "l7r_left", "00000000000000e1", 40, &[]);
+    let left = p.join(".fingerprint/l7r_left-00000000000000e1");
+    let _ = run(&mut c, "dead");
+    assert!(left.exists() && old.exists());
+    let _ = run(&mut c, "cache");
+    assert!(!left.exists() && old.exists());
+    let write = |secs: u64| {
+        let file = std::fs::File::options().write(true).open(&manifest);
+        let at = now + std::time::Duration::from_secs(secs);
+        file.unwrap().set_modified(at).unwrap();
+    };
+    manifests(&c, "b1", "l7r_gone = \"1\"\nserde = \"1\"\n");
+    write(5);
+    assert!(due(&c, now));
+    let lock = super::lock_of(&c, "b1").unwrap();
+    let units = plan(&p, &lock);
+    assert_eq!(units.len(), 2);
+    write(9);
+    assert_eq!(remove(&p, &lock, units), (0, false));
+    assert_eq!(standing(&live_of(&p)), vec![true; 9]);
+}
+
 // Asserts DISK_SWEPT_BY_AGE.dead_builds.
 #[test]
 fn a_path_that_cannot_be_removed_leaves_the_tree_due() {

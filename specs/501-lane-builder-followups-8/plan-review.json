@@ -330,6 +330,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T89 (95.7 GB of builds no build can use again, measured 2026-12-22 (the host session's script))": {
+   "sha256": "2733e304000e0a790cb72e0bd9fde3e78e885a5a5e97fb2ababcaa6c428a1974",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T89 Approach (checklist part A)": {
+   "sha256": "fbebb649842a7cad357de9457624febae71772152d6e6911a602e6c47fddef74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2283,6 +2295,79 @@
      "why": "The task line asks for a test, which the plan names; the later measurement is added to it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T89 (95.7 GB of builds no build can use again, measured 2026-12-22 (the host session's script))",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Rule (d) in dead.rs with manifest.rs: a workspace unit is dead where its fingerprint's deps lack a crate its [dependencies] name; rule (c) carries it on; proof, never age, under the profile's cargo lock",
+     "class": "within",
+     "why": "It is the task line's part (1), and it takes only builds nothing can use again, which is the GM's 'performance is most important'."
+    },
+    {
+     "id": "D2",
+     "summary": "Manifests read by line, no TOML crate; a form not read asks for nothing, so its crate's builds stay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It can leave a dead build of a crate whose manifest form is not read. The alternatives are a new crate compiled in every tree, or removing on an unread form; both cost compile time, which the GM ranked above space ('bad if it makes compiles take longer'). By the block's figures the dry run found 96.9 GB against the script's 95.7 and the same 111 units in b2's tool profile, so the purpose is not lost."
+    },
+    {
+     "id": "D3",
+     "summary": "A dependency is known by its key, or by a member's library name where that differs",
+     "class": "within",
+     "why": "How the task line's name comparison is made correct; excludes nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "An outside crate's name counts only where some build of the profile was given it; a build lacking one no build there has yet stays",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied literally, a package whose library is named otherwise makes every live build of its dependents look dead, so warm builds are removed and compiles take longer: the exact harm the GM named. The gap ends once a build in that profile is given the crate."
+    },
+    {
+     "id": "D5",
+     "summary": "Not judged by (d): build-script units, and a unit whose fingerprint is not written yet",
+     "class": "within",
+     "why": "The task line leaves build scripts out; a unit with no fingerprint has no deps to compare and may be a running build's, and the GM requires the cleanup to work beside active builders."
+    },
+    {
+     "id": "D6",
+     "summary": "Dev-dependencies are not asked for",
+     "class": "within",
+     "why": "The task line names [dependencies] only, and a library's plain build is never given them, so asking would remove live builds."
+    },
+    {
+     "id": "D7",
+     "summary": "The swept mark and the check before each removal read the newest time and count of Cargo.lock and the manifests; a manifest edit starts a sweep, at most every 10 minutes, knob unchanged",
+     "class": "within",
+     "why": "The task line asks that an added dependency start the sweep as a changed Cargo.lock does. The time detects change; it does not decide that a build is dead."
+    },
+    {
+     "id": "D8",
+     "summary": "A prompt's start passes over trees unmoved since they were swept whole; the disk floor, the eviction and the day's sweep read every tree",
+     "class": "within",
+     "why": "A tree not moved since a whole sweep has no newly added dependency for (d) to find, and three other paths still read it; nothing asked for is dropped."
+    },
+    {
+     "id": "D9",
+     "summary": "The sweep's printed reason names Cargo.toml too, so the log counts under two reasons",
+     "class": "within",
+     "why": "Wording of a message that follows the new rule."
+    },
+    {
+     "id": "D10",
+     "summary": "Part (4): no change to the low-disk eviction now, history.md saying what reopens it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said the cleanup must work for active builders, and the eviction's remainder still waits on them. But the dead builds are taken beside a running build, by the block's account, and what is left for the eviction is usable builds, which his second message says not to free beyond need; 34% was free after the run. The task line asks for this to be recorded, not built."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2656,6 +2741,77 @@
      "summary": "Done is shown by the flow test; the live pool is unproved until it lands",
      "class": "within",
      "why": "The hook and runner run develop's build, and the plan says so openly."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T89": {
+   "section_sha256": "253465fe4bd2b33e41d3c32ac44f74706dd7af2b5a05d520826a4c460e14cfb6",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Rule (d) in dead.rs with manifest.rs: a workspace unit is dead where its fingerprint's deps lack a crate its [dependencies] name; rule (c) carries it on; proof, never age, under the profile's cargo lock",
+     "class": "within",
+     "why": "It is the task line's part (1), and it takes only builds nothing can use again, which is the GM's 'performance is most important'."
+    },
+    {
+     "id": "D2",
+     "summary": "Manifests read by line, no TOML crate; a form not read asks for nothing, so its crate's builds stay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It can leave a dead build of a crate whose manifest form is not read. The alternatives are a new crate compiled in every tree, or removing on an unread form; both cost compile time, which the GM ranked above space ('bad if it makes compiles take longer'). By the block's figures the dry run found 96.9 GB against the script's 95.7 and the same 111 units in b2's tool profile, so the purpose is not lost."
+    },
+    {
+     "id": "D3",
+     "summary": "A dependency is known by its key, or by a member's library name where that differs",
+     "class": "within",
+     "why": "How the task line's name comparison is made correct; excludes nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "An outside crate's name counts only where some build of the profile was given it; a build lacking one no build there has yet stays",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applied literally, a package whose library is named otherwise makes every live build of its dependents look dead, so warm builds are removed and compiles take longer: the exact harm the GM named. The gap ends once a build in that profile is given the crate."
+    },
+    {
+     "id": "D5",
+     "summary": "Not judged by (d): build-script units, and a unit whose fingerprint is not written yet",
+     "class": "within",
+     "why": "The task line leaves build scripts out; a unit with no fingerprint has no deps to compare and may be a running build's, and the GM requires the cleanup to work beside active builders."
+    },
+    {
+     "id": "D6",
+     "summary": "Dev-dependencies are not asked for",
+     "class": "within",
+     "why": "The task line names [dependencies] only, and a library's plain build is never given them, so asking would remove live builds."
+    },
+    {
+     "id": "D7",
+     "summary": "The swept mark and the check before each removal read the newest time and count of Cargo.lock and the manifests; a manifest edit starts a sweep, at most every 10 minutes, knob unchanged",
+     "class": "within",
+     "why": "The task line asks that an added dependency start the sweep as a changed Cargo.lock does. The time detects change; it does not decide that a build is dead."
+    },
+    {
+     "id": "D8",
+     "summary": "A prompt's start passes over trees unmoved since they were swept whole; the disk floor, the eviction and the day's sweep read every tree",
+     "class": "within",
+     "why": "A tree not moved since a whole sweep has no newly added dependency for (d) to find, and three other paths still read it; nothing asked for is dropped."
+    },
+    {
+     "id": "D9",
+     "summary": "The sweep's printed reason names Cargo.toml too, so the log counts under two reasons",
+     "class": "within",
+     "why": "Wording of a message that follows the new rule."
+    },
+    {
+     "id": "D10",
+     "summary": "Part (4): no change to the low-disk eviction now, history.md saying what reopens it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said the cleanup must work for active builders, and the eviction's remainder still waits on them. But the dead builds are taken beside a running build, by the block's account, and what is left for the eviction is usable builds, which his second message says not to free beyond need; 34% was free after the run. The task line asks for this to be recorded, not built."
     }
    ],
    "verdict": "CLEAR"

@@ -71,3 +71,14 @@ Dictation: map_a is the crate rust/mode_a.
 (the GM, the same day, about 14:25Z, told it would be a small code change)
 
 > Yeah, that's fine. I'm not worried about the internal names, just the status line. But I thought that we had made it so that that kind of thing could be changed without us needing a new task. It sounds like our configurability still leaves something to be desired. Um, can you not just hard code it, but like, uh, I don't know, just make it a little bit more flexible so that this kind of change is doable in the future? I mean, I think it would be nice if things like if statements and math could be done in the, like, kind of templating level so that we don't need new tasks in order to experiment with the status line, you know?  I do agree that, uh, this is a, uh, lower priority wording change. Although I would probably call it moderate priority rather than low priority. I mean, definitely, uh, behind empty trees fixes, but I would not put it at the back of the queue. I would like it done, um, I guess after our high priority, like, throughput fixes. But then kind of before other stuff, I guess.
+
+## 2026-12-22: the cleanup works beside active builders, and speed comes before space (501 T89)
+
+(the GM, 2026-12-22, in the coordinating session, at 12:20Z and 12:21Z)
+
+> Sounds good, yeah - by design we expect all builders to be active pretty much all the time, so we need our cleanup to work for active builders.
+
+> And for the disk space, remember that performance is most important, so freeing up more spacethan we have to is bad is it makes compiles take longer
+
+(The second as T89's line reads it, its two typing slips mended: "performance is most important, so freeing up more space than we have to is
+bad if it makes compiles take longer".)

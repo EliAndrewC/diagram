@@ -141,3 +141,16 @@
   f6d2946ba7's message; 500 T60 wrote it into the text.
 - **Rejected**: asking it: nearly every snapshot would have been kept.
 - **Reopens**: the main checkout becomes a workspace, or a verdict's carry is refused because the snapshot taken was owed there alone.
+
+## 2026-12-22: the builds an added dependency leaves (501 T89)
+
+- **Weighed**: 95.7 GB of builds the crate splits had left, of which `dead_builds` found 0.5 GB, since a crate that gains a dependency
+  leaves nothing gone from the `Cargo.lock`; 27 GiB of disk free, and the GM's words in 501 T89: "freeing up more space than we have to
+  is bad if it makes compiles take longer".
+- **Taken**: `dead_builds` reads each crate's `Cargo.toml` too, and starts when one moves. A prompt's start passes over the trees that
+  have not moved. Swept on a copy, the next build compiled none of the units taken; the real run freed 82.2 GB beside running builds
+  (`docs/records/measurements/2026-12-22/501-t89-dead-units/results.md`).
+- **Rejected**: taking what is merely old. And a change to `low_disk`, whose last two shares any running build holds: with 107 GB of
+  317 free after the run, above its 20%, nothing calls for them now.
+- **Reopens**: a live unit rebuilt because it was taken; or the disk below 20% free with the dead builds swept and a build always
+  running, when `idle_profiles` and `variants_last` would never get their turn.
