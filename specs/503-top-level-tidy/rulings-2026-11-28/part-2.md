@@ -2,6 +2,9 @@
 
 His words of that day that no `request.md` holds, each under its item's id; the note of that id points here (503 T25).
 
+The passages headed `long-task-minutes` are his words from copies a session made in builders' briefs. They stood only in the measurement
+`2026-11-28/long-task-minutes`, which 503 T47 deleted (commit d9b934ceb7 holds it). An ellipsis or a bracket in one is the copy's.
+
 ## RN-041: His thirty-third message (2026-11-28): THE EXISTING CHECKS TOO - and past failures as test cases, with a caution about overfitting
 
 Item RN-041, `docs/process/reviewer-notes/part-8.md`; copied from `docs/gm-rulings/part-8.md`.
@@ -12,4 +15,44 @@ Item RN-041, `docs/process/reviewer-notes/part-8.md`; copied from `docs/gm-rulin
 > In fact, I imagine that one thing we might be able to do when building all of this is to use some of our past failures, such as this one, as tests. Certainly not in the sense of like unit tests that we run every time or whatever, but if we are building something that we hope will catch this kind of mistake, then we could set up a clone of our project at a point before this was implemented, and then ask a feature reviewer or something to evaluate whether or not our plan was sensible, and then if that is caught, then that means we are probably doing a good job, and if it is not, then we still need to work on things.
 >
 > I am not completely certain that this is a good idea, because of the idea of overfitting. we might end up designing a process that catches all of the test cases that we have specifically identified need to be caught, while failing to catch other things. And that is something that may or may not be a problem in practice, and I know that there are machine learning such as having two different corpuses, where one is the corpus of failures that we design against, and then the other half is kept hidden and then is used to evaluate the first half. But again, that might just be overkill for something like this. I'm really not sure. So I'm throwing it out there as a possibility. That in and of itself is the kind of thing that a process reviewer can consider when it comes to looking at these kinds of failures, because if certain types of failures appear to be persistent even after multiple types of changes, then maybe this is the kind of thing that we do in order to design a robust system, and if manifest in practice once we have a functioning process reviewer, then it's overkill and we shouldn't worry about it because it will only waste time and tokens. Either way, you can probably go ahead and add this message to our ballooning list of things for the process reviewer to consider, which is already quite a doozy, haha.
+<!-- END SOURCE -->
+
+## `long-task-minutes`, 19: on the number of builders
+
+Brief `afb67716d79d96a87`.
+
+<!-- SOURCE: GM NOTES -->
+
+> where did we end up on the number of simultaneous builders? Has that been measured and decided yet? That seems pretty important for our task throughput.
+
+<!-- END SOURCE -->
+
+## `long-task-minutes`, 20: on the disk stalls
+
+Brief `a577e261e96cb54c1`.
+
+<!-- SOURCE: GM NOTES -->
+
+> what about the thing about journal writes being the performance bottleneck that freezes the entire host for seconds at a time? Did you look into tempfs?
+
+<!-- END SOURCE -->
+
+## `long-task-minutes`, 21: the same
+
+Brief `a20871d398324e733`.
+
+<!-- SOURCE: GM NOTES -->
+
+> what's the progress on the journal contention? I'm still seeing periodic freezes on the host.
+
+<!-- END SOURCE -->
+
+## `long-task-minutes`, 22: on the staging branch
+
+Brief `a6652d7622d214c9d`.
+
+<!-- SOURCE: GM NOTES -->
+
+> How long until we have a staging branch? ... Is this a situation that warrants the gate bypass we discussed, even though we don't have an officially documented / supported / tooled way to do that?
+
 <!-- END SOURCE -->

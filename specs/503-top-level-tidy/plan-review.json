@@ -614,7 +614,7 @@
    "declared": "spec-fidelity"
   },
   "### T47 (measurements moved: November)": {
-   "sha256": "2c0a0bf2667d1845ba5bf706adf85726f402610040a6197cd8f9c70cfcd64cee",
+   "sha256": "f1ea596833e8e98ca9166a434842dcafa7528e919965a4abaa206bc33fa1aa98",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -2127,6 +2127,57 @@
      "summary": "One 'Mode A engine' in the pool crate's CLAUDE.md is left to T08, whose sweep holds that file",
      "class": "within",
      "why": "It is a document, not a comment, and is assigned to a named task; the CLAUDE.md sweep is its own item of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T47 (measurements moved: November)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T47: the units split with T68",
+     "summary": "T47 takes the 33 units a documentation tree can take; the 57 that code names in a string, that hold a refused kind of file or that go to a feature are T68's",
+     "class": "within",
+     "why": "He asked for what compiles nothing first in documentation trees and the rest queued; the 57 are assigned to a named task, not dropped"
+    },
+    {
+     "id": "T47: destination by decision, date and unit",
+     "summary": "16 units moved to docs/process/<IDENT>/measurements/<date>/<unit>/",
+     "class": "within",
+     "why": "A measurement moves to the decision it was made for: the proposal for docs/records/ he approved about 11:10 AM"
+    },
+    {
+     "id": "T47: 17 units deleted, a unit moves whole or goes whole",
+     "summary": "80 files deleted by the sorting, 102 moved with equal checksums",
+     "class": "within",
+     "why": "'moving what's still useful and deleting the rest'"
+    },
+    {
+     "id": "T47: his words copied before the deletion",
+     "summary": "22 passages copied unaltered into the rulings file of their day, three files new",
+     "class": "within",
+     "why": "Keeps his words when the file holding them goes, as SC-003 requires"
+    },
+    {
+     "id": "T47: old paths left in specs/ and dated records",
+     "summary": "Every live reference changed, Rust files in comments alone; specs/ and dated records keep the old path",
+     "class": "within",
+     "why": "SC-002 covers live code, current documents and agent files; comments in code are documentation work by his 11:15 AM words"
+    },
+    {
+     "id": "T47: coverage-sources drops the deleted transcripts",
+     "summary": "coverage-sources/part-2.md no longer lists transcripts that were deleted",
+     "class": "within",
+     "why": "A current document may not send a reader to a deleted path (SC-002); his passages were copied first"
+    },
+    {
+     "id": "T47: a deleted unit's index line stays, marked (deleted)",
+     "summary": "The index in process-decisions part-6 and part-7 keeps the line's words, marks it, and names commit d9b934ceb7 once at its head in part-6",
+     "class": "within",
+     "why": "The line says the unit is gone and where it last stood, so it sends no reader to a dead path; the files themselves are deleted as he asked"
     }
    ]
   }

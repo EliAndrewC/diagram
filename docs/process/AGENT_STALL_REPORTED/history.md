@@ -1,8 +1,8 @@
 ## 2026-08-28: a stalled agent is reported at the prompt (143 T21, 150 T33)
 
 - **Weighed**: two sessions answered the GM's ask of that day (150 T33 records it; so does the header of the script in commit
-  0eada3a01c). One wrote a report at the next prompt, with a watch for a `Monitor`; the other a Stop hook that refused to end a turn
-  while an agent was pending, until a watchdog was armed.
+  0eada3a01c). One wrote a report at the next prompt, with a watch for a `Monitor`; the other a Stop hook that refused the end of a
+  turn once for each pending agent and handed over a watchdog to run.
 - **Taken**: the report and the watch, as `stall_reported`, `watched_midturn` and `stall_shape`, at the merge of 2026-08-29. The
   dropped script's one extra answer was carried over as `pending_listed`, for the pairing guard (151 T031).
 - **Rejected**: the Stop hook. It would have held a turn for an agent, which the doctrine the GM had ruled on declines
@@ -49,6 +49,7 @@
 - **Taken**: the label `RULED` for the decision; its three limits stay GUESSes. The guard's blindness to a workflow's agents is a
   fault of the code, filed as 502 T62.
 - **Rejected**: narrowing `stall_shape` to the agents the code sees, since no ruling narrowed it.
-- **Reopens**: in the span of the last 50 landed tasks, more than 1 agent reported that then went on by itself (a GUESS).
+- **Reopens**: in the span of the last 50 landed tasks, more than 1 agent reported that then went on by itself, each
+  taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS).
 - **Measurements**:
   - 2026-12-22T22-13-47Z: 13 reports of 13 agents since 2026-11-22; the 2 whose transcripts are kept wrote nothing more.

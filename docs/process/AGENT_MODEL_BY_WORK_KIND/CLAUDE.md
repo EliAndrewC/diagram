@@ -4,7 +4,9 @@ An ad-hoc agent's model follows the kind of work it does, named by the caller
   plain page description alone.
 - `judging_inherits_session`: one that judges or builds names no `model` and carries a prompt line of its own,
   `SESSION_MODEL: <what it judges or builds>`, the reason two words and eight characters or more. One that does both judges.
-- `undecided_refused`: an ad-hoc dispatch (its type has no file under `.claude/agents/`) with neither is refused.
+- `undecided_refused`: an ad-hoc dispatch (its type has no file under `.claude/agents/`) with neither is refused. One with both `sonnet` or
+  `haiku` and the line passes and runs on the model it names, the line deciding nothing: drop the line if it only reads, the `model` if it
+  judges or builds.
 - `other_names_refused`: one naming any other model is refused, the session's own included.
 - `line_on_measured_types`: the line passes only on `general-purpose`, `Plan` and `claude`; any other ad-hoc type names `sonnet` or
   `haiku`, or the work goes to `general-purpose`.
