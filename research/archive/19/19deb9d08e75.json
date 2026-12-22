@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:48:05+00:00",
+ "final_url": "https://web.archive.org/web/20240917101254id_/https://rikkyo.repo.nii.ac.jp/record/1013/files/KJ00007932439.pdf",
+ "first": "19/19deb9d08e75/20261222T204803Z",
+ "gm_copies": [],
+ "keys": [
+  "tabata-kasen-unyu"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "19/19deb9d08e75/20261222T204803Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "f801ed8fd27bea2aa2424f2bea40501eeaf51b0cfdffd19ee059a08b7ac122ff",
+ "url": "https://rikkyo.repo.nii.ac.jp/record/1013/files/KJ00007932439.pdf"
+}
