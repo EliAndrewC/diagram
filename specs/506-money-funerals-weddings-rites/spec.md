@@ -97,6 +97,7 @@ In its own parts, under the 20,000-byte md-size bar:
 
 - 2026-12-22, round 1: CHANGES REQUIRED, 3 items (a recorded silence no answer; the canon list's missed lines and search; the midwife's
   fee), applied.
+- 2026-12-22, round 2: FAITHFUL.
 
 ## Assumptions
 
