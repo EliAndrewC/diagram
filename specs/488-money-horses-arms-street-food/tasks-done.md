@@ -20,6 +20,9 @@
 - [x] T06 [kind: docs/map] 0276: the Tsuyama register's 1665 day wages (its p. 125) where the page image bears NDL's OCR, or left with the reason - S2b and C2b in queue 2, under make research-claim Q=0276 (D5)
       research: rendering
       verify: DONE. 0373 to 0376 and 0276 on staging at dc8954edbe, their checks answered
+- [x] T07 [kind: docs/map] The reply on diagram#30, after queue 2 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, 0276's change named (D4, D5, D8; FR-001, FR-002, FR-006)
+      research: rendering
+      verify: DONE. the reply posted on diagram#30 on 2026-12-22
 - [x] T08 [kind: docs/map] Pass c's follow-up archive batches (KEY=488c-streetfood, 488c-fruit and 488c-trade), alone, after queue 2 lands - into passes/c-street-food-4-archive-followup.md (D1)
       research: rendering
       verify: DONE. passes/c-street-food-4-archive-followup.md, three keys read
