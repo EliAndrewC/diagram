@@ -54,6 +54,7 @@ p. 125, R0000080, left page, bears: day labor, upper 1 monme, 0.6 with board; mi
 ### Checks
 
 - Run: `source-reader` over the notes of 0373 to 0376 from bundles, every finding applied (27 sources: 10 claims contradicted and the not-founds, each fixed or hedged), recorded with `make record-checked`; `make quote-verbatim`, once, before the fixes; `make record-prepass` and `make style-prepass`.
+- Whole-key bundles also answered the units of 0365, 0366 and 0368 that cite `daqing-huidian-zeli-130`, `komonjokan-shokunin-sho` and `ota-oshima-2023-tottori-craftsmen`. Those pages are unchanged and had been answered before; the two not shown as re-runs (0366 `daqing-huidian-zeli-130-2`, 0368 `komonjokan-shokunin-sho-2`) were then read: both READ.
 - Owed to the check session: `quote-check`, `record-format`, `intro-check`, `source-applicability` (eight new write-ups and the changed ones), `translation-check` on the pairs `make translation-owed` names, and `make quote-verbatim` again after the fixes.
 
 ### NOT-CHECKED and NOT-ON-PAGE by `make quote-verbatim`
