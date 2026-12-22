@@ -47,3 +47,11 @@ Load this file when: you need feature 501's request - the GM's words verbatim, t
 > Yes please file the tasks for the other splits as per your recommendation, thanks.  However, we should leave map_a alone and not file for that ne sine we're not touching the map engine at this point.  And then please pass along to our process reviewer notes the question of what kinbd of automated "is a crate too big" checks we should add for the future and when it's good to split, not only based on dize butalso usage, frequency of being modified, etc - this question probably gets its own checklist.
 
 Dictation: map_a is the crate rust/mode_a.
+
+## 2026-12-22: several research sessions at once, the archive search one at a time
+
+(the GM, 2026-12-22, about 14:31Z; told that the plans run one research queue at a time for memory)
+
+> So yeah, um... If you can figure out what it would take to run multiple research tasks at a time, that would be really good, 'cause I want to be able to do that. And if the archive search is a thing that takes a lot of RAM, then we could throttle archive searching in the same way that we, like, throttle container builds. Uh, or sorry, not container builds, but like, uh, Rust compiles, where, like, you can have more builders running than you can have compilers running, and that's fine. That's, like, by design. And so similarly, we could have, like, several research tasks running, but only one of them can be doing an archive search at any given time, if that is the thing that needs to be throttled for memory reasons. And I would like you to do that as a very high priority, kind of figuring that out, because again, that will massively increase our research throughput, and I really want to do a bunch of research today, actually. So, having to do it one research task at a time is gonna slow things down considerably. So, thank you.
+
+> Why would we not have research sessions just use, like, their own, uh, work tree or whatever basically, uh the same way that, like, documentation tasks do?
