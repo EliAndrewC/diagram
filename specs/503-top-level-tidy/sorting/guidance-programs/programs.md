@@ -1,7 +1,8 @@
 # The building programs sorted
 
 Load this file when: you need the line for a passage of `docs/guidance/maps/building-programs.md` or one of its eight parts.
-[`guidance-programs.md`](../guidance-programs.md) says how to read a line and answers the three questions for each letter.
+[`guidance-programs.md`](../guidance-programs.md) says how to read a line and answers the three questions for each letter. A decision given
+by its name and no letter is answered in the list of T30 (`guidance-buildings.md`) or T32 (`guidance-research.md`).
 
 New places, all beside `types.json`, the declaration they describe:
 
@@ -57,16 +58,25 @@ supports, since the claims tools key it by section.
 | 6-7 | what the seat is; the two sheets that show it, and what not to copy from them | reference | MANOR |
 | 8-9 | heading of the composition rules | reference | MANOR |
 | 10-11 | realistic unless the GM says otherwise; a review never pushes a drawing past the record | decision H | the decision. It quotes him, so his words go to the dated rulings file. MANOR names the decision |
-| 12 | walls, gates, the postern, the service gate, prisoners, the granary's place, the cart route | reference | MANOR. Check `gate_widths`; `building-review` asks the route |
-| 13 | guest doors open on courts, service doors on work space | reference | MANOR. `building-review` asks it |
-| 14 | two courts and the divider's gate | reference | MANOR. Check `two_court_zoning` |
-| 15 | the office hall, its rooms and the hearing court | reference | MANOR |
-| 16 | the residence's size and doors, the rear strip, the kitchen garden | reference | MANOR. Checks `size_bands`, `garden_sun` |
-| 17 | one shrine, smaller than the residence | reference | MANOR. Checks `one_compound_shrine`, `shrine_tree` |
-| 18 | wells, latrines, fire-water tubs | reference | MANOR. Checks `privies_by_zone`, `fire_water_distribution` |
+| 12, the rule | walls, gates, the postern, the service gate, prisoners, the granary's place, the cart route | decision | `GATEWAYS_KEPT_OPEN`, for the openings' widths and the way kept clear; `BUILDINGS_TAKE_RECORDED_FORM`, for the granary on the office side: T30's or T32's, written there once. Check `gate_widths`; `building-review` asks the route |
+| 12, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
+| 13, the rule | guest doors open on courts, service doors on work space | decision | `DOORS_SHOW_THE_WAY_IN`: T30's or T32's, written there once. `building-review` asks it |
+| 13, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
+| 14, the rule | two courts and the divider's gate | decision | `SHEET_BUILDINGS_RING_COURTS`: T30's or T32's, written there once. Check `two_court_zoning` |
+| 14, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
+| 15, the rule | the office hall, its rooms and the hearing court | decision | `BUILDINGS_SIZED_FROM_RECORD`, each room at its own size; `ATTESTED_FORMS_ROLLED`, the court's floor: T30's or T32's, written there once. |
+| 15, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
+| 16, the rule | the residence's size and doors, the rear strip, the kitchen garden | decision | `BUILDINGS_SIZED_FROM_RECORD`, `KITCHEN_GARDENS_GET_SUN`, `SHEET_BUILDINGS_RING_COURTS` for the rear: T30's or T32's, written there once. Checks `size_bands`, `garden_sun` |
+| 16, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
+| 17, the rule | one shrine, smaller than the residence | decision | `COMPOUND_SHRINE_ONE_MODEST`: T30's or T32's, written there once. Checks `one_compound_shrine`, `shrine_tree` |
+| 17, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
+| 18, the rule | wells, latrines, fire-water tubs | decision | `PRIVIES_BY_ZONE`, `FIRE_TUBS_AT_ENTRANCES`: T30's or T32's, written there once. Checks `privies_by_zone`, `fire_water_distribution` |
+| 18, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
 | 19 | the bench's own notice board | reference | MANOR. Check `notice_board_adrift` |
-| 20 | the practice ground, and no dojo | reference | MANOR |
-| 21-22 | a compound is mostly open ground | reference | MANOR. Checks `coverage_band`, `perimeter_hugging` |
+| 20, the rule | the practice ground, and no dojo | decision | `BUILDINGS_TAKE_RECORDED_FORM`, `BUILDINGS_SIZED_FROM_RECORD`: T30's or T32's, written there once. |
+| 20, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
+| 21-22, the rule | a compound is mostly open ground | decision | `SHEET_BUILDINGS_RING_COURTS`: T30's or T32's, written there once. Checks `coverage_band`, `perimeter_hugging` |
+| 21-22, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
 
 ## `building-programs/part-4.md` (38 lines)
 
@@ -80,13 +90,14 @@ supports, since the claims tools key it by section.
 | lines | passage | kind | new place and marks |
 |---|---|---|---|
 | 1-4 | the part's header | dead | - |
-| 5-6 | the note under the table, written from `types.json` (`notes`), and the closing marker | reference | MANOR, by the same command. `MODE`: the words stand in `types.json` and change there |
+| 5-6 | the note under the table, written from `types.json` (`notes`), and the closing marker | reference | MANOR, by the same command. `MODE`, `STALE`: it names `interactive/compound_kinds/`, which is `rust/gate/crates/registry/src/kinds.rs` now. The words stand in `types.json`, line 29, and change there |
 | 7-8 | staffing and sizing anchors from the campaign notes | reference | MANOR |
 | 9-11 | heading of the knobs | reference | MANOR |
 | 12 | knob 1, tier | reference | MANOR |
 | 13 | knob 2, posting wealth | reference | MANOR |
 | 14 | knob 3, granary weight | reference | MANOR. `MODE` |
-| 15 | knob 4, the armory's site and the garrison | reference | MANOR. Check `armory_site` |
+| 15, the rule | knob 4, the armory's site and the garrison | decision | `ATTESTED_FORMS_ROLLED`: T30's or T32's, written there once. Check `armory_site` |
+| 15, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
 | 16 | knob 5, staff housing | reference | MANOR. `MODE` |
 | 17 | knob 6, tenure | reference | MANOR |
 | 18 | knob 7, the resident's particulars, designed with the GM | reference | MANOR |
@@ -117,15 +128,20 @@ supports, since the claims tools key it by section.
 | 5-6 | what the shrine is and the sheet that shows it | reference | SHRINE |
 | 7-8 | the monk lives here, and the two forms this setting does not draw | reference | SHRINE. The ruling is in `specs/254-country-shrine/request.md` |
 | 9-10 | heading of the composition rules | reference | SHRINE |
-| 11 | no fence round the precinct or the sanctuary | reference | SHRINE. Check `no_precinct_enclosure` |
+| 11, the rule | no fence round the precinct or the sanctuary | decision | `COUNTRY_SHRINE_LAYOUT`: T30's or T32's, written there once. Check `no_precinct_enclosure` |
+| 11, the rest | the same, as this type has it: which, where and how big | reference | SHRINE, naming the decision |
 | 12 | the precinct holds the grove; its size | reference | SHRINE |
-| 13 | arch, hall and sanctuary on one line; the arches' count and spacing | reference | SHRINE, with its quotation. Checks `sanctuary_on_axis`, `arch_on_approach`, `matches_map` |
-| 14 | the hall and the monk's home under one roof | reference | SHRINE. Check `hall_at_an_end` |
+| 13, the rule | arch, hall and sanctuary on one line; the arches' count and spacing | decision | `COUNTRY_SHRINE_LAYOUT`; `ATTESTED_FORMS_ROLLED`, the arches' count: T30's or T32's, written there once. Checks `sanctuary_on_axis`, `arch_on_approach`, `matches_map` |
+| 13, the rest | the same, as this type has it: which, where and how big | reference | SHRINE, naming the decision, with its quotation |
+| 14, the rule | the hall and the monk's home under one roof | decision | `COUNTRY_SHRINE_LAYOUT`: T30's or T32's, written there once. Check `hall_at_an_end` |
+| 14, the rest | the same, as this type has it: which, where and how big | reference | SHRINE, naming the decision |
 | 15 | the basin by the innermost arch | reference | SHRINE. Check `well_clear_of_arch` |
 | 16 | the sacred tree; what is not drawn | reference | SHRINE |
-| 17 | the burial ground, in the yard or apart | reference | SHRINE |
+| 17, the rule | the burial ground, in the yard or apart | decision | `ATTESTED_FORMS_ROLLED`; `SHEET_FOLLOWS_ITS_MAP`, where a map draws it: T30's or T32's, written there once. |
+| 17, the rest | the same, as this type has it: which, where and how big | reference | SHRINE, naming the decision |
 | 18 | no office, no required bell, fields off the sheet | reference | SHRINE |
-| 19-20 | fire-water tubs | reference | SHRINE |
+| 19-20, the rule | fire-water tubs | decision | `FIRE_TUBS_AT_ENTRANCES`: T30's or T32's, written there once. |
+| 19-20, the rest | the same, as this type has it: which, where and how big | reference | SHRINE, naming the decision |
 | 21-44 | the shrine's required items, 18 rows, between the program's markers | reference | SHRINE, written there by `make building-programs` |
 
 ## `building-programs/part-8.md` (22 lines)
@@ -138,11 +154,14 @@ supports, since the claims tools key it by section.
 | 10 | knob 1, one roof or two buildings | reference | SHRINE |
 | 11 | knob 2, the bell tower | reference | SHRINE |
 | 12 | knob 3, the dedication: no default, named with the GM | reference | SHRINE |
-| 13 | knob 4, the grove and the burial ground follow the map | reference | SHRINE. Check `matches_map` |
+| 13, the rule | knob 4, the grove and the burial ground follow the map, or are rolled where there is none | decision | `SHEET_FOLLOWS_ITS_MAP`, `ATTESTED_FORMS_ROLLED`: T30's or T32's, written there once. Check `matches_map` |
+| 13, the rest | the same, as this type has it | reference | SHRINE, naming the decisions |
 | 14 | knob 5, wealth | reference | SHRINE |
 | 15 | knob 6, the farmers' stage | reference | SHRINE |
 | 16 | knob 7, the sumo ring | reference | SHRINE |
-| 17 | knob 8, the grove's form | reference | SHRINE |
-| 18-19 | knob 9, the sanctuary's width | reference | SHRINE. `STALE`: the roll is given as a Python expression, and no Python is left |
+| 17, the rule | knob 8, the grove's form | decision | `ATTESTED_FORMS_ROLLED`: T30's or T32's, written there once. |
+| 17, the rest | the same, as this type has it: which, where and how big | reference | SHRINE, naming the decision. It gives the GM an answer that is in no record of his: the list's table has it |
+| 18-19, the rule | knob 9, the sanctuary's width | decision | `ATTESTED_FORMS_ROLLED`: T30's or T32's, written there once. |
+| 18-19, the rest | the same, as this type has it: which, where and how big | reference | SHRINE, naming the decision. The Python expression is the roll's exact definition, which `rust/mode_a/src/compound/roll.rs` reproduces: kept, with that file named |
 | 20-21 | size anchors | reference | SHRINE |
 | 22 | staffing and income | reference | SHRINE |

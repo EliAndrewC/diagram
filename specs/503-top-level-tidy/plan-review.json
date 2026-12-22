@@ -212,7 +212,7 @@
    "declared": "spec-fidelity"
   },
   "### T16 (mode words: comments of claims, pool and reviews)": {
-   "sha256": "43c6f8788240f23face6409ef847133a8e2d5c8b6e620c2dd09f34a035dc5922",
+   "sha256": "40b853b36ae0324cd8c493dd2e8d7af5bf5c5541305078d1e69e9dc759d8dabe",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -2088,6 +2088,45 @@
      "summary": "Worked after T15, T17 and T21 and before T42 to T46, one landing",
      "class": "within",
      "why": "Order and budget only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T16 (mode words: comments of claims, pool and reviews)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-scope",
+     "summary": "Only comments of the claims, pool and reviews crates are reworded, tests and Cargo.toml included",
+     "class": "within",
+     "why": "The GM, 2026-12-22 about 11:15: code comments that say mode A or mode B are edited as documentation work, without a compiling task. Tests and Cargo.toml comments are included, so nothing is cut."
+    },
+    {
+     "id": "T16-words-building",
+     "summary": "'the building-map engine' for the crate, raster, tier and procedure; 'a building sheet' for one such map, compounds included; 'the compound' where only the compound is meant",
+     "class": "within",
+     "why": "He rejected the mode letters and 'building plans' and fixed no replacement; he says 'our building maps' himself, of maps of buildings and compounds. The words chosen avoid both rejected names and say compounds are covered."
+    },
+    {
+     "id": "T16-words-settlement",
+     "summary": "'settlement map' for Mode B",
+     "class": "within",
+     "why": "His own word: 'we should just have, like, settlement maps'."
+    },
+    {
+     "id": "T16-left-T62",
+     "summary": "The strings in walk.rs and redrawn.rs, the two assertions that hold them, and the names mode_a, mode-a, ModeA, MODE_A are left to T62",
+     "class": "within",
+     "why": "Assigned to a named task, not dropped. He asked that what compiles nothing go first and the rest be queued, and SC-008 expects strings, crates and commands to change when the rename lands."
+    },
+    {
+     "id": "T16-left-T08",
+     "summary": "One 'Mode A engine' in the pool crate's CLAUDE.md is left to T08, whose sweep holds that file",
+     "class": "within",
+     "why": "It is a document, not a comment, and is assigned to a named task; the CLAUDE.md sweep is its own item of the request."
     }
    ]
   }

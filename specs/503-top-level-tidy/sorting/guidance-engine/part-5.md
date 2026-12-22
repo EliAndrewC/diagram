@@ -48,8 +48,9 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 113-117 | Trust the two timed runs, not the profile's seconds | reference | `docs/process/performance-checklist.md` | **ruling**: it says `git stash`; the baseline is a detached tree |
 | 119-121 | A run that hangs is probably slow: profile before bisecting | reference | `docs/process/when-a-fix-fails.md` |  |
 | 123-129 | A cache's key is a guess about content; prefer a registry that counts its versions | reference | `docs/process/performance-checklist.md` |  |
-| 131-169 | The time budgets of the Python generators | dead | - | marked retired in the text |
-| 171-194 | The lane router's case | dead | - | Python code, and its rule stands in `OVERLAP_SCAN_INDEXED_ONCE` |
+| 131-163 | The time budgets of the Python generators | dead | - | marked retired in the text |
+| 164-169 | An override set in the environment never silences the guard's own test, which clears it for itself | decision, new | `CHECK_PROVEN_TO_FIRE` | the budgets are gone; guards with overrides are not |
+| 171-194 | The lane router's case | reference | `rust/parked/CLAUDE.md` | ported and parked: `rust/parked/src/ways/route.rs`; for whoever takes the stage up |
 
 ## `docs/guidance/engine/performance/part-2.md`
 
@@ -62,7 +63,7 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 29-37 | A box far off the canvas filled the memory | reference | `OVERLAP_SCAN_INDEXED_ONCE`, its reasons |  |
 | 39-47 | Clamp the box when a thing is entered and when it is asked | decision, new | `OVERLAP_SCAN_INDEXED_ONCE` |  |
 | 49-51 | The Python test that held it | dead | - |  |
-| 53-57 | Time is the goal and calls the measure | decision, new | `SPEED_JUDGED_BY_COUNTED_WORK` |  |
+| 53-57 | Time is the goal and calls the measure | decision, new | `TIME_THE_GOAL_COUNT_THE_GATE` |  |
 | 59-76 | The call counts at the push | dead | - | marked retired in the text; **mode**: line 66 |
 | 78-115 | The timing bands and the `perf-audit` agent | dead | - | the targets are gone |
 | 117-128 | The ring itself scanned: index its edges | reference | `docs/process/performance-checklist.md` |  |
@@ -84,11 +85,13 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 32-36 | Cheapest question first, the route last; an index is not free | reference | `docs/process/performance-checklist.md` |  |
 | 37-38 | A lever is kept after the whole pool passes | decision, new | `ONE_MAP_PROVEN_BEFORE_MANY` |  |
 | 38-40 | Judge one lever at a time; "whatever is left" passes when the thing is deleted | reference | `docs/process/when-a-fix-fails.md` |  |
-| 41-45 | The cost of a finished-map test; the live instruments | dead | - | the instruments are gone |
+| 41-42 | The cost of a finished-map test is its roll | dead | - | the Python roll's |
+| 42 | No wall-clock seconds in a map's record, or every drawing rewrites every map | decision, new | `COMMITTED_MAP_FILES_STEADY` |  |
+| 43-45 | The live instruments | dead | - | the instruments are gone |
 | 47-53 | How feature 387 was measured | dead | - |  |
 | 55-71 | Judge the addition; build once; order a search by a lower bound | reference | `docs/process/performance-checklist.md` |  |
 | 72-81 | What did not move, and what amendment 1 bought | dead | - | the Python ways and wells |
-| 82-86 | Counts fell and the seconds did not | reference | `SPEED_JUDGED_BY_COUNTED_WORK`, its reasons |  |
+| 82-86 | Counts fell and the seconds did not | reference | `TIME_THE_GOAL_COUNT_THE_GATE`, its reasons |  |
 | 88-101 | What the Python gate's memory was | dead | - |  |
 | 103-111 | Levers withdrawn from the Python memos and scatters | dead | - |  |
 | 112-126 | Levers withdrawn from the seating, the routes and the lanes | reference | `rust/parked/CLAUDE.md` | for whoever takes up a parked stage |

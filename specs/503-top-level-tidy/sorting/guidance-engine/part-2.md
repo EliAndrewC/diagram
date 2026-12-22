@@ -33,7 +33,7 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 129-141 | An absolute path in a test's filter switched the test off; a census asserts it found something | decision, new | `CHECK_PROVEN_TO_FIRE` |  |
 | 143-156 | The placer and its test read one source; a rule that must be restated is restated exactly | decision, new | `MAP_RULE_KEPT_BY_ITS_PLACER` |  |
 | 158-163 | Measure what the rule measures: gaps from footprints, never centers or an average | decision, new | `GAPS_MEASURED_FROM_FOOTPRINTS` |  |
-| 165-170 | Units and signs are measured and recorded, never guessed | reference | `docs/process/when-a-fix-fails.md` |  |
+| 165-170 | Units and signs are measured and recorded where they are needed, never guessed | decision, new | `GAPS_MEASURED_FROM_FOOTPRINTS` | one section with 158-163, "measure what the rule measures" |
 | 172-178 | A rule about direction is tested at several falls, or it passes at one alone | decision, new | `CHECK_PROVEN_TO_FIRE` |  |
 | 180-185 | Search the record for a placer caught out before saying it guarantees something | decision, new | `MAP_RULE_KEPT_BY_ITS_PLACER` |  |
 | 187-195 | The pinned cohort failure that had been mended | dead | - | `COHORT_BASELINE` went with the Python engine |
@@ -48,8 +48,8 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | lines | passage | kind | goes to | notes |
 |---|---|---|---|---|
 | 1-6 | Title and when to load | dead | - |  |
-| 7-21 | Ask the engine for a seat, `open_seat` | dead | - | the function went with the Python engine |
-| 23-39 | Ask who placed a thing, `why_placed.py` | dead | - | the tool is gone |
+| 7-21 | Ask the engine for a seat, `open_seat` | dead | - | the function went with the Python engine; `l7r/diagram/tools/CLAUDE.md` 38, 42 and 46-47 still send the reader to it: corrected in the same move |
+| 23-39 | Ask who placed a thing, `why_placed.py` | dead | - | the tool is gone; the same lines of `l7r/diagram/tools/CLAUDE.md` name it: corrected in the same move |
 | 41-44 | A diagnostic reads the real predicate's answer and never states the rule again | decision, new | `DIAGNOSTIC_OBSERVES_NEVER_RESTATES` |  |
 | 46-48 | Two notes on reading `why-placed` | dead | - | the tool is gone |
 | 50-60 | Siting under many rules: ask the checker; a cheap pass may rank and never refuse | decision, new | `DIAGNOSTIC_OBSERVES_NEVER_RESTATES` | its example tool is gone |

@@ -1,7 +1,7 @@
 // The engines a live map is drawn by, and each one's identity (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`,
 // Keep 4: the engine's identity is its binary, taken once a run, never its sources per map).
 //
-// Two engines: the hamlet driver (`rust/phases`' `hamlet`, which reads its spec and nothing else) and the Mode A engine (`l7r-mode-a`,
+// Two engines: the hamlet driver (`rust/phases`' `hamlet`, which reads its spec and nothing else) and the building-map engine (`l7r-mode-a`,
 // whose `hand-sheet` and `compound` draw the sheets and report every file they read). Each is identified by its binary's GNU build id, a
 // hash the linker takes over the linked output, so any change to the engine or to what is compiled into it (the hamlet's knobs and tables)
 // moves it; a binary with no such note is hashed whole (the derivation's assumption 4).
@@ -210,7 +210,7 @@ pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
 // research fragments, feature 188) changes no legend and is left out. The review gate redraws a map only for a delta holding one of
 // these: the route's engine list (`tree`'s `is_engine`, every `rust/**/*.rs`) counted a tooling crate's change, and 461 T169's hand-in
 // (rust/gate/crates/lane alone) drew every map a stale engine binary left not current, 23.6 of its 42 s. `rust/guard` is left whole
-// out but for `shared`, the one guard crate an engine links (Mode A's; the hamlet driver links none): the launcher's `mode-a` walk
+// out but for `shared`, the one guard crate an engine links (the building-map engine's; the hamlet driver links none): the launcher's `mode-a` walk
 // counts all of `rust/guard`, which errs toward a rebuild, and its `hamlet` walk none of it (462 T591).
 pub const DRAWN_FROM: [&str; 12] = [
     "rust/mode_a/",

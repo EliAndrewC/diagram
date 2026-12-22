@@ -1,7 +1,8 @@
 # The building, pop-up and package guidance sorted (T30, 2026-12-22)
 
 A line for each rule or passage of the two indexes and of `buildings`, `modals`, `modals-particular` and `package-boundary`, by FR-020's
-standard: 299 rows over 20 files. 135 name a decision, 8 one that exists, 122 are reference and 34 dead. Nothing has moved.
+standard: 305 rows over 20 files. 139 name a decision, 8 one that exists, 123 are reference and 35 dead. Nothing has moved.
+Corrected by T35 on the findings of [`readings/guidance-b-1.md`](../readings/guidance-b-1.md).
 
 - [part-1.md](guidance-buildings/part-1.md): the indexes; `buildings.md` and its parts 1 to 4
 - [part-2.md](guidance-buildings/part-2.md): its parts 5 to 9
@@ -36,27 +37,27 @@ result. **Held**: what holds it; a check named alone is one of `rust/mode_a/src/
 |---|---|---|---|---|
 | `MAPS_DRAWN_TRUE_SIZE` (T28's) | what has a footprint is drawn at its real size | glyphs enlarged to be seen, as they were at ~2x until 2026-07-21 | a mark claims a size nothing had | T28's question to the reviewers; the scale cited in code |
 | `CAPTIONS_PLACED_BY_ONE_PLACER` | a sheet declares its captions and one placer seats them | seats written by hand, as before feature 266 | captions over ink, or adrift from what they name | the render, which seats every caption and stops at one that names nothing (`rust/mode_a/src/caption_place.rs`) |
-| `SHEET_LABELS_SAY_UNSEEN` | a sheet's words say what the drawing cannot | a key, a compass, a summary line, a label on each gate | clutter that is always true, or a label that is false | `sheet_furniture`, `scale_bar_present`; CHECKLIST for the wording |
+| `SHEET_LABELS_SAY_UNSEEN` | a sheet's words say what the drawing cannot | a key, a compass, a summary line, a label on each gate | clutter that is always true, or a label that is false | `sheet_furniture`, `scale_bar_present`; CHECKLIST for the wording, its line 28 among them. Whether a label or a note is there at all is this one's; which words it uses is `MAP_LABEL_WORDS` (T31's B) |
 | `SHEET_FRAMED_TO_INK` | the frame ends at the ink, and a road that leaves runs through it | a fixed canvas; surroundings filled in | empty margins; a road that reads as a dead end | `viewbox_cropped`, `roads_leave_the_frame` |
 | `SHEET_PALETTE_BY_ROLE` | a building takes its role's color | colors chosen sheet by sheet | a stable that reads as a house | `palette_roles` |
-| `SHEET_INK_HAS_A_KIND` | every drawn thing is tagged with what it is | only main features tagged | the page cannot say what was clicked, and a check misses it | the census in `rust/mode_a/src/sheet/hand.rs`, which fails the sheet |
+| `DRAWN_INK_HAS_A_KIND` (one with T29's list) | every drawn thing is tagged with what it is | only main features tagged | the page cannot say what was clicked, and a check misses it | the census in `rust/mode_a/src/sheet/hand.rs`, which fails the sheet |
 | `GLYPHS_DRAWN_IN_PLAN` | a fixture is drawn as seen from above | an elevation, as Ubame's arch was | a front view lying in a plan | `arch_in_plan`, `well_gear` |
 | `SHEET_NOTES_HOLD_INTENT` | what the drawing cannot say stands in its notes file | intent left in the commit or a session | a reviewer "corrects" a deliberate choice, or raises a settled one again | CHECKLIST; `building-review`, which reads the notes against the sheet |
 | `PERIOD_DEFAULTS_EDO_SENGOKU` | where unsure, civil features follow Edo and military ones Sengoku, but for the setting's own differences | one period for all | a compound of mixed times, or canon "corrected" | `CANON` claims in DRAWING; `building-review`'s plausibility pass; a question to add to CHECKLIST |
-| `BUILDINGS_TAKE_RECORDED_FORM` | each building takes the form the record gives its use | the familiar image: an open white court, one great barracks room, a dojo | a house that reads as a barracks | `lodging_entrances`, `stall_width`, `veranda_depths`; the generator's refusal of a granary in the household's court; `building-review`'s interior sweep |
+| `BUILDINGS_TAKE_RECORDED_FORM` | each building takes the form the record gives its use | the familiar image: an open white court, one great barracks room, a dojo | a house that reads as a barracks | `lodging_entrances`, `stall_width`, `veranda_depths`; the generator's refusal of a granary in the household's court; `building-review`'s interior sweep. It does not hold that servants never lodge behind the house: its line 70 lists their quarters among what filled the rear, so that sentence changes when this is written |
 | `BUILDINGS_SIZED_FROM_RECORD` | sizes and their order come from the record, and a size in our own documents proves nothing | sizes by eye, or copied from another sheet | a kitchen larger than the family's rooms | `size_bands`, `size_hierarchy`; `size-audit`; CHECKLIST for the house, which has no band |
-| `SHEET_BUILDINGS_RING_COURTS` | buildings stand at the edges round named open courts, the office in front and the household behind | buildings spread evenly, or the walls drawn in to hide slack | an unnamed void in the middle, or a rear strip of nothing | `two_court_zoning`, `perimeter_hugging`, `coverage_band`; the generator's refusal of an unnamed void |
+| `SHEET_BUILDINGS_RING_COURTS` | buildings stand at the edges round named open courts, the office in front and the household behind; where nothing else decides, the main gate is in the south wall | buildings spread evenly, or the walls drawn in to hide slack | an unnamed void in the middle, or a rear strip of nothing | `two_court_zoning`, `perimeter_hugging`, `coverage_band`; the generator's refusal of an unnamed void. The gate's side: nothing asks it today, so a question to add to CHECKLIST |
 | `GATEWAYS_KEPT_OPEN` | an opening is as wide as its ink leaves it, and nothing stands in it | widths read from coordinates; stones centered in the gate | a cart cannot pass; a gate 3 ft narrower than claimed | `gate_widths`, `passage_blockers`, `postern_approach`, `gate_feeds_its_road` |
 | `STRUCTURES_ABUT_WALLS` | a building stands clear of a wall's face, or the wall is broken round it | ink laid over ink | a porch standing in a wall | `structures_on_walls` |
 | `DOORS_SHOW_THE_WAY_IN` | each lodging shows its door, set in its own wall, opening on the right ground | doors left out, or drawn as slabs outside | a sealed box, or a door to nowhere | `doors_off_their_walls`, `floating_doors`, `lodging_entrances`; `building-review`'s circulation pass |
 | `FIRE_TUBS_AT_ENTRANCES` | fire water stands outside each wooden building, by its door and against its wall | a token pair in a corner | a tub no gutter fills or no one can reach | `fire_water_adrift`, `tubs_off_their_doors`, `fire_water_distribution`, `tubs_in_buildings`, `tubs_on_wells` |
 | `PRIVIES_BY_ZONE` | privies are counted by the zones people use, the house's own built onto it | one or two for the compound | too few, or one alone in open ground | `privies_by_zone`; `building-review`'s siting pass |
-| `COMPOUND_SHRINE_ONE_MODEST` | an office draws one small shrine, in a corner, by a tree | as many as a real office kept; a grove round it | two shrines on a sheet, or a sacred wood no source gives | `one_compound_shrine`, `shrine_tree` |
+| `COMPOUND_SHRINE_ONE_MODEST` | an office draws one small shrine, in a corner, by a tree | as many as a real office kept; a grove round it | two shrines on a sheet, or a sacred wood no source gives | `one_compound_shrine` counts them, `shrine_tree` measures the tree. The corner: nothing asks it today, so a question to add to CHECKLIST |
 | `COUNTRY_SHRINE_LAYOUT` (one with T31's list) | an unfenced precinct on one axis: arch, hall, dwelling behind, sanctuary at the back | a walled precinct, as first drawn; the hall in the middle | a temple compound in a village's place | `sanctuary_on_axis`, `arch_on_approach`, `no_precinct_enclosure`, `hall_at_an_end` |
 | `KITCHEN_GARDENS_GET_SUN` | a bed is drawn only where it gets its hours of sun | by the kitchen door whatever the shade | a garden where nothing grows | `garden_sun` |
-| `TREES_ON_OPEN_GROUND` | a crown covers open ground alone, and may overlap another crown | crowns over roofs and walls, or kept apart | a tree growing through a building | `trees_overlap` |
+| `TREES_ON_OPEN_GROUND` | a crown covers open ground alone, and may overlap another crown | crowns over roofs and walls, or kept apart | a tree growing through a building | `trees_overlap`, for buildings, furniture, walls, dividers, fences, glyphs and tubs. A caption: the placer, which seats captions clear of drawn circles (`rust/mode_a/src/caption_place/index.rs`). A way: nothing asks it today, so a question to add to CHECKLIST |
 | `SHEET_FOLLOWS_ITS_MAP` | a place a settlement map draws is shown as that map shows it, but at the record's size | each sheet its own account of the place | a grove on the sheet and none on the map | `matches_map` |
-| `VARIANTS_ROLLED_FROM_SEED` (one with T32's list) | where the record gives two forms, each map rolls one from its seed and records it | the same form every time, or picked by hand | every compound alike, as no province was | `well_gear`, `armory_site`; the generator's rolls (`rust/mode_a/src/compound/roll.rs`); CHECKLIST for the rest |
+| `ATTESTED_FORMS_ROLLED` (one with T32's list) | where the record gives two forms, each map rolls one from its seed and records it | the same form every time, or picked by hand | every compound alike, as no province was | `well_gear`, `armory_site`; the generator's rolls (`rust/mode_a/src/compound/roll.rs`); for the rest a question to add to CHECKLIST, whose line 49 asks that a knob is written down and not that it was rolled |
 | `ROOM_BEFORE_PACKING` (one with T32's list) | what does not fit gets more room | squeezing, or hours of packing | buildings under their size | the generator's refusal, `rust/mode_a/src/compound/layout.rs` |
 | `BUILDING_TYPE_DECLARED_ONCE` | a type is one declaration, read by the tables, the checks and the reviewer | a list for each | a table and a check that disagree | `make building-programs CHECK=1`; `rust/mode_a/src/types.rs`, which refuses a malformed one; NEW TYPE's checklist |
 | `MODAL_ANSWERS_ITS_READER` | About answers a casual reader's questions, in order, at a length they will read | a list of what the record holds, or 250 words at most | a page nobody can picture the thing from | `modal-form`; the word band in `rust/gate/crates/bundle/src/record/bundle/modal.rs`; `modal-research`'s gaps |
@@ -68,6 +69,10 @@ result. **Held**: what holds it; a check named alone is one of `rust/mode_a/src/
 
 **Existing decisions joined.** `REVIEW_OWED_ON_OCCASION` is converted and has the rule already; its two citations move. Waiting to be
 converted: `MODAL_ENTRY_DRIFT_CHECKED` and `RECORD_CHECKS_OWED_BY_WORDS`, for `modals/page-moved.md` alone.
+
+**Borders with the other lists.** `BUILDINGS_TAKE_RECORDED_FORM` says which form a building has where the record gives one for its use;
+`DRAWN_AS_THE_RECORD_SUPPORTS` (T31's H) says how far any drawing may go past what the record supports, and that the GM may say otherwise.
+`MAP_LABEL_WORDS` and `NEW_MAP_AGREED_THEN_SHOWN` (T31's B and J) are named in part 9's rows and answered in T31's list.
 
 **Kept apart on purpose.** Form and size are two: a barracks of the right size can still be one common room. Gateway and wall are two: a
 building can stand in a wall far from any gate. The two shrine rules are two: an office's shrine and a village's are different places.
@@ -83,6 +88,21 @@ building can stand in a wall far from any gate. The two shrine rules are two: an
    whether that answer covers them.
 3. "Mode A" and "Mode B", which he ended on 2026-12-22: 29 rows marked [mode].
 4. The package's names (`package-boundary.md`, lines 80 to 84), overtaken the same day.
+
+## Words given to the GM with no record named beside them
+
+Every "GM" in these files was looked at. The others name their record, or say themselves that none backs them. For these no `request.md`, no
+rulings file and none of his setting notes was found; whoever moves one looks once more, and otherwise writes it as this project's rule:
+
+| passage | what it gives him |
+|---|---|
+| `buildings/part-2.md` 57 | "GM rule, 2026-07-24", that a structure abuts a wall and never stands in it: `STRUCTURES_ABUT_WALLS` |
+| `buildings/part-1.md` 66 and 68 | "the GM's setting decision", that civil features follow Edo and military ones Sengoku: `PERIOD_DEFAULTS_EDO_SENGOKU` |
+
+## The roll written as a Python expression
+
+`buildings/part-5.md` 31 and 55, `part-7.md` 34 and `building-programs/part-8.md` 18 give it. It is not stale: `rust/mode_a/src/compound/roll.rs`
+reproduces that generator and quotes the expression as the roll's definition. It moves as it stands, with that file named beside it.
 
 ## Which files a program names
 
@@ -104,10 +124,11 @@ building can stand in a wall far from any gate. The two shrine rules are two: an
   says to "size the subject to the map's footprint", against part 8 line 19, and `palette_roles` sends its reader to a `SKILL.md` that is
   gone: filed apart.
 - **T80**: when a numbered rule becomes a decision, the three modal agents still need its text. `agent_sync.rs` copies it from the
-  document today, so its list is pointed at the decisions' cards, or MODALS keeps the rules' text for the agents.
+  document today, so its list is pointed at the decisions' cards, or MODALS keeps the rules' text for the agents. `modals-particular.md` is
+  the same case: `bundle/modal.rs` copies it whole into a particular modal's bundle, so its rules' text stays in a document too.
 - **T31**: the usage guide holds the English-label, kanji and draw-order rules that this checklist only asks about; `COUNTRY_SHRINE_LAYOUT`
-  takes its other half from `building-programs`.
-- **T32**: `VARIANTS_ROLLED_FROM_SEED` and `ROOM_BEFORE_PACKING` have their source in the research doctrine; one decision each, not two.
+  takes its other half from `building-programs/part-7.md` 11 to 14, whose rows name it.
+- **T32**: `ATTESTED_FORMS_ROLLED` and `ROOM_BEFORE_PACKING` have their source in the research doctrine; one decision each, not two, under the names here.
 
 ## That nothing is lost
 

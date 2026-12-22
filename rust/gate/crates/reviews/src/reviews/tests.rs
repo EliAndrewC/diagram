@@ -190,7 +190,7 @@ pub(super) fn drawn_as(root: &Path, name: &str, record: &str) {
     );
 }
 
-// A generated compound, drawn and current (449 T231): its program, its `.svg` tagging these kinds and the cache entry the Mode A
+// A generated compound, drawn and current (449 T231): its program, its `.svg` tagging these kinds and the cache entry the building-map
 // engine's stand-in names, as `drawn` does for a hamlet.
 pub(super) fn compound(root: &Path, name: &str, kinds: &[&str]) {
     sheet(root, "pool", name, kinds);
@@ -245,7 +245,7 @@ fn entry(root: &Path, tier: &str, name: &str, engine: &str, spec: &str, artifact
     std::fs::write(root.join(DIR).join(TABLE), format!("{}\n", table::HEADER)).unwrap();
 }
 
-// A Mode A sheet: its SVG tagging these kinds, in a tier the building types declaration declares (the pool walk tells a hand sheet by
+// A building sheet: its SVG tagging these kinds, in a tier the building types declaration declares (the pool walk tells a hand sheet by
 // it, feature 449 T220).
 pub(super) fn sheet(root: &Path, tree: &str, name: &str, kinds: &[&str]) {
     put(

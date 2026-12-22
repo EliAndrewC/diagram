@@ -7,8 +7,9 @@ Main takes a batch only when each Rust crate's own tests run 100% of its lines
 - `nothing_marked_out`: nothing is marked out of the count to reach 100%: dead code is deleted, a hard-to-reach closure lifted out.
 - `exempt_record`: `docs/settings/coverage-exempt.json` named the Python engine files let off; empty now, it exempts no Rust.
 - `older_standard_refused`: a green stamp taken under an older gate standard passes no push.
-- `clean_result_stands`: a crate clean already is not run again while what its run reads is the same, nor for its batch's fix-up;
-  `FRESH=1 REASON="..."` runs it.
+- `clean_result_stands`: a crate clean already is not run again while what its run reads is the same, nor at its batch's fix-up,
+  where that fix is a lint or format one or leaves the crate alone; `FRESH=1 REASON="..."` runs it.
 - `cut_profile_rerun`: a report refused for a cut-short profile, every test green, is run again once.
-- `landing_tier_only`: only the landing gate asks coverage; a builder's checks and the promotion to develop do not.
+- `landing_tier_only`: only the landing gate asks coverage; a builder's checks and the promotion to develop do not. A builder
+  sent to mend a red coverage there runs `make crate-checks`.
 - `direct_route_unasked`: a `[blocking]` change taken straight to main runs none; the next batch's gate does.

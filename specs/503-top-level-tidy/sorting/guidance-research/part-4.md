@@ -1,6 +1,6 @@
 # The sorting of the research guidance, part 4 of 4 (T32)
 
-The result, the decisions with their three answers, and the passages marked A1 to A10: [../guidance-research.md](../guidance-research.md).
+The result, the decisions with their three answers, and the passages marked A1 to A12: [../guidance-research.md](../guidance-research.md).
 
 ## `docs/guidance/research/research-record-rules/part-3.md`, lines 1 to 174
 
@@ -8,7 +8,7 @@ The result, the decisions with their three answers, and the passages marked A1 t
 |---|---|---|---|---|
 | 1-4 | title and place among the parts | dead | goes with the split |  |
 | 5-9 | three rules for how an entry reads, from the GM's reading of one | decision | `RECORD_WRITTEN_FOR_PLAYER`, `why.md` |  |
-| 10-15 | a term the reader would not know is a tooltip, from one glossary for the map and the record | decision | `RECORD_WRITTEN_FOR_PLAYER.terms_explained`; `glossary.py` is dead |  |
+| 10-15 | a term the reader would not know is a tooltip, from one glossary for the map and the record | decision | `RECORD_WRITTEN_FOR_PLAYER.terms_explained`; `glossary.py` is dead | A12 |
 | 16-26 | a note for a session is an HTML comment, and what counts as one | decision | `RECORD_WRITTEN_FOR_PLAYER.notes_hidden` |  |
 | 26-27 | the `Sources:` roster stays visible | dead | reversed by feature 292: no roster; the build refuses one | A7 |
 | 27-30 | what is not a note for a session: a source's link, a GM ruling, an honest label with its date | decision | `RECORD_WRITTEN_FOR_PLAYER.notes_hidden`, corrected | A8 |

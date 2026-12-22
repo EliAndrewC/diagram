@@ -2208,7 +2208,7 @@
   ]
  },
  "kashi": {
-  "def": "A Japanese riverbank landing: a public quay, often specialized by cargo, with the warehouses, wholesalers and markets along the top of the bank. (The same romanization also names the evergreen kashi oaks; in a list of trees that is the sense.)",
+  "def": "A Japanese riverbank landing: a public quay, often specialized by cargo, with the warehouses, wholesalers and markets along the top of the bank. (The same romanization also names the evergreen kashi oaks; in a list of trees that is the sense. Of food it means sweets.)",
   "variants": [
    "kashi"
   ]
@@ -10124,7 +10124,7 @@
   ]
  },
  "senzai": {
-  "def": "the planting of a Japanese garden - its shrubs, trees and flowers; in a Kyoto town house, the planting of the back garden behind the main rooms (the zashiki garden).",
+  "def": "the planting of a Japanese garden - its shrubs, trees and flowers; in a Kyoto town house, the planting of the back garden behind the main rooms (the zashiki garden). Of a peddler it means vegetables: in Edo a senzai seller carried only one or two kinds, such as melons or eggplants.",
   "variants": [
    "senzai"
   ]
@@ -16938,7 +16938,7 @@
   ]
  },
  "kin": {
-  "def": "A Japanese unit of weight, 160 monme or 16 ryo of weight. Today's legal kin is 600 g (~1.3 lb); the Edo-period kin was somewhat lighter. A hundred kin made a picul.",
+  "def": "A Japanese unit of weight, 160 monme or 16 ryo of weight. Today's legal kin is 600 g (~1.3 lb); the Edo-period kin was somewhat lighter. A hundred kin made a picul. In older European books on China, kin is the Chinese catty (jin).",
   "variants": [
    "kin"
   ]
@@ -20752,6 +20752,61 @@
    "cuirasses"
   ]
  },
+ "yatai": {
+  "def": "A movable street stall of wood, such as those that sold sushi and tempura in Edo. When not in use it was hooked to a pole and carried away on the shoulder.",
+  "variants": [
+   "yatai",
+   "yatai stall",
+   "yatai stalls"
+  ]
+ },
+ "loquat": {
+  "def": "A small yellow-orange fruit with large smooth seeds, borne in clusters on an evergreen tree of China and Japan and ripe in early summer.",
+  "variants": [
+   "loquat",
+   "loquats"
+  ]
+ },
+ "zenzai": {
+  "def": "A sweet soup of red beans, sold hot by the bowl; Morisada lists its street sellers with those of shiruko, at 16 mon a bowl at night in Edo, Osaka and Kyoto.",
+  "variants": [
+   "zenzai"
+  ]
+ },
+ "shiruko": {
+  "def": "A sweet red-bean soup, sold by the bowl from night stands in the Edo period; a close kin of zenzai.",
+  "variants": [
+   "shiruko"
+  ]
+ },
+ "Kinryuzan": {
+  "def": "The formal \"mountain name\" of Sensoji, the great Buddhist temple at Asakusa in Edo.",
+  "variants": [
+   "Kinryuzan"
+  ]
+ },
+ "arbutus": {
+  "def": "In older English books on China, the yangmei or Chinese bayberry: a round, dark red, sweet-sour fruit of the south and the Yangzi country, not the arbutus of European gardens.",
+  "variants": [
+   "arbutus"
+  ]
+ },
+ "tokomise": {
+  "def": "A board-built street stall of a Japanese town, let by the month. Most were taken apart and moved away when not in use; some, like those at Yokkaichi in Edo, stayed standing.",
+  "variants": [
+   "tokomise",
+   "tokomise stall",
+   "tokomise stalls"
+  ]
+ },
+ "dashimise": {
+  "def": "A stall set out in the street in a Japanese town, selling goods such as cloth scraps and sandals; Morisada describes it together with the tokomise.",
+  "variants": [
+   "dashimise",
+   "dashimise stall",
+   "dashimise stalls"
+  ]
+ },
  "Moto": {
   "def": "A family of the Unicorn clan in Rokugan, in whose lands horses are plentiful and cheap.",
   "variants": [
@@ -21113,6 +21168,12 @@
    "pooled replacement silver"
   ]
  },
+ "mori soba": {
+  "def": "Buckwheat noodles served plain, not in broth; Edo's shops returned an ordinary serving at 12 and then 11 mon in 1842.",
+  "variants": [
+   "mori soba"
+  ]
+ },
  "Tottori": {
   "def": "A castle town on the Sea of Japan coast of western Honshu, the seat of the Tottori domain in the Edo period; today a city and a prefecture.",
   "variants": [
@@ -21139,6 +21200,12 @@
   "def": "A district of Edo on the shore of the bay, built on reclaimed ground.",
   "variants": [
    "Tsukiji"
+  ]
+ },
+ "yuzu": {
+  "def": "A small, sour citrus fruit of Japan, used for its juice and rind.",
+  "variants": [
+   "yuzu"
   ]
  }
 }

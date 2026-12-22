@@ -56,14 +56,14 @@ indexes, `buildings.md` and its parts 1 to 4.
 | 30-53 | the palette: 17 elements with fill and stroke | decision | `SHEET_PALETTE_BY_ROLE` holds that a kind takes its role's color; the table itself: DRAWING "Sheet" |
 | 54-55 | the pattern library, and how a new pattern is named and added to the template | reference | DRAWING "Sheet" |
 | 56-57 | north at top, no compass rose | decision | `SHEET_LABELS_SAY_UNSEEN` |
-| 56-57 | on the same line: a walled compound's main gate faces south | decision | `SHEET_BUILDINGS_RING_COURTS` |
+| 56-57 | on the same line: a walled compound's main gate faces south, where nothing else decides it (the condition is its claim's, line 26, and 0123's; this line leaves it out) | decision | `SHEET_BUILDINGS_RING_COURTS`, its rule `gate_faces_south` |
 | 58-59 | the title block just above the compound; no summary line that says what the plan shows | decision | `SHEET_LABELS_SAY_UNSEEN`; the type sizes: DRAWING "Sheet" |
 | 60-61 | the frame cropped tight to the ink; a road that leaves runs off the edge; what sits where so that nothing forces slack | decision | `SHEET_FRAMED_TO_INK` |
 | 62-63 | the label sizes by class | reference | DRAWING "Sheet" |
 | 64-70 | heading "Period defaults"; claims: civil features Edo, detention held and did not punish, military features Sengoku, the L5R divergences | reference | DRAWING "Period" |
 | 71-74 | where unsure, civil features follow Edo and military ones Sengoku, with the features named | decision | `PERIOD_DEFAULTS_EDO_SENGOKU` |
 | 75-77 | L5R divergences never "corrected": grand Inari halls in Fox lands, the temple hierarchy | decision | `PERIOD_DEFAULTS_EDO_SENGOKU`, its exceptions |
-| 78-79 | who handles night soil, and the word "burakumin" in place of "eta" | reference: a fact of the setting | `research/questions/0101-privies-setchin.drawing.html`, which draws from it; the caste rule stands in the GM's `setting/castes.md` |
+| 78-79 | who handles night soil, and the word "burakumin" in place of "eta" | dead: the GM's `setting/castes.md` holds all of it (lines 83-88 and 92) | none; DRAWING "Privies" keeps a pointer to it |
 | 80-81 | where the sizing notes of the setting are | reference | DRAWING "Period" |
 
 ## docs/guidance/maps/buildings/part-2.md
@@ -76,7 +76,7 @@ indexes, `buildings.md` and its parts 1 to 4.
 | 11-11 | the gate is a review "not a scripted validator" [mode] | dead: 44 scripted checks stand in `rust/mode_a/src/audit/registry.rs`, run on the pool's sheets by the pool sweep | none |
 | 11-14 | the author does not review their own plan: `building-review` before a sheet is done, on its occasion | decision, existing | `REVIEW_OWED_ON_OCCASION`, which has it; its citation moves with DRAWING "Notes and review" |
 | 15-15 | two rounds at most; an overrule recorded with its reason in the review log | reference | already in `docs/process/reviews.md`; the log's half joins `SHEET_NOTES_HOLD_INTENT` |
-| 16-17 | one reviewer for every building type; a type's knowledge goes in its program, never in a new agent | decision | `BUILDING_TYPE_DECLARED_ONCE` |
+| 16-17 | one reviewer for every building type; a type's knowledge goes in its program, never in a new agent | reference: nothing can hold it | NEW TYPE, and one line in `.claude/agents/building-review.md` |
 | 18-20 | a review that missed a category: the general rule first, then a required sweep [mode] | reference | already in `docs/process/feature-work.md`, "Subagent-check TDD", steps 1 and 4 |
 | 21-21 | shown to fire on the unfixed map, through a general agent that reads the edited file | reference | already there, step 2 and the gotcha; one clause it lacks is added: leave a wrong size in the documents in place for that run |
 | 22-27 | then the map fixed, the agent run again, the example recorded; it applies to both building reviewers [mode] | reference | already there, steps 3 and 5; "correct the document that held the wrong size" is added to step 3 |
@@ -91,7 +91,7 @@ indexes, `buildings.md` and its parts 1 to 4.
 | 47-48 | claims: no salt wards; the main gate in the south wall | reference | the same |
 | 49-50 | claim: a divider between the office court and the residence court | reference | the same |
 | 51-51 | the compound wall drawn as separate lines, so an opening is a gap | reference | the same |
-| 52-52 | the main gate: a one-bay gate or a gate range, rolled by plan | decision | `VARIANTS_ROLLED_FROM_SEED`; the two forms' measures and the posts [GM: as line 46]: DRAWING "Walls and gates" |
+| 52-52 | the main gate: a one-bay gate or a gate range, rolled by plan | decision | `ATTESTED_FORMS_ROLLED`; the two forms' measures and the posts [GM: as line 46]: DRAWING "Walls and gates" |
 | 52-52 | on the same line: the opening is never wider than the passage | decision | `GATEWAYS_KEPT_OPEN` |
 | 53-53 | a side gate and a cart gate, 5-8 ft clear, and what a wicket is not | decision | `GATEWAYS_KEPT_OPEN` (the floor, `GATE_MIN_FT`); the surviving gates measured: DRAWING "Walls and gates" |
 | 54-54 | an opening is as wide as its ink leaves it: pull each end back by half a stroke | decision | `GATEWAYS_KEPT_OPEN` |
@@ -100,7 +100,7 @@ indexes, `buildings.md` and its parts 1 to 4.
 | 56-56 | the divider's stroke and color, with its own gate | reference | DRAWING "Walls and gates" |
 | 57-57 | structures abut a wall and never stand in it, privies and curbs too; one that is part of the wall has the wall broken around it | decision | `STRUCTURES_ABUT_WALLS` |
 | 57-57 | on the same line: the check must keep the privy's color and must name a structure, where the occlusion check need not | reference | a comment above `structures_on_walls` (`rust/mode_a/src/audit/checks/walls.rs`), where its next editor stands |
-| 58-59 | the gatehouse beside the gate or behind it, by its knob | decision | `VARIANTS_ROLLED_FROM_SEED`; its measures: DRAWING "Walls and gates" |
+| 58-59 | the gatehouse beside the gate or behind it, by its knob | decision | `ATTESTED_FORMS_ROLLED`; its measures: DRAWING "Walls and gates" |
 | 58-59 | on the same line: a gatehouse never spans the opening | decision | `GATEWAYS_KEPT_OPEN` |
 | 60-61 | no salt heaps or other wards at a gate; Ochiba's stones are canon and stay | decision | `BUILDINGS_TAKE_RECORDED_FORM` |
 
@@ -132,7 +132,9 @@ Every line but the head is a `Research:` claim, which stays with the drawing doc
 | lines | passage | kind | new place |
 |---|---|---|---|
 | 1-4 | the part's own head [mode] | dead: the old split | none |
-| 5-5 | the office hall: its rooms in order, their sizes, which side the study stands | reference | DRAWING "Outer court" |
+| 5-5 | the office hall: its rooms in their order | reference | DRAWING "Outer court" |
+| 5-5 | on the same line: each room at its own size, never a remainder split | decision | `BUILDINGS_SIZED_FROM_RECORD`; the sizes: DRAWING "Outer court" |
+| 5-5 | on the same line: where the armory stands and which end bay it takes are rolled, and the row and the study's side follow | decision | `ATTESTED_FORMS_ROLLED`, held by `armory_site`; the roll's names: DRAWING "Outer court" |
 | 5-5 | on the same line: it backs the divider | decision | `SHEET_BUILDINGS_RING_COURTS` |
 | 5-5 | on the same line: the courtroom is a room of the hall and no stage of its own | decision | `BUILDINGS_TAKE_RECORDED_FORM` |
 | 6-6 | the hearing court is roofed and stands south of the dais, never the open white court of period drama | decision | `BUILDINGS_TAKE_RECORDED_FORM`; the floor, posts, slot and mats: DRAWING "Outer court" |
@@ -142,8 +144,9 @@ Every line but the head is a `Research:` claim, which stays with the drawing doc
 | 9-9 | the cell small, for remand, never a large block of cells, well under the barracks | decision | `BUILDINGS_SIZED_FROM_RECORD`; its measures and lattice: DRAWING "Outer court" |
 | 10-10 | the barracks a long narrow row of dwellings, a door to each, never one common room, no bunks | decision | `BUILDINGS_TAKE_RECORDED_FORM`; its measures and who housed whom where: DRAWING "Outer court" |
 | 10-10 | on the same line: larger than the stable | decision | `BUILDINGS_SIZED_FROM_RECORD` |
-| 11-11 | the granary's two forms | decision | `VARIANTS_ROLLED_FROM_SEED`; each form's marks: DRAWING "Outer court" |
+| 11-11 | the granary's two forms | decision | `ATTESTED_FORMS_ROLLED`; each form's marks: DRAWING "Outer court" |
 | 11-11 | on the same line: 36 ft deep or less; ranked by the rice its office holds | decision | `BUILDINGS_SIZED_FROM_RECORD` |
 | 11-11 | on the same line: one storehouse, on the office side, never in the household's court | decision | `BUILDINGS_TAKE_RECORDED_FORM` |
 | 11-11 | on the same line: labeled `granary` and not `rice granary` | decision | `SHEET_LABELS_SAY_UNSEEN`, its rule that a label is true |
-| 12-13 | the practice ground is open ground beside the watch, never a dojo by default | decision | `BUILDINGS_TAKE_RECORDED_FORM`; the rack, the posts, the area a samurai, the archery lane: DRAWING "Outer court" |
+| 12-13 | the practice ground is open ground beside the watch, never a dojo by default | decision | `BUILDINGS_TAKE_RECORDED_FORM`; the rack, the posts, the archery lane: DRAWING "Outer court" |
+| 12-13 | in the same passage: sized at about 90-135 sq ft for each samurai who drills there | decision | `BUILDINGS_SIZED_FROM_RECORD`; asked at part 9 line 45 |

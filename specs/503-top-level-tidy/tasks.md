@@ -9,21 +9,13 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T10 [kind: docs/tooling] (waits: T02, T03, T09, T81 land) the CLAUDE.md files of the documents, maps, tests, research and process decisions judged by a reader that wrote none of them
       research: rendering
-- [ ] T11 [kind: docs/tooling] (waits: T04-T06, T09 land) the CLAUDE.md files of the land, lane, task and plan crates judged by a reader that wrote none of them
-      research: rendering
-- [ ] T12 [kind: docs/tooling] (waits: T07-T09 land) the CLAUDE.md files of the gate, its checks, the other crates and the scripts folder judged by a reader that wrote none of them
-      research: rendering
 - [ ] T13 [kind: docs/tooling] (waits: T09-T12 land) each finding of the CLAUDE.md readers applied, or answered with evidence beside it
       research: rendering
 - [ ] T14 [kind: docs/tooling] (waits: T13 lands) the last reading of the CLAUDE.md sweep, by a reader that wrote none of it: the corrected files and each answered finding ruled on
       research: rendering
-- [ ] T16 [kind: docs/tooling] the comments of the claims, pool and reviews crates reworded the same way
-      research: rendering
 - [ ] T78 [kind: docs/tooling] (waits: T04-T08, T15-T17 land) the accounts the crates' CLAUDE.md sweeps cut written into the modules they are about, as comments
       research: rendering
 - [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to
-      research: rendering
-- [ ] T35 [kind: docs/tooling] (waits: T33, T34 land) each finding on the guidance sorting applied to it, or answered with evidence beside it
       research: rendering
 - [ ] T36 [kind: docs/tooling] (waits: T35 lands) the last reading of the guidance sorting, by a reader that did none of it; nothing moves before its verdict is clean
       research: rendering
@@ -106,8 +98,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T83 [kind: structural/tooling] (waits: T04-T08 land) Judge whether the roll-over of the crates' CLAUDE.md tables still has an object once their sweeps land: rust/gate/crates/land_filing/src/guides.rs (384 lines) moves the rows of a table headed '| crate | look here when | builds on |' into guide/ parts past the 20,000-byte bar, called by land_hand_in/src/hand_in/plan.rs and land_filing/src/file_staged/rolled.rs and declared in docs/settings/md-rolling.jsonl; the six land crates' files hold no such table since T04 and are 10,864 bytes together. Delete it, or keep it and say for which crates; its head comment's 'grown a row a task' goes either way
       research: rendering
 - [ ] T84 [kind: docs/tooling] the six guide/ parts of the gate crates' CLAUDE.md files (lane_batch, lane_dispatch, lane_snapshot, process_checks, rustc's two; 74,926 bytes) cut to what is there and when to open it, an account its module's comment lacks moved into that comment: found by T05, their rows are a task's history each, as the CLAUDE.md rows T05 cut were
-      research: rendering
-- [ ] T81 [kind: docs/tooling] the CLAUDE.md cards of the 19 process decisions T03 did not open rule by rule checked for truth, their format kept: BUILDER_CONTEXT_CAP, BUILDER_PRE_REVIEW, BUILDER_SCHEDULING_POLICY, BUILDER_TREES_FROM_POOL, CONFLICT_MARKERS_NEVER_STAGED, COORDINATOR_KEPT_AWAKE, COORDINATOR_ONLY_ORCHESTRATES, COVERAGE_FLOOR_FULL, DISK_SWEPT_BY_AGE, GATE_PREFLIGHT_FIRST, HOUSE_STYLE_CORRECTED, LANDING_TAKES_FINISHED_WORK, PLAN_LINTED_BEFORE_REVIEW, PLAN_REVIEWED_BEFORE_TICK, POOL_TREES_KEPT_BUSY, REVIEW_OWED_ON_OCCASION, RUST_FORMATTED_ON_COMMIT, SPEC_LINTED_BEFORE_REVIEW, TASK_TICK_BRANCH; with their measurements/ indexes, a line a card added to specs/503-top-level-tidy/sweep/decisions.md, which says what T03's scan already opened
       research: rendering
 - [ ] T82 [kind: local/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped and its code agree on the bound: the card says past CASCADE_MIN (10) dispatches, cascade_can_trip in rust/guard/shared/check_rounds/src/checks/arbiter.rs trips at 10 (>=)
       research: rendering
