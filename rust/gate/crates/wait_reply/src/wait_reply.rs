@@ -17,12 +17,14 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
-use super::tier_review;
-use crate::Reply;
+use l7r_gate_core::Reply;
+use l7r_gate_reviews::reviews::{reply, tier_review};
 
 // A call's longest wait (GUESS knob, T26's: under the 180 s at which a subagent's foreground call is moved to the background, 464 T86).
+// PROCESS: GUESS
 pub const WAIT: Duration = Duration::from_secs(160);
 // How often the transcript is read again while it waits (GUESS knob, T26's: a reading is a file of well under a megabyte).
+// PROCESS: GUESS
 pub const STEP: Duration = Duration::from_secs(2);
 
 // The reply forms an agent's final message is known by.
@@ -297,7 +299,7 @@ pub fn await_new_reply(
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let usage = || {
-        super::reply(
+        reply(
             String::new(),
             format!(
                 "usage: l7r-gate reviews wait-reply {} <output-file> <reply-file> [<prior-reply-file>] (make wait-reply FORM= OUTPUT= REPLY= [PRIOR=])\n",
@@ -315,8 +317,8 @@ pub fn cli(args: &[String]) -> Reply {
         return usage();
     };
     match await_new_reply(Path::new(out), Path::new(file), form, prior, WAIT, STEP) {
-        Ok((said, code)) => super::reply(said, String::new(), code),
-        Err(e) => super::reply(String::new(), e, 1),
+        Ok((said, code)) => reply(said, String::new(), code),
+        Err(e) => reply(String::new(), e, 1),
     }
 }
 

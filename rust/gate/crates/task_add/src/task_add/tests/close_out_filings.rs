@@ -1,6 +1,6 @@
 // 500 T42: every `make task-add` command the saved close-out workflow's prompts hold, taken through this crate's own checks. 501 T23
 // made a fix's rank a required answer and the workflow gave none, so conversion trial 15 (500 T33, 2026-12-21) stopped at `drift1 code
-// 1 file`; the workflow's dry run (`reviews`' `close_out_dry.rs`), whose filings are answered by canned replies, stayed green.
+// 1 file`; the workflow's dry run (`wait_reply`'s `close_out_dry.rs`), whose filings are answered by canned replies, stayed green.
 
 use std::collections::BTreeSet;
 use std::io::Write as _;
@@ -17,7 +17,7 @@ use crate::tests::env_of;
 
 // The dry run's stub of `agent()`, the one `reviews` runs: a line of JSON in, a line out.
 const HARNESS: &str =
-    include_str!("../../../../reviews/src/reviews/wait_reply/close_out_dry/harness.js");
+    include_str!("../../../../wait_reply/src/wait_reply/close_out_dry/harness.js");
 
 // A filing, to the close of its title.
 const FILING: &str = r#"make task-add F=[^\n"]*? TITLE="[^"\n]*""#;

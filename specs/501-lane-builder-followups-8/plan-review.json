@@ -360,6 +360,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T93 (`wait_reply` out of the `reviews` crate, 501 T90's first split)": {
+   "sha256": "3d26f5a150dd14c243caeaca64e0d531a5badd586b2ed02534ac3ea93dedc7f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "5ee7135f25b5f59f8ad8af4c291f5455ba9ebf42526c09ef296e0e3cff8389fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2556,6 +2568,65 @@
      "why": "A falsifier and settings; it takes nothing from what was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T93 (`wait_reply` out of the `reviews` crate, 501 T90's first split)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "wait_reply, its tests and the close-out's dry run become the crate rust/gate/crates/wait_reply, built on reviews",
+     "class": "within",
+     "why": "It is the split of reviews the GM approved on 2026-12-22, cut where T90's ranking named it, in one hand-in as the task line says."
+    },
+    {
+     "id": "D2",
+     "summary": "The cut is weighed by re-running T90's replay over the week's commits on this base before building",
+     "class": "within",
+     "why": "The task line asks for this weighing before the cut is built."
+    },
+    {
+     "id": "D3",
+     "summary": "reviews stays at 29.9k lines, above the line's 'about 10-20k'; parting tier_review, what a delta owes and the ledger is declined on the replay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The size is the task line's, not the GM's. He approved the splits 'as per your recommendation', which was to rank and split, and the line makes the split conditional on where the ranking says it pays. The same message says when to split is 'not only based on' size but also usage and frequency of being modified, which is the measure used: the further parting adds 0.89M lines a week to 9.15M. The purpose, fewer crates rebuilt a commit, is kept, and the shortfall is stated openly and recorded."
+    },
+    {
+     "id": "D4",
+     "summary": "The `reviews <verb>` command line moves to the program rust/gate/programs/reviews, not to the new crate; no verb, message or exit changed",
+     "class": "within",
+     "why": "Needed by the dependency direction of the cut; no behavior is dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "The wait's and dry run's tests move whole; the command-line assertions of reviews' tests become one table in the program's tests, each tool still driven by its own tests in reviews",
+     "class": "within",
+     "why": "Tests move with the code they cover, as the line asks; the table covers every verb and the tools' own tests stay."
+    },
+    {
+     "id": "D6",
+     "summary": "The new crate's reads declares two files its tests read that reviews never declared",
+     "class": "within",
+     "why": "A defect in the moved code's declarations fixed as found; it narrows nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "WAIT and STEP move with values unchanged, marked PROCESS: GUESS, and leave the citation baseline",
+     "class": "within",
+     "why": "No setting changes; the mark is what a moved setting owes."
+    },
+    {
+     "id": "D8",
+     "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
+     "class": "within",
+     "why": "It is the order the task line sets."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3086,6 +3157,63 @@
      "summary": "HAND_IN_TRIES stands, the two waits are GUESS knobs, and the same scripts two days after the landing must show under one swap lost for five won.",
      "class": "within",
      "why": "A falsifier and settings; it takes nothing from what was asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T93": {
+   "section_sha256": "b4e23f5bcc05e7ca8a021e3485f3466e49d05601b9c367b4a1a02981141ad0bf",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "wait_reply, its tests and the close-out's dry run become the crate rust/gate/crates/wait_reply, built on reviews",
+     "class": "within",
+     "why": "It is the split of reviews the GM approved on 2026-12-22, cut where T90's ranking named it, in one hand-in as the task line says."
+    },
+    {
+     "id": "D2",
+     "summary": "The cut is weighed by re-running T90's replay over the week's commits on this base before building",
+     "class": "within",
+     "why": "The task line asks for this weighing before the cut is built."
+    },
+    {
+     "id": "D3",
+     "summary": "reviews stays at 29.9k lines, above the line's 'about 10-20k'; parting tier_review, what a delta owes and the ledger is declined on the replay",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The size is the task line's, not the GM's. He approved the splits 'as per your recommendation', which was to rank and split, and the line makes the split conditional on where the ranking says it pays. The same message says when to split is 'not only based on' size but also usage and frequency of being modified, which is the measure used: the further parting adds 0.89M lines a week to 9.15M. The purpose, fewer crates rebuilt a commit, is kept, and the shortfall is stated openly and recorded."
+    },
+    {
+     "id": "D4",
+     "summary": "The `reviews <verb>` command line moves to the program rust/gate/programs/reviews, not to the new crate; no verb, message or exit changed",
+     "class": "within",
+     "why": "Needed by the dependency direction of the cut; no behavior is dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "The wait's and dry run's tests move whole; the command-line assertions of reviews' tests become one table in the program's tests, each tool still driven by its own tests in reviews",
+     "class": "within",
+     "why": "Tests move with the code they cover, as the line asks; the table covers every verb and the tools' own tests stay."
+    },
+    {
+     "id": "D6",
+     "summary": "The new crate's reads declares two files its tests read that reviews never declared",
+     "class": "within",
+     "why": "A defect in the moved code's declarations fixed as found; it narrows nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "WAIT and STEP move with values unchanged, marked PROCESS: GUESS, and leave the citation baseline",
+     "class": "within",
+     "why": "No setting changes; the mark is what a moved setting owes."
+    },
+    {
+     "id": "D8",
+     "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
+     "class": "within",
+     "why": "It is the order the task line sets."
     }
    ],
    "verdict": "CLEAR"

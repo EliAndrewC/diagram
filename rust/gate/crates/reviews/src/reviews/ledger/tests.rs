@@ -6,7 +6,6 @@ use serde_json::json;
 
 use super::super::tests::{dir, put};
 use super::{cost_cli, lint_cli, raised, rows_cli};
-use crate::reviews::cli;
 
 const HEAD: &str = "## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
 const GOOD: &str = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - | 412 s | 3100k in (2900k cached) / 4.2k out |\n";
@@ -52,11 +51,6 @@ fn the_lint_names_each_short_row_and_reads_the_trees_ledger_by_default() {
     assert!(missing.stderr.starts_with(
         "Traceback (most recent call last):\n  l7r-gate reviews ledger-lint\n/no/such/ledger.md: "
     ));
-    let via = cli(&args(&[
-        "ledger-lint",
-        &d.join("short.md").to_string_lossy(),
-    ]));
-    assert_eq!(via.code, 1);
 }
 
 #[test]
@@ -75,7 +69,6 @@ fn the_rows_are_read_from_a_file_or_the_input() {
         1
     );
     assert_eq!(rows_cli(&[], &mut &[0xff_u8][..]).code, 1);
-    assert_eq!(cli(&args(&["ledger-rows", &path])).code, 0);
 }
 
 #[test]
@@ -129,14 +122,7 @@ fn a_reviews_cost_is_its_transcripts_one_line_a_return() {
     );
     assert_eq!(cost_cli(&args(&["--last"]), "/h").code, 2);
     assert_eq!(cost_cli(&args(&["--bogus"]), "/h").code, 2);
-    assert_eq!(cli(&args(&["review-cost", "--bogus"])).code, 2);
     assert_eq!(raised("x".to_owned(), "c", "why").stdout, "x");
-}
-
-#[test]
-fn the_ledger_commands_are_dispatched() {
-    assert_eq!(cli(&args(&["ledger-owed", "--bogus"])).code, 2);
-    assert_eq!(cli(&args(&["ledger-passes", "extra"])).code, 2);
 }
 
 // 484 T04: the tree's ledger is the folder; its short rows are named by month file and line.

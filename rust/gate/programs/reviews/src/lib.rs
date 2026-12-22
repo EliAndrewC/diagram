@@ -2,6 +2,8 @@
 // ([`VERBS`]) are `scripts/gates/l7r-gate.sh`'s `reviews` arm of `gate_program`, which hands each here; `l7r-gate` answers them too,
 // through [`dispatch`]. Each verb's arm is the one `rust/gate/src/lib.rs` held before the split.
 
+pub mod reviews;
+
 use l7r_gate_core::Reply;
 
 // The program's name, its `[[bin]]`.
@@ -31,7 +33,7 @@ pub fn cli(args: &[String]) -> Reply {
 #[must_use]
 pub fn arm(verb: &str) -> Option<Arm> {
     Some(match verb {
-        "reviews" => |a| l7r_gate_reviews::reviews::cli(a),
+        "reviews" => |a| reviews::cli(a),
         _ => return None,
     })
 }

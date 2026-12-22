@@ -1181,6 +1181,7 @@ dependencies = [
  "l7r_gate_task_base",
  "l7r_gate_task_brief",
  "l7r_gate_task_tree",
+ "l7r_gate_wait_reply",
  "l7r_lane",
  "l7r_queue",
  "serde_json",
@@ -1581,6 +1582,7 @@ dependencies = [
  "l7r_gate_registry",
  "l7r_gate_research",
  "l7r_gate_reviews",
+ "l7r_gate_wait_reply",
 ]
 
 [[package]]
@@ -1861,6 +1863,16 @@ dependencies = [
  "l7r_gate_downloads",
  "l7r_gate_research",
  "l7r_records",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_gate_wait_reply"
+version = "0.1.0"
+dependencies = [
+ "l7r_base",
+ "l7r_gate_core",
+ "l7r_gate_reviews",
  "serde_json",
 ]
 

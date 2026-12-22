@@ -152,5 +152,4 @@ fn a_bad_command_line_is_argparses_exit_two() {
     let got = cli(&args(&["extra"]), Path::new("."), ONE);
     assert_eq!((got.code, got.stdout.as_str()), (2, ""));
     assert!(got.stderr.contains("usage: l7r-gate reviews agent-sync"));
-    assert_eq!(super::super::cli(&args(&["agent-sync", "--bogus"])).code, 2);
 }
