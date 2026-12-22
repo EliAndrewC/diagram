@@ -1,49 +1,78 @@
-# Your review, round 2: the question lists
+# Your review, round 3: the question lists
 
-For the GM (500 T37, 2026-12-21). Nothing new here is in force. It waits for your sign-off, in as many rounds as you want.
+For the GM (500 T54, 2026-12-22). Nothing here is in force. It waits for your sign-off, in as many rounds as you want.
 
-**What we ask of you:** say whether the two answers below are what you had in mind. The questions from round 1 that you have not
-answered yet are at the end, with our suggestions.
+**What we ask of you:** say whether the new feature shapes make sense. That is all that changed. The questions you have not answered
+yet are at the end, with our suggestions.
 
 # What changed, and why
 
-| You asked | What we did | Where |
-|---|---|---|
-| Does the overhaul need its own category, at the level of a feature? Are there others like it? | Yes. A feature now has a **shape**. There are four, and a task inherits its feature's. | [types.md](types.md#the-shape-of-a-feature) |
-| What does an overhaul have to think about? | Ten questions in four phases, drafted from the conversion trials. | [overhaul.md](overhaul.md) |
-| Should a question say how its answer is found, so that it gets the right amount of care? | Yes. Every question now has two lines: what settles it cheaply, and what sends you deeper and how far. | [hooks.md](hooks.md), [measurements.md](measurements.md) |
+You said three of the four feature shapes did not belong, and that a feature like the standalone tasks surely deserves one. We agree on
+both. The old list was thought up first and the features fitted to it. This time we went the other way: we placed all 101 features from
+400 on, and kept a shape only where several features share it, where such work will still be a feature once standalone tasks exist, and
+where knowing it changes what we would do.
 
-The questions themselves are the same as in round 1, and so are the eleven types. The details about each checklist we already use
-moved to [a page of their own](checklists-in-use.md), to keep this one short.
+| You said | What we did |
+|---|---|
+| Overhaul is fine. | Kept as it was, with its ten questions. |
+| Sweeps will be replaced by standalone tasks. | Dropped. Follow-ups filled 22 of the 101 features. |
+| Incidents would be standalone tasks too. | Dropped. |
+| It is not clear that experiments will exist going forward. | Dropped. |
+| The standalone tasks feature deserves a shape. | It has one: **Changeover**. It fits ten features. |
+| A shape need not have a checklist. | Agreed. Only Overhaul has one so far. |
+
+**One correction.** We told you experiments belonged to earlier months. In fact seven were filed from 27 October to 26 November, and
+three of them were never closed. Your conclusion still holds: none has been filed since, and each was one question with one measurement,
+which is a standalone task.
 
 # The shape of a feature
 
-You said that an overhaul is a category a feature has, and that a task might inherit it while having categories of its own. We
-think that is right, and that they are two different things:
+The **type** says what a task is about, and a task can have several. The **shape** says how a whole feature runs, from start to end. A
+feature has one, or none.
 
-- **The type says what a task is about**: a hook, a measurement. There are eleven, and a task can have several.
-- **The shape says how a whole feature runs**, from start to end. A feature has one, or none.
+| Shape | What it is | A real one | How it runs | Has questions? |
+|---|---|---|---|---|
+| **Overhaul** | one change made many times over, too costly to redo | rewriting about 100 process decisions in the new format | design, reference change, trials one at a time, rollout | yes, [ten](overhaul.md) |
+| **Changeover** | the way something works is replaced by a new way, while work goes on | standalone tasks (498) | settle the new way, build it, move over, delete the old | not yet |
+| **Target** | a figure is to be brought to where we want it | fast tests (491) | measure, take the worst part, measure again, stop when it is enough | no, a label only |
+| **Research request** | a set of questions about the world, answered for the record | what horses, swords and street food cost (488) | plan, search, write, check, reply | no, its steps are already written down |
 
-| Shape | What it is | Its phases |
-|---|---|---|
-| **Overhaul** | one change made many times over, too costly to redo | design, reference change, trials one at a time, rollout |
-| **Sweep** | a pile of follow-ups with no one goal | sort, work through, close |
-| **Incident** | something broke and did harm | stop the harm, find the cause, fix it and its like, look back |
-| **Experiment** | a question answered by trying | the question and what settles it, the run, the decision |
+**What each one changes:**
 
-Of our last 41 features, going by their titles, 8 are parts of an overhaul, 20 are sweeps and one looks into an incident. The
-other 12 are plain features and need no shape. Experiments were features of their own in earlier months.
+- **Overhaul**: a mistake in how it is done would be repeated a hundred times, so it is tried on a few first.
+- **Changeover**: the danger is in between. What happens to work already under way? Can the old way and the new both act at once? When
+  is the old one deleted?
+- **Target**: we settle at the start what will count as enough. The next task is chosen by measuring, so the tasks cannot all be listed
+  on the first day.
+- **Research request**: every figure asked for gets a verdict, even "the sources are silent", and it ends with a reply to whoever asked.
 
-**How it reaches a task.** A shape's questions are answered once, for the feature, at the end of each phase. A task never answers
-them again. It gets its own types' questions, and perhaps one or two more from the phase. For example, take a task that mends a
-check between two conversion trials. Its type is Check. From the feature it also gets: is the cause fixed, or only the case we
-saw?
+**Where the 101 features fall:**
 
-**What the trials taught.** The overhaul's list asks for things we did late or not at all. We ran the tools over every decision at
-once only after trial 11. We agreed on what counts as a fault only after trial 12. We had no table of the trials until you asked,
-after trial 14, if so many was normal.
+| | Features |
+|---|---|
+| Research request | 24 |
+| Changeover | 10 |
+| Overhaul | 7 |
+| Target | 4 |
+| No shape: one thing made or reworked once, such as the money tooltip (413) | 7 |
+| Would be standalone tasks: 22 piles of follow-ups, 12 small changes or questions, 8 lists of separate fixes, 7 trials | 49 |
+
+**Three choices you may want to look at:**
+
+- **The port to Rust is now a Changeover.** Last time we counted it as an overhaul. But each program was ported in its own way, and what
+  mattered was that the old version and the new never both decided. It did try its map engine on a pilot first, as an overhaul would.
+- **Map work has no shape of its own.** The few map features here run in different ways. Map work has been set aside for much of this
+  time, so we would look again when it resumes.
+- **The names.** "Research request" is longer than we would like, but Research is already a type. "Target" is ours, and you may know a
+  better word.
+
+A task inherits its feature's shape, as you suggested. The shape's questions are answered once, for the feature, and a task gets at most
+one or two more from it. A standalone task has types and no shape. Every feature by number, and what became of each name we tried, is
+in [shapes.md](shapes.md).
 
 # How much care an answer gets
+
+Unchanged since round 2, and waiting for your answer.
 
 You named the two ways this goes wrong: every item ticked without a thought, or one item setting off a costly review whose answer
 was plain from the start. The two lines are meant to steer between them.
@@ -83,7 +112,7 @@ and two measurement cases need the deeper line. That is weak proof, since the li
 
 # How a list would reach a task
 
-As in round 1, and still not built:
+Unchanged since round 1, and still not built:
 
 1. When a task is filed, a tool suggests its types from the files, commands and words its line names. The feature's shape and
    phase come along.
@@ -118,8 +147,11 @@ of what these checklists catch**, as nothing writes down that a question changed
 
 **New in this round**
 
-1. Is the shape what you had in mind? Should we start with all four, or with Overhaul alone? We suggest Overhaul alone at first:
-   it is the only one with questions, and the others rest on less.
+1. Are these four shapes right: Overhaul, Changeover, Target and Research request?
+   - May we write a question list for Changeover next? We suggest yes: standalone tasks is one, and its move is still ahead.
+
+**Still open from round 2**
+
 2. Are the two lines, and the four rules for answering, the right amount of care? Please look at a few in [hooks.md](hooks.md).
 3. Is anything wrong or missing in [the overhaul's ten questions](overhaul.md)?
 
