@@ -69,7 +69,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_land_base::branches::{short, STAGING};
-use l7r_gate_land_carry::eject_revert::{eject, stop_list, Ejected, Ejection};
+use l7r_gate_land_carry::eject_revert::{eject, resting, stop_list, Ejected, Ejection};
 use l7r_lane::lane_log::{ejected, write};
 use serde_json::{json, Value};
 
@@ -597,7 +597,6 @@ pub(super) fn one(
         units: units.to_vec(),
         attempt: snap.attempt.to_string_lossy().into_owned(),
         record_red: Vec::new(),
-        owners: Vec::new(),
         hold: (!trips.is_empty()).then(|| format!("ask:{subject}")),
         repair: None,
     };
@@ -629,11 +628,14 @@ pub(super) fn one(
             Some(repair),
         ),
         Ejected::Held {
-            revert, trigger, ..
+            revert,
+            trigger,
+            with,
         } => (
             true,
             held(t, snap, &tree, &Held {
                 sha,
+                with: resting(&with),
                 feature: &feature,
                 tasks: &tasks,
                 units,
@@ -738,6 +740,8 @@ fn owe_ejected(
 // A change the tripwire holds (461 T180): what [`held`] says and asks of it.
 struct Held<'a> {
     sha: &'a str,
+    // The changes reverted with it that rest on its lines, which the ruling's repair lays back after it (497 T87).
+    with: Vec<String>,
     feature: &'a str,
     tasks: &'a [String],
     units: &'a [String],
@@ -768,11 +772,13 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
         h.units.join(", ")
     );
     let asked = crate::ask::ask_in(tree, h.feature, h.subject, &why, &files, &attempt);
+    let mut out = vec![h.sha.to_owned()];
+    out.extend(h.with.iter().cloned());
     line(
         t.common,
         "stop",
         &json!({"batch": snap.id, "id": snap.id, "why": "arbiter", "trigger": h.trigger, "spec": h.feature, "tasks": h.tasks,
-                "held": [h.sha], "attempts": files}),
+                "held": out, "attempts": files}),
     )?;
     Ok(format!(
         "lane: the correctness tier's snapshot {} ({}) is red in {} - {} {tasks} ({}) red again (pinned before in batch {}), ejected from staging by the revert {}, no repair filed: the round arbiter is owed {} - {asked}; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter); develop at {}; its output {attempt}",

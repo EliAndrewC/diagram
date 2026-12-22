@@ -207,7 +207,6 @@ fn eject_twice(
         units: units.to_vec(),
         attempt: attempt.to_owned(),
         record_red,
-        owners: Vec::new(),
         hold: (!trips.is_empty()).then_some(trigger),
         repair: None,
     };

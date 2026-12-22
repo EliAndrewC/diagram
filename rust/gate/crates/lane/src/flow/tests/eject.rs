@@ -6,6 +6,7 @@
 // it as it keeps the rest of the record. CASE 5b (477 T587): a revert reaching past its files reverts nothing, a fix on top filed.
 // CASE 5c (477 T644): an eject on `staging` of a change `develop` holds reverts nothing there, a fix on top filed - so no snapshot
 // of `staging` reverts what `develop` holds, and the correctness tier is never held red in `reverts-develop`.
+// CASE 5d (497 T87): a task's later commits ejected with its hand-in are its one repair's, laid back with it in their order.
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
@@ -40,7 +41,6 @@ fn ejecting_a_promoted_task_reverts_its_work_its_tick_and_its_archive_move_in_on
             units: vec!["notes/flow.txt".to_owned()],
             attempt: String::new(),
             record_red: Vec::new(),
-            owners: Vec::new(),
             hold: None,
             repair: None,
         };
@@ -150,4 +150,58 @@ fn an_eject_of_a_change_develop_holds_reverts_nothing_on_staging_and_is_fixed_on
     assert_eq!(entries[0]["kind"], "integrate");
     let attempt = entries[0]["attempt"].as_str().unwrap_or_default();
     assert!(attempt.contains("develop holds the change"), "{attempt}");
+}
+
+// CASE 5d, check-3375's eject of 495 T77 (2026-12-20T11:11Z): its hand-in and its close-out's three format rounds reverted as one,
+// but its repair r663 held the hand-in alone, and r664 to r666 each a round. One repair now names all four, and its handout's
+// applies, each stacked in the order named, stand at the tree the eject took out.
+#[test]
+fn a_task_s_later_commits_ejected_with_its_hand_in_are_laid_back_by_its_one_repair() {
+    use l7r_gate_core::ci::fixtures::put;
+    use l7r_gate_land_carry::carry::apply::{apply, Applied};
+
+    let w = World::new("flow-eject-rounds");
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    let commit = |subject: &str, file: &str, text: &str| {
+        put(&lane, file, text);
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", subject]);
+        let sha = git(&lane, &["rev-parse", "HEAD"]);
+        git(&w.root, &["update-ref", STAGING, &sha]);
+        sha
+    };
+    let mut changes = vec![commit("900 T01: converted", WORK, "one\ntwo\nthree\n")];
+    // another task's commit between, on a file of its own: it stays
+    commit("900 T02: other", "notes/other.txt", "other\n");
+    changes.push(commit("900 T01: round 1", WORK, "One\ntwo\nthree\n"));
+    changes.push(commit("900 T01: round 1 facts", WORK, "One\nTwo\nthree\n"));
+    changes.push(commit("900 T01: round 2", WORK, "One\nTwo\nThree\n"));
+    let whole = w.tip(&format!("{STAGING}^{{tree}}"));
+    let e = Ejection {
+        branch: STAGING.to_owned(),
+        change: changes[0].clone(),
+        feature: "900-flow".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        snapshot: w.tip(STAGING),
+        batch: "check-3375".to_owned(),
+        why: "red".to_owned(),
+        units: vec!["hooks-changed".to_owned()],
+        ..Ejection::default()
+    };
+    eject(&lane, "2026-12-20T11:11:46Z", &e).unwrap();
+    let tree = w.tip(&format!("{STAGING}^{{tree}}"));
+    assert_ne!(tree, whole);
+    // one open repair, the task's own, naming every commit in its order
+    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    assert_eq!(open.len(), 1, "{open:?}");
+    assert_eq!(open[0].tasks, ["T01"]);
+    assert_eq!(open[0].changes, changes);
+    // the handout's applies of them (`keep=pick:`), on staging's tip
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    for (i, sha) in open[0].changes.iter().enumerate() {
+        let got = apply(&lane, sha, i > 0).unwrap();
+        assert!(matches!(got, Applied::Verified { .. }), "{sha}: {got:?}");
+    }
+    assert_eq!(git(&lane, &["write-tree"]), whole);
 }

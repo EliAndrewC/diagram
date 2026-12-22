@@ -17,7 +17,8 @@
 //   read from the revert's output and its stopping paths ([`Repair::read`]).
 // - `why` [`WHY_ON_TOP`] (477 T587, `eject_revert.rs`, `on_top`): a revert whose stack reached past its change's files, nothing
 //   reverted; its `eject` line opens it as a `revert` entry's does, and it is handed out at `staging`'s tip keeping nothing.
-// - `why` `with` (`eject_revert.rs`, a change reverted with a failing one whose carry back stopped): open by rules 1-4, but READY
+// - `why` `with` (a change reverted with a failing one whose carry back stopped; `eject_revert.rs` filed it an entry of its own until
+//   497 T87, and since then names it on the failing change's own repair, so this reads the log's older entries alone): open by rules 1-4, but READY
 //   only once the revert that ejected its failing change is on `develop` (T03's line): before, its fresh builder - branching from
 //   `develop` - would meet the failing change's lines still to come. The revert is the `revert` line whose `with` names the change
 //   (its `to`), set on the entry as [`Repair::revert`] by [`revert_of`]; [`waits`] asks `develop` for it, one git call an entry.

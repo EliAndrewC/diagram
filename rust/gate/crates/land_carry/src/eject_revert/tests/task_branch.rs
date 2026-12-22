@@ -1,10 +1,10 @@
 // A hand-in kept on its handout's task branch reads as one kept under a done ref (463 T154, step 9's unit B2g): carried back, its
-// branch moves where its done ref would; ejected with, its branch's tasks name the repair.
+// branch moves where its done ref would; ejected with, its branch stands.
 
 use l7r_gate_core::ci::fixtures::git;
 
 use super::super::{eject, Back};
-use super::{parent, reverted, units, World, NOW};
+use super::{parent, reverted, World, NOW};
 
 // The two-task branch the later hand-in is kept on (`task_refs`' form).
 const BRANCH: &str = "refs/heads/task/451-T3+T5";
@@ -35,14 +35,12 @@ fn a_hand_in_carried_back_moves_its_task_branch() {
 }
 
 #[test]
-fn a_hand_in_ejected_with_names_its_task_branch_s_tasks() {
+fn a_hand_in_ejected_with_keeps_its_task_branch() {
     let w = World::new("eject-branch-stops", &[("rust/c.rs", "fn c() {}\n")]);
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
     let l = w.on_staging("451 T3: l", &[("rust/c.rs", "fn c() { 2 }\n")]);
     git(&w.root, &["update-ref", BRANCH, &l]);
     eject(&w.tree, NOW, &w.ejection(&c)).unwrap();
-    assert!(!units(&w, 1).is_empty());
-    let entry = &w.repairs()[1];
-    assert_eq!(entry["tasks"], serde_json::json!(["T3", "T5"]));
+    assert_eq!(w.log()[2]["change"], l.as_str());
     assert_eq!(git(&w.root, &["rev-parse", BRANCH]), l);
 }

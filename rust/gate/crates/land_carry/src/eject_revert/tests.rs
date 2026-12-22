@@ -12,7 +12,7 @@ use l7r_lane::lane_log::write;
 use serde_json::Value;
 
 use super::super::branches::STAGING;
-use super::{eject, of_record, Back, Ejected, Ejection, Owner, BETWEEN};
+use super::{eject, of_record, resting, Back, Ejected, Ejection, BETWEEN};
 use l7r_gate_land_base::testkit::repo;
 
 const NOW: &str = "2026-11-28T22:00:00Z";
@@ -301,14 +301,8 @@ fn a_later_hand_in_the_revert_meets_is_reverted_with_it_and_carried_back() {
         &[("docs/notes.md", "The slow brown fox leaps.\n")],
     );
     git(&w.root, &["update-ref", "refs/l7r/done/451-T3", &l]);
-    let mut e = w.ejection(&c);
-    e.owners = vec![Owner {
-        commit: l.clone(),
-        feature: "451-x".to_owned(),
-        tasks: vec!["T3".to_owned()],
-    }];
     let tip = w.staging();
-    let got = eject(&w.tree, NOW, &e);
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
     let new = &w.staging();
     let revert = parent(&w, new);
     let back = Back::Carried {
@@ -371,8 +365,9 @@ fn a_held_change_is_reverted_with_no_repair_its_eject_line_naming_the_trigger() 
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), *new);
 }
 
+// The changes reverted beside a failing one that could not come back are one repair's with it (497 T87).
 #[test]
-fn a_later_hand_in_that_cannot_come_back_is_ejected_with() {
+fn a_later_hand_in_that_cannot_come_back_is_ejected_under_the_same_repair() {
     let w = World::new("eject-with-stops", &[("rust/c.rs", "fn c() {}\n")]);
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
     w.on_staging("451 T4: d", &[("rust/d.rs", "fn d() {}\n")]);
@@ -380,32 +375,28 @@ fn a_later_hand_in_that_cannot_come_back_is_ejected_with() {
     git(&w.root, &["update-ref", "refs/l7r/done/451-T3", &l]);
     let got = eject(&w.tree, NOW, &w.ejection(&c));
     // nothing carried back: staging stands at the revert
-    let (revert, repair) = (w.staging(), "r1".to_owned());
-    let stops = units(&w, 1);
+    let revert = w.staging();
+    let line = &w.log()[2];
+    let stops: Vec<String> = serde_json::from_value(line["stops"].clone()).unwrap();
     assert!(stops.iter().any(|s| s.contains("rust/c.rs")), "{stops:?}");
-    let back = Back::With {
+    let back = vec![Back::With {
         old: l.clone(),
-        repair: "r2".to_owned(),
         stops,
-    };
-    assert_eq!(got, Ok(reverted(&revert, &repair, vec![back])));
+    }];
+    assert_eq!(resting(&back), std::slice::from_ref(&l));
+    assert_eq!(got, Ok(reverted(&revert, "r1", back)));
     assert_eq!(w.at(&revert, "rust/c.rs").as_deref(), Some("fn c() {}\n"));
     // the hand-in between untouched
     assert!(w.at(&revert, "rust/d.rs").is_some());
-    let entry = &w.repairs()[1];
-    assert_eq!(entry["repair"], "r2");
-    assert_eq!(
-        (entry["kind"].as_str(), entry["why"].as_str()),
-        (Some("integrate"), Some("with"))
-    );
-    // its tasks from its done ref
-    assert_eq!(entry["tasks"][0], "T3");
-    assert!(entry["attempt"]
-        .as_str()
-        .unwrap()
-        .contains(&format!("repair {repair}")));
+    // one entry, the failing change's, which the later one's eject line names
+    assert_eq!(w.repairs().len(), 1);
     assert_eq!(events(&w), ["revert", "eject", "eject"]);
-    assert_eq!(w.log()[2]["change"], l.as_str());
+    assert_eq!(
+        (&line["change"], &line["repair"], &line["why"]),
+        (&l.as_str().into(), &"r1".into(), &"with".into())
+    );
+    assert_eq!(line["with"], c.as_str());
+    assert!(line.get("arbiter").is_none(), "{line}");
     // its ref kept
     assert_eq!(git(&w.root, &["rev-parse", "refs/l7r/done/451-T3"]), l);
 }
@@ -568,6 +559,24 @@ fn a_revert_git_will_not_start_is_refused_with_its_words() {
     assert!(w.log().is_empty() && w.repairs().is_empty());
 }
 
+// A held change's: no repair until the round arbiter rules, its line naming the trigger as the failing one's does (497 T87).
+#[test]
+fn a_later_hand_in_that_cannot_come_back_is_held_with_a_held_change() {
+    let w = World::new("eject-held-with", &[("rust/c.rs", "fn c() {}\n")]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
+    let l = w.on_staging("451 T2: its fix", &[("rust/c.rs", "fn c() { 2 }\n")]);
+    let mut e = w.ejection(&c);
+    e.hold = Some("ask:lane-T2".to_owned());
+    let Ok(Ejected::Held { with, .. }) = eject(&w.tree, NOW, &e) else {
+        panic!("not held");
+    };
+    assert_eq!(resting(&with), std::slice::from_ref(&l));
+    assert!(w.repairs().is_empty());
+    let line = &w.log()[2];
+    assert_eq!(line["change"], l.as_str());
+    assert!(line["repair"].is_null() && line["arbiter"] == "ask:lane-T2");
+}
+
 #[test]
 fn later_hand_ins_are_reverted_with_it_newest_first_passing_one_that_touches_no_stopping_path() {
     let w = World::new("eject-with-two", &[("docs/x.md", "a\n")]);
@@ -575,29 +584,20 @@ fn later_hand_ins_are_reverted_with_it_newest_first_passing_one_that_touches_no_
     let l1 = w.on_staging("451 T3: l1", &[("docs/x.md", "c\n")]);
     let l2 = w.on_staging("451 T4: l2", &[("docs/x.md", "d\n")]);
     w.on_staging("451 T5: y", &[("docs/y.md", "y\n")]);
-    let mut e = w.ejection(&c);
-    e.owners = vec![Owner {
-        commit: l1.clone(),
-        feature: "451-x".to_owned(),
-        tasks: vec!["T3".to_owned()],
-    }];
-    let got = eject(&w.tree, NOW, &e).unwrap();
-    // both carried back oldest first, each stopping on the failing change's line: two `with` entries
+    let got = eject(&w.tree, NOW, &w.ejection(&c)).unwrap();
+    // both carried back oldest first, each stopping on the failing change's line: the one repair's changes in their order
     let revert = w.staging();
     assert_eq!(w.at(&revert, "docs/x.md").as_deref(), Some("a\n"));
-    let back = |old: &str, repair: &str, n: usize| Back::With {
-        old: old.to_owned(),
-        repair: repair.to_owned(),
-        stops: units(&w, n),
+    let Ejected::Reverted { repair, with, .. } = got else {
+        panic!("{got:?}");
     };
-    let with = vec![back(&l1, "r2", 1), back(&l2, "r3", 2)];
-    assert_eq!(got, reverted(&revert, "r1", with));
+    assert_eq!(resting(&with), [l1.clone(), l2.clone()]);
     assert_eq!(w.log()[0]["with"], serde_json::json!([l1, l2]));
-    let owned = (
-        w.repairs()[1]["feature"].clone(),
-        w.repairs()[1]["tasks"].clone(),
-    );
-    assert_eq!(owned, ("451-x".into(), serde_json::json!(["T3"])));
+    let under: Vec<Value> = w.log()[1..].to_vec();
+    let changes: Vec<&str> = under.iter().filter_map(|x| x["change"].as_str()).collect();
+    assert_eq!(changes, [&c, &l1, &l2]);
+    assert!(under.iter().all(|x| x["repair"] == repair.as_str()));
+    assert_eq!(w.repairs().len(), 1);
 }
 
 #[test]

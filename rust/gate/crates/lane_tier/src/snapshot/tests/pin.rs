@@ -93,3 +93,28 @@ fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_r
         "{said}"
     );
 }
+
+// 497 T87: a later commit resting on the held change's lines is reverted with it, and the hold names both in their order, so the
+// ruling's one repair lays back both.
+#[test]
+fn a_later_commit_on_a_held_change_s_lines_is_held_with_it() {
+    let w = world("check-pin-with");
+    let m = ByFile::new(&["bad.txt", "bad2.txt"]);
+    hand_in_as(&w, "T02", "bad.txt");
+    assert!(step_by(&w, &m, &mut None));
+    let again = hand_in_as(&w, "T02", "bad2.txt");
+    let tree = w.root.with_file_name("later");
+    let at = tree.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, STAGING],
+    );
+    commit(&tree, "bad2.txt", "reworded\n");
+    let later = git(&tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &later]);
+    assert!(step_by(&w, &m, &mut None));
+    let awaited = crate::tripwire::awaiting(&crate::log::read(&w.common).to_vec());
+    assert_eq!(awaited.len(), 1, "{awaited:?}");
+    assert_eq!(awaited[0].changes, [again, later]);
+    assert!(!holds(&w, &w.tip(STAGING), "bad2.txt"));
+}

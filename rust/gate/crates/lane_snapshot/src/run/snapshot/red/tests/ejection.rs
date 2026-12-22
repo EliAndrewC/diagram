@@ -69,7 +69,6 @@ fn came_to(b: &Bare, trips: &[tripwire::Trip], what: Ejected) -> Result<Out, Str
         units: strings(&["lib/two test"]),
         attempt: b.dir.path().join("at").to_string_lossy().into_owned(),
         record_red: Vec::new(),
-        owners: Vec::new(),
         hold: None,
         repair: None,
     };

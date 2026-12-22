@@ -128,7 +128,6 @@ fn a_fix_s_state_is_read_where_its_hand_in_is_and_its_eject_reopens_it() {
         units: vec![WORK.to_owned()],
         attempt: String::new(),
         record_red: Vec::new(),
-        owners: Vec::new(),
         hold: None,
         repair: None,
     };

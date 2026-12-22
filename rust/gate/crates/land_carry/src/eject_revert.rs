@@ -24,13 +24,17 @@
 // - Each change reverted with it is then CARRIED BACK onto the new tip by the carry's no-commit form and its rules
 //   ([`carry::apply`]), oldest first: clean, it is committed there again under its own message (`git commit -C`), moved on by the
 //   swap and its done ref moved to the new commit, no repair and no pin; stopped, it truly rests on the failing change's lines, and
-//   is ejected `why` `with` - an `integrate` entry whose `attempt` names the failing change's repair.
+//   is ejected `why` `with` UNDER THE FAILING CHANGE'S OWN REPAIR (497 T87): its `eject` line names that repair, so the entry's
+//   changes - its `eject` lines' (`builder_queue::repairs`) - are the failing change and each such commit in their order, applied in the
+//   repair's tree and named in its brief. WHY: each was an `integrate` entry of its own (464 T03), so r663 (495 T77, check-3375)
+//   started with its first commit alone, the task's three later ones laid by hand, and r664 to r666 each started a builder on nothing.
 // - The failing change is filed as D7's repair, unchanged: a `fix` entry (`why` the caller's, `red` at the tiers - an `eject` line
 //   with that `why` is a pin, `crate::tripwire`'s count), filed before its `eject` line; before both, ONE `revert` line (`branch`,
 //   `reverted`, `to`, `snapshot`, `with`), which names the change under `reverted` so the `eject` stays the last line naming it.
 // - A HELD CHANGE (461 T180, [`Ejection::hold`]: the caller's tripwire found the task's second pin): reverted and its `with`
 //   changes carried back as above, but NO repair filed - its `eject` line carries `repair` null and the trigger the round arbiter
-//   is owed (`arbiter`), as the lane's runner writes a held change's; a `with` entry names that trigger where it names a repair.
+//   is owed (`arbiter`), as the lane's runner writes a held change's; a `with` change's line is written so too, and the caller holds
+//   it with the failing one ([`resting`]), so the ruling's one repair names both (497 T87).
 // - A REVERT THAT CANNOT BE MADE (a stop no later hand-in explains, D21 step 5): the tree back at the tip, the branch unmoved, ONE
 //   `integrate` entry (`why` `revert`, its units the paths the change's own revert leaves unmerged - what its repair's tree, which
 //   reverts the change alone, holds, 477 T20 - its `attempt` each stopping path with why) and its `eject` line.
@@ -58,7 +62,7 @@ use l7r_lane::lane_log::write;
 use l7r_lane::task_refs::TASK_BRANCHES;
 use l7r_queue::builder_queue::repairs::staged::WHY_ON_TOP;
 use l7r_queue::builder_queue::repairs::INTEGRATE;
-use serde_json::json;
+use serde_json::{json, Value};
 
 use super::branches::{self, short, Swap};
 use super::carry::apply::{apply, Applied};
@@ -76,14 +80,6 @@ pub const LEDGER: &str = l7r_records::ledger::folder::DIR;
 #[must_use]
 pub fn of_record(path: &str) -> bool {
     path.starts_with("specs/") || l7r_records::ledger::folder::is_ledger(path)
-}
-
-// Whose a hand-in of the chain is: its feature (the spec directory's name) and tasks, for a `with` entry.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Owner {
-    pub commit: String,
-    pub feature: String,
-    pub tasks: Vec<String>,
 }
 
 // One ejection to make.
@@ -105,8 +101,6 @@ pub struct Ejection {
     pub attempt: String,
     // The record's files a first-pass red was placed on: reverted with the code, not put back.
     pub record_red: Vec<String>,
-    // The chain's other hand-ins' owners, for a `with` entry (one not named: its tasks read from its done refs).
-    pub owners: Vec<Owner>,
     // The trigger the round arbiter is owed where the red-gate tripwire HOLDS the change (461 T180, the module's doc): reverted
     // all the same, but no repair filed, its `eject` line naming the trigger with no repair.
     pub hold: Option<String>,
@@ -119,16 +113,20 @@ pub struct Ejection {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Back {
     // On the branch again as `new`, its done refs moved there.
-    Carried {
-        old: String,
-        new: String,
-    },
-    // Its carry stopped: ejected `why` `with` as `repair`, the paths that stop.
-    With {
-        old: String,
-        repair: String,
-        stops: Vec<String>,
-    },
+    Carried { old: String, new: String },
+    // Its carry stopped: ejected `why` `with` under the failing change's repair, the paths that stop.
+    With { old: String, stops: Vec<String> },
+}
+
+// The changes of `with` whose carry back stopped, in their order: the ones laid back with the failing change (497 T87).
+#[must_use]
+pub fn resting(with: &[Back]) -> Vec<String> {
+    with.iter()
+        .filter_map(|b| match b {
+            Back::With { old, .. } => Some(old.clone()),
+            Back::Carried { .. } => None,
+        })
+        .collect()
 }
 
 // What the ejection came to.
@@ -590,20 +588,6 @@ fn done_refs(tree: &Path, sha: &str) -> Result<Vec<String>, String> {
     )?))
 }
 
-// `sha`'s feature and tasks: its owner's, else its hand-in refs' tasks (a task branch names each of its own).
-fn owner(tree: &Path, e: &Ejection, sha: &str) -> Result<(String, Vec<String>), String> {
-    if let Some(o) = e.owners.iter().find(|o| o.commit == sha) {
-        return Ok((o.feature.clone(), o.tasks.clone()));
-    }
-    let tasks = done_refs(tree, sha)?
-        .iter()
-        .map(String::as_str)
-        .flat_map(l7r_lane::task_refs::names)
-        .filter_map(|n| n.rsplit_once('-').map(|(_, t)| t.to_owned()))
-        .collect();
-    Ok((String::new(), tasks))
-}
-
 // The commit `e`'s branch names, or that it names none.
 fn branch_tip(tree: &Path, e: &Ejection) -> Result<String, String> {
     branches::tip(tree, &e.branch)?.ok_or_else(|| format!("{} names no commit", e.branch))
@@ -621,14 +605,15 @@ fn stopped(applied: Applied) -> Result<Option<Vec<String>>, String> {
     }
 }
 
-// One change reverted with the failing one carried back onto the branch's tip (the module's doc).
+// One change reverted with the failing one carried back onto the branch's tip (the module's doc). `under` is the keys its `eject`
+// line shares with the failing change's: the `repair` it is laid back by, or null and the `arbiter` trigger that holds both.
 fn carried_back(
     tree: &Path,
     common: &Path,
     now: &str,
     e: &Ejection,
     sha: &str,
-    repair: &str,
+    under: &Value,
 ) -> Result<Back, String> {
     for _ in 0..TAKE_TRIES {
         let tip = branch_tip(tree, e)?;
@@ -661,35 +646,15 @@ fn carried_back(
             }
         };
         back_to(tree, &tip)?;
-        let (feature, tasks) = owner(tree, e, sha)?;
-        let r = write::file(
-            common,
-            now,
-            &write::Entry {
-                feature,
-                tasks,
-                kind: INTEGRATE.to_owned(),
-                ejected: vec![sha.to_owned()],
-                batch: e.batch.clone(),
-                why: "with".to_owned(),
-                units: stops.clone(),
-                attempt: format!(
-                    "reverted with {} (repair {repair}) and carried back onto {} {}, it stops - it rests on that change's lines",
-                    short(&e.change),
-                    e.branch,
-                    short(&tip)
-                ),
-            },
-        )?;
-        write::append(
-            common,
-            now,
-            "eject",
-            &json!({"batch": e.batch, "change": sha, "repair": r, "why": "with", "with": repair}),
-        )?;
+        let mut fields = json!({"batch": e.batch, "change": sha, "why": "with", "with": e.change, "stops": stops});
+        for key in ["repair", "arbiter"] {
+            if let Some(v) = under.get(key) {
+                fields[key] = v.clone();
+            }
+        }
+        write::append(common, now, "eject", &fields)?;
         return Ok(Back::With {
             old: sha.to_owned(),
-            repair: r,
             stops,
         });
     }

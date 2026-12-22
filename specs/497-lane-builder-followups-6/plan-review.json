@@ -918,6 +918,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-21",
    "declared": "spec-fidelity"
+  },
+  "### T87 (a repair started with its first commit alone: r663, 495 T77, check-3375, 2026-12-20T11:11Z)": {
+   "sha256": "1ba3668ab0b338bf7a77f27270e001450412737a9e2a59db7d63c5b749c549c3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "2d4a595d2bac091d462dcea1b712907c517ae532e22d8135259eaf5689004dec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6652,6 +6664,52 @@
      "summary": "State tests whose snapshots name no hand-in now expect 'filings promoting'; rebuild and waits tests queue hand-ins",
      "class": "within",
      "why": "These follow from the requested behavior; the tests check exactly what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T87 (a repair started with its first commit alone: r663, 495 T77, check-3375, 2026-12-20T11:11Z)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T87-1 one repair",
+     "summary": "A change reverted beside the failing one whose carry back stops files no entry of its own; its eject line names the failing change's repair, which applies each in order and names each in the brief.",
+     "class": "within",
+     "why": "It is the task line's ask: the repair's tree starts with every commit ejected with its own, in their order, and its brief names them."
+    },
+    {
+     "id": "T87-2 clean carry back",
+     "summary": "A change that carries back clean stays on staging, as before, and is not in the repair.",
+     "class": "within",
+     "why": "Such a change is back on staging, so it is not ejected; the task line covers the commits ejected."
+    },
+    {
+     "id": "T87-3 held change",
+     "summary": "The same holds for a change held for the arbiter: its with changes go into the ruling's one repair through the stop line's held list.",
+     "class": "within",
+     "why": "The second exit of the same defect; without it a ruled repair would still start with one commit alone."
+    },
+    {
+     "id": "T87-4 another task's commit",
+     "summary": "Another task's commit resting on the same lines is laid back by the same repair, its task added to the entry and a hand-in owed for each task.",
+     "class": "within",
+     "why": "The task line says every commit ejected with its own, not only the task's own commits; nothing is left out."
+    },
+    {
+     "id": "T87-5 Owner removed, old entries read",
+     "summary": "Owner, Ejection::owners and owner go, as they only named an own entry's tasks; the queue still reads older with entries.",
+     "class": "within",
+     "why": "Removes what the change leaves unused and keeps entries already in the log readable; no asked behavior is lost."
+    },
+    {
+     "id": "T87-6 proof",
+     "summary": "Shown by flow CASE 5d: the open entry names every ejected commit in order and their applies give the ejected tree; no map or pool work.",
+     "class": "within",
+     "why": "The check enforces what the task line asks for, on the case it names."
     }
    ]
   }

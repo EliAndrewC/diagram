@@ -43,9 +43,10 @@ pub(super) fn recorded(
             &json!({"batch": e.batch, "change": e.change, "repair": null, "why": e.why, "arbiter": trigger,
                     "attempt": e.attempt, "revert": revert, "ticked": ticked, "unticked": unticked, "reopened": reopened}),
         )?;
+        let under = json!({"repair": null, "arbiter": trigger});
         let with = withs
             .iter()
-            .map(|sha| carried_back(tree, common, now, e, sha, trigger))
+            .map(|sha| carried_back(tree, common, now, e, sha, &under))
             .collect::<Result<_, _>>()?;
         let tip = branches::tip(tree, &e.branch)?.unwrap_or_default();
         back_to(tree, &tip)?;
@@ -80,9 +81,11 @@ pub(super) fn recorded(
         &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": e.why, "revert": revert, "ticked": ticked,
                 "unticked": unticked, "reopened": reopened}),
     )?;
+    // a change that stops is laid back by this same repair, after the failing one (497 T87)
+    let under = json!({"repair": repair});
     let mut with = Vec::new();
     for sha in withs {
-        with.push(carried_back(tree, common, now, e, sha, &repair)?);
+        with.push(carried_back(tree, common, now, e, sha, &under)?);
     }
     let tip = branches::tip(tree, &e.branch)?.unwrap_or_default();
     back_to(tree, &tip)?;
