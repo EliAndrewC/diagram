@@ -4,3 +4,4 @@
 # rules: rust/guard/shared/queue/src/builder_queue.rs.
 # <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
 T57 fix crates=- files=docs/process/AGENT_MODEL_BY_WORK_KIND procedure=process-decision-conversion
+T58 fix crates=- files=docs/process/AGENT_SHARED_PROMPT_IN_FILE procedure=process-decision-conversion
