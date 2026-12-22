@@ -270,6 +270,64 @@ fn a_build_half_that_completes_its_task_lands_on_staging_as_a_fix_does() {
     assert_eq!(line["base"], Value::from("staged"));
 }
 
+// `staging` moved in `root` by a commit adding a line to `path`.
+fn moved(root: &Path, path: &str) {
+    let side = root.join("../side");
+    if !side.exists() {
+        let at = side.to_string_lossy().into_owned();
+        git(root, &["worktree", "add", "-q", "--detach", &at]);
+    }
+    git(&side, &["checkout", "-q", "--detach", STAGING]);
+    let was = std::fs::read_to_string(side.join(path)).unwrap_or_default();
+    super::commit(&side, "moved", &[(path, &format!("{was}// more\n"))]);
+    git(
+        root,
+        &["update-ref", STAGING, &git(&side, &["rev-parse", "HEAD"])],
+    );
+}
+
+// 501 T91: a filing for another feature that takes the swap sends the hand-in back to its swap alone - no settle, tick or commit made
+// again - and its commit stands on the filing with its own change and message. Two of them, the second meeting the commit made again.
+#[test]
+fn a_filing_that_takes_the_swap_costs_the_swap_alone() {
+    let (_dir, root, t01, _t02) = two("staged-filing");
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    let calls = Rc::new(Cell::new(0));
+    let (root_, calls_) = (root.clone(), Rc::clone(&calls));
+    let _seam = Seam::set(move || {
+        calls_.set(calls_.get() + 1);
+        if calls_.get() < 3 {
+            moved(&root_, "specs/900-other/tasks.md");
+        }
+    });
+    let said = handed(&t01, "staged", &clear);
+    landed(&said);
+    has(
+        &said.stdout,
+        "(carried onto its new tip 2 time(s) after a lost swap)",
+    );
+    let sha = git(&root, &["rev-parse", DONE]);
+    assert_eq!((tip(&root), done(&root).1.as_str()), (sha, "rust/a.rs"));
+    assert_eq!(
+        git(&root, &["log", "-1", "--format=%s", STAGING]),
+        "9001 T01: the work"
+    );
+    assert_eq!(
+        git(&root, &["log", "-1", "--format=%s", &format!("{STAGING}^")]),
+        "moved"
+    );
+    let steps = steps_of(&root, Some("T01"));
+    let after: Vec<&str> = steps
+        .iter()
+        .map(|s| s.0.as_str())
+        .skip_while(|s| *s != "commit")
+        .collect();
+    let want = [
+        "commit", "swap", "carry", "swap", "carry", "swap", "keep", "end",
+    ];
+    assert_eq!(after, want);
+}
+
 #[test]
 fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
     let (_dir, root, t01, _t02) = two("staged-bound");
@@ -279,12 +337,7 @@ fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
     let (root_, calls_) = (root.clone(), Rc::clone(&calls));
     let seam = Seam::set(move || {
         calls_.set(calls_.get() + 1);
-        let files = git(&root_, &["rev-parse", "HEAD^{tree}"]);
-        let on = git(
-            &root_,
-            &["commit-tree", &files, "-p", STAGING, "-m", "moved"],
-        );
-        git(&root_, &["update-ref", STAGING, &on]);
+        moved(&root_, "rust/theirs.rs");
     });
     let said = handed(&t01, "staged", &clear);
     assert_eq!(said.code, 1, "{}", said.stdout);

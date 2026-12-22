@@ -390,6 +390,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T91 repair r693 (a flow test of 501 T68's whose stand-in builder ended at a moment of its own)": {
+   "sha256": "0f3781215c904888e33d41c5b05775276aee30b4a162f6f9add3eadd525fadcf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (repair r693, checklist part A)": {
+   "sha256": "95f4ae49b2976aa69097236ab5ad4d00790a104d6d5f7fb3d2b5a8bfc891241f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2789,6 +2801,52 @@
      "why": "The defect is outside what T97 was asked and is not a step of the port. It is filed in the successor feature, as the GM's 2026-12-19 words on a full feature have it, with an order to land by."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T91 Approach (repair r693, checklist part A)",
+    "### T91 repair r693 (a flow test of 501 T68's whose stand-in builder ended at a moment of its own)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "t91-code-unchanged",
+     "summary": "T91's own code lands again as it was; the repair changes only the 501 T68 flow test that failed.",
+     "class": "within",
+     "why": "The plan traces the red to the test's stand-in builder ending at a moment of its own, with both orders run. T91's hand-in code is not run by that test, so all of what the GM asked for on unsaved work lands again whole."
+    },
+    {
+     "id": "stand-in-held-alive",
+     "summary": "The stand-in builder works until the test ends it, or its directory is gone, in place of a bare cat.",
+     "class": "within",
+     "why": "It fixes the test's race at its cause, and takes away no behavior the test asked for."
+    },
+    {
+     "id": "both-halves-asked",
+     "summary": "The test asks that the next sweep sends nothing while the builder works, and that once it has ended T01 is not briefed twice and T02 is sent.",
+     "class": "within",
+     "why": "501 T68's no-second-brief is still asked in both states, and 501 T09's giving of the freed place is asked besides: the check is widened, not loosened."
+    },
+    {
+     "id": "other-sites-left",
+     "summary": "Six other lane test files with a stand-in that ends by itself are left as they are.",
+     "class": "within",
+     "why": "The plan listed them and found none where the runner can give a freed place to a second task, so none has this race and no defect is left."
+    },
+    {
+     "id": "after-t97",
+     "summary": "The repair is handed in after T97, from the same tree.",
+     "class": "within",
+     "why": "An order of landing only; nothing asked for is dropped."
+    },
+    {
+     "id": "archived-section",
+     "summary": "The copy of T91's own section the eject left open is taken out, the archived one standing.",
+     "class": "within",
+     "why": "Bookkeeping: the archived section still holds the decisions already ruled on."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3238,87 +3296,45 @@
    "verdict": "CLEAR"
   },
   "T91": {
-   "section_sha256": "723a03f5619379d1834b0e653413c640fd84c9d53417cc996e761f157dbcbdcf",
+   "section_sha256": "f01337a8ffe0151437762afe8777d3dc567e53c8fdfb77925ff23a7b6e6862c5",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "work-a-commit",
-     "summary": "The whole tree, new files and a resume's resolutions included, is committed before anything else and kept until handed in; every kind of hand-in keeps one and a stop names it.",
+     "id": "t91-code-unchanged",
+     "summary": "T91's own code lands again as it was; the repair changes only the 501 T68 flow test that failed.",
      "class": "within",
-     "why": "This is the protection of unsaved work the GM asked for, from the hand-in's start and whatever stops it."
+     "why": "The plan traces the red to the test's stand-in builder ending at a moment of its own, with both orders run. T91's hand-in code is not run by that test, so all of what the GM asked for on unsaved work lands again whole."
     },
     {
-     "id": "own-ref",
-     "summary": "The kept commit stands at refs/l7r/hand-in-work/<feature>-<task>, not on the task branch as the task line says.",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "The GM's words name no place for the commit; the branch is the session's build. A commit on the task branch would be read as a hand-in made (queued, landed, swept), so unfinished work could be taken for finished, which defeats the purpose. The work is protected the same."
-    },
-    {
-     "id": "turns",
-     "summary": "One hand-in at a time from reading the tip to the won swap, in order of arrival, by tickets locked by their process; an integrate repair takes a turn too.",
+     "id": "stand-in-held-alive",
+     "summary": "The stand-in builder works until the test ends it, or its directory is gone, in place of a bare cat.",
      "class": "within",
-     "why": "The task line's (2)."
+     "why": "It fixes the test's race at its cause, and takes away no behavior the test asked for."
     },
     {
-     "id": "turn-bypass",
-     "summary": "Past an hour's wait, or with no ticket to be had, a hand-in goes on without a turn.",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "A bound on a wait: without it a hung holder or a failed ticket would stop every hand-in, against the purpose of finished work reaching staging. The swap still decides, so nothing is lost, and the work is already a commit."
-    },
-    {
-     "id": "filing-carry",
-     "summary": "A move in specs/ alone, in no feature the work's commit touches, costs a remade commit and the swap, counted as one of HAND_IN_TRIES; any other move goes the whole way round.",
+     "id": "both-halves-asked",
+     "summary": "The test asks that the next sweep sends nothing while the builder works, and that once it has ended T01 is not briefed twice and T02 is sent.",
      "class": "within",
-     "why": "It is the task line's filing that touches nothing the hand-in reads, given a mechanical test."
+     "why": "501 T68's no-second-brief is still asked in both states, and 501 T09's giving of the freed place is asked besides: the check is widened, not loosened."
     },
     {
-     "id": "outside-count",
-     "summary": "A held tree whose builder's end is recorded and that no live claude works in stands outside the builder count, a running hand-in's too, by 501 T09 and T68 as they stand.",
+     "id": "other-sites-left",
+     "summary": "Six other lane test files with a stand-in that ends by itself are left as they are.",
      "class": "within",
-     "why": "The task line's (3) asks for a hand-in going on after its builder ended to be outside the count; a finished builder is one whose end is recorded."
+     "why": "The plan listed them and found none where the runner can give a freed place to a second task, so none has this race and no defect is left."
     },
     {
-     "id": "tree-held-while-running",
-     "summary": "The builder's tree is not released while its hand-in runs, though the task line says it is.",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "The GM's words ask that the work be protected, not that the tree be freed. The apply, the builds and a conflict's files are in that tree, and moving to another would compile from nothing while others wait their turn. The builder's place is not held by it."
-    },
-    {
-     "id": "tree-held-after-stop",
-     "summary": "A hand-in that stops (a conflict, a refusal, four lost swaps) keeps its tree held, as before this task.",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "Judged apart from the running case. The harm the GM asked about, a finished builder's work existing only as uncommitted files, is gone for every stop: the work is a commit whatever becomes of the tree. The held tree takes no builder's place once the end is recorded. Freeing the tree is the session's own addition to his words, and the plan sends it to T81."
-    },
-    {
-     "id": "stopped-hand-in-not-rerun",
-     "summary": "A hand-in that stops on lost swaps alone with its builder gone is not run again by any tool; it is counted first with the turns live and folded into T81, which lands before T56.",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "Running it again is no part of the GM's words, which are about protecting the work, and the kept commit does that in exactly this case (491 T58's). The task line's (3) can be read to include it, so it is a narrowing of the session's line; the plan says so openly and files it with a landing order instead of dropping it. 'Counted first' alone would not have carried this ruling."
-    },
-    {
-     "id": "weighed-without-after-t75",
-     "summary": "The weighing against 501 T75 is by reasoning; the swaps lost after it landed are not known.",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "No hand-in had run on T75's code when it was measured, so the figure did not exist. Waiting for it would leave finished work unprotected meanwhile, and T75 shortens a carry without committing the work or ordering hand-ins."
-    },
-    {
-     "id": "other-writers-no-turn",
-     "summary": "Filings, the taking of main, a fix-up's merge into staging and ALREADY_BUILT= take no turn.",
+     "id": "after-t97",
+     "summary": "The repair is handed in after T97, from the same tree.",
      "class": "within",
-     "why": "The task line gives turns to hand-ins doing the apply, the checks and the swap; these hold staging for no checks."
+     "why": "An order of landing only; nothing asked for is dropped."
     },
     {
-     "id": "done-measured",
-     "summary": "HAND_IN_TRIES stands, the two waits are GUESS knobs, and the same scripts two days after the landing must show under one swap lost for five won.",
+     "id": "archived-section",
+     "summary": "The copy of T91's own section the eject left open is taken out, the archived one standing.",
      "class": "within",
-     "why": "A falsifier and settings; it takes nothing from what was asked."
+     "why": "Bookkeeping: the archived section still holds the decisions already ruled on."
     }
    ],
    "verdict": "CLEAR"

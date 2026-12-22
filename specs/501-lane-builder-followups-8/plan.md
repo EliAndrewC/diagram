@@ -29,76 +29,44 @@
 - `plan/33-t97-to-t98.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T91 (hand-ins sent one another back to the start; a finished builder's work uncommitted in a held tree)
+### T91 repair r693 (a flow test of 501 T68's whose stand-in builder ended at a moment of its own)
 
-- **Approach**: a hand-in applied its work onto `staging`'s tip, checked it and tried to move `staging`; any move meanwhile sent it back to
-  the start, and past four losses it stopped with the work uncommitted. In two days hand-ins lost 238 swaps for 273 won and 19 stopped so,
-  measured 2026-12-22 (`docs/records/measurements/2026-12-22/501-t91-hand-in-turns/results.md`). Now the work is a commit first, hand-ins
-  take turns, and a filing costs the swap alone.
-- **The cause**: several hand-ins do the same minutes of work on one tip, and one alone can win it; and any move at all, whatever it changed,
-  was read as a reason to do all of it again. Of `staging`'s 922 moves, 346 were hand-ins and 531 changed `specs/` alone, measured
-  2026-12-22 (`movers.sh` there).
-- **(1) The work a commit** (`hand_in/kept_work.rs`): before anything else, the whole tree, new files and a resume's resolutions with it, is
-  committed through an index of its own, the tree untouched, and kept at `refs/l7r/hand-in-work/<feature>-<task>` until it is handed in. A
-  stop names it. Every kind of hand-in keeps one (a fix-up, an integrate repair); `ONTO_STAGING=1`, which hands nothing in, drops none.
-- **A deviation from the task line**: it says the commit goes on the task branch. Each reader of the hand-in refs takes a commit there as a
-  hand-in made - queued, landed, swept - which 463 T158 stopped on purpose (`tests/branch.rs`). So it has a ref of its own.
-- **(2) Turns** (`hand_in/turn.rs`): one hand-in at a time from the reading of the tip to the won swap, the others in the order they came, by
-  numbered tickets each locked by its process, so a killed hand-in stops nobody. A stop ends the turn. The swap still decides: past an
-  hour, or with no ticket to be had, a hand-in goes on without one. An integrate repair takes a turn too.
-- **(2) A filing** (`hand_in/past_filing.rs`): where the move is in `specs/` alone and in no feature the work's commit touches, the commit
-  is made again on the new tip by `git merge-tree`, same change and message, and the swap tried at once. It counts as one of
-  `HAND_IN_TRIES`. Anything else goes the whole way round, as before.
-- **(3) After the builder's end**: the hand-in already runs on past its call (497 T14), and a held tree whose builder's end is recorded and
-  that no live `claude` works in stands outside the builder count (501 T09, T68), a running hand-in's too, since its process is no `claude`.
-- **A second deviation from the task line**: it says the builder's tree is released. It is released only once the work is handed in. While the
-  hand-in runs, the apply, the builds and a conflict's files are in it, and another tree would compile from nothing while others wait. A
-  hand-in that stops (a conflict, a refusal, four lost swaps) keeps its tree held, as before this task: outside the count once its builder's
-  end is recorded, its work a commit whatever becomes of the tree.
-- **The part of (3) not built**: a hand-in that stops on lost swaps alone, its builder gone, still has nobody to run it again: 501 T68 briefs
-  no task whose builder reported its hand-in refused. The turns and the cheap carry should leave few such stops, so they are counted first
-  (item 9), and the running again is a note folded into T81, which frees a stopped builder's tree.
-- **Weighed against 501 T75**: it makes a carry shorter and takes none away. No hand-in had run on its code when this was measured (the
-  coordinator's tool lacked it), so the swaps lost after it alone are not known.
-- **Other writers of `staging`**: the filings, the taking of main and a fix-up's merge into `staging` each try again on their own and take
-  no turn; they hold `staging` for no checks. `ALREADY_BUILT=` neither: it commits a line and swaps.
-- **Tests**: `turn/tests.rs` (order, a killed hand-in's ticket, no turn), `past_filing/tests.rs`, `kept_work/tests.rs`, `tests/staged.rs` (two
-  filings cost two swaps and no other step), and the flow case `lane`'s `flow/tests/hand_in_turn.rs`.
+T91's own section is archived (`archive/plan-done/031-T91-T91.md`); its copy the eject left open here is taken out. Its code is unchanged.
 
-### T91 Approach (checklist part A)
+- **Cause**: `flow/tests/stopped.rs` (501 T68) asks two sweeps of the lane's runner in a row, and that the second sends nothing. Its
+  stand-in builder was a bare `cat`, which ends as soon as it has read its prompt. While it lives its tree has no room for another task;
+  once it is gone the tree stands idle and the runner gives its place to the next listed task, 900 T02, as 501 T09 says it should. Where
+  it lived through the first sweep and was gone by the second, the second sent T02 and the test failed, as in check-3580.
+- **T91 had no part in it**: the test runs none of the hand-in's code. T91's change to the lane crate brought the crate's tests to that run.
+- **How it was read**: the test's own log printed, 2026-12-22. With `cat` the first sweep had sent T01 and T02 both; with a stand-in
+  held alive neither sweep sent T02. The red is the case between the two.
+- **Built**: the stand-in works until the test tells it to end, or its directory is gone. The test then asks both halves: while the builder
+  is at work the next sweep sends nothing; once it has ended, its end not read yet, T01 is still not briefed twice and T02 is.
+- **The other sites**: the lane crates' tests with a stand-in that ends by itself, listed by `git grep`, 2026-12-22 (`last_check.rs`,
+  `restart.rs`, `run/tests.rs`, `run/tests/resume.rs`, `run/tests/resume/restart.rs`, `run/tests/retry.rs`). In none can the
+  runner give a freed place to a second task: they list one task, or name each pick themselves, so none has this race.
+- **Tests**: the test itself; no code but the test's is changed.
 
-1. **The goal, in the world.** A finished builder's work is safe from its hand-in's first second and reaches `staging` in one pass.
-2. **The constraints.** `staging` moves by the swap alone (461 D16); the task branch holds only a hand-in made (463 T158); the hand-in's
-   checks and its one commit as they are.
-3. **Where each comes from.** G: "Surely there's a better way to protect unsaved work, right?" (2026-12-22); O: the measurement above.
-4. **Do they describe the world here?** Yes: read from the hand-ins' own log lines and `staging`'s history of the two days before.
-5. **The order.** After 501 T75, on `staging` already.
-6. **The exits.** Green: the tests above and the crates' checks. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T91 Approach (repair r693, checklist part A)
+
+1. **The goal, in the world.** T91's turns reach `develop`, and no later change is ejected for this test's timing.
+2. **The constraints.** A stopped task is briefed again once (501 T68); an idle held tree gives its place to the next task (501 T09).
+3. **Where each comes from.** O: the red's output, `/diagram/.git/l7r-lane/attempts/check-3580.log`, and the test's log as above.
+4. **Do they describe the world here?** Yes: the failing line is the second sweep's, and both orders were run in this tree.
+5. **The order.** After T97, which this tree hands in first.
+6. **The exits.** Green: `make builder-checks` over `lane` and `land_hand_in`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** The three scripts over two days after the landing (`docs/process/audits/hand-in-turn.md`): under one swap lost for five won.
-10. **Before moving a constant.** `HAND_IN_TRIES` stands; the two new waits are GUESS knobs with that audit.
-11. **Before fitting things into room.** The last tries fill about 15% of the clock, measured 2026-12-22 (`spans.sh` there), so turns have room.
-12. **Before any fix.** 491 T58's work, 41 files, stood uncommitted in a held tree after 16 swaps lost of 16, observed 2026-12-22, method: its
-    report.
+9. **Done, measured.** The test passes whichever moment its builder ends, since the test names that moment.
+10. **Before moving a constant.** n/a: no constant moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** It breaks the correctness tier, which ejected T91.
 
-**Found and left?**
+**Found and left?** none
 
-- A hand-in stopped on lost swaps with its builder gone waits for the session, as 491 T58's did, observed 2026-12-22, method: its report.
-  Not fixed here: counted first with the turns live. Filed as T81; lands before T56.
+**Performance work?** no
 
-**Performance work?** yes
-
-**Decided by a measurement?** adopted: `docs/process/audits/hand-in-turn.md`, naming
-`docs/records/measurements/2026-12-22/501-t91-hand-in-turns/results.md`
-
-### T91 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
-
-1. **Where does the time go?** Hand-ins done again: 1,386 minutes in whole runs against 448 in their last tries, measured 2026-12-22
-   (`results.md`).
-2. **Removes work, or only moves it?** Removes the tries that were thrown away; a wait in line replaces some of their time but none of their load.
-3. **What do you expect it to save, and why?** Most of that difference, about 470 minutes a day, less the waits, measured 2026-12-22 (`results.md`).
-4. **How does the work grow with the settlement?** n/a; it grew with the hand-ins at once and with `staging`'s moves.
-5. **What did the before and after show, and under what conditions?** Before as above, on a loaded host; after is the same scripts run again.
-6. **Did any map move, and does it still keep the research?** No map code.
-7. **What was decided, and where is it recorded?** Adopted, `docs/process/audits/hand-in-turn.md`.
+**Decided by a measurement?** no
