@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T16:41:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1912986/R0000077/full/2400,/0/default.jpg",
+ "first": "ba/ba1311ddcfa3/20261222T164102Z",
+ "gm_copies": [],
+ "keys": [
+  "kibi-gunsho-2-sakushuki"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "ba/ba1311ddcfa3/20261222T164102Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "759c25a7a7df8b8f868a03c156d10bdbc0f38be274e7cddca16dbdb1e72d9f30",
+ "url": "https://dl.ndl.go.jp/api/iiif/1912986/R0000077/full/2400,/0/default.jpg"
+}
