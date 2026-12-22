@@ -407,6 +407,10 @@
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
       "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs"
     },
     {
@@ -420,6 +424,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements.jsonl",
       "name": "451 T246"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements.jsonl",
+      "name": "473 T04"
     }
   ],
   "rules": [

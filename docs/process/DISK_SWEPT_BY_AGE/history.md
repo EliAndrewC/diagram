@@ -25,7 +25,8 @@
 
 ## 2026-11-25: what each tree leaves behind (451 T246)
 
-- **Weighed**: a landed task's copies in the git directory, one of them 335 MB, 1.75 GB of review snapshots and 6.1 GB of a dead store.
+- **Weighed**: a landed task's copies in the git directory, one of them 335 MB, 1.7 GB of review snapshots and 6.2 GB of the working tree's
+  `.gencache`.
 - **Taken**: `snapshots_by_age` at a week, sized from the oldest read (the second line of `measurements.jsonl`); `landed_scratch` for the
   git directory; the dead stores and a finished session's scratchpad under `scratch_by_age`; the age shares run by `low_disk` too.
 - **Reopens**: a review asks for a snapshot the sweep took.
@@ -35,8 +36,9 @@
 - **Weighed**: a reused tree is never idle, so its cache, 246.8 GB in all, was never reduced and the low-disk start freed nothing.
 - **Taken**: `incremental_by_age` at 48 h, then of build units too, pool trees included; the three ages priced are the first line of
   `measurements.jsonl`.
-- **Rejected**: the age counted back from now, which takes a tree left alone whole.
-- **Reopens**: a landing's gate or a builder's first build slowed by over a minute by a directory taken.
+- **Rejected**: the age counted back from now, at the cost of a cold build in a tree left alone.
+- **Reopens**: over 5% of the last 50 landed tasks (a GUESS) had a gate or first build slowed by over a minute (a GUESS) by a directory
+  taken.
 
 ## 2026-11-27: a landed task's scratch in the scratchpad (451 T517)
 
@@ -56,7 +58,7 @@
 
 ## 2026-11-28: scratch no name explains, and what a build cannot hold (451 T523, 462 T301, 473 T03)
 
-- **Weighed**: 2.96 GB in `/tmp` under names no rule read; stray coverage files at the cache's root; and a cache share that waited for
+- **Weighed**: 5.3 GB of scratch over 3 days old, 2.1 GB of it under `/tmp/claude-1000`; stray coverage files at the cache's root; and a cache share that waited for
   no build to run, where a build nearly always ran. The GM's words in 462 T301 bar taking an idle cache a later run would reuse.
 - **Taken**: `scratch_by_age` covers every other `/tmp` name at 3 days but those a later step reads, and the cache root's loose files;
   those files and `dead_directory` no longer wait for a build elsewhere.
@@ -81,6 +83,8 @@
 - **Weighed**: a bare task number is shared by features, so a landing had to leave scratch another feature might own.
 - **Taken**: `landed_scratch` takes a name giving feature and task at that feature's landing whatever another started: in the scratchpad
   (473 T05), and in `/tmp` (497 T81).
+- **Rejected**: keying an entry to the pool window its last write falls in, since the pool log attributes neither the coordinator's own
+  entries nor those older than the log (473 T05).
 - **Reopens**: scratch names change form.
 
 ## 2026-12-02: a registered tree is never scratch (463 T023, T143)
@@ -91,7 +95,7 @@
 
 ## 2026-12-03: a review tree's snapshots (473 T09, T10)
 
-- **Weighed**: 58 snapshots kept whatever their age, 43 of them carrying no verdict.
+- **Weighed**: 58 snapshots kept whatever their age, 12 of them (about 48 MB) carried by their verdict though no tree owed the unit.
 - **Taken**: `snapshots_by_age` keeps one only while it carries its unit's verdict and some tree owes the unit; an event log's hand-made
   copy goes under `scratch_by_age`.
 - **Reopens**: a verdict's carry is refused because its snapshot was taken.
@@ -101,9 +105,9 @@
 - **Weighed**: 105.8 GB of builds no code could use after crates were split, and an age rule reading a disk that records no reads,
   so that unread and unwritten could not be told apart.
 - **Taken**: `dead_builds`, on the GM's go-ahead in 494 T97; `incremental_by_age` judges incremental directories alone, by their writes.
-- **Rejected**: a record of the units our builds used, since the tool, guard, lint and coverage builds keep none; and a disk that records
+- **Rejected**: a record of the units our builds used, since the record would cost build time; and a disk that records
   reads, which the GM declined because it slows the builds.
-- **Reopens**: a live unit rebuilt because it was taken, or 20 GB dead a day after a crate is split.
+- **Reopens**: a live unit rebuilt because it was taken, or a dead unit standing a day after its tree's `Cargo.lock` changed.
 - **Measurements**:
   - `measurements/results/2026-12-22T05-33-33Z/`: the removals since 2026-12-20 by reason: 379.7 GB of dead builds against 6.1 GB of profiles and variants taken
     for space; 14.7% of the disk free.

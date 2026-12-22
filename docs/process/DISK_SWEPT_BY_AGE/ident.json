@@ -6,7 +6,8 @@
     {"name": "STALE_HOURS", "value": 48, "date": "2026-12-07", "measurement": 1, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:STALE_HOURS"},
     {"name": "FREE_PCT", "value": 20, "date": "2026-12-07", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:FREE_PCT"},
     {"name": "SNAPSHOT_DAYS", "value": 7, "date": "2026-12-07", "measurement": 2, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:SNAPSHOT_DAYS"},
-    {"name": "RETRY", "value": 600, "date": "2026-12-19", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs:RETRY"}
+    {"name": "RETRY", "value": 600, "date": "2026-12-19", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs:RETRY"},
+    {"name": "KEPT_COVER", "value": 4, "date": "2026-12-01", "measurement": 3, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs:KEPT_COVER"}
   ],
   "triggers": [
     {"kind": "event", "case": "a gate refused for want of disk space while the low-disk removals were on, or a live build rebuilt because a sweep took it"}
