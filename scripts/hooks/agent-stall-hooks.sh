@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# PROCESS: AGENT_STALL_REPORTED
+# PROCESS: AGENT_STALL_REPORTED.ack_ends_it
+# PROCESS: AGENT_STALL_REPORTED.watched_midturn
+# PROCESS: AGENT_STALL_REPORTED.pending_listed
 # agent-stall-hooks.sh <check|watch|pending|ack> ... - the path a session runs by hand (feature 449 T015 decision (b)).
 #
 # The guard is Rust since T015: `rust/guard/run_state/src/guards/agent_stall_hooks.rs`, run by `scripts/hooks/l7r-guard.sh`. Its report and

@@ -15,6 +15,8 @@
   were how a caller says so, and whether a name equal to the session's model passes.
 - **Taken**: no `model` and a marked line (`judging_inherits_session`); every name but `sonnet` and `haiku` refused
   (`other_names_refused`); a script's calls the same (`scripts_held_alike`), which until then had only to name some model.
+  The line's reason must meet the floor and the refusal's own placeholder pasted back is refused (`judging_inherits_session`); a script's
+  model is read from the call's options only (`scripts_held_alike`).
 - **Rejected**: the marker in the description's head or the prompt's first line, both read for the task a dispatch serves; an unmarked
   dispatch let through, which puts reading work back on the session's model; a list of refused names in place of allowed ones, which
   passes the next alias unread.
@@ -43,8 +45,8 @@
 
 ## 2026-12-04: a script sends a builder as a builder (470 T116)
 
-- **Weighed**: a script could send a `builder` only as `general-purpose`, which loads the root `CLAUDE.md`, since every defined type was
-  refused in a script of its own.
+- **Weighed**: a script could send a `builder` only as `general-purpose`, as `claude` or with no type, each of which loads the root
+  `CLAUDE.md`, since every defined type was refused in a script of its own.
 - **Taken**: `builder` passes in a script with no model and is refused with one, as an Agent dispatch of it is (`scripts_held_alike`,
   `file_decides_defined_type`).
 - **Reopens**: another defined type that pins no model and is to be sent from a script.
