@@ -1,7 +1,7 @@
 export const meta = {
   name: 'close-out',
   description: 'A procedure task\'s close-out, hand-in to record: format runs and apply steps under the stopping rule, the claims triage, process-drift, make procedure-close, the ledger and the figures',
-  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, as? (the close-out task, in the pool tree held for it), run?, format?, fallback?, rerun? (a step or a list), filed? (code faults filed before, `<feature> T<n> <claim>`)}',
+  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, as? (the close-out task, in the pool tree held for it), run?, format?, fallback?, rerun? (a step or a list), filed? (code faults filed before, `<feature> T<n> <claim, by its key or in words>`)}',
   phases: [{ title: 'Format' }, { title: 'Claims' }, { title: 'Record' }],
 }
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
@@ -36,7 +36,8 @@ const HELD = AS ? ' HELD=1' : ''
 const commits = cmd => (AS ? '' : ` && ${cmd}`)
 const HEAD = `CLOSE-OUT ${F} ${T} ${ID}`
 // A RESUME OF A RUN THAT FILED ITS FAULTS ONE A CLAIM (494 T62): `filed` names each fault a task holds already, `<feature> T<n> <claim>`,
-// so the rest alone are filed (490 T92's first stood as 490 T99). It is read at the filing, never in an earlier prompt, which would
+// so the rest alone are filed (490 T92's first stood as 490 T99). An entry in words, as a builder's report gives it, is matched by
+// heldCode's judge, and one that settles nothing is named in the run's line (500 T87). It is read at the filing, never in an earlier prompt, which would
 // miss the cache.
 const FILED = [].concat(A.filed || []).map(entry => {
   const m = String(entry).match(/^(\d+) (T\d+) (\S.*)$/)
@@ -499,6 +500,51 @@ const driftOwed = text => {
   const none = left.filter(c => c.verdict === 'DRIFTED' && NO_EFFECT.test(c.note))
   return { code: left.filter(isCode), text: left.filter(c => !isCode(c) && !none.includes(c)), none }
 }
+// A FAULT AN OPEN TASK HOLDS IS NOT FILED AGAIN (500 T87): the first two conversions closed filed 500 T77 beside T65 and 500 T82 and T83
+// beside T68, each a fault their own builder had filed, though `filed` named both tasks, its words matching no claim's key. So the open
+// tasks the conversion's builder filed (its report's `filed: T<n>`), those `filed` names and those whose line says the task found them
+// are written to one file, and the fix-reader answers for each code claim whether one of them holds it; a held claim is settled by that
+// task as a filed one is. The conversion and its close-out, `[procedure: ...]` lines, hold no fault. None open, nothing is asked.
+const heldBy = []
+const openTasks = pass => {
+  const file = `${OUT}/${F}-${T}-held${pass}.md`
+  const given = [...new Set(FILED.map(f => `"${f.feature} ${f.id}"`))].join(' ')
+  const reported = `grep -oiE "\\bfiled(:| as) ([0-9]+ )?T[0-9]+" ${take.path}/l7r-reports/${F}-${T}.md 2>/dev/null | sed -E "s/^.*(:| as) //; s/^T/${F} T/"`
+  const linesOf = (feature, pattern) => `grep -rhE "^- \\[ \\] ${pattern}" specs/${feature}-*/tasks.md specs/${feature}-*/tasks 2>/dev/null | sed "s/^- \\[ \\]/${feature}/"`
+  const all = `{ { ${given ? `printf "%s\\n" ${given}; ` : ''}${reported}; } | while read -r f t; do ${linesOf('$f', '$t\\b')}; done; ${linesOf(F, `T.*\\b(by|in) (${F} )?${T}\\b`)}; }`
+  const body = `Run: cd ${TREE} && ${all} | grep -vF "[procedure: " | sort -u > ${file}; if [ -s ${file} ]; then awk '{print $1, $2}' ${file} | paste -sd,; else echo NONE; fi\nReturn its last line in line.`
+  return { file, step: `drift${pass} open tasks`, body }
+}
+const heldCode = async (pass, claims) => {
+  if (!claims.length) return { free: [] }
+  const { file, step, body } = openTasks(pass)
+  const found = await run(step, body, 'Claims')
+  if (failed(found)) return { stop: said(found) }
+  const open = [...found.line.matchAll(/\b(\d+ T\d+)\b/g)].map(m => m[1])
+  if (!open.length) return { free: claims }
+  const words = FILED.map(f => `\n- ${f.feature} ${f.id}: ${f.key}`).join('')
+  const asked = `HELD FAULTS TREE=${TREE} IDENT=${ID} TASKS=${file}\nSay of each claim whether an open task in TASKS holds its fault, as your contract's "Held faults" says.${words && `\nNamed as filed before, in the session's words:${words}`}\nCLAIMS (${claims.length}):\n${claims.map((c, i) => `${i + 1}. ${c.key} - ${c.note}`).join('\n')}`
+  // each claim's answer: its task, '' for none, null where the reply gave none that can be used, so nothing is filed on a guess
+  const answersOf = reply => claims.map((_, i) => {
+    const m = String(reply ? reply.text : '').match(new RegExp(`^\\s*${i + 1}\\. (?:NOT HELD\\b|HELD (\\d+ T\\d+)\\b)`, 'm'))
+    return !m ? null : !m[1] ? '' : open.includes(m[1]) ? m[1] : null
+  })
+  let by = answersOf(await judge['fix-reader'](`held${pass}`, asked, 'Claims'))
+  if (by.includes(null)) by = answersOf(await judge['fix-reader'](`held${pass}`, `${asked}\nASKED AGAIN: your last reply gave some claim no line of its number, or a task that is not in TASKS.`, 'Claims'))
+  if (by.includes(null)) {
+    stoppedStep = step
+    return { stop: `fix-reader held${pass} left a code claim unanswered, asked twice, so none was filed` }
+  }
+  claims.forEach((c, i) => {
+    if (!by[i]) return
+    const [feature, id] = by[i].split(' ')
+    filedCode.push({ key: c.key, feature, id, note: c.note, reopens: c.reopens })
+    heldBy.push(`${c.key} (${by[i]})`)
+  })
+  return { free: claims.filter((_, i) => !by[i]) }
+}
+// the entries of `filed` whose task settled no claim, each named in the run's line: a wrong claim or task given is seen there
+const unmatched = () => FILED.filter(f => !filedCode.some(c => refOf(c) === refOf(f))).map(f => `${refOf(f)} ${f.key}`).join('; ') || 'none'
 // The code claims filed, ONE TASK A SOURCE FILE (494 T62; the GM 2026-12-06: small fixes sharing a file fold into one task), each fault
 // its own numbered item, DETECTION=1 where any lets a wrong write through: 490 T92's five faults of one file were five tasks. One step
 // a task, so a resume past a refused filing files none twice. Every filing answers the rank `make task-add` asks a fix (501 T23):
@@ -507,8 +553,10 @@ const driftOwed = text => {
 const fileCode = async (pass, code) => {
   const before = c => FILED.find(f => f.key === c.key)
   for (const c of code.filter(before)) filedCode.push({ ...before(c), note: c.note, reopens: c.reopens })
+  const held = await heldCode(pass, code.filter(c => !before(c)))
+  if (held.stop) return held
   const files = new Map()
-  for (const c of code.filter(c => !before(c))) {
+  for (const c of held.free) {
     const file = c.key.split('::')[0]
     files.set(file, [...(files.get(file) || []), c])
   }
@@ -752,4 +800,4 @@ if (failed(filed)) return stopped(8, said(filed))
 // held (the coordinator's) gives a quiet line; the pool's own hold of the tree, a held task's, stands.
 const freed = AS ? { ok: true } : await run('free', `Run: cd ${TREE} && make procedure-free F=${F} T=${T}\nReturn its last line in line.`, 'Record')
 if (failed(freed)) return stopped(9, said(freed))
-return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${[...new Set(filedCode.map(refOf))].join(' ') || 'none'}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; closing run ${closed}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${filed.line}; fallback ${fallbackLine()}`
+return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${[...new Set(filedCode.map(refOf))].join(' ') || 'none'}; held by a task open already, not filed again: ${heldBy.join(', ') || 'none'}; entries of filed that matched no code claim: ${unmatched()}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; closing run ${closed}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${filed.line}; fallback ${fallbackLine()}`

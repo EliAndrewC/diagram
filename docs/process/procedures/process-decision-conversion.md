@@ -159,6 +159,8 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   - DRIFTED claims whose fix is code are filed, one task a source file (494 T62; `DETECTION=1` where one lets a wrong write
     through), named in `history.md` by a runner step and settled for this close (490 T80); one on the text goes to
     `verdict-apply`, a builder taking what it leaves (490 T91), then the arbiter; effect `none` starts no second run.
+    One an open task of the conversion's builder holds is settled by that task, never filed again (500 T87); the run's line names
+    it, and each entry of the run's `filed` that matched no claim.
 - The closing run (process-format.md's `closing_run`, 495 T22): what was written after the last format run judged once, on its
   diff; what is left goes to the arbiter as `<IDENT>-format-close`.
 - The run's figures (485 T23; the GM's gate of 2026-12-13): the session writes them after the close-out's checks, as

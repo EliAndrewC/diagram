@@ -396,6 +396,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T87 (the close-out filed the faults its own builder had filed: 500 T77 beside T65, T82 and T83 beside T68)": {
+   "sha256": "3c5495ef2b29547342e9cf4ed2c96de2d63effc0de63b4de97393371028d83b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "33e06c6a7aa059ae3ee5d39a56806ad17b468b76f8f7df23a385e9be5c4d077c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2462,6 +2474,76 @@
      "summary": "The flow test writes the record by hand, the workflow's steps are run dry, and the first real close-out after the landing is the proof",
      "class": "within",
      "why": "The pinned flow (handed in, offered, light tree, both ticked by one hand-in) is tested; the request asks for tests, not a real close-out before landing, and the plan says plainly that none was run."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T87 (the close-out filed the faults its own builder had filed: 500 T77 beside T65, T82 and T83 beside T68)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T87-D1",
+     "summary": "Every code claim not filed by its key is held against the open tasks, whether or not an entry of filed names them",
+     "class": "within",
+     "why": "The task line asks it of each code claim; it treats the cause (key-only matching) rather than the one entry, as the GM asked on 2026-12-21."
+    },
+    {
+     "id": "T87-D2",
+     "summary": "The open tasks given are those the builder's report files, those filed names, and those whose line says the task found them; other conversions' open tasks are not among them",
+     "class": "within",
+     "why": "The task line names the open tasks the conversion's builder filed; this set is that and a little more. A fault another conversion filed is outside what the line asks."
+    },
+    {
+     "id": "T87-D3",
+     "summary": "The fix-reader judges HELD or NOT HELD, not the runner and not a string match; no new agent type",
+     "class": "within",
+     "why": "The line asks that the question be put of each claim and leaves open who answers it."
+    },
+    {
+     "id": "T87-D4",
+     "summary": "A held claim settles as a filed one: named in history.md with its task, known to the second pass",
+     "class": "within",
+     "why": "The claim stays on record with the task that holds it, so no fault is dropped."
+    },
+    {
+     "id": "T87-D5",
+     "summary": "An answer missing or naming an unlisted task is asked for once more, then the close-out stops with nothing filed",
+     "class": "within",
+     "why": "It stops visibly instead of filing twice or dropping a claim; nothing asked for is left out."
+    },
+    {
+     "id": "T87-D6",
+     "summary": "The run's line names the held claims and each entry of filed that matched nothing",
+     "class": "within",
+     "why": "The task line's second part, as asked."
+    },
+    {
+     "id": "T87-D7",
+     "summary": "close-out-runner.md: a backgrounded command is waited on by its own pid",
+     "class": "within",
+     "why": "The task line's third part, as asked."
+    },
+    {
+     "id": "T87-D8",
+     "summary": "The fix-reader's answers on real claims are not run before landing; the open-tasks command is measured on 500 T58 and T59, the rest by dry run, and the first real answers are seen at the next close-out with a code fault",
+     "class": "within",
+     "why": "Neither the request nor the task line asks for a live run first, and the plan states the gap openly; no part of the fix is left out."
+    },
+    {
+     "id": "T87-D9",
+     "summary": "Lands after 500 T62, on its work",
+     "class": "within",
+     "why": "The task line's own order."
+    },
+    {
+     "id": "T87-D10",
+     "summary": "One runner step and one fix-reader call added, only where there are code claims and open tasks",
+     "class": "within",
+     "why": "With no claim or no open task there is nothing to hold, so the condition leaves no case out."
     }
    ]
   }

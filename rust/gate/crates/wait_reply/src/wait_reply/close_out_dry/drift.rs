@@ -58,7 +58,10 @@ pub(super) fn drift_run_with(args: &Value, drift: &Value, over: &Value) -> (Stri
         .unwrap()
         .extend(over.as_object().unwrap().clone());
     let accept = json!([{"verdict": "accept", "count": 1, "text": "{\"ruling\": \"accept\"}"}]);
-    let scene = json!({"format": [0], "drift": drift, "runner": runner, "arbiter": accept});
+    // the fix-reader's replies, given among the steps
+    let facts = &over["facts"];
+    let scene =
+        json!({"format": [0], "drift": drift, "runner": runner, "arbiter": accept, "facts": facts});
     scene_run(args, "", &scene)
 }
 

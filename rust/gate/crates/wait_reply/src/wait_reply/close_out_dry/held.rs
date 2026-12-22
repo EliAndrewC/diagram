@@ -1,0 +1,157 @@
+// 500 T87: a code fault an open task holds is settled by that task, never filed again - the first two conversions closed filed 500 T77
+// beside T65 and 500 T82 and T83 beside T68, their builders' own tasks, though the session had passed both in `filed`.
+
+use serde_json::{json, Value};
+
+use super::drift::{drift_run_with, drifted};
+use super::{ends, of_type, prompt_of};
+
+const ROUTE: &str = "rust/gate/crates/land_run/src/route.rs::rule#LANDING_ONLY_IN_LANE";
+const HOOKS: &str = "rust/guard/run_state/src/guards/measure_hooks.rs::judge#X";
+const CODE: &str = "DRIFTED - the refusal names another tree; fix: code; effect: a wrong path";
+const LIST: &str = "drift1 open tasks";
+
+fn has(text: &str, want: &str) {
+    assert!(text.contains(want), "{want}: {text}");
+}
+
+// A close-out whose drift finds [`ROUTE`] and [`HOOKS`], given `filed`, its open tasks `open`, the fix-reader answering `replies`.
+fn held_run(filed: &Value, open: &str, replies: &[&str]) -> (String, Vec<Value>) {
+    let facts: Vec<Value> = replies.iter().map(|r| json!({"text": r})).collect();
+    let found = json!([drifted(&[(ROUTE, CODE), (HOOKS, CODE)])]);
+    let over = json!({LIST: [{"line": open}], "facts": facts});
+    drift_run_with(&json!({"filed": filed}), &found, &over)
+}
+
+// Catches a claim filed beside the open task that holds it, one no task holds left out, and a held claim no history entry names.
+#[test]
+fn a_fault_an_open_task_holds_is_settled_by_it_and_the_rest_filed() {
+    let filed = json!(["485 T65 make land's refusal names the old lane tree"]);
+    let answer = "1. HELD 485 T65 - names the old tree\n2. NOT HELD - no line names it";
+    let (result, calls) = held_run(&filed, "485 T65,485 T68", &[answer]);
+    ends(&result, "; fallback none");
+    has(
+        &result,
+        "settled for the close: 485 T65 485 T901; held by a task open already, not filed again: ",
+    );
+    has(
+        &result,
+        &format!("{ROUTE} (485 T65); entries of filed that matched no code claim: none;"),
+    );
+    let filing = prompt_of(&calls, "runner drift1 code 1 file");
+    let ok = filing.contains(HOOKS) && !filing.contains(ROUTE);
+    assert!(ok, "{filing}");
+    has(
+        &prompt_of(&calls, "runner drift1 naming"),
+        "filed as 485 T65, 485 T901.",
+    );
+    // the question: the tasks' file, the session's words and each claim by its number
+    let asked = prompt_of(&calls, "fix-reader held1");
+    has(
+        &asked,
+        "\nHELD FAULTS TREE=/t IDENT=X TASKS=/t/l7r-close-out/485-T136-held1.md\n",
+    );
+    has(
+        &asked,
+        "\n- 485 T65: make land's refusal names the old lane tree\nCLAIMS (2):\n1. ",
+    );
+    has(
+        &asked,
+        &format!("\n2. {HOOKS} - the refusal names another tree"),
+    );
+}
+
+// Catches a fault filed on a reply that left a claim out or named a task that is not open, and a second reply not taken.
+#[test]
+fn an_unanswered_claim_is_asked_once_more_then_stops_with_nothing_filed() {
+    let one = "1. NOT HELD - none";
+    let other = "1. NOT HELD - none\n2. HELD 485 T9 - closed since";
+    let (result, calls) = held_run(&json!([]), "485 T65", &[one, other]);
+    has(
+        &result,
+        "STOPPED at step 4 - fix-reader held1 left a code claim unanswered",
+    );
+    assert!(result.ends_with(&format!("rerun: '{LIST}'")), "{result}");
+    assert_eq!(of_type(&calls, "fix-reader"), 2);
+    let sent = |c: &Value| c["prompt"].as_str().unwrap().contains("make task-add");
+    assert!(!calls.iter().any(sent));
+
+    let both = "1. NOT HELD - none\n2. HELD 485 T65 - its words";
+    let (result, _) = held_run(&json!([]), "485 T65", &[one, both]);
+    has(&result, &format!("not filed again: {HOOKS} (485 T65);"));
+}
+
+// Catches an entry of `filed` that settles nothing passed over in silence, with code claims or none, and a judge asked with no open task.
+#[test]
+fn an_entry_of_filed_that_matches_nothing_is_named_in_the_run_s_line() {
+    let filed = json!(["485 T65 the old lane tree", format!("485 T7 {HOOKS}")]);
+    let (result, calls) = held_run(&filed, "NONE", &[]);
+    ends(&result, "; fallback none");
+    has(
+        &result,
+        "matched no code claim: 485 T65 the old lane tree; drift findings",
+    );
+    assert_eq!(of_type(&calls, "fix-reader"), 0);
+
+    let clean = json!([drifted(&[(ROUTE, "IN-STEP - ok")])]);
+    let args = json!({"filed": "485 T65 the old lane tree"});
+    let (result, calls) = drift_run_with(&args, &clean, &json!({}));
+    has(&result, "matched no code claim: 485 T65 the old lane tree;");
+    let listed = |c: &Value| c["label"] == format!("runner {LIST}");
+    assert!(!calls.iter().any(listed));
+
+    // the open tasks' step refused stops the close-out there
+    let found = json!([drifted(&[(ROUTE, CODE)])]);
+    let no = json!({LIST: [{"ok": false, "line": "no space left"}]});
+    let (result, _) = drift_run_with(&json!({}), &found, &no);
+    has(&result, "STOPPED at step 4 - no space left");
+}
+
+// The test kept on the real program (491 plan D4).
+mod e2e {
+    use super::*;
+    use l7r_gate_core::ci::fixtures::{put, scratch};
+    use std::path::Path;
+    use std::process::Command;
+
+    // The open tasks' own command, run as the script sends it. KEPT ON REAL `bash`: the command's own
+    // text is what it tests. Catches a task of the builder's report, of `filed` or found by the conversion left out, and a closed
+    // one, the conversion, its close-out or another conversion's task put in.
+    #[test]
+    fn the_open_tasks_are_the_report_s_the_session_s_and_those_the_conversion_found() {
+        let d = scratch("close-out-held");
+        let at: &Path = &d;
+        put(at, "l7r-reports/485-T136.md", "CANDIDATES:\n- filed: T65 - the old lane tree\n- filed: 486 T3 another\n- filed: T66 closed since\n- NOT filed: seen once, T70\n");
+        put(at, "specs/485-x/tasks.md", "- [ ] T65 [bugfix] the old lane tree\n- [x] T66 done\n- [ ] T70 not filed\n- [ ] T136 [procedure: process-decision-conversion] by 485 T136\n- [ ] T655 longer\n");
+        put(at, "specs/485-x/tasks/01.md", "- [ ] T77 the text stands (process-drift in T136's close-out): x\n- [ ] T78 found by 485 T13\n- [ ] T140 [kind: docs/tooling] [procedure: close-out] found by 485 T136\n");
+        put(
+            at,
+            "specs/486-y/tasks.md",
+            "- [ ] T3 another\n- [ ] T4 found by T136\n",
+        );
+        put(at, "specs/487-z/tasks.md", "- [ ] T12 the session's\n");
+        put(at, "l7r-close-out/x", "");
+        let command = |filed: &Value| {
+            let found = json!([drifted(&[(ROUTE, CODE)])]);
+            let over = json!({"take": [{"path": at}]});
+            let args = json!({"tree": at, "filed": filed});
+            let (_, calls) = drift_run_with(&args, &found, &over);
+            let step = prompt_of(&calls, &format!("runner {LIST}"));
+            let line = step.lines().find_map(|l| l.strip_prefix("Run: "));
+            line.unwrap().to_owned()
+        };
+        let sh = |cmd: &str| {
+            let out = Command::new("bash").args(["-c", cmd]).output().unwrap();
+            assert!(out.status.success(), "{cmd}: {out:?}");
+            String::from_utf8(out.stdout).unwrap()
+        };
+        let said = sh(&command(&json!(["487 T12 the session's words"])));
+        assert_eq!(said, "485 T65,485 T77,486 T3,487 T12\n");
+        let file = std::fs::read_to_string(at.join("l7r-close-out/485-T136-held1.md"));
+        has(&file.unwrap(), "485 T65 [bugfix] the old lane tree\n");
+        // no report and no task of the conversion's: none
+        std::fs::remove_file(at.join("l7r-reports/485-T136.md")).unwrap();
+        put(at, "specs/485-x/tasks/01.md", "");
+        assert_eq!(sh(&command(&json!([]))), "NONE\n");
+    }
+}
