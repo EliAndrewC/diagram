@@ -43,6 +43,7 @@ use crate::sheet::element_kinds;
 pub mod cli;
 
 // The building maps' scale (`size-audit.md`, Inputs).
+// PROCESS: MAPS_DRAWN_TRUE_SIZE.true_size
 //
 // Research:
 //     the size table's scale - NONE: 3 px to 1 ft, the building maps' pixel scale the audit reads

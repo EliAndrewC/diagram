@@ -30,6 +30,7 @@ pub const ACRES_PER_HOUSEHOLD: f64 = 1.3;
 pub const CAP_HA: (f64, f64) = (45.0, 60.0);
 
 // The settlement's paddy in square feet: its households times what each works.
+// PROCESS: MAPS_DRAWN_TRUE_SIZE.true_size
 //
 // Research:
 //     the field's area - research/questions/0017-how-much-farmland-a-settlement-works-and-in-what-tracts.drawing.html: roughly a quarter of an acre of paddy for each inhabitant - `ACRES_PER_HOUSEHOLD` a household, gross
@@ -74,6 +75,7 @@ mod tests {
 
     #[test]
     fn the_paddy_and_the_cap() {
+        // Asserts MAPS_DRAWN_TRUE_SIZE.true_size.
         assert!((paddy_sq_ft(20) / 43_560.0 - 26.0).abs() < 1e-9);
         for seed in 0..64 {
             let ha = cap_sq_ft(seed) / SQ_FT_PER_HA;

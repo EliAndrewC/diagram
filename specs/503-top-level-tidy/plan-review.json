@@ -374,13 +374,13 @@
    "declared": "spec-fidelity"
   },
   "### T28 (true size as a decision)": {
-   "sha256": "e66343fae71b8757482d2e7d6dfa1166a89f12759785c1b872e4219a4f853425",
+   "sha256": "21efffe90b182afa1169dfb29a722a57e4e0500c585d5086a616b2bf5d3b2472",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
   },
   "### T28 Approach (checklist part A)": {
-   "sha256": "6f5446959612338d0de5087a9f9fcb0b1b3cfd38852497d131339f2ccc9e54cf",
+   "sha256": "16c1f30d29e3aa75a15c46906df843160ee744dec3bbb862614a43373631c9a7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -1993,6 +1993,103 @@
      "why": "He asked for the repository's documents cleaned of what is no longer used, the old Python included; it widens nothing beyond that."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T28 (true size as a decision)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-1",
+     "summary": "True size becomes a decision directory of its own, MAPS_DRAWN_TRUE_SIZE, with five rules on its card",
+     "class": "within",
+     "why": "The GM, 10:42: maps being drawn at true size 'does sound like a process decision to me'."
+    },
+    {
+     "id": "T28-2",
+     "summary": "The mark \"about\": \"maps\" in ident.json, explained in process-idents.md; a decision without it is about the tooling",
+     "class": "within",
+     "why": "He wants map decisions to be 'its own kind of category', left behind when the tooling is extracted; the mark makes them separable."
+    },
+    {
+     "id": "T28-3",
+     "summary": "Held by a question the reviewers ask (settlement-review, building-review, and size-audit for one new kind), no check",
+     "class": "within",
+     "why": "His words allow it: 'even if that enforcement is just, like, part of our checklist or whatever'."
+    },
+    {
+     "id": "T28-4",
+     "summary": "Cited by <IDENT>.<rule> at five places in the map code",
+     "class": "within",
+     "why": "He asked for 'a process decision that gets cited in the actual code'; the form chosen is the one the check finds."
+    },
+    {
+     "id": "T28-5",
+     "summary": "No file of the decision quotes the GM; the 2026-07-21 entry is copied whole to rulings-2026-07-21.md and history.md names it",
+     "class": "within",
+     "why": "His words are kept whole and in specs/, as SC-003 asks; only their place is chosen."
+    },
+    {
+     "id": "T28-6",
+     "summary": "Exception: stroke floors",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan carries it over from the existing ruling as already sanctioned and adds nothing to it; dropping it would lose part of a ruling the task converts. A line thinner than can be seen also cannot be drawn at its true width. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-7",
+     "summary": "Exception: location markers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried over from the existing ruling as already sanctioned, not invented here, and the plan refuses to stretch it over the marks it does not plainly cover. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-8",
+     "summary": "Exception: the aqueduct's banks, the one enlargement named as allowed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md lists the aqueduct's banks among the GM's own rulings on how maps are drawn."
+    },
+    {
+     "id": "T28-9",
+     "summary": "The aqueduct answer is read as covering that outline alone; other enlarged marks are not declared allowed",
+     "class": "within",
+     "why": "It declines to widen an exception, so the rule keeps its full reach."
+    },
+    {
+     "id": "T28-10",
+     "summary": "The aqueduct's words are not copied now; T42 moves part 1's entries and history.md names the entry by heading",
+     "class": "within",
+     "why": "Order of work only: the words stand where they are until T42 moves them."
+    },
+    {
+     "id": "T28-11",
+     "summary": "The enlarged marks no exception plainly covers (3, and 3 in doubt) are listed, not redrawn, and left to be filed",
+     "class": "within",
+     "why": "He asked here for the decision and its enforcement, not for maps to be redrawn. The marks are not excused: they are to be settled each, in a task still owed."
+    },
+    {
+     "id": "T28-12",
+     "summary": "That a bare PROCESS: citation in the map crates is read by no check is left to be filed",
+     "class": "within",
+     "why": "This task's own citations use the form that is checked, so what he asked for is met."
+    },
+    {
+     "id": "T28-13",
+     "summary": "One PROCESS: GUESS comment line added in repair_type.rs beside the task",
+     "class": "within",
+     "why": "A comment that clears a red check; it takes nothing from what was asked."
+    },
+    {
+     "id": "T28-14",
+     "summary": "Worked after T15, T17 and T21 and before T42 to T46, one landing",
+     "class": "within",
+     "why": "Order and budget only."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2066,6 +2163,101 @@
      "summary": "A sweep too large for one builder hands in finished files and files the rest as a task the reader waits on",
      "class": "within",
      "why": "The whole sweep is still done and still reaches the adversarial reader he asked for."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T28": {
+   "section_sha256": "754b48b2031d1231b3c0563dfa5c7acf7a2b5de06e184346749e21804842f53e",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T28-1",
+     "summary": "True size becomes a decision directory of its own, MAPS_DRAWN_TRUE_SIZE, with five rules on its card",
+     "class": "within",
+     "why": "The GM, 10:42: maps being drawn at true size 'does sound like a process decision to me'."
+    },
+    {
+     "id": "T28-2",
+     "summary": "The mark \"about\": \"maps\" in ident.json, explained in process-idents.md; a decision without it is about the tooling",
+     "class": "within",
+     "why": "He wants map decisions to be 'its own kind of category', left behind when the tooling is extracted; the mark makes them separable."
+    },
+    {
+     "id": "T28-3",
+     "summary": "Held by a question the reviewers ask (settlement-review, building-review, and size-audit for one new kind), no check",
+     "class": "within",
+     "why": "His words allow it: 'even if that enforcement is just, like, part of our checklist or whatever'."
+    },
+    {
+     "id": "T28-4",
+     "summary": "Cited by <IDENT>.<rule> at five places in the map code",
+     "class": "within",
+     "why": "He asked for 'a process decision that gets cited in the actual code'; the form chosen is the one the check finds."
+    },
+    {
+     "id": "T28-5",
+     "summary": "No file of the decision quotes the GM; the 2026-07-21 entry is copied whole to rulings-2026-07-21.md and history.md names it",
+     "class": "within",
+     "why": "His words are kept whole and in specs/, as SC-003 asks; only their place is chosen."
+    },
+    {
+     "id": "T28-6",
+     "summary": "Exception: stroke floors",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan carries it over from the existing ruling as already sanctioned and adds nothing to it; dropping it would lose part of a ruling the task converts. A line thinner than can be seen also cannot be drawn at its true width. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-7",
+     "summary": "Exception: location markers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried over from the existing ruling as already sanctioned, not invented here, and the plan refuses to stretch it over the marks it does not plainly cover. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-8",
+     "summary": "Exception: the aqueduct's banks, the one enlargement named as allowed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md lists the aqueduct's banks among the GM's own rulings on how maps are drawn."
+    },
+    {
+     "id": "T28-9",
+     "summary": "The aqueduct answer is read as covering that outline alone; other enlarged marks are not declared allowed",
+     "class": "within",
+     "why": "It declines to widen an exception, so the rule keeps its full reach."
+    },
+    {
+     "id": "T28-10",
+     "summary": "The aqueduct's words are not copied now; T42 moves part 1's entries and history.md names the entry by heading",
+     "class": "within",
+     "why": "Order of work only: the words stand where they are until T42 moves them."
+    },
+    {
+     "id": "T28-11",
+     "summary": "The enlarged marks no exception plainly covers (3, and 3 in doubt) are listed, not redrawn, and left to be filed",
+     "class": "within",
+     "why": "He asked here for the decision and its enforcement, not for maps to be redrawn. The marks are not excused: they are to be settled each, in a task still owed."
+    },
+    {
+     "id": "T28-12",
+     "summary": "That a bare PROCESS: citation in the map crates is read by no check is left to be filed",
+     "class": "within",
+     "why": "This task's own citations use the form that is checked, so what he asked for is met."
+    },
+    {
+     "id": "T28-13",
+     "summary": "One PROCESS: GUESS comment line added in repair_type.rs beside the task",
+     "class": "within",
+     "why": "A comment that clears a red check; it takes nothing from what was asked."
+    },
+    {
+     "id": "T28-14",
+     "summary": "Worked after T15, T17 and T21 and before T42 to T46, one landing",
+     "class": "within",
+     "why": "Order and budget only."
     }
    ],
    "verdict": "CLEAR"

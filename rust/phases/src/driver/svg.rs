@@ -54,6 +54,7 @@ const REED_TILE: &str = r##"<pattern id="reed-ticks" patternUnits="userSpaceOnUs
 const REED_BANK_TILE: &str = r##"<pattern id="reed-bank" patternUnits="userSpaceOnUse" width="24" height="24"><rect width="24" height="24" fill="#AFC283"/><g stroke="#6A8C32" stroke-width="1.6" stroke-linecap="round"><path d="M4 10 L3.5 5 M6 10 L6.5 6 M16 21 L15.5 16 M18 21 L18.5 17 M12 4 L11.5 0 M14 4 L14.5 1"/></g></pattern>"##;
 
 // The bund's stroke width (ft): the drawing floor of 1.5.
+// PROCESS: MAPS_DRAWN_TRUE_SIZE.stroke_floor
 //
 // Research:
 //     the bund's stroke - CONVENTION: the deleted `aze_w`, never under 1.5 ft so a bund reads at the map's scale

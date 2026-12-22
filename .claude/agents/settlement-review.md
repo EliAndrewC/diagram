@@ -60,10 +60,14 @@ specification is in the questions of `research/questions/` on its size (`researc
    water-ordered grain. And list the tier's struck obligations (outcast and status zoning, the border rule, the Imperial-road
    caption - `docs/guidance/maps/migration-plan.md`) with whether the generator carries each as a placement rule: an obligation it does not carry is
    an error against the generator, not the map.
+5. **Is anything drawn larger or smaller than life?** <!-- PROCESS: MAPS_DRAWN_TRUE_SIZE.reviewers_ask --> Read the whole map in feet at
+   `meta.ftpx`: name each thing out of proportion with the houses beside it or with the size its research page gives. An error,
+   unless it is a thin line at its least visible width, a marker for a thing too small to see (its page says so and gives the real
+   size), or an enlargement the GM allowed (`docs/process/MAPS_DRAWN_TRUE_SIZE/CLAUDE.md`).
 
 ## What to ignore
 
-Anything a test or a placer decides; every element-level question above (the glyph check's); settled choices; features the
+Anything a test or a placer decides; every element-level question above (the glyph check's), a thing's size aside (question 5); settled choices; features the
 tier's specification says a settlement of this tier does not have; a field or road running off the frame (the convention for
 "more beyond").
 
@@ -75,6 +79,7 @@ TWIN DETECTOR: 1. ... 2. ... 3. ... -> reads as its own place | RE-SKIN of <map>
 DECLARED ECONOMY: <each declared trade> -> drawn at <where> | ABSENT (error)
 FIRST IMPRESSION: <...>
 FABRIC (new tier only): <...>
+TRUE SIZE: <each thing not at life size, drawn ft -> real ft> -> line floor | marker | allowed | (error); or none
 VERDICT: pass | needs-work
 ERRORS / QUESTIONABLE / NITPICKS / CONFIRMATIONS: numbered, each naming its norm
 ```
