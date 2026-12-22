@@ -109,3 +109,90 @@ FOR THE MERGE:
 FOR T07: none
 FOR T08: 0307 says the fee of a litigants' inn or a suit broker for papers was not found; nothing in this session changes that.
 FOR A CORRECTION TASK: none
+
+## Session S2
+
+Written 2026-12-22, Japan's shares and dues (Q3), from nine sources. Nothing is pushed. The price of a share left 0405 for a question of its own, 0415, since both together passed the prose cap.
+
+- SECTION=0405/what-did-a-license-or-a-guild-share-cost
+- SECTION=0415/what-did-a-place-in-a-closed-trade-cost-to-buy
+
+### Verdicts
+
+Every SILENT is PROVISIONAL: KEY=507a-3 has never run (HOLD read ON at the start and at the end of this session). China is not begun.
+
+- A bathhouse's share, Edo (0415, `share-edo-table`): ATTESTED, 1757 to 1840: 50 ryo with the building (1757), 145 before its repairs (by 1797), 500 with the building (1820), 700 (1828, a price in an inquiry, basis not said), about 250 (1840, an estimate). In general, 300 or 500 to over 1,000 ryo (Morisada, `share-morisada`).
+- A bathhouse's share, Osaka: ATTESTED ONLY FOR Morisada's word, 5 or 6 to 50 or 60 kan of silver.
+- A barber's share, Edo: ATTESTED ONLY FOR the Yoshiwara, 1834-1841: 85 to 125 ryo for seven men, 40 to 50 for three, a parcel at 630. In general, 300 or 500 to 800 (Morisada).
+- A rice-pounder's share, Edo: ATTESTED ONLY FOR one of 125 ryo, by 1797.
+- Rent of a share (0415, `share-rent`): ATTESTED: 35 ryo a year (1820), 15 (1797), 9,000 and 16,000 mon a month for two barbers' places to 1840.
+- Yearly thank-money (0405, `license-edo-due`, `license-osaka-1861`): ATTESTED, Edo's wholesalers 8,150 ryo from 1809 and 10,200 from the end of 1810, 0.44 to 39.5 ryo a member as this project divides it; sugar, 1,000 ryo from 1808; Osaka 1861, 10 pieces or 300 monme a guild and a newcomer's 20 to 200 monme.
+- Craftsmen's dues, Edo: ATTESTED, undated save the coopers' (from 1681-84; the joining fee 1794).
+- A due as a share of the trade: ATTESTED ONLY FOR sake, a tenth of the RICE brewed (1802-03), not of the takings.
+- SILENT so far (507a-3): a pawnbroker's share price; a permit's price for an inn or a brewery; dues as a share of takings outside sake.
+- Grid for Q3, found now: 1690s, 1700s (Edo's bathhouses and rice-pounders, brokers), 1800-1868 (Edo, Osaka, Takefu). Empty so far: the 1500s, 1600-1690; shares outside Edo, Osaka and Takefu; village brewers' shares (session 5's). Neither page names an empty cell.
+
+### Corrections to the passes and the briefs
+
+- S40: the deeds on frames 87-93 are of the 4th month of 1839, those on 79-83 of the 12th month of 1841; the two at 85 ryo are TWO rounds (four old deeds, six old deeds), not one sale. The 630 ryo is late 1834, for two shops, a seven-man round and four branch shares.
+- S17 is the barbers', and compares 1840 with 1851 (the petition is of the 25th of the 7th month, 1851). Its 6,300 and 11,200 mon are NOT the old rents cut: each is a total of the old place and new shops (frames 12R and 13).
+- S15's 145 ryo did not include repairs; they came after, and 70 ryo more was lent.
+- S16: the 700 ryo's page names no post and no basis; the 250's second inquiry (frame 95) gives share and lot to someone else.
+- S41: the article is in the volume's reading guide (解読の手引き); 今様大江戸瓦版 is only its digest from p. 6.
+- S47: 10,200 ryo is from the end of 1810, not from 1809.
+- S45: the pages give the usual amount brewed, and no license.
+- Morisada's move to Edo: our entry `morisada-manko-4-ndl` says 1840; the Japanese Wikipedia, as a reader fetched it, says 1837 for the move and 1840 for his adoption. The new entry says "around 1840".
+
+### New beyond the passes
+
+Morisada's book 25 on share prices and rents; the smiths', coopers' and mat makers' dues; the sugar wholesalers' 1,000 ryo.
+
+### The canon beside the history
+
+"Small artisans and casual traders are generally not licensed" stands in 0415's opening. No contradiction.
+
+### The search's hits, sorted
+
+None written in this tree since S1 but 0415, which is ours.
+
+### New keys (nine of ten)
+
+kiji-jorei-21-ndl, koji-ruien-horitsu-43-ndl, machikaisho-ikken-kakitome-ndl, kobayashi-2009-edo-yuya-kabu, shodonya-saiko-shirabe-ndl, osaka-shi-shi-2-ndl, saitama-shuzo-kumiaishi-1921-ndl, tokyo-shi-shiko-shigai-34-ndl, morisada-manko-25-ndl. No glossary term.
+
+### Checks
+
+- source-reader: run on all nine; every finding was tested on the page image and applied by hand. Words it settled that no reader has seen since: the breakdown of the two-man round's rent, the loan of 70 ryo, the second inquiry's owner, the order's words on grain and on halving. This session read each on its image.
+- Money marks: 0 owed a decision. Question sizes: none listed. The site builds clean.
+- OWED: by `make record-owed UNANSWERED=1` at the end of the session, 163 units for S1 and S2 together, on 0403-0406, 0415 and the nineteen entries: 69 quote-check, 61 translation-check, 19 source-applicability, 5 record-format, 5 intro-check, 4 source-reader (`0403#tokyo-shi-shiko-shigai-19-ndl-3`, `0406#nenban-toriatsukai-1843-ndl-5`, and Koda's note, divided between `0405` and `0415`, its words those S1's reader read).
+- quote-verbatim was not run: every original is on a scan or in a poor text layer, so all are NOT-CHECKED; read them on the frames below.
+- The review ledger's rows for this session's nine readers are not written (`make ledger-owed`).
+
+### Scans: archive hash and frame
+
+- Kiji jorei, 2548899: 8 `79ed0617910d` L; 9 `061f0f5e0304` R.
+- Koji ruien, 897704: 73 `02f02c4fb65a` R.
+- Town office: 2587159: 53 `0213a9755c29`; 2587194: 88 `fa7880638279`; 95 `069f2e4bf58d` R.
+- Kobayashi, PDF `2e4c00bbd6e9`, pp. 1, 2, 6.
+- Barbers, 2548704: 66 `b5539988aa69`; 67 `e1b6cca876a6`; 68 `79801dc21849`; 79 `d26bf43ab525`; 80 `9dfc22839a71`; 81 `5727ba64d66a`; 82 `52db43da7231`; 83 `0b2917e36146`; 87 `0bc0f0720c25`; 88 `ac8566a0658c`; 89 `08acaf05aae6`; 90 `15cb57158a32`; 91 `3c373bc04775`; 92 `8156a7f43f09`; 93 `3e153c1eb296`.
+- Barbers, 2548706: 8 `1247b4e2d6a0`; 10 `b6e256fc6292`; 11 `ab8dafe49c2e`; 12 `0cacafe6e75e`; 13 `75ef736cc64d`; 17 `e4157e3e6b08`.
+- Osaka, 980476: 460 `af34e0cbf195` L.
+- Saitama, 960201: 44 `07fc9c9e9fc4` L; 45 `f7ce0bc95ebb` R; 46 `f1951c9ebaa6`.
+- Tokyo, 3450825: 36 `dfca1866f1d5` L; 37 `f4a91838a0ad`; 38 `3eb20d0bd2bb` L; 39 `0191adb458d0` R.
+- Morisada, 2592411: 8 `b564ec49b7e0` L; 13 `272aeee3c226` L; 35 `ddbfb7c4837c` L.
+
+### Leads not followed
+
+- Koji ruien, frame 73: a share of 125 ryo pledged for 75; 70 lent at 1 bu a month on 20 ryo (queue c, borrowing).
+- Kobayashi, pp. 2-5: ferry, bridge-watch and bell shares held by one rich farmer's house in Edo.
+- The barbers' book, 2548704 frames 68-73: further deeds, of 1838.
+- Morisada, frame 13: Edo's 570 bathhouse shares, and Osaka's bathhouses by the block (bears on 0202).
+- The mat makers' 20 man-days a house is service in kind: 0406 may want it.
+- What 御口附 says of the lot at Tomimatsucho; left untranslated in 0415's note.
+
+IMPLEMENTATION-CHECK LINES:
+- 0415: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'guild share|kabu|license fee' l7r pool (hits: kabuki and the well `kabu-ido` only)
+
+FOR THE MERGE: 0405's section `license-share-price` moved to 0415 under the same anchor.
+FOR A CORRECTION TASK: the 1840 in `morisada-manko-4-ndl` (above), to be settled on the author's own preface.
+FOR T07: none
+FOR T08: none
