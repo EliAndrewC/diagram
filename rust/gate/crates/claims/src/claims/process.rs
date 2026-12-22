@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use super::commands::{path_text, Out};
+use super::commands::{default_out, path_text, Out};
 use super::index::{field, load_map, save_index, save_store, Index};
 use super::reply::{bare, parse_reply, VERDICT};
 use super::triage::{read_reply, record_triage, refused, FIX_FORM};
@@ -122,10 +122,10 @@ impl World {
     }
 }
 
-fn out_dir(p: &Parsed, name: &str) -> PathBuf {
+fn out_dir(root: &Path, p: &Parsed, name: &str) -> PathBuf {
     let given = p.text("--out", "");
     if given.is_empty() {
-        l7r_gate_core::record::bundle::default_root().join(name)
+        default_out(root, name)
     } else {
         PathBuf::from(path_text(given))
     }
@@ -163,7 +163,7 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
                 .filter(|(_, why)| why == owed::TRIAGE)
                 .map(|(k, _)| k.clone())
                 .collect();
-            let out = out_dir(p, "process-triage");
+            let out = out_dir(root, p, "process-triage");
             let _ = std::fs::remove_dir_all(&out);
             let checked: Vec<&str> = w
                 .claims
@@ -342,7 +342,7 @@ fn write_bundle(
             Some((ident, then))
         }
     };
-    let out = out_dir(p, "process-claims");
+    let out = out_dir(root, p, "process-claims");
     let _ = std::fs::remove_dir_all(&out);
     let manifest = bundles::judging(root, pairs, &w.index, &out, old)?;
     o.say(&manifest.to_string_lossy());

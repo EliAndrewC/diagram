@@ -1,4 +1,4 @@
-use super::{append, files, head, is_ledger, month_of, name, part, read, target, CAP, DIR};
+use super::{append, files, head, is_ledger, month_of, name, part, read, roll, target, CAP, DIR};
 use crate::ledger::{measured_rows, MEASURED_HEADING};
 use l7r_base::tempdir::TempDir;
 
@@ -108,4 +108,88 @@ fn a_short_row_is_named_by_its_month_file_and_line() {
     std::fs::write(dir.join("2026-12-2.md"), [0xff_u8]).unwrap();
     assert!(super::problems(&dir).is_err());
     assert!(read(&dir).is_err());
+}
+
+// 500 T97: a part two trees' rows brought past the bar gives its newest rows, in their order, to the next part - to the month's last
+// where one stands - and none is lost or written twice.
+#[test]
+fn a_part_past_the_bar_gives_its_newest_rows_to_the_months_last_part() {
+    let tmp = TempDir::new("ledger-folder-roll");
+    let dir = tmp.path().join(DIR);
+    std::fs::create_dir_all(&dir).unwrap();
+    let put = |name: &str, text: &str| std::fs::write(dir.join(name), text).unwrap();
+    let rows = |tag: &str, n: usize| -> Vec<String> {
+        (0..n)
+            .map(|i| row("2026-12-08", &format!("{tag}{i} {}", "w".repeat(900))))
+            .collect()
+    };
+    let (all, later) = (rows("a", 24), rows("z", 2));
+    put(
+        "2026-12.md",
+        &format!("{}{}\n", head("2026-12", 1), all.join("\n")),
+    );
+    assert_eq!(
+        roll(&dir, "2026-12.md").unwrap(),
+        ["2026-12.md", "2026-12-2.md"]
+    );
+    let held = |name: &str| {
+        let text = std::fs::read_to_string(dir.join(name)).unwrap();
+        assert!(text.len() <= CAP, "{name}: {}", text.len());
+        let kept = text.lines().filter(|l| l.starts_with("| 2026"));
+        kept.map(str::to_owned).collect::<Vec<_>>()
+    };
+    assert_eq!([held("2026-12.md"), held("2026-12-2.md")].concat(), all);
+    // within the bar now: nothing to do, the file as it stands
+    assert_eq!(roll(&dir, "2026-12.md").unwrap(), Vec::<String>::new());
+    // a later part stands: the rows go after its own
+    put(
+        "2026-11.md",
+        &format!(
+            "{}{}\n",
+            head("2026-11", 1),
+            all.join("\n").replace("2026-12", "2026-11")
+        ),
+    );
+    put(
+        "2026-11-2.md",
+        &format!(
+            "{}{}\n",
+            head("2026-11", 2),
+            later.join("\n").replace("2026-12", "2026-11")
+        ),
+    );
+    assert_eq!(
+        roll(&dir, "2026-11.md").unwrap(),
+        ["2026-11.md", "2026-11-2.md"]
+    );
+    let second = held("2026-11-2.md");
+    let after = second[0].contains("z0 ") && second[1].contains("z1 ") && second[2].contains(" a");
+    assert!(after, "{second:?}");
+    assert_eq!(held("2026-11.md").len() + second.len(), 26);
+}
+
+#[test]
+fn a_part_with_no_row_to_move_stands_as_it_is() {
+    let tmp = TempDir::new("ledger-folder-roll-none");
+    let dir = tmp.path().join(DIR);
+    std::fs::create_dir_all(&dir).unwrap();
+    let wide = "w".repeat(CAP);
+    // one row alone, a last line that is no row, one line, a file that is no month's
+    for (name, text) in [
+        (
+            "2026-12.md",
+            format!("{}{}\n", head("2026-12", 1), row("2026-12-08", &wide)),
+        ),
+        (
+            "2026-12-2.md",
+            format!("{}{}\n{wide}\n", head("2026-12", 2), row("2026-12-08", "x")),
+        ),
+        ("2026-12-3.md", wide.clone()),
+        ("README.md", format!("| a |\n| {wide} |\n")),
+    ] {
+        std::fs::write(dir.join(name), &text).unwrap();
+        assert_eq!(roll(&dir, name).unwrap(), Vec::<String>::new(), "{name}");
+        assert_eq!(std::fs::read_to_string(dir.join(name)).unwrap(), text);
+    }
+    assert!(roll(&dir, "2026-10.md").is_err());
 }

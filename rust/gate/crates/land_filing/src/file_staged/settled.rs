@@ -16,7 +16,16 @@ use std::path::Path;
 use l7r_records::features::archive::{plan_parts, tasks_parts, MD_BOUND, RECORDS};
 
 use super::super::branches::{DEVELOP, STAGING};
+use super::super::carry;
 use super::{must, rolled};
+
+// The bytes `rev` holds at `p`, 0 where it holds none.
+fn size(aside: &Path, rev: &str, p: &str) -> usize {
+    must(aside, &["cat-file", "-s", &format!("{rev}:{p}")])
+        .ok()
+        .and_then(|n| n.parse().ok())
+        .unwrap_or(0)
+}
 
 // Whether the filing from `tip` to `to` gives the writer something to settle in feature `f` (497 T71 (2)), `changed` its paths: a task
 // it ticks, or one a hand-in ticked on `staging` since `develop` (a task withdrawn as already built, 489 T95), whose box and section
@@ -26,12 +35,7 @@ use super::{must, rolled};
 // WHY: `make file-staged` of one line of 476 put back, 3 bytes longer and its tasks.md 15,401 bytes, split 476 into 30 changed files
 // (102d68ff39, 2026-12-20), so the line put back could not take 476 out of the lane's batch.
 fn owed(aside: &Path, tip: &str, to: &str, f: &str, changed: &str) -> bool {
-    let size = |rev: &str, p: &str| {
-        must(aside, &["cat-file", "-s", &format!("{rev}:{p}")])
-            .ok()
-            .and_then(|n| n.parse::<usize>().ok())
-            .unwrap_or(0)
-    };
+    let size = |rev: &str, p: &str| size(aside, rev, p);
     let grown = changed
         .lines()
         .filter(|p| features(p).iter().any(|of| of == f))
@@ -87,7 +91,12 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
     let changed = must(aside, &["diff", "--name-only", "--no-renames", tip, to])?;
     let mut features = features(&changed);
     features.retain(|f| owed(aside, tip, to, f, &changed));
-    if features.is_empty() {
+    // a ledger part the filing brings past the bar - two sides' rows a pull merged in the clone (500 T97)
+    let ledgers: Vec<&str> = changed
+        .lines()
+        .filter(|p| l7r_records::ledger::folder::is_ledger(p) && size(aside, to, p) > MD_BOUND)
+        .collect();
+    if features.is_empty() && ledgers.is_empty() {
         return Ok((to.to_owned(), String::new()));
     }
     must(aside, &["checkout", "-q", "--detach", to])?;
@@ -115,6 +124,11 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
             }
         }
         must(aside, &["add", "-A", "--", &home])?;
+    }
+    let rolled = carry::ledger::rolled(aside, &ledgers)?;
+    if !rolled.is_empty() {
+        features.push("the review ledger".to_owned());
+        said.extend(rolled);
     }
     if must(aside, &["diff", "--cached", "--name-only"])?.is_empty() {
         return Ok((to.to_owned(), String::new()));

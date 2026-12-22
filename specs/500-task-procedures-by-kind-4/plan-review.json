@@ -366,6 +366,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T97 (500 T60 and T61's rows for one ledger part, merged past the size bar, stopped the next filing)": {
+   "sha256": "ae8a8c6402efdb249404c4a39dff42bdd1079706a89aafa6c9f69ef0390ce60d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T97 Approach (checklist part A)": {
+   "sha256": "d4329e66f7759a27acb5d97b9eeae0b0c0a10c661f97dde97859de2d46464487",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2163,6 +2175,65 @@
      "why": "Fix as we go; nothing found is left."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T97 (500 T60 and T61's rows for one ledger part, merged past the size bar, stopped the next filing)",
+    "### T97 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "folder::roll moves a part's newest rows past the bar to the month's last or a new part, asked at the end of the carry's conflict rules and at the filing's one writer",
+     "class": "within",
+     "why": "This is what T97's line asks for: the merge or the filing that takes a part past the bar rolls it over itself. It covers every merge rather than the one part, as the GM's 'fix causes, not symptoms' (2026-12-21) asks."
+    },
+    {
+     "id": "D2",
+     "summary": "A pull's merge driver rolls nothing; the pulled part keeps md-size's one-time allowance until the clone's next filing rolls it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the merge that takes a part past the bar rolls it, and a pull is such a merge, so this is an exception by the letter. It is a physical limit: git takes one path (%A) from a driver, so a second part would be in no commit and its rows could be lost. The purpose holds, as the clone's next filing rolls the part with no hand move and no filing is stopped, and the line itself names 'the merge or the filing'."
+    },
+    {
+     "id": "D3",
+     "summary": "A part both sides started is merged by row, their shared opening read as the base",
+     "class": "within",
+     "why": "Needed because rolling makes two trees starting one next part common; it keeps each row once, which the task needs."
+    },
+    {
+     "id": "D4",
+     "summary": "The replay's dropped-change check leaves out a ledger part a rule wrote",
+     "class": "within",
+     "why": "Limited to ledger parts a rule wrote, whose text rightly differs once rolled rows arrive; without it the filing the task wants to pass would be refused. The tests are to show both trees' rows standing once each."
+    },
+    {
+     "id": "D5",
+     "summary": "The 9 parts already past the bar are left until the next merge or filing that changes one",
+     "class": "within",
+     "why": "T97's line asks for the roll-over at the merge or filing, not a clearing of the backlog, and 484 FR-009 lets a file already over the bar stand if it does not grow. None of them stops a filing, since one that changes a part rolls it."
+    },
+    {
+     "id": "D6",
+     "summary": "The folded claims-bundle task: the claims crate's default output directories name the tree",
+     "class": "within",
+     "why": "Takes nothing from T97's line; it fixes the cause for every caller in the claims crate. The folded task's own line is not in the bundle, so its scope is read from the section."
+    },
+    {
+     "id": "D7",
+     "summary": "The arbiter's, modal checks' and question, key and intro bundles, which share one directory between trees too, are left and handed to the session to file",
+     "class": "within",
+     "why": "Neither T97's line (ledger rows) nor the section's goal (claims bundles) asks for them, so leaving them narrows nothing asked. The plan's reason, four readers to change, would not have justified an exception had they been asked for. The follow-up is not filed yet: the GM's exit at the task cap (2026-12-16) is a new feature."
+    },
+    {
+     "id": "D8",
+     "summary": "No run on the old code is owed, the fault having been seen on 500 T60 and T61",
+     "class": "within",
+     "why": "Nothing in the request or the line asks for a run on the old code; the line asks for two trees' rows and a third filing passing, which the tests cover."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2568,6 +2639,63 @@
      "summary": "Two faults found on the way (a test's stale expected lists, tool-source.sh's home of a check) are fixed in this task",
      "class": "within",
      "why": "Fix as we go; nothing found is left."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T97": {
+   "section_sha256": "5991c8d83bd1b62d16cd0e696f9972a9f2e91be5b493db1ea6b4b97b066d0fc9",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "folder::roll moves a part's newest rows past the bar to the month's last or a new part, asked at the end of the carry's conflict rules and at the filing's one writer",
+     "class": "within",
+     "why": "This is what T97's line asks for: the merge or the filing that takes a part past the bar rolls it over itself. It covers every merge rather than the one part, as the GM's 'fix causes, not symptoms' (2026-12-21) asks."
+    },
+    {
+     "id": "D2",
+     "summary": "A pull's merge driver rolls nothing; the pulled part keeps md-size's one-time allowance until the clone's next filing rolls it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the merge that takes a part past the bar rolls it, and a pull is such a merge, so this is an exception by the letter. It is a physical limit: git takes one path (%A) from a driver, so a second part would be in no commit and its rows could be lost. The purpose holds, as the clone's next filing rolls the part with no hand move and no filing is stopped, and the line itself names 'the merge or the filing'."
+    },
+    {
+     "id": "D3",
+     "summary": "A part both sides started is merged by row, their shared opening read as the base",
+     "class": "within",
+     "why": "Needed because rolling makes two trees starting one next part common; it keeps each row once, which the task needs."
+    },
+    {
+     "id": "D4",
+     "summary": "The replay's dropped-change check leaves out a ledger part a rule wrote",
+     "class": "within",
+     "why": "Limited to ledger parts a rule wrote, whose text rightly differs once rolled rows arrive; without it the filing the task wants to pass would be refused. The tests are to show both trees' rows standing once each."
+    },
+    {
+     "id": "D5",
+     "summary": "The 9 parts already past the bar are left until the next merge or filing that changes one",
+     "class": "within",
+     "why": "T97's line asks for the roll-over at the merge or filing, not a clearing of the backlog, and 484 FR-009 lets a file already over the bar stand if it does not grow. None of them stops a filing, since one that changes a part rolls it."
+    },
+    {
+     "id": "D6",
+     "summary": "The folded claims-bundle task: the claims crate's default output directories name the tree",
+     "class": "within",
+     "why": "Takes nothing from T97's line; it fixes the cause for every caller in the claims crate. The folded task's own line is not in the bundle, so its scope is read from the section."
+    },
+    {
+     "id": "D7",
+     "summary": "The arbiter's, modal checks' and question, key and intro bundles, which share one directory between trees too, are left and handed to the session to file",
+     "class": "within",
+     "why": "Neither T97's line (ledger rows) nor the section's goal (claims bundles) asks for them, so leaving them narrows nothing asked. The plan's reason, four readers to change, would not have justified an exception had they been asked for. The follow-up is not filed yet: the GM's exit at the task cap (2026-12-16) is a new feature."
+    },
+    {
+     "id": "D8",
+     "summary": "No run on the old code is owed, the fault having been seen on 500 T60 and T61",
+     "class": "within",
+     "why": "Nothing in the request or the line asks for a run on the old code; the line asks for two trees' rows and a third filing passing, which the tests cover."
     }
    ],
    "verdict": "CLEAR"

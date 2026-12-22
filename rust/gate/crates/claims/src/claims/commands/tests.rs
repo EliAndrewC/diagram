@@ -367,8 +367,8 @@ fn a_re_check_is_refused_on_a_page_or_a_context_it_cannot_name() {
         ],
     );
     assert_eq!(got.code, 0);
-    let manifest = l7r_gate_core::record::bundle::default_root()
-        .join("claims-docs-guidance-maps-buildings-md-walls-walls/MANIFEST.md");
+    let manifest = super::default_out(&root, "claims-docs-guidance-maps-buildings-md-walls-walls")
+        .join("MANIFEST.md");
     assert!(got.stdout.starts_with(&manifest.display().to_string()));
     assert!(got
         .stdout
