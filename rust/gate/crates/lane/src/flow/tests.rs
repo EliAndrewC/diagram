@@ -52,6 +52,7 @@ mod soft_cap;
 mod stop_one;
 // a stopped builder's task briefed again first
 mod stopped;
+mod stray;
 mod tick;
 mod unreviewed;
 mod withdrawn;
@@ -191,7 +192,12 @@ impl World {
 
     // [`World::promote_by`], each check's exit and what its run prints: the failing tests a red names.
     pub fn promote_saying(&self, code: &dyn Fn(&Path, &str) -> (i32, String)) -> bool {
-        let checks = vec!["rust-test".to_owned()];
+        self.promote_check("rust-test", code)
+    }
+
+    // [`World::promote_saying`] with `check` the tier's one check: a hook suite's red cases are read from its own target's output.
+    pub fn promote_check(&self, check: &str, code: &dyn Fn(&Path, &str) -> (i32, String)) -> bool {
+        let checks = vec![check.to_owned()];
         let tree = |c: &str| snapshot::tree(&self.common, c);
         let make = |tree: &Path, target: &str, attempt: &Path| {
             let text = std::fs::read_to_string(attempt).unwrap_or_default();
