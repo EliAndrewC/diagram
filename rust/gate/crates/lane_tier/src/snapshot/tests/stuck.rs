@@ -162,7 +162,8 @@ fn a_bisection_stuck_on_a_change_it_cannot_eject_names_each_red_s_source_asks_on
 }
 
 #[test]
-fn a_source_no_change_of_the_chain_touched_is_develop_s_own_and_a_path_outside_the_tree_is_none() {
+fn a_source_no_change_of_the_chain_touched_is_said_so_never_develop_s_own_and_a_path_outside_the_tree_is_none(
+) {
     let w = world("check-stuck-sources");
     let s = hand_in_as(&w, "468", "T74", "tests/hooks/race.sh");
     let d = git(&w.root, &["rev-parse", &format!("{s}^")]);
@@ -172,7 +173,8 @@ fn a_source_no_change_of_the_chain_touched_is_develop_s_own_and_a_path_outside_t
         named,
         [
             format!("tests/hooks/race.sh:3 ({})", &s[..10]),
-            "Makefile:12 (develop's own)".to_owned()
+            "Makefile:12 (no change here touched it, and develop was not seen red in it)"
+                .to_owned()
         ]
     );
 }

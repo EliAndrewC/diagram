@@ -11,11 +11,11 @@ use l7r_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::json;
 
 use super::step::{self, Judged, Span};
-use super::{clean, judged_as};
+use super::{another, clean, judged_as};
 use crate::log;
 use crate::place::Place;
 use crate::run::seam::{drive, Action};
-use crate::run::{attempt_file, git, in_tree, spec_of, HandIn, Lane};
+use crate::run::{attempt_file, git, in_tree, spec_of, HandIn, Lane, Redden};
 
 // What a run of `make done` came to, as [`Judged`] reads it, owned.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -77,7 +77,8 @@ fn gated(inside: &[Span], ask: &mut impl FnMut(Do) -> Result<Outcome, Do>) -> Re
     }
 }
 
-// What a prefix's gate reads: the batch, its tree, its set, the prefix, its place and attempt's count, and the fix-up's units.
+// What a prefix's gate reads: the batch, its tree, its set, the prefix, its place and attempt's count, the fix-up's units and the
+// batch's red.
 pub(super) struct Prefix<'a> {
     pub id: &'a str,
     pub tree: &'a Path,
@@ -86,17 +87,18 @@ pub(super) struct Prefix<'a> {
     pub k: usize,
     pub n: usize,
     pub fixed: &'a [String],
+    pub red: &'a Redden,
 }
 
 // A prefix gated alone (the module's doc), each span of `inside` applied: whether it was green - or red only in what the fix-up
-// `fixed` (468 T119, `fixup::fixed`), no red prefix either.
+// `fixed` (468 T119, `fixup::fixed`), or in other tests than the batch's `red` (501 T59, [`another`]), no red prefix either.
 //
 // # Errors
 //
 // A set whose feature has no spec directory, an attempt file or a line that could not be written, or a refusal that stops the runner.
 #[expect(
     clippy::too_many_arguments,
-    reason = "a prefix's gate reads the batch, its tree, its set, the spans inside it, its length and the attempt's count, and the fix-up's units, each its caller's own (464 T12, 468 T119)"
+    reason = "a prefix's gate reads the batch, its tree, its set, the spans inside it, its length and the attempt's count, and the fix-up's units with the batch's red, each its caller's own (464 T12, 468 T119)"
 )]
 pub(in crate::run) fn gate(
     l: &Lane,
@@ -106,7 +108,7 @@ pub(in crate::run) fn gate(
     inside: &[Span],
     prefix: &str,
     (k, n): (usize, usize),
-    fixed: &[String],
+    (fixed, red): (&[String], &Redden),
 ) -> Result<bool, String> {
     let p = Prefix {
         id,
@@ -116,6 +118,7 @@ pub(in crate::run) fn gate(
         k,
         n,
         fixed,
+        red,
     };
     let mut began = (l.now)();
     let call = |a: Do| act(l, &p, &mut began, a);
@@ -189,7 +192,7 @@ fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, 
                 "attempt": attempt, "reverted": applied, "gate": "done", "red": red}),
     )?;
     let ran = match step::judged(code, &output, &red, p.fixed) {
-        Judged::Green(green) => Ran::Green(green),
+        Judged::Green(green) => Ran::Green(green || another(p.red, &output, &red)),
         Judged::Lock(line) => Ran::Lock(line.to_owned()),
         Judged::Floor(line) => Ran::Floor(line.to_owned()),
     };

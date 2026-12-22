@@ -11,12 +11,13 @@ use serde_json::{json, Value};
 use super::{
     clean, eject_twice, holds, hunks, main_red, main_repair, onto_main, red_in, ref_of, Out, Snap,
 };
+use crate::attribute;
 use crate::log;
 use crate::place::Place;
 use crate::run::attempt::{stopped_by, Stop};
 use crate::run::seam::drive;
 use crate::run::snapshot::{out, recheck, rev_list};
-use crate::run::{attempt_file, bring, git, in_tree, land, spec_of, HandIn, Lane, Redden};
+use crate::run::{attempt_file, bring, git, in_tree, land, spec_of, Attempt, HandIn, Lane, Redden};
 
 pub(in crate::run) mod chains;
 mod gate;
@@ -24,6 +25,7 @@ pub(in crate::run) mod step;
 
 pub(super) use gate::gate;
 
+use super::step::Prefix;
 use step::{Desc, Do, Judged, Outcome, Point, Span};
 
 // A red placed on no change, or on several: the candidate's chain bisected by prefix (the module's doc), decided by [`step::next`] (491
@@ -134,7 +136,7 @@ fn act(l: &Lane, on: &On, d: &Desc, at: &mut Moving, call: Do) -> Result<Outcome
             let held = |h: &&HandIn| set.contains(&h.commit);
             let set: Vec<&HandIn> = todo.iter().copied().filter(held).collect();
             let landing = land(l, s.id, s.tree, &set, (*at.runs, true), None)?;
-            Outcome::Landed(super::step::prefix(&landing))
+            Outcome::Landed(sought(red, super::step::prefix(&landing), &landing))
         }
         Do::Gate { k, spans, again } => {
             *at.runs += usize::from(again);
@@ -147,7 +149,7 @@ fn act(l: &Lane, on: &On, d: &Desc, at: &mut Moving, call: Do) -> Result<Outcome
                 &spans,
                 prefix,
                 (k, *at.runs),
-                &d.fixed,
+                (&d.fixed, red),
             )?;
             Outcome::Gated(gated)
         }
@@ -167,6 +169,33 @@ fn act(l: &Lane, on: &On, d: &Desc, at: &mut Moving, call: Do) -> Result<Outcome
         }
         Do::Cannot(sha) => Outcome::Said(cannot(s, red, &sha)),
     })
+}
+
+// A PART RED IN ANOTHER TEST THAN THE BATCH'S IS NO RED OF THE SEARCH (501 T59; `lane_base`'s `attribute/another.rs`, as the correctness
+// tier's bisection reads its prefixes): whether the run whose output is `now`, its red units `units`, fails none of the tests the batch's
+// red `r` fails. Read only where that red is in Rust tests alone: a gate stops at its first red step, so any other red may stand
+// hidden behind the part's failing test.
+fn another(r: &Redden, now: &str, units: &[String]) -> bool {
+    let whole = std::fs::read_to_string(&r.attempt).unwrap_or_default();
+    attribute::tests_alone(&whole)
+        && attribute::another((&whole, &r.units), now, &|| units.to_vec())
+}
+
+// The landing's reading `came`, a red that is [`another`] than `r` read as a green part that did not land: its changes stay in the
+// next part's set.
+fn sought(r: &Redden, came: Prefix, landing: &Attempt) -> Prefix {
+    match landing {
+        Attempt::Red(x)
+            if another(
+                r,
+                &std::fs::read_to_string(&x.attempt).unwrap_or_default(),
+                &x.units,
+            ) =>
+        {
+            Prefix::Green
+        }
+        _ => came,
+    }
 }
 
 // The end line of a bisection whose first red commit `bad` no ejection takes out.

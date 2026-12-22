@@ -90,6 +90,7 @@ use serde_json::Value;
 
 use crate::place::Place;
 
+pub use another::{another, another_of, tests_alone};
 pub use cases::{cases, suites, Case};
 
 // The Phase steps whose red names its crates (D6 step 2; R2), and `format` (461 T120: the plan left it out, so a batch red only in a
@@ -937,6 +938,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     Verdict::Placed(placed)
 }
 
+mod another;
 mod cases;
 mod findings;
 pub mod preflight;

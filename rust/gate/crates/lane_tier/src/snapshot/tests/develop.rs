@@ -18,6 +18,16 @@ fn world(tag: &str, files: &[&str]) -> World {
     w
 }
 
+// The red Phase line of `step` over `crates`, written now for a run in `tree`: the event log's one line.
+fn red_line(w: &World, (step, crates): (&str, &[&str]), tree: &Path) {
+    let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+    let dir = w.common.join("l7r-events");
+    std::fs::create_dir_all(&dir).unwrap();
+    let line = serde_json::json!({"ev": "Phase", "step": step, "code": 1, "t0": at, "t1": at,
+        "clone": tree.to_string_lossy(), "crates": crates});
+    std::fs::write(dir.join("_unassigned.jsonl"), format!("{line}\n")).unwrap();
+}
+
 // A make whose `rust-test` and the probe of `crate_b` are red wherever the tree holds `crate_b/broken.rs`, the snapshot's run writing
 // `crate_b`'s red `test` Phase line as the record places it.
 fn make(
@@ -31,12 +41,7 @@ fn make(
     std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();
     let red = tree.join("crate_b/broken.rs").exists();
     if target == "rust-test" && red {
-        let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-        let dir = w.common.join("l7r-events");
-        std::fs::create_dir_all(&dir).unwrap();
-        let line = serde_json::json!({"ev": "Phase", "step": step, "code": 1, "t0": at, "t1": at,
-            "clone": tree.to_string_lossy(), "crates": crates});
-        std::fs::write(dir.join("_unassigned.jsonl"), format!("{line}\n")).unwrap();
+        red_line(w, (step, crates), tree);
     }
     i32::from((target == "rust-test" || target == PROBE) && red) * 2
 }
@@ -317,4 +322,50 @@ fn a_red_over_two_crates_probes_each_in_one_tree() {
         .map(|p| p["crate"].clone())
         .collect();
     assert_eq!(crates, ["crate_b", "crate_a"]);
+}
+
+// 501 T59: develop red in another test of the snapshot's red crate, one a change of the snapshot cures, is not the snapshot's red: no
+// `develop` repair, the bisection run, and the change that broke the snapshot's test ejected.
+#[test]
+fn a_develop_red_in_another_test_of_the_crate_is_not_the_snapshot_s_red() {
+    let w = world("check-develop-another", &["rust/crate_b/lib.rs"]);
+    w.hand_in("rust/crate_b/cure.rs");
+    let bad = w.hand_in("rust/crate_b/bad.rs");
+    let make = |tree: &Path, target: &str, attempt: &Path| {
+        let has = |f: &str| tree.join("rust/crate_b").join(f).exists();
+        let test = match (has("cure.rs"), has("bad.rs")) {
+            (false, _) => "develop_s",
+            (true, true) => "the_snapshot_s",
+            _ => return 0,
+        };
+        if target == "rust-test" {
+            red_line(&w, ("test", &["rust/crate_b"]), tree);
+        }
+        let text = std::fs::read_to_string(attempt).unwrap_or_default();
+        let said = format!("{text}thread '{test}' panicked at crate_b/x.rs:1:1:\n");
+        std::fs::write(attempt, said).unwrap();
+        2
+    };
+    let checks = vec!["rust-test".to_owned()];
+    let t = |c: &str| tree(&w.common, c);
+    let tier = Tier {
+        common: &w.common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &t,
+        make: &make,
+        push: &no_push,
+        mirror: &no_mirror,
+        refresh: &refreshed,
+        env: &no_env,
+    };
+    step(&tier, &mut None).unwrap();
+    let probes = of(&w, "probe");
+    assert_eq!(probes[0]["code"], 2, "{probes:?}");
+    let ejected = of(&w, "eject");
+    assert_eq!(ejected.len(), 1, "{ejected:?}");
+    assert_eq!(ejected[0]["change"], bad.as_str());
+    let repairs = crate::repairs::read(&w.common);
+    assert!(repairs.iter().all(|r| r["why"] != "develop"), "{repairs:?}");
 }

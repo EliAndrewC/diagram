@@ -246,6 +246,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T59 (the round arbiter's tooling fix on ask:501-tier-51ae244124-stuck, 2026-12-21: check-3486 and check-3488 each ended on 51ae244124, whose own red a later change of the batch cured, and 142 changes stood about 7 hours)": {
+   "sha256": "4f982401472aaf50016e9a1f180180fba7316574520fa5d5324014fcd0c2d062",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "e7631423ed04e53b9d34aaf73a2d43fa4fb00dc195a42835bebfd05ce560e38d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1633,6 +1645,92 @@
      "summary": "The saving is measured in recompiled lines; compile memory and seconds are not measured",
      "class": "within",
      "why": "The task line ranks and states the saving in lines, and names replay.py as its instrument; the plan says plainly what was not measured."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T59 (the round arbiter's tooling fix on ask:501-tier-51ae244124-stuck, 2026-12-21: check-3486 and check-3488 each ended on 51ae244124, whose own red a later change of the batch cured, and 142 changes stood about 7 hours)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T59-another",
+     "summary": "A prefix red in failing cases alone, none of them the snapshot's, is Ran::Another and the search goes on past it",
+     "class": "within",
+     "why": "This is the ruling's tooling fix and the task line's rule as written."
+    },
+    {
+     "id": "T59-no-case-prefix",
+     "summary": "A prefix whose red names no failing case (e.g. it did not build) still counts as the snapshot's red",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule compares failing test names and here there is none, so whether the snapshot's test fails there is unknown. Passing such a prefix as green defeats the purpose: with the culprit first, the build broken from 2 to 4 and mended at 5, the search would eject 5, an innocent change. The residue (a cured build break still ends the search) is stated in the plan."
+    },
+    {
+     "id": "T59-no-case-snapshot",
+     "summary": "Where the snapshot's own red names no failing case, a red prefix counts as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the prefix side. With no snapshot test names the rule read literally passes every prefix, the one that broke the build included, and the search finds nothing. A snapshot that did not build may also hide the very test the prefix fails, so nothing shows that red was cured."
+    },
+    {
+     "id": "T59-same-by-unit-finding",
+     "summary": "A check's finding is the same by its unit, not its full text",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A finding's line shifts as changes are added, so exact matching would read the snapshot's own finding as another and pass the change that caused it, against the ruling's purpose."
+    },
+    {
+     "id": "T59-same-by-unit-suite",
+     "summary": "A suite's failing case is the same by its unit, not its case name; a moved case is left to 501 T03's stray.rs",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "On the plan's own order stray.rs is asked first on a red prefix and blames no change for a moved case, so a different case of the same suite does not end the search on a change; the rule's purpose is held by that reading."
+    },
+    {
+     "id": "T59-same-by-name",
+     "summary": "A Rust test is the same by its name, not its panic's file",
+     "class": "within",
+     "why": "The ruling says failing test names."
+    },
+    {
+     "id": "T59-develop-not-moved",
+     "summary": "A prefix red in another test never moves develop",
+     "class": "within",
+     "why": "It is still red; the ruling changes only what the search counts, not what promotes."
+    },
+    {
+     "id": "T59-landing-tier",
+     "summary": "The landing tier's search gets the same reading, only where the batch's red is in Rust tests alone, with no new field",
+     "class": "within",
+     "why": "The ruling names the correctness tier only; this carries the same fix to a site sharing the cause, and its limit takes nothing from what was asked."
+    },
+    {
+     "id": "T59-develop-probe",
+     "summary": "A crate red on develop in another test than the snapshot's is not develop's own red",
+     "class": "within",
+     "why": "The same rule applied to the probe the ruling's second part rests on."
+    },
+    {
+     "id": "T59-sites-left",
+     "summary": "stands_before and the halving are left as they are",
+     "class": "within",
+     "why": "Neither is the prefix search the task and ruling name: the first is 501 T03's moving case, the second infers no search from a red."
+    },
+    {
+     "id": "T59-stuck-line",
+     "summary": "The stuck line drops '(develop's own)' and says no change here touched it and develop was not seen red in it",
+     "class": "within",
+     "why": "The ruling allows the label only when the develop probe was red for it; the plan states no bisection starts on such a red, so the label is never due there."
+    },
+    {
+     "id": "T59-tests",
+     "summary": "Pinned by check-3488's shape, with World::promote_saying added to the flow test",
+     "class": "within",
+     "why": "The task line asks for a test of exactly this batch's shape; the helper only serves tests."
     }
    ]
   }

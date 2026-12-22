@@ -117,6 +117,7 @@ fn an_answer_to_a_judged_run_starts_the_clock_again() {
         k: 1,
         n: 1,
         fixed: &[],
+        red: &crate::run::bare::redden(&[], &[]),
     };
     let mut began = 0.0;
     let stop = Do::Stop {

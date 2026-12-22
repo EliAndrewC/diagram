@@ -16,9 +16,9 @@ const FAIL: [&str; 2] = ["FAIL ", "FAIL:"];
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Case {
     // The suite's unit (`hooks <guard file>`), or the failing test's file from the tree's root.
-    place: String,
+    pub(super) place: String,
     // The case's own words, or the test's name.
-    name: String,
+    pub(super) name: String,
 }
 
 impl Case {
@@ -26,6 +26,12 @@ impl Case {
     #[must_use]
     pub fn name(&self) -> &str {
         &self.name
+    }
+
+    // Whether it is a failing Rust test, its place the test's file (a check's finding's place ends with the check's name).
+    #[must_use]
+    pub fn is_test(&self) -> bool {
+        self.place.ends_with(".rs")
     }
 
     // Whether the red unit `unit` ([`super::Red::unit`], as a repair entry's `units` write it) holds this case: its suite's, its test

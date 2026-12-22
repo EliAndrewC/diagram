@@ -16,6 +16,8 @@
 //    The search ENDS WITH NOTHING EJECTED as soon as a hand-in on `staging` that names the red mends it (497 T78, `red/fixed.rs`).
 //    It ENDS too where a prefix is red on another case of a hook suite the snapshot was red in (501 T03, `red/stray.rs`): the
 //    snapshot's red checks run once more, held only where a case fails twice, else ended as a green snapshot.
+//    A prefix red in other tests than the snapshot's alone is NOT RED for the search (501 T59, `red/bisect.rs`): a later change cured
+//    them, `develop` not moved to it.
 //
 // 2b. A PREFIX BETWEEN A DEPENDENT AND ITS DEPENDENCY'S REPAIR (470 T63; `super::waits::repaired`): a hand-in built on a change
 //    ejected since waits for that change's repair (470 T36), but once the repair is on the chain a red for another change bisects
@@ -52,7 +54,8 @@
 // 4. A RED THAT IS DEVELOP'S OWN (464 T103; the GM 2026-11-30: "a single builder tasked with \"do everything necessary to reconcile
 //    these issues and land everything\""): before any placement's ejection or bisection, each crate the snapshot's red `test` units
 //    name is run again on `develop` alone (`rust-test CRATE=<dir>`, a `probe` line each, once a snapshot, the output
-//    `check-<n>-develop.log`). A unit whose every crate is red there too is no change's own, and NO CHANGE IS EJECTED OR BISECTED for
+//    `check-<n>-develop.log`). A unit whose every crate is red there too - in a test the snapshot fails, where both name their tests
+//    (501 T59) - is no change's own, and NO CHANGE IS EJECTED OR BISECTED for
 //    it (468 T156, the round arbiter's ruling `ask:tier-463-T149-T153-T155-stuck`): its red is owed as ONE `develop` repair - an
 //    `integrate` entry `why` `develop`, nothing ejected, held under `main` by the queue - the open one whose units meet its own where
 //    it stands (a line that owes nothing), else filed; its builder fixes develop's red and hands it in on `staging`, and the next
@@ -430,10 +433,16 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
             red.push(dir);
         }
     }
+    let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
+    let (whole, probed) = (read(snap.attempt), read(&attempt));
     let mut units: Vec<String> = Vec::new();
     for r in reds {
         let crates = r.tested_crates();
-        if !crates.is_empty() && crates.iter().all(|c| red.contains(&c)) && !units.contains(&r.unit)
+        if !crates.is_empty()
+            && crates.iter().all(|c| red.contains(&c))
+            && !units.contains(&r.unit)
+            // 501 T59: develop red in another test of the crate alone, one the snapshot cures, does not hold the snapshot's red
+            && !attribute::another_of(&whole, &probed, &r.unit)
         {
             units.push(r.unit.clone());
         }

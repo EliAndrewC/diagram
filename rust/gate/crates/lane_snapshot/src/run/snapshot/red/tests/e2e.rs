@@ -305,6 +305,9 @@ fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
     let l = lane(&w);
     let h = hand_in(&w.e);
     let todo = [&h];
+    // the batch's red, its output none yet
+    let mut sought = crate::run::bare::redden(&[], &[]);
+    sought.attempt = w.common.join("whole.log").to_string_lossy().into_owned();
     // no session's environment reaches the test (451 T38)
     assert_eq!((l.env)("L7R_EVENTS_DIR"), None);
     // at e: r1 does not pick, e's revert does; the gate runs, green
@@ -319,7 +322,7 @@ fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
             &[span.clone()],
             &w.e,
             (1, 1),
-            &[]
+            (&[], &sought)
         ),
         Ok(true)
     );
@@ -328,7 +331,16 @@ fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
     // at y: r1 itself picks; the gate runs, green
     reset(&w, &w.y);
     assert_eq!(
-        gate(&l, "lane-1", &w.root, &todo, &[span], &w.y, (1, 1), &[]),
+        gate(
+            &l,
+            "lane-1",
+            &w.root,
+            &todo,
+            &[span],
+            &w.y,
+            (1, 1),
+            (&[], &sought)
+        ),
         Ok(true)
     );
     let red = "done:\n\t@echo 'f.txt - lines no test reaches: 1'; exit 1\n";
@@ -336,7 +348,16 @@ fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
     reset(&w, &w.e);
     put(&w.root, "Makefile", red);
     assert_eq!(
-        gate(&l, "lane-1", &w.root, &todo, &[], &w.e, (1, 2), &[]),
+        gate(
+            &l,
+            "lane-1",
+            &w.root,
+            &todo,
+            &[],
+            &w.e,
+            (1, 2),
+            (&[], &sought)
+        ),
         Ok(false)
     );
     let run = crate::log::read(&w.common).to_vec().pop().unwrap();
@@ -347,9 +368,37 @@ fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
     reset(&w, &w.e);
     put(&w.root, "Makefile", red);
     assert_eq!(
-        gate(&l, "lane-1", &w.root, &todo, &[], &w.e, (1, 3), &units),
+        gate(
+            &l,
+            "lane-1",
+            &w.root,
+            &todo,
+            &[],
+            &w.e,
+            (1, 3),
+            (&units, &sought)
+        ),
         Ok(true)
     );
+    // 501 T59: red in the batch's own test is a red prefix, in another test alone none
+    let failing = |test: &str| format!("thread '{test}' panicked at gate/x/src/{test}.rs:1:1:");
+    std::fs::write(&sought.attempt, failing("the_batch_s")).unwrap();
+    for (n, test, green) in [(4, "the_batch_s", false), (5, "cured_later", true)] {
+        reset(&w, &w.e);
+        let red = format!("done:\n\t@echo \"{}\"; exit 1\n", failing(test));
+        put(&w.root, "Makefile", &red);
+        let came = gate(
+            &l,
+            "lane-1",
+            &w.root,
+            &todo,
+            &[],
+            &w.e,
+            (1, n),
+            (&[], &sought),
+        );
+        assert_eq!(came, Ok(green), "{test}");
+    }
 }
 
 // KEPT: THE CUT'S CANDIDATE TAKES AN EJECTION AGAIN (464 T10, 477 T186): a `revert` line whose `to` does not pick at the cut takes its

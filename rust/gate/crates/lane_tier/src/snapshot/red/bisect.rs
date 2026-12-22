@@ -3,10 +3,16 @@
 // hand-in on `staging` mends the red (497 T78, `fixed.rs`): asked before each check of a prefix, and once more before the charge.
 // It ends too, the snapshot's red checks run once more, where a prefix is red on another case of the snapshot's hook suite (501 T03,
 // `stray.rs`).
+//
+// A PREFIX RED IN ANOTHER TEST ALONE IS NO RED OF THE SEARCH (501 T59; `lane_base`'s `attribute/another.rs`): where none of the tests it
+// fails is one the snapshot fails, a later change cured them, so the search goes on past it as past a green one, `develop` not moved to
+// it and its `run` line `another`.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
+use l7r_event_log::guards::event_log_hooks::now_stamp;
 use l7r_gate_land_base::branches::{self, short, DEVELOP};
 use l7r_gate_land_filing::fast_track::{promote, Unmoved};
 use serde_json::{json, Value};
@@ -16,10 +22,11 @@ use super::named;
 use super::stray::{self, Stray};
 use super::{
     ejectable, git, hand_ins, inside, is_merge, one, spans, stuck, Repair, Snap, Span, Tier,
-    REPORTED,
+    REPORTED, REPORTED_STEPS,
 };
-use crate::attribute::cases;
+use crate::attribute::{self, cases};
 use crate::log;
+use crate::place::Place;
 use crate::tier::line;
 
 // Why a search stopped short of its first red change: the red mended on `staging`, or an error.
@@ -115,7 +122,7 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     let first = cases(&std::fs::read_to_string(snap.attempt).unwrap_or_default());
     let mut strayed = None;
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
-        let (green, tree, repaired) = match prefix(t, snap, with, k, Run::Search) {
+        let (ran, tree, repaired) = match prefix(t, snap, with, k, Run::Search) {
             Ok(ran) => ran,
             Err(End::Failed(e)) => return Err(e),
             Err(End::Fixed(f)) => {
@@ -124,7 +131,7 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
             }
         };
         repaired_at.insert(k, repaired);
-        if !green {
+        if ran == Ran::Red {
             let here = cases(
                 &std::fs::read_to_string(attempt_of(snap, k, Run::Search)).unwrap_or_default(),
             );
@@ -134,7 +141,7 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
             }
         }
         // 483 T55: at staged-to-develop a prefix has no review, so it moves no develop - the bisection only finds the red change
-        if green
+        if ran == Ran::Green
             && !crate::snapshot::review::asked_here(t.common)
             && inside(with.spans, k - 1).is_empty()
             && lacking(with.cures, k).is_empty()
@@ -142,7 +149,7 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
         {
             take(t, snap, &tree, k, develop)?;
         }
-        Ok(green)
+        Ok(ran != Ran::Red)
     });
     if let Some(f) = mended {
         return Err(End::Fixed(f));
@@ -164,7 +171,7 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
             cures: &[],
             ..*with
         };
-        if prefix(t, snap, &alone, found + 1, Run::Alone)?.0 {
+        if prefix(t, snap, &alone, found + 1, Run::Alone)?.0 != Ran::Red {
             return Ok(Found::Red(found, Some(cure.clone())));
         }
     }
@@ -242,7 +249,7 @@ fn red_repair<'a>(
             ..*with
         };
         if !repaired_at.get(&(found + 1)).is_some_and(|r| r.contains(c))
-            || !prefix(t, snap, &only, k, Run::Alone)?.0
+            || prefix(t, snap, &only, k, Run::Alone)?.0 == Ran::Red
         {
             return Ok(Some(c));
         }
@@ -267,7 +274,7 @@ fn lacking(cures: &[(usize, String)], k: usize) -> Vec<&(usize, String)> {
 }
 
 // One prefix of length `k` run (step 2), each repair it wants applied (step 2b) and each cure it lacks (step 2a), as `run` says
-// ([`Run`]): whether it was green, the tier's tree, left clean at the prefix, and the repairs applied. Length 0 is `develop`, run with
+// ([`Run`]): what it came to ([`Ran`]), the tier's tree, left clean at the prefix, and the repairs applied. Length 0 is `develop`, run with
 // every repair `with` holds.
 fn prefix(
     t: &Tier,
@@ -275,7 +282,7 @@ fn prefix(
     with: &With,
     k: usize,
     run: Run,
-) -> Result<(bool, PathBuf, Vec<String>), End> {
+) -> Result<(Ran, PathBuf, Vec<String>), End> {
     let With {
         spans,
         cures,
@@ -321,7 +328,19 @@ fn prefix(
     }
     let attempt = attempt_of(snap, k, run);
     std::fs::File::create(&attempt).map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
-    let (code, red, ran) = checked(t, snap, with, &tree, &attempt)?;
+    let t0 = now_stamp(SystemTime::now());
+    let Checked {
+        code,
+        red,
+        ran,
+        silent,
+    } = checked(t, snap, with, &tree, &attempt)?;
+    let t1 = now_stamp(SystemTime::now());
+    let came = match code {
+        0 => Ran::Green,
+        _ if !silent && other(t, snap, with, (&tree, &attempt), (&t0, &t1)) => Ran::Another,
+        _ => Ran::Red,
+    };
     let _ = git(&tree, &["reset", "-q", "--hard"]);
     let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
     line(
@@ -329,9 +348,40 @@ fn prefix(
         "run",
         &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes, "checks": ran,
                 "attempt": attempt.to_string_lossy(), "reverted": applied, "repaired": repaired, "cured": picked,
-                "alone": run == Run::Alone, "before": run == Run::Before}),
+                "alone": run == Run::Alone, "before": run == Run::Before, "another": came == Ran::Another}),
     )?;
-    Ok((code == 0, tree, repaired))
+    Ok((came, tree, repaired))
+}
+
+// What a prefix's run came to: green, red in the snapshot's red (or in what its output does not settle), or red in another test alone
+// (501 T59, the module's doc).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Ran {
+    Green,
+    Red,
+    Another,
+}
+
+// Whether the prefix run in `tree` over `span`, its output `attempt`, is red in other tests than the snapshot's alone: its red units, a
+// reported check's left out, read from the event logs only where its failing cases do not settle it.
+fn other(
+    t: &Tier,
+    snap: &Snap,
+    with: &With,
+    (tree, attempt): (&Path, &Path),
+    span: (&str, &str),
+) -> bool {
+    let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
+    let now = read(attempt);
+    let units = || {
+        let events = super::events(t.common, span);
+        attribute::reds(&events, span, &Place::read(tree, &events), &now)
+            .into_iter()
+            .filter(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)))
+            .map(|r| r.unit)
+            .collect()
+    };
+    attribute::another((&read(snap.attempt), with.units), &now, &units)
 }
 
 // Which run of a prefix: the search's; one again without its cures, or with a repair alone (step 2a, 2b; its attempt file `-alone`);
@@ -359,6 +409,15 @@ fn attempt_of(snap: &Snap, k: usize, run: Run) -> PathBuf {
         .with_file_name(format!("{}-p{k}{tail}.log", snap.id))
 }
 
+// What a prefix's checks came to ([`checked`]).
+struct Checked {
+    code: i32,
+    red: Vec<String>,
+    ran: Vec<Value>,
+    // whether a red check's own output named no failing case (501 T59)
+    silent: bool,
+}
+
 // `with`'s checks run in `tree`, their output to `attempt`, each hook suite of its units by name (499 T04, `named.rs`): the first red
 // check's exit (0 for none), the red checks, as `with` holds them, and each check run with its exit and minutes (501 T04).
 fn checked(
@@ -367,29 +426,38 @@ fn checked(
     with: &With,
     tree: &Path,
     attempt: &Path,
-) -> Result<(i32, Vec<String>, Vec<Value>), End> {
+) -> Result<Checked, End> {
     let mut red = Vec::new();
     let mut code = 0;
     // 501 T04: each check of the prefix named with its exit and minutes, as the snapshot's own run line names them
     let mut ran = Vec::new();
+    let mut silent = false;
+    let read = || std::fs::read_to_string(attempt).unwrap_or_default();
     for target in with.checks {
         // 497 T78: the red mended on `staging` meanwhile ends the search, the tree left clean
         if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
             let _ = git(tree, &["reset", "-q", "--hard"]);
             return Err(End::Fixed(f));
         }
+        let before = read().len();
         let (c, said) =
             crate::snapshot::timed(t, tree, &named::target(target, with.units), attempt);
         ran.push(said);
         // a reported check's red turns no prefix red (464 T150): the bisection would charge it to the first change that runs it
         if c != 0 && !REPORTED.contains(&target.as_str()) {
             red.push(target.clone());
+            silent |= cases(read().get(before..).unwrap_or_default()).is_empty();
             if code == 0 {
                 code = c;
             }
         }
     }
-    Ok((code, red, ran))
+    Ok(Checked {
+        code,
+        red,
+        ran,
+        silent,
+    })
 }
 
 // THE PREFIX BEFORE A PLACED CHANGE (499 T04, `named.rs`): the suite units among `units` that are red on the prefix of length `k` -

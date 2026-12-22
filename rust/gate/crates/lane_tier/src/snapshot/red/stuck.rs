@@ -5,9 +5,11 @@
 //
 // 1. THE FIRST SUCH END names each red's own SOURCE - every `<path>:<line>` the snapshot's output names that the snapshot holds (a
 //    pipe-race line's file, a clippy `-->` path read under `rust/`), with the chain's commit that last touched it and its hand-in
-//    (`develop's own` where none did) - asks the round arbiter ONCE (`make arbiter-ask SUBJECT=tier-<feature>-<tasks>-stuck` under
+//    ([`UNTOUCHED`] where none did) - asks the round arbiter ONCE (`make arbiter-ask SUBJECT=tier-<feature>-<tasks>-stuck` under
 //    the change's feature, the snapshot's output its file) and writes its one owed line with `stuck` (the change), `trigger` and `sources` - the mark a later snapshot reads (an owed line,
-//    not an event of its own: the lane log's events are the guard's list, `lane_log::write`).
+//    not an event of its own: the lane log's events are the guard's list, `lane_log::write`). A file no change touched is not
+//    called develop's own (501 T59): no bisection starts on a red `develop` shows too (`red.rs`, step 4), and check-3488's two sources,
+//    each named so, had both just run green on `develop`.
 // 2. A LATER SNAPSHOT whose chain still holds a `stuck` change is not bisected again nor asked again (the arbiter's ruling on
 //    ask:tier-475-T02-stuck: "test a snapshot that runs through the fix, never re-blame or eject T02"): it is run whole, as every
 //    snapshot is, a red one's record placement still ejecting what it places, else its sources named on its one owed line; the
@@ -27,6 +29,8 @@ use super::{git, hand_in, Snap, Tier, RED};
 use crate::log;
 use crate::tier::line;
 
+// Whose a source is that no commit of the chain touched (the module's doc).
+const UNTOUCHED: &str = "no change here touched it, and develop was not seen red in it";
 // The most sources an owed line names; the rest counted.
 const MOST: usize = 8;
 
@@ -46,7 +50,7 @@ pub(crate) fn standing(lane: &[Value], chain: &[String]) -> Option<(String, Stri
 }
 
 // Each `<path>:<line>` `output` names that `s` holds (a path read as given, else under `rust/`), once a path, with the commit of
-// `d`..`s` that last touched it and its hand-in - `develop's own` where none did.
+// `d`..`s` that last touched it and its hand-in - [`UNTOUCHED`] where none did.
 pub(crate) fn sources(
     tree: &Path,
     output: &str,
@@ -104,7 +108,7 @@ pub(crate) fn sources(
                     None => short(commit),
                 }
             }
-            None => "develop's own".to_owned(),
+            None => UNTOUCHED.to_owned(),
         };
         out.push(format!("{path}:{n} ({whose})"));
     }

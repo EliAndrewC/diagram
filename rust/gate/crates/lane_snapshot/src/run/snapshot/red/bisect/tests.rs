@@ -146,3 +146,33 @@ fn a_fix_up_rides_a_prefix_that_lacks_it_alone() {
     assert_eq!(riding(Some(&fix), &|_| false), Some(fix.as_str()));
     assert_eq!(riding(None, &|_| unreachable!()), None);
 }
+
+// 501 T59: a part landed red in another test than the batch's is no red prefix and lands nothing; one red in the batch's own test, or
+// read against a batch red in more than tests, is red as before.
+#[test]
+fn a_part_red_in_another_test_than_the_batch_s_is_read_green_and_unlanded() {
+    let b = bare("lane-bisect-another");
+    let failing = |test: &str| format!("thread '{test}' panicked at gate/x/src/{test}.rs:1:1:\n");
+    let at = |file: &str, text: &str| {
+        let path = b.tree.join(file);
+        std::fs::create_dir_all(&b.tree).unwrap();
+        std::fs::write(&path, text).unwrap();
+        let mut r = a_red();
+        r.attempt = path.to_string_lossy().into_owned();
+        r.units = Vec::new();
+        r
+    };
+    let red = Prefix::Red(Vec::new());
+    let read = |whole: &str, part: &str| {
+        let (whole, part) = (at("whole.log", whole), at("part.log", part));
+        sought(&whole, red.clone(), &Attempt::Red(part))
+    };
+    assert_eq!(read(&failing("ours"), &failing("cured")), Prefix::Green);
+    assert_eq!(read(&failing("ours"), &failing("ours")), red);
+    let suite = "HOOK TESTS FAILED: a-hooks.sh\n  FAIL  case 1\n";
+    assert_eq!(read(suite, &failing("cured")), red);
+    assert_eq!(
+        sought(&a_red(), Prefix::Landed, &Attempt::Pushed),
+        Prefix::Landed
+    );
+}

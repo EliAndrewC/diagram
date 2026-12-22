@@ -182,12 +182,18 @@ impl World {
 
     // [`World::promote`], each check's exit `code`'s of the tier's tree and the target (489 T77: a red, and what happens during it).
     pub fn promote_by(&self, code: &dyn Fn(&Path, &str) -> i32) -> bool {
+        self.promote_saying(&|tree, target| (code(tree, target), String::new()))
+    }
+
+    // [`World::promote_by`], each check's exit and what its run prints (501 T59: the failing tests a red names).
+    pub fn promote_saying(&self, code: &dyn Fn(&Path, &str) -> (i32, String)) -> bool {
         let checks = vec!["rust-test".to_owned()];
         let tree = |c: &str| snapshot::tree(&self.common, c);
         let make = |tree: &Path, target: &str, attempt: &Path| {
             let text = std::fs::read_to_string(attempt).unwrap_or_default();
-            std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();
-            code(tree, target)
+            let (exit, said) = code(tree, target);
+            std::fs::write(attempt, format!("{text}ran {target}\n{said}")).unwrap();
+            exit
         };
         let tier = Tier {
             common: &self.common,

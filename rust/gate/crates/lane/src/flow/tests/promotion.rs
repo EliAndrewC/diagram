@@ -302,3 +302,42 @@ fn a_red_mended_by_a_hand_in_during_its_bisection_ejects_nothing_and_the_next_sn
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
     assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
 }
+
+// CASE: A HAND-IN WHOSE OWN RED A LATER CHANGE CURES (501 T59; check-3488 and 51ae244124, 2026-12-21): T01's work fails one test until
+// a later change mends it, and the change between them fails another, the snapshot's. The bisection goes past T01, the other change
+// is ejected, and T01 is promoted.
+#[test]
+fn a_hand_in_red_alone_in_a_test_the_batch_cures_is_not_blamed_for_the_snapshot_s_red() {
+    let w = World::new("flow-promotion-cured");
+    handed(&w.hand_in());
+    let lane = w.lane();
+    for (file, subject) in [
+        ("notes/bad.txt", "900: a change red for good"),
+        ("notes/cure.txt", "900: T01's own red mended"),
+    ] {
+        git(&lane, &["checkout", "-q", "--detach", STAGING]);
+        l7r_gate_core::ci::fixtures::put(&lane, file, "later\n");
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", subject]);
+        git(&lane, &["update-ref", STAGING, "HEAD"]);
+    }
+    let red = |tree: &Path, _: &str| {
+        let has = |f: &str| tree.join(f).exists();
+        let mut said = String::new();
+        if has(super::WORK) && !has("notes/cure.txt") {
+            said.push_str("thread 'cured' panicked at gate/x/src/cured.rs:1:1:\n");
+        }
+        if has("notes/bad.txt") {
+            said.push_str("thread 'bad' panicked at gate/x/src/bad.rs:1:1:\n");
+        }
+        (i32::from(!said.is_empty()), said)
+    };
+    assert!(w.promote_saying(&red));
+    w.promote_saying(&red);
+    let log = crate::log::read(&w.common).to_vec();
+    assert!(w.ticked_at(STAGING, "T01"), "T01 not ejected: {log:#?}");
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING), "{log:#?}");
+    let held = git(&w.root, &["ls-tree", "-r", "--name-only", DEVELOP]);
+    assert!(held.lines().any(|f| f == super::WORK), "{held}");
+    assert!(!held.lines().any(|f| f == "notes/bad.txt"), "{held}");
+}
