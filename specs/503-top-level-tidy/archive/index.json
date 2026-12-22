@@ -14,7 +14,8 @@
         "plan-done/001-T01-T25.md"
       ],
       "T15": [
-        "plan-done/001-T01-T25.md"
+        "plan-done/001-T01-T25.md",
+        "plan-done/017-T15-T18.md"
       ],
       "T07": [
         "plan-done/001-T01-T25.md"
@@ -23,7 +24,8 @@
         "plan-done/001-T01-T25.md"
       ],
       "T17": [
-        "plan-done/001-T01-T25.md"
+        "plan-done/001-T01-T25.md",
+        "plan-done/017-T15-T18.md"
       ],
       "T19": [
         "plan-done/001-T01-T25.md"
@@ -32,7 +34,8 @@
         "plan-done/001-T01-T25.md"
       ],
       "T18": [
-        "plan-done/001-T01-T25.md"
+        "plan-done/001-T01-T25.md",
+        "plan-done/017-T15-T18.md"
       ],
       "T22": [
         "plan-done/001-T01-T25.md"
@@ -94,14 +97,17 @@
       "T33": [
         "plan-done/016-T33-T33.md"
       ],
-      "T28": [
-        "plan-done/017-T28-T28.md"
+      "T16": [
+        "plan-done/017-T15-T18.md"
       ],
       "T02": [
         "plan-done/018-T02-T02.md"
       ],
       "T41": [
         "plan-done/019-T37-T41.md"
+      ],
+      "T28": [
+        "plan-done/020-T28-T28.md"
       ]
     },
     "tasks-done.md": {
@@ -192,14 +198,17 @@
       "T34": [
         "tasks-done/017-T34-T34.md"
       ],
-      "T28": [
-        "tasks-done/018-T28-T28.md"
+      "T16": [
+        "tasks-done/018-T16-T16.md"
       ],
       "T02": [
         "tasks-done/019-T02-T02.md"
       ],
       "T41": [
         "tasks-done/020-T41-T41.md"
+      ],
+      "T28": [
+        "tasks-done/021-T28-T28.md"
       ]
     }
   },
@@ -217,9 +226,10 @@
       "plan-done/014-T09-T32.md",
       "plan-done/015-T37-T37.md",
       "plan-done/016-T33-T33.md",
-      "plan-done/017-T28-T28.md",
+      "plan-done/017-T15-T18.md",
       "plan-done/018-T02-T02.md",
-      "plan-done/019-T37-T41.md"
+      "plan-done/019-T37-T41.md",
+      "plan-done/020-T28-T28.md"
     ],
     "tasks-done.md": [
       "tasks-done/004-T27-T27.md",
@@ -234,9 +244,10 @@
       "tasks-done/015-T37-T37.md",
       "tasks-done/016-T33-T33.md",
       "tasks-done/017-T34-T34.md",
-      "tasks-done/018-T28-T28.md",
+      "tasks-done/018-T16-T16.md",
       "tasks-done/019-T02-T02.md",
-      "tasks-done/020-T41-T41.md"
+      "tasks-done/020-T41-T41.md",
+      "tasks-done/021-T28-T28.md"
     ]
   },
   "bound": 20000

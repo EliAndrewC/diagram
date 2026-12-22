@@ -270,7 +270,7 @@ fn snapshot(
                     if f.is_file() {
                         copy2(&f, &target.join(format!("{}{suffix}", unit.on)))?;
                     } else if !(suffix == ".json" && sheet) {
-                        // a Mode A sheet has no manifest; a map always has one
+                        // a building sheet has no manifest; a settlement map always has one
                         lack.push(suffix);
                     }
                 }

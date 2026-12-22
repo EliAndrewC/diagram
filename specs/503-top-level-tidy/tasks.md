@@ -17,8 +17,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T14 [kind: docs/tooling] (waits: T13 lands) the last reading of the CLAUDE.md sweep, by a reader that wrote none of it: the corrected files and each answered finding ruled on
       research: rendering
-- [ ] T16 [kind: docs/tooling] the comments of the claims, pool and reviews crates reworded the same way
-      research: rendering
 - [ ] T78 [kind: docs/tooling] (waits: T04-T08, T15-T17 land) the accounts the crates' CLAUDE.md sweeps cut written into the modules they are about, as comments
       research: rendering
 - [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to

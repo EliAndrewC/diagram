@@ -1,5 +1,5 @@
 // A KIND'S DRAWN MARKS, AT THE BASE AND NOW (feature 449 T377, the round arbiter's `ask:glyph-occasions-emit-449-T351`). Where a change
-// to the Mode A compound's drawing code cannot tell which kinds it redraws - a kind chosen at run time (`emit.rs`'s `building`), or the
+// to the compound's drawing code cannot tell which kinds it redraws - a kind chosen at run time (`emit.rs`'s `building`), or the
 // document every mark is written into (`compound.rs`'s `sheet`) - `redrawn.rs` owed each compound's whole legend: 53 glyph checks on 449
 // T351's bundle, 48 of them on marks byte-identical or only displaced (observed 2026-11-23, method: the review tree's main and clone svgs
 // per data-kind, data-id stripped, every changed line attributed). So the sheet is read as drawn instead: each kind's marks - every tag
