@@ -1,10 +1,14 @@
 # The question list for a measurement
 
-A draft for the GM's review (495 T41, 2026-12-19). Nothing reads this file, and nothing is in force until he signs it off.
+A draft for the GM's review (495 T41, 2026-12-19; revised after his first round, 500 T37, 2026-12-21). Nothing reads this file, and
+nothing is in force until he signs it off.
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
-([types.md](types.md)). Each of the ten questions is answered with the evidence named under it; "yes" or "no" alone is not an answer.
-The first two are asked before the work starts, because the answer may be not to do it.
+([types.md](types.md)). There are ten questions. The first two are asked before the work starts, because the answer may be not to do it.
+
+Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
+you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
+review nobody asked for. The rules are in [review.md](review.md#how-much-care-an-answer-gets). A bar marked GUESS has not been measured.
 
 | # | The question | When | One figure | Two compared | A tool |
 |---|---|---|---|---|---|
@@ -23,9 +27,11 @@ The first two are asked before the work starts, because the answer may be not to
 
 ## 1. What will be decided from it?
 
-- **Evidence**: the decision, and the one figure that will settle it, named before the start. What answer would lead to which choice.
-  Any other figure watched is given the limit at which it would stop the work. The tasks that wait for the result, and what it waits
-  for itself.
+- **SETTLED BY**: one or two sentences, before the start: the decision, the one figure that will settle it, and which answer leads
+  to which choice. Also the tasks that wait for the result, and what it waits for itself. If nothing will be decided, it is not
+  done.
+- **DEEPER WHEN**: another figure could stop the work, as memory did below. Then give that figure its limit before the start as
+  well.
 - **What happened**: more builders at once were tried, and taken back over memory. Tasks finished, the thing we wanted more
   of, was not the figure that decided.
 - **It would have caught**: those trials, before they began.
@@ -33,8 +39,10 @@ The first two are asked before the work starts, because the answer may be not to
 
 ## 2. Can something already tell us, and is it worth what it ties up?
 
-- **Evidence**: the tools and records looked at first, and what each could not say. For anything that builds code, how long it will
-  run and how many times.
+- **SETTLED BY**: the tools and records looked at first, by name, and what each could not say. For anything that builds code, a
+  guess at how long it will run and how many times.
+- **DEEPER WHEN**: it would build code more than once, or run for more than half an hour (GUESS). Then do one run first, time it,
+  and multiply before starting the rest.
 - **What happened**: one measurement was still building the whole project, over and over, more than an hour and a half after it began.
   It probably slowed the other builders too. Done the other way, 9,507 tests were timed from what the test tool already prints.
 - **It would have caught**: the repeated builds. The builder was told in the end to finish with one run of each kind.
@@ -42,8 +50,10 @@ The first two are asked before the work starts, because the answer may be not to
 
 ## 3. What exactly is being counted, and does the name say so?
 
-- **Evidence**: one sentence saying what is counted and what is not. About ten of the things counted, read by hand. The name it has
-  wherever it is told to anyone, which must not say more, or less, than that sentence.
+- **SETTLED BY**: one sentence saying what is counted and what is not, and three of the things counted, read by hand. That
+  sentence is laid beside the name the figure has wherever it is told to anyone. The name must not say more, or less.
+- **DEEPER WHEN**: the result is a surprise, it makes someone or something look bad, or one of the three does not fit the
+  sentence. Then read about ten.
 - **What happened**: a report's "compiles" left out the code checker's runs and the builds made in advance. The GM noticed, because
   it showed fewer compiles than test runs.
 - **It would have caught**: that report, when it was written.
@@ -51,24 +61,31 @@ The first two are asked before the work starts, because the answer may be not to
 
 ## 4. Which cases were counted, out of how many, and what was left out?
 
-- **Evidence**: how many there are, how many were read, and how they were chosen. The period, with its start and end. What was left
-  out, such as costs that come later and work that was rescued by hand. Whether the count can still change.
+- **SETTLED BY**: how many there are, how many were read and how they were chosen; the period, with its start and end; one line on
+  what was left out, and whether the count can still change.
+- **DEEPER WHEN**: what was left out would push the answer one way, such as costs that come later or work that was rescued by
+  hand; or the decision is close and rests on a sample. Then count what was left out, or give the figure as a range.
 - **What happened**: a check was priced by the 3 faults that got past it, and not by the 20 it had caught.
 - **It would have caught**: that price.
 - **From**: RN-019, RN-062, RN-112, RN-171; conversion 20; the filing checklist's second item.
 
 ## 5. Is everything in its right place, and do the parts add up?
 
-- **Evidence**: the parts added together, beside a total found another way. How much could not be placed. No part is larger than it
-  could possibly be.
+- **SETTLED BY**: the parts added together, beside a total found another way; how much could not be placed; and the largest part
+  beside the most it could possibly be.
+- **DEEPER WHEN**: the two totals differ by more than one part in twenty (GUESS), what could not be placed is large enough to
+  change the answer, or a part is at or over the most it could be. Then read what is behind that difference, and nothing else.
 - **What happened**: 648 lines about one tree's runs were filed under no task, so a report on that work missed them.
 - **It would have caught**: the missing lines, as runs that belonged to nobody.
 - **From**: RN-131, RN-142, RN-144.
 
 ## 6. Are the two things compared alike?
 
-- **Evidence**: for each side, what its minutes hold up, the size of the work, how much else was running, and which model did
-  it. What else changed between the two. If both ways could have been tried at random, whether they were.
+- **SETTLED BY**: one line for each side: what its minutes hold up, the size of the work, how much else was running, and which
+  model did it. One line on what else changed between the two.
+- **DEEPER WHEN**: the two lines differ. Then compare only the cases that are alike, or try both ways at random. If neither can be
+  done, say so, and do not rest the decision on it. Only where the decision would be costly to undo, one other agent is asked:
+  what else could explain this difference?
 - **What happened**: minutes that held up the next task were set against minutes that held up nothing. A good change was nearly
   dropped.
 - **It would have caught**: that comparison.
@@ -77,7 +94,9 @@ The first two are asked before the work starts, because the answer may be not to
 
 ## 7. Is every number measured, or is one a guess?
 
-- **Evidence**: beside each number, where it was read, or the word "guess". A number told from memory is a guess.
+- **SETTLED BY**: beside each number, where it was read, or the word "guess". A number told from memory is a guess.
+- **DEEPER WHEN**: the decision rests on a guess. Then look it up, or measure it if no record holds it. A guess that nothing rests
+  on stays a guess, and says so.
 - **What happened**: three repairs were said to have cost 45 to 90 minutes, in the same breath as figures that had been measured. They
   had cost about 25, and the records to show it were on disk.
 - **It would have caught**: the 45 to 90 minutes.
@@ -85,8 +104,10 @@ The first two are asked before the work starts, because the answer may be not to
 
 ## 8. Could one odd case or chance explain it, and how much of the whole is it?
 
-- **Evidence**: the middle value and the largest one beside the total, and the total without its largest. For a difference, how much the
-  same thing varies when nothing has changed. The share of the whole.
+- **SETTLED BY**: the middle value and the largest one beside the total, the total without its largest, and the share of the
+  whole.
+- **DEEPER WHEN**: one case is more than a third of the total (GUESS), or the difference found is small. Then read that one case;
+  or measure the same thing twice with nothing changed, to see how much it varies.
 - **What happened**: one test that hung was 273.5 of 317 minutes, and the wrong cause was named. Another time repairs were said to
   take more builder time than new work. They took 3%.
 - **It would have caught**: both.
@@ -94,8 +115,9 @@ The first two are asked before the work starts, because the answer may be not to
 
 ## 9. Can someone else get the same figure, and has anyone checked it?
 
-- **Evidence**: the one command that gives it again, and where it is explained. For a figure someone is about to act on, who went
-  back to its source, other than whoever made it, and what they found.
+- **SETTLED BY**: the one command that gives it again, and where it is explained.
+- **DEEPER WHEN**: someone is about to act on it and the act would be costly to undo, or it goes against an earlier figure. Then
+  someone other than its maker goes back to the source of that one figure, and says what they found.
 - **What happened**: three figures from one report were relied on and had to be corrected by later builders. And in one month 249
   scripts were saved, and no later measurement ran one as a tool.
 - **It would have caught**: the three figures, when they were first relied on.
@@ -103,8 +125,9 @@ The first two are asked before the work starts, because the answer may be not to
 
 ## 10. Is everything that was asked answered, and the rest written down?
 
-- **Evidence**: each part of the request, with where its answer is. Anything not answered, with its own task. What was decided,
-  including what was turned down and what would change our mind.
+- **SETTLED BY**: each part of the request, with where its answer is. Anything not answered, with its own task. What was decided,
+  including what was turned down.
+- **DEEPER WHEN**: something was turned down. Then its record also says what would change our mind.
 - **What happened**: two tasks were marked done by measurements that had finished neither. Three ideas were measured and
   dropped, with no record until the GM asked.
 - **It would have caught**: all five.
@@ -149,11 +172,16 @@ What the trial shows:
 - **The lint row went wrong after the measuring was over.** The agent that measured it had called the row "lint, format, cargo
   check". The session shortened that when it passed the figure on. It was never a task, so a list attached to tasks would not have
   been asked. This is put to the GM below.
-- **The harsh reviewers** were found before anyone acted on them, by reading the 8. Question 3 asks for that reading every time.
+- **The harsh reviewers** were found before anyone acted on them, by reading the 8. Question 3 asks for that reading when a result
+  is a surprise, as this one was.
 - **The moving date shows a gap.** Nothing here asks whether the tool itself is right, and close agreement looked like proof. It did
   little harm: the count moved by about 0.1%. But the reviewer who found it had counted again his own way, and put the tool as much
   as 11% out. That did not hold up either. This is put to the GM below.
 - **The trial does not show** whether someone in a hurry would answer honestly, or how long ten answers take. That needs real use.
+
+**Does the cheap look still catch them?** Each case was gone through again on paper on 2026-12-21, with the two lines each question now
+has. The answer is the same four. The cheap look catches the lint row, if it is asked of the message, and the missing compiles. It also
+shows the wait at the very most it could be, which sends question 5 deeper. The harsh reviewers need the deeper reading of ten.
 
 # What was left out, and where it went
 

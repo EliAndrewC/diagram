@@ -1,11 +1,15 @@
 # The question list for a hook
 
-A draft for the GM's review (495 T40, 2026-12-19). Nothing reads this file, and nothing is in force until he signs it off.
+A draft for the GM's review (495 T40, 2026-12-19; revised after his first round, 500 T37, 2026-12-21). Nothing reads this file, and
+nothing is in force until he signs it off.
 
 A hook is a rule that steps in by itself while a session or a builder is working ([types.md](types.md)). These nine questions are for
-a **new** hook, a **changed** one, and a **standing** one that is being looked at again. Each is answered with the evidence named
-under it; "yes" or "no" alone is not an answer. They go in order: if the first answer is "not needed", the hook is
-removed and the rest are not asked.
+a **new** hook, a **changed** one, and a **standing** one that is being looked at again. They go in order: if the first answer is
+"not needed", the hook is removed and the rest are not asked.
+
+Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
+you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
+review nobody asked for. The rules are in [review.md](review.md#how-much-care-an-answer-gets). A bar marked GUESS has not been measured.
 
 | # | The question | New | Changed | Standing |
 |---|---|---|---|---|
@@ -26,8 +30,12 @@ removed and the rest are not asked.
 What would go wrong without it? Can that still happen? Does something else already catch it? Ask this of each step inside the hook
 too, and before any work to make it faster.
 
-- **Evidence**: the failure it was built for, with its date; what has changed since; everything else that now watches for the same
-  thing. For a standing hook, also its last 30 days of firings (`make guard-log GUARD=<name> SINCE=<date>`) and what each one led to.
+- **SETTLED BY**: the live process decision the hook enforces, by name, and one line from a quick look at its code saying that it
+  does what the decision says. That is a yes. A step inside the hook is asked the same: which rule does it serve?
+- **DEEPER WHEN**: no live decision names it; something else is known to watch for the same thing; or the task is to make it
+  faster or cheaper. Then find the failure it was built for, with its date, what has changed since, and everything that now
+  watches for it. For a standing hook, also read its last 30 days of firings (`make guard-log GUARD=<name> SINCE=<date>`) and what
+  each led to. Stop there.
 - **What happened**: the session was asked at dozens of turns in one day whether work was scheduled, after three other things had
   begun to watch for that.
 - **It would have caught**: that hook, when the first of the three others arrived.
@@ -37,7 +45,11 @@ too, and before any work to make it faster.
 
 Could a clearer instruction do, or a tool that does the work itself? Could it run once, or somewhere else, and not every time?
 
-- **Evidence**: each of those ways, with the reason it was not taken. "Nobody considered it" is an answer, and means go back.
+- **SETTLED BY**: the reason for a hook in the decision's own `why.md` or `history.md`, and one sentence saying whether you agree
+  and why.
+- **DEEPER WHEN**: the decision gives no reason, you do not agree with it, or the hook asks a person for something a program could
+  do. Then write down each other way, with the reason it was not taken. "Nobody considered it" is an answer, and means go back. No
+  code is read for this.
 - **What happened**: for two weeks a hook stopped the session to make it hand out the next task. Then the program that runs the lane
   was set to hand out the listed tasks itself.
 - **It would have caught**: the stops themselves. They were asking a person for something a program could do.
@@ -45,8 +57,10 @@ Could a clearer instruction do, or a tool that does the work itself? Could it ru
 
 ## 3. Have we tried this before, or has the GM ruled on it?
 
-- **Evidence**: what a search of his rulings, the reviewer notes and the audit register found, with the words searched for. If
-  something like it was taken back, what is different now.
+- **SETTLED BY**: one search of his rulings, the reviewer notes and the audit register: the words searched for, and what they
+  found.
+- **DEEPER WHEN**: the search finds something like it that was taken back, or a ruling on it. Then read that entry whole and say
+  what is different now. If nothing is, stop and do not build it.
 - **What happened**: a hook that stopped the session to keep it busy was retired. One like it was back three days later.
 - **It would have caught**: the second hook, before it was built.
 - **From**: RN-010, RN-029, RN-063; reversed: pool-idle-queue.
@@ -55,9 +69,11 @@ Could a clearer instruction do, or a tool that does the work itself? Could it ru
 
 Count seconds, extra turns and tokens, on the days when nothing is wrong. Those are nearly all days.
 
-- **Evidence**: the usual time, the slowest tenth and the slowest of all, taken while the machine is busy; the extra turns in an hour;
-  the length of its message times how often it appears. `~/.claude/guard-log/stop-timing.tsv` has every hook that runs when
-  a session stops. It has the others only when they take over a second, so those must be timed for this answer.
+- **SETTLED BY**: the usual time, the slowest tenth and the slowest of all, and the length of its message times how often it
+  appears. `~/.claude/guard-log/stop-timing.tsv` has the times of every hook that runs when a session stops, and of the others
+  only when they take over a second. For those, time a few runs by hand.
+- **DEEPER WHEN**: it runs at every message, command or stop and its slowest run is over a second (GUESS); or it starts a build or
+  waits for something. Then time it while the machine is busy, and count the extra turns it causes in an hour.
 - **What happened**: the usual wait each time the session stopped went from 0.13 to 10.2 seconds in a month.
 - **It would have caught**: each addition to that wait as it was made, and not the sum of them a month later.
 - **From**: RN-085, RN-086, RN-134, RN-146, RN-196; the GM's "how long it takes".
@@ -67,8 +83,10 @@ Count seconds, extra turns and tokens, on the days when nothing is wrong. Those 
 A hook is the safety net, not the normal way the work gets done. A stop is needed only if it asks for a decision that this session
 alone can make.
 
-- **Evidence**: for a standing or changed hook, its firings in the last week and the times its way round was used (`make guard-log`),
-  with 20 of them read, or all if fewer: what did each change? For a new hook, how often it would have fired over last week's work.
+- **SETTLED BY**: how many times it stepped in last week and how often its way round was used (`make guard-log`), with five of the
+  firings read: what did each change? For a new hook, how often it would have fired over last week's work.
+- **DEEPER WHEN**: it steps in more than ten times a day (GUESS), its way round is used for more than one firing in ten (GUESS),
+  or one of the five asked for no decision. Then read 20 of them, or all if fewer.
 - **What happened**: 37 turns were forced in one morning, and about 14 of them needed no decision. The idle-builder hook later
   stopped most of the session's turns for two days.
 - **It would have caught**: both, from the first day's log.
@@ -76,9 +94,10 @@ alone can make.
 
 ## 6. Can whoever it stops do what it asks, and does one answer clear it?
 
-- **Evidence**: a test for each state in which the answer is impossible: every builder busy, memory short, the lane held, or
-  something else waiting for this very answer. A test that the same thing is not refused again once it is answered. The message
-  says how to get past the hook when it is wrong.
+- **SETTLED BY**: the name of a test for each state in which the answer is impossible: every builder busy, memory short, the lane
+  held, or something else waiting for this very answer. The name of a test that the same thing, also when put in other words, is
+  not refused again once it is answered. The line of its message that says how to get past it when it is wrong.
+- **DEEPER WHEN**: a state has no test. Then write that test before the hook goes into use. There is nothing further to look at.
 - **What happened**: with every builder busy, the idle-builder hook asked for a task to be handed out. Once told why not, it asked
   about the next task.
 - **It would have caught**: that hook, before it was in use. Nobody had tried it with every builder busy.
@@ -88,9 +107,11 @@ alone can make.
 
 Breaking includes being too slow and being cut off. "Still work" includes still being protected.
 
-- **Evidence**: what happens when it crashes, when it is cut off at its time limit, and when its program is out of date, each one
-  tried. Its own limits fit the things they wait for. Which copy of it sessions run, how long a fix takes to get there, and whether
-  this hook or a check it feeds could hold up its own fix.
+- **SETTLED BY**: its time limit beside the longest thing it waits for, one sentence on what happens when it crashes or is cut
+  off, and which copy of it sessions run.
+- **DEEPER WHEN**: it waits for a build, it protects work from being lost, or it or a check it feeds could hold up its own fix.
+  Then try each one: a crash, the time limit, a program that is out of date; and say how long a fix takes to arrive. Only where it
+  protects work from being lost, one agent that did not write it is asked one thing: how could this fail and leave us unprotected?
 - **What happened**: a hook waited 45 seconds for a build that took over 60, then used the old build anyway. Another time three
   fixes to hooks waited over two and a half hours, because sessions ran main's copy and main was standing still.
 - **It would have caught**: the 45-second wait, for certain. It would have shown the three fixes' delay was possible, not prevented it.
@@ -98,8 +119,10 @@ Breaking includes being too slow and being cut off. "Still work" includes still 
 
 ## 8. Having fixed the fault we were shown, did we look for others like it?
 
-- **Evidence**: the cause in one sentence; the search made for the same cause elsewhere, in this hook and the others; what it
-  found, each thing fixed or filed.
+- **SETTLED BY**: the cause in one sentence, one search for the same cause in this hook and the others, and what it found, each
+  thing fixed or filed.
+- **DEEPER WHEN**: the same fault has been fixed before, or a search for words cannot find its cause. Then read the code of the
+  hooks that do the same kind of thing, not of all of them, and let the test cover the whole class.
 - **What happened**: the GM had to point out wasteful hook messages three times. Each time, the ones he named were fixed and others
   were left for him to find.
 - **It would have caught**: the second and third times.
@@ -107,8 +130,10 @@ Breaking includes being too slow and being cut off. "Still work" includes still 
 
 ## 9. What will show whether it works, and when do we look?
 
-- **Evidence**: the figure as it is today, the figure that would mean "take it out", and the date someone looks, in its entry in
-  the audit register. For a standing hook, what was found the last time.
+- **SETTLED BY**: its entry in the audit register: the figure as it is today, the figure that would mean "take it out", and the
+  date someone looks. For a standing hook, what was found the last time.
+- **DEEPER WHEN**: that date has passed, or nobody has ever looked. Then take the figure again with the entry's own command. If it
+  has none, that is a task of its own and is filed.
 - **What happened**: a hook was built to ask for a written handover and a restart. The GM chose another way that same week. In 17
   later chances it did not fire, and it was retired within a week of being built.
 - **It would have caught**: little there, as that hook was looked at soon. But on 2026-11-26, 254 of the 267 things in force had no
@@ -140,6 +165,15 @@ What the trial shows:
 - **The broken wait shows a gap.** No question asks whether a hook leaves correct work alone. None of the notes or mistakes we
   collected asks it either, so it is not on the list. It is put to the GM below.
 - **The trial does not show** whether someone in a hurry would answer honestly, or how long the answers take. That needs real use.
+
+**Does the cheap look still catch them?** The table was made before the questions had their two lines, so each case was gone through
+again on paper, on 2026-12-21. The answer is the same four:
+
+- **The idle-builder hook, the hook cut off after a minute and the question refused twice** are caught by the cheap look alone.
+- **The prompt sync** is not. It did serve a live rule, that new work starts from the latest code, so the cheap look says yes. It is
+  caught only because its tasks were about speed, which is one of the things that sends question 1 deeper. That line was written with
+  this case in mind, so it proves little.
+- **The broken wait** is still missed.
 
 # What was left out, and where it went
 
