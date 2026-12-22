@@ -7,9 +7,9 @@ These are leads for session S2, not citations. The pass's own files are b-arms-1
 | key | batch | sources printed | left |
 |---|---|---|---|
 | 488-arms-work | 1 (LIMIT=500 RECORD_LIMIT=200) | 241 of 241 | 0 |
-| 488-arms-work | 2, to confirm | not completed: stopped by the end of a session turn, not for memory | 0 |
+| 488-arms-work | 2, to confirm | not completed: tried twice, stopped both times when the session's turn ended, not for memory | 0 |
 | 488-arms-words | 1 (same limits) | 185 of 185, 93 of its archived pages not in the first key's list | 0 |
-| 488-arms-words | 2, to confirm | not completed: it never started | 0 |
+| 488-arms-words | 2, to confirm | not completed: queued behind it both times, never started | 0 |
 
 - The keys' lists had lapsed, so the pass's own batches printed again. No search was killed for memory.
 - Each first batch printed every source its key matched, so a second call had none left to print; the second calls were meant only to confirm that.
