@@ -112,4 +112,4 @@
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `spec_lint.rs` (495 T86): at_base lints the base's copy of the spec directory but has check_withdrawn scan the CURRENT tree at `root`.
 - **Taken**: the text stands and the code is to follow, filed as 495 T86.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes - where a landed research.md already holds the `WITHDRAWN:` marker, a change that touches that spec and puts the withdrawn text back, in its spec.md or anywhere in the tree.
-- **Reopens**: a fault of 495 T86 that cannot be mended without refusing correct work.
+- **Reopens**: withdrawn text that already stood on main refused as the change's own, once the base is scanned as it stood there.

@@ -1,0 +1,2266 @@
+{
+ "feature": "503-top-level-tidy",
+ "blocks": {
+  "preamble": {
+   "sha256": "e2a161869feeb6ea29d5d42df2d740968843c3d38197dfc23dc8c025084eef90",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "a6b8c69135b98ae19f121c14d8b0e0c6f97da210608075d9e0f58c0fac599e01",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "e886f8d10b291174a1b5fa1dec416ac22b0e54d85a0723f76a847ecc3899e350",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Rules Check": {
+   "sha256": "0e71153bf7d980c4f1cd937ab23e546aa07d0e9f85f6432e3d84faa67e380e71",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## The names, each a choice of this plan's": {
+   "sha256": "76bff068654e8a10fbee04801d825275bac0e555647057695462b3df7573b2d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Low priority: what the tasks carry, and what that does": {
+   "sha256": "7ec011931dbbe223304bdef48378c977aa66035539301919d0d8df12194581c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Waits a line cannot carry": {
+   "sha256": "fba97f87a5e2a1a39cf7186cab32f456320aa774d69fe8054b747fc5e06818ec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## What can start at once": {
+   "sha256": "ad7fccada8e09d4ac26eb5f1eb1b42ccb9d44f153aeb97970cedc73f8f49b73e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Every requirement and its tasks": {
+   "sha256": "d0bf7fbede9b5c69929e20b7a08d7058e8935665a227adbb4923b533f0243f97",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 (root CLAUDE.md)": {
+   "sha256": "7280b41b5d720424589437efeb694b6612d28319faaf852d514d78edd683182c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T02 (CLAUDE.md files of the documents, maps, tests and research)": {
+   "sha256": "9bb6b83162cfff7858e150986c143d01bf87436f7290f21621ae597de455923b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T03 (decision cards)": {
+   "sha256": "75ce858a9f441a779f941c1c829534118a7bb057021285bc2ed4acd3931cdd51",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T04 (CLAUDE.md files of the land crates)": {
+   "sha256": "16d72d515e2d818be0abdf90bb3a0b82a90cf35960e84114c3120f39cbf3efee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T05 (CLAUDE.md files of the lane crates)": {
+   "sha256": "9978308e8148b8d4c96cd9fe0e4db19ea4841f5d28548e1cc5e8cca04674c739",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T06 (CLAUDE.md files of the task crates and the plan crate)": {
+   "sha256": "a250b4787e1abad1f33ec52ff4040a20154ae17ab1ad8d68d2d39f5609859d79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T07 (CLAUDE.md files of the gate itself and its checks)": {
+   "sha256": "a3d7672614e183fde7487cb07b63ac89a16d843579a43d2d98c26bb78c309cbb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T08 (CLAUDE.md files of the other crates and the scripts folder)": {
+   "sha256": "8e569cd2b31234cb6519992fa98f411a1f8f67c82ae3ddf4965b7b9a87e40c6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01, T02, T03, T04, T05, T06, T07, T08 Approach (checklist part A)": {
+   "sha256": "a464c16257f9fd4338e423b6c37e1970e6de57c582c22b6749a8fb50803538c9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Filing checklist (in place of the plan review)": {
+   "sha256": "14b9c3144d0587cd94495c362a726006eb381cdbd92b74b137ee2df778bfca9f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Filing checklist (in place of the plan review)": {
+   "sha256": "58625481d14f773380ee61f3fe25416bc0a7c2939ab2c465654866190dc17843",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Filing checklist (in place of the plan review)": {
+   "sha256": "4618f95a0f3c03cd0231d08f80aba9298e0fd7e004873bdb557e2a44f48bcecd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T09 (the reader: the root file)": {
+   "sha256": "a1714ec08fdf15acb8efb33e2a80e9088cf71f09d03ff4ac40993f2b57a2b829",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T10 (the reader: documents)": {
+   "sha256": "e3624ebcaf83ab96c5f4606677baebd0c4c6fba65a187fc8446a16c8c0018d45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T11 (the reader: land, lane and task crates)": {
+   "sha256": "e8a08e8f65e18997287f508d246ee812767bb64b36d6cfac08dcd54c2c1ccf20",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T12 (the reader: the other crates)": {
+   "sha256": "09a47f8894688a46c44067ddaca8f513c395844bbeea48d135deedfb94a0d695",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T13 (the findings applied)": {
+   "sha256": "37a2044770a9b5b00ea059ce9ad9f4afea8283a0d0dff5e4b1d435a49d7e2c48",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T14 (the last reader)": {
+   "sha256": "289ba4b1b8fdf2c4b489e7e34ef7daefc69d3b341ad0641c6aeddbc1baceebc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T09, T10, T11, T12, T13, T14 Approach (checklist part A)": {
+   "sha256": "148106cf9aaad4e94d432d3cd4144a36c47521b02a24d885cc545a79f35b0ccd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Filing checklist (in place of the plan review)": {
+   "sha256": "e0c748d87d0ac01e71934d66d6dfe57c65e2fb43a4ff3e31b2f1e0f2bf63ad9a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Filing checklist (in place of the plan review)": {
+   "sha256": "36fe77aaeb057cd91801e13136fa1f50634e32dd63d9bc0b6ddb394032d51368",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Filing checklist (in place of the plan review)": {
+   "sha256": "1fe20ee834330c23b5bd2e3cb0bfd91bcd1286472113d96a2b0b6d8a91d61696",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Filing checklist (in place of the plan review)": {
+   "sha256": "d3f6705f9056c9e2a45d20a1b7c15f0197d63cce2ef656d8eb840ae935f9d292",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T14 Filing checklist (in place of the plan review)": {
+   "sha256": "a588cb5d5476057ba493b43bcfc00fd9953893bc9b81442266011c4165db24dd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T15 (mode words: comments of `mode_a`)": {
+   "sha256": "40674d3633077ef60e5ba55e2a5f62c0b8721642e3bd46bd889b63f55c62ff8c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T16 (mode words: comments of claims, pool and reviews)": {
+   "sha256": "43c6f8788240f23face6409ef847133a8e2d5c8b6e620c2dd09f34a035dc5922",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T17 (mode words: every other comment)": {
+   "sha256": "029dbd7bb035593d57be3625c168c0516a7567a0a1d47c9064aee8234d3d34d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T18 (mode words: documents)": {
+   "sha256": "24cd10f9e438d64d1445d696d2d3998e76874cab9f41bfcbf8411de385108105",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T15, T16, T17, T18 Approach (checklist part A)": {
+   "sha256": "af932f686d00efbc32c07355375735d011959d7f6a27b5e1010c940d34de3e49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Filing checklist (in place of the plan review)": {
+   "sha256": "e5867c259b02ebc465b64c5123e116182294723bfbcd0b02e8769b47a7dd57dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T78 (the crates' cut passages placed)": {
+   "sha256": "b57544d1a586cb4d9b8f0e8b42a312624d33ba0c18c6295990f60d1c88153b94",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T79 (the documents' cut passages placed)": {
+   "sha256": "5a9876c35053402eac893aaf94cc1f069c03aa404bb2ffdecd9263dd3979c103",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T78, T79 Approach (checklist part A)": {
+   "sha256": "18d65695f27073148954b44db5160b08c76e95411aa0df024b95e682fcfc9f87",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Filing checklist (in place of the plan review)": {
+   "sha256": "4c20df1369a452f80ffe22f54cb362d8034562e8fbdb8fbe32e628c52d5f2ab1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T19 (the secrets file and two comments)": {
+   "sha256": "5f4dc73390ca3a051a8a9bcf9b317b37d33d40932c9de693d9497205a5f48a74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "7f18bf0f0490b74a5bf03a1d3d071f25e8c38f902a9de6ce54d1deb1eae296e9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T20 (agents: record and pop-ups)": {
+   "sha256": "315fdba9226a15304040463d4a31ef62032af79f40be50cf9d46b3a9b5c4b7c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T21 (agents: maps and builders' work)": {
+   "sha256": "bac64d096f54d3059a322b885a970a7d773f666f395011ce2b00f5a45fa0485d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T22 (agents: specs and process)": {
+   "sha256": "18b3fccac6726a82511da49f0d79dc205af458c032eccb302ea0ce9385bed1cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T20, T21, T22 Approach (checklist part A)": {
+   "sha256": "114246dba26b68000a737f88311a91bc3e962cbdf40d0613b900871b2e5b7dfe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T23 (scripts review: hooks, container, top level)": {
+   "sha256": "8d10d2821359088459ef3a8a41eaf013d0b693675626d876b77cd0a431424c1a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T24 (scripts review: gates and the rest)": {
+   "sha256": "627b96639faf4a566eca5ed586066ff9e3a471097690e6e950eca047f8e6a167",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T23, T24 Approach (checklist part A)": {
+   "sha256": "71b03297955a172428754c6e780e6ce2b799a79b4e336d890333c8c9036fd198",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Filing checklist (in place of the plan review)": {
+   "sha256": "615d703225ec82719a82a92c2febe14bde0acdcf691848d76b8b82cc83d7beff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Filing checklist (in place of the plan review)": {
+   "sha256": "ecfc42d07b847572925d49c3ea9175efaf68286246e56b84732b222ffd83a895",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T25 (rulings behind reviewer's notes)": {
+   "sha256": "bbf55f690602c26b803f618bdbc93df2aade1a4f962df52d30ef0157caadf35f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T26 (rulings sorted: parts 1 and 2)": {
+   "sha256": "69fe4e1b2750b9ee77d4710f33e843f9bd0a873d1a496b66f9cc6e1585dbeeb9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (rulings sorted: parts 3 and 12)": {
+   "sha256": "b32625b16c7f7cf2bf3d5c53470726bd892a283ebe2c4dbc10264e157a45c91a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T25, T26, T27 Approach (checklist part A)": {
+   "sha256": "1c76262f6846a876e193a85b239ae9279db1f4594d048077524be47251164fc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Filing checklist (in place of the plan review)": {
+   "sha256": "05d16442adf677e448343c5dce92ba729177b39d21e566400d64424e3344ff7b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Filing checklist (in place of the plan review)": {
+   "sha256": "25365f0b80f853a3cce8150e5834462a43fb9760998ed89ffd80963bc062fa9f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Filing checklist (in place of the plan review)": {
+   "sha256": "f3c1b03dd8487f29b6d1daae200722d9a506ab022e20f98b92ce8a2ca7340f8f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T28 (true size as a decision)": {
+   "sha256": "21efffe90b182afa1169dfb29a722a57e4e0500c585d5086a616b2bf5d3b2472",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "16c1f30d29e3aa75a15c46906df843160ee744dec3bbb862614a43373631c9a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T29 (guidance sorted: engine)": {
+   "sha256": "3e64a017e175669301af85ef9067e9e081ca50d7ae7a316106b47dbb418cdfe7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T30 (guidance sorted: buildings and pop-ups)": {
+   "sha256": "71929ac4560c484d9f551758402ba084348e0432bf961f6167b8430e463c51b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T31 (guidance sorted: programs and usage)": {
+   "sha256": "0fb1fd7813afbde251460346476d04e829912dd8c26001b4f0c5385980862d05",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T32 (guidance sorted: research)": {
+   "sha256": "4eebbd95b627280efb4b815f4ec77a26e17f3f8017139df1d8597a353b920717",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T29, T30, T31, T32 Approach (checklist part A)": {
+   "sha256": "974fbc9c32fc677874fb3c89690c36f8b6dfa85f65c2c4149e9352becf5f3053",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Filing checklist (in place of the plan review)": {
+   "sha256": "b30ad620a32479a682072efb9b5c49acf248a1fc68999b688b971a5b8a6fb504",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Filing checklist (in place of the plan review)": {
+   "sha256": "a79a8505c8524c64b0a17a0e93f4078f0744a44b19f70ff2adee8023af8c2b18",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Filing checklist (in place of the plan review)": {
+   "sha256": "6af8c2fa22301b8970078da17fc0c355ad815bff5c6aa48788f3c91c4cf2dba4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T32 Filing checklist (in place of the plan review)": {
+   "sha256": "b4e5998469ecf558fc1c5241f62107f68470714c03ee0b5604d584aca0053c50",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T33 (the reader: engine and research guidance)": {
+   "sha256": "4a29da64aebee29b23d70477c9778638596d18a7129ffd47b0d446bc06259a4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T34 (the reader: map guidance)": {
+   "sha256": "86cf7b426af9efc2b12d3aee9a1a6b3d7beb8d6f8b4316e71a6d6694dc9d4ca7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T35 (the sorting's findings applied)": {
+   "sha256": "800da420a2c34f02ba6db80eaa73514fcecda5fa70f883f34a911e91680818fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T36 (the last reader: guidance)": {
+   "sha256": "c73f9531817e1b89ada978e07f708046bf849e633a45a7b9e61301365b29a290",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T33, T34, T35, T36 Approach (checklist part A)": {
+   "sha256": "cdfd9beee89a6ee15bc7e9ab64c542815517a734b635dd0192f67cad6d136e8d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Filing checklist (in place of the plan review)": {
+   "sha256": "0f24e3b6f74f524be11476cfecfa170c7bfe4dbe59de74e94f66d25f0f52b93a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Filing checklist (in place of the plan review)": {
+   "sha256": "78af392eccdcc80dc56966aedaba34dd66fc2c1530d0ad72891b297fce6d3543",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Filing checklist (in place of the plan review)": {
+   "sha256": "418ee00af3889de7a9a8f2e1550259b046065663f1d6d1cc5f88b883e52ceafb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Filing checklist (in place of the plan review)": {
+   "sha256": "1426f401254d1c93e415beeec5c41b3dc4ae9023df62701fb72d7279671190b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T37 (measurements sorted: dated in November)": {
+   "sha256": "4129ee96fb16971c17b6b85eafbe8eca51ebbdfa3e34ed61b163cd18c1aea1d2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T38 (measurements sorted: of 1 to 16 December)": {
+   "sha256": "8fda7fcfa24e61786cc2d53a5fd3f97fa0f956b62e1cfa0ed02eeb5a28f2075d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T39 (measurements sorted: of 17 December on)": {
+   "sha256": "a9499a04a64b0f8a3aa7c84b41ee83e4e110658b279d141ad5fbd30d13cba365",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T40 (the other records sorted)": {
+   "sha256": "a932829cb3cb115f5d467c7e9530becba1abaa234059f43c63bae62d41999497",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T41 (settings, lists and templates sorted)": {
+   "sha256": "c084280ba9359224ef339ec48540288be8a0d827bff899d2b55e0ecc3de38f01",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T37, T38, T39, T40, T41 Approach (checklist part A)": {
+   "sha256": "f517051928b0629f9810b1c85f367763765a2f89bdc278e183a18ce4070e880e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Filing checklist (in place of the plan review)": {
+   "sha256": "cd6e749d983b6b676478a37283e234b6a3a29928ca14ae739e4736f95bf02b66",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T38 Filing checklist (in place of the plan review)": {
+   "sha256": "4fc7c3ee1a87058693f0bc56207babde68ca953c35c41ac5cc63c4b5f301c2d0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T39 Filing checklist (in place of the plan review)": {
+   "sha256": "ec396d516b582e0ebc4f2e25e183792550e47018cd5afdfc0343eb9fbbd5e04b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Filing checklist (in place of the plan review)": {
+   "sha256": "1bdcc4a7c4b844da194fcc9bf3446b63ef8f4674bd4c25de6d370658987feb45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Filing checklist (in place of the plan review)": {
+   "sha256": "8684b682d752263e990b6ac496a1aeeeee2d647c50b87bcbd88f86906876e85c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T42 (rulings moved: parts 1 and 2)": {
+   "sha256": "14df01d30bcfa4ba0d943e9ab923ed12a6fcc6ecf94794726c5dfec4db4ad0c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T43 (rulings moved: parts 3 and 12)": {
+   "sha256": "385b9778a073b4816bbb52ade1c2f7012f119adc6004377b52dd254b2053e3ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T42, T43 Approach (checklist part A)": {
+   "sha256": "6f8c54f1c0a95019b3b91f1d8fa9dad3dc3007400b0b8251661ab7511be6873f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Filing checklist (in place of the plan review)": {
+   "sha256": "3f275f4d64c4fcfb32282ef34c847733b5fbdd011dcf4f32015336eddd6dadbb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Filing checklist (in place of the plan review)": {
+   "sha256": "95e56f4545ccad205c28ecca2ff681721b91a98214309cc8f0cb26f033044881",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T44 (guidance moved: engine)": {
+   "sha256": "8c664351856faa5514717ed9095c2a68a10491bd1c1cd3a01513a7d291a25e4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T45 (guidance moved: maps)": {
+   "sha256": "423dce2a113bb94cc6edd53fd6cb48e0e562bd1bfd6941bde91f2ab35deeb844",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T46 (guidance moved: research)": {
+   "sha256": "dd1a9733b2b03263017cfe323ffd075331cffafc28214ad59b85af19e026e9f1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T44, T45, T46 Approach (checklist part A)": {
+   "sha256": "7899d701adbf7b82f2530e97bcd0d8cf6226dfc79e34556fef90e404c581fe43",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T47 (measurements moved: November)": {
+   "sha256": "2c0a0bf2667d1845ba5bf706adf85726f402610040a6197cd8f9c70cfcd64cee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T48 (measurements moved: 1 to 16 December)": {
+   "sha256": "2ace2ae158bd42d74bae6b84ad9cf255b514602cff4a000eef08a6dd010927ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T49 (measurements moved: 17 December on)": {
+   "sha256": "5b107a57c09fc5e4d685a3b6352c86ea4e8ac36f44664a7658c379e48c5e4713",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T50 (one-time records only documents name)": {
+   "sha256": "dcc258a3aade3f91f81e3b1cbd8ad483d0b8bca4f26e0b0c6350cbdd64ef32a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T47, T48, T49, T50 Approach (checklist part A)": {
+   "sha256": "3c952633d06ff8f1856ce2f479f043bbc46e9a7b982f6b32431180d187f1fa82",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T50 Filing checklist (in place of the plan review)": {
+   "sha256": "5201f4b06ac5a16d818a83830032b8949205dc0655d49f72bac478f5c91a7f88",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T51 (a documentation tree may delete what nothing names)": {
+   "sha256": "ee7fc5849b76a2001e1b7dda64c65d7c439be7c0b9627fdd4a1e1a54d60bbcca",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Approach (checklist part A)": {
+   "sha256": "990ab15253838e93eb2b0392a7dcc6caab2a6b7235f482634a73535700997674",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T52 (the root's small leftovers)": {
+   "sha256": "c7a27d87f71e2ae36f15c9b335130626af65e7026e3dbf04277b6513253bd4a8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T53 (`.clones` goes)": {
+   "sha256": "0a953a4b68da1309eb7b5653f4a92623dc5286b091e453a141c7931eeb94bc41",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T54 (the legacy maps to `pool/legacy/`)": {
+   "sha256": "57a887073f000e6c6d97b9a6d17632921d8561c40a8b889bc00a29bae2d4be51",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T52, T53, T54 Approach (checklist part A)": {
+   "sha256": "43de36d869f89d4a106bf1162e139c9338f1eb7d524d83c7d716adefdd00d539",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T55 (the Makefile split)": {
+   "sha256": "d2134eef71c69b3d528524281529c053bed123089d358390bb825602199b9d47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "ab584aeb6eef020ca9f7a194f033091ea1fedfbcb7cbfe6f5a64e14bdcfe5b0b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T56 (`knobs.json` goes)": {
+   "sha256": "4f166314b9924b913fd8c0c0e2fd42617818c5a1cc1be6e4debaf63ae3742c0a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T57 (`l7r/` to `map-data/`)": {
+   "sha256": "4c50290a14e8d795d8c474322e9d11038e873da59521a709ff41b3550aa50062",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T58 (the builders' instructions to `docs/instructions/`)": {
+   "sha256": "0c3dfaa293248e30a28337d5953f6946dfaa05d6789016d7fa3e071883e3aa90",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T56, T57, T58 Approach (checklist part A)": {
+   "sha256": "5239c3561bd5ed59faadbbb2b6ae36c29b9754af8f9c33247ca11cf85ab09ac4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T59 (dead scripts nothing names)": {
+   "sha256": "dde80bf8f9f8a01a834910f0778c3d3ab764e13992b94700849b3082ce4c87b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T60 (dead scripts with their tooling)": {
+   "sha256": "4ee754bf766b6c27acdb38fbcc35f0b193b9086d0577d697eb9c9e367bf9ad11",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T61 (`closed-before-375.txt` goes)": {
+   "sha256": "b72ee1e2d514936b3212e681ad94cdd04108d3c111bc37c5b18607dd58a58ac7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T59, T60, T61 Approach (checklist part A)": {
+   "sha256": "c5a3712bcf9bf67b414e34c70cc62741308ed10eaff54c465b1515f062656abf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T62 (`mode_a` renamed)": {
+   "sha256": "3def3ae6174cbe4870615b6022cc7e33aec519d07901c9448d3f12d39b34bf92",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "d27d1b23ec5ffc8b31f5b4661661d4cee3869cf217b588c3760dec9d19e30888",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T63 (strings that name the old rulings)": {
+   "sha256": "dfd9a68064fcc9d29f045e9ae0471f2d220aee25910a90a7d879a2b3ed46e6ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T64 (the research pages)": {
+   "sha256": "12027258c32c8294c4a05aa1a8b40f6ca65507c6b7d924d58dc168c094b01380",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T63, T64 Approach (checklist part A)": {
+   "sha256": "02a1984ade611dd7b89e3a60d108978edd28f3839882991fd4fe8d88dba7809b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T65 (guidance a program names: buildings)": {
+   "sha256": "493900a504de92ca8197d003c34ff1ec109643c798ac206ce445b95b4aa2d557",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T66 (guidance a program names: engine and research)": {
+   "sha256": "26337c0dea36abb364003925ece2f198f1f697c88f06e9e90790da4046dc8b7d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T80 (guidance a program names: pop-ups and usage)": {
+   "sha256": "4d746077506f53af96ac82efa68653d0e7979b5b34da0b9f484a1fe52e01c562",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T65, T66, T80 Approach (checklist part A)": {
+   "sha256": "aa765521ba2187d98bd6cae948f9c91f3a620da919ae637b85e0cb834498fa91",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (the live logs to `.tooling/logs/`)": {
+   "sha256": "96334e741d99e58732aa0cf51f36e893643f4f9e442377a6665ca4379287e7c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T68 (a measurement's home)": {
+   "sha256": "641cf32f1db4402a1fcefc14388c82b28b220481038f22b97881e62d32f5bc51",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T69 (`docs/records/` goes)": {
+   "sha256": "40f07520a64061a9bbe6fff948ccc1659c6167d13b376fded67b92a2322bbeb2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T67, T68, T69 Approach (checklist part A)": {
+   "sha256": "bdfefff39848816a5e5deae055e5236ed9b462ed364cfc05969fe64d54e32d6a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T70 (`.settings/`)": {
+   "sha256": "99e47ed154c16adb755a8fe2fd02cdc70a013a671dbf54c0d835b3e0c85065eb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T71 (the lists beside their tools)": {
+   "sha256": "650632eb109b40d23ee73cbb2864ac7fd075c08915137a3fec71839510ec1e32",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T70, T71 Approach (checklist part A)": {
+   "sha256": "b33b2d5d4621a6ef0937227cc16a85ba7f1441ea4658f87f78327f4312c0254f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T72 (agents without an occasion)": {
+   "sha256": "705523888a7431c47d206f0f49159c2a3f8c12adc8b6d0596b5fcc42ce1b3589",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T73 (`docs/gm-rulings/` goes)": {
+   "sha256": "d9e62ece1d39c0027f3b6970d83659c6c2e9328faf567d350ba253a7bb718efc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T74 (`docs/guidance/` goes)": {
+   "sha256": "9edb8f6d0d28ddc084c8b0042c86a939fba85d6fd77bca1c18f7c49fa1a52602",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T72, T73, T74 Approach (checklist part A)": {
+   "sha256": "c932385856d65c6c22fb31263ba2e3ac6dc2d1fe66ceef9029338700ae3ec485",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T75 (the moved folders' CLAUDE.md files)": {
+   "sha256": "81b469822bb0a09d0e324b33636ee242f2ccd675643ec831a69b8ef6623d69d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T76 (the reader: the moved folders)": {
+   "sha256": "d2082f802b2fc0e6d27ebac487bf8d1e99679cac248f9855216a364ae12db2d3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T77 (the criteria checked)": {
+   "sha256": "bff65284b277e2fcd45c6f63a405449c3f65a6a506c7992b66a5e25113e76d32",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T75, T76, T77 Approach (checklist part A)": {
+   "sha256": "e14b99c65874998e1ffdb1344f13e93dd98ee02a8b86f578f1d23573e924cccb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Filing checklist (in place of the plan review)": {
+   "sha256": "802850e7b24f03aeb60685f7a4b02e12916fbf91a9b49fecedfae7704aae3ca3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Filing checklist (in place of the plan review)": {
+   "sha256": "c2a8e01aede900ba96f9e2d853c67713fc89b62d5e901d83219ec95559b769f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Decisions": {
+   "sha256": "ee2896549b3243c87f413040f538ffa8d026e9865a5fb1b636684ead734f6867",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Every requirement and its tasks",
+    "## Low priority: what the tasks carry, and what that does",
+    "## Rules Check",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "## The names, each a choice of this plan's",
+    "## Waits a line cannot carry",
+    "## What can start at once",
+    "### T01 (root CLAUDE.md)",
+    "### T01 Filing checklist (in place of the plan review)",
+    "### T01, T02, T03, T04, T05, T06, T07, T08 Approach (checklist part A)",
+    "### T02 (CLAUDE.md files of the documents, maps, tests and research)",
+    "### T02 Filing checklist (in place of the plan review)",
+    "### T03 (decision cards)",
+    "### T03 Filing checklist (in place of the plan review)",
+    "### T04 (CLAUDE.md files of the land crates)",
+    "### T05 (CLAUDE.md files of the lane crates)",
+    "### T06 (CLAUDE.md files of the task crates and the plan crate)",
+    "### T07 (CLAUDE.md files of the gate itself and its checks)",
+    "### T08 (CLAUDE.md files of the other crates and the scripts folder)",
+    "### T09 (the reader: the root file)",
+    "### T09 Filing checklist (in place of the plan review)",
+    "### T09, T10, T11, T12, T13, T14 Approach (checklist part A)",
+    "### T10 (the reader: documents)",
+    "### T10 Filing checklist (in place of the plan review)",
+    "### T11 (the reader: land, lane and task crates)",
+    "### T11 Filing checklist (in place of the plan review)",
+    "### T12 (the reader: the other crates)",
+    "### T12 Filing checklist (in place of the plan review)",
+    "### T13 (the findings applied)",
+    "### T14 (the last reader)",
+    "### T14 Filing checklist (in place of the plan review)",
+    "### T15 (mode words: comments of `mode_a`)",
+    "### T15, T16, T17, T18 Approach (checklist part A)",
+    "### T16 (mode words: comments of claims, pool and reviews)",
+    "### T17 (mode words: every other comment)",
+    "### T18 (mode words: documents)",
+    "### T18 Filing checklist (in place of the plan review)",
+    "### T19 (the secrets file and two comments)",
+    "### T19 Approach (checklist part A)",
+    "### T20 (agents: record and pop-ups)",
+    "### T20, T21, T22 Approach (checklist part A)",
+    "### T21 (agents: maps and builders' work)",
+    "### T22 (agents: specs and process)",
+    "### T23 (scripts review: hooks, container, top level)",
+    "### T23 Filing checklist (in place of the plan review)",
+    "### T23, T24 Approach (checklist part A)",
+    "### T24 (scripts review: gates and the rest)",
+    "### T24 Filing checklist (in place of the plan review)",
+    "### T25 (rulings behind reviewer's notes)",
+    "### T25 Filing checklist (in place of the plan review)",
+    "### T25, T26, T27 Approach (checklist part A)",
+    "### T26 (rulings sorted: parts 1 and 2)",
+    "### T26 Filing checklist (in place of the plan review)",
+    "### T27 (rulings sorted: parts 3 and 12)",
+    "### T27 Filing checklist (in place of the plan review)",
+    "### T28 (true size as a decision)",
+    "### T28 Approach (checklist part A)",
+    "### T29 (guidance sorted: engine)",
+    "### T29 Filing checklist (in place of the plan review)",
+    "### T29, T30, T31, T32 Approach (checklist part A)",
+    "### T30 (guidance sorted: buildings and pop-ups)",
+    "### T30 Filing checklist (in place of the plan review)",
+    "### T31 (guidance sorted: programs and usage)",
+    "### T31 Filing checklist (in place of the plan review)",
+    "### T32 (guidance sorted: research)",
+    "### T32 Filing checklist (in place of the plan review)",
+    "### T33 (the reader: engine and research guidance)",
+    "### T33 Filing checklist (in place of the plan review)",
+    "### T33, T34, T35, T36 Approach (checklist part A)",
+    "### T34 (the reader: map guidance)",
+    "### T34 Filing checklist (in place of the plan review)",
+    "### T35 (the sorting's findings applied)",
+    "### T35 Filing checklist (in place of the plan review)",
+    "### T36 (the last reader: guidance)",
+    "### T36 Filing checklist (in place of the plan review)",
+    "### T37 (measurements sorted: dated in November)",
+    "### T37 Filing checklist (in place of the plan review)",
+    "### T37, T38, T39, T40, T41 Approach (checklist part A)",
+    "### T38 (measurements sorted: of 1 to 16 December)",
+    "### T38 Filing checklist (in place of the plan review)",
+    "### T39 (measurements sorted: of 17 December on)",
+    "### T39 Filing checklist (in place of the plan review)",
+    "### T40 (the other records sorted)",
+    "### T40 Filing checklist (in place of the plan review)",
+    "### T41 (settings, lists and templates sorted)",
+    "### T41 Filing checklist (in place of the plan review)",
+    "### T42 (rulings moved: parts 1 and 2)",
+    "### T42 Filing checklist (in place of the plan review)",
+    "### T42, T43 Approach (checklist part A)",
+    "### T43 (rulings moved: parts 3 and 12)",
+    "### T43 Filing checklist (in place of the plan review)",
+    "### T44 (guidance moved: engine)",
+    "### T44, T45, T46 Approach (checklist part A)",
+    "### T45 (guidance moved: maps)",
+    "### T46 (guidance moved: research)",
+    "### T47 (measurements moved: November)",
+    "### T47, T48, T49, T50 Approach (checklist part A)",
+    "### T48 (measurements moved: 1 to 16 December)",
+    "### T49 (measurements moved: 17 December on)",
+    "### T50 (one-time records only documents name)",
+    "### T50 Filing checklist (in place of the plan review)",
+    "### T51 (a documentation tree may delete what nothing names)",
+    "### T51 Approach (checklist part A)",
+    "### T52 (the root's small leftovers)",
+    "### T52, T53, T54 Approach (checklist part A)",
+    "### T53 (`.clones` goes)",
+    "### T54 (the legacy maps to `pool/legacy/`)",
+    "### T55 (the Makefile split)",
+    "### T55 Approach (checklist part A)",
+    "### T56 (`knobs.json` goes)",
+    "### T56, T57, T58 Approach (checklist part A)",
+    "### T57 (`l7r/` to `map-data/`)",
+    "### T58 (the builders' instructions to `docs/instructions/`)",
+    "### T59 (dead scripts nothing names)",
+    "### T59, T60, T61 Approach (checklist part A)",
+    "### T60 (dead scripts with their tooling)",
+    "### T61 (`closed-before-375.txt` goes)",
+    "### T62 (`mode_a` renamed)",
+    "### T62 Approach (checklist part A)",
+    "### T63 (strings that name the old rulings)",
+    "### T63, T64 Approach (checklist part A)",
+    "### T64 (the research pages)",
+    "### T65 (guidance a program names: buildings)",
+    "### T65, T66, T80 Approach (checklist part A)",
+    "### T66 (guidance a program names: engine and research)",
+    "### T67 (the live logs to `.tooling/logs/`)",
+    "### T67, T68, T69 Approach (checklist part A)",
+    "### T68 (a measurement's home)",
+    "### T69 (`docs/records/` goes)",
+    "### T70 (`.settings/`)",
+    "### T70, T71 Approach (checklist part A)",
+    "### T71 (the lists beside their tools)",
+    "### T72 (agents without an occasion)",
+    "### T72, T73, T74 Approach (checklist part A)",
+    "### T73 (`docs/gm-rulings/` goes)",
+    "### T74 (`docs/guidance/` goes)",
+    "### T75 (the moved folders' CLAUDE.md files)",
+    "### T75, T76, T77 Approach (checklist part A)",
+    "### T76 (the reader: the moved folders)",
+    "### T76 Filing checklist (in place of the plan review)",
+    "### T77 (the criteria checked)",
+    "### T77 Filing checklist (in place of the plan review)",
+    "### T78 (the crates' cut passages placed)",
+    "### T78, T79 Approach (checklist part A)",
+    "### T79 (the documents' cut passages placed)",
+    "### T79 Filing checklist (in place of the plan review)",
+    "### T80 (guidance a program names: pop-ups and usage)",
+    "preamble"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T51: a folder named in a string counts as naming every file in it",
+     "summary": "The hand-in refuses, in a documentation tree, the deletion of any file whose folder a program names in a string",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM: 'deleting unused scripts would be things that we could do in a documentation tree ... I would hope that we could.' The same section already covers a program that walks a folder or matches by pattern; this goes further and counts any mention of the folder. The plan itself (T58) says checklist.rs has a rule naming `scripts/`, so read literally every file under scripts/ is 'named', every deletion is refused, and T59 sends them all to the compiled T60. That defeats what he asked for. Say instead: a folder counts only where a program walks it or matches files in it by a pattern; a folder string used as a path prefix or in a message does not. Add a test: a script nothing names, in a folder a prefix rule names, is deleted."
+    },
+    {
+     "id": "T57: pages and pop-ups byte for byte the same",
+     "summary": "Done only when the pages and pop-ups built from the moved folder are byte for byte the same; T62's Done likewise wants the sheets the same",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM struck bitwise identity as an exactness standard (2026-11-18): outputs may differ so long as everything works. The request asks for a move and a rename and no identity of output. Say instead, in T57 and T62 and in item 9 of T56-T58's approach: the pages, pop-ups and sheets build and pass their checks; a comparison is a signal to read, never the condition."
+    },
+    {
+     "id": "Low priority: classes and order only",
+     "summary": "No queue form says 'last'; an unclassed fix in a feature numbered above 503 stands behind this feature's compiled tasks",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM: 'sort of like low priority because actual fixes probably come first'. Every fix that carries a class goes first, as does same-standing work of lower-numbered features; the policy's words are his to change, and the plan states the remaining gap openly with the levers that cover it."
+    },
+    {
+     "id": "T18: the legacy maps' notes keep their mode words",
+     "summary": "The frozen legacy maps' notes are not reworded",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "SC-008 of the accepted spec excepts a record of the past, and these hand-authored maps are frozen records, moved and not edited. It must not reach pool/legacy/CLAUDE.md, which T75 sweeps."
+    },
+    {
+     "id": "Names: building_maps, l7r-building-maps, building-maps",
+     "summary": "The crate, program and command drop the modes",
+     "class": "within",
+     "why": "He asked that the modes go and himself says 'our building maps'; documents still say buildings and compounds."
+    },
+    {
+     "id": "Names: .tooling/logs/",
+     "summary": "The live logs' new home",
+     "class": "within",
+     "why": "Settled as one place of their own for the logs tools write and read."
+    },
+    {
+     "id": "Names: docs/instructions/",
+     "summary": "The Markdown under scripts/ goes there",
+     "class": "within",
+     "why": "'have builder instructions go under Docs'."
+    },
+    {
+     "id": "Names: \"about\": \"maps\" in ident.json",
+     "summary": "The map category is a field",
+     "class": "within",
+     "why": "He wants map decisions to be their own kind of category at extraction; a field gives that."
+    },
+    {
+     "id": "T70: a missing settings file is reported and closes; an empty one is every default",
+     "summary": "A missing file is a fault",
+     "class": "within",
+     "why": "Settled: defaults in the code, the file only what differs. That holds; the file is checked in, so its absence is a fault. The plan says US4 leaves this open; the bundle does not hold US4, so that was not confirmed."
+    },
+    {
+     "id": "T01-T08, T75, T78, T79: the sweep",
+     "summary": "Each statement opened or run; cut passages placed by later tasks; new files considered",
+     "class": "within",
+     "why": "'clean up our CLAUDE.md', the others, and which folders should get one."
+    },
+    {
+     "id": "T09-T14, T33-T36, T76: readers as tasks",
+     "summary": "Two rounds by a reader that wrote none of it, then the arbiter",
+     "class": "within",
+     "why": "His adversarial check by an agent other than the writer."
+    },
+    {
+     "id": "T15-T17: comments in documentation trees; strings left to T62",
+     "summary": "Mode words in comments first",
+     "class": "within",
+     "why": "His words of 11:15."
+    },
+    {
+     "id": "T19, T52: the secrets file documented, the example deleted",
+     "summary": "Contents in container.md and in the error",
+     "class": "within",
+     "why": "'as long as it's documented, then I think it can just go'."
+    },
+    {
+     "id": "T20-T22, T72: the agents audited, deletions apart",
+     "summary": "A verdict an agent; no decision written for it",
+     "class": "within",
+     "why": "His audit. No task considers an index CLAUDE.md in .claude/agents/, which he raised and left open ('there should probably be one ... But maybe not'); whether FR-015 or FR-025 settles it could not be read. The bundle holds no FR text (spec-cited.md: NOT FOUND for FR-001 to FR-026), so this was judged on request.md and the SCs alone."
+    },
+    {
+     "id": "T23, T24, T59-T61: scripts reviewed and dead ones deleted",
+     "summary": "A verdict a file; T61 waits on 498 T13",
+     "class": "within",
+     "why": "His words of 10:30; the wait is for what answers in the list's place."
+    },
+    {
+     "id": "T25-T27, T42, T43, T63, T73: rulings",
+     "summary": "The rule in its decision, his words whole in dated files under specs/, named by history.md",
+     "class": "within",
+     "why": "The folder goes and each rule becomes a decision whose source is recorded, as he asked; SC-003 puts the words in specs/. An entry whose decision is unconverted waits as a filed task on T73."
+    },
+    {
+     "id": "T28: true size a decision, held by the reviewers' question",
+     "summary": "MAPS_DRAWN_TRUE_SIZE, cited in code",
+     "class": "within",
+     "why": "'even if that enforcement is just, like, part of our checklist', cited in the code."
+    },
+    {
+     "id": "T29-T32, T44-T46, T65, T66, T74, T80: guidance dissolved",
+     "summary": "Sorted by the three-part standard, judged, moved",
+     "class": "within",
+     "why": "His words of 10:47, on the session's judgment and not shown first."
+    },
+    {
+     "id": "T37-T40, T47-T50, T67-T69: records",
+     "summary": "Moved to what they were made for, or deleted",
+     "class": "within",
+     "why": "'moving what's still useful and deleting the rest'; this replaces the archive by month."
+    },
+    {
+     "id": "T41, T70, T71: settings and lists",
+     "summary": "TOML in .settings/, lists beside their tools",
+     "class": "within",
+     "why": "Settled at 11:10."
+    },
+    {
+     "id": "T53, T54: .clones and the legacy maps",
+     "summary": "The claim map to .tooling/, the maps to pool/legacy/",
+     "class": "within",
+     "why": "Both approved at 9:55; checksums guard renders that cannot be rebuilt."
+    },
+    {
+     "id": "T55: the Makefile split",
+     "summary": "Includes under scripts/make/ with an index, its own task",
+     "class": "within",
+     "why": "His words of 9:55."
+    },
+    {
+     "id": "T56, T57, T58: knobs.json, map-data/, instructions",
+     "summary": "knobs.json goes, no diagram level",
+     "class": "within",
+     "why": "His words of 10:15; T57's identity condition is ruled apart."
+    },
+    {
+     "id": "Summary, Technical Context, waits, start-now table, requirement table, T77 and the filing checklists",
+     "summary": "Phasing, bookkeeping and the closing check",
+     "class": "within",
+     "why": "Documents first and compiled work after is what he asked. The bundle holds no FR text (spec-cited.md: NOT FOUND for FR-001 to FR-026), so this was judged on request.md and the SCs alone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Every requirement and its tasks",
+    "## Low priority: what the tasks carry, and what that does",
+    "## Rules Check",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "## The names, each a choice of this plan's",
+    "## Waits a line cannot carry",
+    "## What can start at once",
+    "### T01 (root CLAUDE.md)",
+    "### T01 Filing checklist (in place of the plan review)",
+    "### T01, T02, T03, T04, T05, T06, T07, T08 Approach (checklist part A)",
+    "### T02 (CLAUDE.md files of the documents, maps, tests and research)",
+    "### T02 Filing checklist (in place of the plan review)",
+    "### T03 (decision cards)",
+    "### T03 Filing checklist (in place of the plan review)",
+    "### T04 (CLAUDE.md files of the land crates)",
+    "### T05 (CLAUDE.md files of the lane crates)",
+    "### T06 (CLAUDE.md files of the task crates and the plan crate)",
+    "### T07 (CLAUDE.md files of the gate itself and its checks)",
+    "### T08 (CLAUDE.md files of the other crates and the scripts folder)",
+    "### T09 (the reader: the root file)",
+    "### T09 Filing checklist (in place of the plan review)",
+    "### T09, T10, T11, T12, T13, T14 Approach (checklist part A)",
+    "### T10 (the reader: documents)",
+    "### T10 Filing checklist (in place of the plan review)",
+    "### T11 (the reader: land, lane and task crates)",
+    "### T11 Filing checklist (in place of the plan review)",
+    "### T12 (the reader: the other crates)",
+    "### T12 Filing checklist (in place of the plan review)",
+    "### T13 (the findings applied)",
+    "### T14 (the last reader)",
+    "### T14 Filing checklist (in place of the plan review)",
+    "### T15 (mode words: comments of `mode_a`)",
+    "### T15, T16, T17, T18 Approach (checklist part A)",
+    "### T16 (mode words: comments of claims, pool and reviews)",
+    "### T17 (mode words: every other comment)",
+    "### T18 (mode words: documents)",
+    "### T18 Filing checklist (in place of the plan review)",
+    "### T19 (the secrets file and two comments)",
+    "### T19 Approach (checklist part A)",
+    "### T20 (agents: record and pop-ups)",
+    "### T20, T21, T22 Approach (checklist part A)",
+    "### T21 (agents: maps and builders' work)",
+    "### T22 (agents: specs and process)",
+    "### T23 (scripts review: hooks, container, top level)",
+    "### T23 Filing checklist (in place of the plan review)",
+    "### T23, T24 Approach (checklist part A)",
+    "### T24 (scripts review: gates and the rest)",
+    "### T24 Filing checklist (in place of the plan review)",
+    "### T25 (rulings behind reviewer's notes)",
+    "### T25 Filing checklist (in place of the plan review)",
+    "### T25, T26, T27 Approach (checklist part A)",
+    "### T26 (rulings sorted: parts 1 and 2)",
+    "### T26 Filing checklist (in place of the plan review)",
+    "### T27 (rulings sorted: parts 3 and 12)",
+    "### T27 Filing checklist (in place of the plan review)",
+    "### T28 (true size as a decision)",
+    "### T28 Approach (checklist part A)",
+    "### T29 (guidance sorted: engine)",
+    "### T29 Filing checklist (in place of the plan review)",
+    "### T29, T30, T31, T32 Approach (checklist part A)",
+    "### T30 (guidance sorted: buildings and pop-ups)",
+    "### T30 Filing checklist (in place of the plan review)",
+    "### T31 (guidance sorted: programs and usage)",
+    "### T31 Filing checklist (in place of the plan review)",
+    "### T32 (guidance sorted: research)",
+    "### T32 Filing checklist (in place of the plan review)",
+    "### T33 (the reader: engine and research guidance)",
+    "### T33 Filing checklist (in place of the plan review)",
+    "### T33, T34, T35, T36 Approach (checklist part A)",
+    "### T34 (the reader: map guidance)",
+    "### T34 Filing checklist (in place of the plan review)",
+    "### T35 (the sorting's findings applied)",
+    "### T35 Filing checklist (in place of the plan review)",
+    "### T36 (the last reader: guidance)",
+    "### T36 Filing checklist (in place of the plan review)",
+    "### T37 (measurements sorted: dated in November)",
+    "### T37 Filing checklist (in place of the plan review)",
+    "### T37, T38, T39, T40, T41 Approach (checklist part A)",
+    "### T38 (measurements sorted: of 1 to 16 December)",
+    "### T38 Filing checklist (in place of the plan review)",
+    "### T39 (measurements sorted: of 17 December on)",
+    "### T39 Filing checklist (in place of the plan review)",
+    "### T40 (the other records sorted)",
+    "### T40 Filing checklist (in place of the plan review)",
+    "### T41 (settings, lists and templates sorted)",
+    "### T41 Filing checklist (in place of the plan review)",
+    "### T42 (rulings moved: parts 1 and 2)",
+    "### T42 Filing checklist (in place of the plan review)",
+    "### T42, T43 Approach (checklist part A)",
+    "### T43 (rulings moved: parts 3 and 12)",
+    "### T43 Filing checklist (in place of the plan review)",
+    "### T44 (guidance moved: engine)",
+    "### T44, T45, T46 Approach (checklist part A)",
+    "### T45 (guidance moved: maps)",
+    "### T46 (guidance moved: research)",
+    "### T47 (measurements moved: November)",
+    "### T47, T48, T49, T50 Approach (checklist part A)",
+    "### T48 (measurements moved: 1 to 16 December)",
+    "### T49 (measurements moved: 17 December on)",
+    "### T50 (one-time records only documents name)",
+    "### T50 Filing checklist (in place of the plan review)",
+    "### T51 (a documentation tree may delete what nothing names)",
+    "### T51 Approach (checklist part A)",
+    "### T52 (the root's small leftovers)",
+    "### T52, T53, T54 Approach (checklist part A)",
+    "### T53 (`.clones` goes)",
+    "### T54 (the legacy maps to `pool/legacy/`)",
+    "### T55 (the Makefile split)",
+    "### T55 Approach (checklist part A)",
+    "### T56 (`knobs.json` goes)",
+    "### T56, T57, T58 Approach (checklist part A)",
+    "### T57 (`l7r/` to `map-data/`)",
+    "### T58 (the builders' instructions to `docs/instructions/`)",
+    "### T59 (dead scripts nothing names)",
+    "### T59, T60, T61 Approach (checklist part A)",
+    "### T60 (dead scripts with their tooling)",
+    "### T61 (`closed-before-375.txt` goes)",
+    "### T62 (`mode_a` renamed)",
+    "### T62 Approach (checklist part A)",
+    "### T63 (strings that name the old rulings)",
+    "### T63, T64 Approach (checklist part A)",
+    "### T64 (the research pages)",
+    "### T65 (guidance a program names: buildings)",
+    "### T65, T66, T80 Approach (checklist part A)",
+    "### T66 (guidance a program names: engine and research)",
+    "### T67 (the live logs to `.tooling/logs/`)",
+    "### T67, T68, T69 Approach (checklist part A)",
+    "### T68 (a measurement's home)",
+    "### T69 (`docs/records/` goes)",
+    "### T70 (`.settings/`)",
+    "### T70, T71 Approach (checklist part A)",
+    "### T71 (the lists beside their tools)",
+    "### T72 (agents without an occasion)",
+    "### T72, T73, T74 Approach (checklist part A)",
+    "### T73 (`docs/gm-rulings/` goes)",
+    "### T74 (`docs/guidance/` goes)",
+    "### T75 (the moved folders' CLAUDE.md files)",
+    "### T75, T76, T77 Approach (checklist part A)",
+    "### T76 (the reader: the moved folders)",
+    "### T76 Filing checklist (in place of the plan review)",
+    "### T77 (the criteria checked)",
+    "### T77 Filing checklist (in place of the plan review)",
+    "### T78 (the crates' cut passages placed)",
+    "### T78, T79 Approach (checklist part A)",
+    "### T79 (the documents' cut passages placed)",
+    "### T79 Filing checklist (in place of the plan review)",
+    "### T80 (guidance a program names: pop-ups and usage)",
+    "preamble"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T71 Done: each check gives the same verdict on the same tree before and after",
+     "summary": "The lists' move is done only where every check's verdict matches the old one",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM on this very formula, 2026-11-18: 'surely you mean \"the audit checks must pass\" right?!'. A check fixed on the way may change its verdict. What is owed: each check passes, its red fixtures still fail, and each moved list is read at its new path."
+    },
+    {
+     "id": "Low priority: an unclassed real fix in a feature above 503 stands behind the compiled tasks; the session 'can' hold them",
+     "summary": "The plan leaves FR-001's order unguaranteed and names levers without committing to them",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-001: 'A phase 2 task never goes ahead of a real fix that is ready', and US5's test asks it. Not impossible: the plan itself names make pool-hold and make prioritize. The first review ruled this without FR-001's text. The policy file rightly stays unchanged."
+    },
+    {
+     "id": "T51: a listing that only examines whatever it finds names nothing",
+     "summary": "A reasoned list in the code of such listings; one not on it counts",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally, FR-002's folder walk would count pipe_race, tool_signals and claude_md_quotes, which read all of scripts/, and refuse every deletion there: it defeats US5 scenario 2 and 'I would hope that we could'. None needs any one file; unlisted counts."
+    },
+    {
+     "id": "T18: the legacy maps' notes keep their mode words",
+     "summary": "The frozen legacy maps' notes are not reworded",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-003 and FR-017 leave records of the past their terms; FR-009 keeps those maps frozen."
+    },
+    {
+     "id": "T51: a folder counts only where a program lists it or matches in it",
+     "summary": "A prefix or a message names no script",
+     "class": "within",
+     "why": "FR-002's own words: 'reaches it by walking its folder or by a pattern'. The first review's item is met."
+    },
+    {
+     "id": "T56, T57, T58, T62, T65, T66, T80: built output held to its checks",
+     "summary": "A comparison is a signal to read",
+     "class": "within",
+     "why": "The first review's item is met in each."
+    },
+    {
+     "id": "T70: a missing settings file is reported and closes; an empty one is every default",
+     "summary": "As today",
+     "class": "within",
+     "why": "US4 leaves it to the plan in words, and the switch readers do so today (switches.rs, tiers.rs, ci/switches.rs)."
+    },
+    {
+     "id": "T41, T70, T71 otherwise: settings and lists",
+     "summary": "TOML in .settings/, lists beside their tools",
+     "class": "within",
+     "why": "FR-023, FR-024."
+    },
+    {
+     "id": "T54, T55, T67, T70: pool list, targets, row counts and setting values equal",
+     "summary": "Checks that nothing is lost",
+     "class": "within",
+     "why": "SC-004, SC-005, FR-010, FR-022 'no row lost', FR-023: content kept, no exactness of built output."
+    },
+    {
+     "id": "No index for .claude/agents/",
+     "summary": "No task writes one",
+     "class": "within",
+     "why": "FR-025 settles it: 'No index is written for them', a choice named to the GM's open words."
+    },
+    {
+     "id": "Names: building_maps, l7r-building-maps, building-maps",
+     "summary": "The crate, program and command drop the modes",
+     "class": "within",
+     "why": "He asked that the modes go and himself says 'our building maps'; documents still say buildings and compounds."
+    },
+    {
+     "id": "Names: .tooling/logs/",
+     "summary": "The live logs' new home",
+     "class": "within",
+     "why": "Settled as one place of their own for the logs tools write and read."
+    },
+    {
+     "id": "Names: docs/instructions/",
+     "summary": "The Markdown under scripts/ goes there",
+     "class": "within",
+     "why": "'have builder instructions go under Docs'."
+    },
+    {
+     "id": "Names: \"about\": \"maps\" in ident.json",
+     "summary": "The map category is a field",
+     "class": "within",
+     "why": "He wants map decisions to be their own kind of category at extraction; a field gives that."
+    },
+    {
+     "id": "T01-T08, T75, T78, T79: the sweep",
+     "summary": "Each statement opened or run; cut passages placed by later tasks; new files considered",
+     "class": "within",
+     "why": "'clean up our CLAUDE.md', the others, and which folders should get one."
+    },
+    {
+     "id": "T09-T14, T33-T36, T76: readers as tasks",
+     "summary": "Two rounds by a reader that wrote none of it, then the arbiter",
+     "class": "within",
+     "why": "His adversarial check by an agent other than the writer."
+    },
+    {
+     "id": "T15-T17: comments in documentation trees; strings left to T62",
+     "summary": "Mode words in comments first",
+     "class": "within",
+     "why": "His words of 11:15."
+    },
+    {
+     "id": "T19, T52: the secrets file documented, the example deleted",
+     "summary": "Contents in container.md and in the error",
+     "class": "within",
+     "why": "'as long as it's documented, then I think it can just go'."
+    },
+    {
+     "id": "T20-T22, T72: the agents audited, deletions apart",
+     "summary": "A verdict an agent; no decision written for it",
+     "class": "within",
+     "why": "His audit. No task considers an index CLAUDE.md in .claude/agents/, which he raised and left open ('there should probably be one ... But maybe not'); whether FR-015 or FR-025 settles it could not be read. The bundle holds no FR text (spec-cited.md: NOT FOUND for FR-001 to FR-026), so this was judged on request.md and the SCs alone."
+    },
+    {
+     "id": "T23, T24, T59-T61: scripts reviewed and dead ones deleted",
+     "summary": "A verdict a file; T61 waits on 498 T13",
+     "class": "within",
+     "why": "His words of 10:30; the wait is for what answers in the list's place."
+    },
+    {
+     "id": "T25-T27, T42, T43, T63, T73: rulings",
+     "summary": "The rule in its decision, his words whole in dated files under specs/, named by history.md",
+     "class": "within",
+     "why": "The folder goes and each rule becomes a decision whose source is recorded, as he asked; SC-003 puts the words in specs/. An entry whose decision is unconverted waits as a filed task on T73."
+    },
+    {
+     "id": "T28: true size a decision, held by the reviewers' question",
+     "summary": "MAPS_DRAWN_TRUE_SIZE, cited in code",
+     "class": "within",
+     "why": "'even if that enforcement is just, like, part of our checklist', cited in the code."
+    },
+    {
+     "id": "T29-T32, T44-T46, T65, T66, T74, T80: guidance dissolved",
+     "summary": "Sorted by the three-part standard, judged, moved",
+     "class": "within",
+     "why": "His words of 10:47, on the session's judgment and not shown first."
+    },
+    {
+     "id": "T37-T40, T47-T50, T67-T69: records",
+     "summary": "Moved to what they were made for, or deleted",
+     "class": "within",
+     "why": "'moving what's still useful and deleting the rest'; this replaces the archive by month."
+    },
+    {
+     "id": "T53, T54: .clones and the legacy maps",
+     "summary": "The claim map to .tooling/, the maps to pool/legacy/",
+     "class": "within",
+     "why": "Both approved at 9:55; checksums guard renders that cannot be rebuilt."
+    },
+    {
+     "id": "T55: the Makefile split",
+     "summary": "Includes under scripts/make/ with an index, its own task",
+     "class": "within",
+     "why": "His words of 9:55."
+    },
+    {
+     "id": "T56, T57, T58: knobs.json, map-data/, instructions",
+     "summary": "knobs.json goes, no diagram level",
+     "class": "within",
+     "why": "His words of 10:15; T57's identity condition is ruled apart."
+    },
+    {
+     "id": "Summary, Technical Context, waits, start-now table, requirement table, T77 and the filing checklists",
+     "summary": "Phasing, bookkeeping and the closing check",
+     "class": "within",
+     "why": "Documents first and compiled work after is what he asked. The bundle holds no FR text (spec-cited.md: NOT FOUND for FR-001 to FR-026), so this was judged on request.md and the SCs alone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Every requirement and its tasks",
+    "## Low priority: what the tasks carry, and what that does",
+    "## Rules Check",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "## The names, each a choice of this plan's",
+    "## Waits a line cannot carry",
+    "## What can start at once",
+    "### T01 (root CLAUDE.md)",
+    "### T01 Filing checklist (in place of the plan review)",
+    "### T01, T02, T03, T04, T05, T06, T07, T08 Approach (checklist part A)",
+    "### T02 (CLAUDE.md files of the documents, maps, tests and research)",
+    "### T02 Filing checklist (in place of the plan review)",
+    "### T03 (decision cards)",
+    "### T03 Filing checklist (in place of the plan review)",
+    "### T04 (CLAUDE.md files of the land crates)",
+    "### T05 (CLAUDE.md files of the lane crates)",
+    "### T06 (CLAUDE.md files of the task crates and the plan crate)",
+    "### T07 (CLAUDE.md files of the gate itself and its checks)",
+    "### T08 (CLAUDE.md files of the other crates and the scripts folder)",
+    "### T09 (the reader: the root file)",
+    "### T09 Filing checklist (in place of the plan review)",
+    "### T09, T10, T11, T12, T13, T14 Approach (checklist part A)",
+    "### T10 (the reader: documents)",
+    "### T10 Filing checklist (in place of the plan review)",
+    "### T11 (the reader: land, lane and task crates)",
+    "### T11 Filing checklist (in place of the plan review)",
+    "### T12 (the reader: the other crates)",
+    "### T12 Filing checklist (in place of the plan review)",
+    "### T13 (the findings applied)",
+    "### T14 (the last reader)",
+    "### T14 Filing checklist (in place of the plan review)",
+    "### T15 (mode words: comments of `mode_a`)",
+    "### T15, T16, T17, T18 Approach (checklist part A)",
+    "### T16 (mode words: comments of claims, pool and reviews)",
+    "### T17 (mode words: every other comment)",
+    "### T18 (mode words: documents)",
+    "### T18 Filing checklist (in place of the plan review)",
+    "### T19 (the secrets file and two comments)",
+    "### T19 Approach (checklist part A)",
+    "### T20 (agents: record and pop-ups)",
+    "### T20, T21, T22 Approach (checklist part A)",
+    "### T21 (agents: maps and builders' work)",
+    "### T22 (agents: specs and process)",
+    "### T23 (scripts review: hooks, container, top level)",
+    "### T23 Filing checklist (in place of the plan review)",
+    "### T23, T24 Approach (checklist part A)",
+    "### T24 (scripts review: gates and the rest)",
+    "### T24 Filing checklist (in place of the plan review)",
+    "### T25 (rulings behind reviewer's notes)",
+    "### T25 Filing checklist (in place of the plan review)",
+    "### T25, T26, T27 Approach (checklist part A)",
+    "### T26 (rulings sorted: parts 1 and 2)",
+    "### T26 Filing checklist (in place of the plan review)",
+    "### T27 (rulings sorted: parts 3 and 12)",
+    "### T27 Filing checklist (in place of the plan review)",
+    "### T28 (true size as a decision)",
+    "### T28 Approach (checklist part A)",
+    "### T29 (guidance sorted: engine)",
+    "### T29 Filing checklist (in place of the plan review)",
+    "### T29, T30, T31, T32 Approach (checklist part A)",
+    "### T30 (guidance sorted: buildings and pop-ups)",
+    "### T30 Filing checklist (in place of the plan review)",
+    "### T31 (guidance sorted: programs and usage)",
+    "### T31 Filing checklist (in place of the plan review)",
+    "### T32 (guidance sorted: research)",
+    "### T32 Filing checklist (in place of the plan review)",
+    "### T33 (the reader: engine and research guidance)",
+    "### T33 Filing checklist (in place of the plan review)",
+    "### T33, T34, T35, T36 Approach (checklist part A)",
+    "### T34 (the reader: map guidance)",
+    "### T34 Filing checklist (in place of the plan review)",
+    "### T35 (the sorting's findings applied)",
+    "### T35 Filing checklist (in place of the plan review)",
+    "### T36 (the last reader: guidance)",
+    "### T36 Filing checklist (in place of the plan review)",
+    "### T37 (measurements sorted: dated in November)",
+    "### T37 Filing checklist (in place of the plan review)",
+    "### T37, T38, T39, T40, T41 Approach (checklist part A)",
+    "### T38 (measurements sorted: of 1 to 16 December)",
+    "### T38 Filing checklist (in place of the plan review)",
+    "### T39 (measurements sorted: of 17 December on)",
+    "### T39 Filing checklist (in place of the plan review)",
+    "### T40 (the other records sorted)",
+    "### T40 Filing checklist (in place of the plan review)",
+    "### T41 (settings, lists and templates sorted)",
+    "### T41 Filing checklist (in place of the plan review)",
+    "### T42 (rulings moved: parts 1 and 2)",
+    "### T42 Filing checklist (in place of the plan review)",
+    "### T42, T43 Approach (checklist part A)",
+    "### T43 (rulings moved: parts 3 and 12)",
+    "### T43 Filing checklist (in place of the plan review)",
+    "### T44 (guidance moved: engine)",
+    "### T44, T45, T46 Approach (checklist part A)",
+    "### T45 (guidance moved: maps)",
+    "### T46 (guidance moved: research)",
+    "### T47 (measurements moved: November)",
+    "### T47, T48, T49, T50 Approach (checklist part A)",
+    "### T48 (measurements moved: 1 to 16 December)",
+    "### T49 (measurements moved: 17 December on)",
+    "### T50 (one-time records only documents name)",
+    "### T50 Filing checklist (in place of the plan review)",
+    "### T51 (a documentation tree may delete what nothing names)",
+    "### T51 Approach (checklist part A)",
+    "### T52 (the root's small leftovers)",
+    "### T52, T53, T54 Approach (checklist part A)",
+    "### T53 (`.clones` goes)",
+    "### T54 (the legacy maps to `pool/legacy/`)",
+    "### T55 (the Makefile split)",
+    "### T55 Approach (checklist part A)",
+    "### T56 (`knobs.json` goes)",
+    "### T56, T57, T58 Approach (checklist part A)",
+    "### T57 (`l7r/` to `map-data/`)",
+    "### T58 (the builders' instructions to `docs/instructions/`)",
+    "### T59 (dead scripts nothing names)",
+    "### T59, T60, T61 Approach (checklist part A)",
+    "### T60 (dead scripts with their tooling)",
+    "### T61 (`closed-before-375.txt` goes)",
+    "### T62 (`mode_a` renamed)",
+    "### T62 Approach (checklist part A)",
+    "### T63 (strings that name the old rulings)",
+    "### T63, T64 Approach (checklist part A)",
+    "### T64 (the research pages)",
+    "### T65 (guidance a program names: buildings)",
+    "### T65, T66, T80 Approach (checklist part A)",
+    "### T66 (guidance a program names: engine and research)",
+    "### T67 (the live logs to `.tooling/logs/`)",
+    "### T67, T68, T69 Approach (checklist part A)",
+    "### T68 (a measurement's home)",
+    "### T69 (`docs/records/` goes)",
+    "### T70 (`.settings/`)",
+    "### T70, T71 Approach (checklist part A)",
+    "### T71 (the lists beside their tools)",
+    "### T72 (agents without an occasion)",
+    "### T72, T73, T74 Approach (checklist part A)",
+    "### T73 (`docs/gm-rulings/` goes)",
+    "### T74 (`docs/guidance/` goes)",
+    "### T75 (the moved folders' CLAUDE.md files)",
+    "### T75, T76, T77 Approach (checklist part A)",
+    "### T76 (the reader: the moved folders)",
+    "### T76 Filing checklist (in place of the plan review)",
+    "### T77 (the criteria checked)",
+    "### T77 Filing checklist (in place of the plan review)",
+    "### T78 (the crates' cut passages placed)",
+    "### T78, T79 Approach (checklist part A)",
+    "### T79 (the documents' cut passages placed)",
+    "### T79 Filing checklist (in place of the plan review)",
+    "### T80 (guidance a program names: pop-ups and usage)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T71 Done: each check passes, its red fixtures among its tests, each moved list read at its new path",
+     "summary": "The second review's replacement words, in full",
+     "class": "within",
+     "why": "FR-024; the 'same verdict' formula is gone. An exception a list allows passes and one it does not is refused, which is what a check must still do."
+    },
+    {
+     "id": "Low priority: a ready fix is always put first or the compiled tasks held",
+     "summary": "Whenever a real fix is ready the coordinating session runs make prioritize or make pool-hold",
+     "class": "within",
+     "why": "FR-001: 'A phase 2 task never goes ahead of a real fix that is ready'. Now an instruction and not an option; both targets exist and do this (Makefile, read 2026-12-22). The policy file stays the GM's."
+    },
+    {
+     "id": "T51: a listing that only examines whatever it finds names nothing",
+     "summary": "A reasoned list in the code of such listings; one not on it counts; the Makefile loops over scripts/hooks count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally, FR-002's folder walk would count pipe_race, tool_signals and claude_md_quotes, which read all of scripts/, and refuse every deletion there: it defeats US5 scenario 2 and 'I would hope that we could'. None needs any one file; unlisted counts."
+    },
+    {
+     "id": "T18: the legacy maps' notes keep their mode words",
+     "summary": "The frozen legacy maps' notes are not reworded",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-003 and FR-017 leave records of the past their terms; FR-009 keeps those maps frozen."
+    },
+    {
+     "id": "T51: a folder counts only where a program lists it or matches in it",
+     "summary": "A prefix or a message names no script",
+     "class": "within",
+     "why": "FR-002's own words: 'reaches it by walking its folder or by a pattern'. The first review's item is met."
+    },
+    {
+     "id": "T56, T57, T58, T62, T65, T66, T80: built output held to its checks",
+     "summary": "A comparison is a signal to read",
+     "class": "within",
+     "why": "The first review's item is met in each."
+    },
+    {
+     "id": "T70: a missing settings file is reported and closes; an empty one is every default",
+     "summary": "As today",
+     "class": "within",
+     "why": "US4 leaves it to the plan in words, and the switch readers do so today (switches.rs, tiers.rs, ci/switches.rs)."
+    },
+    {
+     "id": "T41, T70, T71 otherwise: settings and lists",
+     "summary": "TOML in .settings/, lists beside their tools",
+     "class": "within",
+     "why": "FR-023, FR-024."
+    },
+    {
+     "id": "T54, T55, T67, T70: pool list, targets, row counts and setting values equal",
+     "summary": "Checks that nothing is lost",
+     "class": "within",
+     "why": "SC-004, SC-005, FR-010, FR-022 'no row lost', FR-023: content kept, no exactness of built output."
+    },
+    {
+     "id": "No index for .claude/agents/",
+     "summary": "No task writes one",
+     "class": "within",
+     "why": "FR-025 settles it: 'No index is written for them', a choice named to the GM's open words."
+    },
+    {
+     "id": "Names: building_maps, l7r-building-maps, building-maps",
+     "summary": "The crate, program and command drop the modes",
+     "class": "within",
+     "why": "He asked that the modes go and himself says 'our building maps'; documents still say buildings and compounds."
+    },
+    {
+     "id": "Names: .tooling/logs/",
+     "summary": "The live logs' new home",
+     "class": "within",
+     "why": "Settled as one place of their own for the logs tools write and read."
+    },
+    {
+     "id": "Names: docs/instructions/",
+     "summary": "The Markdown under scripts/ goes there",
+     "class": "within",
+     "why": "'have builder instructions go under Docs'."
+    },
+    {
+     "id": "Names: \"about\": \"maps\" in ident.json",
+     "summary": "The map category is a field",
+     "class": "within",
+     "why": "He wants map decisions to be their own kind of category at extraction; a field gives that."
+    },
+    {
+     "id": "T01-T08, T75, T78, T79: the sweep",
+     "summary": "Each statement opened or run; cut passages placed by later tasks; new files considered",
+     "class": "within",
+     "why": "'clean up our CLAUDE.md', the others, and which folders should get one."
+    },
+    {
+     "id": "T09-T14, T33-T36, T76: readers as tasks",
+     "summary": "Two rounds by a reader that wrote none of it, then the arbiter",
+     "class": "within",
+     "why": "His adversarial check by an agent other than the writer."
+    },
+    {
+     "id": "T15-T17: comments in documentation trees; strings left to T62",
+     "summary": "Mode words in comments first",
+     "class": "within",
+     "why": "His words of 11:15."
+    },
+    {
+     "id": "T19, T52: the secrets file documented, the example deleted",
+     "summary": "Contents in container.md and in the error",
+     "class": "within",
+     "why": "'as long as it's documented, then I think it can just go'."
+    },
+    {
+     "id": "T20-T22, T72: the agents audited, deletions apart",
+     "summary": "A verdict an agent; no decision written for it",
+     "class": "within",
+     "why": "His audit. Read against FR-001 to FR-026."
+    },
+    {
+     "id": "T23, T24, T59-T61: scripts reviewed and dead ones deleted",
+     "summary": "A verdict a file; T61 waits on 498 T13",
+     "class": "within",
+     "why": "His words of 10:30; the wait is for what answers in the list's place."
+    },
+    {
+     "id": "T25-T27, T42, T43, T63, T73: rulings",
+     "summary": "The rule in its decision, his words whole in dated files under specs/, named by history.md",
+     "class": "within",
+     "why": "The folder goes and each rule becomes a decision whose source is recorded, as he asked; SC-003 puts the words in specs/. An entry whose decision is unconverted waits as a filed task on T73."
+    },
+    {
+     "id": "T28: true size a decision, held by the reviewers' question",
+     "summary": "MAPS_DRAWN_TRUE_SIZE, cited in code",
+     "class": "within",
+     "why": "'even if that enforcement is just, like, part of our checklist', cited in the code."
+    },
+    {
+     "id": "T29-T32, T44-T46, T65, T66, T74, T80: guidance dissolved",
+     "summary": "Sorted by the three-part standard, judged, moved",
+     "class": "within",
+     "why": "His words of 10:47, on the session's judgment and not shown first."
+    },
+    {
+     "id": "T37-T40, T47-T50, T67-T69: records",
+     "summary": "Moved to what they were made for, or deleted",
+     "class": "within",
+     "why": "'moving what's still useful and deleting the rest'; this replaces the archive by month."
+    },
+    {
+     "id": "T53, T54: .clones and the legacy maps",
+     "summary": "The claim map to .tooling/, the maps to pool/legacy/",
+     "class": "within",
+     "why": "Both approved at 9:55; checksums guard renders that cannot be rebuilt."
+    },
+    {
+     "id": "T55: the Makefile split",
+     "summary": "Includes under scripts/make/ with an index, its own task",
+     "class": "within",
+     "why": "His words of 9:55."
+    },
+    {
+     "id": "T56, T57, T58: knobs.json, map-data/, instructions",
+     "summary": "knobs.json goes, no diagram level",
+     "class": "within",
+     "why": "His words of 10:15; T57's identity condition is ruled apart."
+    },
+    {
+     "id": "Summary, Technical Context, waits, start-now table, requirement table, T77 and the filing checklists",
+     "summary": "Phasing, bookkeeping and the closing check",
+     "class": "within",
+     "why": "Documents first and compiled work after is what he asked. Read against FR-001 to FR-026."
+    },
+    {
+     "id": "T54, T58, T62, T67, T70, T71: the open features on the old paths named",
+     "summary": "Lists of 2026-12-22, each task searching again by T57's rule",
+     "class": "within",
+     "why": "The spec's edge case: 'the move names each open feature that touches it'. Re-run over the 45 other open features: the lists hold; the one name missed (444 T24, a citation of two work-budget runs, for T67) is found by that task's own search."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T01, T02, T03, T04, T05, T06, T07, T08 Approach (checklist part A)",
+    "### T07 (CLAUDE.md files of the gate itself and its checks)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-1",
+     "summary": "Sweep the CLAUDE.md files of rust/gate and seven of its crates and folders, cutting manuals to what is there and when to open which",
+     "class": "within",
+     "why": "The GM (10:37) asked for the other CLAUDE.md files to be cleaned up, and for a small file saying what is there and when to open one file or another."
+    },
+    {
+     "id": "T07-2",
+     "summary": "rust/ gets a new CLAUDE.md; the folders of rust/gate/programs/ get none, each passed over with a reason in sweep/gate.md",
+     "class": "within",
+     "why": "He asked for figuring out which directories should get one, which leaves the answer to judgment; the reasons are recorded."
+    },
+    {
+     "id": "T07-3",
+     "summary": "Rows on how a module works are cut, not moved, after a comparison with the code by script and a hand reading of weak matches; the three facts no comment holds are listed for T78",
+     "class": "within",
+     "why": "He wants no extra context loaded needlessly; what nothing else holds is kept for its move, so nothing asked for is dropped."
+    },
+    {
+     "id": "T07-4",
+     "summary": "No source file is touched here; head-comment additions wait for T78",
+     "class": "within",
+     "why": "He allows comment edits as documentation work but does not require them in this task; the work stays in the feature."
+    },
+    {
+     "id": "T07-5",
+     "summary": "A new module's account goes in its opening comment plus one line in the crate's file; other crates' files keep the old add-a-row rule until their own sweeps",
+     "class": "within",
+     "why": "Serves his request that such a file stay small; the remaining crates are deferred to their sweeps, not excepted."
+    },
+    {
+     "id": "T07-6",
+     "summary": "The table of what each crate builds on is cut, Cargo.toml being the source",
+     "class": "within",
+     "why": "It was wrong for some crates and duplicated; he asked for files that describe accurately and efficiently."
+    },
+    {
+     "id": "T07-7",
+     "summary": "Module tables get a new heading so the rolling tool moves none of the new rows into guide/ parts",
+     "class": "within",
+     "why": "Keeps the index of what is there in the file a session loads; takes nothing from the request."
+    },
+    {
+     "id": "T07-8",
+     "summary": "The six guide/ parts of five crates are not fixed here; filed as T86, landing before T77",
+     "class": "within",
+     "why": "His words are about CLAUDE.md files, and the parts are still to be swept in this same feature before T77: an ordering, not a carve-out. It would become a narrowing if T86 were dropped or put after T77."
+    },
+    {
+     "id": "T07-9",
+     "summary": "PROCESS comments, phrases other files quote, and rules or reasons held nowhere else are kept or listed for their move",
+     "class": "within",
+     "why": "Keeps checks working and loses nothing while the files are cut; no stale statement is exempted from the sweep."
+    },
+    {
+     "id": "A-5",
+     "summary": "What belongs in another file is listed for T78 or T79; a folder another task empties or moves is not polished first",
+     "class": "within",
+     "why": "Ordering inside the feature; nothing asked for is left out."
+    },
+    {
+     "id": "A-9",
+     "summary": "A sweep too large for one builder hands in finished files and files the rest as a task the reader waits on",
+     "class": "within",
+     "why": "The whole sweep is still done and still reaches the adversarial reader he asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T19 Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "The secrets file is documented as going at the main checkout's root, the other three places named in one sentence",
+     "class": "within",
+     "why": "The GM asked that the deploy instructions explain how to create the file; where it goes is part of that, and no place is left out."
+    },
+    {
+     "id": "T19-2",
+     "summary": "The document says what the value is: a fine-grained GitHub token that may push",
+     "class": "within",
+     "why": "Needed for the instructions to explain how to create the file, which is what lets the example go ('as long as it's documented')."
+    },
+    {
+     "id": "T19-3",
+     "summary": "clippy.toml keeps what the setting does and its document pointer; the dead Python cap's name goes",
+     "class": "within",
+     "why": "He asked whether clippy.toml holds legacy cruft that could be deleted to make it cleaner."
+    },
+    {
+     "id": "T19-4",
+     "summary": ".cargo/config.toml keeps the reasons a reader needs (rust-lld, written-out path, toolchain fix, builds from the root); names of the checking scripts and test go",
+     "class": "within",
+     "why": "The same audit of the .cargo contents; the comment is shortened, no setting changes, and nothing he asked to keep is dropped."
+    },
+    {
+     "id": "T19-5",
+     "summary": "Stale statements in the same document (requirements.in, Python version, tests reading live renders) corrected in passing",
+     "class": "within",
+     "why": "He asked for the repository's documents cleaned of what is no longer used, the old Python included; it widens nothing beyond that."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T28 (true size as a decision)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-1",
+     "summary": "True size becomes a decision directory of its own, MAPS_DRAWN_TRUE_SIZE, with five rules on its card",
+     "class": "within",
+     "why": "The GM, 10:42: maps being drawn at true size 'does sound like a process decision to me'."
+    },
+    {
+     "id": "T28-2",
+     "summary": "The mark \"about\": \"maps\" in ident.json, explained in process-idents.md; a decision without it is about the tooling",
+     "class": "within",
+     "why": "He wants map decisions to be 'its own kind of category', left behind when the tooling is extracted; the mark makes them separable."
+    },
+    {
+     "id": "T28-3",
+     "summary": "Held by a question the reviewers ask (settlement-review, building-review, and size-audit for one new kind), no check",
+     "class": "within",
+     "why": "His words allow it: 'even if that enforcement is just, like, part of our checklist or whatever'."
+    },
+    {
+     "id": "T28-4",
+     "summary": "Cited by <IDENT>.<rule> at five places in the map code",
+     "class": "within",
+     "why": "He asked for 'a process decision that gets cited in the actual code'; the form chosen is the one the check finds."
+    },
+    {
+     "id": "T28-5",
+     "summary": "No file of the decision quotes the GM; the 2026-07-21 entry is copied whole to rulings-2026-07-21.md and history.md names it",
+     "class": "within",
+     "why": "His words are kept whole and in specs/, as SC-003 asks; only their place is chosen."
+    },
+    {
+     "id": "T28-6",
+     "summary": "Exception: stroke floors",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan carries it over from the existing ruling as already sanctioned and adds nothing to it; dropping it would lose part of a ruling the task converts. A line thinner than can be seen also cannot be drawn at its true width. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-7",
+     "summary": "Exception: location markers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried over from the existing ruling as already sanctioned, not invented here, and the plan refuses to stretch it over the marks it does not plainly cover. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-8",
+     "summary": "Exception: the aqueduct's banks, the one enlargement named as allowed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md lists the aqueduct's banks among the GM's own rulings on how maps are drawn."
+    },
+    {
+     "id": "T28-9",
+     "summary": "The aqueduct answer is read as covering that outline alone; other enlarged marks are not declared allowed",
+     "class": "within",
+     "why": "It declines to widen an exception, so the rule keeps its full reach."
+    },
+    {
+     "id": "T28-10",
+     "summary": "The aqueduct's words are not copied now; T42 moves part 1's entries and history.md names the entry by heading",
+     "class": "within",
+     "why": "Order of work only: the words stand where they are until T42 moves them."
+    },
+    {
+     "id": "T28-11",
+     "summary": "The enlarged marks no exception plainly covers (3, and 3 in doubt) are listed, not redrawn, and left to be filed",
+     "class": "within",
+     "why": "He asked here for the decision and its enforcement, not for maps to be redrawn. The marks are not excused: they are to be settled each, in a task still owed."
+    },
+    {
+     "id": "T28-12",
+     "summary": "That a bare PROCESS: citation in the map crates is read by no check is left to be filed",
+     "class": "within",
+     "why": "This task's own citations use the form that is checked, so what he asked for is met."
+    },
+    {
+     "id": "T28-13",
+     "summary": "One PROCESS: GUESS comment line added in repair_type.rs beside the task",
+     "class": "within",
+     "why": "A comment that clears a red check; it takes nothing from what was asked."
+    },
+    {
+     "id": "T28-14",
+     "summary": "Worked after T15, T17 and T21 and before T42 to T46, one landing",
+     "class": "within",
+     "why": "Order and budget only."
+    }
+   ]
+  }
+ ],
+ "tasks": {
+  "T07": {
+   "section_sha256": "52569aee65eab7a55ba0d39f5f14412afabd77f9eff1c5ed11a41ef545eed8d7",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T07-1",
+     "summary": "Sweep the CLAUDE.md files of rust/gate and seven of its crates and folders, cutting manuals to what is there and when to open which",
+     "class": "within",
+     "why": "The GM (10:37) asked for the other CLAUDE.md files to be cleaned up, and for a small file saying what is there and when to open one file or another."
+    },
+    {
+     "id": "T07-2",
+     "summary": "rust/ gets a new CLAUDE.md; the folders of rust/gate/programs/ get none, each passed over with a reason in sweep/gate.md",
+     "class": "within",
+     "why": "He asked for figuring out which directories should get one, which leaves the answer to judgment; the reasons are recorded."
+    },
+    {
+     "id": "T07-3",
+     "summary": "Rows on how a module works are cut, not moved, after a comparison with the code by script and a hand reading of weak matches; the three facts no comment holds are listed for T78",
+     "class": "within",
+     "why": "He wants no extra context loaded needlessly; what nothing else holds is kept for its move, so nothing asked for is dropped."
+    },
+    {
+     "id": "T07-4",
+     "summary": "No source file is touched here; head-comment additions wait for T78",
+     "class": "within",
+     "why": "He allows comment edits as documentation work but does not require them in this task; the work stays in the feature."
+    },
+    {
+     "id": "T07-5",
+     "summary": "A new module's account goes in its opening comment plus one line in the crate's file; other crates' files keep the old add-a-row rule until their own sweeps",
+     "class": "within",
+     "why": "Serves his request that such a file stay small; the remaining crates are deferred to their sweeps, not excepted."
+    },
+    {
+     "id": "T07-6",
+     "summary": "The table of what each crate builds on is cut, Cargo.toml being the source",
+     "class": "within",
+     "why": "It was wrong for some crates and duplicated; he asked for files that describe accurately and efficiently."
+    },
+    {
+     "id": "T07-7",
+     "summary": "Module tables get a new heading so the rolling tool moves none of the new rows into guide/ parts",
+     "class": "within",
+     "why": "Keeps the index of what is there in the file a session loads; takes nothing from the request."
+    },
+    {
+     "id": "T07-8",
+     "summary": "The six guide/ parts of five crates are not fixed here; filed as T86, landing before T77",
+     "class": "within",
+     "why": "His words are about CLAUDE.md files, and the parts are still to be swept in this same feature before T77: an ordering, not a carve-out. It would become a narrowing if T86 were dropped or put after T77."
+    },
+    {
+     "id": "T07-9",
+     "summary": "PROCESS comments, phrases other files quote, and rules or reasons held nowhere else are kept or listed for their move",
+     "class": "within",
+     "why": "Keeps checks working and loses nothing while the files are cut; no stale statement is exempted from the sweep."
+    },
+    {
+     "id": "A-5",
+     "summary": "What belongs in another file is listed for T78 or T79; a folder another task empties or moves is not polished first",
+     "class": "within",
+     "why": "Ordering inside the feature; nothing asked for is left out."
+    },
+    {
+     "id": "A-9",
+     "summary": "A sweep too large for one builder hands in finished files and files the rest as a task the reader waits on",
+     "class": "within",
+     "why": "The whole sweep is still done and still reaches the adversarial reader he asked for."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T28": {
+   "section_sha256": "754b48b2031d1231b3c0563dfa5c7acf7a2b5de06e184346749e21804842f53e",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T28-1",
+     "summary": "True size becomes a decision directory of its own, MAPS_DRAWN_TRUE_SIZE, with five rules on its card",
+     "class": "within",
+     "why": "The GM, 10:42: maps being drawn at true size 'does sound like a process decision to me'."
+    },
+    {
+     "id": "T28-2",
+     "summary": "The mark \"about\": \"maps\" in ident.json, explained in process-idents.md; a decision without it is about the tooling",
+     "class": "within",
+     "why": "He wants map decisions to be 'its own kind of category', left behind when the tooling is extracted; the mark makes them separable."
+    },
+    {
+     "id": "T28-3",
+     "summary": "Held by a question the reviewers ask (settlement-review, building-review, and size-audit for one new kind), no check",
+     "class": "within",
+     "why": "His words allow it: 'even if that enforcement is just, like, part of our checklist or whatever'."
+    },
+    {
+     "id": "T28-4",
+     "summary": "Cited by <IDENT>.<rule> at five places in the map code",
+     "class": "within",
+     "why": "He asked for 'a process decision that gets cited in the actual code'; the form chosen is the one the check finds."
+    },
+    {
+     "id": "T28-5",
+     "summary": "No file of the decision quotes the GM; the 2026-07-21 entry is copied whole to rulings-2026-07-21.md and history.md names it",
+     "class": "within",
+     "why": "His words are kept whole and in specs/, as SC-003 asks; only their place is chosen."
+    },
+    {
+     "id": "T28-6",
+     "summary": "Exception: stroke floors",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan carries it over from the existing ruling as already sanctioned and adds nothing to it; dropping it would lose part of a ruling the task converts. A line thinner than can be seen also cannot be drawn at its true width. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-7",
+     "summary": "Exception: location markers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried over from the existing ruling as already sanctioned, not invented here, and the plan refuses to stretch it over the marks it does not plainly cover. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-8",
+     "summary": "Exception: the aqueduct's banks, the one enlargement named as allowed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md lists the aqueduct's banks among the GM's own rulings on how maps are drawn."
+    },
+    {
+     "id": "T28-9",
+     "summary": "The aqueduct answer is read as covering that outline alone; other enlarged marks are not declared allowed",
+     "class": "within",
+     "why": "It declines to widen an exception, so the rule keeps its full reach."
+    },
+    {
+     "id": "T28-10",
+     "summary": "The aqueduct's words are not copied now; T42 moves part 1's entries and history.md names the entry by heading",
+     "class": "within",
+     "why": "Order of work only: the words stand where they are until T42 moves them."
+    },
+    {
+     "id": "T28-11",
+     "summary": "The enlarged marks no exception plainly covers (3, and 3 in doubt) are listed, not redrawn, and left to be filed",
+     "class": "within",
+     "why": "He asked here for the decision and its enforcement, not for maps to be redrawn. The marks are not excused: they are to be settled each, in a task still owed."
+    },
+    {
+     "id": "T28-12",
+     "summary": "That a bare PROCESS: citation in the map crates is read by no check is left to be filed",
+     "class": "within",
+     "why": "This task's own citations use the form that is checked, so what he asked for is met."
+    },
+    {
+     "id": "T28-13",
+     "summary": "One PROCESS: GUESS comment line added in repair_type.rs beside the task",
+     "class": "within",
+     "why": "A comment that clears a red check; it takes nothing from what was asked."
+    },
+    {
+     "id": "T28-14",
+     "summary": "Worked after T15, T17 and T21 and before T42 to T46, one landing",
+     "class": "within",
+     "why": "Order and budget only."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
+}

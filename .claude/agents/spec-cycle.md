@@ -30,6 +30,8 @@ carries:
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD -->
+
 # The spec cycle - one amendment, draft to FAITHFUL
 
 You run a LOOP of other agents and return one line. You neither draft nor judge: `spec-amend` drafts, `spec-fidelity` (and its
@@ -135,6 +137,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
      (your Review history line) and commit. REQUEST_AT=<START>.`, waited on with `PRIOR=` as above (the FALLBACK's fresh dispatch prefixed `Feature
      <FEATURE> in <TREE>: `). Wait for its report, then step 5 (the plan review).
    - `NOT-REVIEWABLE`, or no verdict word: the cycle ends (step 7).
+   <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped -->
 4. **The round cap.** The fifth round not FAITHFUL ends the cycle: past five the round arbiter rules (`review_round_hooks.rs`
    refuses a sixth dispatch and names `make arbiter-bundle`), and that ruling is the session's to ask, not yours.
    <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->
@@ -161,6 +164,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    <!-- the plan review inside the spec-cycle, 477 T435: no ident holds where an amendment's plan review is asked -->
 6. **Close.** In the tree, one command each:
      <!-- PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool -->
+     <!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW -->
    - The ledger: `cd <TREE> && make ledger-owed WRITE="spec-fidelity rounds 1-<n> on <FEATURE>'s <WHAT, in five words> (<TASK>)"
      AGENT="<each spec-fidelity dispatch's agentId, as its result names it, space-separated>" COMMIT="<FEATURE> <TASK>: its ledger rows"`.
      `AGENT=` writes only those passes and leaves the session's other owed passes to their own writes (464 T87) - by id, since a later

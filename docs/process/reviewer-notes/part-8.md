@@ -5,7 +5,7 @@ Part 8 of [reviewer-notes.md](../reviewer-notes.md), which lists every part; spl
 ## His thirty-third message (2026-11-28): THE EXISTING CHECKS TOO - and past failures as test cases, with a caution about overfitting
 
 <!-- item: RN-041 -->
-The GM's words: `docs/gm-rulings/part-8.md`, "RN-041: His thirty-third message (2026-11-28): THE EXISTING CHECKS TOO - and past failures as test cases, with a caution about overfitting", from "Okay, yeah, and then that is a good point,".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-2.md`, "RN-041: His thirty-third message (2026-11-28): THE EXISTING CHECKS TOO - and past failures as test cases, with a caution about overfitting", from "Okay, yeah, and then that is a good point,".
 
 What it answered: the session's remark that 462 T579's plan review had cleared the trial twice (his thirty-second message's
 incident, step 6). For the session that designs the reviewer (the session's reading, no more than his words):

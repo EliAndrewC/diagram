@@ -44,10 +44,15 @@
 # THE PLAN REVIEW'S ASKS ARE CHECKS TOO (497 T64): `decide` and `plan-delta` build the tree's own `l7r-gate` before they answer, and
 # four `timeout 170` calls of them were killed in that build on 2026-12-20 (495 T59, tree b6), nothing carrying it on. Their plan is
 # beside the code, so an edit of it is a new key; DEFER_FORM_OK, the escape they read from the environment, is one of the knobs.
+# SO IS `process-refs` (500 T89): its own work is about 2 s, but its tree's tool is built first where stale, behind the build slots, and
+# six of 57 calls of it alone took 165 s or more (2026-12-19 to 22). It writes under docs/, so a run cut and followed is asked once more.
+# A HAND-IN COMES HERE HOWEVER IT IS ASKED (500 T89): the guard reads a call's words, so three builders' hand-ins run from a script file on
+# 2026-12-22 (498 T06, 500 T58, T59) were make's own and were killed with their call. The target's recipe asks `--from-make`, which starts
+# this script over with make's own words and environment, so either way of asking is the same words; L7R_HAND_IN_HELD says it is held.
 # MAKE ITSELF: FRESH= (a new run asked for by name); a goal beside GOALS, which may write; a flag but for -C, -j and those that change
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
-GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta '
+GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta process-refs '
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 WATCH=${L7R_LAST_RUN_WATCH_S:-30}  # PROCESS: GUESS - the seconds between a run's looks at whether a call follows it or its code stands
 
@@ -116,12 +121,25 @@ last() {
 # A rewrite of the checks' own is said once, so a read that fails is made again, three in all: PROCESS: GUESS - a second apart.
 [ "${1:-}" != --state ] || { aside "${L7R_LAST_RUN_BESIDE:-}"; state || { sleep 1; state; } || { sleep 1; state; }; exit; }
 
+# The words and the environment the make above was started with; its -C is behind it, its recipes standing in that directory.
+if [ "${1:-}" = --from-make ]; then
+  mapfile -d '' -t given < "/proc/$PPID/cmdline"
+  mapfile -d '' -t had < <(grep -zE '^[A-Za-z_][^=]*=' "/proc/$PPID/environ")
+  words=() skip=1
+  for w in "${given[@]}"; do
+    if [ -n "$skip" ]; then skip=''; continue; fi
+    case $w in -C | --directory) skip=1 ;; -C* | --directory=*) ;; *) words+=("$w") ;; esac
+  done
+  exec env -i "${had[@]}" bash "${BASH_SOURCE[0]}" "${words[@]}"
+fi
+
 # Every tree's stand-in off the PATH, not this one's alone: another's `make` would follow the very run it is in (494 T95).
 PATH=$(printf '%s' "$PATH" | tr : '\n' | grep -v '/scripts/gates/last-run/*$' | paste -sd:); export PATH
 id=${L7R_LAST_RUN:-} again=${L7R_LAST_RUN_AGAIN:-} worker=${L7R_LAST_RUN_WORKER:-} apart=${L7R_LAST_RUN_APART:-}
 unset L7R_LAST_RUN L7R_LAST_RUN_AGAIN L7R_LAST_RUN_WORKER L7R_LAST_RUN_APART L7R_LAST_RUN_WATCH_S L7R_LAST_RUN_BESIDE
 hand='' what='its check'
 for w in "$@"; do [ "$w" != builder-done ] || hand=1 what='the hand-in'; done
+[ -z "$hand" ] || export L7R_HAND_IN_HELD=1
 goals='' at=. own='' takes='' crates=${CRATE:-}
 for w in "$@"; do
   if [ "$takes" = dir ]; then at=$w takes=''; continue; fi

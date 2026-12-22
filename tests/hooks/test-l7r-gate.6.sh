@@ -498,7 +498,7 @@ plan record 1 f --as spec-fidelity|plan
 plan record-task 1 T1 f|plan
 plan record-blocks 1 f|plan
 plan arbiter-accept 1 t|plan
-check process-idents --refs I .|checks
+check process-idents --refs I .|checks process_checks
 measure task-time --root .|measure measure_time
 task-withdraw 1 T1|task
 claims --root . triage|claims

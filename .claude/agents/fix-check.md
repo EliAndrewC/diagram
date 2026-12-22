@@ -10,6 +10,7 @@ omitClaudeMd: true
 ## When you are dispatched
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH -->
 
 Only when a feature closes a defect the GM reported by looking at a map (`- gm-fix: <map> - <the complaint>` in its
 `## Occasions`; feature 294). The dispatch names the map and quotes the complaint. Its question is the GM's, not an
@@ -20,7 +21,9 @@ already know you need in ONE message.
 
 ## First stage
 
-Run `make review-paired-gate UNIT=<your unit>` from the clone's root (never `/diagram`): it must print `green`; otherwise
+<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+
+Run `make review-paired-gate UNIT=<your unit>` from the root of the tree the dispatch names (never `/diagram`): it must print `green`; otherwise
 write NOT-REVIEWABLE and stop. Re-run it immediately before your verdict.
 
 ## What you judge
@@ -29,12 +32,11 @@ write NOT-REVIEWABLE and stop. Re-run it immediately before your verdict.
    there, or no - before any crop, count or profile. A measured profile proves a mechanism did what it was designed to do; it
    is not the thing under review. If the answer is "yes, still", the verdict is needs-work whatever the numbers say.
 2. **The PNG is downscaled; the GM looks at full size.** A complaint of the form "X appears inside Y" is answered by a
-   manifest-free PIXEL COUNT: X's bases read from the SVG's own marks (no tool parses them since `make scatter-bases` left with
-   the Python engine in 444 T39), mapped onto the PNG, the ground under
+   manifest-free PIXEL COUNT: X's bases read from the SVG's own marks (no tool parses them), mapped onto the PNG, the ground under
    each classified by its pixel color (Y's own fill, not Y's recorded polygon). Report the count in your first paragraph. (The
    validated case, Inashiro 2026-08-26: a reviewer passed a round-2 fix by its depth profile; the GM reloaded the PNG and saw
    pines in the reeds along 1,600 px of seam; the pixel count was what fired.)
-3. **Did the fix fire?** Read the drawing, not the intent: compare the snapshot's `before` (main) and `after` (the clone) at the
+3. **Did the fix fire?** Read the drawing, not the intent: compare the snapshot's `before` (main) and `after` (the tree) at the
    place complained of. A fix claimed in the commit but absent from the drawing, or a trim announced that never wrote, is an
    error (features 150, 155, 156, 230 each shipped one).
 4. **Can its record bear it?** Every measurement offered as verifying the fix must have read the thing complained of, not a

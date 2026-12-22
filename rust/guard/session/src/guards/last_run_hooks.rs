@@ -18,9 +18,15 @@
 // SO ARE THE PLAN REVIEW'S TWO ASKS, `decide` AND `plan-delta` (497 T64): each builds the tree's own `l7r-gate` first, and in b6 on
 // 2026-12-20 (495 T59) four `timeout 170` calls of them, up to 172 s, were killed while it built, nothing carrying the build on. They
 // write nothing the key reads (their bundles go under `/tmp/l7r-check`), so the same words on the same plan are answered as a check's.
+// SO IS `process-refs` (500 T89), whose tree's tool is built first too: 6 of 57 calls of it alone took 165 s or more, 2026-12-19 to 22.
+//
+// A CHECK IN A SCRIPT FILE IS READ THERE ([`scripted`], 500 T89): 498 T06, 500 T58 and T59 moved a hand-in into a file of their own and
+// ran `bash <file>`, words that name no target, so make ran bare and each `timeout 170` killed it. The hand-in's recipe puts itself
+// under the stand-in besides, for a way of asking no command shows.
 // GUARD_EDIT_OK: 489 T86 - adding a guard, a slow check asked again answered from its last output
 // GUARD_EDIT_OK: 497 T14 - a hand-in outlives its call as a check does, no refusal changed
 // GUARD_EDIT_OK: 497 T64 - make decide and make plan-delta outlive their call as a check does, no refusal changed
+// GUARD_EDIT_OK: 500 T89 - a slow check run from a script file outlives its call as one typed does, no refusal changed
 
 use std::path::Path;
 
@@ -44,13 +50,14 @@ pub const GUARD: Guard = Guard {
 };
 
 // The make targets run so: `last-run.sh`'s GOALS.
-pub(crate) const SLOW: [&str; 6] = [
+pub(crate) const SLOW: [&str; 7] = [
     "builder-checks",
     "crate-checks",
     "rust-test",
     HAND_IN,
     "decide",
     "plan-delta",
+    "process-refs",
 ];
 
 // The hand-in's target.
@@ -66,8 +73,11 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);
     let cmd = field(input, "command");
-    // the command's words first: any other call reads no file
-    let targets = invoked(cmd);
+    // the command's words first: a call that names no script reads no file
+    let mut targets = invoked(cmd);
+    if !targets.iter().any(|t| SLOW.contains(&t.as_str())) {
+        targets = scripted(cmd, Path::new(field(&event.input, "cwd")));
+    }
     if !targets.iter().any(|t| SLOW.contains(&t.as_str())) {
         return Vec::new();
     }
@@ -114,6 +124,30 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         tree.display()
     ));
     vec![Answer::Rewrite(ti)]
+}
+
+// The targets of the script files `cmd` runs (`bash <file>`, `source <file>`, `<file>.sh`), read from `cwd`: of each file as it stands,
+// and of the command's own lines, a heredoc's among them, since one call may write a script and run it. A file only named (`cat x.sh`)
+// is read too: the stand-in on its PATH changes nothing.
+fn scripted(cmd: &str, cwd: &Path) -> Vec<String> {
+    let mut last = "";
+    let mut files = Vec::new();
+    for word in cmd.split_whitespace() {
+        let word = word.trim_matches(|c| "\"'();&|".contains(c));
+        let ran = ["bash", "sh", "source", "."].contains(&last) && !word.starts_with('-');
+        if ran || Path::new(word).extension().is_some_and(|e| e == "sh") {
+            files.push(cwd.join(word));
+        }
+        last = word;
+    }
+    if files.is_empty() {
+        return Vec::new();
+    }
+    let mut targets: Vec<String> = cmd.lines().flat_map(invoked).collect();
+    for file in files.iter().filter(|f| f.is_file()) {
+        targets.extend(invoked(&std::fs::read_to_string(file).unwrap_or_default()));
+    }
+    targets
 }
 
 // What the call `id` was answered from its last run, said once: its stand-in's lines (goal, code, when, the output's file), then gone.

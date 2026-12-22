@@ -6,7 +6,7 @@
 
 **Status**: Open
 
-**Successors**: 500
+**Successors**: 500, 502
 
 **Affects**: tooling
 
@@ -21,9 +21,11 @@ as "the request"), whole; this feature's request.md is a copy of 490's, written 
 a row before a rollout" (cited here as "the trials' words"), and this feature's request.md, "2026-12-19: up to fifteen trials" and
 "2026-12-20: up to twenty trials" (cited here as "the fifteen words" and "the twenty words"), which raise the most trials to
 twenty, the trials' words otherwise standing (the GM's "just keep plugging along with that otherwise", the fifteen words). For the
-question lists (US4), this feature's request.md, "2026-12-19: a question list for every type of work" (cited here as "the opening words") and
-"2026-12-19: the first three steps now, nothing in force before his review" (cited here as "the review words"); what in US4 is the
-session's design is marked there. Four more things here are not the GM's words and are written as choices: 495 as a further
+question lists (US4), this feature's request.md, "2026-12-19: a question list for every type of work" (cited here as "the opening
+words"), "2026-12-19: the first three steps now, nothing in force before his review" (cited here as "the review words"), the review's
+rounds of 2026-12-21 and 2026-12-22, and the last of them, "2026-12-22: T43 round 4 - SIGNED OFF, with one rename" (cited here as "the
+sign-off"); what in US4 and in FR-008 is the session's design is marked there. That what the sign-off opens is filed in 502, the
+overflow of 500 and 501, is the session's dispatch of 2026-12-22, 495 and 500 both being at their cap. Four more things here are not the GM's words and are written as choices: 495 as a further
 successor of 485, claimed by 489's move when 485's open tasks outran 490's fill (489 FR-011, plan D9; the fill of 50 is 489's
 GUESS); 495, rather than a new feature, as 490's successor at the cap, taking the conversion trials from trial 6 on and the findings
 in 490's scope (the session's dispatch and ruling of 2026-12-19; that the 100th task goes
@@ -57,17 +59,22 @@ there" (the cap ruling); 490 is left open, its own tasks staying in it (US3).
 
 On 2026-12-19 the GM asked for "a different specialized checklist for every type of work that we are doing" (the opening words),
 and for the parts of it that can be done before anything changes to be done now (the review words). The hooks' and the
-measurements' lists are not written yet (observed 2026-12-19, method: no `question-lists/` folder in the tree, T40 and T41 open).
+measurements' lists were not written then (observed 2026-12-19, method: no `question-lists/` folder in the tree, T40 and T41 open).
+On 2026-12-22, after four rounds of review, he signed them off: "With that rename I approve it to move forward" (the sign-off). Steps
+4 to 6, which waited for that ("only after I give my sign-off there would we proceed with steps four through six", the review words),
+are now due to be filed.
 
 ## Scope
 
 In: the 15 tasks the move placed in 495 (US1), each worked as its own line and plan section say, under the procedure its kind
 names (US2); the work in 490's scope that 490 can no longer file under its cap - the conversion trials from trial 6 on, and the
 findings in that scope, the fixes between trials among them (US3); 495's own
-tasks under the 100-task cap (US3); the question lists by type of work as drafts, and the GM's review of them (US4).
+tasks under the 100-task cap (US3); the question lists by type of work as drafts, and the GM's review of them (US4); the filing of
+what follows his sign-off, steps 4 to 6 and the changes to the checklists in use, as tasks of 502 (US4, FR-008).
 
-Out: what follows the GM's sign-off on the question lists - attaching a list to a task and checking its answers are complete, the
-trials, the other types' lists - which comes as a later amendment (US4); the requirements on the procedure framework, the kinds and
+Out: the building of what follows the GM's sign-off on the question lists - attaching a list to a task and checking its answers are
+complete, the trial, the other types' lists, the checklists in use changed - which is the work of the tasks T44 files in 502 (FR-008);
+the requirements on the procedure framework, the kinds and
 their procedures, the verdict-apply kind and the scripted close-out (490's, US1 to US5 of its spec, also where a task of 495 carries
 one on); 490's own tasks, which stay in 490 until it closes, and its close (490 US6); the rollout of the conversions past the trials,
 which waits for the GM's go-ahead (490's request.md, "2026-12-18: the conversion trials go first, and the rollout waits for his
@@ -90,7 +97,7 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
   not this feature's to lift; once the spec is FAITHFUL, T15 can be handed out and T01 to T14 stay held until their own holds are
   lifted (489 plan D9, D11 (e); US1 scenario 2).
 - **FR-003**: Each task of 495 runs the procedure its kind names under 490's kinds, or the default where none applies (490 FR-002,
-  FR-006); this spec adds no kind and no requirement past its tasks' own lines and plan sections but FR-005 to FR-007's and, for a
+  FR-006); this spec adds no kind and no requirement past its tasks' own lines and plan sections but FR-005 to FR-008's and, for a
   task taken in 490's place, the requirements of 490's and the trials' words that task carries on (US2, US3, US4).
 - **FR-004**: A task in 490's scope that 490 can no longer file under its cap - a conversion trial from trial 6 on, a finding in
   that scope - is filed in 495, the trials' count carried on from 490's; 490 at its cap is left open, its own tasks staying in
@@ -105,8 +112,15 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
   request.md (T42, T43) (US4 scenarios 2-3).
 - **FR-007**: Until the GM's sign-off is in request.md, nothing in the drafts' folder is in force: no draft is attached to a task,
   and no tool, brief or review reads one, T37 to T43's own work and this spec's reviews excepted; no checklist in use is changed
-  on the review page's account; and nothing of steps 4 to 6 is built or filed. After it, T44 files them under a later amendment of
-  this spec (US4 scenario 4).
+  on the review page's account; and nothing of steps 4 to 6 is built or filed. The sign-off of 2026-12-22 ends that wait: T44 files
+  them as FR-008 says, and a list or a changed checklist is in force once the task that puts it in force has landed (US4 scenarios 4,
+  5).
+- **FR-008**: T44 files what the sign-off opens, as [`spec/02-filings-after-sign-off.md`](spec/02-filings-after-sign-off.md) gives it:
+  eighteen tasks in 502, A to J with E as nine, each with the kind, the waits and the title written there. They are steps 4 to 6 - a
+  list attached to a task by its type and its answers checked by a tool, the trial on the first twenty tasks (GUESS), then the other
+  types one at a time - the agreed changes to the lists before them, and the checklists in use brought to the review page's last
+  column. Each is worked in 502 under its own line and plan section (502 FR-001). T44 builds none of them (US4
+  scenario 5).
 
 ## Success Criteria
 
@@ -117,7 +131,7 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
   are exactly those that stood before.
 - **SC-003** (FR-003): each task of 495, moved into it or filed in it, closes under its kind's close-out, or the default's, its
   record readable where that close-out records it; and one filed in 490's place names on its line the requirement of 490's, or the
-  trials' words, that it carries on. What FR-005 to FR-007 add is measured by SC-005 to SC-007.
+  trials' words, that it carries on. What FR-005 to FR-008 add is measured by SC-005 to SC-008.
 - **SC-004** (FR-004): 489's SC-001 test, a feature of 99 tasks refused its 100th, passes; the cap is one setting for every
   feature (489 FR-003), so it holds for 495 unchanged, and 495 builds no test of its own. 490's spec names 495 on its Successors
   line, the line that test's refusal reads; and every conversion trial past the fifth is a task of 495, its line giving its trial
@@ -129,7 +143,10 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 - **SC-006** (FR-006): the review page names every checklist in use, checked against a search of the tree whose method the page
   states; request.md holds his words for each round and, at the end, his sign-off.
 - **SC-007** (FR-007): until that sign-off, `git grep -l question-lists/` names no file outside this
-  feature's directory, and T43 and T44 are held.
+  feature's directory, and T43 and T44 are held. It ended with the sign-off of 2026-12-22; from then SC-008 measures.
+- **SC-008** (FR-008): when T44 is ticked, each of the eighteen filings is one box of 502, its kind, waits and title those of
+  `spec/02-filings-after-sign-off.md`, every letter in them an id, a wait counted in the title or on
+  the queue entry; and nothing that part lists as not filed was filed by T44.
 
 ## Review history
 
@@ -144,6 +161,9 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 - 2026-12-20, round 2 (of the cap amendment): FAITHFUL.
 - 2026-12-20, round 1 (of the split and twenty trials' amendment): FAITHFUL.
 - 2026-12-20, round 1 (of the Successors line naming 500): FAITHFUL.
+- 2026-12-22, round 1 (of the sign-off's amendment): CHANGES REQUIRED, 5 items (500 T93's waits on queue; twenty tasks note their
+  answers; step 5 waits for B, C; filing checklist kept for documents; 502's tasks need no 495), applied.
+- 2026-12-22, round 2 (of the sign-off's amendment): FAITHFUL.
 
 ## Assumptions
 

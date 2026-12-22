@@ -25,7 +25,7 @@ reads (a decision's directory, not research pages) and its verdicts differ (FR-0
 Your dispatch names a bundle's `MANIFEST.md` (made by `make claims-bundle KIND=process`, under `/tmp/l7r-check/`). **Read it
 once: it holds every unit's source with its line numbers and its claims (each KEY, its citation line, what it cites, why it is
 owed, its last verdict), and each cited decision's `decision.md` (old layout) or `CLAUDE.md` and `why.md` (new layout), and
-its `ident.json`, under `idents/<IDENT>/` beside it. Read each cited decision once.** Do not open a file under `/diagram`: an agent that reads a file there is handed every `CLAUDE.md` above it.
+its `ident.json`, under `idents/<IDENT>/` beside it. Read each cited decision once, and an `old/` directory the MANIFEST names before it.** Do not open a file under `/diagram`: an agent that reads a file there is handed every `CLAUDE.md` above it.
 If your dispatch names no bundle, say so on your first line and stop.
 
 ## The citation you are reading
@@ -54,6 +54,25 @@ The citation's words are one or more idents, comma-separated, or one of two word
 - **MISLABELED** - the citation is wrong for the code: a `NONE` on a setting a decision lies behind (in the bundle, or that the
   unit's own comments name), or a citation of an ident whose decision is about something else. Say what the citation should be.
 - **CANNOT-TELL** - say what you would need. Use this rather than guessing.
+
+## A conversion's bundle: which of the two was decided
+
+Where the MANIFEST says an ident was converted, its `CLAUDE.md` and `why.md` are new writing, and the decision they restate is in
+`idents/<IDENT>/old/` (its `decision.md` and `history.md` before the conversion). A difference between the code and the new text
+then names no side by itself (500 T98: 500 T60's judge filed as faults three behaviors a file's own header states as chosen). Read
+the claim against the code first; where they differ, ask which one the decision supports, in this order:
+
+1. **The old `decision.md`, or a ruling the old `history.md` records, says what the new text says and the code does not do it**:
+   `fix: code`. Name the ground before the fix: `decided: "<its words>"`. `make claims-checked` refuses a `fix: code` without it.
+2. **The new text says more or other than they do** - a bound they leave out, "never" or "every" where they are silent, a limit or an
+   exception dropped: `fix: claim`. The new text does not become the decision by being well said.
+3. **The code states a reason for what it does** - a comment, the file's header (the MANIFEST's "What <path> opens with"), a constant's label, a task it names: that is a recorded
+   choice, `fix: claim`, unless the old decision's own words forbid that very behavior.
+
+Where neither they nor the code settles it, it is `fix: claim`: the text says what the code does and that the reason is not recorded. A
+`fix: claim` here names the words of the new text to change and what they should say, with where that comes from (the old
+decision's words, or the code's line). A real harm that nothing decided against stays in the note's `effect:`, so the session
+sees it; it is still `fix: claim`.
 
 `NEEDS-RESEARCH` and `UNCLAIMED` are research verdicts, not yours: a decision rests on a measurement or a ruling, not on the
 research record, and an uncited setting is the settings rule's to find. `make claims-checked KIND=process` refuses either.

@@ -1,4 +1,4 @@
-# The Mode A engine (feature 449 T168, the engine port's step 1 under `ask:449-engine-order`): the building types
+# The engine of the building and compound maps (feature 449 T168, the engine port's step 1 under `ask:449-engine-order`): the building types
 # (`l7r/diagram/buildings/types.py`, deleted by T212) and the tools that read them, starting with `make building-programs`
 # (`l7r/diagram/tools/building_programs.py`, ported and deleted by T168). Its own binary, `l7r-mode-a`, which
 # `scripts/gates/l7r-gate.sh mode-a ...` builds and runs; and `make notes-census` (`tools/notes_census.py`, ported and deleted by T170)
@@ -6,7 +6,7 @@
 # deleted with their lockstep by T212); and (T175) the audit's checks, registry and report, which pull `geo` for the garden's
 # sun, the engine pulling `resvg` too at steps 2-3, so neither the gate
 # (`l7r-gate`) nor the guard (`l7r-guard`) depends on this crate, and their builds never compile what it pulls. It depends on the gate's
-# `registry` crate (the Mode A kinds' guesses a program item's row prints) - that direction is the allowed one. (T150) The page writer
+# `registry` crate (the building-map kinds' guesses a program item's row prints) - that direction is the allowed one. (T150) The page writer
 # (`interactive/page.py`, `raster.py`, `place.py`, `notes.py`) pulls `png` and `jpeg-encoder` for the picture and `aho-corasick` for the
 # glossary, and draws with the `resvg` crate (the binary the Python ran, as a library); the two picture measures read and write images
 # through the `image` crate.

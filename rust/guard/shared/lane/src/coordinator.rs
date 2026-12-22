@@ -7,7 +7,7 @@
 // own records its filing or a procedure names it the writer of: a feature's builders' queue (`queue.txt`, which `make queue-add`
 // appends and its header opens to a plain edit) and a conversion's run figures
 // (`docs/process/conversion-figures.md`: the trial's file under `docs/records/measurements/<date>/citation-trials/` and its line
-// in `docs/process/audits/citation-trials.md`). The guard refuses the session's Edit of any other file of
+// in `docs/process/audits/citation-trials.md`, since 500 T89 a file of its own under `citation-trials/` there). The guard refuses the session's Edit of any other file of
 // the clone (`coordinator_hooks.rs`, which adds the git directory), and `make file-staged` commits only these and the paths its
 // FILES names (`l7r_gate_land_filing`'s `file_staged.rs`): on 2026-12-01 its `git add -u` swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6. In the guard's library
 // because both read it and the guard reaches no gate crate.
@@ -31,6 +31,10 @@ pub fn kept(parts: &[&str]) -> bool {
                     .extension()
                     .is_some_and(|e| e == "md")
         }
+        // GUARD_EDIT_OK: 500 T89 - a trial's paragraph in a file of its own, the session's as its line in citation-trials.md is
+        ["docs", "process", "audits", "citation-trials", name] => std::path::Path::new(name)
+            .extension()
+            .is_some_and(|e| e == "md"),
         // a split request's parts (477 T294, `make request-split`), the GM's words as request.md is
         ["specs", _, "request", name] => std::path::Path::new(name)
             .extension()
@@ -102,6 +106,7 @@ mod tests {
         for rel in [
             "specs/485-x/queue.txt",
             "docs/process/audits/citation-trials.md",
+            "docs/process/audits/citation-trials/500-T58.md",
             "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
         ] {
             assert!(kept_path(rel), "{rel}");
@@ -114,6 +119,8 @@ mod tests {
             "specs/485-x/plan/queue.txt",
             "queue.txt",
             "docs/process/audits/other-trials.md",
+            "docs/process/audits/other-trials/500-T58.md",
+            "docs/process/audits/citation-trials/500-T58.json",
             "docs/records/measurements/2026-12-15/citation-trials/run.json",
             "docs/records/measurements/2026-12-15/other/NO_POLLING.md",
             "docs/records/measurements/2026-12/citation-trials/NO_POLLING.md",

@@ -238,3 +238,34 @@ fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest()
     let kept = answer(&world, "test", &[], false);
     assert_eq!(test_runs(&world), 6, "neither run: {}", kept.stdout);
 }
+
+// Catches: a fix-up that moves one crate's lock entry running every crate's checks again (502 T34, `changed/shift.rs`).
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
+#[test]
+fn an_untouched_keep_reads_a_lock_change_for_the_crates_it_reaches() {
+    let (root, world) = binary_world();
+    let entry = |name: &str, deps: &str| {
+        format!("[[package]]\nname = \"{name}\"\nversion = \"0.1.0\"\n{deps}\n")
+    };
+    for c in ["a", "b"] {
+        let text = format!("[package]\nname = \"{c}\"\n");
+        std::fs::write(root.join(format!("rust/{c}/Cargo.toml")), text).unwrap();
+    }
+    let on_out = "dependencies = [\n \"out\",\n]\n";
+    let of_b = entry("b", on_out);
+    let out = "[[package]]\nname = \"out\"\nversion = \"1.0.0\"\nsource = \"r\"\n";
+    std::fs::write(root.join("rust/Cargo.toml"), "[workspace]\n").unwrap();
+    let lock = format!("{}{of_b}{out}", entry("a", ""));
+    std::fs::write(root.join("rust/Cargo.lock"), lock).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the red attempt's tree"]);
+    let world = told(world, &[(ATTEMPT, "lane-1-1")]);
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    let moved = format!("{}{of_b}{out}", entry("a", on_out));
+    let sha = fix_up(&root, "rust/Cargo.lock", &moved);
+    let across = format!("{sha} lane-1-1 test untouched");
+    let world = told(world, &[(ACROSS, across.as_str())]);
+    let kept = answer(&world, "test", &[], false).stdout;
+    let stands = |c: &str| kept.contains(&format!("test kept across fix-up {sha} on rust/{c}"));
+    assert_eq!((stands("a"), stands("b")), (false, true), "{kept}");
+}

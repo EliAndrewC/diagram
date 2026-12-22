@@ -108,7 +108,6 @@
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/land_run/src/parity.rs",
-    "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry/drift.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_tree/src/builder_tree.rs",
     "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
@@ -121,6 +120,7 @@
     "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/chill.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
@@ -245,6 +245,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree/tests/check.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -425,6 +429,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "497 T48"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "501 T97"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/why.md",

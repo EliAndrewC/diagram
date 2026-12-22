@@ -13,7 +13,7 @@ use serde_json::{json, Map, Value};
 
 use super::found::{self, Claim};
 use crate::claims::index::{field, Index};
-use crate::record::repo::{fail, Fail};
+use crate::record::repo::{fail, git, git_show, Fail};
 
 // The fingerprints of `claims` a recording keeps, and the blocks of every decision they cite, by digest.
 fn fingerprints(root: &Path, claims: &[&Claim]) -> Value {
@@ -150,14 +150,78 @@ pub fn triage(
     Ok(manifest)
 }
 
-// The judging bundle of `claims` (each owed with its why) into `out`: its MANIFEST's path.
+// THE DECISION AS IT STOOD BEFORE ITS CONVERSION (500 T98): the new layout's text is the conversion's own writing, so where code and
+// text differ the text alone cannot say which was decided - 500 T60's judge filed as faults three behaviors `tmp.rs`'s header
+// states as chosen. The commit whose tree still holds `ident`'s `decision.md` - `HEAD` while the conversion is uncommitted, else
+// the parent of the last commit that took the file out - and that file and `history.md` there; None where no commit held one.
+pub fn before_conversion(
+    root: &Path,
+    ident: &str,
+) -> Option<(String, Vec<(&'static str, String)>)> {
+    let at = |name: &str| format!("{}/{ident}/{name}", super::DIR);
+    let decision = at(super::OLD_LAYOUT[0]);
+    let filter = "--diff-filter=D";
+    let gone = || git(root, &["log", "-1", filter, "--format=%P", "--", &decision]);
+    let base = git_show(root, "HEAD", &decision).map_or_else(gone, |_| "HEAD".to_owned());
+    let base = base.split_whitespace().next()?.to_owned();
+    let files = [super::OLD_LAYOUT[0], "history.md"]
+        .into_iter()
+        .filter_map(|name| Some((name, git_show(root, &base, &at(name))?)))
+        .collect();
+    Some((base, files))
+}
+
+// The directory of `out`, a judging bundle, that holds `ident`'s files of [`before_conversion`].
+fn old_dir(out: &Path, ident: &str) -> std::path::PathBuf {
+    out.join("idents").join(ident).join("old")
+}
+
+// Whether the bundle at `out` was given the decision as it stood before a conversion, so that a `fix: code` owes its ground.
+pub fn holds_old(out: &Path) -> bool {
+    std::fs::read_dir(out.join("idents"))
+        .is_ok_and(|all| all.flatten().any(|d| d.path().join("old").is_dir()))
+}
+
+// `ident`'s files `then` of before its conversion written into the bundle at `out`, and the MANIFEST's paragraph on them.
+fn write_old(
+    out: &Path,
+    ident: &str,
+    then: &(String, Vec<(&'static str, String)>),
+) -> Result<String, Fail> {
+    let (base, files) = then;
+    for (name, text) in files {
+        write(&old_dir(out, ident).join(name), text)?;
+    }
+    let names: Vec<String> = files.iter().map(|(n, _)| format!("`{n}`")).collect();
+    Ok(format!("\n{ident} WAS CONVERTED: its text under `idents/{ident}/` is the conversion's writing. {} as they stood before it (commit {base}) are under `idents/{ident}/old/`: read them first, and rule each difference by your contract's \"A conversion's bundle\".\n", names.join(" and ")))
+}
+
+// The comment block `path` opens with, "" where it opens with none: where a file states why its units do as they do (500 T60's
+// `tmp.rs`), which no unit's own text shows. A Markdown file's opening is a section, a unit as any other.
+fn header(root: &Path, path: &str) -> String {
+    let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
+    let lines = text
+        .lines()
+        .take_while(|l| l.starts_with("//") || l.starts_with('#'));
+    match path.ends_with(".md") {
+        true => String::new(),
+        false => lines.map(|l| format!("{l}\n")).collect(),
+    }
+}
+
+// The judging bundle of `claims` (each owed with its why) into `out`: its MANIFEST's path. `old` is a converted ident with its
+// files of before the conversion.
 pub fn judging(
     root: &Path,
     claims: &[(&Claim, String)],
     index: &Index,
     out: &Path,
+    old: Option<(&str, (String, Vec<(&'static str, String)>))>,
 ) -> Result<std::path::PathBuf, Fail> {
     let mut m = String::from("# Process claims bundle\n\nEach section is one unit of the tooling and the process claims it carries: a `PROCESS: <IDENT>` comment says the unit follows that process decision, `PROCESS: GUESS` that it is a setting chosen with no decision behind it yet, `PROCESS: NONE` that no process decision lies behind it. Each cited decision's `decision.md` (old layout) or `CLAUDE.md` and `why.md` (new layout), and its `ident.json`, are under `idents/<IDENT>/` beside this file. Judge each KEY as the `process-drift` agent's contract says (feature 479 T15, plan D14).\n");
+    if let Some((ident, then)) = &old {
+        m.push_str(&write_old(out, ident, then)?);
+    }
     let mut units: BTreeMap<(&str, &str), Vec<&(&Claim, String)>> = BTreeMap::new();
     for pair in claims {
         units
@@ -166,8 +230,16 @@ pub fn judging(
             .push(pair);
     }
     let mut cited: BTreeSet<&str> = BTreeSet::new();
+    let mut headed = "";
     for ((path, unit), cs) in &units {
         let c0 = cs[0].0;
+        if old.is_some() && headed != *path {
+            headed = path;
+            let opens = header(root, path);
+            if !opens.is_empty() {
+                let _ = write!(m, "\n## What {path} opens with\n\n```\n{opens}```\n");
+            }
+        }
         let _ = write!(m, "\n## `{unit}` of {path}\n\n");
         for (c, why) in cs {
             let names = c.names.iter().map(|n| {

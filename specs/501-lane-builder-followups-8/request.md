@@ -82,3 +82,9 @@ Dictation: map_a is the crate rust/mode_a.
 
 (The second as T89's line reads it, its two typing slips mended: "performance is most important, so freeing up more space than we have to is
 bad if it makes compiles take longer".)
+
+## 2026-12-22: a finished builder's work unsaved in its tree (501 T91)
+
+(the GM, 2026-12-22, as T91's task line quotes him, the ellipsis its own)
+
+> Surely there's a better way to protect unsaved work, right? ... why would a builder be finished but then have unsaved work that we need to protect?

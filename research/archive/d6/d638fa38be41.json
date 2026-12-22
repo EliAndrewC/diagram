@@ -1,0 +1,18 @@
+{
+ "captured": "2026-12-22T15:23:10+00:00",
+ "final_url": "https://web.archive.org/web/20240910234145id_/https://iwate-u.repo.nii.ac.jp/record/11443/files/erar-v61n2p149-168.pdf",
+ "first": "d6/d638fa38be41/20261222T151057Z",
+ "gm_copies": [],
+ "keys": [
+  "hosoi-2002-shogun-horse-buyers"
+ ],
+ "notes": [
+  "0370-what-did-a-samurais-horse-or-a-war-horse-cost.notes.html"
+ ],
+ "outcome": "archived-earlier-snapshot",
+ "path": "d6/d638fa38be41/20261222T152242Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "87a083301dd02efba38d725491aca948a05eaf4214d7d93e2916d9bd6f2dae36",
+ "url": "https://iwate-u.repo.nii.ac.jp/record/11443/files/erar-v61n2p149-168.pdf"
+}

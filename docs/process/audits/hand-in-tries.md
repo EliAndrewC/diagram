@@ -27,3 +27,6 @@ claims' rows whole again, a median 31 s and 208 s at the 90th percentile over 24
 again meanwhile (`docs/records/measurements/2026-12-22/501-t75-carry-span/results.md`). A carry now writes again only what `staging`'s move
 reaches (`hand_in/generated.rs`'s `Owed`), and the bound stays 3. A higher bound was weighed and declined: each further try would have
 cost its builder the same minutes. To be read again two days after the landing by the same script.
+
+SINCE 501 T91 (`hand-in-turn.md`) hand-ins take turns, and a filing outside the work's own features costs the swap alone; each such swap is
+one of the bound's tries still. What can take three in a row is a writer that is no hand-in and changes more than `specs/`.

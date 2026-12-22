@@ -1,9 +1,12 @@
 // A hand-in outlives the call that asked for it (497 T14): 495 T29's built its tree's tools cold and was cut twice by its call's
 // limit. It moves the tree itself and frees it at its end, so no edit stops it and its end is told though the tree is held no more.
 
+use std::os::unix::process::CommandExt as _;
+use std::process::{Command, Stdio};
+
 use serde_json::json;
 
-use super::super::{ask, built, put, shell, World};
+use super::super::{ask, built, knobs, left, put, shell, World, CHECK};
 use super::{cut, finished, first, lines, start_of, within};
 use l7r_base::signal::{SIGKILL, SIGTERM};
 
@@ -145,4 +148,94 @@ fn a_hand_in_beside_another_goal_is_refused_naming_it() {
     // a word that asks a check for a new run is none of its goals
     assert_eq!(shell(&w, &format!("{HAND} FRESH=1")).1, 1);
     assert_eq!(finished(&w), 1);
+}
+
+// The real Makefile's own words for a hand-in's hold, which its recipe opens by.
+fn held() -> &'static str {
+    let makefile = include_str!("../../../../../../../../Makefile");
+    let recipe = makefile.split("\nbuilder-done:").nth(1).unwrap();
+    assert!(recipe
+        .lines()
+        .any(|l| l.starts_with("\t@$(HELD_HAND_IN); ")));
+    let mut lines = makefile.lines();
+    lines.find(|l| l.starts_with("HELD_HAND_IN = ")).unwrap()
+}
+
+// `cmd` run with no guard before it, as a program of the builder's own asks.
+fn bare(w: &World, cmd: &str) -> Command {
+    let mut call = Command::new("bash");
+    for name in knobs() {
+        call.env_remove(name);
+    }
+    for name in ["GIT_DIR", "GIT_WORK_TREE", "MAKEFLAGS", "MAKELEVEL"] {
+        call.env_remove(name);
+    }
+    call.args(["-c", cmd]).current_dir(&w.tree);
+    call.stdout(Stdio::piped()).stderr(Stdio::piped());
+    call.process_group(0);
+    call
+}
+
+// 500 T89: 498 T06's, 500 T58's and T59's hand-ins, run from a script file, were make's own and died with their `timeout 170`. Catches a
+// hand-in that dies with its call however it is asked, one whose words differ by the way of asking, one asked again after a red end that
+// is held no more, and the mark left for what the hand-in starts.
+#[test]
+fn a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words() {
+    let w = handing("last-run-hand-bare", "exit 1");
+    let text = std::fs::read_to_string(w.tree.join("Makefile")).unwrap();
+    let recipe = text.replacen(
+        "\t@echo ran",
+        "\t@$(HELD_HAND_IN); echo \"mark $${L7R_HAND_IN_HELD-none}\" >&2; echo ran",
+        1,
+    );
+    put(&w.tree.join("Makefile"), &format!("{}\n{recipe}", held()));
+    let mut call = bare(&w, HAND).spawn().unwrap();
+    assert_eq!(first(&mut call), "one\n");
+    assert!(cut(call, SIGTERM).contains("the hand-in goes on"));
+    // it ends red with no call to read it: the next ask, with -C from beside the tree, is told; the one after is held as the first was
+    let name = w.tree.file_name().unwrap().to_string_lossy();
+    let from = HAND.replace("make ", &format!("cd .. && make -C {name} "));
+    put(&w.base.join("gate"), "");
+    assert!(within(|| finished(&w) == 1));
+    std::fs::remove_file(w.base.join("gate")).unwrap();
+    let told = bare(&w, &from).output().unwrap();
+    let said = String::from_utf8_lossy(&told.stdout);
+    assert!(said.contains("mark none"), "{said}");
+    assert_eq!((told.status.code(), lines(&w, "count")), (Some(2), 1));
+    let mut call = bare(&w, HAND).spawn().unwrap();
+    assert_eq!(first(&mut call), "one\n");
+    assert!(cut(call, SIGTERM).contains("the hand-in goes on"));
+    // the guarded way of asking follows the same run
+    put(&w.base.join("gate"), "");
+    assert_eq!(shell(&w, HAND).1, 2);
+}
+
+// 500 T89: the guard reads the script a call runs. Catches a slow check in a file, or in one the same call writes, that make runs bare.
+#[test]
+fn a_check_in_a_script_file_is_given_the_stand_in() {
+    let w = built("last-run-script");
+    let at = w.base.display();
+    let script = format!("cd {}\ntimeout 170 {CHECK}\n", w.tree.display());
+    put(&w.base.join("check.sh"), &script);
+    put(&w.base.join("plain"), "make other\n");
+    for cmd in [
+        format!("bash {at}/check.sh"),
+        format!("{at}/check.sh > {at}/log 2>&1"),
+        format!("cat > {at}/new <<'E'\n{HAND}\nE\nbash {at}/new"),
+        format!("if true; then . \"{at}/check.sh\"; fi"),
+    ] {
+        let got = left(&w, &cmd);
+        assert!(got.contains("scripts/gates/last-run:$PATH"), "{got}");
+    }
+    for cmd in [
+        format!("bash {at}/plain"),
+        format!("bash {at}/gone; cat {at}/check"),
+        format!("bash -c 'echo {CHECK}'"),
+    ] {
+        assert!(ask(&w, "PreToolUse", "a1", &cmd).is_empty(), "{cmd}");
+    }
+    // run so, the check answers from its kept output the second time
+    let run = format!("bash {at}/check.sh | grep one");
+    assert_eq!(shell(&w, &run), ("one".to_owned(), 1));
+    assert_eq!(shell(&w, &run), ("one".to_owned(), 1));
 }

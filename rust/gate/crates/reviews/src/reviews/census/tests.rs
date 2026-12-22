@@ -164,7 +164,6 @@ fn a_bad_command_line_is_argparses_exit_two() {
     let got = cli(&args(&["--bogus"]), std::path::Path::new("."));
     assert_eq!((got.code, got.stdout.as_str()), (2, ""));
     assert!(got.stderr.contains("usage: l7r-gate reviews census"));
-    assert_eq!(super::super::cli(&args(&["census", "--bogus"])).code, 2);
 }
 
 // 461 T166: a row repeated under another `acted on` cell (a pass written by two writers) counts its class and author-missed once.

@@ -115,4 +115,5 @@
   in the session's tree and not the gated one, and a dry run that exempts a real gate beside it.
 - **Rejected**: the decision brought to the code: no ruling changed it. A session that edited the Rust engine would be told it had
   changed nothing, and one held by another tree's green gate could take ungated work as gated.
-- **Reopens**: a fault of 500 T68, 500 T81 or 500 T83 that cannot be mended without refusing correct work.
+- **Reopens**: a ruling that an edit of the Rust engine leaves the streak standing, or that another tree's green gate counts for
+  this one; a gate stopped by the bypass audit or the run-plausible check given again with nothing mended (500 T81).

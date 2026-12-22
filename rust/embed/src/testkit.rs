@@ -2,8 +2,9 @@
 // stand-in network, so every path of the crate but ONNX Runtime itself runs without the model.
 
 use std::path::Path;
+use std::process::Command;
 
-use crate::Network;
+use crate::{Network, Options};
 
 // A tokenizer of eleven pieces, `<pad>` at 1 as XLM-R has it.
 pub const TOKENIZER: &str = r#"{"version": "1.0", "truncation": null, "padding": null,
@@ -69,5 +70,37 @@ impl Network for Stand {
             ]);
         }
         Ok((out, 3))
+    }
+}
+
+// The opener of a network that answers.
+#[expect(clippy::unnecessary_wraps, reason = "an opener's signature")]
+pub fn stand(_: &Options) -> Result<Box<dyn Network>, String> {
+    Ok(Box::new(Stand {
+        fail: false,
+        batches: Vec::new(),
+    }))
+}
+
+// A starter whose server is a thread of the test, its network `open`'s; the command it gives ends well at once.
+pub fn in_a_thread(o: &Options, open: fn(&Options) -> Result<Box<dyn Network>, String>) -> Command {
+    let o = o.clone();
+    std::thread::spawn(move || {
+        crate::host::host(&o, &|_| String::new(), &|_| (), &|| {
+            Ok((crate::tok::load(&o.model_dir)?, open(&o)?))
+        })
+    });
+    Command::new("true")
+}
+
+// The options of a server on a model of its own in `dir`, so that no other test's answers it.
+pub fn own(dir: &Path, idle: u64) -> Options {
+    model_dir(dir, CONFIG, MAP);
+    Options {
+        model_dir: dir.to_path_buf(),
+        runtime: "none".into(),
+        threads: 1,
+        batch: 2,
+        idle,
     }
 }

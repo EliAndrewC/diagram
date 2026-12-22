@@ -1,0 +1,200 @@
+{
+ "feature": "507-money-dues-upkeep-services",
+ "blocks": {
+  "preamble": {
+   "sha256": "dde4a5e3e1987bd746d765535176427f43d0a9616d82060c83947bcbd12a4f0c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "3692941165d8dd9918ad458270934e982e5d0e2b4219915032cb3ade5b576876",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "63b878aa3fb5b9f23698c6dc1d414250f4cce719775986fc0ba4f1911ecabbc5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "2a64b4d8f3c8e8364aeb4d58a226a4dfdbcc5f593ca99467e84fcc3c707d17ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "46eef36022a6cc651477cfc6a00aeaceb573c7249ca3751700e3ea2c78a22bb7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "4877a8c342ca7b756c86319579e47c4c4ae39fb4ae249f34ca2b5fb0a7dc572f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "3c158e7af787f26156a554d9ff32eb48bc60b1d4e9172fdb7ef1d8b9749a3487",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "3becc8e3e0fd8dfc15921a4774fe101fd3e8b86509da8a123ca31ca01a9dd64f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "12f798680d9236167b67999e94b7fdb64b5e511d4733d329f4104b18bcb6a689",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "4062c6856b91b7579b2787b0ee3560aaf42b49b2ec9de73ef28671ff1c448015",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "4763e794348b1529ef7ae3c74ea94bd6ab13da2cf44813303598b321c7a7526c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "aa4c350b4483680687847f968c701921451d8e580c000941719913263bbc263d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "f4e570edfca560754b2cd147251041e8012bc92b03e966b73b0266677fbc2c38",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "### T08 Approach (checklist part A)",
+    "### T09 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Two search passes an issue; archive searches on hold until the coordinating session lifts it; every SILENT and NOT ATTESTED provisional until its search has run, a search still owed named in the reply; #37 and #38 wait for their second pass",
+     "class": "within",
+     "why": "Read from the linked file plan/decisions-01-d1-to-d8.md (sha256 e66cb3157f0131decbd1c446cd6350714e89aab28b33db7a9fd38fecf72b07ea), outside the bundle, which did not carry it. FR-006 provides for a verdict resting on a search not yet run: provisional, and the reply names the search. The searches stay owed, not dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "#36: four new questions, Japan then China; what is tested first; the passes' SILENTs stand unless S1 finds the source; Q3 and Q4 may split",
+     "class": "within",
+     "why": "Read from the linked file plan/decisions-01-d1-to-d8.md (sha256 e66cb3157f0131decbd1c446cd6350714e89aab28b33db7a9fd38fecf72b07ea), outside the bundle, which did not carry it. Carries #36 Q1-Q4 and FR-003's split. The SILENTs are provisional under D1 and are still reported, so no part is dropped."
+    },
+    {
+     "id": "D2-not-here",
+     "summary": "#36 leaves out ferries (504's), boats' dues and river tolls (#41's) and the rice brokers' trade (#50's)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read from the linked file plan/decisions-01-d1-to-d8.md (sha256 e66cb3157f0131decbd1c446cd6350714e89aab28b33db7a9fd38fecf72b07ea), outside the bundle, which did not carry it. Each judged apart. Ferries: the issue's own words exclude them ('besides the ferries'). The rice brokers' trade: acceptance scenario 6 leaves it to #50, and the price of their shares, which Q3 asks, stays in D2. Boats' dues and river tolls: Q1 asks tolls 'on bridges and roads', and Q3 dues 'a shop or guild paid the lord', so a charge on a boat or its cargo is not asked. The ruling reaches no further: what a TRAVELER paid at a barrier (sekisho) standing on a river is Q1's own 'at the barriers: any fee' and is answered here. #41's text was not read; the ruling rests on #36's words."
+    },
+    {
+     "id": "D3",
+     "summary": "#37: four new questions; a verdict each for the three jobs of the GM's example; the price of stone, tile, lime or timber by itself is #46's",
+     "class": "within",
+     "why": "Read from the linked file plan/decisions-01-d1-to-d8.md (sha256 e66cb3157f0131decbd1c446cd6350714e89aab28b33db7a9fd38fecf72b07ea), outside the bundle, which did not carry it. FR-012 carried whole. The materials of a repair stay here, as #37 Q1 asks and scenario 6 says; a material's own price is not asked by #37."
+    },
+    {
+     "id": "D4",
+     "summary": "#38: four new questions; Q4 answered whole here and cited by #50; the midwife's fee answered here",
+     "class": "within",
+     "why": "Read from the linked file plan/decisions-01-d1-to-d8.md (sha256 e66cb3157f0131decbd1c446cd6350714e89aab28b33db7a9fd38fecf72b07ea), outside the bundle, which did not carry it. FR-013 and #38 Q1 and Q4 as asked."
+    },
+    {
+     "id": "D5",
+     "summary": "Each write session sorts its list of hits held or false; the canon search is passes/canon-search.md; what the spec marks SILENCE is searched and answered here",
+     "class": "within",
+     "why": "Read from the linked file plan/decisions-01-d1-to-d8.md (sha256 e66cb3157f0131decbd1c446cd6350714e89aab28b33db7a9fd38fecf72b07ea), outside the bundle, which did not carry it. Scenarios 4 and 5 and FR-009; the sorting is assigned to a named step, not dropped."
+    },
+    {
+     "id": "D6",
+     "summary": "One queue an issue, side by side in any free page tree; continuations past the key cap; checks after the last continuation; no queue corrects a standing page",
+     "class": "within",
+     "why": "Read from the linked file plan/decisions-01-d1-to-d8.md (sha256 e66cb3157f0131decbd1c446cd6350714e89aab28b33db7a9fd38fecf72b07ea), outside the bundle, which did not carry it. FR-002 and FR-004; the order is the session's to choose."
+    },
+    {
+     "id": "D7",
+     "summary": "Lines for implementation-check.md joined by T09; one reply an issue after its own queue; a contradiction of the canon to the reply and the GM, the canon not edited",
+     "class": "within",
+     "why": "Read from the linked file plan/decisions-01-d1-to-d8.md (sha256 e66cb3157f0131decbd1c446cd6350714e89aab28b33db7a9fd38fecf72b07ea), outside the bundle, which did not carry it. FR-001, FR-002, FR-005, FR-007 and scenario 4."
+    },
+    {
+     "id": "D8-T07",
+     "summary": "0315's bath price read against the handbook of 1851 and Morisada on the page, a conflict shown as one",
+     "class": "within",
+     "why": "Read from the linked file plan/decisions-01-d1-to-d8.md (sha256 e66cb3157f0131decbd1c446cd6350714e89aab28b33db7a9fd38fecf72b07ea), outside the bundle, which did not carry it. 0315 is the page #38 Q2's bath fee is answered from by reference (scenario 5), so its date serves what was asked. History only (FR-007)."
+    },
+    {
+     "id": "D8-T08",
+     "summary": "Five standing silences point to the new question where it gives the figure; a neighbor's figure mends none; nothing else moves",
+     "class": "within",
+     "why": "Read from the linked file plan/decisions-01-d1-to-d8.md (sha256 e66cb3157f0131decbd1c446cd6350714e89aab28b33db7a9fd38fecf72b07ea), outside the bundle, which did not carry it. The five are the silences scenario 5 marks. Pointing, not repeating, is FR-009; a neighbor's figure not counting is FR-006."
+    },
+    {
+     "id": "TC",
+     "summary": "Technical Context: passes are leads; machine text cited only once read on the image; wages from 0250, 0275 and 0288, disagreeing ones both given; splits; no count of continuations",
+     "class": "within",
+     "why": "The spec's edge case, FR-003, FR-004 and FR-008."
+    },
+    {
+     "id": "TASKS",
+     "summary": "T01-T09: a red exit is recorded and set down, a claim that it cannot be done goes to the arbiter; replies may post with an archive search owed and named; the close after T07 and T08",
+     "class": "within",
+     "why": "FR-001 to FR-013 and SC-001 to SC-003 carried; FR-006 allows a provisional verdict in a reply."
+    }
+   ]
+  }
+ ]
+}

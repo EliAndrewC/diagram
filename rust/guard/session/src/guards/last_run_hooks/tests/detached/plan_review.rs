@@ -44,3 +44,25 @@ fn a_cut_decide_goes_on_and_the_same_words_follow_it_then_read_its_answer() {
         ("plan-delta asked\nplan-delta ended", 4)
     );
 }
+
+// 500 T89: `make process-refs` builds its tree's tool first and was killed at 170 s (500 T58, T59). Catches one that dies with its call, and
+// one whose own write under docs/ leaves the next ask an older answer.
+#[test]
+fn a_cut_process_refs_goes_on_and_is_asked_once_more_for_what_it_wrote() {
+    let w = built("last-run-refs");
+    let base = w.base.display();
+    let stands = l7r_base::poll::stands(&w.base);
+    let recipe = format!(
+        "process-refs:\n\t@echo ran >> {base}/count; echo asked; until [ -e {base}/gate ] || ! {stands}; do sleep 0.05; done; mkdir -p docs/process/X; echo '{{}}' > docs/process/X/refs.json; echo wrote\n"
+    );
+    put(&w.tree.join("Makefile"), &recipe);
+    let refs = "timeout 170 make process-refs IDENT=X";
+    let mut call = start_of(&w, refs, "30");
+    assert_eq!(first(&mut call), "asked\n");
+    assert!(cut(call, SIGTERM).contains("its check goes on"));
+    put(&w.base.join("gate"), "");
+    let (text, runs) = shell(&w, refs);
+    assert!(text.ends_with("wrote") && runs == 2, "{runs}: {text}");
+    // nothing moved since: the kept answer
+    assert_eq!(shell(&w, refs).1, 2);
+}

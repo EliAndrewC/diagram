@@ -198,5 +198,46 @@ pub fn append(dir: &Path, row: &str, today: &str) -> std::io::Result<PathBuf> {
     Ok(to)
 }
 
+// THE PART `file` OF THE FOLDER `dir` BROUGHT BACK WITHIN THE BAR (500 T97): its newest rows, those past the bar, moved in their order to
+// the month's last part or a new one, as [`append`] would have written them. The parts written, `file` first; none where it stands
+// within the bar, or ends in a line that is no row, or holds one row alone. WHY: two trees each append within the bar to one part and
+// their merge holds both (500 T60 and T61: 2026-12-50.md, 21,533 bytes), and the next change to that part was then refused by
+// `check md-size` and its rows moved by hand.
+//
+// # Errors
+//
+// What the read or a write raised.
+pub fn roll(dir: &Path, file: &str) -> std::io::Result<Vec<String>> {
+    let text = std::fs::read_to_string(dir.join(file))?;
+    let Some((month, _)) = part(file) else {
+        return Ok(Vec::new());
+    };
+    let mut lines: Vec<&str> = text.lines().collect();
+    let (mut size, mut past) = (text.len(), Vec::new());
+    while size > CAP {
+        let [.., before, last] = lines[..] else { break };
+        if !last.starts_with("| ") || before.starts_with("|---") {
+            break;
+        }
+        size -= last.len() + 1;
+        past.push(last);
+        lines.pop();
+    }
+    if past.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut wrote = vec![file.to_owned()];
+    // the rows written before they leave `file`: a write that fails between loses none
+    for row in past.iter().rev() {
+        let to = append(dir, row, &month)?;
+        let to = to.file_name().unwrap_or_default().to_string_lossy();
+        if !wrote.iter().any(|w| *w == to) {
+            wrote.push(to.into_owned());
+        }
+    }
+    std::fs::write(dir.join(file), lines.join("\n") + "\n")?;
+    Ok(wrote)
+}
+
 #[cfg(test)]
 mod tests;

@@ -1,27 +1,23 @@
-# `rust/gate/crates/land_run/` - the `land_run` crate
+# `land_run`: the landing on main, `make land`
 
-One of the six crates `land` was split into (497 T92), its rows moved out of `land`'s notes as they stood.
-The index - every crate, what each builds on, how the binary and its checks are put together - stays `rust/gate/CLAUDE.md`; a path
-a row names bare is under this crate's `src/` unless it says otherwise, `land_<x>/src/...` another of the six's.
+It runs in the lane's tree alone, lands commits already handed in, and ticks nothing. A file's head comment says how it works and why. A
+changed landing extends the flow test's cases in `lane/src/flow/tests/`. Under `src/`:
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
-
-| crate | look here when | builds on |
-|---|---|---|
-| `land_run` | the landing itself: its first pass, its long runs, its push (497 T92; `lib.rs` is what `land.rs` was); its tests' clone `testkit.rs` | claims, cohort, core, land_base, land_carry, land_filing, reviews, task_base, task_tick, task_tree |
-|  | `l7r-gate land` (T121: the landing, `lib.rs` - of one feature's tasks or of several features' (`groups.rs`, 461 T101: `F="461 462" T="461:T01 462:T05"`, one gate, one claims wait and one push, each feature's rows, ledger rows and hold its own, nothing ticked (`ticks.rs`: the push, 486 T07), the push naming the first group ruled ready, else the first, and told every ready group's ruling - `L7R_LAND_READY` holds the named group's plain ids and each other group's `<spec directory>:<task>`) - with `cheap.rs` the first pass (since 451 T307 part 2 it asks the push's own table, `push-checks --every` but the gate's stamp rows, and the record gate `entry-gate.sh` beside the other three gates; docs/process/audits/landing-first-pass-push-table.md), `claims_wait.rs`, `long_runs.rs`, `memory.rs`, `carry_done.rs`, 451 T397: the done commits of the landed tasks HEAD lacks (`task`'s `builder_done::to_carry`) carried first, oldest first, through `land_carry/src/carry.rs`'s own code, before the first pass and the gate - a carry that does not end verified lands nothing and names `make carry COMMIT=`; under `L7R_LANE_BATCH` only the commits the batch's open `batch` line in `l7r-lane/lane.jsonl` names, the rest left for a later batch and said (461 T52, D14); | core, cohort, plan, reviews, claims, task, arbiter, checks |
-|  | `ready.rs`, 451 T101: where another started task holds, a started task whose plan section is CLEAR and whose files are its own lands beside it, the push told by `L7R_LAND_READY` (which files a delta's edits are a task's, every tree's, is the guard's `l7r_records::features::touch`, 451 T254); |  |
-|  | `writers.rs`, 451 T242: another writer's changes in the clone refused, named with an open builder handoff naming the clone, in the first pass and before the push, and a tick whose commit fails put back, never left staged; |  |
-|  | `rows_filed.rs` (486 T09, plan D7): the landing writes no ledger row (`cheap.rs`'s `write_ledger` gone); the cutoff: a landing task whose newest hand-in in the pool's log names a commit whose message lacks the hand-in's `MARK` was handed in before T09 (or by a binary built before it), and for those tasks alone, where the check would refuse, the two writes of old (`--write-plan-reviews`, `--write specs/<f>/`, both `--landing --tasks`) run in a scratch tree at `staging`'s tip, only the rows naming the feature and such a task kept, the commit put under `staging` by the filing's own steps 3 and 4 (`file_staged::file_rows`, its one `TAKE_TRIES`), which `reviews`' `ledger_passes/on_staging.rs` reads beside the landing's own ledger; every other owed row refused; no `staging` or a hand-in's first pass files nothing |  |
-|  | `phase.rs` (451 T06: a Phase line per step - carry, cheap, gate, cohort, claims, push - and the `end` line with `tasks` and `landed`; a hand-in's own lines, 462 T586, `src` `hand-in`, never `land`: `found`, `fetch`, `apply`, `first-pass`, `commit`, `keep`, `lane-start` (the binary's, around the runner start) and `end`, and inside `first-pass` one `pass:<name>` a check - `history`, `task-rows`, `records`, `coverage-exempt`, `ledger`, `others`, each gate's script, `push-checks` - read with `jq 'select(.src=="hand-in")'` over the clone's `.git/l7r-events/*.jsonl`), `stop.rs` the TERM handler and `make land-stop`, `inproc.rs` the ledger, holding box and claims asked in process; |  |
-|  | `snapshot_box.rs` (477 T187, the round arbiter's ask:r376-t24-unrevertable): under `L7R_LANE_BATCH` a task the first pass finds no open box for in the tree, whose box the batch's `snapshot` holds open (filed after main), is no refusal - landed unticked; `task`'s `last_boxes` matches the open boxes by id, so it closes no feature; its owed-tick note gone with 486 T07 |  |
-|  | `snapshot_box.rs`'s `snapshot_text` (477 T192): a task let through on the snapshot's box still answers the first pass's phase, open-claims and named-file checks (`cheap.rs`'s `task_rows`), read against the snapshot's tasks.md, where its line is |  |
-|  | `carry_filed.rs` (486 T25, plan D7): the rows a landing's `claims carry` and `claims known` wrote (`cheap.rs`'s `file_carries`, `file_known`, the first pass's and the claims wait's) read off, the landing's tree put back to HEAD for those files, and the rows written again by the same writers (`claims::carry_keys`, `gm_review::add_row`) in a scratch tree at `staging`'s tip - a carry's box at `staging`'s next id - and filed by `file_staged::file_rows`; at a hand-in left in the tree for its commit; `lib.rs`'s `record_commit` gone; no `staging`, or a stopped filing, put back and said |  |
-|  | `ticks.rs`'s `push` (486 T07, plan D3; ident `TASK_TICK_BRANCH`): a landing ticks nothing, lane or hand - a box ticks inside the hand-in that carries its work (486 T05); a box still open is said once, its tick owed to `make tick`; nor does it settle a round-arbiter fix (486 T16: its row rides in the hand-in that carries or pends it - the old rows commit, reverted where the push failed, gone); `ticked.rs`'s `drop_ticked` lands a hand landing whose every task is ticked tickless, as a lane batch's; `L7R_LAND_TICKS` kept, the landed tasks |  |
-|  | `named.rs`, 451 T294: in the first pass, a task whose own Occasions line names a file (a path under `rust/`, `scripts/` or `tests/`, or a `.rs`, `.sh`, `.py` or `.toml` name, held by whole-component suffix) or whose own plan section names a path AS NEW, that the landing tree's HEAD does not hold, refused naming each file and `make builder-trees` (its code not carried, 451 T270's landing); |  |
-|  | `ticked.rs`'s `snapshot_of` (477 T480): under `L7R_LANE_BATCH` `drop_ticked` reads the batch snapshot's tasks too (its open `batch` line's `snapshot`, `TextsAt`), so a box its promotion onto `develop` ticked is dropped from the tick on a candidate built on another base (a fix-up's ref), never refused - lane-446's third attempt refused 7 such tasks and ejected them (r492-r498) |  |
-|  | `take_tip.rs`, 461 T30: `scripts/take-tip.sh`'s tests, the clone taking a tip with its uncommitted work kept, which `sync-with-main.sh sync-in` runs where `git pull` would stop on a dirty sectioned file (the step of `land-alone.sh`, the dirty-clone route T30 retired, that the coordinator's tree still needs: a dirty tree now meets the first pass's refusal below); |  |
-|  | `cheap.rs`'s `task_rows` (486 T07, plan D3): under `L7R_LANE_BATCH` the first pass asks no tick check (`tick::checks_of`: the tick's refusal, an open round-arbiter fix, the closing check) - a landing ticks nothing; they held 26 of 477's hand-ins on 2026-12-13; a hand landing and a hand-in still ask them (477 T200's snapshot-line tick refusal gone with them) |  |
-|  | `pool_filed.rs` (486 T10, plan D7): what the landing's gate or cohort regenerated under `pool/` is filed onto `staging` from a scratch tree at its tip (`file_staged::file_rows`, as `rows_filed.rs` files), never committed onto main, and the landing's tree put back under `pool/`; no `staging`, or a stopped filing, puts it back and says so |  |
-|  | `l7r-gate replay-owing`, which ran past commits' own Python, deleted by T247 (`ask:449-T247-python-starts`) |  |
+| open | for |
+|---|---|
+| `lib.rs` | the landing whole, and its command line |
+| `route.rs` | the refusal outside the lane's tree, and `LAND_HERE_OK=` |
+| `groups.rs` | several features in one landing |
+| `carry_done.rs` | the tasks' commits carried in first |
+| `ticked.rs`, `snapshot_box.rs` | a task already ticked, or whose box only the batch's snapshot holds |
+| `cheap.rs` | the first pass, every refusal that takes seconds; a hand-in may ask it too |
+| `named.rs`, `writers.rs`, `ready.rs`, `parity.rs` | refusals of the first pass: a named file missing, another writer's changes, another task's hold, the push's own holds |
+| `long_runs.rs`, `memory.rs` | the gate and the cohort, and how many workers the cohort gets |
+| `claims_wait.rs` | the wait for the claims round |
+| `ticks.rs` | the push, whatever its name says |
+| `rows_filed.rs`, `carry_filed.rs`, `pool_filed.rs` | records the landing made, filed onto `staging` and never committed on main |
+| `phase.rs` | the timing lines of a landing and of a hand-in |
+| `stop.rs` | `make land-stop` |
+| `inproc.rs` | the ledger, hold and claims questions, behind a trait that tests replace |
+| `testkit.rs` | the tests' repository with its stub tools |
+| `take_tip.rs` | tests alone, of `scripts/take-tip.sh` |

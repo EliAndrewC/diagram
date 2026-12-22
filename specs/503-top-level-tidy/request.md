@@ -1,0 +1,27 @@
+# The GM's request, as written
+
+Feature 503: the repository's top level tidied. NOT TO BE WORKED YET: the GM will say more of what he wants in it.
+
+<!-- request split into request/ (477 T294): the GM's words, whole dated sections, in the parts listed below -->
+
+Load this file when: you need feature 503's request - the GM's words verbatim, the request and every amendment - or are sent to one of its sections. Past the md-size bar (20000 bytes) its dated sections moved, whole and in order, to the parts below (`make request-split`, 477 T294); a section added since stands after the index's end. Read the part whose headings hold the section you need; a reader of the whole request reads every part in order, then what follows the index. A part is his writing: never edit one.
+
+- `request/01-2026-12-22-about-9-49-am-eastern-opening.md` (19816 bytes)
+  - 2026-12-22, about 9:49 AM Eastern, opening the question
+  - 2026-12-22, about 9:55 AM Eastern, his answer (the approval)
+  - 2026-12-22, about 10:05 AM Eastern: the l7r/ directory, and scripts/ (questions, nothing approved yet)
+  - 2026-12-22, about 10:15 AM Eastern: builder instructions to docs/, l7r/ to map-data/ (approved)
+  - 2026-12-22, about 10:20 AM Eastern: the measurement records by month (approved); more to come
+  - 2026-12-22, about 10:30 AM Eastern: the Python caches (done outside the feature), and which scripts are still needed (for the feature)
+  - 2026-12-22, about 10:37 AM Eastern: CLAUDE.md, "Mode A" and "Mode B", and a guide for each folder that needs one
+  - 2026-12-22, about 10:45 AM Eastern: docs/gm-rulings.md goes, its rulings process decisions
+  - 2026-12-22, about 10:42 AM Eastern: true size IS a process decision; docs/guidance/ to be weighed before it is decided
+- `request/02-2026-12-22-about-10-44-am-eastern-docs.md` (11789 bytes)
+  - 2026-12-22, about 10:44 AM Eastern: docs/records/, to be weighed before it is decided
+  - 2026-12-22, about 10:47 AM Eastern: docs/guidance/ dissolved, on the session's judgment
+  - 2026-12-22, about 10:54 AM Eastern: docs/settings/, his questions; the session's view first
+  - 2026-12-22, about 11:00 AM Eastern: the dot directories and dot files audited
+  - 2026-12-22, about 11:10 AM Eastern: settings and records settled, the list complete, and how it is to be worked
+  - 2026-12-22, about 11:15 AM Eastern: comments in code are documentation work
+
+<!-- the index ends here: a section below it was added since the last split and follows every part -->

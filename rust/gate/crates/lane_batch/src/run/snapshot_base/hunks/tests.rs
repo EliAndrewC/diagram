@@ -131,3 +131,40 @@ fn a_path_s_stages_are_read_from_ls_files() {
         Some(Taken::Absent)
     ));
 }
+
+// The carry over a real repository: a file both sides added is HEAD's whole, a path left out is as the tree's tip has it, and the
+// rest is the fix-up's.
+#[test]
+fn a_carry_takes_head_s_side_of_a_conflict_and_leaves_a_path_as_it_was() {
+    let d = l7r_base::tempdir::TempDir::new("lane-hunks-carry");
+    let run = |args: &[&str]| {
+        let (code, out, err) = git(d.path(), args);
+        assert_eq!(code, Some(0), "{args:?}: {err}");
+        out.trim().to_owned()
+    };
+    let commit = |files: &[(&str, &str)]| {
+        for (p, text) in files {
+            std::fs::write(d.join(p), text).unwrap();
+        }
+        run(&["add", "-A"]);
+        run(&["commit", "-qm", "c"]);
+        run(&["rev-parse", "HEAD"])
+    };
+    run(&["init", "-q"]);
+    run(&["config", "user.name", "t"]);
+    run(&["config", "user.email", "t@example.invalid"]);
+    let base = commit(&[("left.txt", "base\n"), ("own.txt", "base\n")]);
+    let fix = commit(&[
+        ("left.txt", "fix\n"),
+        ("own.txt", "fix\n"),
+        ("both.txt", "fix\n"),
+    ]);
+    run(&["checkout", "-q", "--detach", &base]);
+    commit(&[("both.txt", "head\n")]);
+    assert!(carry_leaving(d.path(), &fix, &["left.txt".to_owned()]));
+    let read = |p: &str| std::fs::read_to_string(d.join(p)).unwrap();
+    assert_eq!(read("both.txt"), "head\n");
+    assert_eq!(read("left.txt"), "base\n");
+    assert_eq!(read("own.txt"), "fix\n");
+    assert_eq!(run(&["status", "--porcelain"]), "");
+}

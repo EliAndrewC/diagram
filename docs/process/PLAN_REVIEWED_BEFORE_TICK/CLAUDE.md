@@ -22,7 +22,7 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
   answered, on work that lands no code;
 - `build_half_later`: a build half's hand-in owes no section nor the feature-close check; its closing half's does;
 - `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone, with no escape; a procedure
-  task's row by `make procedure-close` alone (`RULED=<trigger>` waives scope).
+  task's row by `make procedure-close` alone (`RULED=<trigger>` waives scope), its close-out task's with it.
 
 **Escape**: `PLAN_REVIEW_OK="<reason>"` for `tick_held` and `push_held`, every row the push owes.
 

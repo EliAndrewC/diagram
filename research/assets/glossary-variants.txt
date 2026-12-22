@@ -72,6 +72,8 @@ amami islands	Amami islands
 amami oshima	Amami Oshima
 amami's	Amami islands
 amaterasu	Amaterasu
+amban	amban
+ambans	amban
 amida	Amida
 amida buddha	Amida
 amoy	Amoy
@@ -341,6 +343,7 @@ blyxa	Blyxa
 bo	bo
 board feet	board foot
 board foot	board foot
+board of punishments	Board of Punishments
 board of revenue	Board of Revenue
 board of war	Board of War
 board of works	Board of Works
@@ -424,6 +427,8 @@ bund tea	keihan-cha
 bunded	bund
 bunds	bund
 bungi	bungi
+bungo	Bungo
+bungo province	Bungo
 bunka	Bunka
 bunka era	Bunka
 bunkyu	Bunkyu
@@ -482,6 +487,8 @@ calyx	calyx
 cambay cloth	Cambay cloth
 cambered beam	cambered beam
 cambered beams	cambered beam
+camp horse	camp horse
+camp horses	camp horse
 canal corridor	canal corridor
 canal corridors	canal corridor
 candareen	candareen
@@ -549,6 +556,7 @@ ceremonial gate	ceremonial gate
 ceremonial gates	ceremonial gate
 cesspit	koedame
 cesspits	koedame
+chahar	Chahar
 chain pump	chain pump
 chain pumps	chain pump
 chan	Chan
@@ -973,6 +981,7 @@ dilou	dilou
 diluvial	diluvial upland
 diluvial upland	diluvial upland
 diluvial uplands	diluvial upland
+dinghai	Dinghai
 dioecious	dioecious
 dioscorea	Dioscorea
 diospyros kaki	Diospyros kaki
@@ -1063,6 +1072,7 @@ dozo	kura
 dozo-zukuri	dozo-zukuri
 dozō	kura
 dqhd	DQHD
+draft history of qing	Draft History of Qing
 dragon-bone water wheel	chain pump
 dragon-bone water wheels	chain pump
 dragon-bone wheel	chain pump
@@ -1708,6 +1718,9 @@ grand abbots'	grand abbot
 grand canal	Grand Canal
 grand coordinator	grand coordinator
 grand coordinators	grand coordinator
+grand secretariat	grand secretary
+grand secretaries	grand secretary
+grand secretary	grand secretary
 grass carp	grass carp
 grass hill	kusayama
 grass hills	kusayama
@@ -1723,6 +1736,8 @@ great hall	great hall
 great halls	great hall
 great oku	ooku
 green manure	green manure
+green standard	Green Standard
+green standard army	Green Standard
 groin	groyne
 groins	groyne
 gross-up	gross-up
@@ -2469,6 +2484,7 @@ kakenagashi	flow-through irrigation
 kaki	Diospyros kaki
 kakiyaku	kakiyaku
 kakoigura	kakoigura
+kalgan	Kalgan
 kamado	kamado
 kamakura	Kamakura period
 kamakura period	Kamakura period
@@ -2574,7 +2590,9 @@ kebiishi	kebiishi
 keenlung	Qianlong
 kegare	kegare
 keian	hitoyado
+keian 2	Keian era
 keian edict	Keian edict
+keian era	Keian era
 keian ofuregaki	Keian edict
 keibodan	keibodan
 keicho	Keicho
@@ -2682,6 +2700,8 @@ koka shunju	Kōka shunjū
 koke	koke
 kokera	kokera
 kokera shingle	kokera
+koko-nor	Koko-nor
+kokonor	Koko-nor
 koku	koku
 kokubunji	kokubunji
 kokucho	kokucho
@@ -3149,6 +3169,7 @@ middle rowhouses	middle rowhouse
 middle-rank retainer	retainer
 middle-rank retainers	retainer
 midori-tsumi	midori-tsumi
+miharu	Miharu
 mikawa	Mikawa
 military commissioner	military commissioner
 military commissioners	military commissioner
@@ -3178,6 +3199,7 @@ minglun hall	Minglun hall
 minglun halls	Minglun hall
 ministry for public works	Ministry of Works
 ministry of public works	Ministry of Works
+ministry of punishments	Board of Punishments
 ministry of rites	Ministry of Rites
 ministry of war	Board of War
 ministry of works	Ministry of Works
@@ -3224,6 +3246,7 @@ mizunoto-u	mizunoto-u
 mizuya	mizuya
 mj	MJ
 mlit	MLIT
+mo	mo
 mochinoki	mochinoki
 modern consolidation	kochi seiri
 modern times	modern times
@@ -3261,6 +3284,7 @@ moromi	moromi
 mortise	mortise and tenon
 mortise and tenon	mortise and tenon
 moso	moso
+moto	Moto
 moto-kiba	Eitaijima
 motojime	motojime
 mou	mu
@@ -3394,6 +3418,9 @@ nara period	Nara period
 nara-period	Nara period
 narai	Narai
 narai-juku	Narai
+native chieftain	native chieftain
+native chieftains	native chieftain
+native chieftains'	native chieftain
 natto	natto
 natural levee	natural levee
 natural levees	natural levee
@@ -3734,6 +3761,7 @@ phragmites	Phragmites
 phragmites australis	Phragmites
 phytoplankton	phytoplankton
 pi	pi
+pianyuan	Pianyuan
 picket line	picket line
 picket lines	picket line
 picul	picul
@@ -3791,6 +3819,7 @@ ponderosa	Ponderosa
 pongee	pongee
 pool map	the pool
 pool maps	the pool
+pooled replacement silver	pooled replacement silver
 poorly integrated	market integration
 post station	shukuba
 post stations	shukuba
@@ -3871,10 +3900,12 @@ qin	Qin
 qin dynasty	Qin dynasty
 qin-dynasty	Qin dynasty
 qing	Qing dynasty
+qing draft history	Draft History of Qing
 qing dynasty	Qing dynasty
 qing-dynasty	Qing dynasty
 qingming	Qingming
 qingming shanghe tu	Qingming Shanghe Tu
+qingshigao	Draft History of Qing
 qiu	qiu
 qiu jun	Qiu Jun
 qu dajun	Qu Dajun
@@ -4342,6 +4373,7 @@ seven autumn grasses	seven autumn grasses
 seven-hall garan	garan
 sexagenary year	sexagenary year
 seyakuin	seyakuin
+shaanxi	Shaanxi
 shacho-sen'yokata	shacho-sen'yokata
 shaded relief	hillshade
 shadoof	jiegao
@@ -4394,6 +4426,7 @@ shen shi nongshu	Shen shi nongshu
 sheng	sheng
 shi	shi
 shibai-goya	shibai-goya
+shibata domain	Shibata domain
 shiboku sanso	four trees
 shibuichi	shibuichi
 shichido garan	garan
@@ -4929,6 +4962,9 @@ tayū	tayu
 tazuke kusayama	kusayama
 tchek	copper cash
 tchoki	copper cash
+tea bureau	tea bureau
+tea bureaus	tea bureau
+tea bureaus'	tea bureau
 tea garden	tea garden
 tea gardens	tea garden
 tea-factor	tea-factor
@@ -5067,6 +5103,8 @@ tillering	tillering
 tillers	tillering
 time bell	time bell
 time bells	time bell
+tinghae	Dinghai
+tls	Tls
 tobacco knife	tobacco knife
 tobacco knives	tobacco knife
 tobacco-knife	tobacco knife
@@ -5275,6 +5313,7 @@ ujiko	ujiko
 ukiyagara	ukiyagara
 ukiyo-zoshi	ukiyo-zoshi
 ukiyozoshi	ukiyo-zoshi
+uma no kami	Uma no kami
 umagutsu	umagutsu
 umasashi	umasashi
 umaya	umaya
@@ -5708,6 +5747,7 @@ zaimokuya	zaimokuya
 zama	Zama
 zaojun	Zaojun
 zashiki	zashiki
+zassho	Zassho
 zelkova	keyaki
 zen-noh	Zennoh
 zennoh	Zennoh

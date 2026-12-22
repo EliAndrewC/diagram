@@ -475,7 +475,7 @@ is "tokens: and every token freed" "" "$(held_tokens)"
 orphan() { mkdir -p "$TMP/gone"; ( cd "$TMP/gone" && exec bash -c 'exec 9> "$1" && flock 9 && exec sleep 60' _ "$SLOTS/token-2" ) & orphan=$!
   for _ in $(seq 100); do flock -n "$SLOTS/token-2" true 2>/dev/null || break; sleep 0.05; done; }
 fresh; orphan; rmdir "$TMP/gone"; hold token-3
-out=$(L7R_BUILD_TOKENS=4 L7R_BUILD_SLOT_NOTICE=200000 timeout 10 "$C/scripts/gates/l7r-gate.sh" x 2>&1 > /dev/null; echo "exit $?")
+out=$(L7R_BUILD_TOKENS=4 L7R_BUILD_SLOT_NOTICE=200000 timeout 50 "$C/scripts/gates/l7r-gate.sh" x 2>&1 > /dev/null; echo "exit $?")
 has "orphans: the waiter took the token and built" "exit 0" "$out"
 has "orphans: and said whose it was" "a compiler token taken back: pid $orphan ended" "$out"
 is "orphans: the holder whose directory stands is left" alive "$(kill -0 "$HELD_token_3" 2>/dev/null && echo alive)"

@@ -1,5 +1,5 @@
-// The sheet written (derivation T208, "Writes"): every drawn shape with its kind, in the form the audit and the page read of every Mode A
-// sheet - the precinct rect of each court, the spine's grounds, the buildings with their rooms, bays and interiors, the doors, the parts,
+// The sheet written (derivation T208, "Writes"): every drawn shape with its kind, in the form the audit and the page read of every building
+// map's sheet - the precinct rect of each court, the spine's grounds, the buildings with their rooms, bays and interiors, the doors, the parts,
 // the walls broken at their openings - and each caption DECLARED (its words, face, size and what it names), never placed: the one placer
 // seats them afterwards (`crate::caption_place`, feature 449 T202). Feet become pixels here alone, 3 px = 1 ft.
 //
@@ -25,6 +25,7 @@ pub const ORIGIN: (f64, f64) = (21.0, 45.0);
 //     sheet margins - CONVENTION: the band below the compound holding the board outside the main gate and its margin
 pub const FOOT_PX: f64 = 46.0;
 // Pixels to the foot.
+// PROCESS: MAPS_DRAWN_TRUE_SIZE.true_size
 //
 // Research:
 //     the plan scale - research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html: 3 px = 1 ft, set so drawn compounds fall between Joge and Takayama

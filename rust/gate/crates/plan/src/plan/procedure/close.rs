@@ -17,6 +17,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
+use l7r_records::procedure::close_out;
+
 use super::super::status::RECORD;
 use super::AS;
 
@@ -39,7 +41,8 @@ pub(super) struct Evidence<'a> {
 }
 
 // The one ident a task line names in backticks: an upper-case word of letters, digits and underscores (plan D4).
-pub(super) fn ident_of(line: &str) -> Option<String> {
+#[must_use]
+pub fn ident_of(line: &str) -> Option<String> {
     let named: Vec<&str> = line
         .split('`')
         .skip(1)
@@ -558,13 +561,17 @@ fn line_of(dir: &Path, task: &str) -> String {
         .to_owned()
 }
 
+// Where a close-out's own steps write beside its conversion's files: its fix rounds' filings, the ledger and its figures (500 T62).
+const CLOSE_OUT_WRITES: [&str; 3] = ["specs/", "docs/records/", "docs/process/audits/"];
+
 // What `task` of feature directory `dir`, whose procedure replaces the plan review, changes out of its scope between `revs` (the base
 // its hand-in is applied onto and the tree it is about to commit), each refusal as the close-out says it ([`scope::at_hand_in`], 495
 // T60). A file a round arbiter's accept of the task names ([`waiver`]) is passed over: a repair handing the ruled work in again has no
 // `RULED=` of `make procedure-close` to give here.
 #[must_use]
 pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str) -> Vec<String> {
-    let Some(ident) = ident_of(&line_of(dir, task)) else {
+    let line = line_of(dir, task);
+    let Some(ident) = ident_of(&line) else {
         return vec![format!(
             "{task}'s line names no one ident in backticks (plan D4)"
         )];
@@ -575,8 +582,45 @@ pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str)
         .keys()
         .filter_map(|trigger| waiver(root, dir, trigger, number, task).ok())
         .collect();
-    let waived = |p: &str| waivers.iter().any(|w| w.names(p));
-    scope::at_hand_in(root, dir, revs, (task, &ident), &waived)
+    // a close-out (500 T62) changes what its conversion may, and the records its own steps write
+    let closes = close_out::closes(&line);
+    let waived = |p: &str| {
+        waivers.iter().any(|w| w.names(p))
+            || closes.is_some() && CLOSE_OUT_WRITES.iter().any(|d| p.starts_with(d))
+    };
+    // its conversion's feature may be another: this one is then its successor
+    let of = closes
+        .as_ref()
+        .and_then(|(f, t)| Some((super::super::task::resolve(f, root)?, t.clone())));
+    let (dir, task) = of.unwrap_or_else(|| (dir.to_owned(), task.to_owned()));
+    scope::at_hand_in(root, &dir, revs, (&task, &ident), &waived)
+}
+
+// The record at `path`, empty where none reads.
+fn record_at(path: &Path) -> Value {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_else(|| json!({}))
+}
+
+// `review` written to `path` in the record's own form (485 T174): 3ea992d338's two-space rewrite reformatted all 7,433 lines beside
+// the row it added.
+fn kept(path: &Path, review: &Value) -> Result<(), String> {
+    std::fs::write(path, super::super::pretty(review))
+        .map_err(|e| format!("procedure-close: {} not written: {e}\n", path.display()))
+}
+
+// The conversion's `row` written for its close-out task `own` too, in the record of the feature that task stands in (500 T62).
+fn own_row(root: &Path, own: Option<&(String, String)>, row: Value) -> Result<(), String> {
+    let Some((home, own)) = own else {
+        return Ok(());
+    };
+    let dir = super::super::task::resolve(home, root).unwrap_or_default();
+    let path = dir.join(RECORD);
+    let mut review = record_at(&path);
+    review["tasks"][own.as_str()] = row;
+    kept(&path, &review)
 }
 
 // `l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]`: (code, what to print).
@@ -619,24 +663,22 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
         return (1, format!("procedure-close: refused - {task} ({name}) closes out with evidence missing:\n  {}\n", why.join("\n  ")));
     }
     let path = dir.join(RECORD);
-    let review = std::fs::read_to_string(&path)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_else(|| json!({}));
-    let mut review = recorded(review, task, &evidence, utc);
+    let mut review = recorded(record_at(&path), task, &evidence, utc);
     if let Some(w) = &waiver {
         review["tasks"][task.as_str()]["evidence"]["ruled"] = json!(w.trigger);
         review["tasks"][task.as_str()]["evidence"]["waived"] = json!(spared);
     }
-    // the record's own form (485 T174): 3ea992d338's two-space rewrite reformatted all 7,433 lines beside the row it added
-    let text = super::super::pretty(&review);
-    if let Err(e) = std::fs::write(&path, text) {
-        return (
-            2,
-            format!("procedure-close: {} not written: {e}\n", path.display()),
-        );
+    // 500 T62: its close-out task closes with it, held by every reader on this one record
+    let own = close_out::open_task(root, number, task);
+    let row = review["tasks"][task.as_str()].clone();
+    let written = kept(&path, &review).and_then(|()| own_row(root, own.as_ref(), row));
+    if let Err(why) = written {
+        return (2, why);
     }
-    (0, format!("procedure-close: {task}'s close-out ({name}) recorded in {} - its tick, push and landing now pass it\n", path.display()))
+    let with = own.map_or_else(String::new, |(home, own)| {
+        format!(", with its close-out task {home} {own}")
+    });
+    (0, format!("procedure-close: {task}'s close-out ({name}){with} recorded in {} - its tick, push and landing now pass it\n", path.display()))
 }
 
 pub(super) mod scope;

@@ -85,69 +85,7 @@ N/A: no generator change.
 
 ## Task sections
 
-### T01 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D1; FR-006 (the leads not tried named).
-3. **Where each comes from.** R: the passes' own notes of the cut-short searches (`passes/`); memguard's kill and its word, as the dispatch gives them.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After 487's last queue lands and before queue 1 (D9): first how `l7r-embed` is launched and at what size, then KEY=488-horses and 488-horse-keep, one after the other, no other embed run beside them.
-6. **The exits.** Green: the batches read and `passes/a-horses-4-archive-followup.md` committed. Where no launch smaller than the one memguard killed can be set, that recorded, the task set down and the GM asked. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** each KEY run until a batch adds no bearing source or none is left; the follow-up file lists each batch read and what bears.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task reads the archive the pass left unread.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T02 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D1, D2, D3, D7, D8, D9; FR-001 to FR-009.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After T01, and after 487's last queue lands: queue 1 in the pages tree (`make page-session BRIEF="<s1-write.md> <c1-check.md>"`): S1 writes, then C1 checks and applies; S1b and C1b where the key cap sends them; before the reply on #29.
-6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes; no session over four questions or ten new keys; pass a's two wrong ledger rows recorded again (D3).
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T03 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D2, D8; FR-001, FR-002, FR-006.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After queue 1 lands.
-6. **The exits.** Green: the reply posted on #29. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-001 for #29: every part and figure of Q1-Q4 with a fragment file, a verdict and what is still open; the setting's own horse prices named beside the history.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T01 to T03 moved to plan-done.md, 2026-12-22 (feature 375 FR-044) -->
 ### T04 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a

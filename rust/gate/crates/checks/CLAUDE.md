@@ -1,36 +1,24 @@
-# `rust/gate/crates/checks/` - the `checks` crate
+# `checks` - `l7r-gate check <name>`
 
-This crate's rows of the gate's module table, split out of `rust/gate/CLAUDE.md` (477 T110) so a session working in one
-crate loads its own entries alone. The index - every crate, what each builds on, how the binary and its checks are put
-together - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this crate's `src/` unless it says otherwise.
+`src/checks.rs` hands each name to its module. Most names are their file's: `check md-size` is `checks/md_size.rs`, which opens with what
+the check refuses and why. The names that are not: `needs` is answered in `checks.rs` itself; `entry-headings` is the `registry` crate's
+`headings.rs`; `process-idents`, `process-coverage`, `process-self-assessment` and `decision-quiz` are the
+[`process_checks`](../process_checks/CLAUDE.md) crate's.
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+What is not told by a file's name:
 
-The process checks (`check process-idents`, `process-coverage`, `process-self-assessment`, `decision-quiz`) are their own crate
-since 499 T91, asked by name from this crate's command line: their rows are [`../process_checks/CLAUDE.md`](../process_checks/CLAUDE.md).
+| open (under `src/checks/`) | when |
+|---|---|
+| `spec_lint.rs` | a spec or task file refused: its eleven checks are numbered at the top; check 5 is `spec_figures.rs`, 9 `spec_lint/plan_twice.rs`, 11 `spec_lint/appended.rs` |
+| `md_size.rs` | a `.md` refused as too long: a file's own cap is a row of `docs/settings/md-size-baseline.jsonl`, a file that rolls into parts one of `docs/settings/md-rolling.jsonl` |
+| `measurement_doc.rs` | a new make target refused: it must be named in `docs/process/measurement.md`, or ruled out in `docs/records/measurement-ruled-out.jsonl` |
+| `gm_attributions.rs` | a line that names a ruling of the GM's and does not point at the record of his words |
+| `audit_register.rs`, `audit_register/` | a new mechanism or measurement refused for having no audit entry or decision |
+| `file_scale.rs` | a source file past the 1,000-line bar |
+| `guard_deps.rs`, `guard_deps/` | a manifest that builds on the guard; a library compiled with two sets of features |
+| `question_size.rs`, `question_size/` | a research page past its size cap, a page's own limit, an edit for size that changed a claim |
+| `run_plausible.rs` | a green run refused as too fast to have done the work |
+| `documents.rs`, `documents/` | tests over the real tree, no command: the agent files, the `CLAUDE.md` quotes, the links between documents, a ticked task's research boxes |
 
-| crate | look here when | builds on |
-|---|---|---|
-| `checks` | `l7r-gate check <name>`: the text checks and the spec lint (T065, T066); the documents' and agent files' checks, tests over the real tree (`checks/documents/`: the agents' pinned tiers and `omitClaudeMd`, the wave authorization, the citation-rule inventory, the CLAUDE.md quotes, `claudeMdExcludes`, the review contracts, the coverage mechanism's docs; six Python tests ported by T133; every `fancy_regex` pattern built through the guard's `l7r_base::regex` and every scan ending on its first error, `documents/regex_scans.rs`, T185); | core, tree, downloads, registry, research, claims |
-|  | `check entry-headings` the `registry` crate's (`scripts/gates/check-entry-headings.py` ported by T149); |  |
-|  | `check guard-deps` (`guard_deps.rs`, 451 T66, in `make static`: a manifest under `rust/` naming `l7r_guard`, but the guard's own, refused, naming the shared crates); a question's size counts no item tag (451 T192); |  |
-|  | `guard_deps/outside_sets.rs` (497 T06, a test over the real tree): each outside library compiled with one feature set across the test builds of the gate's crates (`rust/gate`, `rust/gate/crates/*`), read from `cargo metadata` (offline) by cargo's version 2 feature resolver for each root, a split told with its sets, their roots and the mend; `feature_sets.rs` holds the workspace crates so (451 T325) |  |
-|  | `check gm-attributions` (`gm_attributions.rs`, 451 T233, in `make quick` and the push: a research page's comment, a CANON claim or a line of `docs/guidance/maps/buildings.md` or `docs/guidance/maps/building-programs.md` (474 T08) naming a ruling of the GM's points at the record of his words, the rest listed in `docs/settings/gm-attribution-baseline.jsonl`, which only shrinks) |  |
-|  | `check measurement-doc` (`measurement_doc.rs`, 479 T33, plan D29, in `make quick` and the push): `docs/process/measurement.md` - its head and each `.md` part under `docs/process/measurement/` (484 T33) - names every measurement make target - rule 1, a recipe running `l7r-gate.sh" measure ` or `scripts/measure/`; rule 2, `NAMED`'s gate subcommands, scripts or target names, each refused stale where it finds none - as `make <target>` and every `.rs` file directly under `rust/gate/crates/measure/src/measure/` by its path, whole words; every other Makefile target in `docs/records/measurement-ruled-out.jsonl` with its reason, an entry empty, naming a measurement target or naming no target refused |  |
-|  | `documents/md_links.rs` (481 T11, plan D24, as `guard_part_links.rs`; widened by 484 T24): each relative link target of each `.md` under `docs/` and `pool/`, at any depth, resolves to a file or a standing directory from the page's own directory, a dead one refused with its fix |  |
-|  | `documents/research_boxes.rs` (477 T121, from `task`, the port of `tests/test_task_research_boxes.py` by 449 T131): every ticked `research: physical` task of each `specs/*/tasks.md` and `tasks-done.md` carries its research boxes ticked; here so `task` declares no `specs/` read, and pinned so (`the_task_crate_declares_no_read_of_specs`) |  |
-|  | `check md-size` (`md_size.rs`, 484 T02, plan D5; armed by 484 T08 in `make quick`, and `--all` over every tracked .md in `make static`): every .md a change touches held to the 20,000-byte bar - a row of `docs/settings/md-size-baseline.jsonl` caps it at its bytes (only shrinks against the base, a `git mv` keeping its row once the row names the new path), a `docs/settings/md-rolling.jsonl` row (`file` a path or glob, `rolls`, `task`) names the roll-over task of a file whose tool does not roll yet, a rolling series' files each within the bar but for a merge's overflow, let through once up to twice the bar where the base's copy was within it (484 T40) or the base lacks it (500 T45), a part with a baseline row held to its row (484 T08); `--report` lists every tracked .md over it |  |
-|  | `spec_lint.rs`'s check 7 (477 T183): a taken id whose two boxes hold the same words is named the same box twice, laid again by a carry (a pick or merge), its fix to remove the later copy - no `make task-add` sent |  |
-|  | `spec_lint.rs`'s check 8 (477 T381): an `archive/index.json` entry with no file |  |
-|  | `spec_lint/plan_twice.rs`, check 9 (477 T479): a task's plan section opening twice across plan.md and its listed parts - in two files, or either copy an unfilled `make task-add` stub; an addendum heading (Approach, a lettered part, performance checklist) opens none, nor a repair's own `T<n> repair r<m>` section (477 T520) |  |
-|  | `spec_lint.rs`'s check 10 (494 T60): an open task line whose `(waits: ...)` clause no tool reads (`l7r_records::features::waits`, which `make task-add` asks too) |  |
-|  | `spec_lint/appended.rs`, check 11 (500 T17): a task file's `research:` line carrying text past its value (a parenthesized note excepted) - the mark of one sentence appended to every line by an empty `sed` address (2bac65082b, 8dff008b2a) |  |
-|  | `spec_lint/tree.rs` (495 T82): where check 2 reads the tree - the working tree, or at a delta's base that commit's own files (`git grep -F` for the markers, each hit by `git show`), so withdrawn text a change puts back is the change's finding; `spec_lint.rs`'s `criteria` reads a wrapped criterion to the next one, an id's digits are no other feature's number, check 7's `(line N)` is a location, an SVG is scanned |  |
-|  | `documents/docs_mechanism.rs`'s `operative` (484 T35): each OPERATIVE document's `.md` parts under `<stem>/` read after its head, so a sentence a split moved into a part (`docs/process/efficiency-tooling/`, `docs/guidance/maps/usage/`, `migration-plan/`) is still scanned for the coverage key and the retired deferral |  |
-|  | `documents/citation_inventory.rs`'s `doctrine` (484 T37): the citation-rule inventory read from `docs/guidance/research/research-doctrine.md` and its parts `research-doctrine/part-<n>.md` in number order to the first absent, the split having moved the table's heading and rows into parts 2 and 3 |  |
-|  | `gm_attributions.rs`'s procedure lines (484 T36): each procedure document's head, then its parts `<stem>/part-N.md` to the first absent, each line named at its own file |  |
-|  | `check procedures` (`procedures.rs`, 485 T02, plan D2): every `docs/process/procedures/<name>.md` whole - its three parts in order, its `replaces:` line under the first, a step in each, a `replaces: plan review` close-out naming its recorder - over `l7r_records::procedure::check`, the reader `make task-add`, `make queue-add` and `make builder-brief` share; run by `make quick` |  |
-|  | `md_size.rs`'s plan parts (477 T521): `specs/*/plan/*.md` a rolling series in `md-rolling.jsonl` (`series/parts.rs` rolls a grown part), its refusal naming `make plan-split`; `spec_lint/plan_twice.rs`'s `addendum` reads a `T<n> repair r<m>` heading as no second section |  |
-|  | `md_size.rs`'s `open_file` (477 T588): a feature's own `specs/<f>/plan.md` and `tasks.md` are not judged, their one writer (`make file-staged` after its merge) rolling them over; their parts are |  |
-|  | `check comment-form` (`comment_form.rs`, 477 T576, `make builder-checks` and the hand-in onto `staging`): `--delta` refuses each real `///` or `//!` on a line the delta adds to a `.rs` file (base `L7R_DELTA_BASE`, else the merge base with origin/main; an untracked file whole), naming `make comment-form-fix`; `--fix` rewrites exactly those lines to `//`; `--all` (`make comment-form-fix ALL=1`) sweeps every `.rs` under `rust/`, a `//!` header running into code given a blank line after it |  |
+A new check: its module, its arm in `checks.rs`, and its caller (`make quick`, `scripts/gates/static-run.sh` or the push). A test that reads
+the real tree is named in `readers` in `Cargo.toml`.

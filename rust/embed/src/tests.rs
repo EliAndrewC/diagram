@@ -5,18 +5,10 @@ use std::path::Path;
 use l7r_base::tempdir::TempDir;
 
 use super::{cli, options, Network, Opener, Options, Reply};
-use crate::testkit::{model_dir, Stand, CONFIG, MAP};
+use crate::testkit::{in_a_thread, model_dir, stand, CONFIG, MAP};
 
 fn words(args: &[&str]) -> Vec<String> {
     args.iter().map(|a| (*a).to_owned()).collect()
-}
-
-#[expect(clippy::unnecessary_wraps, reason = "an opener's signature")]
-fn stand(_: &Options) -> Result<Box<dyn Network>, String> {
-    Ok(Box::new(Stand {
-        fail: false,
-        batches: Vec::new(),
-    }))
 }
 
 fn no_net(_: &Options) -> Result<Box<dyn Network>, String> {
@@ -29,6 +21,8 @@ fn run(args: &[&str], open: &Opener, input: &str) -> (Reply, Vec<u8>) {
         &words(args),
         &|_| String::new(),
         open,
+        &|o| in_a_thread(o, stand),
+        |_| (),
         &mut input.as_bytes(),
         &mut out,
     );
@@ -53,7 +47,7 @@ fn serve_answers_through_the_command_line() {
     model_dir(&m, CONFIG, MAP);
     let md = m.to_str().unwrap();
     let (reply, out) = run(
-        &["serve", "--model-dir", md, "--threads", "2"],
+        &["serve", "--model-dir", md, "--threads", "2", "--idle", "1"],
         &stand,
         "[\"a b\"]\n",
     );
@@ -66,6 +60,7 @@ fn serve_answers_through_the_command_line() {
     assert_eq!(run(&["serve", "--batch", "0"], &stand, "").0.code, 2);
     assert_eq!(run(&["serve", "--threads"], &stand, "").0.code, 2);
     assert_eq!(run(&["serve"], &stand, "").0.code, 2);
+    assert_eq!(run(&["host", "--idle", "0"], &stand, "").0.code, 2);
     // a cache without the model, no runtime, no tokenizer, an answer that cannot be written
     let cache = dir.path().join("cache");
     let (reply, _) = run(&["serve", "--cache", cache.to_str().unwrap()], &stand, "");
@@ -74,19 +69,19 @@ fn serve_answers_through_the_command_line() {
     );
     assert_eq!(reply.code, 1);
     assert_eq!(
-        run(&["serve", "--model-dir", md], &no_net, "").0.stderr,
+        run(&["host", "--model-dir", md], &no_net, "").0.stderr,
         "l7r-embed: no runtime\n"
     );
     assert_eq!(
-        run(&["serve", "--model-dir", "/no/such"], &stand, "")
-            .0
-            .code,
+        run(&["host", "--model-dir", "/no/such"], &stand, "").0.code,
         1
     );
     let reply = cli(
-        &words(&["serve", "--model-dir", md]),
+        &words(&["serve", "--model-dir", md, "--idle", "1"]),
         &|_| String::new(),
         &stand,
+        &|o| in_a_thread(o, stand),
+        |_| (),
         &mut "[]\n".as_bytes(),
         &mut Shut,
     );
@@ -127,7 +122,16 @@ fn options_find_the_model_in_the_cache_and_the_pinned_runtime() {
     let o = options(&words(&["--model-dir", "d", "--runtime", "r.so"]), &var).unwrap();
     assert_eq!(
         (o.model_dir.to_str(), o.runtime.to_str()),
-        (Some("d"), Some("r.so"))
+        (Some("d"), std::path::absolute("r.so").unwrap().to_str())
     );
+    // the seconds a server waits: the default, the environment's, the option's over it
+    assert_eq!(o.idle, super::IDLE);
+    let var = |_: &str| "7".to_owned();
+    let idle = |more: &[&str]| {
+        options(&words(&[&["--model-dir", "d"], more].concat()), &var)
+            .unwrap()
+            .idle
+    };
+    assert_eq!((idle(&[]), idle(&["--idle", "9"])), (7, 9));
     assert_eq!(super::env_var("L7R_NO_SUCH_VARIABLE_T138"), "");
 }

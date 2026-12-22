@@ -497,7 +497,7 @@ pub fn classes(tree: &Path) -> Result<Vec<FeatureClass>> {
     build(tree, &HAMLET_REGISTRY, &sibling_pairs(tree)?)
 }
 
-// Every Mode A kind, in its families' order (`COMPOUND_CLASSES`); its sibling pairs are none.
+// Every building-map kind, in its families' order (`COMPOUND_CLASSES`); its sibling pairs are none.
 //
 // # Errors
 // The first kind whose file is missing or refused.

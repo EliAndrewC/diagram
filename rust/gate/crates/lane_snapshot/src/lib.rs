@@ -7,9 +7,11 @@
 pub mod run;
 
 use l7r_gate_lane_base::{
-    arena, ask, attribute, batch_ref, bisect, lines, locks, log, place, repairs, ruling, tier,
-    tree_lock, tripwire,
+    ask, attribute, bisect, lines, log, place, repairs, tier, tree_lock, tripwire,
 };
-use l7r_gate_lane_batch::{batch, built, eject_ask, fixup_carry, halve, left};
-use l7r_gate_lane_dispatch::{dispatch, moot, moves, review};
+use l7r_gate_lane_batch::{batch, fixup_carry, left};
+use l7r_gate_lane_dispatch::{dispatch, moot, review};
 use l7r_gate_lane_tier::snapshot;
+// the tests' own reading
+#[cfg(test)]
+use l7r_gate_lane_dispatch::moves;

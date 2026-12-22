@@ -55,6 +55,7 @@ fn check_of(unit: &str) -> &str {
 }
 
 // Whether batch `id` is the one the snapshot batch before it re-formed ([`REFORMED`]): it is not re-formed again.
+#[must_use]
 pub fn rebuilt(lines: &[Value], id: &str) -> bool {
     let snapshots: Vec<&str> = lines
         .iter()
@@ -111,6 +112,7 @@ fn state(b: &Batch) -> Option<&Value> {
 }
 
 // Whether open batch `b` waits on `develop`: no attempt of it runs.
+#[must_use]
 pub fn held(b: &Batch) -> bool {
     state(b).is_some()
 }

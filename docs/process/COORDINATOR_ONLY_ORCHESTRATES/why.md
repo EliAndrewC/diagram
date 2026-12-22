@@ -19,7 +19,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   coverage-checked` writes on them in its tree, a ledger row in the review ledger's month files, and the records its filing or
   a procedure names it the writer of: a queue line in a feature's `queue.txt` and a
   conversion's run figures under `docs/records/measurements/<date>/citation-trials/` and in
-  `docs/process/audits/citation-trials.md` (each an escape before; history.md). A part a split file is cut into is kept as the whole file is. The list stops there because it grows only when a
+  `docs/process/audits/citation-trials.md` or a file of its own under `docs/process/audits/citation-trials/` (each an escape before; history.md). A part a split file is cut into is kept as the whole file is. The list stops there because it grows only when a
   file the session's own make targets write in its tree, or a record its filing or a procedure names it the writer of, is
   found refused; any other file is a builder's. The write rules hold the tree's working files alone: the
   git directory (the records and reports its make targets write, a builder's report), a scratchpad, a pool tree's files and

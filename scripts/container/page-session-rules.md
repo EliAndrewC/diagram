@@ -63,7 +63,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 
 ## Working in the tree
 
-- Work only in the tree you were started in (the pages worktree, `/diagram/.worktrees/pages`). Commit there as you finish
+- Work only in the tree you were started in (your queue's own pages worktree: `pages`, `pages2` or `pages3` under `/diagram/.worktrees/`). Commit there as you finish
   each part; never push, never run `scripts/sync-with-main.sh`, never rewrite history (no rebase, amend, squash or force), no
   branches.
 - `git -C <path>` for every git call; no bare `cd`. Never run git against `/host-l7r-repo`.

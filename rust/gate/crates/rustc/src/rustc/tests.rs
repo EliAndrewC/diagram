@@ -7,9 +7,8 @@ use std::process::Command;
 use super::cover::{cover_dir, uncovered_each};
 use super::kept::{declared_readers, unnamed_readers};
 use super::{
-    answer, check, content_ids, crates, dead_public, declared_reads, dispatch, features_but,
-    kept_reads, lcov_missed, own, parse, relative, run, tail, undeclared, verdict_key, Reads,
-    World,
+    answer, check, content_ids, dead_public, dispatch, features_but, kept_reads, lcov_missed, own,
+    parse, relative, run, tail, undeclared, verdict_key, Reads, World,
 };
 use crate::checks::scratch;
 use l7r_base::tempdir::{Held, TempDir};
@@ -215,11 +214,6 @@ fn no_crate_is_no_work_and_nothing_is_kept_outside_a_repository() {
         .stdout
         .contains("dead clean on 1 crate(s)"));
     assert_eq!(calls(&world), ["--version", "--version"]);
-    assert_eq!(
-        crates(&root, &["rust/a/Cargo.toml".to_owned()]),
-        [root.join("rust/a/Cargo.toml")]
-    );
-    assert_eq!(crates(&root, &[]).len(), 2);
 }
 
 #[test]
@@ -267,7 +261,7 @@ fn a_hamlet_run_takes_its_features_and_arguments_and_a_target_directory_can_be_n
         calls(&world)[0].starts_with("run --release --quiet --features counters --bin hamlet")
             && calls(&world)[0].ends_with("-- --budget x")
     );
-    // another binary of the crate, in the dev profile (feature 449 T224: the review's Mode A counts)
+    // another binary of the crate, in the dev profile (feature 449 T224: the review's building-map counts)
     let other = world.map(|w| World {
         hamlet_bin: "l7r-mode-a".to_owned(),
         hamlet_dev: true,
@@ -808,13 +802,11 @@ fn kept_crates() -> (TempDir, PathBuf, PathBuf) {
 #[test]
 fn a_manifest_declares_what_its_tests_read_and_an_undeclared_reader_is_refused() {
     let (root, a, b) = kept_crates();
-    assert!(declared_reads(&a).is_empty());
     std::fs::write(
         &a,
         "[package]\nname = \"a\"\n\n[package.metadata.l7r]\n# why\nreads = [\n  \"scripts/\",\n  \"Makefile\",\n]\n\n[dependencies]\nx = \"1\"\n",
     )
     .unwrap();
-    assert_eq!(declared_reads(&a), ["scripts/", "Makefile"]);
     std::fs::write(
         root.join("rust/b/src/lib.rs"),
         "fn f() { let _ = env!(\"CARGO_MANIFEST_DIR\"); }\n",

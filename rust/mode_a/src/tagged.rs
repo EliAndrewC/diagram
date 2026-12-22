@@ -1,4 +1,4 @@
-// Every drawn element of a Mode A sheet with its KIND, the kinds it is a part of, and its inherited paint (feature 449 T170):
+// Every drawn element of a building map's sheet with its KIND, the kinds it is a part of, and its inherited paint (feature 449 T170):
 // `l7r/diagram/tools/pack_audit/tagged.py`'s [`marks`], [`Mark`] and [`path_points`] ported, which the notes census counts privies and
 // wells by and the audit's parse finds a tagged hearth by.
 //

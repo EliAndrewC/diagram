@@ -1,0 +1,8 @@
+# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state
+# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and with WAITS=
+# on an entry already open adds to its waits, with FILES="+<path> -<path>" adds and drops its files. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the
+# rules: rust/guard/shared/queue/src/builder_queue.rs.
+# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
+T02 fix crates=- files=- waits=T01,session
+T01 fix crates=- files=rust/gate/crates/lane_watch/src/wake.rs,rust/gate/crates/land_carry/src/carry/taken/follow.rs,rust/gate/crates/measure_lane/src/measure/tool_builds/leftover.rs,rust/guard/shared/hooks/src/guards/house_style_hooks.rs
+T12 fix crates=- files=- waits=T03,T04,T05,T06,T07,T08,T09,T10,T11,session

@@ -105,6 +105,9 @@ Trial 20 (500 T61, COVERAGE_FLOOR_FULL; figures:
 `docs/records/measurements/2026-12-22/citation-trials/`) - about 195 working min, 254 turns and 20,755,004 tokens, two builders
 and close-out together; not yet judged by the session.
 
+Each later trial stands in a file of its own, `docs/process/audits/citation-trials/<feature>-T<n>.md`, so that two close-outs at once
+never write one place (500 T89, 2026-12-22).
+
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
 session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the twentieth trial (ten until the GM raised it to fifteen on 2026-12-19 and twenty on 2026-12-20). Cost

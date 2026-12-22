@@ -202,3 +202,12 @@
 - **Measurements**: none new; 483 T64's replay (its plan section), whose 206 are the escapes 483 T10 counted as 215, the window
   cut a little differently. Rows logged before this change keep `escaped`, so a count
   across it starts at its landing.
+
+## A trial's paragraph in a file of its own, kept as its line was (2026-12-22, 500 T89)
+
+- **Weighed**: every trial's paragraph at one place of `docs/process/audits/citation-trials.md`, or a file a trial under
+  `docs/process/audits/citation-trials/`.
+- **Rejected**: the one place: two close-outs at once each wrote there, and the second's filing stopped, 19 min lost by 500 T58.
+- **Taken**: a file a trial, kept by `other_writes` as the line in the entry is (why.md): the same record, the same writer.
+- **Reopens**: two close-outs' filings that meet in a file both wrote.
+- **Measurements**: none new; 500 T58's close-out findings, 2026-12-22.

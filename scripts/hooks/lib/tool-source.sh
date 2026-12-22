@@ -415,7 +415,7 @@ tools_paperwork() {
   local c
   case "${1:-} ${2:-}" in
     "plan decide"|"plan delta"|"plan record"|"plan record-task"|"plan record-blocks"|"plan arbiter-accept") c="plan checks" ;;
-    "check process-idents") [ "${3:-}" = --refs ] || return 1; c=checks ;;
+    "check process-idents") [ "${3:-}" = --refs ] || return 1; c="checks process_checks" ;;  # its code is the second's (499 T91)
     "measure task-time") c="measure measure_time" ;;
     "task-withdraw "*) c=task ;;
     "claims --root") [ "${4:-}" = triage ] || return 1; c=claims ;;

@@ -30,6 +30,7 @@ M="$T/diagram" C="$T/diagram/.worktrees/coordinator"
 g init -q "$M"
 mkdir -p "$M/scripts/gates" "$M/docs/settings" "$M/.clones/.tools"
 cp "$SRC/Makefile" "$M/"
+cp "$SRC/scripts/gates/last-run.sh" "$M/scripts/gates/"  # a hand-in puts itself under it (500 T89)
 cat > "$M/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 if [ "\$1" = layout ]; then
@@ -162,6 +163,7 @@ cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 case \$1 in rust | check) ;; *) exit 0 ;; esac
 step="\$1 \$2"; case "\$*" in *--dependents*) step="\$step --dependents" ;; esac
 [ "\$step" != "rust comments" ] || { cat "$T/kind"; exit 0; }
+[ "\$step" != "rust base" ] || exit 0
 echo "\$step" >> "$T/steps"
 while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
 EOF
@@ -172,7 +174,8 @@ steps() { # <the delta's kind> <the exits> [a knob]
   run "$Q" builder-checks CRATE=rust/gate ${3:+"$3"}
   ASKED=$(paste -sd, "$T/steps" 2>/dev/null)
 }
-QUICK="rust format,rust fn-length,check file-scale,check spec-lint,check process-idents,check comment-form"
+# the delta's base is read first (`rust base`, 490 T43), a read and no check
+QUICK="rust base,rust format,rust fn-length,check file-scale,check spec-lint,check process-idents,check comment-form"
 BUILT="rust test,rust check --dependents,rust test --dependents"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
 steps code ''

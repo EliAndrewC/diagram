@@ -20,7 +20,7 @@ fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// A tree holding both registries, every kind written from `entry`: the check reads the Mode A kinds too (feature 449 T164).
+// A tree holding both registries, every kind written from `entry`: the check reads the building-map kinds too (feature 449 T164).
 fn engine(tag: &str, entry: &str) -> l7r_base::tempdir::TempDir {
     let root = scratch(tag);
     crate::testkit::modals(&root, entry);
@@ -70,7 +70,7 @@ fn the_check_names_every_broken_entry_and_passes_a_silence() {
         "as `research/contents.json#<section> (no dedicated entry - recorded as silent)`.\n"
     ));
     let listed = silent_listing(&root).unwrap();
-    // the hamlet's block as it was before T164, then the Mode A kinds' own (feature 449 T164)
+    // the hamlet's block as it was before T164, then the building-map kinds' own (feature 449 T164)
     assert_eq!(listed, format!("  fallow                 {silence}\n  1 of 61 entries name no section; the other 60 must RESOLVE, checked at the gate and the push.\n  0 of 101 Mode A entries name no section; the other 101 must RESOLVE, checked at the gate and the push.\n"));
     let good = engine("registry-good", &real_page());
     put(&good, &real_page(), "<h2>Q</h2>");
@@ -92,7 +92,7 @@ fn the_check_names_every_broken_entry_and_passes_a_silence() {
     assert!(silent_listing(&good).is_err());
 }
 
-// A Mode A kind is checked as a hamlet kind is (feature 449 T164: the Python read the hamlet's `CLASSES` alone): one sheet kind's broken
+// A building-map kind is checked as a hamlet kind is (feature 449 T164: the Python read the hamlet's `CLASSES` alone): one sheet kind's broken
 // `Entry:` is named `sheet/<slug>`, apart from the hamlet kind of the same key (named by its bare key, as before), and a sheet kind's
 // declared silence passes in a block of its own.
 #[test]

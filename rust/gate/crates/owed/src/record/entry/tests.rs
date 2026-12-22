@@ -11,7 +11,7 @@ use l7r_gate_registry::kinds::{Registry, HAMLET_REGISTRY, SHEET_REGISTRY};
 
 const Q: &str = "research/questions";
 
-// The fixture's kinds: three of the hamlet vocabulary and one of the Mode A kinds, the key both registries hold.
+// The fixture's kinds: three of the hamlet vocabulary and one of the building-map kinds, the key both registries hold.
 const HAMLET: [&str; 3] = ["alder", "barley", "byre"];
 const SHEET: [&str; 1] = ["well"];
 

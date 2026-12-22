@@ -251,3 +251,21 @@ fn an_arbiter_s_repair_of_another_ruling_waits_on_the_open_fix_the_fix_s_own_wor
         why[0].1
     );
 }
+
+// 470 T158: a pass kept at the state the repair still reads sets it aside, said with the pass's own words.
+#[test]
+fn a_pass_kept_at_the_repair_s_state_sets_it_aside() {
+    let (_dir, common) = world("pass-stands");
+    let mut read = crate::builder_queue::repairs::set_aside::Reader::new(&common);
+    let state = read.state(&offer(&common, &[]).ready[0]);
+    let line = "461 T13 waits on its review";
+    crate::sched_pass::record(&common, &[("r1".to_owned(), state)], line, "t").unwrap();
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r2", "r3"]);
+    let why = passed(&common);
+    assert_eq!(why[0].0, "r1");
+    assert!(
+        why[0].1.starts_with("set aside by a SCHED_OK at "),
+        "{}",
+        why[0].1
+    );
+}

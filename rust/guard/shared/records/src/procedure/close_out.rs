@@ -1,0 +1,133 @@
+// A CLOSE-OUT AS ITS OWN TASK (500 T62; the GM 2026-12-22: "making close-outs their own type of task as a top priority task"): a
+// conversion's hand-in files `[procedure: close-out] the close-out of <feature> T<n>, ...`, and every tool that asks which
+// conversion a close-out closes reads that line here.
+// GUARD_EDIT_OK: feature 500 T62 - adding an operation, the close-out task's line written and read
+
+use std::path::{Path, PathBuf};
+
+use crate::features::lookup::{feature as found, At};
+use crate::features::{successors, tasks::open_text};
+
+use super::{of, tagged};
+
+// The procedure a close-out task runs.
+pub const NAME: &str = "close-out";
+// The words that name the conversion on the task's line.
+const WORDS: &str = "the close-out of ";
+
+// The line, with its tag, of the close-out of `task` of feature `feature`, the conversion of decision `ident`.
+#[must_use]
+pub fn title(feature: &str, task: &str, ident: &str) -> String {
+    tagged(
+        &format!("[kind: docs/tooling] {WORDS}{feature} {task}, the conversion of `{ident}`: its checks, fix rounds and record, by docs/process/procedures/{NAME}.md"),
+        NAME,
+    )
+}
+
+// The conversion `line` closes, its feature and task; none where the line is no close-out's or names none.
+#[must_use]
+pub fn closes(line: &str) -> Option<(String, String)> {
+    if of(line) != Some(Ok(NAME.to_owned())) {
+        return None;
+    }
+    let mut words = line.split_once(WORDS)?.1.split_whitespace();
+    let feature = words.next()?;
+    let task = words.next()?.trim_end_matches([',', ':', '.']);
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    (digits(feature) && task.strip_prefix('T').is_some_and(digits))
+        .then(|| (feature.to_owned(), task.to_owned()))
+}
+
+// The open close-out task of `task` of feature `feature` in `text`, a tasks.md's.
+#[must_use]
+pub fn task_for(text: &str, feature: &str, task: &str) -> Option<String> {
+    text.lines()
+        .filter_map(|l| l.strip_prefix("- [ ] "))
+        .find(|l| closes(l).is_some_and(|(f, t)| f == feature && t == task))
+        .and_then(|l| l.split_whitespace().next())
+        .map(str::to_owned)
+}
+
+// THE FEATURES A CLOSE-OUT OF ONE OF `feature`'S CONVERSIONS MAY STAND IN: its own, first, then the successors its spec under `root`
+// names, where a feature at its task cap files what it takes no more (489 D3).
+#[must_use]
+pub fn keys(root: &Path, feature: &str) -> Vec<String> {
+    let spec = at(root, feature)
+        .and_then(|d| std::fs::read_to_string(d.join("spec.md")).ok())
+        .unwrap_or_default();
+    let mut all = vec![feature.to_owned()];
+    all.extend(successors(&spec));
+    all
+}
+
+// The directory of feature `key` under `root`.
+fn at(root: &Path, key: &str) -> Option<PathBuf> {
+    let f = found(At::Tree(root), key).ok()?;
+    Some(root.join(f.path))
+}
+
+// [`keys`], each with its directory; one with none left out.
+#[must_use]
+pub fn homes(root: &Path, feature: &str) -> Vec<(String, PathBuf)> {
+    let keys = keys(root, feature).into_iter();
+    keys.filter_map(|k| at(root, &k).map(|d| (k, d))).collect()
+}
+
+// The open close-out task of `task` of feature `feature` in the tree `root`, with the feature it stands in ([`homes`]).
+#[must_use]
+pub fn open_task(root: &Path, feature: &str, task: &str) -> Option<(String, String)> {
+    homes(root, feature).into_iter().find_map(|(home, d)| {
+        let own = task_for(&open_text(&d).ok()?, feature, task)?;
+        Some((home, own))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_close_out_is_found_in_its_conversion_s_feature_and_in_the_successors_that_stand() {
+        let dir = l7r_base::tempdir::TempDir::new("close-out-homes");
+        let put = |p: &str, text: &str| {
+            let to = dir.join("specs").join(p);
+            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+            std::fs::write(to, text).unwrap();
+        };
+        let own = |t: &str| title("500", t, "SOME_RULE");
+        put("500-x/spec.md", "**Successors**: 503, 504\n");
+        put("500-x/tasks.md", &format!("- [ ] T7 {}\n", own("T1")));
+        put("504-y/tasks.md", &format!("- [ ] T3 {}\n", own("T2")));
+        let open = |t: &str| open_task(&dir, "500", t);
+        assert_eq!(open("T1"), Some(("500".into(), "T7".into())));
+        assert_eq!(open("T2"), Some(("504".into(), "T3".into())));
+        assert_eq!(open("T4"), None);
+        assert_eq!(keys(&dir, "500"), ["500", "503", "504"]);
+        assert_eq!(keys(&dir, "777"), ["777"]);
+        assert_eq!(homes(&dir, "500").len(), 2);
+    }
+
+    #[test]
+    fn a_close_outs_line_names_its_conversion_and_no_other_line_does() {
+        let own = title("500", "T50", "SOME_RULE");
+        assert_eq!(closes(&own), Some(("500".into(), "T50".into())));
+        assert!(own.contains("[kind: docs/tooling]"), "{own}");
+        assert_eq!(closes("the close-out of 500 T50"), None);
+        for bad in [
+            "the close-out of x T50",
+            "the close-out of 500 T",
+            "the close-out of 500",
+            "a close-out",
+        ] {
+            assert_eq!(closes(&tagged(bad, NAME)), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_open_close_out_of_a_conversion_is_found_and_a_ticked_one_is_not() {
+        let own = title("500", "T50", "SOME_RULE");
+        let text = format!("- [ ] T50 a conversion\n- [x] T70 {own}\n- [ ] T71 {own}\n");
+        assert_eq!(task_for(&text, "500", "T50").as_deref(), Some("T71"));
+        assert_eq!(task_for(&text, "500", "T51"), None);
+    }
+}

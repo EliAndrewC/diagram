@@ -53,7 +53,7 @@ use l7r_gate_process_checks::checks::process_idents::criteria;
 use l7r_gate_reviews::reviews::tier_review::{
     self, Change, Class, Earlier, State, FINDING, VERDICT,
 };
-use l7r_gate_reviews::reviews::wait_reply::{self, Form};
+use l7r_gate_wait_reply::wait_reply::{self, Form};
 
 use crate::git::git;
 use crate::lines::{self, REVIEW_ONLY};

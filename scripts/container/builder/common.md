@@ -97,7 +97,7 @@ kind that changes source stops at the FIRST TIER's checks.
 - FOREGROUND (464 T68, T86): a builder runs its checks in the foreground, never in the background with its turn ended - each
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, and STOPS it 10 minutes after the move. THE ONE WAIT FOR A CHECK (494 T95): ask `builder-checks`,
-  `crate-checks`, `rust-test`, `decide` and `plan-delta` (497 T64: both build the tree's gate first) as `timeout 170 make ...`
+  `crate-checks`, `rust-test`, `decide`, `plan-delta` and `process-refs` (497 T64, 500 T89: the last three build the tree's gate first) as `timeout 170 make ...`
   and, while it prints `its check goes on`, the same command again: the check runs on without its call (489 T68), each call follows the one run from its first line, and none is moved or cut. Write your
   plan section between two asks: `specs/`, `docs/` (not `docs/settings/`), a crate's notes and a crate the check does not build start
   nothing over - a green is asked once more for what reads them - and any other edit does. THE HAND-IN IS WAITED ON THE SAME WAY (497 T14): `timeout 170 make

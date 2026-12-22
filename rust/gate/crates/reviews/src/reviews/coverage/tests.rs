@@ -486,10 +486,6 @@ fn the_commands_bundle_in_a_repository_and_record_a_saved_reply() {
     assert!(bundle_cli(&[], &outside)
         .stderr
         .contains("is in no git repository"));
-    // the module root dispatches both
-    assert_eq!(super::super::cli(&["coverage-checked".to_owned()]).code, 2);
-    let usage = super::super::cli(&[]).stderr;
-    assert!(usage.contains("coverage-bundle|coverage-checked"));
 }
 
 #[test]

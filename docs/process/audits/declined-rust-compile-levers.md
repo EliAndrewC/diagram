@@ -94,8 +94,17 @@ over candidate cuts, nothing compiled. Decided: `l7r_gate_reviews` (32.5k lines)
 not recompiled); `l7r_gate_plan` (28.0k) gives its procedures' verbs to one above it (6.23M); `l7r_guard_session` (29.1k) is cut in three by
 its guards (1.35M, but its builders wait 3,840 s a day on its own builds, the most of the four). Declined: a split of `l7r_gate_rustc`
 (35.7k), whose modules are one knot; three names the lane reads move below it instead, so 2 crates build on it, not 11 (6.50M).
+501 T98 moved them, with the manifest readers they
+call, to `l7r_gate_rustc_base` (`docs/records/measurements/2026-12-22/501-t98-rustc-base/results.md`: an edit of `rustc` rebuilds 36.7k lines,
+not 150.6k).
 What would reopen it: a week in which `rustc`'s own builds cost its builders more than `session`'s. Compile seconds and memory after a
 cut are modeled.
+
+The `reviews` cut is built (501 T93, 2026-12-22): `wait_reply` is its own crate, and the command line `reviews <verb>` went to the
+program that serves it (`rust/gate/programs/reviews`), not to the new crate, so a verb's arm rebuilds nothing of the lane. T90's `replay.py`
+run again on the day's develop (`60b880cf9e`, 699 commits, 73 of them to `reviews`) still names the cut: 9.15M lines a week not recompiled,
+a commit to either crate rebuilding 240.4k lines against 404.0k. Declined: parting `tier_review`,
+what a delta owes and the ledger from `reviews` as well (0.89M lines more). Compile seconds after the cut were not measured.
 
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU

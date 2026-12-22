@@ -263,12 +263,12 @@ OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "no main-che
 local X=$T/coordinator; mkdir -p "$X/scripts/gates" "$X/docs/settings"; echo '{"hand-in-base":{"state":"staged"}}' > "$X/docs/settings/switches.json"
 printf '#!/usr/bin/env bash\necho "coordinator $*" >> "%s/.calls"\n' "$R" > "$X/scripts/gates/l7r-gate.sh"; chmod +x "$X/scripts/gates/l7r-gate.sh"
 rm -f "$R/.calls"
-OUT=$(cd "$R" && LAYOUT_HOME="$X" LAYOUT_COORD="$X" MSG=m make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, the coordinator elsewhere: exits 0" 0 $?
+OUT=$(cd "$R" && LAYOUT_HOME="$X" LAYOUT_COORD="$X" MSG=m L7R_HAND_IN_HELD=1 make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, the coordinator elsewhere: exits 0" 0 $?
 [ "$(cat "$R/.calls" 2>/dev/null)" = "coordinator land --hand-in T01 140" ] && yes_ || no_ "builder-done at staged did not run the resolver's coordinator's gate: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 # no layout answer (a binary built before T076, or none): refused naming the build, nothing handed in (476 T54: the old shape's
 # fallback, the common directory's parent, is the main checkout in the new shape, whose switch record is main's)
 rm -f "$R/.calls"
-OUT=$(cd "$R" && MSG=m make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, no layout answer: refused" 2 $?
+OUT=$(cd "$R" && MSG=m L7R_HAND_IN_HELD=1 make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, no layout answer: refused" 2 $?
 expect_out "layout switch-home, then run this again; nothing was handed in"
 [ ! -e "$R/.calls" ] && yes_ || no_ "builder-done with no layout answer handed in: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 }

@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use super::commands::{path_text, Out};
+use super::commands::{default_out, path_text, Out};
 use super::index::{field, load_map, save_index, save_store, Index};
 use super::reply::{bare, parse_reply, VERDICT};
 use super::triage::{read_reply, record_triage, refused, FIX_FORM};
@@ -122,10 +122,10 @@ impl World {
     }
 }
 
-fn out_dir(p: &Parsed, name: &str) -> PathBuf {
+fn out_dir(root: &Path, p: &Parsed, name: &str) -> PathBuf {
     let given = p.text("--out", "");
     if given.is_empty() {
-        l7r_gate_core::record::bundle::default_root().join(name)
+        default_out(root, name)
     } else {
         PathBuf::from(path_text(given))
     }
@@ -163,7 +163,7 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
                 .filter(|(_, why)| why == owed::TRIAGE)
                 .map(|(k, _)| k.clone())
                 .collect();
-            let out = out_dir(p, "process-triage");
+            let out = out_dir(root, p, "process-triage");
             let _ = std::fs::remove_dir_all(&out);
             let checked: Vec<&str> = w
                 .claims
@@ -331,9 +331,20 @@ fn write_bundle(
     p: &Parsed,
     o: &mut Out,
 ) -> Result<i32, Fail> {
-    let out = out_dir(p, "process-claims");
+    // `OLD=<IDENT>` (500 T98): the decision a conversion rewrote, as it stood before, beside its new text
+    let old = match p.text("--old", "") {
+        "" => None,
+        ident => {
+            let Some(then) = bundles::before_conversion(root, ident) else {
+                o.warn(&format!("claims-bundle KIND=process: no commit here ever held {DIR}/{ident}/decision.md, so {ident} has no text from before a conversion - run it without OLD="));
+                return Ok(1);
+            };
+            Some((ident, then))
+        }
+    };
+    let out = out_dir(root, p, "process-claims");
     let _ = std::fs::remove_dir_all(&out);
-    let manifest = bundles::judging(root, pairs, &w.index, &out)?;
+    let manifest = bundles::judging(root, pairs, &w.index, &out, old)?;
     o.say(&manifest.to_string_lossy());
     o.say(&format!("claims-bundle KIND=process: {} claim(s); dispatch the `process-drift` agent on the MANIFEST, save its reply, then `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`", pairs.len()));
     Ok(0)
@@ -342,8 +353,9 @@ fn write_bundle(
 // A reply line keyed to no claim of the bundle: refused while a claim is owed (it may be that claim's, mis-keyed), set aside once none is.
 const OFF_BUNDLE: &str = "not a claim of this bundle";
 
-// Why a reply line cannot be recorded, or "" where it can.
-fn line_refused(line: &str, units: &Map<String, Value>) -> String {
+// Why a reply line cannot be recorded, or "" where it can; `grounded` where the bundle held the decision of before a conversion, whose
+// `fix: code` names what decided it (500 T98), one filed already (`known (`) aside.
+fn line_refused(line: &str, units: &Map<String, Value>, grounded: bool) -> String {
     if line.starts_with("UNCLAIMED ") {
         return "UNCLAIMED is no process verdict: an uncited item is the settings rule's (plan D14)".to_owned();
     }
@@ -360,6 +372,14 @@ fn line_refused(line: &str, units: &Map<String, Value>) -> String {
         )
     } else if &m[2] == "DRIFTED" && !(m[3].contains("fix: claim") || m[3].contains("fix: code")) {
         format!("a DRIFTED note names no fix ({FIX_FORM})")
+    } else if grounded
+        && &m[2] == "DRIFTED"
+        && m[3].contains("fix: code")
+        && !m[3].contains("fix: claim")
+        && !m[3].contains("decided: ")
+        && !m[3].starts_with("known (")
+    {
+        "a conversion's `fix: code` names no `decided: <the old decision's or a recorded ruling's words>` - without one the fix is `fix: claim`".to_owned()
     } else {
         String::new()
     }
@@ -379,12 +399,13 @@ fn record(root: &Path, w: &mut World, p: &Parsed, o: &mut Out) -> Result<i32, Fa
     if reply.trim().is_empty() {
         return Ok(1);
     }
+    let grounded = bundles::holds_old(&bundle);
     let mut keep = Vec::new();
     let mut bad = Vec::new();
     for raw in reply.split('\n') {
         let line = bare(raw);
         if line.starts_with("VERDICT ") || line.starts_with("UNCLAIMED ") {
-            let why = line_refused(line, &units);
+            let why = line_refused(line, &units, grounded);
             if !why.is_empty() {
                 bad.push(format!(
                     "{why}: {}",

@@ -56,7 +56,8 @@
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `clone_sync_hooks.rs` (495 T74): same defect as `prompt`'s: `claimed` answers `l.coordinator()` for any session id in the develop branch layout. `prompt` in `clone_sync_hooks.rs` (495 T74): the hold line is gated on `agent_id` being empty alone, and `claimed` gives every session the coordinator's tree in the develop branch layout. `pool_idle_hooks.rs` (495 T75): same defect as `decide`'s. `decide` in `pool_idle_hooks.rs` (495 T75): the reminder is judged on `session.clone_dir()`, which by the file's own comment "answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session".
 - **Taken**: the text stands and the code is to follow, filed as 495 T74, 495 T75.
 - **Rejected**: the text brought to the code: it would accept what the faults do: another session of the checkout is told at its prompt of a hold that is not its to lift; a second, non-coordinator session is told of the hold and given its release command; another session's Stop can use up the one reminder; another session's Stop under a due hold is held, and since the reminder is recorded once a hold for the whole checkout, the coordinator is then never held for it.
-- **Reopens**: a fault of 495 T74, 495 T75 that cannot be mended without refusing correct work.
+- **Reopens**: a hold left standing over hand-ins that only another session of the checkout was there to lift, the coordinator taking
+  no turn.
 
 ## The hold's own effects on the lane named here (2026-12-20, 495 T69)
 

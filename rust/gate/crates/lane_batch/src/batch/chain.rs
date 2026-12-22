@@ -43,7 +43,7 @@ pub struct Chained<'a> {
 pub fn chained<'a>(
     w: &World<'a>,
     formed: Vec<&'a HandIn>,
-    built_on: impl Fn(&str) -> Vec<String>,
+    built_on: &dyn Fn(&str) -> Vec<String>,
     moots: &BTreeSet<&str>,
 ) -> Chained<'a> {
     let whole = formed.clone();
@@ -65,7 +65,10 @@ pub fn chained<'a>(
                 HandInState::Landed => {}
                 HandInState::Ejected(r) if moots.contains(r.as_str()) => {}
                 HandInState::Superseded
-                    if answered(w, on, &whole.iter().chain(&batch).chain(&ahead)) =>
+                    if answered(w, on, &|c| {
+                        let mut among = whole.iter().chain(&batch).chain(&ahead);
+                        among.any(|b| b.commit == c)
+                    }) =>
                 {
                     carried.push((batch.len(), on));
                     ahead.push(on);
@@ -90,18 +93,15 @@ pub fn chained<'a>(
     Chained { batch, wait: None }
 }
 
-// Whether `among` holds a superseder of `on`: a later hand-in sharing its task (`log::superseded`), `later` read by `w.all`'s order.
-fn answered<'b>(
-    w: &World<'_>,
-    on: &HandIn,
-    among: &(impl Iterator<Item = &'b &'b HandIn> + Clone),
-) -> bool {
+// Whether a superseder of `on` is among the hand-ins `has` holds, by commit: a later one sharing its task (`log::superseded`), `later`
+// read by `w.all`'s order.
+fn answered(w: &World<'_>, on: &HandIn, has: &dyn Fn(&str) -> bool) -> bool {
     w.all
         .iter()
         .skip_while(|o| o.commit != on.commit)
         .skip(1)
         .filter(|o| o.shares(on))
-        .any(|o| among.clone().any(|b| b.commit == o.commit))
+        .any(|o| has(&o.commit))
 }
 
 // A WAIT'S CUT KEEPS NO SUPERSEDED DEPENDENCY WITHOUT ITS SUPERSEDER (477 T185, the tier review of lane-325's f386): a dependency
@@ -109,10 +109,10 @@ fn answered<'b>(
 // would land with nothing to answer its red. `batch` is cut back to before the first dependent whose carried dependency has no
 // superseder left in it, again until every one kept has one (a cut can take an earlier one's superseder too).
 fn cut_unanswered<'a>(w: &World<'a>, batch: &mut Vec<&'a HandIn>, carried: &[(usize, &'a HandIn)]) {
-    while let Some(&(start, _)) = carried
-        .iter()
-        .find(|(start, on)| *start < batch.len() && !answered(w, on, &batch.iter()))
-    {
+    while let Some(&(start, _)) = carried.iter().find(|(start, on)| {
+        let kept = |c: &str| batch.iter().any(|b| b.commit == c);
+        *start < batch.len() && !answered(w, on, &kept)
+    }) {
         batch.truncate(start);
     }
 }
@@ -121,7 +121,7 @@ fn cut_unanswered<'a>(w: &World<'a>, batch: &mut Vec<&'a HandIn>, carried: &[(us
 // which a resume keeps though a later hand-in supersedes them (461 T77 drops the rest).
 pub fn carried_ahead<'p>(
     changes: &[HandIn],
-    built_on: impl Fn(&str) -> Vec<&'p str>,
+    built_on: &dyn Fn(&str) -> Vec<&'p str>,
 ) -> Vec<String> {
     changes
         .iter()

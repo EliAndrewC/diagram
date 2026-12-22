@@ -28,7 +28,7 @@ choice); a task of 495 that changes one does so under 490's requirements (US3).
 
 **Acceptance Scenarios**:
 
-1. A task of 495 is worked as its own line and plan section say; this spec adds no condition to it but US4's (FR-005 to FR-007)
+1. A task of 495 is worked as its own line and plan section say; this spec adds no condition to it but US4's (FR-005 to FR-008)
    (the moved tasks' lines and plan sections carry their own detail, 489 FR-004).
 2. A task whose fix reaches a process decision's directory runs the process-decision conversion kind only where 490's opening check
    for that kind admits it (490 FR-006); otherwise the default.
@@ -88,7 +88,8 @@ request.md as the record of each round and of his sign-off.
 
 The tasks, each task's detail on its own line: T37 the types; T38 and T39 the questions; T40 the hooks' list; T41 the measurements'
 list; T42 the review page; T43 his review, held for him; T44 the filing of what follows his sign-off, held for it. T37 to T42 are
-not held, and run while the conversion trials go on (the review words).
+not held, and run while the conversion trials go on (the review words). He signed off on 2026-12-22 (the sign-off), so T44 is due;
+what it files is FR-008's.
 
 **Acceptance Scenarios**:
 
@@ -102,6 +103,9 @@ not held, and run while the conversion trials go on (the review words).
    again, for "however many revisions they need" (the review words).
 4. **Given** no sign-off yet, **When** any task is filed, briefed, built or reviewed, **Then** no draft is attached to it, asked of
    it or read for it, but for T37 to T43, whose work the drafts are, and this spec's own reviews.
+5. **Given** his sign-off in request.md, **When** T44 is worked, **Then** what he signed off is filed in 502 as FR-008 gives it, step
+   5 waiting for the lists' attaching and check (B and C), step 6 for step 5, and the other types coming one at a time, and
+   T44 itself changes no list and no checklist.
 
 ### Edge Cases
 

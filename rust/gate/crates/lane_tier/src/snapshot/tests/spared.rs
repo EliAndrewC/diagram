@@ -6,6 +6,7 @@
 // red stands on `develop` itself, nothing is ejected and develop's one repair is owed.
 
 use super::*;
+use std::fmt::Write as _;
 
 const HOOK: &str = "scripts/sync-with-main.sh";
 const STALE: &str = "docs/lists/stale-list.txt";
@@ -14,7 +15,7 @@ const STALE: &str = "docs/lists/stale-list.txt";
 // wherever the tree holds the stale list.
 fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
-    text.push_str(&format!("ran {target}\n"));
+    let _ = writeln!(text, "ran {target}");
     let named = target.split_whitespace().any(|w| {
         w.strip_prefix("HOOKS_NAMED=")
             .is_some_and(|n| n.split(',').any(|g| g == "sync-with-main.sh"))
@@ -30,22 +31,26 @@ fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
 }
 
 fn stepped(w: &World) -> bool {
+    stepped_with(w, &|c| tree(&w.common, c)).unwrap()
+}
+
+// [`stepped`], the tree of each commit brought by `t`.
+fn stepped_with(w: &World, t: &dyn Fn(&str) -> Result<PathBuf, String>) -> Result<bool, String> {
     let checks = vec!["rust-changed".to_owned(), "hooks-changed".to_owned()];
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
     let tier = Tier {
         common: &w.common,
         now: &clock,
         wait_s: 0.0,
         checks: &checks,
-        tree: &t,
+        tree: t,
         make: &run,
         push: &no_push,
         mirror: &no_mirror,
         refresh: &|_: &Path| {},
         env: &no_env,
     };
-    step(&tier, &mut None).unwrap()
+    step(&tier, &mut None)
 }
 
 // The targets each prefix run before a placed change asked: its attempt file's `ran` lines.
@@ -175,4 +180,53 @@ fn a_spared_suite_red_on_develop_too_charges_no_change_of_the_chain() {
     assert_eq!(befores.len(), 2, "{befores:?}");
     assert_eq!(befores[1]["k"], 0);
     assert_eq!(crate::repairs::read(&w.common)[0]["why"], "develop");
+}
+
+// The run before a placed change that a fix handed in meanwhile answers spares nothing, the record's charge standing; one whose tree
+// cannot be brought is the step's error.
+#[test]
+fn a_prefix_before_mended_meanwhile_spares_nothing_and_one_with_no_tree_is_an_error() {
+    let w = World::new("check-spared-mended");
+    let stale = w.hand_in(STALE);
+    let hook = w.hand_in(HOOK);
+    let mended = |c: &str| {
+        // the prefix before the hook's change is asked for: the red's fix is handed in as it is
+        if c == stale && w.tip(STAGING) == hook {
+            let sha = w.hand_in("fix.txt");
+            let side = w.root.with_file_name("hand");
+            git(
+                &side,
+                &[
+                    "commit",
+                    "-q",
+                    "--amend",
+                    "-m",
+                    "77 T74: check-1's red mended",
+                ],
+            );
+            let fix = git(&side, &["rev-parse", "HEAD"]);
+            assert_ne!(sha, fix);
+            git(&w.root, &["update-ref", STAGING, &fix]);
+            let done = serde_json::json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "done", "detail": "77 T74",
+                "commit": fix, "handed_in": true});
+            let log = w.common.join(l7r_base::names::POOL_LOG);
+            std::fs::write(log, format!("{done}\n")).unwrap();
+        }
+        tree(&w.common, c)
+    };
+    stepped_with(&w, &mended).unwrap();
+    assert_ne!(w.tip(STAGING), hook);
+    assert!(of(&w, "spared").is_empty(), "{:?}", of(&w, "spared"));
+
+    let w = World::new("check-spared-no-tree");
+    let stale = w.hand_in(STALE);
+    w.hand_in(HOOK);
+    let lost = |c: &str| {
+        if c == stale {
+            Err("no tree to bring".to_owned())
+        } else {
+            tree(&w.common, c)
+        }
+    };
+    assert_eq!(stepped_with(&w, &lost), Err("no tree to bring".to_owned()));
 }

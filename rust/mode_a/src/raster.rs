@@ -268,7 +268,7 @@ pub fn id_map_doc(
     ))
 }
 
-// The id map's resvg arguments: zoom 1, crisp edges, and (feature 264) a Mode A sheet's text unblended, so a label never answers as its
+// The id map's resvg arguments: zoom 1, crisp edges, and (feature 264) a building map's text unblended, so a label never answers as its
 // neighbor in the palette - `crisp_text`, given only for a sheet's page.
 //
 // Research: the id map's crisp text - CONVENTION: a sheet's labels drawn unblended so a label never answers as its neighbor in the palette (feature 264); a hamlet's id map unchanged

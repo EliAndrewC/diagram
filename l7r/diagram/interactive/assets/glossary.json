@@ -14561,7 +14561,7 @@
   ]
  },
  "Pacification Commission": {
-  "def": "A Song-dynasty government office; in Hangzhou it ran a bureau that sold prepared medicine.",
+  "def": "A Song-dynasty government office; in Hangzhou it ran a bureau that sold prepared medicine. Under the Qing, a pacification commissioner was a high official sent to win over a newly conquered region.",
   "variants": [
    "Pacification Commission",
    "pacification commissioner",
@@ -17827,7 +17827,7 @@
   ]
  },
  "supervising secretary": {
-  "def": "A Ming official attached to one of the six ministries to examine its business, who could memorialize the throne on it.",
+  "def": "An official of Ming and Qing China attached to one of the six ministries to examine its business, who could memorialize the throne on it.",
   "variants": [
    "supervising secretary",
    "supervising secretaries"
@@ -20752,6 +20752,161 @@
    "cuirasses"
   ]
  },
+ "Moto": {
+  "def": "A family of the Unicorn clan in Rokugan, in whose lands horses are plentiful and cheap.",
+  "variants": [
+   "Moto"
+  ]
+ },
+ "Miharu": {
+  "def": "A castle town and small domain in the north of Japan, in today's Fukushima prefecture, known for its horses and its horse fairs.",
+  "variants": [
+   "Miharu"
+  ]
+ },
+ "Koko-nor": {
+  "def": "The great salt lake now called Qinghai, on the northeastern edge of the Tibetan plateau, and the grazing country of the herders around it.",
+  "variants": [
+   "Koko-nor",
+   "Kokonor",
+   "Koko-Nor"
+  ]
+ },
+ "Dinghai": {
+  "def": "The chief town of Zhoushan (Chusan), an island off the coast of Zhejiang in eastern China, held by British troops for part of the 1840s.",
+  "variants": [
+   "Dinghai",
+   "Tinghae"
+  ]
+ },
+ "Shaanxi": {
+  "def": "A province of northwestern China, whose northern edge lay along the Great Wall and the Mongolian frontier.",
+  "variants": [
+   "Shaanxi"
+  ]
+ },
+ "Keian era": {
+  "def": "The Japanese era of 1648-1652, early in the Edo period; Keian 2 is 1649.",
+  "variants": [
+   "Keian era",
+   "Keian 2"
+  ]
+ },
+ "tea bureau": {
+  "def": "A Chinese government office on the northwestern frontier that traded the state's tea for horses at set rates.",
+  "variants": [
+   "tea bureau",
+   "tea bureaus",
+   "tea bureaus'"
+  ]
+ },
+ "native chieftain": {
+  "def": "A hereditary local ruler on China's frontiers, recognized by the emperor, who governed his own population and owed the state tribute such as horses.",
+  "variants": [
+   "native chieftain",
+   "native chieftains",
+   "native chieftains'"
+  ]
+ },
+ "camp horse": {
+  "def": "A horse kept by the garrison camps of a Chinese province's army, as against a post horse kept for the relay stations.",
+  "variants": [
+   "camp horse",
+   "camp horses"
+  ]
+ },
+ "Zassho": {
+  "def": "The office diary kept by the elders of the Morioka domain, which records among much else the horses sold there and their prices.",
+  "variants": [
+   "Zassho"
+  ]
+ },
+ "Green Standard": {
+  "def": "The Qing dynasty's army of Chinese troops, garrisoned through the provinces, as distinct from the banners.",
+  "variants": [
+   "Green Standard",
+   "Green Standard Army"
+  ]
+ },
+ "grand secretary": {
+  "def": "One of the highest officials of the Ming and Qing courts, who handled the emperor's state papers; their office was the Grand Secretariat.",
+  "variants": [
+   "grand secretary",
+   "grand secretaries",
+   "Grand Secretariat"
+  ]
+ },
+ "Board of Punishments": {
+  "def": "One of the six ministries of China's imperial government, in charge of criminal justice.",
+  "variants": [
+   "Board of Punishments",
+   "Ministry of Punishments"
+  ]
+ },
+ "Uma no kami": {
+  "def": "A Japanese court title, head of one of the imperial stables; by the Sengoku period it was an honor granted to warriors, with no stables to run.",
+  "variants": [
+   "Uma no kami"
+  ]
+ },
+ "Pianyuan": {
+  "def": "The early Qing governorship that covered Hunan.",
+  "variants": [
+   "Pianyuan"
+  ]
+ },
+ "mo": {
+  "def": "The smallest step in Japanese reckonings of silver, a tenth of a rin: a thousandth of a monme, as in 21 monme 1 bu 5 rin 2 mo.",
+  "variants": [
+   "mo"
+  ]
+ },
+ "Bungo": {
+  "def": "An old province of Japan in northeastern Kyushu; the Oka domain lay in it.",
+  "variants": [
+   "Bungo",
+   "Bungo province"
+  ]
+ },
+ "amban": {
+  "def": "A Qing imperial resident, the official the court posted to oversee a border region, as at Xining.",
+  "variants": [
+   "amban",
+   "ambans"
+  ]
+ },
+ "Tls": {
+  "def": "An old English abbreviation for taels, the Chinese unit of silver: Tls. 24 is 24 taels.",
+  "variants": [
+   "Tls"
+  ]
+ },
+ "Shibata domain": {
+  "def": "A domain in Echigo, on the Sea of Japan coast of northern Honshu, ruled by the Mizoguchi house from the castle town of Shibata.",
+  "variants": [
+   "Shibata domain"
+  ]
+ },
+ "Draft History of Qing": {
+  "def": "The history of the Qing dynasty compiled by scholars of the Chinese Republic after the dynasty fell and printed in the late 1920s; it is called a draft because it was never finished as an official history.",
+  "variants": [
+   "Draft History of Qing",
+   "Qing draft history",
+   "Qingshigao"
+  ]
+ },
+ "Kalgan": {
+  "def": "A trading town on the Mongolian frontier about 100 miles northwest of Beijing, now Zhangjiakou, where the caravan road across the Gobi began and Mongolian ponies were sold.",
+  "variants": [
+   "Kalgan"
+  ]
+ },
+ "Chahar": {
+  "def": "A region of grassland in Inner Mongolia, beyond the Great Wall north of Beijing, where the Qing army's horses were driven to pasture in spring and summer.",
+  "variants": [
+   "Chahar"
+  ]
+ },
  "guilder": {
   "def": "The main Dutch unit of money, 20 stuivers or 320 penningen. The Dutch East India Company kept its accounts in guilders; in its trade with Japan in 1615, 10 monme of silver were counted as 2.9375 guilders.",
   "variants": [
@@ -20950,6 +21105,12 @@
   "def": "The name of a swordsmith of Bizen province. A sword called \"a Morimitsu\" is a blade made by, or credited to, that smith.",
   "variants": [
    "Morimitsu"
+  ]
+ },
+ "pooled replacement silver": {
+  "def": "Money withheld from the officers' and cavalrymen's pay in a Qing garrison and pooled to buy new horses for those that died.",
+  "variants": [
+   "pooled replacement silver"
   ]
  },
  "Tottori": {

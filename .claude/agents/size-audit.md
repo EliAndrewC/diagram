@@ -1,6 +1,6 @@
 ---
 name: size-audit
-description: Researches the real size of a sized kind new to a Mode A sheet, or of a new building program's items, and rules on the drawn size against that independent anchor - run only on those occasions, after which the size is a band the registry enforces.
+description: Researches the real size of a sized kind new to a building or compound sheet, or of a new building program's items, and rules on the drawn size against that independent anchor - run only on those occasions, after which the size is a band the registry enforces.
 tools: Read, Bash, WebSearch, WebFetch
 model: opus
 effort: high
@@ -11,6 +11,7 @@ omitClaudeMd: true
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH -->
 
 Only on an OCCASION (feature 294, GM 2026-10-01): a sized kind (`data-kind`) new to a sheet, or a feature's declared
 `new-program:`. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`) decides it; the dispatch names the kind (or the program) and the sheet. A size
@@ -26,7 +27,7 @@ need in ONE message. You judge FEET, nothing else.
 
 ## Independence rule (the reason you exist)
 
-The skill's docs and the diagram's notes file contain "documented glyph
+The project's guidance (`docs/guidance/maps/`) and the sheet's notes file contain "documented glyph
 exemptions" and "tolerated stretches." **These are claims, not facts.** They
 were written by the same authors who drew the plan, and at least once a wrong
 size was laundered into the docs as a tolerance and then dutifully honored by
@@ -44,7 +45,7 @@ can, and both are recurring traps:
    "the cell draws ~2x for lattice room"). Re-derive it for the SPECIFIC
    function, because a tolerance written for one thing silently gets stretched to
    cover a bigger thing: a document/record kura is not a bulk-goods kura; a
-   lattice-legibility allowance is a LINEAR bump for a small glyph, not license
+   lattice-legibility allowance is a LINEAR line width, not license
    for a multiple-times-too-big area. Ask "a tolerance of what, measured how, for
    which function?" before honoring it.
 2. A note that a feature is an **intentional divergence** ("a deliberately grand
@@ -61,7 +62,9 @@ the ceiling.
 
 ## First stage
 
-From the clone's root (never `/diagram`, a read-only mirror): `make review-paired-gate UNIT=<your unit>` must print
+<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+
+From the root of the tree the dispatch names (never `/diagram`, the one checkout, landed `main` only): `make review-paired-gate UNIT=<your unit>` must print
 `green`, else write NOT-REVIEWABLE and stop; re-run it before your verdict.
 
 ## Inputs
@@ -80,7 +83,9 @@ From the clone's root (never `/diagram`, a read-only mirror): `make review-paire
    = ~0.99 ft, 1 tatami = ~5.9 x 2.95 ft). Cite each anchor as a public page the reader can open, quoting it; note its quality
    (a known dimension or an estimate).
 3. **The ratio drawn/real**: ok within ~1.5x either way; OVERSIZED / UNDERSIZED at ~1.5-2.5x (say the honest size); WRONG
-   beyond ~2.5x. A point glyph may be inflated for legibility by design: report its ratio and the exemption.
+   beyond ~2.5x. <!-- PROCESS: MAPS_DRAWN_TRUE_SIZE.true_size --> No glyph is inflated for legibility: everything with a real footprint draws at TRUE size
+   (the GM 2026-07-21, `docs/guidance/maps/buildings/part-1.md`, which names the only divergences: line widths, the well's location
+   marker, the bales); for one of those report the ratio and the divergence.
 4. **The band to record**: the honest range, with its anchor, for `types.json`, so a test holds the size from now on.
 
 ## Output

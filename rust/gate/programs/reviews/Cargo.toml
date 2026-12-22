@@ -8,6 +8,7 @@ publish = false
 
 [dependencies]
 l7r_gate_reviews = { path = "../../crates/reviews" }
+l7r_gate_wait_reply = { path = "../../crates/wait_reply" }
 l7r_gate_core = { path = "../../crates/core" }
 l7r_gate_program = { path = "../common" }
 
