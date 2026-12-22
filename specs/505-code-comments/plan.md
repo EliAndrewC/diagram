@@ -159,6 +159,34 @@ One block for the nine batches of the first wave: they differ only in their file
 What a batch notices goes into its record (D7), never into this block: one block serves every batch, and a change to it would owe them all a
 new review.
 
+### T12 The rest packed and filed
+
+- **Approach**: the coordinating session's own, D8's later pass. D6's two rates are set again from the nine records; then the files are packed, a
+  crate at a time in D8's order, each file no record names as done in one batch; the plan and the batch list are amended, reviewed, and the
+  batches filed in one filing.
+
+### T12 Approach (checklist part A)
+
+1. **The goal, in the world.** Every Rust file of the repository is read by a batch, not only the first wave's.
+2. **The constraints.** FR-001, FR-007 and SC-006.
+3. **Where each comes from.** G: "literally all of it, just going file by file". O: the size of a batch.
+4. **Do they describe the world here?** The nine records say what a batch costs.
+5. **The order.** After T03 to T11 are handed in, since their figures and the files they left are its input.
+6. **The exits.** (e) conform as the rules stand. Ids that do not suffice: the successor (D8).
+7. **The search smell.** None: one packing by the measured rates.
+8. **The budget.** One filing.
+9. **Done, measured.** Every `.rs` file FR-001 covers is named as done in a record or stands in one row of the batch list, by a command that
+   compares the two with `git ls-files`.
+10. **Before moving a constant.** N/A: no code changes.
+11. **Before fitting things into room.** N/A.
+
+### T12 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** None but the nine tasks it waits for.
+2. **The population and the share sampled.** No figures of its own.
+3. **What it must run before.** Nothing stands behind it yet: it files what comes after.
+4. **What is left and where filed.** Nothing is left once its batches are filed.
+
 ## Review history
 
 - 2026-12-22, round 1: CHANGES REQUIRED, 4 items (whole-file bound, build halves' bugs, T02's tick, unnamed files), applied.
@@ -166,3 +194,4 @@ new review.
 - 2026-12-22, round 3: CHANGES REQUIRED, 2 items (successor's titles, added batches before parked), applied.
 - 2026-12-22, round 4: CHANGES REQUIRED, 1 item (parts added to parked), applied.
 - 2026-12-22, round 5: FAITHFUL.
+- 2026-12-22, round 6: not held. The round arbiter accepted the first wave as it stood at 58edb2473f and asked for T12 (`arbiter.jsonl`).

@@ -38,3 +38,6 @@ do not match the code; bugs noticed filed apart; first a trial on `wake.rs` and 
 "If the comments trial is finished and seems to read well, then go ahead and just proceed with the rest of the rollout. I don't need to do any further review myself. I'll let you just handle that."
 
 The session read `trial-examples.md` through its ninth example and judged that it reads well. He changed no rule.
+
+Examples 10 to 13 (`house_style_hooks.rs`) were read the same afternoon, before T02 was ticked, by the agent the session had amend this plan: they read well
+too, and no rule changed.
