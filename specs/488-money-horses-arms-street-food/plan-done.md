@@ -132,3 +132,25 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-22 -->
+### T04 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D1; FR-006 (the leads not tried named).
+3. **Where each comes from.** R: the passes' own notes of the cut-short searches (`passes/`); memguard's kill and its word, as the dispatch gives them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After queue 1 lands and before queue 2 (D9), on the launch T01 found: KEY=488-arms-work, then 488-arms-words, no other embed run beside them.
+6. **The exits.** Green: the batches read and `passes/b-arms-4-archive-followup.md` committed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** each KEY run until a batch adds no bearing source or none is left; the follow-up file lists each batch read and what bears.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task reads the archive the pass left unread.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
