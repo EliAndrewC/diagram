@@ -28,3 +28,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T49 [kind: docs/tooling] Rust comments under rust/ still name guard shell files the port deleted (as rust/guard/shared/base/src/session.rs:2, clone-sync-hooks.sh resolve): name the hook or the Rust function, a string a test or program holds judged apart; found by 500 T43
       research: rendering
+- [ ] T50 [kind: local/tooling] [procedure: process-decision-conversion] conversion trial 16: `SYNC_IN_LOCK_BOUNDED` (the GM, 2026-12-21: no most trials, one at a time with the fixes in between, until three in a row need no fix to the conversion process; then he is asked about the rollout; the trials and their fixes before all other work): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was (waits: T42, T45, T46, T47 land)
+      research: rendering
