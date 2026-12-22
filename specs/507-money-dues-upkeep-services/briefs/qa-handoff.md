@@ -444,3 +444,4 @@ FOR THE MERGE: 0404's `law-china` and `law-china-masters` moved to 0430 under th
 FOR A CORRECTION TASK: none
 FOR T07: none
 FOR T08: none
+S5, AFTER THE READERS WERE RECORDED: owed now, quote-check 0403 22, 0404 21, 0415 17, 0430 15; translation-check 21, 19, 15, 13; record-format and intro-check one each on all four; source-applicability on the ten new entries. source-reader owes 18 notes: `0403#tokyo-shi-shiko-shigai-19-ndl-3`, `0404#ikeda-1979-daimon-juku-5`, `0404#kobayakawa-1942-minji-saiban-ndl-3`, `0415#koda-1928-nihon-keizaishi-kenkyu`, and all 14 of 0430, which only moved from 0404 with their words unchanged (S4 lists the passages among them no reader saw). The tool counts the passages S5 added to notes already read as read, but no reader saw them: they are listed under Checks above.
