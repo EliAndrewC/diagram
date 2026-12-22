@@ -55,3 +55,19 @@ Dictation: map_a is the crate rust/mode_a.
 > So yeah, um... If you can figure out what it would take to run multiple research tasks at a time, that would be really good, 'cause I want to be able to do that. And if the archive search is a thing that takes a lot of RAM, then we could throttle archive searching in the same way that we, like, throttle container builds. Uh, or sorry, not container builds, but like, uh, Rust compiles, where, like, you can have more builders running than you can have compilers running, and that's fine. That's, like, by design. And so similarly, we could have, like, several research tasks running, but only one of them can be doing an archive search at any given time, if that is the thing that needs to be throttled for memory reasons. And I would like you to do that as a very high priority, kind of figuring that out, because again, that will massively increase our research throughput, and I really want to do a bunch of research today, actually. So, having to do it one research task at a time is gonna slow things down considerably. So, thank you.
 
 > Why would we not have research sessions just use, like, their own, uh, work tree or whatever basically, uh the same way that, like, documentation tasks do?
+
+## 2026-12-22: a quiet researcher is the watchdog's to notice, not the status line's
+
+(the GM, 2026-12-22, about 14:05Z)
+
+> Also, uh, I think we can just eliminate the researcher quiet from the status line. Because if there is a problem, then I want the watchdog or whatever to detect it. And if there's not a problem, then I don't need to see that it's quiet.
+
+## 2026-12-22: the status line's promotion says testing, not checking
+
+(the GM, 2026-12-22, about 14:20Z)
+
+> Also, on our status line, do you think we should say testing and test instead of checking and check for promotion? 'Cause that's what checking is, right? It's just like basically doing our tests and stuff.
+
+(the GM, the same day, about 14:25Z, told it would be a small code change)
+
+> Yeah, that's fine. I'm not worried about the internal names, just the status line. But I thought that we had made it so that that kind of thing could be changed without us needing a new task. It sounds like our configurability still leaves something to be desired. Um, can you not just hard code it, but like, uh, I don't know, just make it a little bit more flexible so that this kind of change is doable in the future? I mean, I think it would be nice if things like if statements and math could be done in the, like, kind of templating level so that we don't need new tasks in order to experiment with the status line, you know?  I do agree that, uh, this is a, uh, lower priority wording change. Although I would probably call it moderate priority rather than low priority. I mean, definitely, uh, behind empty trees fixes, but I would not put it at the back of the queue. I would like it done, um, I guess after our high priority, like, throughput fixes. But then kind of before other stuff, I guess.
