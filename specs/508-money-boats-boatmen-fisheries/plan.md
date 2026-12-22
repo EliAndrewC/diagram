@@ -75,7 +75,7 @@ N/A: no generator change.
 2. **The constraints.** D2, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011.
 3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D9 give them.
 4. **Do they describe the world here?** Yes.
-5. **The order.** After queue A lands, whatever the others do.
+5. **The order.** After queue A lands, and once the questions of queues B and C it names have landed (D6).
 6. **The exits.** Green: the reply posted on #40. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.

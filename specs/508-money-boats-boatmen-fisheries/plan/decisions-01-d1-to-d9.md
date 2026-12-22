@@ -55,7 +55,7 @@ Four new money questions, the same shape.
 Four new money questions, the same shape, #45 Q2 on Japan alone; and a fifth, comparative, on American and European whaling, tagged
 `subject=comparative,money`, for the continuation (FR-011). Where nothing with money in it can be read, none is written and the reply says so.
 
-- **Found by the briefs' review** (machine text, leads too): the Kujukuri owner's chronicle gives hauls, sales, the price of a measure, boat
+- **Found by the briefs' review** (machine text, leads too): the Kujukuri owner's chronicle, a descendant's compilation of about 1896, gives hauls, sales, the price of a measure, boat
   timber, hemp and hands by year, from 1804 (NDL 1216587 koma 22 to 35); and Izu's bream by size at the landing, 1719 or 1731 (NDL 1461544
   koma 89).
 - **New in pass c** (leads): how a first-rate seine of Kujukuri was manned and its catch divided, early 1800s; rents, dues and loans of
@@ -93,8 +93,8 @@ A held one is named by file in the question it bears on.
   against a standing page goes in the handoff, under `FOR T08:`, `FOR T09:` or `FOR A CORRECTION TASK:`.
 - **Two queues, one source**: Osaka's city history (A and B), the Izu papers (A and C, two volumes) and the great-net outfit of the 1700s (C's to
   write, A's to name) are named in the briefs. Feature 504's queue C cites Koga and Howell, as queue C here does; the second to reserve a key is
-  refused, so `briefs/launch.md` advises against running the two at once. A figure left out for a refused key is written in after both
-  land, before the reply.
+  refused, so `briefs/launch.md` advises against running the two at once. A figure left out for a refused key, or for another queue to
+  write (queue A leaves #40's to B and C), is written in or named by file after both land, before the reply (T02, T04, T06).
 - **The key cap sends work on, by design**: the new sources of each pass pass ten (Technical Context), so each brief ranks them and
   says what its continuations take. The checks run after the last continuation.
 

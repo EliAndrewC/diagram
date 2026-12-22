@@ -31,7 +31,7 @@ All six read `shared.md` first. Every queue is expected to run one continuation 
   - **The state of each goes in the queue's OWN handoff** (`done <date>`, or killed), its new finds beside it: no two queues write this file. The coordinating session brings the table up to date from the handoffs. One killed for memory stays owed and is not started again at that size.
   - **One still owed when its queue has landed**: before T07 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.
 - **Sources feature 504 holds, not landed** (observed 2026-12-22, method: the page trees' registries searched by address): `iwashimizu-monjo-4-ndl` (queue B), `oumayagashi-watashi-1865-ndl` (queue A), both in `pages5`.
-- **At each landing**: a figure a queue left under `FOR THE MERGE:` because another tree held its source's key is written in by a page session once both trees have landed, before the reply on that issue; what stands under `FOR A CORRECTION TASK:` the coordinating session makes a task.
+- **At each landing**: a figure a queue left under `FOR THE MERGE:` because another tree held its source's key, or because another queue of this feature writes it (queue A's Yodo load from B; its great-net outfit, Izu net, seine boats and hemp and whaling nets' share from C), is written in, or the other question named by file, by a page session once both have landed, before the reply on that issue; what stands under `FOR A CORRECTION TASK:` the coordinating session makes a task.
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
