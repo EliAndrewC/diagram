@@ -2068,7 +2068,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -2081,7 +2081,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -2662,7 +2662,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -2675,7 +2675,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -2703,7 +2703,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -2716,7 +2716,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -4457,6 +4457,181 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->",
+  "code": "2b198f37fca10060",
+  "note": "a prompt syncs nothing; the three places the tree takes its base match",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#SYNC_IN_LOCK_BOUNDED@2": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded -->",
+  "code": "2b198f37fca10060",
+  "note": "line 13 says without qualification that the edit hook's fetch \"is cut at SYNC_FETCH_SECS (10 s)\", dropping the rule's first half in CLAUDE.md, \"asks GitHub nothing in the coordinator's tree under the staged tiers\"; fix: code (the doc line: say the staged coordinator's tree asks nothing, any other tree asks once for at most 10 s); effect: none on a run, a reader of the doc expects a GitHub fetch the coordinator's edit never makes",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "DRIFTED"
+ },
+ "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#SYNC_IN_LOCK_BOUNDED@3": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded -->",
+  "code": "2b198f37fca10060",
+  "note": "30 s, then skipped with a NOTE; the hook's 25 s stands at line 7",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#SYNC_IN_LOCK_BOUNDED@4": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached -->",
+  "code": "2b198f37fca10060",
+  "note": "one detached runner, its own lock, retried and said",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#SYNC_IN_LOCK_BOUNDED@5": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.settings_not_checked -->",
+  "code": "2b198f37fca10060",
+  "note": "set once, named only by a run that stops",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
  "docs/process/worktrees/part-3.md::The tree rules in full#BUILDER_TREES_FROM_POOL": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->",
@@ -4519,6 +4694,41 @@
    }
   },
   "research": "94d63b22acbdda24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-3.md::The tree rules in full#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->",
+  "code": "3b37ac55b3e5e351",
+  "note": "the edit hook or a hand run syncs, no prompt does",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
   "verdict": "IN-STEP"
  },
  "docs/process/worktrees/part-5.md::The session-clone rules of the root CLAUDE.md, as they stood on 2026-12-04#LANDING_ONLY_IN_LANE": {
@@ -7068,6 +7278,76 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/lane_snapshot/src/run/snapshot/alone.rs::pushed#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout",
+  "code": "e5906ad410d98fc8",
+  "note": "the mirror refreshed after a push that went",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane_snapshot/src/run/snapshot/filings.rs::batch#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout",
+  "code": "58f75e95b1b9a64d",
+  "note": "the mirror refreshed only where the push went",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/lane_snapshot/src/run/snapshot/pending.rs::(file)#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing",
@@ -7130,6 +7410,41 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/lane_tier/src/snapshot/direct.rs::after#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout",
+  "code": "bf44433d5f17729f",
+  "note": "the direct push refreshes the checkout",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/lane_tier/src/snapshot/direct.rs::after#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing",
@@ -7159,6 +7474,41 @@
    }
   },
   "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane_tier/src/snapshot/direct.rs::mirror#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout",
+  "code": "0fd368d0107c4207",
+  "note": "runs sync-with-main.sh mirror, which refreshes and starts the render",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/lane_tier/src/snapshot/promoted.rs::(file)#TASK_TICK_BRANCH": {
@@ -26636,6 +26986,41 @@
   "research": "07a7069a4b9fc1c0",
   "verdict": "DRIFTED"
  },
+ "rust/guard/upkeep/src/guards/clone_sync_hooks.rs::behind#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded",
+  "code": "5f2bc57f4b33b676",
+  "note": "sync-in --hook under 25 s, else refused naming the hand sync-in",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/upkeep/src/guards/clone_sync_hooks.rs::prompt#LANE_HOLD_RELEASED": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`",
@@ -26665,6 +27050,41 @@
   "research": "07a7069a4b9fc1c0",
   "verdict": "DRIFTED"
  },
+ "rust/guard/upkeep/src/guards/clone_sync_hooks.rs::prompt#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing",
+  "code": "bd41873c6efc8f88",
+  "note": "says its lines, starts no sync",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs::locked#DISK_SWEPT_BY_AGE": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: DISK_SWEPT_BY_AGE.swept_at_prompt",
@@ -26689,7 +27109,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -26702,7 +27122,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -26730,7 +27150,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -26743,7 +27163,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -26771,7 +27191,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -26784,7 +27204,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -26812,7 +27232,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -26825,7 +27245,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -26853,7 +27273,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -26866,7 +27286,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -26894,7 +27314,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -26907,7 +27327,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -26935,7 +27355,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -26948,7 +27368,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -26976,7 +27396,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -26989,7 +27409,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27017,7 +27437,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27030,7 +27450,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27058,7 +27478,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27071,7 +27491,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27099,7 +27519,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27112,7 +27532,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -27140,7 +27560,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27153,7 +27573,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27181,7 +27601,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27194,7 +27614,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
+  "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs::budgeted#DISK_SWEPT_BY_AGE": {
@@ -27221,7 +27642,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27234,7 +27655,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27262,7 +27683,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27275,7 +27696,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27303,7 +27724,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27316,7 +27737,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27344,7 +27765,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27357,7 +27778,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27385,7 +27806,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27398,7 +27819,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27426,7 +27847,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27439,7 +27860,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27467,7 +27888,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27480,7 +27901,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27508,7 +27929,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27521,7 +27942,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27549,7 +27970,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27562,7 +27983,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27590,7 +28011,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27603,7 +28024,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27631,7 +28052,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27644,7 +28065,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27672,7 +28093,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27685,7 +28106,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27713,7 +28134,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27726,7 +28147,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27754,7 +28175,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27767,7 +28188,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27795,7 +28216,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27808,7 +28229,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27850,6 +28271,7 @@
    }
   },
   "research": "53380bd65f4aba49",
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs::shell#DISK_SWEPT_BY_AGE": {
@@ -27890,6 +28312,7 @@
    }
   },
   "research": "53380bd65f4aba49",
+  "triage": "touched",
   "verdict": "DRIFTED"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs::still_dead#DISK_SWEPT_BY_AGE": {
@@ -27916,7 +28339,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27929,7 +28352,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27957,7 +28380,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -27970,7 +28393,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -27998,7 +28421,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28011,7 +28434,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28039,7 +28462,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28052,7 +28475,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28080,7 +28503,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28093,7 +28516,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28121,7 +28544,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28134,7 +28557,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28162,7 +28585,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28175,7 +28598,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28203,7 +28626,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28216,7 +28639,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28244,7 +28667,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28257,7 +28680,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28285,7 +28708,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28298,7 +28721,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28326,7 +28749,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28339,7 +28762,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28367,7 +28790,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28380,7 +28803,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -28408,7 +28831,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28421,7 +28844,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28449,7 +28872,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28462,7 +28885,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28490,7 +28913,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28503,7 +28926,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28531,7 +28954,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28544,7 +28967,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28572,7 +28995,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28585,7 +29008,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs::scratchpad#DISK_SWEPT_BY_AGE": {
@@ -28612,7 +29036,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28625,7 +29049,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28653,7 +29077,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28666,7 +29090,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs::stale#DISK_SWEPT_BY_AGE": {
@@ -28693,7 +29118,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28706,7 +29131,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28734,7 +29159,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28747,7 +29172,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28775,7 +29200,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28788,7 +29213,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -28816,7 +29241,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28829,7 +29254,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -28857,7 +29282,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28870,7 +29295,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -28898,7 +29323,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28911,7 +29336,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -28939,7 +29364,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28952,7 +29377,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -28980,7 +29405,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -28993,7 +29418,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29021,7 +29446,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -29034,7 +29459,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29062,7 +29487,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -29075,7 +29500,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29103,7 +29528,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -29116,7 +29541,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29144,7 +29569,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -29157,7 +29582,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -29185,7 +29610,7 @@
      "79e09f8013ba4dad",
      "8fb4a0c0ec694b8d",
      "a750b938f374c314",
-     "61a391aa1987466b",
+     "9a6efbe445eb59e6",
      "bbe4022344634ba9",
      "37312ccef9c11c79",
      "9ee3188b76739713",
@@ -29198,7 +29623,7 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "53380bd65f4aba49",
+  "research": "ca03434c0fa1a99f",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -30912,6 +31337,286 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "scripts/sync-with-main.sh::ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die \"not inside a git checkout\"#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded",
+  "code": "d7f240f52fd6588f",
+  "note": "SYNC_LOCK_WAIT is 30",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die \"not inside a git checkout\"#SYNC_IN_LOCK_BOUNDED@2": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded",
+  "code": "d7f240f52fd6588f",
+  "note": "SYNC_FETCH_SECS is 10",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::case \"${1:-}\" in#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout",
+  "code": "8b4ed15614a8c3cd",
+  "note": "mirror refreshes, then starts the render",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::case \"${1:-}\" in#SYNC_IN_LOCK_BOUNDED@2": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout",
+  "code": "8b4ed15614a8c3cd",
+  "note": "done pushes, refreshes and starts the render",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::case \"${1:-}\" in#SYNC_IN_LOCK_BOUNDED@3": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached",
+  "code": "8b4ed15614a8c3cd",
+  "note": "done's render is the background one; a hand render-sync stays in the foreground",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::fetch_main() {#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded",
+  "code": "9ce54cc129f1fa34",
+  "note": "the hook's fetch bounded with a NOTE; by hand in full, stopping on failure",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the lock stays busy that long (a sync-in's);#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded",
+  "code": "b4fbf0b978c0fcab",
+  "note": "bounded with a wait given, in full for push and mirror",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the lock stays busy that long (a sync-in's);#SYNC_IN_LOCK_BOUNDED@2": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops",
+  "code": "b4fbf0b978c0fcab",
+  "note": "diverged and merely-ahead checkouts both stop, naming the git log or the commit",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
  "scripts/sync-with-main.sh::push_cmd() {#LANDING_TAKES_FINISHED_WORK": {
   "checked": "2026-12-21",
   "claim": "# PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds",
@@ -31012,6 +31717,41 @@
   "triaged": "2026-12-16",
   "verdict": "IN-STEP"
  },
+ "scripts/sync-with-main.sh::push_cmd() {#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout",
+  "code": "83a63d3d33383237",
+  "note": "the checkout refreshed after the push; the overlap stop before the render is the decision's",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
  "scripts/sync-with-main.sh::refuse_unrelated_history() {#BUILDER_TREES_FROM_POOL": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
@@ -31074,6 +31814,274 @@
    }
   },
   "research": "94d63b22acbdda24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::render_sync_background() {#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached",
+  "code": "582e683851533c6c",
+  "note": "detached, a failed render said and tried again",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::render_sync_runner() {#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached",
+  "code": "97873d098521e08f",
+  "note": "one runner, draws again until the tip holds still",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::set -euo pipefail#UNLANDED_WORK_BACKED_UP+SYNC_IN_LOCK_BOUNDED+UNRELATED_HISTORY_REFUSED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP, SYNC_IN_LOCK_BOUNDED, UNRELATED_HISTORY_REFUSED",
+  "code": "2fc2fd036d8424e8",
+  "note": "the script is the mechanism all three decisions name",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   },
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "32a00f638880d10a",
+     "ec98463069007347",
+     "693480a8678fccf5",
+     "95d11763dd76b976",
+     "4e0cbeb134d9069f",
+     "cc81ecf58612f7a4",
+     "98c3bf4800a78792"
+    ],
+    "ident": "7b5ca15e62e49243"
+   },
+   "UNRELATED_HISTORY_REFUSED": {
+    "blocks": [
+     "4f768ac9870c725a",
+     "ec98463069007347",
+     "e993c202a5b57b95",
+     "4e0cbeb134d9069f",
+     "cc81ecf58612f7a4",
+     "93678960f801f344"
+    ],
+    "ident": "0cfb2dc9c740df63"
+   }
+  },
+  "research": "affb88599fa8b0f4",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::settings_missing() {#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.settings_not_checked",
+  "code": "56615d0a3ce6445b",
+  "note": "the comment (lines 103-105) says \"the origin address\" is set by `make git-settings`, and line 111 says \"set it: make -C $MAIN git-settings\" for remote.origin.url too, where why.md says it \"sets the first four; an origin that is not GitHub's address it reports and leaves\"; fix: code (the comment, and the origin's message line); effect: a session whose stopped run names a missing origin is told a command sets it that by the decision's account only reports it",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "DRIFTED"
+ },
+ "scripts/sync-with-main.sh::sync_in() { # [--hook]#SYNC_IN_LOCK_BOUNDED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.no_lock_at_tip",
+  "code": "2f0edd2ec26eacc9",
+  "note": "equal commits take no lock and refresh nothing",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::sync_in() { # [--hook]#SYNC_IN_LOCK_BOUNDED@2": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded",
+  "code": "2f0edd2ec26eacc9",
+  "note": "waits SYNC_LOCK_WAIT, the NOTE names both commits, the tree still takes its base",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::sync_in() { # [--hook]#SYNC_IN_LOCK_BOUNDED@3": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached",
+  "code": "2f0edd2ec26eacc9",
+  "note": "the background runner started, also at the tip",
+  "pages": {
+   "SYNC_IN_LOCK_BOUNDED": {
+    "blocks": [
+     "0dbffc7061f6c7fc",
+     "aa275274f691c985",
+     "d68266cac2bd6eb5",
+     "552ba88f3a606dd8",
+     "323c7b9cc139de11",
+     "fb0e5220fc4ce798",
+     "2d1311ff43d13715",
+     "79f6553c3b4ffe30",
+     "56412894e3ada8ec",
+     "66313ceed835f1e3",
+     "39b73d54e39b5cca",
+     "556f3d9750223eed",
+     "8dc3223cae025d68",
+     "17faba67ef984467",
+     "80f1c286897cf264",
+     "6dc825e94b237f63",
+     "2a3d48f077b19223",
+     "228d17016b1f5ecc",
+     "fe4fc5188162a3b4",
+     "13ab7eb9fad64205"
+    ],
+    "ident": "793e970cb71b5060"
+   }
+  },
+  "research": "876178f516a0c8d0",
   "verdict": "IN-STEP"
  }
 }
