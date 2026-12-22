@@ -119,7 +119,6 @@
     }
   ],
   "named_by": [
-    ".tooling/templates/plan-template.md",
     "Makefile",
     "docs/guidance/engine/rust-code.md",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",

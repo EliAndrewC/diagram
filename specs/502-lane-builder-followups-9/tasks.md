@@ -45,5 +45,3 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T20 [kind: docs/tooling] the trial checklist is dropped, the measurement list already asking its best question, 'what result decides it?', and the three trials left open, 456, 457 and 458, are closed (specs/495-task-procedures-by-kind-3/question-lists/checklists-in-use.md, Trial)
       research: rendering
-- [ ] T22 [kind: docs/tooling] the plan template's rules check is cut to what a tool cannot judge: historical grounding, the GM's setting, and placing things right the first time (specs/495-task-procedures-by-kind-3/question-lists/checklists-in-use.md, Plan template's rules check)
-      research: rendering
