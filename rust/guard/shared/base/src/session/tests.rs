@@ -140,7 +140,7 @@ fn the_gms_messages_are_read_once_and_the_rename_a_line_at_a_time() {
     assert!(session(&d, &d, "/no/such", "x").gm_messages().is_empty());
 }
 
-// The guard log's name as `guard_log` took it from `clone-resolve.sh resolve`'s text (feature 449 T143): the claim map's last line after
+// The guard log's name as `guard_log` took it from the shell resolver's text (feature 449 T143): the claim map's last line after
 // its last `/`, a NUL dropped and a byte that is not UTF-8 Python's surrogate, nothing for a map that cannot be read - while the clone
 // itself still resolves as it did.
 #[test]

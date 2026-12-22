@@ -57,7 +57,7 @@ pub fn cli(args: &[OsString], stdin: &mut dyn Read, dir: &Path) -> Reply {
     let input: Value = text
         .and_then(|t| loads(t).ok())
         .unwrap_or_else(|| json!({}));
-    // input that is not UTF-8: the writer's `json.load(open(...))` raised and wrote `{}`, but `clone-resolve.sh` read its stdin with
+    // input that is not UTF-8: the writer's `json.load(open(...))` raised and wrote `{}`, but the shell's resolver read its stdin with
     // `surrogateescape` and still named the session - so the name is read from the bytes as that read them, a field only a string
     let naming = match text {
         Some(_) => plain(&input),

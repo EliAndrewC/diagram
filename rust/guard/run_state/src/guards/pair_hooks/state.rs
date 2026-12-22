@@ -1,4 +1,4 @@
-// The pairing's own state (plan T006 decision (c)): what `pair-hooks.sh` kept through inline Python, ported over the same files and
+// The pairing's own state (plan T006 decision (c)): what the shell guard kept through inline Python, ported over the same files and
 // formats - the pairing state (`.git/pairing-state.json`), the review rounds (`.git/review-rounds.json`), the dispatch record, the
 // bypass log (the run records' `bypass-log/<YYYY-MM>/`, `l7r_records::records`), the engine key's cache (`.git/pairing-key`) and the gate's freshness.
 

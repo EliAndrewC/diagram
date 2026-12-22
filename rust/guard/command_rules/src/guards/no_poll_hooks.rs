@@ -2,7 +2,7 @@
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
-// `no-poll-hooks` (features 165, 212, 227, 295; ported from `scripts/hooks/no-poll-hooks.sh`, feature 449 T009): A WAIT THE
+// `no-poll-hooks` (features 165, 212, 227, 295; ported from the shell of the same name, feature 449 T009): A WAIT THE
 // HARNESS CAN TRACK IS NOT POLLED. A loop that sleeps is refused, but the one permitted wait - watching a file - is backgrounded,
 // given a proof of life and a 90-minute ceiling; a disguised `sleep` is refused; a process pattern that matches its own command is
 // bracketed (a make wait scoped to this tree) or refused; a backgrounded periodic report is sent to a cron. `POLL_OK` and `CRON_OK`

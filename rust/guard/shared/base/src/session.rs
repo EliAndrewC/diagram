@@ -1,5 +1,5 @@
 // The session's facts, each read once a process and handed to every guard (plan D6): the mirror (`derive_main`), and the session's
-// clone (`clone-sync-hooks.sh resolve`: the claim map, else the transcript's last `/rename`, else the sessions json). Each read is
+// clone ([`Session::clone_dir`]: the registry's coordinator tree, else the claim map, else the transcript's last `/rename`, else the sessions json). Each read is
 // counted, so a test pins it to once.
 //
 // THE ONE RESOLVER (feature 449 T143, `ask:449-phase4-slices` Q12): `scripts/hooks/lib/clone-resolve.sh` and its inline Python are deleted, and
@@ -122,7 +122,7 @@ impl Session {
     }
 
     // The clone's directory name, the guard log's `session_name` - or "" where it does not resolve. Named as `guard_log` named it from
-    // the text `clone-resolve.sh resolve` printed (feature 449 T143): the claim map's text as it stands, its last line and that line's
+    // the text the shell's resolver printed (feature 449 T143): the claim map's text as it stands, its last line and that line's
     // part after its last `/` (`tail -1`, `${name##*/}`), a byte that is not UTF-8 one character as Python's `surrogateescape` read it,
     // and nothing for a map that cannot be read (the script's `cat` failing under `set -e`); else the clone the name gives. Where the
     // registry names the coordinator's tree, that tree's own name, as `clone_dir` follows it there (463 T75, D3).

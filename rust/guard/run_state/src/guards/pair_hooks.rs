@@ -1,6 +1,6 @@
 // PROCESS: `REVIEW_ON_GREEN_GATE`, `REVIEW_ONE_UNIT_PER_DISPATCH`, `GLYPH_CHECK_HOURLY`, `PORT_DEFERRED_REVIEWS_RECORDED`
 //
-// `pair-hooks` (feature 151; ported from `scripts/hooks/pair-hooks.sh`, feature 449 T006): THE GATE AND THE INDEPENDENT REVIEW RUN
+// `pair-hooks` (feature 151; ported from the shell of the same name, feature 449 T006): THE GATE AND THE INDEPENDENT REVIEW RUN
 // TOGETHER, OR NEITHER RUNS. A gate invocation runs as typed, its engine key recorded; a review check's dispatch is held to one unit
 // an agent, a decided plan, a glyph unit's hour, its prerequisites, the round cap and a green gate for the content it reviews; the
 // step-back refuses both past its hour; a turn may not end with a refused dispatch never re-sent. The reasons behind each rule

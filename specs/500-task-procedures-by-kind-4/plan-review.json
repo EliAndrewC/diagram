@@ -276,6 +276,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T49 (500 T43's find: comments under rust/ name guard shell files the port deleted)": {
+   "sha256": "067e2911be5e4c6ec18a33b6010a30f9c6fc417bc08508e286efd1fcc1f7849d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T49 Approach (checklist part A)": {
+   "sha256": "6daa4e8550b2566ffd8952fff551cf3e21722146f88ea5f45237027d1e293983",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1519,6 +1531,40 @@
      "summary": "The 214 mentions of deleted shell files under rust/ are left to T49",
      "class": "within",
      "why": "The line lists documents and script comments, no Rust file; the remainder is stated and filed, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T49 (500 T43's find: comments under rust/ name guard shell files the port deleted)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T49-reword",
+     "summary": "Reword the stale comments to name the guard, the Rust function, or the shell it was ported from, with no code line changed",
+     "class": "within",
+     "why": "The task line asks for comments to name the hook or the Rust function in place of a deleted file; wording that says it is history no longer sends a reader to a missing file."
+    },
+    {
+     "id": "T49-left-comments",
+     "summary": "Leave 9 comment lines naming a <guard>-hooks.sh (6 suite names, 1 on-disk scratch directory, 2 quoted past commands), and two that say clone-resolve.sh is deleted",
+     "class": "within",
+     "why": "The task is about comments naming a deleted guard file as if it stood; each one left is stated to name something else or to say the file is gone, so it is no defect."
+    },
+    {
+     "id": "T49-strings",
+     "summary": "Leave fixture names in tests and the old path runs.rs asks git's history for",
+     "class": "within",
+     "why": "The task line has strings a test or program holds judged apart; these are judged, and the old path is what the history lookup needs."
+    },
+    {
+     "id": "T49-messages-filed",
+     "summary": "Do not fix here the printed messages that name a deleted file (check_bundle_hooks.rs, record_edit_hooks.rs); file them as T52, before T48; claim.rs:370 is T39's",
+     "class": "within",
+     "why": "The task's subject is comments and it sets strings apart; the fault is not dropped but filed with an order, since this tree compiles nothing. That T52 and T39 carry it is the plan's statement, not checked from the bundle."
     }
    ]
   }

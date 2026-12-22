@@ -1,6 +1,6 @@
 // PROCESS: `CHECKS_DECIDE_THEN_FREEZE`
 //
-// A review check's dispatch (`pair-hooks.sh`'s Agent branch): decided first, one unit an agent, a glyph unit at its hour, its
+// A review check's dispatch (the pair-hooks guard's Agent branch): decided first, one unit an agent, a glyph unit at its hour, its
 // prerequisites met, under the round cap, and a green gate for the content it reviews - each refusal in the shell's words.
 
 use std::fmt::Write as _;

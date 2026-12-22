@@ -7,7 +7,7 @@
 // write is held by the tree its target lands in. (Feature 426 T10's refusal while `make cache-audit` ran left with that target, deleted by 449 T218: nothing runs it, so the
 // branch watched for a process that cannot exist - removed by 449 T223.)
 //
-// Plan T024's decisions: (a) the guard and `own-make.sh`'s question in-process, by pid; (b) `preflight.py` is a phase-2 piece, asked by
+// Plan T024's decisions: (a) the guard and `own_make`'s question (`l7r-gate`'s `tree/src/lock.rs`) in-process, by pid; (b) `preflight.py` is a phase-2 piece, asked by
 // path, only while a gate runs.
 
 use std::path::{Path, PathBuf};
@@ -198,7 +198,7 @@ struct Gate<'a> {
     own: bool,
 }
 
-// Every work tree where a `make done` runs (`own-make.sh`'s question, asked of every tree, 451 T406): the program by its name and
+// Every work tree where a `make done` runs (`own_make`'s question, asked of every tree, 451 T406): the program by its name and
 // its target as before, the tree by its cwd's work tree. WHY: the guard asked only of the tree its own process stood in, so `git -C
 // <the gated clone> commit` sent from a session standing in a pool tree passed while the clone's gate ran (found by 451 T307, by
 // reading). A directory in no work tree runs no gate.

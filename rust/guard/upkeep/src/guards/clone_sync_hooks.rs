@@ -1,6 +1,6 @@
 // PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`
 //
-// `clone-sync-hooks` (features 129, 168, 204, 212, 385; ported from `scripts/hooks/clone-sync-hooks.sh`, feature 449 T013): EVERY
+// `clone-sync-hooks` (features 129, 168, 204, 212, 385; ported from the shell of the same name, feature 449 T013): EVERY
 // SESSION WORKS IN ITS OWN CLONE, ON A CURRENT BASE. A prompt syncs nothing (494 T93): it says the lane's lines and the tree's
 // tracked pointer. An edit into a clone is refused where the clone is not this session's, is forbidden by name, is another live
 // session's, or is behind main and could not be fast-forwarded - and a clean clone behind main is fast-forwarded first. A dirty
@@ -8,7 +8,7 @@
 // history.
 //
 // Plan T013's decisions: (a) git and the tools it asks stay theirs, asked by path; (b) the session's facts are read in-process;
-// (c) `resolve` stays in the shell script, needing no binary; (d) the prompt's lines are plain stdout, as the shell printed them.
+// (c) `resolve` is `l7r_base::session`'s `Session::clone_dir`, the one resolver (449 T143); (d) the prompt's lines are plain stdout, as the shell printed them.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;

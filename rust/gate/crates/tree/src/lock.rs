@@ -1,5 +1,5 @@
 // One `make done` at a time in a clone (feature 375 follow-up, the GM 2026-10-10; feature 449 T067, from `gate_lock.py`), and whether a
-// make runs in this tree (from `own-make.sh`). Two gates on one tree write the same pool maps, coverage data and failure markers and
+// make runs in this tree (`own_make`). Two gates on one tree write the same pool maps, coverage data and failure markers and
 // fail together. `<git dir>/gate.lock` names the `make` process that owns the gate; an owner that died is no owner, so there is never a
 // stale lock to clear by hand. `own-make` is what a waiter means by `pgrep -f "make done"`, scoped to the tree that asks: on 2026-09-28 a
 // waiter looped six hours after its own gate had failed, held by another clone's. Only a make process counts: the waiting shell that
