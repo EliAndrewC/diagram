@@ -29,8 +29,7 @@ decided to let off.
 
 ## `nothing_marked_out`
 
-- A marker moves the number and not the coverage. When every marker of the Python was stripped and the tests run, 356 of the 469
-  lines they hid were run already and 13 sites were dead code.
+- A marker moves the number and not the coverage.
 - The Rust build's one such form, `#[cfg(not(coverage))]`, is for a test too slow or too time-bound when instrumented, whose lines
   other tests run. There are 2 such uses, both on tests: `make rust-test` runs one, and the other, a time bar, is run by hand.
 - No check refuses the form on other code, so nothing fires and there is no escape: the author holds it, the review reads it. A
@@ -53,8 +52,7 @@ decided to let off.
 ## `clean_result_stands`
 
 - A crate none of whose inputs changed is not even built. Where one did, the crate is built, and what is asked is the instrumented
-  binary with the files its tests declare they read, because the count can only change with those. After one edit of a shared
-  crate 29 of 35 such binaries were unchanged while 34 crates ran again, 91 s of a 351 s step (measured 2026-11-28).
+  binary with the files its tests declare they read, because the count can only change with those.
 - It stands on any of the crate's last 8 clean results (a GUESS), so an edit tried and taken back finds its earlier one. A red
   result is never kept.
 - When a batch's gate goes red, the attempt after its fix-up does not cover again a crate that was clean at the red attempt: any
@@ -65,8 +63,9 @@ decided to let off.
 
 ## `cut_profile_rerun`
 
-- Only where every test passed and the report names a profile it refused: a busy disk can cut one, 2 of 8 runs beside three disk
-  writers. Any other failure is said as its step, build, tests, report or what the tests left behind, and not run again.
+- Only where every test passed and the report names a profile it refused: a busy disk can cut one (the browser crate's
+  report, 2 of 8 runs, measured 2026-11-28; 0 of 16 once its test browser was waited for). Any other failure is said as its step,
+  build, tests, report or what the tests left behind, and not run again.
 - Once is a GUESS. A second cut is red with no escape: its line names the kept output; free the disk and run the step again.
 
 ## `landing_tier_only`
@@ -88,4 +87,3 @@ decided to let off.
   reach main with no gate and no review. Where it cannot be taken without that other change, main does not move and the batch
   lands both. Nothing fires on an uncovered line until the next batch's gate, which names it as the base's own and owes one
   repair. No escape is needed.
-- Of the last 204 changes to reach main 6 took it (measured 2026-12-22).

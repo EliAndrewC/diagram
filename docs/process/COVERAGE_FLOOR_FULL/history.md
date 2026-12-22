@@ -12,7 +12,8 @@
 
 - **Weighed**: the 130 marker lines left as they were; judged by what each one's comment claimed; all stripped and the suite run.
 - **Taken**: stripped and run, what nothing could reach deleted and the live rescues kept, each with its reason, on the GM's ruling
-  recorded in 174's `request.md` (`nothing_marked_out`).
+  recorded in 174's `request.md` (`nothing_marked_out`). Of the 469 lines the markers hid 356 were run already, and 13 sites were
+  dead code.
 - **Rejected**: leaving them - a marked line lets the gate pass below a true 100%. Judging by the comments - it would have deleted live
   code and kept dead code.
 - **Reopens**: a line that no test can reach and that cannot be deleted or lifted out.
@@ -51,7 +52,7 @@
 
 - **Weighed**: a line counted wherever a test of any crate runs it; counted by its own crate's tests alone.
 - **Taken**: its own crate's tests alone, when the gate was split into crates (`own_lines_own_tests`).
-- **Rejected**: any crate's tests - 302 lines were reached only so.
+- **Rejected**: any crate's tests - some lines were reached only so.
 - **Reopens**: a crate whose lines can be driven only through another crate.
 
 ## 2026-11-11: a clean crate is not run again (449 T93)
@@ -65,7 +66,7 @@
 
 - **Weighed**: the test that reads the whole repository kept in the coverage build; left out of it by `#[cfg(not(coverage))]`.
 - **Taken**: left out, the plain test run still owing it and fixture tests reaching every line it did (`nothing_marked_out`).
-- **Rejected**: keeping it - 8.25 s instrumented against 0.27 s plain, the longest coverage run of a core edit.
+- **Rejected**: keeping it - 8.9 s alone and 15-16 s beside the others, the floor of a core edit's coverage step.
 - **Reopens**: a line that only such a test reaches.
 
 ## 2026-11-28: a clean result is kept by its instrumented binary (462 T572, T574)
@@ -73,16 +74,15 @@
 - **Weighed**: rerunning every crate built on the edited one; rerunning the plain tests and keeping the coverage; a crate's result kept
   while its instrumented binary and what its tests read are the same.
 - **Taken**: the binary's key (`clean_result_stands`).
-- **Rejected**: rerunning all - 34 crates ran where 29 of 35 binaries had not changed. The plain tests - 300 s against 301 to 326 s, so
-  no saving.
+- **Rejected**: rerunning all - 34 crates ran where 29 of 35 binaries had not changed, 91 s of a 351 s step. The plain tests - 300 s
+  against 301 to 326 s, so no saving.
 - **Reopens**: a kept result found standing over a line no test runs.
 
 ## 2026-11-28: a report cut short is not a test's failure (462 T575, T584)
 
-- **Weighed**: one line for every failure, as it stood; the report made again without the cut profiles; the crate's coverage run again.
+- **Weighed**: one line for every failure, as it stood; the crate's coverage run again.
 - **Taken**: the step that failed is named, and a cut profile runs the crate again once (`cut_profile_rerun`).
-- **Rejected**: one line - a gate went red with every test passing and no cause named. Dropping the profiles - it would list as unrun
-  the lines only that process reached.
+- **Rejected**: one line - a gate went red with every test passing and no cause named.
 - **Reopens**: a second cut in a row that is not a full or busy disk.
 
 ## 2026-11-29: a blocking change reaches main without it (461 T232, 477 T32)
@@ -109,7 +109,7 @@
 - **Weighed**: main taking all that develop holds, as it did; the blocking change alone; all of it, with a review of its own owed.
 - **Taken**: the blocking change alone, the rest left for the next batch (`direct_route_unasked`).
 - **Rejected**: all of it - a blocking hand-in took another feature's Rust change to main with no gate and no batch review.
-- **Reopens**: blocking changes that often cannot be taken without a change they were built on.
+- **Reopens**: more than 10% of the blocking hand-ins among the last 200 changes to reach main could not be taken alone (a GUESS).
 
 ## 2026-12-07: which words of a note ask for a run (477 T75, T94, T97, T107, T116, T131)
 
@@ -125,8 +125,7 @@
 - **Taken**: the landing gate alone, `BUILDER_COVER=1` the opt-in, a session's note asking a builder for it refused (477 T71;
   `landing_tier_only`). The GM's words: 451's `request.md` under 2026-11-26 and 489's under 2026-12-18.
 - **Rejected**: the builder's run, tried twice and reversed twice - as 451 T381, 7 to 111 s on each builder's own path to save repairs
-  that block none; as 477 T678, after 28 of 35 first reds were coverage, 13,685 s, 22% of the builders' compile, test and coverage time.
-  The promotion - ruled out in the same words.
+  that block none; as 477 T678, after 28 of 35 first reds were coverage, 2-187 s a crate. The promotion - ruled out in the same words.
 - **Reopens**: the repairs after a landing gate are measured to hold builders back by more than the run would.
 
 ## 2026-12-22: the direct route is watched by its share of what reaches main (500 T61)
