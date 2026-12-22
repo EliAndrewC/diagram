@@ -103,6 +103,7 @@ aragaki	aragaki
 araiba	kawado
 araihari	araihari
 araizeki	araizeki
+arbutus	arbutus
 archery strip	archery strip
 archery strips	archery strip
 areca	areca
@@ -898,6 +899,9 @@ daozuofang	daozuofang
 daqing gate	Daqing gate
 daqingmen	Daqing gate
 dashigeta	dashigeta
+dashimise	dashimise
+dashimise stall	dashimise
+dashimise stalls	dashimise
 datang	great hall
 daub	wattle and daub
 daxiangguo	Daxiangguo
@@ -2609,6 +2613,7 @@ kinki	Kinki
 kinki region	Kinki
 kinoe saru	kinoe-saru
 kinoe-saru	kinoe-saru
+kinryuzan	Kinryuzan
 kinsei fuzokushi	Morisada manko
 kiridashi	kiridashi
 kirimai	kirimai
@@ -2939,6 +2944,8 @@ loose-cluster village	loose-cluster village
 loose-cluster villages	loose-cluster village
 loose-log drive	kanagashi
 loose-log driving	kanagashi
+loquat	loquat
+loquats	loquat
 louzeyuan	louzeyuan
 low city	Low City
 low stage	river stage
@@ -4395,6 +4402,7 @@ shirakashi	shirakashi
 shirasu	oshirasu
 shironameshi	shironameshi
 shiroyone senmaida	senmaida
+shiruko	shiruko
 shiso	shiso
 shiso city	Shiso district
 shiso district	Shiso district
@@ -5030,6 +5038,9 @@ tokaido	Tokaido
 tokaido shukuson taigaicho	Tokaido Shukuson Taigaicho
 toki	toki
 toki no kane	toki no kane
+tokomise	tokomise
+tokomise stall	tokomise
+tokomise stalls	tokomise
 tokonoma	tokonoma
 tokorobarai	tokorobarai
 tokugawa	Tokugawa
@@ -5562,6 +5573,9 @@ yashikigami	yashikigami
 yashikigami-sama	yashikigami
 yashikirin	yashikirin
 yashikiyama	yashikiyama
+yatai	yatai
+yatai stall	yatai
+yatai stalls	yatai
 yato	yato
 yatoda	yato
 yatsu	yato
@@ -5649,6 +5663,7 @@ zashiki	zashiki
 zelkova	keyaki
 zen-noh	Zennoh
 zennoh	Zennoh
+zenzai	zenzai
 zhalan	zhalan
 zhalou	zhalou
 zhang	zhang
