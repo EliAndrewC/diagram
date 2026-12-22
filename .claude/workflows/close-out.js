@@ -137,7 +137,8 @@ const unnamed = (step, r) => {
   stoppedStep = step
   return { stop: `${step} returned no bundle path (${r.path || 'empty'}), so no judge was dispatched` }
 }
-const judged = async (type, step, bundle, name, todo, phase, more = '') => {
+// `lacks` reads a reply for what its record command would refuse, asked for once more with it named, then left to that refusal
+const judged = async (type, step, bundle, name, todo, phase, more = '', lacks = () => '') => {
   const file = fileAt(bundle.path, name)
   if (!file) return unnamed(`${step} bundle`, bundle)
   const body = `Read the bundle ${file} and ${todo}, as your contract says.${more}`
@@ -150,6 +151,12 @@ const judged = async (type, step, bundle, name, todo, phase, more = '') => {
   if (!JUDGED[type].test(reply.text)) {
     stoppedStep = `${step} bundle`
     return { stop: `${type} ${step} judged nothing, asked twice: ${reply.verdict}` }
+  }
+  const lack = lacks(reply.text)
+  if (lack) {
+    log(`close-out: ${type} ${step} asked once more - ${lack}`)
+    const again = await judge[type](step, `${body}\nASKED AGAIN: ${lack} Reply whole, every line.`, phase)
+    if (again && JUDGED[type].test(again.text)) reply = again
   }
   return { reply }
 }
@@ -450,13 +457,23 @@ if (!format) return stopped(1, `no format run passed (run ${runNo})`)
 // step appends the filed faults to history.md; a builder gets only what those leave, and a MISLABELED citation, which stands outside
 // the directory. A finding whose effect is `none` is listed in the run's line, applied nowhere and put to no arbiter, and no
 // second pass runs for it; where its fix is code it is filed and named all the same.
+// WHICH OF THE TWO THE OLD DECISION SUPPORTS (500 T98): the text a conversion's claims are held against was written by that conversion,
+// so a difference alone names no side - 500 T60's close-out filed as faults of `tmp.rs` three behaviors its header states as chosen
+// (451 T158), and wrote into history.md that the text stood. So a conversion's drift bundle is given the old decision.md and history.md
+// (`OLD=`), and a `fix: code` names what decided it (`decided: `), which make claims-checked asks too; the rest is the text's to mend.
+const CONVERSION = A.procedure === 'process-decision-conversion'
+const ungrounded = text => {
+  const keys = driftOwed(text).code.filter(c => !/\bdecided: \S/.test(c.note) && !c.note.startsWith('known (')).map(c => c.key)
+  return CONVERSION && keys.length ? `a \`fix: code\` of a conversion names \`decided: <the words of the old decision, or of a recorded ruling>\`, and is \`fix: claim\` where none supports it: ${keys.join(', ')}.` : ''
+}
 const NO_EFFECT = /\beffect: none(?=\s*(?:[(.;,]|$))/i
 const listed = []
 const WRONG_WRITE = /\beffect: a wrong write passes\b/i
 const filedCode = []
 const refOf = c => `${c.feature} ${c.id}`
 const driftMore = () => {
-  const opens = ' Where the effect of a `fix: code` claim is that a guard or tool lets through a write the decision forbids, write it `effect: a wrong write passes`, then how.'
+  const old = CONVERSION ? ` ${ID} was converted: read its old decision and history first and rule by "A conversion's bundle".` : ''
+  const opens = old + ' Where the effect of a `fix: code` claim is that a guard or tool lets through a write the decision forbids, write it `effect: a wrong write passes`, then how.'
   if (!filedCode.length) return opens
   const list = filedCode.map(c => `${c.key} (${refOf(c)})`).join(', ')
   return `${opens} Faults of the code already filed as tasks: ${list}. A claim that disagrees only as filed is DRIFTED, its note opening \`known (<the feature and task named beside it>):\`; any other fault of it is judged as new.`
@@ -516,7 +533,7 @@ const driftText = async (pass, dfile, text) => {
     }
   }
   if (!left.length) return {}
-  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault: make task-add F=${filesIn} KIND=local/tooling BLOCKING=0 TITLE="<it>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 in place of BLOCKING=0 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow: the task in its Taken, its Reopens what would overturn that choice, never the fix)`
+  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault${CONVERSION ? ' (the old decision.md, or a recorded ruling, decides what the code does not do; a behavior the code states as chosen is no fault)' : ''}: make task-add F=${filesIn} KIND=local/tooling BLOCKING=0 TITLE="<it>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 in place of BLOCKING=0 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow: the task in its Taken, its Reopens what would overturn that choice, never the fix)`
   return builderRound(step, dfile, `the claims whose fix is the text, as left by verdict-apply: ${left.join(', ')}. ${rule}`, left.map(i => i.split(' (')[0]).join(', '))
 }
 // THE ENTRY HOLDS THE FORMAT ITS DECISION PASSED (495 T20): it is written after process-format's three runs, and the closing run
@@ -551,6 +568,12 @@ const faultOf = c => {
   return sentence(`${symbol && symbol !== '(file)' ? `\`${symbol}\` in ` : ''}${file} (${refOf(c)})${said ? `: ${said}` : ''}`)
 }
 const effectOf = c => (NO_EFFECT.test(c.note) ? '' : clauseOf((c.note.match(/\beffect: (.*)$/) || [])[1] || ''))
+// what decided the text of the filed faults, as the judge quoted it: the ground on which the text stands (500 T98)
+const groundOf = named => {
+  const said = named.map(c => clauseOf((c.note.match(/\bdecided: (.*?)(?=; (?:fix|effect): |$)/) || [])[1] || ''))
+  const each = [...new Set(said.filter(Boolean))]
+  return each.length ? `, decided before the conversion (${each.join('; ')}),` : ''
+}
 // The filed faults named in history.md by the runner, in the close-out's tree; a rerun finds its entry there and appends none twice.
 const driftNaming = async (pass, named) => {
   const history = `docs/process/${ID}/history.md`
@@ -561,7 +584,7 @@ const driftNaming = async (pass, named) => {
   const entry = [
     `## Where the code and the text disagreed at the close-out ${mark}`, '',
     `- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. ${named.map(faultOf).join(' ')}`,
-    `- **Taken**: the text stands and the code is to follow, filed as ${ids}.`,
+    `- **Taken**: the text stands${groundOf(named)} and the code is to follow, filed as ${ids}.`,
     `- **Rejected**: ${sentence(`the text brought to the code: it would ${effects.length ? `accept what the faults do: ${effects.join('; ')}` : 'make the fault the rule'}`)}`,
     `- **Reopens**: a fault of ${ids} that cannot be mended without refusing correct work.`,
   ].join('\n')
@@ -593,10 +616,10 @@ for (let pass = 1; pass <= 2; pass++) {
     const r = await run(`triage${pass} record`, `Write this text to ${triage}, verbatim:\n<<<TEXT\n${t.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-triaged KIND=process BUNDLE=${dirAt(tb.path)} REPLY=${triage}`, 'Claims')
     if (failed(r)) return stopped(3, said(r), triage)
   }
-  const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 'Claims')
+  const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}${CONVERSION ? ` OLD=${ID}` : ''}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 'Claims')
   if (failed(cb)) return stopped(4, said(cb), triage)
   if (cb.line === 'NONE' || /\bno claim citing \S+ owes process-drift\b/.test(`${cb.line || ''} ${cb.text || ''}`)) break
-  const dv = await judged('process-drift', `drift${pass}`, cb, 'MANIFEST.md', 'judge every claim in it', 'Claims', driftMore())
+  const dv = await judged('process-drift', `drift${pass}`, cb, 'MANIFEST.md', 'judge every claim in it', 'Claims', driftMore(), ungrounded)
   if (dv.stop) return stopped(4, dv.stop, triage)
   const d = dv.reply
   const dfile = `${OUT}/${F}-${T}-drift${pass}.md`

@@ -185,6 +185,7 @@ fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
                 v("--module"),
                 v("--units"),
                 v("--ident"),
+                v("--old"),
                 v("--out"),
                 v("--reason"),
                 v("--with"),
@@ -354,11 +355,12 @@ pub fn cli(args: &[String]) -> Reply {
         Ok(kind) => kind,
         Err(why) => return usage(&format!("l7r-gate claims {cmd}"), &why),
     };
-    if !kind && parsed.has("--ident") {
-        // 485 T28: an ident's citations are process claims; a research claim cites a page, never an ident
+    // 485 T28: an ident's citations are process claims; a research claim cites a page, never an ident (nor one converted, 500 T98)
+    let of_process = ["--ident", "--old"].into_iter().find(|f| parsed.has(f));
+    if let Some(flag) = of_process.filter(|_| !kind) {
         return usage(
             &format!("l7r-gate claims {cmd}"),
-            "argument --ident: the process claims' alone - KIND=process",
+            &format!("argument {flag}: the process claims' alone - KIND=process"),
         );
     }
     let root = toplevel(&root);

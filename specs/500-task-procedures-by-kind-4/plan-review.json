@@ -348,6 +348,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T98 (a conversion's drift judge held the code to text the conversion had just written: 500 T58 and T60, 2026-12-22)": {
+   "sha256": "8473b92db1f0b1bed2a64d1a71a0afed2526226d7da1f6abc7a4c0243456db95",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T98 Approach (checklist part A)": {
+   "sha256": "d4315a1f7264808034942cb1335a75c6b4d771b13a8165df9ab55e4f9252db2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2039,6 +2051,58 @@
      "summary": "A new check, source_tags_file.rs, holds the tags file to its vocabulary, which the old text claimed and no test did",
      "class": "within",
      "why": "A known defect in the moved text fixed in the same step, as the GM's fix-as-we-go rule asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T98 (a conversion's drift judge held the code to text the conversion had just written: 500 T58 and T60, 2026-12-22)",
+    "### T98 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "claims-bundle takes OLD=<IDENT> and writes decision.md and history.md as of the commit before the conversion under old/, with each file's opening comment shown; an ident no commit held a decision.md of is refused",
+     "class": "within",
+     "why": "The task line asks for the old decision.md and history.md at the base commit, and for weight on a reason the code states; the opening comment is where that reason stands. The refusal covers only a case with no old decision to give."
+    },
+    {
+     "id": "D2",
+     "summary": "process-drift rules fix: code only where the old decision or a recorded ruling says it, quoting it as decided:",
+     "class": "within",
+     "why": "The task line: only a fault the old decision or a recorded ruling supports is filed as code. The quoted ground is how that is shown."
+    },
+    {
+     "id": "D3",
+     "summary": "fix: claim where the new text says more or other, or the code states its reason, or nothing settles it",
+     "class": "within",
+     "why": "The first two grounds are the task line's own. The third follows from it: a fault nothing decided supports is not filed as code. Mending text wider than the old decision loses no rule, so the GM's rollout condition (a rule lost or changed) is not touched. The block does not make a code comment outrank an old decision that says otherwise."
+    },
+    {
+     "id": "D4",
+     "summary": "claims-checked refuses a fix: code with no decided: only on a bundle holding old/; close-out.js passes OLD= for a process-decision-conversion alone and asks the judge once more where a ground is missing; driftNaming's Taken quotes the ground",
+     "class": "within",
+     "why": "The task line is about the drift step of a conversion; other close-outs have no old decision to give and are not asked about."
+    },
+    {
+     "id": "D5",
+     "summary": "decision_as_decided (500 T84) is kept as a constraint, and no code is changed by a close-out",
+     "class": "within",
+     "why": "The task line says it binds the builder's writing alone; the block changes what the judge is given and rules, not that rule."
+    },
+    {
+     "id": "D6",
+     "summary": "Shown by one judge run on the six claims of 500 T60 once ruled fix: code, where 0 are now fix: code; the socket under /tmp/t<N>, which the session's correction of T80 keeps as a code fault, was not found by this run",
+     "class": "within",
+     "why": "The task line asks for the showing on landed_scratch and live_kept, and both are ruled fix: claim. The single run and the unfound socket item are stated openly, and the block says T80's correction keeps that item, so nothing is dropped by this plan."
+    },
+    {
+     "id": "D7",
+     "summary": "The same cause mended in driftText's fix-round rule and said in the procedure, process-idents and the audit row; claims-triage left as it is because it rules no side",
+     "class": "within",
+     "why": "Mends the cause at its other sites, as the GM asked of fixes on 2026-12-21; the site left out does not carry the cause."
     }
    ]
   }
