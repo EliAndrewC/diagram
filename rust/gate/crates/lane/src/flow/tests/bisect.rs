@@ -7,6 +7,9 @@
 // lane-628 took inside its chain. The prefix of 5 is refused on its file: that is its red, never the runner's stop it was before 499
 // T35, and the bad change is ejected; the prefix of 4 lands green.
 //
+// THE RED LAID BY THE REPAIR ITSELF (499 T43): over the same chain, its repair laying the bad file and the mender leaving it, the
+// repair's hand-in is ejected, never the mender that closes the chain.
+//
 // A PREFIX CARRIES NO FIX-UP FILE ON WHAT IT LACKS (501 T29): the batch's fix-up arrived, a file of it in the directory a change late in
 // the chain made; `land` is red too while that file stands without the change's own (a crate with no `Cargo.toml`). A prefix before
 // that change is gated without the file, so it lands and the bad change alone is ejected.
@@ -122,11 +125,9 @@ fn env(name: &str) -> Option<String> {
     (name == "L7R_LANE_STREAM_S").then(|| "86400".to_owned())
 }
 
-#[test]
-fn a_bisection_cuts_only_at_a_repair_chain_s_ends_and_a_part_refused_on_a_file_is_its_red() {
-    let w = world();
-    // A, ejected by repair r and reverted; r's hand-in lays its line again and a later hand-in mends it
-    let ejected = commit(&w, &[("notes/r.txt", "a\n")], None, "900 T02: work");
+// A (900 T02) on the chain, ejected by a repair entry and reverted: the entry's id, which a later hand-in answers.
+fn ejected_and_reverted(w: &World) -> String {
+    let ejected = commit(w, &[("notes/r.txt", "a\n")], None, "900 T02: work");
     let entry = crate::repairs::Entry {
         feature: "900-flow".to_owned(),
         tasks: vec!["T02".to_owned()],
@@ -138,9 +139,17 @@ fn a_bisection_cuts_only_at_a_repair_chain_s_ends_and_a_part_refused_on_a_file_i
         attempt: String::new(),
     };
     let r = crate::repairs::file_with(&w.common, "2026-12-20T00:00:00Z", &entry, &[]).unwrap();
-    let revert = commit(&w, &[], Some(&ejected), "");
+    let revert = commit(w, &[], Some(&ejected), "");
     let fields = json!({"reverted": ejected, "to": revert, "batch": "check-1"});
     crate::log::append(&w.common, "2026-12-20T00:00:00Z", "revert", &fields).unwrap();
+    r
+}
+
+#[test]
+fn a_bisection_cuts_only_at_a_repair_chain_s_ends_and_a_part_refused_on_a_file_is_its_red() {
+    let w = world();
+    let r = ejected_and_reverted(&w);
+    // r's hand-in lays A's line again and a later hand-in mends it
     let repair = handed(&w, "T03", &[("notes/r.txt", "r\n")], Some(&r));
     let mender = handed(&w, "T04", &[("notes/r.txt", "m\n")], None);
     let bad = handed(&w, "T05", &[(BAD, "q\n")], None);
@@ -199,6 +208,36 @@ fn a_bisection_cuts_only_at_a_repair_chain_s_ends_and_a_part_refused_on_a_file_i
     let main = git(&w.root, &["ls-tree", "-r", "--name-only", "origin/main"]);
     assert!(main.lines().any(|p| p == AFTER), "{main}");
     assert!(!main.lines().any(|p| p == BAD), "{main}");
+}
+
+#[test]
+fn a_red_over_a_repair_chain_ejects_the_repair_and_not_the_mender_that_closes_it() {
+    let w = world();
+    // the directory stands before the repair, which else makes it: a change under it would be read as built on the repair
+    commit(&w, &[("notes/kept.txt", "k\n")], None, "a filing");
+    let r = ejected_and_reverted(&w);
+    let files = [("notes/r.txt", "r\n"), (BAD, "q\n")];
+    let repair = handed(&w, "T03", &files, Some(&r));
+    handed(&w, "T04", &[("notes/r.txt", "m\n")], None);
+    let after = handed(&w, "T06", &[(AFTER, "d\n")], None);
+    let moved = RefCell::new(None);
+    let l = Lane {
+        common: &w.common,
+        now: &|| 1000.0,
+        env: &env,
+        moved: &moved,
+    };
+    let stepped = step(&l);
+    let log = crate::log::read(&w.common).to_vec();
+    assert_eq!(stepped, Ok(true), "{log:#?}");
+    let gone: Vec<Value> = lines(&w, "eject")
+        .iter()
+        .map(|x| x["change"].clone())
+        .collect();
+    assert_eq!(gone, [json!(repair)], "{log:#?}");
+    let landed = lines(&w, "landed");
+    let last = landed.last().map(|x| x["landed"].clone());
+    assert_eq!(last, Some(json!([after])), "{log:#?}");
 }
 
 #[test]

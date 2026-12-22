@@ -22,5 +22,3 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
-- [ ] T43 [kind: local/tooling] a red cut over a whole repair chain ejects the chain's last commit's change (499 T35, bisect/step.rs ends): lane-628's chain 22..113 (495 T77, r663, menders 770b8aab7c, c28b1759c6, 2311233f66) would eject 495 T85 for a red r663 laid; read the red on the chain's changes - its repair first, or each change of the chain - rather than on whichever commit closes it
-      research: rendering
