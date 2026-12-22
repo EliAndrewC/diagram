@@ -35,8 +35,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T36 [kind: docs/tooling] (waits: T35 lands) the last reading of the guidance sorting, by a reader that did none of it; nothing moves before its verdict is clean
       research: rendering
-- [ ] T37 [kind: docs/tooling] the measurements dated in November sorted: what each was made for, and whether it is kept
-      research: rendering
 - [ ] T41 [kind: docs/tooling] each settings file and list given a verdict: what reads it, what writes it, whether it is wanted and where it goes
       research: rendering
 - [ ] T42 [kind: docs/tooling] (waits: T25, T26, T28 land) the rulings of parts 1 and 2 applied in their decisions and documents, the words whole in the dated rulings files; one task filed for each decision still to be converted
