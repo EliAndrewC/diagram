@@ -1,4 +1,4 @@
-// A Mode A stage's budget, per pool sheet (feature 449 T201): a stage whose derivation's `Sizes:` line names the pool sheets is no
+// A building-map stage's budget, per pool sheet (feature 449 T201): a stage whose derivation's `Sizes:` line names the pool sheets is no
 // stage of the hamlet roll and has no households, so its budget is not per thing x items at 20/40/80 but the derivation's own Totals
 // line on each sheet - per-caption cost runs 40 to 305 operations across T198's six sheets, so no single per-thing figure carries it.
 // It is kept under `sheet_stages`, beside the roll's `stages`, which every reader of the table (`make work-budget`, the program's sum,

@@ -4,7 +4,7 @@
 # depends on it, not all 74,199 lines. `browser` is the one browser crate (feature 449 T146, `ask:449-phase4-slices` Q4), its own
 # binary `l7r-browser`: no gate or guard crate depends on it, so their builds never compile it. `embed` is the embedder (feature 449
 # T138, `ask:449-phase4-slices` Q11), its own binary `l7r-embed` for the same reason: ONNX Runtime's bindings and the tokenizer stay out
-# of the gate's and the guard's builds. `mode_a` is the Mode A engine (feature 449 T168, the engine port's step 1), its own binary
+# of the gate's and the guard's builds. `mode_a` is the engine of the building and compound maps (feature 449 T168, the engine port's step 1), its own binary
 # `l7r-mode-a` for the same reason: the geometry and rendering crates it will pull stay out of the gate's and the guard's builds.
 [workspace]
 members = ["phases", "guard", "guard/run_state", "guard/command_rules", "guard/upkeep", "guard/session", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "gate/programs/*", "browser", "embed", "mode_a"]

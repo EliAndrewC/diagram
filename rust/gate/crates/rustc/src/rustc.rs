@@ -175,7 +175,7 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
         "test" | "test-counters" | "test-no-counters" => tested(world, cmd, manifest, false).0,
         "hamlet" => {
             // `HAMLET_BIN` runs another of the crate's binaries, `HAMLET_DEV` it in the dev profile (feature 449 T224: the work-budget
-            // review's Mode A counts, `l7r-mode-a` with its counters, whose dev build shares the test builds' dependencies - 19 s
+            // review's building-map counts, `l7r-mode-a` with its counters, whose dev build shares the test builds' dependencies - 19 s
             // where a release build of its geometry and rendering crates starts from nothing)
             let mut args = vec!["run"];
             if !world.hamlet_dev {

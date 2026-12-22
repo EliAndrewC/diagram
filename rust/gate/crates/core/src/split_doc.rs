@@ -2,7 +2,7 @@
 // Parts` list - and its body goes to `<stem>/part-N.md` beside it, each part opening with a four-line header (its title, a blank, one
 // line naming the head, a blank). A part's relative links gain the `../` its folder needs.
 //
-// WHY READ WHOLE: the Mode A procedure documents (`docs/guidance/maps/buildings.md`, `building-programs.md`) are the claims tools'
+// WHY READ WHOLE: the building maps' procedure documents (`docs/guidance/maps/buildings.md`, `building-programs.md`) are the claims tools'
 // units, keyed `<path>::<section>#<claim>` and fingerprinted by each section's text, and the programs page's tables are rendered into
 // it between markers. Their sections run past the bar (the outer court's 24,044 bytes, each program's 40,000 and more), so a part
 // cannot hold a section whole; read whole, the document is the original byte for byte, and every key, line number and fingerprint

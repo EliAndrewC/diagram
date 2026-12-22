@@ -10,8 +10,8 @@
 #      which the author had flagged as a judgment call without being able to see why it was wrong.
 #      Nothing compelled that review to happen.
 #
-#   2. A MAP OR SHEET IS REVIEWED BEFORE IT SHIPS, on its occasion (docs/process/reviews/part-1.md): a Mode B map outside
-#      legacy-hand-authored-pool/, and every Mode A sheet. One that only moved owes nothing. On 2026-07-27 three
+#   2. A MAP OR SHEET IS REVIEWED BEFORE IT SHIPS, on its occasion (docs/process/reviews/part-1.md): a settlement map outside
+#      legacy-hand-authored-pool/, and every building or compound map. One that only moved owes nothing. On 2026-07-27 three
 #      provincial-city maps went out unreviewed and nothing warned.
 #
 # HOW IT DECIDES, and it is deliberately coarse. This checks that the RECORD exists, not that the
@@ -188,7 +188,7 @@ fi
 # not current reads as a problem line, never as a legend, so nothing stale is owed or missed.
 # GUARD_EDIT_OK: 462 T590 - NOR DOES A PUSH THAT TOUCHES NOTHING A DRAWING IS DRAWN FROM: the route's list counts every `rust/**/*.rs`, so
 # 461 T169's hand-in (rust/gate/crates/lane alone, 2026-11-29) asked `--undrawn`, which named all seven live maps not current - the
-# tree's checkout had moved rust/guard/shared past both engine binaries - and the redraw rebuilt the Mode A engine and drew the two
+# tree's checkout had moved rust/guard/shared past both engine binaries - and the redraw rebuilt the building-map engine and drew the two
 # compounds, 23.6 of the hand-in's 42 s. The redraw is asked only for a path an engine is built from or a map's spec
 # (`l7r-gate pool drawn-from`, `rust/gate/crates/pool/src/cache/engine.rs`'s `DRAWN_FROM`); a map left not current is a problem line.
 port=""

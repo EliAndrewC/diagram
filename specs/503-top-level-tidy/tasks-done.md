@@ -21,3 +21,6 @@
 - [x] T15 [kind: docs/tooling] the comments of the building-map crate say building and compound maps, and settlement maps, in place of the modes
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T17 [kind: docs/tooling] the comments of every other crate, of the shell scripts, the Makefile and the tests reworded the same way
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

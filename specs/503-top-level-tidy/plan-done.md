@@ -72,3 +72,10 @@
 - **Not lost**: each `PROCESS:` comment; each phrase other files quote from these; a rule or a reason nothing else holds, which is listed for its move and not cut.
 - **Done**: `sweep/rest.md`, each claim opened, and the folders passed over with a reason a line.
 
+<!-- plan-archive: archived 2026-12-22 -->
+### T17 (mode words: every other comment)
+
+- **Serves**: FR-004, FR-017.
+- **What changes**: comments in every crate T15 and T16 do not take, `rust/guard` and `rust/browser` among them; whole-line `#` comments of their `Cargo.toml` files and `rust/Cargo.toml`, the Makefile, `scripts/` and `tests/`; and the documents that stand beside code, those in a crate's `guide/` (T62 renames `rust/gate/guide/01-mode-a.md`) and `scripts/container/append-system-prompt.md`.
+- **Left for T62**: a target's `## help` text, which the hand-in reads as code, and every string. **Left for good**: `T198-placer.md` among the trials crate's sheets, a record of a trial.
+

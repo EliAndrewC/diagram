@@ -23,8 +23,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T16 [kind: docs/tooling] the comments of the claims, pool and reviews crates reworded the same way
       research: rendering
-- [ ] T17 [kind: docs/tooling] the comments of every other crate, of the shell scripts, the Makefile and the tests reworded the same way
-      research: rendering
 - [ ] T18 [kind: docs/tooling] the current documents reworded the same way: the process documents, the templates, the live maps' notes, the research record's checks
       research: rendering
 - [ ] T78 [kind: docs/tooling] (waits: T04-T08, T15-T17 land) the accounts the crates' CLAUDE.md sweeps cut written into the modules they are about, as comments

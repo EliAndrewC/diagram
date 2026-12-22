@@ -10,7 +10,7 @@
 # order then that seems error prone" - it was. Incidents that shaped this script, all from sessions
 # hand-typing the procedure: a push raced another session because the flock was skipped; a render
 # rsync ran from the wrong cwd and copied nothing; a cp with 2>/dev/null swallowed its own failure
-# and the GM saw stale maps; a Mode A generator run from the skill dir wrote its cwd-relative
+# and the GM saw stale maps; a building-map generator run from the skill dir wrote its cwd-relative
 # outputs to the wrong path, which then got committed. The DOCTRINE lives in docs/process/worktrees.md ("The
 # stop-work procedure and render-sync") - this script is that doctrine made mechanical; if the two ever
 # disagree, the doc wins and this script has a bug.
@@ -422,7 +422,7 @@ push_cmd() {
   # reported it 4 ahead and 0 behind - every diagnostic says fast-forward and the error names a ref
   # you never touched. `HEAD:main` pushes what you actually committed.
   # THE MANDATED REVIEWS ARE CHECKED BEFORE THE PUSH, not after (feature 127 audit, 2026-08-24).
-  # A spec ships with a fidelity verdict; a re-rolled Mode B map ships with its review logged. Both
+  # A spec ships with a fidelity verdict; a re-rolled settlement map ships with its review logged. Both
   # were mandated and unenforced, and both had already been skipped in practice. Checked here
   # because this is the moment work becomes everyone else's problem.
   "$(dirname "$0")/gates/review-gate.sh" || exit 1

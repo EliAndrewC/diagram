@@ -7,7 +7,7 @@
 #
 # WHY (observed 2026-11-22): with three builders in one clone the 449 T312 bundle's verify gate went red or "tree moved" four times on
 # other builders' half-done edits, seven of its ten finished verdicts were rewritten NOT-REVIEWABLE because a page session and a
-# test-file edit wrote into the clone while the reviews ran, and earlier the T289 bundle's reviews waited hours on a Mode A binary another
+# test-file edit wrote into the clone while the reviews ran, and earlier the T289 bundle's reviews waited hours on a building-map binary another
 # bundle's edit had staled, which also dropped its new-element units. The gate judged the shared working tree; this judges a commit.
 #
 # THE COMMIT: a temporary one of the bundle's files alone, never on a branch, HEAD and the tree's index untouched (commit-on-CLEAR,

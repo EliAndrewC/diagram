@@ -1,6 +1,6 @@
 // PROCESS: `GUARD_CRATE_NOT_DEPENDED_ON`
 //
-// No crate builds on the guard (feature 451 T66). T58 moved what the gate's crates, the Mode A engine, the browser and the embedder read
+// No crate builds on the guard (feature 451 T66). T58 moved what the gate's crates, the building-map engine, the browser and the embedder read
 // of the guard into the shared crates (`rust/guard/shared/<piece>`, `l7r_shared` until 494 T40 split it), so a hook edit rebuilds the guard alone: 1 crate where it rebuilt 32 (measured
 // 2026-11-21, T58's `measure.sh`). A crate that named `l7r_guard` again would put the 32 back and fail nothing else, so every `Cargo.toml`
 // under `rust/` that names it in a dependency table - `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, a target's or the
