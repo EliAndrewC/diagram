@@ -175,6 +175,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
     "rust/gate/crates/task_add/src/task_add/rank.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
     "rust/gate/crates/task_add/src/task_add/tests/rank.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
@@ -863,6 +864,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/rank.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {

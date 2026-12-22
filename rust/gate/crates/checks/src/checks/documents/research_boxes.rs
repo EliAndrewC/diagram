@@ -92,7 +92,7 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
 
 // 477 T121: the task gate's tests read nothing under `specs/` of the live tree (this module's test, which does, moved here), so no
 // manifest of its crates declares a read there and a tick or `make task-add` leaves their kept results standing. Since 497 T92 the
-// gate is six crates, `task_brief` the one whose tests read the Makefile.
+// gate is six crates, `task_brief` the one whose tests read the Makefile and `task_add` the close-out workflow (500 T42).
 #[test]
 fn the_task_crate_declares_no_read_of_specs() {
     let reads = |dir: &str| {
@@ -104,9 +104,12 @@ fn the_task_crate_declares_no_read_of_specs() {
             .to_owned()
     };
     assert_eq!(reads("task_brief"), r#"reads = ["Makefile"]"#);
-    for dir in ["task", "task_base", "task_tree", "task_tick", "task_add"] {
+    for dir in ["task", "task_base", "task_tree", "task_tick"] {
         assert_eq!(reads(dir), "", "{dir}");
     }
+    // its test of the close-out workflow's filings (500 T42)
+    let workflow = r#"reads = [".claude/workflows/close-out.js"]"#;
+    assert_eq!(reads("task_add"), workflow);
 }
 
 // FR-008's one end-to-end test (ask:449-T167-realtree): the live tree's every `specs/*/tasks.md`, each ticked physical task read for its

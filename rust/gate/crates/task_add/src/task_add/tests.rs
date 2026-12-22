@@ -578,6 +578,7 @@ mod cap;
 mod checklist;
 // 490 T62: CLOSE_OUT=, a close-out's fix round held from the run list
 mod close_out;
+mod close_out_filings;
 mod closed;
 mod concurrent;
 // 477 T626: DETECTION=1, held by no filing hold

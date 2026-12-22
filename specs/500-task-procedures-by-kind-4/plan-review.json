@@ -300,6 +300,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T42 (the close-out workflow files code faults with no rank, which task-add refuses: conversion trial 15 stopped there, 2026-12-21)": {
+   "sha256": "5507c4ae28daf926c2be7863369b5dfe9a612b0827aec1be6bf6e8ee6f49e082",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "66d89836221cf50dee4849e619f43d83e218cfa1f6dd936edbc621f27bb1a3a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1657,6 +1669,52 @@
      "summary": "The index is left at most about 15,000 bytes (14,904 reached), the bound now attributed to the task line and no longer to the GM",
      "class": "within",
      "why": "The GM named no size. About 5,000 bytes of room serves his purpose, and the changed attribution is the correct one."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T42 (the close-out workflow files code faults with no rank, which task-add refuses: conversion trial 15 stopped there, 2026-12-21)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42-1 rank passed",
+     "summary": "fileCode and the fix round's rule pass BLOCKING=0 where no DETECTION=1 is given",
+     "class": "within",
+     "why": "The fix T42's line names at both sites; it removes a stop conversions keep meeting, which the GM counts as a procedure fix (2026-12-21)."
+    },
+    {
+     "id": "T42-2 other callers",
+     "summary": "common-end.md's filing form gains the rank; the fix round's KIND=docs/tooling filing and the lane's carried filings are unchanged, being asked no rank",
+     "class": "within",
+     "why": "Follows the cause to the other callers (the GM, 2026-12-21: fix causes rather than symptoms), its search space stated; the unchanged filings are not refused on the block's account."
+    },
+    {
+     "id": "T42-3 hints left",
+     "summary": "Hints in refusals and agent files that name task-add without a kind or a rank are left as they are",
+     "class": "within",
+     "why": "T42's line asks for the automated callers and the test. These hints are incomplete pointers, not commands run unattended; the refusal names the missing answer and the filing goes through on the next ask, so no wrong outcome is left."
+    },
+    {
+     "id": "T42-4 the class test",
+     "summary": "One test runs the workflow on the shared dry-run harness and files every make task-add command through task_add's own entry, is red on a filing in the source the run did not reach, and asserts the rankless command refused; make's variable hand-over is copied, not run",
+     "class": "within",
+     "why": "The test T42's line asks for, enforcing the requested behavior only; the limit is stated and leaves task_add's own checks exercised."
+    },
+    {
+     "id": "T42-5 501 T23's ask stands",
+     "summary": "task-add's required rank is unchanged; the callers are changed to answer it",
+     "class": "within",
+     "why": "T42's line puts the fix at the callers; no process rule changes."
+    },
+    {
+     "id": "T42-6 order and exits",
+     "summary": "Lands before trial 16 (T50); green is builder-checks over reviews and task_add; red is recorded and set down, a cannot-be-done claim going to the arbiter",
+     "class": "within",
+     "why": "The GM: fixes to the procedure land before the next trial, one at a time."
     }
    ]
   }

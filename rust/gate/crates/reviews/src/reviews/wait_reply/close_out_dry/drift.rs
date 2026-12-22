@@ -63,7 +63,7 @@ fn a_drift_claim_whose_fix_is_code_is_filed_and_settled_for_the_close() {
 
     // an ordinary task each, on the run list: no CLOSE_OUT= hold, no brief here, nothing a shell would run in its title
     let plain = prompt_of(&calls, "runner drift1 code 1 file");
-    let filing = "make task-add F=485 KIND=local/tooling TITLE=\"X: ";
+    let filing = "make task-add F=485 KIND=local/tooling BLOCKING=0 TITLE=\"X: ";
     let ok = plain.contains(filing)
         && plain.contains(&format!("{UNSURE} - sep over-reads x; fix: code"))
         && !plain.contains("CLOSE_OUT=")

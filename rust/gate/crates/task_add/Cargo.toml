@@ -5,6 +5,11 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+# What the tests read of the tree at run time (500 T42): the close-out workflow, each of whose filings `tests/close_out_filings.rs` takes
+# through this crate's checks. A change there runs it again.
+[package.metadata.l7r]
+reads = [".claude/workflows/close-out.js"]
+
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
