@@ -10,9 +10,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T04 [kind: docs/map] Pass b's follow-up archive batches (KEY=488-arms-work and 488-arms-words), alone, after queue 1 lands - into passes/b-arms-4-archive-followup.md (D1)
+- [x] T04 [kind: docs/map] Pass b's follow-up archive batches (KEY=488-arms-work and 488-arms-words), alone, after queue 1 lands - into passes/b-arms-4-archive-followup.md (D1)
       research: rendering
-      verify: `passes/b-arms-4-archive-followup.md` lists each batch read under both KEYs and what bears; no other embed run beside it
+      verify: DONE. 0373 to 0376 and 0276 on staging at dc8954edbe, their checks answered
 - [ ] T05 [kind: docs/map] S2+C2, queue 2: swords and armor, diagram#30 Q1-Q4 (D4, D7-D9; FR-001 to FR-008) - briefs/s2-write.md and briefs/c2-check.md, then the queue in the pages tree
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
