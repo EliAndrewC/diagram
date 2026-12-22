@@ -44,7 +44,7 @@ const OURS: &str = "l7r";
 const SCRIPTS: [&str; 2] = ["build_script_build", "build_script_main"];
 // A prompt starts the sweep at most this often (GUESS): a profile in use is left for the next start, and a crate split's landing
 // moves every tree's Cargo.lock within minutes.
-// PROCESS: `DISK_SWEPT_BY_AGE`
+// PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 const RETRY: Duration = Duration::from_secs(600);
 
 // How long a unit waits for the profile's cargo lock, in seconds, as `locked_by` waits for the sweep's: a process forked meanwhile holds
@@ -143,6 +143,7 @@ fn lock_path(c: &Config, name: &str) -> Option<PathBuf> {
     }
 }
 
+// PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 pub(super) fn lock_of(c: &Config, name: &str) -> Option<Lock> {
     Lock::read(lock_path(c, name)?)
 }
@@ -190,6 +191,7 @@ fn units(profile: &Path) -> (Vec<Unit>, HashMap<u64, usize>) {
 }
 
 // The dead units' places in `units`: the rule's (a) and (b), then (c) until nothing more dies.
+// PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 fn dead(units: &[Unit], prints: &HashMap<u64, usize>, lock: &Lock) -> BTreeSet<usize> {
     let mut dead: BTreeSet<usize> = (0..units.len())
         .filter(|i| lock.outgrew(&units[*i].package, &units[*i].deps))
@@ -343,6 +345,7 @@ fn tied(file: &Built, dirs: &[Incremental]) -> Option<Vec<bool>> {
 }
 
 // The incremental directories a dead unit of `gone` owns and no live one does, by that unit's hash.
+// PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 fn owned(
     profile: &Path,
     files: &HashMap<String, Vec<Built>>,
@@ -448,6 +451,7 @@ fn remove(profile: &Path, lock: &Lock, units: Vec<Vec<PathBuf>>) -> (u64, bool) 
 
 // The dead builds of every build directory one tree answers for, removed, or listed where `dry`: an item a profile. A tree swept
 // whole is marked so, for `due`.
+// PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 pub(crate) fn sweep(c: &Config, dry: bool) -> Vec<Item> {
     let mut out = Vec::new();
     for (target, name, meta) in children(&c.cargo) {
@@ -505,6 +509,7 @@ fn written(path: &Path) -> String {
 
 // A tree with a build directory has a Cargo.lock written since it was last swept whole, and no sweep was started within `RETRY`;
 // the start is marked. A prompt asks this: a few small reads a tree.
+// PROCESS: DISK_SWEPT_BY_AGE.dead_builds
 pub(crate) fn due(c: &Config, now: SystemTime) -> bool {
     let stamp = c.state.join("dead-stamp");
     let recent = std::fs::metadata(&stamp)

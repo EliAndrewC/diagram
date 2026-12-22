@@ -107,6 +107,7 @@ pub(super) const WITH_TREE: &str = "the build directory of the scratch worktree 
 // cache and `make cache-clean DRY=1`, "a build runs"). So it is planned here too, a build elsewhere or not: one INTO it holds a path
 // under it (`in_use`, its `.cargo-lock` open), and `take` asks `still_dead` just before removal, so a tree of its name made since
 // the plan keeps it. A shell of cargo's markers stays in the build-gated plan (a build may start into one; 12 KB).
+// PROCESS: DISK_SWEPT_BY_AGE.dead_directory
 pub(super) fn gone(c: &Config, held: &[PathBuf]) -> Vec<(PathBuf, &'static str)> {
     let live = trees(c);
     children(&c.cargo)
@@ -117,6 +118,7 @@ pub(super) fn gone(c: &Config, held: &[PathBuf]) -> Vec<(PathBuf, &'static str)>
 }
 
 // At removal (473 T03): the build directory still proven dead and held by no live process; false where `/proc` could not be read.
+// PROCESS: DISK_SWEPT_BY_AGE.dead_directory
 pub(super) fn still_dead(c: &Config, target: &Path, held: Option<&[PathBuf]>) -> bool {
     let name = target.file_name().map(|n| n.to_string_lossy().into_owned());
     match (held, name) {
@@ -138,6 +140,7 @@ pub(super) const STRAY: &str =
 // at the top of a build directory's `cover-<family>/target/` (5 `rust-<pid>-<id>.profraw` of 2026-11-11, written under `cargo llvm-cov
 // show-env`'s `LLVM_PROFILE_FILE` before 449 T108 gave each crate's tests a `view/` of their own, which `run_one` removes; none since,
 // observed 2026-11-28, method: `find` over the cache for `*.profraw`).
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) fn loose(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     let mut found: Vec<PathBuf> = Vec::new();
     for (entry, name, meta) in children(&c.cargo) {
@@ -167,6 +170,7 @@ pub(super) fn loose(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static st
 
 // A build directory proven dead: no live tree has its name (None, the clones directory unread: none is), no code path builds into
 // it, and every tree its dep-info names is gone.
+// PROCESS: DISK_SWEPT_BY_AGE.dead_directory
 pub(super) fn dead(target: &Path, name: &str, live: Option<&[String]>) -> bool {
     live.is_some_and(|l| !l.iter().any(|n| n == name))
         && !BUILT_INTO.contains(&name)
@@ -182,6 +186,7 @@ const LOOSE: &str =
 // 12 KB after its profile was evicted (2026-11-27 12:45Z). "No subdirectory" is no test: `diagram-research/` has none and holds a
 // kept guard binary. A build starting into a shell is safe whether or not the idle wait applies (past the budget the cutoff is now):
 // the cache's share is planned only while no build runs, `take` asks again before each removal, and a held path is `in_use`.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 fn shell(target: &Path, name: &str, live: Option<&[String]>) -> bool {
     live.is_some_and(|l| !l.iter().any(|n| n == name))
         && std::fs::read_dir(target).is_ok_and(|d| {
@@ -245,6 +250,7 @@ pub(super) fn trees(c: &Config) -> Option<Vec<String>> {
 // The trees a build directory was built from, read from its profiles' top dep-info (`<target>/<profile>/*.d` and one more level,
 // `cover-gate/target`'s, never a store): each source path's part before `/rust/`. None where none reads, so a build directory that
 // cannot be proven dead is kept (451 T158: `rc`, 11 GB, its tree `/tmp/t94/rc` a plain clone no worktree list names).
+// PROCESS: DISK_SWEPT_BY_AGE.dead_directory
 fn built_from(target: &Path) -> Option<Vec<PathBuf>> {
     let mut deps = Vec::new();
     dep_info(target, 3, &mut deps);
@@ -310,6 +316,7 @@ pub(crate) fn worktrees(c: &Config) -> Vec<Worktree> {
 
 // A build directory something uses now: a live process holds a path under it, or a run record in it (`rust-checks-run.json`, at
 // most three down: the target's own and a coverage family's `view/<crate>`) names a member whose process still runs.
+// PROCESS: DISK_SWEPT_BY_AGE.live_kept
 pub(super) fn in_use(target: &Path, held: &[PathBuf], proc: &Path) -> bool {
     held.iter().any(|h| h.starts_with(target)) || run_member_alive(target, 3, proc)
 }

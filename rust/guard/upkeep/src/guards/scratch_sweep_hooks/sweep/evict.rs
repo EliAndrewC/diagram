@@ -60,6 +60,7 @@ struct Candidate {
 }
 
 // The profiles to remove to free `need` bytes, in the order taken, each with why; none where `need` is 0.
+// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 pub(super) fn choose(
     c: &Config,
     need: u64,
@@ -125,6 +126,7 @@ pub(super) fn choose(
 // lane's tree, and the first of the rest that are on disk (a handout skips a tree gone from disk), in the registry's order, up to the
 // pool's cap: the builder count - the clone's own recorded one (`make builders-set`, 461 T161) where the environment names none - and
 // the spare trees it records (499 T96).
+// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 fn kept(c: &Config) -> Vec<String> {
     let mut out = Vec::new();
     for (clone, common) in registries(c) {
@@ -182,6 +184,7 @@ fn registries(c: &Config) -> Vec<(PathBuf, PathBuf)> {
 
 // A tree of this name is in use: one exists (the clone of that name, a registered worktree of it) whose HEAD moved since `cutoff`
 // or where a live process has its cwd. A name the suites build into (`BUILT_INTO`) or whose trees are all gone is idle.
+// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 fn active(c: &Config, name: &str, cutoff: SystemTime, held: &[PathBuf]) -> bool {
     if BUILT_INTO.contains(&name) {
         return false;

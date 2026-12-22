@@ -121,6 +121,7 @@ fn below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_
         .contains("waits for the build that runs now (77 rustc)"));
 }
 
+// Asserts DISK_SWEPT_BY_AGE.dead_directory.
 #[test]
 fn the_cleanup_takes_the_idle_dead_targets_alone_a_build_elsewhere_or_not_and_never_while_another_sweep_holds_the_lock(
 ) {
@@ -226,6 +227,7 @@ fn df_reads_a_directory_s_free_space_and_nothing_of_a_missing_one() {
     assert_eq!(trees(&c, now()).len(), 1);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn past_the_budget_the_cleanup_takes_what_is_not_in_use_whatever_its_age() {
     let (_base, mut c) = world();
@@ -261,6 +263,7 @@ fn past_the_budget_the_cleanup_takes_what_is_not_in_use_whatever_its_age() {
     );
 }
 
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn a_landing_removes_its_tasks_own_scratch_and_says_which_number_it_left() {
     use std::os::unix::fs::MetadataExt;
@@ -383,6 +386,7 @@ const KEPT: [&str; 7] = [
     "pool-tree/debug (",
 ];
 
+// Asserts DISK_SWEPT_BY_AGE.incremental_by_age.
 #[test]
 fn the_cleanup_prunes_a_live_profile_s_stale_incremental_directories_and_no_unit() {
     let (_base, c) = world();
@@ -403,6 +407,8 @@ fn the_cleanup_prunes_a_live_profile_s_stale_incremental_directories_and_no_unit
     }
 }
 
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+// Asserts DISK_SWEPT_BY_AGE.incremental_by_age.
 #[test]
 fn a_build_elsewhere_holds_no_prune_and_one_in_the_profile_holds_it_all() {
     let (base, c) = world();
@@ -435,6 +441,7 @@ fn a_build_elsewhere_holds_no_prune_and_one_in_the_profile_holds_it_all() {
     assert!(!held.stdout.contains("pool-tree/debug/"), "{}", held.stdout);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.landed_scratch.
 #[test]
 fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad() {
     let (base, mut c) = world();

@@ -52,6 +52,7 @@ fn world() -> (TempDir, Config) {
     (base, c)
 }
 
+// Asserts DISK_SWEPT_BY_AGE.low_disk.
 #[test]
 fn below_the_share_free_a_prompt_starts_one_eviction_an_hour_and_says_once_what_it_freed() {
     let (base, mut c) = world();
@@ -109,6 +110,8 @@ fn below_the_share_free_a_prompt_starts_one_eviction_an_hour_and_says_once_what_
     assert!(judge(&e, &c, now).is_empty());
 }
 
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+// Asserts DISK_SWEPT_BY_AGE.low_disk.
 #[test]
 fn a_build_holds_the_eviction_s_cache_share_but_not_its_age_shares_or_the_prune() {
     let (_base, mut c) = world();

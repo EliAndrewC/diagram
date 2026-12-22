@@ -81,6 +81,7 @@ fn a_deep_profile_is_found_and_files_beside_profiles_are_passed_over() {
     assert_eq!(got, vec![deep, top]);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
 #[test]
 fn a_held_profile_and_a_build_directory_a_live_gate_records_are_skipped_whole() {
     let (_base, c) = world();
@@ -102,6 +103,7 @@ fn a_held_profile_and_a_build_directory_a_live_gate_records_are_skipped_whole() 
     assert_eq!(planned(&c, &[held.join(".cargo-lock")]), vec![free]);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.incremental_by_age.
 #[test]
 fn an_unreadable_entry_is_kept_and_an_empty_profile_takes_nothing() {
     let (_base, c) = world();
@@ -138,6 +140,7 @@ fn names_read_as_crates_and_kinds() {
     assert_eq!(kind_of(&fp), "lib-x");
 }
 
+// Asserts DISK_SWEPT_BY_AGE.incremental_by_age.
 #[test]
 fn at_removal_a_directory_written_since_the_plan_is_kept() {
     let (base, mut c) = world();
@@ -151,6 +154,7 @@ fn at_removal_a_directory_written_since_the_plan_is_kept() {
     assert!(!still_stale(&c, &base.join("gone"), SystemTime::now()));
 }
 
+// Asserts DISK_SWEPT_BY_AGE.incremental_by_age.
 #[test]
 fn a_unit_never_goes_by_age_and_an_incremental_directory_by_its_writes_alone() {
     let (_base, c) = world();
@@ -163,6 +167,7 @@ fn a_unit_never_goes_by_age_and_an_incremental_directory_by_its_writes_alone() {
     assert_eq!(planned(&c, &[]), vec![p.join("incremental/foo-x1")]);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.incremental_by_age.
 #[test]
 fn the_newest_of_a_crate_no_manifest_names_is_not_kept() {
     let (base, mut c) = world();

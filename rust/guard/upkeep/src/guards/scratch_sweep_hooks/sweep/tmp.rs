@@ -26,6 +26,7 @@ use super::{children, idle, worktrees, Config};
 
 // How long another feature's start of a task of the same number holds the landing's removal (a day: `/tmp/t<N>` names a number,
 // not a feature).
+// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 const SAME_NUMBER: Duration = Duration::from_secs(86_400);
 
 // The task number a `/tmp` entry's name gives (`t216r` -> Some(Some(216)), `t02-base.log` -> Some(Some(2))), a `mktemp -d`'s
@@ -52,6 +53,7 @@ fn scratch_name(name: &str) -> Option<Option<u64>> {
 // `record/src/record/sources.rs`, the review ledger's rows, seven agent files), the research-pass agent's scratch and downloads
 // (`l7r-pass`, `l7r-dl`, `.claude/agents/research-pass.md`), and the guards' state across a session's turns (`l7r-archive-first`,
 // `l7r-guard-default`, `claude-measure`, `claude-batching`), a quiet session's state lost to the age rule costing it a re-ask.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 const READ_LATER: [&str; 7] = [
     "l7r-check",
     "l7r-pass",
@@ -84,6 +86,7 @@ fn scratch(c: &Config) -> Vec<(PathBuf, Option<Option<u64>>)> {
 
 // A socket or a pipe at or under `path`: a server's meeting point (`tmux-<uid>/default`), which no `/proc` link names while it
 // listens (an fd reads `socket:[n]`) and whose time does not move while it is used; an entry that cannot be walked counts as one.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 fn rendezvous(path: &Path) -> bool {
     !super::walk(path, |m| {
         let t = m.file_type();
@@ -97,6 +100,7 @@ fn rendezvous(path: &Path) -> bool {
 // 449 T101, 828 `guardlog-fixtures*`, the deleted Python's `tmp*`, `rollchild*` and `pymp-*`, `plan-verdict-*.json` - so it goes when
 // a finished session's own would; 2.96 GB of 5.13 GB outside `claude-<uid>` idle past three days, measured 2026-11-27 by `du -sk` and
 // the newest mtime of each top-level entry; the threshold a GUESS), but none holding a socket or a pipe.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) fn idle_scratch(
     c: &Config,
     cutoff: SystemTime,
@@ -116,6 +120,7 @@ pub(super) fn idle_scratch(
 }
 
 // Every task output idle since `cutoff`, under every session of every slug of the root.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) fn outputs(root: &Path, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     let mut out = Vec::new();
     for (slug, name, meta) in children(root) {
@@ -137,6 +142,7 @@ pub(super) fn outputs(root: &Path, cutoff: SystemTime) -> Vec<(PathBuf, &'static
 // `task-starts.jsonl` (`starts`): the entries to remove, and the numbers left to the age rule. An entry that names its feature
 // (`497-t81-x`, 497 T81) is judged by that name alone, as the scratchpad's is ([`super::leftovers::scratchpad`]).
 // GUARD_EDIT_OK: 497 T81 - a landed builder's own /tmp scratch swept with its task
+// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(super) fn landed(
     c: &Config,
     feature: &str,

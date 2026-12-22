@@ -1,55 +1,39 @@
 {
+  "summary": "The build cache and the scratch go once proven dead, once idle past their age, or when the disk runs short.",
   "label": "GUESS",
   "values": [
-    {
-      "name": "IDLE_HOURS",
-      "value": 12,
-      "date": "2026-12-07",
-      "measurement": null,
-      "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:IDLE_HOURS"
-    },
-    {
-      "name": "STALE_HOURS",
-      "value": 48,
-      "date": "2026-12-07",
-      "measurement": null,
-      "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:STALE_HOURS"
-    },
-    {
-      "name": "FREE_PCT",
-      "value": 20,
-      "date": "2026-12-07",
-      "measurement": null,
-      "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:FREE_PCT"
-    },
-    {
-      "name": "SNAPSHOT_DAYS",
-      "value": 7,
-      "date": "2026-12-07",
-      "measurement": null,
-      "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:SNAPSHOT_DAYS"
-    },
-    {
-      "name": "RETRY",
-      "value": 600,
-      "date": "2026-12-19",
-      "measurement": null,
-      "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs:RETRY"
-    }
+    {"name": "IDLE_HOURS", "value": 12, "date": "2026-12-07", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:IDLE_HOURS"},
+    {"name": "STALE_HOURS", "value": 48, "date": "2026-12-07", "measurement": 1, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:STALE_HOURS"},
+    {"name": "FREE_PCT", "value": 20, "date": "2026-12-07", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:FREE_PCT"},
+    {"name": "SNAPSHOT_DAYS", "value": 7, "date": "2026-12-07", "measurement": 2, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:SNAPSHOT_DAYS"},
+    {"name": "RETRY", "value": 600, "date": "2026-12-19", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs:RETRY"}
   ],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
-    }
+    {"kind": "event", "case": "a gate refused for want of disk space while the low-disk removals were on, or a live build rebuilt because a sweep took it"}
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs cites it at its knob constant(s)"
-    }
+    {"kind": "tool", "what": "the hook scratch-sweep-hooks starts the sweeps at a prompt; make scratch-sweep, make cache-clean and make land run them by hand"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
-  }
+  "self_assessment": [
+    {"kind": "tool", "what": "measurements/results/<run>/count.sh sums what the sweeps removed by the reason logged, and reads the disk's free share"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs::the_environment_sets_the_paths_and_the_command_line_its_modes", "why": "how the paths, the knobs and the modes are read"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs::a_moved_home_sweeps_its_own_fixture_never_the_machine_s_tmp", "why": "how the paths, the knobs and the modes are read"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_and_the_scratch_trees", "why": "the floor of free space, which is not this decision's"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::the_command_line_reaches_each_mode_and_the_knobs_read_from_the_environment", "why": "how the paths, the knobs and the modes are read"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::df_reads_a_directory_s_free_space_and_nothing_of_a_missing_one", "why": "how the free space is read"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::in_the_develop_branch_layout_the_floor_names_none_of_the_main_checkout_s_own_trees", "why": "the notice of scratch worktrees, which removes nothing"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::a_tree_the_registry_names_free_is_never_named_as_scratch", "why": "the notice of scratch worktrees, which removes nothing"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low/tests.rs::the_knob_and_the_stand_in_disk_read_from_the_environment", "why": "how the paths, the knobs and the modes are read"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs::names_and_bytes_read_as_cargo_writes_them", "why": "how a file is found and its name or bytes are read"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers/tests.rs::the_gate_asked_is_the_newest_built", "why": "which gate binary is asked for the owed units"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs::a_deep_profile_is_found_and_files_beside_profiles_are_passed_over", "why": "how a file is found and its name or bytes are read"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs::names_read_as_crates_and_kinds", "why": "how a file is found and its name or bytes are read"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::refused (exit 1)", "why": "the floor of free space, which is not this decision's"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::names: $want", "why": "the floor of free space, which is not this decision's"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::above the floor: silent, exit 0", "why": "the floor of free space, which is not this decision's"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::make $target refused at the floor", "why": "the floor of free space, which is not this decision's"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::DISK_OK takes the escape in place of the floor", "why": "the floor of free space, which is not this decision's"}
+  ]
 }

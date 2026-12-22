@@ -41,32 +41,34 @@ pub(super) const FLOOR_GB: f64 = 15.0;
 // How long a loose file, a shell of cargo's markers or, past the budget, a live tree's profile sits idle before it goes (GUESS, a knob:
 // `L7R_CACHE_IDLE_HOURS`): half a day, past any one builder's run (the longest closing run 601 s, 451 T55's measurement), short
 // enough that a scratch tree's target from the morning is gone by the evening.
-// PROCESS: `DISK_SWEPT_BY_AGE`
+// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 pub(super) const IDLE_HOURS: f64 = 12.0;
 // THE CACHE'S SIZE BUDGET (GUESS, a knob: `L7R_CACHE_BUDGET_GB`), from the day's figures (2026-11-22): the warm landing target, a
 // full set of every crate's test, coverage and tool builds kept across a day of landings, is 31 GB; the clone's holds the same set
 // plus its builders' variants (86 GB before the prune, 14 GB of it variants past the sixteen idle a day); the mirror's 5 GB and the
 // research archive's 3 GB - a working set near 80 GB, and 20 over it for a cold build in flight. The other 37 GB that day was dead
 // trees' targets and old variants.
+// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 pub(super) const BUDGET_GB: f64 = 100.0;
 // How long before its profile's last build a crate's incremental directory goes unwritten before the prune takes it (GUESS, a knob:
 // `L7R_CACHE_STALE_HOURS`, 451 T515, `sweep/prune.rs`): two days, past any edit a builder comes back to. Measured 2026-11-27, when the
 // rule took units too: 30 h would take 111.6 GB, 48 h 85.0 GB, 72 h 76.5 GB.
-// PROCESS: `DISK_SWEPT_BY_AGE`
+// PROCESS: DISK_SWEPT_BY_AGE.incremental_by_age
 pub(super) const STALE_HOURS: f64 = 48.0;
 // How long a `/tmp` scratch entry or a task output sits idle before the sweep takes it (GUESS, a knob: `SCRATCH_SWEEP_TMP_HOURS`,
 // `SCRATCH_SWEEP_OUTPUT_HOURS`): a day - the host's measurement split 63 GB of scratch at "idle over a day" (27 GB), and a builder
 // back at a trial's scratch after a night still finds it.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) const TMP_HOURS: f64 = 24.0;
 // THE LOW-DISK TRIGGER (451 T245, GUESS, a knob: `L7R_DISK_FREE_PCT`, the GM's "a certain percentage of free space"): below this
 // share of the disk free, the next prompt starts the cache's eviction. Twenty percent of the 461 GB disk is 92 GB: six of the cold
 // 14 GB trial builds of 2026-11-25 side by side, or two cold full coverage builds (31 GB each, 2026-11-22), before the floor (15 GB).
-// PROCESS: `DISK_SWEPT_BY_AGE`
+// PROCESS: DISK_SWEPT_BY_AGE.low_disk
 pub(super) const FREE_PCT: f64 = 20.0;
 // How long a review snapshot without the review tree's `tree.json` sits idle before the sweep takes it, in days (451 T246, GUESS, a
 // knob: `SCRATCH_SWEEP_SNAPSHOT_DAYS`): a week, 16 times the oldest read measured - 245 review dispatches, each at most 10.6 h after
 // its unit's snapshot was taken (2026-11-25, the transcripts; `sweep/leftovers.rs`).
-// PROCESS: `DISK_SWEPT_BY_AGE`
+// PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age
 pub(super) const SNAPSHOT_DAYS: f64 = 7.0;
 // How many of the largest build directories the refusal names.
 const NAMED: usize = 6;
@@ -230,6 +232,7 @@ pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
 
 // `landed <feature> <task-starts.jsonl> <task>...` (`make land`'s last step, after a landing that pushed): the landed tasks' own
 // `/tmp/t<N>` and `/tmp/<F>-t<N>` scratch removed, each and the total on the guard log; a number another feature started within the day said and left.
+// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
     let (Some(feature), Some(starts)) = (args.first(), args.get(1)) else {
         return Reply {

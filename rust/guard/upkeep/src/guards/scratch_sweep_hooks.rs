@@ -276,6 +276,7 @@ pub(crate) fn judge(event: &Event, c: &Config, now: SystemTime) -> Vec<Answer> {
 // `judge`'s work, saying whether it started the sweep: the test of a prompt within the day asks this where it slept 0.3 s to see no
 // detached sweeper appear, a wait past FR-008's tenth of a second that proved nothing a slower start would not also pass (feature 449
 // T167).
+// PROCESS: DISK_SWEPT_BY_AGE.swept_at_prompt
 fn start(event: &Event, c: &Config, now: SystemTime) -> bool {
     let keep = event
         .input
@@ -405,6 +406,7 @@ fn locked_by<T>(c: &Config, work: impl FnOnce() -> T) -> Option<T> {
 
 // The sweep under the lock (`locked_by`: one about to be let go is waited for, 497 T29). None where another holds it, or `periodic` and
 // a sweep ran within the period.
+// PROCESS: DISK_SWEPT_BY_AGE.swept_at_prompt
 fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
     locked_by(c, || swept(c, now, periodic)).flatten()
 }

@@ -524,6 +524,7 @@ context-ok:     ## [project] let one builder past the context cap for an hour, a
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" permit grant "$$(git rev-parse --show-toplevel)/context-cap:$(AID)" "$$CONTEXT_WHY"
 
 # The sweep a prompt starts once a day (rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs), run now; DRY=1 takes no lock and stamps nothing.
+# PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude-<uid> now - idle 3 days, held by no live process, never this session's (449 T103), and the review snapshots of the main checkout and the old shape's session clones idle a week and dead .gencache stores (451 T246); DRY=1 lists what it would remove and the total   [DRY=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep $(if $(DRY),dry,now)
 
@@ -539,6 +540,7 @@ scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude
 # recently built first, until the cache is within it; a removed worktree's build directory goes with it (no idle wait); below
 # L7R_DISK_FREE_PCT (20, a GUESS knob) of the disk free, a prompt starts the same eviction (at most hourly) and the next prompt says
 # what it freed.
+# PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 cache-clean:    ## [project] free the build cache (~/.cache/l7r-cargo-target): a build directory proven dead (no code path builds into its name, every tree its dep-info names gone), what at its root is no build directory once idle (a loose file, a shell of cargo's markers alone; 451 T523), past the budget (L7R_CACHE_BUDGET_GB, 100) live trees' profiles idle HOURS (12), an idle tree's first, and a crate's variants past its newest 16, never while a build runs; and inside every live profile no process holds, a crate's incremental directories unwritten L7R_CACHE_STALE_HOURS (48) before the profile's last build, its newest kept while a manifest names the crate, a build elsewhere or not (451 T515); and first the builds a tree's own Cargo.lock says no code there can use (494 T97); names the scratch worktrees to remove (451 T158, T245)   [DRY=1] [HOURS=<n>]
 	@$(if $(HOURS),L7R_CACHE_IDLE_HOURS="$(HOURS)" ,)"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep $(if $(DRY),cache-dry,cache) </dev/null
 # THE AUDIT REGISTER (451 T259): one entry per optimization or procedure that costs time or tokens, each with its measurement and its
@@ -894,6 +896,7 @@ LAND_RUN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" land
 # feature F= names; `land_tasks <feature>` its tasks by their plain ids - of one feature, T= as written, as before.
 LAND_EACH = land_features() { printf '%s' "$(F)" | tr ',' ' '; }; \
 	  land_tasks() { case "$(strip $(F))" in *[\ ,]*) for t in $$(printf '%s' "$(T)" | tr ',' ' '); do case $$t in "$$1":*) printf '%s ' "$${t\#*:}";; esac; done;; *) printf '%s' "$(T)";; esac; }
+# PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 land: export LAND_NOTE = $(NOTE)
 land: export LAND_BOXES = $(BOXES)
 land:           ## [project] land one task or several (it ticks nothing since 486 T07: a box ticks inside its hand-in): each task's done commit carried first (make builder-done's, 451 T397; make carry kept for a carry by hand or a stopped one), then every cheap refusal together, then make done and make cohort-landing where needed (neither cohort on a counter-only delta, feature 446; no coverage run beside them, gone with the Python tests, 449 FR-001b), the push (feature 405 T33); T= takes commas or spaces (451 T18); refused before anything runs outside the landing lane's tree (the pool's lane entry), naming make builder-done and make lane-start, escape LAND_HERE_OK="<reason>" for the lane's own failure, recorded (461 T29); several features' tasks land from one gate and one push, each feature's rows and hold its own (461 T101)   F=405 T="T12 [T13]" (or T=T12,T13; several features: F="461 462" T="461:T01 462:T05") NOTE="what was verified" [BOXES=1 ticks a physical task's research boxes] [LAND_HERE_OK="<why the lane cannot>"]

@@ -24,11 +24,13 @@ pub(super) const WHY: &str =
 // The newest variants of a crate's kind a profile always keeps. Sixteen (451 T158; four before it): one landing's gate (12:10-12:16,
 // 2026-11-22) touched 13 `l7r_mode_a` variants in the landing target's `debug/incremental` (its lib, its binary, its test builds, each
 // built and linted; method: the store's entries with an mtime in the window, counted by name less hash).
+// PROCESS: DISK_SWEPT_BY_AGE.variants_last
 const KEPT: usize = 16;
 // The same in a coverage directory (a `cover-<family>` on its path, 473 T04), which builds one feature set a family (462 T325): keep 4
 // freed 11.5 GB of the 27 `cover-*` directories and lost no time - the same 27 units compiled after a one-line edit as at 16
 // (`docs/records/measurements/2026-11-27/t278-variants/results.md`). They use at most 2 entries of a group in a day, where the landing
 // tree's `debug/` used 6 `lib-l7r_shared` units within half an hour (both observed 2026-12-01).
+// PROCESS: DISK_SWEPT_BY_AGE.variants_last
 const KEPT_COVER: usize = 4;
 
 // A unit or an incremental directory: when any of it was last written, and its paths in the order they go.
@@ -38,6 +40,7 @@ struct Variant {
 }
 
 // The live variants to remove so that `need` bytes are freed with what is `planned` already, each with why; none where that suffices.
+// PROCESS: DISK_SWEPT_BY_AGE.variants_last
 pub(super) fn plan(
     c: &Config,
     need: u64,

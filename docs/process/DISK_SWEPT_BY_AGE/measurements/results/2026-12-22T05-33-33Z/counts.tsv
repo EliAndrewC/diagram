@@ -1,0 +1,21 @@
+why	only the builds in it that its tree's Cargo.lock says no code there can use	293	379.7
+why	a crate's stale build in a live profile, unwritten in the knob's hours before the profile's last build	970	21.2
+why	its task landed	699	3.7
+why	the cache past its budget or the disk short, the dead builds not enough: a live build past its crate kind's newest, oldest written first	255	3.2
+why	the cache past its budget: an idle tree's profile, least recently built	9	2.9
+why	a build directory proven dead (no code path builds into its name, every tree it was built from gone)	171	1.9
+why	a finished session's scratchpad entry, nothing inside changed	762	0.4
+why	a crate's stale build in a live profile, unread in the knob's hours before the profile's last use	200	0.2
+why	loose, nothing inside changed	192	0.2
+why	/tmp scratch, nothing inside changed	251	0.1
+why	/tmp, a name no rule reads, nothing inside changed for the sessions' threshold	200	0.0
+why	a finished task's output, idle	1071	0.0
+why	its task landed: its scratch world in a session's scratchpad	6	0.0
+why	its transcript idle, nothing inside changed	76	0.0
+why	no transcript, nothing inside changed	37	0.0
+by	sweep	160	196.3
+by	dead-builds	133	183.4
+by	the sweep	4024	30.1
+by	land	705	3.7
+by	cache-clean	170	0.0
+free	percent of the disk	-	14.7

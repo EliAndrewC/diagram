@@ -1,0 +1,659 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_at_prompt"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_at_prompt"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.incremental_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.low_disk"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.low_disk"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.low_disk"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.low_disk"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.variants_last"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.incremental_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.incremental_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/trees.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/trees.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.variants_last"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.variants_last"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.variants_last"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/trees.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/trees/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs",
+    "tests/hooks/test-scratch-sweep-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "449 T102"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "451 T158"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "451 T245"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "451 T246"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "451 T301"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "451 T515"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "451 T517"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "451 T523"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "451 T526"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "462 T301"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "463 T023"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "464 T60"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "473 T03"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "473 T04"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "473 T05"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "473 T09"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "494 T97"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "497 T29"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "497 T81"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "499 T96"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low/tests.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers/tests.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "tests/hooks/test-scratch-sweep-hooks.sh"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements.jsonl",
+      "name": "docs/records/measurements/2026-11-27/t515-prune/t515-measure.sh"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements.jsonl",
+      "name": "451 T246"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "Makefile",
+      "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "Makefile",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
+      "rule": "DISK_SWEPT_BY_AGE.swept_at_prompt"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "rule": "DISK_SWEPT_BY_AGE.incremental_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "rule": "DISK_SWEPT_BY_AGE.low_disk"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "rule": "DISK_SWEPT_BY_AGE.snapshots_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low.rs",
+      "rule": "DISK_SWEPT_BY_AGE.low_disk"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.low_disk"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.incremental_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
+      "rule": "DISK_SWEPT_BY_AGE.variants_last"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+      "rule": "DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs",
+      "rule": "DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict.rs",
+      "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs",
+      "rule": "DISK_SWEPT_BY_AGE.snapshots_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.snapshots_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs",
+      "rule": "DISK_SWEPT_BY_AGE.incremental_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.incremental_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+      "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/trees.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/trees/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs",
+      "rule": "DISK_SWEPT_BY_AGE.variants_last"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.variants_last"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.swept_at_prompt"
+    },
+    {
+      "file": "tests/hooks/test-scratch-sweep-hooks.sh",
+      "rule": "DISK_SWEPT_BY_AGE.dead_directory"
+    }
+  ]
+}

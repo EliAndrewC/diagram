@@ -95,6 +95,7 @@ fn ages(oldest: &[u64]) -> Vec<u64> {
     [1; 16].iter().chain(oldest).copied().collect()
 }
 
+// Asserts DISK_SWEPT_BY_AGE.variants_last.
 #[test]
 fn a_unit_unwritten_for_hours_is_kept_within_the_budget() {
     let (_base, mut c) = world();
@@ -103,6 +104,7 @@ fn a_unit_unwritten_for_hours_is_kept_within_the_budget() {
     assert_eq!(stands(&units[16]), [true; 3], "{said}");
 }
 
+// Asserts DISK_SWEPT_BY_AGE.variants_last.
 #[test]
 fn past_the_budget_no_live_unit_goes_where_the_dead_ones_suffice() {
     let (_base, mut c) = world();
@@ -119,6 +121,7 @@ fn past_the_budget_no_live_unit_goes_where_the_dead_ones_suffice() {
     assert_eq!(stands(&units[16]), [true; 3]);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.variants_last.
 #[test]
 fn past_the_budget_the_oldest_written_live_unit_goes_whole_and_only_for_the_shortfall() {
     let (_base, mut c) = world();
@@ -131,6 +134,7 @@ fn past_the_budget_the_oldest_written_live_unit_goes_whole_and_only_for_the_shor
 
 // A kind is the fingerprint's: five units each of a crate's library, build-script compile and build-script run are three kinds of four
 // in a coverage directory (473 T04), and its incremental directories one; `debug/` keeps sixteen of each.
+// Asserts DISK_SWEPT_BY_AGE.variants_last.
 #[test]
 fn a_coverage_directory_keeps_four_of_each_kind_and_a_debug_profile_sixteen() {
     let (_base, mut c) = world();
@@ -179,6 +183,7 @@ fn a_coverage_directory_keeps_four_of_each_kind_and_a_debug_profile_sixteen() {
     assert!(planned(&[debug(&c).join(".cargo-lock")], &[]).is_empty());
 }
 
+// Asserts DISK_SWEPT_BY_AGE.variants_last.
 #[test]
 fn a_variant_whose_age_cannot_be_read_is_kept() {
     use std::os::unix::fs::PermissionsExt;
@@ -196,6 +201,7 @@ fn a_variant_whose_age_cannot_be_read_is_kept() {
 
 // Every mode that only lists counts the dead builds it leaves on the disk as gone, and the low-disk trigger's shortfall is met as the
 // budget's is.
+// Asserts DISK_SWEPT_BY_AGE.variants_last.
 #[test]
 fn a_dry_run_and_the_low_disk_trigger_ask_the_same() {
     let (base, mut c) = world();

@@ -175,6 +175,8 @@ fn plant(base: &Path, c: &Config) {
     std::os::unix::fs::symlink(base.join("elsewhere"), r.join("-proj/link-session")).unwrap();
 }
 
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_finished_sessions_scratch_goes_and_everything_live_stays() {
     let (base, mut c) = world("sweep");
@@ -250,6 +252,7 @@ fn a_finished_sessions_scratch_goes_and_everything_live_stays() {
     .unwrap();
 }
 
+// Asserts DISK_SWEPT_BY_AGE.swept_at_prompt.
 #[test]
 fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     let (base, mut c) = world("pace");
@@ -324,6 +327,7 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     assert!(plan(&c, now(), 0).iter().any(|i| i.path == mark));
 }
 
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
 #[test]
 fn nothing_is_swept_where_the_tree_or_the_process_table_cannot_be_read() {
     let (base, mut c) = world("blind");
@@ -424,6 +428,7 @@ fn the_environment_sets_the_paths_and_the_command_line_its_modes() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn the_day_s_sweep_removes_a_clean_idle_scratch_worktree_and_a_live_session_s_idle_output() {
     let (base, mut c) = world("trees");
@@ -501,6 +506,7 @@ fn a_moved_home_sweeps_its_own_fixture_never_the_machine_s_tmp() {
 
 // A process another thread forks holds a copy of the lock until its exec, so a sweep started the instant after another ended met it held
 // and swept nothing (497 T29's repair, check-3343): both sweeps wait for the lock, as every other mode does.
+// Asserts DISK_SWEPT_BY_AGE.swept_at_prompt.
 #[test]
 fn a_sweep_waits_for_a_lock_about_to_be_let_go() {
     for mode in ["now", "run"] {
@@ -521,6 +527,8 @@ fn a_sweep_waits_for_a_lock_about_to_be_let_go() {
 
 // Would catch the cache's share planned whole while a build runs: with a cargo in the process table the age shares are planned as
 // ever and the cache is read beside the build.
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_running_build_still_has_the_age_shares_planned() {
     let (base, mut c) = world("building");

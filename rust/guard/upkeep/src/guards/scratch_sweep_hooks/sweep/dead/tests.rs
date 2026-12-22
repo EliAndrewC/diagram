@@ -207,6 +207,7 @@ fn run(c: &mut Config, mode: &str) -> l7r_hooks::protocol::Reply {
     with(&[mode.to_owned()], c, SystemTime::now())
 }
 
+// Asserts DISK_SWEPT_BY_AGE.dead_builds.
 #[test]
 fn a_removed_crate_its_dependent_and_the_dependent_s_dependent_go_beside_a_build_elsewhere() {
     let (_base, mut c) = world();
@@ -217,6 +218,7 @@ fn a_removed_crate_its_dependent_and_the_dependent_s_dependent_go_beside_a_build
     assert_eq!(standing(&live_of(&p)), vec![true; 9]);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.dead_builds.
 #[test]
 fn a_tree_on_older_code_keeps_all_three() {
     let (_base, mut c) = world();
@@ -226,6 +228,8 @@ fn a_tree_on_older_code_keeps_all_three() {
     assert_eq!(standing(&live_of(&p)), vec![true; 9]);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+// Asserts DISK_SWEPT_BY_AGE.dead_builds.
 #[test]
 fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due() {
     let (_base, mut c) = world();
@@ -264,6 +268,7 @@ fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due(
     assert_eq!(run(&mut c, "dead").code, 1);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.dead_builds.
 #[test]
 fn a_path_that_cannot_be_removed_leaves_the_tree_due() {
     use std::os::unix::fs::PermissionsExt;
@@ -277,6 +282,7 @@ fn a_path_that_cannot_be_removed_leaves_the_tree_due() {
     assert!(stuck.exists() && due(&c, SystemTime::now()));
 }
 
+// Asserts DISK_SWEPT_BY_AGE.dead_builds.
 #[test]
 fn a_build_directory_no_one_tree_answers_for_is_not_judged() {
     let (_base, mut c) = world();
@@ -299,6 +305,7 @@ fn a_build_directory_no_one_tree_answers_for_is_not_judged() {
     }
 }
 
+// Asserts DISK_SWEPT_BY_AGE.dead_builds.
 #[test]
 fn an_incremental_directory_a_live_unit_owns_too_or_may_own_is_kept() {
     use std::os::unix::fs::PermissionsExt;
@@ -341,6 +348,7 @@ fn names_and_bytes_read_as_cargo_writes_them() {
     assert_eq!(held(b"..12345678cd", &needles), [false, true, false]);
 }
 
+// Asserts DISK_SWEPT_BY_AGE.dead_builds.
 #[test]
 fn a_prompt_starts_it_and_the_floor_and_the_eviction_take_it_first() {
     let (base, mut c) = world();

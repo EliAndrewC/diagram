@@ -59,6 +59,7 @@ const LIVE_STORE: &str = "rust";
 pub(crate) const CREDENTIALS: &str = "github-credentials";
 
 // Whether `path` is the credential file or a directory holding it directly, which no sweep takes.
+// PROCESS: DISK_SWEPT_BY_AGE.live_kept
 pub(crate) fn credentials_kept(path: &Path) -> bool {
     path.file_name().is_some_and(|n| n == CREDENTIALS)
         || std::fs::symlink_metadata(path.join(CREDENTIALS)).is_ok()
@@ -106,6 +107,7 @@ pub(crate) fn live_store(name: &str) -> bool {
 
 // The review snapshots idle since `cutoff` that carry no verdict - every one without `tree.json`, and a review tree's whose copy no
 // verdict is carried by ([`carries_verdict`], 473 T09) - and those carrying one whose unit no tree owes ([`owed_units`], 473 T10).
+// PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age
 pub(super) fn snapshots(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     // asked once, and only where an idle snapshot carries a verdict: a tree's ask takes about 0.7 s (2026-12-04)
     let mut owed: Option<Option<BTreeSet<String>>> = None;
@@ -139,6 +141,7 @@ pub(super) fn snapshots(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'stati
 // among them), asked of the newest gate built ([`gate`]) - every tree but the mirror, which is never a workspace (its ask listed 110
 // units on 2026-12-04, main at origin/main). None where no gate is built or a tree's ask fails: owed unknown, every carried snapshot
 // kept (473 T10).
+// PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age
 fn owed_units(c: &Config) -> Option<BTreeSet<String>> {
     let gate = gate(c)?;
     let mut units = BTreeSet::new();
@@ -191,6 +194,7 @@ fn json_at(path: &Path) -> serde_json::Value {
 // Whether the review snapshot `snap` in the git directory `git` is the review tree's (`tree.json`) and its unit's verdict is carried
 // by its copy, as `prereq::carried` reads one (473 T09): a PASS or NEEDS-WORK whose content key is the copy's, or whose clean
 // change-scoped round moved it to the copy's - so a reader's answer would change were it taken.
+// PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age
 pub(crate) fn carries_verdict(git: &Path, snap: &Path) -> bool {
     let tree = json_at(&snap.join("tree.json"));
     let Some(on) = tree.get("on").and_then(serde_json::Value::as_str) else {
@@ -220,6 +224,7 @@ pub(crate) fn carries_verdict(git: &Path, snap: &Path) -> bool {
 }
 
 // The event logs' hand-made copies (`<log>.jsonl.pre-<what>`) in every git directory, idle since `cutoff` (473 T09).
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) fn event_copies(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     git_dirs(c)
         .iter()
@@ -230,6 +235,7 @@ pub(super) fn event_copies(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'st
 }
 
 // The generation caches' dead stores, idle since `cutoff`.
+// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) fn dead_stores(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     gencaches(c)
         .iter()
@@ -250,6 +256,7 @@ fn number(name: &str, prefix: char) -> Option<u64> {
 }
 
 // The landed tasks' own directories in the git directory `git`: `t<N>...` and `l7r-handoffs/T<N>-...`.
+// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(super) fn landed(git: &Path, numbers: &[u64]) -> Vec<(PathBuf, &'static str)> {
     let ours = |name: &str, prefix| number(name, prefix).is_some_and(|n| numbers.contains(&n));
     let mut out: Vec<(PathBuf, &'static str)> = children(git)
@@ -289,6 +296,7 @@ pub(super) fn feature_named(name: &str) -> Option<(&str, u64)> {
 // A bare `t<N>` entry is taken for a number of `bare` (the landed numbers no other feature holds, [`open_elsewhere`]); one naming
 // its feature, `<F>-t<N>` (473 T05: `make builder-brief`'s prefix since), for a number of `named` when `<F>` is `feature`'s id,
 // whatever another feature holds - its name says whose it is.
+// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(super) fn scratchpad(
     c: &Config,
     feature: &str,
@@ -334,6 +342,7 @@ fn open_box(line: &str) -> Option<u64> {
 // cannot be read holds its number too (the T517 builder's conservative branch). Measured 2026-11-27 over the clone's specs
 // (`scratchpad/t550-measure2.py`): of 451's 537 numbers 184 are held so, of 461's 70 56, of 462's 113 14; with ticked boxes
 // holding too, all 70 of 461's and 94 of 462's would be held and the take all but gone.
+// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> Vec<u64> {
     let text = l7r_records::features::marks::live_starts(
         &std::fs::read_to_string(starts).unwrap_or_default(),
