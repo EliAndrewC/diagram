@@ -360,6 +360,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T89 Approach (checklist part A)": {
+   "sha256": "73fe5a9579a29cd12c8ae9c35022bd579e4347ac068cc4afc2f34da9118e52af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2105,6 +2111,58 @@
      "why": "Mends the cause at its other sites, as the GM asked of fixes on 2026-12-21; the site left out does not carry the cause."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T89 (three hand-in and filing faults two conversions each met; filed from 500 T58's close-out findings, the GM 2026-12-22)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "builder-done's own recipe starts last-run.sh when not yet held, with make's own words and environment, and drops the held mark at once",
+     "class": "within",
+     "why": "The task line asks that the target put itself under the wrapper however it is called; dropping the mark only keeps it from leaking to other builders."
+    },
+    {
+     "id": "D2",
+     "summary": "Reports (1) and (4) are treated as one cause (the guard never saw a script-file ask); the path (4) guessed at is not changed",
+     "class": "within",
+     "why": "The line marks its own reading of (4) as not reproduced; the plan names the transcript evidence, and the outcome asked for, a hand-in asked again after a stopped one is held, is kept and pinned by a test. Fixing the cause is the GM's 2026-12-21 rule."
+    },
+    {
+     "id": "D3",
+     "summary": "The guard reads the script files and heredoc lines a call runs, for every wrapped target",
+     "class": "within",
+     "why": "Widens the fix from the hand-in to its class; takes nothing away."
+    },
+    {
+     "id": "D4",
+     "summary": "The other wrapped targets get no hold in their own recipes, only the guard's reading of scripts",
+     "class": "within",
+     "why": "The line asks a self-hold of builder-done only; the others are still covered through D3, and the lane's and tiers' runs must always run."
+    },
+    {
+     "id": "D5",
+     "summary": "process-refs joins the wrapped targets and carries on past its call; a cut run that is followed is asked once more",
+     "class": "within",
+     "why": "The line allows 'finish within the limit or carry on past its call', after measuring; the plan measured it and takes the second."
+    },
+    {
+     "id": "D6",
+     "summary": "Each trial's paragraph is a file of its own under citation-trials/; trials 1 to 20 stay in the entry",
+     "class": "within",
+     "why": "'A file or a list line of its own' is the line's wording; paragraphs already filed cannot meet a new filing."
+    },
+    {
+     "id": "D7",
+     "summary": "Two faults found on the way (a test's stale expected lists, tool-source.sh's home of a check) are fixed in this task",
+     "class": "within",
+     "why": "Fix as we go; nothing found is left."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2460,6 +2518,56 @@
      "summary": "A new check, source_tags_file.rs, holds the tags file to its vocabulary, which the old text claimed and no test did",
      "class": "within",
      "why": "A known defect in the moved text fixed in the same step, as the GM's fix-as-we-go rule asks."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T89": {
+   "section_sha256": "60c8abe65f364c5ffe32f9d8312a0ece966d70a68c1e152eb4a091ca56658bb9",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "builder-done's own recipe starts last-run.sh when not yet held, with make's own words and environment, and drops the held mark at once",
+     "class": "within",
+     "why": "The task line asks that the target put itself under the wrapper however it is called; dropping the mark only keeps it from leaking to other builders."
+    },
+    {
+     "id": "D2",
+     "summary": "Reports (1) and (4) are treated as one cause (the guard never saw a script-file ask); the path (4) guessed at is not changed",
+     "class": "within",
+     "why": "The line marks its own reading of (4) as not reproduced; the plan names the transcript evidence, and the outcome asked for, a hand-in asked again after a stopped one is held, is kept and pinned by a test. Fixing the cause is the GM's 2026-12-21 rule."
+    },
+    {
+     "id": "D3",
+     "summary": "The guard reads the script files and heredoc lines a call runs, for every wrapped target",
+     "class": "within",
+     "why": "Widens the fix from the hand-in to its class; takes nothing away."
+    },
+    {
+     "id": "D4",
+     "summary": "The other wrapped targets get no hold in their own recipes, only the guard's reading of scripts",
+     "class": "within",
+     "why": "The line asks a self-hold of builder-done only; the others are still covered through D3, and the lane's and tiers' runs must always run."
+    },
+    {
+     "id": "D5",
+     "summary": "process-refs joins the wrapped targets and carries on past its call; a cut run that is followed is asked once more",
+     "class": "within",
+     "why": "The line allows 'finish within the limit or carry on past its call', after measuring; the plan measured it and takes the second."
+    },
+    {
+     "id": "D6",
+     "summary": "Each trial's paragraph is a file of its own under citation-trials/; trials 1 to 20 stay in the entry",
+     "class": "within",
+     "why": "'A file or a list line of its own' is the line's wording; paragraphs already filed cannot meet a new filing."
+    },
+    {
+     "id": "D7",
+     "summary": "Two faults found on the way (a test's stale expected lists, tool-source.sh's home of a check) are fixed in this task",
+     "class": "within",
+     "why": "Fix as we go; nothing found is left."
     }
    ],
    "verdict": "CLEAR"

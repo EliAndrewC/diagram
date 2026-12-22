@@ -162,7 +162,7 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   diff; what is left goes to the arbiter as `<IDENT>-format-close`.
 - The run's figures (485 T23; the GM's gate of 2026-12-13): the session writes them after the close-out's checks, as
   `docs/process/conversion-figures.md` sets them out - the file under `docs/records/measurements/<date>/citation-trials/`
-  and the trial's line in `docs/process/audits/citation-trials.md`, committed apart from the hand-in.
+  and the trial's line in a file of its own under `docs/process/audits/citation-trials/`, committed apart from the hand-in.
   - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last.
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file>
   TRIAGE=<the claims-triaged reply>` (485 T04) checks each, and the task's diff against the opening check's scope, and
