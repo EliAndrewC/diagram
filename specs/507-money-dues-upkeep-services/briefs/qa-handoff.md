@@ -73,7 +73,7 @@ goto-1998-orai-tegata, yamamoto-1991-tabi-to-sekisho, tokyo-shi-shiko-shigai-19-
 
 - source-reader: run on all ten sources, every finding applied by hand (disputed characters settled on the images). New since: note `tokyo-shi-shiko-shigai-19-ndl-3` and `nenban-toriatsukai-1843-ndl-5`, both read by this session on their images and found by a reader.
 - quote-verbatim: every original is NOT-CHECKED or NOT-ON-PAGE, all of them scans or poor text layers; read each on its image, frames below.
-- OWED: quote-check on 0403-0406, source-applicability on the ten entries, record-format and intro-check on the four, translation-check on their pairs, and the source-reader units `make record-owed UNANSWERED=1 Q=<n>` still names after the fixes.
+- OWED, by `make record-owed UNANSWERED=1` at the end of the session, 110 units, all on 0403-0406 and the ten entries: 48 quote-check, 42 translation-check, 10 source-applicability, 4 record-format, 4 intro-check, 2 source-reader (`0403#tokyo-shi-shiko-shigai-19-ndl-3`, `0406#nenban-toriatsukai-1843-ndl-5`).
 - Money marks: 0 owed a decision. Question sizes: none listed.
 
 ### Scans: archive hash and frame (right page R, then left page L)
