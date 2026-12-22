@@ -19,7 +19,7 @@ fn a_resume_whose_runner_s_tool_moved_runs_nothing_and_leaves_the_batch_open() {
         asked.set(asked.get() + 1);
         Ok(true)
     };
-    super::super::resumed(&b.lane(), &batch, &[one], &outran).unwrap();
+    super::resumed(&b.lane(), &batch, &[one], &outran).unwrap();
     assert_eq!(asked.get(), 1);
     assert_eq!(b.events(), ["batch"]);
     assert!(crate::log::batches(&b.lines())[0].open());

@@ -139,12 +139,14 @@ fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
 #[test]
 fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
     // no open task is asked of: the refusal stands on the `Completes:` line alone
+    let unasked = |_: &Task| false;
+    assert!(!unasked(&("462".to_owned(), "T5".to_owned())));
     let said = refusal_of(
         M,
         "462",
         &tasks(&["T5", "464:T5"]),
         "s\n\nCompletes: T5",
-        &|_: &Task| false,
+        &unasked,
     )
     .unwrap();
     assert!(said.contains("accounts for no task of 464:T5"), "{said}");

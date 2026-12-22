@@ -27,10 +27,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T28 [kind: docs/tooling] (waits: T15, T17, T21 land) true size made a process decision, marked as one about maps, asked by the map reviewers and cited in the code that applies it
       research: rendering
-- [ ] T33 [kind: docs/tooling] (waits: T29, T32 land) the sorting of the engine and research guidance judged by a reader that did none of it
-      research: rendering
-- [ ] T34 [kind: docs/tooling] (waits: T30, T31 land) the sorting of the map guidance judged by a reader that did none of it
-      research: rendering
 - [ ] T35 [kind: docs/tooling] (waits: T33, T34 land) each finding on the guidance sorting applied to it, or answered with evidence beside it
       research: rendering
 - [ ] T36 [kind: docs/tooling] (waits: T35 lands) the last reading of the guidance sorting, by a reader that did none of it; nothing moves before its verdict is clean

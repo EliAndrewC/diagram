@@ -122,3 +122,11 @@ fn a_write_of_a_merges_conflicted_files_passes_and_of_any_other_held_file_is_ref
         "BLOCKED: specs/461-lane/plan.md"
     ));
 }
+
+// 483 T63: no file is no conflict repair, whatever the tree holds.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs.
+#[test]
+fn no_file_is_no_conflict_repair() {
+    let d = TempDir::new("takes-none");
+    assert!(!super::super::takes::repaired(&[], &d));
+}

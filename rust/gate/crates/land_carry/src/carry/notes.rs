@@ -21,6 +21,7 @@
 pub(super) const BY_ITEM: &str = "by item";
 
 // Is `path` a part of the process reviewer's notes, `docs/process/reviewer-notes/part-<n>.md`?
+#[must_use]
 pub fn is_part(path: &str) -> bool {
     path.strip_prefix("docs/process/reviewer-notes/part-")
         .and_then(|rest| rest.strip_suffix(".md"))
@@ -198,8 +199,12 @@ fn ending<'a>(sides: &[&'a str; 3]) -> &'a str {
 // `file_staged/coverage.rs`), so a part the carry would rewrite is refused in seconds, not at promotion. WHY: the walk of the live
 // notes stood in the unit tests (RN-225: a unit test reads no live repo data) and went red on part-18.md at promotion after 88 min.
 pub fn holds_itself(text: &str) -> Result<(), String> {
-    let again = merged(text, text, text)?;
-    changed_from(text, &again).map_or(Ok(()), |line| {
+    itself(text, &merged(text, text, text)?)
+}
+
+// Whether `again`, `text` merged with itself, is `text`: else the first line the merge changed.
+fn itself(text: &str, again: &str) -> Result<(), String> {
+    changed_from(text, again).map_or(Ok(()), |line| {
         Err(format!(
             "merged with itself by item it is not itself, from line {line}"
         ))
@@ -225,5 +230,8 @@ mod tests {
         assert_eq!(super::changed_from("a\nb\n", "a\nb\n"), None);
         assert_eq!(super::changed_from("a\nb\n", "a\nc\n"), Some(2));
         assert_eq!(super::changed_from("a\n\n", "a\n"), Some(2));
+        assert_eq!(super::itself("a\n", "a\n"), Ok(()));
+        let why = super::itself("a\nb\n", "a\nc\n").unwrap_err();
+        assert!(why.ends_with("it is not itself, from line 2"), "{why}");
     }
 }

@@ -1145,6 +1145,7 @@ dependencies = [
  "l7r_gate_lane_base",
  "l7r_gate_lane_batch",
  "l7r_gate_lane_dispatch",
+ "l7r_gate_lane_snapshot",
  "l7r_gate_lane_tier",
  "l7r_gate_owed",
  "l7r_gate_registry",

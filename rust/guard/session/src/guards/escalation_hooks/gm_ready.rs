@@ -64,3 +64,23 @@ pub(super) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
     }
     refuse_stop(event, session, "gm-ready", format!("READY FOR THE GM: these tasks are held for him and their waits have landed, the open question naming each its one hold left:\n{}\nTell him in your final message that each is his now, by its id; this is said once a task.", untold.join("\n")))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{named, Ready};
+
+    // A ready task is named by its feature and id whole: not inside a longer id, before or after.
+    #[test]
+    fn a_ready_task_is_named_by_its_whole_id() {
+        let r = Ready {
+            feature: "495".to_owned(),
+            id: "T43".to_owned(),
+            question: "495#0".to_owned(),
+            words: "which road?".to_owned(),
+        };
+        assert!(named("495 T43 is ready", &r));
+        assert!(named("your review (495 T43) waits", &r));
+        assert!(!named("1495 T43 is ready", &r));
+        assert!(!named("the task 495 T430", &r));
+    }
+}

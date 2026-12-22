@@ -16,12 +16,10 @@ const BLOCK: usize = 512;
 
 // Each regular file `archive` holds, by base name, with its bytes; false (and nothing handed on) where it does not decompress.
 pub(super) fn files(archive: &Path, mut f: impl FnMut(&str, &[u8])) -> bool {
-    let Ok(out) = Command::new("gzip").arg("-dc").arg(archive).output() else {
+    let out = Command::new("gzip").arg("-dc").arg(archive).output();
+    let Some(out) = out.ok().filter(|o| o.status.success()) else {
         return false;
     };
-    if !out.status.success() {
-        return false;
-    }
     walk(&out.stdout, &mut f);
     true
 }

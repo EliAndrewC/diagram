@@ -125,6 +125,7 @@ impl Lane<'_> {
     // The clone - the coordinator's tree, as the layout resolver names it (463 T050, `l7r_base::layout`): the registry's
     // coordinator entry (where `specs/`, its rulings and its `origin/main` are read), never the common directory's parent, which
     // is the main checkout.
+    #[must_use]
     pub fn coordinator_tree(&self) -> PathBuf {
         l7r_base::layout::Layout::from_common(self.common).coordinator()
     }
@@ -140,6 +141,7 @@ impl Lane<'_> {
 }
 
 // `git -C dir args`: its exit, stdout and stderr.
+#[must_use]
 pub fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
     l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).map_or(
         (None, String::new(), String::new()),
@@ -155,6 +157,7 @@ pub fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
 
 // The hand-in refs' full names and commits, one a ref: the done refs and the task branches (463 T155,
 // [`l7r_lane::task_refs::read`]), none where the read failed, as before.
+#[must_use]
 pub fn done_refs(common: &Path) -> Vec<(String, String)> {
     let mut refs: Vec<(String, String)> = l7r_lane::task_refs::read(common)
         .unwrap_or_default()
@@ -166,11 +169,13 @@ pub fn done_refs(common: &Path) -> Vec<(String, String)> {
 }
 
 // Every hand-in of the pool's log.
+#[must_use]
 pub fn all_hand_ins(common: &Path) -> Vec<HandIn> {
     log::hand_ins(&crate::log::pool(common))
 }
 
 // The short sha a `run` or `push` line's `set` holds.
+#[must_use]
 pub fn short(sha: &str) -> String {
     sha.chars().take(10).collect()
 }
@@ -191,6 +196,7 @@ pub fn spec_of(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
 // GNU make ends 2 for any recipe that failed, so the landing's own exit 3 (pushed, other sessions' edits merged) arrives as 2.
 // EJECTED BEFORE LANDED (461 T136, plan D21's table): held by the ref and not ejected (`lane_log::less_ejected`, over `log`, the
 // lane's) - under the staged setting an ejected change and its revert both reach main.
+#[must_use]
 pub fn on_origin(tree: &Path, shas: &[&str], log: &[Value]) -> bool {
     let _ = git(tree, &["fetch", "-q", "origin", "main"]);
     let wanted: Vec<String> = shas.iter().map(|s| (*s).to_owned()).collect();
@@ -216,6 +222,7 @@ pub const BEFORE_PUSH: &str = "land: refused before the push - ";
 pub const BEFORE_TICKS: &str = "land: refused before the ticks - ";
 
 // Is `line` the landing's refusal before the push, in either wording?
+#[must_use]
 pub fn before_push(line: &str) -> bool {
     line.contains(BEFORE_PUSH) || line.contains(BEFORE_TICKS)
 }

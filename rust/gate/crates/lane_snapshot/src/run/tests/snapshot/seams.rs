@@ -2,12 +2,12 @@
 // beside their modules (`snapshot/`, `unowned/`, `spec_taken/`); here each reader and actor between them runs once on git and the
 // stand-in `make`, one case a road.
 
+use super::super::super::snapshot::ALONE;
 use super::*;
-use crate::lines::REVIEW_ONLY;
-use crate::run::snapshot::ALONE;
-use crate::run::spec_taken::TOOK;
-use crate::run::unowned::develop::{REFORMED, WAIT};
-use crate::run::unowned::EVENT;
+use l7r_gate_lane_base::lines::REVIEW_ONLY;
+use l7r_gate_lane_batch::run::spec_taken::TOOK;
+use l7r_gate_lane_batch::run::unowned::develop::{REFORMED, WAIT};
+use l7r_gate_lane_batch::run::unowned::EVENT;
 
 // The tracked file whose text the stand-in landing's refusal is, while the tree holds it (`world.rs`'s `RED_LINES`).
 const PART: &str = "specs/461-x/archive/refuse.md";
@@ -25,7 +25,10 @@ const BESIDE: &str = "push-checks: sync-with-main: a process ident's directory i
 fn refusing(tag: &str, rows: &[&str]) -> (World, String) {
     let w = world(tag);
     w.staged();
-    w.filing(PART, &crate::run::bare::row(&rows.join("\n  ")));
+    w.filing(
+        PART,
+        &l7r_gate_lane_batch::run::bare::row(&rows.join("\n  ")),
+    );
     let one = w.on_develop("T01", "a.txt", "a\n");
     (w, one)
 }
@@ -116,7 +119,7 @@ fn a_failing_line_blames_the_change_that_last_wrote_its_file() {
     w.staged();
     w.on_develop("T01", "f/a.md", "1\n");
     let two = w.on_develop("T02", "f/a.md", "1\n2\n");
-    let text = crate::run::bare::row("push-checks: f/a.md:2: found wrong");
+    let text = l7r_gate_lane_batch::run::bare::row("push-checks: f/a.md:2: found wrong");
     std::fs::write(w.common.join("refuse-T02"), text).unwrap();
     let _ = step(&lane_of(&w));
     let ejected: Vec<Value> = lines_of(&w, "eject")
@@ -133,7 +136,7 @@ fn a_failing_line_in_a_file_a_filing_wrote_last_blames_no_change() {
     w.staged();
     w.on_develop("T01", "f/a.md", "1\n");
     let filing = w.filing("f/a.md", "1\n2\n");
-    let text = crate::run::bare::row("push-checks: f/a.md:2: found wrong");
+    let text = l7r_gate_lane_batch::run::bare::row("push-checks: f/a.md:2: found wrong");
     std::fs::write(w.common.join("refuse"), text).unwrap();
     assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
     assert!(lines_of(&w, "eject").is_empty(), "{:?}", w.lane());
@@ -217,7 +220,7 @@ fn engine_code_alone_owes_its_tier_review_and_a_run_taken_again_waits_for_it() {
     assert_eq!(b.lines[0][ALONE], true);
     assert_eq!(b.lines[0][REVIEW_ONLY], json!([code]));
     assert!(w.owed()[0].contains("tier review is owed"));
-    assert_eq!(crate::run::snapshot::again(&l, &b, &[]), Ok(()));
+    assert_eq!(super::super::super::snapshot::again(&l, &b, &[]), Ok(()));
     assert_eq!(w.events(), ["batch", "owed"], "{:?}", w.lane());
 }
 
@@ -254,7 +257,7 @@ fn a_first_pass_refusal_ejects_the_change_it_names_and_the_rest_lands() {
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop_all("T02", &[("b.txt", "b\n"), (NOTES, "n\n")]);
     let row = format!("T02: owes its claims round ({NOTES})");
-    let said = crate::run::bare::row(&row);
+    let said = l7r_gate_lane_batch::run::bare::row(&row);
     std::fs::write(w.common.join("refuse-T02"), said).unwrap();
     assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
     let gone = lines_of(&w, "eject");
@@ -294,12 +297,12 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
     let said = w.owed().pop().unwrap();
     assert!(said.contains("red in preflight md-size"), "{said}");
     assert!(said.contains("not bisected (499 T34)"), "{said}");
-    let entry = &crate::repairs::read(&w.common)[0];
+    let entry = &l7r_gate_lane_base::repairs::read(&w.common)[0];
     assert_eq!(
         (&entry["why"], &entry["batch"]),
         (&json!("develop"), &json!("whole-lane-1"))
     );
-    assert_eq!(lines_of(&w, crate::run::snapshot::red::WHOLE).len(), 1);
+    assert_eq!(lines_of(&w, "whole").len(), 1);
     assert!(lines_of(&w, "eject").is_empty());
     // the repair open: no snapshot batch forms, `develop` moved or not
     let three = w.on_develop("T03", "c.txt", "c\n");
@@ -307,8 +310,7 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
     assert_eq!(log::batches(&w.lane()).len(), 1, "{:?}", w.lane());
     // the next batch, frozen at T03, its whole set's red read with `develop` past it
     let all = [one, two, three.clone()];
-    let fields =
-        json!({"batch": "lane-2", "mode": crate::lines::MODE, "snapshot": three, "changes": all});
+    let fields = json!({"batch": "lane-2", "mode": l7r_gate_lane_base::lines::MODE, "snapshot": three, "changes": all});
     log::append(&w.common, "2026-12-20T00:00:00Z", "batch", &fields).unwrap();
     w.removed_on_develop(PART);
     assert_eq!(resume(&l, &open(&w), &all), Ok(()));
@@ -328,4 +330,16 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
     // a snapshot batch formed since the repair's end: it holds the step no more, and the re-formed batch lands
     assert_eq!(step(&l), Ok(true));
     assert_eq!(last_landed(&w)["landed"], json!(all));
+}
+
+// 477 T314: a staged lane whose repository has no `develop` runs no batch over a hand-in waiting, and says why.
+#[test]
+fn a_lane_with_no_develop_tip_runs_no_batch_and_says_so() {
+    let w = world("lane-seam-no-develop");
+    w.staged();
+    w.on_develop("T01", "a.txt", "a\n");
+    git(&w.clone, &["update-ref", "-d", "refs/heads/develop"]);
+    assert_eq!(step(&lane_of(&w)), Ok(false), "{:?}", w.lane());
+    let said = l7r_gate_lane_batch::run::declines::status_line(&w.lane());
+    assert!(said.contains("develop has no tip to snapshot"), "{said}");
 }

@@ -35,6 +35,7 @@ pub enum Do {
 }
 
 // THE DECIDER: the next call after `outs`, or whether the tip was brought on.
+#[must_use]
 pub fn next(outs: &[bool]) -> Action<Do, bool> {
     let mut at = outs.iter().copied();
     let mut ask = |d: Do| at.next().ok_or(d);
@@ -65,6 +66,7 @@ fn brought(ask: &mut impl FnMut(Do) -> Result<bool, Do>) -> Result<bool, Do> {
 
 // `tree` brought onto `origin/main` at `tip` (the module's doc): main read once, as the tree stands on it, each call by [`act`].
 // False where none of the ways ends clean (the tree put back).
+#[must_use]
 pub fn onto_main(tree: &Path, tip: &str) -> bool {
     let main = head(tree);
     drive(&(), |(), outs| next(outs), |d| Ok(act(tree, tip, &main, d))).unwrap_or(false)

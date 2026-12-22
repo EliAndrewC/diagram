@@ -134,7 +134,7 @@ pub fn hold_out(
         )
     })?;
     let candidate = head(tree);
-    git(l.common, &["update-ref", &name, &candidate]);
+    let _ = git(l.common, &["update-ref", &name, &candidate]);
     l.append(
         HELD_OUT,
         &json!({"batch": id, "held": held, "built_on": made.out.built_on, "picked": made.picked, "candidate": candidate, "at": (l.now)()}),

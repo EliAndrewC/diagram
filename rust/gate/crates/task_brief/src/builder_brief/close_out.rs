@@ -102,7 +102,7 @@ pub fn filed(cwd: &Path, clone: &Path, env: &Env) -> Result<String, String> {
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
     };
-    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let canon = |p: &Path| std::fs::canonicalize(p).ok();
     let top = git(&["rev-parse", "--show-toplevel"]).map(PathBuf::from);
     if !env.staged || top.is_none_or(|t| canon(&t) == canon(clone)) {
         return Ok(String::new());

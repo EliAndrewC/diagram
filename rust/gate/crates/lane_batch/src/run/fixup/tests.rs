@@ -12,7 +12,7 @@ const ID: &str = "lane-9";
 
 // the fix-up's test helpers, `bare`'s since the snapshot crate's tests read them too (499 T99)
 pub(in crate::run) use crate::run::bare::{
-    changes, gap, lane, lane_at, of, phase, redden, reds, row, strings,
+    changes, gap, lane, of, phase, redden, reds, row, strings,
 };
 
 // `lane` with batch lane-9's fix-up asked and its commit recorded by a `fixed` line.

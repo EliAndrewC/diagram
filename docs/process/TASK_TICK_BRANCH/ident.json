@@ -55,6 +55,7 @@
   "untested_by_design": [
     {"tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs", "why": "which close-out the ranking offers while a paperwork tree closes its conversion out (500 T62); its tick is asserted at the hand-in"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/another.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
+    {"tests": "rust/guard/shared/lane/src/builder_brief.rs::a_refusal_only_an_edit_clears_is_one_that_stands", "why": "a brief's refusals told apart, those an edit clears from those a wait does (499 T73); no tick is made or asked"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/spared.rs", "why": "the correctness tier's charge of a hook suite's red that stands before its placed change (499 T04): what is ejected or owed, never a tick"},
     {"tests": "rust/gate/crates/land/src/verbs/tests.rs", "why": "the land program's telling of a verb from a landing (499 T38); the tick's filing is asserted where a test cites tick_filed_to_staging"},
     {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "the escalation Stop hook's own holds and the owed list's; the card is cited for make owed's lines of tasks left open, asserted by owed/built_inside/tests.rs"},

@@ -70,7 +70,7 @@ fn run_off(
     let c = chained(
         &w,
         form(&w, LANE_MAX),
-        built_on,
+        &built_on,
         &l7r_lane::lane_log::moots(pool),
     );
     (
@@ -138,7 +138,7 @@ fn carried_ahead_names_the_changes_a_later_one_is_built_on() {
         done("484 T13", R369, &[B39, FC8]),
     ];
     let all = log::hand_ins(&pool);
-    let kept = super::carried_ahead(&all, |c| crate::snapshot::waits::built_on(&pool, c));
+    let kept = super::carried_ahead(&all, &|c| crate::snapshot::waits::built_on(&pool, c));
     assert_eq!(kept, [B39]);
 }
 
