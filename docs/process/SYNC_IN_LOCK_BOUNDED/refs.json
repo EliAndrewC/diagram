@@ -225,6 +225,10 @@
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/why.md",
       "name": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/why.md",
+      "name": "scripts/sync-with-main.sh"
     }
   ],
   "rules": [

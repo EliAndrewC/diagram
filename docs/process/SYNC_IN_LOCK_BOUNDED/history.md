@@ -60,7 +60,7 @@
 - **Weighed**: the label, CONVENTION since the decision was made an ident, against its two numbers, neither derived from a
   measurement; and the 30 s against the edit hook's 25 s, which since `prompt_syncs_nothing` bounds the one hook left.
 - **Taken**: GUESS, and both numbers left as they stand: one lock step of 1,183 reached 30 s; the edit hook has not run since the
-  prompt's sync went, so its 25 s against the 30 is untested. The two bounds' order is filed as 500 T70, a change of code;
+  prompt's sync went, so its 25 s against the 30 is untested. The two bounds' order is a fault of the code against `lock_wait_bounded`, filed as 500 T70;
   the 25 s and two other behaviors of the sync no decision holds are filed as 500 T74.
 - **Reopens**: the two numbers, as the entries of 2026-10-02 (the 30 s) and 2026-12-18 (the 10 s) say.
 - **Measurements**:

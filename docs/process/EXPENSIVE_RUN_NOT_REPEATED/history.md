@@ -71,10 +71,10 @@
 
 - **Weighed**: run records committed in each tree, against one store under the common git directory. The task weighs where records
   are kept; what that does to this guard is in none of its words.
-- **Taken**: the one store, for the records' sake. It widened `green_gate_cadence` from this tree's last gate to any tree's.
-  463 T020 kept the widened reading and reads the `red_rerun_free` mark from the tree's own git directory.
+- **Taken**: the one store, for the records' sake. It widened what the guard reads from this tree's last gate to any tree's, a fault
+  against `green_gate_cadence`. 463 T020 kept the widened reading and reads the `red_rerun_free` mark from the tree's own git directory.
 - **Rejected**: committed records, about 10,000 of the 31,652 tracked files.
-- **Reopens**: 500 T68, filed to settle which tree's gate counts.
+- **Reopens**: a record that no longer names its tree, by which 500 T68 is to tell this tree's gate.
 
 ## 2026-12-01: the gate is what the command runs (467 T03)
 
@@ -104,9 +104,15 @@
   - `2026-12-22T05-55-11Z`: 4 refusals, all by `green_gate_cadence`, and 13 escapes between 2026-11-21 and 2026-12-22, the last on
     2026-11-28; none over the tasks landed after it.
 
-## Where the code and the text disagreed at the close-out (500 T58, drift run 1)
+## Where the code and the text disagreed at the close-out (500 T58, drift run 1; 500 T84)
 
-- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `done` in `Makefile` (500 T81): only a red preflight touches `gate-preflight-red`. `3. The command is refused, corrected, or answered before it runs` in `part-2.md` (500 T82): the measure-hooks row says "an **engine edit** or a **commit**" resets the streak. `measure_hooks.rs` (500 T83): STREAK_REFUSAL says "no engine change and no commit between" and "An engine edit or a git commit resets this too". `cadence` in `measure_hooks.rs` (500 T83): the refusal says "this tree's last full gate was GREEN". `cadence` in `measure_hooks.rs` (500 T83): `gate-preflight-red` is looked for in the git directory of the payload's `cwd`, not of the tree the command gates. `judge` in `measure_hooks.rs` (500 T83): `!DRY_RUN.is_match(&scan) && gate` tests the whole command, so a dry run of any target beside a real gate exempts the real one. `streak` in `measure_hooks.rs` (500 T83): the notice says the next is refused "unless an engine edit or a git commit comes between".
-- **Taken**: the text stands and the code is to follow, filed as 500 T81, 500 T82, 500 T83.
-- **Rejected**: the text brought to the code: it would accept what the faults do: a gate re-run after either stop can be refused once on an older green record; a reader expects a Rust engine edit to lift the refusal, and it does not; a session that edited the Rust engine is told it changed nothing and is given a reset that does not work; a session held by another tree's green gate is told its own tree passed, and may take ungated work as gated; a re-run after a red preflight in another tree than the session's cwd can be refused once; a full gate within 3 hours of a green one runs unrefused when a dry run shares its command; a session that edits the Rust engine as told, without committing, is still refused once.
-- **Reopens**: a fault of 500 T81, 500 T82, 500 T83 that cannot be mended without refusing correct work.
+- **Weighed**: the code brought to the decision, against the decision to the code, for each place they differ. 500 T58 had written the
+  guard's reading into two rules, `streak_reset` as an edit of a `.py` file and `green_gate_cadence` as any tree's gate, so
+  process-drift faulted the guard's messages and the guard table's row, whose words were the decision's.
+- **Taken**: the decision stands and the code is to follow. 500 T84 put both rules back, and a dry run in `full_gate_calls`; 500 T68
+  mends the guard to them, 500 T82 is withdrawn, and the three findings of 500 T83 on the messages' words are taken out. Still filed:
+  500 T81, a gate stopped by the bypass audit or the run-plausible check leaves no red mark; and 500 T83, a red preflight looked for
+  in the session's tree and not the gated one, and a dry run that exempts a real gate beside it.
+- **Rejected**: the decision brought to the code: no ruling changed it. A session that edited the Rust engine would be told it had
+  changed nothing, and one held by another tree's green gate could take ungated work as gated.
+- **Reopens**: a fault of 500 T68, 500 T81 or 500 T83 that cannot be mended without refusing correct work.

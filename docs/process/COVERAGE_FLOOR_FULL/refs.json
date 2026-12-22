@@ -251,6 +251,14 @@
       "name": "500 T61"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "500 T84"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "500 T90"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs"
     },

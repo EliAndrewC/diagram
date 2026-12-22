@@ -14,8 +14,9 @@ decided to let off.
 ## `own_lines_own_tests`
 
 - A crate nested in another's directory owns its own lines, so neither answers for the other.
-- The run is the crate's library tests alone, so a test under a crate's `tests/` directory or in its binary runs no line for the
-  count. Why the boundary is the library is unexplained.
+- A fault of the code, its task in `history.md`: the run builds the crate's library tests alone, so a binary's own lines stand in no report, and a
+  test in a binary or under a crate's `tests/` directory runs no line for the count. Until it is mended, keep a binary's logic in
+  its crate's library.
 - What fires, and what to do, is `whole_gate_full`'s; it has no escape. A line only another crate's test runs needs a test in its
   own.
 - A closure or function no test calls is listed at its first line even where the line itself runs, as `llvm-cov`'s summary counts

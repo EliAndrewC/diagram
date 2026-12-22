@@ -12,9 +12,10 @@ tree needs of a sync is its own base, which neither the lock nor the render give
   because the lock is what keeps two pushes, or a push and a render, from mixing. `mirror` waits in full too, and why is
   unexplained: the code says only that it refreshes under the same lock and fast-forward rule as every push. The NOTE is there because
   agents and hooks read the main checkout, and a stale one shows no sign of it.
-  - The edit hook gives its whole sync 25 s, under the 30, so there the hook's bound falls first: the sync is ended and the edit
-    refused as standing on a stale base, its message naming the `sync-in` to run by hand. No source weighs the two together;
-    `history.md` names the task filed for it. The 25 s is the edit hook's (`rust/guard/upkeep/src/guards/clone_sync_hooks.rs`), held by no
+  - A fault of the code, its task in `history.md`: the edit hook gives its whole sync 25 s, under the 30, so a lock held past 25 s ends the sync and
+    refuses the edit as standing on a stale base, where the rule lets it go on. Until it is mended, run
+    `scripts/sync-with-main.sh sync-in` by hand, as the refusal says. The 25 s, a GUESS with no source giving
+    its basis, is the edit hook's (`rust/guard/upkeep/src/guards/clone_sync_hooks.rs`), held by no
     decision yet.
 - `diverged_checkout_stops`: the main checkout is a mirror and nobody's workspace, so a commit GitHub's main lacks was made there by
   hand. The refresh reports it and repairs nothing, because the checkout's working tree may be the only copy of that work, and another

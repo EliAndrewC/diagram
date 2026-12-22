@@ -133,10 +133,11 @@
 - **Reopens**: a fault of 500 T78, 500 T79 or 500 T80 whose mend would leave dead scratch standing that the sweep must take, or would
   slow the sweep or a landing past use.
 
-## 2026-12-22: the main checkout not asked which units it owes (500 T60)
+## 2026-12-04: the main checkout not asked which units it owes (473 T10)
 
-- **Weighed**: the main checkout, asked on 2026-12-04, listed 110 units, though it is never a workspace; and the text, which said a
-  snapshot stays while any tree owes its unit.
-- **Taken**: `snapshots_by_age` asks every tree but the main checkout. 500 T60 wrote the limit into the text (commit e68c60287f); the task
-  that put it in the code is not recorded here.
+- **Weighed**: the main checkout asked as every other tree is. Asked on 2026-12-04, it listed 110 units, 53 of them the snapshots' own,
+  though it is never a workspace.
+- **Taken**: `snapshots_by_age` asks every tree but the main checkout. The choice is in commit
+  f6d2946ba7's message; 500 T60 wrote it into the text.
+- **Rejected**: asking it: nearly every snapshot would have been kept.
 - **Reopens**: the main checkout becomes a workspace, or a verdict's carry is refused because the snapshot taken was owed there alone.

@@ -65,7 +65,8 @@ with no bundle ever written for it, so its close-out judged the old text with th
   1. `decision.md` and the rulings it cites: write `CLAUDE.md`, `why.md`, `history.md` and `ident.json` from them, delete
      `decision.md`, and run `make process-refs IDENT=<IDENT>`, which takes the new layout alone.
   2. The rule sites, one file at a time: `grep -n` the file for the rule's words and the commands it names, read about
-     15 lines around each hit and not the whole file, cite the site, add to `why.md` the limit it shows, note it, and only then open the
+     15 lines around each hit and not the whole file, cite the site, add to `why.md` the limit it shows - or, where the code does less or other
+     than the old `decision.md` says, the fault it is (`decision_as_decided`, `conversion-content-rules.md`) -, note it, and only then open the
      next; `make process-refs` after each file.
   3. `make process-history-gaps IDENT=<IDENT>`, which reads the citations step 2 wrote: an entry for each task that changed a rule.
   4. `make process-untested-fold IDENT=<IDENT>` once `untested_by_design` is written: one entry for a test file or `tests/` directory
@@ -99,8 +100,9 @@ with no bundle ever written for it, so its close-out judged the old text with th
   - Pitfall: 485 T24's close-out ran `process-format` three times, 7, 7 and 13 BROKEN; 9 of the third run's 13 fell on text its
     fix rounds wrote, five of them statements of the gate-write guard's behavior, which no ident owns yet (485 T25).
 
-- Before the hand-in, check the directory against `process-format.md`'s six content rules and `behavior_named`, as
-  `docs/process/conversion-content-rules.md` sets them out, each read on meaning by the builder (485 T135, 495 T34).
+- Before the hand-in, check the directory against `process-format.md`'s six content rules, `decision_as_decided` and `behavior_named`,
+  as `docs/process/conversion-content-rules.md` sets them out, each read on meaning by the builder (485 T135, 495 T34, 500 T84).
+  `decision_as_decided`: the card states the decision, never what drifted code does; the difference is a fault filed for the code.
   - Pitfall: the six drew 269 of the 520 format findings on ten decisions, 65 of the third runs' 103 on text an earlier
     run had seen.
 

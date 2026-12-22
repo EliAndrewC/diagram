@@ -143,3 +143,12 @@
 - **Measurements**: the last 204 changes to reach main, from 2026-12-19.
   - `measurements/results/2026-12-22T05-53-56Z/`: 6 took the direct route; the landing gate ran 80 times, 56 red, 24 of them in coverage
     and 1 in coverage alone; 2 tests are marked out of the coverage build and no other code.
+
+## 2026-12-22: the binaries' lines are owed too (500 T84)
+
+- **Weighed**: `own_lines_own_tests` as the coverage step has it, a crate's library tests alone, against the decision, the whole suite with
+  nothing deselected.
+- **Taken**: the decision stands, no ruling having narrowed it; the step's leaving out a binary's lines and tests is a fault of the code,
+  filed as 500 T90.
+- **Rejected**: the rule brought to the code: a program's lines could stand untested on main with nobody having let them off.
+- **Reopens**: 500 T90 finds a binary whose lines no test of its crate can run.
