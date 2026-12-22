@@ -6,6 +6,9 @@
 - [x] T06 [kind: docs/tooling] the CLAUDE.md files of the task crates and the plan crate swept
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T05 [kind: docs/tooling] the CLAUDE.md files of the lane crates swept
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T04 [kind: docs/tooling] the CLAUDE.md files of the land crates swept
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

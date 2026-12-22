@@ -23,6 +23,13 @@
 - **Not lost**: each `PROCESS:` comment; each phrase other files quote from these; a rule or a reason nothing else holds, which is listed for its move and not cut.
 - **Done**: `sweep/task.md`, each claim opened, and the folders passed over with a reason a line.
 
+### T05 (CLAUDE.md files of the lane crates)
+
+- **Serves**: FR-014, FR-015.
+- **What changes**: the `CLAUDE.md` files of `lane`, `lane_base`, `lane_batch` with its `fixup_carry`, `lane_dispatch` with its `review`, `lane_runner`, `lane_snapshot`, `lane_tier`, `lane_watch`. A file grown into a manual is cut to what is there and when to open which; an account of how a module works that its head comment lacks is written whole in `sweep/lane-moves.md`, for T78; no source file is touched here.
+- **Not lost**: each `PROCESS:` comment; each phrase other files quote from these; a rule or a reason nothing else holds, which is listed for its move and not cut.
+- **Done**: `sweep/lane.md`, each claim opened, and the folders passed over with a reason a line.
+
 <!-- plan-archive: archived 2026-12-22 -->
 ### T04 (CLAUDE.md files of the land crates)
 

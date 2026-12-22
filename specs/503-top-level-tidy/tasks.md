@@ -9,8 +9,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T03 [kind: docs/tooling] the CLAUDE.md of each converted process decision checked for truth, its format kept
       research: rendering
-- [ ] T05 [kind: docs/tooling] the CLAUDE.md files of the lane crates swept
-      research: rendering
 - [ ] T07 [kind: docs/tooling] the CLAUDE.md files of the gate itself and its checks swept, and a short one added where a folder there needs it
       research: rendering
 - [ ] T08 [kind: docs/tooling] the CLAUDE.md files of the other crates and the scripts folder swept, and a short one added where a folder there needs it
@@ -160,4 +158,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T77 [kind: docs/tooling] (waits: T14, T51-T76, T78-T80 land) the success criteria checked one by one, each with its evidence, the Makefile measure taken again over a like window
       research: rendering
 - [ ] T83 [kind: structural/tooling] (waits: T04-T08 land) Judge whether the roll-over of the crates' CLAUDE.md tables still has an object once their sweeps land: rust/gate/crates/land_filing/src/guides.rs (384 lines) moves the rows of a table headed '| crate | look here when | builds on |' into guide/ parts past the 20,000-byte bar, called by land_hand_in/src/hand_in/plan.rs and land_filing/src/file_staged/rolled.rs and declared in docs/settings/md-rolling.jsonl; the six land crates' files hold no such table since T04 and are 10,864 bytes together. Delete it, or keep it and say for which crates; its head comment's 'grown a row a task' goes either way
+      research: rendering
+- [ ] T84 [kind: docs/tooling] the six guide/ parts of the gate crates' CLAUDE.md files (lane_batch, lane_dispatch, lane_snapshot, process_checks, rustc's two; 74,926 bytes) cut to what is there and when to open it, an account its module's comment lacks moved into that comment: found by T05, their rows are a task's history each, as the CLAUDE.md rows T05 cut were
       research: rendering
