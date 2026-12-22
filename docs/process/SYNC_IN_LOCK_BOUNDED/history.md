@@ -80,4 +80,4 @@
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `behind` in `clone_sync_hooks.rs` (500 T70): the edit hook's bound against the lock wait, the fault `why.md` states under `lock_wait_bounded`.
 - **Taken**: the text stands and the code is to follow, filed as 500 T70.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a good edit is refused as on a stale base while a push or render holds the lock, until sync-in is run by hand.
-- **Reopens**: a fault of 500 T70 that cannot be mended without refusing correct work.
+- **Reopens**: the GM finds 30 s too long for an edit to wait on the lock, so that the hook's shorter bound becomes the rule.

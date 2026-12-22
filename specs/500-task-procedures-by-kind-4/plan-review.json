@@ -378,6 +378,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T99 (the close-out's stock Reopens line, ruled BROKEN by the closing format run of 500 T50 and T60)": {
+   "sha256": "445e92b40d10dbfb73e282da110802fa1bca7cb42c93341d940826b22ce81314",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Approach (checklist part A)": {
+   "sha256": "0591b266b9c1b579fb21fd19112db4f60ce07f8faafe9d7f4ad4a61452ece2f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2234,6 +2246,52 @@
      "why": "Nothing in the request or the line asks for a run on the old code; the line asks for two trees' rows and a third filing passing, which the tests cover."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T99 (the close-out's stock Reopens line, ruled BROKEN by the closing format run of 500 T50 and T60)",
+    "### T99 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The drift judge ends each fix: code note with a reopens clause particular to the rule, and driftNaming writes the entry's Reopens from those clauses, each with its task",
+     "class": "within",
+     "why": "The task line asks for the Reopens to be made from the faults or by a judging step; this does the first through the judge that already holds decision and fault, and mends the cause, not each symptom (the GM, 2026-12-21)."
+    },
+    {
+     "id": "D2",
+     "summary": "driftOwed takes the clause off the note, so the filed task and the text's fix are unchanged",
+     "class": "within",
+     "why": "Keeps the new clause out of outputs the task does not ask to change; nothing asked for is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "A note without the clause yields a line made from its own fault (its effect, else its place in the code), rather than a refusal and a second judging round",
+     "class": "within",
+     "why": "The task line itself allows a Reopens made from the faults the entry names; the stock sentence is not kept in any path, and avoiding a second round for one sentence fits the GM's wish that conversions not waste usage."
+    },
+    {
+     "id": "D4",
+     "summary": "No judging step or agent of its own",
+     "class": "within",
+     "why": "The task line offers a judging step as an alternative, not a requirement."
+    },
+    {
+     "id": "D5",
+     "summary": "All 11 stock lines in the 10 files are read against card and why.md and each mended to name an event of its own decision",
+     "class": "within",
+     "why": "The task line asks that the histories holding the line be read and mended where wrong; every one is covered and none is left."
+    },
+    {
+     "id": "D6",
+     "summary": "The entry's other bullets and the builder's rule in driftText are left as they are",
+     "class": "within",
+     "why": "The plan states they are already made from the faults or ask the builder for its own Reopens; the task names only the stock Reopens line."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2696,6 +2754,50 @@
      "summary": "No run on the old code is owed, the fault having been seen on 500 T60 and T61",
      "class": "within",
      "why": "Nothing in the request or the line asks for a run on the old code; the line asks for two trees' rows and a third filing passing, which the tests cover."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T99": {
+   "section_sha256": "48a1c7f9a3bd451dcdf6b0cdef5388be81e1cceac0867cc5c96c3e5eb909cb90",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The drift judge ends each fix: code note with a reopens clause particular to the rule, and driftNaming writes the entry's Reopens from those clauses, each with its task",
+     "class": "within",
+     "why": "The task line asks for the Reopens to be made from the faults or by a judging step; this does the first through the judge that already holds decision and fault, and mends the cause, not each symptom (the GM, 2026-12-21)."
+    },
+    {
+     "id": "D2",
+     "summary": "driftOwed takes the clause off the note, so the filed task and the text's fix are unchanged",
+     "class": "within",
+     "why": "Keeps the new clause out of outputs the task does not ask to change; nothing asked for is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "A note without the clause yields a line made from its own fault (its effect, else its place in the code), rather than a refusal and a second judging round",
+     "class": "within",
+     "why": "The task line itself allows a Reopens made from the faults the entry names; the stock sentence is not kept in any path, and avoiding a second round for one sentence fits the GM's wish that conversions not waste usage."
+    },
+    {
+     "id": "D4",
+     "summary": "No judging step or agent of its own",
+     "class": "within",
+     "why": "The task line offers a judging step as an alternative, not a requirement."
+    },
+    {
+     "id": "D5",
+     "summary": "All 11 stock lines in the 10 files are read against card and why.md and each mended to name an event of its own decision",
+     "class": "within",
+     "why": "The task line asks that the histories holding the line be read and mended where wrong; every one is covered and none is left."
+    },
+    {
+     "id": "D6",
+     "summary": "The entry's other bullets and the builder's rule in driftText are left as they are",
+     "class": "within",
+     "why": "The plan states they are already made from the faults or ask the builder for its own Reopens; the task names only the stock Reopens line."
     }
    ],
    "verdict": "CLEAR"

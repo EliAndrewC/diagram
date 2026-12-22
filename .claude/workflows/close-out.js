@@ -473,13 +473,19 @@ const filedCode = []
 const refOf = c => `${c.feature} ${c.id}`
 const driftMore = () => {
   const old = CONVERSION ? ` ${ID} was converted: read its old decision and history first and rule by "A conversion's bundle".` : ''
-  const opens = old + ' Where the effect of a `fix: code` claim is that a guard or tool lets through a write the decision forbids, write it `effect: a wrong write passes`, then how.'
+  const opens = old + ' Where the effect of a `fix: code` claim is that a guard or tool lets through a write the decision forbids, write it `effect: a wrong write passes`, then how.' +
+    ` End every \`fix: code\` note with \`; reopens: \` and one clause of ${CLAUSE_MAX} characters at most: the event, particular to that rule of the decision, that would show its words wrong and the code right - never the fix, nor a line that would stand in another decision.`
   if (!filedCode.length) return opens
   const list = filedCode.map(c => `${c.key} (${refOf(c)})`).join(', ')
   return `${opens} Faults of the code already filed as tasks: ${list}. A claim that disagrees only as filed is DRIFTED, its note opening \`known (<the feature and task named beside it>):\`; any other fault of it is judged as new.`
 }
+// WHAT WOULD REOPEN THE CHOICE IS THE JUDGE'S TO SAY (500 T99): it alone holds the decision and the fault together. Its `reopens:` clause
+// is taken off the note here, for the history entry's Reopens; the task filed and the text's fix hold the note without it.
+const REOPENS = /;\s*reopens:\s*(.*?)\s*(?=;\s*(?:decided|effect|fix):|$)/
 const driftOwed = text => {
-  const found = [...text.matchAll(/^\s*VERDICT (\S.*?) (DRIFTED|MISLABELED|CANNOT-TELL) - (.*)$/gm)].map(m => ({ key: m[1], verdict: m[2], note: m[3] }))
+  const found = [...text.matchAll(/^\s*VERDICT (\S.*?) (DRIFTED|MISLABELED|CANNOT-TELL) - (.*)$/gm)].map(m => ({
+    key: m[1], verdict: m[2], note: m[3].replace(REOPENS, ''), reopens: (m[3].match(REOPENS) || [])[1] || '',
+  }))
   const left = found.filter(c => !filedCode.some(k => c.note.startsWith(`known (${refOf(k)})`)))
   const isCode = c => c.verdict === 'DRIFTED' && c.note.includes('fix: code') && !c.note.includes('fix: claim')
   const none = left.filter(c => c.verdict === 'DRIFTED' && NO_EFFECT.test(c.note))
@@ -492,7 +498,7 @@ const driftOwed = text => {
 // every filing this script makes by task_add's `tests/close_out_filings.rs`.
 const fileCode = async (pass, code) => {
   const before = c => FILED.find(f => f.key === c.key)
-  for (const c of code.filter(before)) filedCode.push({ ...before(c), note: c.note })
+  for (const c of code.filter(before)) filedCode.push({ ...before(c), note: c.note, reopens: c.reopens })
   const files = new Map()
   for (const c of code.filter(c => !before(c))) {
     const file = c.key.split('::')[0]
@@ -507,7 +513,7 @@ const fileCode = async (pass, code) => {
       stoppedStep = step
       return { stop: `${step} filed no task: ${said(r)}` }
     }
-    filedCode.push(...faults.map(c => ({ key: c.key, feature: filesIn, id, note: c.note })))
+    filedCode.push(...faults.map(c => ({ key: c.key, feature: filesIn, id, note: c.note, reopens: c.reopens })))
   }
   return {}
 }
@@ -540,6 +546,9 @@ const driftText = async (pass, dfile, text) => {
 // reads it once (495 T22). 490 T92's pasted each claim's note whole, a bullet of over 3,000 bytes with an escape outside backticks, which
 // check process-idents refused; it had no Rejected, and its Reopens was the fix, which decisions_weighed rules BROKEN. So a claim is one sentence, its
 // symbol and its fault's first clause; the Rejected says what the faults do; the Reopens is what would overturn the choice.
+// THE REOPENS IS MADE FROM THE FAULTS (500 T99): the one line every entry held, a fault "that cannot be mended without refusing correct
+// work", said nothing of a decision that refuses nothing, and the closing run ruled it BROKEN (500 T50, T60). It is each judge's `reopens:`
+// clause with its task; a note with none (a reply saved before the ask) gives what its own fault does, or its place in the code.
 // PROCESS: GUESS
 // GUESS knob: a clause's longest, in characters - 490 T92's five read whole in it, each under two lines of a history file.
 const CLAUSE_MAX = 220
@@ -561,13 +570,21 @@ const clauseOf = note => {
   return text.replace(/`[^`]*`|\b[A-Z][A-Z0-9_]*_OK\b(?:="[^"]*")?|<!--.*?-->|<\/?[A-Za-z][^<>]*>/g, s => (s[0] === '`' ? s : `\`${s}\``))
 }
 const sentence = text => (text.endsWith('...') ? text : `${text}.`)
-const faultOf = c => {
+const placeOf = c => {
   const [path, symbol = ''] = quotable(c.key).replace(/#[^#]*$/, '').split(/::(.*)/s)
-  const file = `\`${path.split('/').pop()}\``
+  return `${symbol && symbol !== '(file)' ? `\`${symbol}\` in ` : ''}\`${path.split('/').pop()}\``
+}
+const faultOf = c => {
   const said = clauseOf(c.note)
-  return sentence(`${symbol && symbol !== '(file)' ? `\`${symbol}\` in ` : ''}${file} (${refOf(c)})${said ? `: ${said}` : ''}`)
+  return sentence(`${placeOf(c)} (${refOf(c)})${said ? `: ${said}` : ''}`)
 }
 const effectOf = c => (NO_EFFECT.test(c.note) ? '' : clauseOf((c.note.match(/\beffect: (.*)$/) || [])[1] || ''))
+const reopenOf = c => {
+  const event = clauseOf(c.reopens)
+  if (event) return `${event} (${refOf(c)})`
+  const does = effectOf(c)
+  return `a case in which the code as found is right${does ? `: ${does}` : `, in ${placeOf(c)}`} (${refOf(c)})`
+}
 // what decided the text of the filed faults, as the judge quoted it: the ground on which the text stands (500 T98)
 const groundOf = named => {
   const said = named.map(c => clauseOf((c.note.match(/\bdecided: (.*?)(?=; (?:fix|effect): |$)/) || [])[1] || ''))
@@ -586,7 +603,7 @@ const driftNaming = async (pass, named) => {
     `- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. ${named.map(faultOf).join(' ')}`,
     `- **Taken**: the text stands${groundOf(named)} and the code is to follow, filed as ${ids}.`,
     `- **Rejected**: ${sentence(`the text brought to the code: it would ${effects.length ? `accept what the faults do: ${effects.join('; ')}` : 'make the fault the rule'}`)}`,
-    `- **Reopens**: a fault of ${ids} that cannot be mended without refusing correct work.`,
+    `- **Reopens**: ${sentence([...new Set(named.map(reopenOf))].join('; '))}`,
   ].join('\n')
   const handIn = ` && { git -C ${TREE} diff --cached --quiet -- docs/process/${ID} || git -C ${TREE} commit -m "${F} ${T}: ${ID}'s history names ${ids}" -- docs/process/${ID}; }`
   const r = await run(`drift${pass} naming`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${entry}\nTEXT>>>\nThen run: cd ${TREE} && { grep -qF "${mark}" ${history} || { echo; cat ${file}; } >> ${history}; } && ${CHECKED} && git -C ${TREE} add -- docs/process/${ID}${handIn}`, 'Claims')

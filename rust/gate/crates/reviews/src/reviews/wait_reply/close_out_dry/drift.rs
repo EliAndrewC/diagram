@@ -361,8 +361,34 @@ fn the_entry_of_t92_s_five_claims_holds_the_history_format() {
     let ok = rejected.starts_with("the text brought to the code")
         && rejected.contains("`cd <tree>` then `git add -A` on the next line is never read");
     assert!(ok && rejected.len() < 1_000, "{rejected}");
-    let reopens = "a fault of 485 T901 that cannot be mended without refusing correct work.";
-    assert_eq!(bullet(&entry, "Reopens"), reopens);
+    let reopens = bullet(&entry, "Reopens");
+    let ok = reopens.starts_with("a case in which the code as found is right: a builder who follows the message commits the fixture, then make static and the push refuse it (485 T901); ")
+        && !reopens.contains("refusing correct work");
+    assert!(ok, "{reopens}");
+}
+
+// 500 T99: the entry's Reopens was one stock line for every decision, which the closing format run ruled BROKEN (500 T50, T60)
+#[test]
+fn the_entry_s_reopens_is_what_the_judge_said_would_overturn_each_rule() {
+    let told = "DRIFTED - ADD names the old directory; fix: code; effect: a session is sent to the wrong path; reopens: the lane's tree moves out of the pool; decided: \"in the pool\"";
+    let bare = "DRIFTED - it holds no bound; fix: code; effect: none";
+    let claims = drifted(&[
+        (UNSURE, told),
+        (&format!("{UNSURE}@2"), told),
+        (STRAY, bare),
+    ]);
+    let (result, calls) = drift_run(&json!([claims]), &json!({}));
+    ends(&result, "; fallback none");
+    // the judge is asked for it, and it goes into no task line
+    let asked = prompt_of(&calls, "process-drift drift1");
+    assert!(asked.contains("`; reopens: `"), "{asked}");
+    let filed = prompt_of(&calls, "runner drift1 code 1 file");
+    let ok = filed.contains("the wrong path; decided: in the pool") && !filed.contains("reopens");
+    assert!(ok, "{filed}");
+    // once for one event; a note that gives none names its own fault's place
+    let named = prompt_of(&calls, NAMED);
+    let line = "- **Reopens**: the lane's tree moves out of the pool (485 T901); a case in which the code as found is right, in `stray.rs` (485 T902).\n";
+    assert!(named.contains(line), "{named}");
 }
 
 #[test]
