@@ -1,5 +1,5 @@
-// The decider over a real tree: the lint and the cost run in process (`l7r_records::ledger`), the gate's `reviews ledger-owed` is a `bash`
-// stand-in printing a file's words (`tests/hooks/test-ledger-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a real tree: the lint and the cost run in process (`l7r_records::ledger`), the gate's `reviews ledger-owed` stood in for by
+// a file's words (`tests/hooks/test-ledger-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -7,8 +7,10 @@ use serde_json::json;
 
 use super::{commit_root, decide, judge, stages_ledger, Ctx};
 use l7r_base::session::Session;
-use l7r_base::tool::ask;
+use l7r_base::testkit::{launcher, says};
 use l7r_hooks::protocol::{Answer, Event};
+
+mod e2e;
 
 const HEAD: &str = "## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
 const GOOD: &str = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - | 412 s | 3100k in (2900k cached) / 4.2k out |";
@@ -17,26 +19,19 @@ const SHORT: &str =
 // A whole row short of its cost cells, which `AGENT=` closes.
 const OPEN: &str = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - |";
 
+// The repository is held in memory (491 T58): no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    let all: Vec<&str> = [
-        "-C",
-        dir,
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "-c",
-        "commit.gpgsign=false",
-    ]
-    .into_iter()
-    .chain(args.iter().copied())
-    .collect();
-    assert!(ask(Path::new("/"), "git", &all, "").ok());
+    assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 // A repository with a whole ledger, a tree whose gate wrapper prints a file's words as the owed report, and a projects directory where
 // agent `a1` has a transcript.
 fn world(tag: &str) -> (l7r_base::tempdir::TempDir, String, PathBuf) {
+    world_by(tag, git)
+}
+
+// [`world`], its repository made by `git`: the one held in memory, or `e2e.rs`'s real one.
+fn world_by(tag: &str, git: fn(&str, &[&str])) -> (l7r_base::tempdir::TempDir, String, PathBuf) {
     l7r_base::log::quiet();
     let d = l7r_base::tempdir::TempDir::new(&format!("guard-ledger-{tag}"));
     let repo = d.join("repo");
@@ -60,11 +55,10 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, String, PathBuf) {
     std::fs::write(repo.join("other.md"), "x\n").unwrap();
     git(&at, &["add", "."]);
     git(&at, &["commit", "-q", "-m", "one"]);
-    std::fs::write(
-        gates.join("l7r-gate.sh"),
-        format!("cat {}/owed 2>/dev/null\n", d.display()),
-    )
-    .unwrap();
+    let owed = d.join("owed");
+    launcher(&gates.join("l7r-gate.sh"), move |_| {
+        std::fs::read_to_string(&owed).map_or_else(|_| says(1, ""), |t| says(0, &t))
+    });
     let stamps = [
         json!({"timestamp": "2026-10-10T00:00:00Z"}),
         json!({"requestId": "r", "message": {"usage": {"input_tokens": 1000, "output_tokens": 500}}, "timestamp": "2026-10-10T00:01:20Z"}),
@@ -213,7 +207,10 @@ fn a_pass_with_no_row_is_reported_never_refused() {
 #[test]
 fn the_owed_report_never_builds_the_gate() {
     let (_dir, at, tree) = world("built");
+    // run, not stood in for: its environment is what is asserted
+    let tree = tree.join("run");
     let launcher = tree.join("scripts/gates/l7r-gate.sh");
+    std::fs::create_dir_all(launcher.parent().unwrap()).unwrap();
     std::fs::write(
         &launcher,
         "echo \"stale-ok=${L7R_GATE_STALE_OK:-} no-build=${L7R_GATE_NO_BUILD:-}\"\n",
@@ -279,30 +276,6 @@ fn a_commit_is_read_however_git_is_spelled() {
         Some(".")
     );
     assert_eq!(commit_root("/tmp/mygit commit -m x"), None);
-}
-
-// 451 T446: a commit's reading of what it stages leaves the tree's index as it was where an entry is stale, so a commit of another
-// call's in the same tree does not meet the guard's lock.
-#[test]
-fn what_a_commit_stages_is_read_without_rewriting_the_index() {
-    let (_d, at, tree) = world("stale");
-    l7r_base::tool::stale(&Path::new(&at).join("other.md"));
-    std::fs::write(
-        format!("{at}/docs/records/review-ledger/2026-10.md"),
-        format!("{HEAD}{GOOD}\n{GOOD}\n"),
-    )
-    .unwrap();
-    let index = || std::fs::read(format!("{at}/.git/index")).unwrap();
-    let before = index();
-    let c = ctx(&at, &tree);
-    assert!(stages_ledger(" git commit -a -m x ", &at, false, &c));
-    assert!(stages_ledger(
-        " git add -u && git commit -m x ",
-        &at,
-        false,
-        &c
-    ));
-    assert!(index() == before, "the commit's reading rewrote the index");
 }
 
 // 484 T04: the ledger is the folder's month files - the r0 data beside it is no ledger, and an appended short row is named as the

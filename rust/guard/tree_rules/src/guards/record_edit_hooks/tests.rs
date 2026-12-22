@@ -18,12 +18,10 @@ fn event(cwd: Option<&Path>, tool: &str, ti: &Value) -> Event {
     }
 }
 
-fn gate(tree: &Path, script: &str) {
-    std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
-    l7r_base::testkit::write_executable(
-        &tree.join("scripts/gates/l7r-gate.sh"),
-        &format!("#!/bin/sh\ncat >/dev/null\n{script}\n"),
-    );
+// The tree's gate launcher, stood in for (491 T58): it prints `out`.
+fn gate(tree: &Path, out: &'static str) {
+    let script = tree.join("scripts/gates/l7r-gate.sh");
+    l7r_base::testkit::launcher(&script, move |_| l7r_base::testkit::says(0, out));
 }
 
 fn call(e: &Event, here: &Path, tree: &Path) -> Vec<Answer> {
@@ -34,7 +32,7 @@ fn call(e: &Event, here: &Path, tree: &Path) -> Vec<Answer> {
 fn a_plain_call_passes_and_a_frozen_page_is_refused() {
     l7r_base::log::quiet();
     let root = clone_at("freeze");
-    gate(&root, "exit 1");
+    gate(&root, "");
     assert!(call(
         &event(Some(&root), "Bash", &json!({"command": "ls"})),
         &root,
@@ -73,7 +71,7 @@ fn the_route_rewrites_or_refuses() {
     let root = dir("route");
     let page =
         json!({"file_path": "/r/research/site/q/x.html", "old_string": "o", "new_string": "n"});
-    let rewrite = r#"echo '{"verdict": "rewrite", "hook": {"hookSpecificOutput": {"updatedInput": {"file_path": "moved"}, "additionalContext": "re-aimed"}}}'"#;
+    let rewrite = r#"{"verdict": "rewrite", "hook": {"hookSpecificOutput": {"updatedInput": {"file_path": "moved"}, "additionalContext": "re-aimed"}}}"#;
     gate(&root, rewrite);
     let e = event(Some(&root), "Edit", &page);
     assert!(
@@ -81,23 +79,23 @@ fn the_route_rewrites_or_refuses() {
     );
     gate(
         &root,
-        r#"echo '{"verdict": "rewrite", "hook": {"updatedInput": {"file_path": "bare"}}}'"#,
+        r#"{"verdict": "rewrite", "hook": {"updatedInput": {"file_path": "bare"}}}"#,
     );
     assert!(
         matches!(&call(&e, &root, &root)[..], [Answer::Rewrite(v)] if v["file_path"] == "bare")
     );
     gate(
         &root,
-        r#"echo '{"verdict": "refuse", "message": "no fragment", "rule": "text-in-no-fragment"}'"#,
+        r#"{"verdict": "refuse", "message": "no fragment", "rule": "text-in-no-fragment"}"#,
     );
     assert!(
         matches!(&call(&e, &root, &root)[..], [Answer::Refuse(t)] if t == "BLOCKED: no fragment\n(scripts/hooks/record-edit-hooks.sh; feature 258, spec FR-028)\n")
     );
-    gate(&root, r#"echo '{"verdict": "refuse", "message": "m"}'"#);
+    gate(&root, r#"{"verdict": "refuse", "message": "m"}"#);
     assert!(matches!(&call(&e, &root, &root)[..], [Answer::Refuse(_)]));
-    gate(&root, r#"echo '{"verdict": "pass"}'"#);
+    gate(&root, r#"{"verdict": "pass"}"#);
     assert!(call(&e, &root, &root).is_empty());
-    gate(&root, "echo not json");
+    gate(&root, "not json");
     assert!(call(&e, &root, &root).is_empty());
 }
 

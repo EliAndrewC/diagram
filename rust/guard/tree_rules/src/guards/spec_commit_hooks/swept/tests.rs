@@ -10,21 +10,9 @@ use l7r_base::session::Session;
 use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event};
 
+// The repository is held in memory (491 T58): no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    let all: Vec<&str> = [
-        "-C",
-        dir,
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
-        "-c",
-        "commit.gpgsign=false",
-    ]
-    .into_iter()
-    .chain(args.iter().copied())
-    .collect();
-    assert!(ask(Path::new("/"), "git", &all, "").ok(), "git {args:?}");
+    assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 fn repo(tag: &str) -> l7r_base::tempdir::Held<String> {
@@ -247,8 +235,10 @@ fn an_edit_thrown_away_uncommitted_spends_its_record_at_the_session_s_next_call(
 fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
     let r = repo("linked");
     let at = r.as_str();
-    let linked = format!("{at}-linked");
-    git(at, &["worktree", "add", "-q", "--detach", &linked]);
+    let linked = format!("{at}/linked");
+    // its files as `git worktree add` writes them
+    l7r_base::testkit::worktree(&Path::new(at).join(".git"), Path::new(&linked), "linked");
+    std::fs::create_dir_all(Path::new(&linked).join("specs")).unwrap();
     let (top, common) = located(&Path::new(&linked).join("specs")).unwrap();
     assert_eq!(top, Path::new(&linked));
     assert_eq!(common.canonicalize().unwrap(), Path::new(at).join(".git"));
@@ -259,7 +249,6 @@ fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
     std::fs::write(odd.join(".git"), "gitdir: modules/x\n").unwrap();
     let (_, common) = located(&odd).unwrap();
     assert!(common.ends_with("modules/x"), "{common:?}");
-    git(at, &["worktree", "remove", "--force", &linked]);
 }
 
 #[test]
