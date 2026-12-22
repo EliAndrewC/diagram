@@ -13,3 +13,7 @@
 - [x] T08 [kind: docs/map] Pass c's follow-up archive batches (KEY=488c-streetfood, 488c-fruit and 488c-trade), alone, after queue 2 lands - into passes/c-street-food-4-archive-followup.md (D1)
       research: rendering
       verify: DONE. passes/c-street-food-4-archive-followup.md, three keys read
+- [x] T09 [kind: docs/map] S3+C3, queue 3: street food and fruit sellers, diagram#31 Q1-Q3 (D6-D9; FR-001 to FR-008) - briefs/s3-write.md and briefs/c3-check.md, then the queue in the pages tree
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0377-0379 on staging at d9b934ceb7, their checks answered
