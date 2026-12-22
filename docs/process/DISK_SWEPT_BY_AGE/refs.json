@@ -265,6 +265,7 @@
   "named_by": [
     "Makefile",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -442,6 +443,50 @@
     {
       "file": "Makefile",
       "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.incremental_by_age"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.low_disk"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.snapshots_by_age"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.swept_at_prompt"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "DISK_SWEPT_BY_AGE.variants_last"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",

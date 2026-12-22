@@ -12,13 +12,14 @@ goes only when space is short.
 - **`swept_at_prompt`: the prompt starts it, detached.** The prompt itself only reads a stamp, so a walk of gigabytes delays no one.
   The day between sweeps (`period`) is a GUESS. The stamp is written before the walk, so a sweep that dies is not tried again at
   every prompt. A session's first prompt sweeps whatever the day's stamp says, to clear what a crash left. A second sweep finds the lock held and does nothing.
-- **`scratch_by_age`: two ages.** The 24 h (`TMP_HOURS`, a GUESS) is for names a tool makes, which held 63 GB on 2026-11-22, 27 GB of
+- **`scratch_by_age`: three ages.** The 24 h (`TMP_HOURS`, a GUESS) is for names a tool makes, which held 63 GB on 2026-11-22, 27 GB of
   it idle over a day; a builder back at a trial after a night still finds it. The 3 days (`SCRATCH_SWEEP_DAYS`, a GUESS) is for
   everything whose use no name tells: a finished session's directory or scratchpad entries, other `/tmp` entries, dead `.gencache`
   stores and hand-made copies of an event log. It stops at the `/tmp` names a later step reads (the list `READ_LATER` in
   `sweep/tmp.rs`), and at a worktree with uncommitted work, a commit no ref holds or a row in the pool's registry, since taking one
   would lose work or a pool tree. It stops at a socket or a pipe too, for a reason not recorded here. Only this user's `/tmp`
   entries are judged, for a reason not recorded here either.
+  The third age is the build cache's: a loose file there goes at its 12 h (`IDLE_HOURS`, `idle_profiles`).
 - **`snapshots_by_age`: a week, unless a verdict hangs on it.** The 7 days (`SNAPSHOT_DAYS`) is a GUESS, 16 times the oldest read
   measured: 245 reads, none more than 10.6 h after the snapshot. A review tree's snapshot carrying its unit's verdict is read long
   after, so it stays until no tree owes that unit; where a tree cannot say, it stays.

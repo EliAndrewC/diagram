@@ -5,7 +5,7 @@ it. To free space now, run `make cache-clean` (`HOURS=<idle hours>`, `DRY=1` to 
 
 - `live_kept`: nothing a live process holds, or a running session's directory (but by `landed_scratch`), is taken, nor a credential file.
 - `swept_at_prompt`: a prompt starts one detached sweep a day, and a session's first prompt one of its own.
-- `scratch_by_age`: scratch goes idle 24 h (`/tmp/t<N>`, `/tmp/tmp.*`, task outputs, clean worktrees) or 3 days (the rest).
+- `scratch_by_age`: scratch goes idle 24 h (`/tmp/t<N>`, `/tmp/tmp.*`, task outputs, clean worktrees) or 3 days (the rest); loose cache files, 12 h.
 - `snapshots_by_age`: a review snapshot goes idle 7 days, unless it carries the verdict of a unit some tree still owes.
 - `landed_scratch`: `make land` takes the scratch of the tasks it lands, never a note or a log.
 - `dead_directory`: a build directory goes whole once no tree it was built from is left.
