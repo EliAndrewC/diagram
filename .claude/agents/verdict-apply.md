@@ -86,7 +86,8 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
      format fix round <ROUND> applied (<the verdict file's name>)" -- docs/process/<IDENT> <CITED>`, with `-m "GUARD_EDIT_OK: PROCESS:
      <IDENT> citation comment line only"` before the `--` where one is a guard file; the close-out cycle's filing (`make
      file-staged COMMITTED=1`) carries it onto `staging`, as it does the run's figures;
-   - a held tree (`HELD=1`): `git -C <TREE> add -- docs/process/<IDENT> <CITED>`, no commit - the task's own hand-in carries it.
+   - a held tree (`HELD=1`): `git -C <TREE> add -- docs/process/<IDENT> <CITED>`, no commit - the task's own hand-in (a close-out task's, 500 T62)
+     carries it.
 5. **Reply ONE line** and stop, nothing before or after it, opening `verdict-apply: <IDENT> - ` (the close-out cycle waits on it, `make wait-reply FORM=verdict-apply`):
 
 ```

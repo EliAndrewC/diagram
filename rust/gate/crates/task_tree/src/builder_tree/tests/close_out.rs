@@ -147,3 +147,24 @@ fn the_shed_keeps_a_close_out_s_tree_past_the_count() {
     assert!(b2.is_dir());
     assert_eq!(pool_of(&root).len(), 2);
 }
+
+// 500 T62: a tree held for the conversion's own close-out task takes no second hold, which the hand-in's release would leave standing.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+#[test]
+fn a_tree_held_for_the_close_out_task_itself_takes_no_second_hold() {
+    let (dir, root) = layout_world("pool-close-out-own");
+    let e = env(&dir);
+    let own = l7r_records::procedure::close_out::title("9001", "T97", "X_Y");
+    let tasks = format!("- [ ] T01 one\n- [ ] T97 a conversion\n- [ ] T98 {own}\n");
+    let b1 = dir.join("repo/.worktrees/b1");
+    assert_eq!(run(&words(&["take", "T98", "9001-x"]), &root, &e).code, 0);
+    put(&b1, "specs/9001-x/tasks.md", &tasks);
+    let said = run(&words(&["close-out", "9001", "T97"]), &b1, &e);
+    let want = "is held for 9001 T97's close-out task already\n";
+    assert!(
+        said.code == 0 && said.stdout.ends_with(want),
+        "{}",
+        said.stdout
+    );
+    assert!(!common_of(&root).join("close-out-holds.json").exists());
+}

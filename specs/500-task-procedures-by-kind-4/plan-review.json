@@ -390,6 +390,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "de87aba2a617633032e1f298824ebdc8bcf24b69261f5d8693b9f1f530d3a059",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2292,6 +2298,172 @@
      "why": "The plan states they are already made from the faults or ask the builder for its own Reopens; the task names only the stock Reopens line."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T62 (the GM 2026-12-22: \"making close-outs their own type of task as a top priority task\", in place of a coordinator's script)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T62-kind",
+     "summary": "The close-out is an ordinary docs/tooling task line with [procedure: close-out], not a new scheduler kind",
+     "class": "within",
+     "why": "The GM asked for 'just another type of doc task'; the procedure tag is the type, and the scheduler, light count and status line hold it like any other."
+    },
+    {
+     "id": "T62-filed-by-hand-in",
+     "summary": "A conversion's hand-in finds or files the close-out task and points Leaves open at it, so the ranking offers the close-out and passes the conversion over",
+     "class": "within",
+     "why": "Part (1) of the task line."
+    },
+    {
+     "id": "T62-cap-exempt",
+     "summary": "The feature's 100-task cap is not asked of a close-out task, as 'the other half of a task already counted'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM, 2026-12-16: 'no feature growing beyond 100 tasks', the 100th filed 'in a new feature'. No words of his exempt a close-out, and on 2026-12-22 he made it its own type of task, so it is a task and not half of one. The cap is for keeping a feature's files small, and each close-out adds a line and its records, so a feature of conversions could grow to near twice the cap. The section shows no impossibility: the line names its conversion by feature and task, so it could stand in the successor feature. Ask the cap and file in the successor when the feature is full, or cite the GM's leave for the exemption."
+    },
+    {
+     "id": "T62-fresh-builder",
+     "summary": "The conversion's own builder never takes its close-out because each run-list task starts a fresh builder",
+     "class": "within",
+     "why": "Meets 'never to the builder that did the conversion' by the way builders are started."
+    },
+    {
+     "id": "T62-as-arg",
+     "summary": "The workflow's new arg 'as' names the close-out task, required in a pool tree and refused elsewhere; in that form steps stage only",
+     "class": "within",
+     "why": "The means by which the close-out runs in its own light tree and one hand-in commits it."
+    },
+    {
+     "id": "T62-refusals-kept-elsewhere",
+     "summary": "The pool-tree refusals of 500 T21, T28 and T31 are lifted only for the tree held for that close-out task, where the task line says they go from the workflow and procedure-take",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are about a close-out doc task marking itself and its conversion finished, and that tree can. Lifting the refusal for every tree would let one that does not hold the close-out record the same conversion, against part (4) of the same line, so the literal reading defeats the line's own purpose."
+    },
+    {
+     "id": "T62-one-hand-in",
+     "summary": "The close-out's builder-done reads the conversion from its own task line and ticks both",
+     "class": "within",
+     "why": "Part (3), and the GM's 'Why can't it mark another task as finished too?'"
+    },
+    {
+     "id": "T62-not-twice",
+     "summary": "A close-out is passed over while the script's paperwork-close-out worktree stands, told by directory name; the brief and procedure-take refuse too; make tick of a conversion ticks its open close-out task",
+     "class": "within",
+     "why": "Part (4): a conversion already being closed out is not offered twice."
+    },
+    {
+     "id": "T62-workflow-offered-only",
+     "summary": "The checklist runs the saved workflow on the evidence that a builder is offered the Workflow tool; no builder has been seen to start one, and no route without it is stated",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line, which FR-001 has worked as it says, wants it checked first whether a builder can START a workflow as launched, and the steps run without it where not. The section says being offered the tool is all that was seen, and drops the second half. Neither is impossible: a builder so launched can start a small workflow, or the checklist can carry the steps for when the call is refused. The section also stops the script's own close-out step at the landing, so if the call fails no stated route closes a conversion, against 'takes over with no loss'. Record a started workflow, or state the steps without it."
+    },
+    {
+     "id": "T62-proof-after-landing",
+     "summary": "The flow test's close-out record is written by hand, the workflow's steps run dry in another test, and the first real close-out after the landing is the live proof",
+     "class": "within",
+     "why": "The line asks for tests of handed in, offered, run in a light tree and both ticked, and these cover them; the reviewers' own work is not a thing a test can do, and the section says so openly."
+    },
+    {
+     "id": "T62-script-stops",
+     "summary": "The rollout script's own close-out step stops once this lands, before T87",
+     "class": "within",
+     "why": "The GM asked for this in place of the script."
+    }
+   ],
+   "tasks": [
+    "T62"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T62 (the GM 2026-12-22: \"making close-outs their own type of task as a top priority task\", in place of a coordinator's script)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62-ordinary-line",
+     "summary": "A close-out is an ordinary docs/tooling task line marked [procedure: close-out], not a new kind",
+     "class": "within",
+     "why": "The GM asked for close-outs as 'just another type of doc task'; the procedure mark makes it a type and the scheduler, light count and status line hold it like any other."
+    },
+    {
+     "id": "T62-filed-by-hand-in",
+     "summary": "The conversion's hand-in finds or files the close-out task and points its Leaves open at it",
+     "class": "within",
+     "why": "Part (1) of the task line: the hand-in files or readies it by itself and the ranking offers it for a light tree."
+    },
+    {
+     "id": "T62-cap-holds",
+     "summary": "The task cap holds: a full feature's close-out is filed in its last named successor with room, and with none the hand-in is refused, naming the claim of one",
+     "class": "within",
+     "why": "Replaces the exemption ruled NOT LEGITIMATE in round 1. It is the GM's cap of 2026-12-16 as he gave it: past the limit the task goes in a new feature. The refusal is that of make task-add and names the way on."
+    },
+    {
+     "id": "T62-fresh-builder",
+     "summary": "The conversion's own builder never takes the close-out because each run-list task starts a fresh builder",
+     "class": "within",
+     "why": "Meets part (1)'s 'never to the builder that did the conversion'."
+    },
+    {
+     "id": "T62-as-arg",
+     "summary": "close-out.js takes an arg `as`, required in a pool tree and refused elsewhere; its steps stage and none commits, ticks, files or frees",
+     "class": "within",
+     "why": "Parts (2) and (3): the workflow runs in the task's own light tree and the hand-in does the recording."
+    },
+    {
+     "id": "T62-one-hand-in",
+     "summary": "The close-out's make builder-done names the conversion as built and ticks both",
+     "class": "within",
+     "why": "Part (3), and the GM's 'Why can't it mark another task as finished too?'"
+    },
+    {
+     "id": "T62-refusals-kept-elsewhere",
+     "summary": "The pool-tree refusals of 500 T21, T28 and T31 are lifted only for the tree held for that close-out task",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Text and ruling unchanged from round 1. The refusals go where a close-out task runs, which is the whole purpose; in any other pool tree there is no close-out task to run, and lifting them there would let one conversion be closed out twice, against part (4)."
+    },
+    {
+     "id": "T62-not-offered-twice",
+     "summary": "A close-out is passed over while a paperwork-close-out worktree stands, by directory name; the brief and procedure-take refuse it too",
+     "class": "within",
+     "why": "Part (4): a conversion already being closed out is not offered twice."
+    },
+    {
+     "id": "T62-tick-both-by-script",
+     "summary": "make tick of a conversion by the script's route ticks its open close-out task as well",
+     "class": "within",
+     "why": "Part (4), take over with no loss: no close-out task is left open for work the script finished."
+    },
+    {
+     "id": "T62-earlier-conversions-stay-with-script",
+     "summary": "A conversion handed in before the landing gets no close-out task and stays the script's to close; the script's step stops only for those handed in after",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words: the change is to be made 'while the first batch is running', so that batch's hand-ins precede it. The set is finite and closed at the landing, every one still has a route that closes it, and stopping the script for them would strand them, against part (4)'s 'no loss'. No conversion handed in after the landing is excepted."
+    },
+    {
+     "id": "T62-workflow-started",
+     "summary": "The checklist runs the saved workflow and no second route is built, a builder launched as the pool launches them having started one (wf_b3f51764-3a3, 2026-12-22)",
+     "class": "within",
+     "why": "Answers round 1. The task line asks that whether a builder can start a workflow be checked first, with steps run without it only 'where not'; the check was made and the answer was yes, so the condition for a second route is not met. The plan states what the run did not show, agents dispatched by the workflow, and keeps the script's route until a real close-out is recorded."
+    },
+    {
+     "id": "T62-real-run-after-landing",
+     "summary": "The flow test writes the record by hand, the workflow's steps are run dry, and the first real close-out after the landing is the proof",
+     "class": "within",
+     "why": "The pinned flow (handed in, offered, light tree, both ticked by one hand-in) is tested; the request asks for tests, not a real close-out before landing, and the plan says plainly that none was run."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2798,6 +2970,88 @@
      "summary": "The entry's other bullets and the builder's rule in driftText are left as they are",
      "class": "within",
      "why": "The plan states they are already made from the faults or ask the builder for its own Reopens; the task names only the stock Reopens line."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T62": {
+   "section_sha256": "4e1a382e0b5e9c5b2dfd28a463fc73573e13f547667f2170adc8afc34b2939d5",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T62-ordinary-line",
+     "summary": "A close-out is an ordinary docs/tooling task line marked [procedure: close-out], not a new kind",
+     "class": "within",
+     "why": "The GM asked for close-outs as 'just another type of doc task'; the procedure mark makes it a type and the scheduler, light count and status line hold it like any other."
+    },
+    {
+     "id": "T62-filed-by-hand-in",
+     "summary": "The conversion's hand-in finds or files the close-out task and points its Leaves open at it",
+     "class": "within",
+     "why": "Part (1) of the task line: the hand-in files or readies it by itself and the ranking offers it for a light tree."
+    },
+    {
+     "id": "T62-cap-holds",
+     "summary": "The task cap holds: a full feature's close-out is filed in its last named successor with room, and with none the hand-in is refused, naming the claim of one",
+     "class": "within",
+     "why": "Replaces the exemption ruled NOT LEGITIMATE in round 1. It is the GM's cap of 2026-12-16 as he gave it: past the limit the task goes in a new feature. The refusal is that of make task-add and names the way on."
+    },
+    {
+     "id": "T62-fresh-builder",
+     "summary": "The conversion's own builder never takes the close-out because each run-list task starts a fresh builder",
+     "class": "within",
+     "why": "Meets part (1)'s 'never to the builder that did the conversion'."
+    },
+    {
+     "id": "T62-as-arg",
+     "summary": "close-out.js takes an arg `as`, required in a pool tree and refused elsewhere; its steps stage and none commits, ticks, files or frees",
+     "class": "within",
+     "why": "Parts (2) and (3): the workflow runs in the task's own light tree and the hand-in does the recording."
+    },
+    {
+     "id": "T62-one-hand-in",
+     "summary": "The close-out's make builder-done names the conversion as built and ticks both",
+     "class": "within",
+     "why": "Part (3), and the GM's 'Why can't it mark another task as finished too?'"
+    },
+    {
+     "id": "T62-refusals-kept-elsewhere",
+     "summary": "The pool-tree refusals of 500 T21, T28 and T31 are lifted only for the tree held for that close-out task",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Text and ruling unchanged from round 1. The refusals go where a close-out task runs, which is the whole purpose; in any other pool tree there is no close-out task to run, and lifting them there would let one conversion be closed out twice, against part (4)."
+    },
+    {
+     "id": "T62-not-offered-twice",
+     "summary": "A close-out is passed over while a paperwork-close-out worktree stands, by directory name; the brief and procedure-take refuse it too",
+     "class": "within",
+     "why": "Part (4): a conversion already being closed out is not offered twice."
+    },
+    {
+     "id": "T62-tick-both-by-script",
+     "summary": "make tick of a conversion by the script's route ticks its open close-out task as well",
+     "class": "within",
+     "why": "Part (4), take over with no loss: no close-out task is left open for work the script finished."
+    },
+    {
+     "id": "T62-earlier-conversions-stay-with-script",
+     "summary": "A conversion handed in before the landing gets no close-out task and stays the script's to close; the script's step stops only for those handed in after",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words: the change is to be made 'while the first batch is running', so that batch's hand-ins precede it. The set is finite and closed at the landing, every one still has a route that closes it, and stopping the script for them would strand them, against part (4)'s 'no loss'. No conversion handed in after the landing is excepted."
+    },
+    {
+     "id": "T62-workflow-started",
+     "summary": "The checklist runs the saved workflow and no second route is built, a builder launched as the pool launches them having started one (wf_b3f51764-3a3, 2026-12-22)",
+     "class": "within",
+     "why": "Answers round 1. The task line asks that whether a builder can start a workflow be checked first, with steps run without it only 'where not'; the check was made and the answer was yes, so the condition for a second route is not met. The plan states what the run did not show, agents dispatched by the workflow, and keeps the script's route until a real close-out is recorded."
+    },
+    {
+     "id": "T62-real-run-after-landing",
+     "summary": "The flow test writes the record by hand, the workflow's steps are run dry, and the first real close-out after the landing is the proof",
+     "class": "within",
+     "why": "The pinned flow (handed in, offered, light tree, both ticked by one hand-in) is tested; the request asks for tests, not a real close-out before landing, and the plan says plainly that none was run."
     }
    ],
    "verdict": "CLEAR"

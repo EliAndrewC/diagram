@@ -28,6 +28,7 @@ struct Written {
     page: &'static str,
     generated: String,
     rows: String,
+    closing: String,
     message: String,
 }
 
@@ -98,6 +99,8 @@ fn unmarked(hand: &Hand, began: SystemTime) -> Result<Result<Vec<String>, Reply>
 fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     // 477 T42: a late note this tree held - beside its section, so built - handed in unmarked, archived with its task at the tick
     let unmarked = late::seen(hand)?;
+    // 500 T62: a conversion's close-out filed as its own task, the conversion left open to it
+    let (message, closing) = super::closing::left(hand, hand.f.message())?;
     // 477 T328: the feature's plan.md past the md-size bar rolled over into its parts, which go into the commit
     let rolled = plan::rolled(hand)?;
     // 474 T39: a delta changing the Makefile carries its page, regenerated before the first pass reads it
@@ -111,13 +114,14 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     // 486 T09 (plan D7): its ledger rows written into the tree before the first pass reads the ledger, committed with the work
     let rows = rows::written(&hand.tree, hand.f.feature(), hand.f.tasks());
     // ...and its commit marked where they were, so the landing reads it as no earlier hand-in (`rows_filed.rs`)
-    let message = rows::stamped(&hand.f.message(), rows.is_empty());
+    let message = rows::stamped(&message, rows.is_empty());
     Ok(Written {
         unmarked,
         rolled,
         page,
         generated,
         rows,
+        closing,
         message,
     })
 }
@@ -217,10 +221,11 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
         page,
         generated,
         rows,
+        closing,
         ..
     } = w;
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{rows}{flagged}{brought}{owing}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{rows}{closing}{flagged}{brought}{owing}{}{}",
         made.ticked,
         direct.unwrap_or_default(),
         kept.stdout

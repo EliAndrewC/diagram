@@ -109,6 +109,15 @@ pub(super) fn hold(p: &Pool, feature: &str, task: &str, env: &Env) -> Reply {
         let said = format!("builder-tree: {} is no builder's pool tree, never handed out - no hold for {feature} {task}'s close-out, none needed\n", p.top.display());
         return reply(said, String::new(), 0);
     };
+    // held for the conversion's own close-out task (500 T62): the pool's hold is the close-out's, dropped by its hand-in
+    let own = l7r_queue::builder_queue::policy::closing::own_task(&p.top, feature, task);
+    if own.is_some_and(|(home, own)| t.feature == home && t.tasks.contains(&own)) {
+        let said = format!(
+            "builder-tree: {} is held for {feature} {task}'s close-out task already\n",
+            t.tree.display()
+        );
+        return reply(said, String::new(), 0);
+    }
     let mut list = holds(&p.common);
     // a second close-out's ask of a tree one holds is refused: its work would mix with the first's
     if let Some(h) = list.iter().find(|h| resolved(&h.tree) == here) {

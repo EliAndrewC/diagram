@@ -128,35 +128,66 @@ fn procedure_take_says_a_tree_it_cannot_read() {
     );
 }
 
-// 500 T21: a close-out run in a builder's pool tree (500 T04's in light2, trial 13) stopped at its record step, `make tick` refused
-// there after `make procedure-close` wrote its row; the take, its step 0, refuses such a tree, free or held, naming the paperwork tree.
+// 500 T62: a builder's tree closes out only the conversion its own close-out task names, nothing merged into it; while one is held for
+// that task, no other tree starts the same close-out.
 #[test]
-fn procedure_take_refuses_a_builder_s_pool_tree_before_anything() {
+fn procedure_take_passes_the_tree_held_for_the_close_out_task_alone() {
     let root = repo();
-    feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, None, "375-x");
+    let own = l7r_records::procedure::close_out::title("375", "T06", "SOME_RULE");
+    std::fs::write(
+        dir.join("tasks.md"),
+        format!("- [ ] T06 a conversion\n- [ ] T07 {own}\n"),
+    )
+    .unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "base"]);
     git(&root, &["branch", "staging"]);
     let _ = commit_on(&root, "staging", "work.md", "375 T06: the conversion");
     let base = git(&root, &["rev-parse", "HEAD"]);
-    let tree = |tasks: Vec<String>| l7r_base::builder_pool::Tree {
-        tree: root.to_path_buf(),
-        feature: "375".to_owned(),
-        tasks,
-        since: "2026-12-21T06:00:00Z".to_owned(),
+    let other = root.join("b3");
+    std::fs::create_dir_all(&other).unwrap();
+    let said = |at: &Path, tasks: &[&str]| {
+        let tree = l7r_base::builder_pool::Tree {
+            tree: at.to_path_buf(),
+            feature: "375".to_owned(),
+            tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+            since: "2026-12-21T06:00:00Z".to_owned(),
+        };
+        l7r_base::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        run(&root, &["procedure-take", "375", "T06"])
     };
-    for tasks in [vec![], vec!["T06".to_owned()]] {
-        l7r_base::builder_pool::write(&root.join(".git"), &[tree(tasks)]).unwrap();
-        let said = run(&root, &["procedure-take", "375", "T06"]);
+    for (at, tasks, want) in [
+        (&*root, &[][..], "make paperwork-tree FOR=close-out-375-T06"),
+        (
+            &*root,
+            &["T06"][..],
+            "not held for 375-T06's close-out task",
+        ),
+        (
+            &*root,
+            &["T07"][..],
+            "make builder-done T=T07 F=375 ONTO_STAGING=1",
+        ),
+        (
+            &*other,
+            &["T07"][..],
+            "is being closed out by its own task 375 T07 in",
+        ),
+    ] {
+        let said = said(at, tasks);
         assert!(
-            said.code == 1
-                && said.stdout.contains("is a builder's pool tree")
-                && said
-                    .stdout
-                    .contains("make paperwork-tree FOR=close-out-375-T06"),
+            said.code == 1 && said.stdout.contains(want),
             "{}",
             said.stdout
         );
         assert_eq!(git(&root, &["rev-parse", "HEAD"]), base);
     }
+    git(&root, &["merge", "-q", "staging"]);
+    let said = said(&root, &["T07"]);
+    assert!(
+        said.code == 0 && said.stdout.contains("taken already"),
+        "{}",
+        said.stdout
+    );
 }

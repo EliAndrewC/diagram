@@ -19,6 +19,7 @@ mod archive_rollover;
 mod bisect;
 mod briefing;
 mod claims_owed;
+mod closing;
 mod cut_call;
 mod dispatch;
 mod draft;

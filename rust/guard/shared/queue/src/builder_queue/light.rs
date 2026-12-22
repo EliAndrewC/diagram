@@ -18,6 +18,7 @@ use serde_json::Value;
 
 use l7r_base::builder_pool::{lights, Tree, LIGHT_NAME};
 use l7r_base::layout::Layout;
+use l7r_records::procedure::close_out::NAME as CLOSE_OUT;
 
 use super::staging_start::{task_line, STAGING};
 
@@ -86,7 +87,7 @@ impl Lights {
         self.takes(&pick.key, &pick.tasks)
     }
 
-    // Whether any of `tasks` of feature `key` converts a process decision, read at any light count (497 T09): the hand-in turns none
+    // Whether any of `tasks` of feature `key` converts a process decision or closes a conversion out (500 T62), read at any light count (497 T09): the hand-in turns none
     // of them back.
     // GUARD_EDIT_OK: feature 497 T09 - adding an operation, the conversion's tag read for the hand-in from a light tree
     #[must_use]
@@ -94,7 +95,8 @@ impl Lights {
         tasks.iter().any(|t| {
             let (key, t) = t.split_once(':').unwrap_or((key, t));
             self.line_of(key, t)
-                .is_some_and(|l| l7r_records::procedure::of(&l) == Some(Ok(CONVERSION.to_owned())))
+                .and_then(|l| l7r_records::procedure::of(&l))
+                .is_some_and(|p| p.is_ok_and(|n| n == CONVERSION || n == CLOSE_OUT))
         })
     }
 
@@ -106,24 +108,8 @@ impl Lights {
         let mut texts = self.texts.borrow_mut();
         let text = texts
             .entry(key.to_owned())
-            .or_insert_with(|| self.text(key));
+            .or_insert_with(|| text(&self.clone, key));
         task_line(text, task)
-    }
-
-    // The feature's tasks as `staging` holds them, where a filing lands first, else as the coordinator's tree does.
-    fn text(&self, key: &str) -> String {
-        let staged = l7r_records::features::tasks::all_text_at(&self.clone, STAGING, key);
-        if !staged.is_empty() {
-            return staged;
-        }
-        std::fs::read_dir(self.clone.join("specs"))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path())
-            .find(|d| super::key_of(d) == key)
-            .and_then(|d| l7r_records::features::tasks::all_text(&d).ok())
-            .unwrap_or_default()
     }
 
     fn back(&self, key: &str, task: &str) -> bool {
@@ -141,6 +127,23 @@ impl Lights {
                     .is_some_and(|ts| ts.iter().any(|t| t == task))
         })
     }
+}
+
+// The tasks of feature `key` as `staging` holds them, where a filing lands first, else as the coordinator's tree `clone` does.
+#[must_use]
+pub fn text(clone: &Path, key: &str) -> String {
+    let staged = l7r_records::features::tasks::all_text_at(clone, STAGING, key);
+    if !staged.is_empty() {
+        return staged;
+    }
+    std::fs::read_dir(clone.join("specs"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .find(|d| super::key_of(d) == key)
+        .and_then(|d| l7r_records::features::tasks::all_text(&d).ok())
+        .unwrap_or_default()
 }
 
 // The light trees of `trees` at work: held, and not held idle (477 T698, as the Rust count leaves such a tree out).

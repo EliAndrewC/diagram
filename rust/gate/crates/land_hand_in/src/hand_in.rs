@@ -593,6 +593,7 @@ pub(super) fn run_named(
     };
     // 494 T79: what its tasks' CLEAR plan sections name as built here, ticked with them as `ALSO=`'s are
     section_built::named(&mut f);
+    closing::named(&mut f);
     stepped(&f, "found", began, 0);
     // a make task-add still running in the tree: its text set aside for the whole run, named, and put back at its end (468 T36)
     let aside = match l7r_gate_task_add::task_add::in_flight::left_out(f.tree()) {
@@ -880,6 +881,7 @@ use already_built::{built, Close};
 mod audit_register;
 mod based;
 mod claims_owed;
+mod closing;
 pub use based::followed_base;
 #[cfg(test)]
 use based::followed_base_of;

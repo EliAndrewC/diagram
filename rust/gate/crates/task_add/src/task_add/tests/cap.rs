@@ -151,3 +151,40 @@ fn ordinals_read_as_english_writes_them() {
         ]
     );
 }
+
+// 500 T62: a conversion's close-out counts toward the cap as any task does - filed in its feature while there is room, else in the last
+// successor with room, once - and with none it is refused, nothing written, the claim of a successor named.
+#[test]
+fn a_close_out_is_filed_under_the_cap_or_in_the_last_successor_with_room() {
+    let spec = "# X\n\n**Status**: Open\n**Successors**: 9002, 9003\n";
+    let file = |root: &std::path::Path| {
+        let of = ("9001", "T01", "X_Y");
+        let utc = "2026-12-22T06:00:00Z";
+        let d = root.join("specs/9001-x");
+        super::super::close_out::filed((root, &d), of, utc, &env_of(&[]))
+    };
+    let (_dir, root) = feature_of("close-out-room", 98, spec);
+    let own = file(&root).unwrap().0;
+    assert_eq!(own, ("9001".to_owned(), "T99".to_owned()));
+
+    let (_dir, root) = feature_of("close-out-full", 99, spec);
+    let before = tasks(&root);
+    let why = file(&root).unwrap_err();
+    assert!(why.starts_with("the close-out of 9001 T01 has nowhere to be filed - task-add: refused, nothing written"), "{why}");
+    put(&root, "specs/9002-y/spec.md", "# Y\n");
+    put(&root, "specs/9002-y/tasks.md", "- [ ] T01 one\n");
+    put(
+        &root,
+        "specs/9003-z/spec.md",
+        "# Z\n\n**Status**: Withdrawn\n",
+    );
+    put(&root, "specs/9003-z/tasks.md", "");
+    let (own, said) = file(&root).unwrap();
+    assert_eq!(own, ("9002".to_owned(), "T02".to_owned()));
+    assert!(
+        said.contains("9002 T02 filed, the close-out of 9001 T01"),
+        "{said}"
+    );
+    assert_eq!(file(&root).unwrap(), (own, String::new()));
+    assert_eq!(tasks(&root), before);
+}
