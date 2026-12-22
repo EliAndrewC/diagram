@@ -9,8 +9,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T03 [kind: docs/tooling] the CLAUDE.md of each converted process decision checked for truth, its format kept
       research: rendering
-- [ ] T09 [kind: docs/tooling] (waits: T01 lands) the root CLAUDE.md judged alone, by a reader that wrote none of it: every statement opened, what a new session lacks named
-      research: rendering
 - [ ] T10 [kind: docs/tooling] (waits: T02, T03, T09, T81 land) the CLAUDE.md files of the documents, maps, tests, research and process decisions judged by a reader that wrote none of them
       research: rendering
 - [ ] T11 [kind: docs/tooling] (waits: T04-T06, T09 land) the CLAUDE.md files of the land, lane, task and plan crates judged by a reader that wrote none of them
@@ -29,12 +27,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T28 [kind: docs/tooling] (waits: T15, T17, T21 land) true size made a process decision, marked as one about maps, asked by the map reviewers and cited in the code that applies it
       research: rendering
-- [ ] T29 [kind: docs/tooling] the engine guidance sorted into decisions, reference and dead text, a line a passage
-      research: rendering
-- [ ] T31 [kind: docs/tooling] the building programs, the usage guide and the migration plan sorted the same way
-      research: rendering
-- [ ] T32 [kind: docs/tooling] the research guidance sorted the same way
-      research: rendering
 - [ ] T33 [kind: docs/tooling] (waits: T29, T32 land) the sorting of the engine and research guidance judged by a reader that did none of it
       research: rendering
 - [ ] T34 [kind: docs/tooling] (waits: T30, T31 land) the sorting of the map guidance judged by a reader that did none of it
@@ -42,14 +34,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T35 [kind: docs/tooling] (waits: T33, T34 land) each finding on the guidance sorting applied to it, or answered with evidence beside it
       research: rendering
 - [ ] T36 [kind: docs/tooling] (waits: T35 lands) the last reading of the guidance sorting, by a reader that did none of it; nothing moves before its verdict is clean
-      research: rendering
-- [ ] T37 [kind: docs/tooling] the measurements dated in November sorted: what each was made for, and whether it is kept
-      research: rendering
-- [ ] T38 [kind: docs/tooling] the measurements of 1 to 16 December sorted: what each was made for, and whether it is kept
-      research: rendering
-- [ ] T39 [kind: docs/tooling] the measurements of 17 December on sorted: what each was made for, and whether it is kept
-      research: rendering
-- [ ] T40 [kind: docs/tooling] every other file of the records folder sorted: a live log, a finished one-time file, the runs still read, the map of rewritten commits
       research: rendering
 - [ ] T41 [kind: docs/tooling] each settings file and list given a verdict: what reads it, what writes it, whether it is wanted and where it goes
       research: rendering
@@ -154,4 +138,8 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T93 [kind: local/tooling] the arbiter's room table matches today's engine: its five rows (scripts/gates/room_table.json) cite two deleted Python files, and arbiter/src/arbiter/bundle.rs prints it on any question holding a word such as refused or room, tooling questions included - rust/gate/crates/cohort/src/cohort/room.rs
       research: rendering
 - [ ] T95 [kind: local/tooling] (waits: T65 lands) two fixes the sheet audit prints send their reader wrong: matches_map's says to size the subject to the map's footprint, against the GM's ruling of 2026-09-27 that the record sizes it and the map follows, and palette_roles' names SKILL.md, which is gone - rust/mode_a/src/audit/registry.rs
+      research: rendering
+- [ ] T99 [kind: docs/tooling] research/CLAUDE.md line 134 says of a bare source key 'No check holds it', though rust/gate/crates/research/src/record/rules.rs refuses a bare key in a note, and one linked to the wrong kind of target, since 496 T26: the sentence says which half a check holds (a key in a note) and which quote-check holds (a work named in prose); found by T32
+      research: rendering
+- [ ] T96 [kind: local/tooling] make rust-tooling guards a port that is over: the only tracked .py files are 392 under docs/records and docs/process, which its scan leaves out, and many keys of its inventory name files that are gone - retire the check with its inventory, or cut both to what still runs (rust/gate/crates/checks/src/checks/rust_tooling.rs, docs/guidance/engine/rust-tooling.md, rust-tooling/proven.md)
       research: rendering
