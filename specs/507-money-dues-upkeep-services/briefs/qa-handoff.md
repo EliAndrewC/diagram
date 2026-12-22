@@ -280,3 +280,89 @@ FOR A CORRECTION TASK: none
 FOR T07: none
 FOR T08: none
 S3, AFTER THE READERS WERE RECORDED: owed now on 0404 39 units, 0405 50, 0406 66. Six are source-reader: `0404#ikeda-1979-daimon-juku-5`, `0404#kobayakawa-1942-minji-saiban-ndl-3`, `0405#koda-1928-nihon-keizaishi-kenkyu`, `0405#miyamoto-1934-myogakin-4`, `0406#kaei-senyo-ruishu-56-ndl-6`, `0406#nenban-toriatsukai-1843-ndl-5`. The tool counts `ikeda-1979-daimon-juku-3`, `osharei-20-ndl` and `anzai-1965-shinagawa-sukego-2` as read, but no reader saw the passages S3 added to them: their quote-check and translation-check are to look at those.
+
+## Session S4
+
+Written 2026-12-22: Edo's riverbank dues (Q3, S21) and China's part of Q2, Q3 and Q4, from ten new sources and two standing ones. Nothing is pushed. Three questions reserved: 0421 split from 0405, 0422 and 0423 for China.
+
+- SECTION=0404/what-did-going-to-law-cost (new: `law-china`, `law-china-masters`; an opening paragraph on China)
+- SECTION=0405/what-did-a-license-or-a-guild-share-cost (`license-edo-due` MOVED whole to 0421, pointer left; link to 0422)
+- SECTION=0406/what-did-fines-commuted-service-and-ward-levies-come-to (link to 0423 only)
+- SECTION=0421/what-did-edos-guilds-and-riverbank-users-pay-the-city (new question: the moved section and `edo-dues-riverbank`)
+- SECTION=0422/what-did-a-license-or-a-shops-dues-cost-in-china (new question: `china-license-broker`, `china-license-pawn`)
+- SECTION=0423/what-did-fines-commuted-labor-and-the-watch-cost-in-china (new question: `china-fines-ming`, `china-fines-qing`, `china-service`, `china-watch`)
+
+### Verdicts
+
+Every SILENT is PROVISIONAL: KEY=507a-1 to 507a-5 have never run (HOLD read ON at the start and at the end of this session).
+
+- Q3, Edo's riverbank from 1824 (0421): ATTESTED, 0.06 to 0.75 monme a tsubo a month by place; 6,348 ryo in all.
+- Q2, China, handing in a complaint (0404): ATTESTED for the end of the Qing, usually 800 to 1,500 cash (Shandong, Sichuan, Guangxi). A hearing: ATTESTED ONLY FOR late Qing Taiwan, from Dai Yanhui through Huang. Settling: ATTESTED for Sichuan, Ba county, Shandong and Fuzhou in Manchuria.
+- Q2, China, a whole suit: ATTESTED ONLY FOR two suits of Huizhou lineages, 3.27 taels (1702) and over 4,000 (1528-1535).
+- Q2, China, litigation masters: ATTESTED, Guangxi 1778-1781 and Tang county 1903-1908. The lawful scribe, 1741 and 1794: ATTESTED as set rates.
+- Q3, China, a broker's license (0422): ATTESTED, Hubei and Jiangxi 1760, Beijing 1763, and 0.2 to 0.3 tael a sheet about 1724.
+- Q3, China, a pawnshop's tax: ATTESTED, 1652 to 1897; two accounts of 1664 disagree. Its license fee: attested as charged, its sum SILENT. Beijing's large shops, 1664 and 1676: ATTESTED.
+- Q4, China, buying off a sentence (0423): ATTESTED, 1438, from 1529, and 1647.
+- Q4, China, service in coin: ATTESTED as the poll tax by province; no commuted man-day beside the 0.3 tael a month of the redemption scale.
+- Q4, China, the watch: ATTESTED ONLY FOR Nanjing about 1608-1609, without a sum. Other levies on a town house: SILENT so far (507a-5).
+- Q1, China: SILENT on a sum (507a-1). The passes hold only S32's story, with none.
+- Grid, empty so far: China on Q1 in every period; Q2 in the Ming but for the one great suit, and in the 1600s; Q3 in the Ming; Q4's watch and ward levies in the Qing. Japan as S3 left it. No page names an empty cell.
+
+### Corrections to the passes and the briefs
+
+- S21: the leaflet is of March 2010 (Heisei 22), so the key is `tokyo-archives-2010-kashichi`. It was reserved as 2002 and renamed everywhere on the same day.
+- S13: You's article gives a village's suit of 1702 at 3.27 taels, which no pass had. The dearest suit is the Luo's, 1528-1535, over the temple ground where they said their first ancestor lay. Ba county's 2,400 cash is what EACH side paid. Shandong's 5,000 to 6,000 is in capital cash, half the standard.
+- You's article of 2015: the journal prints 2,000 to 12,000 for Guangxi, the repost 3,000 to 12,000. It is what the master KEPT: the client of the 12,000 job had paid 15,000 of 30,000 asked.
+- S48: 891 is Beijing's QUOTA of brokers; 64 places were empty in 1763.
+- S22 and the pawn tax of 1664: the statutes' precedents give a flat 5 taels, the tax office's article 5, 3 and 2.5 by size. The same article quotes a handbook for 5 as the old rule.
+- S51: the Qing scale is of 1647. The redemption table in the Qing code (Kanripo KR2m0055_021) is blank in the transcription, so its other figures (accidental killing, 12.42 taels) are NOT cited.
+- S38 was not read: Wikisource refused automated reads (HTTP 429). `xu-wenxian-tongkao-139` stands in its place. The Ming court's fees in paper money are open.
+- S54: the edict that freezes the poll tax is of 1712, on the register of 1711, and added men still filled vacancies.
+- S61: Nanjing's townsmen, not the censor, drew up the registers.
+- Edo's laborer's pay differs by three times between the two records 0250 and 0275 give; 0421 says so.
+
+### Not reached
+
+- S34, S38, S51's code table; the 25 taels of 1902 for a suit in Beijing, unread. All are in S5's brief.
+- 0404 has 57 bytes left. Before anything is added, its China part (`law-china`, `law-china-masters`, their notes and originals) goes to a question of its own.
+
+### The canon beside the history
+
+No contradiction met. The setting's fed and paid corvee of ten to twenty days stands beside China's tax in place of labor in 0423's opening.
+
+### The search's hits, sorted
+
+None written in this tree since S3 but this session's own.
+
+### New keys (ten of ten)
+
+tokyo-archives-2010-kashichi, huang-2014-third-realm, you-2019-minzhong-susong, daqing-huidian-zeli-050, daqing-huidian-zeli-124, huangchao-wenxian-tongkao-031, huangchao-wenxian-tongkao-032, huangchao-wenxian-tongkao-019, xu-wenxian-tongkao-139, tianxia-junguo-libing-10. New notes on two standing keys: you-2016-qing-litigation-masters, yaowan-dangpu-chinatax, whose write-ups were extended. No glossary term.
+
+### Checks
+
+- source-reader: run on all twelve, every finding tested on the page and applied by hand. NOT seen by a reader since: notes `yaowan-dangpu-chinatax-5`, `daqing-huidian-zeli-124-3`, `huangchao-wenxian-tongkao-019-4` and `-5`, and the passages added to `tokyo-archives-2010-kashichi-2`, `-3` and `-4`, `you-2019-minzhong-susong-8`, `you-2016-qing-litigation-masters` and its `-2`, `-3` and `-4`, `daqing-huidian-zeli-050`, `huangchao-wenxian-tongkao-031-2` and `-3`, `huangchao-wenxian-tongkao-019-3`, `xu-wenxian-tongkao-139-2` and `-4`, `yaowan-dangpu-chinatax` and `tianxia-junguo-libing-10` and its `-2`.
+- Every original from the seven Kanripo files, the tax office's page and the 2015 article was compared by script with its archived text: no miss. The leaflet's and the 2019 article's were read on page images, since their text layers are scrambled.
+- The site builds clean; money marks 0 owed; question sizes none over.
+- OWED on 0404, 0405, 0406, 0421, 0422 and 0423: quote-check, translation-check, record-format and intro-check, with source-applicability on the ten entries and on the two extended ones. `make quote-verbatim` was not run.
+
+### Scans: archive hash and page
+
+- Riverbank leaflet, PDF `ef01e191e664`: PDF pp. 1-7 (printed the same). You 2019, PDF `ffc13ad98801`: PDF p. n is printed p. 117 + n; pp. 3, 5-11 are cited. Huang, PDF `ceddf010201a`: PDF p. 23 (printed 197).
+- Plain texts: zeli-050 `cd572ad1951d`, zeli-124 `c22f5d44fe75`, tongkao-019 `da3e079340f9`, -031 `ad365a68c5a5`, -032 `8965b935e4c6`, xu-139 `e6ae11bb8139`, tianxia-10 `65852f3259df`; the 2015 article `f0a4f66ebb47`, the tax office's page `956541355640`. A Kanripo file number runs ahead of its volume for the zeli (053 is volume 50, 128 volume 124); each breaks its lines with a pilcrow.
+
+### Leads not followed
+
+- zeli-050: province totals of the pawnshop tax; twelve of them divide evenly by 5. Nanjing's yearly shopfront dues were given up in 1689.
+- zeli-050 again: sums added to the tax on pawnshops and brokers, 1676-1680, given up in 1687, without a figure.
+- tongkao-031: the quota of Beijing's brokers in 1758. tianxia-10: other levies of Nanjing, among them a horse levy of about 0.25 tael a head.
+- You 2019, p. 125: 13 of 628 cases had a group as plaintiff.
+
+IMPLEMENTATION-CHECK LINES:
+- 0421: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kashichi|riverbank due|kabu|guild share|license fee' l7r pool (hits: glossary entries and kabuki stages only)
+- 0422: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'yahang|broker.?s license|pawnshop tax|license fee' l7r pool
+- 0423: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'redemption|corvee|ward levy|night.?watch (fee|levy)|\bfine of\b' l7r pool (hits: the glossary's corvee only)
+
+FOR THE MERGE: none
+FOR A CORRECTION TASK: none
+FOR T07: none
+FOR T08: none
