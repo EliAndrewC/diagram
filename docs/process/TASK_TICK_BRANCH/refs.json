@@ -512,6 +512,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs"
     },
     {

@@ -71,7 +71,7 @@ use crate::reply;
 use l7r_gate_task_base::held::{git, REFS};
 use l7r_gate_task_tree::dones::{
     briefs, build_on, built_on, carry_command, dones, entry_of, kind_of, off_staging, pool_log,
-    rest, uncarried, waits, whole, Done,
+    rest, uncarried, whole, Done,
 };
 
 const USAGE: &str = "usage: make builder-done T=<task(s)> F=<n> MSG=\"<the commit's subject>\" [GUARD=\"<guard-edit reason>\"]\n";
@@ -140,56 +140,85 @@ impl Ask<'_> {
     }
 }
 
-// The paths `git add -A` would stage in `tree`, each with its two status letters.
-fn changed(tree: &Path) -> Vec<(String, String)> {
-    let (_, out, _) = git(
-        tree,
-        &["status", "--porcelain", "--no-renames", "-uall", "-z"],
-    );
-    out.split('\0')
+// The paths a `git status --porcelain --no-renames -uall -z` names, each with its two status letters.
+fn changed(status: &str) -> Vec<(String, String)> {
+    status
+        .split('\0')
         .filter_map(|e| Some((e.get(..2)?.to_owned(), e.get(3..)?.to_owned())))
         .collect()
 }
 
-// Why `tree` is not committed, nothing done; none where it is ready. `on`: the done commits its handout built on, which wait on no
-// carry - this commit holds their work and supersedes their refs (461 T09, D14).
-fn unready(p: &Pool, tree: &Path, a: &Ask, dones: &[Done], on: &[String]) -> Option<String> {
-    unfit(tree, a).or_else(|| {
-        waits(p, dones, a.tasks, a.feature, on)
-            .map(|w| format!("builder-done: refused - nothing done: {w}\n"))
-    })
+// What a tree's refusals are read from ([`stands`], judged by [`unfit_of`]).
+#[derive(Default)]
+struct Stands {
+    // The operation git left unfinished there: its marker and its name.
+    op: Option<(&'static str, &'static str)>,
+    // The paths `git add -A` would stage, each with its two status letters.
+    paths: Vec<(String, String)>,
+    // The first of them holding a conflict's markers.
+    marked: Option<String>,
+    // The Rust files' diff against HEAD, one line of context.
+    diff: String,
+    // Why an integrate repair's rest is not all in the tree.
+    unapplied: Option<String>,
 }
 
-// What of `tree` itself refuses its commit ([`unready`]'s asks but the last, the tasks' done commits not yet carried - which a
-// batch's fix-up never asks, 461 T155: its tasks' done commits are the batch's own, waiting on the lane).
-fn unfit(tree: &Path, a: &Ask) -> Option<String> {
-    let at = tree.display();
-    let git_dir = match builder_tree::tree_git_dir(tree) {
-        Ok(dir) => dir,
-        Err(e) => {
-            return Some(format!(
-                "builder-done: refused - nothing done: {e}; run this again\n"
-            ))
-        }
-    };
-    if let Some((marker, name)) = OPS.iter().find(|(m, _)| git_dir.join(m).exists()) {
-        return Some(format!("builder-done: refused - nothing done: {at} holds an unfinished {name} ({marker}); finish or abort it there, then run this again\n"));
-    }
-    let paths = changed(tree);
-    let unmerged = |xy: &str| xy.contains('U') || xy == "AA" || xy == "DD";
-    if let Some((_, path)) = paths.iter().find(|(xy, _)| unmerged(xy)) {
-        return Some(format!("builder-done: refused - nothing done: in {at} an unmerged path stands: {path}; resolve it and git add it, then run this again\n"));
-    }
-    if paths.is_empty() {
-        return Some(format!("builder-done: refused - nothing to commit in {at}: the builder's work is not there (committed already, or in another tree); make builder-tree-release T={} F={} frees the tree\n", a.tasks.join(","), a.feature));
-    }
+// `tree` as its refusals read it; or why git could not name its git directory, nothing more asked of it.
+fn stands(tree: &Path, doors: &Doors) -> Result<Stands, String> {
+    let git_dir = (doors.git_dir)(tree)?;
+    let op = OPS.iter().find(|(m, _)| git_dir.join(m).exists()).copied();
+    let status = ["status", "--porcelain", "--no-renames", "-uall", "-z"];
+    let paths = changed(&(doors.git)(tree, &status).1);
     // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits
     let marked =
         |path: &String| std::fs::read_to_string(tree.join(path)).is_ok_and(|t| has_conflict(&t));
-    if let Some((_, path)) = paths.iter().find(|(_, path)| marked(path)) {
+    let marked = paths.iter().map(|(_, p)| p).find(|p| marked(p)).cloned();
+    let diff = [
+        "diff",
+        "HEAD",
+        "--no-color",
+        "--no-ext-diff",
+        "-U1",
+        "--",
+        "*.rs",
+    ];
+    Ok(Stands {
+        op,
+        marked,
+        diff: (doors.git)(tree, &diff).1,
+        unapplied: (doors.unapplied)(tree, &paths),
+        paths,
+    })
+}
+
+// What of `tree` itself refuses its commit ([`Found::unready`]'s asks but the last, the tasks' done commits not yet carried - which
+// a batch's fix-up never asks, 461 T155: its tasks' done commits are the batch's own, waiting on the lane).
+fn unfit(tree: &Path, a: &Ask, doors: &Doors) -> Option<String> {
+    match stands(tree, doors) {
+        Ok(s) => unfit_of(tree, &s, a),
+        Err(e) => Some(format!(
+            "builder-done: refused - nothing done: {e}; run this again\n"
+        )),
+    }
+}
+
+// [`unfit`], judged from what was read of `tree`.
+fn unfit_of(tree: &Path, s: &Stands, a: &Ask) -> Option<String> {
+    let at = tree.display();
+    if let Some((marker, name)) = s.op {
+        return Some(format!("builder-done: refused - nothing done: {at} holds an unfinished {name} ({marker}); finish or abort it there, then run this again\n"));
+    }
+    let unmerged = |xy: &str| xy.contains('U') || xy == "AA" || xy == "DD";
+    if let Some((_, path)) = s.paths.iter().find(|(xy, _)| unmerged(xy)) {
+        return Some(format!("builder-done: refused - nothing done: in {at} an unmerged path stands: {path}; resolve it and git add it, then run this again\n"));
+    }
+    if s.paths.is_empty() {
+        return Some(format!("builder-done: refused - nothing to commit in {at}: the builder's work is not there (committed already, or in another tree); make builder-tree-release T={} F={} frees the tree\n", a.tasks.join(","), a.feature));
+    }
+    if let Some(path) = &s.marked {
         return Some(format!("builder-done: refused - nothing done: a conflict's markers stand in {path} of {at}; resolve them, then run this again\n"));
     }
-    let strays = delta::stray(&paths);
+    let strays = delta::stray(&s.paths);
     if !strays.is_empty() {
         let each: Vec<String> = strays
             .iter()
@@ -197,26 +226,15 @@ fn unfit(tree: &Path, a: &Ask) -> Option<String> {
             .collect();
         return Some(format!("builder-done: refused - nothing done: a scratch file in the tree: {} - a builder's scratch goes in its session's scratchpad outside the tree, never the tree (468 T151, 477 T457); remove each, then run this again\n", each.join("; ")));
     }
-    let (_, diff, _) = git(
-        tree,
-        &[
-            "diff",
-            "HEAD",
-            "--no-color",
-            "--no-ext-diff",
-            "-U1",
-            "--",
-            "*.rs",
-        ],
-    );
-    let docs = delta::displaced(&diff);
+    let docs = delta::displaced(&s.diff);
     if !docs.is_empty() {
         return Some(format!("builder-done: refused - nothing done: an item inserted between another item's doc comment and that item takes its doc (468 T151): {} - move the inserted item above that doc comment, then run this again\n", docs.join("; ")));
     }
-    if let Some(why) = rest::unapplied(tree, &paths) {
-        return Some(why);
+    if s.unapplied.is_some() {
+        return s.unapplied.clone();
     }
-    let guards: Vec<&str> = paths
+    let guards: Vec<&str> = s
+        .paths
         .iter()
         .map(|(_, path)| path.as_str())
         .filter(|path| guard_file(path))
@@ -227,22 +245,12 @@ fn unfit(tree: &Path, a: &Ask) -> Option<String> {
     None
 }
 
-// The stray profile files of `tree` (`default_*.profraw`, ignored), removed.
-fn sweep(tree: &Path) {
-    let (_, out, _) = git(
-        tree,
-        &["ls-files", "-o", "-z", "--", ":(glob)**/default_*.profraw"],
-    );
-    for stray in out.split('\0').filter(|f| !f.is_empty()) {
-        let _ = std::fs::remove_file(tree.join(stray));
-    }
-}
-
 // The tree committed, kept and released (the module's doc, steps 2 to 6).
-fn commit(f: &Found, env: &Env) -> Reply {
+fn commit(f: &Found) -> Reply {
     let tree = &f.tree;
+    let git = &f.doors.git;
     f.sweep();
-    let file = match builder_tree::tree_git_dir(tree) {
+    let file = match (f.doors.git_dir)(tree) {
         Ok(dir) => dir.join(MESSAGE),
         Err(e) => {
             return reply(
@@ -262,8 +270,8 @@ fn commit(f: &Found, env: &Env) -> Reply {
         git(tree, &["reset", "-q"]);
         return reply(String::new(), format!("builder-done: git commit failed in {} - nothing committed, nothing left staged, the tree still held:\n{why}", tree.display()), 1);
     }
-    match made(tree, git(tree, &["rev-parse", "HEAD"])) {
-        Ok(sha) => f.kept_in(&sha, None, env),
+    match made(tree, git(tree, &["rev-parse", "HEAD"]), git) {
+        Ok(sha) => f.kept(&sha, None),
         Err(why) => reply(String::new(), why, 1),
     }
 }
@@ -271,7 +279,11 @@ fn commit(f: &Found, env: &Env) -> Reply {
 // The commit just made in `tree`, by its `git rev-parse HEAD` answer (`read`, `sha`, `why`); one unread - git not started, or its
 // HEAD unreadable - undone by a soft reset, nothing left staged, and the refusal. 462 T647: an unread HEAD was kept as "" - the
 // carried done refs deleted, an empty ref asked, a `done` line with no commit and the tree released.
-fn made(tree: &Path, (read, sha, why): (bool, String, String)) -> Result<String, String> {
+fn made(
+    tree: &Path,
+    (read, sha, why): Ran,
+    git: &dyn Fn(&Path, &[&str]) -> Ran,
+) -> Result<String, String> {
     let sha = text(sha.as_bytes());
     if read && !sha.is_empty() {
         return Ok(sha);
@@ -312,6 +324,8 @@ pub struct Found {
     trailer: String,
     // The parts of a step timed since its line was last written (`parts.rs`, 462 T604).
     spans: RefCell<Vec<Part>>,
+    // What it asks of git and of the pool's trees (`doors.rs`, 491 T35).
+    doors: Doors,
 }
 
 impl Found {
@@ -397,7 +411,20 @@ impl Found {
         let mut on = built_on(&self.p, &self.tree, &self.holder());
         // 477 T469: the briefed repair's own ejected changes are this commit's work too
         on.extend(build_on::ejected_by(&self.p, self.repair().as_deref()));
-        unready(&self.p, &self.tree, &self.ask(), &self.dones, &on)
+        // `on`: the done commits its handout built on, which wait on no carry - this commit holds their work and supersedes their
+        // refs (461 T09, D14)
+        self.unfit().or_else(|| {
+            let waiting = self.waiting();
+            build_on::waits_in(&self.p, &waiting, &self.tasks, &self.feature, &on)
+                .map(|w| format!("builder-done: refused - nothing done: {w}\n"))
+        })
+    }
+
+    // The done commits the clone's HEAD does not hold.
+    fn waiting(&self) -> Vec<&Done> {
+        let shas = (self.doors.uncarried)(&self.p.clone, &self.dones);
+        let held = |d: &&Done| shas.contains(&d.sha);
+        self.dones.iter().filter(held).collect()
     }
 
     // The commit's message: the subject, the `GUARD_EDIT_OK:` line where `GUARD=` was given, the co-author trailer.
@@ -418,7 +445,11 @@ impl Found {
 
     // The stray profile files removed (step 2).
     pub fn sweep(&self) {
-        sweep(&self.tree);
+        let strays = ["ls-files", "-o", "-z", "--", ":(glob)**/default_*.profraw"];
+        let (_, out, _) = (self.doors.git)(&self.tree, &strays);
+        for stray in out.split('\0').filter(|f| !f.is_empty()) {
+            let _ = std::fs::remove_file(self.tree.join(stray));
+        }
     }
 
     // The clone's git common directory: where the lane's files and the batch's ref are.
@@ -450,7 +481,7 @@ impl Found {
     // batch's fix-up's refusals (461 T155).
     #[must_use]
     pub fn unfit(&self) -> Option<String> {
-        unfit(&self.tree, &self.ask())
+        unfit(&self.tree, &self.ask(), &self.doors)
     }
 
     // `sha`, the tree's commit, kept under the tasks' done refs, its `done` line logged (for a hand-in with `"handed_in": true` and
@@ -458,7 +489,7 @@ impl Found {
     // build half kept off `staging`), the tree released and the next two commands printed (steps 4 to 6).
     #[must_use]
     pub fn kept(&self, sha: &str, handed_in: Option<&str>) -> Reply {
-        self.kept_in(sha, handed_in, &Env::live())
+        self.kept_in(sha, handed_in, &(self.doors.env)())
     }
 
     // The tree turned back to the Rust builders (497 T09, `builder_tree/back.rs`): its work since commit `since` kept, the `code`
@@ -470,26 +501,48 @@ impl Found {
             tasks: self.held.clone(),
             since: String::new(),
         };
-        builder_tree::turned_back(&self.p, &held, since, code, &Env::live())
+        (self.doors.turn_back)(&self.p, (&held, since, code), &(self.doors.env)())
     }
 
     // A HAND-IN STOPPED ON A CONFLICT THE BUILDER MUST RESOLVE (461 T133, plan D17 step 2 and D23; data-model.md, "The pool's
     // log"): one `hand-in-conflict` line on the pool's log - `tree`, `tasks`, `paths` - written under every setting of the
     // hand-in base, so the conflicts met at hand-in can be counted against those returned later (`make tier-counts`, T141).
     pub fn conflicted(&self, paths: &[String]) {
-        let line = json!({"utc": Env::live().now, "event": "hand-in-conflict", "tree": self.tree, "detail": self.holder(), "tasks": self.tasks, "paths": paths});
+        let line = json!({"utc": (self.doors.env)().now, "event": "hand-in-conflict", "tree": self.tree, "detail": self.holder(), "tasks": self.tasks, "paths": paths});
         builder_tree::log_line(&self.p, &line);
     }
 
     fn kept_in(&self, sha: &str, handed_in: Option<&str>, env: &Env) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
         let began = SystemTime::now();
-        // a carried commit's ref has done its job; the refs left are the commits that wait - a task branch deleted where its done
-        // ref would be (463 T151), once though it stands for several tasks
-        let waiting: BTreeSet<&str> = uncarried(&p.clone, &self.dones)
-            .iter()
-            .map(|d| d.refname.as_str())
-            .collect();
+        self.spend();
+        let kept = self.keep_refs(sha);
+        self.part("refs", began);
+        let began = SystemTime::now();
+        builder_tree::log_line(p, &self.done_line(sha, handed_in, env));
+        self.part("log", began);
+        if !self.rest.is_empty() {
+            return self.stays(sha, &kept, handed_in);
+        }
+        let mut freed = self.timed("release", || {
+            (self.doors.release)(p, (a.tasks, a.feature), env)
+        });
+        // 461 T110: the tasks' starts in this tree end with the hand-in - the work is the lane's (or the landing's) now, not the tree's
+        let ended = || l7r_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        if self.timed("marks", ended) > 0 {
+            let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());
+        }
+        let next = self.timed("next", || (self.doors.next)(p, a.feature));
+        let out = self.said(sha, &kept, handed_in, &freed.stdout, &next);
+        // 483 T21: an agent type the commit adds is not dispatchable by type in the running session
+        let out = out + &agents::notice(&(self.doors.git)(&p.clone, &agents::ask(sha)).1);
+        reply(out, freed.stderr, freed.code)
+    }
+
+    // The refs of carried commits deleted: a carried commit's ref has done its job; the refs left are the commits that wait - a task
+    // branch deleted where its done ref would be (463 T151), once though it stands for several tasks.
+    fn spend(&self) {
+        let waiting: BTreeSet<&str> = self.waiting().iter().map(|d| d.refname.as_str()).collect();
         // deleted only where it still stands at the commit read: the refs were read when this hand-in began, minutes ago (494 T81:
         // 495 T23's read `task/494-T49` at its start while T49's own hand-in had its tree detached, and deleted it by name alone 29 s
         // after that hand-in had put fcf29caeea there, so the build half's commit had no ref left)
@@ -501,32 +554,35 @@ impl Found {
             .collect();
         // nor under a tree that stands on it, or holds its tasks, at the delete (497 T25: read while that tree stood detached)
         for (refname, sha) in spent {
-            let _ = l7r_lane::task_refs::delete(&p.clone, refname, sha);
+            (self.doors.delete)(&self.p.clone, refname, sha);
         }
-        let mut kept = Vec::new();
-        // 463 T158: at `hand-in-ref` `branch` the held tasks' commit is kept on their handout's task branch in place of their done
-        // refs; an `ALSO=` task, which no handout named, keeps its done ref (every reader reads both)
-        let mut tasks: Vec<&String> = a.tasks.iter().collect();
-        if l7r_lane::tiers::hand_in_branch(&p.common) {
+    }
+
+    // `sha` kept under the hand-in's refs, each named: 463 T158 - at `hand-in-ref` `branch` the held tasks' commit is kept on their
+    // handout's task branch in place of their done refs; an `ALSO=` task, which no handout named, keeps its done ref (every reader
+    // reads both).
+    fn keep_refs(&self, sha: &str) -> Vec<String> {
+        let a = self.ask();
+        let done = |t: &String| format!("{REFS}{}", a.ref_of(t));
+        let mut kept: Vec<String> = if l7r_lane::tiers::hand_in_branch(&self.p.common) {
             let names: Vec<&str> = a.tasks.iter().map(String::as_str).collect();
-            let name = format!(
-                "refs/heads/{}",
-                l7r_base::names::branch_of(a.feature, &names)
-            );
-            git(&p.clone, &["update-ref", &name, sha]);
-            kept.push(name);
-            tasks.clear();
+            let branch = l7r_base::names::branch_of(a.feature, &names);
+            vec![format!("refs/heads/{branch}")]
+        } else {
+            a.tasks.iter().map(done).collect()
+        };
+        kept.extend(self.also.iter().map(done));
+        for name in &kept {
+            (self.doors.git)(&self.p.clone, &["update-ref", name, sha]);
         }
-        for task in tasks.into_iter().chain(&self.also) {
-            let name = format!("{REFS}{}", a.ref_of(task));
-            git(&p.clone, &["update-ref", &name, sha]);
-            kept.push(name);
-        }
-        self.part("refs", began);
-        let began = SystemTime::now();
-        let holder = self.holder();
+        kept
+    }
+
+    // The hand-in's `done` line on the pool's log.
+    fn done_line(&self, sha: &str, handed_in: Option<&str>, env: &Env) -> serde_json::Value {
+        let (p, tree) = (&self.p, &self.tree);
         let mut line = json!({"utc": env.now, "event": "done", "tree": tree, "detail": self.detail(), "commit": sha});
-        if let Some(k) = entry_of(p, tree, &holder) {
+        if let Some(k) = entry_of(p, tree, &self.holder()) {
             line["entry"] = json!(k);
         }
         // 461 T16: the lane's repair entry the brief named, which this done answers (the queue's and the lane's `repair_of`)
@@ -541,54 +597,47 @@ impl Found {
             line["handed_in"] = json!(true);
             line["base"] = json!(base);
             // 470 T36: the commits its base held that main lacks, so the correctness tier can hold it for an ejected one's repair
-            let on = pool_log::base_held(p, tree);
+            let on = (self.doors.base_held)(p, tree);
             if !on.is_empty() {
                 line["built_on"] = json!(on);
             }
         }
-        builder_tree::log_line(p, &line);
-        self.part("log", began);
-        if !self.rest.is_empty() {
-            return self.stays(sha, &kept, handed_in);
-        }
-        let mut freed = self.timed("release", || {
-            builder_tree::release(p, a.tasks, a.feature, env)
-        });
-        // 461 T110: the tasks' starts in this tree end with the hand-in - the work is the lane's (or the landing's) now, not the tree's
-        let ended = || l7r_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks);
-        if self.timed("marks", ended) > 0 {
-            let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());
-        }
-        let next = self.timed("next", || crate::builder_queue::dispatch(p, a.feature));
-        // a hand-in's commit stands on where work lands, its first pass answered: the lane's to land, not `make land`'s (461 T08, D3
-        // step 6, `contracts/lane-cli.md`)
-        let out = if handed_in.is_some() {
-            format!(
-                "builder-done: {} committed as {} (\"{}\"), kept at {}\n{}builder-done: NEXT - the next dispatch (the tree is free now; these tasks' own next builder, a closing half, too: its handout builds on this commit, 461 T09):\n  1. {next}{}{}",
-                tree.display(),
-                sha.get(..10).unwrap_or(sha),
-                a.subject,
-                kept.join(", "),
-                freed.stdout,
-                whole::lane_line(handed_in, a.feature, a.tasks, &self.also),
-                off_staging(&p.clone),
-            )
-        } else {
-            format!(
-            "builder-done: {} committed as {} (\"{}\"), kept at {}\n{}builder-done: NEXT, in this order - the next dispatch FIRST, the landing after it (the tree is free now; the landing carries this commit and can run while the next builder works; these tasks' own next builder, a closing half, needs no carry first: its handout builds on this commit, 461 T09):\n  1. {next}  2. make land F={} T=\"{}\" NOTE=\"<what was verified>\" - it carries this commit first (by hand, or where a carry stopped: {})\n",
-            tree.display(),
+        line
+    }
+
+    // What the hand-in of `sha`, kept at `kept`, prints: the release's words (`freed`) and the two commands the session runs next.
+    fn said(
+        &self,
+        sha: &str,
+        kept: &[String],
+        handed_in: Option<&str>,
+        freed: &str,
+        next: &str,
+    ) -> String {
+        let a = self.ask();
+        let head = format!(
+            "builder-done: {} committed as {} (\"{}\"), kept at {}\n{freed}",
+            self.tree.display(),
             sha.get(..10).unwrap_or(sha),
             a.subject,
             kept.join(", "),
-            freed.stdout,
-            a.feature,
-            a.tasks.join(" "),
-            carry_command(p, sha)
+        );
+        // a hand-in's commit stands on where work lands, its first pass answered: the lane's to land, not `make land`'s (461 T08, D3
+        // step 6, `contracts/lane-cli.md`)
+        if handed_in.is_some() {
+            format!(
+                "{head}builder-done: NEXT - the next dispatch (the tree is free now; these tasks' own next builder, a closing half, too: its handout builds on this commit, 461 T09):\n  1. {next}{}{}",
+                whole::lane_line(handed_in, a.feature, a.tasks, &self.also),
+                (self.doors.off_staging)(&self.p.clone),
             )
-        };
-        // 483 T21: an agent type the commit adds is not dispatchable by type in the running session
-        let out = out + &agents::notice(&p.clone, sha);
-        reply(out, freed.stderr, freed.code)
+        } else {
+            format!(
+                "{head}builder-done: NEXT, in this order - the next dispatch FIRST, the landing after it (the tree is free now; the landing carries this commit and can run while the next builder works; these tasks' own next builder, a closing half, needs no carry first: its handout builds on this commit, 461 T09):\n  1. {next}  2. make land F={} T=\"{}\" NOTE=\"<what was verified>\" - it carries this commit first (by hand, or where a carry stopped: {})\n",
+                a.feature,
+                a.tasks.join(" "),
+                carry_command(&self.p, sha)
+            )
+        }
     }
 
     // A SUBSET OF A REPAIR'S HOLD HANDED IN (468 T202): the commit kept and logged, the tree NOT released - it stays held for
@@ -628,25 +677,36 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 // (`land/carry/tests.rs`: a test never sets `MSG` in its own process, where every other test's commands would inherit it).
 #[must_use]
 pub fn cli_with(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Reply {
-    run(args, cwd, &Env::live(), msg, guard)
+    run_by(args, cwd, (msg, guard), Doors::live())
 }
 
 #[must_use]
 pub fn run(args: &[String], cwd: &Path, env: &Env, msg: &str, guard: &str) -> Reply {
-    let f = match found(args, cwd, msg, guard) {
+    let env = env.clone();
+    let doors = Doors {
+        env: Box::new(move || env.clone()),
+        ..Doors::live()
+    };
+    run_by(args, cwd, (msg, guard), doors)
+}
+
+// [`run`], what it asks of git and the pool's trees through `doors`.
+fn run_by(args: &[String], cwd: &Path, msg_guard: (&str, &str), doors: Doors) -> Reply {
+    let f = match found::found_by(args, cwd, msg_guard, doors) {
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
     if let Some(why) = f.unready() {
         return refused(why);
     }
-    commit(&f, env)
+    commit(&f)
 }
 
 mod agents;
 mod also;
 mod answered;
 mod delta;
+mod doors;
 mod found;
 mod parts;
 mod repair_held;
@@ -656,9 +716,7 @@ pub use also::into_msg as also;
 pub use found::found;
 pub use parts::Part;
 
-#[cfg(test)]
-use l7r_gate_task_base::held::{held_and_subjects, held_by, holds};
-#[cfg(test)]
-use l7r_gate_task_tree::dones::{dones_of, handout_waits, listed, to_carry};
+use doors::{Doors, Ran};
+
 #[cfg(test)]
 mod tests;

@@ -1,281 +1,107 @@
-// `make builder-done` on a real repository and its pool (feature 451 T394): a builder's tree committed, kept under its ref and
-// released in one call, the commit outliving the tree's next handout; each refusal with nothing done; a guard file with and
-// without `GUARD=`; a bundle; a done ref never written over while its commit waits on its carry, but by a hold whose handout built
-// on it (461 T09), and its task's next handout building on it - or, with no apply program, handed no tree until then (451 T398).
+// `make builder-done` on values (feature 451 T394; 491 T35): each refusal with nothing done, a guard file with and without `GUARD=`,
+// a bundle, a done ref never written over while its commit waits on its carry but by a hold whose handout built on it (461 T09), the
+// refs a hand-in keeps and deletes, its `done` line and what it prints - on a pool with no git (`bare.rs`). What only real git
+// shows - the commit, the branch, the tree handed back - is `e2e.rs`'s.
 
-use std::path::{Path, PathBuf};
-
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_core::write_executable;
-use l7r_gate_core::Reply;
+use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{guard_file, quoted, run, trailer};
-use crate::builder_tree::{self, Env};
-use crate::world::{common_of, env, layout_world, pool_of, words};
+use super::{guard_file, quoted, trailer};
+use bare::{world, FREED, NEXT, SHA};
 
-// The fixture's coordinator's tree in the new layout, `*.profraw` ignored as the project ignores it, its environment, and the tree
-// `tasks` took (under `.worktrees/` beside it).
-pub(super) fn held(tag: &str, tasks: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
-    let (dir, root) = layout_world(tag);
-    commit(&root, ".gitignore", "*.profraw\n");
-    let mut e = env(&dir);
-    e.prewarm = false;
-    let took = builder_tree::run(&words(&["take", tasks, "9001"]), &root, &e);
-    let tree = PathBuf::from(took.stdout.trim());
-    assert!(tree.is_dir());
-    (dir, root, e, tree)
-}
-
-fn done(root: &Path, e: &Env, tasks: &str, msg: &str, guard: &str) -> Reply {
-    run(&words(&[tasks, "9001"]), root, e, msg, guard)
-}
-
-fn refs(root: &Path) -> String {
-    git(
-        root,
-        &["for-each-ref", "--format=%(refname)", "refs/l7r/done"],
-    )
-}
-
-fn list(root: &Path, e: &Env) -> String {
-    builder_tree::run(&words(&["list"]), root, e).stdout
-}
-
-#[test]
-fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the_next_handout() {
-    let (_dir, root, e, b1) = held("done-one", "T01");
-    let head = git(&root, &["rev-parse", "HEAD"]);
-    assert!(list(&root, &e).ends_with("builder-trees: no done commit waits on its carry\n"));
-    put(&b1, "scripts/a.py", "x = 2\n");
-    put(&b1, "scripts/new.py", "y = 1\n");
-    put(&b1, "default_1.profraw", "");
-    put(&b1, "rust/x/default_2.profraw", "");
-    put(&b1, "rust/x/kept.profraw", "");
-    let said = done(&b1, &e, "T01", " 9001 T01: the reader reads\n", "");
-    assert_eq!(said.code, 0);
-    // the commit: the builder's work on the clone's HEAD, the subject and the trailer, under a ref of its own
-    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
-    assert_eq!(
-        git(&root, &["log", "-1", "--format=%P%n%B", &sha]),
-        format!("{head}\n9001 T01: the reader reads\n\n{}", trailer())
-    );
-    assert_eq!(
-        git(&root, &["show", "--name-only", "--format=", &sha]),
-        "scripts/a.py\nscripts/new.py"
-    );
-    // the stray profile files went, another ignored file stayed
-    assert!(
-        !b1.join("default_1.profraw").exists() && !b1.join("rust/x/default_2.profraw").exists()
-    );
-    assert!(b1.join("rust/x/kept.profraw").exists());
-    // the clone is untouched, the tree free and back at the clone's HEAD
-    assert_eq!(git(&root, &["rev-parse", "HEAD"]), head);
-    assert!(pool_of(&root)[0].free());
-    assert_eq!(git(&b1, &["rev-parse", "HEAD"]), head);
-    assert_eq!(git(&b1, &["status", "--porcelain"]), "");
-    assert!(!b1.join("scripts/new.py").exists());
-    // the pool's log: the done line with its commit, then the release
-    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    let lines: Vec<serde_json::Value> = log
-        .lines()
-        .map(|l| serde_json::from_str(l).unwrap())
-        .collect();
-    let at = lines.len() - 2;
-    assert_eq!(
-        (
-            &lines[at]["event"],
-            &lines[at]["commit"],
-            &lines[at]["detail"]
-        ),
-        (
-            &serde_json::json!("done"),
-            &serde_json::json!(sha),
-            &serde_json::json!("9001 T01")
-        )
-    );
-    assert_eq!(lines[at]["tree"], serde_json::json!(b1));
-    assert_eq!(lines[at + 1]["event"], "release");
-    // what it prints: the commit, the release, then the next dispatch BEFORE the carry, the carry last
-    let carry = format!("make carry FROM={} COMMIT={sha}", b1.display());
-    assert!(
-        said.stdout.contains("committed as") && said.stdout.contains("is free (9001 T01 released)")
-    );
-    // 470 T17: the feature has no queue.txt - step 1 is the policy's ranking, never a missing-file error
-    assert!(!said.stdout.contains("No such file"), "{}", said.stdout);
-    let brief = said.stdout.find("  1. ").unwrap();
-    assert!(brief < said.stdout.find(&carry).unwrap());
-    // 451 T450: the landing carries the commit; make carry is named for a carry by hand or a stopped one
-    let land = format!("  2. make land F=9001 T=\"T01\" NOTE=\"<what was verified>\" - it carries this commit first (by hand, or where a carry stopped: {carry})\n");
-    assert!(said.stdout.ends_with(&land), "{}", said.stdout);
-    let order = "the next dispatch FIRST, the landing after it";
-    assert!(said.stdout.contains(order));
-    // the reader: the commit done and not yet carried, with its carry
-    let listed = list(&root, &e);
-    assert!(listed.contains("builder-trees: commits done and not yet carried into"));
-    assert!(listed.contains(&format!(
-        "  {}  9001-T01  9001 T01: the reader reads\n    {carry}\n",
-        &sha[..10]
-    )));
-    // the tree's next handout: the done commit is still there to carry
-    commit(&root, "scripts/later.py", "w = 1\n");
-    let next = builder_tree::run(&words(&["take", "T02", "9001"]), &root, &e);
-    assert_eq!(PathBuf::from(next.stdout.trim()), b1);
-    assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
-    git(&root, &["cherry-pick", &sha]);
-    assert_eq!(
-        std::fs::read_to_string(root.join("scripts/new.py")).unwrap(),
-        "y = 1\n"
-    );
-    // carried: the reader lets it go, and the next done drops its ref
-    assert!(list(&root, &e).ends_with("builder-trees: no done commit waits on its carry\n"));
-    put(&b1, "scripts/b.py", "z = 1\n");
-    assert_eq!(done(&root, &e, "T02", "9001 T02: the second", "").code, 0);
-    assert_eq!(refs(&root), "refs/l7r/done/9001-T02");
-    // a done ref the log names no tree for is carried from the clone
-    std::fs::remove_file(common_of(&root).join("builder-pool.log")).unwrap();
-    assert!(list(&root, &e).contains(&format!("make carry FROM={} COMMIT=", root.display())));
-}
-
-// A refusal with nothing done: its words, the tree still held with its work uncommitted, no ref.
-fn refused(root: &Path, said: &Reply, why: &str) {
-    assert_eq!(said.code, 2);
-    assert!(said.stderr.contains(why));
-    assert_eq!(said.stdout, "");
-    assert!(!pool_of(root)[0].free());
-    assert_eq!(refs(root), "");
-}
+const T01: &str = "refs/l7r/done/9001-T01";
+const T02: &str = "refs/l7r/done/9001-T02";
+const OLD: &str = "01d01d01d01d01d01d01d01d01d01d01d01d01d0";
 
 #[test]
 fn each_refusal_leaves_the_tree_held_and_nothing_committed() {
-    let (dir, root, e, b1) = held("done-refused", "T01");
-    let none: &[&str] = &[];
-    let usage = run(&words(none), &root, &e, "m", "");
-    refused(
-        &root,
-        &usage,
-        "usage: make builder-done T=<task(s)> F=<n> MSG=",
-    );
-    let unnamed = run(&words(&["T01"]), &root, &e, "m", "");
-    refused(&root, &unnamed, "F=<feature>");
-    refused(
-        &root,
-        &done(&root, &e, "T01", " ", ""),
-        "MSG is the commit's subject, one line",
-    );
-    refused(
-        &root,
-        &done(&root, &e, "T01", "a\nb", ""),
-        "MSG is the commit's subject, one line",
-    );
-    refused(
-        &root,
-        &done(&root, &e, "T01", "m", "why"),
-        "GUARD needs a reason of two words or more",
-    );
-    refused(
-        &root,
-        &done(&root, &e, "T07", "m", ""),
-        "9001 T07 holds no pool tree",
-    );
-    let outside = run(&words(&["T01", "9001"]), &dir, &e, "m", "");
+    let w = world("done-refused", "T01");
+    let usage = w.run(&[], "m", "");
+    w.refused(&usage, "usage: make builder-done T=<task(s)> F=<n> MSG=");
+    w.refused(&w.run(&["T01"], "m", ""), "F=<feature>");
+    for msg in [" ", "a\nb"] {
+        w.refused(&w.done("T01", msg), "MSG is the commit's subject, one line");
+    }
+    let short = w.run(&["T01", "9001"], "m", "why");
+    w.refused(&short, "GUARD needs a reason of two words or more");
+    w.refused(&w.done("T07", "m"), "9001 T07 holds no pool tree");
+    let outside = bare::outside(&w);
     assert_eq!(
         (outside.code, outside.stderr.as_str()),
         (2, "builder-done: not in a git repository\n")
     );
     // nothing to commit
-    refused(&root, &done(&root, &e, "T01", "m", ""), "nothing to commit");
+    w.refused(&w.done("T01", "m"), "nothing to commit");
     // a conflict's markers in a changed file
     // Asserts CONFLICT_MARKERS_NEVER_STAGED.tool_commits.
-    put(
-        &b1,
-        "scripts/a.py",
-        "<<<<<<< ours\nx = 2\n=======\nx = 3\n>>>>>>> theirs\n",
-    );
-    let marked = done(&root, &e, "T01", "m", "");
-    refused(&root, &marked, "a conflict's markers stand in scripts/a.py");
-    put(&b1, "scripts/a.py", "x = 2\n");
-    // a cherry-pick left unfinished
-    let git_dir = PathBuf::from(git(&b1, &["rev-parse", "--absolute-git-dir"]));
-    std::fs::write(git_dir.join("CHERRY_PICK_HEAD"), "x\n").unwrap();
-    let picking = done(&root, &e, "T01", "m", "");
-    refused(
-        &root,
+    let both = "<<<<<<< ours\nx = 2\n=======\nx = 3\n>>>>>>> theirs\n";
+    w.change(" M", "scripts/a.py", both);
+    let marked = w.done("T01", "m");
+    w.refused(&marked, "a conflict's markers stand in scripts/a.py");
+    // a cherry-pick left unfinished, said before the markers it left
+    let pick = w.common.join("worktrees/b1/CHERRY_PICK_HEAD");
+    std::fs::write(&pick, "x\n").unwrap();
+    let picking = w.done("T01", "m");
+    w.refused(
         &picking,
         "holds an unfinished cherry-pick (CHERRY_PICK_HEAD)",
     );
-    std::fs::remove_file(git_dir.join("CHERRY_PICK_HEAD")).unwrap();
-    assert_eq!(git(&b1, &["status", "--porcelain"]), "M scripts/a.py");
-    // a bundle's tree is done by the whole bundle
-    let b2 = builder_tree::run(&words(&["take", "T02,T03", "9001"]), &root, &e);
-    put(Path::new(b2.stdout.trim()), "scripts/c.py", "c = 1\n");
-    let part = done(&root, &e, "T02", "m", "");
-    refused(
-        &root,
-        &part,
-        "is held by 9001 T02,T03: make builder-done T=T02,T03 F=9001",
-    );
+    std::fs::remove_file(&pick).unwrap();
+    // a git directory git cannot name (lane-72's fix-up r112)
+    w.says.borrow_mut().git_dir = Some("git did not start".to_owned());
+    let lone = w.done("T01", "m");
+    w.refused(&lone, "nothing done: git did not start; run this again");
     // a tree gone from disk
-    std::fs::remove_dir_all(b2.stdout.trim()).unwrap();
-    let gone = done(&root, &e, "T03,T02", "m", "");
-    refused(&root, &gone, "is gone from disk");
+    std::fs::remove_dir_all(&w.b1).unwrap();
+    w.refused(&w.done("T01", "m"), "is gone from disk");
+    // a bundle's tree is done by the whole bundle
+    let w = world("done-refused-bundle", "T02,T03");
+    w.change("??", "scripts/c.py", "c = 1\n");
+    let whole = "is held by 9001 T02,T03: make builder-done T=T02,T03 F=9001";
+    w.refused(&w.done("T02", "m"), whole);
+    // a fix-up's tree its batch moved on from: that refusal, whole
+    w.says.borrow_mut().moved_on = Some("moved on\n".to_owned());
+    assert_eq!(w.done("T02,T03", "m").stdout, "moved on\n");
 }
 
 #[test]
 fn an_unmerged_path_is_refused() {
-    let (_dir, root, e, b1) = held("done-unmerged", "T01");
-    commit(&root, "scripts/a.py", "x = 5\n");
-    let theirs = git(&root, &["rev-parse", "HEAD"]);
-    commit(&b1, "scripts/a.py", "x = 7\n");
-    let picked = l7r_gate_core::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&b1)
-            .args(["cherry-pick", &theirs]),
-    )
-    .unwrap();
-    assert!(!picked.status.success());
-    // the markers resolved by hand, the pick's own marker gone, the path never added
-    put(&b1, "scripts/a.py", "x = 7\n");
-    let git_dir = PathBuf::from(git(&b1, &["rev-parse", "--absolute-git-dir"]));
-    std::fs::remove_file(git_dir.join("CHERRY_PICK_HEAD")).unwrap();
-    let said = done(&root, &e, "T01", "m", "");
-    refused(&root, &said, "an unmerged path stands: scripts/a.py");
+    for xy in ["UU", "AA", "DD", "DU"] {
+        let w = world("done-unmerged", "T01");
+        w.change("??", "scripts/new.py", "y = 1\n");
+        w.change(xy, "scripts/a.py", "x = 7\n");
+        let said = w.done("T01", "m");
+        w.refused(&said, "an unmerged path stands: scripts/a.py");
+    }
 }
 
 #[test]
 fn a_guard_file_is_committed_only_with_its_reason_and_the_refusal_prints_the_re_run() {
-    let (_dir, root, e, b1) = held("done-guard", "T01");
-    put(&b1, "Makefile", "all:\n");
-    put(&b1, "scripts/hooks/x-hooks.sh", "#!/bin/sh\n");
-    let bare = done(&root, &e, "T01", "9001 T01: it's built", "");
-    refused(
-        &root,
-        &bare,
-        "changes a guard file (Makefile, scripts/hooks/x-hooks.sh)",
-    );
+    let w = world("done-guard", "T01");
+    w.change("??", "Makefile", "all:\n");
+    w.change("??", "scripts/hooks/x-hooks.sh", "#!/bin/sh\n");
+    let bare = w.done("T01", "9001 T01: it's built");
+    let named = "changes a guard file (Makefile, scripts/hooks/x-hooks.sh)";
+    w.refused(&bare, named);
     assert!(
         bare.stderr.contains("  make builder-done T=T01 F=9001 MSG='9001 T01: it'\\''s built' GUARD=\"<what the guard-file edit does, and why it is legitimate>\"\n"));
-    let said = done(
-        &root,
-        &e,
-        "T01",
+    let said = w.run(
+        &["T01", "9001"],
         "9001 T01: it's built",
         " adding an operation ",
     );
-    assert_eq!(said.code, 0);
-    assert_eq!(
-        git(
-            &root,
-            &["log", "-1", "--format=%B", "refs/l7r/done/9001-T01"]
-        ),
-        format!(
-            "9001 T01: it's built\nGUARD_EDIT_OK: adding an operation\n\n{}",
-            trailer()
-        )
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let message = format!(
+        "commit 9001 T01: it's built\nGUARD_EDIT_OK: adding an operation\n\n{}\n",
+        trailer()
     );
+    assert_eq!(w.acts()[1], message);
     assert_eq!(quoted("a b"), "'a b'");
+}
+
+#[test]
+fn a_guard_file_is_told_by_its_path() {
     for held in [
         "Makefile",
         "rust/x/Makefile",
@@ -330,416 +156,185 @@ fn guard_file_is_the_guard_s_own_list() {
     assert!(guard_file("rust/guard/src/tests/a b.rs"));
 }
 
+// The hand-in's steps in their order - the message written, everything staged, committed, kept at its ref, the tree released - and
+// what it prints: the commit, the release, the next dispatch BEFORE the landing that carries it.
+#[test]
+fn a_hand_in_commits_keeps_and_releases_in_order_and_names_the_two_commands_next() {
+    let w = world("done-steps", "T01");
+    w.change(" M", "scripts/a.py", "x = 2\n");
+    let said = w.done("T01", " 9001 T01: the reader reads\n");
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let steps = [
+        "add -A".to_owned(),
+        format!("commit 9001 T01: the reader reads\n\n{}\n", trailer()),
+        format!("update-ref {T01} {SHA}"),
+        "release 9001 T01".to_owned(),
+    ];
+    assert_eq!(w.acts(), steps);
+    let line = w.last("done");
+    let want = json!({"utc": "2026-11-26T12:00:00Z", "event": "done", "tree": w.b1, "detail": "9001 T01", "commit": SHA});
+    assert_eq!(line, want);
+    let at = w.b1.display();
+    let printed = format!(
+        "builder-done: {at} committed as {} (\"9001 T01: the reader reads\"), kept at {T01}\n{FREED}builder-done: NEXT, in this order - the next dispatch FIRST, the landing after it (the tree is free now; the landing carries this commit and can run while the next builder works; these tasks' own next builder, a closing half, needs no carry first: its handout builds on this commit, 461 T09):\n  1. {NEXT}  2. make land F=9001 T=\"T01\" NOTE=\"<what was verified>\" - it carries this commit first (by hand, or where a carry stopped: make carry FROM={at} COMMIT={SHA})\n",
+        &SHA[..10]
+    );
+    assert_eq!(said.stdout, printed);
+}
+
 #[test]
 fn a_task_built_here_beside_the_held_one_gets_its_done_ref_and_the_done_line_s_also() {
-    // 468 T161: a `Built here: T02` line (what `ALSO=T02` writes) keeps T02 under its own done ref, on the done line's `also`
-    let (dir, root) = layout_world("done-also");
-    let mut e = env(&dir);
-    e.prewarm = false;
-    let took = builder_tree::run(&words(&["take", "T01", "77"]), &root, &e);
-    let b1 = PathBuf::from(took.stdout.trim());
-    put(&b1, "scripts/n.py", "n = 1\n");
-    let msg = "77 T01: the fix\n\nBuilt here: T02 - its flag";
-    let said = run(&words(&["T01", "77"]), &root, &e, msg, "");
-    assert_eq!(said.code, 0, "{}", said.stdout);
-    let sha = git(&root, &["rev-parse", "refs/l7r/done/77-T01"]);
-    assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/77-T02"]), sha);
-    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    let done: Value = log
-        .lines()
-        .map(|l| serde_json::from_str::<Value>(l).unwrap())
-        .rfind(|l| l["event"] == "done")
-        .unwrap();
-    assert_eq!(done["also"], json!(["T02"]));
+    // 468 T161: a `Built here: T02` line (what `ALSO=T02` writes) keeps T02 under its own done ref, on the done line's `also` - at
+    // `hand-in-ref` `branch` too, where no handout named it a branch (463 T158)
+    let msg = "9001 T01: the fix\n\nBuilt here: T02 - its flag";
+    for (branch, own) in [(false, T01), (true, "refs/heads/task/9001-T01")] {
+        let w = world("done-also", "T01");
+        if branch {
+            branch::at_branch(&w.coord);
+        }
+        w.change("??", "scripts/n.py", "n = 1\n");
+        let said = w.done("T01", msg);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let kept = [
+            format!("update-ref {own} {SHA}"),
+            format!("update-ref {T02} {SHA}"),
+        ];
+        assert_eq!(w.acts()[2..4], kept);
+        assert!(said.stdout.contains(&format!("kept at {own}, {T02}\n")));
+        assert_eq!(w.last("done")["also"], json!(["T02"]));
+    }
 }
 
 #[test]
 fn a_bundle_is_one_commit_under_a_ref_for_each_task() {
-    let (dir, root) = layout_world("done-bundle");
-    let mut e = env(&dir);
-    e.prewarm = false;
-    let took = builder_tree::run(&words(&["take", "T01,T02", "77"]), &root, &e);
-    let b1 = PathBuf::from(took.stdout.trim());
-    put(&b1, "scripts/n.py", "n = 1\n");
-    let said = run(
-        &words(&["T02 T01", "77"]),
-        &root,
-        &e,
-        "77 T01 T02: both",
-        "",
-    );
-    assert_eq!(said.code, 0);
-    let sha = git(&root, &["rev-parse", "refs/l7r/done/77-T01"]);
-    assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/77-T02"]), sha);
-    assert!(pool_of(&root)[0].free());
-    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    assert!(log.contains("\"detail\":\"77 T01,T02\"") && log.contains("\"event\":\"done\""));
-    // no feature directory to name: no queue to read
-    let unnamed = format!("  1. no next dispatch named: no feature 77 in this tree ({}) - make queue-add T=<task(s)> KIND=<kind> F=77 starts the queue\n", root.display());
-    assert!(said.stdout.contains(&unnamed), "{}", said.stdout);
-    let listed = list(&root, &e);
-    assert!(listed.contains(&format!(
-        "  {}  77-T01, 77-T02  77 T01 T02: both\n",
-        &sha[..10]
-    )));
+    let w = world("done-bundle", "T01,T02");
+    w.change("??", "scripts/n.py", "n = 1\n");
+    // named in either order: the hold's order is kept
+    let said = w.done("T02 T01", "9001 T01 T02: both");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let acts = w.acts();
+    let commits = acts.iter().filter(|a| a.starts_with("commit ")).count();
+    assert_eq!(commits, 1);
+    let kept = [T01, T02].map(|r| format!("update-ref {r} {SHA}"));
+    assert_eq!(acts[2..4], kept);
+    assert_eq!(acts[4], "release 9001 T01,T02");
+    assert_eq!(w.last("done")["detail"], "9001 T01,T02");
 }
 
+// 464 T129: a repair spanning features handed in as `T=T01,9002:T02 F=9001` (464 T111's brief) keeps each task's done ref under
+// its own feature - `9002-T02`, never `9001-9002:T02`, a name git refuses, so the second task had no ref at all - the done line's
+// detail as written, read by its own feature downstream.
+#[test]
+fn a_task_of_another_feature_is_kept_under_its_own_feature_s_done_ref() {
+    let w = world("done-spanning", "T01,9002:T02");
+    w.change("??", "scripts/n.py", "n = 1\n");
+    let said = w.done("T01,9002:T02", "9001 T01, 9002 T02: the repair");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let kept = [T01, "refs/l7r/done/9002-T02"].map(|r| format!("update-ref {r} {SHA}"));
+    assert_eq!(w.acts()[2..4], kept);
+    assert_eq!(w.last("done")["detail"], "9001 T01,9002:T02");
+}
+
+// A done commit of T01 the clone's HEAD does not hold, while T01 holds the tree and logged no `builds-on` of it, refuses the hand-in;
+// one the handout built on (461 T09), or the clone holds, does not - its ref is written over by the new commit.
 #[test]
 fn a_done_commit_not_yet_carried_is_never_written_over() {
-    let (_dir, root, e, b1) = held("done-twice", "T01");
-    // a done commit of T01 the clone's HEAD does not hold, while T01 holds the tree: a ref written by hand, as a tree held some
-    // other way than a handout would leave it (a handout builds on the commit and logs it, 461 T09: this hold logged none)
-    // (its subject its own: a commit is told carried by its author's second and its subject, and the fixture's commits share both)
-    put(&b1, "scripts/n.py", "n = 1\n");
-    git(&b1, &["add", "-A"]);
-    git(&b1, &["commit", "-qm", "9001 T01: the build half"]);
-    let first = git(&b1, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &first]);
-    put(&b1, "scripts/o.py", "o = 1\n");
-    let said = done(&root, &e, "T01", "9001 T01: the closing half", "");
-    assert_eq!(said.code, 2);
-    assert!(said.stderr.contains(&format!(
-        "builder-done: refused - nothing done: refs/l7r/done/9001-T01 ({}, \"9001 T01: the build half\") is done and not yet carried - carry it first: make carry FROM={} COMMIT={first}\n",
-        &first[..10],
-        root.display()
-    )));
-    assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), first);
-    assert!(!pool_of(&root)[0].free() && b1.join("scripts/o.py").exists());
-    // carried: the second commit takes the ref
-    git(&root, &["cherry-pick", &first]);
-    assert_eq!(
-        done(&root, &e, "T01", "9001 T01: the closing half", "").code,
-        0
+    let w = world("done-twice", "T01");
+    w.change("??", "scripts/o.py", "o = 1\n");
+    w.waits(T01, OLD, "9001 T01: the build half");
+    let said = w.done("T01", "9001 T01: the closing half");
+    let why = format!(
+        "builder-done: refused - nothing done: {T01} ({}, \"9001 T01: the build half\") is done and not yet carried - carry it first: make carry FROM={} COMMIT={OLD}\n",
+        &OLD[..10],
+        w.coord.display()
     );
-    let second = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
-    assert_ne!(second, first);
-    assert_eq!(
-        git(&root, &["log", "-1", "--format=%s", &second]),
-        "9001 T01: the closing half"
-    );
+    w.refused(&said, &why);
+    // the handout built on it: superseded, one ref left and none deleted
+    let taken = json!({"commit": OLD});
+    w.log("builds-on", "9001 T01", &taken);
+    let kept = format!("update-ref {T01} {SHA}");
+    assert_eq!(w.done("T01", "9001 T01: the closing half").code, 0);
+    assert_eq!(w.acts()[2], kept);
 }
 
+// Catches a carried commit's spent ref left standing, or the new commit's ref written before it goes.
+#[test]
+fn a_carried_done_commit_s_ref_goes_and_the_new_commit_takes_it() {
+    let kept = format!("update-ref {T01} {SHA}");
+    let w = world("done-twice-carried", "T01");
+    w.change("??", "scripts/o.py", "o = 1\n");
+    w.carried(T01, OLD, "9001 T01: the build half");
+    assert_eq!(w.done("T01", "9001 T01: the closing half").code, 0);
+    assert_eq!(w.acts()[2..4], [format!("delete {T01} {OLD}"), kept]);
+}
+
+// Another task's hand-in keeps the ref of a commit that waits and deletes a carried one's, once though a branch stands for two tasks
+// (463 T151) and only at the commit it read (494 T81: 495 T23's hand-in deleted `task/494-T49` by name alone, moved since by T49's
+// own hand-in, and the build half's fcf29caeea was on no ref). The delete's own asks - the ref unmoved, no tree standing on it or
+// holding its tasks (497 T25) - are `l7r_lane::task_refs::delete`'s tests'.
 #[test]
 fn another_tasks_done_keeps_the_ref_of_a_commit_that_waits_and_deletes_a_carried_ones() {
-    let (_dir, root, e, b1) = held("done-waits", "T01");
-    // (each commit's subject its own: a commit is told carried by its author's second and its subject)
-    put(&b1, "scripts/n.py", "n = 1\n");
-    assert_eq!(done(&root, &e, "T01", "9001 T01: waits", "").code, 0);
-    let first = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
-    // T02's done while T01's commit waits on its carry: T01's ref is kept beside T02's
-    let done_in_turn = |task: &str, file: &str, subject: &str| {
-        let took = builder_tree::run(&words(&["take", task, "9001"]), &root, &e);
-        assert_eq!(Path::new(took.stdout.trim()), b1);
-        put(&b1, file, "o = 1\n");
-        assert_eq!(done(&root, &e, task, subject, "").code, 0);
-    };
-    done_in_turn("T02", "scripts/o.py", "9001 T02: carried next");
-    assert_eq!(
-        refs(&root),
-        "refs/l7r/done/9001-T01\nrefs/l7r/done/9001-T02"
-    );
-    // T02's commit carried, T01's still not: T03's done deletes T02's ref and keeps T01's, at the commit it named
-    let second = git(&root, &["rev-parse", "refs/l7r/done/9001-T02"]);
-    git(&root, &["cherry-pick", &second]);
-    done_in_turn("T03", "scripts/p.py", "9001 T03: the last");
-    assert_eq!(
-        refs(&root),
-        "refs/l7r/done/9001-T01\nrefs/l7r/done/9001-T03"
-    );
-    assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), first);
-    assert!(list(&root, &e).contains(&format!("  {}  9001-T01  9001 T01: waits\n", &first[..10])));
-}
-
-// A stand-in for the no-commit carry's door (`l7r-gate land --carry --no-commit "" <sha>`, 461 T05), its words for the `Env`: it
-// writes the tree it ran in and its arguments to `apply.sh.args` beside it, then runs `body`.
-fn applier(dir: &Path, body: &str) -> Vec<String> {
-    let at = dir.join("apply.sh");
-    write_executable(
-        &at,
-        &format!("#!/bin/sh\nprintf '%s\\n' \"$(git rev-parse --show-toplevel)\" \"$@\" > \"$0.args\"\n{body}\n"),
-    );
-    [&*at.to_string_lossy(), "land", "--carry", "--no-commit"]
-        .map(str::to_owned)
-        .to_vec()
+    let w = world("done-waits", "T03");
+    let two = "refs/heads/task/9001-T04+T05";
+    w.waits(T01, SHA, "9001 T01: waits");
+    w.carried(T02, OLD, "9001 T02: carried");
+    w.carried(two, OLD, "9001 T04: carried on its branch");
+    w.change("??", "scripts/p.py", "p = 1\n");
+    assert_eq!(w.done("T03", "9001 T03: the last").code, 0);
+    let deleted: Vec<String> = w
+        .acts()
+        .into_iter()
+        .filter(|a| a.starts_with("delete "))
+        .collect();
+    assert_eq!(deleted, [two, T02].map(|r| format!("delete {r} {OLD}")));
 }
 
 #[test]
 fn a_commit_git_refuses_leaves_nothing_staged_and_the_tree_held() {
-    let (_dir, root, e, b1) = held("done-hook", "T01");
-    // the handout set core.hooksPath to the tree's own scripts/git-hooks (477 T665): the stand-in hook is named there
-    git(
-        &root,
-        &[
-            "config",
-            "core.hooksPath",
-            &common_of(&root).join("hooks").to_string_lossy(),
-        ],
-    );
-    std::fs::create_dir_all(common_of(&root).join("hooks")).unwrap();
-    write_executable(
-        &common_of(&root).join("hooks/pre-commit"),
-        "#!/bin/sh\necho the hook says no >&2\nexit 1\n",
-    );
-    put(&b1, "scripts/n.py", "n = 1\n");
-    let said = done(&root, &e, "T01", "m", "");
-    assert_eq!(said.code, 1);
+    let w = world("done-hook", "T01");
+    w.change("??", "scripts/n.py", "n = 1\n");
+    w.says.borrow_mut().commit = Some("the hook says no".to_owned());
+    let said = w.done("T01", "m");
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     assert!(said.stderr.contains("git commit failed") && said.stderr.contains("the hook says no"));
-    assert_eq!(git(&b1, &["status", "--porcelain"]), "?? scripts/n.py");
-    assert!(!pool_of(&root)[0].free());
-    assert_eq!(refs(&root), "");
-}
-
-// THE NEXT DISPATCH IS THE QUEUE'S (451 T313, T395): the first READY entry that overlaps no task in flight, with its command;
-// the task just done reads as built and is never named again; no entry to hand out says why.
-#[test]
-fn the_next_dispatch_is_the_queue_s_next_entry() {
-    let (_dir, root, e, b1) = held("done-queue", "T01");
-    put(&root, "specs/9001-x/queue.txt", "T01 fix files=scripts/a.py\nT02 fix files=scripts/a.py\nT03 fix jobs=2 crates=rust/x files=-\n");
-    builder_tree::run(&words(&["take", "T02", "9001"]), &root, &e);
-    put(&b1, "scripts/a.py", "x = 2\n");
-    let said = done(&b1, &e, "T01", "9001 T01: one", "");
-    assert_eq!(said.code, 0);
-    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
-    let want = format!("  1. make builder-brief T=T03 F=9001 KIND=fix JOBS=2 CRATE=\"rust/x\" ENTRY=1   (9001 T03, line 3 of specs/9001-x/queue.txt: the scheduling policy's pick - feature 9001 (share))\n  2. make land F=9001 T=\"T01\" NOTE=\"<what was verified>\" - it carries this commit first (by hand, or where a carry stopped: make carry FROM={} COMMIT={sha})\n", b1.display());
-    assert!(said.stdout.ends_with(&want), "{}", said.stdout);
-    // T03 handed out and T02 done: nothing is left to hand out, and T01, built, is not offered again
-    builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
-    let b2 = pool_of(&root)[1].tree.clone();
-    put(&b2, "scripts/b.py", "y = 2\n");
-    let said = done(&b2, &e, "T02", "9001 T02: two", "");
-    assert_eq!(said.code, 0);
-    let none = "  1. no next dispatch: the queue is empty: each entry is landed, built or in flight (make queue F=9001)\n";
-    assert!(said.stdout.contains(none), "{}", said.stdout);
-}
-
-// 451 T313's round-3 ruling, by the scheduling policy since 461 T82: step 1 names a READY performance entry of another active
-// feature's queue before the done task's own feature's first pick, and an open performance task no queue line names first where no
-// listed work of its class stands before it.
-#[test]
-fn the_next_dispatch_prefers_performance_work_of_any_queue() {
-    let (_dir, root, e, b1) = held("done-any-queue", "T01");
-    put(
-        &root,
-        "specs/9001-x/queue.txt",
-        "T01 fix files=scripts/a.py\nT02 fix files=docs/a.md\n",
-    );
-    put(&root, "specs/9002-y/spec.md", "**Status**: In progress\n");
-    put(
-        &root,
-        "specs/9002-y/tasks.md",
-        "- [ ] T05 [perf] split the suite\n- [ ] T06 [perf] the faster gate\n",
-    );
-    put(&root, "specs/9002-y/queue.txt", "T05 fix files=docs/b.md\n");
-    put(
-        &common_of(&root),
-        "task-starts.jsonl",
-        "{\"feature\": \"9002-y\", \"task\": \"T05\", \"utc\": \"2026-11-27T01:00:00Z\"}\n",
-    );
-    put(&b1, "scripts/a.py", "x = 2\n");
-    let said = done(&b1, &e, "T01", "9001 T01: one", "");
-    assert_eq!(said.code, 0);
-    // 461 T81 D9: a listed performance entry ranks before an unlisted performance task of its feature, so T06 is named after T05
-    let want = "  1. make builder-brief T=T05 F=9002 KIND=fix ENTRY=1   (9002 T05, line 1 of specs/9002-y/queue.txt: the scheduling policy's pick - class perf first, then feature 9002 (share))\n  2. make land F=9001 T=\"T01\"";
-    assert!(said.stdout.contains(want), "{}", said.stdout);
-    // the other queue's performance entry lined and waiting, T06's too: the done task's own feature's pick
-    put(
-        &root,
-        "specs/9002-y/queue.txt",
-        "T05 fix files=docs/b.md waits=GM\nT06 fix files=- waits=GM\n",
-    );
-    // 468 T90: a waits=GM holds only while an open GM question names its task
-    let asked = "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"T05 and T06?\"}\n";
-    put(&root, "specs/9002-y/gm-review.jsonl", asked);
-    let p = crate::builder_tree::pool(&root).unwrap();
-    let next = crate::builder_queue::dispatch(&p, "9001");
-    let own =
-        next.starts_with("make builder-brief T=T02 F=9001 KIND=fix ENTRY=1   (9001 T02, line 2 of");
-    assert!(own, "{next}");
-    // the done task's feature holds no queue: said, and another queue's pick still named
-    put(
-        &root,
-        "specs/9002-y/queue.txt",
-        "T05 fix files=docs/b.md\nT06 fix files=- waits=GM\n",
-    );
-    let next = crate::builder_queue::dispatch(&p, "77");
-    let named = next.starts_with("no next dispatch named: no feature 77 in this tree (")
-        && next.contains("\n     make builder-brief T=T05 F=9002 KIND=fix ENTRY=1   (9002 T05");
-    assert!(named, "{next}");
-    // no queue anywhere, and the feature's queue missing: said, and the unlisted pick named by its brief after it (461 T178)
-    std::fs::remove_file(root.join("specs/9002-y/queue.txt")).unwrap();
-    // its open GM question gone too: a task a question names is never the unlisted pick
-    std::fs::remove_file(root.join("specs/9002-y/gm-review.jsonl")).unwrap();
-    std::fs::remove_file(root.join("specs/9001-x/queue.txt")).unwrap();
-    let next = crate::builder_queue::dispatch(&p, "9001");
-    // 470 T17: a feature with no queue.txt is no error - the policy's pick (here an unlisted task) is step 1 itself, and no
-    // missing-file error is printed
-    let pick = "make builder-brief T=T05 F=9002 KIND=fix   (9002 T05, open in specs/9002-y/tasks.md with no queue line: the scheduling policy's pick - ";
-    assert!(next.starts_with(pick), "{next}");
-    let clean = !next.contains("No such file") && !next.contains("no next dispatch named");
-    assert!(clean, "{next}");
-    // and nothing ranked to hand out either: said as no next dispatch, by make builder-next's ranking, still no missing-file error
-    put(
-        &root,
-        "specs/9002-y/tasks.md",
-        "- [x] T05 [perf] split the suite\n- [x] T06 [perf] the faster gate\n",
-    );
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    let next = crate::builder_queue::dispatch(&p, "9001");
-    let none = "no next dispatch: the scheduling policy ranks no work free to hand out, and feature 9001 has no queue.txt (make builder-next F=9001 names what each feature waits on)\n";
-    assert!(next.starts_with(none), "{next}");
-    assert!(!next.contains("No such file"), "{next}");
-}
-
-// 461 T11: the carried rule asked of another rev - a commit cherry-picked onto `origin/main` is held by its author's time and
-// subject, one only on a side branch is not, a missing object is in none, and no commits ask nothing.
-#[test]
-fn held_by_asks_the_carried_rule_of_any_rev() {
-    let dir = l7r_gate_core::ci::fixtures::repo("done-held-by");
-    let root = dir.path();
-    git(root, &["checkout", "-qb", "side"]);
-    commit(root, "a.txt", "a\n");
-    let picked = git(root, &["rev-parse", "HEAD"]);
-    put(root, "b.txt", "b\n");
-    git(root, &["add", "-A"]);
-    git(root, &["commit", "-qm", "only on the side"]);
-    let side = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["checkout", "-q", "main"]);
-    git(root, &["cherry-pick", &picked]);
-    git(root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    let missing = "0123456789abcdef0123456789abcdef01234567".to_owned();
-    let short = picked.get(..10).unwrap().to_owned();
-    let held = super::held_by(
-        root,
-        "origin/main",
-        &[short.clone(), side.clone(), missing.clone()],
-    );
-    assert_eq!(held.into_iter().collect::<Vec<_>>(), vec![short.clone()]);
-    // 470 T97: the subjects come from the same reads, under each full sha; a commit asked by its sha and its prefix held under both
-    let (held, subjects) = super::held_and_subjects(
-        root,
-        "origin/main",
-        &[short.clone(), picked.clone(), side.clone()],
-    );
-    assert_eq!(held, [short, picked.clone()].into_iter().collect());
-    assert_eq!(
-        subjects.get(&side).map(String::as_str),
-        Some("only on the side")
-    );
-    assert_eq!(subjects.len(), 2, "{subjects:?}");
-    assert!(subjects.contains_key(&picked));
-    assert!(super::held_by(root, "origin/main", &[missing]).is_empty());
-    assert!(super::held_by(root, "origin/main", &[]).is_empty());
-}
-
-#[test]
-fn from_phase_two_s_base_builder_trees_lists_what_waits_on_the_lane() {
-    // 461 T22, plan D8: carried is asked of origin/main, where the lane lands, not of the clone's HEAD
-    let (_dir, root, mut e, b1) = held("done-lane-listed", "T01");
-    put(&b1, "scripts/a.py", "x = 2\n");
-    assert_eq!(done(&b1, &e, "T01", "9001 T01: the lane's", "").code, 0);
-    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
-    // in the clone's HEAD but not on origin/main: carried at phase 1's base, waiting on the lane at phase 2's
-    git(&root, &["cherry-pick", &sha]);
-    assert!(list(&root, &e).ends_with("builder-trees: no done commit waits on its carry\n"));
-    e.origin = true;
-    let listed = list(&root, &e);
-    assert!(listed.contains("builder-trees: commits done and not yet on origin/main, waiting on the lane (make builder-done kept each under refs/l7r/done/ or refs/heads/task/; make lane for where each stands): 1\n"));
-    assert!(listed.ends_with(&format!(
-        "  {}  9001-T01  9001 T01: the lane's\n",
-        &sha[..10]
-    )));
-    // landed on origin/main: nothing waits
-    git(&root, &["push", "-q", "origin", "main"]);
-    assert!(list(&root, &e).ends_with(
-        "builder-trees: no done commit waits on the lane (origin/main holds every one)\n"
-    ));
+    let acts = w.acts();
+    assert_eq!((acts.len(), acts[2].as_str()), (3, "reset -q"));
+    assert_eq!(w.last("done"), Value::Null);
 }
 
 mod agents;
 mod at_base;
+pub mod bare;
 mod branch;
-mod build_on;
 mod delta;
+mod e2e;
 mod ejected;
 mod found;
-mod gone;
-mod layout;
-mod lost;
 mod marks;
 mod repair_held;
-mod repairs;
 mod subset;
 mod unread;
 mod whole;
-
-// 461 T136, plan D21's table: a done commit HEAD holds by its history but the lane's log reads EJECTED (reverted on a shared
-// branch, its commit kept in the ancestry) is still uncarried - `lane_log::held_and_not_ejected`, asked before "carried".
-#[test]
-fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
-    let (_dir, root) = layout_world("done-ejected");
-    let head = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T04", &head]);
-    let tasks = vec!["T04".to_owned()];
-    assert!(super::to_carry(&root, "specs/9001-x", &tasks)
-        .unwrap()
-        .is_empty());
-    let common = PathBuf::from(git(
-        &root,
-        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
-    ));
-    let eject = json!({"batch": "check-1", "change": head, "repair": "r1", "why": "red"});
-    l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
-    assert_eq!(
-        super::to_carry(&root, "specs/9001-x", &tasks).unwrap(),
-        vec![(head, vec!["refs/l7r/done/9001-T04".to_owned()])]
-    );
-}
-
-// lane-72's fix-up r112: a tree whose git directory git cannot name refuses the commit, nothing done, and says to run it again.
-#[test]
-fn a_tree_git_cannot_name_refuses_its_commit_with_nothing_done() {
-    let d = l7r_base::tempdir::TempDir::new("builder-done-unfit-lone");
-    let lone = d.path().join("lone");
-    std::fs::create_dir_all(&lone).unwrap();
-    let tasks = vec!["T1".to_owned()];
-    let ask = super::Ask {
-        tasks: &tasks,
-        feature: "463",
-        subject: "s",
-        body: "",
-        guard: "",
-    };
-    let said = super::unfit(&lone, &ask).unwrap_or_default();
-    assert!(said.contains("refused - nothing done"), "{said}");
-}
 
 // RED FIRST (468 T104): a task its builder found already built ends with a `withdrawn` line on the pool's log, no done ref, the
 // tree released and one line for the session (`Found::withdrawn`, which the land crate's `hand_in/already_built.rs` calls).
 #[test]
 fn a_withdrawn_task_s_tree_is_logged_released_and_said_in_one_line() {
-    let (_dir, root, e, tree) = held("builder-done-withdrawn", "T01");
-    let f = super::found(&words(&["T01", "9001"]), &tree, "withdrawn", "").unwrap();
-    let said = f.withdrawn(
-        "0123456789abcdef",
-        "commit 0123abcd holds it",
-        ", staging moved to it",
-    );
+    let w = world("builder-done-withdrawn", "T01");
+    let f = w.found("T01", "withdrawn").ok().unwrap();
+    let evidence = "commit 0123abcd holds it";
+    let said = f.withdrawn("0123456789abcdef", evidence, ", staging moved to it");
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    let want = format!("builder-done: 9001 T01 withdrawn as already built, committed as 0123456789, staging moved to it; {} freed - nothing owed\n", tree.display());
+    let want = format!("builder-done: 9001 T01 withdrawn as already built, committed as 0123456789, staging moved to it; {} freed - nothing owed\n", w.b1.display());
     assert_eq!(said.stdout, want);
-    assert!(refs(&root).is_empty());
-    assert!(!list(&root, &e).contains("9001 T01"), "{}", list(&root, &e));
-    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    let line = log
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .rfind(|l| l["event"] == "withdrawn")
-        .unwrap();
+    assert_eq!(w.acts(), ["release 9001 T01"]);
+    let line = w.last("withdrawn");
     assert_eq!(
-        (&line["commit"], &line["evidence"]),
+        (&line["commit"], &line["evidence"], &line["detail"]),
         (
             &json!("0123456789abcdef"),
-            &json!("commit 0123abcd holds it")
+            &json!(evidence),
+            &json!("9001 T01")
         )
     );
 }
@@ -748,47 +343,38 @@ fn a_withdrawn_task_s_tree_is_logged_released_and_said_in_one_line() {
 // repair (no commit, no done ref), the tree released and one line for the session (`Found::mooted`).
 #[test]
 fn a_mooted_repair_s_tree_is_logged_released_and_said_in_one_line() {
-    let (_dir, root, e, tree) = held("builder-done-mooted", "T01");
-    let f = super::found(&words(&["T01", "9001"]), &tree, "mooted", "").unwrap();
-    let said = f.mooted(
-        "r9",
-        "fixed by 9b15",
-        "repair-moot: r9 answered moot (on staging)\n",
-        "nothing owed",
-    );
+    let w = world("builder-done-mooted", "T01");
+    let f = w.found("T01", "mooted").ok().unwrap();
+    let answered = "repair-moot: r9 answered moot (on staging)\n";
+    let said = f.mooted("r9", "fixed by 9b15", answered, "nothing owed");
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    let want = format!("builder-done: repair r9 answered moot as already built (repair-moot: r9 answered moot (on staging)); {} freed - nothing owed\n", tree.display());
+    let want = format!("builder-done: repair r9 answered moot as already built (repair-moot: r9 answered moot (on staging)); {} freed - nothing owed\n", w.b1.display());
     assert_eq!(said.stdout, want);
-    assert!(refs(&root).is_empty());
-    assert!(!list(&root, &e).contains("9001 T01"), "{}", list(&root, &e));
-    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    let line = log
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .rfind(|l| l["event"] == "withdrawn")
-        .unwrap();
+    assert_eq!(w.acts(), ["release 9001 T01"]);
+    let line = w.last("withdrawn");
     assert_eq!(
         (&line["moot"], &line["evidence"], &line["commit"]),
         (&json!("r9"), &json!("fixed by 9b15"), &Value::Null)
     );
 }
 
-// The two command lines this crate owns, reached from their own crate (the `task` crate's dispatch test reaches them only through
-// its `cli`): `builder-done` with no tasks says its usage, `queue-add` with no entry is refused.
+// A superseded batch's fix-up (lane-74's fix-up r118) is kept under its tasks' done refs for a carry, which is named.
 #[test]
-fn the_hand_in_s_and_the_queue_s_command_lines_answer_bare() {
-    let dir = l7r_gate_task_base::testkit::repo("brief-clis");
-    let root = crate::world::into_layout(&l7r_gate_task_base::testkit::root_of(&dir));
-    let done = super::cli(&[], &root);
-    assert!(
-        done.stderr.starts_with("usage: make builder-done"),
-        "{}",
-        done.stderr
-    );
-    let queue = crate::builder_queue::cli("queue-add", &[], &root);
-    assert!(
-        queue.stderr.starts_with("queue-add: refused - "),
-        "{}",
-        queue.stderr
-    );
+fn a_superseded_batch_s_fix_up_is_kept_under_its_tasks_done_refs_for_a_carry() {
+    let w = world("done-carry", "T01");
+    let kept = w.found("T01", "9001 T01: kept").ok().unwrap();
+    let kept = kept.kept_for_carry(SHA);
+    assert_eq!(kept.code, 0, "{}", kept.stderr);
+    let said = kept.stdout.contains(&format!("make carry COMMIT={SHA}"));
+    assert!(said, "{}", kept.stdout);
+    assert!(w.acts().contains(&format!("update-ref {T01} {SHA}")));
+}
+
+// The hand-in's command line, reached from its own crate (the `task` crate's dispatch test reaches it only through its `cli`): with
+// no tasks it says its usage.
+#[test]
+fn the_hand_in_s_command_line_answers_bare() {
+    let done = super::cli(&[], Path::new("/"));
+    let usage = done.stderr.starts_with("usage: make builder-done");
+    assert!(usage, "{}", done.stderr);
 }

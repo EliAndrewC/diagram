@@ -318,6 +318,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T35 (task_brief's builder_done)": {
+   "sha256": "69f5a1c34b3518cb900c663c8b2094517bb811a9b2eec7965ae3600ba4e2ead4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "9761c54a3d156eec612ca96ee8679eff7fc428dee05b180755999ff29c7e4b3e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "bbe8633a9b5f2a517d448ac989de5eace1b1e9def3e3dd2c2abb9a4e8fbf1e1f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2285,6 +2303,61 @@
      "why": "Other crates' tests, outside this task's request, and filed with a landing point."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T35 (task_brief's builder_done)",
+    "### T35 Approach (checklist part A)",
+    "### T35 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "doors",
+     "summary": "The hand-in reads git and the pool through one struct of closures (Doors), and rules that read and judged at once are split into a read and a rule on values, some of them in task_base, task_tree and sibling modules.",
+     "class": "within",
+     "why": "Plan D1 and FR-001: decisions made on plain values, a struct and not a trait over git."
+    },
+    {
+     "id": "kept-e2e",
+     "summary": "Five tests of 100 ms or more stay on real git, in tests/e2e.rs, reasons in kept-slow/T35.tsv.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for 'definitely fixing anything over 100ms', and allowed for 'extremely special circumstances'. FR-003 and D4 allow at most five a module, each with its reason; the task line allows a kept one named with its reason. Five is at the cap, not over it. The reasons themselves are not in the bundle and were not judged."
+    },
+    {
+     "id": "moved-to-task_tree",
+     "summary": "Some removed tests' decisions are now checked by task_tree tests that run on real git, two of which grew to 917 and 1,623 ms.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "D1 leaves what another crate computes to that crate's own tests, and the section says T34, T43 and T52 hold task_tree's slow tests, so these are still owed a rewrite, not exempted. The section states the growth, and the 12 tests timed in both took less in total after (6.7 s to 6.1 s). It would not be legitimate if those tests were counted done here or fell outside those tasks."
+    },
+    {
+     "id": "refused-reads",
+     "summary": "A refused hand-in now also makes the Rust diff read and the repair-rest read; refusals, replies, refs and log lines unchanged.",
+     "class": "within",
+     "why": "Follows from D1's reader reading all facts before the decision; FR-004's unchanged behavior is stated for every output."
+    },
+    {
+     "id": "other-sites",
+     "summary": "The other task_brief and task_tree tests with the same cause are left to T36, T42, T34, T43 and T52.",
+     "class": "within",
+     "why": "Each is held by a named task; FR-005 takes modules one at a time."
+    },
+    {
+     "id": "found-T75",
+     "summary": "Repair brief blocks that can pass the prefix guard's 2,000 characters are not fixed here; filed as T75, landing before T09.",
+     "class": "within",
+     "why": "The defect is in builder_brief's wording, not in the test speed the GM asked for here, and it is filed with an order, not dropped."
+    },
+    {
+     "id": "done-measure",
+     "summary": "Done is reported as the count of tests of 100 ms or more and the tests' serial seconds.",
+     "class": "within",
+     "why": "The section waives nothing: its exit is the GM's bar. It is silent on how many tests now take 10 to 99 ms, on FR-002's measured branch coverage and on FR-006's tier minutes and split; silence does not relax them, and they stay owed where they apply."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2361,6 +2434,58 @@
      "summary": "Three lane_dispatch and measure_time tests that fail when L7R_BUILDERS is exported are left, filed as T74 to land before T09",
      "class": "within",
      "why": "Other crates' tests, outside this task's request, and filed with a landing point."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T35": {
+   "section_sha256": "3e02fb18012ad9cb3f6d5fefabe83eefdf84d6734cbe0be91c7a9b0cd6bfdce0",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "doors",
+     "summary": "The hand-in reads git and the pool through one struct of closures (Doors), and rules that read and judged at once are split into a read and a rule on values, some of them in task_base, task_tree and sibling modules.",
+     "class": "within",
+     "why": "Plan D1 and FR-001: decisions made on plain values, a struct and not a trait over git."
+    },
+    {
+     "id": "kept-e2e",
+     "summary": "Five tests of 100 ms or more stay on real git, in tests/e2e.rs, reasons in kept-slow/T35.tsv.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for 'definitely fixing anything over 100ms', and allowed for 'extremely special circumstances'. FR-003 and D4 allow at most five a module, each with its reason; the task line allows a kept one named with its reason. Five is at the cap, not over it. The reasons themselves are not in the bundle and were not judged."
+    },
+    {
+     "id": "moved-to-task_tree",
+     "summary": "Some removed tests' decisions are now checked by task_tree tests that run on real git, two of which grew to 917 and 1,623 ms.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "D1 leaves what another crate computes to that crate's own tests, and the section says T34, T43 and T52 hold task_tree's slow tests, so these are still owed a rewrite, not exempted. The section states the growth, and the 12 tests timed in both took less in total after (6.7 s to 6.1 s). It would not be legitimate if those tests were counted done here or fell outside those tasks."
+    },
+    {
+     "id": "refused-reads",
+     "summary": "A refused hand-in now also makes the Rust diff read and the repair-rest read; refusals, replies, refs and log lines unchanged.",
+     "class": "within",
+     "why": "Follows from D1's reader reading all facts before the decision; FR-004's unchanged behavior is stated for every output."
+    },
+    {
+     "id": "other-sites",
+     "summary": "The other task_brief and task_tree tests with the same cause are left to T36, T42, T34, T43 and T52.",
+     "class": "within",
+     "why": "Each is held by a named task; FR-005 takes modules one at a time."
+    },
+    {
+     "id": "found-T75",
+     "summary": "Repair brief blocks that can pass the prefix guard's 2,000 characters are not fixed here; filed as T75, landing before T09.",
+     "class": "within",
+     "why": "The defect is in builder_brief's wording, not in the test speed the GM asked for here, and it is filed with an order, not dropped."
+    },
+    {
+     "id": "done-measure",
+     "summary": "Done is reported as the count of tests of 100 ms or more and the tests' serial seconds.",
+     "class": "within",
+     "why": "The section waives nothing: its exit is the GM's bar. It is silent on how many tests now take 10 to 99 ms, on FR-002's measured branch coverage and on FR-006's tier minutes and split; silence does not relax them, and they stay owed where they apply."
     }
    ],
    "verdict": "CLEAR"

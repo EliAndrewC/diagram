@@ -769,6 +769,7 @@ mod alive;
 mod arbiter;
 // 477 T159: a task whose line names its standing evidence of being built
 mod built;
+mod cap;
 mod crate_checks;
 mod departs;
 mod develop;

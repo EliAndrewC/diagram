@@ -21,11 +21,22 @@ pub fn waits(
     feature: &str,
     on: &[String],
 ) -> Option<String> {
+    waits_in(p, &uncarried(&p.clone, dones), tasks, feature, on)
+}
+
+// [`waits`], asked of the done commits already read as not carried (`waiting`).
+#[must_use]
+pub fn waits_in(
+    p: &Pool,
+    waiting: &[&Done],
+    tasks: &[String],
+    feature: &str,
+    on: &[String],
+) -> Option<String> {
     let names: Vec<String> = tasks
         .iter()
         .map(|t| l7r_lane::lane_log::ref_name(feature, t))
         .collect();
-    let waiting = uncarried(&p.clone, dones);
     let bases = held_bases(p, tasks, feature);
     let waits = waiting
         .iter()

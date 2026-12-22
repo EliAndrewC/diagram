@@ -3,66 +3,46 @@
 // and no `builds-on` line was logged - and its hand-in was refused twice: `refs/heads/task/483-T59 (7237f27e26) is done and not yet
 // carried - carry it first`. Carrying it would have applied its work twice; the repair's own hand-in supersedes that ref.
 
-use std::io::Write as _;
+use serde_json::json;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-
-use super::{done, held};
-use crate::world::common_of;
-
-// The lane's files for repair `r1` of T01, `why` `red`, ejecting `sha`, and the tree's `brief` line naming it.
-fn briefed_for(root: &std::path::Path, tree: &std::path::Path, sha: &str) {
-    let common = common_of(root);
-    let lane = common.join("l7r-lane");
-    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-13T11:14:34Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"hooks-changed\"], \"attempt\": \"/c/.git/l7r-lane/attempts/check-1.log\"}}\n"));
-    put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-12-13T11:14:34Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
-    let brief = format!("{{\"utc\": \"2026-12-13T11:31:08Z\", \"event\": \"brief\", \"tree\": \"{}\", \"detail\": \"9001 T01\", \"kind\": \"fix\", \"repair\": \"r1\"}}\n", tree.display());
-    let mut log = std::fs::OpenOptions::new()
-        .append(true)
-        .open(common.join("builder-pool.log"))
-        .unwrap();
-    log.write_all(brief.as_bytes()).unwrap();
-}
-
-// An earlier hand-in of T01 standing on its done ref, off the clone's HEAD: its sha.
-fn earlier(root: &std::path::Path, subject: &str) -> String {
-    let head = git(root, &["rev-parse", "HEAD"]);
-    let tree = format!("{head}^{{tree}}");
-    let own = git(root, &["commit-tree", &tree, "-p", &head, "-m", subject]);
-    git(root, &["update-ref", "refs/l7r/done/9001-T01", &own]);
-    own
-}
+use super::{world, OLD, SHA, T01};
 
 #[test]
 fn a_red_repair_s_hand_in_is_not_held_by_its_own_ejected_change_s_done_ref() {
-    let (_dir, root, e, b1) = held("done-ejected-own", "T01");
-    let own = earlier(&root, "9001 T01: the ejected change");
-    briefed_for(&root, &b1, &own);
-    put(&b1, "scripts/n.py", "n = 1\n");
+    let w = world("done-ejected-own", "T01");
+    w.waits(T01, OLD, "9001 T01: the ejected change");
+    w.repair(&["T01"], OLD);
+    w.log("brief", "9001 T01", &json!({"kind": "fix", "repair": "r1"}));
+    w.change("??", "scripts/n.py", "n = 1\n");
     // RED FIRST: refused - "refs/l7r/done/9001-T01 (<own>, \"9001 T01: the ejected change\") is done and not yet carried"
-    let said = done(&b1, &e, "T01", "9001 T01 (repair r1): the fix", "");
+    let said = w.done("T01", "9001 T01 (repair r1): the fix");
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert!(
-        !said.stdout.contains(&format!("COMMIT={own}")),
-        "{}",
-        said.stdout
-    );
     // the repair's done answers the entry and supersedes the ejected ref
-    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    assert!(log.contains("\"repair_of\":\"r1\""), "{log}");
-    assert_ne!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), own);
+    assert_eq!(w.last("done")["repair_of"], "r1");
+    assert_eq!(w.acts()[2], format!("update-ref {T01} {SHA}"));
 }
 
 #[test]
 fn a_done_ref_the_repair_did_not_eject_still_waits_on_its_carry() {
-    let (_dir, root, e, b1) = held("done-ejected-other", "T01");
-    let own = earlier(&root, "9001 T01: a later hand-in");
-    let head = git(&root, &["rev-parse", "HEAD"]);
-    briefed_for(&root, &b1, &head);
-    put(&b1, "scripts/n.py", "n = 1\n");
-    let said = done(&b1, &e, "T01", "9001 T01 (repair r1): the fix", "");
-    assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
-    let both = format!("{}{}", said.stdout, said.stderr);
-    assert!(both.contains("is done and not yet carried"), "{both}");
-    assert!(both.contains(&own[..10]), "{both}");
+    let w = world("done-ejected-other", "T01");
+    w.waits(T01, OLD, "9001 T01: a later hand-in");
+    w.repair(&["T01"], SHA);
+    w.log("brief", "9001 T01", &json!({"kind": "fix", "repair": "r1"}));
+    w.change("??", "scripts/n.py", "n = 1\n");
+    let said = w.done("T01", "9001 T01 (repair r1): the fix");
+    let why = format!(
+        "{T01} ({}, \"9001 T01: a later hand-in\") is done and not yet carried",
+        &OLD[..10]
+    );
+    w.refused(&said, &why);
+}
+
+// 461 T193: a hand-in before an integrate repair's rest is applied is refused, nothing done - its done would supersede the rest's
+// ref and drop its change. Which change is lacking is `dones/rest.rs`'s to say.
+#[test]
+fn a_hand_in_before_its_repair_s_rest_is_applied_is_refused() {
+    let w = world("done-rest", "T01");
+    w.change("??", "scripts/n.py", "n = 1\n");
+    w.says.borrow_mut().unapplied = Some("the rest stands\n".to_owned());
+    w.refused(&w.done("T01", "m"), "the rest stands\n");
 }

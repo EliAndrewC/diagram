@@ -132,13 +132,16 @@ fn what_a_hand_in_was_built_on_is_its_base_s_chain_main_lacks() {
     let common = common_of(&root);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     commit(&root, "scripts/b.py", "b = 1\n");
-    let base = git(&root, &["rev-parse", "HEAD"]);
+    let own = git(&root, &["rev-parse", "HEAD"]);
+    // the base a take of main made: a merge of it onto the commit, left out
+    let of = ["commit-tree", "HEAD^{tree}", "-p", "HEAD", "-p", "HEAD~1"];
+    let base = git(&root, &[&of[..], &["-m", "take main"]].concat());
     let at = |base: &str| l7r_base::builder_pool::Started {
         start: "origin".to_owned(),
         base: base.to_owned(),
     };
     l7r_base::builder_pool::set_started(&common, &tree, &at(&base)).unwrap();
-    assert_eq!(pool_log::base_held(&p, &tree), [base]);
+    assert_eq!(pool_log::base_held(&p, &tree), [own]);
     l7r_base::builder_pool::set_started(&common, &tree, &at("no-such-commit")).unwrap();
     assert!(pool_log::base_held(&p, &tree).is_empty());
     assert!(pool_log::base_held(&p, Path::new("/not/held")).is_empty());
@@ -188,6 +191,17 @@ fn a_build_half_s_commit_on_no_ref_is_kept_again_at_its_branch() {
     assert_eq!(lost::kept_again(&p, &t01, "9001"), "");
     // another task: nothing of its own
     assert_eq!(lost::kept_again(&p, &["T02".to_owned()], "9001"), "");
+    // on no ref again, asked by a handout: put back before the done commits are read, so the handout builds on it
+    git(&root, &["update-ref", "-d", "refs/l7r/done/9001-T01"]);
+    let mut e = env(&root);
+    e.apply = vec!["/no/such/apply".to_owned()];
+    let built = crate::dones::build_on(&p, &root, &t01, "9001", "9001 T01", false, &e);
+    let on = format!("the handout could not build on {ONE} (");
+    assert!(built.unwrap_err().contains(&on));
+    // the clone's HEAD holding its pick: carried, not lost
+    git(&root, &["update-ref", "-d", ONE]);
+    git(&root, &["cherry-pick", &sha]);
+    assert_eq!(lost::kept_again(&p, &t01, "9001"), "");
     // a closing half's: not lost
     let (_dir, root, _) = lost_half("lost-closed", "closing-half");
     assert_eq!(lost::kept_again(&pool(&root), &t01, "9001"), "");
@@ -246,4 +260,29 @@ fn a_listing_whose_done_read_failed_says_why() {
         "{said}"
     );
     assert!(!said.contains("no done commit waits"), "{said}");
+}
+
+// 461 T136, plan D21's table: catches a done commit HEAD holds by its history but the lane's log reads EJECTED (reverted on a shared
+// branch, its commit kept in the ancestry) read as carried - `lane_log::held_and_not_ejected`, asked before "carried".
+#[test]
+fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
+    let done = |name: &str, sha: &str, key: &str| crate::dones::Done {
+        name: name.to_owned(),
+        refname: format!("refs/l7r/done/{name}"),
+        sha: sha.to_owned(),
+        key: key.to_owned(),
+    };
+    let all = [
+        done("9001-T01", &"a".repeat(40), "100\theld"),
+        done("9001-T02", "bbb", "100\tnot held"),
+        done("9001-T03", "ccc", "101\theld"),
+    ];
+    let held = std::iter::once("100\theld".to_owned()).collect();
+    let names = |lane: &[serde_json::Value]| -> Vec<String> {
+        let left = crate::dones::not_held(&all, &held, lane);
+        left.iter().map(|d| d.name.clone()).collect()
+    };
+    assert_eq!(names(&[]), ["9001-T02", "9001-T03"]);
+    let eject = json!({"utc": "2026-11-28T00:00:00Z", "event": "eject", "batch": "check-1", "change": "a".repeat(40), "repair": "r1", "why": "red"});
+    assert_eq!(names(&[eject]), ["9001-T01", "9001-T02", "9001-T03"]);
 }

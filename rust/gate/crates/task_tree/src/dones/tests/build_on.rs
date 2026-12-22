@@ -1,7 +1,7 @@
 // A done commit not yet carried, asked of the take itself (`build_on.rs`; 451 T398, 461 T09, 470 T85): a handout waiting on its
 // carry with no apply program, building on it with one, refused where that apply does not end verified, the conflict kept for a
 // brief's builder; and what a landing carries. The done commit is made here as a hand-in leaves it - committed in the tree, kept
-// under its done ref, the tree released - and `task_brief`'s `builder_done/tests/build_on.rs` asks the same through the hand-in.
+// under its done ref, the tree released; `task_brief`'s `builder_done/tests/e2e.rs` hands one in and out again.
 
 use std::path::Path;
 
@@ -239,7 +239,7 @@ fn a_repair_s_ejected_changes_are_its_work() {
     assert!(crate::dones::build_on::ejected_by(&p, Some("r2")).is_empty());
 }
 
-// Catches a cold tree, made for a handout whose build on its task's done commit failed, kept held (461 T96).
+// Catches a cold tree handed out without its task's done commit, or one whose build on that commit failed kept held (461 T96).
 #[test]
 fn a_cold_handout_whose_build_on_fails_is_refused_and_its_new_tree_freed() {
     let (dir, root) = layout_world("tree-done-cold-fails");
@@ -247,27 +247,32 @@ fn a_cold_handout_whose_build_on_fails_is_refused_and_its_new_tree_freed() {
     let sha = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
     git(&root, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
-    let e = Env {
+    git(&root, &["update-ref", "refs/l7r/done/9001-T02", &sha]);
+    let mut e = Env {
         prewarm: false,
-        apply: vec!["false".to_owned()],
+        apply: applier(&dir, "exec git cherry-pick -n \"$5\""),
         ..crate::world::env(&dir)
     };
-    let took = take(&root, &e, &["take", "T01", "9001"]);
+    let cold = take(&root, &e, &["take", "T01", "9001"]);
+    assert_eq!(cold.code, 0, "{}", cold.stderr);
+    assert!(cold.stderr.contains("is NEW and held by 9001 T01: COLD"));
+    let built = Path::new(cold.stdout.trim());
+    assert_eq!(git(built, &["status", "--porcelain"]), "A  scripts/n.py");
+    e.apply = vec!["false".to_owned()];
+    let took = take(&root, &e, &["take", "T02", "9001"]);
     assert_eq!(took.code, 2, "{}", took.stderr);
     assert!(
-        took.stderr.contains("is NEW and held by 9001 T01: COLD"),
+        took.stderr.contains("is NEW and held by 9001 T02: COLD"),
         "{}",
         took.stderr
     );
     assert!(
         took.stderr
-            .contains("the handout could not build on refs/l7r/done/9001-T01"),
+            .contains("the handout could not build on refs/l7r/done/9001-T02"),
         "{}",
         took.stderr
     );
-    assert!(pool_of(&root)
-        .iter()
-        .all(l7r_base::builder_pool::Tree::free));
+    assert!(!pool_of(&root).iter().any(|t| t.tasks == ["T02"]));
 }
 
 // Catches a waiting commit not named while its task holds a tree with a recorded start, or a done read that did not start read as
@@ -348,4 +353,15 @@ fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
     assert!(kept.stderr.contains(&later), "{}", kept.stderr);
     let rest = std::fs::read_to_string(crate::dones::rest::path(&b1).unwrap()).unwrap();
     assert_eq!(rest, format!("make carry-stacked COMMIT={second}\n"));
+    // the conflict's cause gone, both apply: the second asked of the door `--stacked`, over the first's staged paths (461 T96)
+    git(&b1, &["reset", "-q", "--hard"]);
+    assert_eq!(take(&root, &e, &["release", "T01,T02", "9001"]).code, 0);
+    git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
+    let both = take(&root, &e, &["take", "T01,T02", "9001"]);
+    assert_eq!(both.code, 0, "{}", both.stderr);
+    let args = std::fs::read_to_string(dir.join("apply.sh.args")).unwrap();
+    let stacked = format!("--no-commit\n--stacked\n\n{second}\n");
+    assert!(args.ends_with(&stacked), "{args}");
+    let staged = "A  scripts/m.py\nA  scripts/n.py";
+    assert_eq!(git(&b1, &["status", "--porcelain"]), staged);
 }

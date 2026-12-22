@@ -5,7 +5,7 @@
 use l7r_gate_core::Reply;
 use serde_json::json;
 
-use super::{builder_tree, git, Env, Found, REFS};
+use super::{builder_tree, Env, Found, REFS};
 
 impl Found {
     // A BATCH'S FIX-UP KEPT (461 T155; the land crate's `hand_in/fixup.rs`, which has moved the batch's ref onto `sha`): its `done`
@@ -15,14 +15,14 @@ impl Found {
     // Its line ([`Found::fixed_line`]) and its tree's end ([`Found::fixed_end`]) are two calls, the fix-up's merge into `staging`
     // between them (497 T48): the line stands whatever the merge comes to, and the tree is held while its builder owes one.
     pub fn fixed_line(&self, sha: &str) {
-        self.line(sha, None, &Env::live());
+        self.line(sha, None, &(self.doors.env)());
     }
 
     // The tree released after [`Found::fixed_line`], and what is said of the fix-up.
     #[must_use]
     pub fn fixed_end(&self, sha: &str, at: &str) -> Reply {
         let said = format!("the batch's ONE fix-up: {at} moved onto it, the batch's next attempt (make lane for its place) - no done ref, no hand-in of its own");
-        self.end(sha, &said, &Env::live())
+        self.end(sha, &said, &(self.doors.env)())
     }
 
     // A STAGED SETTING'S INTEGRATE REPAIR KEPT (464 T03; the land crate's `hand_in/integrate.rs`, which has moved `at`, `staging`,
@@ -32,7 +32,7 @@ impl Found {
     // repair builds on and this commit would write over. The tree released and the tasks' starts in it ended.
     #[must_use]
     pub fn integrated(&self, sha: &str, at: &str) -> Reply {
-        self.integrated_in(sha, at, &Env::live())
+        self.integrated_in(sha, at, &(self.doors.env)())
     }
 
     pub(crate) fn integrated_in(&self, sha: &str, at: &str, env: &Env) -> Reply {
@@ -46,7 +46,7 @@ impl Found {
     // them), its `done` line naming the closed entry (`repair_of`) with NO `handed_in`, the tree released, its starts ended.
     #[must_use]
     pub fn kept_for_carry(&self, sha: &str) -> Reply {
-        self.kept_for_carry_in(sha, &Env::live())
+        self.kept_for_carry_in(sha, &(self.doors.env)())
     }
 
     pub(crate) fn kept_for_carry_in(&self, sha: &str, env: &Env) -> Reply {
@@ -57,7 +57,7 @@ impl Found {
             .map(|t| format!("{REFS}{}", a.ref_of(t)))
             .collect();
         for name in &refs {
-            git(&self.p.clone, &["update-ref", name, sha]);
+            (self.doors.git)(&self.p.clone, &["update-ref", name, sha]);
         }
         let said = format!("kept at {} for a carry - no batch to take it, no hand-in for the lane to batch; where its work is still wanted: make carry COMMIT={sha}", refs.join(", "));
         self.answered_in(sha, None, &said, env)
@@ -90,7 +90,7 @@ impl Found {
     fn end(&self, sha: &str, said: &str, env: &Env) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
         let mut freed = self.timed("release", || {
-            builder_tree::stopped_merge::release(p, tree, (a.tasks, a.feature), env)
+            (self.doors.release_merge)(p, tree, (a.tasks, a.feature), env)
         });
         self.timed("marks", || {
             l7r_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks)

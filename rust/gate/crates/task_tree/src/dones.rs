@@ -1,6 +1,7 @@
 // The done commits the clone keeps and which of them wait on their carry, read by a handout (`build_on`), the trees' listing and
 // the hand-in above it (497 T92: out of `builder_done.rs`, so the trees do not build on the hand-in).
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_task_base::held::{git, held_by, keys_since, REFS};
@@ -101,11 +102,20 @@ pub fn uncarried_by<'a>(clone: &Path, rev: &str, dones: &'a [Done]) -> Vec<&'a D
     let lane = l7r_base::layout::common_dir(clone)
         .map(|c| l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&c)))
         .unwrap_or_default();
+    not_held(dones, &held, &lane)
+}
+
+// [`uncarried_by`]'s rule: those of `dones` whose key is not among a history's (`held`), or that the lane's log (`lane`) ejected.
+fn not_held<'a>(
+    dones: &'a [Done],
+    held: &BTreeSet<String>,
+    lane: &[serde_json::Value],
+) -> Vec<&'a Done> {
     dones
         .iter()
         .filter(|d| {
             let on = held.contains(d.key.as_str());
-            !l7r_lane::lane_log::held_and_not_ejected(&d.sha, on, &lane)
+            !l7r_lane::lane_log::held_and_not_ejected(&d.sha, on, lane)
         })
         .collect()
 }

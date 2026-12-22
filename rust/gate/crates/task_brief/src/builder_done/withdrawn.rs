@@ -9,7 +9,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::Found;
-use crate::builder_tree::{self, Env};
+use crate::builder_tree;
 use crate::reply;
 use l7r_gate_core::Reply;
 
@@ -18,11 +18,11 @@ impl Found {
     // the starts ended, and the one line for the session (a release's stdout left out); a release's stderr and code are the reply's.
     #[must_use]
     pub fn withdrawn(&self, sha: &str, evidence: &str, said: &str) -> Reply {
-        let env = Env::live();
+        let env = (self.doors.env)();
         let (p, tree) = (&self.p, &self.tree);
         let line = json!({"utc": env.now, "event": "withdrawn", "tree": tree, "detail": self.holder(), "commit": sha, "evidence": evidence});
         builder_tree::log_line(p, &line);
-        let freed = builder_tree::release(p, &self.tasks, &self.feature, &env);
+        let freed = (self.doors.release)(p, (&self.tasks, &self.feature), &env);
         // how many starts ended is not reported: the withdrawal's reply is ONE line (468 T104), and a start left (0 ended) holds
         // nothing once the tasks are withdrawn - answered.rs's hand-in drops the count the same way
         let _ended =
@@ -38,11 +38,11 @@ impl Found {
     // `owed` (468 T169: `nothing owed`, or the tick its tasks still owe where the hand-in could not tick them).
     #[must_use]
     pub fn mooted(&self, repair: &str, evidence: &str, said: &str, owed: &str) -> Reply {
-        let env = Env::live();
+        let env = (self.doors.env)();
         let (p, tree) = (&self.p, &self.tree);
         let line = json!({"utc": env.now, "event": "withdrawn", "tree": tree, "detail": self.holder(), "moot": repair, "evidence": evidence});
         builder_tree::log_line(p, &line);
-        let freed = builder_tree::release(p, &self.tasks, &self.feature, &env);
+        let freed = (self.doors.release)(p, (&self.tasks, &self.feature), &env);
         let _ended =
             l7r_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
         let out = format!(

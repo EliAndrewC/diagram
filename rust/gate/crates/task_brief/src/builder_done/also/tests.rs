@@ -1,8 +1,7 @@
 // `ALSO=`'s message and its reading back (468 T161).
 
 use super::{into_msg, of, BUILT};
-use crate::builder_done::{found, tests::held};
-use crate::world::words;
+use crate::builder_done::tests::bare::world;
 
 #[test]
 fn each_task_is_one_built_here_line_after_the_subject_and_before_the_body() {
@@ -68,9 +67,9 @@ fn another_feature_s_task_is_one_also_names_written_with_its_feature() {
 // or the hold names already, or named twice, adds no line.
 #[test]
 fn a_task_a_section_names_is_added_once_and_one_named_already_is_left() {
-    let (_dir, _root, _e, b1) = held("also-builds", "T01");
+    let w = world("also-builds", "T01");
     let msg = "9001 T01: x\n\nBuilt here: T02 - a\n\nDecisions: none";
-    let mut f = found(&words(&["T01", "9001"]), &b1, msg, "").unwrap();
+    let mut f = w.found("T01", msg).ok().unwrap();
     let named = |t: &str| (t.to_owned(), "T01".to_owned());
     let before = f.message();
     f.builds(&[named("T01"), named("T02")]);

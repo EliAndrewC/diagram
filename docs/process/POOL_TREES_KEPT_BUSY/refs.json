@@ -215,6 +215,7 @@
     "rust/gate/crates/task_brief/src/builder_queue/tests/run_passed.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/said.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs",
+    "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
@@ -1577,6 +1578,14 @@
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.next_named"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",
       "rule": "POOL_TREES_KEPT_BUSY.queue_file"
     },
     {

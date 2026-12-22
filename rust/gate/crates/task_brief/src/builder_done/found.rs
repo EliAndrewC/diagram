@@ -5,11 +5,11 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_base::builder_pool;
+use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
 
-use super::{dones, Done, Found, USAGE};
-use crate::builder_tree::{self, feature_key, refused, task_list};
+use super::{Done, Doors, Found, USAGE};
+use crate::builder_tree::{self, feature_key, refused, task_list, Pool};
 
 // `make builder-done`'s arguments checked and the pool tree its tasks hold found ([`Found`]); the refusal where either fails.
 //
@@ -17,6 +17,56 @@ use crate::builder_tree::{self, feature_key, refused, task_list};
 // The command's refusal, nothing done: no tasks, feature or subject, a guard reason too short, no repository, no tree held by
 // exactly these tasks (a subset of a repair's hold, 468 T202), a task handed in from that tree already, or that tree gone from disk.
 pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Found, Reply> {
+    found_by(args, cwd, (msg, guard), Doors::live())
+}
+
+// What `make builder-done` was asked, its words read ([`asked`]).
+struct Asked {
+    tasks: Vec<String>,
+    feature: String,
+    subject: String,
+    body: String,
+    guard: String,
+}
+
+// [`found`], what it asks of git and the pool's trees through `doors`.
+pub(super) fn found_by(
+    args: &[String],
+    cwd: &Path,
+    msg_guard: (&str, &str),
+    doors: Doors,
+) -> Result<Found, Reply> {
+    let a = asked(args, msg_guard)?;
+    let p = (doors.pool)(cwd).map_err(|no| refused(format!("builder-done: {no}\n")))?;
+    let held = hold(&p, &a, &doors)?;
+    let rest = left(&p, &a, &held, &doors)?;
+    let dones = dones_or_refused((doors.dones)(&p.clone))?;
+    Ok(Found {
+        tree: held.tree,
+        // the asked tasks in the hold's order: the first names a hand-in's own files
+        tasks: held
+            .tasks
+            .iter()
+            .filter(|t| a.tasks.contains(t))
+            .cloned()
+            .collect(),
+        rest,
+        feature: a.feature,
+        subject: a.subject,
+        also: super::also::of(&a.body, &held.tasks),
+        held: held.tasks,
+        body: a.body,
+        guard: a.guard,
+        dones,
+        trailer: super::trailer(),
+        p,
+        spans: RefCell::default(),
+        doors,
+    })
+}
+
+// The command's words read: the tasks, the feature, MSG's subject and body, the guard reason; the refusal where one is wrong.
+fn asked(args: &[String], (msg, guard): (&str, &str)) -> Result<Asked, Reply> {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     let tasks = task_list(arg(0));
     let feature = feature_key(arg(1));
@@ -48,27 +98,42 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
     if !guard.is_empty() && !l7r_base::escape::enough(guard) {
         return Err(refused("builder-done: refused - GUARD needs a reason of two words or more: it is the commit's GUARD_EDIT_OK: line\n".to_owned()));
     }
-    let p = builder_tree::pool(cwd).map_err(|no| refused(format!("builder-done: {no}\n")))?;
-    let trees = trees(&p, &tasks, &feature)?;
+    Ok(Asked {
+        tasks,
+        feature,
+        subject: subject.to_owned(),
+        body: body.to_owned(),
+        guard: guard.to_owned(),
+    })
+}
+
+// The pool tree the asked tasks hold, standing on disk; the refusal where they hold none, or not as asked.
+fn hold(p: &Pool, a: &Asked, doors: &Doors) -> Result<Tree, Reply> {
+    let (tasks, feature) = (&a.tasks, &a.feature);
+    let trees = builder_pool::read(&p.common);
+    // the refusal of a fix-up's command run in a tree its batch's next fix-up moved on from (497 T48)
+    if let Some(no) = (doors.moved_on)(&p.top, &trees, (tasks, feature)) {
+        return Err(no);
+    }
     let Some(held) = trees
         .iter()
-        .find(|t| builder_tree::holds(t, &tasks, &feature))
+        .find(|t| builder_tree::holds(t, tasks, feature))
     else {
         return Err(refused(format!(
             "builder-done: refused - {feature} {} holds no pool tree (make builder-trees lists them){}\n",
             tasks.join(","),
-            super::repair_held::said(&p, &trees, &tasks)
+            super::repair_held::said(p, &trees, tasks)
         )));
     };
     let all = |a: &[String]| a.iter().cloned().collect::<BTreeSet<String>>();
     // 468 T202: a repair's builder hands in a subset of its hold, the tree kept for the rest (`Found::rest`)
     let repair = || {
-        super::briefs(&p, &held.tree, &held.holder())
+        super::briefs(p, &held.tree, &held.holder())
             .iter()
             .any(|e| e["repair"].is_string())
     };
-    let subset = all(&tasks).is_subset(&all(&held.tasks)) && repair();
-    if all(&held.tasks) != all(&tasks) && !subset {
+    let subset = all(tasks).is_subset(&all(&held.tasks)) && repair();
+    if all(&held.tasks) != all(tasks) && !subset {
         return Err(refused(format!(
             "builder-done: refused - {} is held by {}: make builder-done T={} F={feature} MSG=...\n",
             held.tree.display(),
@@ -83,66 +148,35 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
             held.tasks.join(",")
         )));
     }
-    let handed = handed_in(&p, &held.tree);
-    let rest: Vec<String> = held
-        .tasks
-        .iter()
-        .filter(|t| !handed.contains(t))
-        .cloned()
-        .collect();
-    let again: Vec<&String> = tasks.iter().filter(|t| handed.contains(t)).collect();
+    Ok(held.clone())
+}
+
+// The hold's tasks neither this hand-in nor an earlier one from the tree answers; the refusal where an asked one was handed in
+// from it already.
+fn left(p: &Pool, a: &Asked, held: &Tree, doors: &Doors) -> Result<Vec<String>, Reply> {
+    // none handed in already where a fix-up's merge into `staging` is owed there (497 T48): its `done` line is written, and the same
+    // command finishes the merge
+    let handed = if (doors.owed)(&held.tree) {
+        Vec::new()
+    } else {
+        super::pool_log::handed(p, &held.tree)
+    };
+    let mut rest = held.tasks.clone();
+    rest.retain(|t| !handed.contains(t));
+    let mut again = a.tasks.clone();
+    again.retain(|t| handed.contains(t));
     if !again.is_empty() {
         return Err(refused(format!(
-            "builder-done: refused - {feature} {} was handed in from {} already: hand in the rest, make builder-done T={} F={feature} MSG=...\n",
-            again.iter().map(|t| t.as_str()).collect::<Vec<_>>().join(","),
+            "builder-done: refused - {} {} was handed in from {} already: hand in the rest, make builder-done T={} F={} MSG=...\n",
+            a.feature,
+            again.join(","),
             held.tree.display(),
-            rest.join(",")
+            rest.join(","),
+            a.feature
         )));
     }
-    let dones = dones_or_refused(dones(&p.clone))?;
-    Ok(Found {
-        tree: held.tree.clone(),
-        // the asked tasks in the hold's order: the first names a hand-in's own files
-        tasks: held
-            .tasks
-            .iter()
-            .filter(|t| tasks.contains(t))
-            .cloned()
-            .collect(),
-        held: held.tasks.clone(),
-        rest: rest.into_iter().filter(|t| !tasks.contains(t)).collect(),
-        feature,
-        subject: subject.to_owned(),
-        body: body.to_owned(),
-        guard: guard.to_owned(),
-        also: super::also::of(body, &held.tasks),
-        dones,
-        trailer: super::trailer(),
-        p,
-        spans: RefCell::default(),
-    })
-}
-
-// The pool's trees, or the refusal of a fix-up's command run in a tree its batch's next fix-up moved on from (497 T48).
-fn trees(
-    p: &builder_tree::Pool,
-    tasks: &[String],
-    feature: &str,
-) -> Result<Vec<builder_pool::Tree>, Reply> {
-    let all = builder_pool::read(&p.common);
-    match builder_tree::stopped_merge::moved_on(&p.top, &all, (tasks, feature)) {
-        Some(no) => Err(no),
-        None => Ok(all),
-    }
-}
-
-// The tasks handed in from `tree` already, none where a fix-up's merge into `staging` is owed there (497 T48): its `done` line is
-// written, and the same command finishes the merge.
-fn handed_in(p: &builder_tree::Pool, tree: &Path) -> Vec<String> {
-    if builder_tree::stopped_merge::of(tree).is_some() {
-        return Vec::new();
-    }
-    super::pool_log::handed(p, tree)
+    rest.retain(|t| !a.tasks.contains(t));
+    Ok(rest)
 }
 
 // The done refs' read for [`found`], a failed one the hand-in's refusal (462 T650: never read as no done commit).
