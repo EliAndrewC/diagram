@@ -80,8 +80,7 @@
 
 - **Weighed**: the words `make done` against the shared reader of what a command runs, over 79,075 distinct commands (commit
   4e28bce07c): the words were wrong on 6.
-- **Taken**: the reader, and every form of dry run, for the plain gate; `full_gate_calls`. The streak's own words `done FULL=1` stayed,
-  as no command in that set was judged differently.
+- **Taken**: the reader, and every form of dry run, for the plain gate; `full_gate_calls`. The streak's own words `done FULL=1` stayed.
 - **Rejected**: the words: they held a comment and `make done-precheck`, and missed `make --no-print-directory done`.
 - **Reopens**: a real command the streak's words misjudge.
 

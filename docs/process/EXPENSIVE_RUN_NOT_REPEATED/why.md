@@ -4,10 +4,10 @@ has its rule: the same run with nothing changed (`streak_refused_once`), and a g
 
 - **`full_gate_calls`**: the cheap checks are free because they are the loop the guard sends a session to. The gate is read from what
   the command runs, so text that only names it is not held. Two limits: the streak goes by the words `done FULL=1` outside quotes
-  and heredocs, so `make -n done FULL=1` counts as a run and `make FULL=1 done` does not, and it keeps those words because no real
-  command in the replayed set was judged differently by them; the guard reads only a session's own command, so a gate started
-  inside `make land` or the lane is never held, and no source gives a reason for that one. The rule says what is held and refuses
-  nothing itself.
+  and heredocs, so `make -n done FULL=1` counts as a run and `make FULL=1 done` does not, and it keeps those words because no
+  command of those replayed from past sessions was judged differently by them; the guard reads only a session's own command,
+  so a gate started inside `make land` or the lane is never held, and no source gives a reason for that one. The rule says what is
+  held and refuses nothing itself.
 - **`streak_refused_once`**: only the `FULL=1` form counts, the one that runs every crate afresh. The plain gate is left to
   `green_gate_cadence`. `MEASURE_BUDGET`, how many runs a streak is allowed, is 1 by the GM's ruling and can be set in the
   environment, so it can be moved on evidence. The refusal empties the count, so the same command again runs and is a first
