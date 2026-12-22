@@ -44,7 +44,7 @@ Q2, going to law
 - 0307 is SILENT on what a Japanese suit inn or broker charged for a plaint; so are both passes, after some 25 phrases.
 
 Q3, shares and dues
-- **S39 the rice brokers' share** (new; NDL 1061123): about 500 ryo in 1788-89, 150 besides old debts about 1800, 500-600 by about 1817. A historian's figures from the guild's books; its author is the pass's knowledge.
+- **S39 the rice brokers' share** (new; NDL 1061123): about 500 ryo in 1788-89, 150 besides old debts about 1800, 500-600 by about 1817. A historian's figures from the guild's books. The book is Koda Shigetomo's *Nihon keizaishi kenkyu*, which diagram#38 cites too (barbers): name its key after the book, not the brokers, and note the key in the handoff.
 - S40 Yoshiwara barbers' rounds, 40 to 125 ryo, 1834-41 (new; NDL 2548704, a manuscript of deeds): two of its deeds may be one sale. S17, pitches let by the month (new; NDL 2548706): that they are BARBERS' is the pass's reading, and the year is one of two; test it against S40, and prove both or leave it out.
 - Bathhouses, Edo: S14, 50 ryo in 1757 with building and gear (new; NDL 2548899); S15, about 145 in 1797 in a theft case, not said to be all price, with a rice-pounder's 125 and a share let at 15 ryo a year (new; NDL 897704); S41, 500 in 1820 with building and gear (new; the Tokyo archives' leaflet); S16, 700 and about 250 as valuations of a candidate's means (new; NDL 2587159, 2587194).
 - S42 village brewers' shares, 40 and 82 ryo (new): the first sale fell through and its year is not read.
