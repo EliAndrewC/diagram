@@ -113,3 +113,80 @@ Load this file when: your brief is one of queue B's and names it; read by line w
 - launch.md's hold is ON in this tree and edited separately in pages4: keep the later record of what was run.
 - SOURCE-READER STILL OWED after the round (notes given further passages or words from the images; the rest are answered): 0383#shichu-torishimari-ruishu-hitoyado-3-ndl 0383#tenpo-senyo-ruishu-69-ndl 0383#tenpo-senyo-ruishu-69-ndl-2 0384#koji-ruien-carriers-ndl 0384#koji-ruien-carriers-ndl-2 0384#oishi-1966-tenpo13-bukka-kakiage 0384#shoho-jiroku-ndl 0384#shoho-jiroku-ndl-2 0384#tenpo-senyo-ruishu-69-ndl 0385#dainihon-teikoku-ekitei-shiko-1882-2 0385#dainihon-teikoku-ekitei-shiko-1882-4 0385#makishima-2016-village-courier 0385#nihonbashi-kushi-1916-4 0385#nihonbashi-kushi-1916-5 0386#eki-suijo-kotsu-ndl-1068279 0386#eki-suijo-kotsu-ndl-1068279-2 0386#koji-ruien-carriers-ndl-3 0386#matsumura-1994-oigawa 0386#oumayagashi-watashi-1865-ndl-3 0386#shimada-oigawa-1931-ndl 0386#shimada-oigawa-1931-ndl-3 0386#shoho-jiroku-ndl 
 - The continuation (China in 0383 to 0386, then the rest of Japan and before 1600) was left in the page session's continue.md; `make record CHECK=1`, `make glossary CHECK=1`, `make question-sizes` and `make money-candidates CHECK=1` all passed at the end of S2.
+
+## Session S2b (2026-12-22): China in 0383 to 0386
+
+- SECTION=0383/porter-china
+- SECTION=0383/porter-china-year
+- SECTION=0384/chair-china
+- SECTION=0384/chair-china-day
+- SECTION=0384/chair-china-share
+- SECTION=0385/letter-china
+- SECTION=0385/letter-china-speed
+- SECTION=0386/ferry-china
+- SECTION=0386/ferry-china-hire
+- The opening account, the intro and the head comment of each page changed too. Japan's sections are untouched.
+
+### Verdicts, China
+
+- Q1 a porter by the day (0383): ATTESTED about 1892, 200 cash food not counted, and a little over 0.2 tael for a back-carrier of 120 jin; places not named. Before that SILENT (provisional).
+- Q1 by the job, on the road (0383): ATTESTED ONLY FOR two routes of the 1694 route book (0.2 tael for 55 km, 0.13 for 30 km) and one war station's official rate of 1772 (0.05 tael a stage of about 35 li). Per li: arithmetic, about 0.002 tael. In town: ATTESTED ONLY FOR Hankou, Yichang and Chongqing, 1909.
+- Q1 yearly income, days of work, a gang's or broker's cut (0383): SILENT (provisional, 504b-1 owed). Nearest: 0.6 tael for 30 days, Henan, Wanli.
+- Q2 a ride (0384): ATTESTED, about 1617 (fiction, a stated going rate), 1694, 1802-03 (a ledger, no distances), 1909. Per li: arithmetic. By the day: ATTESTED 1867 (Macao, official), about 1892, 1909.
+- Q2 the bearers' share (0384): ATTESTED ONLY FOR two contracts of 1868, 62 and 50 percent. A bearer's year: ATTESTED ONLY FOR officials' bearers, 7.2 then 6 taels, early Qing.
+- Q2 a chair's purchase price (0384): ATTESTED ONLY FOR foreigners at Canton, 1867, 15 to 35 dollars. The archive's search ran in the pass, so Q2's silences are settled.
+- Q3 a letter by distance (0385): ATTESTED 1891, about 1892, about 1900; by speed: ATTESTED about 1892 (express, about 1 tael a day, 15 days to Beijing, Chongqing or Hanzhong). Before the 1880s SILENT (provisional, 504b-3 owed). The carriers' take: ATTESTED ONLY FOR Tianjin and Foochow about 1900.
+- Q4 a crossing (0386): ATTESTED ONLY FOR the Xixing ferry, 1669-73, an official limit, 5 cash a person, 8 a load; Macao's boats, 1867. A horse or cart SILENT (provisional, 504b-4 owed). Passage boats: ATTESTED 1570, 1694, 1867, about 1892.
+- Q4 a boat and boatman by the day (0386): ATTESTED about 1892, 0.5 to 1 yen with food. A boatman's pay: ATTESTED 1597 (1.2-1.3 taels a month) and 1867; his year is arithmetic, 14 to 16 taels. State ferrymen: ATTESTED, 6 taels a year, then half.
+
+### Grid, China (period by class; "-" is empty)
+
+- Porter: Ming -; early Qing 1694 private; mid Qing 1772 state only; 1800-1880 -; late Qing 1892, 1909 private. Ledger wages: Wanli.
+- Chair: Ming about 1617 private; early Qing 1694, officials' bearers; 1694-1802 -; 1802-03 a household; 1821 mule litters; 1867-68 foreigners; 1892, 1909. Beijing -.
+- Letter: Ming -; Qing before the 1880s -; 1891 to 1901 merchants and commoners; an official's private letter -.
+- Ferry: Ming passage boats 1570, no crossing; 1669-73 a crossing; 1694 passage boats; 1700-1860 - (Qiu's 1821 tariff stands in the merge list); 1867, 1892.
+
+### Searches
+
+- The archive's meaning search: NOT run. launch.md's hold was ON through the session (504b-3, 504b-4 and 504b-1 owed), so every silence of Q1, Q3 and Q4, S2's too, stays PROVISIONAL.
+- Leads tried once, nothing found: Zhou Lin on Chongqing's porters (her papers on property rights and brawls give no rate and no cut); the Oi crossing museum and Shimada's history, for a carrier's year.
+
+### Readings of the pass corrected
+
+- The war carriers are of 1772 (Qianlong 37), not 1773, and most of the men paid carried 1,000 taels of silver each, not 50 jin.
+- The courier's 7.5 taels a month is Hai Rui's PROPOSAL for the state post, not a wage paid: not cited.
+- NDL 994021 frame 354: the back-carrier's load is 120 jin, over 200 for the strongest; 70 to 80 jin is the shoulder-pole's.
+- Timkovski's agreed price stands on p. 123: 10 taels a litter. The pass said it was not found.
+- A chair at "1.2 taels for 160 km" is not in Cheng 2024: not cited. His per-100-km chair rates do not follow from his own fare and distance.
+- Cooper gives both sides of a contract, so a bearers' share: 2.5 of 4 taels; and a second, 1 of 2, pp. 193-194.
+
+### Keys
+
+- NEW (ten, the cap): dupian-xinshu-1617, xiong-2015-qimen-household, liang-2005-nanbu-war-porters, treaty-ports-1867, cooper-1871-pioneer, shenbao-1891-08-26, customs-decennial-1892-1901, shinkoku-tsusho-soran-1-ndl, choko-benran-1909-ndl, zhifangdian-yongping-ferrymen.
+- STANDING, cited and edited here (no other page tree held them): cheng-2024-transport-cost, chow-2010-mingqing-book-prices, matsuura-2010-qing-junk-shipping. Cited, not edited: timkovski-1827-travels-vol2 (pages2 has it).
+
+### Checks
+
+- CHECKS RUN: source-reader, one round, 14 bundles, every cited China source read; every quoted figure on its page; some 35 sentences, notes and write-ups corrected.
+- CHECKS OWED TO C2: quote-check, source-applicability (the ten new entries and the three edited), record-format, intro-check, translation-check, and source-reader on the notes changed after the round (`make record-owed` names them). Cooper's third note rests on the source-reader's own reading of pp. 193-194.
+- SCANS: an NDL page's archive copy at its citation URL is an empty viewer shell. The page IMAGES, frame=hash:
+  - 994021: 348=4c25262fe9d7 354=4ae76c68e761 380=2dccb9c1a8f0 (not cited) 407=e55b0cd81b14 408=4d5d90eaf580 409=414f7d7b466d 583=a609905b0336; 767100: 110=a101631a6d41 114=1d35662c13d5
+  - treatyportschin00kinggoog: n44=bf0699b1969d (not cited) n156=7d0e9caa4120 n165=06621e952459 n236=77e2aaf7236f; travelsrussianm04klapgoog: n126=c216e38841e0 n127=1528cb0ce2d7 n135=fcff4d42902e
+- Texts: decennial vol. 1=5a43a588ccb2, vol. 2=5eda30b1c648 (a bundle saves only vol. 1: copy vol. 2's text into its pages/); Matsuura's part 04=fc19429e1dbb (the bundle saves part 02); Cooper=0bcce3ef6a1a; Liang=f1a15d4c5390 (two columns, interleaved); Xiong=bb920550231c; Timkovski=88311ca5eebd (a bundle's saved page drops pp. 108-131 at a stray "<": use the archive's text).
+- NOT-CHECKED by `make quote-verbatim`: every passage from NDL and from treaty-ports-1867 (read them on the images above); Timkovski's (garbled text layer, images above).
+- IMPLEMENTATION-CHECK LINES: S2's stand; no new question.
+
+### Leads not followed (S2b)
+
+- Named with their figures in the continuation: Williams 1863 p. 237 (Macao), Nanyang juan 458 and Daming juan 139 (relay chair-bearers' years), the Shenbao's ferry items, Morrison 1895, Bird 1899, NDL 1884791 and 1882119, frame 94 of 767100 (Suzhou), frames 353 and 582 of 994021.
+- 0384 stands at the cap; the continuation is told to split it along China and Japan before it adds anything.
+
+### FOR T09 (S2b):
+
+- None found bearing on 0357 or 0279.
+
+### FOR THE MERGE (S2b):
+
+- Chongqing's ferry tariff of 1821, from Qiu Pengsheng, https://leghist.project.sinica.edu.tw/word/10chou.pdf (PDF p. 10; key chiu-pengsheng-chongqing-boats, reserved in pages9 as 39660): great river 5 wen at high water and 3 at low, small river 3 and 2, loads free, officials free, a rider or a chair 15 and 9, an awninged boat 20 and 16. It is the one tariff read that prices a rider: add it to 0386 #ferry-china once that key lands, and drop "a horse" from the "What is missing?" bullet and from ferry-china-absence.
+- research/sources/010-works-cited/35100-timkovski-1827-travels-vol2.html (edited in pages2): add to its citation line the page images n126, n127 and n135 (https://archive.org/download/travelsrussianm04klapgoog/page/n126_w1400.jpg and the like); to "Used for": "what mule litters and carts from Beijing to the Mongolian frontier were asked and agreed at in 1821"; then link 0384's two Timkovski notes to those images.
+- specs/413-money-tooltip-on-the-record/backfill.md: unchanged here; its lines for 0383 to 0386 cover China's amounts.
