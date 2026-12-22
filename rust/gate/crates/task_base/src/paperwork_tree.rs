@@ -32,7 +32,7 @@ use crate::{reply, Reply};
 pub const MARK: &str = "l7r-paperwork";
 
 // The tree's name under `.worktrees/`: this prefix and the dispatch's name.
-pub const PREFIX: &str = "paperwork-";
+pub const PREFIX: &str = l7r_base::names::PAPERWORK_PREFIX;
 
 // A paperwork tree's mark: the dispatch it was made for and when.
 #[derive(Debug, PartialEq, Eq)]

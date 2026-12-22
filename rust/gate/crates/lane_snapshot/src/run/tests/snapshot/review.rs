@@ -6,7 +6,7 @@
 // fix-up a hold-out drops is voided, so its findings are red again and their change ejected.
 
 use super::*;
-use crate::review::cli as review_cli;
+use l7r_gate_lane_dispatch::review::cli as review_cli;
 use l7r_gate_reviews::reviews::tier_review::{self, State};
 
 // T120's stand-in cover step: red with the `gap` file's text while the tree holds no `fixed.txt` - in the landing and in the gate
@@ -288,7 +288,7 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     );
     assert_eq!(of(&w, "owed").last().unwrap()["fixup"], json!(fixed));
     // its ONE dispatch is the tier-cycle agent's, the FULL commit in its prompt (464 T84)
-    let check_at = crate::review::check_path(&w.common, "lane-1");
+    let check_at = l7r_gate_lane_dispatch::review::check_path(&w.common, "lane-1");
     let prompt = format!(
         "its prompt `MODE check: TREE={} BATCH=lane-1 COMMIT={fixed} BUNDLE={}`",
         w.clone.display(),
@@ -296,7 +296,10 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     );
     assert!(owed.last().unwrap().contains(&prompt), "{owed:?}");
     assert_eq!(fixed.len(), 40, "{fixed}");
-    let bundle = std::fs::read_to_string(crate::review::check_path(&w.common, "lane-1")).unwrap();
+    let bundle = std::fs::read_to_string(l7r_gate_lane_dispatch::review::check_path(
+        &w.common, "lane-1",
+    ))
+    .unwrap();
     assert!(
         bundle.contains("- f1 (on ") && bundle.contains("- the gap covered"),
         "{bundle}"
@@ -422,7 +425,10 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
     let batch = &of(&w, "batch")[0];
     assert_eq!(batch["changes"], json!([one, two]));
     assert_eq!(batch["review_only"], json!([merge]));
-    let bundle = std::fs::read_to_string(crate::review::bundle_path(&w.common, "lane-1")).unwrap();
+    let bundle = std::fs::read_to_string(l7r_gate_lane_dispatch::review::bundle_path(
+        &w.common, "lane-1",
+    ))
+    .unwrap();
     assert!(bundle.contains(&merge[..10]), "{bundle}");
     assert!(
         bundle.contains("Review only: an integrate repair's commit, answering repair r9"),

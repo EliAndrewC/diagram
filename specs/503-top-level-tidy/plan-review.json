@@ -98,7 +98,7 @@
    "declared": "spec-fidelity"
   },
   "### T07 (CLAUDE.md files of the gate itself and its checks)": {
-   "sha256": "f6b68bb568cd391ee1d28f0016b5a325d12f3b1d5a80c6521b25838b83f25c8c",
+   "sha256": "a3d7672614e183fde7487cb07b63ac89a16d843579a43d2d98c26bb78c309cbb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -212,7 +212,7 @@
    "declared": "spec-fidelity"
   },
   "### T16 (mode words: comments of claims, pool and reviews)": {
-   "sha256": "43c6f8788240f23face6409ef847133a8e2d5c8b6e620c2dd09f34a035dc5922",
+   "sha256": "40b853b36ae0324cd8c493dd2e8d7af5bf5c5541305078d1e69e9dc759d8dabe",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -374,13 +374,13 @@
    "declared": "spec-fidelity"
   },
   "### T28 (true size as a decision)": {
-   "sha256": "e66343fae71b8757482d2e7d6dfa1166a89f12759785c1b872e4219a4f853425",
+   "sha256": "21efffe90b182afa1169dfb29a722a57e4e0500c585d5086a616b2bf5d3b2472",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
   },
   "### T28 Approach (checklist part A)": {
-   "sha256": "6f5446959612338d0de5087a9f9fcb0b1b3cfd38852497d131339f2ccc9e54cf",
+   "sha256": "16c1f30d29e3aa75a15c46906df843160ee744dec3bbb862614a43373631c9a7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -897,6 +897,12 @@
   },
   "### T77 Filing checklist (in place of the plan review)": {
    "sha256": "c2a8e01aede900ba96f9e2d853c67713fc89b62d5e901d83219ec95559b769f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Decisions": {
+   "sha256": "ee2896549b3243c87f413040f538ffa8d026e9865a5fb1b636684ead734f6867",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -1872,6 +1878,428 @@
      "why": "The spec's edge case: 'the move names each open feature that touches it'. Re-run over the 45 other open features: the lists hold; the one name missed (444 T24, a citation of two work-budget runs, for T67) is found by that task's own search."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T01, T02, T03, T04, T05, T06, T07, T08 Approach (checklist part A)",
+    "### T07 (CLAUDE.md files of the gate itself and its checks)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-1",
+     "summary": "Sweep the CLAUDE.md files of rust/gate and seven of its crates and folders, cutting manuals to what is there and when to open which",
+     "class": "within",
+     "why": "The GM (10:37) asked for the other CLAUDE.md files to be cleaned up, and for a small file saying what is there and when to open one file or another."
+    },
+    {
+     "id": "T07-2",
+     "summary": "rust/ gets a new CLAUDE.md; the folders of rust/gate/programs/ get none, each passed over with a reason in sweep/gate.md",
+     "class": "within",
+     "why": "He asked for figuring out which directories should get one, which leaves the answer to judgment; the reasons are recorded."
+    },
+    {
+     "id": "T07-3",
+     "summary": "Rows on how a module works are cut, not moved, after a comparison with the code by script and a hand reading of weak matches; the three facts no comment holds are listed for T78",
+     "class": "within",
+     "why": "He wants no extra context loaded needlessly; what nothing else holds is kept for its move, so nothing asked for is dropped."
+    },
+    {
+     "id": "T07-4",
+     "summary": "No source file is touched here; head-comment additions wait for T78",
+     "class": "within",
+     "why": "He allows comment edits as documentation work but does not require them in this task; the work stays in the feature."
+    },
+    {
+     "id": "T07-5",
+     "summary": "A new module's account goes in its opening comment plus one line in the crate's file; other crates' files keep the old add-a-row rule until their own sweeps",
+     "class": "within",
+     "why": "Serves his request that such a file stay small; the remaining crates are deferred to their sweeps, not excepted."
+    },
+    {
+     "id": "T07-6",
+     "summary": "The table of what each crate builds on is cut, Cargo.toml being the source",
+     "class": "within",
+     "why": "It was wrong for some crates and duplicated; he asked for files that describe accurately and efficiently."
+    },
+    {
+     "id": "T07-7",
+     "summary": "Module tables get a new heading so the rolling tool moves none of the new rows into guide/ parts",
+     "class": "within",
+     "why": "Keeps the index of what is there in the file a session loads; takes nothing from the request."
+    },
+    {
+     "id": "T07-8",
+     "summary": "The six guide/ parts of five crates are not fixed here; filed as T86, landing before T77",
+     "class": "within",
+     "why": "His words are about CLAUDE.md files, and the parts are still to be swept in this same feature before T77: an ordering, not a carve-out. It would become a narrowing if T86 were dropped or put after T77."
+    },
+    {
+     "id": "T07-9",
+     "summary": "PROCESS comments, phrases other files quote, and rules or reasons held nowhere else are kept or listed for their move",
+     "class": "within",
+     "why": "Keeps checks working and loses nothing while the files are cut; no stale statement is exempted from the sweep."
+    },
+    {
+     "id": "A-5",
+     "summary": "What belongs in another file is listed for T78 or T79; a folder another task empties or moves is not polished first",
+     "class": "within",
+     "why": "Ordering inside the feature; nothing asked for is left out."
+    },
+    {
+     "id": "A-9",
+     "summary": "A sweep too large for one builder hands in finished files and files the rest as a task the reader waits on",
+     "class": "within",
+     "why": "The whole sweep is still done and still reaches the adversarial reader he asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T19 Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "The secrets file is documented as going at the main checkout's root, the other three places named in one sentence",
+     "class": "within",
+     "why": "The GM asked that the deploy instructions explain how to create the file; where it goes is part of that, and no place is left out."
+    },
+    {
+     "id": "T19-2",
+     "summary": "The document says what the value is: a fine-grained GitHub token that may push",
+     "class": "within",
+     "why": "Needed for the instructions to explain how to create the file, which is what lets the example go ('as long as it's documented')."
+    },
+    {
+     "id": "T19-3",
+     "summary": "clippy.toml keeps what the setting does and its document pointer; the dead Python cap's name goes",
+     "class": "within",
+     "why": "He asked whether clippy.toml holds legacy cruft that could be deleted to make it cleaner."
+    },
+    {
+     "id": "T19-4",
+     "summary": ".cargo/config.toml keeps the reasons a reader needs (rust-lld, written-out path, toolchain fix, builds from the root); names of the checking scripts and test go",
+     "class": "within",
+     "why": "The same audit of the .cargo contents; the comment is shortened, no setting changes, and nothing he asked to keep is dropped."
+    },
+    {
+     "id": "T19-5",
+     "summary": "Stale statements in the same document (requirements.in, Python version, tests reading live renders) corrected in passing",
+     "class": "within",
+     "why": "He asked for the repository's documents cleaned of what is no longer used, the old Python included; it widens nothing beyond that."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T28 (true size as a decision)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-1",
+     "summary": "True size becomes a decision directory of its own, MAPS_DRAWN_TRUE_SIZE, with five rules on its card",
+     "class": "within",
+     "why": "The GM, 10:42: maps being drawn at true size 'does sound like a process decision to me'."
+    },
+    {
+     "id": "T28-2",
+     "summary": "The mark \"about\": \"maps\" in ident.json, explained in process-idents.md; a decision without it is about the tooling",
+     "class": "within",
+     "why": "He wants map decisions to be 'its own kind of category', left behind when the tooling is extracted; the mark makes them separable."
+    },
+    {
+     "id": "T28-3",
+     "summary": "Held by a question the reviewers ask (settlement-review, building-review, and size-audit for one new kind), no check",
+     "class": "within",
+     "why": "His words allow it: 'even if that enforcement is just, like, part of our checklist or whatever'."
+    },
+    {
+     "id": "T28-4",
+     "summary": "Cited by <IDENT>.<rule> at five places in the map code",
+     "class": "within",
+     "why": "He asked for 'a process decision that gets cited in the actual code'; the form chosen is the one the check finds."
+    },
+    {
+     "id": "T28-5",
+     "summary": "No file of the decision quotes the GM; the 2026-07-21 entry is copied whole to rulings-2026-07-21.md and history.md names it",
+     "class": "within",
+     "why": "His words are kept whole and in specs/, as SC-003 asks; only their place is chosen."
+    },
+    {
+     "id": "T28-6",
+     "summary": "Exception: stroke floors",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan carries it over from the existing ruling as already sanctioned and adds nothing to it; dropping it would lose part of a ruling the task converts. A line thinner than can be seen also cannot be drawn at its true width. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-7",
+     "summary": "Exception: location markers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried over from the existing ruling as already sanctioned, not invented here, and the plan refuses to stretch it over the marks it does not plainly cover. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-8",
+     "summary": "Exception: the aqueduct's banks, the one enlargement named as allowed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md lists the aqueduct's banks among the GM's own rulings on how maps are drawn."
+    },
+    {
+     "id": "T28-9",
+     "summary": "The aqueduct answer is read as covering that outline alone; other enlarged marks are not declared allowed",
+     "class": "within",
+     "why": "It declines to widen an exception, so the rule keeps its full reach."
+    },
+    {
+     "id": "T28-10",
+     "summary": "The aqueduct's words are not copied now; T42 moves part 1's entries and history.md names the entry by heading",
+     "class": "within",
+     "why": "Order of work only: the words stand where they are until T42 moves them."
+    },
+    {
+     "id": "T28-11",
+     "summary": "The enlarged marks no exception plainly covers (3, and 3 in doubt) are listed, not redrawn, and left to be filed",
+     "class": "within",
+     "why": "He asked here for the decision and its enforcement, not for maps to be redrawn. The marks are not excused: they are to be settled each, in a task still owed."
+    },
+    {
+     "id": "T28-12",
+     "summary": "That a bare PROCESS: citation in the map crates is read by no check is left to be filed",
+     "class": "within",
+     "why": "This task's own citations use the form that is checked, so what he asked for is met."
+    },
+    {
+     "id": "T28-13",
+     "summary": "One PROCESS: GUESS comment line added in repair_type.rs beside the task",
+     "class": "within",
+     "why": "A comment that clears a red check; it takes nothing from what was asked."
+    },
+    {
+     "id": "T28-14",
+     "summary": "Worked after T15, T17 and T21 and before T42 to T46, one landing",
+     "class": "within",
+     "why": "Order and budget only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T16 (mode words: comments of claims, pool and reviews)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-scope",
+     "summary": "Only comments of the claims, pool and reviews crates are reworded, tests and Cargo.toml included",
+     "class": "within",
+     "why": "The GM, 2026-12-22 about 11:15: code comments that say mode A or mode B are edited as documentation work, without a compiling task. Tests and Cargo.toml comments are included, so nothing is cut."
+    },
+    {
+     "id": "T16-words-building",
+     "summary": "'the building-map engine' for the crate, raster, tier and procedure; 'a building sheet' for one such map, compounds included; 'the compound' where only the compound is meant",
+     "class": "within",
+     "why": "He rejected the mode letters and 'building plans' and fixed no replacement; he says 'our building maps' himself, of maps of buildings and compounds. The words chosen avoid both rejected names and say compounds are covered."
+    },
+    {
+     "id": "T16-words-settlement",
+     "summary": "'settlement map' for Mode B",
+     "class": "within",
+     "why": "His own word: 'we should just have, like, settlement maps'."
+    },
+    {
+     "id": "T16-left-T62",
+     "summary": "The strings in walk.rs and redrawn.rs, the two assertions that hold them, and the names mode_a, mode-a, ModeA, MODE_A are left to T62",
+     "class": "within",
+     "why": "Assigned to a named task, not dropped. He asked that what compiles nothing go first and the rest be queued, and SC-008 expects strings, crates and commands to change when the rename lands."
+    },
+    {
+     "id": "T16-left-T08",
+     "summary": "One 'Mode A engine' in the pool crate's CLAUDE.md is left to T08, whose sweep holds that file",
+     "class": "within",
+     "why": "It is a document, not a comment, and is assigned to a named task; the CLAUDE.md sweep is its own item of the request."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T07": {
+   "section_sha256": "52569aee65eab7a55ba0d39f5f14412afabd77f9eff1c5ed11a41ef545eed8d7",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T07-1",
+     "summary": "Sweep the CLAUDE.md files of rust/gate and seven of its crates and folders, cutting manuals to what is there and when to open which",
+     "class": "within",
+     "why": "The GM (10:37) asked for the other CLAUDE.md files to be cleaned up, and for a small file saying what is there and when to open one file or another."
+    },
+    {
+     "id": "T07-2",
+     "summary": "rust/ gets a new CLAUDE.md; the folders of rust/gate/programs/ get none, each passed over with a reason in sweep/gate.md",
+     "class": "within",
+     "why": "He asked for figuring out which directories should get one, which leaves the answer to judgment; the reasons are recorded."
+    },
+    {
+     "id": "T07-3",
+     "summary": "Rows on how a module works are cut, not moved, after a comparison with the code by script and a hand reading of weak matches; the three facts no comment holds are listed for T78",
+     "class": "within",
+     "why": "He wants no extra context loaded needlessly; what nothing else holds is kept for its move, so nothing asked for is dropped."
+    },
+    {
+     "id": "T07-4",
+     "summary": "No source file is touched here; head-comment additions wait for T78",
+     "class": "within",
+     "why": "He allows comment edits as documentation work but does not require them in this task; the work stays in the feature."
+    },
+    {
+     "id": "T07-5",
+     "summary": "A new module's account goes in its opening comment plus one line in the crate's file; other crates' files keep the old add-a-row rule until their own sweeps",
+     "class": "within",
+     "why": "Serves his request that such a file stay small; the remaining crates are deferred to their sweeps, not excepted."
+    },
+    {
+     "id": "T07-6",
+     "summary": "The table of what each crate builds on is cut, Cargo.toml being the source",
+     "class": "within",
+     "why": "It was wrong for some crates and duplicated; he asked for files that describe accurately and efficiently."
+    },
+    {
+     "id": "T07-7",
+     "summary": "Module tables get a new heading so the rolling tool moves none of the new rows into guide/ parts",
+     "class": "within",
+     "why": "Keeps the index of what is there in the file a session loads; takes nothing from the request."
+    },
+    {
+     "id": "T07-8",
+     "summary": "The six guide/ parts of five crates are not fixed here; filed as T86, landing before T77",
+     "class": "within",
+     "why": "His words are about CLAUDE.md files, and the parts are still to be swept in this same feature before T77: an ordering, not a carve-out. It would become a narrowing if T86 were dropped or put after T77."
+    },
+    {
+     "id": "T07-9",
+     "summary": "PROCESS comments, phrases other files quote, and rules or reasons held nowhere else are kept or listed for their move",
+     "class": "within",
+     "why": "Keeps checks working and loses nothing while the files are cut; no stale statement is exempted from the sweep."
+    },
+    {
+     "id": "A-5",
+     "summary": "What belongs in another file is listed for T78 or T79; a folder another task empties or moves is not polished first",
+     "class": "within",
+     "why": "Ordering inside the feature; nothing asked for is left out."
+    },
+    {
+     "id": "A-9",
+     "summary": "A sweep too large for one builder hands in finished files and files the rest as a task the reader waits on",
+     "class": "within",
+     "why": "The whole sweep is still done and still reaches the adversarial reader he asked for."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T28": {
+   "section_sha256": "754b48b2031d1231b3c0563dfa5c7acf7a2b5de06e184346749e21804842f53e",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T28-1",
+     "summary": "True size becomes a decision directory of its own, MAPS_DRAWN_TRUE_SIZE, with five rules on its card",
+     "class": "within",
+     "why": "The GM, 10:42: maps being drawn at true size 'does sound like a process decision to me'."
+    },
+    {
+     "id": "T28-2",
+     "summary": "The mark \"about\": \"maps\" in ident.json, explained in process-idents.md; a decision without it is about the tooling",
+     "class": "within",
+     "why": "He wants map decisions to be 'its own kind of category', left behind when the tooling is extracted; the mark makes them separable."
+    },
+    {
+     "id": "T28-3",
+     "summary": "Held by a question the reviewers ask (settlement-review, building-review, and size-audit for one new kind), no check",
+     "class": "within",
+     "why": "His words allow it: 'even if that enforcement is just, like, part of our checklist or whatever'."
+    },
+    {
+     "id": "T28-4",
+     "summary": "Cited by <IDENT>.<rule> at five places in the map code",
+     "class": "within",
+     "why": "He asked for 'a process decision that gets cited in the actual code'; the form chosen is the one the check finds."
+    },
+    {
+     "id": "T28-5",
+     "summary": "No file of the decision quotes the GM; the 2026-07-21 entry is copied whole to rulings-2026-07-21.md and history.md names it",
+     "class": "within",
+     "why": "His words are kept whole and in specs/, as SC-003 asks; only their place is chosen."
+    },
+    {
+     "id": "T28-6",
+     "summary": "Exception: stroke floors",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan carries it over from the existing ruling as already sanctioned and adds nothing to it; dropping it would lose part of a ruling the task converts. A line thinner than can be seen also cannot be drawn at its true width. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-7",
+     "summary": "Exception: location markers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried over from the existing ruling as already sanctioned, not invented here, and the plan refuses to stretch it over the marks it does not plainly cover. The ruling's own text is not in the bundle, so its attribution is taken from the plan."
+    },
+    {
+     "id": "T28-8",
+     "summary": "Exception: the aqueduct's banks, the one enlargement named as allowed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "request.md lists the aqueduct's banks among the GM's own rulings on how maps are drawn."
+    },
+    {
+     "id": "T28-9",
+     "summary": "The aqueduct answer is read as covering that outline alone; other enlarged marks are not declared allowed",
+     "class": "within",
+     "why": "It declines to widen an exception, so the rule keeps its full reach."
+    },
+    {
+     "id": "T28-10",
+     "summary": "The aqueduct's words are not copied now; T42 moves part 1's entries and history.md names the entry by heading",
+     "class": "within",
+     "why": "Order of work only: the words stand where they are until T42 moves them."
+    },
+    {
+     "id": "T28-11",
+     "summary": "The enlarged marks no exception plainly covers (3, and 3 in doubt) are listed, not redrawn, and left to be filed",
+     "class": "within",
+     "why": "He asked here for the decision and its enforcement, not for maps to be redrawn. The marks are not excused: they are to be settled each, in a task still owed."
+    },
+    {
+     "id": "T28-12",
+     "summary": "That a bare PROCESS: citation in the map crates is read by no check is left to be filed",
+     "class": "within",
+     "why": "This task's own citations use the form that is checked, so what he asked for is met."
+    },
+    {
+     "id": "T28-13",
+     "summary": "One PROCESS: GUESS comment line added in repair_type.rs beside the task",
+     "class": "within",
+     "why": "A comment that clears a red check; it takes nothing from what was asked."
+    },
+    {
+     "id": "T28-14",
+     "summary": "Worked after T15, T17 and T21 and before T42 to T46, one landing",
+     "class": "within",
+     "why": "Order and budget only."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

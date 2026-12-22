@@ -171,7 +171,7 @@ fn documents(tree: &Path, change: &str) -> bool {
     let args = ["diff", "--name-only", "--no-renames", &parent, change];
     crate::git::git(tree, &args).is_some_and(|said| {
         let paths: Vec<&str> = said.lines().collect();
-        paths.iter().all(|p| document(p)) && !l7r_gate_rustc::rustc::declared(tree, &paths)
+        paths.iter().all(|p| document(p)) && !l7r_gate_rustc_base::declared(tree, &paths)
     })
 }
 

@@ -381,6 +381,7 @@ impl Pool {
                 ));
                 idle = super::orphan::swept(Path::new("/proc"), &self.dir, &idle, w.say);
             }
+            l7r_base::arena::settle();
             std::thread::sleep(w.poll);
         };
         drop(want);

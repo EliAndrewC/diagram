@@ -1,0 +1,2 @@
+make guard-log GUARD=agent-model > agent-model.txt
+python3 -I docs/process/AGENT_MODEL_BY_WORK_KIND/measurements/measure.py agent-model.txt <git common dir>/l7r-lane/lane.jsonl 200 > counts.tsv

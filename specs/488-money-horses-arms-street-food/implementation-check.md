@@ -1,0 +1,8 @@
+- 0272: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fruit' l7r pool, its lines naming a price, a cost, mon or tael (none decides a price)
+- 0369: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'farm horse|packhorse' l7r pool (glossary definitions of chuma, Salt Road and Taisho only; none decides a price)
+- 0370: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE "warhorse|war horse|horse's price|price of a horse" l7r pool (0 hits, 2026-12-22)
+- 0371: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ryo|koku|monme|price|cost' l7r pool, its lines naming a horse, stable, ox or mule (0 hits in code, 2026-12-22)
+- 0372: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ryo|koku|monme|price|cost' l7r pool, its lines naming a horse, stable, ox or mule (0 hits in code, 2026-12-22)
+- 0377: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'soba|udon|tempura|street food|eating house' l7r pool (glossary definitions, a source list and the bath pop-up only; none decides a price)
+- 0378: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'peddler|food stall|botefuri|furiuri' l7r pool (glossary definitions only; none decides a price)
+- 0379: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'yaoya|greengrocer|persimmon|watermelon|mizugashi' l7r pool (glossary definitions and the persimmon trees the maps draw only; none decides a price)

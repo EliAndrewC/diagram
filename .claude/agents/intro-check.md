@@ -7,6 +7,9 @@ omitClaudeMd: true
 tools: Read, Grep
 ---
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE -->
+
 ## When to dispatch this agent
 
 A research question is the answer to something a reader of a map might ask. Most explain themselves: a reader who sees a

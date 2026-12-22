@@ -88,6 +88,22 @@ is "l7r-rust" "l7r-rust of a" "$(run "$B" rust x)"
 is "the guard" "l7r-guard of a" "$(guard "$B")"
 is "none built" "" "$(built)"
 
+# 2a. THE LOCKFILE AND THE MANIFEST KEYED FOR WHAT A BINARY READS OF THEM (501 T97): another crate's block, a comment, the lints and a
+# dev profile re-key nothing; a library's version, the crate's own block and the tool profile do
+pkg() { printf '[[package]]\nname = "%s"\nversion = "%s"\n%s\n' "$1" "$2" "${3:-}"; }
+lib='source = "registry"'
+both() { for t in "$A" "$B"; do printf '%s' "$1" > "$t/rust/Cargo.lock"; printf '%s' "$2" > "$t/rust/Cargo.toml"; printf '[package]\nname = "l7r_embed"\n' > "$t/rust/embed/Cargo.toml"; done; }
+served() { rm -rf "$TMP/t-b"; run "$B" embed x > /dev/null; built; }
+base=$(pkg l7r_embed 0.1.0 'dependencies = ["ort"]'; pkg l7r_other 0.1.0; pkg ort 1.0 "$lib")
+both "$base" $'[profile.tool]\nincremental = true\n'; run "$A" embed x > /dev/null; built > /dev/null
+both "$(pkg l7r_embed 0.1.0 'dependencies = ["ort"]'; pkg l7r_other 0.1.0 'dependencies = ["ort"]'; pkg l7r_new 0.1.0; pkg ort 1.0 "$lib")" \
+  $'# said\n[profile.tool]\nincremental = true\n[workspace.lints.clippy]\nall = "deny"\n[profile.dev.package."*"]\nopt-level = 2\n'
+is "another crate's lines moved: the kept build" "" "$(served)"
+both "${base/1.0/1.1}" $'[profile.tool]\nincremental = true\n'; is "a library moved: a build" "b l7r-embed," "$(served)"
+both "${base/\"ort\"]/\"ort 1.0\"]}" $'[profile.tool]\nincremental = true\n'; is "its own block moved: a build" "b l7r-embed," "$(served)"
+both "$base" $'[profile.tool]\nincremental = false\n'; is "the tool profile moved: a build" "b l7r-embed," "$(served)"
+git -C "$A" checkout -q -- .; git -C "$B" checkout -q -- .; rm -rf "$TMP/t-a" "$TMP/t-b"; run "$A" x > /dev/null; run "$B" x > /dev/null; built > /dev/null
+
 # 3. an edited source is built by its tree, and kept for the next that holds the same; an edit of a test alone is no new content
 echo edit >> "$B/rust/gate/src/main.rs"
 is "edited: its own build" "l7r-gate of b" "$(run "$B" x)"

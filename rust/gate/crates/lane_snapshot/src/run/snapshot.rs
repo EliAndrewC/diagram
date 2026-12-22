@@ -392,7 +392,7 @@ pub(super) fn step(
 // # Errors
 //
 // A remaining change no hand-in of the pool's log names, or the run's own.
-pub(super) fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
+pub fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
     // a batch formed from develop's own commits (464 T163): its changes none, it runs its own steps over the tip it froze
     if b.lines.first().is_some_and(|x| x[ALONE] == true) {
         let d = b.lines[0]["snapshot"]
@@ -750,7 +750,7 @@ fn candidate(
         return red::unmerged(l, id, tree, d, todo).map(Some);
     }
     let head = git(tree, &["rev-parse", "HEAD"]).1;
-    git(l.common, &["update-ref", &name, head.trim()]);
+    let _ = git(l.common, &["update-ref", &name, head.trim()]);
     Ok(None)
 }
 

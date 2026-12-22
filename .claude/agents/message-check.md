@@ -7,9 +7,10 @@ effort: medium
 omitClaudeMd: true
 ---
 
-<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->
 ## When to dispatch this agent
 
+<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->
+<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
 Feature 451 T170 (the GM 2026-11-23, on hook output length: *"could we accomplish the same thing with no loss of fidelity and
 fewer tokens? ... Maybe even something mechanically enforced"*). Every guard message a hook suite renders is held to a budget by
 `make hooks-test`, and a message whose wording is new or changed fails it until this check has passed it, recorded by the

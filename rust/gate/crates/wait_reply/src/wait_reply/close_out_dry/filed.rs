@@ -92,40 +92,54 @@ fn the_close_out_s_hold_is_dropped_after_its_filing_and_a_refused_free_stops_it(
     assert!(stop, "{result}");
 }
 
-// 500 T28: a close-out in the task's own held pool tree ran no make procedure-take, so 500 T21's refusal never met it, and its record
-// step's make tick and make file-staged are refused in a pool tree - trial 13 (500 T04) stopped at step 5 after its record row.
-// Catches a held close-out that dispatches anything, or a refusal that does not name the hand-in and the paperwork tree.
+// 500 T62: in the pool tree held for it, a close-out task's run commits, ticks and files nothing - its builder's hand-in does - while the
+// run in a tree of its own keeps every one of them. Catches a commit, `make tick` or `make file-staged` sent in a pool tree, each
+// refused there (trials 13 and 14, 2026-12-21), and a verdict-apply sent without `HELD=1`, which would commit.
 #[test]
-fn a_held_close_out_is_refused_before_any_step_runs() {
-    let (result, calls) = dry_run(&json!({"held": true}), "");
-    assert!(calls.is_empty(), "{calls:?}");
-    let want = "THREW Error: close-out: held refused, nothing run (500 T28)";
-    let names = result.starts_with(want)
-        && result.contains("hand 485 T136 in")
-        && result.contains("make paperwork-tree FOR=close-out-485-T136");
-    assert!(names, "{result}");
-    // held false is the plain close-out
-    let (result, _) = dry_run(&json!({"held": false}), "");
-    ends(&result, "; fallback none");
+fn a_close_out_task_s_run_leaves_its_one_commit_to_its_builder() {
+    let own = json!({"tree": "/diagram/.worktrees/light1", "as": "T140"});
+    let (result, calls) = dry_run(&own, "");
+    let sent = calls
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join("\n");
+    for never in [
+        "make tick",
+        "make file-staged",
+        "make procedure-free",
+        "git commit",
+        " commit -m",
+        " COMMIT=",
+    ] {
+        assert!(!sent.contains(never), "{never}: {sent}");
+    }
+    assert!(sent.contains("make procedure-close F=485 T=T136"), "{sent}");
+    let owed = result.contains("owed: make builder-done T=T140 F=485");
+    assert!(owed, "{result}");
+    let next = json!({"tree": "/diagram/.worktrees/light1", "as": "486:T3"});
+    let (result, _) = dry_run(&next, "");
+    let owed = result.contains("owed: make builder-done T=T3 F=486");
+    assert!(owed, "{result}");
+    let applied = |c: &str| c.contains(" VERDICT=") && !c.contains(" HELD=1");
+    assert!(!calls.iter().any(|c| applied(&c.to_string())), "{sent}");
 }
 
-// 500 T31: a builder's pool tree is refused as the close-out's tree before step 0 - 500 T21's refusal stood in make procedure-take,
-// which a light tree ran from develop's shared build lacking it, so trial 14 (500 T22, light1, 2026-12-21T12:49Z) stopped at step 5.
-// Catches a pool tree (a Rust one, a light one, one beside an old clone) that dispatches anything, a refusal that does not name the
-// paperwork tree, or a paperwork or other tree refused.
+// 500 T62: a pool tree without the close-out task, that task named in another tree, or a malformed id: refused before any step runs.
 #[test]
-fn a_builder_s_pool_tree_is_refused_as_the_tree_before_any_step_runs() {
-    for tree in [
-        "/diagram/.worktrees/light1",
-        "/diagram/.worktrees/b12/",
-        "/w/diagram-b3",
+fn a_pool_tree_and_a_close_out_task_go_together_or_nothing_runs() {
+    for (tree, own) in [
+        ("/diagram/.worktrees/light1", ""),
+        ("/diagram/.worktrees/b12/", ""),
+        ("/w/diagram-b3", ""),
+        ("/diagram/.worktrees/lightly", "T140"),
+        ("/diagram/.worktrees/light1", "500 T140"),
     ] {
-        let (result, calls) = dry_run(&json!({"tree": tree}), "");
+        let (result, calls) = dry_run(&json!({"tree": tree, "as": own}), "");
         assert!(calls.is_empty(), "{tree}: {calls:?}");
-        let want = format!("THREW Error: close-out: tree {tree} refused, nothing run (500 T31)");
-        let names = result.starts_with(&want)
-            && result.contains("make paperwork-tree FOR=close-out-485-T136, its path as tree");
-        assert!(names, "{result}");
+        let threw = result.starts_with("THREW Error: close-out: ");
+        let named = threw && result.contains("refused, nothing run");
+        assert!(named, "{result}");
     }
     for tree in [
         "/diagram/.worktrees/paperwork-close-out-485-T136",

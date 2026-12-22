@@ -755,6 +755,8 @@ mod queued;
 mod tick_only;
 // 477 T626: a [detection] task ranks first after an owed repair, above blocking
 mod detection;
+// 500 T62: a conversion whose close-out is under way elsewhere, passed over
+mod closing;
 // 491 T01: a feature `first` ranks after the showstoppers, ahead of every class and form
 mod first;
 mod fix_wait;

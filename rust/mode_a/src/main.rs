@@ -1,4 +1,4 @@
-// `l7r-mode-a`: the Mode A engine's command (feature 449 T168), which `scripts/gates/l7r-gate.sh mode-a ...` runs.
+// `l7r-mode-a`: the building-map engine's command (feature 449 T168), which `scripts/gates/l7r-gate.sh mode-a ...` runs.
 //
 // Research:
 //     the binary - NONE: prints the command's reply

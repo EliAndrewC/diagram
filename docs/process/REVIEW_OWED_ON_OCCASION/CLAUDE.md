@@ -15,7 +15,8 @@ A map or sheet review is owed only when what it judges is new or changed, and th
   answer, with no line of the started task's. Instead: `- none: T<n> - <why>` or the occasion's line.
 - `line_runnable`: a line owing a review nobody can run. Instead: the form the refusal prints.
 - `drawn_first`: a map whose drawing is not current and cannot be redrawn. Instead: fix the draw, `make map MAP=<map>`.
-- `ships_on_verdict`: an owed review with no PASS or NEEDS-WORK on the sheet as it stands. Instead: `make verify T=<task>`,
+- `ships_on_verdict`: an owed review with no PASS or NEEDS-WORK, nor a round arbiter's accept, on the sheet as it stands; a
+  hamlet's waits while the port switch is at rust-only (`PORT_DEFERRED_REVIEWS_RECORDED`). Instead: `make verify T=<task>`,
   dispatch it, push again.
 - `ruling_discharges`: a `glyph-check` the round arbiter's accept names is owed no more after `make review-discharge
   RULING=<trigger> UNITS="<unit> ..."`, until its marks change.

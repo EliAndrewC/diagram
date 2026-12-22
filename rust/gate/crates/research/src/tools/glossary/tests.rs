@@ -73,3 +73,11 @@ fn the_glossary_is_checked_assembled_and_written() {
     put(&t, "l7r/diagram/interactive/assets/glossary.json", "{bad");
     assert_eq!(check(&t).unwrap_err().kind, "JSONDecodeError");
 }
+
+// A directory that is not there holds no file.
+#[test]
+fn a_missing_directory_holds_no_file() {
+    let mut out = Vec::new();
+    super::files_under(std::path::Path::new("/no/such/dir"), &mut out);
+    assert!(out.is_empty());
+}

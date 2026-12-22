@@ -59,6 +59,12 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   mechanism and a sketch. Record a fix that FAILED at the point of change.
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.undecided_refused -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike -->
 - Review checks (`glyph-check`, `settlement-review`, `fix-check`, `building-review`, `size-audit`) run ON
   THEIR OCCASION (feature 294): an element new to a map, a glyph redrawn or re-placed, a map or sheet new to the
   pool, or an occasion the feature declares in its `tasks.md` `## Occasions` - never because a manifest moved

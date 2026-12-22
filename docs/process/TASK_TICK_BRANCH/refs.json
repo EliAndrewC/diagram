@@ -147,7 +147,6 @@
     "docs/records/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/land/src/verbs.rs",
-    "rust/gate/crates/land_carry/CLAUDE.md",
     "rust/gate/crates/land_carry/src/carry/union.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick.rs",
     "rust/gate/crates/land_carry/src/eject_revert/untick.rs",
@@ -159,7 +158,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs",
-    "rust/gate/crates/land_run/CLAUDE.md",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/land_run/src/lib.rs",
@@ -300,6 +299,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "496 T25"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "500 T62"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -591,6 +594,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs"
     },
     {
@@ -696,6 +703,14 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "499 T38"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "499 T73"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "500 T62"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1029,6 +1044,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {

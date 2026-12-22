@@ -1,0 +1,243 @@
+{
+ "feature": "506-money-funerals-weddings-rites",
+ "blocks": {
+  "preamble": {
+   "sha256": "6f9f12b679b52cd8d634ac079dd74b8f53f3aea2edf6426c377bbaea2d4ebc2f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "312f602247daf7604f80ff2471951502738179e0456ec838b8b41b44b15510cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "82df5dda9febc3fad91bd63f82d10dbf53d9db6f4e55174d67b3cc465e42e639",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "413a01b2477727456b0bce0a634eea03278f5ae8227fa346b17f46c3201228f0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "f59b33abfa6f341779df0f3d605eb3e566f331cd5ffda4af5d0a823fe4346832",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "e18369bf68d73865cf872c5f71444010619c16b854925961b6becc81bdee458f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "4f850248b238f2a7d353d3e1425aea83a19b5b8422e37821eb46fa5c5404829e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "eb252a66daa637dbe4b10aa537dc18b27b6ffadf68c54c95d5b02ca6b6e06cad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "ffcf30f469694921e4dba42243d86513afeebc590402919ffb67f30d01ca93f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "cb6a47c19820fcfb87e5ba1f84116451021e4a2e8bce262835a1cd33f13a68a2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Constitution Check",
+    "## Performance bookends",
+    "## Task sections",
+    "## Technical Context",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "TC-leads",
+     "summary": "The passes are leads: every passage is read on its page, or on the page image for vertical print, before it is cited",
+     "class": "within",
+     "why": "Governs how a finding is cited; removes no part or figure the issues ask for."
+    },
+    {
+     "id": "TC-provisional",
+     "summary": "Every SILENT stays provisional until its question's archive search has run",
+     "class": "within",
+     "why": "Keeps FR-006's verdicts honest and leaves the search owed."
+    },
+    {
+     "id": "TC-wages",
+     "summary": "Day wages from 0250, 0275 and, for China, 0288; an Edo price of the 1800s stands beside both disagreeing Edo wages",
+     "class": "within",
+     "why": "The request names 0250 and 0275; FR-008 gives both of two sources that disagree."
+    },
+    {
+     "id": "TC-questions",
+     "summary": "One new question for each of the eight issue questions, split along Japan and China or along its rites when over the size cap",
+     "class": "within",
+     "why": "FR-003 as accepted; nothing is trimmed to fit."
+    },
+    {
+     "id": "TC-queues",
+     "summary": "Queue A for #34 and queue B for #35, four questions each, new sources listed as a GUESS with no count",
+     "class": "within",
+     "why": "FR-004's one queue an issue; both issues are carried whole, Japan and China."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Decisions",
+    "## Summary",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The nine archive searches are the queues' own first job, one at a time; every SILENT is provisional until its search has run, and one still owed is named in the reply",
+     "class": "within",
+     "why": "Leaves the search owed and visible instead of dropping it. Judged from the decisions file supplied to the bundle, sha256 b4bb41e9815d1ed3cd1d18593ddd41f36620e17c57c2751a7f53df0920d85104, as are D2-D7."
+    },
+    {
+     "id": "D2",
+     "summary": "#34: four new questions, Japan then China; what is tested first; the passes' silences stand unless S1 finds the source; the forged list of Basho's funeral is never used",
+     "class": "within",
+     "why": "All four questions, their classes and periods are carried; empty cells are named (FR-006, FR-010), and refusing a forgery is source judgment."
+    },
+    {
+     "id": "D3",
+     "summary": "#35: four new questions, Japan then China; the share of income is SILENT with a share of spending as its nearest; the midwife's fee is left to diagram#38 Q1",
+     "class": "within",
+     "why": "FR-006 forbids calling a nearest figure an answer. The issue asks for the priest's part, the gifts and the feast at a birth, not the midwife, and FR-009 assigns her fee."
+    },
+    {
+     "id": "D4",
+     "summary": "Each write session sorts the record's hits as held or false; a held figure is named by file; canon lines are taken from the canon search",
+     "class": "within",
+     "why": "FR-009: only a figure held is answered by reference, and a silence is searched here."
+    },
+    {
+     "id": "D5",
+     "summary": "One queue an issue; sources past the key cap go to continuations (Japan's ten main sources, then China, then the rest of Japan); checks run after the last continuation",
+     "class": "within",
+     "why": "FR-004. The order is of writing sessions, not of the findings: each question gives Japan first, and the write briefs drop no finding for the cap."
+    },
+    {
+     "id": "D6",
+     "summary": "Implementation-check lines joined by T06; one reply an issue after its own queue lands; a contradiction of the canon goes to the reply and escalation-check, never into the canon",
+     "class": "within",
+     "why": "FR-001, FR-002, FR-005 and FR-007."
+    },
+    {
+     "id": "D7",
+     "summary": "T05 points a standing silence of 0258, 0269, 0271 or 0274 to the new question that now gives the figure, its source read first; nothing else in the four moves",
+     "class": "within",
+     "why": "Removes nothing asked. It is an addition, bounded to sentences this feature's own findings make untrue."
+    },
+    {
+     "id": "T02-T04-replies",
+     "summary": "Each reply waits only for its own queue and gives the setting's lines beside the history",
+     "class": "within",
+     "why": "FR-002; the canon is quoted and never applied (FR-007)."
+    },
+    {
+     "id": "T06-close",
+     "summary": "The feature closes with no archive search owed, or with the reason said",
+     "class": "within",
+     "why": "The reply still names an owed search as open (FR-001), so no provisional silence is passed off as final."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Technical Context"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "TC-feng-held",
+     "summary": "One of Feng's two works moves from queue A's new sources to those held already (feng-yizhong-jiangnan); Feng on burial societies stays new",
+     "class": "within",
+     "why": "The only change since the CLEAR verdict. It corrects whether a registry entry stands; a held source is still cited, so no part, figure, class or period of #34 is dropped."
+    },
+    {
+     "id": "TC-leads",
+     "summary": "The passes are leads: every passage is read on its page, or on the page image for vertical print, before it is cited",
+     "class": "within",
+     "why": "Unchanged. Governs how a finding is cited and removes nothing asked."
+    },
+    {
+     "id": "TC-provisional",
+     "summary": "Every SILENT stays provisional until its question's archive search has run",
+     "class": "within",
+     "why": "Unchanged. Leaves the search owed (FR-006)."
+    },
+    {
+     "id": "TC-wages",
+     "summary": "Day wages from 0250, 0275 and, for China, 0288; an Edo price of the 1800s stands beside both disagreeing Edo wages",
+     "class": "within",
+     "why": "Unchanged. The request names 0250 and 0275; FR-008 gives both of two sources that disagree."
+    },
+    {
+     "id": "TC-questions",
+     "summary": "One new question for each issue question, split when over the size cap",
+     "class": "within",
+     "why": "Unchanged. FR-003 as accepted."
+    },
+    {
+     "id": "TC-queues",
+     "summary": "Queue A for #34 and queue B for #35, four questions each, new sources a GUESS with no count",
+     "class": "within",
+     "why": "Unchanged. FR-004's one queue an issue."
+    }
+   ]
+  }
+ ]
+}

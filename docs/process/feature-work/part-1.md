@@ -9,7 +9,7 @@ incidents behind them.*
 
 **When work is a feature, and the route it takes:**
 
-- **Feature work** (a new generator, a new tier, a new tool, a new guard) -> take the route below. The Rules Check section of `.tooling/templates/plan-template.md` is where a plan answers the standing rules; skipping the route on feature work means skipping that check.
+- **Feature work** (a new generator, a new tier, a new tool, a new guard) -> take the route below. The Rules Check section of `.tooling/templates/plan-template.md` is where a plan answers the three standing rules no tool can judge: historical grounding, the GM's setting, and placing things right the first time; skipping the route on feature work means skipping that check.
 - **The route**, in order:
   1. The claim: `make claim SLUG=<slug>` takes the number and makes `specs/NNN-<slug>/` ([`worktrees/part-3.md`](../worktrees/part-3.md), "Concurrent sessions"); export both lines it prints.
   2. The GM's words, as he wrote them, in that directory's `request.md`.

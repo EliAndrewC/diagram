@@ -4,7 +4,7 @@
 // [`is_current`] in process.
 //
 // WHAT RE-KEYS A MAP (Keep 1): its spec, any file its engine reported reading - a file it looked for and did not find among them (a miss is
-// a read: created later, it regenerates the map) - its engine's binary, and (a Mode A sheet) the font set. Served from the cache
+// a read: created later, it regenerates the map) - its engine's binary, and (a building sheet) the font set. Served from the cache
 // otherwise. NEVER A STALE MAP (Keep 2), the contract's expensive failure:
 //
 // - every read is a row of ONE READ TABLE a clone ([`table`]), held once a run however many maps read it: its stat (size, mtime, ctime,

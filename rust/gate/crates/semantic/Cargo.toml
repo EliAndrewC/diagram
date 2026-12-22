@@ -18,6 +18,7 @@ l7r_gate_archive = { path = "../archive" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_research = { path = "../research" }
 l7r_base = { path = "../../../guard/shared/base" }
+l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_records = { path = "../../../guard/shared/records" }
 serde_json = { workspace = true }
 

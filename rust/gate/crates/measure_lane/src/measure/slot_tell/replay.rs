@@ -86,20 +86,19 @@ struct Reader<'a> {
 
 impl Reader<'_> {
     fn at(&mut self, commit: &str) -> Rc<Contents> {
-        if let Some(c) = self.commits.get(commit) {
-            return Rc::clone(c);
+        if !self.commits.contains_key(commit) {
+            let (repo, cache) = (self.repo, &mut self.manifests);
+            let made = contents::of(&repo.files(commit), |blob, dir| {
+                let k = (blob.to_owned(), dir.to_owned());
+                Rc::clone(
+                    cache
+                        .entry(k)
+                        .or_insert_with(|| Rc::new(manifest(&repo.blob(blob), dir))),
+                )
+            });
+            self.commits.insert(commit.to_owned(), Rc::new(made));
         }
-        let (repo, cache) = (self.repo, &mut self.manifests);
-        let made = Rc::new(contents::of(&repo.files(commit), |blob, dir| {
-            let k = (blob.to_owned(), dir.to_owned());
-            Rc::clone(
-                cache
-                    .entry(k)
-                    .or_insert_with(|| Rc::new(manifest(&repo.blob(blob), dir))),
-            )
-        }));
-        self.commits.insert(commit.to_owned(), Rc::clone(&made));
-        made
+        Rc::clone(&self.commits[commit])
     }
 }
 
@@ -195,6 +194,10 @@ impl Tree {
         (k, t)
     }
 
+    #[expect(
+        clippy::many_single_char_names,
+        reason = "the reading's own short names, each said at its binding"
+    )]
     fn judge(&self, r: &Line, c: &Contents) -> Option<Verdict> {
         let d = r.crates.first()?;
         let man = c.manifests.get(d)?;
@@ -315,6 +318,10 @@ impl Replay {
         }
     }
 
+    #[expect(
+        clippy::many_single_char_names,
+        reason = "the reading's own short names, each said at its binding"
+    )]
     fn tally(&mut self, tree: &str, ev: &[Line], r: &Line, tell: &Line, v: &Verdict) {
         let ww = waited(ev, r);
         let wide = tell.code == Some(1);

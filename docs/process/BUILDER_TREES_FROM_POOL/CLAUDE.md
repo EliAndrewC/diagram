@@ -15,7 +15,8 @@ A builder's worktree comes from the standing pool and nothing else, so its build
 **Done by the pool**, refusing nothing and so with no escape:
 
 - `shed_past_count`: as a tree comes free, and before a runner stops at the disk floor, each free, clean, unused tree past the
-  builder count is dropped with its cache. To keep more trees warm, raise the count: `make builders-set N=<count>`.
+  pool's cap - the builder count plus the knob `tree-spare` - is dropped with its cache, but for a light tree and one a close-out
+  holds. To keep more trees warm, raise either: `make builders-set N=<count>`, `make tiers SET=tree-spare=<n> REASON="<why>"`.
 
 **Passes**: a worktree made anywhere else, the removal of a tree no registry names, an `rm` or `mv` of single files of a cache
 or of anything inside a pool tree, a file moved into either, a mention, and a git call made inside a

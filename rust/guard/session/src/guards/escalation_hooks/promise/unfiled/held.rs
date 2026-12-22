@@ -48,11 +48,9 @@ fn blob(tree: &Path, rev: &str, path: &str) -> String {
 // Whether `staging` holds `path`'s change by `sha` (the module's doc).
 fn path_held(tree: &Path, sha: &str, path: &str) -> bool {
     let (mine, theirs) = (blob(tree, sha, path), blob(tree, STAGING, path));
-    if mine == theirs {
-        return true;
-    }
-    if mine.is_empty() || theirs.is_empty() {
-        return false;
+    let same = mine == theirs;
+    if same || mine.is_empty() || theirs.is_empty() {
+        return same;
     }
     let (added, taken) = changed(tree, sha, path);
     let text = git_stdout(tree, &["cat-file", "-p", &theirs]);

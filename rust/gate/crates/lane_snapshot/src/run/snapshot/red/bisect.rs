@@ -3,21 +3,20 @@
 
 use std::path::Path;
 
-use l7r_base::layout::log_path_in;
-use l7r_event_log::guards::event_log_hooks::now_stamp;
 use l7r_gate_land_base::branches::short;
-use serde_json::{json, Value};
+#[cfg(test)]
+use serde_json::json;
+use serde_json::Value;
 
 use super::{
     clean, eject_twice, holds, hunks, main_red, main_repair, onto_main, red_in, ref_of, Out, Snap,
 };
 use crate::attribute::{self, Verdict};
 use crate::log;
-use crate::place::Place;
 use crate::run::attempt::{stopped_by, Stop};
 use crate::run::seam::drive;
 use crate::run::snapshot::{out, recheck, rev_list};
-use crate::run::{attempt_file, bring, git, in_tree, land, spec_of, Attempt, HandIn, Lane, Redden};
+use crate::run::{bring, git, land, Attempt, HandIn, Lane, Redden};
 
 pub(in crate::run) mod chains;
 mod gate;
@@ -306,8 +305,7 @@ fn judged_as(
         Judged::Lock(line) => Stop::Lock(line),
         Judged::Floor(line) => Stop::Floor(line),
     };
-    stopped_by(l, (id, tree), n, &stop, at)?;
-    Ok(None)
+    stopped_by(l, (id, tree), n, &stop, at).and(Ok(None))
 }
 
 #[cfg(test)]

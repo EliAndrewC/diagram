@@ -186,6 +186,9 @@ fn row<'a>(out: &mut String, label: &str, rs: impl Iterator<Item = &'a Build>) {
     );
 }
 
+// A group of the table's builds: its row's label and which builds it holds.
+type Group = (&'static str, fn(&Build) -> bool);
+
 // The window's builds in all, by binary, row D's candidates by make and row E's by make.
 #[must_use]
 pub fn table(builds: &[Build]) -> String {
@@ -209,7 +212,7 @@ pub fn table(builds: &[Build]) -> String {
             b.make.clone()
         }
     };
-    let groups: [(&str, fn(&Build) -> bool); 2] = [
+    let groups: [Group; 2] = [
         ("D candidates: l7r-gate, a paperwork make", is_d),
         ("E candidates: l7r-rust", is_e),
     ];

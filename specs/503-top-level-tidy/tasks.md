@@ -5,91 +5,19 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 The documentation tasks come first; the compiled ones, from T51, are of low priority, behind real fixes (`plan.md`, "Low priority"). Each task's plan section names the requirements it serves.
 
 ## Tasks
-- [ ] T01 [kind: docs/tooling] the root CLAUDE.md swept: each claim opened or run, the first paragraph rewritten, what no new session needs cut or listed for its move
-      research: rendering
-- [ ] T02 [kind: docs/tooling] the CLAUDE.md files of the documents, the maps, the tests and the research record swept, and a short one added where a folder there needs it
-      research: rendering
 - [ ] T03 [kind: docs/tooling] the CLAUDE.md of each converted process decision checked for truth, its format kept
       research: rendering
-- [ ] T04 [kind: docs/tooling] the CLAUDE.md files of the land crates swept
-      research: rendering
-- [ ] T05 [kind: docs/tooling] the CLAUDE.md files of the lane crates swept
-      research: rendering
-- [ ] T06 [kind: docs/tooling] the CLAUDE.md files of the task crates and the plan crate swept
-      research: rendering
-- [ ] T07 [kind: docs/tooling] the CLAUDE.md files of the gate itself and its checks swept, and a short one added where a folder there needs it
-      research: rendering
-- [ ] T08 [kind: docs/tooling] the CLAUDE.md files of the other crates and the scripts folder swept, and a short one added where a folder there needs it
-      research: rendering
-- [ ] T09 [kind: docs/tooling] (waits: T01 lands) the root CLAUDE.md judged alone, by a reader that wrote none of it: every statement opened, what a new session lacks named
-      research: rendering
-- [ ] T10 [kind: docs/tooling] (waits: T02, T03, T09 land) the CLAUDE.md files of the documents, maps, tests, research and process decisions judged by a reader that wrote none of them
-      research: rendering
-- [ ] T11 [kind: docs/tooling] (waits: T04-T06, T09 land) the CLAUDE.md files of the land, lane, task and plan crates judged by a reader that wrote none of them
-      research: rendering
-- [ ] T12 [kind: docs/tooling] (waits: T07-T09 land) the CLAUDE.md files of the gate, its checks, the other crates and the scripts folder judged by a reader that wrote none of them
+- [ ] T10 [kind: docs/tooling] (waits: T02, T03, T09, T81 land) the CLAUDE.md files of the documents, maps, tests, research and process decisions judged by a reader that wrote none of them
       research: rendering
 - [ ] T13 [kind: docs/tooling] (waits: T09-T12 land) each finding of the CLAUDE.md readers applied, or answered with evidence beside it
       research: rendering
 - [ ] T14 [kind: docs/tooling] (waits: T13 lands) the last reading of the CLAUDE.md sweep, by a reader that wrote none of it: the corrected files and each answered finding ruled on
       research: rendering
-- [ ] T15 [kind: docs/tooling] the comments of the building-map crate say building and compound maps, and settlement maps, in place of the modes
-      research: rendering
-- [ ] T16 [kind: docs/tooling] the comments of the claims, pool and reviews crates reworded the same way
-      research: rendering
-- [ ] T17 [kind: docs/tooling] the comments of every other crate, of the shell scripts, the Makefile and the tests reworded the same way
-      research: rendering
-- [ ] T18 [kind: docs/tooling] the current documents reworded the same way: the process documents, the templates, the live maps' notes, the research record's checks
-      research: rendering
 - [ ] T78 [kind: docs/tooling] (waits: T04-T08, T15-T17 land) the accounts the crates' CLAUDE.md sweeps cut written into the modules they are about, as comments
       research: rendering
 - [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to
       research: rendering
-- [ ] T19 [kind: docs/tooling] how to make the secrets file written into the container document, and the long comments of clippy.toml and .cargo/config.toml cut
-      research: rendering
-- [ ] T20 [kind: docs/tooling] the agents on the research record and the pop-ups audited, their text corrected
-      research: rendering
-- [ ] T21 [kind: docs/tooling] the agents on maps and on the builders' work audited, their text corrected
-      research: rendering
-- [ ] T22 [kind: docs/tooling] the agents on specs and process audited, their text corrected; the settings, the issue watch and the workflows of .claude given a verdict
-      research: rendering
-- [ ] T23 [kind: docs/tooling] the review of the scripts folder, first half: hooks, git hooks, container and the top level, a verdict a file
-      research: rendering
-- [ ] T24 [kind: docs/tooling] the review of the scripts folder, second half: gates, measure, pages and reviews, a verdict a file
-      research: rendering
-- [ ] T25 [kind: docs/tooling] the words behind each reviewer's note copied whole into dated rulings files in this feature's folder, and the notes pointed at them
-      research: rendering
-- [ ] T26 [kind: docs/tooling] the GM's rulings sorted, a line an entry: parts 1 and 2
-      research: rendering
-- [ ] T27 [kind: docs/tooling] the GM's rulings sorted, a line an entry: part 3 and the entries of part 12 that belong to no reviewer's note
-      research: rendering
-- [ ] T28 [kind: docs/tooling] (waits: T15, T17, T21 land) true size made a process decision, marked as one about maps, asked by the map reviewers and cited in the code that applies it
-      research: rendering
-- [ ] T29 [kind: docs/tooling] the engine guidance sorted into decisions, reference and dead text, a line a passage
-      research: rendering
-- [ ] T30 [kind: docs/tooling] the building, pop-up and package guidance sorted the same way
-      research: rendering
-- [ ] T31 [kind: docs/tooling] the building programs, the usage guide and the migration plan sorted the same way
-      research: rendering
-- [ ] T32 [kind: docs/tooling] the research guidance sorted the same way
-      research: rendering
-- [ ] T33 [kind: docs/tooling] (waits: T29, T32 land) the sorting of the engine and research guidance judged by a reader that did none of it
-      research: rendering
-- [ ] T34 [kind: docs/tooling] (waits: T30, T31 land) the sorting of the map guidance judged by a reader that did none of it
-      research: rendering
-- [ ] T35 [kind: docs/tooling] (waits: T33, T34 land) each finding on the guidance sorting applied to it, or answered with evidence beside it
-      research: rendering
 - [ ] T36 [kind: docs/tooling] (waits: T35 lands) the last reading of the guidance sorting, by a reader that did none of it; nothing moves before its verdict is clean
-      research: rendering
-- [ ] T37 [kind: docs/tooling] the measurements dated in November sorted: what each was made for, and whether it is kept
-      research: rendering
-- [ ] T38 [kind: docs/tooling] the measurements of 1 to 16 December sorted: what each was made for, and whether it is kept
-      research: rendering
-- [ ] T39 [kind: docs/tooling] the measurements of 17 December on sorted: what each was made for, and whether it is kept
-      research: rendering
-- [ ] T40 [kind: docs/tooling] every other file of the records folder sorted: a live log, a finished one-time file, the runs still read, the map of rewritten commits
-      research: rendering
-- [ ] T41 [kind: docs/tooling] each settings file and list given a verdict: what reads it, what writes it, whether it is wanted and where it goes
       research: rendering
 - [ ] T42 [kind: docs/tooling] (waits: T25, T26, T28 land) the rulings of parts 1 and 2 applied in their decisions and documents, the words whole in the dated rulings files; one task filed for each decision still to be converted
       research: rendering
@@ -163,5 +91,35 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T76 [kind: docs/tooling] (waits: T75 lands) the CLAUDE.md files of the moved folders judged by a reader that wrote none of them
       research: rendering
-- [ ] T77 [kind: docs/tooling] (waits: T14, T51-T76, T78-T80 land) the success criteria checked one by one, each with its evidence, the Makefile measure taken again over a like window
+- [ ] T77 [kind: docs/tooling] (waits: T14, T51-T76, T78-T80, T86 land) the success criteria checked one by one, each with its evidence, the Makefile measure taken again over a like window
+      research: rendering
+- [ ] T86 [kind: docs/tooling] (waits: T78 lands) the guide/ parts of five gate crates (rust/gate/crates/{rustc,process_checks,lane_batch,lane_dispatch,lane_snapshot}/guide/*.md, 6 files, 74,926 bytes) each row held against its module's own opening comment: what the comment lacks written into it, the part and its listing in the crate's CLAUDE.md then deleted, or kept with a reason (T07 found the CLAUDE.md rows beside them nearly all said again in the code)
+      research: rendering
+- [ ] T83 [kind: structural/tooling] (waits: T04-T08 land) Judge whether the roll-over of the crates' CLAUDE.md tables still has an object once their sweeps land: rust/gate/crates/land_filing/src/guides.rs (384 lines) moves the rows of a table headed '| crate | look here when | builds on |' into guide/ parts past the 20,000-byte bar, called by land_hand_in/src/hand_in/plan.rs and land_filing/src/file_staged/rolled.rs and declared in docs/settings/md-rolling.jsonl; the six land crates' files hold no such table since T04 and are 10,864 bytes together. Delete it, or keep it and say for which crates; its head comment's 'grown a row a task' goes either way
+      research: rendering
+- [ ] T84 [kind: docs/tooling] the six guide/ parts of the gate crates' CLAUDE.md files (lane_batch, lane_dispatch, lane_snapshot, process_checks, rustc's two; 74,926 bytes) cut to what is there and when to open it, an account its module's comment lacks moved into that comment: found by T05, their rows are a task's history each, as the CLAUDE.md rows T05 cut were
+      research: rendering
+- [ ] T82 [kind: local/tooling] ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped and its code agree on the bound: the card says past CASCADE_MIN (10) dispatches, cascade_can_trip in rust/guard/shared/check_rounds/src/checks/arbiter.rs trips at 10 (>=)
+      research: rendering
+- [ ] T85 [kind: local/tooling] the landing's refusal names the lane tree's path as it is: rust/gate/crates/land_run/src/route.rs says make builder-tree-adopt TREE=<clone>-land, the tree is <checkout>/.worktrees/land; its test route/tests.rs line 81 and the path in the comments of route.rs, lane_base/src/tree_lock.rs and shared/base/src/builder_pool.rs with it
+      research: rendering
+- [ ] T87 [kind: docs/tooling] scripts/container/append-system-prompt.md line 46 says 'before a Mode B map shipped': reworded to a settlement map, as T18 did the other documents (make decide counts the file as code, so T18 could not take it)
+      research: rendering
+- [ ] T88 [bugfix] [kind: local/tooling] a requirement kept in a part of a split spec (specs/503-top-level-tidy/spec/) is read as undefined: the plan-review bundle says NOT FOUND for it and spec-lint refuses a task line that cites it, both reading spec.md alone - rust/gate/crates/plan/src/plan/bundle.rs, rust/gate/crates/plan/src/plan/bundle/cited.rs, the spec-lint check
+      research: rendering
+- [ ] T89 [kind: local/tooling] scripts/take-tip.sh holds its whole work as 379 lines of Python inside the shell (lines 29 to 407 of 409, run by python3), though the project keeps no Python: written in Rust in the land_run crate, where its tests already stand, its two callers (scripts/sync-with-main.sh, rust/gate/crates/plan/src/plan/procedure/take.rs) with it
+      research: rendering
+- [ ] T90 [kind: local/tooling] old words in kept scripts put right, no behavior changed: 'until T051' in the headers of scripts/hooks/agent-stall-hooks.sh and finished-run-hooks.sh (449 T051 is done, both paths stay in use), and the _doc of scripts/tool-registry.json, which names usage_log.py and check-tool-signals.py, both deleted
+      research: rendering
+- [ ] T91 [kind: local/tooling] the GM attribution check takes a part of a dated rulings file too, specs/<feature>/rulings-<YYYY-MM-DD>/part-<n>.md (three days of T25's are split so); today it accepts the unsplit file alone - rust/gate/crates/checks/src/checks/gm_attributions.rs
+      research: rendering
+- [ ] T92 [kind: structural/tooling] (waits: T60 lands) make closing-checks retired: scripts/gates/closing-checks.sh, its target, its suite tests/hooks/test-closing-checks.sh, l7r-gate closing-split, the static-runs guard's rules on it and the documents that still tell a session to run it, by the list in sorting/scripts-b.md (last real run 2026-11-30) - rust/gate/crates/task_tick/src/closing_split.rs, rust/guard/command_rules/src/guards/static_runs_hooks.rs
+      research: rendering
+- [ ] T93 [kind: local/tooling] the arbiter's room table matches today's engine: its five rows (scripts/gates/room_table.json) cite two deleted Python files, and arbiter/src/arbiter/bundle.rs prints it on any question holding a word such as refused or room, tooling questions included - rust/gate/crates/cohort/src/cohort/room.rs
+      research: rendering
+- [ ] T95 [kind: local/tooling] (waits: T65 lands) two fixes the sheet audit prints send their reader wrong: matches_map's says to size the subject to the map's footprint, against the GM's ruling of 2026-09-27 that the record sizes it and the map follows, and palette_roles' names SKILL.md, which is gone - rust/mode_a/src/audit/registry.rs
+      research: rendering
+- [ ] T99 [kind: docs/tooling] research/CLAUDE.md line 134 says of a bare source key 'No check holds it', though rust/gate/crates/research/src/record/rules.rs refuses a bare key in a note, and one linked to the wrong kind of target, since 496 T26: the sentence says which half a check holds (a key in a note) and which quote-check holds (a work named in prose); found by T32
+      research: rendering
+- [ ] T96 [kind: local/tooling] make rust-tooling guards a port that is over: the only tracked .py files are 392 under docs/records and docs/process, which its scan leaves out, and many keys of its inventory name files that are gone - retire the check with its inventory, or cut both to what still runs (rust/gate/crates/checks/src/checks/rust_tooling.rs, docs/guidance/engine/rust-tooling.md, rust-tooling/proven.md)
       research: rendering

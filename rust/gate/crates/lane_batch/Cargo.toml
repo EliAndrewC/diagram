@@ -16,7 +16,6 @@ l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
 l7r_gate_lane_tier = { path = "../lane_tier" }
 l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_rustc = { path = "../rustc" }
 l7r_gate_tree = { path = "../tree" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
@@ -36,6 +35,8 @@ l7r_gate_task_tree = { path = "../task_tree" }
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 l7r_gate_lane_batch = { path = ".", features = ["testkit"] }
+# the step, whose end-to-end tests run here too (`src/tests.rs`, `whole_run`)
+l7r_gate_lane_snapshot = { path = "../lane_snapshot" }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }

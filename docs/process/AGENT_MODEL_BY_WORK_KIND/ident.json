@@ -1,7 +1,17 @@
 {
   "label": "RULED",
+  "summary": "An ad-hoc agent's model follows the kind of work it does, named by the caller",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/session/src/guards/agent_model_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {"kind": "event", "case": "marked dispatches whose reason opens on a reading verb above 20 in the span of the last 200 landed tasks (10%, a GUESS and a bound from above; none measured 2026-12-22); or a probe showing a listed type no longer runs on the session's model"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/session/src/guards/agent_model_hooks.rs holds an Agent dispatch"},
+    {"kind": "tool", "what": "rust/guard/session/src/guards/workflow_hooks.rs holds a script's agent() calls"}
+  ],
+  "self_assessment": [{"kind": "tool", "what": "measurements/measure.py over make guard-log GUARD=agent-model: how each dispatch was settled, and the marked ones that read, recorded under measurements/results/"}],
+  "untested_by_design": [
+    {"tests": "rust/guard/session/src/guards/workflow_hooks/tests.rs", "why": "the Workflow guard's other rules (the check-wave workflow and its units, a builder's brief, the saved close-out's own types) and its reading of a script; scripts_held_alike, the one rule of this decision it holds, is cited on the tests asserting it"},
+    {"tests": "tests/hooks/test-workflow-hooks.sh", "why": "the Workflow guard's other rules (the check-wave workflow and its units, a builder's brief, the saved close-out's own types) and its reading of a script; scripts_held_alike, the one rule of this decision it holds, is cited on the tests asserting it"}
+  ]
 }

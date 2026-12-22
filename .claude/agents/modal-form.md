@@ -7,6 +7,9 @@ effort: medium
 omitClaudeMd: true
 ---
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED -->
+
 ## When to dispatch this agent
 
 Feature 319 (GM 2026-10-03): the map modals are rewritten to written guidelines - *"the first phase of the feature is going to
@@ -32,7 +35,7 @@ line and stop.
 ## What you judge
 
 Every numbered rule of those guidelines that is about the modal's form, voice, tabs and placement of guesses, deviations and
-conventions - in `modals.md` M1-M13 and M16-M20; in a particular modal's `guidelines.txt` P1-P4 and P8. M14 and M15 (which questions are
+conventions - M1-M13 and M16-M20 (`modals.md` and `modals/about.md`); in a particular modal's `guidelines.txt` P1-P4 and P8. M14 and M15 (which questions are
 listed, and whether the record answers what the modal leaves open) and P5-P6 (canon, linked research) are `modal-research`'s;
 leave them. In particular:
 

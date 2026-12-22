@@ -66,13 +66,20 @@ impl Found {
     // message or the hold names already is left as it is. The line says no word of the section's own, which a reader of the message
     // could take for the hand-in's (`filed as T<n>`, `hand_in/completes.rs`).
     pub fn builds(&mut self, named: &[(String, String)]) {
+        self.built(named, &|host| format!("as {host}'s plan section says"));
+    }
+
+    // [`Found::builds`] of each conversion and the close-out task of this hand-in that closes it (500 T62).
+    pub fn closes(&mut self, named: &[(String, String)]) {
+        self.built(named, &|host| format!("its close-out is {host}"));
+    }
+
+    fn built(&mut self, named: &[(String, String)], why: &dyn Fn(&str) -> String) {
         let mut lines = Vec::new();
         for (task, host) in named {
             let said = self.also.contains(task) || self.held.contains(task);
             if !said {
-                lines.push(format!(
-                    "Built here: {task} - as {host}'s plan section says"
-                ));
+                lines.push(format!("Built here: {task} - {}", why(host)));
                 self.also.push(task.clone());
             }
         }

@@ -1,5 +1,5 @@
 // The sized marks a rect table misses (feature 449 T174): `l7r/diagram/tools/pack_audit/size_marks.py` ported whole - every circle,
-// ellipse, path, line, polyline and polygon of a Mode A sheet in feet, named by its `data-kind` tag ([`mark_rows`], the second section
+// ellipse, path, line, polyline and polygon of a building map's sheet in feet, named by its `data-kind` tag ([`mark_rows`], the second section
 // `make size-table` prints), and the tagged kinds no row names ([`untabled_kinds`], feature 294 B15c). A tree crown, a tub, a road, an
 // arch is drawn as a circle or a stroke, so the rect table alone left `size-audit` to measure it by hand.
 //

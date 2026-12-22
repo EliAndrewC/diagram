@@ -63,7 +63,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 
 ## Working in the tree
 
-- Work only in the tree you were started in (the pages worktree, `/diagram/.worktrees/pages`). Commit there as you finish
+- Work only in the tree you were started in (your queue's own pages worktree: `pages`, `pages2` or `pages3` under `/diagram/.worktrees/`). Commit there as you finish
   each part; never push, never run `scripts/sync-with-main.sh`, never rewrite history (no rebase, amend, squash or force), no
   branches.
 - `git -C <path>` for every git call; no bare `cd`. Never run git against `/host-l7r-repo`.
@@ -98,6 +98,9 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   (`make apply-edits`) before the next check is bundled; `make modal-bundle` refuses a check while one before it is owed,
   naming it. A round's applied EDITs settle the checks before it, so form is not owed again by research's fixes (feature 375
   amendment 3: run together, each check's edits re-owed the others, and pop-ups reached the round cap).
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->
+<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->
 - An ad-hoc agent always states its model: `model: sonnet` to read, fetch, translate or extract; for anything that
   judges or builds, no `model` and a line of the prompt `SESSION_MODEL: <what it judges or builds>` - it runs on the
   session's model (the GM 2026-11-24). The line works on `general-purpose`, `Plan` and `claude` only: an `Explore` names

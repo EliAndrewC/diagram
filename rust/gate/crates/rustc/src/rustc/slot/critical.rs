@@ -41,6 +41,8 @@ use std::fs::File;
 use std::path::Path;
 
 use l7r_base::env::Rooted;
+// the mark the lane's runners set, named below both (501 T98)
+pub(in crate::rustc) use l7r_gate_rustc_base::BUILD_CRITICAL as MARK;
 
 use super::{ahead, try_lock, Slots, Try};
 use crate::Reply;
@@ -48,10 +50,6 @@ use crate::Reply;
 // The file a critical build holds while it waits, beside the slot files (`build-slot.sh` names the same).
 pub(in crate::rustc) const WAIT: &str = "critical-wait";
 
-// Set (to anything not blank) on a run whose builds are on the critical path: the correctness tier's checks and, since 477 T700,
-// the lane gate's makes (`lane_base::ask::in_tree`); nothing else sets it, and [`reader`] reads it as set in the tree of a
-// repair promotion waits for. Develop's tool refresh takes the slot without it, by `build_slot_take`'s own argument (497 T11).
-pub const MARK: &str = "L7R_BUILD_CRITICAL";
 // How many critical slots there are beside the wide ones; `0` is none.
 pub(in crate::rustc) const COUNT: &str = "L7R_BUILD_SLOTS_CRITICAL";
 // PROCESS: GUESS

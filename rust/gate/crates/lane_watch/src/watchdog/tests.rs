@@ -152,6 +152,8 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     assert_eq!(report_cli(&common, &bad, 0.0).code, 2);
     let bad_orphan = |n: &str| (n == super::orphan::ORPHAN_KNOB).then(|| "late".to_owned());
     assert_eq!(cli(&common, &bad_orphan).code, 2);
+    let bad_slow = |n: &str| (n == super::progress::SLOW_KNOB).then(|| "thrice".to_owned());
+    assert_eq!(cli(&common, &bad_slow).code, 2);
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
     std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
     let env = |n: &str| match n {
@@ -724,4 +726,64 @@ fn the_command_wakes_over_a_command_that_stands_still_in_the_clone() {
     assert_eq!(woke.code, 0, "{}", woke.stderr);
     let said = format!("no CPU spent and no output - pid {}", hung.id());
     assert!(woke.stdout.contains(&said), "{}", woke.stdout);
+}
+
+// 501 T34: the command names an orphaned hold with its report's STATE line, and a slow run of the tier with what its attempt log says.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
+#[test]
+fn the_command_names_an_orphan_s_state_and_a_slow_run_s_log() {
+    let t = l7r_gate_core::ci::fixtures::repo("lane-watchdog-live-readers");
+    let common = t.path().join(".git");
+    let held = l7r_base::builder_pool::Tree {
+        tree: t.path().join("b1"),
+        feature: "477-x".to_owned(),
+        tasks: vec!["T5".to_owned()],
+        since: "2026-12-12T00:00:00Z".to_owned(),
+    };
+    l7r_base::builder_pool::write(&common, &[held]).unwrap();
+    let put = |rel: &str, text: &str| {
+        let file = common.join(rel);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, text).unwrap();
+    };
+    put("l7r-reports/477-T5.md", "STATE: built, not handed in\n");
+    // the session's transcript, no agent running in it
+    let sid = "00000000-0000-4000-8000-000000000001";
+    let session = t.path().join(format!(".claude/projects/p/{sid}.jsonl"));
+    std::fs::create_dir_all(session.parent().unwrap()).unwrap();
+    std::fs::write(&session, "{}\n").unwrap();
+    // the recorded tier lines, check-3485 the last one begun and never ended
+    let tier: Vec<Value> = include_str!("progress/fixtures/tier-2026-12-21.jsonl")
+        .lines()
+        .map(|l| serde_json::from_str::<Value>(l).unwrap())
+        .take_while(|l| !(l["event"] == "snapshot" && l["id"] == "check-3486"))
+        .collect();
+    for l in &tier {
+        crate::log::append(
+            &common,
+            l["utc"].as_str().unwrap(),
+            l["event"].as_str().unwrap(),
+            l,
+        )
+        .unwrap();
+    }
+    let attempts = l7r_base::names::lane_dir(&common).join(crate::ask::ATTEMPTS);
+    std::fs::create_dir_all(&attempts).unwrap();
+    std::fs::write(attempts.join("check-3485.log"), "a line\n").unwrap();
+    let env = |n: &str| match n {
+        "LANE_WATCHDOG_S" | "LANE_WATCHDOG_IDLE_S" => Some("0".to_owned()),
+        "HOME" => Some(t.path().display().to_string()),
+        "CLAUDE_CODE_SESSION_ID" => Some(sid.to_owned()),
+        _ => None,
+    };
+    let woke = cli(&common, &env);
+    assert_eq!(woke.code, 0, "{}", woke.stderr);
+    for want in [
+        "STATE: built, not handed in",
+        "check-3485 has run",
+        "check-3485.log",
+    ] {
+        assert!(woke.stdout.contains(want), "{want}: {}", woke.stdout);
+    }
 }
