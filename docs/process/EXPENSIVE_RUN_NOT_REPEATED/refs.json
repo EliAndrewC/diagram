@@ -82,6 +82,7 @@
     "Makefile",
     "docs/guidance/engine/loop.md",
     "docs/process/STATIC_RUNS_PER_TASK/history.md",
+    "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-2.md",
     "docs/process/efficiency-tooling/part-3.md",
     "docs/process/efficiency-tooling/part-4.md",
@@ -173,6 +174,18 @@
       "name": "500 T68"
     },
     {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "500 T81"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "500 T82"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "500 T83"
+    },
+    {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
       "name": "rust/guard/run_state/src/guards/measure_hooks.rs"
     },
@@ -217,6 +230,34 @@
     {
       "file": "docs/guidance/engine/loop.md",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.streak_reset"
     },
     {
       "file": "docs/process/efficiency-tooling/part-2.md",
