@@ -1,5 +1,5 @@
 // `make building-programs` (feature 449 T168; `l7r/diagram/tools/building_programs.py` ported and deleted): the required-items table
-// of every declared Mode A type, rendered into `docs/guidance/maps/building-programs.md` between markers (feature 254, plan D11).
+// of every declared building type, rendered into `docs/guidance/maps/building-programs.md` between markers (feature 254, plan D11).
 //
 // WHY. The GM's rule for the second type was that a type is declared ONCE and the docs render from it. The checks read
 // `buildings/types.json`; the reviewers read the programs page. Written separately the two drift - the tub check's fill list and its

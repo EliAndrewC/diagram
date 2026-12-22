@@ -1,4 +1,4 @@
-// A hand-drawn Mode A sheet READ (feature 449 T151, `labels/hand_sheet.py`'s reader; the placer it fed deleted by T202, which rebuilt the
+// A hand-drawn building map's sheet READ (feature 449 T151, `labels/hand_sheet.py`'s reader; the placer it fed deleted by T202, which rebuilt the
 // placement from its derivation as [`crate::caption_place`]). A sheet's SVG is the drawing and, for each caption, its declaration - its
 // text, its face and what it names - never where it stands (feature 286, the GM: *"There is no point in having an automated check run
 // against an automated process"*). [`read_sheet`] reads the sheet's drawn shapes ([`read`]) as [`Shape`]s, the input

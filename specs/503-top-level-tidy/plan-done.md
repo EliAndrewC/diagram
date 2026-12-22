@@ -38,3 +38,10 @@
 - **Not lost**: each `PROCESS:` comment; each phrase other files quote from these; a rule or a reason nothing else holds, which is listed for its move and not cut.
 - **Done**: `sweep/land.md`, each claim opened, and the folders passed over with a reason a line.
 
+<!-- plan-archive: archived 2026-12-22 -->
+### T15 (mode words: comments of `mode_a`)
+
+- **Serves**: FR-004, FR-017.
+- **What changes**: comments in `rust/mode_a/`, sources, tests and `Cargo.toml`. "Mode A" becomes "building and compound maps" or the shorter word the sentence needs ("a building map"); "Mode B" becomes "settlement maps".
+- **Left**: every string, and the names `mode_a` and `mode-a` wherever a comment points at them, until T62.
+

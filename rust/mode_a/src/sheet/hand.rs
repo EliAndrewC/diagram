@@ -1,4 +1,4 @@
-// `l7r-mode-a hand-sheet`: a hand-drawn Mode A sheet drawn whole - its captions placed, its picture rendered and its page written - the
+// `l7r-mode-a hand-sheet`: a hand-drawn building map drawn whole - its captions placed, its picture rendered and its page written - the
 // one command a hand sheet's generator runs (feature 449 T151, the engine port's step 3a; the country shrine's generator first, the three
 // caption-placing magistracies' since T202, with the placer rebuilt). It does what the generator did in Python: the tracked sheet read, its captions placed by the
 // one placer ([`crate::caption_place::placed`], feature 286; rebuilt from its derivation by feature 449 T202), the picture rendered from the placed text unless

@@ -25,8 +25,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T14 [kind: docs/tooling] (waits: T13 lands) the last reading of the CLAUDE.md sweep, by a reader that wrote none of it: the corrected files and each answered finding ruled on
       research: rendering
-- [ ] T15 [kind: docs/tooling] the comments of the building-map crate say building and compound maps, and settlement maps, in place of the modes
-      research: rendering
 - [ ] T16 [kind: docs/tooling] the comments of the claims, pool and reviews crates reworded the same way
       research: rendering
 - [ ] T17 [kind: docs/tooling] the comments of every other crate, of the shell scripts, the Makefile and the tests reworded the same way
