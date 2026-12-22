@@ -17,7 +17,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T12 [kind: mechanism/tooling] (waits: T10 lands) the script that moves everything once (FR-008, FR-009): features by their state, the general features' open tasks made standalone tasks and the real features' open tasks files in their own tasks/, the emptied parts of tasks.md removed (plan D1), each with its plan section, review record, order, holds and waits; references in living documents and code made numbers, records and the GM's words left as written; a dry run that counts before and after and names each old reference that does not resolve; after T09 and after T11
       research: rendering
-- [ ] T13 [kind: local/tooling] (waits: T12 lands) THE MOVE, run by the session at a quiet moment, held until the GM has reviewed the types of work (495 T43; FR-011): the dry run read first, the runners stopped, the script run, the counts compared, the runners started
+- [ ] T13 [kind: local/tooling] (waits: T12 lands) THE MOVE, run by the session at a quiet moment (the GM's review it was held for is done, 2026-12-22, 495 T43): the dry run read first, the runners stopped, the script run, the counts compared, the runners started
       research: rendering
 - [ ] T14 [kind: local/tooling] (waits: T13 lands) the reading of the old layout, a feature's open tasks as lines among it, is removed once every working tree, with the task branch it stands on, and every hand-in waiting to land has the move in it (FR-010, SC-006's commands); parked and ended refs do not count; an old path written in a text still resolves by its number, and the archives of tasks closed before the move are still read (plan D4)
       research: rendering

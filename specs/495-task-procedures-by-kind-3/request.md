@@ -93,3 +93,22 @@ On the coordinator's three candidates - Overhaul, Changeover, Research - put to 
 (on review.md's question 1; its questions 2 to 11 are still open)
 
 > yes those 4 shapes are right and you should write the questions for Changeover, thanks
+
+## 2026-12-22: T43 round 4 - SIGNED OFF, with one rename
+
+(the GM, 2026-12-22, about 12:15Z, on question-lists/review.md, round 4)
+
+> For 495, my only remaining piece of feedback is that I would like to rename "When work resists" which I find to be unclear.  We should call it "Repeated failure to achieve a goal".  With that rename I approve it to move forward.
+
+What the coordinator takes from it, told to him the same morning: this is the sign-off T43 and T44 wait for. He had one piece of
+feedback left, so review.md's other open questions (1 to 12) go by the suggestion written beside each: Changeover's ten questions
+stand; the four gaps in standalone tasks are settled before its move; the two lines and the four rules for answering stand and are
+tried on the first twenty tasks; the overhaul's ten questions stand; the eleven types stand; procedures go by how far a change
+reaches and question lists by type; hooks get the tenth question, "Does it leave correct work alone?"; a figure's name is checked
+against what was counted; a new or changed measuring tool is run on a small case whose answer is known; the checklists in use go by
+the table's last column. Questions 8 and 11 carry no suggestion (a small change to a hook answering only question 1 and the ones it
+touches; a quick count answering only questions 1, 3, 4 and 10): taken as yes, the lighter way, and watched in the twenty tasks.
+
+Asked whether he would have any of these otherwise (the GM, 2026-12-22, about 12:25Z):
+
+> And yeah I accept your recommendations on 495 including whatever you think is best on the unanswered questions
