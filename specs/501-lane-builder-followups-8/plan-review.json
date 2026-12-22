@@ -402,6 +402,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "f201c8413c765c1e64092b49046a010fde64347b3845a42766c853cccdf6a5f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -2847,6 +2853,163 @@
      "why": "Bookkeeping: the archived section still holds the decisions already ruled on."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T84 (501 T80's measurement, 2026-12-22: the read bar judged each file alone, so many reads in one call passed it)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every file read a call prints is sized and summed, ranges included, and refused over builder-read-bar at its unchanged 8,000",
+     "class": "within",
+     "why": "This is T84's line: one call's reads counted together, a sed range as long as the file no longer passing, at 8 kB a call."
+    },
+    {
+     "id": "D2",
+     "summary": "head, tail, the Read tool's offset and limit, < file, last-part globs, for loops and variables are sized too",
+     "class": "within",
+     "why": "The line asks for one call's reads together; these are other spellings of the same reads."
+    },
+    {
+     "id": "D3",
+     "summary": "499 T20's escapes and exemptions stand (files ordered read whole, images and PDFs, piped or redirected reads)",
+     "class": "within",
+     "why": "The line changes how the bar counts, not what it exempts."
+    },
+    {
+     "id": "D4",
+     "summary": "Calls sent together are judged each alone",
+     "class": "within",
+     "why": "The line's unit is one call."
+    },
+    {
+     "id": "D5",
+     "summary": "grep, awk and git show are left uncounted",
+     "class": "within",
+     "why": "The line speaks of the bar's file reads, cats and sed ranges; searches and git output are not among them. (The stated reason does not hold for git show REV:path, whose size git can tell beforehand; an accuracy note, not a narrowing.)"
+    },
+    {
+     "id": "D6",
+     "summary": "A sed address by pattern is left uncounted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a sed range, which the line names, but its length is known only by running the match. Charging it the whole file would refuse the narrow read the bar sends a builder to, defeating the stated goal that a builder reads the lines it needs."
+    },
+    {
+     "id": "D7",
+     "summary": "A read whose file names come from $(...) is left uncounted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The names do not exist until the substitution runs; a guard judging before the call would have to execute the builder's command to learn them."
+    },
+    {
+     "id": "D8",
+     "summary": "A glob is sized only when the * or ? is in the last part of the path, so cat specs/501-*/plan/x.md is not counted; the limit is not in the 'Left uncounted, and why' list",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "These are plain cat and sed reads in one call, which the line says are counted together. The files stand on disk and their sizes are known before the call, exactly as for a last-part glob, so the reason given for the uncounted forms does not reach them, and no other is given. The block itself says an unsized glob 'passed whatever its size', and that stays true for a wildcard in a directory part, while the block says the class is all fixed. Expand the wildcard in any part of the path, or bring a reason it cannot be done."
+    },
+    {
+     "id": "D9",
+     "summary": "The effect is judged by the trial in the audit entry (opus-5-6 sessions before and after); done is the forms refused and passed in tests",
+     "class": "within",
+     "why": "The line names that trial."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T84 (501 T80's measurement, 2026-12-22: the read bar judged each file alone, so many reads in one call passed it)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "T84: every file read one call prints is sized and summed, and refused over the unchanged 8,000-byte knob before it runs",
+     "class": "within",
+     "why": "It is what the task line asks: one call's reads counted together, not each file alone."
+    },
+    {
+     "id": "D2",
+     "summary": "T84: a range is sized by the bytes it prints and refused over the bar, for sed, head, tail and the Read tool's offset and limit",
+     "class": "within",
+     "why": "The task line names a sed range as long as the file as a hole; the other forms are the same hole."
+    },
+    {
+     "id": "D3",
+     "summary": "T84: globs (*, ?, [...]) in any part of a path, {a,b} and {1..5}, for loops and variables set in the same command are expanded and sized",
+     "class": "within",
+     "why": "Widens the count to the whole class of reads whose names the command itself gives. It answers round 1's D8: a glob in a directory part is now counted, so that narrowing is gone."
+    },
+    {
+     "id": "D4",
+     "summary": "T84: 499 T20's bar value, knob, two escapes and exemptions (files the brief orders read whole, images and PDFs, reads piped on or redirected) are kept",
+     "class": "within",
+     "why": "The task line changes how reads are counted and asks for no change to the bar's value, escapes or exemptions."
+    },
+    {
+     "id": "D5",
+     "summary": "T84: calls sent together are each judged alone",
+     "class": "within",
+     "why": "The task line's unit is one call, and its estimate is at 8 kB a call."
+    },
+    {
+     "id": "D6",
+     "summary": "T84: a sed address by pattern is left uncounted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names sed ranges, so this leaves some out. What a pattern address prints depends on matching the file's text, not on the command; charging the whole file instead would refuse a builder reading just the section it needs, which is the reading the bar exists to bring about. Listed openly in the plan."
+    },
+    {
+     "id": "D7",
+     "summary": "T84: a read whose file name comes from $(...) or from a variable the command does not set is left uncounted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The name does not exist in the command: a guard deciding before the call would have to run the inner command itself, or know shell state it is not given. Variables the command does set are counted, so only the unknowable part is left out. Listed openly in the plan."
+    },
+    {
+     "id": "D8",
+     "summary": "T84: what grep and awk print is left uncounted",
+     "class": "within",
+     "why": "The task line is about the bar's file reads, cats and sed ranges; search and filter output was never among them and the task does not ask to add it."
+    },
+    {
+     "id": "D9",
+     "summary": "T84: git show <rev>:<path> is left uncounted",
+     "class": "within",
+     "why": "The bar judges reads of files that stand on disk, and the task asks that those be summed, not that a new kind of read be added; the plan says the estimate the task rests on counts none of it. The reason now given (sizing needs a git run) replaces the earlier inaccurate one."
+    },
+    {
+     "id": "D10",
+     "summary": "T84: the effect on capped sessions is left to the audit entry's trial, opus-5-6 sessions before and after",
+     "class": "within",
+     "why": "The task line names that same trial."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:501-lane-builder-followups-8#T84@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T84's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T84"
+   ]
   }
  ],
  "tasks": {
@@ -3430,6 +3593,19 @@
      "summary": "The parked first hand-in's diff (3bb34ea4bf, 217b69b9c3) is applied again unchanged, checked green on the newer base",
      "class": "within",
      "why": "It delivers the same two edits the task asks for and drops nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T84": {
+   "section_sha256": "5a92c65c5f02772a063d79f7032e6b70693819db3b9607a86c2461e5edcd0ef9",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:501-lane-builder-followups-8#T84@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T84's section as it stands"
     }
    ],
    "verdict": "CLEAR"

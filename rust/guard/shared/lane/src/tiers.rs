@@ -143,7 +143,7 @@ pub const VALIDATION: &str = "validation";
 pub const SESSION_RESTART: &str = "session-restart";
 
 // GUARD_EDIT_OK: feature 499 T20 - adding an operation, the bar over which a pool builder's whole read of a file is refused
-// The bytes over which a pool builder's whole read of a file is refused before it runs (499 T20, from 499 T16's estimate):
+// The bytes of files one call of a pool builder may read, all its reads together (499 T20's bar, 501 T84's sum):
 // [`read_bar`].
 pub const BUILDER_READ_BAR: &str = "builder-read-bar";
 
@@ -343,7 +343,7 @@ pub const KNOBS: [Knob; 27] = [
         name: BUILDER_READ_BAR,
         takes: Takes::Whole,
         default: "8000",
-        sets: "the bytes over which a pool builder's whole read of a file (a cat whose output it sees, a Read with no offset or limit) is refused before it runs, naming the file's bytes and lines and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) is read whole; 0 refuses none",
+        sets: "the bytes of files one call of a pool builder may read, all its reads together (what its cat, nl, sed, head and tail print, or a Read, whole or by its offset and limit): over them the call is refused before it runs, naming each file's bytes and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) counts nothing; 0 refuses none",
     },
     // GUARD_EDIT_OK: feature 499 T26 - adding an operation, the builders' account knob
     // 499 T26, the GM 2026-12-20 ("when we launch builders we can specify whether they should inherit the currently logged in
@@ -371,7 +371,7 @@ pub const KNOBS: [Knob; 27] = [
 ];
 
 // GUARD_EDIT_OK: feature 499 T20 - adding an operation, the whole-read bar's read
-// The bytes over which a pool builder's whole read is refused ([`BUILDER_READ_BAR`]) in the clone whose git common directory is
+// The bytes of files one call of a pool builder may read ([`BUILDER_READ_BAR`]) in the clone whose git common directory is
 // `common`, None for no bar (0); a record that does not read is the default.
 #[must_use]
 pub fn read_bar(common: &Path) -> Option<u64> {
