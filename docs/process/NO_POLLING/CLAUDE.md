@@ -23,8 +23,9 @@ A wait the harness tracks is not polled: a sleeping loop is refused, a file wait
   tree's run gets no wait.
 
 **Escapes**: `DETACH_OK` for `untracked_runs`, `CRON_OK` for `periodic_reports`, `SLOW_POLL_OK` for `slow_waits`, `POLL_OK`
-for `busy_waits`, `disguised_sleeps` and `file_waits`' backgrounding; a reason under two words, or none, is refused,
-even where the call needs none.
+for `busy_waits`, `disguised_sleeps` and `file_waits`' backgrounding. A reason under two words or eight characters, or none,
+is refused: `POLL_OK`'s, and a backgrounded call's `CRON_OK`, even where the call needs none; the others' where their rule
+fires.
 
 - `escape_still_corrects`: a `POLL_OK` wait is still bracketed, scoped and held to `slow_waits`.
 - `producer_elsewhere`: proof of life, the ceiling and the self-match refusal are `WAIT_BOUNDED_BY_PRODUCER`'s.

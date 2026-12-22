@@ -1,4 +1,4 @@
-// THE POOL SWEEP (feature 449 T211; feature 254 FR-004/FR-005, feature 294 B15c and B24): every Mode A sheet in the live pool through
+// THE POOL SWEEP (feature 449 T211; feature 254 FR-004/FR-005, feature 294 B15c and B24): every building map's sheet in the live pool through
 // every registered check its declared tier owes, written fresh against the Rust audit when the pytest sweep and its stale-sheet helper
 // were deleted - the helper keyed a generated sheet's freshness on the Python engine's files alone, so a Rust generator edit left the
 // sheet it read stale (a defect retired with it). A hand sheet is read as tracked; a declared generated exception is composed in process
@@ -11,7 +11,7 @@
 // from the same lockstep: the pool's pages and the country shrine drawn whole.
 //
 // Research:
-//     the Mode A pool sweep - NONE: the pool's sheets put through the registered checks, deciding nothing about a building
+//     the building-map pool sweep - NONE: the pool's sheets put through the registered checks, deciding nothing about a building
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

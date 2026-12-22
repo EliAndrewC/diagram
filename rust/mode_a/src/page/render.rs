@@ -29,7 +29,7 @@ use crate::raster::{self, Host, IdMap, Viewbox};
 use crate::tags::{ClsTag, PLACE};
 
 // What one page is written from: the drawn strings and their tags, the tab's title, the map's record and manifest where it has them, its
-// notes, whether it gets its picture, its vocabulary, and (a Mode A sheet's) the kinds each string is a part of.
+// notes, whether it gets its picture, its vocabulary, and (a building map's) the kinds each string is a part of.
 pub struct Page<'a> {
     pub strings: Vec<String>,
     pub tags: Vec<ClsTag>,

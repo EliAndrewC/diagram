@@ -1,6 +1,6 @@
-// 499 T20: a builder's whole read of a file over the bar (the knob `builder-read-bar`, 8,000 bytes) - a Read with no range, a `cat`
-// the call shows - is refused naming the file's bytes and lines and the ranged read; a part read, a small file, an image, a file the
-// brief names, a cat piped on or written away, the escapes, the main session and a bar of 0 pass.
+// 499 T20, 501 T84: a builder's call whose reads of files pass the bar together (the knob `builder-read-bar`, 8,000 bytes) - a Read,
+// what each `cat`, `nl`, `sed`, `head` and `tail` shows - is refused naming each file's bytes and the ranged read; a call under it,
+// an image, a file the brief names, a read piped on or written away, the escapes, the main session and a bar of 0 pass.
 
 use serde_json::json;
 
@@ -24,10 +24,16 @@ fn a_whole_read_over_the_bar_is_refused_naming_its_size_and_the_ranged_read() {
     let said = read(&w, &json!({ "file_path": big }));
     let text = refusal(&said).expect("a whole Read refused");
     assert!(
-        text.contains(&format!("{} (12000 bytes, 120 lines)", big.display())),
+        text.contains(&format!(
+            "{}: 12000 of its 12000 bytes, 120 lines",
+            big.display()
+        )),
         "{text}"
     );
-    assert!(text.contains("over 8000 bytes by its part"), "{text}");
+    assert!(
+        text.contains("at most 8000 bytes of files, all its reads together; this one reads 12000"),
+        "{text}"
+    );
     assert!(text.contains("grep -n '<words>' <file>"), "{text}");
     assert!(text.contains("sed -n '<a>,<b>p'"), "{text}");
     assert!(text.contains("Read tool's offset and limit"), "{text}");
@@ -144,4 +150,127 @@ fn the_escapes_and_a_bar_of_0_pass_the_read() {
         &json!({"builder-read-bar": {"state": "0"}}).to_string(),
     );
     assert!(w.bash(&cat).is_empty());
+}
+
+#[test]
+fn one_calls_reads_are_counted_together() {
+    let w = world("whole-sum", &["T06"], "Read first: rules.md");
+    for name in ["a.rs", "b.rs", "c.rs", ".hidden.rs"] {
+        file(&w, &format!("src/{name}"), 50);
+    }
+    file(&w, "src/big.rs", 120);
+    for n in 1..=3 {
+        file(&w, &format!("num/{n}.txt"), 30);
+    }
+    file(&w, "rules.md", 200);
+    let tree = w.tree.display();
+    // each file or range under the bar, the call over it: the bytes it would read
+    for (cmd, total) in [
+        ("cat src/a.rs src/b.rs", 10_000),
+        ("cat src/a.rs; echo; nl src/b.rs", 10_000),
+        ("sed -n '1,45p' src/a.rs && sed -n '1,45p' src/b.rs", 9_000),
+        ("sed -n '1,420p' src/big.rs", 12_000),
+        ("sed -n '30,$p' src/big.rs", 9_100),
+        ("sed -n '1,40p;60,+49p' src/big.rs", 9_000),
+        ("sed -n -e 1,40p -e '71,111 p' src/big.rs", 8_100),
+        ("sed 's/x/y/' src/big.rs", 12_000),
+        ("sed 90q src/big.rs", 9_000),
+        ("head -90 src/big.rs", 9_000),
+        ("head -n 90 src/big.rs", 9_000),
+        ("head --lines=90 src/big.rs 2>/dev/null", 9_000),
+        ("head -c 8500 src/big.rs", 8_500),
+        ("tail --bytes=8500 src/big.rs", 8_500),
+        ("tail -n 90 src/big.rs", 9_000),
+        ("tail -n +31 src/big.rs", 9_000),
+        ("cat < src/big.rs", 12_000),
+        ("cat src/?.rs", 15_000),
+        ("cat src/*.rs", 27_000),
+        // a wildcard in any part of the path, a set and a brace
+        ("cat s*/a.rs s?c/b.rs", 10_000),
+        ("cat */[ab].rs", 10_000),
+        ("cat src/[a-c].rs", 15_000),
+        ("cat src/[!a].rs", 10_000),
+        ("cat src/[]a]*.rs src/b.rs", 10_000),
+        ("cat src/{a,b}.rs", 10_000),
+        ("cat {src/{a,b},src/c}.rs", 15_000),
+        ("cat num/{3..1}.txt", 9_000),
+        ("for i in {1..3}; do cat num/$i.txt; done", 9_000),
+        ("for f in a b c; do echo $f; cat src/$f.rs; done", 15_000),
+        ("D=src; if true; then cat ${D}/a.rs $D/b.rs; fi", 10_000),
+        ("D=src && cd $D && cat a.rs b.rs", 10_000),
+        ("cat rules.md src/a.rs src/b.rs", 10_000),
+        // a sed counts its lines on over its files
+        ("sed -n '1,100p' src/a.rs src/b.rs src/c.rs", 10_000),
+    ] {
+        let said = w.bash(&format!("cd {tree} && {cmd}"));
+        let text = refusal(&said).unwrap_or_else(|| panic!("refused: {cmd}"));
+        assert!(
+            text.contains(&format!("this one reads {total}:")),
+            "{cmd}: {text}"
+        );
+        assert!(!text.contains("rules.md"), "{text}");
+    }
+    let ranged = json!({"file_path": w.tree.join("src/big.rs"), "offset": 1, "limit": 420});
+    let from = json!({"file_path": w.tree.join("src/big.rs"), "offset": 30});
+    assert!(refusal(&read(&w, &ranged)).is_some_and(|t| t.contains("this one reads 12000")));
+    assert!(refusal(&read(&w, &from)).is_some_and(|t| t.contains("this one reads 9100")));
+}
+
+#[test]
+fn a_call_under_the_bar_or_one_that_cannot_be_sized_passes() {
+    let w = world("whole-under", &["T06"], "");
+    file(&w, "src/a.rs", 50);
+    file(&w, "src/big.rs", 120);
+    file(&w, "map.pdf", 200);
+    let tree = w.tree.display();
+    for cmd in [
+        "sed -n '1,20p' src/a.rs; sed -n '100,120p' src/big.rs; tail -5 src/big.rs; head src/big.rs",
+        "sed -n '1,40p' src/big.rs; sed -n '41,120p' src/big.rs | grep x",
+        "{ cat src/a.rs; cat src/big.rs; } | wc -l",
+        "sed -n '$p' src/big.rs; sed -n '9,2p' src/big.rs; sed -n 7p src/big.rs",
+        "sed -n '100,150p' src/a.rs src/big.rs",
+        "sed -n '/fn a/,/^}/p' src/big.rs",
+        "sed -n '3,xp;3,+xp;5=' src/big.rs",
+        "sed '1,40d' src/big.rs",
+        "sed xq src/big.rs",
+        "sed -i 's/x/y/' src/none.rs",
+        "sed --in-place 's/x/y/' src/none.rs",
+        "sed -n --quiet",
+        "tail -c +9 src/big.rs",
+        "tail -n x src/big.rs",
+        "tail -q src/big.rs",
+        "tail -n",
+        "cat $X/src/big.rs ${X src/a.rs",
+        "cat none/*.rs map.pdf src/z*",
+        "ls src/big.rs && echo cat src/big.rs",
+        "cat /",
+        "cat src/[a.rs src/{big}.rs src/{big,x src/b?? src/{1..x}",
+        "cat src/a.rs/*.rs src/.*",
+    ] {
+        let said = w.bash(&format!("cd {tree} && {cmd}"));
+        assert!(said.is_empty(), "{cmd}: {said:?}");
+    }
+    let paged = json!({"file_path": w.tree.join("src/big.rs"), "pages": "1-2"});
+    assert!(read(&w, &paged).is_empty());
+}
+
+#[test]
+fn the_refusal_names_the_five_most_read_and_counts_the_rest() {
+    let w = world("whole-many", &["T06"], "");
+    for n in 1..=7 {
+        file(&w, &format!("src/f{n}.rs"), 10 * n);
+    }
+    let said = w.bash(&format!("cd {} && cat src/f*.rs", w.tree.display()));
+    let text = refusal(&said).expect("the sum refused");
+    assert!(text.contains("this one reads 28000:"), "{text}");
+    let first = text.lines().nth(1).unwrap_or_default();
+    assert!(
+        first.contains("f7.rs: 7000 of its 7000 bytes, 70 lines"),
+        "{text}"
+    );
+    assert!(text.contains("f3.rs") && !text.contains("f2.rs"), "{text}");
+    assert!(
+        text.contains("  and 2 more (`wc -c <files>` sizes them)\n"),
+        "{text}"
+    );
 }

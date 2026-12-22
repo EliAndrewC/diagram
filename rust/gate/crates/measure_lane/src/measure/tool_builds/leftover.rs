@@ -1,18 +1,26 @@
-// Why each build of row D or E's "only a crate it builds on edited" found no kept build (497 T17's reading, by hand then): the kept
-// builds are the tools' build log's (`~/.cache/l7r-tools/build.log`) - each commit said `is the tools' build` (develop's) or `is kept
-// for the trees that stand there` (staging's: `tools_beside` reads every `good.*` directory) - and a kept build HOLDS a build's HEAD
-// where its commit's entries of the command's paths equal HEAD's, as `tools_beside`'s `git diff --quiet <kept> HEAD -- <paths>`
-// asks. The paths are the command's own crates, every crate they build on by `path` (their manifests read from the tree measured
-// from), for row D the dispatch (`rust/gate/src`), and the workspace's files.
+// Why a build of the tools was not spared by a kept one, for each build of row D (a paperwork command's, of `l7r-gate`) or row E
+// (`l7r-rust`) that `classify.rs` found to have an edit only in a crate it builds on. The tools keep the builds they make of
+// `develop` and `staging`, and `tools_beside` in `scripts/hooks/lib/tool-source.sh` lets a tree run a kept one instead of compiling
+// its own.
 //
-// The class: the tree's reflog gives no HEAD; no kept build ever held HEAD's paths; one that did began before this build and was among
-// the newest `KEEP` begun by then, so it stood (unexplained); every one begun before was older than those, so `tools_prune` had
-// removed it (a build a live tree pins is kept besides: the log does not say which, so this is an upper bound on the pruned); or
-// every one began building after this build began (the log stamps a build's start alone: its finish is later still).
+// The kept builds are read from the tools' build log (`~/.cache/l7r-tools/build.log`): each commit it says `is the tools' build`
+// (develop's) or `is kept for the trees that stand there` (staging's). A kept build holds a tree's HEAD where the two commits have
+// the same entries at the command's paths: its own crates, every crate they build on by `path`, the workspace's files and, for row
+// D, the dispatch (`rust/gate/src`). `tools_beside` asks this first, with `git diff --quiet`. Failing that, it also takes a build of
+// an earlier commit whose own crates are the same; the classes here do not count those.
 //
-// THE LAUNCHER'S OWN REASON (499 T84): a build whose Phase line says why no kept build ran (`kept_why`, `tool-source.sh`'s
-// `tools_beside`) is tabled under its class and that reason, so a class the log cannot explain (a kept build stood) is split by the ask
-// that failed: the tree's own paths edited, none of the kept builds standing holding HEAD's, the tree on no task branch or off develop.
+// Each build falls in one class:
+//
+// - [`NO_HEAD`]: the tree's reflog does not give its HEAD, or git no longer has that commit.
+// - [`NEVER`]: no kept build ever held HEAD's paths.
+// - [`STOOD`]: one that did began before this build and was among the newest [`KEEP`] begun by then, so it was still
+//   there and the log does not explain this build.
+// - [`PRUNED`]: those begun before this build were all older than that, so `tools_prune` had removed them. This counts too many: a
+//   build that a live tree stands on is kept longer, and the log does not say which those are.
+// - [`LATER`]: every one began after this build did. The log stamps only a build's start, so it was finished later still.
+//
+// Where the launcher gave its own reason for running no kept build (`kept_why`, from `tools_beside`), the class is split by it. It
+// tells apart the cases the log cannot explain, such as a tree whose own paths were edited or one off `develop`.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -29,21 +37,21 @@ pub const LATER: &str = "HEAD's kept build began after the build began";
 pub const STOOD: &str = "a kept build of HEAD stood (unexplained)";
 pub const PRUNED: &str = "HEAD's kept build pruned before the build began";
 
-// The kept builds `tools_prune` leaves standing, its `L7R_TOOLS_KEEP` default (a GUESS knob there, 461 T213).
+// How many kept builds `tools_prune` leaves standing, the default of its `L7R_TOOLS_KEEP`.
 // PROCESS: NONE (read from the launcher, which decides it)
 const KEEP: usize = 8;
 
-// The workspace's files, a path of every command.
+// The workspace's files, which are among every command's paths.
 const WORKSPACE: [&str; 3] = [".cargo/config.toml", "rust/Cargo.lock", "rust/Cargo.toml"];
 const PREFIX: &str = "l7r-tools: ";
 
-// The entries of a commit's paths, as git lists them.
+// The entries of a commit's paths as git lists them, behind a trait so that a test needs no repository.
 pub trait Trees {
-    // `paths`' entries at `sha` in one text, none where git knows no such commit.
+    // The entries at `sha` of `paths`, in one text; none where git knows no such commit.
     fn entries(&self, sha: &str, paths: &[String]) -> Option<String>;
 }
 
-// A kept build: its commit as the log names it and when its build began (none where the log holds no start).
+// A kept build: its commit as the log names it, and when its build began, none where the log holds no start.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Kept {
     pub sha: String,
@@ -55,7 +63,7 @@ fn sha_of(line: &str) -> Option<&str> {
     line.split_once("'s ")?.1.split(' ').next()
 }
 
-// The kept builds of the log, each once, in the order first kept, each with its first build's start.
+// The kept builds of the log, each once, in the order they were first kept, each with the start of its first build.
 #[must_use]
 pub fn kept(log: &str) -> Vec<Kept> {
     let (mut begun, mut out, mut seen) = (HashMap::new(), Vec::new(), BTreeSet::new());
@@ -84,7 +92,7 @@ pub fn kept(log: &str) -> Vec<Kept> {
     out
 }
 
-// The paths a row's command is judged over, from the manifests under `root`.
+// The paths that decide whether a kept build could stand in for a row's command, from the manifests under `root`.
 #[must_use]
 pub fn paths(root: &Path, row: &Row) -> Vec<String> {
     let mut out: BTreeSet<String> = WORKSPACE.iter().map(|p| (*p).to_owned()).collect();
@@ -99,7 +107,7 @@ pub fn paths(root: &Path, row: &Row) -> Vec<String> {
     out.into_iter().collect()
 }
 
-// A row's class, and for `LATER` the seconds from the build's start to the earliest kept build of its HEAD.
+// A row's class and, for [`LATER`], the seconds from the build's start to that of the earliest kept build of its HEAD.
 #[must_use]
 pub fn why(
     row: &Row,
@@ -117,7 +125,7 @@ pub fn why(
         .filter(|k| trees.entries(&k.sha, paths).as_ref() == Some(&want))
         .map(start)
         .collect();
-    // how many kept builds began after `t` and by the build's start: `KEEP` or more, and one begun at `t` was pruned by then
+    // how many kept builds began after `t` and by this build's start: at `KEEP` or more, one begun at `t` had been pruned
     let newer = |t: f64| {
         kept.iter()
             .filter(|k| t < start(k) && start(k) <= a)
@@ -135,7 +143,8 @@ pub fn why(
     }
 }
 
-// The leftover rows by class: D's and E's builds, seconds building and waiting, and `LATER`'s span of lateness.
+// The rows counted by class: for D and for E the builds, the seconds building and the seconds waiting, then how late [`LATER`]'s
+// kept builds began.
 #[must_use]
 pub fn table(classed: &[(&Row, &'static str, Option<f64>)]) -> String {
     let mut tab: BTreeMap<String, [(usize, f64, f64); 2]> = BTreeMap::new();

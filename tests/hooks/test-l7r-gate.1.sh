@@ -219,7 +219,9 @@ printf 'error: could not compile `l7r_guard` (lib) due to 2 previous errors\n' >
 exit 101
 EOF
 chmod +x "$TMP/cargo-broken"
-OUT=$(L7R_GATE_TARGET="$NT" L7R_GATE_CARGO="$TMP/cargo-broken" "$STAMP" plan decide 451 T41 2>&1); check "a neighbor's uncompiling file: refused" 1 $?
+# the run's fresh build is no seam call's (501 T01): where hooks-test's tree matched a kept shared build it exports that one,
+# `<tools>/good.<sha>/l7r-gate`, which hands `plan` to l7r-gate whole (snapshot check-3479 named l7r-gate, not l7r-gate-rest)
+OUT=$(env -u L7R_GATE_FRESH L7R_GATE_TARGET="$NT" L7R_GATE_CARGO="$TMP/cargo-broken" "$STAMP" plan decide 451 T41 2>&1); check "a neighbor's uncompiling file: refused" 1 $?
 case $OUT in *"stub "*) echo "FAIL  the binary built before the edit ran: $OUT"; FAILED=1 ;; esac
 case $OUT in *"--> guard/src/shared.rs:36:18"*) : ;; *) echo "FAIL  cargo's own report still shown: $OUT"; FAILED=1 ;; esac
 case $OUT in *"l7r-gate: rust/guard/src/shared.rs, /abs/rust/gate/crates/owed/src/lib.rs do not compile, so l7r-gate-rest is not built and no command runs on the one built before them"*) : ;;

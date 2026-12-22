@@ -16,7 +16,7 @@ Part 1 of [worktrees.md](../worktrees.md), which lists every part; split by its 
   | `check` | the correctness tier: its checks promote `staging` to `develop` |
   | `land` | the lane: it validates `develop` onto `main` |
   | `review` | the map reviews |
-  | `pages` | the page sessions |
+  | `pages`, `pages2`, `pages3` | the page sessions, a tree to each research queue running, as many as the knob `research-trees` (501 T97) |
   | `tooling` | `make land-tooling`'s tree, made and removed by its script |
 
 - **A session needs no particular name.** The guards route a session's edits to the coordinator's tree the pool's registry names (its reserved entry `coordinator`, 463 D3), so any session in this container works in `/diagram/.worktrees/coordinator`, or in the pool tree its brief names; a session may carry any name, the repository's own included (463 T146).

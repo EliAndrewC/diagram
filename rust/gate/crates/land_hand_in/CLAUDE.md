@@ -1,43 +1,48 @@
-# `rust/gate/crates/land_hand_in/` - the `land_hand_in` crate
+# `land_hand_in`: the hand-in, `make builder-done`
 
-One of the six crates `land` was split into (497 T92), its rows moved out of `land`'s notes as they stood.
-The index - every crate, what each builds on, how the binary and its checks are put together - stays `rust/gate/CLAUDE.md`; a path
-a row names bare is under this crate's `src/` unless it says otherwise, `land_<x>/src/...` another of the six's.
+A file's head comment says how it works and why. A changed hand-in extends the flow test's cases in `lane/src/flow/tests/`.
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+`src/hand_in.rs` holds the steps in order and calls the rest; `src/closing_report.rs` writes a feature's report when its last boxes close.
+In `src/hand_in/`:
 
-| crate | look here when | builds on |
-|---|---|---|
-| `land_hand_in` | the hand-in, `make builder-done`'s (497 T92): it stands on the landing, whose first pass it asks | arbiter, checks, claims, cohort, core, land_base, land_carry, land_filing, land_run, measure_time, plan, process_checks, reviews, task_add, task_base, task_brief, task_tick, task_tree |
-|  | `hand_in/relocated.rs` (477 T90): `make builder-done ... MOVED="<file>=<the file it moved to>"` on a hand-in's resume - a file whose conflict its resolver took at the base's side whole, the change laid into the file the base moved that code to, held as a ruled one (a `<file> (moved by its resolver to <to>)` line of the end's `kept`), the file one of the work's own outside `specs/` and its new home changed in the working tree, else refused; the not-verified reply names the road; `hand_in/record.rs` holds the measurement's record refusal, split out at the 1,000-line bar |  |
-|  | `hand_in/onto_staging.rs` (494 T56): `make builder-done T= F= ONTO_STAGING=1` - the hand-in's apply and resume with the base `staging`'s tip, ended before the commit: the work uncommitted there, the tree still held on its task branch, its new base recorded, nothing handed in, a conflict named and left, the crates to check named; a build half, a fix-up and an integrate repair refused; its flow test `lane/src/flow/tests/onto_staging.rs` |  |
-|  | `hand_in/crossed.rs` (501 T42; its rule `crossed/meet.rs`, its reader `crossed/code.rs`): before the commit that moves `staging`, a declaration one side took out or altered since the base the work was last built on, named by code the other side added - `staging`'s change and the work's, both ways round - has the crates holding that code compiled on the tip by the tree's `scripts/gates/rust-compiles.sh`, a red refusing the hand-in with its errors; asked again on a lost swap's carry and of an integrate repair carried off its base; nothing compiled elsewhere (501 T07 onto 499 T97, 2026-12-21: `staging` did not build); its tests `crossed/tests.rs` and `hand_in/tests/integrate.rs` |  |
-|  | `hand_in/reverted.rs` (494 T56): `make builder-done ... REVERTED="<sha> ..."` on a hand-in's resume - a file whose change edits code a revert on the base took out, held at the verified end; the not-verified refusal names the revert and the command |  |
-|  | `hand_in/waived.rs` (477 T537): `make builder-done ... RULED="<trigger>"` on a hand-in's resume - each file of the work whose change was dropped because the base already holds it in its own form, named in the `what` of the trigger's `continue` or `accept` row of the feature's `arbiter.jsonl` (the tree's, else the coordinator's tree's) by its path or a tail of two components, held at the verified end; the message names the ruling (`into_msg`) and every other check is asked - 477 T515 was committed by hand under `ask:t515-hand-in`, past the audit register's delta check, and lane-474 to lane-478 refused on its knobs |  |
-|  | `hand_in/decisions.rs`'s `tier` (477 T313, `ask:pre-review-switch-blocks-old-ticks`): the hand-in's Decisions list and the review asked again of a repair's section (`review_again.rs`) follow the review tier on its tasks' last `brief` line of the pool's log, by `task`'s `tick::briefed::of` (477 T309's reading and cutoff), the tier in force only for tasks no brief names; its test `hand_in/decisions/tests.rs` |  |
-|  | `hand_in/plan.rs` (477 T328): after the apply and before the first pass, the hand-in's feature's plan.md past the md-size bar - its builder's section, or sections landed on the base since - rolls over into its `plan/` parts (`make plan-split`'s step), said, the parts in the commit |  |
-|  | `hand_in/plan.rs`'s `request_rolled` (477 T411, RN-190): the hand-in's feature's request.md past the md-size bar is split into its `request/` parts (`archive::request::write`, 477 T294) as its plan and tasks roll over, before the first pass |  |
-|  | `hand_in/md_size.rs` (477 T411, RN-190): at `staged` the first pass asks `checks`' md-size in process over the .md files the work touches against its base, after the roll-overs - a file no tool rolls (a row-index CLAUDE.md, a quiz's file) past the bar is refused in the builder's tree, never first at the lane (lane-382, 483 T25) |  |
-|  | `hand_in/procedure.rs` (485 T04, plan D5): a hand-in whose every task runs a procedure replacing the plan review puts the section's asks off, as a build half's are (`section_of`) - its close-out is the session's dispatch after it; the tick, the push and the landing's first pass still hold it until `make procedure-close` records it |  |
-|  | `hand_in/plan/stubs.rs` (477 T542): after the apply, each of the hand-in's tasks whose unfilled stub (`plan::template::stub_block`, block by block - the apply's section merge lays the builder's section between the stub's blocks) stands in its feature's plan beside another block of the task has the stub's blocks dropped, staged and said; a stub that is its task's only section (a build half's) kept; its tests `hand_in/tests/plan.rs`'s `a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile` and the module's own |  |
-|  | `hand_in/plan/stubs.rs`'s `brought_back` (494 T68): after the apply, every feature whose plan the work changes loses the unfilled stub of each task the base holds closed and holds no open section of (`land_carry/src/carry/taken.rs`'s `stale_stubs`), in plan.md or a part, the emptied part gone with it - a tree's roll-over brought 496 T31's back in a new part (7dad9b153a); its tests `hand_in/tests/plan.rs`'s `a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhile` and the flow test's `hand_in.rs` |  |
-|  | `hand_in/review_again.rs`'s `close_out_again` (485 T19, 483 T59's repair r488): rule (iv) asks a task whose procedure replaces the plan review not of its stub section but of its close-out - a close-out row standing at the repair's hand-in was given to the ejected code and is refused until dropped; none recorded, the tick holds it for its close-out |  |
-|  | `hand_in/own_tick.rs` (486 T05, plan D2): the hand-in carries its tick - after the first pass and before the one commit, each task its message completes (`Completes:`/`Leaves open:`) and each it builds inside it (`Built here:`, `ALSO=`) ticked in the tree by `make tick`'s own tick, in process, the landed check left out, its box, note and archive move in the commit; a box already ticked passed over, a feature with no spec directory said and not ticked, one whose number matches several refused, a build half ticking nothing; a refusal refuses the hand-in, the tick's writes put back, the work applied uncommitted (a resume's hand resolutions kept), no branch moved; the wording-only check reads the tree's changed paths (`task`'s `Ask::changed`), not every hand-in on `staging` since the start; its tests `hand_in/own_tick/tests.rs`, `hand_in/tests/ticks.rs` and the lane's flow case 1 (`flow/tests/hand_in.rs`) |  |
-|  | `hand_in/section_built.rs` (494 T79): each open task a `Built here:` line of a completed task's CLEAR plan section names added to the hand-in as `ALSO=` adds one (`Found::builds`: its message line, its done ref, the `done` line's `also`), so `own_tick.rs` ticks it; none for a section not CLEAR, a task left open, a build half, a fix-up or an integrate repair; its tests `hand_in/tests/ticks.rs` and the lane's flow case 1 |  |
-|  | `hand_in/committed.rs` (486 T05, out of `hand_in.rs` at the 1,000-line bar): steps 6 to 8 - the markers, the first pass, the hand-in's own tick, the commit, the swap and the keep; `direct.rs` leaves the paths the tick alone wrote out of what it judges tooling and lands |  |
-|  | `hand_in/own_tick.rs`'s closing report (486 T15, plan D2): where a hand-in's ticks close their feature (its last open boxes, no `report.md`), the report is written first by `make feature-report WRITE=1`'s writer (`closing_report::written`), so the closing check reads it and the one commit holds the work, the ticks and the report; a writer's refusal refuses the hand-in as a refused tick does; `make land`'s own writer (`closing_report::committed`) gone - a landing ticks nothing, and a hand landing of the last open boxes with none is refused naming the command; its tests `hand_in/tests/ticks.rs` and `hand_in/own_tick/tests.rs` |  |
-|  | `hand_in/generated.rs` (486 T10, plan D7): beside the make-targets page (`page.rs`), before the first pass and at `staged` too, the hand-in writes each touched ident's `refs.json` (`land_filing/src/process_refs.rs`'s `written`, from the working tree, none held) and runs `claims rekey` into its tree for its one commit - the landing writes neither, nor the page (`land_run/src/cheap.rs`'s `records_on_the_way`) |  |
-|  | `hand_in/generated.rs`'s `by_own` (497 T20): where the work changes a source the `checks` crate is built from (`own_check.rs`'s `writer`, 495 T16's rule), the touched idents' `refs.json` are written by the tree's own tool (`check process-idents --refresh-work BASE`, `checks`' `refresh_since`) and its `claims rekey` run there, never by the coordinator's older build (495 T45: 797 lines put back into 19 lists); a tool that fails is the hand-in's error; elsewhere in process, nothing built |  |
-|  | `hand_in/generated.rs`'s `Owed` (501 T75): a lost swap's carry writes the lists again only where an ident is touched by the work and by `staging`'s move (`process_idents`' `refs_shared`, no grep), the claims' rows only where the move changes their files, and both where the work and the move each change the writer's code; `kept_times.rs` gives the work's sources their times back across the carry, so a tool built of them stands; its flow case `flow/tests/hand_in.rs` |  |
-|  | `hand_in/process_idents.rs` (489 T85): at `staged` the hand-in asks `checks`' `check process-idents --delta` in process of the work in its tree, after `generated.rs` wrote the touched idents' `refs.json`, against the base it was applied onto; each problem the work's files name refused |  |
-|  | `hand_in/process_exits.rs` (483 T19): a hand-in whose work changes an exit or a setting a new-layout process decision governs (`process_checks`' `process_idents/exits.rs`) is refused, on every base, until each decision is answered for - its history.md in the same work naming the task, or the message's `Rule unchanged: <IDENT> - <why>`; a fix-up and a lane's repair asked too, any task's entry their answer, a merge asked of what neither parent holds |  |
-|  | `hand_in/procedure.rs`'s `out_of_scope` (495 T60): the hand-in asks the close-out's scope (`plan`'s `scope_at_hand_in`) of each task whose procedure replaces the plan review, over the tree's HEAD and its uncommitted work, before the scratch commit and at a resume; each file out of scope refused by name, nothing done; its flow case `flow/tests/hand_in.rs` |  |
-|  | `hand_in/comment_form.rs` (477 T576): at `staged` the hand-in asks `checks`' `check comment-form --delta` in process of the work in its tree against the base it was applied onto (`delta_base::with`), each `///` or `//!` the work wrote refused with `make comment-form-fix` named |  |
-|  | `hand_in/own_check.rs` (495 T16): where the work changes a source of the `checks` crate or of a crate it links by path (`core`'s `build::closure::reached`) in more than its comments (`comment_form::strip`, 495 T35), the `staged` hand-in's five delta checks (spec-lint, audit-register, md-size, comment-form, process-idents) are asked of the tree's own build (`Land::own_tools`), built first where stale, never of the coordinator's older reader (490 T96); elsewhere as before, nothing built; its flow cases `flow/tests/hand_in.rs` |  |
-|  | `hand_in/fixup/later.rs`'s `running` (477 T625, the round arbiter's ruling ask:lane-551-dead-attempt): a fix-up owed early is held for its gate only while that attempt's own runner (the pid of the last lane `start` line before the early line) lives and holds the lane's lock, and its attempt log shows no gate's end (`gate green`, `GATE FAILED:`, `make: ***`) - never because some runner holds the lock (lane-551: its runner killed by memguard mid-gate, the restarted one held fix-up r573 for good) |  |
-|  | `hand_in/used.rs` (494 T86): a hand-in that ended 0 (not `ONTO_STAGING=1`) writes its task's line of the usage log (`measure_time`'s `usage_log.rs`) past its reply, so it can refuse none; its flow case `flow/tests/hand_in.rs` |  |
-|  | `hand_in/fixup/merge.rs` (497 T48): at `staged` a fix-up's hand-in, its batch's ref moved and its `done` line written, merges the batch with the fix-up into `staging` by the taking's rules (`take_main::merge_as`); a conflict is left in the tree, exit 4, and finished by the same command (`integrate.rs`'s `swapped`), known by the mark the task crate's `builder_tree/stopped_merge.rs` keeps in the tree's git directory, which a release puts back; anything else that stops it is left to the taking of main; its tests `hand_in/tests/fixup_merge.rs` and the lane's flow case `flow/tests/fixup_merge.rs` |  |
-|  | `hand_in/unreviewed.rs` (497 T71): a NOTICE for each feature the hand-in touches that has ticked tasks and no `plan-review.json`, saying whether the plan gate would hold the batch for it (`plan`'s `unreviewed`) |  |
-|  | `hand_in/rows.rs` (486 T09, plan D7): a hand-in writes its tasks' plan-review rows and the rows of the passes traced to its feature (`ledger-owed --write-plan-reviews` and `--write specs/<f>/`, both `--landing --tasks`, in process) into its tree before its first pass, so they ride in its one commit, and where both writes ran its commit's message takes the trailer `MARK` (`Ledger-rows: written by the hand-in (486 T09)`, `stamped`); a write that fails is said, never refused, and leaves no mark; its tests `hand_in/rows/tests.rs` and the lane's flow cases 3 and 5 |  |
-|  | `hand_in/scratch.rs` (497 T13): a tree's untracked `.scratch/` and root `*.out` files set aside in its git directory for the hand-in's run (`set_aside`), said in one line and put back at its end, a killed run's put back by the next; `.gitignore` names both; its tests `hand_in/tests/scratch.rs` |  |
+**The base and the move**
+
+- `based.rs`, `staged.rs`: which base, and the hand-in onto `staging`.
+- `since_base.rs`: commits already in the tree. `scratch.rs`: scratch files set aside. `late.rs`: a note filed on the task while its
+  builder worked.
+- `kept_work.rs`: the work kept as a commit before anything else. `turn.rs`: one hand-in at a time from the tip to the move.
+- `committed.rs`: the first pass, the tick, the commit and the move of the branch.
+- `past_filing.rs`: the move lost to a filing, made again without the rest.
+- `onto_staging.rs`: `ONTO_STAGING=1`, the work brought onto the tip and no further.
+- `direct.rs`: a `[blocking]` change of tests or scripts landed on main at once.
+
+**The builder's options when a conflict was resolved by hand**
+
+- `relocated.rs`: `MOVED=`. `reverted.rs`: `REVERTED=`. `waived.rs`: `RULED=`. `rerun.rs`: the command printed to run it again.
+
+**What it refuses**
+
+- `light.rs`: code from a documentation tree.
+- `crossed.rs` and `crossed/`: code that no longer compiles beside what `staging` gained.
+- `spec_lint.rs`, `md_size.rs`, `comment_form.rs`, `audit_register.rs`, `process_idents.rs`: one check each; `own_check.rs` picks the build
+  that runs them.
+- `process_exits.rs`: a changed refusal or setting with no answer for its process decision.
+- `decisions.rs`, `completes.rs`, `record.rs`: what a commit message or a measurement lacks.
+- `procedure.rs`, `review_again.rs`, `wording.rs`: what a procedure's task, a repair or a wording-only section owes.
+
+**What it writes into the commit**
+
+- `own_tick.rs`: the task's tick. `section_built.rs`: the tasks built inside it.
+- `plan.rs`, `plan/stubs.rs`: long files cut into parts, and empty plan stubs dropped.
+- `generated.rs`, `page.rs`: `refs.json`, the claims' moved rows, the make-targets page. `kept_times.rs`: file times kept, so nothing is
+  built twice. `rows.rs`: the review ledger's rows.
+
+**What it only says**: `claims_owed.rs`, `copied.rs`, `unreviewed.rs`. `used.rs` logs the task's usage.
+
+**The other ends**
+
+- `already_built.rs`: `ALREADY_BUILT=`, and a moot repair.
+- `closing.rs`: a process decision's conversion, whose close-out is a task of its own.
+- `integrate.rs`: a repair of a merge or a revert.
+- `fixup.rs` and `fixup/`: a red batch's fix-up. `later.rs` waits for all the gate's failures, `merge.rs` merges the batch into `staging`,
+  `ended.rs` takes one whose batch is gone, `claims.rs` refuses a message that says it closes a task.

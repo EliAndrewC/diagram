@@ -1,0 +1,302 @@
+{
+ "feature": "504-money-servants-carriers-incomes",
+ "blocks": {
+  "preamble": {
+   "sha256": "80799fa1243441087212e043f049924018da22b7e08dedabc41ce1d7c8862fbc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "46635199e2d35e1a0ad998276c934e98825da405ee5f38c7ba4da096f91e9107",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "824ab97b3fe10c4cf9ea077777a5ee8b861d4261bc811828b0aceed35b0747b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "1f9a771f872a805ee6fb47db438e6b6fdb3bb47ea9ec0f21557f0016c0d33404",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "c07cf4f1246f8c013a85147f9c068fe37cfbab62a3f0d5a4d2d9fe2bd3854b3f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "73a62f56b4628660e947e63715d9c886df7bec081347fb0ce96e447ba48bbcf4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "7bff99104ca632ece844f4cc2e3a099e40bc8bbb6d52727a107f67ff91b1d5d2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "2be97b39b28c551d50cda571874c279b477d33d412259f805afea7f63198a745",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "bd45d906a81775984bf880848fb9485b4e25fdc2fff237b6e6d10b09467d5d2c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "3f18d055208e6f1317d2413ebbc713f6a2af7993a1d5fe64a4842fb350f4516c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "56fd40d0d20f90b8b9adfe900c302bfde8933ae0e46777e5bb7cd70ce7892d46",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "db875c1bb62c9af4481bf6cab020344aa76654688e9925dc2acb119e6f4fb573",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "10072a4592de384590a7d17587f378ca43e5bc646536698e08ed7df34596db60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Constitution Check",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary: queues",
+     "summary": "One queue an issue, in any free page tree, the third after feature 488's street food queue; each reply follows its own queue",
+     "class": "within",
+     "why": "FR-004 (one queue an issue), FR-002 (no reply waits for another issue) and FR-009 (an answer by reference waits until the file it names exists). D6's own text was not in the bundle and is not judged here."
+    },
+    {
+     "id": "Summary: corrections",
+     "summary": "T08 and T09 correct standing questions the passes flagged",
+     "class": "within",
+     "why": "The questions are ones #32 and #39 name beside their own (0115, 0361; 0279, 0354-0358); a finding contradicted by a source is a defect fixed as found. Nothing asked is dropped. D8's and D9's own text was not in the bundle and is not judged here."
+    },
+    {
+     "id": "Technical Context: leads",
+     "summary": "The passes are leads; a machine-read scan passage is cited only once read on the image",
+     "class": "within",
+     "why": "FR-003's citation rules."
+    },
+    {
+     "id": "Technical Context: provisional",
+     "summary": "An archive search still owed makes its question's SILENTs provisional",
+     "class": "within",
+     "why": "FR-001 and FR-006: what is still open is named and no nearest figure passes as an answer. D1's own text is not judged here."
+    },
+    {
+     "id": "Technical Context: day wages",
+     "summary": "An Edo price of the 1800s stands beside both of Edo's day wages",
+     "class": "within",
+     "why": "FR-008: two sources that disagree are both given."
+    },
+    {
+     "id": "Technical Context: one question each, split",
+     "summary": "One new question for each issue question, split along Japan and China or its trades over 20,000 bytes",
+     "class": "within",
+     "why": "FR-003 in its own terms."
+    },
+    {
+     "id": "Technical Context: write cap",
+     "summary": "Sessions within FR-004's bounds; each brief ranks its own new sources, no count given",
+     "class": "within",
+     "why": "FR-004: what does not fit goes to a continuation, so the ranking drops nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T01 item 2: FR-011 left out",
+     "summary": "T01 binds queue A to FR-001 to FR-010 only, and its done check (item 9) names no period or employer",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-011 of the accepted spec binds #32 too: its questions are given by period and by employer in the same way where the sources allow. Only the empty-period duty is lifted for #32. The block gives no reason for the omission. Fix: add FR-011 (its #32 clause) to item 2 and to T01's task line, and say in item 9 that each question gives its figures by period and employer where the sources allow."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Decisions",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "### T08 Approach (checklist part A)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Eight archive searches stopped for memory stay owed; the questions and replies go ahead, each SILENT or NOT ATTESTED resting on one marked provisional and the search named as still open",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The searches were killed or stopped when the container ran out of memory, so running them now is impossible rather than awkward. No part or figure asked is dropped: each search stays owed, a verdict resting on it is not presented as final, and the reply names it under 'what is still open', which FR-001 provides for."
+    },
+    {
+     "id": "D2",
+     "summary": "#32: three new questions; leads, what is tested first, SILENTs stand unless S1 finds the source; budgets.md's servant counts quoted beside the issue's canon lines",
+     "class": "within",
+     "why": "All of Q1-Q3, Japan then China. The SILENTs are tested by S1 (its brief lists them and the leads to try), and Q3's are provisional under D1. The added canon is quoted, never applied (FR-007)."
+    },
+    {
+     "id": "D3",
+     "summary": "#33: four new questions; leads, tests, SILENTs stand unless S2 finds the source; expected splits",
+     "class": "within",
+     "why": "All of Q1-Q4 carried; silent figures are stated as verdicts, not dropped, and those resting on the porter, courier and ferry searches are provisional under D1; a split is FR-003's own."
+    },
+    {
+     "id": "D4",
+     "summary": "#39: four new questions; SILENTs provisional; the peddler's day named by file from 488's question",
+     "class": "within",
+     "why": "All of Q1-Q4 carried; the answer by reference is FR-009's, with D6's fallback where that question does not land or is silent."
+    },
+    {
+     "id": "D5",
+     "summary": "Each write session sorts the searches' hits, held or false, with the questions written since",
+     "class": "within",
+     "why": "Carries FR-009's overlaps; leaves none out."
+    },
+    {
+     "id": "D6",
+     "summary": "One queue an issue, in any free tree; C waits for 488's third queue or answers the peddler's day itself; continuations take what the key cap leaves",
+     "class": "within",
+     "why": "FR-004 and FR-009 as written; the cap sends work on and drops none."
+    },
+    {
+     "id": "D7",
+     "summary": "Implementation-check lines joined by T07; one reply an issue after its queue; canon contradictions go to the reply and the GM, the canon unedited",
+     "class": "within",
+     "why": "FR-001, FR-002, FR-005, FR-007 and FR-011 as written."
+    },
+    {
+     "id": "D8",
+     "summary": "0115 and 0361 corrected in a task apart from queue A, only where Isoda's page bears it",
+     "class": "within",
+     "why": "Takes nothing from #32: queue A still writes its three questions and hands on what it reads. An addition to the asked questions, resting on the standing rule that a defect found is mended, and bounded to what the source says."
+    },
+    {
+     "id": "D9",
+     "summary": "0357 and 0279 corrected in a task apart from queues B and C, only where the sources' pages bear it",
+     "class": "within",
+     "why": "As D8: #39's own questions still carry the crew pay and the charcoal figures; the correction is conditional on the page and keeps the ironworks limit."
+    },
+    {
+     "id": "T01",
+     "summary": "Queue A bound to FR-001 to FR-011, its done check asking figures by period and employer",
+     "class": "within",
+     "why": "Answers the BLOCKED item: FR-011 is in item 2 and item 9, in the task line and its verify, and in C1's 'Read against'."
+    },
+    {
+     "id": "T02",
+     "summary": "The reply on #32 after queue A alone lands",
+     "class": "within",
+     "why": "FR-001 and FR-002. Leaving FR-011 out is right here: SC-001 asks periods and classes of the replies on #33 and #39 only, and an empty period is no gap for #32."
+    },
+    {
+     "id": "T03",
+     "summary": "Queue B with its continuations and checks; empty periods and classes named",
+     "class": "within",
+     "why": "FR-001 to FR-009 and FR-011; FR-010 is #32's."
+    },
+    {
+     "id": "T04",
+     "summary": "The reply on #33 after queue B lands",
+     "class": "within",
+     "why": "SC-001 for #33, the task line naming the periods and classes found and empty."
+    },
+    {
+     "id": "T05",
+     "summary": "Queue C after 488's third queue, or with the fallback",
+     "class": "within",
+     "why": "D6 and FR-009; the peddler's day is answered either way."
+    },
+    {
+     "id": "T06",
+     "summary": "The reply on #39 after queue C lands",
+     "class": "within",
+     "why": "SC-001 for #39, the task line naming the periods and classes found and empty."
+    },
+    {
+     "id": "T07",
+     "summary": "The implementation check joined after the three queues land",
+     "class": "within",
+     "why": "FR-005 as written."
+    },
+    {
+     "id": "T08",
+     "summary": "0115 and 0361 corrected after queue A, once with 487's T10, or left with the reason",
+     "class": "within",
+     "why": "D8 as ruled; history only (FR-007)."
+    },
+    {
+     "id": "T09",
+     "summary": "0357 and 0279 corrected after queues B and C, or left with the reason",
+     "class": "within",
+     "why": "D9 as ruled; history only (FR-007)."
+    }
+   ]
+  }
+ ]
+}

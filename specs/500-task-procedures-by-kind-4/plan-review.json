@@ -390,6 +390,36 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "de87aba2a617633032e1f298824ebdc8bcf24b69261f5d8693b9f1f530d3a059",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T87 (the close-out filed the faults its own builder had filed: 500 T77 beside T65, T82 and T83 beside T68)": {
+   "sha256": "3c5495ef2b29547342e9cf4ed2c96de2d63effc0de63b4de97393371028d83b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "33e06c6a7aa059ae3ee5d39a56806ad17b468b76f8f7df23a385e9be5c4d077c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T97 repair r693 (the pinned list of the ledger's readers did not name the task's two new readers)": {
+   "sha256": "5228224a37a79ad7cc57d66c84f81a30f27042feed98d5754f24d5b2ba1fd482",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T97 Approach (repair r693, checklist part A)": {
+   "sha256": "0cb9584d5e7bb7ca4d4374c4888e6e18bc03bf69f3a886e1739b92774f3c8a68",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2292,6 +2322,289 @@
      "why": "The plan states they are already made from the faults or ask the builder for its own Reopens; the task names only the stock Reopens line."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T62 (the GM 2026-12-22: \"making close-outs their own type of task as a top priority task\", in place of a coordinator's script)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T62-kind",
+     "summary": "The close-out is an ordinary docs/tooling task line with [procedure: close-out], not a new scheduler kind",
+     "class": "within",
+     "why": "The GM asked for 'just another type of doc task'; the procedure tag is the type, and the scheduler, light count and status line hold it like any other."
+    },
+    {
+     "id": "T62-filed-by-hand-in",
+     "summary": "A conversion's hand-in finds or files the close-out task and points Leaves open at it, so the ranking offers the close-out and passes the conversion over",
+     "class": "within",
+     "why": "Part (1) of the task line."
+    },
+    {
+     "id": "T62-cap-exempt",
+     "summary": "The feature's 100-task cap is not asked of a close-out task, as 'the other half of a task already counted'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM, 2026-12-16: 'no feature growing beyond 100 tasks', the 100th filed 'in a new feature'. No words of his exempt a close-out, and on 2026-12-22 he made it its own type of task, so it is a task and not half of one. The cap is for keeping a feature's files small, and each close-out adds a line and its records, so a feature of conversions could grow to near twice the cap. The section shows no impossibility: the line names its conversion by feature and task, so it could stand in the successor feature. Ask the cap and file in the successor when the feature is full, or cite the GM's leave for the exemption."
+    },
+    {
+     "id": "T62-fresh-builder",
+     "summary": "The conversion's own builder never takes its close-out because each run-list task starts a fresh builder",
+     "class": "within",
+     "why": "Meets 'never to the builder that did the conversion' by the way builders are started."
+    },
+    {
+     "id": "T62-as-arg",
+     "summary": "The workflow's new arg 'as' names the close-out task, required in a pool tree and refused elsewhere; in that form steps stage only",
+     "class": "within",
+     "why": "The means by which the close-out runs in its own light tree and one hand-in commits it."
+    },
+    {
+     "id": "T62-refusals-kept-elsewhere",
+     "summary": "The pool-tree refusals of 500 T21, T28 and T31 are lifted only for the tree held for that close-out task, where the task line says they go from the workflow and procedure-take",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are about a close-out doc task marking itself and its conversion finished, and that tree can. Lifting the refusal for every tree would let one that does not hold the close-out record the same conversion, against part (4) of the same line, so the literal reading defeats the line's own purpose."
+    },
+    {
+     "id": "T62-one-hand-in",
+     "summary": "The close-out's builder-done reads the conversion from its own task line and ticks both",
+     "class": "within",
+     "why": "Part (3), and the GM's 'Why can't it mark another task as finished too?'"
+    },
+    {
+     "id": "T62-not-twice",
+     "summary": "A close-out is passed over while the script's paperwork-close-out worktree stands, told by directory name; the brief and procedure-take refuse too; make tick of a conversion ticks its open close-out task",
+     "class": "within",
+     "why": "Part (4): a conversion already being closed out is not offered twice."
+    },
+    {
+     "id": "T62-workflow-offered-only",
+     "summary": "The checklist runs the saved workflow on the evidence that a builder is offered the Workflow tool; no builder has been seen to start one, and no route without it is stated",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line, which FR-001 has worked as it says, wants it checked first whether a builder can START a workflow as launched, and the steps run without it where not. The section says being offered the tool is all that was seen, and drops the second half. Neither is impossible: a builder so launched can start a small workflow, or the checklist can carry the steps for when the call is refused. The section also stops the script's own close-out step at the landing, so if the call fails no stated route closes a conversion, against 'takes over with no loss'. Record a started workflow, or state the steps without it."
+    },
+    {
+     "id": "T62-proof-after-landing",
+     "summary": "The flow test's close-out record is written by hand, the workflow's steps run dry in another test, and the first real close-out after the landing is the live proof",
+     "class": "within",
+     "why": "The line asks for tests of handed in, offered, run in a light tree and both ticked, and these cover them; the reviewers' own work is not a thing a test can do, and the section says so openly."
+    },
+    {
+     "id": "T62-script-stops",
+     "summary": "The rollout script's own close-out step stops once this lands, before T87",
+     "class": "within",
+     "why": "The GM asked for this in place of the script."
+    }
+   ],
+   "tasks": [
+    "T62"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T62 (the GM 2026-12-22: \"making close-outs their own type of task as a top priority task\", in place of a coordinator's script)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62-ordinary-line",
+     "summary": "A close-out is an ordinary docs/tooling task line marked [procedure: close-out], not a new kind",
+     "class": "within",
+     "why": "The GM asked for close-outs as 'just another type of doc task'; the procedure mark makes it a type and the scheduler, light count and status line hold it like any other."
+    },
+    {
+     "id": "T62-filed-by-hand-in",
+     "summary": "The conversion's hand-in finds or files the close-out task and points its Leaves open at it",
+     "class": "within",
+     "why": "Part (1) of the task line: the hand-in files or readies it by itself and the ranking offers it for a light tree."
+    },
+    {
+     "id": "T62-cap-holds",
+     "summary": "The task cap holds: a full feature's close-out is filed in its last named successor with room, and with none the hand-in is refused, naming the claim of one",
+     "class": "within",
+     "why": "Replaces the exemption ruled NOT LEGITIMATE in round 1. It is the GM's cap of 2026-12-16 as he gave it: past the limit the task goes in a new feature. The refusal is that of make task-add and names the way on."
+    },
+    {
+     "id": "T62-fresh-builder",
+     "summary": "The conversion's own builder never takes the close-out because each run-list task starts a fresh builder",
+     "class": "within",
+     "why": "Meets part (1)'s 'never to the builder that did the conversion'."
+    },
+    {
+     "id": "T62-as-arg",
+     "summary": "close-out.js takes an arg `as`, required in a pool tree and refused elsewhere; its steps stage and none commits, ticks, files or frees",
+     "class": "within",
+     "why": "Parts (2) and (3): the workflow runs in the task's own light tree and the hand-in does the recording."
+    },
+    {
+     "id": "T62-one-hand-in",
+     "summary": "The close-out's make builder-done names the conversion as built and ticks both",
+     "class": "within",
+     "why": "Part (3), and the GM's 'Why can't it mark another task as finished too?'"
+    },
+    {
+     "id": "T62-refusals-kept-elsewhere",
+     "summary": "The pool-tree refusals of 500 T21, T28 and T31 are lifted only for the tree held for that close-out task",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Text and ruling unchanged from round 1. The refusals go where a close-out task runs, which is the whole purpose; in any other pool tree there is no close-out task to run, and lifting them there would let one conversion be closed out twice, against part (4)."
+    },
+    {
+     "id": "T62-not-offered-twice",
+     "summary": "A close-out is passed over while a paperwork-close-out worktree stands, by directory name; the brief and procedure-take refuse it too",
+     "class": "within",
+     "why": "Part (4): a conversion already being closed out is not offered twice."
+    },
+    {
+     "id": "T62-tick-both-by-script",
+     "summary": "make tick of a conversion by the script's route ticks its open close-out task as well",
+     "class": "within",
+     "why": "Part (4), take over with no loss: no close-out task is left open for work the script finished."
+    },
+    {
+     "id": "T62-earlier-conversions-stay-with-script",
+     "summary": "A conversion handed in before the landing gets no close-out task and stays the script's to close; the script's step stops only for those handed in after",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words: the change is to be made 'while the first batch is running', so that batch's hand-ins precede it. The set is finite and closed at the landing, every one still has a route that closes it, and stopping the script for them would strand them, against part (4)'s 'no loss'. No conversion handed in after the landing is excepted."
+    },
+    {
+     "id": "T62-workflow-started",
+     "summary": "The checklist runs the saved workflow and no second route is built, a builder launched as the pool launches them having started one (wf_b3f51764-3a3, 2026-12-22)",
+     "class": "within",
+     "why": "Answers round 1. The task line asks that whether a builder can start a workflow be checked first, with steps run without it only 'where not'; the check was made and the answer was yes, so the condition for a second route is not met. The plan states what the run did not show, agents dispatched by the workflow, and keeps the script's route until a real close-out is recorded."
+    },
+    {
+     "id": "T62-real-run-after-landing",
+     "summary": "The flow test writes the record by hand, the workflow's steps are run dry, and the first real close-out after the landing is the proof",
+     "class": "within",
+     "why": "The pinned flow (handed in, offered, light tree, both ticked by one hand-in) is tested; the request asks for tests, not a real close-out before landing, and the plan says plainly that none was run."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T87 (the close-out filed the faults its own builder had filed: 500 T77 beside T65, T82 and T83 beside T68)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T87-D1",
+     "summary": "Every code claim not filed by its key is held against the open tasks, whether or not an entry of filed names them",
+     "class": "within",
+     "why": "The task line asks it of each code claim; it treats the cause (key-only matching) rather than the one entry, as the GM asked on 2026-12-21."
+    },
+    {
+     "id": "T87-D2",
+     "summary": "The open tasks given are those the builder's report files, those filed names, and those whose line says the task found them; other conversions' open tasks are not among them",
+     "class": "within",
+     "why": "The task line names the open tasks the conversion's builder filed; this set is that and a little more. A fault another conversion filed is outside what the line asks."
+    },
+    {
+     "id": "T87-D3",
+     "summary": "The fix-reader judges HELD or NOT HELD, not the runner and not a string match; no new agent type",
+     "class": "within",
+     "why": "The line asks that the question be put of each claim and leaves open who answers it."
+    },
+    {
+     "id": "T87-D4",
+     "summary": "A held claim settles as a filed one: named in history.md with its task, known to the second pass",
+     "class": "within",
+     "why": "The claim stays on record with the task that holds it, so no fault is dropped."
+    },
+    {
+     "id": "T87-D5",
+     "summary": "An answer missing or naming an unlisted task is asked for once more, then the close-out stops with nothing filed",
+     "class": "within",
+     "why": "It stops visibly instead of filing twice or dropping a claim; nothing asked for is left out."
+    },
+    {
+     "id": "T87-D6",
+     "summary": "The run's line names the held claims and each entry of filed that matched nothing",
+     "class": "within",
+     "why": "The task line's second part, as asked."
+    },
+    {
+     "id": "T87-D7",
+     "summary": "close-out-runner.md: a backgrounded command is waited on by its own pid",
+     "class": "within",
+     "why": "The task line's third part, as asked."
+    },
+    {
+     "id": "T87-D8",
+     "summary": "The fix-reader's answers on real claims are not run before landing; the open-tasks command is measured on 500 T58 and T59, the rest by dry run, and the first real answers are seen at the next close-out with a code fault",
+     "class": "within",
+     "why": "Neither the request nor the task line asks for a live run first, and the plan states the gap openly; no part of the fix is left out."
+    },
+    {
+     "id": "T87-D9",
+     "summary": "Lands after 500 T62, on its work",
+     "class": "within",
+     "why": "The task line's own order."
+    },
+    {
+     "id": "T87-D10",
+     "summary": "One runner step and one fix-reader call added, only where there are code claims and open tasks",
+     "class": "within",
+     "why": "With no claim or no open task there is nothing to hold, so the condition leaves no case out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T97 Approach (repair r693, checklist part A)",
+    "### T97 repair r693 (the pinned list of the ledger's readers did not name the task's two new readers)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R1",
+     "summary": "Both new readers (land_filing's replay.rs and settled.rs) are added to LEDGER_READERS, each saying what it reads; the pin itself is not loosened",
+     "class": "within",
+     "why": "461 D21 step 3 rule (v) says no check reads a ledger row as a task's state. The entries say the files read a part's name and size and no row, so the pin keeps its job and the list is made true."
+    },
+    {
+     "id": "R2",
+     "summary": "land_carry's Cargo.toml names its tree-reading test modules as readers, so the first tier runs them whenever the crate is checked",
+     "class": "within",
+     "why": "The GM, 2026-12-21: fix causes, not symptoms. This answers why the red was first met at the correctness tier, beyond the two missing list entries."
+    },
+    {
+     "id": "R3",
+     "summary": "The sweep of the other gate crates changes nothing in them",
+     "class": "within",
+     "why": "The class was looked for and the block states no other crate that names no readers was found walking rust/; nothing asked is left out."
+    },
+    {
+     "id": "R4",
+     "summary": "rust/ is not added to land_carry's declared reads, so a reader added in a crate land_carry is not built from is met only when land_carry is next checked",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It leaves part of the class to be met late, against 'fix causes rather than symptoms'. The GM's own words in the same passage bound it: fixes are wanted so the tooling does not waste time, turns and tokens, and 'only to the extent that it can be done efficiently'. Declaring rust/ would, as the block states, measure the crate's coverage again on every Rust change, which defeats that purpose. The path that failed (a change that touches land_carry) is closed, the pin still runs and still fails on an unlisted reader, only later, and the block says what is left."
+    },
+    {
+     "id": "R5",
+     "summary": "T97's code lands again unchanged, with only the list and the manifest added",
+     "class": "within",
+     "why": "The red named the unlisted files and no other fault, so nothing in T97's design was at issue. D21 step 4 puts the ejected change back with its repair, and this changed section is reviewed again as rule (iv) asks."
+    },
+    {
+     "id": "R6",
+     "summary": "The open copy of T97's original section that the eject left is taken out, its archived copy kept",
+     "class": "within",
+     "why": "The section's text stands in the archive, so the record D21 step 3 keeps is not lost."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2702,58 +3015,46 @@
    "verdict": "CLEAR"
   },
   "T97": {
-   "section_sha256": "5991c8d83bd1b62d16cd0e696f9972a9f2e91be5b493db1ea6b4b97b066d0fc9",
+   "section_sha256": "058fb0e77932c3f276b9b4aacaa4f77cfffa46b2bc6302a7b8041085c318cb96",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "D1",
-     "summary": "folder::roll moves a part's newest rows past the bar to the month's last or a new part, asked at the end of the carry's conflict rules and at the filing's one writer",
+     "id": "R1",
+     "summary": "Both new readers (land_filing's replay.rs and settled.rs) are added to LEDGER_READERS, each saying what it reads; the pin itself is not loosened",
      "class": "within",
-     "why": "This is what T97's line asks for: the merge or the filing that takes a part past the bar rolls it over itself. It covers every merge rather than the one part, as the GM's 'fix causes, not symptoms' (2026-12-21) asks."
+     "why": "461 D21 step 3 rule (v) says no check reads a ledger row as a task's state. The entries say the files read a part's name and size and no row, so the pin keeps its job and the list is made true."
     },
     {
-     "id": "D2",
-     "summary": "A pull's merge driver rolls nothing; the pulled part keeps md-size's one-time allowance until the clone's next filing rolls it",
+     "id": "R2",
+     "summary": "land_carry's Cargo.toml names its tree-reading test modules as readers, so the first tier runs them whenever the crate is checked",
+     "class": "within",
+     "why": "The GM, 2026-12-21: fix causes, not symptoms. This answers why the red was first met at the correctness tier, beyond the two missing list entries."
+    },
+    {
+     "id": "R3",
+     "summary": "The sweep of the other gate crates changes nothing in them",
+     "class": "within",
+     "why": "The class was looked for and the block states no other crate that names no readers was found walking rust/; nothing asked is left out."
+    },
+    {
+     "id": "R4",
+     "summary": "rust/ is not added to land_carry's declared reads, so a reader added in a crate land_carry is not built from is met only when land_carry is next checked",
      "class": "narrowing",
      "ruling": "LEGITIMATE",
-     "why": "The line says the merge that takes a part past the bar rolls it, and a pull is such a merge, so this is an exception by the letter. It is a physical limit: git takes one path (%A) from a driver, so a second part would be in no commit and its rows could be lost. The purpose holds, as the clone's next filing rolls the part with no hand move and no filing is stopped, and the line itself names 'the merge or the filing'."
+     "why": "It leaves part of the class to be met late, against 'fix causes rather than symptoms'. The GM's own words in the same passage bound it: fixes are wanted so the tooling does not waste time, turns and tokens, and 'only to the extent that it can be done efficiently'. Declaring rust/ would, as the block states, measure the crate's coverage again on every Rust change, which defeats that purpose. The path that failed (a change that touches land_carry) is closed, the pin still runs and still fails on an unlisted reader, only later, and the block says what is left."
     },
     {
-     "id": "D3",
-     "summary": "A part both sides started is merged by row, their shared opening read as the base",
+     "id": "R5",
+     "summary": "T97's code lands again unchanged, with only the list and the manifest added",
      "class": "within",
-     "why": "Needed because rolling makes two trees starting one next part common; it keeps each row once, which the task needs."
+     "why": "The red named the unlisted files and no other fault, so nothing in T97's design was at issue. D21 step 4 puts the ejected change back with its repair, and this changed section is reviewed again as rule (iv) asks."
     },
     {
-     "id": "D4",
-     "summary": "The replay's dropped-change check leaves out a ledger part a rule wrote",
+     "id": "R6",
+     "summary": "The open copy of T97's original section that the eject left is taken out, its archived copy kept",
      "class": "within",
-     "why": "Limited to ledger parts a rule wrote, whose text rightly differs once rolled rows arrive; without it the filing the task wants to pass would be refused. The tests are to show both trees' rows standing once each."
-    },
-    {
-     "id": "D5",
-     "summary": "The 9 parts already past the bar are left until the next merge or filing that changes one",
-     "class": "within",
-     "why": "T97's line asks for the roll-over at the merge or filing, not a clearing of the backlog, and 484 FR-009 lets a file already over the bar stand if it does not grow. None of them stops a filing, since one that changes a part rolls it."
-    },
-    {
-     "id": "D6",
-     "summary": "The folded claims-bundle task: the claims crate's default output directories name the tree",
-     "class": "within",
-     "why": "Takes nothing from T97's line; it fixes the cause for every caller in the claims crate. The folded task's own line is not in the bundle, so its scope is read from the section."
-    },
-    {
-     "id": "D7",
-     "summary": "The arbiter's, modal checks' and question, key and intro bundles, which share one directory between trees too, are left and handed to the session to file",
-     "class": "within",
-     "why": "Neither T97's line (ledger rows) nor the section's goal (claims bundles) asks for them, so leaving them narrows nothing asked. The plan's reason, four readers to change, would not have justified an exception had they been asked for. The follow-up is not filed yet: the GM's exit at the task cap (2026-12-16) is a new feature."
-    },
-    {
-     "id": "D8",
-     "summary": "No run on the old code is owed, the fault having been seen on 500 T60 and T61",
-     "class": "within",
-     "why": "Nothing in the request or the line asks for a run on the old code; the line asks for two trees' rows and a third filing passing, which the tests cover."
+     "why": "The section's text stands in the archive, so the record D21 step 3 keeps is not lost."
     }
    ],
    "verdict": "CLEAR"
@@ -2798,6 +3099,88 @@
      "summary": "The entry's other bullets and the builder's rule in driftText are left as they are",
      "class": "within",
      "why": "The plan states they are already made from the faults or ask the builder for its own Reopens; the task names only the stock Reopens line."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T62": {
+   "section_sha256": "4e1a382e0b5e9c5b2dfd28a463fc73573e13f547667f2170adc8afc34b2939d5",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T62-ordinary-line",
+     "summary": "A close-out is an ordinary docs/tooling task line marked [procedure: close-out], not a new kind",
+     "class": "within",
+     "why": "The GM asked for close-outs as 'just another type of doc task'; the procedure mark makes it a type and the scheduler, light count and status line hold it like any other."
+    },
+    {
+     "id": "T62-filed-by-hand-in",
+     "summary": "The conversion's hand-in finds or files the close-out task and points its Leaves open at it",
+     "class": "within",
+     "why": "Part (1) of the task line: the hand-in files or readies it by itself and the ranking offers it for a light tree."
+    },
+    {
+     "id": "T62-cap-holds",
+     "summary": "The task cap holds: a full feature's close-out is filed in its last named successor with room, and with none the hand-in is refused, naming the claim of one",
+     "class": "within",
+     "why": "Replaces the exemption ruled NOT LEGITIMATE in round 1. It is the GM's cap of 2026-12-16 as he gave it: past the limit the task goes in a new feature. The refusal is that of make task-add and names the way on."
+    },
+    {
+     "id": "T62-fresh-builder",
+     "summary": "The conversion's own builder never takes the close-out because each run-list task starts a fresh builder",
+     "class": "within",
+     "why": "Meets part (1)'s 'never to the builder that did the conversion'."
+    },
+    {
+     "id": "T62-as-arg",
+     "summary": "close-out.js takes an arg `as`, required in a pool tree and refused elsewhere; its steps stage and none commits, ticks, files or frees",
+     "class": "within",
+     "why": "Parts (2) and (3): the workflow runs in the task's own light tree and the hand-in does the recording."
+    },
+    {
+     "id": "T62-one-hand-in",
+     "summary": "The close-out's make builder-done names the conversion as built and ticks both",
+     "class": "within",
+     "why": "Part (3), and the GM's 'Why can't it mark another task as finished too?'"
+    },
+    {
+     "id": "T62-refusals-kept-elsewhere",
+     "summary": "The pool-tree refusals of 500 T21, T28 and T31 are lifted only for the tree held for that close-out task",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Text and ruling unchanged from round 1. The refusals go where a close-out task runs, which is the whole purpose; in any other pool tree there is no close-out task to run, and lifting them there would let one conversion be closed out twice, against part (4)."
+    },
+    {
+     "id": "T62-not-offered-twice",
+     "summary": "A close-out is passed over while a paperwork-close-out worktree stands, by directory name; the brief and procedure-take refuse it too",
+     "class": "within",
+     "why": "Part (4): a conversion already being closed out is not offered twice."
+    },
+    {
+     "id": "T62-tick-both-by-script",
+     "summary": "make tick of a conversion by the script's route ticks its open close-out task as well",
+     "class": "within",
+     "why": "Part (4), take over with no loss: no close-out task is left open for work the script finished."
+    },
+    {
+     "id": "T62-earlier-conversions-stay-with-script",
+     "summary": "A conversion handed in before the landing gets no close-out task and stays the script's to close; the script's step stops only for those handed in after",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words: the change is to be made 'while the first batch is running', so that batch's hand-ins precede it. The set is finite and closed at the landing, every one still has a route that closes it, and stopping the script for them would strand them, against part (4)'s 'no loss'. No conversion handed in after the landing is excepted."
+    },
+    {
+     "id": "T62-workflow-started",
+     "summary": "The checklist runs the saved workflow and no second route is built, a builder launched as the pool launches them having started one (wf_b3f51764-3a3, 2026-12-22)",
+     "class": "within",
+     "why": "Answers round 1. The task line asks that whether a builder can start a workflow be checked first, with steps run without it only 'where not'; the check was made and the answer was yes, so the condition for a second route is not met. The plan states what the run did not show, agents dispatched by the workflow, and keeps the script's route until a real close-out is recorded."
+    },
+    {
+     "id": "T62-real-run-after-landing",
+     "summary": "The flow test writes the record by hand, the workflow's steps are run dry, and the first real close-out after the landing is the proof",
+     "class": "within",
+     "why": "The pinned flow (handed in, offered, light tree, both ticked by one hand-in) is tested; the request asks for tests, not a real close-out before landing, and the plan says plainly that none was run."
     }
    ],
    "verdict": "CLEAR"

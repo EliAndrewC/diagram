@@ -324,29 +324,6 @@ pub(super) fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
     put(root, &format!(".git/l7r-events/{feature}.jsonl"), &lines);
 }
 
-fn args(a: &[&str]) -> Vec<String> {
-    a.iter().map(|s| (*s).to_owned()).collect()
-}
-
-pub(super) fn run(a: &[&str]) -> crate::Reply {
-    cli(&args(a))
-}
-
-#[test]
-fn the_command_line_names_its_tool() {
-    let r = run(&["nope"]);
-    assert_eq!((r.code, r.stdout.as_str()), (2, ""));
-    assert!(r.stderr.starts_with("usage: l7r-gate reviews"));
-    assert_eq!(run(&[]).code, 2);
-    let root = bare("cli");
-    for tool in ["owed", "prereq", "checkpoint"] {
-        let r = run(&[tool, "--nope"]);
-        assert_eq!(r.code, 2, "{tool}");
-    }
-    let r = run(&["checkpoint", "hold", "--root", &root.to_string_lossy()]);
-    assert_eq!((r.code, r.stdout.as_str()), (0, ""));
-}
-
 #[test]
 fn the_helpers_read_as_python_did() {
     assert_eq!(py_path("./a/./b/"), PathBuf::from("a/b"));

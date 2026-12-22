@@ -1,17 +1,18 @@
-# `rust/gate/crates/process_checks/src/checks/decision_quiz/` - the decision quiz
+# `decision_quiz/` - `make decision-quiz IDENT=`
 
-The `process_checks` crate's rows for `decision_quiz.rs` and `decision_quiz/` (the `checks` crate's until 499 T91), split out of `rust/gate/crates/checks/CLAUDE.md` (483 T18)
-when that file passed md-size's 20,000-byte bar; the crate's other rows are `rust/gate/crates/process_checks/CLAUDE.md`'s. A path a row names bare is under the crate's
-`src/checks/`.
+Tests whether a process decision's directory conveys the decision: one agent writes questions, others answer them from the directory
+alone, a grader scores them. `../decision_quiz.rs` is the command, each run of it one step; its opening comment lists the steps.
 
-One entry a line (468 T03): add an entry as its own row, never inside another's.
+| open | when |
+|---|---|
+| `bundles.rs` | what each agent is given to read, and what is kept from it |
+| `form.rs` | the form of the questions, answers and grades, and the share of scenario questions |
+| `intake.rs` | the writer's questions taken in or refused |
+| `blind.rs` | a draft refused because its writer saw the decision's own directory |
+| `trace.rs` | which tasks the writer is given as the decision's source |
+| `runs.rs` | who reads in a run (`READERS=`), and when a run is owed |
+| `record.rs` | a run's tokens and scores (`AGENTS=`) |
+| `parts.rs` | a stored file cut to the size bar and read back whole |
 
-| | look here when | |
-|---|---|---|
-|  | `check decision-quiz` (`decision_quiz.rs`, 483 T16, T30, plan D14, D15, `make decision-quiz IDENT=`; renamed from `history-quiz` by T30, no alias): one ident's decision quiz a step a run - the question-writer's bundle (the `specs/` files naming the ident, and the tasks `trace.rs` traces from its citing code's commits and text and its own files but history.md), its `measurements/quiz/questions.md` taken in once well formed (`form.rs`: a `sources:` list, `## Q<n>` sections of `question:`, `answer:`, `source:`, no source naming history.md, a transcript off the pilot only as an answer's "only record"), a run `measurements/quiz/<UTC>Z/` (`run.json`: history.md's and questions.md's blobs, its readers) with the readers' bundles (`bundles.rs`: the directory less the quiz, the control less history.md, on the pilot alone the full source; the key held back, `refs.json`'s quiz entries dropped), their answers and the grader's grades taken in complete, `AGENTS=` recording `tokens.tsv` and `summary.md` (`record.rs`, transcripts read as `review-cost` reads them); a closed run followed once a file of the decision or its questions change (T30, `runs.rs`); bundles under the git common directory's `l7r-decision-quiz/<IDENT>/`; a new-layout ident's `refs.json` written again after each change |  |
-|  | `decision_quiz/parts.rs` (483 T25): the quiz's questions, answers and grades stored as `<name>.md`, `<name>-2.md` and on, each within md-size's `CAP`, cut before a `## ` heading, else a line, else a character boundary, read back joined byte for byte; `run.json`'s questions blob is the joined text's |  |
-|  | `decision_quiz/runs.rs`, `intake.rs` (483 T30, T28 folded in, plan D15): `READERS=` names a run's readers - unnamed, a first run has all of the ident's (the reader, no-history, on the pilot full-source) and a rerun the reader alone; named, the reader always, full-source the pilot's, a first run keeping no-history - and the grader grades those it has, `AGENTS=` naming those alone; a run owed when a file of the decision (CLAUDE.md, why.md, history.md, ident.json, decision.md, measurements/CLAUDE.md) or its questions change since the last run, by the blobs `run.json` keeps (`files`), a run before T30 kept none owing one; the writer asked for about half scenario questions (`form.rs`'s `kind:`, `SHARE` at least 2 in 5, a GUESS), each keyed to a file `refs.json` lists citing the decision (its `citations` and its `rules` under `rust/` or `scripts/` but a `.md`) and none of the decision's own files but refs.json, and a stored set short of them given more beside it (ids of their own, sources merged); a new run's grader bundle emptied, so an earlier run's grades are never taken in; `summary.md` the kinds and the bar, PASS at no answer of the reader confidently wrong |  |
-|  | `decision_quiz.rs`'s `WRITER`, `READER`, `GRADER` (483 T18): the agent types its dispatch lines name |  |
-|  | `decision_quiz/bundles.rs`'s blindness (483 T41): no agent's bundle points a read into `docs/process/<IDENT>/`, whose `CLAUDE.md` the harness attaches to any read under it - the writer reads a copy of `refs.json` written beside its bundle, and the full-source reader's source list drops the decision's own files, read in its `ident/` copy |  |
-|  | `decision_quiz/blind.rs` (483 T58, found by T57): the writer's blindness held at intake - a draft (first set or more beside it) refused whose writer's transcript (`WRITER=`, else the newest `decision-quiz-writer` by its `.meta.json` naming the writer's bundle; none found refused) shows a tool input naming `docs/process/<IDENT>` whole or a `nested_memory` attachment of a file under it, the fix a fresh writer on the bundle |  |
-|  | `decision_quiz/bundles.rs`'s file list (485 T45): a reader's `bundle.md` names each file its `ident/` holds, `- ident/<path>` a line, each to be read before answering - the 2026-12-15T10-31-11Z rerun of COORDINATOR_KEPT_AWAKE's reader opened CLAUDE.md, why.md and history.md alone and answered Q10 "cannot tell", taking `ident.json` (its reopen triggers), in its bundle, for missing |  |
+**Never point an agent's bundle at `docs/process/<IDENT>/`**: reading any file there attaches that decision's `CLAUDE.md` to the agent, which
+gives it the answers. A bundle holds a copy.

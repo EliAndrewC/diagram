@@ -1,0 +1,123 @@
+{
+ "feature": "505-code-comments",
+ "tasks": {
+  "T01": {
+   "section_sha256": "729d6a17c099ac411fd64d1a78175d763f4cc782537b8a69a8ba4082a16f9cef",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T01-scope",
+     "summary": "The trial is D2 on FR-004's four files, comments alone, with D3's reader and both D4 records; showing the GM is T02, which waits for it.",
+     "class": "within",
+     "why": "The GM: 'file this as its own feature, starting with that trial'. The four files are FR-004's, comments alone is FR-002, and the showing is kept as T02's, not dropped."
+    },
+    {
+     "id": "T01-size",
+     "summary": "Dense comments that held little history came out no shorter; size is not a criterion.",
+     "class": "within",
+     "why": "The GM asked whether each comment deserves to be there and says why, and said he was 'not asking you to, like, estimate future token savings'. The limit is stated openly, and T02 puts the result to him."
+    },
+    {
+     "id": "T01-order",
+     "summary": "Count, comments, reader, mends, count again, records; every finding of the reader mended.",
+     "class": "within",
+     "why": "It is D2's order, and mending every finding is at least what FR-006 asks (mended or answered)."
+    },
+    {
+     "id": "T01-exits",
+     "summary": "Conform to the rules as they stand; on failure record it and set the task down, a claim that it cannot be done going to the round arbiter.",
+     "class": "within",
+     "why": "No rule of the standard is loosened and no comment is exempted; what the GM thinks of the rules is left for T02 to ask."
+    },
+    {
+     "id": "T01-done",
+     "summary": "Done is the count before and after with each line left and its rule, unchanged markers, builder-checks reading the change as comments alone, the reader's findings mended, and the examples file.",
+     "class": "within",
+     "why": "These are the measures of FR-010, SC-003, SC-004, SC-005 and D4, none left out."
+    },
+    {
+     "id": "T01-left-why-md",
+     "summary": "An untrue statement in HOUSE_STYLE_CORRECTED/why.md is filed as 502 T42, not mended here.",
+     "class": "within",
+     "why": "The request covers the comments of the Rust code; a process page is outside it, and the GM's words are to file fixes for what is noticed (FR-009)."
+    },
+    {
+     "id": "T01-left-checklist",
+     "summary": "The plan checklist taking a comments-only change for code is filed as 502 T45, not fixed here.",
+     "class": "within",
+     "why": "A tooling fix in compiled code; the GM wants nothing about the Rust code changed here and noticed fixes filed apart. Until it lands the batches owe more review, not less."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "blocks": {
+  "### T01 The trial": {
+   "sha256": "ca29d575450042cebec0b2a10c58c8cc9a620bd7e8b39978cbd220182352ab52",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "b908bb3b69c19b65aa3635c6ed283f4a0c98422322a57e2bbcf0c7d4580078fb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T01 Approach (checklist part A)",
+    "### T01 The trial"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T01-scope",
+     "summary": "The trial is D2 on FR-004's four files, comments alone, with D3's reader and both D4 records; showing the GM is T02, which waits for it.",
+     "class": "within",
+     "why": "The GM: 'file this as its own feature, starting with that trial'. The four files are FR-004's, comments alone is FR-002, and the showing is kept as T02's, not dropped."
+    },
+    {
+     "id": "T01-size",
+     "summary": "Dense comments that held little history came out no shorter; size is not a criterion.",
+     "class": "within",
+     "why": "The GM asked whether each comment deserves to be there and says why, and said he was 'not asking you to, like, estimate future token savings'. The limit is stated openly, and T02 puts the result to him."
+    },
+    {
+     "id": "T01-order",
+     "summary": "Count, comments, reader, mends, count again, records; every finding of the reader mended.",
+     "class": "within",
+     "why": "It is D2's order, and mending every finding is at least what FR-006 asks (mended or answered)."
+    },
+    {
+     "id": "T01-exits",
+     "summary": "Conform to the rules as they stand; on failure record it and set the task down, a claim that it cannot be done going to the round arbiter.",
+     "class": "within",
+     "why": "No rule of the standard is loosened and no comment is exempted; what the GM thinks of the rules is left for T02 to ask."
+    },
+    {
+     "id": "T01-done",
+     "summary": "Done is the count before and after with each line left and its rule, unchanged markers, builder-checks reading the change as comments alone, the reader's findings mended, and the examples file.",
+     "class": "within",
+     "why": "These are the measures of FR-010, SC-003, SC-004, SC-005 and D4, none left out."
+    },
+    {
+     "id": "T01-left-why-md",
+     "summary": "An untrue statement in HOUSE_STYLE_CORRECTED/why.md is filed as 502 T42, not mended here.",
+     "class": "within",
+     "why": "The request covers the comments of the Rust code; a process page is outside it, and the GM's words are to file fixes for what is noticed (FR-009)."
+    },
+    {
+     "id": "T01-left-checklist",
+     "summary": "The plan checklist taking a comments-only change for code is filed as 502 T45, not fixed here.",
+     "class": "within",
+     "why": "A tooling fix in compiled code; the GM wants nothing about the Rust code changed here and noticed fixes filed apart. Until it lands the batches owe more review, not less."
+    }
+   ]
+  }
+ ]
+}

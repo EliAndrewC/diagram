@@ -32,8 +32,8 @@ of, like, doesn't work very well" (10:37). [phase 1]
   nothing of the writer's reasoning.
 - It looks for what is wrong: a statement the tree does not bear out, a sentence no session needs, something a new session needs and is
   not told, a folder that should have a file and has none, a file that has grown a manual. It opens what the text names.
-- Each finding is applied, or answered with evidence and ruled on by the reader; the files land on a clean verdict. The root file is judged
-  first and by itself. The rounds are bounded as the project's other reviews are, the round arbiter ruling where the bound is reached.
+- Each finding is applied, or answered with evidence and ruled on by the reader. The files may reach staging before they are judged; the sweep
+  is not done until the last reader's verdict is clean and every finding is applied or ruled on. The root file is judged first and by itself. The rounds are bounded as the project's other reviews are, the round arbiter ruling where the bound is reached.
 - The check is this feature's own: its brief stands in the feature's folder and is no standing agent, since the standing process is
   RN-234's. The brief and what it caught are left where that work can use them.
 - The verdict is not shown to the GM before the text lands. That is a choice: "I feel like we can make this work. Like, we can do something
@@ -55,25 +55,31 @@ because then you just have to remember ... which mode is which" (10:37).
 rules"; "anything that is not already a process decision can become a process decision" (10:45). The session counted 163 entries in twelve
 parts and an index.
 
-- Each entry goes to one place, by its kind:
-  - **His words behind a reviewer's note** go to the decision that note became, or with the note while no decision covers it.
-  - **A ruling on how we work** joins the decision that applies it, as its source and history, or becomes a new decision.
+- **His words go whole into the specs, and the rule goes where it is applied.** Of a decision's `history.md` he said "I am still being quoted,
+  which I thought we had decided not to do anywhere except the specs" (2026-12-09,
+  `specs/483-process-ident-format/request/02-the-gm-s-review-of-the-pilot-2026-12-09.md`). So each entry's words stand in a dated rulings file in
+  this feature's folder, `rulings-YYYY-MM-DD.md` by the day he gave them, unless a `request.md` holds them already. The file's place and name are a
+  choice: the attribution check accepts that form. What applies the ruling states it and names where his words stand; it does not quote them.
+- Each entry is applied in one place, by its kind:
+  - **His words behind a reviewer's note**: the note points at them, or the decision that note became names them.
+  - **A ruling on how we work** joins the decision that applies it, whose `history.md` names where the words stand, or becomes a new decision.
   - **How maps are drawn** is a process decision too (FR-019).
   - **A fact about the setting** (a provincial city's 3,000, Ryusei's lineages) goes to the research page or the document that applies it:
     "some of what is there probably does not belong as process decision rules, and that can go into other places, such as, uh, research"
     (10:42).
-- The sorting is written first, a line an entry: its heading, its kind, where its words are to stand. That is phase 1. The same list
+- The sorting is written first, a line an entry: its heading, its kind, where its words are to stand and what is to apply it. That is phase 1. The same list
   records each move as it is made, and the folder is deleted when every entry's words stand in their new place and each passage has been
   compared (FR-003).
 - What names the folder is pointed at the new places: the check on GM attributions (`rust/gate/crates/checks/src/checks/gm_attributions.rs`),
-  which must accept a decision as a home for his words; the reviewer notes' pointers and the coverage tools that follow them; the agent
-  files; and the guidance and process documents. A later ruling of his that no `request.md` holds is entered in the decision it bears on.
+  which takes a dated rulings file already and is to stop taking the folder; the reviewer notes' pointers and the coverage tools that follow them; the agent
+  files; and the guidance and process documents. A later ruling of his that no `request.md` holds is entered in
+  a dated rulings file of the feature then at work (a choice), and the decision it bears on names it.
 - **Most of it waits for nothing.** Words that go with an uncovered reviewer's note, facts about the setting, and rulings that become a new
   decision (made in an ordinary task, not by the conversion procedure) move as soon as they are sorted, each in the phase its change
   belongs to.
 - **One kind waits: an entry that joins a decision the rollout has still to convert.** It moves once that decision's conversion has landed on
-  `develop`, which can be checked decision by decision. The ground is that the conversion rewrites the decision's directory, so words added
-  meanwhile would collide with it or be missed by it. This wait is a choice of this spec, not his ruling. An entry that waits stays in the
+  `develop`, which can be checked decision by decision. The ground is that the conversion rewrites the decision's directory, so a rule or a
+  source added meanwhile would collide with it or be missed by it. This wait is a choice of this spec, not his ruling. An entry that waits stays in the
   folder until it moves.
 
 **FR-019 - How maps are drawn is a process decision, in a category for maps.** "maps being drawn at true size does sound like a process

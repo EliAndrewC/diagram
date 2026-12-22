@@ -1,4 +1,4 @@
-// A Mode A sheet read into the audit's geometry (feature 449 T170): `l7r/diagram/tools/pack_audit/parse.py`'s [`parse_svg`] and its
+// A building map's sheet read into the audit's geometry (feature 449 T170): `l7r/diagram/tools/pack_audit/parse.py`'s [`parse_svg`] and its
 // records ([`Rect`], [`Label`], [`ParsedPlan`]) ported, the fill, stroke and pattern vocabulary with them. The notes census counts a
 // sheet's fire-water tubs by it ([`crate::census`]), and the audit's checks read it ([`crate::audit`]).
 //

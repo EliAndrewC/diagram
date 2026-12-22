@@ -1,0 +1,123 @@
+// 500 T62: a conversion's hand-in files its own close-out task, a light builder's, and leaves the conversion open to it; that task's
+// hand-in ticks both in its one commit.
+
+use l7r_base::builder_pool::{self, Base, Tree};
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_records::features::tasks;
+use l7r_records::procedure::close_out;
+
+use super::super::super::tests::has;
+use super::super::run;
+
+const PROCEDURE: &str = "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n";
+
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+#[test]
+fn a_conversion_s_hand_in_files_its_close_out_whose_own_hand_in_ticks_both() {
+    closes_out("hand-in-closing", "", "449");
+}
+
+// 500 T62's review: a conversion of a feature at its task cap has its close-out filed in the successor (489 D2, D3), and the one
+// hand-in from there ticks the conversion in its own feature.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+#[test]
+fn a_full_feature_s_conversion_is_closed_out_from_its_successor() {
+    let full: String = (10..107).map(|n| format!("- [x] T{n} done\n")).collect();
+    closes_out("hand-in-closing-full", &full, "450");
+}
+
+// A conversion of 449, whose tasks.md holds `more` beside it, handed in and then closed out by its close-out task, filed in `home`.
+fn closes_out(tag: &str, more: &str, home: &str) {
+    let (fx, tree) = super::at_hand_in(tag);
+    for name in ["process-decision-conversion", "close-out"] {
+        put(
+            &fx.root,
+            &format!("docs/process/procedures/{name}.md"),
+            PROCEDURE,
+        );
+    }
+    let line =
+        "- [ ] T1 [procedure: process-decision-conversion] `X_Y` converted\n- [ ] T9 another\n";
+    put(&fx.root, "specs/449-x/tasks.md", &format!("{line}{more}"));
+    let spec = "# X\n\n**Status**: Open\n**Successors**: 450\n";
+    put(&fx.root, "specs/449-x/spec.md", spec);
+    put(&fx.root, "specs/450-y/tasks.md", "- [ ] T1 its own\n");
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "the conversion filed"]);
+    git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    git(&tree, &["checkout", "-q", "--detach", "refs/heads/staging"]);
+    std::fs::remove_file(tree.join("rust/held.rs")).unwrap();
+    put(&tree, "specs/449-x/arbiter.jsonl", "{\"trigger\": \"ask:x-y\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}\n");
+    let hand_in = |(feature, task): (&str, &str), msg: &str| {
+        let args = [task.to_owned(), feature.to_owned()];
+        run(&args, &tree, (msg, "", ""), &Ok(Base::Staged), &|a| {
+            super::pass(&fx.land, a)
+        })
+    };
+    let of = |feature: &str| tasks::all_text_at(&fx.root, "refs/heads/staging", feature);
+    let all = || of("449") + &of("450");
+    let msg = "449 T1: X_Y converted\n\nLeaves open: T1\n\nDecisions: none";
+    // a first pass's refusal files it once, the rerun taking the task the tree holds
+    let args = ["T1".to_owned(), "449".to_owned()];
+    let stop = run(&args, &tree, (msg, "", ""), &Ok(Base::Staged), &|_| {
+        vec!["a reason".to_owned()]
+    });
+    has(&stop.stderr, "refused by the first pass");
+    super::landed(&hand_in(("449", "T1"), msg));
+    let own = close_out::task_for(&of(home), "449", "T1").unwrap();
+    assert_eq!(all().matches("the close-out of 449 T1").count(), 1);
+    let said = git(
+        &fx.root,
+        &["log", "-1", "--format=%B", "refs/heads/staging"],
+    );
+    let named = |from: &str, feature: &str, task: &str| {
+        if feature == from {
+            task.to_owned()
+        } else {
+            format!("{feature}:{task}")
+        }
+    };
+    has(
+        &said,
+        &format!("Leaves open: T1 -> {}", named("449", home, &own)),
+    );
+    assert!(!tasks::archived(&of("449"), "T1"));
+
+    // its own builder, in a tree at staging's tip, the conversion's record written
+    git(&tree, &["checkout", "-q", "--detach", "refs/heads/staging"]);
+    let common = l7r_base::layout::common_dir(&tree).unwrap();
+    let held = Tree {
+        tree: tree.clone(),
+        feature: home.to_owned(),
+        tasks: vec![own.clone()],
+        since: "2026-12-22T06:00:00Z".to_owned(),
+    };
+    builder_pool::write(&common, &[held]).unwrap();
+    put(&tree, "specs/449-x/arbiter.jsonl", "{\"trigger\": \"ask:x-y-closed\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}\n");
+    for d in ["449-x", "450-y"] {
+        let row = "{\"verdict\": \"CLEAR\", \"as\": \"procedure\"}";
+        let text = format!("{{\"tasks\": {{\"T1\": {row}, \"{own}\": {row}}}}}\n");
+        put(&tree, &format!("specs/{d}/plan-review.json"), &text);
+    }
+    let closed = hand_in(
+        (home, &own),
+        &format!("{home} {own}: X_Y closed out\n\nDecisions: none"),
+    );
+    super::landed(&closed);
+    for (feature, task) in [("449", "T1"), (home, own.as_str())] {
+        assert!(tasks::archived(&of(feature), task), "{task}: {}", all());
+    }
+    let said = git(
+        &fx.root,
+        &["log", "-1", "--format=%B", "refs/heads/staging"],
+    );
+    has(
+        &said,
+        &format!(
+            "Built here: {} - its close-out is {own}",
+            named(home, "449", "T1")
+        ),
+    );
+}

@@ -112,3 +112,12 @@
 - **Taken**: the refusal, in `blocks_judged`, asked at the builder's review tier alone (485 T57 found it named by no rule).
 - **Reopens**: a repair refused for an unchanged section whose review then found nothing new, often enough to cost more than
   it catches.
+
+## A close-out task's own record: a second close-out, or its conversion's row (2026-12-22, 500 T62)
+
+- **Weighed**: holding a close-out task (the conversion's checks as a task of its own) on evidence of its own, against the row
+  `make procedure-close` writes for the conversion.
+- **Rejected**: evidence of its own: the task is the gathering of the conversion's evidence, so a second set would judge nothing.
+- **Taken**: `reviewer_records` writes the one row for both tasks, and a hold on the close-out names the
+  conversion's command.
+- **Reopens**: a close-out task ticked with its conversion's record missing, once.

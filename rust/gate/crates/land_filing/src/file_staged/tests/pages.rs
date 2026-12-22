@@ -63,8 +63,12 @@ fn a_mark_left_by_a_killed_runner_holds_nothing() {
 
 // The pages role's tree of the fixture's layout: `<main checkout>/.worktrees/pages`, a linked tree detached at `staging`.
 fn pages_tree(w: &World) -> PathBuf {
+    pages_named(w, "pages")
+}
+
+fn pages_named(w: &World, role: &str) -> PathBuf {
     put(&w.root, ".git/info/exclude", ".worktrees/\n");
-    let pages = w.root.join(".worktrees/pages");
+    let pages = w.root.join(".worktrees").join(role);
     git(
         &w.root,
         &[
@@ -115,6 +119,23 @@ fn the_pages_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_ti
     );
     assert_eq!(git(&pages, &["rev-parse", "HEAD"]), w.rev(STAGING));
     assert!(pages.join("docs/a.md").is_file());
+}
+
+// 501 T97: two queues at once, each in a tree of its own, and each one's end files its own onto `staging`, the second onto the first's.
+#[test]
+fn two_queues_trees_are_each_filed_by_their_own_end() {
+    let w = World::new("file-pages-two", STAGED);
+    let (one, two) = (pages_tree(&w), pages_named(&w, "pages2"));
+    page_commit(&one, "<p>one</p>\n");
+    put(&two, "research/questions/0002-y.html", "<p>two</p>\n");
+    git(&two, &["add", "-A"]);
+    git(&two, &["commit", "-qm", "the second queue's page"]);
+    for tree in [&one, &two] {
+        let said = file_pages(tree);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+    }
+    assert_eq!(git(&two, &["rev-parse", "HEAD"]), w.rev(STAGING));
+    assert!(two.join(PAGE).is_file());
 }
 
 #[test]

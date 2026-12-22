@@ -171,7 +171,6 @@
     "docs/records/review-ledger/2026-12-38.md",
     "docs/records/review-ledger/2026-12-45.md",
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
     "rust/gate/crates/task_add/src/task_add/rank.rs",
@@ -184,6 +183,7 @@
     "rust/gate/crates/task_brief/src/pool_hold.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run.rs",
     "rust/gate/crates/task_tick/src/task_start.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs",
     "rust/guard/shared/base/src/change_kind.rs",
     "rust/guard/shared/lane/src/pool_hold/detection.rs",
     "rust/guard/shared/lane/src/pool_hold/run.rs",
@@ -194,6 +194,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/early.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/first.rs",
@@ -961,6 +962,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs",

@@ -1,5 +1,5 @@
-// The sheet written (derivation T208, "Writes"): every drawn shape with its kind, in the form the audit and the page read of every Mode A
-// sheet - the precinct rect of each court, the spine's grounds, the buildings with their rooms, bays and interiors, the doors, the parts,
+// The sheet written (derivation T208, "Writes"): every drawn shape with its kind, in the form the audit and the page read of every building
+// map's sheet - the precinct rect of each court, the spine's grounds, the buildings with their rooms, bays and interiors, the doors, the parts,
 // the walls broken at their openings - and each caption DECLARED (its words, face, size and what it names), never placed: the one placer
 // seats them afterwards (`crate::caption_place`, feature 449 T202). Feet become pixels here alone, 3 px = 1 ft.
 //

@@ -1,5 +1,5 @@
 // The one-sheet sweep's tests (feature 449 T252): the reference map and a hand sheet passing by name, a generated exception composed
-// never read, each finding a line, and what is not a Mode A sheet refused.
+// never read, each finding a line, and what is not a building map's sheet refused.
 //
 // Research:
 //     the one-sheet sweep's tests - NONE: fixtures and assertions, deciding nothing about a building
@@ -16,7 +16,7 @@ fn args(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// The reference map of `make maps`' Mode A row (a generated compound, composed in process) and a hand sheet both pass by name.
+// The reference map of `make maps`' building-map row (a generated compound, composed in process) and a hand sheet both pass by name.
 #[test]
 fn a_pool_sheet_named_passes_its_tiers_checks() {
     let r = main(
@@ -78,7 +78,7 @@ fn each_finding_is_a_line_and_fails() {
     assert_eq!(listed("m", &[]), ("m: clean\n".to_owned(), false));
 }
 
-// What is not a Mode A pool sheet is refused with the way to name one: no map, a hamlet, a frozen exhibit, a sheet with no svg.
+// What is not a building map's pool sheet is refused with the way to name one: no map, a hamlet, a frozen exhibit, a sheet with no svg.
 #[test]
 fn what_is_not_a_mode_a_sheet_is_refused() {
     let r = main(&args(&[]), &tree());

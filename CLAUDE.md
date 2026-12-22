@@ -2,34 +2,31 @@
 
 <!-- container-mounts: ..:/host-l7r-repo .cargo-cache:/home/agent/.cache/l7r-cargo-target .tools-cache:/home/agent/.cache/l7r-tools -->
 
-This repository is the diagram project of the GM's L5R worldbuilding: building plans (Mode A) and settlement maps
-(Mode B), deliberately one package (`docs/guidance/maps/package-boundary.md`). This file holds what every session needs every time
-and an index; the detail is in the `docs/` topic files it names, each opening with "Load this file when:".
+This project makes the maps of the GM's L5R worldbuilding: settlement maps, and maps of buildings and compounds. This file holds
+what every session needs every time, and an index; the detail is in the files it names.
 
-The process tooling (the lane, builders, guards, reviews; mostly `rust/gate/`, `rust/guard/`, `scripts/`) has outgrown the map
-project it serves, by design: the GM plans to extract it into its own project, and its size is not a concern to raise
-(`docs/gm-rulings.md`, 2026-12-09).
+Much of the repository is the process tooling that runs the work (the lane, builders, guards, reviews; mostly `rust/gate/`,
+`rust/guard/` and `scripts/`). Its size is by design, not a concern to raise: it is to become a project of its own.
 
 | you are | read |
 |---|---|
-| drawing a map or a building plan | `docs/guidance/maps/usage.md` (Mode A detail: `docs/guidance/maps/buildings.md`; before scripting a settlement map, `docs/guidance/maps/migration-plan.md`) |
-| changing the engine, a pool generator or a test | `l7r/diagram/CLAUDE.md` - the dev loop; it auto-loads under `l7r/diagram/`, `pool/` and `tests/` |
-| writing or checking the research record | `research/CLAUDE.md` - it auto-loads under `research/` |
+| drawing a map | `docs/guidance/maps/usage.md`; for a building or compound also `docs/guidance/maps/buildings.md`; before scripting a settlement map, `docs/guidance/maps/migration-plan.md` |
+| changing the engine, a pool map's spec or a test | `l7r/diagram/CLAUDE.md` - the dev loop; it loads by itself under `l7r/diagram/`, `pool/` and `tests/` |
+| writing or checking the research record | `research/CLAUDE.md` - it loads by itself under `research/` |
 
 Every top-level folder, with when to look there: "Folders", at the end.
 
-The GM's setting notes the research cites live in gm-assistant, mounted at `/host-l7r-repo/gm-assistant` (`setting/`,
-`cosmology/`, `campaigns/`), and in `/host-l7r-repo/setting/` (`make canon` searches both); the canonical campaign notes are
-`/host-l7r-repo/setting/l7r.md`. What is written here draws on them for tone, style and detail. Nothing here edits them or runs git against `/host-l7r-repo`; the webapp, the content
-skills and Obsidian Portal are gm-assistant's.
+The GM's setting notes are in `/host-l7r-repo/setting/` (the canonical campaign notes are its `l7r.md`) and in gm-assistant, at
+`/host-l7r-repo/gm-assistant` (`setting/`, `cosmology/`, `campaigns/`); `make canon TERMS=` searches the two `setting/` folders. What
+is written here follows them in tone, style and detail. Nothing under `/host-l7r-repo` is edited, committed or pushed from here.
 
-**A feature is REPOSITORY + number.** This repository's numbers continue from 132 (gm-assistant restarts at 200).
+A feature number is this repository's own: gm-assistant numbers its features too, so name the repository when citing one of its.
 
 ## Core rules
 
 ### House style
 
-- Hyphens only (no em- or en-dashes) and American spellings, everywhere - `house_style_hooks.rs` corrects the text. Both stop
+- Hyphens only (no em- or en-dashes) and American spellings, everywhere - a hook corrects the text. Both stop
   at a quotation: another source's passage and the GM's own writing (`<!-- SOURCE: GM NOTES -->`, `l7r.md`,
   `specs/*/request.md`) keep their own.
 - "People" has caste meaning: only samurai are "people". In demographic, statistical or analytical writing use humans /
@@ -65,7 +62,7 @@ The full text with the GM's rulings: `docs/process/feature-work.md`; how
 we work and why, each decision with its numbers: `docs/process/process-decisions.md`.
 
 - Feature work is a feature under `specs/`: the claim (`make claim SLUG=<slug>`, export both lines it prints), the GM's words in
-  `request.md`, the spec and its `spec-fidelity` review, the plan sections, the tasks
+  `request.md`, the spec and its `spec-fidelity` review against those words, the plan sections, the tasks
   (`docs/process/feature-work/part-1.md`, "The route"); a tweak is done directly.
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
   approved by the asking, and an overflow feature (the successor of a feature at its task cap) needs none. `make open-features` lists what is open.
@@ -73,8 +70,8 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   builder follows its brief and `scripts/container/builder/`.
 - Decide first, then check; a tripwire or a PROCESS stop goes to the round arbiter (`make arbiter-bundle`,
   `make arbiter-ask`); the ONE door to the GM is a `for_gm` question through `escalation-check`.
-- Run the chain end to end, unattended; when stuck, the next step is a measurement. Do the literal thing
-  (`docs/process/feature-work/part-1.md`); a spec is reviewed by `spec-fidelity` against the GM's words before implementation.
+- Run the chain end to end, unattended; when stuck, the next step is a measurement. Do the literal thing: asked for X, build X,
+  never "X except where Y".
 - No known regressions; fix a defect in the code at hand, file any other in the same turn - a defect is a wrong outcome, not a
   difference (`docs/process/feature-work/part-2.md`).
 - A decision is recorded where it is made: `docs/process/process-decisions.md` or `docs/process/audits/`, in the same turn or landing.
@@ -86,65 +83,54 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 
 Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, from the root CLAUDE.md, in full").
 
-- Everything runs through `make`: `make quick` while iterating, `make done` once at the end, backgrounded, never polled;
-  `make done` reports every failure together - fix them all, re-run once.
+- Everything runs through `make` (each target's `##` line in the Makefile says what it takes): `make quick` while iterating,
+  `make done` once at the end, backgrounded, never polled; `make done` reports every failure together - fix them all, re-run once.
 - An output may differ from what it replaces so long as everything works and the research claims hold - no change is held
-  to its bytes, and speed work may always change maps (the GM, 2026-10-18 and 2026-11-18).
+  to its bytes, and speed work may always change maps.
 - New Rust code owes 100% line coverage from its own tests. Edit with `Edit`; a large file through its make target.
 - Nothing is reported done until what it made has been checked itself: the file read, the map looked at, the command run. Delegated
   work too: read a sample of what changed, or run a query on it, before passing on an agent's "done".
 
 ## Worktrees
 
-The full spec and every failure mode: `docs/process/worktrees.md`. A guard's message that still says "Session clones" means this
-section (463 step 11 rewords them).
+The full spec and every failure mode: `docs/process/worktrees.md`.
 
-- `/diagram` is the one checkout, clean on `main`: landed state and the rendered maps, never a workspace (render-sync is the
-  one thing that runs there); GitHub `main` is main. Every worktree hangs off it at `/diagram/.worktrees/<role>`: the
-  coordinating session works in `coordinator` (detached; a session needs no particular name), a builder in the pool tree its
-  brief names (on its task branch `task/<feature>-<tasks>`). `scripts/sync-with-main.sh sync-in` starts every piece of work.
+- `/diagram` is the one checkout, clean on `main`: landed state and the rendered maps, never a workspace. Every worktree hangs off
+  it at `/diagram/.worktrees/<role>`: the coordinating session works in `coordinator` (detached; a session needs no particular
+  name), a builder in the pool tree its brief names.
 - Stop-work: commit, then, where `make tiers` shows `hand-in-base` `staged`, `make file-staged MSG=`, which files onto
-  `staging` and never pushes to main - or, at `origin`, `scripts/sync-with-main.sh done`. The delta picks the route: no engine
-  code -> DIRECT; engine code (`l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md`)
-  -> GATED on a green `make done`. A task's work goes in by its hand-in, `make builder-done`, which ticks its box;
-  the lane lands it (`make land` runs in the lane's tree alone and ticks nothing). `make land-tooling FILES=` lands tooling alone.
-- The three branches: a hand-in lands on `staging`; PROMOTION moves it to `develop` once the correctness tier's checks pass;
-  VALIDATION (the lane, its gate and review) lands `develop` on main; nobody commits to either by hand.
-  A fault first found at validation is no reason for an earlier check: one moves to a builder, the filing or promotion only
-  where what slips through keeps breaking `develop` for others (the GM, 2026-12-19; RN-213).
-- Never rewrite history (no rebase, squash, amend or force push); never commit or push against `/host-l7r-repo`.
+  `staging` and never pushes to main - or, at `origin`, `scripts/sync-with-main.sh done`.
+- A task's work goes in by its hand-in, `make builder-done`, which ticks its box and commits onto `staging`. PROMOTION moves
+  `staging` to `develop` once the correctness tier's checks pass; VALIDATION (the lane, its gate and review) lands `develop` on
+  `main`. Nobody commits to `staging`, `develop` or `main` by hand.
+- Never rewrite history (no rebase, squash, amend or force push).
   `git -C <path>` for every git call, one tree per command, no bare `cd`.
 - Never commit a secret's value: secrets stand in `development-secrets.ini`, which git ignores; no check reads a commit for one.
 
 ## What is enforced
 
-Every guard has a test companion (`make hooks-test`), a message naming the compliant command, and an escape stating a
-reason of two words or more; every firing is recorded (`make audit`, `make guard-log GUARD=<name>`). What is enforced:
-`make guards`; each guard's rule and ruling: the `decision.md` of the idents it cites, `docs/process/<IDENT>/` (index:
-`docs/process/guards/CLAUDE.md`).
+Every guard has a message naming the compliant command, and an escape stating a reason of two words or more; every firing is
+recorded (`make guard-log GUARD=<name>`). What is enforced: `make guards`; each guard's rule and ruling: `docs/process/<IDENT>/`,
+for the idents it cites (index: `docs/process/guards/CLAUDE.md`).
 
 ## Folders
 
-Every top-level folder and when to look there; a folder's own `CLAUDE.md` index says the rest.
+A folder's own `CLAUDE.md`, where it has one, says the rest.
 
 - `.cargo/` - the Rust build's settings: when a build's flags or target directory surprise you.
 - `.claude/` - Claude Code's settings, `agents/` (the review and verification agents), `workflows/`: when you
-  dispatch an agent or wire a hook. A pre-329 path under `.claude/skills/` + the project's name now drops that prefix.
-- `.tooling/` - our own templates (`templates/`: the spec, the plan with its Rules Check, the trial, a phase's checklist, a
-  budget's derivation) and `affects.json`: when you start one of them.
-- `docs/` - the documentation by kind: `guidance/` (engine, maps, research), `process/` (the decisions, idents and process
-  guidance; `process/measurement.md`, how the project measures its own work), `records/` (`records/review-ledger/`, every
-  review pass), `settings/` (tools' inputs), `generated/`, `gm-rulings.md` (his words no spec records): when you need how or
-  why the work is done (`docs/CLAUDE.md`).
-- `l7r/` - the engine's Python and data under `l7r/diagram/`: when you change the engine (`l7r/diagram/CLAUDE.md`).
-- `pool/` - the shipped maps, each its spec, renders and notes: when you draw, render or review a map.
-- `legacy-hand-authored-pool/` - the frozen hand-authored exhibits: only to compare with an old hand-drawn map.
-- `research/` - the research record the rendering decisions cite: before any rendering decision (`research/CLAUDE.md`).
-- `rust/` - the Rust code: `gate/` (`l7r-gate`, the checks and tools), `guard/` (the hook guards), `phases/` and `mode_a/`
-  (the engine), `browser/`, `embed/`, `parked/`: when a make target, check, guard or engine stage changes (each its
-  `CLAUDE.md` where it has one).
-- `scripts/` - the shell behind the make targets and hooks; `container/builder/` holds a builder's rules: when a target's
-  plumbing is in question (`scripts/CLAUDE.md`).
-- `specs/` - the features, `NNN-*/` (request.md, spec, plan, tasks): when you work a task; current status is the
-  highest-numbered spec, its `tasks.md` and `git log`.
-- `tests/` - the test bed (fixtures, hook tests, soak runs): when a test or fixture is in question (`tests/CLAUDE.md`).
+  dispatch an agent or wire a hook.
+- `.tooling/` - our own templates (`templates/`: the spec, the plan, the trial, a phase's checklist, a budget's derivation) and
+  `affects.json`, the tags a spec's `**Affects**:` line may name: when you start one of them.
+- `docs/` - `guidance/` (how to work on the engine, maps and research), `process/` (how the work is run, and why), `records/` (the
+  review ledger, measurements, logs), `settings/` (tools' inputs), `generated/`, `gm-rulings.md` (rulings of the GM no spec records).
+- `l7r/` - under `l7r/diagram/`, the engine's data: the building types, the map page's script, styles and pop-up texts.
+- `pool/` - the live maps, each its spec and notes: when you draw, render or review a map.
+- `legacy-hand-authored-pool/` - the frozen hand-authored maps: only to compare with an old one.
+- `research/` - the research record the rendering decisions cite: before any rendering decision.
+- `rust/` - the Rust code. The engine: `phases/` (settlement maps), `mode_a/` (building and compound maps),
+  `parked/` (stages set aside, resumed only on the word of the GM). The tooling: `gate/` (`l7r-gate`, the checks and tools),
+  `guard/` (the hook guards), `browser/` (headless Chromium), `embed/` (the record's semantic search).
+- `scripts/` - the shell behind the make targets and hooks; `container/builder/` holds a builder's rules.
+- `specs/` - the features, `NNN-*/` (request.md, spec, plan, tasks): when you work a task.
+- `tests/` - the hook tests and the fixtures; a crate's own tests stand in the crate.

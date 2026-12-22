@@ -10,6 +10,8 @@ Look here when you change how work is organized, a guard or check names an ident
   or change one, or review it as `process-format`.
 - `procedures/` - a kind of task's own procedure, one file a kind (opening check, working checklist, close-out; 485): when
   your task line carries `[procedure: <name>]`.
+- `question-lists/` - the questions worth asking of each type of work, and the rules for answering them (its own index): when you
+  answer, attach or write one.
 - `conversion-sites.md` - how a conversion finds, cites and notes its decision's rule sites: at that procedure's site step.
 - `conversion-reading.md`, `conversion-content-rules.md`, `conversion-figures.md` - that procedure's reading rules, its content
   check before the hand-in and the session's run figures, moved out of it whole (500 T10): at the step that names each.

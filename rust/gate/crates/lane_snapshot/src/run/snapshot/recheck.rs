@@ -34,7 +34,7 @@ use std::path::Path;
 use std::process::Stdio;
 
 use l7r_gate_land_base::branches::{self, short, STAGING};
-use l7r_gate_rustc::rustc::unit_tests_only;
+use l7r_gate_rustc_base::unit_tests_only;
 use serde_json::{json, Value};
 
 use super::super::seam::drive;
@@ -119,7 +119,7 @@ fn crates_of(tree: &Path, paths: &[String]) -> Option<Vec<String>> {
 }
 
 // Whether a `cover` run answers every `test` unit of `units` in `tree` (465 T23, lane-59's f98): each one's crate there is its unit
-// tests alone (`rustc`'s `unit_tests_only`), as the gate lets a green cover stand for a crate's tests only there. The coverage build
+// tests alone (`rustc_base`'s `unit_tests_only`), as the gate lets a green cover stand for a crate's tests only there. The coverage build
 // is `cargo test --no-run --lib`: a doctest, a `tests/` target, a binary's own tests or a test under `#[cfg(not(coverage))]` it never
 // runs (`rust/gate/crates/checks/src/checks/research_pointers/tests.rs`'s pointer test one, observed 2026-12-01), so a green cover
 // there could drop a repair `staging`'s tip still owes. True where `units` hold no `test` one.

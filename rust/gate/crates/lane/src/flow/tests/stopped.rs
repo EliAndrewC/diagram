@@ -9,7 +9,7 @@ use serde_json::json;
 
 use super::World;
 use crate::dispatch::builder::SHELL;
-use crate::dispatch::run::{handouts, stopped::BEFORE, DISPATCHED};
+use crate::dispatch::run::{handouts, in_flight, stopped::BEFORE, DISPATCHED};
 use crate::dispatch::PROGRAM;
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -49,7 +49,12 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     let tree = w.tree.display();
     let script = format!("#!/bin/sh\necho 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={tree}'\n");
     l7r_gate_core::write_executable(&shell, &script);
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\ncat\n");
+    // it works until told to end: one ending by itself frees a place for the next listed task at a moment of its own (check-3580)
+    let end = w.root.join("end");
+    let (dir, at) = (w.root.display(), end.display());
+    let works =
+        format!("#!/bin/sh\ncat\nwhile [ -d '{dir}' ] && [ ! -e '{at}' ]; do sleep 0.02; done\n");
+    l7r_gate_core::write_executable(&claude, &works);
     let env = |k: &str| match k {
         PROGRAM => Some(claude.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
@@ -70,10 +75,24 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     assert!(!next().contains("FIRST"));
     l7r_lane::pool_hold::resume(&w.common).unwrap();
     let made = sent();
+    assert_eq!(made.len(), 1);
     assert_eq!(made[0]["task"], "900 T01");
     assert_eq!(made[0]["cmd"], "make builder-brief T=T01 F=900 KIND=fix");
     assert_eq!(made[0]["builder"], json!(w.tree));
     assert_eq!(made[0][BEFORE], 1);
-    // its end not read yet: not briefed twice
+    // at work: not briefed twice, and its place not free
     assert!(sent().is_empty());
+    // ended, its end not read yet: still not briefed twice, its place the next listed task's
+    std::fs::write(&end, "").unwrap();
+    let gone = || {
+        (0..750).any(|_| {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            !in_flight(&w.common, std::path::Path::new("/proc"))
+        })
+    };
+    assert!(gone());
+    let made = sent();
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0]["task"], "900 T02");
+    assert!(gone());
 }

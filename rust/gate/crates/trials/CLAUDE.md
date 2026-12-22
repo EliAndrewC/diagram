@@ -1,13 +1,13 @@
-# `rust/gate/crates/trials/` - the `trials` crate
+# `rust/gate/crates/trials/` - trials of the review agents, and the work budget's tools
 
-This crate's rows of the gate's module table, split out of `rust/gate/CLAUDE.md` (477 T110) so a session working in one
-crate loads its own entries alone. The index - every crate, what each builds on, how the binary and its checks are put
-together - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this crate's `src/` unless it says otherwise.
+Each is `measure <name>`, dispatched by the `measure` crate, but where the table says otherwise.
+Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
-
-| crate | look here when | builds on |
-|---|---|---|
-| `trials` | `measure model-trial`, `subagent-cache`, `depiction-replay` (T88), `popup-rounds`, `work-budget`; | core, owed, pool, tree |
-|  | `record agent-census`; the work budget's own tools (T134): `l7r-gate work-budget-bundle` (`work_budget_bundle.rs`: the derivation's checks `derivation.rs`, the audit's reading of the code `code.rs`, a Python module read as `ast.parse` reads it `pyast/`; `stage_sources`, which `make task-start` asks in process since T131, and `--sources`, its command form) and `l7r-gate budget-change` (`budget_change.rs`, the rules `budget_change/rules.rs`: the one writer of `docs/settings/work-budget.json` and its log); a run file carries `meta.code`, `tree`'s key of `HAMLET_READS` (which the ratchet keys its counts on too), and the audit bundle reads only the newest run of the tree's code (T259) |  |
+| file | look here when |
+|---|---|
+| `measure/model_trial.rs`, `model_trial/` | `model-trial`: a check run again on another model against known findings |
+| `measure/subagent_cache.rs`, `popup_rounds.rs`, `depiction_replay.rs` | what subagents write to the prompt cache; a pop-up's rounds; how many edits owed `modal-depiction` |
+| `record/agent_census.rs` | `record agent-census`: what each check agent has cost |
+| `measure/work_budget.rs` | `make work-budget`: the hamlet's stages counted |
+| `measure/work_budget_bundle.rs`, `work_budget_bundle/` | `l7r-gate work-budget-bundle`: what the `work-budget` agent reads; a derivation's refusals are `derivation.rs` |
+| `measure/budget_change.rs`, `budget_change/` | `l7r-gate budget-change`, behind `make budget-set` and its kin: the one writer of `docs/settings/work-budget.json`; its rules are `rules.rs` |

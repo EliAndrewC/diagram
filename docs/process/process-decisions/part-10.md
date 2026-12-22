@@ -118,7 +118,7 @@ libtest's per-test times, serially and in parallel at two loads.
 
 - **The spread.** 9,507 tests take 2,790 s serial. The 2,969 at 100 ms or more take 96% of that time, and the 6,538 under 100 ms
   take 125 s.
-- **One test.** `reviews`' `wait_reply::tests::a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it` takes 480 s,
+- **One test.** `wait_reply::tests::a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it` takes 480 s,
   because it waits out the real 160 s `WAIT` three times. It was 31,110 s of the correctness tier's 52,136 s of test-step wall time
   from 2026-12-09 to 2026-12-16.
 - **Contention.** A test's parallel time over its serial time was p90 2.1x at load 12 to 29 and 8.0x at load 50 to 100.

@@ -1,0 +1,108 @@
+{
+ "feature": "502-lane-builder-followups-9",
+ "tasks": {
+  "T22": {
+   "section_sha256": "76a86e6fed9099b1a96ab9d8052946a854498bdfdf381d0393ea03b46a9c6d15",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T22-D1",
+     "summary": "Keep three gates, words unchanged: historical grounding bookends, the GM's setting, placed right never repaired",
+     "class": "within",
+     "why": "The three the approved text and the task line name; the diff only moves the setting gate, its words unchanged."
+    },
+    {
+     "id": "T22-D2",
+     "summary": "Cut the nine other gates that stood when the text was written",
+     "class": "within",
+     "why": "The approved suggestion is to cut the check down and keep only the three. Each home the plan names was opened and states the rule."
+    },
+    {
+     "id": "T22-D3",
+     "summary": "Cut the gate 'A fix names its cause and the class it closes' (added 2026-12-21, after the approved text), its rule standing in scripts/container/builder/fix.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The signed-off text did not weigh this gate, and it removes one place that asks for something the GM wants in general. But the sign-off of 2026-12-22 is later than the gate and approves a closed list of three, which the task line repeats; keeping a fourth would be the departure. His words of 2026-12-21 ask that causes be fixed and that the point go to the process reviewer's notes; they name no plan-template gate, which was the session's own means. The purpose holds: fix.md states the whole rule (cause, sibling sites, the class fixed and tested, one line where only the case is fixed) and every KIND=fix builder loads it at the point of the fix, and RN-229 stands in the reviewer's notes. The plan says openly that the text did not weigh it."
+    },
+    {
+     "id": "T22-D4",
+     "summary": "An opening paragraph says why only three gates and where the other rules are asked",
+     "class": "within",
+     "why": "Explains the cut; adds and drops no rule."
+    },
+    {
+     "id": "T22-D5",
+     "summary": "docs/process/feature-work/part-1.md's sentence on the Rules Check names the three",
+     "class": "within",
+     "why": "Keeps the document that describes the check true after the cut."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "blocks": {
+  "### T22 (the GM's sign-off of 495's question lists, 2026-12-22)": {
+   "sha256": "6b8abaeaf5aed5b114acd3ff7016bd9d60ca67fc9fe3b924f55af376f31177af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "c0fee3a270739e4b11663a0071d1f08f5bcf2bbeb7599ee797e9f109d60c7d61",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Filing checklist (in place of the plan review)": {
+   "sha256": "be286d1aaefc05465f21dd81195f715910b2a622a87fd94a89d6081f37184035",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T22 (the GM's sign-off of 495's question lists, 2026-12-22)",
+    "### T22 Approach (checklist part A)",
+    "### T22 Filing checklist (in place of the plan review)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-D1",
+     "summary": "Keep three gates, words unchanged: historical grounding bookends, the GM's setting, placed right never repaired",
+     "class": "within",
+     "why": "The three the approved text and the task line name; the diff only moves the setting gate, its words unchanged."
+    },
+    {
+     "id": "T22-D2",
+     "summary": "Cut the nine other gates that stood when the text was written",
+     "class": "within",
+     "why": "The approved suggestion is to cut the check down and keep only the three. Each home the plan names was opened and states the rule."
+    },
+    {
+     "id": "T22-D3",
+     "summary": "Cut the gate 'A fix names its cause and the class it closes' (added 2026-12-21, after the approved text), its rule standing in scripts/container/builder/fix.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The signed-off text did not weigh this gate, and it removes one place that asks for something the GM wants in general. But the sign-off of 2026-12-22 is later than the gate and approves a closed list of three, which the task line repeats; keeping a fourth would be the departure. His words of 2026-12-21 ask that causes be fixed and that the point go to the process reviewer's notes; they name no plan-template gate, which was the session's own means. The purpose holds: fix.md states the whole rule (cause, sibling sites, the class fixed and tested, one line where only the case is fixed) and every KIND=fix builder loads it at the point of the fix, and RN-229 stands in the reviewer's notes. The plan says openly that the text did not weigh it."
+    },
+    {
+     "id": "T22-D4",
+     "summary": "An opening paragraph says why only three gates and where the other rules are asked",
+     "class": "within",
+     "why": "Explains the cut; adds and drops no rule."
+    },
+    {
+     "id": "T22-D5",
+     "summary": "docs/process/feature-work/part-1.md's sentence on the Rules Check names the three",
+     "class": "within",
+     "why": "Keeps the document that describes the check true after the cut."
+    }
+   ]
+  }
+ ]
+}

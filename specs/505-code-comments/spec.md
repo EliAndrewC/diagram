@@ -211,14 +211,14 @@ A session or the GM opens any Rust file of ours and finds comments that tell the
 
 ## Success Criteria
 
-- **SC-001**: The GM has seen the trial's four files before and after, and Phase 2 began only after he said to go on.
-- **SC-002**: In every file of FR-001, as its batch lands, every comment line FR-010 still counts is on the batch's list with the rule
+- **SC-001** (FR-004, FR-005): The GM has seen the trial's four files before and after, and Phase 2 began only after he said to go on.
+- **SC-002** (FR-009): In every file of FR-001, as its batch lands, every comment line FR-010 still counts is on the batch's list with the rule
   that allows it, and no line is left that no rule allows. The sample's 26,621 lines are where the count starts, `rust/parked/` and the
   test fixture to be added to it.
-- **SC-003**: Every batch has a reader's report by someone who did not write it, and no finding of FR-006's three kinds is left open.
-- **SC-004**: Every batch's `.rs` files are the same before and after once their comments are taken out.
-- **SC-005**: Every marker the table keeps stands after a batch as it stood before, and the checks that read them pass.
-- **SC-006**: Every file of FR-001 is named by one batch as read.
+- **SC-003** (FR-003): Every batch has a reader's report by someone who did not write it, and no finding of FR-006's three kinds is left open.
+- **SC-004** (FR-002, FR-008): Every batch's `.rs` files are the same before and after once their comments are taken out.
+- **SC-005** (FR-002): Every marker the table keeps stands after a batch as it stood before, and the checks that read them pass.
+- **SC-006** (FR-007): Every file of FR-001 is named by one batch as read.
 
 The size of the comments is no criterion, and no saving of tokens is estimated: "I'm not asking you to, like, estimate future token
 savings or whatever."

@@ -80,6 +80,7 @@
     "rust/gate/crates/land_run/src/route.rs",
     "rust/gate/crates/land_run/src/route/tests.rs",
     "rust/gate/crates/land_run/src/tests/tickless.rs",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs",
     "scripts/container/builder-brief.md"
   ],
   "names": [

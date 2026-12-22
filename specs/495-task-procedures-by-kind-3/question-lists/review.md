@@ -3,14 +3,14 @@
 For the GM (500 T63, 2026-12-22). Nothing here is in force but the four shapes, which you have approved. The rest waits for your
 sign-off, in as many rounds as you want.
 
-**What we ask of you:** read [the ten questions for a Changeover](changeover.md) and say whether they are the right ones. That list is
+**What we ask of you:** read [the ten questions for a Changeover](../../../docs/process/question-lists/changeover.md) and say whether they are the right ones. That list is
 the only new thing in this round. The questions you have not answered yet are at the end, with our suggestions.
 
 # What changed, and why
 
 | You said | What we did |
 |---|---|
-| The four shapes are right. | Overhaul, Changeover, Target and Research request are marked approved in [shapes.md](shapes.md). |
+| The four shapes are right. | Overhaul, Changeover, Target and Research request are marked approved in [shapes.md](../../../docs/process/question-lists/shapes.md). |
 | Write the questions for Changeover. | Drafted: ten questions in the same form as the overhaul's. |
 
 # The new list: Changeover
@@ -51,8 +51,8 @@ We have not filed tasks for these. All four can still be settled before the move
 
 | Shape | What it is | A real one | Has questions? |
 |---|---|---|---|
-| **Overhaul** | one change made many times over, too costly to redo | rewriting about 100 process decisions in the new format | [ten](overhaul.md), a draft |
-| **Changeover** | the way something works is replaced by a new way, while work goes on | standalone tasks (498) | [ten](changeover.md), a draft |
+| **Overhaul** | one change made many times over, too costly to redo | rewriting about 100 process decisions in the new format | [ten](../../../docs/process/question-lists/overhaul.md), a draft |
+| **Changeover** | the way something works is replaced by a new way, while work goes on | standalone tasks (498) | [ten](../../../docs/process/question-lists/changeover.md), a draft |
 | **Target** | a figure is to be brought to where we want it | fast tests (491) | no, a label only |
 | **Research request** | a set of questions about the world, answered for the record | what horses, swords and street food cost (488) | no, its steps are already written down |
 
@@ -112,7 +112,7 @@ Unchanged since round 1, and still not built:
 A **procedure** is something else: the steps of work we already know how to do. A task follows one at most.
 
 After your sign-off we would build this and try it on the two lists, then add the other types one at a time. The 134 questions
-behind them are in [questions-1.md](questions-1.md) and [questions-2.md](questions-2.md); you need not read those.
+behind them are in [questions-1.md](../../../docs/process/question-lists/questions-1.md) and [questions-2.md](../../../docs/process/question-lists/questions-2.md); you need not read those.
 
 # The checklists in use now
 
@@ -137,13 +137,13 @@ of what these checklists catch**, as nothing writes down that a question changed
 
 **New in this round**
 
-1. Are [the ten questions for a Changeover](changeover.md) the right ones? Is one missing, or not worth asking?
+1. Are [the ten questions for a Changeover](../../../docs/process/question-lists/changeover.md) the right ones? Is one missing, or not worth asking?
 2. Should we settle the four gaps in standalone tasks before its move? We suggest yes.
 
 **Still open from round 2**
 
-3. Are the two lines, and the four rules for answering, the right amount of care? Please look at a few in [hooks.md](hooks.md).
-4. Is anything wrong or missing in [the overhaul's ten questions](overhaul.md)?
+3. Are the two lines, and the four rules for answering, the right amount of care? Please look at a few in [hooks.md](../../../docs/process/question-lists/hooks.md).
+4. Is anything wrong or missing in [the overhaul's ten questions](../../../docs/process/question-lists/overhaul.md)?
 
 **Still open from round 1**
 

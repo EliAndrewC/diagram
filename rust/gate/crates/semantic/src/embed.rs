@@ -31,15 +31,19 @@ struct Running {
 pub struct Program {
     launcher: PathBuf,
     cache: PathBuf,
+    // The searches at once on this machine (the knob `embed-places`, 501 T97), handed on by the environment: `rust/embed/src/places.rs`
+    // says why not by an option.
+    places: usize,
     running: Option<Running>,
 }
 
 impl Program {
     #[must_use]
-    pub fn new(launcher: &Path, cache: &Path) -> Self {
+    pub fn new(launcher: &Path, cache: &Path, places: usize) -> Self {
         Self {
             launcher: launcher.to_path_buf(),
             cache: cache.to_path_buf(),
+            places,
             running: None,
         }
     }
@@ -48,6 +52,7 @@ impl Program {
         let mut child = Command::new(&self.launcher)
             .args(["embed", "serve", "--cache"])
             .arg(&self.cache)
+            .env("L7R_EMBED_PLACES", self.places.to_string())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()

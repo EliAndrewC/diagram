@@ -1,49 +1,10 @@
-// THE CRATES AS THE CHECKS READ THEM (moved out of `rustc.rs` at the 1,000-line bar, 497 T67): every crate's manifest under `rust/`, its
-// features, its family, and the text of its Rust sources.
+// THE CRATES AS THE CHECKS READ THEM (moved out of `rustc.rs` at the 1,000-line bar, 497 T67): a crate's
+// features and its family. What the lane reads too - the crates under `rust/`, their sources, the reads they declare - is
+// `l7r_gate_rustc_base`'s (501 T98).
 
 use std::path::{Path, PathBuf};
 
 use super::re;
-
-// Where the crates are, from the tree's root.
-pub(super) const CRATES: &str = "rust";
-
-pub(super) fn find_manifests(dir: &Path, out: &mut Vec<PathBuf>) {
-    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            find_manifests(&path, out);
-        } else if entry.file_name() == "Cargo.toml" {
-            out.push(path);
-        }
-    }
-}
-
-// PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes
-// The crates: the named ones, or every package under `rust/` (a workspace root names members and builds nothing itself).
-pub(super) fn crates(root: &Path, named: &[String]) -> Vec<PathBuf> {
-    if !named.is_empty() {
-        return named
-            .iter()
-            .map(|n| {
-                if n.ends_with("Cargo.toml") {
-                    root.join(n)
-                } else {
-                    root.join(n).join("Cargo.toml")
-                }
-            })
-            .collect();
-    }
-    let mut found = Vec::new();
-    find_manifests(&root.join(CRATES), &mut found);
-    found.retain(|m| {
-        std::fs::read_to_string(m)
-            .unwrap_or_default()
-            .contains("[package]")
-    });
-    found.sort();
-    found
-}
 
 // The cargo feature flags naming every feature of the crate but `left_out` (none when that leaves none).
 pub(super) fn features_but(manifest: &Path, left_out: &str) -> Vec<String> {
@@ -87,17 +48,6 @@ pub(super) fn names_itself(manifest: &Path) -> bool {
         .unwrap_or(false)
 }
 
-pub(super) fn rust_sources(dir: &Path, out: &mut Vec<PathBuf>) {
-    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            rust_sources(&path, out);
-        } else if crate::checks::has_ext(&path.to_string_lossy(), "rs") {
-            out.push(path);
-        }
-    }
-}
-
 // The outermost crate directory holding `manifest`'s: the gate binary's for each of the gate's crates (`rust/gate/crates/*`, feature
 // 449 T92), a crate's own otherwise.
 pub(super) fn family(manifest: &Path) -> PathBuf {
@@ -109,16 +59,4 @@ pub(super) fn family(manifest: &Path) -> PathBuf {
         .last()
         .unwrap_or(own)
         .to_path_buf()
-}
-
-// Every `.rs` file under `dir`, their text joined in path order.
-pub(super) fn rust_text(dir: &Path) -> String {
-    let mut files = Vec::new();
-    rust_sources(dir, &mut files);
-    files.sort();
-    files
-        .iter()
-        .map(|p| std::fs::read_to_string(p).unwrap_or_default())
-        .collect::<Vec<_>>()
-        .join("\n")
 }

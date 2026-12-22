@@ -1,4 +1,4 @@
-// A Mode A sheet's reader (feature 449 T170): `l7r/diagram/interactive/sheet.py`'s tree - [`Node`], [`parse`], [`DEFS`] and
+// A building map's sheet reader (feature 449 T170): `l7r/diagram/interactive/sheet.py`'s tree - [`Node`], [`parse`], [`DEFS`] and
 // [`element_kinds`] - ported for the audit's parse ([`crate::parse`]) and its tagged marks ([`crate::tagged`]); the page writing half of
 // `sheet.py` (`pieces`, `census`, `write_sheet_page`) is [`page`] (the plan's step 2, feature 449 T150); and [`hand`] draws a hand sheet
 // whole - captions, picture and page - the one command its generator runs (T151, step 3a).

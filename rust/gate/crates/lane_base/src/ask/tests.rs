@@ -22,7 +22,7 @@ fn a_make_in_the_tree_drops_the_caller_s_words_and_takes_the_critical_slot() {
     let set = [
         (ATTEMPT, "lane-1-1"),
         ("LINT_OWN", branches::MAIN),
-        (l7r_gate_rustc::rustc::BUILD_CRITICAL, "1"),
+        (l7r_gate_rustc_base::BUILD_CRITICAL, "1"),
     ];
     for (k, v) in set {
         assert_eq!(env[k].as_deref(), Some(v), "{k}");
