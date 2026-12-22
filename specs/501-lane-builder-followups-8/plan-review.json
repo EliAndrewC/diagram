@@ -372,6 +372,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T01 (check-3479's hooks-changed reds, test-l7r-gate.1.sh case \"the refusal names each file once\" and its bisect prefix p56's test-l7r-gate.12.sh \"rust-compiles: its Phase line\", passed in the coordinator's tree)": {
+   "sha256": "da328f11105a9f7371ee1aa2bb0314959004e69e6f00b958f54303b80060d376",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "cfb5a724280fd0e6179489a41c9a686f431072098e2cc8dea6d497a7ac75aed3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2627,6 +2639,80 @@
      "why": "It is the order the task line sets."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T01 (check-3479's hooks-changed reds, test-l7r-gate.1.sh case \"the refusal names each file once\" and its bisect prefix p56's test-l7r-gate.12.sh \"rust-compiles: its Phase line\", passed in the coordinator's tree)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T01-shard1-unset-fresh",
+     "summary": "Shard 1's neighbor case runs under env -u L7R_GATE_FRESH so a tier tree's exported kept build cannot clear the verb's area in a seam-call fixture.",
+     "class": "within",
+     "why": "The task line asks to find what the correctness tier's environment changes and make both cases independent of it; this removes exactly that leaked variable from the fixture, and the case still asserts the refusal it asserted before."
+    },
+    {
+     "id": "T01-shard12-filter-rust-compiles",
+     "summary": "Shard 12's line() keeps only the :rust-compiles Phase lines, dropping the tool-build line the Makefile's parse-time log-goals call books to the same stub gate from the real tree's launcher.",
+     "class": "within",
+     "why": "The case is named 'rust-compiles: its Phase line'; filtering to those lines keeps its assertion on the launcher's own behavior and removes the tree-dependent line, which is what the task line asks. The stray line arises only because the test's stub gate is inherited inside the test's own make run, so no wrong outcome outside the fixture is left unfixed."
+    },
+    {
+     "id": "T01-reapply-parked-commits",
+     "summary": "The first hand-in's commits (3bb34ea4bf, 217b69b9c3), on no branch, are re-applied unchanged in b4.",
+     "class": "within",
+     "why": "Procedural landing of the same edits; decides nothing about scope."
+    },
+    {
+     "id": "T01-exits-done-budget",
+     "summary": "Green exit: both shards green (shard 1 with a kept build exported); red exit: recorded, set down, ruled via make arbiter-ask; one landing; red-first on the old shard in b7.",
+     "class": "within",
+     "why": "Done-measures restate the task's goal (both cases pass whatever tree or export runs them); no narrowing of what is checked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T01 (check-3479's hooks-changed reds, test-l7r-gate.1.sh case \"the refusal names each file once\" and its bisect prefix p56's test-l7r-gate.12.sh \"rust-compiles: its Phase line\", passed in the coordinator's tree)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Shard 1's neighbor case runs under env -u L7R_GATE_FRESH, so the tier's exported kept build does not reach the seam call",
+     "class": "within",
+     "why": "The task asks that the case be made independent of the correctness tier's environment; this removes the variable found to cause the red, and the case still asserts the refusal's content."
+    },
+    {
+     "id": "D2",
+     "summary": "Shard 12's line() keeps only the :rust-compiles Phase lines, dropping a tool-build line booked by the real tree's launcher",
+     "class": "within",
+     "why": "The case is about rust-compiles' own Phase line; a missing or wrong one still fails it, and the unrelated line comes from the environment the task asks it to be independent of."
+    },
+    {
+     "id": "D3",
+     "summary": "Both fixes are test-only; the launcher and the Makefile's parse-time log goals call are unchanged",
+     "class": "within",
+     "why": "The task asks for what the environment changes to be found and both cases made independent of it, not for a launcher or Makefile change."
+    },
+    {
+     "id": "D4",
+     "summary": "No sibling fixture is owed the same fix, on a grep of L7R_GATE_FRESH and L7R_TOOL_PHASE_GATE over tests/hooks",
+     "class": "within",
+     "why": "The task names two cases; the sweep goes past them, and each site left is given a reason it is not exposed, so no known defect is left."
+    },
+    {
+     "id": "D5",
+     "summary": "The parked first hand-in's diff (3bb34ea4bf, 217b69b9c3) is applied again unchanged, checked green on the newer base",
+     "class": "within",
+     "why": "It delivers the same two edits the task asks for and drops nothing."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3214,6 +3300,44 @@
      "summary": "Built after T90 and after 501 T89's sweep, which is in this base",
      "class": "within",
      "why": "It is the order the task line sets."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T01": {
+   "section_sha256": "a5b67f3581f3d2e17f0c8d1b9913cbef673c8cee598fe62de993b8f1be76469b",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Shard 1's neighbor case runs under env -u L7R_GATE_FRESH, so the tier's exported kept build does not reach the seam call",
+     "class": "within",
+     "why": "The task asks that the case be made independent of the correctness tier's environment; this removes the variable found to cause the red, and the case still asserts the refusal's content."
+    },
+    {
+     "id": "D2",
+     "summary": "Shard 12's line() keeps only the :rust-compiles Phase lines, dropping a tool-build line booked by the real tree's launcher",
+     "class": "within",
+     "why": "The case is about rust-compiles' own Phase line; a missing or wrong one still fails it, and the unrelated line comes from the environment the task asks it to be independent of."
+    },
+    {
+     "id": "D3",
+     "summary": "Both fixes are test-only; the launcher and the Makefile's parse-time log goals call are unchanged",
+     "class": "within",
+     "why": "The task asks for what the environment changes to be found and both cases made independent of it, not for a launcher or Makefile change."
+    },
+    {
+     "id": "D4",
+     "summary": "No sibling fixture is owed the same fix, on a grep of L7R_GATE_FRESH and L7R_TOOL_PHASE_GATE over tests/hooks",
+     "class": "within",
+     "why": "The task names two cases; the sweep goes past them, and each site left is given a reason it is not exposed, so no known defect is left."
+    },
+    {
+     "id": "D5",
+     "summary": "The parked first hand-in's diff (3bb34ea4bf, 217b69b9c3) is applied again unchanged, checked green on the newer base",
+     "class": "within",
+     "why": "It delivers the same two edits the task asks for and drops nothing."
     }
    ],
    "verdict": "CLEAR"
