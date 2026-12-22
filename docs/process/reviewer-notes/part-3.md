@@ -5,7 +5,7 @@ Part 3 of [reviewer-notes.md](../reviewer-notes.md), which lists every part; spl
 ## His ninth message (2026-11-27, the afternoon after): the reviewer TUNES ITS OWN DEPTH AND FREQUENCY - and a long run of constant tweaks is a red flag to escalate
 
 <!-- item: RN-010 -->
-The GM's words: `docs/gm-rulings/part-6.md`, "RN-010: His ninth message (2026-11-27, the afternoon after): the reviewer TUNES ITS OWN DEPTH AND FREQUENCY - and a long run of constant tweaks is a red flag to escalate", from "I haven't looked into what you're actually talking about".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-2.md`, "RN-010: His ninth message (2026-11-27, the afternoon after): the reviewer TUNES ITS OWN DEPTH AND FREQUENCY - and a long run of constant tweaks is a red flag to escalate", from "I haven't looked into what you're actually talking about".
 
 What the session knows today that bears on it (2026-11-27; a starting point, not a design): the review agents' own yield is
 partly measured - `make review-cost` and `docs/records/review-ledger/` give each pass's cost, `make tool-yield` how often a check changed
@@ -18,7 +18,7 @@ at landing because nothing runs them where the work is written.
 ## His tenth message (2026-11-27, the afternoon after): the SIZE LIMITS as tunable knobs - files, functions, documents - reviewed eventually, without rethinking everything every time
 
 <!-- item: RN-011 -->
-The GM's words: `docs/gm-rulings/part-6.md`, "RN-011: His tenth message (2026-11-27, the afternoon after): the SIZE LIMITS as tunable knobs - files, functions, documents - reviewed eventually, without rethinking everything every time", from "Speaking of token efficiency, a good example of a".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-2.md`, "RN-011: His tenth message (2026-11-27, the afternoon after): the SIZE LIMITS as tunable knobs - files, functions, documents - reviewed eventually, without rethinking everything every time", from "Speaking of token efficiency, a good example of a".
 
 What the session found of today's limits (2026-11-27, a quick read, not a survey): a source file past 1,000 lines is refused
 (`rust/gate/crates/checks/src/checks/file_scale.rs`, `MAX_LINES`, escape `FILE_SIZE_OK:` with a 40-character reason; a directory
@@ -31,7 +31,7 @@ for research prose), as the GM supposed.
 ## His eleventh message (2026-11-27, the afternoon after): INFORMAL RESEARCH on best practice before a tweak - structured, recorded where it is found again, never the formal record's rigor
 
 <!-- item: RN-012 -->
-The GM's words: `docs/gm-rulings/part-6.md`, "RN-012: His eleventh message (2026-11-27, the afternoon after): INFORMAL RESEARCH on best practice before a tweak - structured, recorded where it is found again, never the formal record's rigor", from "Okay, so looking a little bit more at these".
+The GM's words: `specs/503-top-level-tidy/rulings-2026-11-27/part-2.md`, "RN-012: His eleventh message (2026-11-27, the afternoon after): INFORMAL RESEARCH on best practice before a tweak - structured, recorded where it is found again, never the formal record's rigor", from "Okay, so looking a little bit more at these".
 
 What exists today that bears on it (2026-11-27; a starting point, not a design): the batching guard he means is
 `rust/guard/tree_rules/src/guards/batching_hooks` (T020) - a run of single bare reads is refused, the turn told to send the calls it already

@@ -1,14 +1,17 @@
-# `rust/gate/crates/research/` - the `research` crate
+# `rust/gate/crates/research/` - the research record, read, built and checked
 
-This crate's rows of the gate's module table, split out of `rust/gate/CLAUDE.md` (477 T110) so a session working in one
-crate loads its own entries alone. The index - every crate, what each builds on, how the binary and its checks are put
-together - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this crate's `src/` unless it says otherwise.
+The library under every record tool; each module of `record/` is named for its subject.
+Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
 
-One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
-so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
-
-| crate | look here when | builds on |
-|---|---|---|
-| `research` | the research record's core (T144, phase 4's S1, `ask:449-phase4-slices`): `l7r/diagram/interactive/record/`'s reading half under the Python's names (`record::split`, `contents`, `questions`, `store`, `notes`, `originals`, `passages`, `confusables`, `xref`, `site_notes`, `source_tags`, `blocked`, `archive`, `fragments`, `absence`), `sources` (a `Reader` for `record_text`, the registry's entries and canon keys) and `content`; the Python stays the implementation until S5, S11 or S12 wires this in, and an edit of that Python makes the same change here in the same commit (the lockstep rule, as restated below). Since T148 (S5) the record's site, wired: `record::site` (the build, its pages `site/pages.rs`, the write and render-sync's stamp `site/write.rs`), `site_links`, `site_pages`, `money`, `citations`, `glossary` (and its term files `glossary/source.rs`), and `tools` - the commands `record site`, `site-stale`, `check record|glossary` and `check <name> --inputs ... -- <command>` (`memo_check.py` whole, `tools/memo.rs`: a pass kept by its inputs and replayed), `glossary`, `footnote-census`, `source-tags-contract`, which the `record` crate dispatches and the push's two rows ask in process. Since T145 (S2) also the libraries of T81's cut, wired: `verbatim` (`quote_verbatim.py`: `html` CPython's `HTMLParser` as `_Visible` read a page, `codecs` its strict decoders from `codecs.tsv`, `fetch` the one seam to the network, `curl` run as `urlopen` behaved, `judge` the verdicts), `pages` (`sources.py`'s page cache and `CachedPages`), `source_pages`, `prepass` (`record_prepass.py`), `style` (`style_prepass.py`), `pyre` (Python's `\w`, `\s`, `\b` and `casefold`) | core |
-|  | `verbatim/canon.rs` (474 T42): an `l7r-*` footnote checked against the GM's notes' sections its registry entry names, read from `/host-l7r-repo` (`--gm-notes`), never NOT-READABLE as a link into this project |  |
-|  | `record/rules.rs` (496 T26): the record's rules the site's build refuses that Python tests once held - a note of no form, a citation quoting nothing, an unmarked CJK quotation, `settled` misused, a key bare or linked to the wrong kind of target, a registry entry with no URL or READ date, a canon entry off GitHub, `Grounds:`/`Evidence:` shown, a `Sources:` roster, an intro of the wrong shape; `glossary::unused` with `tools/glossary.rs`' check refuses a term no page uses |  |
+| file | look here when |
+|---|---|
+| `record/questions.rs`, `store.rs`, `contents.rs`, `fragments.rs` | where a question, its notes and a registry entry stand on disk; the table of contents |
+| `record/notes.rs`, `originals.rs`, `passages.rs`, `absence.rs`, `items.rs`, `money.rs` | one kind of markup on a page |
+| `record/site.rs`, `site/`, `site_links.rs`, `site_pages.rs`, `site_notes.rs` | `make record`: the site built and written |
+| `record/rules.rs` | a page the build refuses |
+| `record/source_tags.rs`, `blocked.rs`, `archive.rs`; `sources.rs`, `citations.rs` | the registry's works: tags, banned sources, what is archived, what cites what |
+| `glossary.rs`, `glossary/source.rs` | the glossary, one file a word |
+| `tools.rs`, `tools/` | the commands: `site`, `check`, `glossary`, `footnote-census`; `memo.rs` keeps a pass by its inputs |
+| `verbatim.rs`, `verbatim/` | `quote-verbatim`; `canon.rs` a citation of the GM's notes, read from `/host-l7r-repo` |
+| `prepass.rs`, `style.rs`, `source_pages.rs`, `pages.rs` | the other prepasses; the saved-page cache |
+| `pyre.rs` | Python's word and space classes and `casefold`, which the ported patterns rest on |

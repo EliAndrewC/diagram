@@ -4,14 +4,14 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Open
 
 **Affects**: tooling
 
 **Approved**: the GM, 2026-12-22, "And yes, please file this as its own feature, starting with that trial."
 
 **Input**: `request.md`, whole: his two messages of 2026-12-22 (about 11:30 and 11:42 AM Eastern), dictated by voice, and the
-session's own summary of the sample and the draft standard he was shown between them. What is his is quoted here; a choice of ours is
+session's own summary of the sample and the draft standard he was shown between them; and his go-ahead of about 2:35 PM. What is his is quoted here; a choice of ours is
 marked CHOICE.
 
 ## Why
@@ -20,7 +20,8 @@ The GM, 2026-12-22: "go through our comments for, for all of our Rust code, like
 then in every case, kind of looking at every module-level comment and function-level comment, and then kind of asking whether or not
 the comment deserves to be there. Is it well-written? Is it saying why something exists and not just documenting what is happening?"
 
-The session's sample (`request.md`, its last section): over 3,642 Rust files outside `rust/parked/`, 26,621 of 107,822 comment lines
+The session's sample (`request.md`, "The session's sample and the draft standard he was
+shown between the two"): over 3,642 Rust files outside `rust/parked/`, 26,621 of 107,822 comment lines
 name a task, a date or the GM, and 411 of 1,906 files outside the tests are more than half comment. In the five files read, few
 comments restate the code and most give a reason; what they hold too much of is history. The work is therefore mostly cutting history
 away from reasons without losing the reasons.
@@ -124,7 +125,7 @@ The GM sees four files of our own code before and after, and says whether that i
 **Why this priority**: he asked for it first ("starting with that trial"), and a standard judged on examples is cheaper to change than
 one applied to thousands of files.
 
-**Independent Test**: the four files are rewritten and landed, and the GM has been shown them, with nothing else of the feature built.
+**Independent Test**: the four files are rewritten and landed, and their before and after are ready for the GM, with nothing else of the feature built.
 
 **Acceptance Scenarios**:
 
@@ -146,7 +147,7 @@ A session or the GM opens any Rust file of ours and finds comments that tell the
 
 **Acceptance Scenarios**:
 
-1. **Given** a crate whose batch has landed, **When** its comment lines are counted, **Then** each one the count still finds is on the
+1. **Given** a batch that has landed, **When** the comment lines of its files are counted, **Then** each one the count still finds is on the
    batch's list with the rule that lets it stand.
 2. **Given** the same batch, **When** its code is compared with its comments taken out, before and after, **Then** the two are the same.
 3. **Given** a comment that gave the only reason for a counterintuitive line, **When** its batch lands, **Then** that reason is still in
@@ -181,17 +182,22 @@ A session or the GM opens any Rust file of ours and finds comments that tell the
   random sample - `rust/gate/crates/land_carry/src/carry/taken/follow.rs` (an incident told at length),
   `rust/gate/crates/measure_lane/src/measure/tool_builds/leftover.rs` (a report's explanation) and
   `rust/guard/shared/hooks/src/guards/house_style_hooks.rs` (a guard, dense with process citations).
-- **FR-005**: The GM is shown the trial before and after, by scenario 2 of User Story 1, and Phase 2 starts once he has said to go on. A
-  rule he changes is changed in this spec first. CHOICE: he is shown a chosen set of comments from each file, good and hard cases
+- **FR-005**: The trial's before and after are made ready for the GM, by scenario 2 of User Story 1, and Phase 2 starts once he has said to go on. A
+  rule he changes is changed in this spec first. He answered on 2026-12-22 without seeing the examples: "If the comments trial is finished
+  and seems to read well, then go ahead and just proceed with the rest of the rollout. I don't need to do any further review myself." So the
+  session read examples 1 to 9 and the agent amending the plan 10 to 13; both judged that they read well, and he changed no rule. CHOICE: what is
+  made ready is a chosen set of comments from each file, good and hard cases
   both, with the whole files at hand, not every line in the message.
 - **FR-006**: Every batch, the trial included (CHOICE for the trial), is read by an adversarial reader who did not write it, with the old
   comments, the new ones and the code in front of them. The reader looks for three things: a reason that was lost, a comment that does
   not match its code, and a comment that is not clear and plain (S16). Each finding is mended, or answered - a lost reason with the
   place it now stands - before the batch is handed in.
-- **FR-007**: Phase 2 goes a crate at a time, so that each crate is recompiled once on `staging` for it. CHOICE: a crate too large for
-  one batch is split into batches that land together, small crates may share a batch, and `rust/parked/` comes last. Nothing compiles
-  the parked stages, but `gm_attributions.rs` reads their `CANON` lines; and rewriting their comments resumes none of them, which stays
-  the GM's to decide.
+- **FR-007**: Phase 2 goes a crate at a time, so that each crate is recompiled on `staging` for it as few times as its batches allow. CHOICE:
+  each batch lands by itself, also where a crate too large for one batch is split into several; small crates may share a batch; and
+  `rust/parked/` is filed last. (Amended after the trial, by the coordinating
+  session within the GM's "I'll let you just handle that"; before, a split crate's landed together: plan D5.) CHOICE: nine batches of three sizes are filed first, and the rest from what those nine cost. Nothing compiles the parked
+  stages, but `gm_attributions.rs` reads their `CANON` lines; and rewriting their comments resumes none of them, which stays the GM's to
+  decide.
 - **FR-008**: The batches are documentation tasks, built in the light trees, which compile nothing. ("I think it can be entirely
   documentation tasks".)
 
@@ -211,14 +217,15 @@ A session or the GM opens any Rust file of ours and finds comments that tell the
 
 ## Success Criteria
 
-- **SC-001**: The GM has seen the trial's four files before and after, and Phase 2 began only after he said to go on.
-- **SC-002**: In every file of FR-001, as its batch lands, every comment line FR-010 still counts is on the batch's list with the rule
+- **SC-001** (FR-004, FR-005): The trial was finished, its examples (`trial-examples.md`) were ready for the GM and were read for him
+  and judged to read well, his words of 2:35 PM asking for no review by him; and Phase 2 began only after he said to go on.
+- **SC-002** (FR-009): In every file of FR-001, as its batch lands, every comment line FR-010 still counts is on the batch's list with the rule
   that allows it, and no line is left that no rule allows. The sample's 26,621 lines are where the count starts, `rust/parked/` and the
   test fixture to be added to it.
-- **SC-003**: Every batch has a reader's report by someone who did not write it, and no finding of FR-006's three kinds is left open.
-- **SC-004**: Every batch's `.rs` files are the same before and after once their comments are taken out.
-- **SC-005**: Every marker the table keeps stands after a batch as it stood before, and the checks that read them pass.
-- **SC-006**: Every file of FR-001 is named by one batch as read.
+- **SC-003** (FR-003): Every batch has a reader's report by someone who did not write it, and no finding of FR-006's three kinds is left open.
+- **SC-004** (FR-002, FR-008): Every batch's `.rs` files are the same before and after once their comments are taken out.
+- **SC-005** (FR-002): Every marker the table keeps stands after a batch as it stood before, and the checks that read them pass.
+- **SC-006** (FR-007): Every file of FR-001 is named by one batch as read.
 
 The size of the comments is no criterion, and no saving of tokens is estimated: "I'm not asking you to, like, estimate future token
 savings or whatever."
@@ -232,13 +239,6 @@ savings or whatever."
 - Comments in scripts, the `Makefile` and `Cargo.toml` files, and the crates' `CLAUDE.md` files: he asked about the Rust code.
 - Changes of the code, renaming included, that would make a comment unneeded.
 
-## Assumptions
-
-- Git's history keeps every comment removed, so S4 to S6 lose no record, only its place in the file.
-- The standard lives in this spec while the feature runs; what becomes of it afterward is RN-236's.
-
 ## Review history
 
-- 2026-12-22, round 1: CHANGES REQUIRED, 6 items (parked and the fixture in scope; a well-written rule; the marker search and rows;
-  words after a `PROCESS:` line; what the count allows; `wake.rs` measured), applied.
-- 2026-12-22, round 2: FAITHFUL.
+- 2026-12-22, round 4: FAITHFUL. The rounds before it, and the spec's assumptions: `spec-history.md`.

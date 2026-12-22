@@ -5,7 +5,7 @@ code or counts are read (the phase checklist's box 2). `make work-budget-bundle 
 section or field below, naming it (feature 443 T13, the GM 2026-10-28); the `work-budget` agent then judges the arithmetic against
 `docs/process/work-budget-rubric.md`. No code, no path under `l7r/`, no figure of today's counts.
 
-**A Mode A stage** (feature 449 T201) has no households: it is sized by the pool sheets, and its derivation lives with its feature
+**A stage of the building and compound maps** (feature 449 T201) has no households: it is sized by the pool sheets, and its derivation lives with its feature
 (T198's `specs/449-rust-codebase/derivations/T198-placer.md` is the worked one). It opens its Contract with a line
 `Sizes: pool sheets: <sheet>, <sheet>, ...` naming each sheet, and, where it gives lengths in px, `Scale: <N> px = <M> ft` once (each
 a `- ` bullet); with no `Sizes:` line, or `Sizes: households`, everything below holds as written. Under pool sheets:

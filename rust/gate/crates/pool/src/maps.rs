@@ -7,8 +7,8 @@
 //   reference is clean does the same run widen to the whole of every row;
 // - `SCOPE=reference` / `SCOPE=all` says what is meant; `TIER=<row>` runs that row alone.
 //
-// WHY (measured 2026-11-22, this tree, warm): a reference map costs about half a second (Inashiro's roll 0.4-0.7 s, one Mode A sheet's
-// audit 0.09 s) where the whole run costs the cohort's 4.4-4.8 s and the Mode A crate's 315 tests about 25 s fresh (1.6 s where its
+// WHY (measured 2026-11-22, this tree, warm): a reference map costs about half a second (Inashiro's roll 0.4-0.7 s, one building sheet's
+// audit 0.09 s) where the whole run costs the cohort's 4.4-4.8 s and the building-map crate's 315 tests about 25 s fresh (1.6 s where its
 // last green result stands) - and each larger tier adds its own. The Python `make maps` (`mapcheck.py`) went with the Python engine
 // (feature 444 T39), leaving two commands, `make map MAP=` and the pool sweep, which the clause forbids.
 //
@@ -17,7 +17,7 @@
 // (`scripts/gates/l7r-gate.sh <words>`), so nothing here is an engine: drawing is `pool map` (the generation cache, `make map`'s), and
 // judging is the engine's check - `mode-a sweep <map>` (one sheet through its tier's registered checks) and `hamlet --check <spec>`
 // (the roll's refusals and the finished map's rules), since a draw judges no rule and a cached map runs nothing at all. A row's whole
-// run draws every live map of its folders, the reference first, then judges the tier: the Mode A crate's tests and pool sweep
+// run draws every live map of its folders, the reference first, then judges the tier: the building-map crate's tests and pool sweep
 // (`rust test --crate rust/mode_a`, `make rust-test CRATE=rust/mode_a`'s), or every pool hamlet checked and the 48-seed cohort
 // (`make cohort`'s). Widening re-runs the references inside the whole runs (a cached draw and a judge, about half a second a row),
 // so a narrow run is always a prefix of a wide one.
@@ -57,7 +57,7 @@ pub struct Row {
     pub judge: Judge,
 }
 
-// THE TIER TABLE. The hamlet reference is the canonical hamlet, Inashiro (`docs/guidance/engine/loop.md`, "A generator feature"). The Mode A reference is a GENERATED compound,
+// THE TIER TABLE. The hamlet reference is the canonical hamlet, Inashiro (`docs/guidance/engine/loop.md`, "A generator feature"). The building-map reference is a GENERATED compound,
 // `county-magistracy-example`, because a reference shows a generator's change first and a hand sheet does not move under one (chosen by the
 // session for T252, 2026-11-22). Add a tier by adding its row and naming its reference deliberately, never alphabetically.
 pub const TIERS: &[Row] = &[

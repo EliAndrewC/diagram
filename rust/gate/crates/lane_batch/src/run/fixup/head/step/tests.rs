@@ -98,6 +98,9 @@ fn nothing_is_made_with_no_red_crate_over_uncommitted_changes_or_where_the_fixes
     // the fixes and the read alone: no first pass, no commit asked
     assert_eq!(did, [Do::Fix(TOOL.to_owned()), Do::Read]);
     assert_eq!(made, None);
+    // a commit git did not make ends it, nothing made
+    let outs = [Outcome::Committed(None)];
+    assert!(matches!(next(&dirty, &outs), Action::End(None)));
 }
 
 #[test]

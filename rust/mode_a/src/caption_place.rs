@@ -1,5 +1,5 @@
 // THE HAND SHEETS' CAPTION PLACER, rebuilt from its derivation (feature 449 T202; `specs/449-rust-codebase/derivations/T198-placer.md`,
-// judged SOUND and budgeted per pool sheet by T201): a hand-drawn Mode A sheet's declared captions seated as 0242 and 0330 require, by a
+// judged SOUND and budgeted per pool sheet by T201): a hand-drawn building map's declared captions seated as 0242 and 0330 require, by a
 // search doing the work its job needs and no more. Written from the derivation and the two drawing pages alone (the GM, 2026-10-30: "we
 // are not trying to re-implement the same algorithms"), never from the placer it replaces.
 //

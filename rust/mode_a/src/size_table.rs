@@ -1,4 +1,4 @@
-// Every drawn thing on a Mode A plan, in feet, for `size-audit` (feature 251, FR-006): `scripts/reviews/size_table.py` ported and
+// Every drawn thing on a building plan, in feet, for `size-audit` (feature 251, FR-006): `scripts/reviews/size_table.py` ported and
 // deleted by feature 449 T174, `make size-table PLAN=<svg>` running [`cli::main`].
 //
 // WHY. `size-audit` checks whether the things drawn on a compound plan are the size such things actually were. Its first step was to
@@ -42,10 +42,11 @@ use crate::sheet::element_kinds;
 
 pub mod cli;
 
-// The Mode A scale (`size-audit.md`, Inputs).
+// The building maps' scale (`size-audit.md`, Inputs).
+// PROCESS: MAPS_DRAWN_TRUE_SIZE.true_size
 //
 // Research:
-//     the size table's scale - NONE: 3 px to 1 ft, the Mode A pixel scale the audit reads
+//     the size table's scale - NONE: 3 px to 1 ft, the building maps' pixel scale the audit reads
 pub const PX_PER_FT: f64 = 3.0;
 // Two wall segments share an axis when their fixed coordinate agrees within this, px.
 //

@@ -10,7 +10,7 @@
 // ([`SILENT`]) and never by the absence of a match, so a broken pointer and a declared silence cannot be confused; `make audit` lists
 // every entry taking it ([`silent_listing`]).
 //
-// EVERY KIND, BOTH REGISTRIES (feature 449 T164): the Python read `CLASSES` alone, so the 99 Mode A kinds (`COMPOUND_CLASSES`) were
+// EVERY KIND, BOTH REGISTRIES (feature 449 T164): the Python read `CLASSES` alone, so the 99 building-map kinds (`COMPOUND_CLASSES`) were
 // never checked - a sheet's modal pointing at a renamed question went as quietly empty as a hamlet's did before feature 234. T149's
 // port kept that gap (covering it makes the check refuse more, which FR-002's fix exception does not reach inside a port) and T164
 // closes it in a commit of its own. ONLY WHAT IS NEW IS MARKED (T164's plan review): every line the check and `make audit`'s listing
@@ -203,7 +203,7 @@ pub fn cli(args: &[String], tool_root: &Path) -> (l7r_gate_core::Reply, bool) {
 }
 
 // What `make audit` lists of the declared silences (the Makefile's one-line Python before T149): each hamlet class taking the form, then
-// their count, as before T164; then the Mode A kinds' block (feature 449 T164), its rows at a width of their own (29, the longest
+// their count, as before T164; then the building-map kinds' block (feature 449 T164), its rows at a width of their own (29, the longest
 // `sheet/<slug>`, where the hamlet's 22 fits a bare key) and its own count, so no line the listing gave before changes.
 //
 // # Errors

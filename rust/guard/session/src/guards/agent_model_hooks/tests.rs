@@ -57,6 +57,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts AGENT_MODEL_BY_WORK_KIND.undecided_refused.
 #[test]
 fn a_dispatch_with_no_model_and_no_file_is_refused_with_the_rule() {
     let at = world("refuse");
@@ -76,6 +77,9 @@ fn a_dispatch_with_no_model_and_no_file_is_refused_with_the_rule() {
 }
 
 // 451 T216: reading work names sonnet or haiku; judging or building work names no model and marks its prompt; any other name is refused.
+// Asserts AGENT_MODEL_BY_WORK_KIND.judging_inherits_session.
+// Asserts AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet.
+// Asserts AGENT_MODEL_BY_WORK_KIND.other_names_refused.
 #[test]
 fn the_sessions_model_is_asked_for_by_the_prompts_line_never_by_name() {
     let at = world("session");
@@ -122,6 +126,7 @@ fn the_sessions_model_is_asked_for_by_the_prompts_line_never_by_name() {
 
 // Repair r214, review f214: a defined type whose file pins no model (`builder`) runs on the session's - none named passes with no
 // `SESSION_MODEL:` line, any model named is refused; a file pinning `model: inherit` is the same, one pinning a model passes all.
+// Asserts AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type.
 #[test]
 fn a_defined_type_whose_file_pins_no_model_refuses_a_named_one() {
     let at = world("session-type");
@@ -165,6 +170,7 @@ fn a_defined_type_whose_file_pins_no_model_refuses_a_named_one() {
 }
 
 // 451 T217: the line passes only on a type measured to run on the session's model; any other ad-hoc type is refused with the two routes.
+// Asserts AGENT_MODEL_BY_WORK_KIND.line_on_measured_types.
 #[test]
 fn the_line_passes_only_on_a_type_measured_to_inherit() {
     let at = world("inherits");
@@ -211,6 +217,9 @@ fn the_line_passes_only_on_a_type_measured_to_inherit() {
     assert!(send("Explore", "haiku", "describe the page").is_empty());
 }
 
+// Asserts AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet.
+// Asserts AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type.
+// Asserts AGENT_MODEL_BY_WORK_KIND.fork_passes.
 #[test]
 fn a_named_model_a_pinned_type_a_fork_or_another_tool_passes() {
     let at = world("pass");
@@ -225,6 +234,7 @@ fn a_named_model_a_pinned_type_a_fork_or_another_tool_passes() {
     assert!(run("Bash", &json!({"command": "make done"}), &at).is_empty());
 }
 
+// Asserts AGENT_MODEL_BY_WORK_KIND.undecided_refused.
 #[test]
 fn outside_a_repository_the_trees_scripts_are_asked() {
     let at = world("tree");
@@ -244,6 +254,7 @@ fn outside_a_repository_the_trees_scripts_are_asked() {
     assert!(decide(&bash, &Session::from_input(&bash.input)).is_empty());
 }
 
+// Asserts AGENT_MODEL_BY_WORK_KIND.undecided_refused.
 #[test]
 fn the_coordinators_tree_or_the_tree_itself_says_what_is_pinned() {
     // 463 T014 (FR-008): a session the registry's coordinator entry answers reads that tree's agents; a dispatch with no session

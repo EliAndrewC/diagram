@@ -79,7 +79,7 @@ fn a_conversion_is_told_by_its_procedure_tag_at_any_count() {
     let dir = l7r_base::tempdir::TempDir::new("queue-light-converts");
     let spec = dir.path().join("specs/9001-x");
     std::fs::create_dir_all(&spec).unwrap();
-    std::fs::write(spec.join("tasks.md"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] [procedure: process-decision-conversion] convert `X`\n").unwrap();
+    std::fs::write(spec.join("tasks.md"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] [procedure: process-decision-conversion] convert `X`\n- [ ] T03 [procedure: close-out] the close-out of 9001 T02\n").unwrap();
     let lights = Lights::at(dir.path(), dir.path(), 0);
     let asks = |key: &str, t: &[&str]| {
         let t: Vec<String> = t.iter().map(|t| (*t).to_owned()).collect();
@@ -87,6 +87,8 @@ fn a_conversion_is_told_by_its_procedure_tag_at_any_count() {
     };
     assert!(asks("9001", &["T01", "T02"]) && asks("main", &["9001:T02"]));
     assert!(!asks("9001", &["T01"]) && !asks("9001", &["T09"]));
+    // 500 T62: its close-out too
+    assert!(asks("9001", &["T03"]));
 }
 
 // A task filed onto `staging` alone, its feature's directory in no tree yet, is read there.

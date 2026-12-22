@@ -8,7 +8,9 @@ use l7r_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use super::super::super::super::Lane;
+use super::super::bisect::chains::menders_in;
 use super::super::bisect::gate;
+use super::super::bisect::step::Point;
 use super::super::*;
 
 // A clone whose base holds the feature's spec directory and a `make done` that passes; `f.txt` then written `x` by `e`, `y`, `z`,
@@ -21,7 +23,6 @@ struct World {
     e: String,
     y: String,
     r1: String,
-    r2: String,
 }
 
 fn at(root: &Path, rel: &str, text: &str) -> String {
@@ -52,7 +53,7 @@ fn world(tag: &str) -> World {
     let r1 = gone(&root, &y);
     git(&root, &["checkout", "-q", "--detach", &y]);
     let z = at(&root, "f.txt", "z\n");
-    let r2 = gone(&root, &z);
+    gone(&root, &z);
     git(&root, &["checkout", "-q", "--detach", &base]);
     let common = root.join(".git");
     World {
@@ -63,7 +64,6 @@ fn world(tag: &str) -> World {
         e,
         y,
         r1,
-        r2,
     }
 }
 
@@ -310,6 +310,14 @@ fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
     sought.attempt = w.common.join("whole.log").to_string_lossy().into_owned();
     // no session's environment reaches the test (451 T38)
     assert_eq!((l.env)("L7R_EVENTS_DIR"), None);
+    // the line y wrote is taken out by r1 after it: git's blame names r1 the commit that mends y (499 T35)
+    let point = |sha: &String| Point {
+        sha: sha.clone(),
+        change: None,
+        merge: false,
+    };
+    let chain = [point(&w.y), point(&w.r1)];
+    assert_eq!(menders_in(&w.root)(&chain, 0), [1]);
     // at e: r1 does not pick, e's revert does; the gate runs, green
     reset(&w, &w.e);
     let span = (0, w.e.clone(), 1, w.r1.clone());

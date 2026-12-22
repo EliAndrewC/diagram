@@ -5,7 +5,7 @@
 // lone change ejected (464 T02; its other reds in `lane_tier/src/snapshot/red.rs`).
 
 use super::*;
-use crate::lines::MODE;
+use l7r_gate_lane_base::lines::MODE;
 
 // Batch 461-5 attempt 3's hold row, its held task `@T@`.
 const HOLD: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
@@ -159,11 +159,10 @@ impl World {
         sha
     }
 
-    // The correctness tier's `moved` line (`crate::snapshot`'s step 4): `develop` moved to `to` after a green run of `ran`, `prefix`
+    // The correctness tier's `moved` line (`l7r_gate_lane_tier::snapshot`'s step 4): `develop` moved to `to` after a green run of `ran`, `prefix`
     // where the move was a bisection's prefix (`red.rs`).
     fn tier_moved(&self, ran: &str, to: &str, prefix: bool) {
-        let mut v =
-            json!({"tier": crate::tier::TIER, "id": "check-1", "snapshot": ran, "from": "x"});
+        let mut v = json!({"tier": l7r_gate_lane_base::tier::TIER, "id": "check-1", "snapshot": ran, "from": "x"});
         if prefix {
             v["prefix"] = json!(1);
             v["ran"] = json!(ran);

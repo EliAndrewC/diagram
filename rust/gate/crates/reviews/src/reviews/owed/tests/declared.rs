@@ -15,7 +15,7 @@ fn swap(root: &Path, path: &str, from: &str, to: &str) {
     put(root, path, &text.replacen(from, to, 1));
 }
 
-// RED FIRST (449 T238): a change to a Rust stage's placement - `rust/phases/src/` outside the driver, the Mode A compound's layout -
+// RED FIRST (449 T238): a change to a Rust stage's placement - `rust/phases/src/` outside the driver, the compound's layout -
 // owed nothing and refused nothing, where the deleted Python's placement code (`l7r/**/*.py`, `CODE`) was refused at push until the
 // feature declared its occasions. A stage whose non-test code changed is refused undeclared, naming the file; a comment, a test
 // module, a test file or a file only moved is no change.
@@ -138,7 +138,7 @@ fn a_declaration_naming_no_element_is_refused_with_its_form() {
     assert_eq!(check_declared(&r), None);
 }
 
-// RED FIRST (449 T238, found in its scratch gate run): a Mode A sheet's placeholder marks (`data-kind="-"`, the compound's title) read
+// RED FIRST (449 T238, found in its scratch gate run): a building sheet's placeholder marks (`data-kind="-"`, the compound's title) read
 // as an element, so a sheet whose base drawing could not be read owed `glyph-check----<sheet>` and `size-audit--`, units nobody can
 // run; a sheet's kinds leave out what is no element, as a hamlet's ink census does.
 // Asserts REVIEW_OWED_ON_OCCASION.change_detected.

@@ -1,0 +1,44 @@
+# The close-out procedure
+
+Load this file when: your task line carries `[procedure: close-out]` (you close out one process-decision conversion another
+builder handed in), or you change how a conversion is closed out.
+
+Feature 500 T62 (the GM 2026-12-22: "making close-outs their own type of task as a top priority task"). A conversion's
+`make builder-done` files this task itself (`land_hand_in`'s `hand_in/closing.rs`) and leaves the conversion open to it
+(`Leaves open: T50 -> T71`). It stands in the conversion's feature or, where that one is at its task cap, in the last successor
+its spec names with room (`-> 504:T3`; with none the hand-in is refused, naming the claim of one). The scheduler offers it to a
+light builder as any docs task, a fresh one, never the conversion's. The one hand-in ticks both tasks.
+
+<!-- PROCESS: NONE - 500 T62's kind, which no process decision holds yet. -->
+
+## Opening check
+
+replaces: plan review
+
+Run by `make builder-brief` before the tree is taken; a refusal names what stands in the way.
+
+- The task line names one conversion, `the close-out of <feature> T<n>`, its box still open.
+- No paperwork tree is closing that conversion out already (`paperwork-close-out-<feature>-T<n>`).
+  - Pitfall: a close-out started by hand or by a script stands in no pool registry; its tree's name is what shows it.
+
+## Working checklist
+
+- Run the saved workflow once, `Workflow({name: "close-out", args: <the args your PROCEDURE line prints>})`, `tree` your own TREE.
+  It runs the format rounds, the claims triage and drift, `make procedure-close`, the ledger rows and the figures, staging each
+  and committing none (`process-decision-conversion.md`'s Close-out says what each step asks).
+  - Pitfall: your dispatches are the workflow's alone; start no agent yourself.
+- Wait for it inside your turn: a Bash `until` loop on the workflow's output file, with
+  `POLL_OK="headless close-out waits on its own workflow"`, repeated until its result is there.
+  - Pitfall: a headless session ends at its first final message, so a turn ended to wait for a notice never gets one.
+- Read the result. `STOPPED at step <n>`: mend what it names in this tree, then run it again with the args it prints.
+  - Pitfall: a stop on `the held tree lacks <n> commit(s)` is mended by the `make builder-done ... ONTO_STAGING=1` it names,
+    never by a merge.
+  - Pitfall: a stop you cannot mend is reported, the tree held; never hand in a close-out that is not `recorded`.
+- Change only the decision's directory, the comments citing it and the records the workflow writes.
+  - Pitfall: a code fault the drift check finds is a filed task (`make task-add`), never an edit here.
+
+## Close-out
+
+- The record: `make procedure-close`, run by the workflow for the conversion, writes the row for the conversion and for this task.
+- The hand-in: `make builder-done T=<this task> F=<feature> MSG="<subject>"`, `Decisions: none` or the list in its body. It names
+  the conversion built here and ticks both boxes in its one commit; no `make tick` or `make file-staged`.

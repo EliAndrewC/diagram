@@ -3,6 +3,9 @@
 // it. A procedure task's hand-in leaves its own box open for its close-out, and what it built with it waits for that tick (the land
 // crate's `hand_in/own_tick.rs`'s `waiting`); its tick asks the host's close-out row, so it passes once the host's does. WHY: 495
 // T68's hand-in on 2026-12-20 was refused for ALSO=T05, and the session withdrew T05 by hand.
+//
+// AND A CONVERSION'S CLOSE-OUT TASK (500 T62), where the conversion is ticked by a close-out run elsewhere: its record is the
+// conversion's, so nothing is left for a builder to do.
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
 use std::fmt::Write as _;
@@ -25,15 +28,25 @@ pub(super) fn after(
         return said;
     }
     let mut out = said;
-    for task in l7r_gate_plan::plan::carried(dir, host) {
-        let text = l7r_records::features::tasks::all_text(dir).unwrap_or_default();
+    let with = l7r_gate_plan::plan::carried(dir, host).into_iter();
+    let name = dir.file_name().unwrap_or_default().to_string_lossy();
+    let number = name.split('-').next().unwrap_or_default();
+    let own = l7r_records::procedure::close_out::open_task(root, number, host);
+    let closing = own.as_ref().and_then(|(home, own)| {
+        let at = super::spec_dir(root, home)?; // the conversion's feature, or a successor's
+        Some((at, own.clone(), true))
+    });
+    for (dir, task, closes) in with.map(|t| (dir.to_owned(), t, false)).chain(closing) {
+        let text = l7r_records::features::tasks::all_text(&dir).unwrap_or_default();
         if l7r_records::features::tasks::archived(&text, &task) {
             continue;
         }
-        let why = format!(
-            "built in full by {host}'s hand-in (make builder-done ALSO=), ticked after it: {note}"
-        );
-        let got = super::tick(&Ask::with_env(root, dir, &task, &why, env), false, false);
+        let why = if closes {
+            format!("{host} closed out, ticked after it: {note}")
+        } else {
+            format!("built in full by {host}'s hand-in (make builder-done ALSO=), ticked after it: {note}")
+        };
+        let got = super::tick(&Ask::with_env(root, &dir, &task, &why, env), false, false);
         out.stdout.push_str(&got.stdout);
         out.stderr.push_str(&got.stderr);
         if got.code != 0 {

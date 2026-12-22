@@ -40,8 +40,9 @@
 // ITS PLAN REVIEW WAITED ON BY ITS REPLY (477 T413, `sleep.rs`): a Bash call that only sleeps while the review it launched is
 // unanswered is refused naming `make wait-reply FORM=plan-review`, `REVIEW_SLEEP_OK` the escape.
 //
-// ITS LARGE FILES READ BY THEIR PART (499 T20, `whole.rs`): its Read with no range, or a `cat` the call shows, of a file over the
-// knob `builder-read-bar` is refused naming the file's bytes and lines and a `grep -n` then `sed -n` read, `WHOLE_READ_OK` the escape.
+// ITS FILES READ BY THEIR PART (499 T20, 501 T84, `whole.rs`): a call whose reads together (a Read, or what each `cat`, `nl`, `sed`,
+// `head` and `tail` shows) pass the knob `builder-read-bar` is refused naming each file's bytes and a `grep -n` then `sed -n` read,
+// `WHOLE_READ_OK` the escape.
 //
 // A LIGHT BUILDER BUILDS NOTHING (497 T09, `light.rs`): cargo, rustc and the make targets that compile are refused in a `light<N>` tree.
 // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
@@ -376,7 +377,7 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
             return refused;
         }
     }
-    // 499 T20: a whole read of a large file
+    // 499 T20, 501 T84: the call's reads of files, together over the bar
     let whole = whole::read(event.tool(), input, field(&event.input, "cwd"));
     if !whole.is_empty() {
         if let Some(refused) = whole_verdict(event, session, cmd, &whole) {
@@ -504,26 +505,21 @@ fn plan_verdict(
     Some(vec![Answer::Refuse(b.plan_refusal(&read))])
 }
 
-// The refusal of a builder's call that reads the files `read` whole (499 T20), those over the bar; None sends it on, so an escaped
-// read is no pass for the same command's writes.
+// The refusal of a builder's call whose reads `read` print more than the bar together (499 T20, 501 T84); None sends it on, so an
+// escaped read is no pass for the same command's writes.
 fn whole_verdict(
     event: &Event,
     session: &Session,
     cmd: &str,
-    read: &[PathBuf],
+    read: &[(PathBuf, whole::Part)],
 ) -> Option<Vec<Answer>> {
     let b = builder(&event.input)?;
     let bar = l7r_lane::tiers::read_bar(&b.common)?;
-    let over: Vec<(PathBuf, u64, usize)> = read
-        .iter()
-        .filter_map(|p| {
-            whole::over(p, bar, &b.brief).map(|(bytes, lines)| (p.clone(), bytes, lines))
-        })
-        .collect();
+    let over = whole::over(read, bar, &b.brief);
     if over.is_empty() {
         return None;
     }
-    let shown: Vec<String> = over.iter().map(|o| o.0.display().to_string()).collect();
+    let shown: Vec<String> = over.iter().map(|f| f.path.display().to_string()).collect();
     let record = |what: &str, detail: &str, rule: &str| {
         let detail: String = detail.chars().take(400).collect();
         log::fire(
