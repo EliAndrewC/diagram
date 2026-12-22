@@ -39,8 +39,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T37 [kind: docs/tooling] the measurements dated in November sorted: what each was made for, and whether it is kept
       research: rendering
-- [ ] T38 [kind: docs/tooling] the measurements of 1 to 16 December sorted: what each was made for, and whether it is kept
-      research: rendering
 - [ ] T39 [kind: docs/tooling] the measurements of 17 December on sorted: what each was made for, and whether it is kept
       research: rendering
 - [ ] T41 [kind: docs/tooling] each settings file and list given a verdict: what reads it, what writes it, whether it is wanted and where it goes
