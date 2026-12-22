@@ -10,9 +10,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] Pass a's follow-up archive batches (KEY=488-horses and 488-horse-keep), alone, before queue 1 - into passes/a-horses-4-archive-followup.md (D1)
+- [x] T01 [kind: docs/map] Pass a's follow-up archive batches (KEY=488-horses and 488-horse-keep), alone, before queue 1 - into passes/a-horses-4-archive-followup.md (D1)
       research: rendering
-      verify: `passes/a-horses-4-archive-followup.md` lists each batch read under both KEYs and what bears; no other embed run beside it
+      verify: DONE. questions 0369-0372 on staging at 0fe800a12a, their checks run
 - [ ] T02 [kind: docs/map] S1+C1, queue 1: horses, diagram#29 Q1-Q4 (D1-D3, D7-D9; FR-001 to FR-009) - briefs/s1-write.md, then briefs/c1-check.md, in the pages tree after 487's queues (S1b and C1b where the key cap sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
