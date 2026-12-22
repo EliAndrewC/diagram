@@ -190,3 +190,89 @@ Load this file when: your brief is one of queue B's and names it; read by line w
 - Chongqing's ferry tariff of 1821, from Qiu Pengsheng, https://leghist.project.sinica.edu.tw/word/10chou.pdf (PDF p. 10; key chiu-pengsheng-chongqing-boats, reserved in pages9 as 39660): great river 5 wen at high water and 3 at low, small river 3 and 2, loads free, officials free, a rider or a chair 15 and 9, an awninged boat 20 and 16. It is the one tariff read that prices a rider: add it to 0386 #ferry-china once that key lands, and drop "a horse" from the "What is missing?" bullet and from ferry-china-absence.
 - research/sources/010-works-cited/35100-timkovski-1827-travels-vol2.html (edited in pages2): add to its citation line the page images n126, n127 and n135 (https://archive.org/download/travelsrussianm04klapgoog/page/n126_w1400.jpg and the like); to "Used for": "what mule litters and carts from Beijing to the Mongolian frontier were asked and agreed at in 1821"; then link 0384's two Timkovski notes to those images.
 - specs/413-money-tooltip-on-the-record/backfill.md: unchanged here; its lines for 0383 to 0386 cover China's amounts.
+
+## Session S2c (2026-12-22): palanquins and ferries finished for Japan, before 1600 included; China's chairs and boats split off
+
+- SECTION=0384/palanquin-street
+- SECTION=0384/palanquin-road
+- SECTION=0384/palanquin-lord
+- SECTION=0384/palanquin-price
+- SECTION=0386/ferry-early
+- SECTION=0386/ferry-boats
+- SECTION=0386/ferry-boatmen
+- SECTION=0409/chair-china
+- SECTION=0409/chair-china-day
+- SECTION=0409/chair-china-share
+- SECTION=0410/ferry-china
+- SECTION=0410/ferry-china-hire
+- 0409 and 0410 are NEW: S2b's China sections of 0384 and 0386, moved whole with their notes; only headings, intros and first words were adjusted. The opening accounts and head comments of 0384 and 0386 changed too. In 0383 one link moved from 0384 to 0409.
+- S2b's SECTION lines 0384/chair-china* and 0386/ferry-china* now mean 0409 and 0410.
+- 0383 and 0385, their pre-1600 parts and China's leftovers were not reached (four questions, ten keys): they are the continuation, S2d.
+
+### Verdicts
+
+- Q2 before 1600, a litter's hire, its bearers, its price: SILENT, settled (the archive's Q2 search ran in the pass). Only ferries' charges for a litter survive, 1467 and 1487. 0384 #palanquin-price, 0386 #ferry-early
+- Q2 the ride to the Yoshiwara: ATTESTED: about 2 shu, some 800 mon, from about Nihonbashi, 1830s-1850s, two bearers; 3 shu with three, 1 bu with four; more in rain. From a book on the quarter, no year given: 2, 3, 3.5 and 4 monme by district. 0384 #palanquin-street
+- Q2 Kyoto and Osaka: seldom ridden (ATTESTED, the same writer); a fare there SILENT. 0384 #palanquin-street
+- Q2 a long journey: ATTESTED ONLY FOR Hakone to Edo, 1811: 3 bu 2 shu from the upper baths, 3 bu from the lower. 0384 #palanquin-road
+- Q2 a doctor's palanquin: who paid it ATTESTED (the patient, later 1850s); its price SILENT; the attendants' meal money ATTESTED ONLY FOR 1845. 0384 #palanquin-lord
+- Q2 a purchase price: ATTESTED ONLY FOR Kyoto 1809 (9 ryo asked, 5 and the old one agreed, 25 the first contract) and two official bills for prisoners' palanquins, 1838 (4 ryo 2 bu 7.5 monme; two baskets 2 ryo 2 bu 1 monme). Akita's 20 ryo is an allowance, at second hand, and its 10 ryo of 1730 only suggested. A used one: ATTESTED ONLY FOR 1809. A street kago's price: SILENT, settled. 0384 #palanquin-price
+- Q4 before 1600, a crossing: ATTESTED ONLY FOR the Ouchi house's rules, the Saba river 1467 and the strait at Shimonoseki 1487 (which lays down again older fares the boatmen broke), and the Jinzu river in Toyama, January 1589. A ferryman's pay and a hired boat: SILENT, PROVISIONAL (504b-4 owed). 0386 #ferry-early
+- Q4 a country ferry: ATTESTED ONLY FOR Kanoshima, Hoei years (2 coins a person, 1 bu a horse) and the Yanagawa domain, no year (two free; Kobo to Hizen 17, 33 and 49 mon). 0386 #ferry-boats
+- Q4 the general rule: 1616 as S2 has it; an order of 1612, 10 mon a load, and 5 a pilgrim in a clause on the Fuji road. 0386 #ferry-boats
+- Q4 the toll of 1836, 8 mon: proposed only. One headman consulted reported his neighborhoods' objections; no ruling found. 0386 #ferry-boats
+- Q4 ferrymen's stipends in rice: ATTESTED, 0.58 to 2 koku a man where the men can be counted, 1.92 to 24 koku a crossing. No passage says the rice is for a year. 0386 #ferry-boatmen
+
+### Grid, Japan, as it now stands for Q2 and Q4 ("-" is empty)
+
+- Palanquin: before 1600 -; 1600s a priest's purchases, a story's fares; 1700s renters and one road journey, an Akita allowance; 1800-1838 Hakone, Kyoto, official buyers; 1842 on street fares, mansions' crews, doctors. Farmers -. A street kago's price -.
+- Ferry: 1467, 1487, 1589 a lord's rules; 1612-1696 orders and the Oi; 1700s Kanoshima, Kuwana, Edo; 1800s Edo, the Oi, Hoki, Yanagawa (no year). Boatmen's pay before 1700 -.
+
+### Searches
+
+- The archive's meaning searches 504b-3, 504b-4 and 504b-1: NOT run, launch.md's hold ON. Every silence of Q1, Q3 and Q4 stays PROVISIONAL.
+
+### Readings of the pass corrected
+
+- Kanoshima's return is of the Hoei years (1704-1711), not about 1690-1700.
+- Tottori's stipends are given by crossing, not by man; the receipt's date line reads Tenpo 11 and a year of the ox, which disagree (1840 or early 1841).
+- The Hakone guide's preface is dated Bunka 8, 1811 (2550862 frame 8); its year sign, 丁未, is a slip for 辛未.
+- The prisoners' palanquins: the neighboring papers name Oshio Heihachiro, so the dog year is 1838; the prisoners were being sent to Osaka.
+- The Jinzu rule (Tensho 16, 12th month, 9th day) fell in January 1589.
+- The pass's conversions to 1.4-1.8 koku a man and to a day's rice were not used.
+
+### Keys
+
+- NEW (ten, the cap): morisada-litters-ndl, hakone-nanayu-shiori-ndl, akita-kenshi-2-1917-ndl, kenshi-ikken-3-ndl, komine-1939-medical-fees-ndl, hino-gunshi-1926-ndl, numakuma-gunshi-1923-ndl, yanagawa-kotsu-1939-ndl, owari-junkoki-3-ndl, shoji-tome-1836-ndl.
+- EDITED: koji-ruien-carriers-ndl (this tree's).
+
+### Checks
+
+- CHECKS RUN: source-reader, one round, eleven bundles (the ten new keys and koji-ruien-carriers-ndl, S2's owed koji notes with it); every figure found on its page; 42 corrections applied, and the findings without an edit fixed by hand.
+- CHECKS OWED TO C2 on 0384, 0386, 0409 and 0410: quote-check, source-applicability (ten new entries and the edited koji entry), record-format, intro-check, translation-check, and source-reader on the notes changed after the round: 0384 hakone-nanayu-shiori-ndl, komine-1939-medical-fees-ndl and -2, kenshi-ikken-3-ndl, koji-ruien-carriers-ndl-4; 0386 numakuma-gunshi-1923-ndl, yanagawa-kotsu-1939-ndl, shoji-tome-1836-ndl and -2 (`make record-owed` names them). The passages added there came from the source-readers' own transcriptions; this session read those of kenshi frame 124 and shoji frame 29 on the image.
+- SCANS: an NDL page's archive copy at its citation URL is an empty viewer shell. The page IMAGES, frame=hash:
+  - 2592408: 13=7ff768d969be; 2592419: 19=81f07b60dcec; 2550862: 8=46ca6ee70eef; 2550863: 98=bd9ad005f455 99=95882e09aed7; 950911: 447=db538d13a0d0
+  - 2548278: 121=1170aa6b5320 122=73762d091365 123=06f262132df4 124=8375cc5a3260; 1073181: 18=7bdd7eb3931b 19=2e8302212766; 1020188: 317=00cb9d82495d; 978716: 391=ddd0b0316475
+  - 1208003: 294=2ce1d10eeccc 295=3c73e422c214; 1243521: 13=9058081eca11; 2547384: 22=438c6a7f6074 23=b2e4f69adecf 29=4ad6d57268d6
+  - 897595: 20=8137218fd05e 25=ffbd7744eb09 26=1801ec4a6e58 27=9db9d125b7ac 32=bc749ddd68f4; 897886: 11=167dc7ac3b61 24=aa7ad5fd972d 59=26039671500a 65=2a6895e428c8
+- NOT-CHECKED by `make quote-verbatim`: every passage from NDL (read them on the images above). Hands read by this project, some characters uncertain: morisada-litters, hakone-nanayu-shiori, kenshi-ikken, shoji-tome.
+- IMPLEMENTATION-CHECK LINES: S2's stand; two more:
+- 0409: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'sedan|chair-bearer' l7r pool
+- 0410: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ferry|ferryman|boatman|passage boat' l7r pool
+
+### Leads not followed (S2c)
+
+- The Dobo goen itself, for the year of its fares: one dictionary (https://kotobank.jp/word/洞房語園-1188684, read through a fetch only) dates the essay to 1720, and says the title covers other texts.
+- Shoji tome, vol. 3, past frame 30, for the magistrate's answer on the ferry of 1836; an earlier request in a snake year is named on frame 23.
+- Higuchi Yoshitaka's survey of Owari, said to be of 1792-1822 (a search summary only), would date Manba's 2 koku.
+
+### FOR T09 (S2c):
+
+- None found bearing on 0357 or 0279.
+
+### FOR THE MERGE (S2c):
+
+- S2b's note on Chongqing's ferry tariff of 1821 now belongs to 0410 #ferry-china, and its Timkovski note to 0409's two Timkovski notes.
+- 0382 (pages4) and 0384 are still to name each other, as S2 says.
+- specs/413-money-tooltip-on-the-record/backfill.md: lines for 0409 and 0410 added here after 0384's and 0386's.
+- Any page of another tree that links to 0384 or 0386 for China's figures should link to 0409 or 0410.

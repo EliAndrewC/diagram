@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:03:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547384/R0000029/full/2400,/0/default.jpg",
+ "first": "59/5953d20b2427/20261222T210258Z",
+ "gm_copies": [],
+ "keys": [
+  "shoji-tome-1836-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "59/5953d20b2427/20261222T210258Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "4ad6d57268d62d6355fe7d02211bb6c197e891973d13e81115b32b56c24f11d8",
+ "url": "https://dl.ndl.go.jp/api/iiif/2547384/R0000029/full/2400,/0/default.jpg"
+}
