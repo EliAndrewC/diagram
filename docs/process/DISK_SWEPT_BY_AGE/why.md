@@ -18,7 +18,7 @@ goes only when space is short.
   stores and hand-made copies of an event log. It stops at the `/tmp` names a later step reads (the list `READ_LATER` in
   `sweep/tmp.rs`), and at a worktree with uncommitted work, a commit no ref holds or a row in the pool's registry, since taking one
   would lose work or a pool tree. It stops at a socket or a pipe too, for a reason not recorded here. Only this user's `/tmp`
-  entries are judged.
+  entries are judged, for a reason not recorded here either.
 - **`snapshots_by_age`: a week, unless a verdict hangs on it.** The 7 days (`SNAPSHOT_DAYS`) is a GUESS, 16 times the oldest read
   measured: 245 reads, none more than 10.6 h after the snapshot. A review tree's snapshot carrying its unit's verdict is read long
   after, so it stays until no tree owes that unit; where a tree cannot say, it stays.

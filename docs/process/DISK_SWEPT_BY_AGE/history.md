@@ -2,7 +2,7 @@
 
 - **Weighed**: a finished session's scratch and a gone tree's build cache, 38 GB and 54 GB, which nothing removed.
 - **Taken**: `scratch_by_age` at 3 days, started by `swept_at_prompt` and stopped by `live_kept`. A crate's variants past its
-  newest four went once idle 3 days (both GUESSES), four being one above the three live variants a crate was taken to have.
+  newest four went once idle 3 days (both GUESSES), four for a reason not recorded here.
 - **Reopens**: a sweep takes a live session's file.
 
 ## 2026-11-22: the full disk (451 T158)
@@ -12,7 +12,8 @@
 - **Taken**: `scratch_by_age`'s 24 h for scratch a tool names, `landed_scratch`, `dead_directory` on proof, `idle_profiles`' 100 GB
   budget, a session's first prompt sweeping (`swept_at_prompt`), and a crate's newest 16 variants kept in place of 4, since one
   landing's gate touched 13 of one crate's and keeping 4 took live ones. `make cache-clean` took those past the 16 once idle 12 h
-  (a GUESS, past any one builder's run), where the day's sweep waited 3 days; past the budget, either took them at any age.
+  (a GUESS, past any one builder's run), where the day's sweep waited 3 days; past the budget, either took them at any age. No source
+  is recorded here for the 13, the live variants taken or the 12 h.
 - **Rejected**: a missing worktree's name as proof that a build directory is dead, since a plain scratch clone builds under its own name.
 - **Reopens**: a build directory taken that a live tree still built into.
 
