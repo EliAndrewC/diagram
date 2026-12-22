@@ -324,6 +324,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T85 (a conversion's process-format bundle never held the decision it replaced, so 500 T58 passed with a rule narrowed)": {
+   "sha256": "10cb3e6d194ae7100d45563b6c4f547a5eb09dffe9f20d9352ed0dd273c517a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "ee45b998d2d19deaf1ddf7a9c574a9190e0fb64cc13c690dc3ba6c6a6917be83",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1814,6 +1826,143 @@
      "summary": "scripts/container/builder/common.md, the task line's third file, needs nothing: 500 T12 split it (14,466 bytes)",
      "class": "within",
      "why": "It stands well under the bar, so the citation has its room."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T85 (a conversion's process-format bundle never held the decision it replaced, so 500 T58 passed with a rule narrowed)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "old-decision-in-bundle",
+     "summary": "The bundle carries the replaced decision.md from the conversion's base commit; written in process_checks rather than the plan crate the line names.",
+     "class": "within",
+     "why": "It is what the task line asks; only the crate differs, because the bundle writer lives there."
+    },
+    {
+     "id": "task-as-license",
+     "summary": "A CHANGED or LOST old rule is not BROKEN when a history.md entry records 'the ruling or task' that changed it; the task line excuses only 'the ruling that changed it'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM calls a conversion wrong when a rule is lost or changed (2026-12-22), and the task line excuses only a recorded ruling. The plan adds 'or task', unlabeled and unreasoned. The compared text is decision.md at the base commit, so a task whose change was taken into the decision is already in it; the added words matter only where a task changed the code and the decision was never changed, which is the kind of silent narrowing this task exists to stop. Decision 3 does not close it: an entry saying task X made the hook do Y can be read as the task that changed the rule or as a description of the code. Fix: excuse a recorded ruling only, or a task only where the entry gives the ruling that task carried out."
+    },
+    {
+     "id": "D1",
+     "summary": "Later runs carry the old decision too, and rule only the old rules the diff touches or the last verdict broke.",
+     "class": "within",
+     "why": "The line asks for a first run's bundle; this adds to it, and the first run still rules every old rule."
+    },
+    {
+     "id": "D2",
+     "summary": "The comparison is the agent's judgment, not a program's, with one reply line per old rule.",
+     "class": "within",
+     "why": "The line itself gives the ruling to the process-format agent."
+    },
+    {
+     "id": "D3",
+     "summary": "A history entry that describes the code or files its fault records no change of rule.",
+     "class": "within",
+     "why": "It tightens the check, in line with the GM's 2026-12-21 words that code out of line with a decision is a fault to be found."
+    },
+    {
+     "id": "close-out-unchanged",
+     "summary": "close-out.js and procedure-close are left as they are, because a BROKEN item already stops the close-out.",
+     "class": "within",
+     "why": "The line asks that the close-out stop on a lost or changed rule; the plan meets that through the existing refusal."
+    },
+    {
+     "id": "T59-expectation",
+     "summary": "The line says 500 T59's hand-in must not come out BROKEN; it did, 2 of 2, and the plan accepts that and shows the passing case on a corrected T59 text instead.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The expectation assumed T59 kept its rules. The plan quotes the old and new words of LAND_HERE_OK, and the new are wider with no entry recording it. Loosening the rule to pass it would defeat the task's purpose, a stop on a changed rule. The control, with that one case put back, shows that a conversion which keeps its rules passes."
+    },
+    {
+     "id": "found-faults-filed",
+     "summary": "The 26 earlier conversions, LANDING_ONLY_IN_LANE's widened escape and EXPENSIVE_RUN_NOT_REPEATED's gap are filed as T94, T95 and T96, to land before T51.",
+     "class": "within",
+     "why": "The T85 line asks for the mechanism, not these repairs, and none is dropped. The GM's hold (no more conversions start until a wrong one is fixed) still applies to T95 on its own; the bundle does not say what T51 is, so this ruling does not confirm that 'before T51' meets that hold."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T85 (a conversion's process-format bundle never held the decision it replaced, so 500 T58 passed with a rule narrowed)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "task-as-license",
+     "summary": "A CHANGED or LOST old rule is BROKEN unless a history.md entry records the ruling that changed it; a task counts only where the entry gives the ruling it carried out.",
+     "class": "within",
+     "why": "Round 1's finding, fixed: the excuse is now the task line's own, a recorded ruling. A bare task no longer excuses a change. Approach and item 9 agree."
+    },
+    {
+     "id": "T59-expectation",
+     "summary": "The line says 500 T59's hand-in must not come out BROKEN; it did, 2 of 2, and the plan accepts that and shows the passing case on a corrected T59 text instead.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The hand-in does change a rule (why.md widens LAND_HERE_OK, no entry records it), so meeting the expectation would mean passing a changed rule, which defeats the GM's condition that a conversion with a rule lost or changed is wrong. The expectation is the session's, not the GM's words, and its purpose, that a rule-keeping conversion passes, is shown by the control."
+    },
+    {
+     "id": "base-commit",
+     "summary": "The old text is read at HEAD for an uncommitted conversion, else at the parent of the last commit that removed decision.md.",
+     "class": "within",
+     "why": "It is how the line's 'at the conversion's base commit' is found."
+    },
+    {
+     "id": "crate",
+     "summary": "The change is in rust/gate/crates/process_checks, not the line's rust/gate/crates/plan.",
+     "class": "within",
+     "why": "The bundle writer is there; the same bundle gets the same text."
+    },
+    {
+     "id": "Decision 1",
+     "summary": "A later run carries the old decision too, and rules only the old rules the diff touches or the last verdict broke.",
+     "class": "within",
+     "why": "The line asks for a first run's bundle; this adds to it and takes nothing from the first run's full reading."
+    },
+    {
+     "id": "Decision 2",
+     "summary": "KEPT/CHANGED/LOST is ruled by the agent, one line an old rule, with no program check.",
+     "class": "within",
+     "why": "The line gives the ruling to .claude/agents/process-format.md."
+    },
+    {
+     "id": "Decision 3",
+     "summary": "An entry that only describes the code or files its fault does not record a change of rule.",
+     "class": "within",
+     "why": "It keeps the excuse to a ruling, as the line says."
+    },
+    {
+     "id": "close-out-unchanged",
+     "summary": "close-out.js and procedure-close are left as they are, since a BROKEN finding already stops the close-out.",
+     "class": "within",
+     "why": "The stop the line asks for happens by the existing refusal."
+    },
+    {
+     "id": "excuse-tightened-after-runs",
+     "summary": "The excuse was tightened after the measured runs and they were not repeated.",
+     "class": "within",
+     "why": "A narrower excuse can only break more: the T58 and T59 hand-ins stay BROKEN, and the control, all KEPT, used no excuse."
+    },
+    {
+     "id": "T94-deferred",
+     "summary": "The 26 earlier conversions, judged without the old text, are not read here; filed as T94, before T51.",
+     "class": "within",
+     "why": "The line asks for the mechanism in a conversion's close-out. The GM's stop is for a conversion that comes out wrong and its cause; none of the 26 is known to be wrong, the cause is fixed here, and the gap is filed and stated."
+    },
+    {
+     "id": "T95-T96-deferred",
+     "summary": "The faults found in LANDING_ONLY_IN_LANE and EXPENSIVE_RUN_NOT_REPEATED are filed as T95 and T96, landing before T87, which every new conversion waits on.",
+     "class": "within",
+     "why": "The GM: if a conversion comes out wrong, no more start until that is fixed. As the plan orders them, both repairs come before a new conversion starts."
     }
    ]
   }

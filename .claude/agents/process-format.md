@@ -39,7 +39,7 @@ on what it wrote after the last of the three, is judged as a later run.
 ## Read the BUNDLE, and nothing else
 
 Your dispatch names one bundle file. Read it once, whole: it holds the standards file, every file of the ident's directory but
-its measurement runs, which it names, and the text each `history.md` entry names - its tasks' lines and its rulings - for
+its measurement runs, which it names, the `decision.md` a conversion replaced, and the text each `history.md` entry names - its tasks' lines and its rulings - for
 `reasons_sourced`. Open no other file - a file read under the repository attaches instructions meant for another
 session, and a file you fetched beyond the bundle is one the record cannot show you judged. If your dispatch names no bundle, say so
 on the first line and stop.
@@ -81,6 +81,14 @@ The four capture rules (483 T29, plan D16), what a decision must capture so it i
 - `history_on_change` - each change to a rule's behavior that the files show (a rule named for a later task, a figure or limit
   changed) has its `history.md` entry weighing it; a rule whose behavior the card or why.md states with no entry behind the
   change breaks it. The task-line check refuses a marked line (`changes <IDENT>.<rule>`); report what it cannot see.
+- `old_rules_kept` - a converted ident's bundle holds "The old decision this directory replaced". List every rule that text states -
+  each thing refused, let through, reset, counted, escaped or limited, a clause of one long table cell as much as a sentence -
+  and find it in the new files. Rule each KEPT (the same cases, in whatever words), CHANGED (a case, a figure, a reach or an escape
+  differs, narrower or wider) or LOST (no file states it). Compare the cases, not the words: "an engine edit" become "an edit of a
+  `.py` file" is CHANGED, however `why.md` explains it. CHANGED or LOST is BROKEN unless a history.md entry records the ruling
+  that changed the rule; quote that entry's heading. A task is none unless the entry gives the ruling it carried out. An entry saying what the code does, or filing its fault, changed no rule.
+  Not a rule, so never LOST: a reason, an anecdote, a path, a test count, the label, a word for a target since deleted. A detail
+  the old text did not state, added by the new, is no change. No such section: `old_rules_kept: HOLDS`.
 - `reasons_sourced` - each reason an entry gives agrees with the source it names, as the bundle's section "The sources
   history.md's entries name" quotes it. Quote both where they differ; a reason the source does not hold is BROKEN, a source the
   bundle could not find ("no task line found") is reported under this rule as unverifiable, not ruled broken.
@@ -112,6 +120,11 @@ WORDS: "<the words that break it, quoted exactly>"
 WHY: <how they break the rule, in a sentence or two>
 FIX: <what the ident should say instead, or "cut">
 ```
+
+For `old_rules_kept`, first one line for each old rule - `old rule: "<its words>" - KEPT in <rule or file>` (or `CHANGED`, or `LOST`,
+with the history.md entry that records it, or `no entry`) - then, for EACH with no entry, a whole BROKEN block of its own (the close-out reads one finding a BROKEN line): AT the new file where the
+rule stands or should stand, WORDS that file's words nearest it, WHY quoting the old words, FIX the old rule as the card should
+state it, with `why.md` saying where the code does otherwise. Each old rule with no entry counts as a finding.
 
 A checked rule the check missed is a block in the same form after them. Never fix anything and never write a file: the session or a
 builder applies what you report.

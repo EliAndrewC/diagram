@@ -23,3 +23,9 @@ written once in `docs/process/process-format.md`; a real-tree test holds its che
 Weighed and not taken: `record-format` in its place (it reads research pages for a casual reader, not a process ident against these
 standards); the verdicts as a file under the ident's `measurements/results/` or in its `history.md` (a review done is no decision
 weighed, US7 scenario 5's judged rule). The `check-wave` Workflow is not yet authorized for it: its WAVE JOBS list is the GM's.
+
+500 T85 (the GM, 2026-12-22: no new conversion starts until a wrong one's cause is fixed): the bundle of a converted ident carries the
+`decision.md` it replaced, and the agent rules each old rule KEPT, CHANGED or LOST (`old_rules_kept`). The agent had judged the new files
+against themselves and their sources, never against the text they replaced, so 500 T58 passed with a rule narrowed. Weighed and not taken:
+a program comparing the two texts (a rule reworded and a rule narrowed differ in meaning alone); the old text on a first run alone (a
+fix round can change a rule too, and a later run must judge the fix of a CHANGED one against the old words).
