@@ -29,8 +29,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T22 [kind: docs/tooling] the agents on specs and process audited, their text corrected; the settings, the issue watch and the workflows of .claude given a verdict
       research: rendering
-- [ ] T24 [kind: docs/tooling] the review of the scripts folder, second half: gates, measure, pages and reviews, a verdict a file
-      research: rendering
 - [ ] T26 [kind: docs/tooling] the GM's rulings sorted, a line an entry: parts 1 and 2
       research: rendering
 - [ ] T27 [kind: docs/tooling] the GM's rulings sorted, a line an entry: part 3 and the entries of part 12 that belong to no reviewer's note
@@ -158,4 +156,8 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T90 [kind: local/tooling] old words in kept scripts put right, no behavior changed: 'until T051' in the headers of scripts/hooks/agent-stall-hooks.sh and finished-run-hooks.sh (449 T051 is done, both paths stay in use), and the _doc of scripts/tool-registry.json, which names usage_log.py and check-tool-signals.py, both deleted
       research: rendering
 - [ ] T91 [kind: local/tooling] the GM attribution check takes a part of a dated rulings file too, specs/<feature>/rulings-<YYYY-MM-DD>/part-<n>.md (three days of T25's are split so); today it accepts the unsplit file alone - rust/gate/crates/checks/src/checks/gm_attributions.rs
+      research: rendering
+- [ ] T92 [kind: structural/tooling] (waits: T60 lands) make closing-checks retired: scripts/gates/closing-checks.sh, its target, its suite tests/hooks/test-closing-checks.sh, l7r-gate closing-split, the static-runs guard's rules on it and the documents that still tell a session to run it, by the list in sorting/scripts-b.md (last real run 2026-11-30) - rust/gate/crates/task_tick/src/closing_split.rs, rust/guard/command_rules/src/guards/static_runs_hooks.rs
+      research: rendering
+- [ ] T93 [kind: local/tooling] the arbiter's room table matches today's engine: its five rows (scripts/gates/room_table.json) cite two deleted Python files, and arbiter/src/arbiter/bundle.rs prints it on any question holding a word such as refused or room, tooling questions included - rust/gate/crates/cohort/src/cohort/room.rs
       research: rendering
