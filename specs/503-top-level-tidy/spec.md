@@ -1,0 +1,87 @@
+# Feature 503: the repository tidied - its top level, documents, scripts, settings and records
+
+**Feature Branch**: none (main, in the coordinator's tree)
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Affects**: tooling
+
+**Approved**: the GM, 2026-12-22, "go ahead and file a feature for this"
+
+**Form**: an overhaul ("This is an overhaul feature, I guess"), so it carries adversarial checks of its own (FR-016, FR-021).
+
+**Input**: `request.md` and its two `request/` parts: every section, 9:49 AM to 11:15 AM Eastern, all of 2026-12-22, cited here by their
+times. Quoted words are his, dictated. What stands outside quotation marks there is the session's note, and is cited here as such. His
+11:10 words close the list and lift the hold ("I'm done with the things that I would like to see touched"), so the line "NOT TO BE WORKED
+YET" that opens `request.md` is out of date.
+
+## Why
+
+"I'd like to clean up the repo and get rid of older files we don't need or use anymore and reorganize it to be easier for me to
+navigate" (9:49). "There's like a cognitive overhead to keeping stuff around, you know?" (10:30). Two items have a second reason, tokens:
+the Makefile's split ("less about ease of browsing and that's more about, like, token efficiency", 9:55) and the `CLAUDE.md` files
+("when you should open one file or another in order to save tokens", 10:37).
+
+## Scope
+
+In: FR-001 to FR-026, in the parts below.
+
+Out:
+
+- Archiving finished specs: "already planned as part of the standalone task feature, so I think we can ignore that" (feature 498).
+- `lost+found`, the disk image's own folder, which stays.
+- Done already, outside the feature: `.mypy_cache`, `.pytest_cache`, `.specify` and the `__pycache__` folders.
+- The standing process for judging `CLAUDE.md` files: "the process reviewer can maybe figure out a more comprehensive set of, like, rules"
+  (10:37), reviewer note RN-234. This feature does the "initial sweep".
+- Rewriting the process decisions into their new layout, which the conversion rollout does (feature 500).
+
+Replaced: the archiving of old measurements by month, which he approved at 10:20, gives way to his 11:10 ruling that the whole records
+folder goes, "moving what's still useful and deleting the rest" (FR-022).
+
+## The parts
+
+Each is under the 20,000-byte bar; a reader of the whole spec reads them in order.
+
+- [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md): the user stories and the edge cases.
+- [`spec/02-order-and-safety.md`](spec/02-order-and-safety.md): FR-001 to FR-004 - the two phases, deleting in a documentation tree, what
+  must not be lost, comments in code. Every other requirement is held to these.
+- [`spec/03-files-and-folders.md`](spec/03-files-and-folders.md): FR-005 to FR-013 - the root's files, `.clones`, `pool/legacy/`, the
+  Makefile, `map-data/`, `scripts/`.
+- [`spec/04-documents.md`](spec/04-documents.md): FR-014 to FR-021 - the `CLAUDE.md` files, "Mode A" and "Mode B", the GM's rulings, the
+  guidance, and the two adversarial checks.
+- [`spec/05-records-settings-dotfiles.md`](spec/05-records-settings-dotfiles.md): FR-022 to FR-026 - `docs/records/`, `.settings/`, the
+  agents and the other dot files.
+
+## Success Criteria
+
+- **SC-001**: `/diagram`'s root, hidden entries included, holds none of `development-secrets.ini.example`, `l7r-guard-permits.jsonl`,
+  `.ruff_cache`, `.rust-ext`, `.clones`, `legacy-hand-authored-pool` and `l7r`; and `docs/` holds none of `gm-rulings.md`, `gm-rulings/`,
+  `guidance/`, `records/` and `settings/` (FR-005 to FR-011, FR-018, FR-020, FR-022, FR-023).
+- **SC-002**: `git grep` finds no live code, current document or agent file that sends a reader to a path this feature moved or deleted
+  (FR-003).
+- **SC-003**: every passage of the GM's words that stood in a moved or deleted file is found, character for character, in the place the
+  move's record names (FR-003, FR-018).
+- **SC-004**: the 39 untracked legacy renders stand under `/diagram/pool/legacy/`, each with the checksum taken before the move, and
+  `l7r-gate pool list` gives the same maps of the same kinds, only the legacy paths differing (FR-009).
+- **SC-005**: `make` has the same targets before and after the split, and builders read fewer bytes of Makefile text. The measure is
+  `make reads NAME='Makefile'`, its line-matched mean a builder, which is a lower bound: `9,771` bytes for the 26 builders who started
+  2026-12-18 to 2026-12-20 (run 2026-12-22). It is taken again just before the split and over a like window after it, the
+  includes and their index counted (FR-010).
+- **SC-006**: both adversarial readers' last verdicts are clean, each by a reader who wrote none of what it judged (FR-016, FR-021).
+- **SC-007**: every tracked file under `scripts/`, every agent and every file of `docs/settings/` has a recorded verdict - kept, moved or
+  deleted, with what still uses it - and the tree agrees with it (FR-013, FR-023, FR-024, FR-025).
+- **SC-008**: no document or code comment uses "Mode A" or "Mode B" but in a quotation, a record of the past, or beside the code name
+  where that name must be given; once the rename lands, no crate, command or string does (FR-004, FR-017).
+
+## Choices of this spec, not the GM's rulings
+
+Each is named where it is made; the ones a reader is likeliest to take for his:
+
+- No index for the agents (FR-025): the session's advice, which he has neither agreed nor objected to.
+- The rulings' move, and any new process decision out of the guidance, wait for the conversion rollout to run cleanly (FR-018, FR-020).
+- The `CLAUDE.md` sweep's verdict is not shown to him before it lands (FR-016). He said that of the guidance alone.
+- The names left to the plan: the `mode_a` crate's new one, the home of the live logs, and the folder the scripts' Markdown goes to.
+
+## Review history
