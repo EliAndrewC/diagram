@@ -275,3 +275,31 @@ fn a_ranking_holding_a_task_off_till_a_time_is_kept_only_till_then() {
     let _ = policy::kept::ranked_by(&clone, rank);
     assert_eq!(policy::kept::made(), made + 2);
 }
+
+// A hold until a time, and a task line's own, each end the kept ranking when they come, though no file it reads changes.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_ranking_under_a_hold_or_a_line_until_a_time_is_kept_only_till_then() {
+    let (_dir, clone) = world("kept-until", "T3 fix files=a\n", POOL);
+    let common = clone.join(".git");
+    let file = common.join(policy::kept::FILE);
+    let lapses = || {
+        age(&clone);
+        let _ = std::fs::remove_file(&file);
+        let logs = l7r_lane::lane_wake::Reading::new(common.clone());
+        let _ = policy::kept::ranked(&clone, &logs);
+        let print = std::fs::read_to_string(&file).unwrap();
+        let print: serde_json::Value = serde_json::from_str(print.lines().next().unwrap()).unwrap();
+        print["lapses"].as_u64()
+    };
+    assert_eq!(lapses(), None);
+    let (held, lined) = (32_472_144_000, 32_472_144_060);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 (waits: 2999-01-01T00:01Z) the cap\n",
+    );
+    assert_eq!(lapses(), Some(lined));
+    let names = ["451 T3".to_owned()];
+    l7r_lane::pool_hold::set_until(&common, &names, ("the days", "t"), Some(held)).unwrap();
+    assert_eq!(lapses(), Some(held));
+}

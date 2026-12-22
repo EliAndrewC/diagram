@@ -148,6 +148,9 @@ fn waits(
         on.retain(|t| seen.insert(*t));
         return Ok(Some(on.join(", ")));
     }
+    if let Some(at) = until_waits(title) {
+        return Ok(Some(format!("the time its line gives, {at}")));
+    }
     if asks_the_gm(root, feature, id)? {
         return Ok(Some(GM_ANSWER.to_owned()));
     }
@@ -506,8 +509,8 @@ fn asks_the_gm(root: &Path, feature: &str, id: &str) -> Result<bool, String> {
 }
 
 mod day;
-pub use day::day_after_waits;
 use day::within_day;
+pub use day::{day_after_waits, until_waits};
 pub use l7r_records::features::waits::landing;
 mod gm_ready;
 pub use gm_ready::{ready_for_gm, Ready};

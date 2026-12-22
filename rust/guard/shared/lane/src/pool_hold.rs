@@ -18,6 +18,10 @@
 // this file that carries a `"state"` is such a pass, which nothing writes here now: it holds nothing ([`read`]), and the next write
 // drops it.
 //
+// A hold until a time lifts itself: `make pool-hold TASKS= UNTIL=<UTC time> REASON=` records the time as the entry's `"until"`; past it
+// the entry holds nothing ([`read`]) and the next write drops it, no command asked. Without it a task that can start only after a date
+// is handed out before then, and its builder takes a tree and stops.
+//
 // A file that does not parse holds nothing ([`read`]): a hold only silences a nudge, so failing open costs one more naming of the
 // pick, never work kept back unseen - the opposite of the lane's hold, whose damaged file holds (a runner started under a hand
 // landing).
@@ -40,6 +44,24 @@ pub struct Held {
     pub reason: String,
     // When it was held.
     pub utc: String,
+    // When it lifts itself, epoch seconds; none for a hold that stands until it is lifted.
+    pub until: Option<u64>,
+}
+
+impl Held {
+    // Why its work is passed over, opening with `go` where only a command lifts it and `held until <time>` where the clock does;
+    // `named` the words that name it to `CLEAR=1`.
+    #[must_use]
+    pub fn said(&self, go: &str, named: &str) -> String {
+        let why = &self.reason;
+        self.until.map_or_else(
+            || format!("{go}, make pool-hold ({why}; make pool-hold CLEAR=1{named} lifts it)"),
+            |t| {
+                let at = l7r_base::iso::utc(t);
+                format!("held until {at}, make pool-hold ({why}; it lifts itself then, make pool-hold CLEAR=1{named} before)")
+            },
+        )
+    }
 }
 
 // The hold's path under the git common directory `common`.
@@ -49,9 +71,18 @@ pub fn path(common: &Path) -> PathBuf {
 }
 
 // The tasks held under `common`; none where no file stands or it does not parse. An entry carrying a `"state"` is an old `SCHED_OK`
-// pass, no hold.
+// pass, no hold, and one whose time has come holds nothing.
 #[must_use]
 pub fn read(common: &Path) -> Vec<Held> {
+    let now = l7r_base::iso::now();
+    let mut held = recorded(common);
+    #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
+    held.retain(|h| h.until.is_none_or(|t| now < t as f64));
+    held
+}
+
+// The tasks the hold's file records, one past its time among them ([`read`]).
+fn recorded(common: &Path) -> Vec<Held> {
     let text = std::fs::read_to_string(path(common)).unwrap_or_default();
     let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
     v["tasks"]
@@ -64,6 +95,9 @@ pub fn read(common: &Path) -> Vec<Held> {
                         name: t["name"].as_str()?.to_owned(),
                         reason: t["reason"].as_str().unwrap_or_default().to_owned(),
                         utc: t["utc"].as_str().unwrap_or_default().to_owned(),
+                        until: t["until"]
+                            .as_str()
+                            .and_then(l7r_records::features::waits::time),
                     })
                 })
                 .collect()
@@ -196,7 +230,13 @@ fn write_full(
     }
     let tasks: Vec<Value> = held
         .iter()
-        .map(|h| json!({"name": h.name, "reason": h.reason, "utc": h.utc}))
+        .map(|h| {
+            let mut v = json!({"name": h.name, "reason": h.reason, "utc": h.utc});
+            if let Some(t) = h.until {
+                v["until"] = json!(l7r_base::iso::utc(t));
+            }
+            v
+        })
         .collect();
     let mut v = json!({ "tasks": tasks });
     if let Some(z) = pause {
@@ -225,12 +265,27 @@ fn scratch(common: &Path) -> PathBuf {
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn set(common: &Path, names: &[String], reason: &str, utc: &str) -> Result<(), String> {
+    set_until(common, names, (reason, utc), None)
+}
+
+// [`set`], the hold lifting itself at `until` (epoch seconds), or standing until it is lifted where none; a task held again
+// takes the new time, or none.
+//
+// # Errors
+// The hold file's path and the write's error, where it cannot be written.
+pub fn set_until(
+    common: &Path,
+    names: &[String],
+    (reason, utc): (&str, &str),
+    until: Option<u64>,
+) -> Result<(), String> {
     let mut held = read(common);
     held.retain(|h| !names.contains(&h.name));
     held.extend(names.iter().map(|n| Held {
         name: n.clone(),
         reason: reason.to_owned(),
         utc: utc.to_owned(),
+        until,
     }));
     write(common, &held)
 }

@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::{performance, policy_pick, OpenTask};
+use super::{performance, policy_pick, waits_on, Lands, OpenTask};
 use l7r_base::tool::ask;
 
 const TASKS: &str = "- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] GM review (make gm-reviewed F=385)\n";
@@ -204,6 +204,19 @@ fn task_start_s_performance_picker_skips_a_waiting_task() {
     assert_eq!(picked().as_deref(), Some("T04"));
     write("- [ ] T02 the next thing\n- [ ] T05 [perf] (waits: 2999-01-01) a bare date\n");
     assert_eq!(picked().as_deref(), Some("T05"));
+    // Nor is a UTC time on a performance task, for the same reason, while any other task waits until it
+    write("- [ ] T02 the next thing\n- [ ] T05 [perf] (waits: 2999-01-01T00:00Z) a time\n");
+    assert_eq!(picked().as_deref(), Some("T05"));
+    let timed = |time: &str| {
+        let title = format!("(waits: {time}) the cap");
+        let boxes = [("T02".to_owned(), title.clone())];
+        waits_on(&c, "385-x", &boxes, ("T02", &title), &mut Lands::new()).unwrap()
+    };
+    assert_eq!(
+        timed("2999-01-01T00:00Z").as_deref(),
+        Some("the time its line gives, 2999-01-01T00:00:00Z")
+    );
+    assert_eq!(timed("2026-01-01T00:00Z"), None);
     write("- [ ] T02 the next thing\n- [ ] T05 [perf] (waits: when the GM says) an unread wait\n");
     assert_eq!(picked().as_deref(), Some("T05"));
     // a task ticked with no land line landed long ago; no log at all reads as none

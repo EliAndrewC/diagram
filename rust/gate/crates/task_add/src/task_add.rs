@@ -351,10 +351,11 @@ fn marked(
 ) -> Result<(String, String), Reply> {
     regresses(title, env)
         .and_then(|m| kind::written(&m, env, need_kind))
-        .and_then(waits::read)
         .and_then(|m| procedure::written(&m, root, env))
         // before the benefit, since a speed filing is tagged [perf] here and is then asked for its benefit
         .and_then(|(m, note)| rank::asked(&m, performance, env, need_kind).map(|m| (m, note)))
+        // after the rank, whose [perf] tag makes a wait until a time no form
+        .and_then(|(m, note)| waits::read(m, performance).map(|m| (m, note)))
         .and_then(|(m, note)| benefit(&m, performance, env).map(|t| (t, note)))
 }
 

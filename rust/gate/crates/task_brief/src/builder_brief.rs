@@ -736,7 +736,8 @@ pub(crate) fn hinted(
     // a ticked task is no work to brief, so it is refused before any tree is taken; a lane repair is briefed for its entry, which
     // `repair_of` found open
     if repair.is_none() {
-        if let Some(why) = ticked(&key, &lines).or_else(|| unlanded(&all, &lines)) {
+        let waits = || unlanded(&all, &lines).or_else(|| untimely(&lines));
+        if let Some(why) = ticked(&key, &lines).or_else(waits) {
             return refused(why);
         }
         // so is one whose line names standing evidence of being built, the withdrawal named, `BUILT_OK` its escape
@@ -966,4 +967,4 @@ use handoffs::{handoff_of, sources_of};
 use procedure::Procedure;
 use repair_lines::{repair_line, FIXUP_STOP};
 use repair_of::{one_builder, repair_of, unbriefed, RUNNER};
-use waits::{ticked, unlanded, unlined, unpromoted, unpromoted_wait};
+use waits::{ticked, unlanded, unlined, unpromoted, unpromoted_wait, untimely};

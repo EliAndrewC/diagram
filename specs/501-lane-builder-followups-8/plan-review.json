@@ -474,6 +474,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T51 (two tasks that could start only after a date were handed out, 2026-12-21)": {
+   "sha256": "092469eb988c204a9dffecc383b53fbc9086a911cb9b6cf218cd672bbdc10cf6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Approach (checklist part A)": {
+   "sha256": "7deed7aec3951d327bd18496b0282af41fedd09008daf6ff41097b9a59d7d7ee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3689,6 +3701,112 @@
      "why": "One definition of the session the GM's rule covers; it takes nothing from the coordinating session's enforcement."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T51 (two tasks that could start only after a date were handed out, 2026-12-21)",
+    "### T51 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make pool-hold takes UNTIL=<UTC time>; read returns no entry whose time has come, so the hold lifts with no command and the next write drops it",
+     "class": "within",
+     "why": "The task line's own ask: a hold until a time, lifting itself, the scheduler passing the task over until then."
+    },
+    {
+     "id": "D2",
+     "summary": "The ranking's reason names the time, and a hold until a time is not counted as waiting on the GM's go (gm_held)",
+     "class": "within",
+     "why": "Reporting only: a dated hold waits on the clock, not on the GM. The task is still passed over."
+    },
+    {
+     "id": "D3",
+     "summary": "The (waits: <time>) line form is read by task-start, the queue, the queued count and builder-brief, which refuses before a tree is taken; spec-lint check 10 reads it the same way",
+     "class": "within",
+     "why": "The task line asks for the form and for the scheduler to pass the task over; refusing before a tree is taken is the named incident."
+    },
+    {
+     "id": "D4",
+     "summary": "make task-add files the time form and refuses a time already past",
+     "class": "within",
+     "why": "The task line asks that task-add take the form; a past time holds nothing, so no working wait is lost."
+    },
+    {
+     "id": "D5",
+     "summary": "The kept ranking lapses at the earliest time any hold or line names",
+     "class": "within",
+     "why": "Needed for the hold to lift itself while no file changes."
+    },
+    {
+     "id": "D6",
+     "summary": "A [perf] or PERF=1 task's line takes no time; its date goes on the hold with a REASON, and the refusal names that command",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows the task line's (waits: <time>) form, which excepts no task kind. The purpose is untouched: such a task is still passed over until its time and offered then by itself, through UNTIL=, the first form the task line asks for. Only the place the date is written changes, and the refusal says where. A bare time on the line would pass the task out of a standing refusal with no reason recorded. The GM's words in request.md ask for nothing on dates, so none is contradicted. D7e and 461 FR-013 were NOT FOUND in the bundle: the ruling rests on the hold serving the purpose, not on their text."
+    },
+    {
+     "id": "D7",
+     "summary": "T24 and T40 can be held by the new form once it lands; the plan does not itself hold them",
+     "class": "within",
+     "why": "The task line asks for the tooling and gives the two as the incident, not as work to do here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T51 (two tasks that could start only after a date were handed out, 2026-12-21)",
+    "### T51 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make pool-hold takes UNTIL=<UTC time>; an entry whose time has come is returned to no reader, so the hold lifts with no command",
+     "class": "within",
+     "why": "T51's line asks for exactly this form and for the hold to lift itself"
+    },
+    {
+     "id": "D2",
+     "summary": "A hold until a time shows its lift time in the ranking and is not counted as waiting on the GM's go",
+     "class": "within",
+     "why": "It waits on the clock, not on the GM; the holds that wait on him are untouched"
+    },
+    {
+     "id": "D3",
+     "summary": "The line form (waits: <UTC time>) is read by task-start, the queue, the queued count, builder-brief and spec-lint's check 10; builder-brief refuses before a tree is taken",
+     "class": "within",
+     "why": "The line asks for the task-line form and for the task to be passed over until then; the refusal reaches only a task whose own date has not come, the handout T51 reports"
+    },
+    {
+     "id": "D4",
+     "summary": "make task-add files the time form and refuses a time already past",
+     "class": "within",
+     "why": "task-add taking the form is asked for; a past time holds nothing, so refusing it removes no use of the form"
+    },
+    {
+     "id": "D5",
+     "summary": "The kept ranking lapses at the earliest hold or line time (kept::lapses_at)",
+     "class": "within",
+     "why": "Without it a kept ranking would go on passing the task over after its time, so the hold would not lift itself"
+    },
+    {
+     "id": "D6",
+     "summary": "A [perf] or PERF=1 task's line takes no time; its date goes on the hold with a REASON, and the refusal names that command",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for a task-line form with no carve-out, so this narrows it. FR-013 (the GM 2026-11-20, performance work first) lets work go ahead of an open performance task only by an escape with a reason; a bare time on the line would be a second escape with none. The purpose is kept: a performance task with a date is still passed over until then and lifted by the clock, through the hold. The ruling rests on FR-013 as the bundle quotes it, since the bundle could not find D7e's text"
+    },
+    {
+     "id": "D7",
+     "summary": "A hold until a time is refused without a REASON=",
+     "class": "within",
+     "why": "The time form keeps the hold's recorded reason; it refuses no task a date"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4557,6 +4675,57 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "T51": {
+   "section_sha256": "7ef5159ed88df565ee435c33a4fdcb873a6d85c68256bb2a0745611c68ac8666",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make pool-hold takes UNTIL=<UTC time>; an entry whose time has come is returned to no reader, so the hold lifts with no command",
+     "class": "within",
+     "why": "T51's line asks for exactly this form and for the hold to lift itself"
+    },
+    {
+     "id": "D2",
+     "summary": "A hold until a time shows its lift time in the ranking and is not counted as waiting on the GM's go",
+     "class": "within",
+     "why": "It waits on the clock, not on the GM; the holds that wait on him are untouched"
+    },
+    {
+     "id": "D3",
+     "summary": "The line form (waits: <UTC time>) is read by task-start, the queue, the queued count, builder-brief and spec-lint's check 10; builder-brief refuses before a tree is taken",
+     "class": "within",
+     "why": "The line asks for the task-line form and for the task to be passed over until then; the refusal reaches only a task whose own date has not come, the handout T51 reports"
+    },
+    {
+     "id": "D4",
+     "summary": "make task-add files the time form and refuses a time already past",
+     "class": "within",
+     "why": "task-add taking the form is asked for; a past time holds nothing, so refusing it removes no use of the form"
+    },
+    {
+     "id": "D5",
+     "summary": "The kept ranking lapses at the earliest hold or line time (kept::lapses_at)",
+     "class": "within",
+     "why": "Without it a kept ranking would go on passing the task over after its time, so the hold would not lift itself"
+    },
+    {
+     "id": "D6",
+     "summary": "A [perf] or PERF=1 task's line takes no time; its date goes on the hold with a REASON, and the refusal names that command",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for a task-line form with no carve-out, so this narrows it. FR-013 (the GM 2026-11-20, performance work first) lets work go ahead of an open performance task only by an escape with a reason; a bare time on the line would be a second escape with none. The purpose is kept: a performance task with a date is still passed over until then and lifted by the clock, through the hold. The ruling rests on FR-013 as the bundle quotes it, since the bundle could not find D7e's text"
+    },
+    {
+     "id": "D7",
+     "summary": "A hold until a time is refused without a REASON=",
+     "class": "within",
+     "why": "The time form keeps the hold's recorded reason; it refuses no task a date"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

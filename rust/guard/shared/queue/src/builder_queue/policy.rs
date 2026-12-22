@@ -297,7 +297,7 @@ pub fn read(clone: &Path) -> Read {
 
 // Is a task a process bugfix? Its line carries [`BUGFIX_TAG`] among the bracketed tags right after its id (`- [ ] T85 [P] [bugfix]
 // ...`), never one its title only quotes. `title` is the line after the id. By the tag alone: a task building a mechanism is never in
-// the class by its subject. The tags are read as `perf`' `PERF_TAG` reads them: each `[...]`, a space inside one too, followed by one
+// the class by its subject. The tags are read as `l7r_records::features::waits`' `PERF_TAG` reads them: each `[...]`, a space inside one too, followed by one
 // or more spaces or the line's end.
 #[must_use]
 pub fn bugfix(title: &str) -> bool {

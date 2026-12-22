@@ -545,6 +545,25 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
     assert_eq!(landed.code, 0, "{}", landed.stderr);
 }
 
+// A task whose line waits until a UTC time still ahead is refused before any tree is taken, and briefed once it has come.
+// Found 2026-12-21: 501 T24 and T40, their dates in prose, were each briefed and their builders stopped.
+#[test]
+fn a_task_whose_time_has_not_come_is_refused_naming_the_time() {
+    let (dir, root) = world("brief-untimely");
+    let e = env(&dir);
+    let tasks = |time: &str| format!("# Tasks\n\n- [ ] T01 (waits: {time}) the cap\n");
+    put(&root, "specs/9001-x/tasks.md", &tasks("2999-01-01T00:00Z"));
+    let brief = || run(&words(&["T01", "9001", "fix"]), &root, &e, "");
+    let no = brief();
+    assert_eq!((no.code, no.stdout.as_str()), (2, ""));
+    let said = "builder-brief: refused - T01 waits until 2999-01-01T00:00:00Z, which its line's (waits: ...) names";
+    assert!(no.stderr.starts_with(said), "{}", no.stderr);
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    put(&root, "specs/9001-x/tasks.md", &tasks("2026-01-01T00:00Z"));
+    let come = brief();
+    assert_eq!(come.code, 0, "{}", come.stderr);
+}
+
 // THE ENTRY A BUILDER SERVES IS NAMED: `ENTRY=` is written on a `brief` line of the pool's log beside the take, a successor briefed
 // by hand without it inherits the entry its tree was briefed for, and `make builder-done` writes that entry on its `done` line; a
 // word that is no entry's number is refused before any tree is taken.

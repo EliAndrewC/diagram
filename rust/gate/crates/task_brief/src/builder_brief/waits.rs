@@ -48,6 +48,17 @@ pub(super) fn unlanded(all: &str, lines: &[(&String, String)]) -> Option<String>
     })
 }
 
+// The refusal of a task whose time has not come: the first task of `lines` whose line's `(waits: <UTC time>)` clause
+// (`until_waits`, the ranking's own reading) names a time still ahead; none where every one has come. Asked as [`unlanded`] is.
+pub(super) fn untimely(lines: &[(&String, String)]) -> Option<String> {
+    lines.iter().find_map(|(t, line)| {
+        let rest = line.trim_start().strip_prefix("- [ ] ")?;
+        let title = rest.strip_prefix(t.as_str())?.trim_start();
+        let at = l7r_queue::builder_queue::readings::until_waits(title)?;
+        Some(format!("builder-brief: refused - {t} waits until {at}, which its line's (waits: ...) names (501 T51). Brief it from then; a wait that no longer holds is reworded out of its line first\n"))
+    })
+}
+
 // Why `task` has no line to brief from: at `staged`, a task the clone's own tasks.md holds is not yet filed onto `staging`; else it is
 // not filed at all.
 pub(super) fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: bool) -> String {
