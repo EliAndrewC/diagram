@@ -37,9 +37,10 @@ Q1
 
 Q2
 - The Fushimi history (new; NDL 1210372): a 1929 compilation; say which board or book stands behind each figure. 1626 is on the image. **It says a person paid 10 mon in 1603 and quotes a petition that says 7 or 8 before 1616**: give both, as what they are.
+- **What the Yodo boat carried is yours to write**, since queue A names this question for it (diagram#40 Q2): 28 passengers and four boatmen (the Fushimi history, NDL 1210372 koma 249) and the rule of 1603, 31 to a boat (koma 244), each read on its image.
 - The Osaka history, volume 1 (new; NDL 980475; queue A cites the same volume from NDL 1218100: one work, one key, `osaka-shishi-1`; whoever reserves second follows shared.md, section 1): the fares UP. That its table is of 1626 is the pass's inference from the table beside it.
 - 1724's 52 mon: the page gives no direction; that 52 is up and 24 down is the pass's reading, labeled if kept.
-- The Iwashimizu papers (new here; NDL 1915647): the boatmen's own bid of 1722.
+- The Iwashimizu papers (NDL 1915647): the boatmen's own bid of 1722. Feature 504 holds the volume in `pages5`, not landed on 2026-12-22, as `iwashimizu-monjo-4-ndl`: **never a second key**. Where the entry stands in your tree, cite it; where not, follow shared.md, section 1. Its write-up covers only a paper of 1739: what 1722's needs added goes under `FOR THE MERGE:`.
 - 1779 repeats the 1724 board by the book's word: then it is not a price of 1779.
 - 1689's 250-koku boat stands as 10.4 and 14.4 in the same book: leave it out.
 - The Takase canal's 7.5 (1689) and 11.5 monme (1779) are for a cargo boat hired whole, not a passenger. The Hozu's rice freight belongs beside 0280 and answers no fare.
@@ -74,7 +75,7 @@ Q4
 
 You hold four questions, so a split, along Japan and China, goes to the continuation, its question reserved there.
 
-**New registry keys**: these ten: Umetsu, the Fushimi history, the Osaka history, the Iwashimizu papers, the magistrates' memorandum (NDL 769767), Tokyo's harbor history, Okayama's history, the statutes' 卷121, 食貨典 226, Chiu. **The continuation takes** 則例 卷47, 通考 卷24, the Kurashiki notes (Yakage, 1698), Tabata on landing fees, the 1910 code's old statute on brokers, whatever the leads give, and the splits. No finding is dropped for the cap; a source that adds no figure or cell to the grid may stay uncited, named in the handoff.
+**New registry keys**: these ten: Umetsu, the Fushimi history, the Osaka history, the magistrates' memorandum (NDL 769767), Tokyo's harbor history, Okayama's history, the statutes' 卷121, 食貨典 226, 通考 卷24, Chiu. **The continuation takes** 則例 卷47, the Kurashiki notes (Yakage, 1698), Tabata on landing fees, the 1910 code's old statute on brokers, whatever the leads give, and the splits. No finding is dropped for the cap; a source that adds no figure or cell to the grid may stay uncited, named in the handoff.
 
 Implementation-check terms: Q1 `boatman|boatmen|tracker`, Q2 `river fare|passage fare|boat fare`, Q3 `boat guild|licensed boat|boat share`, Q4 `boat tax|river toll|funayaku`.
 

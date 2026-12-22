@@ -21,7 +21,7 @@ You are a FRESH session for the record edits of one issue. Work in this tree (`@
 **All four archive searches are owed: KEY=508c-1 (great nets), 508c-2 (whaling), 508c-3 (processed fish), 508c-4 (fish prices)**; `briefs/launch.md` has their commands and says whether they may run. Where it says so, run them FIRST, one at a time, and settle each SILENT and NOT ATTESTED by what they return. While one is owed, those verdicts of its question are PROVISIONAL and the handoff says so.
 
 **Cautions over the whole pass.**
-1. Three tables were read on the page image: Tsuro's whales (Q2), the herring goods (Q3), the dried bonito return (Q3). The rest is machine text: such a passage of a scan is cited only once you have read it on its image.
+1. Three tables were read on the page image: Tsuro's whales (Q2), the herring goods (Q3), the dried bonito return (Q3). The rest is machine text, the review's finds too: such a passage of a scan is cited only once you have read it on its image.
 2. Everything marked "(arithmetic)" is the pass's, at 60 monme to the ryo where the source gives no rate, and so are its tables' "percent" and "a whale" columns.
 3. Figures of the 1860s stand in a debased coinage and a great inflation: say so beside them.
 
@@ -29,7 +29,7 @@ You are a FRESH session for the record edits of one issue. Work in this tree (`@
 
 Q1
 - 漁村維持法 (NDL 1038203 koma 96-100): an essayist's description of Kujukuri. Crew, shares (half and half, the *tenko* form), advances. "A thousand ryo" a haul is a figure of speech, not a taking. The reprint sets it with Sato Nobuhiro's works: whose it is, and its date, are read from the volume, not taken from the pass.
-- The Kujukuri owner's chronicle (NDL 1216587 koma 23): that the entry is of 1804 is inferred from its place; the "measure" (盃) has no size, so the year has no sum in money.
+- **The Kujukuri owner's chronicle (NDL 1216587), THE account of the question**: a net owner's house record year by year (the Iwai of Ashikawa). The pass read koma 23 alone; the briefs' review found more in the machine text, not yet read on an image. **Read koma 22 to 35 on the images** and give, by year as printed: the hauls in measures (盃) and which years were good and bad; the measures to the ryo (koma 24, 1807: 23; koma 25: 18; koma 26: 17 or 18 to 35); the sales in money (koma 25, 1818: 1,700 bales dried and 250 ryo of fresh; koma 28: 1,700 ryo of fresh, its year to be read); the timber of a pair of seine boats, 1807, 11 ryo and more; the hemp for nets, 1808; 47 hands (koma 24). A haul turned into money by another year's rate is arithmetic, labeled.
 - Izu (NDL 1884975 koma 79, 99): parts of a sardine net sold for want of the tax, 1866 and a dog year. Distress sales, second-hand, with gear; a whole net's price is arithmetic. **Queue A cites the same volume for boats of 1868-69**: one key, `uchiura-gyomin-shiryo-1884975`; whoever reserves second follows shared.md, section 1.
 - Howell (Ezo): a rent of a fishery, a loan to set up a pound net. The 1897 handbook (NDL 993820): rents, dues, an official's plea. None is a fishery's return: say so.
 - **The great-net outfit of 600 to 700 ryo is YOURS to write** (古事類苑, NDL 897690 koma 63; `passes/a-boats-3-gear-japan.md`, S4): wages and food are INSIDE it; the title of the work it quotes was not read, so read back to it.
@@ -52,6 +52,7 @@ Q3
 
 Q4
 - Ezo's salted salmon, shore against town (NDL 993820 koma 225): undated, the town unnamed, and the ratio is arithmetic on the page's own rate. It is no answer for a city market.
+- **Live sea bream at the landing, Izu, 1719 or 1731** (NDL 1461544 koma 89, printed p. 86; found by the briefs' review in the machine text): prices a fish by size, in mon, dearer after the tenth of the tenth month; two villages' estimate for the shogunate's live bream, not a market's price. The price asked "at the landing". **Queue A cites the same page for a tender and a raft**: one key, `izu-gyomin-ndl-1461544`; whoever reserves second follows shared.md, section 1.
 - Yamagata, 1841-42 (NDL 969719 koma 45): FIRST fish of the season, inland, beside the ceilings set on them: two figures.
 - Kamo shrine, Kyoto (NDL 2540601 koma 13): a contract for offerings, older than about 1866; the salted bream's 3.2 or 3.25 is a doubtful reading.
 - Kesennuma 1788 (NDL 1181378): a traveler's word. Tokuyama 1861 (NDL 950887): domain paper. Saikaku and the first bonito at 2 ryo 2 bu: a tale and an essay, each named as that.
@@ -63,7 +64,7 @@ Q4
 
 **Already in the record - name by file, do not repeat:** 0353 (a voyage's returns), 0339 to 0345 (producer to market), 0352 (the wholesaler's margin), 0180 (fish markets at the landing), 0018 and 0024 (fish ponds), 0315 (what a city household bought), 0249, 0288, 0301, 0302, 0250, 0275, 0311.
 
-**Silent in the pass**, so to test and then state: a Kujukuri seine's capital in money; the bonito fisheries (crew, shares, takings); any money of a Chinese fishery; Taiji; a whale's worth split into oil, meat and bone but for sinew and baleen together; the share of a catch processed; fresh against dried; what processing cost but for the whale sheds; mackerel and shellfish; fish in a household's accounts; processed fish in China but for Canton's; everything before 1600.
+**Silent in the pass**, so to test and then state: a whole Kujukuri seine's capital in money (its boats' timber and its hemp are in the chronicle); the bonito fisheries (crew, shares, takings); any money of a Chinese fishery; Taiji; a whale's worth split into oil, meat and bone but for sinew and baleen together; the share of a catch processed; fresh against dried; what processing cost but for the whale sheds; mackerel and shellfish; fish in a household's accounts; processed fish in China but for Canton's; everything before 1600.
 
 **Leads to try first**, one try each: Yamaguchi Kazuo 1937 (九十九里旧地曳網漁業) and Arai Eiji, for an owner's books; Koga 2011 on whale meat, for meat and oil by weight; other volumes of 諸色調類集, for Edo's salted and dried fish of 1842-48; for China 補農書 and 宛署雜記 (fish bought by a Beijing county, 1590s).
 
@@ -78,7 +79,7 @@ Q4
 
 You hold four questions, so the comparative question and any split (along Japan and China, or along the kinds of fishery or fish) go to the continuation, its question reserved there.
 
-**New registry keys**: these ten, Koga FIRST (feature 504 cites Koga and Howell too: where `make reserve` refuses a key, follow shared.md, section 1): Koga 2012, Sato's essay, the Kujukuri chronicle, the Izu papers, the handbook of 1897, NDL 897690, Tsuro, Shirakawabe, the dried bonito return, Yamagata. **The continuation takes** Howell, Kamo, Kesennuma, Uwajima, Suo, the kelp summary, the other fish prices, the Meiji surveys, whatever the leads give, the splits, and **the comparative question**: American and European whaling, a question of its own tagged `subject=comparative,money`. For that the pass read one encyclopedia page, and European whaling was never searched: one more try at *In Pursuit of Leviathan* (NBER, c8283 to c8289) and working paper 2477, and one search for a European group's costs and catch. If nothing with money in it can be read, write no comparative question and say so in the handoff, for the reply. No finding is dropped for the cap; a source that adds no figure or cell to the grid may stay uncited, named in the handoff.
+**New registry keys**: these ten, Koga FIRST (feature 504 cites Koga and Howell too: where `make reserve` refuses a key, follow shared.md, section 1): Koga 2012, Sato's essay, the Kujukuri chronicle, the Izu papers, the handbook of 1897, NDL 897690, Tsuro, Shirakawabe, the dried bonito return, Yamagata. **The continuation takes** Howell, the Izu bream (before the other fish prices), Kamo, Kesennuma, Uwajima, Suo, the kelp summary, the other fish prices, the Meiji surveys, whatever the leads give, the splits, and **the comparative question**: American and European whaling, a question of its own tagged `subject=comparative,money`. For that the pass read one encyclopedia page, and European whaling was never searched: one more try at *In Pursuit of Leviathan* (NBER, c8283 to c8289) and working paper 2477, and one search for a European group's costs and catch. If nothing with money in it can be read, write no comparative question and say so in the handoff, for the reply. No finding is dropped for the cap; a source that adds no figure or cell to the grid may stay uncited, named in the handoff.
 
 Implementation-check terms: Q1 `net fishery|seine|net owner`, Q2 `whal(e|ing)`, Q3 `hoshika|dried sardine|katsuobushi|fish fertilizer`, Q4 `price of fish|fish price|salted fish`; the comparative question's as Q2's.
 

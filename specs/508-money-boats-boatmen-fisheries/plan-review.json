@@ -1,0 +1,99 @@
+{
+ "feature": "508-money-boats-boatmen-fisheries",
+ "blocks": {
+  "preamble": {
+   "sha256": "2785665e1aa8121017a8bae3da38e46bf5f7a27a02190ec8eb0e655b1028edd3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "7d01aa3e67f8d21ff4dbdd291d6cc4ff08b536fdf11e666584b08705e41daad6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "610901844ea25c65d5015969166ac1fccb9e10dbf2627cf7b443426cc71540e1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "## Constitution Check",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "summary-queues",
+     "summary": "One write/continuation/check queue an issue; each reply follows its own queue",
+     "class": "within",
+     "why": "FR-002 and FR-004 as accepted; no issue waits on another."
+    },
+    {
+     "id": "summary-t08-t09",
+     "summary": "Two standing record questions (0357, 0301) are corrected beside the issues",
+     "class": "within",
+     "why": "Adds to the record, takes nothing from the asked questions. Judged only as the Summary states it; the bodies of D8 and D9 were not in the bundle."
+    },
+    {
+     "id": "tc-leads",
+     "summary": "Passes are leads; a passage is cited only once read on its page image",
+     "class": "within",
+     "why": "A citation rule (FR-003); it drops no question or figure."
+    },
+    {
+     "id": "tc-provisional",
+     "summary": "A SILENT is provisional while an archive search is owed",
+     "class": "within",
+     "why": "FR-006: the gap stays named as open. The body of D1 was not in the bundle."
+    },
+    {
+     "id": "tc-wages",
+     "summary": "An Edo price of the 1800s stands beside both Edo day wages",
+     "class": "within",
+     "why": "FR-008: disagreeing sources are both given."
+    },
+    {
+     "id": "tc-questions",
+     "summary": "One question an issue question, split along Japan/China or kinds; comparative figures apart",
+     "class": "within",
+     "why": "FR-003 and FR-011. A comparative question is planned for #45 only, where whaling asks for it by name; elsewhere it is welcome, not owed."
+    },
+    {
+     "id": "tc-cap",
+     "summary": "Write sessions stay within FR-004's bounds; source lists are marked GUESS and each brief ranks its own",
+     "class": "within",
+     "why": "What does not fit goes to a continuation (FR-004), so ranking drops no asked part."
+    }
+   ]
+  }
+ ]
+}

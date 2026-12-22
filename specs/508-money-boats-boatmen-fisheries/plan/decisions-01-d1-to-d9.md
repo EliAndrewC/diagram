@@ -55,6 +55,9 @@ Four new money questions, the same shape.
 Four new money questions, the same shape, #45 Q2 on Japan alone; and a fifth, comparative, on American and European whaling, tagged
 `subject=comparative,money`, for the continuation (FR-011). Where nothing with money in it can be read, none is written and the reply says so.
 
+- **Found by the briefs' review** (machine text, leads too): the Kujukuri owner's chronicle gives hauls, sales, the price of a measure, boat
+  timber, hemp and hands by year, from 1804 (NDL 1216587 koma 22 to 35); and Izu's bream by size at the landing, 1719 or 1731 (NDL 1461544
+  koma 89).
 - **New in pass c** (leads): how a first-rate seine of Kujukuri was manned and its catch divided, early 1800s; rents, dues and loans of
   Ezo's herring fisheries; a Tosa whaling group's whales and sales, 1693-1712 and 1849-1865; a Kyushu group's budget of 1856; herring goods
   by kind, 1780s-1867; dried sardines, 1732 to the 1840s; dried bonito at Edo, 1842 and 1848; dated prices of single fish, 1688-1866.
@@ -62,8 +65,8 @@ Four new money questions, the same shape, #45 Q2 on Japan alone; and a fifth, co
   the tax; a budget and an expected sale written as money spent and got; stranded whales beside a group's catch; prices of different years
   and bales joined in a spread; a first fish of the season, a tale and a ceiling beside a price paid; a ratio at an undated rate; every
   passage read by machine only. The pass's comparison of fish with rice rests on assumed rates and is not used.
-- **The pass's SILENTs stand unless S3 finds the source**, all provisional (D1): a Kujukuri seine's capital in money; the bonito
-  fisheries; a Chinese fishery's money; Taiji; a whale by product but for sinew and baleen; the share of a catch processed; fresh against
+- **The pass's SILENTs stand unless S3 finds the source**, all provisional (D1): a whole Kujukuri seine's capital in money; the
+  bonito fisheries; a Chinese fishery's money; Taiji; a whale by product but for sinew and baleen; the share of a catch processed; fresh against
   dried; mackerel and shellfish; fish in a household's accounts; everything before 1600.
 - **China's fish prices are not all silent**, as the pass has it: 0302 holds white fish by the jin in 1821 and Beijing's of 1602 at second
   hand, and 0288 salted fish at Canton in 1835 (observed 2026-12-22, method: both pages' text searched for fish). Answered by reference;
@@ -88,8 +91,8 @@ A held one is named by file in the question it bears on.
   the file or has the part written here (FR-009).
 - **No page is written by two of them**: each writes only its own new questions, its handoff and its checks file. What a source says
   against a standing page goes in the handoff, under `FOR T08:`, `FOR T09:` or `FOR A CORRECTION TASK:`.
-- **Two queues, one source**: Osaka's city history (A and B), the Izu papers (A and C) and the great-net outfit of the 1700s (C's to write,
-  A's to name) are named in the briefs. Feature 504's queue C cites Koga and Howell, as queue C here does; the second to reserve a key is
+- **Two queues, one source**: Osaka's city history (A and B), the Izu papers (A and C, two volumes) and the great-net outfit of the 1700s (C's to
+  write, A's to name) are named in the briefs. Feature 504's queue C cites Koga and Howell, as queue C here does; the second to reserve a key is
   refused, so `briefs/launch.md` advises against running the two at once. A figure left out for a refused key is written in after both
   land, before the reply.
 - **The key cap sends work on, by design**: the new sources of each pass pass ten (Technical Context), so each brief ranks them and

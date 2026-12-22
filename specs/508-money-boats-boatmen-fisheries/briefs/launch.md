@@ -25,11 +25,12 @@ All six read `shared.md` first. Every queue is expected to run one continuation 
   - diagram#39 Q2, fishermen and sailors: not written yet (504's T05).
   - **B and C may start without them.** What they hold waits under the handoff's `WAITS ON 504:`; before the reply on #41 or #45 is written, T04 or T06 puts the file's name in the question, or, where 504's question did not land or is silent on the part, has a page session write that part from 504's pass and searches (FR-009).
 - **The archive searches owed: all twelve** (observed 2026-12-22, method: the three passes' last files read; no pass ran one).
-  - **HOLD: ON since 1:47 PM Eastern on 2026-12-22**, when the container's memory filled and the search program was killed. **No session runs one until the coordinating session writes OFF on this line**; only it changes the line.
+  - **HOLD: ON since 1:47 PM Eastern on 2026-12-22**, when the container's memory filled and the search program was killed. **No session runs one until the coordinating session writes OFF on this line**; only it changes the line, and files it onto staging, where the queues read it.
   - **When it says OFF**: the queue's write session, or its next continuation, runs its own queue's searches FIRST, each ALONE, one at a time across every tree, in the background, as `export L7R_GATE_STALE_OK=1; flock /home/agent/.cache/l7r-archive-search.lock <the command below>` (the export stops a rebuild of the search program while the lock is held). It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
   - **The state of each goes in the queue's OWN handoff** (`done <date>`, or killed), its new finds beside it: no two queues write this file. The coordinating session brings the table up to date from the handoffs. One killed for memory stays owed and is not started again at that size.
   - **One still owed when its queue has landed**: before T07 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.
+- **Sources feature 504 holds, not landed** (observed 2026-12-22, method: the page trees' registries searched by address): `iwashimizu-monjo-4-ndl` (queue B), `oumayagashi-watashi-1865-ndl` (queue A), both in `pages5`.
 - **At each landing**: a figure a queue left under `FOR THE MERGE:` because another tree held its source's key is written in by a page session once both trees have landed, before the reply on that issue; what stands under `FOR A CORRECTION TASK:` the coordinating session makes a task.
 
 | Queue | KEY | Question | State |
@@ -63,7 +64,7 @@ Queue B:
 ```
 make research-search LIMIT=500 RECORD_LIMIT=200 KEY=508b-1 Q="What did a river boatman or boat tracker earn a day, a trip, a year?" Q_JA="川船の船頭、水主、曳き子の給金はいくらか" Q_ZH="船夫、縴夫的工錢多少" TERMS="川船|船頭|給;船頭|給金;船頭|賃銭;水主|給銀;水主|給金;曳子;曳き子;綱引|賃;縴夫|工食;縴夫|文;船工|工價;船戶|工錢;水手|工食;boatman|wage;boatmen|pay;tracker|wage"
 make research-search LIMIT=500 RECORD_LIMIT=200 KEY=508b-2 Q="What did a passenger pay on a river boat, up and down?" Q_JA="川船の乗合の船賃、上りと下りはいくらか" Q_ZH="內河客船的船價多少" TERMS="乗合|船賃;三十石船|賃;三十石|文;早船|船賃;借切|船;夜船|賃;川船|船賃;舟賃|文;高瀬舟|賃;搭船|錢;客船|船價;船錢;river boat|fare;passenger|boat fare"
-make research-search LIMIT=500 RECORD_LIMIT=200 KEY=508b-3 Q="Who could run boats on a river, and what did a license or share cost?" Q_JA="川船の株、仲間、船数、角倉の支配、株の値段はいくらか" Q_ZH="船行、埠頭、牙帖、船幫，牙帖價銀多少" TERMS="過書座;過書船;船株;舟株;高瀬川|角倉;川船|仲間;川船差配;川船役所;河岸問屋|株;伏見船;船行|牙帖;埠頭|船戶;船幫;boat guild;licensed boat"
+make research-search LIMIT=500 RECORD_LIMIT=200 KEY=508b-3 Q="Who could run boats on a river, what did a license or share cost, and how did a boat's owner split the takings with the crew?" Q_JA="川船の株、仲間、船数、角倉の支配、株の値段はいくらか、船主と船頭、水主の配分はどうだったか" Q_ZH="船行、埠頭、牙帖、船幫，牙帖價銀多少，船主與水手如何分賬" TERMS="船主|船頭|配分;船頭|歩合;川船|代分;船戶|水手|分;boat owner|crew|share;過書座;過書船;船株;舟株;高瀬川|角倉;川船|仲間;川船差配;川船役所;河岸問屋|株;伏見船;船行|牙帖;埠頭|船戶;船幫;boat guild;licensed boat"
 make research-search LIMIT=500 RECORD_LIMIT=200 KEY=508b-4 Q="What taxes and tolls did river boats pay?" Q_JA="川船年貢、役銀、運上、船番所の船改め、石銭はいくらか" Q_ZH="船鈔、鈔關、梁頭、船料、船戶的稅多少" TERMS="川船|年貢;川船|役銀;川船|運上;高瀬舟|運上;船役銀;船役|文;船運上;石銭;帆別銭;船鈔;梁頭;船料|鈔關;鈔關|兩;漁船|稅;boat tax;river toll"
 ```
 
