@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:51:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/897704/1/73",
+ "first": "02/02f02c4fb65a/20261222T205149Z",
+ "gm_copies": [],
+ "keys": [
+  "koji-ruien-horitsu-43-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "02/02f02c4fb65a/20261222T205149Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/897704/1/73"
+}
