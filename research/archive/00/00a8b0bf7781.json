@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T18:55:45+00:00",
+ "final_url": "https://www.dushu.com/showbook/101155/1039436.html",
+ "first": "00/00a8b0bf7781/20261222T185226Z",
+ "gm_copies": [],
+ "keys": [
+  "dushu-qing-hired-labor"
+ ],
+ "notes": [],
+ "outcome": "partial",
+ "path": "00/00a8b0bf7781/20261222T185539Z",
+ "reason": "the page would not render whole: its served HTML and text are kept",
+ "revision": "",
+ "sha256": "153383f83f94001884a16bd7f3ae933786d8cc6040f7b91255c6fac110ed620f",
+ "url": "https://www.dushu.com/showbook/101155/1039436.html"
+}

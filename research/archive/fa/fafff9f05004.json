@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T18:51:15+00:00",
+ "final_url": "https://web.archive.org/web/20240913072728id_/https://kansai-u.repo.nii.ac.jp/record/8391/files/KU-1100-20070310-02.pdf",
+ "first": "fa/fafff9f05004/20261222T184858Z",
+ "gm_copies": [],
+ "keys": [
+  "hamano-2007-kyoto-hokonin"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "fa/fafff9f05004/20261222T185112Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "f2cf390dc4440d5206c79a133bc3c650e786374840a166b569e9bad0ad0e7ef5",
+ "url": "https://kansai-u.repo.nii.ac.jp/record/8391/files/KU-1100-20070310-02.pdf"
+}

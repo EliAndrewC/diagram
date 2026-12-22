@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T18:53:17+00:00",
+ "final_url": "https://web.archive.org/web/20260811173824id_/https://mitsui-bunko.or.jp/archives/story19/",
+ "first": "2c/2c3faa5cc892/20261222T185016Z",
+ "gm_copies": [],
+ "keys": [
+  "mitsui-bunko-hokonin"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "2c/2c3faa5cc892/20261222T185316Z",
+ "reason": "APIRequestContext.get: connect ECONNREFUSED 85.131.213.96:443",
+ "revision": "",
+ "sha256": "0d7d471a0ce71182d8c5b9a694e5f3bcd1987a2c09a1dd0e8989ef65083bfc85",
+ "url": "https://mitsui-bunko.or.jp/archives/story19/"
+}
