@@ -89,3 +89,24 @@ IMPLEMENTATION-CHECK LINES (S1's four stand; the grep's hits in l7r are pop-up p
 CHECKS OWED (for the check sessions): quote-check, record-format, intro-check and translation-check on 0387, 0388, 0389, 0390 and 0416; source-applicability on the ten new entries and tamamuro-2009-terauke; the source-reader units above. make record, glossary, question-sizes and money-candidates CHECK=1 pass.
 QUOTE-VERBATIM, NOT-ON-PAGE: ruiju-kinsei-fuzokushi-jo's four passages on the day laborer (0387 fn-27, 0389 fn-14) stand on a page IMAGE at https://dl.ndl.go.jp/pid/991466/1/88 (printed p. 137), a screenshot of the viewer; the note was carried over from an earlier page, and this session did not read the image again. ge-yinliang-jinling-fanchazhi's three (0389 fn-7 twice, fn-27) are explained in S1b's section: line numbers printed inside the sentences.
 QUOTE-VERBATIM (all five pages): 0387 VERBATIM 36, NOT-CHECKED 60; 0388 47 and 36; 0389 28 and 54; 0390 14 and 32; 0416 44 and 1, with doolittle-1865-social-life-1's two NOT-ON-PAGE (spacing; S1b's section). NOT-CHECKED are the scans and tables above and those of S1 and S1b (bassino-2006, higurashi, oto, tamamuro-1967, tanaka, the two yamanaka-kobori), to be read from page images.
+## Session S1d (write, gifts toward building a hall; 2026-12-22)
+STATE: 0390 has what one village gave toward building, from Hozawa 1995; 0388 is unchanged, the Ming grants' page still not stored. Nothing is left of queue a to write; no continuation. The check sessions follow.
+- SECTION=0390/what-did-a-household-give-its-temple-in-a-year (opening, dues-household, dues-gaps)
+VERDICTS Q4 (0390, research/questions/0390-what-did-a-household-give-its-temple-in-a-year.html), added: gifts toward building a hall: ATTESTED ONLY FOR one village, Hon-Yoita in Echigo, 1865, and for regional halls, not the givers' own temples: 1 1/2 to 5 ryo pledged by the headman and five leading houses, 36 ryo 3 bu 3 shu from the village in all; toward a tea hall 20 mon to 2 shu a house | a tea hall association, 30 mon a year a place: ATTESTED ONLY FOR the same | a levy on parishioners for their OWN temple's hall: ATTESTED as laid (Honmyoji, Mimitori, 1847, by a complaint of 1852), its sum SILENT (provisional).
+VERDICTS Q2 (0388): the Ming court's grants of tomb silver: not entered. A page that will not archive is not cited; S1b read it on its text layer only.
+GRID Q4 JAPAN, now: before 1700 empty | 1745, 1776 x villages | 1800-1868 x one samurai house, one temple's shares, one village's gifts toward building by class (1865) | empty: townsmen, class within a parish for yearly gifts.
+THIS PROJECT'S READINGS: that the total of 36 ryo 3 bu 3 shu takes in the separate book of the rest of the village (the six named come to 19 1/2); the remainder over 63 other landholders, 0.28 ryo each at most. The three years to pay is written under the headman's line alone.
+WAGES: OPEN - no wage of Echigo was found. Beside the sums stand both Edo wages: Mitsui's 1.35 monme of 1865 at 90.55 monme a ryo (1865), and the 300 mon of 1837-1853 at 6,716 mon a ryo (1864, no copper rate being given for 1865).
+CANON: none contradicts; nothing for the GM.
+SEARCHES: 506a-1 to 506a-5 NOT run, the hold being ON (last line of launch.md): every SILENT stays PROVISIONAL.
+NEW KEYS (one): hozawa-1995-parishioner-groups. No new glossary term.
+NOT STORED: https://www.dpm.org.cn/Uploads/File/2018/06/04/u5b14ed633d0b7.pdf (song-zhao-2015-ming-mourning-grants, never reserved): one more background run, timed out at 60 seconds as the three before it.
+SCANS (for IMAGES=; archive hash, PDF pages): hozawa 8b/8bc61caaf3f1 pp. 4, 5 (table C), 11, 12 (tea hall), 13 (Honmyoji), 21, 22 (the pledges); 170 dpi reads well.
+SOURCE-READER: run on Hozawa's five notes, 5 READ, 0 CONTRADICTED, its seven edits applied and recorded. OWED, NOT RUN: S1c's list stands.
+QUOTE-VERBATIM (0390, before those edits): VERBATIM 19, NOT-CHECKED 60 (Hozawa's are all read on the images by the source-reader; the rest as S1c lists), NOT-ON-PAGE 4, all ruiju-kinsei-fuzokushi-jo-2, carried from 0387 (a page image; S1c's section).
+LEADS NOT FOLLOWED: Hozawa's own source for other villages' gifts toward the Yoita hall, 1862-1864, the regional hall's register 諸方記帳 (printed p. 74), names money, timber and rice but the paper prints no sums.
+FOR T05: none new.
+FOR A CORRECTION TASK: none.
+FOR THE MERGE: S1b's two lines stand; none new.
+IMPLEMENTATION-CHECK LINES: S1's line for 0390 stands.
+CHECKS OWED (for the check sessions): on 0390 quote-check, record-format, intro-check and translation-check; source-applicability on hozawa-1995-parishioner-groups; S1c's list for the rest. make record, glossary, question-sizes and money-candidates CHECK=1 pass.
