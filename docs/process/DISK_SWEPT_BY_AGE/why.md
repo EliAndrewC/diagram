@@ -10,8 +10,8 @@ goes only when space is short.
   proven dead, the stale incremental directories and the loose files go beside a build elsewhere, since no build there reads them.
   `github-credentials` is kept, with a directory holding it, because nothing in a tree can make it again.
 - **`swept_at_prompt`: the prompt starts it, detached.** The prompt itself only reads a stamp, so a walk of gigabytes delays no one.
-  The stamp is written before the walk, so a sweep that dies is not tried again at every prompt. A session's first prompt sweeps
-  whatever the day's stamp says, to clear what a crash left. A second sweep finds the lock held and does nothing.
+  The day between sweeps (`period`) is a GUESS. The stamp is written before the walk, so a sweep that dies is not tried again at
+  every prompt. A session's first prompt sweeps whatever the day's stamp says, to clear what a crash left. A second sweep finds the lock held and does nothing.
 - **`scratch_by_age`: two ages.** The 24 h (`TMP_HOURS`, a GUESS) is for names a tool makes, which held 63 GB on 2026-11-22, 27 GB of
   it idle over a day; a builder back at a trial after a night still finds it. The 3 days (`SCRATCH_SWEEP_DAYS`, a GUESS) is for
   everything whose use no name tells: a finished session's directory or scratchpad entries, other `/tmp` entries, dead `.gencache`
@@ -38,7 +38,10 @@ goes only when space is short.
   every build reads looks as old as one nobody uses; a unit is therefore never taken by age. An incremental directory is written at
   each compile of its crate, and one wrongly taken costs one compile. The 48 h (`STALE_HOURS`, a GUESS) is counted back from the
   profile's last build, so a tree left alone keeps its set whole. A crate's newest directory stays while the tree still names the crate.
-- **`idle_profiles`: the coldest whole profile first.** The 100 GB (`BUDGET_GB`, a GUESS) is a working set near 80 GB and one cold build
+- **`idle_profiles`: idle trees' profiles first, the least recently built first within each group.** A tree is idle when its `HEAD`
+  has not moved for 12 h and no live process works in it; a build directory whose tree is gone, or that the test suites build into,
+  counts as an idle tree's. An active tree's idle profiles go only after all of those, however cold, so a tree in use keeps its
+  working set longest. The 100 GB (`BUDGET_GB`, a GUESS) is a working set near 80 GB and one cold build
   beside it; the 12 h (`IDLE_HOURS`, a GUESS) is past any builder's run. Removal stops as soon as the shortfall is met. Never
   taken: the main checkout's profiles, since the guard runs its binary, and those of the pool trees a handout can reach, since a
   cold one costs the next builder minutes.
@@ -47,5 +50,8 @@ goes only when space is short.
   keeping 4 (`KEPT_COVER`) there cost no build time when measured. A unit goes whole, since cargo rebuilds it once any part is gone.
 - **`low_disk`: a share of the disk, because the budget cannot see what others write.** The 20% (`FREE_PCT`, a GUESS) is 92 GB of 461 GB,
   room for two cold full coverage builds. The hour between starts (`EVERY`, a GUESS) keeps a disk with nothing to give up from being
-  walked at every prompt. The age shares run too, and the next prompt says what was freed. The rule starts removals and refuses
+  walked at every prompt. A start runs `scratch_by_age` and `snapshots_by_age` first, then `dead_builds`, `dead_directory` and
+  `incremental_by_age`, and, where no build runs, `idle_profiles` and `variants_last`; the next prompt says what was freed. It does
+  not run `landed_scratch`, which only a landing can, nor remove `scratch_by_age`'s clean worktrees, which the prompt's sweep and a
+  landing do, for a reason not recorded here. The rule starts removals and refuses
   nothing: the floor of free space below which a gate refuses to start is separate, and no process ident owns it yet.

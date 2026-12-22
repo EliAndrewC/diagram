@@ -1,7 +1,8 @@
 ## 2026-11-11: scratch and dead caches swept by age (449 T102, T103)
 
 - **Weighed**: a finished session's scratch and a gone tree's build cache, 38 GB and 54 GB, which nothing removed.
-- **Taken**: `scratch_by_age` at 3 days, started by `swept_at_prompt` and stopped by `live_kept`.
+- **Taken**: `scratch_by_age` at 3 days, started by `swept_at_prompt` and stopped by `live_kept`. A crate's variants past its
+  newest four went once idle 3 days (both GUESSES), four being one above the three live variants a crate was taken to have.
 - **Reopens**: a sweep takes a live session's file.
 
 ## 2026-11-22: the full disk (451 T158)
@@ -9,7 +10,9 @@
 - **Weighed**: the disk at 100% with every coverage run failing; 63 GB of `/tmp/t<N>` scratch, 27 GB of it idle over a day; and the
   caches of scratch trees, hours old, which a rule of days could not reach.
 - **Taken**: `scratch_by_age`'s 24 h for scratch a tool names, `landed_scratch`, `dead_directory` on proof, `idle_profiles`' 100 GB
-  budget, a crate's newest 16 variants kept, and a session's first prompt sweeping (`swept_at_prompt`).
+  budget, a session's first prompt sweeping (`swept_at_prompt`), and a crate's newest 16 variants kept in place of 4, since one
+  landing's gate touched 13 of one crate's and keeping 4 took live ones. `make cache-clean` took those past the 16 once idle 12 h
+  (a GUESS, past any one builder's run), where the day's sweep waited 3 days; past the budget, either took them at any age.
 - **Rejected**: a missing worktree's name as proof that a build directory is dead, since a plain scratch clone builds under its own name.
 - **Reopens**: a build directory taken that a live tree still built into.
 
@@ -19,7 +22,8 @@
   and the GM's words in 451 T245 on a share of free space.
 - **Taken**: `idle_profiles` and `low_disk`, at the price of a cold rebuild of each profile taken.
 - **Rejected**: a larger budget, since the working set grows with each parallel tree; taking only gone trees' caches, 27 MB that day;
-  and judging by tree, not profile, since one tool build in a tree kept its idle 25 GB coverage set.
+  and judging by tree, not profile, since the landing tree's tool build at 13:28 would have kept its 25 GB coverage
+  set, last built at 07:34 (measured 2026-11-25, 451 T245's plan).
 - **Reopens**: over 5% of the last 50 landed tasks (a GUESS) waited on a cold rebuild of a profile taken, or a gate meets the disk floor
   with the trigger on.
 
