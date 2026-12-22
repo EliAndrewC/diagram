@@ -241,3 +241,4 @@ savings or whatever."
 
 - 2026-12-22, round 1: CHANGES REQUIRED, 6 items (parked and the fixture in scope; a well-written rule; the marker search and rows;
   words after a `PROCESS:` line; what the count allows; `wake.rs` measured), applied.
+- 2026-12-22, round 2: FAITHFUL.
