@@ -67,6 +67,8 @@ A `-k torii` pre-gate check once missed the existing test the change broke and p
 The whole files for the modules you touched reach every test the change can (the gate-hooks guard (`rust/guard/command_rules/src/guards/gate_hooks.rs`) refuses a `-k` subset
 as the only run before the gate):
 
+<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->
+
     make quick                                        # lint, types, every test that rolls no map, change-selected
     make test-file FILE="tests/settlement/ tests/gate/"   # the files you touched, WHOLE
     make done                                         # once, backgrounded, not watched; reports every failure together

@@ -45,6 +45,7 @@ check() { # label expected(ok|blocked) rc
 # blocking at 2 in a row instead of 3 in a row?"*), so the vectors move from "the third" to "the
 # second". Nothing else about the state machine changed and every other vector below is untouched.
 echo "1. THE MOTIVATING CASE: measure, write one test, measure"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once.
 setup
 run "$(bash_ev 'make done FULL=1')"; check "the first measurement is allowed" ok $?
 run "$(edit_ev '/diagram/tests/settlement/test_geom.py')"
@@ -63,6 +64,7 @@ run "$(bash_ev 'make done FULL=1')"; check "re-issuing goes through (blocks once
 teardown
 
 echo "2. an ENGINE edit resets it - the numbers really are stale now"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_reset.
 setup
 run "$(bash_ev 'make done FULL=1')"; run "$(bash_ev 'make done FULL=1')"
 run "$(edit_ev '/diagram/l7r/diagram/hamletgen/ways.py')"
@@ -70,6 +72,7 @@ run "$(bash_ev 'make done FULL=1')"; check "allowed after an engine edit" ok $?
 teardown
 
 echo "3. a COMMIT resets it - a landed batch is the unit this rule is about"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_reset.
 setup
 run "$(bash_ev 'make done FULL=1')"; run "$(bash_ev 'make done FULL=1')"
 run "$(bash_ev 'git commit -q -m \"a batch of tests\"')"
@@ -77,6 +80,7 @@ run "$(bash_ev 'make done FULL=1')"; check "allowed after a commit" ok $?
 teardown
 
 echo "4. the CHEAP loop is never blocked, however often it runs"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
 setup
 for _ in 1 2 3 4 5 6; do run "$(bash_ev 'make quick ALL=1')"; done
 check "six make quick runs, still fine" ok $?
@@ -86,6 +90,7 @@ run "$(bash_ev 'make done')"; check "the ordinary gate is not a measurement" ok 
 teardown
 
 echo "5. the ESCAPE works, and is checked BEFORE the count"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape.
 setup
 run "$(bash_ev 'make done FULL=1')"; run "$(bash_ev 'make done FULL=1')"
 run "$(bash_ev 'make done FULL=1  # MEASURE_OK: re-run after fixing the red this very measurement found')"; check "MEASURE_OK passes at the budget" ok $?
@@ -96,6 +101,7 @@ teardown
 # budget of 1 the SECOND is the blocked one, and a third would be allowed again (the block clears the
 # counter so it can never deadlock).
 echo "6. FULL=1 counts too - it is the same expensive run"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once.
 setup
 run "$(bash_ev 'make done FULL=1')"
 run "$(bash_ev 'make done FULL=1')"; check "the second done FULL=1 is BLOCKED" blocked $?
@@ -107,6 +113,7 @@ teardown
 # cost of the old reading was measured on feature 164's own work: writing its spec spent a budget
 # slot, which would have refused the next genuine run.
 echo "7. a MENTION is not a run (feature 164)"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
 setup
 run "$(bash_ev 'grep -rn \"make done FULL=1\" docs/')"
 run "$(bash_ev 'grep -rn \"make done FULL=1\" docs/')"
@@ -122,6 +129,7 @@ teardown
 # first run (so a session is told before it is ever refused) and the firing log that makes "is this
 # guard worth what it costs" a total. Neither refuses anything that was not refused before.
 echo "9. the REMINDER arrives on the FIRST successful measurement, not at the first failure"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded.
 setup
 FIRST=$("$HOOK" pretool <<<"$(bash_ev 'make done FULL=1')" 2>/dev/null)
 seen FIRST -q '"additionalContext"' && { echo "  ok    the first run carries a reminder"; PASS=$((PASS+1)); } || { echo "  FAIL  no reminder on the first run"; FAIL=$((FAIL+1)); }
@@ -148,6 +156,7 @@ rm -rf "$GL"; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"   # GUARD_EDIT_OK: feature 
 teardown
 
 echo "11. a log that cannot be written never takes the guard down with it"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once.
 setup
 export GUARD_LOG_DIR=/proc/nonexistent/guard-log
 run "$(bash_ev 'make done FULL=1')"; check "the first run still succeeds with an unwritable log" ok $?
@@ -156,6 +165,10 @@ export GUARD_LOG_DIR="$GUARD_LOG_ROOT"   # GUARD_EDIT_OK: feature 162 - restore 
 teardown
 
 echo "12. THE CADENCE RULE (feature 328, GM 2026-10-08): a full gate soon after a GREEN one is refused once"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free.
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape.
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
 setup
 gate_rec 70 green
 run "$(bash_ev 'make done')"; check "a gate 70 min after a green one is BLOCKED" blocked $?
@@ -196,6 +209,7 @@ run "$(bash_ev 'make test-file FILE=tests/x.py')"; check "...nor a test file" ok
 teardown
 
 echo "13. make perf and make test-full have no rule, so they are neither reminded nor counted (feature 449 T225)"
+# Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
 setup
 out=$("$HOOK" pretool <<<"$(bash_ev 'make perf LABEL=328-w51-check')" 2>"$HOOK_ERR"); rc=$?
 check "an ad-hoc make perf goes through" ok $rc

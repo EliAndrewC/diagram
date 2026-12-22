@@ -55,6 +55,7 @@ impl Land {
             named.join(" ")
         };
         if rc == MERGED {
+            // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.reasoned_escape
             // PUSHED, WITH OTHER SESSIONS' EDITS MERGED INTO FILES IT TOUCHED (405 T107): what it pushed stands
             self.warn(&format!("land: {landed} landed - but the pull merged other sessions' edits into files it touched: rerun the gate now (MEASURE_OK names it), then scripts/sync-with-main.sh render-sync"));
             return Ok(rc);
