@@ -2103,6 +2103,15 @@
      "docs/records/review-ledger/2026-12-50.md"
     ]
    }
+  },
+  "T50": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-22T13:25:21Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/500-T50-SYNC_IN_LOCK_BOUNDED-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  }
 }

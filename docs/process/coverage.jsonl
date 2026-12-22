@@ -230,3 +230,4 @@
 {"id": "RN-230", "source": "docs/process/reviewer-notes.md", "anchor": "The process tooling is an experiment; the reviewer judges over time whether it pays off against an outside framework", "status": "UNCOVERED", "returns": []}
 {"id": "RN-231", "source": "docs/process/reviewer-notes.md", "anchor": "A checklist question carries what settles it cheaply and what sends it deeper: neither perfunctory nor runaway", "status": "UNCOVERED", "returns": []}
 {"id": "RN-232", "source": "docs/process/reviewer-notes.md", "anchor": "Validation's efficiency is balanced against the builders': never minutes a builder to save validation time", "status": "UNCOVERED", "returns": []}
+{"id": "RN-233", "source": "docs/process/reviewer-notes.md", "anchor": "When a crate is too big: automated checks, and a question list weighing size, usage and how often it changes", "status": "UNCOVERED", "returns": []}
