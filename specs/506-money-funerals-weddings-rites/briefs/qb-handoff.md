@@ -1,5 +1,85 @@
 # Handoff - feature 506, queue B (diagram#35: weddings, dowries, the rites of a life, prayers and diviners)
 
+## Session S2b (write, 2026-12-22): China in all four questions
+
+- SECTION=0391/what-did-a-wedding-cost
+- SECTION=0392/what-did-a-bride-bring-and-what-did-it-take-of-a-households-means
+- SECTION=0393/what-did-birth-coming-of-age-and-the-other-rites-of-a-life-cost
+- SECTION=0394/what-did-a-prayer-an-amulet-an-exorcism-or-a-diviners-reading-cost
+- New headings: `#wedding-china` (0391), `#dowry-china` (0392), `#rites-china` (0393), `#prayer-china` (0394).
+
+**STILL OWED:** what is left of Japan, in two sessions (S2c, then the last); the archive searches 506b-1 to 506b-4, on HOLD, so every SILENT below is PROVISIONAL.
+
+### Verdicts, China
+| part | verdict | fragment |
+|---|---|---|
+| Q1 bride-price | ATTESTED ONLY FOR marriages that ended in criminal case files, 1736-1896: a first marriage 15.4 taels on average, median 8.8, 641 cases (79 child brides among them, mean 7.4, not in the prose); all wives and concubines, wives sold and widows among them, 19.0 | 0391 |
+| Q1 one household's outlay on a match | ATTESTED ONLY FOR a newspaper's round sums: two thrifty villages of Hubei, no more than 40-50,000 cash (1891); a middling household of Songjiang, once no more than 100,000, 300-400,000 by 1897 | 0391 |
+| Q1 betrothal gift | ATTESTED ONLY FOR Ningbo by petitioners' word: 48,000 cash the full gift, 24,000 the half, "formerly"; by 1897 extras on top of it over 100 dollars, and jewelry as much | 0391 |
+| Q1 guests' gifts; a little girl's price | ATTESTED ONLY FOR Fuzhou, about 1850-1864: a few hundred cash to 15 or 20 dollars; 2 dollars a year of her age | 0391 |
+| Q1 state's help | ATTESTED ONLY FOR the emperor's lesser kin, 20 taels, 1736; a soldier's or clerk's grant existed, its sum SILENT | 0391 |
+| Q1 fee to marry; a household's own account | SILENT | 0391 |
+| Q2 dowry | ATTESTED ONLY FOR the greatest at Zhaoqing, "several hundred" (taels, by this record's reading), printed early 1700s; poor and middling, goods one by one, the Ming SILENT | 0392 |
+| Q2 share of means | SILENT as a share; writers' word on pawning and debt, late 1700s and 1897 | 0392 |
+| Q3 rite for a child's health | ATTESTED ONLY FOR Fuzhou, 2 to 12 dollars | 0393 |
+| Q3 first month | a novel's 500 cash to the barber; Fuzhou's return gift of 10 to 100 cakes, no sum | 0393 |
+| Q3 naming, capping, rite at sixteen, sixtieth birthday | SILENT on sums | 0393 |
+| Q4 diviner | ATTESTED ONLY FOR Fuzhou: 4 to about 100 cash by method; a grave site a few hundred cash to several score of dollars | 0394 |
+| Q4 priest | ATTESTED ONLY FOR Fuzhou: 70 cash a day, 140 the head (an "if" of the writer's), and food; 6 or 8 cents each and meals for an hour's rite for the dead; a medium 2 1/2 cents | 0394 |
+| Q4 exorcism, a charm's price | SILENT | 0394 |
+| Q4 before 1850 | a novel's word only (0.03 and 0.3 tael a reading, 15 taels a great rite, 3 taels offered to an exorcist) | 0394 |
+
+Outside the window, with a date and no verdict: the Yuan rate for commoners' betrothal gifts, the Fan clan's grants of 1050.
+
+### Grid, China: F found, N a novel's word, W a writer's or newspaper's word, - empty
+| | Ming | 1600s | 1700s | 1800-1900 |
+|---|---|---|---|---|
+| wedding, poor or plain farmer | - | - | F bride-price, to 1896 | F the same; W 1891 |
+| wedding, middling | N 30 taels | - | - | W 1897 |
+| wedding, great or official | N 20 taels, a concubine | - | F grant, 1736 | - |
+| dowry, great | - | (W, if the notes are older) | W | - |
+| dowry, poor or middling | - | - | - | - |
+| birth and childhood | - | N 500 cash | - | F 2-12 dollars |
+| coming of age | - | W, no sum | W, no sum | W, no sum |
+| sixtieth birthday | - | - | - | W, no sum |
+| diviner | N | N 0.3 tael | - | F |
+| priest | N | - | - | F |
+
+### Canon, searches, keys
+- Canon: unchanged since S2, nothing here contradicts it. Search hits: S2's sorting stands, no new search of the record was run.
+- Searches: one, Mao Liping on Qing dowries (*Qingshi yanjiu* 2006-1), one try: no text obtained. Archive searches: none (hold).
+- New registry keys (ten, the cap): chen-2015-qing-bride-prices, shenbao-1897-07-27, shenbao-1891-04-22, gujin-tushu-jicheng-juan1349-zhwikisource, qing-shilu-gaozong-16, wang-huizu-shuangjietang-yongxun, jin-ping-mei-cihua (parts 04, 07, 10), xingshi-yinyuan-zhuan, shilin-guangji-bieji-3, fan-zhongyan-yizhuang-guiju. Standing keys cited: doolittle-1865-social-life-1 and -2, ye-mengzhu-yueshibian.
+- Day wages still open: Ningbo, Songjiang, Zhaoqing and Hubei, in cash.
+
+### Archive (no scans; every passage is a text layer or a transcription)
+- Under `.tooling/source-archive/`: chen 60d927fabb08 (PDF, `pdftotext -layout`; Table 1 on printed p. 12, text pp. 6-14); shenbao 1897 7792f30566a0, 1891 47fdf7e06518; gujin e4ccdf39eb60; shilu 18b039f6ef98; wang 4758346aa5d4; jin ping mei 04 aa06da327e7b, 07 69341da9e476, 10 599fc8e5cf05; xingshi 8d01f781f357; shilin 04344489792d; fan 29cd5922d1d6; Doolittle 1 ce3bd5278564, 2 d91ad0b3aa19; Ye Mengzhu 6ddbacd28ebf.
+- `make check-bundle KEY=jin-ping-mei-cihua` saves part 04 only: put parts 07 and 10 beside it.
+
+### Checks
+- Run: `make record`, `make glossary`, `make question-sizes`, `make money-candidates CHECK=1`, `make record-prepass`, `make quote-verbatim` on all four; `source-reader` on every new note of S2b's thirteen sources, no figure overturned, its findings on wording and scope applied.
+- `make quote-verbatim` leaves the new notes NOT-CHECKED, NOT-ON-PAGE or DIFFERS for the most part: Wikisource answered 429, Doolittle's text has line-break hyphens and gaps in the saved page (below). Every new quotation was compared by script with the archived copies; the one difference is 0393 `doolittle-1865-social-life-2-3`, where scan slips are corrected and named in its comment.
+- OWED: intro-check 4, record-format 4, quote-check, translation-check on all four, source-applicability on S2's ten and S2b's ten entries, source-reader's second look at S2's 13 notes and at the notes S2b wrote or widened after its round: 0391 `jin-ping-mei-cihua-6`, `qing-shilu-gaozong-16`, `shenbao-1897-07-27-2`; 0393 `doolittle-1865-social-life-1-9`; 0394 `doolittle-1865-social-life-2-7`, `jin-ping-mei-cihua-4` (each from a passage a reader quoted).
+
+### Corrections to the passes
+- S16: the "four years' wages" is not tied by the study to any one price; it fits the 19 taels of all cases, not a first marriage's 15.4.
+- S17: the hundred-odd dollars of 1897 are asked ON TOP of the betrothal gift. The article also has Songjiang's whole outlay, and S50 (1891) the two villages of Hubei (楚北 is Hubei, not its north): both missed.
+- S43: the exorcist took the cloth and refused the silver; the novel also has 50 taels sent after the concubine's arrival, 30 for a principal wife, 8 for a maid.
+- S9: missed the priests' day pay, their 6 or 8 cents a rite, the medium's 2 1/2 cents, the rite at sixteen, and the dollar's rates (1,400 cash in 1850, 1,750 in 1854, 1,050 in August 1863).
+- S22's year (1794) and S49's (1726) are not on the pages read.
+
+### Leads
+- A grown girl from Fuzhou's foundling asylum, "only a few thousand cash" to its managers (Doolittle 2, p. 173): a second cheap way to marry, left out of 0391 for room; it belongs there after the split.
+- Zhaoqing's chapter: Yangchun county married first and capped after; Gaoming set store by the dowry (no sums).
+- Mao Liping's paper and book on Qing dowries: a text is still wanted.
+
+### For others
+FOR #38: the novels' midwives (S43, S44); Doolittle vol. 1 on the midwife and the rites to "Mother".
+FOR T05: nothing new.
+FOR A CORRECTION TASK: the text extraction that fills a bundle's `pages/` and feeds `make quote-verbatim` drops passages of archive.org's plain-text books, apparently from a stray `<` onward (Doolittle 2, about pp. 202-241 and 250-316; Doolittle 1, pp. 247-248 at least), so true quotations are called NOT-ON-PAGE. The archive's own `text.txt` is whole.
+FOR THE MERGE: `doolittle-1865-social-life-1`: add to `Used for:` guests' wedding gifts, a bride's outfit, gifts at a birth, the rites of childhood and at sixteen, a Daoist priest's day pay. `doolittle-1865-social-life-2`: add the price of a girl brought up as a wife, a charity's help to a widow's son, great birthdays, the charges of fortune-tellers, geomancers, priests and mediums, charms for the sick, the dollar's rate in cash; its "What it is" and "Why it applies" speak of the apprentice passage alone. `ye-mengzhu-yueshibian`: add chapter 2, 禮樂 ("Rites and music"), read 2026-12-22, and the lapse of the capping rite.
+
+The next brief: S2c, Japan, ten sources; it names the last.
+
 ## Session S2 (write, 2026-12-22): Japan, the ten sources that carry the verdicts
 
 - SECTION=0391/what-did-a-wedding-cost
