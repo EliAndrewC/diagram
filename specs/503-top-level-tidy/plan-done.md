@@ -1,0 +1,17 @@
+# 503-top-level-tidy - the plan's finished sections (feature 375 FR-044; no review reads this file)
+
+<!-- plan-archive: archived 2026-12-22 -->
+### T01 (root CLAUDE.md)
+
+- **Serves**: FR-014, FR-017.
+- **What changes**: `CLAUDE.md` alone. The first paragraph says what the project makes - settlement maps, and maps of buildings and compounds - with no mode and no claim about a Python package. Every other sentence is opened or run, then kept, corrected, cut or listed for a move. "Folders" says what is there today; the tasks that move a folder change its line.
+- **Not lost**: the `container-mounts` line and each `PROCESS:` comment, which tools read; the phrases other files quote from it, "Worktrees" and "Research" among them (the search is in the approach below). A sentence that belongs elsewhere is written whole, with its new place, in `sweep/root-moves.md`; T79 puts it there.
+- **Done**: `sweep/root.md` in this feature's folder lists each claim with how it was opened, and what was cut or moved, a line each.
+
+### T01 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** the statements of the files named, each opened or run; no count is claimed on the line
+2. **The population and the share sampled.** the whole file, every sentence read
+3. **What it must run before.** the first adversarial reading, T09, which judges this file by itself
+4. **What is left and where filed.** what `sweep/root-moves.md` lists for other documents, `filed as T79`; its last item, two comments of `.gitignore`, `filed as T52`
+

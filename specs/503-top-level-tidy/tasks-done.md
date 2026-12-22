@@ -1,0 +1,5 @@
+# 503-top-level-tidy - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
+
+- [x] T01 [kind: docs/tooling] the root CLAUDE.md swept: each claim opened or run, the first paragraph rewritten, what no new session needs cut or listed for its move
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
