@@ -1196,49 +1196,6 @@
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
  },
- ".claude/agents/spec-fidelity.md::MODE 2: SPECIFICATION REVIEW#FEATURE_FILED_WITH_GM_APPROVAL": {
-  "checked": "2026-12-21",
-  "claim": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.subject_judged -->",
-  "code": "798e0ad202e45ac4",
-  "note": "question 7 is subject_judged, overflow line passed over",
-  "pages": {
-   "FEATURE_FILED_WITH_GM_APPROVAL": {
-    "blocks": [
-     "6c577aeddd7e47db",
-     "0e65caf55bc5992e",
-     "463b30450d0e3b3a",
-     "f35a8115aef4057c",
-     "4927473d6359978d",
-     "09a8ce926be2234e",
-     "4b24ac7ac4788dcd",
-     "7c4b23998ea0d7ff",
-     "de60edcd88a2ef78",
-     "bf2a3de6db21730d",
-     "c912f7c947a9f0c6",
-     "87ba52dcd50895eb",
-     "a7d67e9652889fda",
-     "f1af259e4bbde416",
-     "1246afbc61884d80",
-     "6b4193028b958332",
-     "764eb0e3db2bc74b",
-     "ccee7a2ff22ac668",
-     "445ae8f17c89f25a",
-     "e2dd0378488618b1",
-     "b24e2c2c0e476c29",
-     "8db0e322a230ccc6",
-     "f9209adcba9acf9c",
-     "66baa5b1f26118ba",
-     "5b6480ae509f28d2",
-     "be404cf848aa42e2",
-     "35a2225f90e50654",
-     "6b7e5c488f3c92d2"
-    ],
-    "ident": "2e7d270b1b37084d"
-   }
-  },
-  "research": "fe8fb053671ca058",
-  "verdict": "IN-STEP"
- },
  "Makefile::.PHONY#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "# PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
@@ -2574,6 +2531,36 @@
    }
   },
   "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::step-back-off#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only",
+  "code": "8dd63b6436d5e6e3",
+  "note": "every landing goes through l7r-gate land, which rules the tree",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
   "verdict": "IN-STEP"
  },
  "Makefile::task-start#BUILDER_SCHEDULING_POLICY": {
@@ -4185,6 +4172,36 @@
    }
   },
   "research": "94d63b22acbdda24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-5.md::The session-clone rules of the root CLAUDE.md, as they stood on 2026-12-04#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only -->",
+  "code": "eb3e29dc5d5597c5",
+  "note": "says `make land` is refused outside the lane's tree and routes work through `make builder-done`, as lane_tree_only decides",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/arbiter/src/arbiter.rs::record_ruling#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -6158,6 +6175,96 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/land_run/src/lib.rs::main_held#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone",
+  "code": "ad85c21b66aae561",
+  "note": "an empty T= is taken only under L7R_LANE_BATCH, else usage",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/lib.rs::main_held#LANDING_ONLY_IN_LANE@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only",
+  "code": "ad85c21b66aae561",
+  "note": "the route is ruled before the landing's first step, refusal exits 2",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/lib.rs::main_held#LANDING_ONLY_IN_LANE@3": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone",
+  "code": "ad85c21b66aae561",
+  "note": "the escape does not open a tickless landing",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land_run/src/parity.rs::Land.unrelated_history#BUILDER_TREES_FROM_POOL": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
@@ -6249,6 +6356,246 @@
    }
   },
   "research": "50a2997d5e747757",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/route.rs::(file)#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: `LANDING_ONLY_IN_LANE`",
+  "code": "2b078ab3ffa9d094",
+  "note": "the header comment (line 9) gives the lane's tree as `<clone>-land` where CLAUDE.md says `TREE=<checkout>/.worktrees/land`; the rules themselves match; fix: code; effect: none (a comment; the printed copy is the finding on `rule`)",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/land_run/src/route.rs::ESCAPE#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: LANDING_ONLY_IN_LANE.escape_for_lane_failure",
+  "code": "57b12a16c878369f",
+  "note": "LAND_HERE_OK, as decided",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/route.rs::GUARD#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: LANDING_ONLY_IN_LANE.firings_recorded",
+  "code": "7b21523d802c3c78",
+  "note": "land-here, as decided",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/route.rs::in_lane#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: LANDING_ONLY_IN_LANE.tree_from_registry",
+  "code": "e4e1ad62e8960ec9",
+  "note": "both paths compared canonical, no variable read",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/route.rs::lane_tree#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: LANDING_ONLY_IN_LANE.tree_from_registry",
+  "code": "da2a66ced9f4e07f",
+  "note": "the pool registry's lane entry",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/route.rs::record#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: LANDING_ONLY_IN_LANE.firings_recorded",
+  "code": "39bb029882db018c",
+  "note": "writes the land-here guard-log line",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/route.rs::rule#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only",
+  "code": "ec14cf5b28810c9a",
+  "note": "with no lane tree adopted the refusal (line 129) prints `make builder-tree-adopt TREE=<clone>-land` where CLAUDE.md's Instead says `make builder-tree-adopt TREE=<checkout>/.worktrees/land`; fix: code; effect: a session following the refusal is sent to adopt the wrong path as the lane's tree (the landing itself is still refused)",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/land_run/src/route.rs::rule#LANDING_ONLY_IN_LANE@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: LANDING_ONLY_IN_LANE.escape_for_lane_failure",
+  "code": "ec14cf5b28810c9a",
+  "note": "a thin reason is refused and logged, a full one let through and logged",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/ticked.rs::(file)#TASK_TICK_BRANCH": {
@@ -13451,48 +13798,6 @@
    }
   },
   "research": "38a2b3cadd62bec5",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/task_brief/src/builder_done.rs::unfit#CONFLICT_MARKERS_NEVER_STAGED": {
-  "checked": "2026-12-19",
-  "claim": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits",
-  "code": "2aa4c104913eaa3d",
-  "note": "refuses with nothing done, same detector",
-  "pages": {
-   "CONFLICT_MARKERS_NEVER_STAGED": {
-    "blocks": [
-     "67d03e5fd4b1c660",
-     "068193d1e0cd5947",
-     "6872319c206a5309",
-     "ab7b2e0fe89b6c9e",
-     "cef0129a3cbeaf9e",
-     "8df577cb77692af1",
-     "6b69f814680ecac9",
-     "d0c3c7c93b3646bd",
-     "d887c65486ade7cd",
-     "4e368af11c716f57",
-     "11c166fa9e2be8bd",
-     "8a28c3fef4a5678b",
-     "5960da98c9d6a188",
-     "e3b2577cc99300c4",
-     "d2fe0125c251480e",
-     "55142b81acb30cef",
-     "94b5fbbb47338a45",
-     "685c7d2088b9f25f",
-     "34ddf444c658872d",
-     "540a3cca62dc1e46",
-     "34b9d9007f3861f6",
-     "c403e0ee952872c5",
-     "ef40d5f4b3e996ec",
-     "83a72c2c883f8f89",
-     "f1ce71522a6d8b9c",
-     "d878384daf02c9cc"
-    ],
-    "ident": "3e4bcfa2e565f6b5"
-   }
-  },
-  "research": "e40b3f5403cd70d0",
-  "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/task_brief/src/builder_queue.rs::dispatch#POOL_TREES_KEPT_BUSY": {
@@ -25727,6 +26032,36 @@
    }
   },
   "research": "94d63b22acbdda24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/builder-brief.md::The rules behind a code builder's brief#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only -->",
+  "code": "cda0d909dd624b2c",
+  "note": "says make land is refused outside the lane's tree and names the hand-in route",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
   "verdict": "IN-STEP"
  },
  "scripts/container/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY": {

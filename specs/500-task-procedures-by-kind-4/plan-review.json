@@ -2063,6 +2063,15 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T59": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-22T07:33:11Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/500-T59-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  }
 }
