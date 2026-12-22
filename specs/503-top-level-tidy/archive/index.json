@@ -216,11 +216,14 @@
       "T81": [
         "tasks-done/022-T81-T81.md"
       ],
-      "T12": [
-        "tasks-done/023-T12-T12.md"
+      "T35": [
+        "tasks-done/023-T35-T35.md"
       ],
       "T11": [
         "tasks-done/024-T11-T11.md"
+      ],
+      "T12": [
+        "tasks-done/025-T12-T12.md"
       ]
     }
   },
@@ -262,8 +265,9 @@
       "tasks-done/020-T41-T41.md",
       "tasks-done/021-T28-T28.md",
       "tasks-done/022-T81-T81.md",
-      "tasks-done/023-T12-T12.md",
-      "tasks-done/024-T11-T11.md"
+      "tasks-done/023-T35-T35.md",
+      "tasks-done/024-T11-T11.md",
+      "tasks-done/025-T12-T12.md"
     ]
   },
   "bound": 20000

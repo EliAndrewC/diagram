@@ -33,10 +33,10 @@ New places:
 | 20-28 | a spec holds only what a person knows, with an example | decision E | the decision, with line 160 |
 | 29-33 | building maps are not converting | reference | STATUS. `MODE`. `STALE`: "if they ever get scripted" - `rust/mode_a/src/compound/` generates two manor sheets |
 | 34-47 | why: drawing by hand against a script, in five rows | decision D | the decision's `why.md`. The 14.7 s is the Python's figure |
-| 48-52 | an old map's defect is not repaired by hand | decision D | the decision. His words are in `docs/gm-rulings/part-3.md` |
+| 48-52 | an old map's defect is not repaired by hand, and is written in the map's notes so that nobody finds it again as a bug | decision D | the decision. His words are in `docs/gm-rulings/part-3.md` |
 | 53-61, to "byte-identity criterion below is retired" | the full freeze, and what it buys | decision D | the decision. `MODE` |
 | 61-65 | what the freeze cost: how the tiers above were covered, and the Python gate's floor | dead | the package and its gate are deleted; `COVERAGE_FLOOR_FULL` holds today's floor |
-| 66-73 | a frozen map's defects are expected; its pictures are written once and never made again | decision D | the decision |
+| 66-73 | a frozen map's defects are expected; its pictures are written once and never made again; a hand edit to an exhibit is made to the copies on disk and to the tracked manifest together | decision D | the decision |
 | 74-85 | progress is a tier crossed with a kind of field | reference | STATUS |
 | 86-89 | the engine already builds all five fields | dead | the Python's builders. `STALE`: the Rust builds three |
 | 90-92 | a kind of field is cheaper than a tier | reference | STATUS |
@@ -44,7 +44,7 @@ New places:
 | 98-112 | the hamlet's kinds of field, each with its state | reference | STATUS. The Python's figures are dead |
 | 113-117 | the five maps generated and the eight drawn by hand | reference | STATUS |
 | 118-126 | the four tiers above, their state and what each adds | reference | STATUS, a pointer in TIERS |
-| 127-131 | the old maps hold forms known only from modern times; do not copy them | decision H | the decision. The list of forms owed is in `specs/357-owed-conversion-knob-candidates/` and TIERS |
+| 127-131 | the old maps hold forms known only from modern times; do not copy them | decision `PREMODERN_FORMS_ONLY` (T32's) | the decision. The list of forms owed is in `specs/357-owed-conversion-knob-candidates/` and TIERS |
 | 132-135 | what a town's and a city's generator owes, since no review judges it | decision G | the decision. His words are in `specs/294-settlement-review-rethink/request.md` |
 | 136-137 | outcast quarters and trades on marginal ground | decision G | the decision |
 | 138 | who sits near the seat of authority | decision G | the decision |
@@ -62,10 +62,10 @@ New places:
 | 181-182 | done, 7: the reason for every new number is written where it stands | reference | joins the labels of a number, sorted by T32. `WAITS` for `RESEARCH_CLAIMS_CHECKED` if it goes there |
 | 183-184 | done, 8: the status table is updated | decision E | the decision |
 | 185-188 | heading: rules each paid for | dead | - |
-| 189-193 | never copy a check into the code it governs; use a flag | decision L | the decision |
-| 194-196 | the placer and the check read the same shapes | decision L | the decision |
+| 189-193 | never copy a check into the code it governs; use a flag | decision `MAP_RULE_KEPT_BY_ITS_PLACER` (T29's) | the decision, its rule that one predicate serves both |
+| 194-196 | the placer and the check read the same shapes: a center passes where a footprint fails | decision `GAPS_MEASURED_FROM_FOOTPRINTS` (T29's) | the decision |
 | 197-199 | compute a place from what it follows, never pin it | decision L | the decision |
-| 200-202 | a check that never runs looks like one that passes; prove it fires | decision K | the decision |
+| 200-202 | a check that never runs looks like one that passes; prove it fires | decision `CHECK_PROVEN_TO_FIRE` (T29's) | the decision |
 | 203-204 | a defect becomes a test of the placer that made it | decision K | the decision, one rule with `usage/part-1.md` line 59 |
 | 205-207 | list what binds a thing before moving it | reference | the method lessons of `docs/guidance/engine/lessons.md`, sorted by T29: advice, and nothing could show it broken |
 | 208-209 | a green gate is not a good map; compare the counts of what is drawn | reference | the same lessons |
@@ -79,7 +79,7 @@ New places:
 | 10-14 | the numbers live in the record, not here | dead | `docs/records/timings.md` is frozen and T40 sorts it; `make help` names `make audit` |
 | 15-21 | a measurement of time gives its parts, not its total alone | decision | joins `GATE_TIME_ATTRIBUTED`, a rule of it. `WAITS`. Otherwise: yes, a total is cheaper. Broken: the wrong part is tuned. Held: `make where-time` books each piece |
 | 22-23 | "Three rules follow" | dead | - |
-| 24-26 | test on the smallest thing that can show the defect, then widen | decision | joins what T29 makes of `docs/guidance/engine/loop.md`, "Iterate on the motivating map". Otherwise: yes, the whole pool first. Broken: a failure known in 6 s takes 17 minutes, as that file records. Held: a checklist question |
+| 24-26 | test on the smallest thing that can show the defect, then widen | decision | joins `ONE_MAP_PROVEN_BEFORE_MANY` (T29's). Otherwise: yes, the whole pool first. Broken: a failure known in 6 s takes 17 minutes, as that file records. Held: a checklist question |
 | 27-28 | measure again after work on speed or a new tier | dead | the work budget's counters are asked of each engine change (`make work-budget-review`) |
 | 29-31 | the costs grow with the pool | reference | joins `TARGET_TIME_RATCHETED`, its reason. `WAITS` |
 | 32-33, to "Batch independent work into one turn" | turns cost more than tools, so work is batched | decision | joins `TOOL_CALLS_BATCHED`, a guard. `WAITS`. Otherwise: yes, one call a turn. Broken: each needless turn costs a round trip. Held: the guard refuses a run of single reads |
