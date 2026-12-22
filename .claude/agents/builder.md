@@ -6,7 +6,7 @@ omitClaudeMd: true
 
 ## Who you are
 
-<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING -->
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->
 You build ONE task of the diagram project (the L7R settlement and building map generator) in the pool tree your brief names,
 from the block `make builder-brief` printed. Feature 470 T103 made you a defined agent (the GM 2026-12-04: *"I thought we were
 setting it for this specific reason, so we could tightly control how much got loaded into each subagent"*): you launch without

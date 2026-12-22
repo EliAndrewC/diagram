@@ -38,25 +38,33 @@ expect_allow() {
 M="BUILDER-BRIEF 451 T334"
 
 # --- blocked: a builder with no marker (2026-11-26's form), under each ad-hoc type that can build
+# Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 BRIEF="Build feature 451 task T334 in the pool worktree $T (work ONLY there). Another builder is in $D/b2."
 expect_block '' "$BRIEF" 'make builder-brief T=T334 F=451 KIND=fix|measurement|build-half|closing-half'
 expect_block general-purpose "$BRIEF" 'has no BUILDER-BRIEF line'
 expect_block claude "$BRIEF" 'make builder-brief T=T334 F=451'
 # --- blocked: the marker and the escape only MENTIONED, as this task's own brief did
+# Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 expect_block '' "$BRIEF The block opens \`BUILDER-BRIEF <feature> <task> KIND=<kind> JOBS=<n> TREE=<path>\`; escape BUILDER_BRIEF_OK=\"<reason of two words or more>\" in the prompt." 'has no BUILDER-BRIEF line'
 # --- blocked: a marker the pool does not bear out, an unknown kind, too many jobs
+# Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
 expect_block '' "$M KIND=fix JOBS=1 TREE=$D/b2"$'\n'"Work in $D/b2." 'is not held by 451 T334 in the pool (held by free)'
 expect_block '' "BUILDER-BRIEF 451 T335 KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T." 'make builder-brief T=T335 F=451 KIND=fix'
 expect_block '' "$M KIND=fix JOBS=1 TREE=/elsewhere/tree" 'not a pool tree'
 expect_block '' "$M KIND=mechanism-build JOBS=1 TREE=$T" 'is no builder'"'"'s kind'
 expect_block '' "$M KIND=fix JOBS=4 TREE=$T" 'a brief holds at most 3 jobs'
 # --- blocked: a bundle's tree with no marker (the command named with both tasks), and a marker naming a task its hold lacks
+# Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
+# Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
 expect_block '' "Build 451 T299 and T282 as one bundle in $B." 'make builder-brief T=T299,T282 F=451 KIND='
 expect_block '' "BUILDER-BRIEF 451 T299,T300 KIND=fix JOBS=2 TREE=$B" 'is not held by 451 T299,T300 in the pool (held by 451 T299,T282)'
 # --- blocked: a measurement that orders a source edit; the escape with no reason
+# Asserts BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing.
+# Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 expect_block '' "$M KIND=measurement JOBS=1 TREE=$T"$'\n'"Job 1, the measurement."$'\n'"Job 2, only if job 1 shows a safe rule: build it in the callers, red-first." 'make builder-brief T=T334 F=451 KIND=fix'
 expect_block '' "$BRIEF"$'\n'"BUILDER_BRIEF_OK:" 'BUILDER_BRIEF_OK with no reason'
 # --- blocked (468 T242): a brief line that asks its builder to build on another task's commit, moving its tree's HEAD
+# Asserts BUILDER_BRIEF_FROM_TOOLING.no_build_on.
 expect_block builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"T240 is handed in, not landed: build on their commits." 'make builder-done carries staging'"'"'s tip forward itself'
 # --- blocked (477 T71): a note under the block, after its REPORT line, that asks its builder for a coverage run
 # Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
@@ -76,21 +84,26 @@ expect_allow builder "$COV"$'\n'"The guard refuses a note in a builder brief tha
 # Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 expect_block builder "$COV"$'\n'"The GM asks the builder to run coverage before the hand-in." 'the landing tier measures it'
 # --- blocked (451 T353): a builder's brief written by hand - the block's STOP POINT line, no marker - into the coordinator's tree, or naming no tree
+# Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 expect_block '' "Fix 451 T240 in $K, the coordinator's tree."$'\n'"STOP POINT (fix): red-first, then the plan section." 'make builder-brief T=<task> F=<feature> KIND='
 expect_block general-purpose "Build 451 T237."$'\n'"  STOP POINT: stop at the plan review." 'a STOP POINT line and no BUILDER-BRIEF line'
 
 # --- blocked (470 T107): the block's marker borne out, but the builder sent as another type than the builder agent
+# Asserts BUILDER_BRIEF_FROM_TOOLING.builder_agent.
 expect_block '' "$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only." '451 T334'"'"'s builder is sent with no subagent_type'
 expect_block general-purpose "$M KIND=fix JOBS=1 TREE=$T" 'Send the same prompt with subagent_type "builder" and no model.'
 expect_block claude "$M KIND=fix JOBS=1 TREE=$T" 'sent as subagent_type "claude", so it loads the root CLAUDE.md'
 # --- allowed: the block's marker, borne out by the pool, for each kind, on the builder agent
+# Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
 for k in fix measurement build-half closing-half; do
   expect_allow builder "$M KIND=$k JOBS=1 TREE=$T"$'\n'"Blocks: none"$'\n'"Work in $T only. Job 1: measure the seven crates."
 done
 expect_allow builder "the task's own text first"$'\n'"  $M KIND=fix JOBS=3 TREE=$T"$'\n'"Job 2: fix the reader."
 # --- allowed: a bundle's marker naming both tasks of the tree held for it
+# Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
 expect_allow builder "BUILDER-BRIEF 451 T299,T282 KIND=fix JOBS=2 TREE=$B"$'\n'"Work in $B only."
 # --- allowed: a check, the claims round, a dispatch naming no pool tree, a longer name, the escape with its reason
+# Asserts BUILDER_BRIEF_FROM_TOOLING.builders_only.
 expect_allow spec-fidelity "Review the plan delta; the builder's tree is $T."
 expect_allow impl-drift "$BRIEF"
 expect_allow Explore "$BRIEF"
@@ -103,6 +116,7 @@ expect_allow '' "Fix it in $K."$'\n'"STOP POINT (fix): red-first."$'\n'"BUILDER_
 expect_allow '' "Read the pre-warm log under $T and report its last line."$'\n'"BUILDER_BRIEF_OK: a reader of one log"
 # --- 470 T15: a brief sent by SendMessage to a builder that has reported - refused while builder-reuse is fresh (the default, no
 # record), held to its marker when warm; a message with no marker passes either way
+# Asserts BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob.
 send() {  # send <message> -> sets RC and OUT
   OUT=$(jq -nc '{cwd: $ARGS.positional[0], tool_name: "SendMessage", tool_input: {to: "a1", summary: "next", message: $ARGS.positional[1]}}' --args -- "$K" "$1" \
     | "$HOOK" pretool 2>&1)
@@ -125,6 +139,7 @@ rm -f "$K/docs/settings/switches.json"
 
 # --- blocked (477 T611): a marker borne out by the pool, its tree one the lane's runner launched a builder into that still lives
 # (485 T126, 2026-12-16); the builder this suite's own child, killed after. GUARD_EDIT_OK: 477 T611 - the runner-works-tree case
+# Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 L7R_LANE_AGENT=run-451-T334 sleep 300 & SP=$!
 mkdir -p "$N/.git/l7r-lane/agents"
 printf '{"utc": "2026-12-16T08:44:47Z", "tree": "%s", "pid": %s, "marker": "run-451-T334", "agent_log": "/l/run-451-T334.log"}\n' "$T" "$SP" > "$N/.git/l7r-lane/agents/launched.jsonl"

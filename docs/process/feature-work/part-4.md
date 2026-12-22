@@ -129,6 +129,8 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   (`make arbiter-bundle`) before the next check or gate. A ruling stays in the arbiter's log; the ONE door to the GM is a
   `for_gm` question, owed escalation-check until `make gm-escalated` keeps or cuts it (feature 432). `make gm-review` lists his
   kept questions first.
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->
+<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->
 - A builder's brief is SIZED - one task, at most three jobs - and opens with the block `make builder-brief T= F= KIND=` prints
   (`scripts/container/builder-brief.md`); a one-turn edit is the session's own.
 - `specs/NNN-*/` - the features. There is deliberately no single active-plan pointer; current status
