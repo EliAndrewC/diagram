@@ -3,14 +3,14 @@ in full held whatever stood behind it: a prompt until its hook was killed at 60 
 tree needs of a sync is its own base, which neither the lock nor the render gives it, so those are what is bounded or left behind.
 
 - `no_lock_at_tip`: a landing's push has already brought the main checkout to `origin/main` when the next sync runs, and the lock
-  is then most likely held by that landing's own render. One `sync-in` by hand waited about 3 min so, with nothing to refresh. The
+  is then most likely held by that landing's own render. The
   test is the two commits being the same one; a main checkout anywhere else needs the lock, since the refresh moves its files.
   The render runner is still started, which waits on nothing, so an earlier failed render is retried.
 - `lock_wait_bounded`: the main checkout is what the GM browses and holds no work of the tree's, so a sync may leave it for the
   next one. The 30 s is a GUESS: the renders it was first set beside held the lock 17 to 28 s, and no source says why 30. It covers
   the wait alone, not the refresh once the lock is held. It bounds a `sync-in`, by hand or by the hook; a push waits in full
-  because the lock is what keeps two pushes, or a push and a render, from mixing. The NOTE is there because a checkout once stood
-  about 8 hours behind main with nothing said. A checkout that cannot fast-forward, a commit made in it by hand, is no wait:
+  because the lock is what keeps two pushes, or a push and a render, from mixing. The NOTE is there because agents and hooks read
+  the main checkout, and a stale one shows no sign of it. A checkout that cannot fast-forward, a commit made in it by hand, is no wait:
   the sync stops and names the commit.
   - The edit hook gives its whole sync 25 s, under the 30, so there the hook's bound falls first: the sync is ended and the edit
     refused as standing on a stale base, its message naming the `sync-in` to run by hand. No source weighs the two together;

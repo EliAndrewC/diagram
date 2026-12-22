@@ -20,7 +20,7 @@
 - **Taken**: `no_lock_at_tip`, and `lock_wait_bounded` and `render_detached` for a run by hand as for the hook's.
 - **Rejected**: a flag for a foreground render on `sync-in`, cut in the spec's first review: `render-sync` by hand is that already.
 
-## 2026-11-30: a skipped refresh said, and every push refreshing the checkout (feature 464 T106; feature 461 T232)
+## 2026-11-30: a skipped refresh said, and every push the tools make refreshing the checkout (feature 464 T106; feature 461 T232)
 
 - **Weighed**: the main checkout stood at one commit for about 8 hours while main moved three times by direct pushes, which
   refreshed nothing, and the prompt's sync did not refresh it either and said nothing; agents and hooks read a stale tree.
@@ -42,20 +42,23 @@
 
 ## 2026-12-19: the prompt's sync removed (feature 494 T93)
 
-- **Weighed**: one prompt waited 8.6 s in the clone-sync hook, 6.3 of them in the sync, with no fetch among them. The task line first
+- **Weighed**: one prompt took 9.4 s in its hooks, 6.3 of them in the sync, with no fetch among them. The task line first
   asked for a prompt's run made cheaper; the GM asked, in 494 T93's words, that it go. Each thing that leaned on it was given a home
   or shown to need none (494's plan section T93).
 - **Taken**: `prompt_syncs_nothing`; and `settings_not_checked`, the GM's question in the same request, the settings set by
   `make git-settings` at the container's setup and where a tree is made.
 - **Rejected**: a report of missing settings at every run: it is the check the GM asked to end, so a run that stops asks alone.
+- **Reopens**: `prompt_syncs_nothing`, where edits are refused on a stale base often: past 2 of the last 50 landed tasks (4%, a
+  GUESS).
 
 ## 2026-12-22: both bounds kept, the decision labeled a GUESS (feature 500 T50)
 
 - **Weighed**: the label, CONVENTION since the decision was made an ident, against its two numbers, neither derived from a
   measurement; and the 30 s against the edit hook's 25 s, which since `prompt_syncs_nothing` bounds the one hook left.
-- **Taken**: GUESS, and both numbers left as they stand: one lock step of 1,183 reached 30 s and none has been cut by the edit hook
-  since the prompt's sync went. The two bounds' order is filed as 500 T70, a change of code;
+- **Taken**: GUESS, and both numbers left as they stand: one lock step of 1,183 reached 30 s; the edit hook has not run since the
+  prompt's sync went, so its 25 s against the 30 is untested. The two bounds' order is filed as 500 T70, a change of code;
   the 25 s and two other behaviors of the sync no decision holds are filed as 500 T74.
+- **Reopens**: the two numbers, as the entries of 2026-10-02 (the 30 s) and 2026-12-18 (the 10 s) say.
 - **Measurements**:
   - `measurements/results/2026-12-22T05-24-01Z/`: the step log of every `sync-in` since 2026-12-08T14:12Z. Lock step: 1,117 hook
     runs, median 0.037 s, longest 30.102 s; 66 by hand, longest 0.379 s. Fetch: 704 hook runs that ended, median 0.276 s, longest

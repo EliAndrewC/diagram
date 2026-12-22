@@ -1,11 +1,12 @@
 A sync of a tree waits a bounded time for the main checkout's lock and for GitHub; its render runs behind it.
 
 The sync is `scripts/sync-with-main.sh`; the lock is `/diagram/.worktrees/.sync.lock`, which a push and a render also take. No
-rule has an escape token: each bounds a wait and refuses nothing.
+rule has an escape token.
 
 - `no_lock_at_tip`: a `sync-in` that finds the main checkout at `origin/main` takes no lock and refreshes nothing.
 - `lock_wait_bounded`: otherwise it waits at most `SYNC_LOCK_WAIT` (30 s, a GUESS) for the lock. Past it the main checkout is left
   as it stands, a NOTE names both commits, and the tree still takes its base. Nothing to do: the next push or `sync-in` refreshes.
+  At an edit the hook's own 25 s falls first: the edit is refused; run `scripts/sync-with-main.sh sync-in` by hand.
   A push and `sync-with-main.sh mirror` wait in full.
 - `render_detached`: a `sync-in` or a push starts the render in one background runner and returns. The runner draws again until
   main's tip holds still; a failed render is said and tried again by the next push or `sync-in`. To wait for one, run
