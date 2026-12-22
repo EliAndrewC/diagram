@@ -65,6 +65,7 @@ pub fn brief(l: &Lane, b: &Batch) -> Result<bool, String> {
 
 // Whether the gate that owed the early `fixup` line `early` has ended among `lines`: a `beside` or `run` line naming its attempt
 // file.
+#[must_use]
 pub fn ended(lines: &[Value], early: &Value) -> bool {
     early["attempt"].is_string()
         && lines.iter().any(|x| {

@@ -51,6 +51,9 @@ pub fn of_task(subject: &str, feature: &str, task: &str) -> bool {
 
 type TaskFiles = (usize, BTreeSet<String>);
 
+// A log's entry, none where it holds none, by its commit and paths.
+type Entries = HashMap<(String, Vec<String>), Option<String>>;
+
 // git over the common directory `dir`, the commits since `since` (epoch seconds) read for the tasks.
 pub struct Git {
     dir: PathBuf,
@@ -59,7 +62,7 @@ pub struct Git {
     reflogs: RefCell<HashMap<String, Vec<(f64, String)>>>,
     develop: RefCell<HashMap<String, bool>>,
     tasks: RefCell<HashMap<(String, String), TaskFiles>>,
-    entries: RefCell<HashMap<(String, Vec<String>), Option<String>>>,
+    entries: RefCell<Entries>,
 }
 
 impl Git {
@@ -68,7 +71,11 @@ impl Git {
         Self {
             dir: dir.to_path_buf(),
             // a time before 1970 is 1970 itself
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "whole seconds past the epoch"
+            )]
             since: since.max(0.0) as u64,
             log: OnceCell::new(),
             reflogs: RefCell::default(),

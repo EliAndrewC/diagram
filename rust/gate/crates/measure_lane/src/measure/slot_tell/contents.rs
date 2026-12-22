@@ -150,7 +150,11 @@ pub fn of(
 // The path crates `d` builds on, its dev-dependencies' among them where `dev`, and theirs (never their dev-dependencies), each a
 // crate of the commit.
 #[must_use]
-pub fn closure(deps: &HashMap<String, Rc<Deps>>, d: &str, dev: bool) -> BTreeSet<String> {
+pub fn closure<S: std::hash::BuildHasher>(
+    deps: &HashMap<String, Rc<Deps>, S>,
+    d: &str,
+    dev: bool,
+) -> BTreeSet<String> {
     let mut seen = BTreeSet::new();
     let mut q: Vec<String> = deps.get(d).map_or_else(Vec::new, |x| {
         (if dev { &x.all } else { &x.normal })

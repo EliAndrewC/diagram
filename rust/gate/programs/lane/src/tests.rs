@@ -16,4 +16,6 @@ fn it_answers_the_lane_s_verbs_alone() {
     assert!(dispatch(&words(&["land"])).is_none());
     assert!(dispatch(&[]).is_none());
     assert!(super::exe().is_absolute());
+    assert_eq!(super::var("PATH"), std::env::var("PATH").ok());
+    assert_eq!(super::var("L7R_NO_SUCH_VAR"), None);
 }

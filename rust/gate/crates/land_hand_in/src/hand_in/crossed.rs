@@ -20,7 +20,7 @@
 // Asked where the commit moves `staging`: a builder's hand-in ([`asked`]) and an integrate repair carried off the base it was built
 // on ([`owe`], [`owed`]). A build half stays off `staging`, and a batch's fix-up stands on its batch.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
@@ -118,12 +118,16 @@ fn mark(f: &Found) -> Result<PathBuf, String> {
 
 // An integrate repair's work about to be carried off `from`: that base kept, unless an earlier carry's stands.
 pub(super) fn owe(f: &Found, from: &str) -> Result<(), String> {
-    let mark = mark(f)?;
-    if mark.exists() {
-        return Ok(());
+    keep_first(&mark(f)?, from)
+}
+
+// `from` written at `mark` where nothing stands there.
+fn keep_first(mark: &Path, from: &str) -> Result<(), String> {
+    if !mark.exists() {
+        io(std::fs::create_dir_all(mark.with_file_name("")))?;
+        io(std::fs::write(mark, from))?;
     }
-    io(std::fs::create_dir_all(mark.with_file_name("")))?;
-    io(std::fs::write(mark, from))
+    Ok(())
 }
 
 // A carried integrate repair's work asked before its commit on `tip`, its lock as the check left it staged; none where no carry stands.

@@ -40,20 +40,22 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
+// The landing run here, its hold used.
+fn land(a: &[String], _: &Path, hold: &dyn HandHold) -> Reply {
+    hold.place("x");
+    hold.lift();
+    let moot = hold.moot("r1", "why");
+    Reply {
+        stdout: format!("{} {}", a.join(" "), moot.stdout),
+        stderr: String::new(),
+        code: 0,
+    }
+}
+
 #[test]
 fn a_verb_runs_here_its_moot_asked_of_the_lane() {
     let d = TempDir::new("program-land-verb");
     let lane = recording(&d);
-    let land = |a: &[String], _: &Path, hold: &dyn HandHold| {
-        hold.place("x");
-        hold.lift();
-        let moot = hold.moot("r1", "why");
-        Reply {
-            stdout: format!("{} {}", a.join(" "), moot.stdout),
-            stderr: String::new(),
-            code: 0,
-        }
-    };
     let r = lane.held(&words(&["--carry", "x"]), &d, &land);
     assert_eq!(r.stdout, "--carry x lane");
     assert_eq!(asked(&d), "moot {\"repair\":\"r1\",\"reason\":\"why\"}\n");
@@ -63,7 +65,6 @@ fn a_verb_runs_here_its_moot_asked_of_the_lane() {
 fn a_landing_is_handed_to_l7r_gate_whole() {
     let d = TempDir::new("program-land-landing");
     let lane = recording(&d);
-    let land = |_: &[String], _: &Path, _: &dyn HandHold| -> Reply { unreachable!() };
     assert_eq!(lane.held(&words(&["451"]), &d, &land).stdout, "lane");
     assert_eq!(asked(&d), "land-held {\"args\":[\"451\"]}\n");
 }
@@ -118,7 +119,6 @@ fn a_step_unanswered_is_said_and_the_verb_s_reply_kept() {
         "{}",
         r.stderr
     );
-    let land = |_: &[String], _: &Path, _: &dyn HandHold| -> Reply { unreachable!() };
     assert_eq!(lane.held(&words(&["451"]), &d, &land).code, 1);
 }
 

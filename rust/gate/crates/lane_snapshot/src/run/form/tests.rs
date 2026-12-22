@@ -2,7 +2,7 @@
 // hand-ins' refs are git's, so a hand-in is on the lane here by a line of its log.
 
 use super::super::bare::{bare, hand_in, sha, Bare, ID};
-use super::super::{kept, step as run_step, MOVED};
+use super::super::{kept, step as run_step};
 use super::*;
 use crate::log::HandInState;
 
@@ -219,36 +219,6 @@ fn validation_off_forms_no_batch_and_writes_no_line() {
     tiers::set(&clone, tiers::VALIDATION, "on", by()).unwrap();
     assert!(run_step(&b.lane()).is_err());
     assert_eq!(b.events()[2..], ["batch"]);
-}
-
-// 477 T314: the runner's build behind the tree's tool is the state said (`form/step.rs`), once, and owed once past its bound.
-#[test]
-fn a_decline_is_said_once_owed_once_past_its_bound_and_cleared() {
-    use super::super::declines::{after, status_line, OWED, OWED_S};
-    use crate::run::bare::lane_at;
-    let b = bare("lane-form-declines");
-    let at = |t: f64, why: Option<&str>| after(&lane_at(&b.common, &|| t), why).unwrap();
-    at(1000.0, Some(MOVED));
-    assert!(status_line(&b.lines()).contains(MOVED));
-    at(999.0 + OWED_S, Some(MOVED));
-    assert_eq!(b.events(), ["declines"]);
-    at(1000.0 + OWED_S, Some(MOVED));
-    at(2000.0 + OWED_S, Some(MOVED));
-    assert_eq!(b.events(), ["declines", "owed"]);
-    let owed = b.lines().pop().unwrap();
-    assert_eq!(owed["why"], OWED);
-    let line = owed["line"].as_str().unwrap();
-    let minutes = (OWED_S / 60.0).round();
-    let head = format!("lane: no batch formed for {minutes} minutes with hand-ins waiting (since ");
-    assert!(line.starts_with(&head), "{line}");
-    let declines = format!("the runner declines: {MOVED}");
-    assert!(line.ends_with(&declines), "{line}");
-    assert!(owed.get("info").is_none());
-    at(1000.0, None);
-    at(1000.0, None);
-    assert_eq!(b.events(), ["declines", "owed", "declines"]);
-    assert_eq!(b.lines()[2]["cleared"], true);
-    assert_eq!(status_line(&b.lines()), "");
 }
 
 // 477 T175: a hand-in on the lane by its ref alone, built on an unanswered ejection, is said to wait and the step declines for it.

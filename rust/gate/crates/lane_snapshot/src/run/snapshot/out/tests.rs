@@ -88,7 +88,7 @@ fn a_stopped_commit_is_the_batch_s_revert_of_the_change_its_line_names() {
         line(ID, &ours, json!({"reverted": "e1", "to": "r1"})),
         line(ID, &ours, json!({"reverted": "e2", "commits": ["x", "r2"]})),
     ];
-    let one = |a: &str, b: &str| a.trim_end_matches("'") == b;
+    let one = |a: &str, b: &str| a.trim_end_matches('\'') == b;
     assert_eq!(
         reverted_by_as(&lines, ID, "r1'", &one).as_deref(),
         Some("e1")

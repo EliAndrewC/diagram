@@ -10,7 +10,7 @@ const OVERTAKEN: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-comm
 
 // The lane's environment: origin/main read every 0.1 s while a gate runs beside the review.
 fn main_fast(key: &str) -> Option<String> {
-    (key == crate::run::stream::MAIN_KNOB).then(|| "0.1".to_owned())
+    (key == l7r_gate_lane_batch::run::stream::MAIN_KNOB).then(|| "0.1".to_owned())
 }
 
 // RED FIRST (468 T166; lane-72, -73, -100 and -103 gated 2.3 to 11.2 minutes past main's move, 468 T162's report): main takes the

@@ -10,7 +10,9 @@ use l7r_base::env::Rooted;
 use l7r_base::tempdir::TempDir;
 use serde_json::json;
 
-use crate::rustc::nice::{answer, at_start, group, group_nice, lower, of, DEFAULT, KNOB};
+use crate::rustc::nice::{
+    answer, at_start, group, group_nice, lower, of, proc_of, to_stderr, DEFAULT, KNOB,
+};
 use crate::rustc::slot::critical::MARK;
 
 // A checkout whose builders' pool holds it for a task, or names it free.
@@ -163,4 +165,12 @@ fn the_step_lowers_the_launcher_it_names() {
     }
     let gone = answer(&root, &words(&[&pid, "prewarm"]));
     assert!(gone.stderr.contains("refused"), "{}", gone.stderr);
+}
+
+// `0` is this process, and a line with nothing to say prints nothing.
+#[test]
+fn this_process_is_named_self() {
+    assert_eq!(proc_of(0), "/proc/self");
+    assert_eq!(proc_of(7), "/proc/7");
+    to_stderr("");
 }

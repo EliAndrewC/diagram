@@ -7,6 +7,7 @@
 # Each case runs `make static` in a fixture git tree holding this tree's Makefile and static-run.sh, a stub gate launcher
 # (scripts/gates/l7r-gate.sh) that records its calls and fails the steps the case names, and a stub layout_carry.sh.
 set -uo pipefail
+unset LINT_OWN  # `make land`'s gate exports it to every suite; a case that wants it sets it itself
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$HERE/../.."
 PASS=0; FAIL=0

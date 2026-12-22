@@ -15,6 +15,11 @@ fn holds(out: &str, want: &str) {
 }
 
 // A line at `a` seconds lasting `secs`, its `t0` written as 1970's.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a test's small whole seconds"
+)]
 fn line(step: &str, a: f64, secs: f64, krate: &str) -> Line {
     Line {
         step: step.to_owned(),
@@ -55,6 +60,7 @@ fn the_lines_are_read_from_the_pool_trees_in_the_window() {
     let ok = r#"{"ev":"Phase","step":"build","t0":"1970-01-01T00:01:40Z","t1":"1970-01-01T00:01:50Z","clone":"/d/.worktrees/b1","code":0,"compiled":1,"crates":["rust/a"],"wide":["x: y"],"make":"rust-test"}"#;
     let early = ok.replace("00:01:40", "00:00:10");
     let lane = ok.replace("/b1\"", "/lane\"");
+    let unnumbered = ok.replace("/b1\"", "/bx\"");
     let other = ok.replace("\"build\"", "\"lint\"");
     let named = ok.replace(r#""ev":"Phase""#, r#""ev":"Other","x":"Phase""#);
     let second = ok.replace("00:01:40", "00:01:30");
@@ -62,6 +68,7 @@ fn the_lines_are_read_from_the_pool_trees_in_the_window() {
         ok.to_owned(),
         early,
         lane,
+        unnumbered,
         other,
         named,
         "{\"Phase\" /.worktrees/b1".to_owned(),
@@ -593,4 +600,11 @@ fn the_door_reads_the_logs_and_says_how_to_use_it() {
         assert_eq!(r.code, 2, "{bad:?}");
         holds(&r.stderr, "usage: l7r-gate measure slot-tell");
     }
+}
+
+// A line cut short is passed over, its neighbors read.
+#[test]
+fn a_line_that_is_no_json_is_passed_over() {
+    let cut = "{\"ev\": \"Phase\", \"clone\": \"/diagram/.worktrees/b1".to_owned();
+    assert!(read(&[cut], (0.0, 1.0)).is_empty());
 }

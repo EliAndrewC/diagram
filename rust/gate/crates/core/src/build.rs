@@ -567,6 +567,23 @@ pub fn same(build: Option<&Value>, now: Option<&Value>) -> bool {
 
 #[cfg(test)]
 mod tests {
+    // 501 T42: a crate's build of every target compiles its tests' crates and theirs, itself among them.
+    #[test]
+    fn a_crate_s_every_target_compiles_its_tests_crates_too() {
+        let d = l7r_base::tempdir::TempDir::new("core-build-compiled");
+        for (dir, needs) in [
+            ("rust/a", "[dependencies]\nb = { path = \"../b\" }\n[dev-dependencies]\nc = { path = \"../c\" }\n"),
+            ("rust/b", ""),
+            ("rust/c", ""),
+        ] {
+            put(&d, &format!("{dir}/Cargo.toml"), needs);
+        }
+        assert_eq!(super::closure::named(&d, "rust/a"), ["rust/b", "rust/c"]);
+        let compiled: Vec<String> = super::closure::compiled(&d, "rust/a").into_iter().collect();
+        assert_eq!(compiled, ["rust/a", "rust/b", "rust/c"]);
+        assert!(super::closure::named(&d, "rust/none").is_empty());
+    }
+
     use serde_json::json;
 
     use super::{

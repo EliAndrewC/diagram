@@ -153,7 +153,7 @@ fn workspace(tag: &str, b_lib: &str) -> (l7r_base::tempdir::TempDir, String) {
 fn the_build_runs_each_pass_once_on_a_copy_and_logs_each_rustc_s_peak() {
     let (repo, rev) = workspace("crate-split-build", B_LIB);
     let work = crate::checks::scratch("crate-split-work");
-    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+    let cargo = option_env!("CARGO").unwrap_or("cargo").to_owned();
     let (w, r) = (work.display().to_string(), repo.display().to_string());
     let args = [
         "build",
@@ -173,7 +173,11 @@ fn the_build_runs_each_pass_once_on_a_copy_and_logs_each_rustc_s_peak() {
         "--warm-jobs",
         "2",
     ];
+    // another crate's incremental directory: a clean pass leaves it
+    let other = work.join("target/debug/incremental/other-1");
+    std::fs::create_dir_all(&other).unwrap();
     let first = ask(&args);
+    assert!(other.is_dir());
     assert_eq!(first.code, 0, "{}", first.stderr);
     let said = &first.stdout;
     for pass in ["warm", "clean1", "clean2", "e1", "e2"] {
@@ -208,7 +212,7 @@ fn the_build_runs_each_pass_once_on_a_copy_and_logs_each_rustc_s_peak() {
 fn a_build_that_fails_an_edit_with_no_function_and_a_bad_copy_are_said() {
     let (repo, rev) = workspace("crate-split-broken", "pub fn two() -> u32 {\n    nope\n}\n");
     let work = crate::checks::scratch("crate-split-broken-work");
-    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+    let cargo = option_env!("CARGO").unwrap_or("cargo").to_owned();
     let (w, r) = (work.display().to_string(), repo.display().to_string());
     let failed = ask(&[
         "build", "--work", &w, "--repo", &r, "--rev", &rev, "--crates", "b", "--cargo", &cargo,

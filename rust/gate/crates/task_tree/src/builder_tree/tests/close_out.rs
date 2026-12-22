@@ -89,6 +89,30 @@ fn a_free_tree_a_close_out_holds_is_passed_over_till_its_free() {
     assert_eq!(next.stdout.trim(), b1_named, "{}", next.stderr);
 }
 
+// A hold that cannot be written is an error, never said as held; one that cannot be dropped is said so, and stands.
+#[test]
+fn a_close_out_s_hold_that_cannot_be_written_is_said_and_holds_nothing() {
+    let (dir, root) = layout_world("pool-close-out-unwritten");
+    let e = env(&dir);
+    let b1 = dir.join("repo/.worktrees/b1");
+    assert_eq!(run(&words(&["take", "T01", "9001-x"]), &root, &e).code, 0);
+    // the file beside the holds', where they are written first, is a directory
+    let beside = common_of(&root).join("close-out-holds.json.tmp");
+    std::fs::create_dir(&beside).unwrap();
+    let ask = |verb: &str| run(&words(&[verb, "9001", "T97"]), &b1, &e);
+    let held = ask("close-out");
+    let why = "builder-tree: the close-outs' holds were not written: ";
+    assert_eq!((held.code, held.stdout.as_str()), (1, ""));
+    assert!(held.stderr.starts_with(why), "{}", held.stderr);
+    std::fs::remove_dir(&beside).unwrap();
+    assert_eq!(ask("close-out").code, 0);
+    std::fs::create_dir(&beside).unwrap();
+    let freed = ask("close-out-free");
+    assert_eq!((freed.code, freed.stdout.as_str()), (1, ""));
+    assert!(freed.stderr.starts_with(why), "{}", freed.stderr);
+    assert!(ask("close-out").stdout.contains("already"));
+}
+
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 #[test]
 fn a_landing_of_the_task_holding_a_close_out_s_tree_leaves_it_where_it_stands() {

@@ -4,6 +4,7 @@
 // too early.
 
 use super::*;
+use std::fmt::Write as _;
 
 // GUARD_EDIT_OK: feature 499 T73 - a task its builder found too early passed over till its reason can have changed
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -53,7 +54,7 @@ fn a_repair_of_a_task_held_off_is_still_offered() {
     let (_dir, clone) = world("early-repair", "");
     let log = clone.join(".git/l7r-lane/lane.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
-    text.push_str(&format!("{{\"utc\": \"2026-12-21T00:00:00Z\", \"event\": \"move\", \"move\": \"{}\", \"task\": \"462 T301\", \"after\": \"462 T9999\"}}\n", crate::builder_queue::policy::early::EARLY));
+    let _ = writeln!(text, "{{\"utc\": \"2026-12-21T00:00:00Z\", \"event\": \"move\", \"move\": \"{}\", \"task\": \"462 T301\", \"after\": \"462 T9999\"}}", crate::builder_queue::policy::early::EARLY);
     std::fs::write(&log, &text).unwrap();
     let r = ranked(&clone, "");
     assert!(r
@@ -74,7 +75,7 @@ fn a_task_waiting_on_a_repair_is_held_off_while_the_repair_is_open() {
     let (_dir, clone) = world("early-r", "");
     let log = clone.join(".git/l7r-lane/lane.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
-    text.push_str(&format!("{{\"utc\": \"2026-12-21T00:00:00Z\", \"event\": \"move\", \"move\": \"{}\", \"task\": \"462 T533\", \"why\": \"waits\", \"after\": \"r1\"}}\n", crate::builder_queue::policy::early::EARLY));
+    let _ = writeln!(text, "{{\"utc\": \"2026-12-21T00:00:00Z\", \"event\": \"move\", \"move\": \"{}\", \"task\": \"462 T533\", \"why\": \"waits\", \"after\": \"r1\"}}", crate::builder_queue::policy::early::EARLY);
     std::fs::write(&log, &text).unwrap();
     // the world's r1 stands open
     let r = ranked(&clone, "");

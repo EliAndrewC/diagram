@@ -20,6 +20,7 @@ use super::{asked, entry_of};
 use crate::log;
 
 // The units batch `id`'s fix-up fixed (the module's doc): none where no fix-up arrived or it was dropped.
+#[must_use]
 pub fn units(l: &Lane, id: &str) -> Vec<String> {
     let lines = log::batches(&log::read(l.common))
         .into_iter()
@@ -56,12 +57,14 @@ pub fn units(l: &Lane, id: &str) -> Vec<String> {
 }
 
 // Whether the red `units` are all of the fix-up's `fixed` ones, and some.
+#[must_use]
 pub fn only(fixed: &[String], units: &[String]) -> bool {
     !units.is_empty() && units.iter().all(|u| fixed.contains(u))
 }
 
 // THE SET'S RED THE FIX-UP FIXED (the module's doc): batch `id` red, its fix-up spent, only in units (`red`) its fix-up fixed - the batch's
 // end line, nothing ejected; none where the red holds any other unit.
+#[must_use]
 pub fn unblamed(l: &Lane, id: &str, d: &str, red: &[String], attempt: &str) -> Option<String> {
     only(&units(l, id), red).then(|| {
         format!(

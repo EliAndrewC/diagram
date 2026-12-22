@@ -8,8 +8,7 @@ use serde_json::{json, Value};
 use super::seam::drive;
 use super::sets::run_batch;
 use super::{
-    all_hand_ins, done_refs, file_ruled, fixup, fixup_poll, held, outrun, snapshot, unowned, Asked,
-    Lane,
+    all_hand_ins, done_refs, file_ruled, fixup_poll, held, outrun, snapshot, unowned, Asked, Lane,
 };
 use crate::log::{self, HandIn, World};
 use crate::{batch, tree_lock};
@@ -129,7 +128,7 @@ fn pick<'a>(w: &World<'a>, pool: &[Value]) -> batch::Chained<'a> {
     batch::chained(
         w,
         batch::form(w, batch::LANE_MAX),
-        |c| {
+        &|c| {
             crate::snapshot::waits::built_on(pool, c)
                 .into_iter()
                 .map(str::to_owned)

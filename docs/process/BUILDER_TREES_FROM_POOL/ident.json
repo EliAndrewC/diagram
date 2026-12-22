@@ -26,6 +26,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs::a_close_out_s_hold_that_cannot_be_written_is_said_and_holds_nothing",
+      "why": "a close-out's hold whose file cannot be written: the error said, no tree made or removed"
+    },
+    {
       "tests": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs::a_head_is_read_by_its_verb",
       "why": "a parser's corner: what a command's head is read as, no rule's outcome"
     },

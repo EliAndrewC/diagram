@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, UNIX_EPOCH};
 
 use fancy_regex::Regex;
 use l7r_check_rounds::checks::arbiter::epoch_iso;
@@ -85,7 +85,7 @@ pub fn runs(file: &str, text: &str, (lo, hi): (f64, f64)) -> Vec<Run> {
                     let text = body(&c);
                     for m in line.captures_iter(&text).map_while(Result::ok) {
                         let rule = m[2].to_owned();
-                        if !(lo <= at && at <= hi) || !seen.insert((stamp.to_owned(), rule.clone()))
+                        if !(lo <= at && at <= hi && seen.insert((stamp.to_owned(), rule.clone())))
                         {
                             continue;
                         }
@@ -121,14 +121,14 @@ pub fn transcripts(dir: &Path, since: f64) -> Vec<PathBuf> {
     let (mut out, mut todo) = (Vec::new(), vec![dir.to_path_buf()]);
     while let Some(d) = todo.pop() {
         for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
-            let (p, meta) = (e.path(), e.metadata());
-            let Ok(meta) = meta else {
-                continue;
-            };
-            if meta.is_dir() {
+            // a file gone since the listing has no metadata, and is passed by
+            let (p, meta) = (e.path(), e.metadata().ok());
+            if meta.as_ref().is_some_and(std::fs::Metadata::is_dir) {
                 todo.push(p);
             } else if p.extension().is_some_and(|x| x == "jsonl")
-                && meta.modified().unwrap_or(SystemTime::UNIX_EPOCH) >= floor
+                && meta
+                    .and_then(|m| m.modified().ok())
+                    .is_some_and(|t| t >= floor)
             {
                 out.push(p);
             }

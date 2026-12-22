@@ -647,7 +647,8 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
     let tasks = |ids: &str| {
         ids.split(' ')
             .map(|t| format!("- [ ] {t} (waits: T42 lands) HELD FOR THE GM\n"))
-            .collect::<String>()
+            .collect::<Vec<_>>()
+            .concat()
             + "- [x] T42 lists\n"
     };
     std::fs::write(d.join("specs/432-x/tasks.md"), tasks("T43")).unwrap();

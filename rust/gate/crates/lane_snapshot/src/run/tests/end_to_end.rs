@@ -18,8 +18,8 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane::tiers::{self, Start};
 
 use super::*;
-use crate::run::done_refs;
-use crate::snapshot::{self as check, Seen, Tier};
+use l7r_gate_lane_batch::run::done_refs;
+use l7r_gate_lane_tier::snapshot::{self as check, Seen, Tier};
 
 // The world of the new shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
 // ([`super::world`]); the lane's tree at `.worktrees/land`, where the world made it (476 T35); `staging` and `develop` made by
@@ -167,7 +167,7 @@ fn the_new_shape_hands_out_hands_in_checks_and_lands_with_the_checkout_left_clea
     assert!(holds(&w, &develop, "T01.txt"));
     assert!(!holds(&w, &develop, "T02.txt"));
     assert!(!holds(&w, "refs/heads/staging", "T02.txt"));
-    let lines = crate::tier::lines(&w.common);
+    let lines = l7r_gate_lane_base::tier::lines(&w.common);
     assert!(lines.iter().any(|x| x["event"] == "moved"), "{lines:?}");
     let lane = w.lane();
     let ejected = lane.iter().filter(|x| x["event"] == "eject");
@@ -178,7 +178,7 @@ fn the_new_shape_hands_out_hands_in_checks_and_lands_with_the_checkout_left_clea
     // the lane, in .worktrees/land, lands develop's snapshot on main: T01 there, T02 not, neither box ticked by the landing
     assert_eq!(step(&l), Ok(true));
     let last = log::batches(&w.lane()).pop().unwrap();
-    assert_eq!(last.lines[0]["mode"], crate::lines::MODE);
+    assert_eq!(last.lines[0]["mode"], l7r_gate_lane_base::lines::MODE);
     assert_eq!(w.origin_holds("T01.txt"), "T01");
     assert!(!holds(&w, "origin/main", "T02.txt"));
     let boxes = w.origin_holds("specs/461-x/tasks.md");
@@ -272,7 +272,7 @@ fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_an
     // the lane lands develop's snapshot on main, T01's box left open by it, and its branch is deleted at the carry
     assert_eq!(step(&l), Ok(true));
     let last = log::batches(&w.lane()).pop().unwrap();
-    assert_eq!(last.lines[0]["mode"], crate::lines::MODE);
+    assert_eq!(last.lines[0]["mode"], l7r_gate_lane_base::lines::MODE);
     assert_eq!(w.origin_holds("T01.txt"), "T01");
     let boxes = w.origin_holds("specs/461-x/tasks.md");
     assert!(boxes.contains("- [ ] T01 "), "{boxes}");

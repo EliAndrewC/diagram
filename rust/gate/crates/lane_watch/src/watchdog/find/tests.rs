@@ -80,6 +80,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         stalls: &Vec::new,
         held: &bool::default,
     };
+    assert!((none.state)(&held_b4()).is_none());
     assert!(find(&none).is_empty());
 }
 

@@ -16,6 +16,7 @@ use crate::attribute::{Change, Red};
 type Writer = (String, bool);
 
 // `changes`, of the commits `shas` in the chain's order, as the rows of `reds` are read against them in `tree` (the module's doc).
+#[must_use]
 pub fn narrowed(tree: &Path, reds: &[Red], changes: &[Change], shas: &[&str]) -> Vec<Change> {
     by_writer(reds, changes, shas, &|file| {
         let args = ["log", "--no-merges", "-1", "--format=%H"];

@@ -65,6 +65,7 @@ const CLOSING: &str = "a feature this push closes owes what closing owes";
 // The paths `text` names (ANSI taken out; a leading `/` and a `:<line>` cut): each a file of `tree`, or under `specs/<feature>/`;
 // and, in the push's closing row ([`CLOSING`]), each feature its reasons name, as `specs/<feature>/` (477 T35: lane-254's row named
 // 449's closing, a filing on `develop`, by `449-rust-codebase` alone, so it named no file and the runner stopped).
+#[must_use]
 pub fn paths(tree: &Path, text: &str) -> Vec<String> {
     let text = attribute::plain(text);
     let mut out: Vec<String> = Vec::new();
@@ -281,6 +282,7 @@ fn frozen(lines: &[Value], id: &str) -> Option<String> {
 }
 
 // Whether a batch frozen at `d` ended so (the module's doc): no batch forms again there.
+#[must_use]
 pub fn waits(lane: &[Value], d: &str) -> bool {
     lane.iter().any(|x| x["event"] == EVENT && x["frozen"] == d)
 }

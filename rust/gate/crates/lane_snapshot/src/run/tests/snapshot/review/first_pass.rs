@@ -72,7 +72,7 @@ fn a_first_pass_refused_on_spec_lint_beside_a_red_review_owes_the_one_fix_up_its
     assert_eq!(units[1], "review f1 scope");
     assert!(of(&w, "eject").is_empty());
     assert!(of(&w, "push").is_empty());
-    let entries = crate::repairs::read(&w.common);
+    let entries = l7r_gate_lane_base::repairs::read(&w.common);
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0]["kind"], "fixup");
     let whole = entries[0]["refused"].as_str().unwrap_or_default();
@@ -101,7 +101,7 @@ fn a_failing_line_under_a_red_review_blames_the_change_that_last_wrote_its_file(
         &three[..10]
     );
     record(&w, "lane-1", &finding);
-    let text = crate::run::bare::row("push-checks: f/a.md:2: found wrong");
+    let text = l7r_gate_lane_batch::run::bare::row("push-checks: f/a.md:2: found wrong");
     std::fs::write(w.common.join("refuse-T02"), text).unwrap();
     let _ = step(&l);
     let refused: Vec<Value> = of(&w, "eject")

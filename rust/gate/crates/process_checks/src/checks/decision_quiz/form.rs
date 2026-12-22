@@ -31,6 +31,7 @@ pub struct Section {
 
 impl Section {
     // The field `key`'s value, the first where there are several; empty where there is none.
+    #[must_use]
     pub fn get(&self, key: &str) -> &str {
         self.fields
             .iter()
@@ -46,6 +47,7 @@ pub struct Read {
 }
 
 // `text` read as the module's header says, `keys` the field names its sections take.
+#[must_use]
 pub fn read(text: &str, keys: &[&str]) -> Read {
     let mut r = Read {
         sources: Vec::new(),
@@ -176,6 +178,7 @@ pub fn questions(text: &str, pilot: bool) -> Result<Vec<Question>, Vec<String>> 
 pub const SHARE: (usize, usize) = (2, 5); // PROCESS: GUESS
 
 // How many of `questions` are scenarios.
+#[must_use]
 pub fn scenarios(questions: &[Question]) -> usize {
     questions
         .iter()
@@ -184,6 +187,7 @@ pub fn scenarios(questions: &[Question]) -> usize {
 }
 
 // The fewest scenario questions to add to a set of `history` and `scenario` ones for it to reach [`SHARE`].
+#[must_use]
 pub fn wanted(history: usize, scenario: usize) -> usize {
     // `history * SHARE.0` more always reach it, since `SHARE.0 < SHARE.1`: the search is bounded there.
     (0..=history * SHARE.0)
@@ -192,6 +196,7 @@ pub fn wanted(history: usize, scenario: usize) -> usize {
 }
 
 // The set's problem where its scenarios fall short of [`SHARE`].
+#[must_use]
 pub fn short(questions: &[Question]) -> Option<String> {
     let s = scenarios(questions);
     let h = questions.len() - s;
@@ -207,6 +212,7 @@ pub fn short(questions: &[Question]) -> Option<String> {
 
 // Each scenario question of `text` keyed outside the decision (spec US8 scenario 2, plan D15): its source names no file of
 // `ident`'s directory but `refs.json`, and, where `citing` lists the files citing it, one of them.
+#[must_use]
 pub fn keyed(text: &str, ident: &str, citing: &[String]) -> Vec<String> {
     let own = format!("{}/{ident}/", crate::checks::process_idents::DIR);
     let r = read(text, &["kind", "question", "answer", "source"]);
@@ -244,6 +250,7 @@ fn body_at(text: &str) -> usize {
 
 // The stored set with a writer's further questions beside it: their sources it lacks added to its `sources:` list, the questions
 // after its own.
+#[must_use]
 pub fn merge(stored: &str, more: &str) -> String {
     let (head, body) = stored.split_at(body_at(stored));
     let have = read(stored, &[]).sources;
@@ -269,6 +276,7 @@ pub fn merge(stored: &str, more: &str) -> String {
 }
 
 // The questions as a reader sees them: each id and its question, never its answer or its source.
+#[must_use]
 pub fn blind(ident: &str, questions: &[Question]) -> String {
     let mut out = format!("# {ident}: the decision quiz's questions\n");
     for q in questions {

@@ -63,12 +63,12 @@ pub(in crate::rustc) fn of(root: &Rooted, make: &str) -> Option<i32> {
 
 // Whether the builders' pool holds `tree` for a task.
 fn builders(tree: &Path) -> bool {
-    let same = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let same = |p: &Path| std::fs::canonicalize(p).ok();
     let here = same(tree);
     l7r_base::layout::common_dir(tree).is_some_and(|common| {
         l7r_base::builder_pool::read(&common)
             .iter()
-            .any(|t| !t.free() && same(&t.tree) == here)
+            .any(|t| !t.free() && here.is_some() && same(&t.tree) == here)
     })
 }
 
@@ -85,8 +85,13 @@ pub(in crate::rustc) fn lower(pid: u32, n: i32) -> bool {
     unsafe { getpriority(PRIO_PROCESS, pid) >= n || setpriority(PRIO_PROCESS, pid, n) == 0 }
 }
 
+// What [`at_start`] says, on the gate's stderr.
+pub(in crate::rustc) fn to_stderr(said: &str) {
+    eprint!("{said}");
+}
+
 // `/proc`'s name for `pid`: `self` for `0`.
-fn proc_of(pid: u32) -> String {
+pub(in crate::rustc) fn proc_of(pid: u32) -> String {
     if pid == 0 {
         "/proc/self".to_owned()
     } else {
@@ -120,9 +125,8 @@ pub(in crate::rustc) fn group(pid: u32, n: i32) -> bool {
     }
     let file = format!("{}/autogroup", proc_of(pid));
     (0..TRIES).any(|i| {
-        if i > 0 {
-            std::thread::sleep(AGAIN);
-        }
+        // the first write waits for nothing
+        std::thread::sleep(AGAIN * u32::from(i > 0));
         std::fs::write(&file, n.to_string()).is_ok()
     })
 }

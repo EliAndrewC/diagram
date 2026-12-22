@@ -53,12 +53,13 @@ fn hold(todo: &[&HandIn], due: &[Owed], flight: &[&str]) -> (Vec<(usize, String)
         asked.borrow_mut().extend(f.iter().cloned());
         due.to_vec()
     };
-    let in_flight = || flight.iter().map(|s| (*s).to_owned()).collect();
+    let in_flight = |_: &Path| flight.iter().map(|s| (*s).to_owned()).collect();
     let got = held_by(
         todo,
         &Reads {
             files: &files,
             owed: &owed_of,
+            tree: Path::new("/nowhere"),
             in_flight: &in_flight,
         },
     );

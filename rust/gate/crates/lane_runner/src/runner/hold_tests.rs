@@ -117,3 +117,61 @@ fn the_logs_are_kept_parsed_in_the_gate_s_own_process_alone() {
     keep_logs(Some(Path::new("/b/l7r-gate")), enable);
     assert_eq!(kept.get(), 1);
 }
+
+// 477 T751: a step parked for the wind-down, and a parked batch's resume parked for it once the switch `validation` is on again, each
+// end the loop as the hold does.
+#[test]
+fn a_step_parked_for_the_wind_down_and_a_batch_taken_up_again_end_the_loop_as_the_hold_does() {
+    let parked = || format!("{}: lane-5", crate::run::park::PARKED);
+    // `validation` off at the start: the batch is parked, not resumed; the first step switches it on (or is parked itself)
+    let ended = |tag: &str, step_parks: bool| {
+        let dir = repo(tag);
+        let common = dir.path().join(".git");
+        let batch = json!({"batch": "lane-5", "changes": ["aaaaaaa1"]});
+        log::append(&common, "t", "batch", &batch).unwrap();
+        let set = |to: &str| {
+            let by = l7r_lane::tiers::By {
+                why: "the parked batch's test",
+                who: "test",
+                utc: "2026-12-21T12:00:00Z",
+            };
+            l7r_lane::tiers::set(dir.path(), l7r_lane::tiers::VALIDATION, to, by).unwrap();
+        };
+        set("off");
+        let (steps, resumes) = (Cell::new(0), Cell::new(0));
+        let mut step = || {
+            steps.set(steps.get() + 1);
+            set("on");
+            if step_parks {
+                return Err(parked());
+            }
+            Ok(false)
+        };
+        let mut resume = |_: &log::Batch, _: &[String]| {
+            resumes.set(resumes.get() + 1);
+            Err(parked())
+        };
+        let mut run = Run {
+            common: &common,
+            pid: 7,
+            idle_s: 5.0,
+            poll_s: 1.0,
+            now: &|| 0.0,
+            sleep: &|_| (),
+            hand_ins: &BTreeSet::new,
+            resume: &mut resume,
+            step: &mut step,
+            built: "",
+            moved: &|| None,
+        };
+        assert_eq!(work(&mut run).unwrap(), HELD);
+        let last = log::read(&common).to_vec().pop().unwrap();
+        assert_eq!(
+            (&last["event"], &last["why"]),
+            (&json!("stop"), &json!(HELD))
+        );
+        (steps.get(), resumes.get())
+    };
+    assert_eq!(ended("lane-step-parked", true), (1, 0));
+    assert_eq!(ended("lane-taken-up-parked", false), (1, 1));
+}

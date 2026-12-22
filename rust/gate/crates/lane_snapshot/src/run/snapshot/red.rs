@@ -45,12 +45,11 @@ use l7r_lane::lane_log::OPEN_FIELD;
 use serde_json::{json, Value};
 
 use super::super::{git, spec_of, HandIn, Lane, Redden};
-use crate::batch_ref::REF as BATCH_REF;
 use crate::log;
 use crate::tripwire;
 
 mod bisect;
-mod candidate;
+pub(in crate::run) mod candidate;
 pub(in crate::run) mod step;
 // the candidate's ref, the red merge's end words, the tree's git reads, a fix-up's hunks and a candidate brought onto main:
 // `l7r_gate_lane_batch`'s, whose run reads them too (499 T99)

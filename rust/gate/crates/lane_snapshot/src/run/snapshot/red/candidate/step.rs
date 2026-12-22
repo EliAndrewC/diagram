@@ -76,7 +76,7 @@ fn formed(
     ask: &mut impl FnMut(Do) -> Result<Outcome, Do>,
 ) -> Result<Result<(), String>, Do> {
     let id = &d.id;
-    if !done(ask(Do::Cut)?) {
+    if !done(&ask(Do::Cut)?) {
         return Ok(Err(format!(
             "lane: batch {id}'s cut {} could not be checked out",
             short(&d.d)
@@ -97,7 +97,7 @@ fn formed(
         ask(Do::Delete)?;
         return Ok(Ok(()));
     }
-    if !done(ask(Do::Move)?) {
+    if !done(&ask(Do::Move)?) {
         let name = super::super::ref_of(id);
         return Ok(Err(format!(
             "lane: {name} could not be moved to the cut's candidate"
@@ -115,17 +115,17 @@ fn retaken(x: &Retake, ask: &mut impl FnMut(Do) -> Result<Outcome, Do>) -> Resul
     };
     let mut picked = !x.commits.is_empty();
     for c in &x.commits {
-        picked = picked && done(ask(Do::Copy(c.clone()))?);
+        picked = picked && done(&ask(Do::Copy(c.clone()))?);
     }
     if picked {
         return Ok(true);
     }
     ask(Do::Back(at))?;
-    Ok(done(ask(Do::Revert(x.change.clone()))?))
+    Ok(done(&ask(Do::Revert(x.change.clone()))?))
 }
 
-fn done(o: Outcome) -> bool {
-    o == Outcome::Done(true)
+fn done(o: &Outcome) -> bool {
+    *o == Outcome::Done(true)
 }
 
 #[cfg(test)]
