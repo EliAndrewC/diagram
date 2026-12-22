@@ -12,9 +12,9 @@ changes, so every task but T02, the session's own, is built in a light tree.
 
 ## Rules Check
 
-- **The historical grounding bookends**: N/A, no map or claim about the world changes.
+- **The historical grounding bookends**: N/A, no map changes.
 - **The GM's setting**: N/A, no setting detail is written.
-- **Placed right, never repaired**: N/A, nothing is placed on a map.
+- **Placed right, never repaired**: N/A, no map changes.
 
 ## Decisions
 
@@ -25,14 +25,13 @@ changes, so every task but T02, the session's own, is built in a light tree.
   (`rust/guard/shared/queue/src/builder_queue/lined.rs`), so it holds either way while T02's box is open.
 - Its queue line says `waits=T02` too, which holds until T02's tick has reached `develop`, where a builder's tree starts
   (`rust/guard/shared/queue/src/builder_queue.rs`). The changed standard is then in that tree as well.
-- T02's own queue line says `waits=T01,session`: `session` is never handed to a builder. The coordinating session ticks the box when
-  T02's section below is done, and not before.
-- T01 waits on nothing.
+- T02's own queue line says `waits=T01,session`: `session` is never handed to a builder. The coordinating session ticks the box, by
+  T02's section below.
 - Not `waits=GM`: that ends as soon as the question is marked reviewed, whatever he answered, and holds nothing while no question is
   open (`rust/guard/shared/queue/src/builder_queue/gm.rs`). Not `make pool-hold`: it is kept outside git and ends when a tree is taken.
 - While `spec.md`'s Status reads Draft, the scheduler offers no task of this feature that has no queue line
   (`rust/guard/shared/queue/src/builder_queue/unqueued.rs`). So T01 needs its queue line to start, and T02's is written before that
-  Status is opened, or a builder could be handed T02 once T01 has landed.
+  Status is opened, or a builder could be handed T02.
 
 ### D2 A batch: what its builder does
 
@@ -50,28 +49,25 @@ FR-006's reader is dispatched by the batch's builder before the hand-in: read-on
 standard, and asked for the three faults FR-006 names. `rust/guard/command_rules/src/guards/context_cap_hooks/split.rs` refuses a
 builder any agent that is no defined check, unless its prompt states `SPLIT_OK="<reason>"`; its process decision keeps that for a
 dispatch the session or the GM has asked of that builder. The session asked for this reader when it ordered this plan; the marker is
-for that one dispatch in each batch and for no other. CHOICE: no defined reader agent, which needs a compiled change first, while T01
-is to start at once.
+for that one dispatch in each batch. CHOICE: no defined reader agent, which needs a compiled change first.
 
 ### D4 Where the records go
 
 - `specs/505-code-comments/trial-examples.md`, by T01: for each of the four files a chosen set of comments, easy and hard, as they
   were and as they are; what was removed; and where each reason that left the code now stands (FR-005).
-- `specs/505-code-comments/batches/T<nn>.md`, one for each task, T01 included: the files read; the count before and after, with each
-  counted line left standing and the rule that allows it (FR-010); the marker counts before and after; the reader's report and the
-  answer to each finding. T01's also holds the search every later batch counts with, written out as one command.
+- `specs/505-code-comments/batches/T<nn>.md`, or `<feature>-T<nn>.md` there for a batch filed in a successor (T02, step 4), one for
+  each task, T01 included: the files read; the count before and after, with each counted line left standing and the rule that allows
+  it (FR-010); the marker counts before and after; the reader's report and the answer to each finding. T01's also holds the search every later batch counts with, written out as one command.
 
 ### D5 A crate too large for one batch
 
-FR-007 has the parts of a split crate land together, and the queue already has a way. Each part is a task. Every part but the last is
+FR-007 has the parts of a split crate land together. Each part is a task. Every part but the last is
 queued as a `build-half`, whose hand-in is kept off `staging` until a closing half takes it
 (`rust/gate/crates/land_hand_in/src/hand_in/staged.rs`). The last is queued as the `closing-half` of all the crate's parts: its tree
 starts with the others' work applied, its builder does the last part, and the crate lands as one commit. The other parts name
-separate files, so they can be built side by side. Here `build-half` means only that: a part writes no mechanism and no handoff
-beyond its D4 record.
+separate files, so they can be built side by side. Here `build-half` means only that: a part's one handoff is its D4 record.
 
-The last part is every file of the crate that no other part's record names as read. So a file added meanwhile, or left by a builder
-that ran out of room, is still read.
+The last part is every file of the crate that no other part's record names as read. So a file added meanwhile, or left unread, is still read.
 
 ### D6 The batches
 
@@ -99,7 +95,8 @@ coordinating session files it.
 `make task-add` in a paperwork tree puts each box onto `staging` and `develop` at once (477 T542), so the batches are filed once this plan
 is FAITHFUL, not before. CHOICE. Each row is one task, `KIND=docs/tooling`, its title `(waits: T02 lands) the comments of <the row, its
 paths in full> made to follow spec 505's standard as it then stands (plan D2)`; the two of `rust/parked/` open
-`(waits: T02-T<the last other batch> land)`, and row 85's ends "and, last, every `.rs` file no batch record names read or filed (plan, 'The batches', row 85)".
+`(waits: T02-T<the last other batch> land)`, and row 85's ends "and, last, every `.rs` file no batch record names read or filed (plan,
+'The batches', row 85)".
 
 A feature may hold 99 ids, withdrawn ones counted (`rust/gate/crates/task_add/src/task_add/cap.rs`). T01, T02 and the batches take 87. The
 12 left are for T02's correction, a task for the trial's files where a rule changes, and any batch row 85 adds.
@@ -108,6 +105,10 @@ A feature may hold 99 ids, withdrawn ones counted (`rust/gate/crates/task_add/sr
 
 - T01, at once: `make queue-add F=505 T=T01 KIND=fix FILES="<its four files>"`.
 - T02, at once: `make queue-add F=505 T=T02 KIND=fix WAITS="T01 session"`.
+
+The batches' lines are written between T02's steps 4 and 5, since a line's tasks and kind cannot be changed once it stands. Until
+then each batch's box line holds it (D1).
+
 - a row that is no part: `KIND=fix FILES="<its paths>" WAITS=T02`.
 - a part but the last: `KIND=build-half FILES="<its paths>" WAITS=T02`.
 - a crate's last part: `T=<all the crate's parts> KIND=closing-half CRATE=<the crate> WAITS=T02` (D5).
@@ -230,19 +231,20 @@ name as read. It reads each file no record names, or, where they are more than i
   2. It writes his answer into `request.md`, in his words.
   3. A rule he changes is changed in `spec.md` first, through the spec's review; the trial's four files are then made to follow it, by a
      task filed for that.
-  4. It corrects D6's two bounds from T01's transcript: the tokens reading took for each kB of whole file, and the tokens rewriting took
-     for each kB of comments. Where a bound falls, the rows over it are split again. A task keeps its id with a smaller share, and only
-     an added part takes a new one, of those left (D8). Where they do not suffice, whole crates go to a
+  4. It corrects D6's two bounds from T01's transcript: the tokens each kB of whole file took to read, and each kB of comments to
+     rewrite. Where a bound falls, the rows over it are split again. A task keeps its id with a smaller share, and only an added part
+     takes a new one, of those left (D8). Each batch so added, here or in a successor, joins the queue waits of both `rust/parked/`
+     tasks, as `T<n>` or `<feature>:T<n>`, so that they stay last: their box lines name only the batches first filed. Once the ids
+     left are used up and do not suffice, whole crates go to a
      successor feature, all of it before step 5's tick:
      - the session claims the successor (`make claim`) and records it on a `**Successors**:` line of `spec.md`, through the spec's review;
-     - it withdraws those crates' boxes here and files all their parts there with `make task-add`, their titles
-       without the `(waits: T02 lands)` clause;
+     - it withdraws those crates' boxes here and files all their parts there with `make task-add`, by D8's title without the
+       `(waits: T02 lands)` clause, saying "(505's plan D2)" and ending "its record at
+       `specs/505-code-comments/batches/<feature>-T<nn>.md`", so that none is written over a record of 505's and row 85 reads them all;
      - it gives each a queue line by D8's forms, but with `WAITS="505:T02"`, since a bare T02 is the successor's own task. No other hold
-       covers them, so the successor's Status stays Draft until every line is written;
-     - it adds each of them, as `<feature>:T<n>`, to the queue waits of both `rust/parked/` tasks, which so stay last;
-     - their records go to `specs/505-code-comments/batches/<feature>-T<nn>.md`, where row 85 reads them with the rest.
+       covers them, so the successor's Status stays Draft until every line is written.
   5. It ticks this task once he has said to go on and, where he changed a rule, the changed spec is FAITHFUL and step 3's task has
-     landed. The tick is what lets phase 2 start (D1), so nothing else ticks it.
+     landed. Nothing else ticks it (D1).
 
 ### T02 Filing checklist (in place of the plan review)
 
@@ -253,6 +255,6 @@ name as read. It reads each file no record names, or, where they are more than i
 
 ## Review history
 
-- 2026-12-22, round 1: CHANGES REQUIRED, 4 items (whole files bounded too; a build half's bugs; T02's tick waits for a changed rule;
-  files no row names), applied.
-- 2026-12-22, round 2: CHANGES REQUIRED, 2 items (how crates go to a successor; row 85's title names its comparison), applied.
+- 2026-12-22, round 1: CHANGES REQUIRED, 4 items (whole-file bound, a build half's bugs, T02's tick, unnamed files), applied.
+- 2026-12-22, round 2: CHANGES REQUIRED, 2 items (crates sent to a successor, row 85's title), applied.
+- 2026-12-22, round 3: CHANGES REQUIRED, 2 items (a successor's titles and records, added batches before parked), applied.
