@@ -25,3 +25,9 @@ Load this file when: you need feature 500's request - the GM's words verbatim, t
   - 2026-12-21: fix causes, not symptoms; the stopping rule stands; the tooling as an experiment (RN-229, RN-230)
 
 <!-- the index ends here: a section below it was added since the last split and follows every part -->
+
+## 2026-12-22: split the documents near the size limit again (500 T53)
+
+(the GM, 2026-12-22, 04:19Z, on conversion trial 15's citation lines refused by documents at their size limit)
+
+> So for the document already at its size limit, having no room for the citation line of conversion adds, we had addressed this previously by preemptively splitting up every document that was close to its size limit. And so I'm guessing that what happened between then and now is that some of the documents just grew and then approached their size limit. Is that right? If so, we should probably do the preemptive split again as the solution to that.

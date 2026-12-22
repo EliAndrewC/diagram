@@ -1,0 +1,8 @@
+# `rust/gate/` - the browser and the embedder beside it
+
+What `rust/browser/` and `rust/embed/` do, their pins and their tests, moved whole out of [`../CLAUDE.md`](../CLAUDE.md), the index attached with this part
+(500 T53: split before the 20,000-byte md-size bar).
+
+**The browser and the embedder are not gate crates** (T146, `ask:449-phase4-slices` Q4): `rust/browser/` (`l7r_browser`, its binary `l7r-browser`) drives headless Chromium over the DevTools pipe for the archive's fetch and the depiction bundle's crop, and at S7 `page_lit`; `scripts/gates/l7r-gate.sh browser ...` builds and runs it, and no gate or guard crate depends on it, so their builds never compile it. Its Chromium is the one `scripts/container/chromium.pin` pins, installed by `scripts/container/install-chromium.sh`; its tests run on a fake Chromium (`src/testkit.rs`) but one, which drives the real one on a local page.
+
+The embedder `rust/embed/` (`l7r_embed`, its binary `l7r-embed`, T138, `ask:449-phase4-slices` Q11) runs BGE-M3's 8-bit ONNX build through ONNX Runtime (`ort`, loaded at run time) and the `tokenizers` crate as `fastembed` ran it for `semantic_index.py`, its vectors bit for bit the Python's when ported (a measurement, not a bar: the search is held to doing its job, FR-002 as T180 amended it); `scripts/gates/l7r-gate.sh embed ...` builds and runs it, and no gate or guard crate depends on it. Its runtime is the one `scripts/container/onnxruntime.pin` pins, installed by `scripts/container/install-onnxruntime.sh`; the model is the one in the mirror's `.tooling/model-cache/`, never downloaded by it; its tests run on a stand-in network but one, `tests/hooks/test-l7r-gate.3.sh`'s, which runs the real model.

@@ -288,6 +288,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T53 (the GM 2026-12-22: \"we should probably do the preemptive split again as the solution to that\" - rust/gate/CLAUDE.md split before a conversion's citation meets the md-size bar)": {
+   "sha256": "59e728e76069203acc1aa37c64317824234a05c1c95ecdca26408bfa8d73d7af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T53 Approach (checklist part A)": {
+   "sha256": "4d74b07cead202bf0f3e801fa322880521e3b3f215b98e0f2f2402f5f2be9d31",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1565,6 +1577,86 @@
      "summary": "Do not fix here the printed messages that name a deleted file (check_bundle_hooks.rs, record_edit_hooks.rs); file them as T52, before T48; claim.rs:370 is T39's",
      "class": "within",
      "why": "The task's subject is comments and it sets strings apart; the fault is not dropped but filed with an order, since this tree compiles nothing. That T52 and T39 carry it is the plan's statement, not checked from the bundle."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T53 (the GM 2026-12-22: \"we should probably do the preemptive split again as the solution to that\" - rust/gate/CLAUDE.md split before a conversion's citation meets the md-size bar)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T53-scope",
+     "summary": "The split covers rust/gate/CLAUDE.md alone",
+     "class": "within",
+     "why": "The GM asked for the documents close to the limit to be split again; the task line states this is the one live document left within one kilobyte of the bar since 500 T10 to T12. The plan adds no limit of its own. The task line's census was not re-run: the bundle carries no command for it."
+    },
+    {
+     "id": "T53-what-moves",
+     "summary": "The Mode A engine's paragraph and the browser's and embedder's paragraphs move whole into two topic files, guide/01-mode-a.md and guide/02-browser-embedder.md, with an index row each",
+     "class": "within",
+     "why": "This is the preemptive split asked for; the choice of which prose moves is left open by the request and the task line, and an index line each is what the task line requires."
+    },
+    {
+     "id": "T53-find-rs",
+     "summary": "The sentence on programs/rest/src/find.rs stays in the index as its own paragraph instead of moving with the Mode A paragraph it ended",
+     "class": "within",
+     "why": "Placement of one sentence about a gate program; nothing is dropped and the size target is still met."
+    },
+    {
+     "id": "T53-table-pointers",
+     "summary": "The crate table stays in place and no pointer is changed, since readers name the file's path alone and no file points at a moved paragraph",
+     "class": "within",
+     "why": "The task line asks for links to moved sections followed and for readers of the table by path to keep working; the plan states the search (git grep of the path and of the paragraphs' opening words) that found none to change."
+    },
+    {
+     "id": "T53-size",
+     "summary": "The index is left at 14,904 bytes, against a target of about 15,000",
+     "class": "within",
+     "why": "Meets the task line's bound and leaves about 5 KB for citation lines, the purpose the GM gave. The bound is the task line's, not the GM's words."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T53 (the GM 2026-12-22: \"we should probably do the preemptive split again as the solution to that\" - rust/gate/CLAUDE.md split before a conversion's citation meets the md-size bar)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T53-1",
+     "summary": "The Mode A engine's paragraph moves whole to rust/gate/guide/01-mode-a.md and the browser's and embedder's to guide/02-browser-embedder.md, each with an index row",
+     "class": "within",
+     "why": "This is the preemptive split the GM asked for on 2026-12-22; which paragraphs move, and to where, he left open."
+    },
+    {
+     "id": "T53-2",
+     "summary": "The find.rs sentence stays in the index as its own paragraph",
+     "class": "within",
+     "why": "Placement of a sentence inside the split; nothing is dropped."
+    },
+    {
+     "id": "T53-3",
+     "summary": "The crate table and how the binary and its checks are put together stay in the same file, so no pointer or path reader moves",
+     "class": "within",
+     "why": "Keeps the file's readers working while the split still makes the room asked for."
+    },
+    {
+     "id": "T53-4",
+     "summary": "Close to the limit is read as 19,000 to 20,000 bytes, and one file is split: the other tracked .md files in that range are ledger parts, saved records, features' files under specs/ and rolled series' parts",
+     "class": "within",
+     "why": "The GM asked for the documents close to the limit to be split so a conversion's citation line has room, and set no number. The blocks census every tracked .md with a stated command and find no other live document in that range; the ones left are records and closed parts, not live documents taking citation lines."
+    },
+    {
+     "id": "T53-5",
+     "summary": "The index is left at most about 15,000 bytes (14,904 reached), the bound now attributed to the task line and no longer to the GM",
+     "class": "within",
+     "why": "The GM named no size. About 5,000 bytes of room serves his purpose, and the changed attribution is the correct one."
     }
    ]
   }
