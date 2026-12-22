@@ -151,3 +151,18 @@ the same as before.
 - **Not lost**: the front matter's model and effort, which a check holds; a quotation; the blocks between `<!-- generated: ... -->` marks in the three modal agents, copies of the guidance that `make agent-sync` writes, so their mode words change at the source (T80); the clauses on a split's `moved` pointer that `modal_split_pointer.rs` looks for; the phrase quote-check quotes from `research/CLAUDE.md`. No agent is deleted here: that verdict is T72's to carry out.
 - **Done**: `sorting/agents-a.md` has a line an agent: started by, last seen started, verdict, decisions named.
 
+<!-- plan-archive: archived 2026-12-22 -->
+### T23 (scripts review: hooks, container, top level)
+
+- **Serves**: FR-013.
+- **What it does**: a line a file in `sorting/scripts-a.md`: what calls it (path, name, folder walk or pattern), the process it serves and whether that is still wanted, and the verdict - needed, misplaced, or dead - with what goes with it: target, test, fixture, reader, the row in `scripts/CLAUDE.md`, and whether anything names it. Reads only.
+- **Files**: `scripts/hooks/`, `scripts/git-hooks/`, `scripts/container/`, and the files directly in `scripts/`.
+- **Not lost**: `git log` is read for why a script was written before it is called dead; that little names it is no verdict.
+
+### T23 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** the files under scripts/ are counted by `git ls-files` when it starts: 58 on 2026-12-22, 37 of them this half's
+2. **The population and the share sampled.** every tracked file of the folders the section names, opened
+3. **What it must run before.** the deletions, T59 and T60
+4. **What is left and where filed.** Nothing left of the review: 37 of 37 files have their line. Two things found in kept scripts and left: the Python inside `scripts/take-tip.sh`, filed as T89, and old words in three files, filed as T90.
+

@@ -29,8 +29,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T22 [kind: docs/tooling] the agents on specs and process audited, their text corrected; the settings, the issue watch and the workflows of .claude given a verdict
       research: rendering
-- [ ] T23 [kind: docs/tooling] the review of the scripts folder, first half: hooks, git hooks, container and the top level, a verdict a file
-      research: rendering
 - [ ] T24 [kind: docs/tooling] the review of the scripts folder, second half: gates, measure, pages and reviews, a verdict a file
       research: rendering
 - [ ] T25 [kind: docs/tooling] the words behind each reviewer's note copied whole into dated rulings files in this feature's folder, and the notes pointed at them
@@ -156,4 +154,8 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T87 [kind: docs/tooling] scripts/container/append-system-prompt.md line 46 says 'before a Mode B map shipped': reworded to a settlement map, as T18 did the other documents (make decide counts the file as code, so T18 could not take it)
       research: rendering
 - [ ] T88 [bugfix] [kind: local/tooling] a requirement kept in a part of a split spec (specs/503-top-level-tidy/spec/) is read as undefined: the plan-review bundle says NOT FOUND for it and spec-lint refuses a task line that cites it, both reading spec.md alone - rust/gate/crates/plan/src/plan/bundle.rs, rust/gate/crates/plan/src/plan/bundle/cited.rs, the spec-lint check
+      research: rendering
+- [ ] T89 [kind: local/tooling] scripts/take-tip.sh holds its whole work as 379 lines of Python inside the shell (lines 29 to 407 of 409, run by python3), though the project keeps no Python: written in Rust in the land_run crate, where its tests already stand, its two callers (scripts/sync-with-main.sh, rust/gate/crates/plan/src/plan/procedure/take.rs) with it
+      research: rendering
+- [ ] T90 [kind: local/tooling] old words in kept scripts put right, no behavior changed: 'until T051' in the headers of scripts/hooks/agent-stall-hooks.sh and finished-run-hooks.sh (449 T051 is done, both paths stay in use), and the _doc of scripts/tool-registry.json, which names usage_log.py and check-tool-signals.py, both deleted
       research: rendering

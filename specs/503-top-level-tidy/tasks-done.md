@@ -30,9 +30,12 @@
 - [x] T19 [kind: docs/tooling] how to make the secrets file written into the container document, and the long comments of clippy.toml and .cargo/config.toml cut
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T20 [kind: docs/tooling] the agents on the research record and the pop-ups audited, their text corrected
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T21 [kind: docs/tooling] the agents on maps and on the builders' work audited, their text corrected
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
-- [x] T20 [kind: docs/tooling] the agents on the research record and the pop-ups audited, their text corrected
+- [x] T23 [kind: docs/tooling] the review of the scripts folder, first half: hooks, git hooks, container and the top level, a verdict a file
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
