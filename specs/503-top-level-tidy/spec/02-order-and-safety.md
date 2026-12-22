@@ -21,7 +21,7 @@ fixes probably come first" (11:10).
   that is ready.
 - Some items have a part in each phase: the document is put right now, and the file moves when its reader does.
 - A change that proves to be more than a documentation tree takes is moved to phase 2; it does not hold up the rest of its task.
-- The marks in the session's contents list are a first sorting. The task that does an item checks its own.
+- The task that does an item checks its own phase.
 
 **FR-002 - The first compiled task lets a documentation tree delete a script nothing names.** "I would expect that things like deleting
 unused scripts would be things that we could do in a documentation tree. Does that sound right to you? I would hope that we could"
