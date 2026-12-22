@@ -393,6 +393,31 @@ fn a_hand_in_that_changes_the_lists_writer_has_them_written_by_its_own_tree_s_bu
     assert_eq!(held, "{\"by\": \"the own build\"}");
 }
 
+// 501 T75: a hand-in whose work changes the lists' writer and whose swap is lost to a filing asks its tree's tool for the lists once: the
+// carry onto the filing's tip builds and scans nothing again. Seen wrong: 501 T09's (2026-12-22), carried four times in 25 minutes,
+// `staging` moved again under each.
+#[test]
+fn a_hand_in_whose_swap_a_filing_took_writes_its_lists_once() {
+    // the tool, asked for the lists, says so and has a filing move `staging`
+    let tool = "#!/bin/sh\n[ \"$3\" = --refresh-work ] || exit 0\ncd \"$5\"\necho asked >> \"$(git rev-parse --git-common-dir)/asked\"\ngit update-ref refs/heads/staging refs/l7r/test/filing\n";
+    let w = with_checks("flow-hand-in-lists-once", tool);
+    let was = w.tip(STAGING);
+    put(&w.root, "specs/900-filed.md", "a filing\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "a filing"]);
+    let filing = git(&w.root, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", "refs/l7r/test/filing", &filing]);
+    git(&w.root, &["reset", "-q", "--hard", &was]);
+    put(&w.tree, CHECK, "fn writes_otherwise() {}\n");
+    let said = w.hand_in();
+    handed(&said);
+    let carried = "(carried onto its new tip 1 time(s) after a lost swap)";
+    assert!(said.stdout.contains(carried), "{}", said.stdout);
+    assert_eq!(git(&w.root, &["rev-parse", &format!("{STAGING}^")]), filing);
+    let asked = std::fs::read_to_string(w.common.join("asked")).unwrap();
+    assert_eq!(asked, "asked\n");
+}
+
 // 495 T35: a hand-in that changes a check's source in its comments alone asks no build of its own tree, whose tool would refuse it:
 // the checks are the ones the hand-in's own reader holds.
 #[test]

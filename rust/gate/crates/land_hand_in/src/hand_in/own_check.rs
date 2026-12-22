@@ -9,12 +9,15 @@
 // A source the same but for its comments asks none (495 T35): the build would answer as the one there does. 496 T23's and 495 T23's
 // hand-ins of 2026-12-19, 21 and 23 such files, built for 224 s and for 145 s and 123 s (two tries).
 
+use std::path::Path;
+
 use l7r_gate_core::build::{closure, runs_in};
 use l7r_gate_core::comment_form::strip;
 use l7r_gate_core::delta_base::{with, VAR as DELTA_BASE};
 
+use super::super::unfinished::git;
 use super::super::Land;
-use super::Asked;
+use super::{wording, Asked};
 
 // The crate that answers `l7r-gate check <name>`.
 const CHECKS: &str = "rust/gate/crates/checks";
@@ -22,7 +25,7 @@ const CHECKS: &str = "rust/gate/crates/checks";
 // The tree's own tools where the work changes a source the checks are built from; none where the hand-in's answer is the same. A
 // test file counts, as everywhere the closure is read ([`runs_in`]): its name is no proof it is compiled for tests alone.
 pub fn tools(asked: &Asked) -> Option<Land> {
-    let source = source(asked)?;
+    let source = source(asked.tree, wording::changed(asked), asked.base, None)?;
     let own = Land::own_tools(asked.tree);
     own.warn(&format!("hand-in: the work changes what its checks are built from ({source}), so its tree's own build answers them, built first where stale (495 T16)"));
     Some(own)
@@ -31,40 +34,49 @@ pub fn tools(asked: &Asked) -> Option<Land> {
 // THE LISTS' WRITER BY THE SAME RULE (497 T20): the hand-in writes the touched idents' `refs.json` (`generated.rs`) with `checks`'
 // `refresh_since`, so where the work changes a source the checks are built from, the tree's own tools write them, as [`tools`]
 // asks its checks; none elsewhere, nothing built.
-pub fn writer(tree: &std::path::Path, base: &str) -> Option<Land> {
-    let asked = Asked {
-        tree,
-        base,
-        feature: "",
-        tasks: &[],
-        note: "",
-        message: "",
-        kind: "",
-        staged: false,
-    };
-    let source = source(&asked)?;
+pub fn writer(tree: &Path, base: &str) -> Option<Land> {
+    let source = source(tree, wording::against(tree, base), base, None)?;
     let own = Land::own_tools(tree);
     own.warn(&format!("hand-in: the work changes what its refs.json lists are written by ({source}), so its tree's own build writes them, built first where stale (497 T20)"));
     Some(own)
 }
 
-// The first source of the checks' closure the work changes but for its comments, none where there is none.
-fn source(asked: &Asked) -> Option<String> {
-    let linked = closure::reached(asked.tree, &[CHECKS]);
+// Whether the work, `paths` changed against `base`, changes a source of the lists' writer but for its comments.
+pub fn writer_changed(tree: &Path, paths: &[String], base: &str) -> bool {
+    source(tree, paths.to_vec(), base, None).is_some()
+}
+
+// Whether what the base gained from `from` to `to` changes a source of the lists' writer but for its comments (501 T75): where it does
+// not, the lists the work's own build wrote on `from` are the ones it would write on `to`, but for what the lists read.
+pub fn writer_moved(tree: &Path, moved: Vec<String>, from: &str, to: &str) -> bool {
+    source(tree, moved, from, Some(to)).is_some()
+}
+
+// The first source of the checks' closure among `paths` changed but for its comments from the commit `old` to `new`, or to the working
+// tree where none; none where there is none.
+fn source(tree: &Path, paths: Vec<String>, old: &str, new: Option<&str>) -> Option<String> {
+    let linked = closure::reached(tree, &[CHECKS]);
     let dirs: Vec<String> = linked.iter().map(|d| format!("{d}/")).collect();
     let table: Vec<&str> = linked.iter().map(String::as_str).collect();
-    super::wording::changed(asked).into_iter().find(|p| {
-        dirs.iter().any(|d| p.starts_with(d)) && runs_in(p, &table) && !comments_alone(asked, p)
+    paths.into_iter().find(|p| {
+        dirs.iter().any(|d| p.starts_with(d))
+            && runs_in(p, &table)
+            && !comments_alone(tree, p, old, new)
     })
 }
 
-// Is `path` a Rust source the base holds too, the same there once both sides' comments are taken out? A source that is new, gone or
+// Is `path` a Rust source `old` holds too, the same there once both sides' comments are taken out? A source that is new, gone or
 // cannot be read is none, so it asks for the build.
-fn comments_alone(asked: &Asked, path: &str) -> bool {
-    let show = format!("{}:{path}", asked.base);
-    let old = super::super::unfinished::git(asked.tree, &["show", &show]);
-    let new = std::fs::read_to_string(asked.tree.join(path));
-    let (Ok((0, old)), Ok(new)) = (old, new) else {
+fn comments_alone(tree: &Path, path: &str, old: &str, new: Option<&str>) -> bool {
+    let at = |rev: &str| match git(tree, &["show", &format!("{rev}:{path}")]) {
+        Ok((0, text)) => Some(text),
+        _ => None,
+    };
+    let after = match new {
+        Some(rev) => at(rev),
+        None => std::fs::read_to_string(tree.join(path)).ok(),
+    };
+    let (Some(old), Some(new)) = (at(old), after) else {
         return false;
     };
     path.ends_with(".rs") && strip(&old).is_some_and(|code| strip(&new) == Some(code))

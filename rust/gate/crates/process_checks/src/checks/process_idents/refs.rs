@@ -32,7 +32,7 @@ use crate::checks::{git_z, Outcome};
 mod refresh;
 use refresh::settle;
 pub use refresh::Refreshed;
-pub(super) use refresh::{refresh, regenerate, stands};
+pub(super) use refresh::{refresh, regenerate, shared, stands};
 
 // The generated file's name in an ident's directory (plan D10's choice).
 pub(super) const FILE: &str = "refs.json";
@@ -118,15 +118,18 @@ impl<'a> Scan<'a> {
         scan
     }
 
-    // The one grep: every line outside `SPECS` naming any of `names` as a whole word (`-w -F`, git's own test of a word), each read
-    // for each name in turn; a binary file, which git names but does not print, read whole for the names and never for a rule (`-I` before).
+    // The one grep: every line outside `SPECS` naming any of `names` as a whole word (`-w`, git's own test of a word), each read
+    // for the names it holds; a binary file, which git names but does not print, read whole for the names and never for a rule (`-I` before).
+    //
+    // ONE PATTERN, THE NAMES ITS ALTERNATIVES (501 T75): git tries each `-e` over every file in turn, so its cost grew with the
+    // idents - over 32 new-layout idents 5.7 to 7.3 s of processor a run, over all 111 idents 29 to 34 s, the one pattern 1.5 and 2.2 s, the
+    // same bytes (observed 2026-12-22, method: `git grep` both ways on this tree, `user` of bash's `time`, each output's sha1). An
+    // ident is letters, digits and `_` alone (`ident_form`), so none needs an escape.
     fn grep(&mut self, root: &Path, names: &[&str]) {
         #[cfg(test)]
         super::asked("grep");
-        let mut args = vec!["grep", "-n", "-z", "-w", "-F", "--untracked"];
-        for name in names {
-            args.extend(["-e", name]);
-        }
+        let any = format!("({})", names.join("|"));
+        let mut args = vec!["grep", "-n", "-z", "-w", "-E", "--untracked", "-e", &any];
         let but = format!(":(exclude){SPECS}");
         args.extend(["--", ".", &but]);
         let out = Command::new("git")

@@ -379,3 +379,51 @@ fn refresh_work_writes_the_lists_the_tree_moves_against_its_base_and_says_each()
     // no base named is the usage
     assert_eq!(super::super::cli(&["--refresh-work".to_owned()]).code, 2);
 }
+
+// 501 T75: a hand-in carried onto a moved `staging` writes its lists again only where an ident is touched by its work and by the move,
+// told with no grep: a move of a spec file alone, one naming an ident the work does not touch, and a named path only modified leave them;
+// a file naming the work's own ident, and a path its files name added, do not. Catches a carry skipping a list the move changed.
+#[test]
+fn a_move_shares_an_ident_with_the_work_only_where_it_touches_one_the_work_does() {
+    let root = repo("pi-refresh-shared");
+    new_ident(&root, "NEW_RULE");
+    new_ident(&root, "SECOND_RULE");
+    let why = format!("{DIR}/NEW_RULE/why.md");
+    put(&root, &why, "Its tool is rust/gate/tool.rs.\n");
+    put(&root, "rust/gate/tool.rs", "fn tool() {}\n");
+    put(&root, "docs/a.md", "held by NEW_RULE.\n");
+    put(&root, "docs/b.md", "and SECOND_RULE.\n");
+    put(&root, "docs/c.md", "NEW_RULE again.\n");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T02 NEW_RULE\n");
+    commit(&root);
+    let work = changed(&["docs/a.md"]);
+    let asked = |moved: &[&str], placed: &[&str]| {
+        super::super::refs_shared(&root, &work, &changed(moved), &changed(placed))
+    };
+    let count = greps(|| {
+        assert!(!asked(&["specs/9001-x/tasks.md"], &[]));
+        assert!(!asked(&["docs/b.md"], &["docs/b.md"]));
+        assert!(!asked(&["rust/gate/tool.rs"], &[]));
+        assert!(asked(&["rust/gate/tool.rs"], &["rust/gate/tool.rs"]));
+        assert!(asked(&["docs/b.md", "docs/c.md"], &[]));
+    });
+    assert_eq!(count, 0);
+}
+
+// 501 T75: the one pattern the tree is grepped with finds each ident where one's name begins another's, as a pattern each did.
+#[test]
+fn an_ident_whose_name_begins_another_s_is_found_beside_it() {
+    let root = repo("pi-refresh-prefix");
+    new_ident(&root, "NEW_RULE");
+    new_ident(&root, "NEW_RULE_LONG");
+    put(&root, "docs/a.md", "held by NEW_RULE_LONG.\n");
+    put(&root, "docs/b.md", "NEW_RULE_LONG and NEW_RULE.\n");
+    put(&root, "docs/c.md", "NEW_RULE_LONGER, ANEW_RULE\n");
+    regenerate_refs(&root, &["NEW_RULE", "NEW_RULE_LONG"]).unwrap();
+    let named = |name: &str| {
+        let text = refs(&root, name);
+        ["docs/a.md", "docs/b.md", "docs/c.md"].map(|f| text.contains(&format!("\"{f}\"")))
+    };
+    assert_eq!(named("NEW_RULE"), [false, true, false]);
+    assert_eq!(named("NEW_RULE_LONG"), [true, true, false]);
+}

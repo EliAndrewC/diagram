@@ -324,6 +324,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "b21699a129c8209576f221b2ce0e3247d2270b73a6fd72def598a9f30de5e0b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2216,6 +2222,65 @@
      "summary": "Pinned by a real recipe ended mid-run in a fixture and by a test holding its one red suite in the one repair",
      "class": "within",
      "why": "The pin the task line asks for: a hooks-test ended mid-run and one red suite kept."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T75 (a lost swap's carry wrote every generated record again, minutes in which `staging` moved again)",
+    "### T75 Approach (checklist part A)",
+    "### T75 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T75-a",
+     "summary": "On a carry, the refs.json lists are written again only where an ident is touched by both the work and the move, or the work changes the lists' own crate",
+     "class": "within",
+     "why": "The task line asks that the lists be refreshed without a rebuild; skipping lists the move does not reach serves the same end (a carry that does not lose the swap again) and leaves no reached list unwritten."
+    },
+    {
+     "id": "T75-b",
+     "summary": "On a carry, the claims' rows are written again only where the move changes the index, the deferred list or the port map",
+     "class": "within",
+     "why": "The same cause at the sibling record; it adds to the task line and takes nothing from it."
+    },
+    {
+     "id": "T75-c",
+     "summary": "A rebuild is owed only where the work changes the writer and the move changes the writer's code too, comments aside",
+     "class": "within",
+     "why": "The task line says to rebuild ONLY where what moved reaches the crates that write the lists; this is inside that bound, and its case is a work that changes the writer (497 T20). The block's 'Left as it is' line words it more loosely (a move that changes the writer's code still owes its build); the fuller rule is the one judged."
+    },
+    {
+     "id": "T75-d",
+     "summary": "kept_times.rs puts back the times of files whose bytes are the same, so the build is kept over the carry's checkout",
+     "class": "within",
+     "why": "It is the task line's 'else keep the build'."
+    },
+    {
+     "id": "T75-e",
+     "summary": "One git grep pattern of alternatives in place of one an ident, for every caller of the scan",
+     "class": "within",
+     "why": "The measured cost of the carries; the same output, nothing asked for is dropped."
+    },
+    {
+     "id": "T75-f",
+     "summary": "The change stands in hand_in/generated.rs and kept_times.rs, not in staged.rs alone as the task line names",
+     "class": "within",
+     "why": "Placement in the same crate; no outcome changes."
+    },
+    {
+     "id": "T75-g",
+     "summary": "The bound of 3 tries is left as it is",
+     "class": "within",
+     "why": "Neither the GM's words nor the task line asks for it to change."
+    },
+    {
+     "id": "T75-h",
+     "summary": "The after figure is taken by carry.sh over two days after the landing",
+     "class": "within",
+     "why": "The task line asks for a test, which the plan names; the later measurement is added to it."
     }
    ]
   }
