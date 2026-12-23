@@ -23553,5 +23553,251 @@
    "tie beam",
    "tie beams"
   ]
+ },
+ "strip sail": {
+  "def": "A sail reckoned by the number of strips of cloth joined side by side to make it. The count served as a measure of a boat's size: two strips for a small boat, twenty or more for a large sailing craft.",
+  "variants": [
+   "strip sail",
+   "strip sails",
+   "two-strip sail",
+   "two-strip sails",
+   "21-strip sail",
+   "21-strip sails"
+  ]
+ },
+ "shore seine": {
+  "def": "A long net set in the water off a beach and hauled in to land by a crew on the shore. It needs a stretch of open beach to work from.",
+  "variants": [
+   "shore seine",
+   "shore seines"
+  ]
+ },
+ "silverfish": {
+  "def": "Here a small, pale food fish, not the insect. At Baodi, near Beijing, it swam up the river from the sea when the frosts began, and the catch was sent to the court.",
+  "variants": [
+   "silverfish"
+  ]
+ },
+ "Frost's Descent": {
+  "def": "One of the 24 seasonal points of the Chinese calendar, in late October, named for the first frosts.",
+  "variants": [
+   "Frost's Descent"
+  ]
+ },
+ "Penghu": {
+  "def": "A group of islands in the strait between Fujian and Taiwan, also called the Pescadores. Under the Qing its small fishing boats were licensed every year.",
+  "variants": [
+   "Penghu"
+  ]
+ },
+ "Liaodong": {
+  "def": "The peninsula of northeast China that runs down into the sea toward Shandong. Russia held its tip from 1897 to 1905, and Japan after it.",
+  "variants": [
+   "Liaodong",
+   "Liaotung"
+  ]
+ },
+ "dace": {
+  "def": "A small freshwater fish of the carp family. The line fishermen of Katata on Lake Biwa owed 70 of them a year to the village of Onoe.",
+  "variants": [
+   "dace"
+  ]
+ },
+ "net share": {
+  "def": "A registered right to work one net on a fishing ground. In Sanuki the shares were surveyed in the Genroku years, were called old shares from then on, and each owed a sum of silver.",
+  "variants": [
+   "net share",
+   "net shares",
+   "old shares"
+  ]
+ },
+ "river-mooring office": {
+  "def": "A Ming office that kept the fishermen of a stretch of river or lake on its register and assessed the levy they owed for fishing it.",
+  "variants": [
+   "river-mooring office",
+   "river-mooring offices"
+  ]
+ },
+ "Shinano River": {
+  "def": "A great river of Japan, which rises in the mountains of the old province of Shinano and runs north through Echigo to the Sea of Japan. Salmon went up it to spawn.",
+  "variants": [
+   "Shinano River"
+  ]
+ },
+ "28 knots": {
+  "def": "A measure of a net's mesh, not of speed: the knots counted along a fixed length of the netting. The more knots in that length, the finer the mesh.",
+  "variants": [
+   "28 knots"
+  ]
+ },
+ "cormorant fishing": {
+  "def": "Fishing with trained cormorants, diving water birds that catch the fish and are made to give them up to their keeper.",
+  "variants": [
+   "cormorant fishing",
+   "fishing with cormorants",
+   "cormorant fishermen",
+   "cormorant boats"
+  ]
+ },
+ "long-line": {
+  "def": "A long fishing line set in the water with many hooks along it, as against a line with a single hook.",
+  "variants": [
+   "long-line",
+   "long-lines"
+  ]
+ },
+ "gill net": {
+  "def": "A net hung in the water like a curtain, whose meshes catch and hold the fish that swim into it.",
+  "variants": [
+   "gill net",
+   "gill nets"
+  ]
+ },
+ "rolling hook": {
+  "def": "A fishing gear of hooks laid across the water, banned on Lake Poyang because it hurt cattle, passing boats, and other fishermen and their nets. The accounts read do not say how it was made.",
+  "variants": [
+   "rolling hook",
+   "rolling hooks"
+  ]
+ },
+ "Tajima": {
+  "def": "An old province of Japan on the coast of the Sea of Japan, today the north of Hyogo.",
+  "variants": [
+   "Tajima"
+  ]
+ },
+ "lower Tone": {
+  "def": "The last stretch, toward the sea, of the Tone, the great river of the Kanto plain in eastern Japan.",
+  "variants": [
+   "lower Tone",
+   "Tone River"
+  ]
+ },
+ "Hitachi": {
+  "def": "An old province of Japan on the Pacific coast northeast of Edo, now most of Ibaraki prefecture, with large lakes and marshes in its south.",
+  "variants": [
+   "Hitachi",
+   "Hitachi province"
+  ]
+ },
+ "cash notes": {
+  "def": "Paper money that stood for copper coins. In the west of Japan a sum in such notes could be counted in monme, each standing for a set number of coins, so a kanme of notes was neither a weight of silver nor simply 1,000 coins.",
+  "variants": [
+   "cash notes",
+   "cash note"
+  ]
+ },
+ "lift net": {
+  "def": "A net lowered into the water and raised again with the fish above it.",
+  "variants": [
+   "lift net",
+   "lift nets"
+  ]
+ },
+ "shore service": {
+  "def": "The labor, such as boats and boatmen, that a fishing village owed to its lord or the shogunate, and in return for which it held its right to fish.",
+  "variants": [
+   "shore service"
+  ]
+ },
+ "clan book": {
+  "def": "A Chinese clan's own register of its descent, kept from generation to generation, which lists its members and their marriages.",
+  "variants": [
+   "clan book",
+   "clan books"
+  ]
+ },
+ "third watch": {
+  "def": "The middle one of the five periods the night was divided into, about 11 at night to 1 in the morning.",
+  "variants": [
+   "third watch"
+  ]
+ },
+ "birdlime": {
+  "def": "A sticky paste made from tree bark, used to catch birds; floated on open water, it caught waterfowl.",
+  "variants": [
+   "birdlime"
+  ]
+ },
+ "tonne": {
+  "def": "A metric ton: 1,000 kg, or about 2,200 lb.",
+  "variants": [
+   "tonne",
+   "tonnes"
+  ]
+ },
+ "TAC": {
+  "def": "Total allowable catch: the most of one kind of fish that modern rules allow to be taken from a given sea in a set period, usually a year.",
+  "variants": [
+   "TAC",
+   "total allowable catch"
+  ]
+ },
+ "biomass": {
+  "def": "The total weight of all the living things of one kind in a place, such as all the herring in a sea.",
+  "variants": [
+   "biomass"
+  ]
+ },
+ "Kenmu": {
+  "def": "A Japanese era name that began in 1334, in the years when the emperor Go-Daigo ruled in person. \"Kenmu 2\" is its second year, 1335. The southern of the two rival courts dropped the name in 1336, while the northern one kept it until 1338.",
+  "variants": [
+   "Kenmu",
+   "Kenmu era"
+  ]
+ },
+ "year of the fire boar": {
+  "def": "A year's name in the sixty-year cycle by which East Asian calendars counted, pairing an element with one of twelve animals. It comes round only once in sixty years, so it can show which era a misprinted date belongs to; 1707 was one.",
+  "variants": [
+   "year of the fire boar",
+   "fire boar"
+  ]
+ },
+ "Niigata prefecture": {
+  "def": "One of the prefectures into which Japan was divided after 1868, when the domains were done away with. It lies on the Sea of Japan and takes in the old province of Echigo.",
+  "variants": [
+   "Niigata prefecture"
+  ]
+ },
+ "Zhoushan": {
+  "def": "An island, with many smaller ones around it, off the coast of Zhejiang in eastern China. Its chief town is Dinghai.",
+  "variants": [
+   "Zhoushan",
+   "Chusan"
+  ]
+ },
+ "Akashi": {
+  "def": "A castle town and its domain on the Inland Sea west of Osaka, in what is now Hyogo prefecture.",
+  "variants": [
+   "Akashi"
+  ]
+ },
+ "Ogura lake": {
+  "def": "A large, shallow lake that once lay just south of Kyoto; it was drained for fields in the 1930s and 1940s.",
+  "variants": [
+   "Ogura lake",
+   "lake of Ogura"
+  ]
+ },
+ "official cash": {
+  "def": "Copper cash reckoned at the government's own value. Some places counted differently: near Beijing before 1860, a sum in the local cash was worth only half the same sum in official cash.",
+  "variants": [
+   "official cash"
+  ]
+ },
+ "Lake Poyang": {
+  "def": "China's largest freshwater lake, in the north of Jiangxi province, joined to the Yangzi River; it spreads and shrinks greatly with the seasons.",
+  "variants": [
+   "Lake Poyang",
+   "Poyang"
+  ]
+ },
+ "Bohuslen": {
+  "def": "A stretch of the west coast of Sweden, now spelled Bohuslän. Its herring fisheries brought in very large catches in the later 1700s, until 1808.",
+  "variants": [
+   "Bohuslen",
+   "Bohuslän",
+   "Bohuslan"
+  ]
  }
 }
