@@ -12,11 +12,12 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 **Read against** (beside shared.md's section 2):
 - Every new question is tagged `subject=comparative,money` and opens by saying that nothing in it sets a price of the setting; no fragment gives a European sum in sen, zeni, koku, ryo or taels; the canon stands in the handoff alone.
 - London and the southern countryside stand apart in every part, and each names its empty cells; an all-England mean is neither.
-- Each basket says which it is and what is in it: Allen's of 2001, the bare-bones one, Bassino and Ma's own European one. The page says which European basket is the like of which Asian one before a reader can pair the wrong two.
+- Each basket says which it is and what is in it: Allen's of 2001, the bare-bones one, the one Bassino and Ma print as Allen (2005)'s. The page says which European basket is the like of which Asian one before a reader can pair the wrong two.
 - A reconstruction from the parts of other sources is this project's arithmetic and lifts no SILENT: no bare-bones cost at London in the 1820s was found printed, nor any basket for the countryside.
-- A wage paid, a rate charged by a builder, a historian's flat rate and an average of village returns are four things. A week's pay turned into a day's says on how many days.
+- A wage paid, a rate charged by a builder (for journeymen only, by Allen 2017), a historian's flat rate and an average of village returns are four things. A week's pay turned into a day's says on how many days.
 - The pound has three readings (the coin's silver, the market's silver, the sovereign's gold): each is named, none is called "the" pound.
 - A rent says whether it is a room's, a cottage's or an average house's, and whose cottage; one of 1844 or the 1760s is dated and named the nearest.
+- One kilogram of rice for 1.3 of bread converts wages, not baskets. The Bank's calculator and its spreadsheet are two splices.
 - The official paper's margins are on spending levels, not on the price index; a choice of one date is this project's unless a source makes it.
 - A spreadsheet cell reads as its note says: sheet, column, row counted from 1, the year beside it.
 

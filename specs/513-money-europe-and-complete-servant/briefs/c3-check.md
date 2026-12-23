@@ -13,10 +13,10 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 - Every new question is tagged `subject=comparative,money` and opens by saying that nothing in it sets a price of the setting; no fragment gives a European sum in sen, zeni, koku, ryo or taels; the canon stands in the handoff alone.
 - Every quotation is the book's own text, character for character (the archived plain text, whose path the handoff gives), never the leads'.
 - Each figure says what kind it is: a regulated fare, the authors' wage note, their advice, Watkins's advice, Swift's satire, a digest of the law, a printed form, a worked example, a receipt's boast, one household's list.
-- Nothing of Swift's stands as custom or rate (L1330-1650, L9778 on); nothing of the steward's journal as a rent or bill paid; no price is read out of the grain examples; the savings table is a supposition.
-- The hackney and posting coaches are said to be sprung.
+- Nothing of Swift's stands as custom or rate (L1330-1650, L9778-10028); nothing of the steward's journal as a rent or bill paid; no price is read out of the grain examples; the savings table is a supposition.
+- The hackney and posting coaches are said to be sprung, as the asker's premise and not as the book's words.
 - Two waiting rules for boats; two fines over porters' tickets; no pence a mile where the book gives no miles.
-- Curing time is not keeping time; a best season is not a cheap one; the horse's oats are derived.
+- Curing time is not keeping time; a wine's time to bottling is not its time to drinking; a best season is not a cheap one; the horse's oats are derived.
 - What 0252 to 0254 hold is named by file and not repeated.
 - The handoffs' tables of passages: take every line range of the issue's four questions and see that each is recorded, held, misread, SILENT or not reached, with nothing missing. Name a gap under `STILL OWED:`.
 
