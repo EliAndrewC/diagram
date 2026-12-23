@@ -1,5 +1,5 @@
-// The search's reach and its exclusions (T204): where a search starts (`Root`), how it reaches a held file, and what each tool's
-// flags leave out (`Filter`), as each tool was measured doing (the parent module's doc).
+// The search's reach and its exclusions: where a search starts (`Root`), how it reaches a held file, and what each tool's flags leave
+// out (`Filter`), as each tool was measured doing (the parent module's opening comment).
 
 use std::path::Path;
 
@@ -66,8 +66,8 @@ impl Root {
         if rel == file {
             Some(Reach::Named)
         } else if !self.recursive {
-            // KEPT FROM BEFORE T204: a grep named at the held file's own directory is refused, although with no -r GNU grep reads
-            // nothing there - a cheap refusal, never a leak, and the guard's suite pins it
+            // a grep named at the held file's own directory is refused, although with no -r GNU grep reads nothing there: a cheap
+            // refusal, never a leak, and the guard's suite pins it
             (parent == rel).then(|| Reach::Below(base.to_owned()))
         } else if rel.is_empty() {
             Some(Reach::Below(file.to_owned()))
@@ -95,9 +95,9 @@ pub(super) fn rel_to(path: &str, top: &str) -> Option<String> {
         .map(|r| r.to_string_lossy().into_owned())
 }
 
-// How a tool reads a glob: `*` and `?` within one path component unless `cross` (`find -path`, a pathspec); `{a,b}` alternatives
-// only where `braces` (ripgrep, and bash before the command sees it - GNU grep, find, ag and git take a brace literally, measured
-// 2026-11-19); case folded where `fold` (`rg --iglob`, `find -iname`).
+// How a tool reads a glob: `*` and `?` within one path component unless `cross` (`find -path`, a pathspec); `{a,b}` alternatives only
+// where `braces` (ripgrep, and bash before the command sees it; GNU grep, find, ag and git were measured taking a brace literally);
+// case folded where `fold` (`rg --iglob`, `find -iname`).
 #[derive(Clone, Copy)]
 pub(super) struct Style {
     pub(super) cross: bool,
