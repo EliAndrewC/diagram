@@ -151,6 +151,30 @@ impl Fields {
         self.set(name, n);
     }
 
+    // The count `name` holds, 0 where nothing set it.
+    pub(super) fn number(&self, name: &str) -> usize {
+        let n = self
+            .0
+            .get(name)
+            .and_then(|v| usize::try_from(v.clone()).ok());
+        n.unwrap_or_default()
+    }
+
+    // The text `name` holds, none where nothing set it.
+    pub(super) fn text(&self, name: &str) -> Option<String> {
+        self.0.get(name).and_then(|v| v.as_str().map(str::to_owned))
+    }
+
+    // The texts of the list `name` holds.
+    pub(super) fn list(&self, name: &str) -> Vec<String> {
+        let items = self.0.get(name).and_then(|v| v.try_iter().ok());
+        items
+            .into_iter()
+            .flatten()
+            .filter_map(|v| v.as_str().map(str::to_owned))
+            .collect()
+    }
+
     // The fields as the template reads them.
     fn context(&self) -> Value {
         Value::from_pairs(self.0.iter().map(|(n, v)| (*n, v.clone())))

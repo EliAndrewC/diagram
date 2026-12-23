@@ -171,6 +171,34 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     }
 }
 
+// What the line shows under `common`, as the coordinator's watchdog compares it with what was asked for (511 T21,
+// `lane_watch`'s `watchdog/line.rs`): the line's own fields, read from the coordinator's tree.
+#[must_use]
+pub fn shown(common: &Path) -> crate::watchdog::line::Shown {
+    shown_of(&fields(common, &crate::git::pool_tree(common)))
+}
+
+// [`shown`]'s reading of the fields `f`.
+fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
+    // a stage stuck, stopped or with none open is not at work
+    let promoting = f
+        .text("promoting_state")
+        .filter(|s| ["checking", "rechecking", "finding bad commit"].contains(&s.as_str()));
+    let steps: Vec<String> = f
+        .text("validating_state")
+        .into_iter()
+        .chain(f.list("validating_also"))
+        .collect();
+    crate::watchdog::line::Shown {
+        builders: f.number("builders"),
+        light: f.number("doc"),
+        empty: f.list("empty"),
+        queued: f.number("queued"),
+        promoting,
+        validating: (f.number("validating") > 0).then(|| steps.join(" + ")),
+    }
+}
+
 // The line's fields under `common`, its refs read from `cwd` ([`format::NAMES`]).
 fn fields(common: &Path, cwd: &Path) -> Fields {
     let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();

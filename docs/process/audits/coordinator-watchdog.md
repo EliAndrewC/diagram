@@ -26,6 +26,11 @@ covers: MEDIAN_N
 covers: MEDIAN_MIN
 covers: DOWN_S
 covers: HANDOVER_S
+covers: LINE_S
+covers: PRIORITY_S
+covers: GROWN_MIN
+covers: GAP_S
+covers: WINDOW_S
 ---
 `rust/gate/crates/lane_watch/src/watchdog.rs` (477 T398, RN-188, the GM's third wake layer) asks the Stop hooks' conditions every
 `LANE_WATCHDOG_S` (60 s, a GUESS; the GM asked for every minute) and exits - waking the session - only where one holds and the session's
@@ -81,3 +86,11 @@ a wake: 16 of 725 such gaps ran past ten minutes (2026-12-13 to 12-22, method: `
 `start`), so a long turn is said about twice a day at most; many more than that says the bound is too short. `HANDOVER_S` is how long
 a session's own watchdog waits for the stand-in's lock: several of the stand-in's 5 s polls and one of its checks. Starts refused
 over a stand-in still holding it say it is too short.
+
+`LINE_S` = 600 s (`LANE_WATCHDOG_LINE_S`), `PRIORITY_S` = 3600 s (`LANE_WATCHDOG_PRIORITY_S`), `WINDOW_S` = 21600 s, `GROWN_MIN` = 5
+tasks and `GAP_S` = 300 s (511 T21, `watchdog/line.rs`): the status line's own faults, each said once. `LINE_S` is the task line's
+figure for builders past their count (`over-count`) and an empty tree (`tree-empty`), and a GUESS for a stage with no process or
+switched off (`stage-idle`); `PRIORITY_S` (`priority-unmoved`) and `WINDOW_S` (`queue-grown`, a third up) are the task line's;
+`GROWN_MIN`, the fewest tasks a growth must add, and `GAP_S`, the most time between two checks that counts as watched, are GUESSES.
+None is measured: on 2026-12-22 such faults stood for hours unsaid (observed, method: the GM's words in 511's `request.md`). Their
+wakes are judged by condition with the rest: a low share for one says its bound is too short, or that the line was right.
