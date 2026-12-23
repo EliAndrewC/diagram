@@ -27,3 +27,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T15 [bugfix] [kind: local/tooling] make guard-messages is red on staging: the static-runs-hooks refusal, key c764ed8dd4be287a, renders 2,312 characters against the limit of 1,800 (found on 2026-12-23 by the filing of 501 T30, which does not touch it). Shorten it so its reader loses nothing, then its message-check
       research: rendering
+- [ ] T16 [bugfix] [kind: local/tooling] the priority list keeps entries nothing can start, and the watchdog wakes the coordinating session over them: on 2026-12-23 it named 519 T05 (its box removed before it was ever filed), 516 T51 (handed in, only its tick owed), 501 T68 (waits on T81) and 492 T08 (held by a reviewer's note) as neither landed nor moved. make prioritize F=519 T=T05 CLEAR=1 answers 'has no mark to take off' though builder-next still lists it. CLEAR=1 takes an entry off the list itself, an entry whose box exists nowhere drops by itself, and the watchdog leaves out what builder-next says is rightly waiting, naming an owed tick as such
+      research: rendering
