@@ -1,7 +1,6 @@
-// The dispersed farmstead's layout (feature 444 T30, from `rolling/dispersed.py`, feature 291): the house, its yard and garden,
-// and its own grove on the sides its settlement rolled, laid in one canonical frame - the cold wind from the northwest, the deep
-// bands on the north and west, the yard on the south front, the garden against the east wall - and carried to the map's wind by a
-// symmetry of the square (`grove_sides.bundle_turn`). Pure geometry.
+// The dispersed farmstead's layout: the house, its yard and garden, and its own grove on the sides its settlement rolled. It is laid
+// in one canonical frame - the cold wind from the northwest, the deep bands on the north and west, the yard on the south front, the
+// garden against the east wall or beside the yard - and carried to the map's wind by a symmetry of the square ([`bundle_turn`]).
 //
 // Research:
 //     grove sides and depths - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: deep bands on the two windward sides, a thin band on a third and fourth rolled side, the corners closed
@@ -26,13 +25,10 @@ pub type Face = (i32, i32);
 // A symmetry of the square, `(a, b, c, d)`: a face (x, y) goes to (a x + b y, c x + d y).
 pub type Turn = (i32, i32, i32, i32);
 
-// The four faces.
+// The four faces: north, east, south and west.
 pub const N: Face = (0, -1);
-// East.
 pub const E: Face = (1, 0);
-// South.
 pub const S: Face = (0, 1);
-// West.
 pub const W: Face = (-1, 0);
 
 // A band's depth.
@@ -44,9 +40,9 @@ pub enum Depth {
     Thin,
 }
 
-// The dispersed layout's figures (feet): the yard's drying strip a band keeps out of on an unkept map, the way in through a ring,
-// the lane's room between two farms' groves, the service strip behind the house, the windward stand's depth in house depths, a
-// thin band's depth, and a bed's morning-sun reach.
+// The dispersed layout's figures (feet): the yard's drying strip that a band keeps out of on a map that does not keep the sun, the
+// way in through a ring, the lane's room between two farms' groves, the service strip behind the house, the windward stand's depth
+// (in house depths, not feet), a thin band's depth, and a bed's morning-sun reach.
 //
 // Research:
 //     yard drying strip width - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: the project's sun figures leave 39 ft open before a yard - the strip is 22 ft, a departure the code keeps until feature 417 T33 - 22
@@ -58,22 +54,18 @@ pub enum Depth {
 //     a bed's morning sun - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: no band within 50 ft east of a bed - 50
 pub const FT: (f64, f64, f64, f64, f64, f64, f64) = (22.0, 36.0, 32.0, 24.0, 1.57, 17.0, 50.0);
 
-// The farmstead in the canonical frame: the yard, the garden, the bands (each its rect, face and depth) and the farm's well pocket.
+// The farmstead in the canonical frame.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Farmstead {
-    // The threshing yard.
     pub yard: Rect,
-    // The garden bed.
     pub garden: Rect,
-    // The grove's bands.
+    // The grove's bands, each with its face and depth.
     pub groves: Vec<(Rect, Face, Depth)>,
     // The well pocket, where the farm keeps one.
     pub well: Option<Rect>,
 }
 
-// What a canonical farmstead is laid with besides its house: the gap off the house, the garden's and the yard's sizes, the grove's
-// side count, whether the garden stands beside the yard, the thin band's depth, the garden's morning reach, the way in, the yard's
-// sun strip, whether the map keeps the sun (`sun_band`), the service strip, and the well pocket's side.
+// What a canonical farmstead is laid with besides its house.
 #[derive(Clone, Copy, Debug)]
 pub struct Spec {
     // The gap between the house and its yard and garden.
@@ -92,7 +84,7 @@ pub struct Spec {
     pub sun_east: f64,
     // The way in through a ring.
     pub way_in: f64,
-    // The yard's sun strip.
+    // The yard's sun strip, which a south band keeps out of.
     pub yard_sun: f64,
     // Whether the map keeps every tree out of the plots' sun.
     pub sun_band: bool,
@@ -115,7 +107,7 @@ fn edges(r: Rect) -> (f64, f64, f64, f64) {
     )
 }
 
-// The farmstead in the canonical frame about a house of `cw` by `ch` centered on the origin (`dispersed.canonical_farmstead`).
+// The farmstead in the canonical frame about a house of `cw` by `ch` centered on the origin.
 #[must_use]
 pub fn canonical_farmstead(cw: f64, ch: f64, sp: &Spec) -> Farmstead {
     let (gap, (gw, gh), (yw, yh)) = (sp.gap, sp.garden, sp.yard);
@@ -212,7 +204,6 @@ pub fn turns_axes(t: Turn) -> bool {
     t.0 == 0
 }
 
-// A canonical face carried by the turn.
 #[must_use]
 pub fn turn_face(t: Turn, f: Face) -> Face {
     (t.0 * f.0 + t.1 * f.1, t.2 * f.0 + t.3 * f.1)
@@ -246,27 +237,22 @@ fn carried(r: Rect, t: Turn, hx: f64, hy: f64) -> Rect {
     (hx + x, hy + y, w, h)
 }
 
-// The dispersed farmstead about a house at (hx, hy) of `hw` by `hh`, carried from the canonical frame by `turn`: its parts, its
-// bands with their faces as turned, its well pocket, and the frame the placer reserves, padded by `pad` (half the lane's room).
+// The dispersed farmstead about its house, carried from the canonical frame to the map's wind.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Layout {
-    // The house.
     pub house: Rect,
-    // The yard.
     pub yard: Rect,
-    // The garden bed.
     pub garden: Rect,
-    // The bands.
     pub groves: Vec<Rect>,
     // Each band's face as turned, and its depth.
     pub faces: Vec<(Face, Depth)>,
-    // The well pocket.
     pub well: Option<Rect>,
-    // The frame reserved, unraked.
+    // The frame the placer reserves, before the house's rake: the box round every part and band, padded by half the lane's room.
     pub frame: Rect,
 }
 
-// The dispersed farmstead (`dispersed.dispersed_layout`): in every frame but the northwest the garden goes beside the yard.
+// The dispersed farmstead carried by `turn`, its frame padded by `pad`. In every frame but the northwest the garden goes beside the
+// yard, whatever `sp` says, and in the northwest only on a map that keeps the sun.
 #[must_use]
 pub fn dispersed_layout(house: Rect, sp: &Spec, turn: Turn, pad: f64) -> Layout {
     let (hx, hy, hw, hh) = house;
@@ -316,8 +302,7 @@ pub fn dispersed_layout(house: Rect, sp: &Spec, turn: Turn, pad: f64) -> Layout 
     }
 }
 
-// The bands, each standing in a bed's east reach and overlapping the bed's height cut back at its near end to a foot clear of the
-// bed; a band whose cut run would be shorter than it is wide dropped (`dispersed.clear_east_of_beds`).
+// The bands as [`cut_east`] leaves them, those it drops left out.
 #[must_use]
 pub fn clear_east_of_beds(groves: &[Rect], beds: &[Rect], reach: f64) -> Vec<Rect> {
     groves
@@ -326,7 +311,8 @@ pub fn clear_east_of_beds(groves: &[Rect], beds: &[Rect], reach: f64) -> Vec<Rec
         .collect()
 }
 
-// One band cut back out of each bed's east reach it stands in, or None where its cut run would be shorter than it is wide.
+// One band kept out of the beds' morning sun: where it stands in a bed's east reach and overlaps the bed's height, its near end is
+// cut back to a foot clear of the bed. None where what is left would be shorter than it is wide.
 #[must_use]
 pub fn cut_east(band: Rect, beds: &[Rect], reach: f64) -> Option<Rect> {
     let mut r = band;
@@ -354,8 +340,8 @@ pub fn cut_east(band: Rect, beds: &[Rect], reach: f64) -> Option<Rect> {
     Some(r)
 }
 
-// The ground a grove farm's way in crosses: from its house's front wall to the break in its front band, as wide as the break - None
-// where no band is broken (`fixture_seats.way_in_strip`). Bands and house in one frame.
+// The ground a grove farm's way in crosses: from its house's front wall to the break in its front band, as wide as the break. None
+// where no band is broken. The bands and the house are in one frame.
 //
 // Research:
 //     a grove farm's way in kept clear - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: the way-in strip handed to the fixtures as `keep`
@@ -412,8 +398,8 @@ fn along_of(r: Rect, ns: bool) -> (f64, f64, f64, f64) {
     }
 }
 
-// The square kept clear about a grove farm's front door - `out` past the yard's far edge, straight out along the line from the house
-// through the yard, `half` each way (`fixture_seats.door_room`).
+// The square kept clear where a grove farm's door path starts: centered `out` past the yard's far edge, on the side away from the
+// house, and reaching `half` each way.
 //
 // Research:
 //     the door's room past the yard - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P3, 2026-10-25); 8 ft past the yard's far edge, where the web's door path starts

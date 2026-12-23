@@ -1,4 +1,4 @@
-// The fit rules past the raster: their unit tests (feature 444 T30).
+// The fit rules past the raster of free ground.
 //
 // Research:
 //     the fit rules' tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -101,19 +101,19 @@ fn a_bed_keeps_off_running_water() {
     let mut t = Counts::default();
     let r = (500.0, 500.0, 100.0, 10.0);
     let w = |line: Vec<Pt>, hw: f64| Rules::boxed(vec![(line, hw)]);
-    // a line through the box's edges, far from its corners and center
+    // A line through the box's edges, far from its corners and center.
     assert!(on_water(
         r,
         &w(vec![(530.0, 400.0), (530.0, 600.0)], 1.0),
         &mut t
     ));
-    // near a corner
+    // A line that passes near a corner.
     assert!(on_water(
         r,
         &w(vec![(552.0, 400.0), (552.0, 600.0)], 3.0),
         &mut t
     ));
-    // a course whose box is out of reach, and one whose box reaches while its segment does not
+    // A course whose box is out of reach, and one whose box is in reach while its segment is not.
     assert!(!on_water(
         r,
         &w(vec![(900.0, 900.0), (950.0, 950.0)], 2.0),
@@ -168,7 +168,7 @@ fn every_part_is_asked_of_what_the_registry_forbids_it() {
         ..Rules::default()
     };
     assert!(admitted(&b, &Rules::default(), &mut t));
-    // a ring across the house, one wholly inside it, and one it stands wholly inside
+    // A ring across the house's wall, one wholly inside the house, and one the house stands wholly inside.
     assert!(!admitted(
         &b,
         &forbid("houses", square((h.0 + 23.0, h.1), 5.0)),
@@ -176,14 +176,14 @@ fn every_part_is_asked_of_what_the_registry_forbids_it() {
     ));
     assert!(!admitted(&b, &forbid("houses", square(h, 2.0)), &mut t));
     assert!(!admitted(&b, &forbid("houses", square(h, 500.0)), &mut t));
-    // a key the part is not filed under, and a ring far off
+    // A ring under a key no part is filed under, and a ring far off.
     assert!(admitted(&b, &forbid("wells", square(h, 2.0)), &mut t));
     assert!(admitted(
         &b,
         &forbid("houses", square((900.0, 900.0), 5.0)),
         &mut t
     ));
-    // a held fixture, and the retirement house, each under its own key; the persimmon is held by none
+    // A held fixture and the retirement house are each refused under their own key. The persimmon is held under none.
     let first = 2 + b.gardens.len() + 2;
     let at = |k: Kind| {
         let i = b.fixtures.iter().position(|(f, _)| *f == k).unwrap();
@@ -241,7 +241,7 @@ fn the_persimmon_is_dropped_from_the_sun_and_a_neighbors_refuses_the_seat() {
         50.0
     ));
     let empty = Standing::default();
-    // no sun corridor kept: nothing asked
+    // Where no sun corridor is kept, nothing is asked.
     let mut b = laid(500.0, 500.0);
     assert!(!persimmon_conflict(
         &mut b,
@@ -249,15 +249,15 @@ fn the_persimmon_is_dropped_from_the_sun_and_a_neighbors_refuses_the_seat() {
         &Rules::default(),
         &mut t
     ));
-    // its own yard's sun: the tree dropped, the seat kept
+    // A tree in its own yard's sun is dropped and the seat kept.
     let y = b.boxes[1];
     tree_at(&mut b, (y.0, y.1 + y.3 / 2.0 + 10.0));
     let n = b.boxes.len();
     assert!(!persimmon_conflict(&mut b, &empty, &sun, &mut t));
     assert!(persimmon_of(&b).is_none() && b.boxes.len() == n - 1);
-    // a seat with no tree asks only the neighbors'
+    // A seat with no tree is still asked of the neighbors' trees.
     assert!(!persimmon_conflict(&mut b, &empty, &sun, &mut t));
-    // a neighbor's yard in this tree's shade: dropped; a neighbor's tree in this yard's sun: refused
+    // A tree that shades a neighbor's yard is dropped; a seat whose yard a neighbor's tree shades is refused.
     let mut c = laid(500.0, 500.0);
     tree_at(&mut c, (y.0 + 300.0, y.1 - 300.0));
     let mut standing = Standing::default();
