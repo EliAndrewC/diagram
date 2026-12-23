@@ -1,5 +1,5 @@
-// THE TESTS OF THE CRATES BUILT ON A CHANGED CRATE THAT REACH ITS CHANGE: `make builder-checks`' step after the dependents' compile,
-// `l7r-gate rust test --dependents --crate <dirs>` (`dependents.rs`). A change can break a test of a crate built on the changed one
+// THE TESTS OF THE CRATES BUILT ON A CHANGED CRATE THAT REACH ITS CHANGE: `l7r-gate rust test --dependents
+// --crate <dirs>` (`dependents.rs`), asked by hand. A change can break a test of a crate built on the changed one
 // while the crate's own tests pass and every dependent compiles. Running every dependent's whole suite would find it at a high cost;
 // this picks the tests that can see the change.
 //

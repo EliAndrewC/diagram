@@ -1,4 +1,7 @@
-// The tests of the crates built on a changed crate: `l7r-gate rust test --dependents --crate <dirs>`, a step of `make builder-checks`.
+// The tests of the crates built on a changed crate: `l7r-gate rust test --dependents --crate <dirs>`, asked by
+// hand. `make builder-checks` does not ask it: building and running these tests took builders hours a day, and the develop-to-main gate runs
+// every crate's (`docs/process/audits/builder-dependents-tests.md`).
+//
 // The crates are every crate under `rust/` that builds on a named one by path, directly or through another (`kept.rs`'s `depended`,
 // across the families, the guard's and the gate's alike), less those named, which their own tests build. Each runs the tests that
 // reach what the named crates' delta changed ([`tested`], `kept/reach.rs`): a change of what a function does can compile in every

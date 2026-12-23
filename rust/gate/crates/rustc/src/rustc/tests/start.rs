@@ -1,5 +1,5 @@
 // The commit a builder's delta is read from (`start.rs`): a held tree's own start, else develop's merge base, over a scratch repository.
-// Its readers are `make builder-checks`, `test --reaching` and `test --dependents` (`dependents::base_of`).
+// Its readers are `make builder-checks`, `test --reaching` and `test --dependents`, which is asked by hand (`dependents::base_of`).
 
 use std::path::Path;
 use std::process::Command;

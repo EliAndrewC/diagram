@@ -152,10 +152,11 @@
       "minutes_day": 0,
       "gb_min_day": 0,
       "waited": "not measured",
-      "measured": "counted in rust test --reaching: the log does not tell the two apart",
-      "later": "not shown; 516 T03 weighs leaving it to promotion",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": []
+      "measured": "0: taken out",
+      "later": "the develop-to-main gate runs every crate's tests; the promotion runs a crate whose declared reads moved",
+      "approved": "taken out by 516 T03 on the GM's words of 2026-11-29 (specs/461-landing-lane/request.md: the crates built on a changed crate are retested at develop-to-main, absent precedent) and of 2026-12-23 (specs/516-lane-builder-followups-11/request/01-2026-12-23-a-hand-in-confirms-it-does.md: never retest without a strong reason); docs/process/audits/builder-dependents-tests.md",
+      "logged": [],
+      "state": "out"
     },
     {
       "step": "builder-checks: waits and builds",

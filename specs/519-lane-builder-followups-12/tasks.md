@@ -23,3 +23,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T12 [kind: local/tooling] a task's size stands beside its time in every timing report (the GM, 2026-12-23; RN-249): make task-time prints a landed task's test, non-test and prose lines (rust/gate/crates/measure_time/src/measure/task_time/sized.rs) and not how many test and non-test files, nor how many crates; add the three counts, give them for a task handed in and not yet on main too (with validation held none lands), and keep one size line a task with its hand-in, so a report over weeks reads it without git. Raw figures, no ratio and no target, as that file's head rules
       research: rendering
+- [ ] T06 [kind: structural/tooling] once 516 T03 and 516 T19 are both on staging, delete the code of l7r-gate rust test --dependents, which make builder-checks no longer asks (516 T03): tested in rust/gate/crates/rustc/src/rustc/dependents.rs, reached in kept/reach.rs, its joined test builds in kept/joined.rs, its arm in reaching.rs and only.rs, and their tests; keep what test --reaching and the promotion's joined builds use
+      research: rendering

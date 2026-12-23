@@ -21,7 +21,7 @@ when it "could more easily be done at the promotion or validation stages". Minut
 | `make claims-triage` | 207 | the hand-in writes the session an owed line (497 T59); the lane holds the change out of its batch while a claim is owed |
 | `make process-refs` | 160 | `check process-idents --delta` in `make builder-checks` writes a missing or stale `refs.json`; the hand-in writes it again on `staging`'s tip (486 T10) |
 | `make tiers` | 81 | nothing to catch: the brief's STOP POINT line says the review tier |
-| `check --dependents` in `make builder-checks` | 166 | `test --dependents` compiles each crate with a test that reaches the change; the promotion compiles a crate its delta holds; the develop-to-main gate builds every crate |
+| `check --dependents` in `make builder-checks` | 166 | the promotion compiles a crate its delta holds; the develop-to-main gate builds every crate (`test --dependents`, which compiled some of them in the builder, went the same day: [builder-dependents-tests.md](builder-dependents-tests.md), 516 T03) |
 | the hand-in's compile of two changes side by side (501 T42) | 184 | the promotion where its delta holds the crate that uses the moved name, else the develop-to-main gate |
 
 `make rust-changed`, the promotion's Rust tests, leaves out a crate that is only built on a changed one (the GM, 2026-11-29, in

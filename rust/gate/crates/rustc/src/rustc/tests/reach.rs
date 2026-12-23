@@ -472,8 +472,8 @@ fn no_change_and_no_dependent_run_nothing() {
     assert_eq!(nested.code, 2, "{}", nested.stdout);
 }
 
-// The command line's `test --dependents` over a scratch tree: the reached crate's run is filtered to its reaching test, through the
-// run's lock and dispatch.
+// The command line's `test --dependents`, asked by hand, over a scratch tree: the reached crate's run is filtered to its reaching test,
+// through the run's lock and dispatch.
 #[test]
 fn the_command_line_runs_a_reached_crate_filtered_to_its_reaching_test() {
     let root = shape();
