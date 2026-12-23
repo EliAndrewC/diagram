@@ -271,7 +271,7 @@ fn append(canon_text: &str, new: &[Entry]) -> String {
     )
 }
 
-// `flock` on the lock file, polled so a hung holder is a refusal rather than a hang; the lock lasts as long as the open file. The poll
+// `flock` on the lock file, waited for within a time so a hung holder is a refusal rather than a hang; the lock lasts as long as the open file. The wait
 // and the mirror are `core`'s one copy, which `make claim` takes too (feature 449 T135, FR-003).
 fn lock(path: &Path, timeout: f64) -> Result<File, String> {
     crate::record::repo::flock_within(path, timeout)?.ok_or_else(|| {

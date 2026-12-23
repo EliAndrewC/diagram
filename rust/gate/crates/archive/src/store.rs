@@ -99,7 +99,7 @@ impl Archive {
         }
     }
 
-    // The lock, held while the returned file is open. A `TimeoutError` where it is not had within `timeout` seconds.
+    // The lock, held while the returned file is open (`flock`, waited for a second at a time): a `TimeoutError` past `timeout` seconds.
     //
     // # Errors
     // The lock file cannot be made, or the lock is not had in time.

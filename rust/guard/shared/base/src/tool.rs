@@ -425,7 +425,7 @@ fn taken(program: &str, lock: &File, mode: &str) -> std::io::Result<bool> {
     }
 }
 
-// `flock` on the lock file at `path`, polled every 20 ms so a hung holder is a refusal rather than a hang: the open file holding it
+// `flock` on the lock file at `path`, waited for a second at a time so a hung holder is a refusal rather than a hang: the open file holding it
 // (the lock lasts as long as it does), or none when `timeout` seconds passed first. Its directory is made, the file opened `0o644`, as
 // `claim-feature.py`'s, `reserve-prefix.py`'s and `sources.py`'s locks did; moved here from the gate's `core::record::repo` by feature
 // 449 T145, so the attempts log the blocked-fetch guard writes in process takes the same lock (one copy, FR-003).
@@ -460,15 +460,23 @@ fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option
             .and_then(|d| Instant::now().checked_add(d))
     };
     // a child that could not be started is asked again to the deadline (a load spike passes), then is the error, never a lock held
+    // GUARD_EDIT_OK: feature 502 T38 - the wait stands in `flock --timeout`, a second at most each, where it asked `-n` every 20 ms: the
+    // lane's look at its processes (`lane_batch/src/lock_wait.rs`) sees a wait that stands, and met such a poll by chance alone
+    let mut mode = "-n".to_owned();
     loop {
-        let got = taken(program, &file, "-n");
+        let got = taken(program, &file, &mode);
         if matches!(got, Ok(true)) {
             break;
         }
-        if deadline.is_some_and(|d| Instant::now() >= d) {
+        let left = deadline.map_or(1.0, |d| (d - Instant::now()).as_secs_f64().min(1.0));
+        if left <= 0.0 {
             return got.map(|_| None);
         }
-        std::thread::sleep(Duration::from_millis(20));
+        if got.is_ok() {
+            mode = format!("--timeout={left:.3}");
+        } else {
+            std::thread::sleep(Duration::from_millis(20));
+        }
     }
     Ok(Some(file))
 }
@@ -524,6 +532,34 @@ mod tests {
         assert!(within_by("flock", &lock, 0.0).unwrap().is_some());
         // a child that answers neither taken (0) nor held (1) - `expr -n 0` exits 2 - is the error too
         assert!(within_by("expr", &lock, 0.0).is_err());
+    }
+
+    // 502 T38: a wait stands in one `flock` a second at a time, after a first ask that waits for nothing: a poll's child was gone at
+    // almost every look of the lane's watch. It ends at its deadline where the lock stays held, and takes one let go meanwhile.
+    #[test]
+    fn a_wait_for_a_held_lock_stands_in_flock_and_takes_it_once_let_go() {
+        let dir = crate::tempdir::TempDir::new("tool-flock-stands");
+        let (lock, asks) = (dir.path().join("lock"), dir.path().join("asks"));
+        let by = dir.path().join("flock-said");
+        let log = asks.display();
+        let text = format!("#!/bin/sh\nprintf '%s\\n' \"$1\" >> '{log}'\nexec flock \"$@\"\n");
+        crate::testkit::write_executable(&by, &text);
+        let held = within_by("flock", &lock, 0.0).unwrap().unwrap();
+        assert!(within_by(&by.to_string_lossy(), &lock, 0.3)
+            .unwrap()
+            .is_none());
+        let said = std::fs::read_to_string(&asks).unwrap();
+        let said: Vec<&str> = said.lines().collect();
+        assert_eq!(said[0], "-n");
+        assert!(said[1].starts_with("--timeout=0."), "{said:?}");
+        // a poll every 20 ms would have asked some fifteen times
+        assert!(said.len() < 8, "{said:?}");
+        let free = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(200));
+            assert!(flock(&held, "-u"));
+        });
+        assert!(within_by("flock", &lock, 30.0).unwrap().is_some());
+        free.join().unwrap();
     }
 
     #[test]
