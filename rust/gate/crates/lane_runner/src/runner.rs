@@ -633,7 +633,10 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
         built: &built,
         moved: &asked,
     };
-    let done = crate::dispatch::run::with_beside(common, poll_s, || work(&mut run));
+    let done =
+        crate::dispatch::run::with_beside(common, crate::supervised::Which::Lane, poll_s, || {
+            work(&mut run)
+        });
     ended(common, (lock, pid), moved.take(), done, exec)
 }
 

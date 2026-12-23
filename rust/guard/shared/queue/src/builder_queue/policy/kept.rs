@@ -6,8 +6,8 @@
 // reading modules' file names: every entry of the clone's `specs/` to the depth of a feature's `plan/` parts; every directory of
 // its `rust/` and each `Cargo.toml` (the crate walk, `held::Crates`); `docs/settings/`, the reviewer notes and the `Makefile`;
 // the pool's, the lane's, the holds', the passes' and the starts' files in the git common directory; every ref with its value and
-// the tree it is checked out in (each `git` read of the ranking is at a ref or a commit); whether the lane's two runners hold
-// their locks, and the lane's supervisor its own; the passes lapsed now ([`crate::sched_pass::lapsed`]); the binary itself; and
+// the tree it is checked out in (each `git` read of the ranking is at a ref or a commit); whether the lane's two runners and
+// their supervisors hold their locks; the passes lapsed now ([`crate::sched_pass::lapsed`]); the binary itself; and
 // the earliest time a hold the ranking read lapses by the clock ([`lapses_at`]), past which the print is stale. A file is printed
 // by its size, its change and modify times and its inode; a directory's times move when an entry is made, removed or renamed in
 // it, so a check stats the paths the print holds and walks nothing.
@@ -160,15 +160,18 @@ fn refs(common: &Path) -> Option<String> {
     Some(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-// Whether the lane's runner and the correctness tier's runner hold their locks, and the lane's supervisor its own: a runner it
-// restarts is read as one living (`l7r_lane::lane_wake::runner_or_restart`).
-fn locks(common: &Path) -> [bool; 3] {
-    use l7r_lane::lane_wake::{lock_held, CHECK_LOCK, RUNNER_LOCK, SUPERVISE_LOCK};
-    [
-        lock_held(common, RUNNER_LOCK),
-        lock_held(common, CHECK_LOCK),
-        lock_held(common, SUPERVISE_LOCK),
-    ]
+// GUARD_EDIT_OK: feature 511 T23 - the correctness tier's supervisor added, its runner starting the builders at `staged`
+// Whether the lane's runner, the correctness tier's and the supervisor of each hold their locks: a runner its supervisor restarts is
+// read as one living (`l7r_lane::lane_wake::dispatcher_lives`).
+fn locks(common: &Path) -> [bool; 4] {
+    use l7r_lane::lane_wake as w;
+    let all = [
+        w::RUNNER_LOCK,
+        w::CHECK_LOCK,
+        w::SUPERVISE_LOCK,
+        w::SUPERVISE_CHECK_LOCK,
+    ];
+    all.map(|name| w::lock_held(common, name))
 }
 
 // The passes lapsed at `now`, epoch seconds.
@@ -187,7 +190,7 @@ pub struct Print {
     clone: PathBuf,
     exe: Option<Stat>,
     refs: Option<String>,
-    locks: [bool; 3],
+    locks: [bool; 4],
     lapsed: Vec<String>,
     // When a hold the ranking read lapses by the clock alone ([`lapses_at`]: a task held off as too early), epoch seconds.
     #[serde(default)]

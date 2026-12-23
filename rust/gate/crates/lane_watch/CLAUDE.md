@@ -13,5 +13,6 @@
 |  | `watchdog/pick.rs`: a free tree with work offered; `orphan.rs` a held tree with no builder; `heal.rs` one it frees itself |  |
 |  | `watchdog/stall.rs`: a red or a hand-in left standing; `stall/placed.rs` a red already in hand |  |
 |  | `watchdog/progress.rs`: a run too slow, a branch that does not move; `progress/live.rs` its readers |  |
+|  | `watchdog/line.rs`: the status line against the settings and the GM's priorities; `line/live.rs` its readers |  |
 |  | `watchdog/still.rs`: a command that stands still |  |
 |  | `watchdog/judge.rs`: `make watchdog-report` |  |

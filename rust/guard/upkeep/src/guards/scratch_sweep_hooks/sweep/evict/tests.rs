@@ -70,8 +70,6 @@ fn record(c: &Config, text: &str) {
 fn world() -> (TempDir, Config) {
     let base = TempDir::new("guard-sweep-evict");
     let mut c = Config::from_env(&|_| None, 4242);
-    // the count these cases are written for, whatever the default
-    c.builders = Some(3);
     c.cargo = base.join("cargo");
     c.mirror = base.join("diagram");
     c.clones = c.mirror.join(".clones");
@@ -84,7 +82,11 @@ fn world() -> (TempDir, Config) {
     std::fs::create_dir_all(c.mirror.join(".worktrees/coordinator")).unwrap();
     register(&c, &[]);
     // the pool's spare trees none, so the line stands at the builder count; the default is its own case's
-    record(&c, r#"{"tree-spare": {"state": "0"}}"#);
+    // the count these cases are written for, whatever the default
+    record(
+        &c,
+        r#"{"builders": {"state": "3"}, "tree-spare": {"state": "0"}}"#,
+    );
     let k = c.cargo.clone();
     tree(&c, "busy", 1);
     tree(&c, "idle", 48);
@@ -203,7 +205,7 @@ fn taken(c: &Config, held: &[PathBuf], of: &[&str]) -> Vec<String> {
         .collect()
 }
 
-// A free pool tree past the trees `L7R_BUILDERS` (3) can hand out - a handout takes the first free tree in the registry's order - has
+// A free pool tree past the trees a recorded count of 3 can hand out - a handout takes the first free tree in the registry's order - has
 // its profiles taken, coverage and all; the first three are kept warm, the coordinator's tree (a reserved holder's) uncounted, and an
 // entry with no tree's name passed over and counted for nothing.
 // Asserts DISK_SWEPT_BY_AGE.idle_profiles.
@@ -233,7 +235,7 @@ fn a_free_pool_tree_past_the_builder_count_has_its_profiles_taken() {
 // Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn past_the_count_a_held_or_busy_tree_is_kept_and_the_knob_moves_the_line() {
-    let (_base, mut c) = world();
+    let (_base, c) = world();
     pool(
         &c,
         &[
@@ -247,17 +249,19 @@ fn past_the_count_a_held_or_busy_tree_is_kept_and_the_knob_moves_the_line() {
     let of = ["p1", "p2", "p3", "p4", "p5"];
     assert_eq!(taken(&c, &[], &of), ["p5"]);
     assert!(taken(&c, &[c.cargo.join("p5/debug/x")], &of).is_empty());
-    c.builders = Some(2);
+    record(
+        &c,
+        r#"{"builders": {"state": "2"}, "tree-spare": {"state": "0"}}"#,
+    );
     assert_eq!(taken(&c, &[], &of), ["p3", "p5"]);
 }
 
-// Where the environment names no count, the recorded count (`make builders-set`, in the coordinator's tree's switch record) moves the
+// The recorded count (`make builders-set`, in the coordinator's tree's switch record) moves the
 // line: at a recorded two, the third tree is taken; with none recorded, the default count keeps the first four.
 // Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
-fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
-    let (_base, mut c) = world();
-    c.builders = None;
+fn the_recorded_count_moves_the_line_and_none_recorded_is_the_default() {
+    let (_base, c) = world();
     pool(
         &c,
         &[
@@ -268,6 +272,7 @@ fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
             ("p5", false),
         ],
     );
+    record(&c, r#"{"tree-spare": {"state": "0"}}"#);
     let of = ["p1", "p2", "p3", "p4", "p5"];
     assert_eq!(taken(&c, &[], &of), ["p5"]);
     record(
@@ -283,17 +288,15 @@ fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
 // Asserts DISK_SWEPT_BY_AGE.idle_profiles.
 #[test]
 fn the_pool_s_spare_trees_are_kept_warm_past_the_builder_count() {
-    let (_base, mut c) = world();
+    let (_base, c) = world();
     let of = ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8"];
     pool(&c, &of.map(|t| (t, false)));
-    c.builders = Some(4);
     record(&c, "{}");
     assert_eq!(taken(&c, &[], &of), ["b8"]);
     record(&c, r#"{"tree-spare": {"state": "x"}}"#);
     assert_eq!(taken(&c, &[], &of), ["b8"]);
     record(&c, r#"{"tree-spare": {"state": "1"}}"#);
     assert_eq!(taken(&c, &[], &of), ["b6", "b7", "b8"]);
-    c.builders = None;
     record(&c, r#"{"builders": {"state": "5"}}"#);
     assert!(taken(&c, &[], &of).is_empty());
 }

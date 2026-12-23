@@ -19,6 +19,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make tool-yield` | every tool of the project (guard, check, target, review, step): how often it runs, how often it changed something, its likely misfires | `rust/gate/crates/measure_session/src/measure/tool_yield.rs` |
 | `make guard-log` | the guard firings, listed and filtered | `rust/gate/crates/measure_session/src/measure/guard_log.rs` |
 | `make watchdog-report` | does the coordinator watchdog wake the session when it should: the share of its wakes the session acted on within `LANE_WATCHDOG_ACT_S` (an owed item closed, a builder briefed, a filing, or the owed dispatch made), by condition (477 T398) | `rust/gate/crates/lane_watch/src/watchdog/judge.rs` |
+| `make builder-steps-cost DAY=` | what did each step every builder pays for take on a day, all builders together, against what its row states (516 T08) | `rust/gate/crates/checks/src/checks/builder_steps/cost.rs` |
 | `make restart-reviews` | does the restart reviewer stop the right tasks: how many reviews of a run-list task's restart gave each verdict, how many the session overrode, and each one's reasons (489 T98) | `rust/gate/crates/lane_dispatch/src/dispatch/run/restart/over.rs` |
 | `make audit` | how the gate has actually been used: every gate run and bypass, the guard firings with their escape rates, the claimed feature numbers | `rust/gate/crates/measure/src/measure/audit.rs` |
 

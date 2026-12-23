@@ -1,0 +1,27 @@
+## 2026-12-23: a list of every builder's steps, judged by another and read by the day (516 T08)
+
+- **Weighed**: the checklists that stood, which ask a task about its approach and none about a builder's time; a new question on one of
+  them; or a list of the steps themselves, compared with what the tree runs. Where to ask it: in the builder, at the hand-in, at
+  promotion or at validation. Who answers: the author, or another reader.
+- **Taken**: `row_judged`, `taken_out_stays_out`, `asked_at_promotion` and `day_told`, as the task line has them from the GM's message of
+  2026-12-23 (516 `request.md`, RN-242). At promotion, because a step reaches the other builders when `develop` moves.
+- **Rejected**: a question alone, since the notes that said the same of coverage and of checks moved earlier (RN-210, RN-213) were read by
+  no one when the next steps were added. The check in a builder or its hand-in: it would be a step of the kind it weighs. Steps standing
+  when the list was made judged one by one first: that would hold the list back, and the day's telling names the worst of them.
+- **Reopens**: a step met in the builders that neither the check nor the day's telling named.
+- **Measurements**:
+  - `2026-12-23T15-55-40Z`: every step's minutes on 2026-12-22, the day most rows state, and on the part of 2026-12-23 then gone: the
+    line hand-ins wait in had taken more than half of all their time that day.
+  - `2026-12-23T17-39-32Z`: 2026-12-22 again, with the calls builders made of the other commands they are told to run: 13 took over 5 minutes,
+    `make rust-test` 1,046 and `make task-add` 729.
+  - The list met 516 T01's and T21's changes of the recipe and the hand-in before it landed: it named two steps with no row and rows of
+    steps that had gone, and showed that a step asked through a shell function was not read, which it now is.
+
+## 2026-12-23: minutes waited on and minutes beside the work are kept apart (516 T08)
+
+- **Weighed**: one figure of minutes for every step, or the waited and the parallel apart.
+- **Taken**: `waits_apart`, and `day_told` naming the kind of each step it tells of, from the GM's message of the same day (516's request,
+  RN-243).
+- **Rejected**: leaving parallel steps out of the day's telling: their memory and processor time are a cost the task line has read back
+  too. Taking a step for parallel because it was built to run so: most plan reviews were dispatched with nothing left to do beside them.
+- **Reopens**: a ruling of the GM's, or a day's figures that show a parallel step slowing the builders by its load.

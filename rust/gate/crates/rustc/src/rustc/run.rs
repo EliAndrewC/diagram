@@ -60,10 +60,6 @@ pub(super) fn run_seen(
     // Cargo can run for minutes, so this process's freed memory is given back to the system before the wait.
     l7r_base::arena::settle();
     command.args(words).envs(env);
-    // the caller's builder counts are no test's: taken out here once, for every crate's test run
-    for k in l7r_gate_rustc_base::BUILDER_COUNTS {
-        command.env_remove(k);
-    }
     let started = command
         .env_remove("L7R_GATE_TREE")
         .env_remove(tmpfs::WRAP)

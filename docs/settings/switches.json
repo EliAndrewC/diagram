@@ -31,9 +31,15 @@
   },
   "builders": {
     "state": "6",
-    "why": "Eli, 2026-12-22 11:40 PM ET: nine was too many for the container's memory, so fewer builders; repairs count too",
+    "why": "Eli, 2026-12-22 11:40 PM ET: nine was too many for the container's memory, so fewer builders",
     "who": "Eli Courtwright",
     "utc": "2026-12-23T04:38:58Z"
+  },
+  "builders-light": {
+    "state": "9",
+    "why": "511 T23: the count the session's launcher ran the documents' and measurements' builders at since 2026-12-22, put on the record as the environment variable that held it goes",
+    "who": "511 T23's builder",
+    "utc": "2026-12-23T14:30:00Z"
   },
   "lane-dispatch": {
     "state": "runner",

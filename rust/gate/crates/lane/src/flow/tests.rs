@@ -29,9 +29,11 @@ mod filing;
 mod fix;
 mod fixup_merge;
 mod hand_in;
-mod hand_in_turn;
+mod hand_in_green;
 mod held_idle;
 mod held_out;
+// promotion's runner starts the pool's builders at `staged`
+mod in_promotion;
 mod landing;
 mod last_check;
 mod light;
@@ -52,6 +54,7 @@ mod soft_cap;
 mod stop_one;
 // a stopped builder's task briefed again first
 mod stopped;
+mod stray;
 mod tick;
 mod unreviewed;
 mod withdrawn;
@@ -107,7 +110,7 @@ impl World {
         put(&root, &format!("{SPEC}/plan.md"), PLAN);
         put(&root, &format!("{SPEC}/spec.md"), SPEC_MD);
         put(&root, "a.txt", "a\n");
-        // the gate's tools a stand-in that passes: the spec lint and the audit register's delta check, which the staged hand-in asks
+        // the gate's tools a stand-in that passes
         std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
         l7r_gate_core::write_executable(&root.join(TOOL), "#!/bin/sh\nexit 0\n");
         git(&root, &["add", "-A"]);
@@ -191,7 +194,12 @@ impl World {
 
     // [`World::promote_by`], each check's exit and what its run prints: the failing tests a red names.
     pub fn promote_saying(&self, code: &dyn Fn(&Path, &str) -> (i32, String)) -> bool {
-        let checks = vec!["rust-test".to_owned()];
+        self.promote_check("rust-test", code)
+    }
+
+    // [`World::promote_saying`] with `check` the tier's one check: a hook suite's red cases are read from its own target's output.
+    pub fn promote_check(&self, check: &str, code: &dyn Fn(&Path, &str) -> (i32, String)) -> bool {
+        let checks = vec![check.to_owned()];
         let tree = |c: &str| snapshot::tree(&self.common, c);
         let make = |tree: &Path, target: &str, attempt: &Path| {
             let text = std::fs::read_to_string(attempt).unwrap_or_default();

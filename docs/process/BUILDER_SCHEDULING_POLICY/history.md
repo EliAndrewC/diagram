@@ -152,3 +152,13 @@
 - **Rejected**: a speed filing tagged `[perf]` with no question (the plan review of 2026-12-21): the next fault like T15 would
   rank behind the `first` feature.
 - **Reopens**: the GM's word that measurement ranks below throughput work.
+
+## An escape that served every later start: any two words, or one start and one pick (2026-12-23, 511 T23)
+
+- **Weighed**: `SCHED_OK` passing on any ground of two words, against a text that names the task it starts and the pick it passes and
+  serves one brief. Of 287 briefs from 2026-12-22T04:00Z to 12-23T13:30Z, 135 passed the pick on it, 132 of them under two standing
+  texts, while a prioritized task waited; the GM (RN-239): "we just need to eliminate the bugged way to do things and make the
+  correct way to do things the only possible way?".
+- **Taken**: the second, in `departure_refused` (`rust/guard/shared/queue/src/sched_escape.rs`),
+  for a prioritized pick as for any; the runner's own text is asked no earlier use, since its walk makes it for each pick.
+- **Reopens**: a pick that truly cannot run held a start back, no text of this form serving it.

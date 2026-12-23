@@ -117,7 +117,7 @@ fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_
             "make builder-brief T=T4 F=451 KIND=fix",
             &["451 T3", "451 T2"]
         ),
-        "make builder-brief T=T4 F=451 KIND=fix SCHED_OK=\"451 T3, 451 T2 refused by the handout\""
+        "make builder-brief T=T4 F=451 KIND=fix SCHED_OK=\"451 T4 past 451 T3, 451 T2: refused by the handout\""
     );
     assert_eq!(
         sched_ok("make builder-brief T=T4", &[]),
@@ -220,11 +220,11 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_light_pick_meets_the_light_count_alone() {
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "1");
     let dir = TempDir::new("handout-light");
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
+    crate::builder_queue::light::record(&common, 1);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T4 [kind: local/tooling] code\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",

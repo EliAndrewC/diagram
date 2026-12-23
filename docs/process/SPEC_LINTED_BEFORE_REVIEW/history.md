@@ -113,3 +113,12 @@
 - **Taken**: the text stands and the code is to follow, filed as 495 T86.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes - where a landed research.md already holds the `WITHDRAWN:` marker, a change that touches that spec and puts the withdrawn text back, in its spec.md or anywhere in the tree.
 - **Reopens**: withdrawn text that already stood on main refused as the change's own, once the base is scanned as it stood there.
+
+## 2026-12-23: the hand-in confirms a builder's lint and asks none itself (516 T01)
+
+- **Weighed**: the lint asked again at the hand-in, as `touched_files_whole` said, or the green of `make builder-checks` confirmed there. The
+  first passes, this lint among their checks, took 1,371 minutes over 796 hand-ins in four days (`docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md`).
+- **Taken**: the green confirmed, for exactly the files handed in, and a hand-in without one refused. The GM, 2026-12-23: "shouldn't we
+  merely be confirming that it did and quickly rejecting the hand-in if it wasn't run". The push still lints.
+- **Rejected**: the lint left out of the hand-in with nothing confirmed. A plan section written after the checks would reach `staging` unread.
+- **Reopens**: a finding on `staging` in a file whose builder's checks were green.

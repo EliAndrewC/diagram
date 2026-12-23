@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: builders set aside for work that compiles nothing
-for: a docs task or a process-decision conversion gets a builder without waiting for a Rust builder's tree - a second set of pool trees, `light<N>`, with no build cache and a count of its own (L7R_BUILDERS_LIGHT), which neither the Rust count nor the memory sampler's step bounds (497 T07); two of them since 497 T09, which keeps a light tree from building anything
+for: a docs task or a process-decision conversion gets a builder without waiting for a Rust builder's tree - a second set of pool trees, `light<N>`, with no build cache and a count of its own (the setting builders-light), which neither the Rust count nor the memory sampler's step bounds (497 T07); two of them since 497 T09, which keeps a light tree from building anything
 measured: 2026-12-19
 measurement: BEFORE, one builder count of 6 for every kind of task - a builder's own process held 65 to 88 MB (six read, PSS, 2026-12-19 17:49Z) while the container stood at 5.7 GiB of its 10 GiB in anonymous memory and the load at 53 to 76 on 22 cores; of 542 task ids named by develop's commits in seven days, 386 changed Rust code and about 122 only documents, comments or scripts (read from the commits' files, filings not told apart, so a ceiling). AFTER - not measured, owed now that 497 T09 has turned the count on - light tasks a day, their wait for a tree, hand-in conflicts, and the wait of Rust builds with them running
 command: make builder-trees (the light trees and their holders); make lane (`6 + 2doc / 6 builders`, the word `active` dropped by 499 T44); grep light <git common dir>/builder-pool.log; make rust-test CRATE=rust/gate/crates/task ONLY=light

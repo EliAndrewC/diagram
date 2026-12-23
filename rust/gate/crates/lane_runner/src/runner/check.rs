@@ -12,8 +12,13 @@
 //
 // The loop ([`work`]) turns every [`super::POLL_S`]. A stop request that names this runner ends it, read between snapshots so that
 // the one in flight finishes first. [`super::LANE_IDLE_S`] with no snapshot run, and with no repair builder of its own still
-// running, ends it as `idle`. Every line it writes carries `"tier": "check"`, its `start` and `stop` lines too, so that nothing
+// running, ends it as `idle`, but never while it starts the pool's builders, whose trees come free at any time. Every line it writes carries `"tier": "check"`, its `start` and `stop` lines too, so that nothing
 // takes them for the lane runner's.
+//
+// At the `staged` base this runner also starts the pool's builders and reads their ends (`l7r_lane::lane_wake::promotion_dispatches`),
+// on threads beside its loop (`crate::dispatch::run::with_beside`): a check takes from minutes to two hours, and a freed tree must not
+// wait for it. Validation's runner does so elsewhere. It would be the wrong one here, since a hold or validation switched off, which
+// keep work from main alone, would then leave every tree empty.
 //
 // A runner that was killed is started again by its supervisor. Where no supervisor watches, the lane's runner does it ([`revive`]).
 
@@ -306,6 +311,11 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     }
 }
 
+// What the tier runs after the knob's checks, whatever the knob names: the list of what builders pay for (`make builder-steps`). It is
+// asked here once for all because no builder may be made to ask it, and last because it then uses the program the checks have built.
+// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
+pub const STEPS: &str = "builder-steps";
+
 // The tier's knobs `check-tier-wait-s` and `check-tier-checks`. They are read from the clone's switch record before each step, so
 // that a `make tiers SET=` reaches a tier already running.
 //
@@ -319,7 +329,11 @@ pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
         reason = "a wait in seconds, far below the 2^52 an f64 holds exactly"
     )]
     let wait = seconds(common, CHECK_TIER_WAIT_S)? as f64;
-    Ok((wait, targets(common, CHECK_TIER_CHECKS)?))
+    let mut checks = targets(common, CHECK_TIER_CHECKS)?;
+    if !checks.iter().any(|c| c == STEPS) {
+        checks.push(STEPS.to_owned());
+    }
+    Ok((wait, checks))
 }
 
 // `l7r-gate lane --work --tier check <common>`: the tier's detached runner. It takes its lock, or leaves at once where another won
@@ -418,7 +432,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
             env,
         };
         let ran = snapshot::polled(&t, &mut seen, &mut rest);
-        let busy = repair_builders(common);
+        let busy = repair_builders(common) || l7r_lane::lane_wake::promotion_dispatches(common);
         ran.map(|r| r || busy)
     };
     let (tree, own) = (moved::lane_tree(common), env(l7r_gate_core::build::ENV));
@@ -439,7 +453,8 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
         step: &mut step,
         moved: &mut asked,
     };
-    let done = work(&mut run);
+    let which = crate::supervised::Which::Check;
+    let done = crate::dispatch::run::with_beside(common, which, poll_s, || work(&mut run));
     // The runner goes on as the build it now has to be, its lock never let go.
     let on = found
         .take()
