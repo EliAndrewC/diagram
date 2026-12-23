@@ -4441,7 +4441,7 @@
   ]
  },
  "fu": {
-  "def": "In the Rites of Zhou, a square of land a hundred paces on a side, the module by which the classical capital's court and market are each sized.",
+  "def": "In the Rites of Zhou, a square of land a hundred paces on a side, the module by which the classical capital's court and market are each sized. After a place name, as in Suzhou fu, it is another word: a prefecture, the administrative tier above the county.",
   "variants": [
    "fu"
   ]
@@ -5453,7 +5453,7 @@
   ]
  },
  "fang": {
-  "def": "A ward of a Chinese city: one of the neighborhood units a town was divided into, each holding several posts of the night watch.",
+  "def": "A ward of a Chinese city: one of the neighborhood units a town was divided into, each holding several posts of the night watch. In building accounts the same word is a measure of bulk for stone, brick or earth, and its size was not always the same: in the price list of Qing Beijing a fang of rubble was a heap 10 chi square and 2.5 chi high, and on the Yellow River in the 1830s a fang of brick was a thousand bricks.",
   "variants": [
    "fang"
   ]
@@ -8909,7 +8909,7 @@
   ]
  },
  "curb": {
-  "def": "The low wall of stone or wood built round the mouth of a well, which keeps anyone or anything from falling in; seen from above, the ring that marks where the well is.",
+  "def": "The low wall of stone or wood built round the mouth of a well, which keeps anyone or anything from falling in; seen from above, the ring that marks where the well is. The word also names the row of stones set along the edge of a pavement, a terrace or a bridge's deck.",
   "variants": [
    "curb",
    "curbs",
@@ -23421,6 +23421,60 @@
    "Lueyang"
   ]
  },
+ "xian": {
+  "def": "A Chinese county, the administrative tier below the prefecture; it follows the county's name, as in Kunshan xian.",
+  "variants": [
+   "xian"
+  ]
+ },
+ "tuff": {
+  "def": "A rock formed of hardened volcanic ash. The Tatsuyama stone sold by Osaka's stone shops was one.",
+  "variants": [
+   "tuff",
+   "tuffs",
+   "rhyolitic tuff"
+  ]
+ },
+ "squared zhang": {
+  "def": "A measure of bulk for cut stone in Ming and Qing price lists: a block 10 chi long, 1 chi wide and 1 chi thick, or the same bulk in another shape. By this project's reckoning it weighed about 880 kg (~1,950 lb).",
+  "variants": [
+   "squared zhang"
+  ]
+ },
+ "iron cramp": {
+  "def": "A short iron bar let into holes cut in two neighboring stones of a wall, to lock them together.",
+  "variants": [
+   "iron cramp",
+   "iron cramps"
+  ]
+ },
+ "facing stone": {
+  "def": "The cut stone that forms the outer face of a wall, dam or sluice, with rubble or earth behind it.",
+  "variants": [
+   "facing stone",
+   "facing stones"
+  ]
+ },
+ "bluish-white stone": {
+  "def": "A good building stone used for the public works of Ming and Qing Beijing, quarried at Dashiwo and Panshan. In 1723 a small block of it was rated at a little under half the price of white marble.",
+  "variants": [
+   "bluish-white stone"
+  ]
+ },
+ "pier's nose": {
+  "def": "The pointed end of a bridge's pier, which faces the current and parts it.",
+  "variants": [
+   "pier's nose",
+   "piers' noses"
+  ]
+ },
+ "stair string": {
+  "def": "The sloping piece, here a stone slab, that runs up the side of a flight of steps and closes the steps' ends.",
+  "variants": [
+   "stair string",
+   "stair strings"
+  ]
+ },
  "sleeper": {
   "def": "One of the heavy horizontal timbers laid under a floor or veranda to carry the joists, or the boards directly.",
   "variants": [
@@ -24180,6 +24234,20 @@
   "variants": [
    "tie beam",
    "tie beams"
+  ]
+ },
+ "footing stone": {
+  "def": "A flat stone laid at the foot of a wall, a post or a doorway to carry what stands on it. Those priced for the doors of Beijing's granaries in 1615 were 11 chi long.",
+  "variants": [
+   "footing stone",
+   "footing stones"
+  ]
+ },
+ "kan stone": {
+  "def": "In a Chinese bridge contract of 1879, a stone for a bank or an edge, priced together with the slabs of the bridge's deck.",
+  "variants": [
+   "kan stone",
+   "kan stones"
   ]
  }
 }
