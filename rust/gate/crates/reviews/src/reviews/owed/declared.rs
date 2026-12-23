@@ -48,17 +48,15 @@ fn read_strict(path: &Path) -> String {
 
 // Feature directory `dir`'s open tasks, a rolled-over tasks.md's parts read in their place.
 fn boxes_strict(dir: &Path) -> String {
-    let text = l7r_records::features::task_view::open_tasks(dir);
+    let text = l7r_records::features::archive::tasks_parts::full(dir);
     crate::record::repo::universal(&text)
 }
 
 // Feature `spec`'s open tasks at the base (`spec` its directory from the root), a rolled-over tasks.md's parts too.
 fn boxes_at(shown: &mut Shown, spec: &str) -> String {
-    let (root, base) = (shown.root, shown.base);
     let cell = std::cell::RefCell::new(shown);
     let at = |rel: &str| cell.borrow_mut().get(&format!("{spec}/{rel}"));
-    // and its tasks that are files of their own (498 T07)
-    l7r_records::features::task_view::open_tasks_at(&at, root, base, spec)
+    l7r_records::features::archive::tasks_parts::full_with(&at)
 }
 
 // The bundle `make verify` judges: its feature's directory from the root and the task it starts. It is carried in by

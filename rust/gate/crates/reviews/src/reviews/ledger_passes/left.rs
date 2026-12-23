@@ -59,8 +59,9 @@ pub struct Landing<'a> {
 // withdrawn or renumbered task is ticked nowhere, and its row, left to a landing that never comes, would never be written.
 fn open(repo: &Path, feature: &str, task: &str) -> bool {
     // read whole, a rolled-over tasks.md's parts too
-    let text =
-        l7r_records::features::task_view::open_tasks(&l7r_gate_core::spec_dir::dir(repo, feature));
+    let text = l7r_records::features::archive::tasks_parts::full(&l7r_gate_core::spec_dir::dir(
+        repo, feature,
+    ));
     text.lines().any(|line| {
         line.strip_prefix("- [ ] ")
             .is_some_and(|rest| rest.split_whitespace().next() == Some(task))

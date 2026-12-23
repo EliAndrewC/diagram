@@ -16,8 +16,6 @@ use serde_json::Value;
 use crate::builder_queue::perf::performance;
 use crate::builder_queue::policy::{self, Ranked, Ranking};
 use l7r_base::state::field;
-use l7r_records::features::lookup::{feature, is_feature_id, task, At};
-use l7r_records::features::task_view;
 
 fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -145,11 +143,6 @@ fn waits(
     if let Some((_, named)) = &clause {
         on.extend(boxes.iter().map(|(o, _)| o.as_str()).filter(|o| named(o)));
     }
-    let outside: Vec<&str> = task_view::waits_outside(title)
-        .into_iter()
-        .filter(|word| stands_open(root, word))
-        .collect();
-    on.extend(outside);
     if !on.is_empty() {
         let mut seen = HashSet::new();
         on.retain(|t| seen.insert(*t));
@@ -164,18 +157,6 @@ fn waits(
         }
         _ => Ok(None),
     }
-}
-
-// Whether `word`, a task or a feature a task's file waits on, is still open in the tree `root`. One found nowhere is: the wait stays, and
-// is said, where a reading of it as met would start the task early.
-fn stands_open(root: &Path, word: &str) -> bool {
-    let at = At::Tree(root);
-    if is_feature_id(word) {
-        return feature(at, word).map_or(true, |f| {
-            l7r_records::features::state(&root.join(f.path)).map_or(true, |s| s != "closed")
-        });
-    }
-    task(at, word).map_or(true, |t| t.open)
 }
 
 // GUARD_EDIT_OK: feature 461 T94 - the wait reading shared with the scheduling policy's reader, so its pick is a task that can start

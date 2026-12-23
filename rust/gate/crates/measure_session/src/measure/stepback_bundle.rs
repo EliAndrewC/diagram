@@ -447,8 +447,8 @@ fn open_tasks(dir: &Path) -> Result<Vec<String>, Raised> {
         return Ok(Vec::new());
     }
     super::events::read_text(&tasks)?;
-    // read whole, with the parts of a rolled-over tasks.md and the tasks that are files of their own
-    let text = l7r_records::features::task_view::open_tasks(dir);
+    // read whole, with the parts of a rolled-over tasks.md
+    let text = l7r_records::features::archive::tasks_parts::full(dir);
     Ok(splitlines(&text)
         .into_iter()
         .filter(|l| l.starts_with("- [ ]"))

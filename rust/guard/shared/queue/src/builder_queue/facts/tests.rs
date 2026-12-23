@@ -192,8 +192,7 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     let before = spawned();
     reads.preload(&dirs);
     let preloaded = spawned();
-    // the lists and the plans, the archives, and one listing of every feature's task files (498 T07)
-    assert!(preloaded - before <= 3, "{}", preloaded - before);
+    assert!(preloaded - before <= 2, "{}", preloaded - before);
     let got: Vec<String> = dirs.iter().map(|d| reads.done(d)).collect();
     assert_eq!(got, want);
     // Reads::done started no git after the preload
@@ -234,51 +233,4 @@ fn spec_texts_reads_a_rolled_over_tasks_md_whole() {
     );
     assert_eq!(spec_texts(&dirs, "tasks.md"), whole);
     assert_eq!(spec_texts(&dirs[..1], "spec.md"), vec![String::new()]);
-}
-
-// 498 T07: the run list reads a feature's task files as lines of its tasks.md and sections of its plan.md - the clone's, and at `staged`
-// `staging`'s - one asked alone, many at once or preloaded; and a finished file on `develop` meets a wait on its task. Catches a task
-// filed as a file that no queue offers.
-#[test]
-fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
-    let tmp = TempDir::new("queue-task-files");
-    let clone = tmp.join("clone");
-    std::fs::create_dir_all(&clone).unwrap();
-    git(&clone, &["init", "-q"]);
-    let (a, b) = (clone.join("specs/1-a"), clone.join("specs/2-b"));
-    let own = |id: &str| format!("---\nid: {id}\ntitle: own\n---\n\nWhy.\n");
-    put(&a.join("tasks.md"), "- [ ] T1 one\n");
-    put(&a.join("plan.md"), "# P\n");
-    put(&a.join("tasks/F1.T2.md"), &own("F1.T2"));
-    put(&a.join("tasks/closed/F1.T3.md"), &own("F1.T3"));
-    put(&b.join("tasks.md"), "- [ ] T1 plain\n");
-    git(&clone, &["add", "-A"]);
-    git(&clone, &["commit", "-q", "-m", "one"]);
-    for r in ["staging", "develop"] {
-        git(&clone, &["branch", r]);
-    }
-    let tasks = "- [ ] T1 one\n- [ ] T2 [touches: none] own\n";
-    let plan = "# P\n\n### T2 (own)\n\nWhy.\n";
-    let both = [tasks, "- [ ] T1 plain\n"];
-    for staged in [false, true] {
-        if staged {
-            put(
-                &clone.join("docs/settings/switches.json"),
-                "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-            );
-            // the clone's own files gone: `staging`'s are read
-            std::fs::remove_dir_all(a.join("tasks")).unwrap();
-        }
-        assert_eq!(spec_text(&a, "tasks.md"), tasks, "{staged}");
-        assert_eq!(spec_text(&a, "plan.md"), plan, "{staged}");
-        assert_eq!(spec_text(&a, "spec.md"), "");
-        assert_eq!(spec_texts(&[a.clone(), b.clone()], "tasks.md"), both);
-        let reads = super::Reads::of(&clone, &clone.join(".git"));
-        reads.preload(&[a.clone(), b.clone()]);
-        assert_eq!(reads.spec(&a, "tasks.md"), tasks, "{staged}");
-        assert_eq!(reads.spec(&a, "plan.md"), plan, "{staged}");
-        assert_eq!(reads.spec(&b, "tasks.md"), both[1], "{staged}");
-    }
-    let met = super::promoted(&clone, &a, &std::collections::BTreeSet::new(), true);
-    assert_eq!(met.into_iter().collect::<Vec<_>>(), ["T3"]);
 }

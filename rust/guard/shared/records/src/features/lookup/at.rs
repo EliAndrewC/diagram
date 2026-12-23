@@ -219,17 +219,6 @@ impl At<'_> {
         Ok(found)
     }
 
-    // The files anywhere under the directories `dirs` of a revision, each path from the root, by one `git ls-tree`; none for a tree.
-    pub(in crate::features) fn under(self, dirs: &[String]) -> Result<Vec<String>, String> {
-        let At::Rev(dir, rev) = self else {
-            return Ok(Vec::new());
-        };
-        let mut words = vec!["-r", rev];
-        words.extend(dirs.iter().map(String::as_str));
-        let found = ls_tree(dir, rev, &words)?;
-        Ok(found.into_iter().map(|(path, _)| path).collect())
-    }
-
     // The directories [`Self::files_of`] finds task files in: feature `home`'s `tasks/`, whose own `closed/` tells the open ones from
     // the closed, or with none the two folders of standalone tasks, each with which it is.
     pub(in crate::features) fn task_dirs(

@@ -44,7 +44,7 @@ fn own(text: &str, id: &str) -> Vec<(usize, usize)> {
 // Whether the open plan of `dir` (feature-relative, `specs/<name>/`) holds `id`'s own section at `rev`.
 fn open_at(tree: &Path, rev: &str, dir: &str, id: &str) -> bool {
     let read = |rel: &str| show(tree, rev, &format!("{dir}{rel}"));
-    !own(&plan_parts::full_at(&read, tree, rev, dir), id).is_empty()
+    !own(&plan_parts::full_with(&read), id).is_empty()
 }
 
 // `id`'s plan sections of spec directory `name` moved back from the archive to the open plan of the tree (the module's doc), where

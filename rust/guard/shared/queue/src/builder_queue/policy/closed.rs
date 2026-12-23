@@ -212,9 +212,6 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
                 more.get(&format!("{feature}/{n}")).cloned().flatten()
             }
         });
-        // a task that is a file of its own is one of them (498 T07)
-        let files = l7r_records::features::task_view::of_named(clone, &sha, &feature);
-        let text = l7r_records::features::task_view::added("tasks.md", text, &files);
         out.insert(feature, ids(&text));
     }
     out

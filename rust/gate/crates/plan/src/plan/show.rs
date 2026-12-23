@@ -33,24 +33,11 @@ fn text_for(dir: &Path, name: &str, task: &str) -> String {
         // the whole open plan, its rolled-over parts too (477 T238)
         return l7r_records::features::archive::plan_parts::full(dir);
     }
-    let archived = l7r_records::features::archive::task_text(
+    l7r_records::features::archive::task_text(
         &l7r_records::features::archive::files(dir),
         name,
         task,
-    );
-    with_closed(dir, archived)
-}
-
-// The whole archived plan of `dir`, `name`, with the text of each finished task that is a file of its own (498 T07).
-fn archived(dir: &Path, name: &str) -> String {
-    use l7r_records::features::archive;
-    with_closed(dir, archive::text(&archive::files(dir), name))
-}
-
-// `archived` with the text of each finished task of `dir` that is a file of its own.
-fn with_closed(dir: &Path, archived: String) -> String {
-    use l7r_records::features::task_view;
-    task_view::with_sections(archived, &task_view::of_dir(dir), false)
+    )
 }
 
 impl Plans<'_> {
@@ -166,7 +153,7 @@ fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
         let text = if name == "plan.md" {
             l7r_records::features::archive::plan_parts::full(dir)
         } else {
-            archived(dir, name)
+            l7r_records::features::archive::text(&l7r_records::features::archive::files(dir), name)
         };
         let found = headings_in(&text, query);
         (!found.is_empty()).then(|| (name, found.concat()))
@@ -182,7 +169,7 @@ pub fn decision(dir: &Path, id: &str) -> Option<(&'static str, String)> {
         let text = if name == "plan.md" {
             l7r_records::features::archive::plan_parts::full(dir)
         } else {
-            archived(dir, name)
+            l7r_records::features::archive::text(&l7r_records::features::archive::files(dir), name)
         };
         decision_in(&text, id).map(|s| (name, s))
     })

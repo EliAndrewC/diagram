@@ -216,7 +216,7 @@ fn feature_dir(root: &Path, n: &str) -> Option<PathBuf> {
 // Whether task `id` of the feature in `d` is ticked.
 fn ticked_in(d: &Path, id: &str) -> bool {
     // A long `tasks.md` is split into parts, and `full` reads them all.
-    let text = l7r_records::features::task_view::open_tasks(d)
+    let text = l7r_records::features::archive::tasks_parts::full(d)
         + &l7r_records::features::tasks::done_text(d).unwrap_or_default();
     let head = format!("- [x] {id} ");
     text.lines().any(|l| l.trim_start().starts_with(&head))
@@ -365,7 +365,7 @@ pub fn feature(root: &Path, d: &Path, done: usize) -> Result<String, Raised> {
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
     super::events::text_if_file(&d.join("tasks.md"))?;
     // A long `tasks.md` is split into parts, and `full` reads them all.
-    let text = l7r_records::features::task_view::open_tasks(d)
+    let text = l7r_records::features::archive::tasks_parts::full(d)
         + &l7r_records::features::tasks::done_text(d)?;
     let filed: Vec<Filed> = text
         .lines()

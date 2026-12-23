@@ -35,7 +35,7 @@ fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option<String> {
         (rc == 0).then_some(text)
     };
     shown(tasks_parts::SERIES.file)?;
-    let text = l7r_records::features::task_view::open_tasks_at(&shown, root, snap, dir);
+    let text = tasks_parts::full_with(&shown);
     boxed(&text, task).then_some(text)
 }
 

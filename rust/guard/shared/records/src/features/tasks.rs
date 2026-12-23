@@ -28,7 +28,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::lookup::{At, Which};
-use super::{re, read_text, task_view};
+use super::{re, read_text};
 
 // The open tasks' file.
 pub const OPEN: &str = "tasks.md";
@@ -121,16 +121,11 @@ pub fn reserved(d: &Path) -> Vec<u128> {
 // # Errors
 // A tasks-done.md that cannot be read.
 pub fn done_text(d: &Path) -> Result<String, String> {
-    let text = if d.join(super::archive::DIR).is_dir() {
+    if d.join(super::archive::DIR).is_dir() {
         // split into parts (451 T537): every part, then the flat tail
-        super::archive::text(&super::archive::files(d), DONE)
-    } else {
-        text_if_file(&d.join(DONE))?
-    };
-    Ok(joined(
-        &text,
-        &task_view::lines(&task_view::of_dir(d), false),
-    ))
+        return Ok(super::archive::text(&super::archive::files(d), DONE));
+    }
+    text_if_file(&d.join(DONE))
 }
 
 // GUARD_EDIT_OK: feature 477 T22 - a new operation: the archived tasks read at a rev, so the queue reads tasks-done.md as staging holds it
@@ -152,11 +147,7 @@ pub fn done_text_at(dir: &Path, rev: &str, name: &str) -> String {
         let held = first.get(&at(rel)).or_else(|| more.get(&at(rel)));
         held.cloned().flatten()
     };
-    let text = super::archive::text(&read, DONE);
-    joined(
-        &text,
-        &task_view::lines(&task_view::of_named(dir, rev, name), false),
-    )
+    super::archive::text(&read, DONE)
 }
 
 // The open tasks' text and the archived ones', as one text for a reader that counts or finds tasks (never for one that writes back): a
@@ -181,14 +172,11 @@ pub fn joined(open: &str, done: &str) -> String {
 // # Errors
 // A tasks.md that cannot be read.
 pub fn open_text(d: &Path) -> Result<String, String> {
-    let mut text = text_if_file(&d.join(OPEN))?;
-    if !super::archive::tasks_parts::listed(&text).is_empty() {
-        text = super::archive::tasks_parts::full(d);
+    let text = text_if_file(&d.join(OPEN))?;
+    if super::archive::tasks_parts::listed(&text).is_empty() {
+        return Ok(text);
     }
-    Ok(joined(
-        &text,
-        &task_view::lines(&task_view::of_dir(d), true),
-    ))
+    Ok(super::archive::tasks_parts::full(d))
 }
 
 // Every task of `d`, open and archived ([`joined`]).
@@ -310,17 +298,13 @@ impl TextsAt {
             })
             .collect();
         let more = blobs(&self.dir, &self.rev, "specs", &parts);
-        let homes: Vec<&str> = specs.iter().map(|(_, s)| s.as_str()).collect();
-        let files = task_view::of_revision(&self.dir, &self.rev, &homes);
-        for ((key, s), files) in specs.into_iter().zip(files) {
+        for (key, s) in specs {
             let read = |rel: &str| {
                 let at = format!("{s}/{rel}");
                 first.get(&at).or_else(|| more.get(&at)).cloned().flatten()
             };
             let done = super::archive::text(&read, DONE);
             let open = super::archive::tasks_parts::full_with(&read);
-            let open = joined(&open, &task_view::lines(&files, true));
-            let done = joined(&done, &task_view::lines(&files, false));
             self.texts.insert(key, joined(&open, &done));
         }
     }

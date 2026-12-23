@@ -31,7 +31,6 @@ use super::series::Series;
 use super::series::{body, number, FILL, KEEP};
 #[cfg(test)]
 use super::MD_BOUND;
-use crate::features::task_view;
 use l7r_base::plan_text::{leading_tasks, STUB_TITLE};
 
 // The plan, feature-relative.
@@ -165,21 +164,10 @@ pub fn full_with(read: super::Read) -> String {
     SERIES.full_with(read)
 }
 
-// [`full_with`] reading feature directory `d`'s working tree, and the text of each open task that is a file of its own (498 T07).
+// [`full_with`] reading feature directory `d`'s working tree.
 #[must_use]
 pub fn full(d: &Path) -> String {
-    let files = task_view::of_dir(d);
-    task_view::with_sections(SERIES.full(d), &files, true)
-}
-
-// [`full_with`] of the feature directory `home` (`specs/<name>`, a `/` after it or not) as the revision `rev` of the repository at
-// `dir` holds it, its files read by `read`, with the text of each open task that is a file of its own.
-#[must_use]
-pub fn full_at(read: super::Read, dir: &Path, rev: &str, home: &str) -> String {
-    let home = home.trim_end_matches('/');
-    let home = home.strip_prefix("specs/").unwrap_or(home);
-    let files = task_view::of_revision(dir, rev, &[home]).concat();
-    task_view::with_sections(SERIES.full_with(read), &files, true)
+    SERIES.full(d)
 }
 
 // Where byte `at` of the whole plan [`full_with`] reads (each file read by `read`) stands (477 T331): its file, feature-relative,

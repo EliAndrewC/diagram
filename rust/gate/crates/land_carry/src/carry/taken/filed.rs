@@ -28,7 +28,7 @@ fn file_at(root: &Path, rev: &str, dir: &str, rel: &str) -> Option<String> {
 // `dir`'s open plan (`specs/<feature>/`) read whole at `rev` in `root`, its parts too; "" where `rev` lacks it.
 #[must_use]
 pub fn open_plan_at(root: &Path, rev: &str, dir: &str) -> String {
-    plan_parts::full_at(&|rel: &str| file_at(root, rev, dir, rel), root, rev, dir)
+    plan_parts::full_with(&|rel: &str| file_at(root, rev, dir, rel))
 }
 
 // [`open_plan_at`] with its archive's plan-done.md.

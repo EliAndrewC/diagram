@@ -81,14 +81,14 @@ pub fn refusal(asked: &Asked, d: &Path, at_builder: bool) -> Option<String> {
         if l7r_gate_plan::plan::replaces_plan_review(&d, task) {
             return close_out_again(&d, task);
         }
-        let home = l7r_gate_core::spec_dir::rel_at(asked.tree, &h.commit, &name);
         let at = |rel: &str| {
+            let home = l7r_gate_core::spec_dir::rel_at(asked.tree, &h.commit, &name);
             let spec = format!("{}:{home}/{rel}", h.commit);
             let (rc, text) = super::super::unfinished::git(asked.tree, &["show", &spec]).ok()?;
             (rc == 0).then_some(text)
         };
         at(plan_parts::PLAN)?;
-        let then = plan_parts::full_at(&at, asked.tree, &h.commit, &home);
+        let then = plan_parts::full_with(&at);
         if !unchanged(&now, &then, task) {
             return None;
         }

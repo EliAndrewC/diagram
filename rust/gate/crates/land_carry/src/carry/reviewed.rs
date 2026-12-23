@@ -21,7 +21,7 @@ fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<
             return Ok(String::new());
         }
         let read = |rel: &str| show(rel).ok().filter(|(rc, _)| *rc == 0).map(|(_, t)| t);
-        Ok(plan_parts::full_at(&read, root, &rev, dir))
+        Ok(plan_parts::full_with(&read))
     };
     // the feature's name read from its path, either layout (498 T03)
     let number = l7r_gate_core::spec_dir::feature_of(dir)

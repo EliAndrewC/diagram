@@ -505,22 +505,14 @@ pub const WRITTEN: [&str; 3] = [PLAN_DONE, TASKS_DONE, DIR];
 // # Errors
 // A `git add` that fails (a held index lock).
 pub fn stage(d: &Path) -> Result<(), String> {
-    stage_paths(d, &WRITTEN)
-}
-
-// [`stage`] of the feature-relative `paths` alone: the files a tick moved, which no filing of tracked changes would take whole.
-//
-// # Errors
-// As [`stage`].
-pub fn stage_paths(d: &Path, paths: &[&str]) -> Result<(), String> {
     let mut list = vec!["ls-files", "--"];
-    list.extend(paths);
+    list.extend(WRITTEN);
     let Some(tracked) = git(d, &list).ok().filter(|o| o.status.success()) else {
         return Ok(());
     };
     let tracked = String::from_utf8_lossy(&tracked.stdout).into_owned();
     let mut add = vec!["add", "-A", "--"];
-    add.extend(paths.iter().copied().filter(|w| {
+    add.extend(WRITTEN.into_iter().filter(|w| {
         d.join(w).exists()
             || tracked
                 .lines()

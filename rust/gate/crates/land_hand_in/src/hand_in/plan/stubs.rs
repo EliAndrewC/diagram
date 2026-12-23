@@ -119,10 +119,7 @@ pub(super) fn brought_back(tree: &Path) -> Result<String, String> {
             let (rc, text) = git(tree, &["show", &format!("HEAD:{dir}{rel}")]).ok()?;
             (rc == 0).then_some(text)
         };
-        let (plan, tasks) = (
-            plan_parts::full_at(&show, tree, "HEAD", &dir),
-            held_at(tree, "HEAD", &dir),
-        );
+        let (plan, tasks) = (plan_parts::full_with(&show), held_at(tree, "HEAD", &dir));
         let at = tree.join(&dir);
         for file in plan_parts::files(&at) {
             let text = std::fs::read_to_string(&file).unwrap_or_default();

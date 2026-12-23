@@ -16,8 +16,6 @@
 // malformed one in its place with its faults, so none drops out of a list. A field not in [`KNOWN`] is no fault: it is kept in
 // [`TaskFile::others`], and a tool that does not ask for it never sees it. [`misspelled`] is for the command that files a task.
 
-use std::path::Path;
-
 use super::archive::tasks_parts;
 use super::lookup::{is_feature_id, is_task_id, same_number, task_file, At, Feature, Folder};
 
@@ -168,19 +166,6 @@ pub fn written(fields: &[(&str, &str)], text: &str) -> String {
     format!("{FENCE}\n{head}{FENCE}\n\n{text}")
 }
 
-// The task's file `text` with the field `key` given `value`: in its place where the header has it, else the header's last.
-//
-// # Errors
-// Every fault that leaves the header unread ([`split`]).
-pub fn with_field(text: &str, key: &str, value: &str) -> Result<String, Vec<String>> {
-    let (mut fields, rest) = split(text)?;
-    match fields.iter_mut().find(|(k, _)| *k == key) {
-        Some(field) => field.1 = value,
-        None => fields.push((key, value)),
-    }
-    Ok(written(&fields, rest.strip_prefix('\n').unwrap_or(rest)))
-}
-
 // The field of `known` that `key` looks like a misspelling of; none where it is one of them, or like none: the same letters but for case,
 // `-` and `_`, the beginning of one (`waits`), or a few letters off (one, for a field of four letters or fewer; else two).
 #[must_use]
@@ -240,73 +225,20 @@ pub fn listed(at: At, home: Option<&Feature>) -> Result<Vec<Listed>, String> {
         let names = named(at, &dir)?;
         let mut texts = at.texts(&dir, &names);
         for rel in names {
-            let text = texts.remove(&rel).flatten();
-            found.push(as_listed(&dir, &rel, folder, home, text));
+            let name = rel.rsplit('/').next().unwrap_or_default();
+            let task = match (astray(name, home), texts.remove(&rel).flatten()) {
+                (Some(why), _) => Err(vec![why]),
+                (None, None) => Err(vec!["it cannot be read".to_owned()]),
+                (None, Some(text)) => read(name, &text),
+            };
+            found.push(Listed {
+                open: folder.map_or(rel == name, |f| f == Folder::Open),
+                path: format!("{dir}/{rel}"),
+                task,
+            });
         }
     }
     Ok(found)
-}
-
-// The file `rel` of the task folder `dir` as a list has it, its text `text`.
-fn as_listed(
-    dir: &str,
-    rel: &str,
-    folder: Option<Folder>,
-    home: Option<&Feature>,
-    text: Option<String>,
-) -> Listed {
-    let name = rel.rsplit('/').next().unwrap_or_default();
-    let task = match (astray(name, home), text) {
-        (Some(why), _) => Err(vec![why]),
-        (None, None) => Err(vec!["it cannot be read".to_owned()]),
-        (None, Some(text)) => read(name, &text),
-    };
-    Listed {
-        open: folder.map_or(rel == name, |f| f == Folder::Open),
-        path: format!("{dir}/{rel}"),
-        task,
-    }
-}
-
-// [`listed`] of many features of the revision `rev` under `dir`, in the order of `homes`: one `git ls-tree` for them all, and one
-// `git cat-file --batch` where any has a task file. A revision that cannot be read has none.
-#[must_use]
-pub fn listed_at(dir: &Path, rev: &str, homes: &[Feature]) -> Vec<Vec<Listed>> {
-    let at = At::Rev(dir, rev);
-    let dirs: Vec<String> = homes
-        .iter()
-        .map(|h| format!("{}/{}", h.path, tasks_parts::DIR))
-        .collect();
-    let folders: Vec<String> = dirs.iter().map(|d| format!("{d}/")).collect();
-    let all = at.under(&folders).unwrap_or_default();
-    let mut names: Vec<String> = all
-        .into_iter()
-        .filter(|p| p.to_ascii_lowercase().ends_with(".md") && !tasks_parts::is_part(p))
-        .filter_map(|p| p.strip_prefix("specs/").map(str::to_owned))
-        .collect();
-    names.sort();
-    let mut texts = at.texts("specs", &names);
-    let mut found = Vec::new();
-    for ((home, d), folder) in homes.iter().zip(&dirs).zip(&folders) {
-        let mut own = Vec::new();
-        for name in &names {
-            let path = format!("specs/{name}");
-            // a task's file stands in the folder itself or in its `closed/`
-            let rel = path.strip_prefix(folder.as_str()).filter(|r| {
-                let closed = r.strip_prefix(Folder::Closed.name());
-                !closed
-                    .and_then(|r| r.strip_prefix('/'))
-                    .unwrap_or(r)
-                    .contains('/')
-            });
-            if let Some(rel) = rel {
-                let text = texts.remove(name).flatten();
-                own.push(as_listed(d, rel, None, Some(home), text));
-            }
-        }
-        found.push(own);
-    }
-    found
 }
 
 // The ids of [`listed`]'s files by their names alone, none of them read: what a filing takes the next id past.

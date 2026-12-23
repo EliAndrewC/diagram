@@ -384,7 +384,7 @@ pub fn read(root: &Path) -> Result<Calibration, String> {
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
         // a tasks.md that has been rolled over continues in part files, which are read with it
-        let open = l7r_records::features::task_view::open_tasks(d);
+        let open = l7r_records::features::archive::tasks_parts::full(d);
         for text in [open, read(d.join("tasks-done.md"))] {
             for line in text.lines().filter(|l| l.starts_with("- [")) {
                 mark(&feature, line, &runs, &mut c);

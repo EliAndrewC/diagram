@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use l7r_check_rounds::checks::arbiter::{rulings_of, spec_dirs};
-use l7r_records::features::task_view;
+use l7r_records::features::archive::tasks_parts;
 
 // Whether `text` names snapshot `id` whole: `check-3479` in `ask:check-3479-frozen` or `(check-3479)`, never in `check-34790`.
 #[must_use]
@@ -23,7 +23,7 @@ pub fn names(text: &str, id: &str) -> bool {
 pub fn placings(tree: &Path) -> Vec<String> {
     let mut out = Vec::new();
     for d in spec_dirs(tree, "") {
-        let tasks = task_view::open_tasks(&d);
+        let tasks = tasks_parts::full(&d);
         out.extend(
             tasks
                 .lines()

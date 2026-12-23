@@ -78,17 +78,13 @@ fn read_or_empty(path: &Path) -> Result<String, Fail> {
 // The open task ids of a feature's tasks.md.
 pub fn open_ids(d: &Path) -> Result<HashSet<String>, Fail> {
     let text = read_or_empty(&d.join("tasks.md"))?;
-    // read whole, a rolled-over tasks.md's parts and the tasks that are files of their own too
-    let files = l7r_records::features::task_view::of_dir(d);
+    // read whole, a rolled-over tasks.md's parts too
     let text = if l7r_records::features::archive::tasks_parts::listed(&text).is_empty() {
         text
     } else {
         l7r_records::features::archive::tasks_parts::full(d)
     };
-    Ok(open_in(&l7r_records::features::tasks::joined(
-        &text,
-        &l7r_records::features::task_view::lines(&files, true),
-    )))
+    Ok(open_in(&text))
 }
 
 // The open task ids of a tasks.md's whole `text`.
@@ -327,7 +323,7 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
     let (text, task) = if task.is_empty() {
         // the next id over every task, a rolled-over part's too
         let ids = l7r_records::features::tasks::joined(
-            &l7r_records::features::task_view::open_tasks(d),
+            &l7r_records::features::archive::tasks_parts::full(d),
             &done,
         );
         new_box(&text, &ids, keys, ruling)
@@ -407,7 +403,7 @@ pub fn known_drifts(
                     read_text(p)?;
                     // read whole, a rolled-over tasks.md's parts too
                     let text =
-                        l7r_records::features::task_view::open_tasks(p.parent().unwrap_or(p));
+                        l7r_records::features::archive::tasks_parts::full(p.parent().unwrap_or(p));
                     re(&format!(r"(?m)^- \[ \] {task} .*$"))
                         .find(&text)
                         .ok()

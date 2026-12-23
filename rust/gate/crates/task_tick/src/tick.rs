@@ -30,7 +30,7 @@ use std::path::Path;
 
 use l7r_base::pyjson::dumps;
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
-use l7r_records::features::{task_view, tasks};
+use l7r_records::features::tasks;
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply, Reply};
@@ -101,7 +101,7 @@ pub fn checks_of(
     section: Section,
 ) -> Raise<Vec<Checked>> {
     // the whole open tasks, a rolled-over part's too
-    let text = crate::open_tasks::whole(dir)?;
+    let text = crate::open_tasks::read(dir)?;
     let deferred = l7r_lane::switches::research(root).deferred();
     // the plan is judged once for the pass, on its first task to reach the gate: nothing below writes what it reads
     let shared = l7r_gate_plan::plan::Shared::default();
@@ -312,7 +312,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         return reply(out, format!("{why}\n"), 2);
     }
     // the whole open tasks, a rolled-over part's too: the box, a late note and the GM's box may stand in different files
-    let text = match crate::open_tasks::whole(dir) {
+    let text = match crate::open_tasks::read(dir) {
         Ok(t) => t,
         Err(why) => return raised("tick", out, &err, &why),
     };
@@ -349,9 +349,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
             Err(why) => return raised("tick", out, &err, &why),
         }
     }
-    let written = crate::open_tasks::write(dir, crate::open_tasks::lists(&new))
-        .and_then(|()| file_closed(dir, task, note, host.as_ref()));
-    if let Err(why) = written {
+    if let Err(why) = crate::open_tasks::write(dir, &new) {
         return raised("tick", out, &err, &why);
     }
     let Ok(rel) = path.strip_prefix(root) else {
@@ -516,28 +514,6 @@ fn inside_box(
         new.replacen(line, &format!("{line}{suffix}"), 1),
         Some(host),
     )
-}
-
-// `task`'s own file closed with what was verified, where the task is one; nothing where it is a line.
-fn file_closed(
-    dir: &Path,
-    task: &str,
-    note: &str,
-    host: Option<&l7r_gate_plan::plan::Host>,
-) -> Raise<()> {
-    let files = task_view::of_dir(dir);
-    let Some(file) = task_view::holding(&files, task).filter(|f| f.open) else {
-        return Ok(());
-    };
-    let verified = format!(
-        "DONE. {}",
-        note.split_whitespace().collect::<Vec<_>>().join(" ")
-    );
-    let mut fields = vec![(task_view::VERIFY, verified.as_str())];
-    if let Some(host) = host {
-        fields.push((task_view::BUILT_INSIDE, &host.task));
-    }
-    task_view::close(dir, file, &fields)
 }
 
 // The tick of a task built inside `host`'s section, after its box: its unfilled stub removed from plan.md, where one stands, and a

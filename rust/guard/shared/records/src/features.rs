@@ -49,7 +49,6 @@ pub mod marks;
 pub mod moved; // GUARD_EDIT_OK: feature 489 T04 - the task map's reader (plan D5)
 pub mod spec_dir; // GUARD_EDIT_OK: feature 498 T05 - the lookup's thin callers' module, moved from the gate's core crate
 pub mod task_file; // GUARD_EDIT_OK: feature 498 T06 - the one reading of a task's own file (FR-002 to FR-004)
-pub mod task_view; // GUARD_EDIT_OK: feature 498 T07 - a task's file read as the line and the section it stands for
 pub mod tasks;
 pub mod touch;
 pub mod waits; // GUARD_EDIT_OK: feature 494 T60 - a task line's wait clause, its one reading shared with the gate

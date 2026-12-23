@@ -95,7 +95,7 @@ pub fn refusal(asked: &Asked) -> Option<String> {
             .entry(f.clone())
             .or_insert_with(|| {
                 l7r_gate_task_base::place::spec_dir(asked.tree, f)
-                    .map(|d| l7r_records::features::task_view::open_tasks(&d))
+                    .map(|d| l7r_records::features::archive::tasks_parts::full(&d))
                     .unwrap_or_default()
             })
             .lines()

@@ -210,7 +210,7 @@ fn start(
     let tasks = d.join("tasks.md");
     // the whole open tasks, a rolled-over part's too
     let text = if tasks.is_file() {
-        crate::open_tasks::whole(&d)?
+        crate::open_tasks::read(&d)?
     } else {
         String::new()
     };
