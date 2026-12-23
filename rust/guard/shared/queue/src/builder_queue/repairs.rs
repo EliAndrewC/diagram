@@ -107,7 +107,7 @@ fn done_of(l: &Value) -> Option<(&str, Vec<String>)> {
     Some((feature, tasks.split(',').map(str::to_owned).collect()))
 }
 
-// An arbiter's repair's reading (461 T67): its ruling's row in the clone's `specs/<feature>/arbiter.jsonl` (the ask's own feature's
+// An arbiter's repair's reading (461 T67): its ruling's row in the clone's `arbiter.jsonl` of the feature (the ask's own feature's
 // first, `checks::arbiter::asked_feature`, 477 T152) - the last row holding
 // `trigger`, as `checks::arbiter::rulings_of` reads it, named by its line (the file alone where none holds it) - and the attempt
 // files of the batch's `stop` line for that trigger (T18's `trip` writes them space-joined), set on `r`.
@@ -119,7 +119,7 @@ fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
     let named = asked
         .iter()
         .filter_map(|d| d.file_name()?.to_str().map(str::to_owned));
-    let file = |f: &str| format!("specs/{f}/arbiter.jsonl");
+    let file = |f: &str| l7r_records::features::spec_dir::file_rel(&clone, f, "arbiter.jsonl");
     let trigger = Some(r.attempt.as_str());
     let row_in = |file: String| {
         let text = std::fs::read_to_string(clone.join(&file)).unwrap_or_default();

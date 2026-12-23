@@ -43,6 +43,7 @@ fn a_line_takes_known_reasons_and_states() {
     );
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_never_stored.
 #[test]
 fn the_writer_appends_under_the_lock_and_refuses_a_blocked_url() {
     let w = W::new("lists-write");

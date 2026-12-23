@@ -31,14 +31,14 @@ most), so `PRIOR=` skips the earlier reply still standing there. Before: a later
 minutes (p90 7.5, 45 rounds, 2026-11-28 to 12-12, each agent's transcript first to last timestamp), and in the 27 that edited
 with Edit or Write, 1.95 minutes of 4.09 on average (48%) passed before the first edit. After: the same span from the resume's
 user turn to its reply, over the next cycles' later rounds. Both by
-`docs/records/measurements/2026-12-12/477-t390-spec-amend-rounds/rounds.sh` (`RESUMED=1` for the after), the before saved
-beside it as `before.tsv`.
+`docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/rounds.sh` (`RESUMED=1` for the after), the before
+saved beside it as `before.tsv`.
 
 Measured since, 477 T391 (477 T389's after, the ask frozen at the cycle's start by `REQUEST_AT=<START>`): the first three frozen
 cycles, all 485, took 3, 2 and 1 rounds and 12.7, 15.3 and 7.6 minutes from the first draft's reply to the last (483 T29-T31's
 before: 5 rounds, 42.5 minutes); the request moved mid-run in the first two, no draft or judgment took the later words in, and
 the reply named them each time. Kept, left for more data: three cycles of different size cannot tell the freeze's share from 477
-T390's. `docs/records/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md`, by `cycles.sh` beside it.
+T390's. `docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md`, by `cycles.sh` beside it.
 
 Known limit: `make ledger-owed WRITE=` writes every owed pass of the session under one description, so either agent writes rows
 only where the passes listed are its own, and otherwise names them in its line for the session.

@@ -1,5 +1,4 @@
-// Python's `posixpath` arithmetic on path strings - `normpath`, `join`, `relpath` - which the walk places every word with (split
-// out of `tree.rs` at the 1,000-line bar, 2026-12-01, 467 T40).
+// Python's `posixpath` arithmetic on path strings - `normpath`, `join`, `relpath` - which the walk places every word with.
 
 // Python's `posixpath.normpath`.
 #[must_use]

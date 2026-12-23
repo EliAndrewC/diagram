@@ -620,9 +620,9 @@
    "declared": "spec-fidelity"
   },
   "### T48 (measurements moved: 1 to 16 December)": {
-   "sha256": "2ace2ae158bd42d74bae6b84ad9cf255b514602cff4a000eef08a6dd010927ef",
+   "sha256": "9f2b91427e5a23d8fff417028aa8867eff773620e42d598d664b7c706e36ca5d",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T49 (measurements moved: 17 December on)": {
@@ -640,7 +640,7 @@
   "### T47, T48, T49, T50 Approach (checklist part A)": {
    "sha256": "3c952633d06ff8f1856ce2f479f043bbc46e9a7b982f6b32431180d187f1fa82",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T50 Filing checklist (in place of the plan review)": {
@@ -2436,6 +2436,64 @@
      "why": "An integrity hash on moved files, not an exactness standard on outputs; leaving past records as written loses nothing asked for"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T47, T48, T49, T50 Approach (checklist part A)",
+    "### T48 (measurements moved: 1 to 16 December)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T48-1",
+     "summary": "Each unit is moved whole to docs/process/<IDENT>/measurements/ or deleted whole, by the sorting",
+     "class": "within",
+     "why": "The GM at 11:10: 'it is all right to remove the records folder, moving what's still useful and deleting the rest'; at 10:44 he named a process decision's measurements as a proper home."
+    },
+    {
+     "id": "T48-2",
+     "summary": "A unit that code names in a string, that holds a kind of file the hand-in refuses, or that goes to a feature is left to T68 (60 units, untouched)",
+     "class": "within",
+     "why": "Order of work, not a carve-out: the units stay owed under a named task. The GM asked for documentation-only work first and the rest queued."
+    },
+    {
+     "id": "T48-3",
+     "summary": "Moved files are shown unharmed by equal checksums before and after",
+     "class": "within",
+     "why": "An integrity hash on a file move, which shows nothing was lost; not an exactness standard on a port."
+    },
+    {
+     "id": "T48-4",
+     "summary": "8 units (12 files) deleted after their texts were read whole and three tables of raw rows searched for the GM's words",
+     "class": "within",
+     "why": "He approved deleting what is not useful; the block says none holds his words and nothing in force rests on one, which SC-003 needs."
+    },
+    {
+     "id": "T48-5",
+     "summary": "Commands and two relative links inside moved units changed after the checksums; sentences about the past keep their path",
+     "class": "within",
+     "why": "Keeps the moved records usable at their new place, as SC-002 asks of live references."
+    },
+    {
+     "id": "T48-6",
+     "summary": "Every live reference changed, Rust files in comments alone; finished specs, dated records and three decisions' history.md keep the old paths",
+     "class": "within",
+     "why": "SC-002 reaches live code, current documents and agent files; records of the past are outside it. The GM at 11:15 counts code comments as documentation work, and units named in code strings are T68's."
+    },
+    {
+     "id": "T48-7",
+     "summary": "A deleted unit's index line keeps its words, marked (deleted), and the index head names the last commit that holds the files",
+     "class": "within",
+     "why": "The files go as he asked; the line only says where the past can be found."
+    },
+    {
+     "id": "T48-8",
+     "summary": "One landing a task; T47, T48 and T49 in turn; a failure is recorded and the task set down, a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Working order and exits; nothing asked for is dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2772,6 +2830,62 @@
      "summary": "Done when moved files' checksums are equal and git grep for old paths finds only records of the past",
      "class": "within",
      "why": "An integrity hash on moved files, not an exactness standard on outputs; leaving past records as written loses nothing asked for"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T48": {
+   "section_sha256": "660b7f039d72062788cb268665f811d0400a829fdede945810d881aaf5fc7b77",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T48-1",
+     "summary": "Each unit is moved whole to docs/process/<IDENT>/measurements/ or deleted whole, by the sorting",
+     "class": "within",
+     "why": "The GM at 11:10: 'it is all right to remove the records folder, moving what's still useful and deleting the rest'; at 10:44 he named a process decision's measurements as a proper home."
+    },
+    {
+     "id": "T48-2",
+     "summary": "A unit that code names in a string, that holds a kind of file the hand-in refuses, or that goes to a feature is left to T68 (60 units, untouched)",
+     "class": "within",
+     "why": "Order of work, not a carve-out: the units stay owed under a named task. The GM asked for documentation-only work first and the rest queued."
+    },
+    {
+     "id": "T48-3",
+     "summary": "Moved files are shown unharmed by equal checksums before and after",
+     "class": "within",
+     "why": "An integrity hash on a file move, which shows nothing was lost; not an exactness standard on a port."
+    },
+    {
+     "id": "T48-4",
+     "summary": "8 units (12 files) deleted after their texts were read whole and three tables of raw rows searched for the GM's words",
+     "class": "within",
+     "why": "He approved deleting what is not useful; the block says none holds his words and nothing in force rests on one, which SC-003 needs."
+    },
+    {
+     "id": "T48-5",
+     "summary": "Commands and two relative links inside moved units changed after the checksums; sentences about the past keep their path",
+     "class": "within",
+     "why": "Keeps the moved records usable at their new place, as SC-002 asks of live references."
+    },
+    {
+     "id": "T48-6",
+     "summary": "Every live reference changed, Rust files in comments alone; finished specs, dated records and three decisions' history.md keep the old paths",
+     "class": "within",
+     "why": "SC-002 reaches live code, current documents and agent files; records of the past are outside it. The GM at 11:15 counts code comments as documentation work, and units named in code strings are T68's."
+    },
+    {
+     "id": "T48-7",
+     "summary": "A deleted unit's index line keeps its words, marked (deleted), and the index head names the last commit that holds the files",
+     "class": "within",
+     "why": "The files go as he asked; the line only says where the past can be found."
+    },
+    {
+     "id": "T48-8",
+     "summary": "One landing a task; T47, T48 and T49 in turn; a failure is recorded and the task set down, a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Working order and exits; nothing asked for is dropped."
     }
    ],
    "verdict": "CLEAR"

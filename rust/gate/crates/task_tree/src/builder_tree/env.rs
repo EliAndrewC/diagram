@@ -5,6 +5,7 @@
 use std::path::PathBuf;
 
 use l7r_base::builder_pool;
+use l7r_gate_core::program::{answering, LAND, MEASURE};
 use l7r_lane::tiers;
 
 // What a run reads of the world outside the repository.
@@ -199,31 +200,40 @@ pub fn staged(common: &str) -> bool {
         && tiers::hand_in_base(std::path::Path::new(common)) == Ok(builder_pool::Base::Staged)
 }
 
-// The words that ask for the clone's sampler: the gate binary `exe` with `measure sampler start`; none where the knob
+// The words that ask for the clone's sampler: `measure sampler start` of the program that answers it for the gate binary `exe`
+// (`l7r_gate_core::program`: the launcher where `exe` is `l7r-gate-task`, 502 T64); none where the knob
 // (`L7R_SAMPLER`) is `0` or the binary is not known. Apart from [`Env::live`] so each case is a test's, whatever the
 // environment a run of the tests has.
 pub(super) fn sampler_words(exe: Option<PathBuf>, knob: &str) -> Vec<String> {
     let Some(exe) = exe.filter(|_| knob != "0") else {
         return Vec::new();
     };
-    [&exe.to_string_lossy(), "measure", "sampler", "start"]
-        .map(str::to_owned)
-        .to_vec()
+    [
+        &answering(&exe, MEASURE).to_string_lossy(),
+        "measure",
+        "sampler",
+        "start",
+    ]
+    .map(str::to_owned)
+    .to_vec()
 }
 
-// The words that run the gate binary `exe`'s `land` doors (461 T134); none where the binary is not known.
+// The words that run `land`'s doors (461 T134) for the gate binary `exe`, as [`sampler_words`] finds the program; none where the binary is not known.
 pub(super) fn land_words(exe: Option<PathBuf>) -> Vec<String> {
-    exe.map(|exe| vec![exe.to_string_lossy().into_owned(), "land".to_owned()])
-        .unwrap_or_default()
-}
-
-// The words that apply a done commit onto a tree uncommitted: the gate binary `exe` with `land --carry --no-commit`; none where
-// the binary is not known.
-pub(super) fn apply_words(exe: Option<PathBuf>) -> Vec<String> {
     exe.map(|exe| {
-        [&exe.to_string_lossy(), "land", "--carry", "--no-commit"]
+        [&answering(&exe, LAND).to_string_lossy(), "land"]
             .map(str::to_owned)
             .to_vec()
     })
     .unwrap_or_default()
+}
+
+// The words that apply a done commit onto a tree uncommitted: [`land_words`] with `--carry --no-commit`; none where
+// the binary is not known.
+pub(super) fn apply_words(exe: Option<PathBuf>) -> Vec<String> {
+    let mut words = land_words(exe);
+    if !words.is_empty() {
+        words.extend(["--carry", "--no-commit"].map(str::to_owned));
+    }
+    words
 }

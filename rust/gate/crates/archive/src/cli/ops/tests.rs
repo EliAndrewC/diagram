@@ -1,4 +1,4 @@
-// `archive_ops.py`'s commands through `l7r-gate record archive` (feature 449 T147): flags, refusals and each command's lines.
+// The commands of [`crate::ops`] run through `l7r-gate record archive`: their flags, their refusals and the lines they print.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -51,12 +51,12 @@ fn world(tag: &str) -> World {
     w
 }
 
-// The inbox's lines and refusals: what was one test of every command, split into one a command - each its own world, the five
-// commands' pushes together past FR-008's tenth of a second (feature 449 T167); the name kept on the first.
+// The inbox. Each command has a test and a world of its own: the pushes of them all in one test would take longer than the tenth of a
+// second a test may.
 #[test]
 fn each_command_and_its_refusals() {
     let w = world("cli-ops");
-    // the inbox: a word with no `=` passed over, a NONE file archived, a list that will not load refused at an entry id
+    // a word with no `=` is passed over, a file under `--none` is archived, and an entry's id is refused where the list will not load
     std::fs::write(w.gm.join("a.pdf"), PDF).unwrap();
     let (r, _) = run(
         &w,
@@ -107,7 +107,6 @@ fn find_and_its_refusals() {
     );
 }
 
-// consulted: the flags read as int, refused as argparse refused them
 #[test]
 fn consulted_and_its_refusals() {
     let w = world("cli-ops-consulted");

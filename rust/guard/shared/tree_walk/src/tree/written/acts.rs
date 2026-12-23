@@ -13,7 +13,7 @@ pub enum Act {
     Adds { dir: String, args: Vec<String> },
 }
 
-// What `command`, run where `cwd` stands, changes and adds, in its order (495 T19): a file changed after its add is staged as it was.
+// What `command`, run where `cwd` stands, changes and adds, in its order: a file changed after its add is staged as it was before.
 #[must_use]
 pub fn acts(command: &str, cwd: &str, home: &str) -> Vec<Act> {
     let mut out = Vec::new();
@@ -33,7 +33,7 @@ mod tests {
     use super::{acts, Act};
     use l7r_base::tempdir::TempDir;
 
-    // 495 T19: the changes and the adds in the command's order, an append left out.
+    // The changes and the adds come in the command's order, an append left out.
     // Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
     #[test]
     fn changes_and_adds_come_in_the_commands_order() {

@@ -226,12 +226,11 @@ pub fn feature(clone: &Path, key: &str) -> Option<(Vec<(String, String)>, String
     Some((super::boxes_by(&read).0, read("queue.txt")))
 }
 
-// The directory under `clone/specs` of the feature keyed `key` as `staging` names it, where the clone's tree lacks it; none where
+// The directory under `clone` of the feature keyed `key` as `staging` names it, where the clone's tree lacks it; none where
 // `staging` holds none.
 pub(super) fn staged_dir(clone: &Path, key: &str) -> Option<std::path::PathBuf> {
-    let names = super::super::facts::git_ok(clone, &["ls-tree", "--name-only", STAGING, "specs/"])?;
-    names
-        .lines()
+    l7r_records::features::spec_dir::all_at(clone, STAGING)
+        .iter()
         .map(|n| clone.join(n))
         .find(|d| super::super::key_of(d) == key)
 }

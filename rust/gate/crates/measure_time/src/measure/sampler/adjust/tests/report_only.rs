@@ -1,8 +1,6 @@
-// THE BUILD-SLOT WAITS REPORTED, NOT DECIDING (470 T106): the GM set 5 builders at 12:45:22Z on 2026-12-04 for a trial judged on
-// task throughput alone ("slot waits and step-downs are reported, not deciding"; `docs/process/process-decisions.md`, "The 5-builder
-// trial"), and at 12:55:47Z the sampler stepped the count to 4 on "build-slot waits over 6 min a tree-hour for 10 min (26.0 now)".
-// With the tiers' knob `slot-wait-report-only` on, the slot reading steps nothing down and holds nothing up; the process
-// slots and the host's io still step the count down (memory none since 477 T631).
+// The build-slot waits reported, not deciding, for a builder count that is judged on task throughput alone. With the tiers' knob
+// `slot-wait-report-only` on, the slot reading steps nothing down and holds nothing up; the process slots and the host's io still
+// step the count down.
 
 use serde_json::json;
 
@@ -61,11 +59,11 @@ fn run(common: &std::path::Path) -> Option<String> {
 
 #[test]
 fn with_the_knob_on_build_slot_waits_step_nothing_down() {
-    // RED FIRST (the old rule): the slot waits held over their line for 10 min step 5 to 4, the knob unread
+    // with the knob unread, the slot waits held over their line for 10 min would step 5 to 4
     let (_dir, common) = world("adjust-report-only-on", Some("on"));
     assert_eq!(run(&common), None);
     assert!(builder_auto::record(&common).is_none());
-    // the rule before the knob, off or no entry: the slot waits still step it down
+    // the knob off or no entry: the slot waits step it down
     for knob in [Some("off"), None] {
         let (_dir, common) = world("adjust-report-only-off", knob);
         let said = run(&common).unwrap();
@@ -78,7 +76,7 @@ fn with_the_knob_on_build_slot_waits_step_nothing_down() {
     }
 }
 
-// A sample every reading calls calm but the build-slot waits, far over their line (2026-12-04 12:55:47Z's 26.0).
+// A sample every reading calls calm but the build-slot waits, far over their line.
 fn slow(at: u64) -> Seen {
     Seen {
         at,
@@ -108,7 +106,7 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
         decide_rule(&h, 5, 5, None, 10, Owed::default(), Deciding::ALL).map(|s| s.to),
         Some(4)
     );
-    // reported only: no step down at the ceiling, and the trial's step given back at the next sample past the gap
+    // reported only: no step down at the ceiling, and the slot step owed given back at the next sample past the gap
     assert_eq!(
         decide_rule(&h, 5, 5, None, 10, Owed::default(), SLOT_ONLY_REPORTED),
         None
@@ -141,7 +139,7 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
     )
     .unwrap();
     assert_eq!(up.why, "a build-slot step given back (470 T62): build-slot waits only reported, slot-wait-report-only on (26.0 now), no step-down reading held (1 owed)");
-    // the process slots and the host's io still step it down (memory none since 477 T631)
+    // the process slots and the host's io still step it down
     let pids = hist(10_000, 30, |at| Seen {
         pids: Some((1500, 2048)),
         ..slow(at)

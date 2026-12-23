@@ -861,3 +861,22 @@ fn a_tree_of_the_new_layout_reads_the_checkout_s_hold() {
     )
     .is_empty());
 }
+
+// 498 T05: the task's box, and a derivation recorded before its feature moved, are read where the feature stands now.
+#[test]
+fn a_moved_feature_s_derivation_is_named_where_it_stands() {
+    let at = world("derivation-moved", &json!([]));
+    std::fs::create_dir_all(format!("{at}/specs/444-x/derivations")).unwrap();
+    std::fs::write(format!("{at}/specs/444-x/derivations/d.md"), "d\n").unwrap();
+    with_derivation(&at, "specs/444-x/derivations/d.md");
+    let new = "specs/open/features/444-x";
+    std::fs::create_dir_all(format!("{at}/specs/open/features")).unwrap();
+    std::fs::rename(format!("{at}/specs/444-x"), format!("{at}/{new}")).unwrap();
+    let read = || run("Read", &json!({"file_path": OLD}), &at);
+    let named = format!("Write it from:  {new}/derivations/d.md");
+    assert!(refused(&read(), &named));
+    with_derivation(&at, "");
+    let none = read();
+    assert!(refused(&none, &format!("{new}/tasks.md")));
+    assert!(refused(&none, &format!("{new}/plan.md")));
+}

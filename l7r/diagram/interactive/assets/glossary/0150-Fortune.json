@@ -4,5 +4,6 @@
  "variants": [
   "Fortune",
   "Fortunes"
- ]
+ ],
+ "cased": true
 }

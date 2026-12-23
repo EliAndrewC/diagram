@@ -18,6 +18,11 @@ fn the_gm_s_request_and_its_parts_are_never_read() {
     assert!(!verbatim("specs/488-x/plan.md"));
     assert!(!verbatim("specs/488-x/passes/request.md"));
     assert!(!verbatim("docs/request.md"));
+    // the new layout (498 T05)
+    assert!(verbatim("specs/open/features/488-x/request.md"));
+    assert!(verbatim("specs/closed/features/488-x/request/01-a.md"));
+    assert!(!verbatim("specs/488-x/request/a/b.md"));
+    assert!(!verbatim("specs/open/features/488-x/plan.md"));
     assert!(prose("a/b.md") && prose("a.html") && prose("a.txt") && !prose("a.json"));
 }
 

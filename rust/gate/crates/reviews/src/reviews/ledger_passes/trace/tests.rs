@@ -6,6 +6,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::super::super::tests::put;
+use super::super::settle::Transcripts;
 use super::super::tests::{as_pass, pass, transcript, world};
 use super::{active_feature, belongs, feature_of, feature_questions, unit_prompt, Pass};
 
@@ -91,7 +92,7 @@ fn a_pass_belongs_by_its_subject_its_prompt_its_question_its_bundle_or_its_key()
             "449",
             &qs,
             &repo,
-            &root,
+            &mut Transcripts::new(&root),
         )
         .unwrap()
     };
@@ -126,7 +127,7 @@ fn a_pass_belongs_by_its_subject_its_prompt_its_question_its_bundle_or_its_key()
         "449",
         &qs,
         &repo,
-        &root
+        &mut Transcripts::new(&root),
     )
     .is_err());
 }
@@ -136,7 +137,11 @@ fn a_units_prompt_is_its_first_user_message() {
     let (_d, env) = world("trace-prompt", &[]);
     let root = Path::new(&env.home).join(".claude/projects");
     assert_eq!(
-        unit_prompt(&one(&pass("c", "", "", &json!({}))), &root).unwrap(),
+        unit_prompt(
+            &one(&pass("c", "", "", &json!({}))),
+            &mut Transcripts::new(&root)
+        )
+        .unwrap(),
         ""
     );
     let ask = |first: &str| {
@@ -145,7 +150,10 @@ fn a_units_prompt_is_its_first_user_message() {
             "p/s/subagents/workflows/run/agent-u.jsonl",
             &format!("{first}\n"),
         );
-        unit_prompt(&one(&pass("c", "u", "", &json!({}))), &root)
+        unit_prompt(
+            &one(&pass("c", "u", "", &json!({}))),
+            &mut Transcripts::new(&root),
+        )
     };
     let user =
         |content: Value| json!({"type": "user", "message": {"content": content}}).to_string();
@@ -190,7 +198,11 @@ fn a_units_prompt_is_its_first_user_message() {
         [0xff_u8],
     )
     .unwrap();
-    assert!(unit_prompt(&one(&pass("c", "u", "", &json!({}))), &root).is_err());
+    assert!(unit_prompt(
+        &one(&pass("c", "u", "", &json!({}))),
+        &mut Transcripts::new(&root)
+    )
+    .is_err());
     std::os::unix::fs::symlink(
         root.join("p/s/subagents/workflows"),
         root.join("p/s/subagents/linked"),
@@ -202,7 +214,11 @@ fn a_units_prompt_is_its_first_user_message() {
         &format!("{}\n", user(json!("real"))),
     );
     assert_eq!(
-        unit_prompt(&one(&pass("c", "u", "", &json!({}))), &root).unwrap(),
+        unit_prompt(
+            &one(&pass("c", "u", "", &json!({}))),
+            &mut Transcripts::new(&root)
+        )
+        .unwrap(),
         "real"
     );
 }

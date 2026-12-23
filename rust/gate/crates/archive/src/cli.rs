@@ -1,22 +1,19 @@
-// `l7r-gate record archive ...` (feature 449 T146): `archive.py`'s four commands, which the Makefile's recipes run -
+// `l7r-gate record archive <command>`, which the Makefile's recipes run:
 //
-// - `url <u> [--key K]`: archive one URL now (`make archive URL=`; `make reserve ... URL=` asks [`archive_one`] in process)
-// - `backfill [--workers N]`: archive every cited URL with no row, resumably (`make archive-sources`)
-// - `report`: the coverage table, fetching nothing (`make archive-sources REPORT=1`)
-// - `gm-copies`: the GM's matched files copied in, their rows told (`make archive-sources GM=1`)
+// - `url <u> [--key K]`: archives one URL now (`make archive URL=`). `make reserve` calls [`archive_one`] itself.
+// - `backfill [--workers N]`: archives every cited URL still owed a copy, and can be stopped and run again (`make archive-sources`).
+// - `report`: the coverage table; fetches nothing (`make archive-sources REPORT=1`).
+// - `gm-copies`: copies the GM's matched files in and names them in their rows (`make archive-sources GM=1`).
 //
-// and `archive_ops.py`'s five since feature 449 T147 (phase 4's S3b, [`crate::ops`]):
+// and, in [`crate::ops`]:
 //
-// - `inbox [--match F=K ...] [--none F ...]`: the GM's downloads archived, then removed (`make archive-inbox`; `record downloads
-//   ingest` asks it in process through [`inbox_cli`])
-// - `consulted [--limit N] [--workers N]`: the uncited pages feature 312's filter kept, archived (`make archive-sources CONSULTED=1`)
-// - `find [--url U] [--key K] [--terms "a|b"]`: what the archive holds (`make archive-find`)
-// - `urls <u> ...`: the cited pages read, archived where they have no row (`make source-outcome` asks [`crate::ops::archive_urls`] in
-//   process)
-// - `relayout`: the one-time move to the sharded layout
-//
-// The last door the Python's `archive.py` forwarded through, `push`, retired with feature 449 T138 (S4): `semantic_index.py`, its one
-// caller, is the `semantic` crate now, which pushes in process ([`crate::store::Archive::push`]).
+// - `inbox [--match F=K ...] [--none F ...]`: archives the GM's downloads, then removes them (`make archive-inbox`). `record downloads
+//   ingest` calls [`inbox_cli`] itself.
+// - `consulted [--limit N] [--workers N]`: archives the uncited pages that the `uncited` crate's filter kept (`make archive-sources
+//   CONSULTED=1`).
+// - `find [--url U] [--key K] [--terms "a|b"]`: says what the archive holds (`make archive-find`).
+// - `urls <u> ...`: archives those of the pages that have no row. `make source-outcome` calls [`crate::ops::archive_urls`] itself.
+// - `relayout`: moves captures from the archive's first layout to the present one.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -42,13 +39,13 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// A raise: what was printed before it, and the exception's one line (the Python's traceback, `ask:449-usage-text`).
+// The reply for an error: what was printed before it, and its one line on stderr.
 #[must_use]
 pub fn raised(stdout: String, e: &Error) -> Reply {
     reply(stdout, format!("{e}\n"), 1)
 }
 
-// argparse's refusal: exit 2, its one line.
+// The reply for arguments that do not parse: exit 2 and one line on stderr.
 fn usage(said: &str) -> Reply {
     reply(
         String::new(),
@@ -57,8 +54,6 @@ fn usage(said: &str) -> Reply {
     )
 }
 
-// The browser `archive.py` made: `l7r-browser serve`, through the root's tree.
-//
 // # Errors
 // It could not start.
 #[cfg(not(test))]
@@ -66,11 +61,11 @@ pub fn start_browser(root: &Path) -> Result<Box<dyn Client>> {
     crate::client::Process::start(root).map(|p| Box::new(p) as Box<dyn Client>)
 }
 
-// Archive one URL now, as the census sees it (a KEY names a registry entry not yet written): its row's line on `out`, and the attempt
-// on the attempts log.
+// Archives one URL now, prints its outcome on `out`, and records the attempt on the attempts log. `key` names a registry entry that is
+// not written yet, and so is not found among those that cite the URL.
 //
 // # Errors
-// The record, the browser, the capture, or the attempts log, as the Python raised them.
+// The record, the browser, the capture, or the attempts log.
 pub fn archive_one(
     root: &Path,
     url: &str,
@@ -106,6 +101,7 @@ pub fn archive_one(
         route: "archive",
         ..l7r_records::attempts::More::default()
     };
+    // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
     l7r_records::attempts::add(root, url, "unknown", &sought, "unknown", &more, &research)?;
     let text = |k: &str| {
         row.get(k)
@@ -123,14 +119,14 @@ pub fn archive_one(
     Ok(())
 }
 
-// A line printed at once (a backfill's lane prints as it goes, as the Python's pool did).
+// Prints a line at once, so that a backfill of hours shows how far it is.
 pub fn print_now(line: &str) {
     let mut o = std::io::stdout().lock();
     let _ = writeln!(o, "{line}");
     let _ = o.flush();
 }
 
-// The working copy the commands write: the archive's home beside the page cache, git authenticated with the push's credential.
+// The real working copy, with git given the token for the push.
 #[cfg(not(test))]
 #[must_use]
 pub fn production_store(root: &Path) -> Archive {
@@ -140,20 +136,19 @@ pub fn production_store(root: &Path) -> Archive {
     )
 }
 
-// What the commands reach beyond the repository: the archive's working copy, the browser and where a lane's lines go (the real ones in
-// [`cli`], a test's stand-ins otherwise).
+// What the commands reach outside the repository: the working copy, the browser, and where a lane's lines go. [`cli`] gives the real
+// ones and a test its stand-ins.
 pub struct Reach<'a> {
     pub store: &'a dyn Fn(&Path) -> Archive,
     pub start: &'a (dyn Fn(&Path) -> Result<Box<dyn Client>> + Sync),
     pub say: &'a (dyn Fn(&str) + Sync),
 }
 
-// `l7r-gate record archive <command>` from `cwd`'s repository: the real working copy and browser (the production wiring, which the
-// crate's tests replace through [`cli_with`]; `record`'s tests reach it on refusals that stop before either).
+// `l7r-gate record archive <command>` for the repository `cwd` is in, with the real working copy and browser. This crate's tests use
+// [`cli_with`].
 #[cfg(not(test))]
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
-    // a lane's line is printed at once, stdout locked a line at a time: the lanes print from their own threads while this one waits
     let reach = Reach {
         store: &production_store,
         start: &start_browser,
@@ -162,8 +157,8 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &reach)
 }
 
-// `record archive inbox <args>` run as `record downloads ingest` ran `archive_ops.py inbox` (feature 449 T147: in process, where it
-// ran the Python by path), from `root`.
+// `record archive inbox <args>` for `record downloads ingest`. The `record` crate hands it over as a callback, because this crate depends
+// on `downloads` and so `downloads` cannot depend on this one.
 #[cfg(not(test))]
 #[must_use]
 pub fn inbox_cli(root: &Path, args: &[String]) -> Reply {
@@ -172,7 +167,7 @@ pub fn inbox_cli(root: &Path, args: &[String]) -> Reply {
     cli(&all, root)
 }
 
-// [`cli`] with what it reaches handed in.
+// [`cli`] with what it reaches given by the caller.
 #[must_use]
 pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
     let root = l7r_records::consulted::repo_root(Some(cwd));

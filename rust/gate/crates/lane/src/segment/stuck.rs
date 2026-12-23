@@ -42,6 +42,8 @@ use l7r_base::builder_pool;
 use l7r_lane::lane_log::promotion;
 use serde_json::Value;
 
+use super::format::Value as Field;
+
 // The `why` of an `eject` line that ejected nothing: a revert that could not be made (`eject_revert`'s `cannot`).
 pub(super) const NO_REVERT: &str = "revert";
 
@@ -66,6 +68,31 @@ pub(super) struct Held {
     pub(super) cause: &'static str,
     pub(super) repair: Option<Repair>,
     pub(super) state: Option<&'static str>,
+}
+
+impl Held {
+    // A cause that waits on `state`, no repair filed for it.
+    fn on(cause: &'static str, state: &'static str) -> Self {
+        Self {
+            cause,
+            repair: None,
+            state: Some(state),
+        }
+    }
+
+    // The three as the template's values, the repair or the state empty where there is none.
+    pub(super) fn parts(self) -> [Field; 3] {
+        let (id, state) = match self.repair {
+            Some(r) => (r.id, r.state),
+            None => (String::new(), self.state.unwrap_or_default()),
+        };
+        [Field::from(self.cause), Field::from(id), Field::from(state)]
+    }
+
+    // One of `promoting_causes`: `c.cause`, `c.repair`, `c.state` in the template (502 T02).
+    pub(super) fn value(self) -> Field {
+        Field::from_pairs(["cause", "repair", "state"].into_iter().zip(self.parts()))
+    }
 }
 
 // What a stuck cause's repair state is read from, each file read once and only where a cause needs it.
@@ -163,12 +190,12 @@ impl<'a> Repairs<'a> {
 
     // The cause of owed line `x` with its repair state (the module's doc): none for a line naming nothing this reads. A red filed
     // twice (468 T141, the line's `duplicate_of`) is its first repair's, the one a builder works (489 T87).
-    pub(super) fn cause(&mut self, x: &Value) -> Option<String> {
+    pub(super) fn cause(&mut self, x: &Value) -> Option<Held> {
         if x["why"] == crate::tier::TAKEN {
-            return Some("task ID clash: coordinator alerted".to_owned());
+            return Some(Held::on("task ID clash", "coordinator alerted"));
         }
         if x["stuck"].is_string() || x["sources"].is_array() {
-            return Some("can't eject: arbiter asked".to_owned());
+            return Some(Held::on("can't eject", "arbiter asked"));
         }
         let repair = x["duplicate_of"].as_str().or(x["repair"].as_str())?;
         let cause = match self.why(repair)?.as_str() {
@@ -181,7 +208,11 @@ impl<'a> Repairs<'a> {
             }
             _ => return None,
         };
-        Some(format!("{cause}: {}", self.state(repair)))
+        Some(Held {
+            cause,
+            repair: Some(self.repair(repair)),
+            state: None,
+        })
     }
 
     // The tree repair `repair`'s builder works in, where [`Repairs::state`] read it as running.

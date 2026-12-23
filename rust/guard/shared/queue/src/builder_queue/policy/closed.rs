@@ -25,11 +25,9 @@ pub const WHY: &str = "its feature's spec Status closes it (Done, Superseded by 
 // with [`WHY`]. The GM's review box is no task and is never named.
 #[must_use]
 pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(clone.join("specs"))
-        .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
-        .unwrap_or_default();
+    let mut dirs = l7r_records::features::spec_dir::all(clone);
     dirs.retain(|d| d.join("tasks.md").is_file());
-    dirs.sort_by(|a, b| b.cmp(a));
+    dirs.reverse();
     // GUARD_EDIT_OK: feature 477 T356 - each Status from the task index, read only where its feature moved
     let facts = super::super::task_index::spec_facts(&dirs);
     let closed: Vec<PathBuf> = dirs
@@ -173,7 +171,7 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
     }
     let specs: Vec<String> = features
         .iter()
-        .map(|f| format!("specs/{f}/spec.md"))
+        .flat_map(|f| l7r_records::features::spec_dir::places(f, "spec.md"))
         .collect();
     let mut args = vec![
         "log",
@@ -190,9 +188,7 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
     for line in log.lines() {
         if let Some(sha) = line.strip_prefix('>') {
             commit = sha;
-        } else if let Some(feature) = line
-            .strip_prefix("specs/")
-            .and_then(|l| l.strip_suffix("/spec.md"))
+        } else if let Some((feature, "spec.md")) = l7r_records::features::spec_dir::feature_of(line)
         {
             closes
                 .entry(feature.to_owned())
@@ -200,19 +196,15 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
         }
     }
     for (feature, sha) in closes {
-        let read = l7r_records::features::tasks::blobs(
-            clone,
-            &sha,
-            "specs",
-            &[format!("{feature}/tasks.md")],
-        );
+        let read =
+            l7r_records::features::spec_dir::blobs(clone, &sha, &[format!("{feature}/tasks.md")]);
         let open = read.into_values().flatten().next().unwrap_or_default();
         // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md read whole, its parts at the closing commit
         let parts: Vec<String> = l7r_records::features::archive::tasks_parts::listed(&open)
             .iter()
             .map(|p| format!("{feature}/{p}"))
             .collect();
-        let more = l7r_records::features::tasks::blobs(clone, &sha, "specs", &parts);
+        let more = l7r_records::features::spec_dir::blobs(clone, &sha, &parts);
         let text = l7r_records::features::archive::tasks_parts::full_with(&|n| {
             if n == l7r_records::features::tasks::OPEN {
                 Some(open.clone())

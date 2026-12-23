@@ -36,6 +36,7 @@ fn logged(root: &Path) -> Vec<Value> {
     read(root, LOG).unwrap()
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_never_stored.
 #[test]
 fn a_line_is_made_and_written() {
     let (_d, root, rec) = world("line");
@@ -111,6 +112,8 @@ fn a_line_is_made_and_written() {
     );
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.every_read_recorded.
+// Asserts PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told.
 #[test]
 fn seen_reports_and_records_once_a_fetch() {
     let (_d, root, rec) = world("seen");
@@ -441,5 +444,25 @@ fn the_report_and_the_filter_verdict() {
     assert_eq!(
         report(&root, Ask::Key("k")).unwrap_err().kind,
         "AttributeError"
+    );
+}
+
+// 502 T40: a call's URLs are reported before any of its attempts is written, and all are written.
+#[test]
+fn a_call_s_urls_are_reported_first_and_recorded_together() {
+    let (_d, root, rec) = world("seen-many");
+    let urls = ["https://a.org/", "https://a.org/", "https://b.org/"].map(str::to_owned);
+    let ask = |record| seen(&root, &urls, "walls", "bash", record, &rec).unwrap();
+    let first = ask(true);
+    assert!(first.iter().all(|r| r["lines"] == json!([])), "{first:?}");
+    let rows = logged(&root);
+    assert_eq!(rows.len(), 3);
+    assert!(rows
+        .iter()
+        .all(|x| x["date"] == today() && x["route"] == "bash"));
+    let again = ask(false);
+    assert_eq!(
+        again[2]["lines"][0],
+        "attempts: https://b.org/ - 1 earlier attempt(s):"
     );
 }

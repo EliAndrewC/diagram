@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:11:25+00:00",
+ "final_url": "https://web.archive.org/web/20240906153350id_/https://rekihaku.repo.nii.ac.jp/record/818/files/kenkyuhokoku_070_13.pdf",
+ "first": "91/91e19bb14ef2/20261222T211123Z",
+ "gm_copies": [],
+ "keys": [
+  "yamamoto-1997-otani-kaji"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "91/91e19bb14ef2/20261222T211123Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "4996ca013e1f2479a33859d639e7aca76636c6e09c1e14fee2f2503ff8aa9a45",
+ "url": "https://rekihaku.repo.nii.ac.jp/record/818/files/kenkyuhokoku_070_13.pdf"
+}

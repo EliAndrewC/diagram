@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:11:13+00:00",
+ "final_url": "https://web.archive.org/web/20250113023620id_/https://cuc.repo.nii.ac.jp/record/5052/files/KJ00009683479.pdf",
+ "first": "9a/9a09f72038ae/20261222T211110Z",
+ "gm_copies": [],
+ "keys": [
+  "imai-2015-edo-kekkon"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "9a/9a09f72038ae/20261222T211110Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "c72dd425df4e579e9d1ad9c724e3f6ac6c7d154262eb198914fb97a432ce6eca",
+ "url": "https://cuc.repo.nii.ac.jp/record/5052/files/KJ00009683479.pdf"
+}

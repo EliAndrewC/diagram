@@ -22,4 +22,12 @@ fn a_git_write_of_a_features_plan_directory_is_a_spec_write() {
         assert!(refused(&got, "spec-cycle"), "{cmd}");
     }
     assert!(bash(&clone, "git checkout -- specs/477-x/contracts").is_empty());
+    // the new layout (498 T05): the directory named as it stands
+    let open = "specs/open/features/478-y";
+    put(&clone.join(open).join("plan/01-a.md"), "x\n");
+    put(&clone.join(open).join("contracts/c.md"), "x\n");
+    let got = bash(&clone, &format!("git checkout -- {open}/plan"));
+    let want = format!("BLOCKED: {open}/plan - a spec or plan");
+    assert!(refused(&got, &want), "{got:?}");
+    assert!(bash(&clone, &format!("git checkout -- {open}/contracts")).is_empty());
 }

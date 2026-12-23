@@ -1,5 +1,4 @@
-// The archive's housekeeping and lookups (feature 449 T147; the port's answers on hand-made input, read against the Python's code; the T147 differential (`make diff-run`) holds them to the Python on the real record), on the research crate's test
-// record and a local archive.
+// The archive's housekeeping and lookups, on the research crate's test record and a local archive.
 
 use std::path::Path;
 
@@ -8,7 +7,7 @@ use serde_json::{json, Value};
 use super::*;
 use crate::testkit::{git, Fake, World, PDF};
 
-// The world, its one fixture row given the URL every reader of the rows needs.
+// The world, with the fixture's one row given the URL that every reader of the rows needs.
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     put(
@@ -171,7 +170,7 @@ fn too_big_names_each_file_over_githubs_limit() {
     assert!(refused_line("folder", &[], &folder).contains("at least 2 parts"));
 }
 
-// The download list and the access states `entry_keys_of` reads, with entry 3 naming no key.
+// The download list and the access states that `entry_keys_of` reads; entry 3 names no key.
 fn download_list(w: &World) {
     put(
         w,
@@ -275,18 +274,17 @@ fn the_inbox_archives_confirms_and_removes_what_it_places() {
         json!({"evidence": "matched by the session at the inbox (feature 309 FR-012)", "keys": [], "download": "3", "archived": "gm-copies/none.txt"})
     );
     assert_eq!(t["huge.pdf"]["keys"], json!(["k"]));
-    // a matched entry over GitHub's limit is placed by neither the inbox nor the copies' sync (feature 449 T160)
+    // a file over GitHub's limit is placed neither by the inbox nor by the sync of the copies, though its key is known
     assert!(!w.store().dir.join("gm-copies/huge.pdf").exists());
     assert!(w.gm.join("huge.pdf").exists());
 }
 
-// Split from the test above (feature 449 T160: the two took 2.5 s, most of it the over-limit copy the sync placed): the inbox's
-// refusals, on a world of their own whose archive is cloned first, as the placing above left it.
+// The inbox's refusals, apart from the test above on a world of their own to keep both short.
 #[test]
 fn a_refused_push_deletes_nothing_and_a_table_entry_that_is_no_mapping_is_refused() {
     let w = world("ops-inbox-refused");
     std::fs::write(w.gm.join("new.txt"), "a new download").unwrap();
-    // nothing placed: no lock, no push
+    // nothing to place: the inbox reports none
     let mut out = String::new();
     inbox(&w.root, &w.store(), &Matched::default(), &mut out).unwrap();
     assert!(out.starts_with("archive: 0 inbox file(s)"));
@@ -298,7 +296,7 @@ fn a_refused_push_deletes_nothing_and_a_table_entry_that_is_no_mapping_is_refuse
         (vec![], vec![])
     );
     w.store().ensure().unwrap();
-    // a refused push deletes nothing, the table written first
+    // a refused push deletes nothing, and the table is written before it is reported
     git(
         &w.home.join("source-archive"),
         &["remote", "set-url", "origin", "/no/such.git"],
@@ -328,7 +326,7 @@ fn a_refused_push_deletes_nothing_and_a_table_entry_that_is_no_mapping_is_refuse
         &w.home.join("source-archive"),
         &["remote", "set-url", "origin", &w.remote.to_string_lossy()],
     );
-    // a name the table places that is no longer there (a link to nothing): nothing placed for it
+    // a name in the table whose file is gone, a link to nothing: nothing is placed for it
     std::os::unix::fs::symlink(w.gm.join("gone-away"), w.gm.join("dangling")).unwrap();
     table(&w, &json!({"dangling": {"keys": []}}));
     let (placed, _) = process_inbox(&w.root, &w.store(), &Matched::default()).unwrap();
@@ -357,8 +355,7 @@ fn an_entry_placed_but_not_on_github_stays_and_a_removal_that_fails_is_its_error
     std::fs::write(w.gm.join("a.txt"), "a").unwrap();
     let mut m = Matched::default();
     m.set("a.txt", vec![]);
-    // a push with nothing to push leaves origin/main without the file only where the copy never pushed: a working copy with no remote
-    // branch tracking it
+    // a file that is placed and pushed leaves the inbox, and `on_github` tells it from one that never was there
     let store = w.store();
     git(
         &w.home.join("source-archive"),
@@ -369,7 +366,7 @@ fn an_entry_placed_but_not_on_github_stays_and_a_removal_that_fails_is_its_error
     assert!(!w.gm.join("a.txt").exists());
     assert!(on_github(&store, "gm-copies/a.txt").unwrap());
     assert!(!on_github(&store, "gm-copies/none.txt").unwrap());
-    // a file the archive holds that will not leave the inbox: its folder read-only
+    // a folder that the archive takes but that cannot be removed from the inbox, because it is read-only
     let ro = w.gm.join("ro");
     std::fs::create_dir_all(&ro).unwrap();
     std::fs::write(ro.join("f.txt"), "f").unwrap();
@@ -506,7 +503,7 @@ fn consulted_archives_the_kept_pages_in_lanes() {
     assert!(row_files(&w.root).len() >= 3);
 }
 
-// Three kept pages, two of one host.
+// Three kept pages, two of them of one host.
 fn kept_three(w: &World) {
     let kept: String = ["https://k.org/1", "https://k.org/2", "https://j.org/3"]
         .iter()
@@ -515,8 +512,7 @@ fn kept_three(w: &World) {
     l7r_gate_research::fixture::put(&w.root, KEPT, &kept);
 }
 
-// No limit and no lane count: every kept page in one lane; and a lane whose browser will not start is the run's error. Apart from the
-// limited run above, on a world of its own - the two runs' pushes together were past FR-008's tenth of a second (feature 449 T167).
+// Apart from the test of a limited run, on a world of its own: the pushes of both would take longer than the tenth of a second a test may.
 #[test]
 fn consulted_with_no_limit_takes_every_page_and_a_browser_that_will_not_start_fails_it() {
     let w = world("ops-consulted-all");
@@ -530,7 +526,6 @@ fn consulted_with_no_limit_takes_every_page_and_a_browser_that_will_not_start_fa
         store: &store,
     };
     assert_eq!(consulted(&w.root, 0, 0, &reach).unwrap(), 0);
-    // a lane whose browser will not start is the run's error
     l7r_gate_research::fixture::put(
         &w.root,
         KEPT,
@@ -547,8 +542,7 @@ fn consulted_with_no_limit_takes_every_page_and_a_browser_that_will_not_start_fa
     );
 }
 
-// The last push refused: exit 1. Apart from the test above, whose archive it never read, on a world of its own: the two together
-// pushed past FR-008's tenth of a second (feature 449 T167).
+// Apart from the test above, on a world of its own: the pushes of both would take longer than the tenth of a second a test may.
 #[test]
 fn consulted_whose_last_push_is_refused_exits_one() {
     let w = world("ops-consulted-refused");
@@ -577,7 +571,7 @@ fn consulted_whose_last_push_is_refused_exits_one() {
 fn the_cited_pages_read_are_archived_with_one_browser() {
     let w = world("ops-archive-urls");
     let store = |_: &Path| w.store();
-    // a page the record cites: archived with who cites it
+    // a page that the record cites is archived with who cites it
     put(
         &w,
         "sources/010-works-cited/0060-k.html",
@@ -662,6 +656,7 @@ fn row(w: &World, url: &str, v: &Value) {
     crate::manifest::write_row(&w.root, url, v).unwrap();
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told.
 #[test]
 fn find_answers_by_url_key_and_words() {
     let w = world("ops-find");
@@ -843,7 +838,7 @@ fn the_relayout_moves_the_first_captures_and_their_rows() {
     }
     git(&wc, &["add", "-A"]);
     git(&wc, &["commit", "-q", "-m", "old"]);
-    // empty folders git does not hold, removed deepest first
+    // empty folders, which git does not hold, are removed too, the deepest first
     std::fs::create_dir_all(wc.join("src-a/zz/yy")).unwrap();
     put(
         &w,
@@ -890,12 +885,11 @@ fn the_relayout_moves_the_first_captures_and_their_rows() {
     );
     assert!(!w.research().join("archive/0123456789ab.json").exists());
     assert_eq!(w.subjects()[0], "relayout: captures sharded by the URL id's first two hex digits, the GM's copies under gm-copies/");
-    // nothing to move: nothing committed, the push clean
+    // nothing to move: nothing is committed, and the push succeeds
     assert_eq!(relayout::relayout(&w.root, &store).unwrap(), 0);
 }
 
-// A refused push, after the table is written, and a row with no URL: apart from the test above on a world of their own holding the
-// capture the row names - the three relayouts' pushes together were past FR-008's tenth of a second (feature 449 T167).
+// Apart from the test above, on a world of its own: the pushes of both would take longer than the tenth of a second a test may.
 #[test]
 fn a_relayout_whose_push_is_refused_says_so_and_a_row_with_no_url_is_refused() {
     let w = world("ops-relayout-refused");
@@ -945,9 +939,8 @@ fn the_file_helpers_refuse_as_the_python_did() {
 
 #[test]
 fn a_folders_files_in_rglobs_own_order() {
-    // `rglob("*")`'s walk (CPython 3.14's `select_recursive`): the root's files, then each of its directories' files as the root lists
-    // them, then the stack worked last in, first out - a deeper directory's files after its parent's siblings', in reverse - and a
-    // symlinked directory never entered
+    // the root's files come first, then the files of each of its directories in the order the root lists them, then those of the deeper
+    // directories, the last pushed first; the linked directory is not entered
     let w = world("ops-rglob");
     let r = w.gm.join("folder");
     for f in ["a.txt", "d1/x", "d1/d1a/q", "d2/y", "d2/e/z", "d3/w"] {

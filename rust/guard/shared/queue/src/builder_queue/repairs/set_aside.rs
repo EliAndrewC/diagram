@@ -239,20 +239,10 @@ impl<'a> Reader<'a> {
     fn cited(&mut self, key: &str, tasks: &[String]) -> Vec<String> {
         let common = self.common;
         let text = self.lines.entry(key.to_owned()).or_insert_with(|| {
-            let specs = l7r_base::layout::Layout::from_common(common)
-                .coordinator()
-                .join("specs");
-            std::fs::read_dir(&specs)
-                .into_iter()
-                .flatten()
-                .flatten()
-                .map(|d| d.path())
-                .find(|d| {
-                    d.file_name()
-                        .and_then(|n| n.to_str())
-                        .is_some_and(|n| n == key || n.starts_with(&format!("{key}-")))
-                })
-                .and_then(|d| l7r_records::features::tasks::all_text(&d).ok())
+            let tree = l7r_base::layout::Layout::from_common(common).coordinator();
+            l7r_records::features::spec_dir::matching(&tree, key)
+                .first()
+                .and_then(|d| l7r_records::features::tasks::all_text(d).ok())
                 .unwrap_or_default()
         });
         let ids: Vec<String> = tasks
@@ -335,21 +325,11 @@ impl<'a> Reader<'a> {
 // Feature `key`'s directory and its `arbiter.jsonl` at `at`, read in the coordinator's tree; none where either cannot be read.
 fn rows_at(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
     let tree = l7r_base::layout::Layout::from_common(common).coordinator();
-    let dir = std::fs::read_dir(tree.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|d| d.file_name().to_string_lossy().into_owned())
-        .find(|n| n == key || n.starts_with(&format!("{key}-")))?;
-    let out = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&tree)
-            .args(["show", &format!("{at}:specs/{dir}/arbiter.jsonl")]),
-    )
-    .ok()
-    .filter(|o| o.status.success())?;
-    let rows = String::from_utf8_lossy(&out.stdout).into_owned();
+    let dir = l7r_records::features::spec_dir::name(
+        l7r_records::features::spec_dir::matching(&tree, key).first()?,
+    );
+    let read = l7r_records::features::spec_dir::blobs(&tree, at, &[format!("{dir}/arbiter.jsonl")]);
+    let rows = read.into_values().find_map(|t| t)?;
     Some((dir, rows))
 }
 

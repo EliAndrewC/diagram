@@ -17,7 +17,8 @@ line, and its account goes there.
 |  | `end.rs`, `end/fixup_tree.rs`: `make lane-end`, and the fix-up's tree it frees |  |
 |  | `detection.rs`, `validation.rs`: `make lane`'s lines of the open detection tasks and of validation switched off |  |
 |  | `pool_run.rs`: the runner `make pool-run` starts; the run list itself is `lane_dispatch/src/dispatch/run.rs` |  |
-|  | `segment.rs`: the status line's fields, each with its rule; its words and order are `docs/settings/status-line.txt`, read by `segment/format.rs` |  |
+|  | `segment.rs`: the status line's fields, plain values, each with its rule; every word is in the Jinja template `docs/settings/status-line.jinja`, read by `segment/format.rs` (`format/built_in.jinja` where no file ever read) |  |
+|  | `segment/draft.rs`: `make status-line`, the line a draft of the template would give, each error named |  |
 |  | `segment/active.rs`: the builders counted; `entered.rs` the `since` times; `stuck.rs` and `waits.rs` why promotion is held; `rebuild.rs` and `tree_hold.rs` a rebuild; `in_flight.rs` what a stop would lose |  |
 |  | `segment/kept.rs`: the line kept in a file for the redraw, and why a redraw was blank (`l7r-lane/segment-blank.log`) |  |
 |  | `flow/tests/`: THE FLOW TEST, the real hand-in, promotion, landing, ejection and tick on a scratch repository, a file a case named for its step; a change to one of those steps extends it (`scripts/container/builder/common.md`) |  |

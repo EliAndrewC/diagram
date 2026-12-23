@@ -31,6 +31,8 @@ rc() { cat "$T/rc"; }
 lines() { [ -f "$LOG" ] && wc -l < "$LOG" | tr -d ' ' || echo 0; }
 
 echo "1. a blocked domain is refused at every route the hook sees"
+# Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
+# Asserts PAGE_FETCH_CHECKED_FIRST.blocked_never_stored.
 call WebFetch '{"url":"https://grokipedia.com/page/Kaifeng","prompt":"the walls"}'
 [ "$(rc)" -eq 2 ] && ok "a WebFetch" || no "allowed" "(rc=$(rc))"
 grep -q 'blocked-domains.json: grokipedia.com' "$T/err" && ok "...the message names the list and the entry" || no "no list in the message"
@@ -45,6 +47,7 @@ call Bash '{"command":"make source-pages OUT=/tmp/x URL=https://grokipedia.com/p
 [ "$(lines)" -eq 0 ] && ok "...and nothing blocked was recorded" || no "a blocked fetch was recorded"
 
 echo "2. what is not a fetch of a blocked domain passes"
+# Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
 call Bash '{"command":"grep -rn grokipedia.com docs/guidance/research/research-doctrine.md"}'
 [ "$(rc)" -eq 0 ] && ok "a grep for the domain (a mention)" || no "a mention was refused"
 call Bash '{"command":"curl -sL https://notgrokipedia.com/x"}'
@@ -53,6 +56,8 @@ call Bash '{"command":"ls -la"}'
 [ "$(rc)" -eq 0 ] && ok "an ordinary command" || no "refused"
 
 echo "3. every other fetch is an attempt, and its earlier attempts come back as context"
+# Asserts PAGE_FETCH_CHECKED_FIRST.every_read_recorded.
+# Asserts PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told.
 start=$(lines)
 call WebFetch '{"url":"https://example.org/a","prompt":"the dike width"}'
 [ "$(rc)" -eq 0 ] && [ "$(lines)" -eq $((start + 1)) ] && ok "a WebFetch is recorded" || no "not recorded" "(rc=$(rc), lines=$(lines))"

@@ -1,23 +1,26 @@
-// The source archive's capture (feature 449 T146, phase 4's S3a, `ask:449-phase4-slices`): `scripts/record/archive.py` ported -
-// archive every source the record cites into the PRIVATE repository `EliAndrewC/diagram-research` (feature 309).
+// The source archive: a copy of every source the record cites, kept in a private repository, `EliAndrewC/diagram-research`.
 //
-// WHY (the GM, 2026-10-02, `specs/309-source-archive/request.md`): a hedge against *"websites going offline, failing to be maintained"*
-// or *"changing URLs in a website redesign"* - *"backup copies of all of the content we are referencing"*, every web page and every
-// PDF, *"even things which seem at low risk of going away, like wikipedia pages"*, and for a web page *"the whole webpage with images
-// and css and such and not just the html content"*. The repository is PRIVATE on purpose: much of it is copyrighted, and *"for now I
-// just want an archive"*.
+// It is a hedge against a website going offline, failing to be maintained or changing its URLs in a redesign. So every cited web page
+// and PDF is copied, also from a site that seems at no risk, and a web page is copied whole, with its images and styles and not only
+// its HTML. The repository is private because much of what it holds is copyrighted.
 //
-// WHAT A CAPTURE HOLDS (spec FR-002), in `<id[:2]>/<id>/<UTC time>/` of the archive - sharded by the URL id's first two hex digits, so no
-// directory holds more than a few hundred entries (GitHub lists only the first 1,000 of a directory; the GM asked for the layout to stay
-// browsable as the archive grows past 5,000 URLs, 2026-10-02) - with who cites it in `capture.json`: `served.<ext>` the bytes the site
-// served, unaltered; `page.mhtml` a web page whole, as Chromium rendered it, in one file any Chromium browser opens offline (plan D1);
-// `text.txt` its readable text; `capture.json` the URL cited and fetched, the time, the status, the type, the SHA-256, the keys and
-// notes that cite it, and a `MediaWiki` page's revision (plan D7). A file past [`capture::PART`] bytes is written in parts.
+// A capture is one directory, `<id[:2]>/<id>/<UTC time>/`, where the id is made from the URL. The first two hex digits of the id are a
+// level of their own so that no directory grows past a few hundred entries: GitHub lists only the first 1,000 of one. It holds:
 //
-// THE BROWSER is the one browser crate (`rust/browser/`), run as a program ([`client`]): this crate never compiles it, so the gate's
-// build does not either. The modules: [`fetch`] one fetch, [`capture`] one capture, [`store`] the working copy, [`manifest`] the rows and
-// one URL archived, [`backfill`] the lanes, [`ops`] the housekeeping and lookups (`archive_ops.py`, feature 449 T147), [`cli`]
-// `l7r-gate record archive ...`.
+// - `served.<ext>`: the bytes the site served, unaltered.
+// - `page.mhtml`: a web page as Chromium rendered it, whole in one file that any Chromium browser opens offline.
+// - `text.txt`: the readable text.
+// - `page-cache-text.txt`: the text the page cache held, where nothing better could be had.
+// - `capture.json`: the URL cited and the URL fetched, the time, the status, the type, the SHA-256, the registry keys and notes that
+//   cite it, and the revision of a `MediaWiki` page.
+//
+// A file larger than [`capture::PART`] bytes is written in parts.
+//
+// The browser (`rust/browser/`) is run as a program ([`client`]) and is no dependency of this crate, so that building the gate never
+// compiles it.
+//
+// The modules: [`fetch`] is one fetch, [`capture`] one capture, [`store`] the working copy, [`manifest`] the rows and the archiving of
+// one URL, [`backfill`] many URLs in lanes, [`ops`] the housekeeping and the lookups, [`cli`] `l7r-gate record archive ...`.
 
 use std::fmt;
 
@@ -32,11 +35,11 @@ pub mod store;
 
 #[cfg(test)]
 pub(crate) mod testkit;
-// the tests' world for the crates whose tests drive the archive (feature 449 T147: the `uncited` crate), the same file
+// the tests' world, for the other crates whose tests drive the archive
 #[cfg(all(not(test), feature = "testkit"))]
 pub mod testkit;
 
-// A refusal, as the Python raised it: the exception's class name and its message.
+// A refusal. Its kind is named as Python names its exceptions (`OSError`, `KeyError`), and is printed before the message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error {
     pub kind: &'static str,
@@ -71,15 +74,14 @@ impl From<l7r_base::blocked::Fault> for Error {
     }
 }
 
-// Compiles a pattern the source spells out, with no backtracking limit: Python's `re` has none, and a page's lazy scan to its end
-// (a `<script>` that never closes) ran past `fancy_regex`'s default of a million steps in the research crate's sweeps (feature 449
-// T145), where it panics.
+// Compiles a pattern written in the source, with no backtracking limit. A page whose `<script>` never closes makes a lazy pattern scan to
+// the page's end, which takes more than the million steps `fancy_regex` allows by default; at that limit `replace_all` panics and
+// other searches return an error.
 #[must_use]
 pub(crate) fn re(pattern: &str) -> fancy_regex::Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A result of this crate.
 pub type Result<T> = std::result::Result<T, Error>;
 
 pub use l7r_gate_core::Reply;

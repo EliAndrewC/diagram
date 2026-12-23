@@ -61,13 +61,14 @@ const OTHER: &str = "n=$(( $(cat runs 2>/dev/null || echo 0) + 1 )); echo $n > r
 // RED FIRST (feature 451 T84): a line quick refuses is withdrawn by taking out its own box and section, never by writing back the
 // files as they were before it - which threw away another writer's lines added while quick ran (measured 2026-11-21,
 // `/tmp/t84/midedit-refused.sh 3 0.5`: 3 of 3 rounds lost a line appended half a second in).
+// The other writer writes from the red check, the one the run without the line asks again (511 T09).
 #[test]
 fn a_refused_line_is_withdrawn_and_another_writer_s_lines_stay() {
     let (_dir, root) = quick_repo("task-add-withdrawn-other");
     put(
         &root,
         "Makefile",
-        "quick:\n\t@sh other.sh\n\t@sh lint.sh specs/9001-x/tasks.md\n",
+        "quick:\n\t@sh other.sh; sh lint.sh specs/9001-x/tasks.md\n",
     );
     put(&root, "other.sh", OTHER);
     let (tasks, plan) = archived_first(&root);

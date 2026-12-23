@@ -32,7 +32,7 @@ once a task and list for its refusals.
 (the runner retries it, T453), so its first refusal no longer wakes; an end whose FOR THE SESSION is `none`, or a blank heading
 with no item under it, owes nothing, and a blank heading's items are read from the lines under it; the frozen tier's ceiling is
 keyed without `develop`'s tip; a stall line is held while a repair builder the runner started lives (its pid). Replayed over the
-lane log's 06:09:37Z-14:43:37Z (docs/records/measurements/2026-12-13/477-t486-owed-wakes/results.md, `jq`): 13 of the window's 71
-waking lines (18%) write no wake under these rules. Left for more data: the after-reading in wakes per task on origin/main is
+lane log's 06:09:37Z-14:43:37Z (docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-13/477-t486-owed-wakes/results.md, `jq`): 13 of the
+window's 71 waking lines (18%) write no wake under these rules. Left for more data: the after-reading in wakes per task on origin/main is
 477 T490's, once this runs live. Falsifier: T490's reading at or above T459's 1.5, or a wake the session owed missed (a refusal
 whose cause never clears, the runner's retries aside).
