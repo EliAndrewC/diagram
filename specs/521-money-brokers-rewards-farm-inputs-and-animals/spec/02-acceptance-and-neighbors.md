@@ -62,6 +62,4 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    feature searches and answers that part itself.
 6. **Range over time and place** (FR-010). Each question shows its figures by period and by place, and by the grades, crimes and kinds it
    names, and says which of these hold nothing.
-7. **The searches of the record**, run 2026-12-23 by a script over each question's visible text (its tags and comments taken out), over this
-   tree and every page tree together, any case. Their terms and every hit are listed in the write brief of each question (`briefs/`, "The
-   searches' hits"); classifying each as held or a false hit is the plan's, in the write session's handoff. The counts: diagram#62 Q1 7, diagram#62 Q2 15, diagram#62 Q3 8, diagram#62 Q4 6, diagram#63 Q1 12, diagram#63 Q2 0, diagram#63 Q3 21, diagram#63 Q4 10, diagram#64 Q1 27, diagram#64 Q2 16, diagram#64 Q3 6, diagram#64 Q4 20, diagram#65 Q1 42, diagram#65 Q2 21, diagram#65 Q3 12, diagram#65 Q4 4. Words that match much of the record ("watch", "guard", "seed", "reward" as a verb) are left out or bounded (this spec's choice).
+7. **The searches** behind scenarios 4 and 5, their terms, their space and every hit, are in [`03-searches.md`](03-searches.md).

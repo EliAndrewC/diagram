@@ -47,8 +47,9 @@ This feature records only the history. No code, map or canon changes.
 In its own parts, under the 20,000-byte md-size bar:
 
 - [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md): the four stories, one an issue, each question restated, and the edge cases.
-- [`spec/02-acceptance-and-neighbors.md`](spec/02-acceptance-and-neighbors.md): the acceptance scenarios all share, the canon, the
-  neighbors and the searches.
+- [`spec/02-acceptance-and-neighbors.md`](spec/02-acceptance-and-neighbors.md): the acceptance scenarios all share, the canon and the
+  neighbors.
+- [`spec/03-searches.md`](spec/03-searches.md): the searches those lists rest on, their terms and every hit.
 
 ## Requirements
 
