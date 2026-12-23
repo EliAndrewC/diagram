@@ -21387,5 +21387,18 @@
    "burial society",
    "burial societies"
   ]
+ },
+ "Directorate of Ceremonial": {
+  "def": "An office of the Ming palace in Beijing, which passed the court's demands on to other offices, such as the county governments that had to supply the goods.",
+  "variants": [
+   "Directorate of Ceremonial"
+  ]
+ },
+ "copper rate": {
+  "def": "How much copper coin was exchanged for one ryo of gold; it moved from year to year.",
+  "variants": [
+   "copper rate",
+   "copper rates"
+  ]
  }
 }

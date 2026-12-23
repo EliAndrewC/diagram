@@ -781,6 +781,8 @@ coping	coping
 copper cash	copper cash
 copper monme	copper monme
 copper monme of account	copper monme
+copper rate	copper rate
+copper rates	copper rate
 coppers	coppers
 coppice	coppice
 coppiced	coppice
@@ -1002,6 +1004,7 @@ dioscorea	Dioscorea
 diospyros kaki	Diospyros kaki
 dipeng	dipeng
 diploid	diploid
+directorate of ceremonial	Directorate of Ceremonial
 discharge	discharge
 discharge channel	discharge channel
 discharge channels	discharge channel
