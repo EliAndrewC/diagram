@@ -1,10 +1,9 @@
-// `l7r-gate record uncited <command>` (feature 449 T147): `uncited.py`'s command line, which `make uncited DO=...` and `make cite-uncited`
-// run - its subcommands, flags and refusals read as its argparse read them (`ask:449-usage-text`: a refusal's words are the port's, its
-// exit 2 and empty stdout the Python's).
+// `l7r-gate record uncited <command>`, which `make uncited DO=...` and `make cite-uncited` run. Its command line is read as Python's
+// `argparse` would read it. A refusal is one line in this program's own words, with `argparse`'s exit 2 and nothing on stdout.
 //
 // - `set [--write FILE]`, `rule`, `fetch [--limit N] [--workers N]`, `bundle OUT [--limit N] [--start N]`, `apply DIR ...`,
 //   `score DIR ANSWERS`, `report`
-// - `verify [--limit N] [--sample N] [--all-imported] [--workers N]`, `copy-verdicts`, `stands URL NOTE` (`uncited_imports.py`'s)
+// - `verify [--limit N] [--sample N] [--all-imported] [--workers N]`, `copy-verdicts`, `stands URL NOTE` (the imported copies)
 // - `draft OUT [--start N]`, `install DIR ...`, `cite KEY`, `merge KEY INTO`, `unkeep URL REASONS NOTE`, `dedupe [--dry]`,
 //   `requeue URL`, `retire-cited KEY ACCESS NOTE`
 
@@ -26,8 +25,8 @@ use crate::rule::{needs_fetch, no_substance, rule, wellformed};
 use crate::set::uncited_set;
 use crate::{loads, read_text, write_text, Error, Reply, Result, KEPT, MISFILED, NOT_KEPT};
 
-// What the commands reach beyond the record: the browser, where a lane's lines go as they are said, the reservation `install` makes,
-// and the tree whose contracts the bundles copy (the real ones in [`cli`], a test's stand-ins otherwise).
+// What the commands reach outside the record: the browser, the place where a lane's lines are printed as they are said, the
+// reservation that `install` makes, and the tree whose contracts the bundles copy. [`cli`] gives the real ones, a test its own.
 pub struct Reach<'a> {
     pub start: &'a Start,
     pub say: &'a (dyn Fn(&str) + Sync),
@@ -43,7 +42,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// argparse's refusal: exit 2, one line.
+// A refusal of the command line: one line, and exit 2.
 fn usage(said: &str) -> Reply {
     reply(
         String::new(),
@@ -52,12 +51,12 @@ fn usage(said: &str) -> Reply {
     )
 }
 
-// A raise: what was printed before it, and the exception's one line (the Python's traceback, `ask:449-usage-text`).
+// An error that ended a command: what was printed before it, then the error, and exit 1.
 fn raised(stdout: String, stderr: &str, e: &Error) -> Reply {
     reply(stdout, format!("{stderr}{e}\n"), 1)
 }
 
-// The subcommands: each one's flags (`int` ones named apart) and how many positionals it takes (`usize::MAX`: one or more).
+// The subcommands: each one's flags, those of them that take an `int`, and how many positionals it takes (`usize::MAX`: one or more).
 fn grammar(verb: &str) -> Option<(Vec<Spec>, &'static [&'static str], usize)> {
     let v = Spec::value;
     Some(match verb {
@@ -89,7 +88,7 @@ fn grammar(verb: &str) -> Option<(Vec<Spec>, &'static [&'static str], usize)> {
     })
 }
 
-// The names argparse gives each positional, for its "required" refusal.
+// The names of a command's positionals, for the refusal that asks for them.
 fn positional_names(verb: &str) -> &'static str {
     match verb {
         "bundle" | "draft" => "out",
@@ -109,8 +108,8 @@ fn int(p: &Parsed, name: &str, default: i64) -> i64 {
     py_int(p.text(name, "")).unwrap_or(default)
 }
 
-// `l7r-gate record uncited <args>` from `cwd`'s repository: the real browser, lines printed as they are said, the reservation `record`
-// hands in.
+// Runs `l7r-gate record uncited <args>` for the repository `cwd` is in, with the real browser, each line printed as it is said, and
+// the reservation that `record` hands in.
 #[cfg(not(test))]
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path, reserve: &Reserve) -> Reply {
@@ -157,7 +156,7 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
     match run(verb, &p, cwd, &root, reach, &mut out, &mut err) {
         Ok(()) => reply(out, err, 0),
         Err(mut e) => {
-            // a bundle named relative to where the command ran is named so in a refusal too, as the Python opened it from there
+            // a bundle named relative to where the command ran is named so in a refusal too
             let relative = matches!(verb.as_str(), "apply" | "score" | "install")
                 && p.positional.iter().all(|d| Path::new(d).is_relative());
             if relative {
@@ -168,7 +167,7 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
     }
 }
 
-// `dest.relative_to(root)`, or its `ValueError` (the record's base moved off the root, `L7R_ATTEMPTS_ROOT`).
+// `dest` as a path from `root`. It is not under `root` where `L7R_ATTEMPTS_ROOT` has moved the record's base elsewhere.
 //
 // # Errors
 // `dest` is not under `root`.
@@ -185,7 +184,7 @@ pub fn relative<'a>(dest: &'a Path, root: &Path) -> Result<&'a Path> {
     })
 }
 
-// A command-line path, read from `cwd` as the Python's relative paths were.
+// A path of the command line, relative to where the command ran.
 fn at(cwd: &Path, p: &str) -> PathBuf {
     cwd.join(p)
 }

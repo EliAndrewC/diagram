@@ -61,10 +61,15 @@ tagged `subject=comparative,money`, for the continuation (FR-011). Where nothing
 Four new money questions, Q1 on Japan alone and Q2 on China alone; and a fifth, comparative, on European fish tithes, tagged
 `subject=comparative,money`, for the continuation (FR-011), under D3's condition.
 
+- **New in the passes** (leads): shares of the catch laid down from a hundredth to a fifth, by domain; two Choshu shores where dues stand
+  beside a catch, about 1841; a Kii village's whole bill, 1781; Wakasa's dues of 1332 and 1513; China's fish-tax quotas, Lingao's charge on a
+  closed sea, Taiwan's rates by gear and its brokers' terms; wholesalers' commissions and the third held back at Esaki; orders against
+  selling round the market.
 - **By reference**: Izu's third of what was left after costs, 1750 (0425); boat taxes, China's fishing boats among them (0398); Uwajima's one
   in five on dried sardines (0413); Osaka's fish wholesalers' commission (0352) and their guilds' dues (0405).
 - **Tested first**: a rate laid down written as a burden borne; a due on a village written as a household's; a share of the gross beside a
-  share of what was left; a burden worked from two sources; a commission before rebates beside one after; a ban on selling outside the
+  share of what was left; a burden worked from two sources; a commission before rebates beside one after; repayment of an advance written as commission;
+  Taiwan's surveys of 1896-98 written as Qing custom; a ban on selling outside the
   market written as a measure of it; every passage read by machine only.
 - **The passes' SILENTs stand unless S3 finds the source**, all provisional (D1): the brief lists them.
 - **Canon**: the issue's lines, and the setting's own that acceptance scenario 4 quotes, for Q1 to Q4.

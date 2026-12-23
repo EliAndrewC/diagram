@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] S1+C1, queue A: what boats, their gear and shipwrights cost, diagram#40 Q1-Q4 (D1, D2, D5-D7; FR-001 to FR-011) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds
 - [ ] T02 [kind: docs/map] The reply on diagram#40, after queue A lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, what waited on queues B and C, or on a source's key another tree held, named by file or written in first (D2, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
       research: rendering
       verify: the reply is on diagram#40
@@ -42,6 +38,8 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of 0301; `make record CHECK=1` passes; or no page bears the flag and the task's handoff says why
+- [ ] T10 [kind: docs/map] The correction of the day counts on 0396 to 0399, found at queue B's merge and not yet checked by a reader: each divides a price in one silver by Kyoto's 1.19 monme of 1713, a wage in the poor current silver (about 1.50 g pure to the monme, 0287 and the money table's osaka-1712). By that table's grams: 0397, a lighter of 1674 in silver of 3.0 g, about 415 days and not 210, its price marked osaka-1695, a silver not yet struck, where 0400 to 0402 mark it osaka-1620; 0398, the Yakage due of 1698 at 2.40 g, about 5 and not 3; 0399, a ryo of 60 monme in 1719 or 1731 at 3.0 g, about 100 and not 50; 0396, the 52 mon of 1724, about 1.3 days and not two-thirds, its 0.86 of the 1740s (1.725 g) likewise. Source: briefs/qb-handoff-2.md
+      research: rendering
 - [ ] GM review (make gm-reviewed F=508) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

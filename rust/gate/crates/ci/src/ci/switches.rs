@@ -1,5 +1,11 @@
-// The iteration switches (feature 132, from `l7r/diagram/switches.py`): `docs/settings/switches.json` holds `claims`, `port` and `research` (451 T244, its one reader `l7r_lane::switches`, a missing or malformed entry reading `open`). Absent is the defaults, but in a tree of this project (477 T179) closes as malformed does, said MISSING; malformed closes: remote off, claims `clean`, the port at the last
-// committed state. Unknown keys are ignored, on purpose (feature 185): only the named axes are read, so a leftover block from before a lock was retired is simply not looked at.
+// The iteration switches: `docs/settings/switches.json` holds `claims`, `port` and `research`. `research` is read by
+// `l7r_lane::switches`, which takes a missing or malformed entry as `open`. For the other two:
+//
+// - No file is the defaults, except in a tree of this project, where the file should be: there it closes as a malformed one does,
+//   and says MISSING.
+// - A malformed file closes them: `claims` at `clean`, `port` at the last committed state.
+//
+// Unknown keys are ignored on purpose, so that a block left from a switch that is no more does no harm.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -17,7 +23,7 @@ const DEFAULT_CLAIMS: &str = "report";
 const PORT_STATES: [&str; 2] = ["rust-only", "integrated"];
 const DEFAULT_PORT: &str = "rust-only";
 const DEFAULT_RESEARCH: &str = "open";
-// The idle timer's entry in its command line (feature 449 T014).
+// The idle timer's entry in its command line.
 const IDLE_TIMER_MARK: &str = "--idle-tests";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -43,12 +49,12 @@ impl Axis {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Switches {
-    // Non-empty when the file was malformed, or missing from a tree of this project (477 T179): the axes are then closed. It opens
-    // MALFORMED or MISSING.
+    // Non-empty when the file was malformed, or missing from a tree of this project: `claims` then reads `clean`, `port` its last
+    // committed state and `research` its default. It opens MALFORMED or MISSING.
     pub error: String,
     pub claims: Axis,
     pub port: Axis,
-    // `open` or `deferred` (451 T244).
+    // `open` or `deferred`.
     pub research: Axis,
 }
 
@@ -131,7 +137,7 @@ fn axis(data: &Value, name: &str, allowed: &[&str; 2], default: &str) -> Result<
     })
 }
 
-// The research axis through its one reader (`l7r_lane::switches`), which the guard and the tick share.
+// The research axis through its one reader, which the guard and the tick share.
 fn research_axis(root: &Path) -> Axis {
     let r = l7r_lane::switches::research(root);
     Axis {
@@ -144,7 +150,7 @@ fn research_axis(root: &Path) -> Axis {
 
 #[must_use]
 pub fn read(root: &Path) -> Switches {
-    // a record missing from a tree of this project is no "never set" (477 T179, after T174): it closes as a malformed one does, and says so
+    // a file missing from a tree of this project does not mean "never set", so it closes as a malformed one does, and says so
     if let Some(gone) = l7r_base::settings::missing(root, FILE) {
         return Switches {
             research: research_axis(root),
@@ -196,11 +202,8 @@ fn who_am_i(root: &Path) -> String {
         .unwrap_or("unknown".to_owned())
 }
 
-// Set one axis, keeping the others; a malformed file is replaced here, the throw being the repair and a diff someone reads.
-//
-// # Errors
-//
-// Where what it reads, writes or runs fails: the error says which and why.
+// Set one axis and keep the others. A malformed file is replaced here, because a throw is how it is repaired, and the change is a
+// diff that someone reads.
 pub fn write(
     root: &Path,
     name: &str,
@@ -239,8 +242,8 @@ pub fn write(
     }
     let path = root.join(FILE);
     stated(std::fs::create_dir_all(root.join("docs/settings")), FILE)?;
-    // the tiers' knobs (461 T130, `l7r_lane::tiers`) are axes of this file with a reader and a setter of their own: a throw
-    // here keeps each as it stands - before T130 it wrote the three axes alone, and would have reset every knob to its default
+    // the tiers' knobs (`l7r_lane::tiers`) are axes of this file with a reader and a setter of their own, so a throw here has to write
+    // each back as it stands, or it would reset every knob to its default
     let mut all = knobs(&path);
     all.insert("claims".to_owned(), out.claims.json());
     all.insert("port".to_owned(), out.port.json());
@@ -262,9 +265,8 @@ fn knobs(path: &Path) -> serde_json::Map<String, Value> {
     held.into_iter().filter(|(k, _)| named(k)).collect()
 }
 
-// The tiers' knobs as `make tiers` shows them (461 T130, plan D19: "`make switches` shows it"), read from the switch record's home
-// the layout resolver names (463 T044) - the coordinator's tree in the develop branch layout, whichever tree asks - else from
-// `root`'s where no git directory stands above it.
+// The tiers' knobs as `make tiers` shows them, read from the switch record's home that the layout resolver names (the coordinator's
+// tree, whichever tree asks), else from `root` where no git directory stands above it.
 fn tiers(root: &Path) -> String {
     let home = Layout::of(root).map_or_else(|| root.to_path_buf(), |l| l.switch_home());
     l7r_lane::tiers::describe(&home)
@@ -301,7 +303,7 @@ pub fn describe(sw: &Switches) -> String {
     .join("\n")
 }
 
-// The process table this needs, injected so that which exit of the walk a test reaches is not decided by the machine (feature 174).
+// The process table this needs, given by the caller so that a test, not the machine, decides which exit of the walk it reaches.
 pub trait Table {
     fn parent(&self, pid: u32) -> Option<u32>;
     fn cmdline(&self, pid: u32) -> String;
@@ -338,9 +340,10 @@ fn ancestors(pid: u32, table: &dyn Table) -> Vec<u32> {
     out
 }
 
-// Does this process descend from the idle timer that wrote `idle-tests.running` in the git common directory? The Makefile's `DONE_NAME` picks `idle-done` from it, the mechanism by which an unattended gate neither grants nor revokes a push.
+// Does this process descend from the idle timer that wrote `idle-tests.running` in the git common directory? The Makefile runs the
+// gate as `idle-done` where it does, so that an unattended gate neither grants nor revokes a push.
 pub fn idle_context(top: &Path, pid: u32, table: &dyn Table) -> bool {
-    // the git common directory, where the timer writes it: a worktree's `.git` is a file (463 T044)
+    // the git common directory, where the timer writes it: a worktree's `.git` is a file
     let common = layout::common_dir(top).unwrap_or_else(|| top.join(".git"));
     let Some(timer) = std::fs::read_to_string(common.join("idle-tests.running"))
         .ok()
@@ -371,7 +374,7 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
         ["state", "claims"] => say(format!("{}\n", read(root).claims.state), String::new(), 0),
         ["state", "port"] => say(format!("{}\n", read(root).port.state), String::new(), 0),
         ["state", "research"] => say(format!("{}\n", read(root).research.state), String::new(), 0),
-        // 477 T697: a map path's skip, its line said and 0 where the map work is off; 1, silent, where it runs
+        // a map path's skip: its line said and 0 where the map work is off; 1, silent, where it runs
         ["map-skip", what] if l7r_lane::map_work::off_at(root) => {
             say(format!("{}\n", l7r_lane::map_work::skipped(what)), String::new(), 0)
         }

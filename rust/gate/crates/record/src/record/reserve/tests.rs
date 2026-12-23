@@ -1,4 +1,4 @@
-// The prefix reservation (feature 449 T145; each refusal's words `reserve-prefix.py`'s, the T145 differential holding the rest).
+// The prefix reservation, and each refusal's words.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -13,8 +13,8 @@ const VOCAB: &str = r#"{"period": [{"id": "premodern", "name": "P", "description
 "kind": [{"id": "primary", "name": "K", "description": "d"}], "canon": {"id": "canon", "name": "C", "description": "d"}}"#;
 const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
-// The command line with its archiving at citation a stand-in that fails as a browser that cannot start would (feature 449 T146: the
-// real one starts Chromium); `super::cli`, the real wiring, is asked only of a refusal that stops before it.
+// The command line with its archiving at citation a stand-in that fails as a browser that cannot start would, since the real one
+// starts Chromium. `super::cli`, the real wiring, is asked only of a refusal that stops before it.
 fn cli(args: &[String], cwd: &Path) -> crate::Reply {
     cli_with(args, cwd, &|_, url, key, err| {
         let _ = writeln!(err, "Error: BrowserType.launch: none\nreserve: archiving {url} failed (exit 1) - `make archive URL='{url}' KEY={key}` retries it");
@@ -22,8 +22,7 @@ fn cli(args: &[String], cwd: &Path) -> crate::Reply {
     })
 }
 
-// The develop branch layout's main checkout with a tree `.worktrees/c`, its record's vocabulary and blocked list (476 T45: the
-// mirror found through the resolver, no longer a session clone's `.clones/` path).
+// The develop branch layout's main checkout with a tree `.worktrees/c`, its record's vocabulary and blocked list.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let d = TempDir::new(tag);
     std::fs::create_dir_all(d.join("m/.tooling")).unwrap();
@@ -145,7 +144,7 @@ fn what_a_reservation_refuses() {
     let other = mirror.join(".worktrees/other").display().to_string();
     std::fs::write(mirror.join(".tooling/prefixes.jsonl"), format!("x\n{{\"kind\": \"glossary\", \"key\": \"g\", \"prefix\": 500, \"clone\": \"{other}\", \"utc\": \"t\"}}\n")).unwrap();
     assert_eq!(refusal(reserve(&ask("glossary", "g", &root, &none))), format!("'g' is already being defined in {other} (reserved 500, t) - one home per glossary key; pull that work in and edit it there"));
-    // 449 T197: a row whose clone directory is gone holds nothing (a clone removed after its work landed or was dropped).
+    // a row whose clone directory is gone holds nothing
     std::fs::write(mirror.join(".tooling/prefixes.jsonl"), "{\"kind\": \"glossary\", \"key\": \"g2\", \"prefix\": 500, \"clone\": \"/no-such-clone-t197\", \"utc\": \"t\"}\n").unwrap();
     assert!(
         !matches!(reserve(&ask("glossary", "g2", &root, &none)), Err(Refused::Refusal(r)) if r.contains("already being defined"))
@@ -364,8 +363,8 @@ fn the_command_line() {
     );
     // the real command line, on a refusal before any archiving
     assert_eq!(super::cli(&a(&["nope", "k"]), &root).code, 2);
-    // archiving at citation, in process (feature 449 T146): a browser that answers nothing marks the URL unreachable and logs the
-    // attempt; one that cannot start fails the archiving, never the reservation; the real one stops at a record it cannot read
+    // archiving at citation: a browser that answers nothing marks the URL unreachable and logs the attempt; one that cannot
+    // start fails the archiving, never the reservation; the real one stops at a record it cannot read
     let mut err = String::new();
     let store_at = |_: &Path| {
         let mut a = l7r_gate_archive::store::Archive::new(&mirror.join(".tooling"), None);
@@ -467,7 +466,7 @@ fn the_ledgers_odd_rows_and_a_tree_that_cannot_be_written() {
 
 #[test]
 fn the_uncited_filters_reservation_in_process() {
-    // feature 449 T147: `uncited.py install`'s reservation, in process where it loaded `reserve-prefix.py`
+    // the reservation the uncited crate's `install` makes
     let (_d, mirror, root) = world("reserve-uncited");
     let got = reserve_uncited("u-key", &root, "https://e.org/x").unwrap();
     assert!(got.ends_with("research/sources/040-uncited-works/0010-u-key.html"));
@@ -497,8 +496,8 @@ fn the_uncited_filters_reservation_in_process() {
 
 #[test]
 fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() {
-    // 463 T060, 476 T45: the develop branch layout's trees `<checkout>/.worktrees/<role>` (each `.git` a file) share the checkout's one
-    // ledger and one sequence, and nothing under the checkout's `.clones/` is a tree (no session clone stands in this layout)
+    // the trees `<checkout>/.worktrees/<role>` (each `.git` a file) share the checkout's one ledger and one sequence, and
+    // nothing under the checkout's `.clones/` is a tree
     let d = TempDir::new("reserve-layout");
     std::fs::create_dir_all(d.join("diagram/.tooling")).unwrap();
     let checkout = std::fs::canonicalize(d.join("diagram")).unwrap();

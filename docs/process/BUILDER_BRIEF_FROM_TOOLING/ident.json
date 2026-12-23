@@ -34,7 +34,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/session/src/guards/workflow_hooks.rs holds a workflow's agent() call to the same verdict"
+      "what": "rust/guard/session/src/guards/workflow_hooks.rs holds a workflow's agent() call whose prompt is a string literal to the same verdict"
     },
     {
       "kind": "tool",

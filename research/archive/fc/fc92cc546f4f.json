@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:20:10+00:00",
+ "final_url": "https://web.archive.org/web/20250425075747id_/https://meiji.repo.nii.ac.jp/record/11298/files/daigakuinkiyo_5_643.pdf",
+ "first": "fc/fc92cc546f4f/20261222T192008Z",
+ "gm_copies": [],
+ "keys": [
+  "tamamuro-1967-tendai-temples"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "fc/fc92cc546f4f/20261222T192008Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "170c5cd47d3b0fbc63862fd0c3d946b61c21f92ec3d99d16104a3f6fe09c75a4",
+ "url": "https://meiji.repo.nii.ac.jp/record/11298/files/daigakuinkiyo_5_643.pdf"
+}

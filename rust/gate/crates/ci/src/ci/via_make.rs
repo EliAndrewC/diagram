@@ -1,5 +1,4 @@
-// Refuse unless this process runs under this project's make (feature 127; the check for `l7r-gate`'s own binaries, the round arbiter's `ask:449-T064-slices`). The Python's own check, `l7r/diagram/_invocation.py`,
-// was deleted by feature 449 T222 with the last Python it guarded; this is the one left.
+// The refusal of a command that does not run under this project's make.
 
 use std::path::{Path, PathBuf};
 
@@ -68,7 +67,7 @@ fn inside(path: &str, repo: &Path) -> bool {
     !path.is_empty() && lexical(Path::new(path)).starts_with(repo)
 }
 
-// A path with `.` and `..` resolved, without touching the disk, as `os.path.abspath`.
+// A path with `.` and `..` resolved without touching the disk.
 fn lexical(path: &Path) -> PathBuf {
     let mut out = PathBuf::new();
     for part in path.components() {
@@ -83,7 +82,8 @@ fn lexical(path: &Path) -> PathBuf {
     out
 }
 
-// Is this make driven by a makefile outside the repository? A bare ancestry check accepts `make -f /tmp/evil.mk`, and that make really is the parent; it is just not this project's.
+// Is this make driven by a makefile outside the repository? A check of the ancestors alone accepts `make -f /tmp/evil.mk`: that make
+// really is the parent, but it is not this project's.
 fn foreign_makefile(argv: &[String], make_cwd: &str, repo: &Path) -> bool {
     let outside = |value: &str| {
         !value.is_empty() && !inside(&Path::new(make_cwd).join(value).to_string_lossy(), repo)

@@ -1,8 +1,7 @@
-// RED FIRST (feature 451 T182): a tooling fix built in Rust inside the task being landed is recorded as landing with that task. Observed
-// 2026-11-23 (451 T177, `ask:guard-wordings-sleep-and-slot`): `make arbiter-fix-done` wanted the test on main, `LAND=` runs `make
-// land-tooling`, which rightly refuses `rust/`, and the task's own `make land` was refused by the open fix. `LANDING=<task>` takes a fix
-// whose files and test are committed in the clone, writes no done row, and leaves it pending on that task - since 486 T11 its pending row
-// in the tracked log, a hand-in's fix its done row, the clone's git-directory entry retired.
+// A tooling fix built in Rust inside the task being landed is recorded as landing with that task. No other route takes it: a plain
+// `make arbiter-fix-done` wants the test on main, its `LAND=` runs `make land-tooling`, which refuses `rust/`, and the task's own
+// landing is refused by the open fix. `LANDING=<task>` takes a fix whose files and test are committed in the clone and leaves it open
+// with a pending row that names the task; a hand-in's fix has its done row.
 
 use std::path::{Path, PathBuf};
 
@@ -39,7 +38,7 @@ fn done(root: &Path, extra: &[&str]) -> crate::Reply {
     run(root, &args)
 }
 
-// The clone's git-directory entries `pend_fix` kept before 486 T11 retired them: `Null` where none stands.
+// An entry for the fix in the clone's git directory, where no branch carries it: `Null` where none stands, as none should.
 fn pending(root: &Path) -> Value {
     serde_json::from_str(
         &std::fs::read_to_string(root.join(".git/arbiter-fix-landing.json")).unwrap_or_default(),
@@ -57,7 +56,7 @@ fn rows(root: &Path, feature: &str) -> Vec<Value> {
         .collect()
 }
 
-// The last row of `feature`'s log: the fix's row, its `utc` left out; and no git-directory entry beside it (486 T11).
+// The last row of `feature`'s log, which is the fix's, its `utc` left out; and no entry in the git directory beside it.
 fn fix_row(root: &Path, feature: &str) -> Value {
     assert_eq!(pending(root), Value::Null);
     let mut row = rows(root, feature).pop().unwrap();
@@ -121,7 +120,7 @@ fn a_fix_committed_with_its_task_waits_for_that_landing() {
     );
     let r = done(&root, &["--bogus", "x"]);
     assert_eq!(r.code, 2, "{}", r.stderr);
-    // pending: no done row, the fix still open, its PENDING ROW in the tracked log naming its task (486 T11), no git-directory entry
+    // pending: no done row, the fix still open, its pending row in the tracked log naming its task, no entry in the git directory
     let r = done(
         &root,
         &["--landing", "T01", "--files", FIX, "--feature", "999"],
@@ -138,7 +137,7 @@ fn a_fix_committed_with_its_task_waits_for_that_landing() {
     );
 }
 
-// 461 T144: the task's own hand-in pends the fix where it stands uncommitted, the hand-in's commit carrying it.
+// The task's own hand-in records the fix where it stands uncommitted, the hand-in's commit carrying it.
 fn at_hand_in(root: &Path, trigger: &str, note: &str, test: &str) -> Result<(), String> {
     let rooted = l7r_base::env::Rooted::with(root, &[]);
     let files = [FIX.to_owned(), TEST.to_owned()];
@@ -174,7 +173,7 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
         assert_eq!(pending(&root), Value::Null);
         assert_eq!(rows(&root, "999-x").len(), 1);
     }
-    // 477 T250: a ticked task settles a committed fix at once, never a hand-in's, which stands uncommitted
+    // a ticked task settles a committed fix at once, never a hand-in's, which stands uncommitted
     let rooted = l7r_base::env::Rooted::with(&root, &[]);
     let said = ("the fix built here", TEST);
     let why =
@@ -189,7 +188,7 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
         at_hand_in(&root, "ask:e1", "the fix built here", TEST),
         Ok(())
     );
-    // 486 T11: its DONE row, naming the task, in the tree for the hand-in's commit - the fix done here, no git-directory entry
+    // its done row, naming the task, in the tree for the hand-in's commit: the fix is done here, with no entry in the git directory
     assert!(open_fixes(&root.join("specs/999-x")).is_empty());
     let row = json!({"fix_of": "ask:e1", "status": "done", "note": "the fix built here", "test": TEST, "task": "999 T01"});
     assert_eq!(fix_row(&root, "999-x"), row);
@@ -199,7 +198,7 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
         Ok(())
     );
     assert_eq!(rows(&root, "999-x").len(), 2);
-    // ...but another task's hand-in of it, the fix done, is refused as before
+    // ...but another task's hand-in of it, the fix done, is refused
     let rooted = l7r_base::env::Rooted::with(&root, &[]);
     let other = crate::arbiter::pend_at_hand_in(&rooted, "ask:e1", said, ("999", "T03"), &[]);
     assert!(other.unwrap_err().contains("no open tooling fix"));
@@ -225,8 +224,8 @@ fn across(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     root
 }
 
-// RED FIRST (477 T250): `ask:report-over-size-bar`'s ruling stands in 484 and its fix was 477 T245. `LANDING=T245 F=484` was refused
-// "T245 is no open task of 484" with no word that F= names the TASK's feature; `LANDING=<feature>:<task>` names it in one word.
+// `F=` names the task's feature, and is easily given as the ruling's: the refusal says where the task is open, and
+// `LANDING=<feature>:<task>` names the two in one word.
 #[test]
 fn landing_names_another_features_task() {
     let root = across("landing-across");
@@ -266,8 +265,8 @@ fn landing_names_another_features_task() {
     assert_eq!(open_fixes(&root.join("specs/999-x")).len(), 1);
 }
 
-// RED FIRST (477 T259, tier finding f422): `F=` and `LANDING=`'s feature were compared as written, so one feature named by its
-// number in one and its directory in the other (`F=998-y LANDING=998:T05`) was refused as two. Both resolve to their directory first.
+// `F=` and `LANDING=`'s feature are each resolved to a directory before they are compared, so one feature named by its number in one
+// and by its directory in the other (`F=998-y LANDING=998:T05`) is not refused as two.
 #[test]
 fn landing_and_f_name_one_feature_two_ways() {
     for (tag, landing, feature) in [
@@ -288,9 +287,8 @@ fn landing_and_f_name_one_feature_two_ways() {
     }
 }
 
-// RED FIRST (477 T250): a fix whose task is already ticked - 477 T245 was, so `LANDING=T245 F=477` too was refused and the fix
-// stayed open in 484 until its test reached main - is settled at once: its done row written to the ruling's feature, naming the
-// tick, as a hand tick settles one pending (477 T204), and any entry pending for it forgotten.
+// A fix whose task is already ticked is settled at once: its done row is written to the ruling's feature and names the tick. Refused,
+// it would stay open with nothing left to land it.
 #[test]
 fn landing_on_a_ticked_task_settles_the_fix_now() {
     let root = across("landing-ticked");
@@ -343,11 +341,9 @@ fn pool_of(root: &Path, name: &str) -> PathBuf {
     tree
 }
 
-// RED FIRST (477 T254, the remainder of T250): `ask:report-over-size-bar`'s ruling stood in 484, a closed feature `make file-staged`
-// held back for that very open fix, so its `arbiter.jsonl` row was the clone's alone (d1a44b8f3d); 477 T245's pool tree at
-// staging's tip had no 484, and `make builder-done ARBITER_FIX=` was refused "no open tooling fix in 477". The ruling a pool tree
-// lacks is read from the clone, its home named as ever - and since 486 T11 the hand-in refused, naming the route, as its done row
-// cannot ride a commit whose tree lacks the home.
+// A ruling may stand in a feature that `make file-staged` held back, for that very open fix, so that its row is in the clone alone and
+// a pool tree at staging's tip has no such feature. The hand-in finds the ruling in the clone and names its home, and refuses with the
+// route to take, because its done row cannot ride a commit whose tree lacks that home.
 #[test]
 fn a_hand_in_finds_a_ruling_held_back_in_the_clone_and_names_its_route() {
     let root = clone_at("landing-held-home");
@@ -361,14 +357,14 @@ fn a_hand_in_finds_a_ruling_held_back_in_the_clone_and_names_its_route() {
     let rooted = l7r_base::env::Rooted::with(&pool, &[]);
     let said = ("the fix built here", TEST);
     let files = [TEST.to_owned()];
-    // found in the clone, and refused (486 T11): its done row cannot ride the hand-in's commit, whose tree has no 998-y - the route named
+    // found in the clone, and refused: its done row cannot ride the hand-in's commit, whose tree has no 998-y, and the route is named
     let why = crate::arbiter::pend_at_hand_in(&rooted, "ask:h1", said, ("999", "T01"), &files);
     let why = why.unwrap_err();
     assert!(why.contains("ask:h1's ruling stands in 998-y, a feature directory make file-staged held back from staging, so its done row cannot ride this hand-in's commit (486 T11): the fix stays open until 998-y stands on staging (make file-staged files it once nothing holds it back), then a hand-in with ARBITER_FIX= carries its done row with the work; where 998-y is held back for this very fix, the session asks the round arbiter (make arbiter-ask)"), "{why}");
     // nothing written: the fix open in the clone, no row, no entry
     assert_eq!(rows(&root, "998-y").len(), 1);
     assert_eq!(pending(&root), Value::Null);
-    // a trigger the clone holds open nowhere is refused as before
+    // a trigger the clone holds open nowhere is refused
     let why = crate::arbiter::pend_at_hand_in(&rooted, "ask:h9", said, ("999", "T01"), &files);
     assert!(why
         .unwrap_err()

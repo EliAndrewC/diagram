@@ -1,7 +1,7 @@
-// `l7r-gate task-start <feature> <task>` - `make task-start` (feature 375; `scripts/task_start.py`, ported by feature 449 T131 with what
-// it read, `ask:449-T066-scope`'s phase-3 placement): the task's own mark in this tree (`task-marks/<feature>/<task>/<tree key>.json`, 451 T254, T369, beside
-// `task-starts.jsonl`, in the git common directory), its feature named in `.tooling/feature.json`, its start logged - unless its feature is held (feature 417, [`plan_hold`]) -
-// and a phase task's old code held from reading (feature 444, [`phase_sources`]). The usage text names `task_start.py` byte for byte.
+// `l7r-gate task-start <feature> <task>` - `make task-start`. It writes the task's own mark in this tree
+// (`task-marks/<feature>/<task>/<tree key>.json`, beside `task-starts.jsonl`, in the git common directory), names its feature in
+// `.tooling/feature.json` and logs its start, unless its feature is held ([`plan_hold`]). A phase task's old code is held from reading
+// ([`phase_sources`]).
 //
 // [`plan_hold`]: crate::plan_hold
 // [`phase_sources`]: crate::phase_sources
@@ -21,9 +21,10 @@ use crate::re;
 use crate::tick::Raise;
 use crate::{common_text, now_secs, raised, read_strict, reply, utc_text, Reply};
 
+// The usage text keeps the name of the script this command replaced; tests hold it word for word.
 const USAGE: &str = "usage: task_start.py <feature> <task>";
 
-// A start's escapes: `HOLD_OK`, the policy's escape (its name and value: `SCHED_OK` or `PERF_LATER_OK`, 461 T104) and `GM_RESUMED`.
+// A start's escapes: `HOLD_OK`, the scheduling policy's escape (its name and value: `SCHED_OK` or `PERF_LATER_OK`) and `GM_RESUMED`.
 type Holds<'a> = (&'a str, (&'a str, &'a str), &'a str);
 
 // The task's block in tasks.md: its line and what follows, up to the next box.
@@ -39,13 +40,13 @@ fn task_block(tasks: &str, task: &str) -> String {
         .map_or(String::new(), |m| m.as_str().to_owned())
 }
 
-// One guard-log entry of the performance-first refusal, as `$(LOGESCAPE)` and the guards write theirs (`make guard-log
-// GUARD=perf-first`, `make audit`); never fails.
+// One guard-log entry of the scheduling policy's refusal, written as the guards write theirs (`make guard-log GUARD=perf-first`, `make
+// audit`); never fails.
 fn record(event: &str, detail: &str, rule: &str) {
     record_as("perf-first", event, detail, rule);
 }
 
-// One guard-log entry under `guard` (`perf-first`, or `parked-stage`, 449 T244); never fails.
+// One guard-log entry under `guard` (`perf-first` or `parked-stage`); never fails.
 fn record_as(guard: &str, event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
     let _ = l7r_base::log::write(&Entry {
@@ -59,9 +60,9 @@ fn record_as(guard: &str, event: &str, detail: &str, rule: &str) {
     });
 }
 
-// Is the pool tree `root` held for every one of `tasks` of feature `number` - its own, or another feature's hold naming it
-// `<number>:<task>`? Its brief ranked the work when it handed the tree out (494 T46). WHY: on 2026-12-19 496 T01, dispatched by the
-// lane's runner to the tree it held, was refused its start for 490 T66, the policy's pick by then, and passed only by `SCHED_OK`.
+// Is the pool tree `root` held for every one of `tasks` of feature `number`, its own hold or another feature's naming it `<number>:<task>`?
+// Then its brief ranked the work when it handed the tree out, and the start is not ranked again: by then the policy's pick may be another
+// task.
 fn held_here(common: &Path, root: &Path, number: &str, tasks: &[String]) -> bool {
     let pool = l7r_base::builder_pool::read(common);
     pool.iter().filter(|t| t.tree == root).any(|t| {
@@ -73,12 +74,11 @@ fn held_here(common: &Path, root: &Path, number: &str, tasks: &[String]) -> bool
 }
 
 // PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
-// THE SCHEDULING POLICY'S CLASS PICK FIRST (461 T104, US6, FR-011; the class rule 451 FR-013 began, the GM 2026-11-20: "can we in
-// general priotitize performance improvements going forward?"): a start whose work - one task, or a bundle's every member, its
-// classes read from their boxes - ranks below the policy's class pick (performance work or a process bugfix, of any feature) is
-// refused naming it and its start, the pick the set-down guard's Stop names ([`policy_departure`]). The escape, `SCHED_OK="<reason>"`
-// (FR-011's: the pick cannot be worked yet for a reason the tool cannot see), or its older name `PERF_LATER_OK`, is read first and
-// recorded either way. A start of what its own tree `root` is held for ([`held_here`]) is no departure (494 T46).
+// The scheduling policy's class pick first. A start whose work (one task, or a bundle's every member, its classes read from their boxes)
+// ranks below the policy's class pick, performance work or a process bugfix of any feature, is refused, naming the pick and its start. It
+// is the pick the set-down guard's Stop names ([`policy_departure`]). The escape, `SCHED_OK="<reason>"` or its older name `PERF_LATER_OK`,
+// is for a pick that cannot be worked yet for a reason the tool cannot see; it is read first and recorded either way. A start of what its
+// own tree `root` is held for ([`held_here`]) is no departure.
 fn perf_first(
     (common, root): (&Path, &Path),
     name: &str,
@@ -103,7 +103,7 @@ fn perf_first(
     if held_here(common, root, number, tasks) {
         return None;
     }
-    // a pick that cannot be read refuses the start, the file named, the escape still open (the plan review of 461 T104, round 1)
+    // a pick that cannot be read refuses the start, the file named, the escape still open
     let pick = match policy_departure(common, name, tasks) {
         Ok(Some(pick)) => pick,
         Ok(None) => return None,
@@ -128,11 +128,12 @@ fn perf_first(
     ))
 }
 
-// THE PARKED STAGES WAIT FOR THE GM (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
-// first"): a task whose line or block names a parked stage (`phase: homesteads`, [`l7r_tree_walk::parked`]) that no row has resumed is
-// refused, naming the ruling, before the performance-first check, so the session is told to stop rather than to escape `PERF_LATER_OK`.
-// The escape, `GM_RESUMED="<the GM's words resuming it>"` (the guard's `phase_source_hooks` holds the words to a message the GM wrote
-// this session), is recorded in the guard log and in `parked-resumed.jsonl`, after which the stage is held no longer.
+// The parked stages wait for the GM (`docs/gm-rulings.md`, "Stop before homesteads, and talk first"). A task whose line or block names a
+// parked stage (`phase: homesteads`, [`l7r_tree_walk::parked`]) that no row has resumed is refused, naming the ruling. This is asked before
+// the scheduling policy's check, so that the session is told to stop and not to escape with `SCHED_OK`.
+//
+// The escape, `GM_RESUMED="<the GM's words resuming it>"` (the guard's `phase_source_hooks` holds the words to a message the GM wrote this
+// session), is recorded in the guard log and in `parked-resumed.jsonl`, after which the stage is held no longer.
 fn parked_stage(
     root: &Path,
     common: &Path,
@@ -187,9 +188,9 @@ fn start(
         return Ok(Some(format!("task-start: no single feature {feature}\n")));
     };
     let d = py_path(&d.to_string_lossy());
-    // ...NOT A HELD FEATURE'S TASK (feature 417 T02, plan D4/D9): the hold is asked where a task becomes active
+    // a held feature's task is refused here, where a task becomes active
     let plan = d.join("plan.md");
-    // the whole plan, its rolled-over parts too (477 T329)
+    // the whole plan, its rolled-over parts too
     let section = if plan.is_file() {
         read_strict(&plan)?;
         task_sections(&l7r_records::features::archive::plan_parts::full(&d)).remove(task)
@@ -207,7 +208,7 @@ fn start(
         .into_owned();
     let common = PathBuf::from(common_text(cwd)?);
     let tasks = d.join("tasks.md");
-    // the whole open tasks, a rolled-over part's too (477 T330)
+    // the whole open tasks, a rolled-over part's too
     let text = if tasks.is_file() {
         crate::open_tasks::read(&d)?
     } else {
@@ -223,8 +224,7 @@ fn start(
     }
     let top = bundle::mark(&common, &d, &name, &[task])?;
     let _ = writeln!(out, "task-start: {name} {task} is the active task - its checks need its decisions ruled first (make decide)");
-    // ...AND A PHASE TASK'S OLD CODE HELD (feature 444, the GM 2026-10-30): its stage is rebuilt from its derivation, never read from
-    // today's Python; any other task clears the hold
+    // a phase task's old code is held, since its stage is rebuilt from its derivation; any other task clears the hold
     let line = crate::phase_sources::record(&top, &name, task, &block)?;
     if !line.is_empty() {
         let _ = writeln!(out, "{line}");
@@ -232,7 +232,7 @@ fn start(
     Ok(None)
 }
 
-// `l7r-gate task-start <feature> <task>` from `cwd`; `HOLD_OK` from the environment. Records no run, as the Python recorded none.
+// `l7r-gate task-start <feature> <task>` from `cwd`, the process's environment read. It records no run in the usage log.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &|k| std::env::var(k).ok())
@@ -242,7 +242,7 @@ pub fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Reply {
     if args.len() != 2 {
         return reply(String::new(), format!("{USAGE}\n"), 2);
     }
-    // the engine's modules are read in the gate's own tree, where `plan_hold.py` stood
+    // the engine's modules are read in the gate's own tree
     let tree = match env("L7R_GATE_TREE")
         .map_or_else(|| crate::toplevel_or_dot(cwd), |t| Ok(PathBuf::from(t)))
     {
@@ -250,7 +250,7 @@ pub fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Reply {
         Err(why) => return raised("task-start", String::new(), "", &why),
     };
     let hold_ok = env("HOLD_OK").unwrap_or_default();
-    // FR-011's escape, SCHED_OK, else its older name (461 T104)
+    // the scheduling policy's escape, SCHED_OK, else its older name
     let sched = env("SCHED_OK").filter(|v| !v.trim().is_empty());
     let (var, perf_later) = sched.map_or_else(
         || ("PERF_LATER_OK", env("PERF_LATER_OK").unwrap_or_default()),
@@ -263,7 +263,7 @@ pub fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Reply {
         (var, perf_later.as_str()),
         gm_resumed.as_str(),
     );
-    // a bundle, `T=a,b,c` (451 T141): its own start; one task's start as it always was
+    // a bundle, `T=a,b,c`, has a start of its own
     let tasks = bundle::members(&args[1]);
     let started = if tasks.len() > 1 {
         bundle::start(cwd, &tree, &args[0], &tasks, holds, &mut out)

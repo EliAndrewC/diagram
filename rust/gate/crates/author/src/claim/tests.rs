@@ -1,4 +1,4 @@
-// The claim: every source of a taken number, each refusal, the renumber form and what the Python raised.
+// The claim: every source of a taken number, each refusal, the renumber form and each unexpected failure.
 
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ fn ask(args: &[&str], cwd: &Path) -> Reply {
 }
 
 // A main checkout with main's `specs/` (195 twice), a fetched `origin/main`, a sibling tree's unpushed claim and the ledger, in
-// the develop branch layout (476 T26): the coordinator's tree `a` under its `.worktrees/` (its `.git` a FILE), named in the registry.
+// the develop branch layout: the coordinator's tree `a` under its `.worktrees/` (its `.git` a file), named in the registry.
 fn mirror(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     let dir = scratch(tag);
     let m = resolved(&dir);
@@ -33,7 +33,7 @@ fn mirror(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     put(&m, "specs/101-a-file", "x\n");
     put(&m, ".worktrees/b/specs/102-sibling/spec.md", "x\n");
     put(&m, ".worktrees/stray-file", "x\n");
-    // 476 T77: the old shape's session clone is no source any more - its 109 never counts
+    // a directory under `.clones/` is no source, so its 109 never counts
     put(&m, ".clones/old/specs/109-old-shape/spec.md", "x\n");
     let ledger = "{\"number\": 103, \"slug\": \"ledgered\"}\n{torn\n\n\"no key here\"\n[\"other\"]\n{\"slug\": \"none\"}\n";
     put(&m, ".tooling/feature-numbers.jsonl", ledger);
@@ -75,7 +75,7 @@ fn a_claim_takes_one_past_every_source_and_records_itself() {
         std::fs::read_to_string(a.join(".tooling/feature.json")).unwrap(),
         "{\n  \"feature_directory\": \"specs/105-new-thing\"\n}\n"
     );
-    // the old home is made nowhere (496 T20)
+    // nothing is written under `.specify/`; the pointer and the ledger live in `.tooling/`
     assert!(!a.join(".specify").exists() && !m.join(".specify").exists());
     let ledger = std::fs::read_to_string(m.join(".tooling/feature-numbers.jsonl")).unwrap();
     let last: serde_json::Value = serde_json::from_str(ledger.lines().last().unwrap()).unwrap();
@@ -122,7 +122,7 @@ fn the_renumber_form_moves_a_directory_tracked_or_not() {
         .stderr
         .contains("specs/052-gone is not an existing specs/NNN-<slug>/ directory in"));
     assert_eq!(ask(&["--renumber", "specs/nonumber"], &a).code, 2);
-    // a move onto a file of the next number's name fails as the rename raised
+    // a move onto a file of the next number's name fails, and the rename's error is told
     put(&a, "specs/060-blocked/spec.md", "x\n");
     put(&a, "specs/107-blocked", "x\n");
     assert_eq!(ask(&["--renumber", "specs/060-blocked"], &a).code, 1);
@@ -145,7 +145,7 @@ fn each_refusal_writes_nothing() {
         "give exactly one of a slug",
     );
     refused(&["x", "--root", m.to_str().unwrap()], &a, "is the MIRROR");
-    // 476 T02: the refusal names the develop branch layout's trees; 476 T77: no session clone under .clones/ any more
+    // the refusal names the trees under `.worktrees/`, and no `.clones/`
     let worktrees = format!("run this from your tree under {}/.worktrees/", m.display());
     refused(&["x", "--root", m.to_str().unwrap()], &a, &worktrees);
     assert!(!ask(&["x", "--root", m.to_str().unwrap()], &a)
@@ -159,7 +159,7 @@ fn each_refusal_writes_nothing() {
         "invalid float value: 'soon'",
     );
     refused(&["--bogus", "x"], &a, "unrecognized arguments: --bogus");
-    // Python's `$` before a final newline: the slug passes the house-style test
+    // one newline at the end of the slug passes the house-style test
     assert_eq!(ask(&["--dry-run", "nl\n"], &a).code, 0);
     // the lock held by another open file: refused after the timeout, naming it
     let lock =
@@ -192,7 +192,7 @@ fn a_root_outside_the_trees_counts_itself_and_the_roots_resolve() {
     let rel = ask(&["--dry-run", "--root", ".", "x"], &outside);
     assert_eq!(rel.code, 2);
     assert!(rel.stderr.contains("is the MIRROR"));
-    // no repository and no root: `git rev-parse` failed, which the Python raised on
+    // no repository and no root: `git rev-parse` fails, and its failure is told
     let bare = ask(&["x"], &outside);
     assert_eq!(bare.code, 1);
     assert!(bare.stderr.contains("Traceback") && bare.stderr.contains("CalledProcessError"));
@@ -217,7 +217,7 @@ fn what_the_python_raised_raises() {
     raises(&[0xff, b'\n'], "UnicodeDecodeError");
     std::fs::write(&ledger, "{\"number\": \" 1_10 \", \"slug\": 7}\n{\"number\": 120.9}\n{\"number\": true, \"slug\": null}\n").unwrap();
     assert_eq!(ask(&["--dry-run", "x"], &a).stdout, "121-x\n");
-    // the ledger a directory: its append raised
+    // the ledger a directory, so appending to it fails
     std::fs::remove_file(&ledger).unwrap();
     std::fs::create_dir(&ledger).unwrap();
     assert_eq!(ask(&["x"], &a).code, 1);
@@ -262,9 +262,9 @@ fn values_read_as_python_reads_them() {
     );
 }
 
-// RED FIRST (463 T041): the develop branch layout - the coordinator's tree (its `.git` a FILE, named in the registry) claims under
-// the main checkout's lock and ledger, and a builder's tree under `<m>/.worktrees/`, made by `git worktree add`, is a source of
-// the next number and claims under the same main checkout.
+// The coordinator's tree (its `.git` a file, named in the registry) claims under the main checkout's lock and ledger. A builder's
+// tree under `<m>/.worktrees/`, made by `git worktree add`, is a source of the next number and claims under the same main
+// checkout.
 #[test]
 fn in_the_develop_branch_layout_a_tree_claims_under_the_main_checkout() {
     let (_dir, m, coord) = mirror("claim-layout");
@@ -288,8 +288,8 @@ fn in_the_develop_branch_layout_a_tree_claims_under_the_main_checkout() {
     assert_eq!(ask(&["unpushed"], &coord).code, 2);
 }
 
-// In the new layout a moved feature's number is taken, a new feature is claimed under `open/features/` and a renumber stays where its
-// feature stands (498 T04).
+// Where features stand under `specs/open/features/` and `specs/closed/features/`, a number in either is taken, a new feature is
+// claimed under `open/features/` and a renumber stays where its feature stands.
 #[test]
 fn in_the_new_layout_a_claim_counts_and_writes_there() {
     let (_dir, _m, a) = mirror("claim-new-layout");
@@ -311,7 +311,8 @@ fn in_the_new_layout_a_claim_counts_and_writes_there() {
     assert!(a.join("specs/closed/features/112-moved/spec.md").is_file());
 }
 
-// A feature moved to the new layout on the fetched `origin/main` is a source of the next number (498 T04).
+// A feature standing under `specs/closed/features/` or `specs/open/features/` on the fetched `origin/main` is a source of the
+// next number.
 #[test]
 fn origin_main_s_moved_features_count() {
     let (_dir, m, a) = mirror("claim-origin-moved");

@@ -29,9 +29,11 @@ rules and prints the standing block, and the guard asks only that the block's ma
 - `block_required`: without the block a builder has no sizing, no stop point and no tree of its own. Instead: run the command the
   refusal prints and paste its block at the head of the prompt. `BUILDER_BRIEF_OK` is for a dispatch that is no builder's, such as a
   reader of a pool tree's log, or a case the block cannot fit, such as a resume in a tree already held. It is read on a line of its own, so a
-  brief that quotes it has not taken it; one with no reason is refused.
-- `builders_only`: a pool tree is known by the pool's registry, not by a name's shape, and a hand brief by its `STOP POINT` line, which 23
-  of a week's builders' dispatches carried and none of its 107 readers did. A check is told the builder's tree in order to read it, so
+  brief that quotes it has not taken it; one with no reason is refused. In a workflow the guard reads a prompt that is a string
+  literal: a prompt held in a variable or built by a call, or one with its tree or marker interpolated, passes unseen, a boundary
+  no source explains.
+- `builders_only`: a pool tree is known by the pool's registry, not by a name's shape, and a hand brief by its `STOP POINT` line, which 145
+  of a week's dispatches carried, every one a builder's, 23 of them naming no pool tree, and none of its 107 readers did. A check is told the builder's tree in order to read it, so
   naming the tree does not make it a builder, and it passes. The claims round is known by its prompt's opening words,
   `Run the claims round`, and passes for the same reason: it names the builder's tree to read it. The marker and `STOP POINT` count
   only where they open a line, so a sentence that mentions either is no brief; a pool tree's path counts wherever the prompt names it.
@@ -41,11 +43,14 @@ rules and prints the standing block, and the guard asks only that the block's ma
   with a true tree. Instead: run the command again.
 - `measurement_edits_nothing`: a measurement's report is the next builder's brief. It is narrow on purpose, those three openings and six
   words (`fix`, `fixes`, `implement`, `patch`, `build it`, `red-first`), a GUESS; a numbered form `(n)` is not read (the
-  2026-12-01 entry). It reads the prompt alone, not a brief kept in a file. Instead: send the measurement
-  alone, then a `fix` brief.
+  2026-12-01 entry). It reads the prompt alone, not a brief kept in a file. The guard still misses one case, a fault of
+  the code: a brief that takes the coverage note's escape, `COVERAGE_ASK_OK`, is passed before this rule is asked, though that escape
+  is not meant to open it. Instead: send the measurement alone, then a `fix` brief.
 - `no_build_on`: a builder told to build on another task's commits moved its tree's HEAD, and its hand-in met that task's changes as its
-  own. The hand-in carries `staging` forward itself. Only an order is read, never a line that names a task, nor the command's own line on an
-  integrate repair. Instead: drop the line, or give `BLOCKS="<feature> T<n>"` to the command.
+  own. The hand-in carries `staging` forward itself. Only an order is to be read, never a line that names a task or reports a
+  merge, nor the command's own line on an integrate repair. The guard still misreads one case, a fault of the code: a line that only
+  reports a `git` checkout, switch, reset, merge, cherry-pick or rebase of a named commit or task is refused.
+  Instead: drop the line, or give `BLOCKS="<feature> T<n>"` to the command.
 - `builder_agent`: any other type loads both `CLAUDE.md` files, 27,859 bytes as measured when the rule was made. Asked last, of a marker
   otherwise sound. Instead: the same prompt as `subagent_type: "builder"`.
 - `one_builder_a_tree`: a second builder writes over the first's edits. The guard reads the runner's launch record and `/proc`, so

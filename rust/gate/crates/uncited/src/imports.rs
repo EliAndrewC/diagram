@@ -1,7 +1,9 @@
-// The page cache's imported copies, read live and checked (feature 312, research.md R5; `scripts/record/uncited_imports.py`, ported by
-// feature 449 T147): `verify` reads each imported copy live and records whether it was this page, another page's text, or could not be
-// told; `copy_verdicts` lists the filter verdicts that blamed a saved copy on a page now read live, to read and then requeue or mark
-// `stands`. Run through `make uncited DO=verify|copy-verdicts|stands`.
+// The page cache's imported copies, checked against the live pages. A one-time import of old saves filed some pages' text under
+// another page's URL, so a verdict given on such a copy may be about the wrong page.
+//
+// `verify` reads the page of each imported copy live and records whether the copy was this page, was another page's text, or could
+// not be told. `copy_verdicts` lists the filter's not-kept verdicts whose note blames the saved copy, where the page has since been
+// read live; each is to be read, and then requeued or marked by `stands`.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -21,8 +23,7 @@ use crate::{
     chars, first, py, record_dir, text_of, today, Error, Result, EMPTY, MISFILED, NOT_KEPT,
 };
 
-// The page's saved text when it came from feature 288's one-time import of old saves, which filed some pages' text under another URL
-// (observed 2026-10-02: `ja.wikipedia.org/wiki/村` held 砂利道's article) - else none.
+// The page's saved text where it came from the import, else none.
 //
 // # Errors
 // The cache's read.
@@ -39,7 +40,7 @@ pub fn imported(home: &Path, url: &str) -> Result<Option<String>> {
         .map(|h| h.text))
 }
 
-// Text decoded in the wrong charset: more than 1% replacement characters (U+FFFD).
+// Whether a text of [`EMPTY`] characters or more was decoded in the wrong charset: over 1% of it is replacement characters (U+FFFD).
 #[must_use]
 #[expect(
     clippy::cast_precision_loss,
@@ -63,15 +64,15 @@ fn cjk(t: &str) -> f64 {
     c as f64 / chars(t).max(1) as f64
 }
 
-// A live read that is less than the copy it would replace: under half its length (Adachi's page came back as a machine-translation
-// notice), or a Chinese or Japanese page come back mostly in Latin script (Osaka Info's English edition) - observed 2026-10-02.
+// Whether a live read is worse than the copy it would replace: it is under half as long, as when the site answers with a notice, or
+// it is mostly in Latin script where the copy was Chinese or Japanese, as when the site answers with its English edition.
 #[must_use]
 pub fn worse_read(old: &str, live: &str) -> bool {
     chars(live) * 2 < chars(old) || (cjk(old) > 0.2 && cjk(live) < cjk(old) / 4.0)
 }
 
-// Two texts of one page: their character 4-grams over the first 5,000 characters overlap by a third or more (a page re-fetched later
-// differs by its edits and its navigation, never by its subject).
+// Whether two texts are of one page: the 4-grams of their first 5,000 characters overlap by a third or more. A page fetched again
+// later differs by its edits and its navigation, not by its subject.
 #[must_use]
 #[expect(
     clippy::cast_precision_loss,
@@ -89,14 +90,14 @@ pub fn same_page(a: &str, b: &str) -> bool {
     both as f64 / (ga.len() + gb.len() - both) as f64 >= 1.0 / 3.0
 }
 
-// What a verify lane counts, by result.
+// What a verify lane counts, in the order of [`RESULTS`].
 pub type Tally = [usize; 3];
 
 const RESULTS: [&str; 3] = ["same", "misfiled", "unread"];
 
-// Each URL whose saved text is an imported copy, read live: the copy replaced by the live text, and a line in `import-check.jsonl` saying
-// whether the copy was this page (`same`), another page's (`misfiled`), or could not be told (`unread`). A misfiled page's verdict is then
-// judged again from the live text. Each page's line is said as it goes.
+// Reads the page of each imported copy among `urls` live, and writes a line to the import check: the copy was this page (`same`),
+// was another page's text (`misfiled`), or could not be told (`unread`). The live text replaces the copy except where it could not be
+// told. Each page's line is said as it goes.
 //
 // # Errors
 // The cache, the browser, a blocked URL, the check's list.
@@ -115,7 +116,7 @@ pub fn verify(
         };
         let got = fetch(browser.get()?, u, &record_dir(root))?;
         let mut live = live_text(&got);
-        // a mis-decoded, cut or translated read never replaces a copy (2026-10-02)
+        // a mis-decoded, cut or translated read never replaces a copy
         if garbled(&live) || worse_read(&old, &live) {
             live = String::new();
         }
@@ -125,8 +126,8 @@ pub fn verify(
             usize::from(!same_page(&old, &live))
         };
         if result == 1 {
-            // kept beside the live text: the 4-gram measure flags a skin change as readily as another page (R5), so a flag is confirmed
-            // by reading before `requeue`
+            // kept beside the live text, because a page whose site was redesigned is flagged as readily as another page's text: the flag
+            // is confirmed by reading both before `requeue`
             let d = entry_dir(&home, u);
             crate::mkdir(&d)?;
             crate::write_text(&d.join("imported.txt"), &old)?;
@@ -155,10 +156,10 @@ pub fn verify(
     Ok(counts)
 }
 
-// The verify in lanes, each with its own browser; the lanes' counts summed.
+// Runs the verify in lanes, each with its own browser, and sums their counts.
 //
 // # Errors
-// A lane's error (the first a lane met).
+// The first error that ended a lane; the other lanes still run to their end.
 pub fn verify_all(
     root: &Path,
     urls: &[String],
@@ -196,7 +197,7 @@ pub fn verify_all(
     Ok(json!({"same": t[0], "misfiled": t[1], "unread": t[2]}))
 }
 
-// Every page-cache entry that came from the one-time import - cited and uncited alike (the defect is the cache's).
+// The URL of every page whose cached text came from the import, cited or not, since the fault is the cache's.
 //
 // # Errors
 // A `meta.json` that will not read.
@@ -218,16 +219,16 @@ pub fn imported_urls(home: &Path) -> Result<Vec<String>> {
     Ok(out)
 }
 
-// A not-kept note that blames the saved copy rather than the page (2026-10-02: two blogs ruled unreadable from mojibake imports and a
-// village page ruled no-substance from a title-only shell, each readable live).
+// A not-kept note that blames the saved copy and not the page. A garbled import or a copy of the title alone may stand for a page that
+// reads well live.
 static COPY_FAULT: LazyLock<Regex> = LazyLock::new(|| {
     py(
         r"(?i)mojibake|saved text|saved copy|title only|shell|encod|garbage|garbled|JavaScript|captcha|challenge|truncat",
     )
 });
 
-// Pages to read and, if the page is readable, `requeue`: a filter verdict whose note blames the saved copy, on a page the import check
-// has since read live into the cache readable (1,500 characters or more, not garbled).
+// The pages whose filter verdict should be read again, and requeued where the page proves readable: the verdict's note blames the
+// saved copy, and the import check has since read the page live, 1,500 characters or more and not garbled.
 //
 // # Errors
 // The lists or the cache.
@@ -281,7 +282,7 @@ pub fn copy_verdicts(root: &Path) -> Result<Vec<String>> {
     Ok(out)
 }
 
-// A page [`copy_verdicts`] listed, read, and its verdict found sound (the live page is as the verdict says): it leaves the list.
+// Marks a page that [`copy_verdicts`] listed as read, its verdict found sound against the live page, so that it leaves the list.
 //
 // # Errors
 // The check's list.

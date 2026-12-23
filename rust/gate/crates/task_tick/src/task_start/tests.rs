@@ -1,5 +1,5 @@
-// `l7r-gate task-start` (feature 449 T131, from `task_start.py`): the mark, the feature named, the start logged, a held feature
-// refused, a phase task's old code held and any other task's hold cleared.
+// `l7r-gate task-start`: the mark, the feature named, the start logged, a held feature refused, a phase task's old code held and any other
+// task's hold cleared.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -26,7 +26,7 @@ fn a_task_started_is_marked_named_and_logged() {
     let said = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(said.stdout, "task-start: 9001-x T01 is the active task - its checks need its decisions ruled first (make decide)\n");
-    // the task's own mark, naming its tree (451 T254)
+    // the task's own mark, naming its tree
     let mark = std::fs::read_to_string(
         l7r_records::features::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap(),
     )
@@ -40,7 +40,7 @@ fn a_task_started_is_marked_named_and_logged() {
         std::fs::read_to_string(root.join(".tooling/feature.json")).unwrap(),
         "{\n  \"feature_directory\": \"specs/9001-x\"\n}\n"
     );
-    // the old home is not made (496 T20)
+    // no `.specify` directory is made: the pointer's one home is `.tooling`
     assert!(!root.join(".specify").exists());
     let starts = std::fs::read_to_string(root.join(".git/task-starts.jsonl")).unwrap();
     assert!(starts.starts_with("{\"feature\": \"9001-x\", \"task\": \"T01\", \"utc\": \"20"));
@@ -175,7 +175,7 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
-    // T28's own line: a `[perf]` quoted in the prose of T01 marks nothing, T02's tag after its id does
+    // a `[perf]` quoted in the prose of T01 marks nothing, T02's tag after its id does
     put(
         &root,
         "specs/9001-x/tasks.md",
@@ -233,7 +233,7 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
     let dir = repo("start-perf-other");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
-    // PERF=1's mark: the checklist heading in the task's plan section
+    // the mark that PERF=1 leaves: the checklist heading in the task's plan section
     put(
         &root,
         "specs/9001-x/plan.md",
@@ -281,7 +281,7 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
         "{\"feature\": \"9002-y\", \"why\": \"a b\", \"utc\": \"2026-11-20T11:00:00Z\"}\n",
     );
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 0);
-    // a log that cannot be read refuses the start, naming it (461 T104's plan review, round 1); SCHED_OK still passes it
+    // a log that cannot be read refuses the start, naming it; SCHED_OK still passes it
     std::fs::write(root.join(".git/set-downs.jsonl"), [0xff]).unwrap();
     let unread = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(unread.code, 2);
@@ -386,9 +386,9 @@ fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
     assert!(err.contains("parked-resumed.jsonl"), "{err}");
 }
 
-// 461 T104 (US6, FR-011): `make task-start` asks the scheduling policy's one reader (`l7r_queue::builder_queue::policy::ranked`):
-// a start whose work ranks below the policy's CLASS pick is refused naming it - a process bugfix (`[bugfix]`) as much as performance
-// work - and `SCHED_OK="<ground>"` passes it, recorded.
+// `make task-start` asks the scheduling policy's one reader (`l7r_queue::builder_queue::policy::ranked`): a start whose work ranks below
+// the policy's class pick is refused naming it, a process bugfix (`[bugfix]`) as much as performance work, and `SCHED_OK="<ground>"` passes
+// it, recorded.
 #[test]
 fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     let dir = repo("start-sched");
@@ -421,10 +421,9 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     assert_eq!(census_with(&why), 1);
 }
 
-// 494 T46: 496 T01 (2026-12-19), dispatched by the lane's runner to the tree it held, was refused its start for the policy's pick of
-// another feature and passed only by `SCHED_OK`. The brief ranked the work when it handed the tree out, so a start of what its own
-// tree is held for asks no departure - a bundle and another feature's task (`<key>:<task>`) too; one task the hold does not name,
-// or a start in a tree held for other work, is ranked as before.
+// The brief ranked the work when it handed the tree out, so a start of what its own tree is held for asks no departure, even where the
+// policy's pick is another task by then; a bundle and another feature's task (`<key>:<task>`) too. A task the hold does not name, or a
+// start in a tree held for other work, is ranked as any other.
 #[test]
 fn a_start_of_the_task_its_own_tree_is_held_for_is_not_ranked_again() {
     use l7r_base::builder_pool::{write, Tree};
@@ -460,8 +459,7 @@ fn a_start_of_the_task_its_own_tree_is_held_for_is_not_ranked_again() {
     assert_eq!(start("T03"), 0);
 }
 
-// A tree whose git fails (lane-74's fix-up r118, as 463 T96's test breaks one): where the gate's tree is not given, the start is
-// raised naming git's words.
+// A tree whose git fails: where the gate's tree is not given, the start is raised naming git's words.
 #[test]
 fn a_start_where_git_fails_is_raised_naming_it() {
     let dir = repo("start-git-fails");

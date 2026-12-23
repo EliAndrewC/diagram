@@ -1,4 +1,4 @@
-// The constants pinned, and where the secrets come from.
+// Where the push's credential is looked for, and how its file is read.
 
 use super::super::fixtures::{put, scratch};
 use std::path::{Path, PathBuf};
@@ -52,8 +52,8 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
-// 463 T044 (FR-008): in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, and each finds the checkout's
-// file through the layout resolver.
+// In the develop branch layout every tree is `<checkout>/.worktrees/<role>`, and each finds the checkout's file through the layout
+// resolver.
 #[test]
 fn a_worktree_of_the_develop_branch_layout_finds_the_checkout_s_file() {
     let dir = scratch("layout");

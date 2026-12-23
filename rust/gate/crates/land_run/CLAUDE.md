@@ -10,7 +10,7 @@ changed landing extends the flow test's cases in `lane/src/flow/tests/`. Under `
 | `groups.rs` | several features in one landing |
 | `carry_done.rs` | the tasks' commits carried in first |
 | `ticked.rs`, `snapshot_box.rs` | a task already ticked, or whose box only the batch's snapshot holds |
-| `cheap.rs` | the first pass, every refusal that takes seconds; a hand-in may ask it too |
+| `cheap.rs` | the first pass, every refusal that takes seconds; a hand-in may ask it too, and the lane asks its rows and gates again after an ejection |
 | `named.rs`, `writers.rs`, `ready.rs`, `parity.rs` | refusals of the first pass: a named file missing, another writer's changes, another task's hold, the push's own holds |
 | `long_runs.rs`, `memory.rs` | the gate and the cohort, and how many workers the cohort gets |
 | `claims_wait.rs` | the wait for the claims round |

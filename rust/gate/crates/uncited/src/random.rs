@@ -1,12 +1,12 @@
-// Python's `random.seed(312)` and `random.sample` (`make uncited DO=verify` with `--sample`, feature 312's calibration of the import
-// check): the Mersenne Twister `CPython` seeds an `int` with (`init_by_array` of its 32-bit words), its `getrandbits`, `_randbelow` and
-// `sample` as Python 3.14 writes them, so a sample draws the same pages the Python drew (feature 449 T147; its tests hold the draws
-// Python 3.14.4 gave, observed 2026-11-16, method: `random.seed(312)` then each call, in the interpreter).
+// Python's seeded `random.sample`, reproduced draw for draw, for `make uncited DO=verify` with a sample. The import check was
+// calibrated on a sample drawn in Python, so the same pages and the same seed still give that sample.
+//
+// It is the Mersenne Twister as `CPython` seeds it with an `int` (`init_by_array` of its 32-bit words), with `getrandbits`,
+// `_randbelow` and `sample` as Python 3.14 writes them. The tests hold draws that Python 3.14.4 gave.
 
 const N: usize = 624;
 const M: usize = 397;
 
-// The generator.
 pub struct Twister {
     mt: [u32; N],
     i: usize,
@@ -69,7 +69,7 @@ impl Twister {
         self.i = 0;
     }
 
-    // `genrand_uint32`.
+    // `CPython`'s `genrand_uint32`.
     pub fn next_u32(&mut self) -> u32 {
         if self.i >= N {
             self.twist();
@@ -99,7 +99,7 @@ impl Twister {
     }
 }
 
-// `random.sample(population, k)`, or its `ValueError` where `k` is negative or past the population.
+// Python's `random.sample(population, k)`, its `ValueError` too where `k` is negative or larger than the population.
 //
 // # Errors
 // `k` out of range.

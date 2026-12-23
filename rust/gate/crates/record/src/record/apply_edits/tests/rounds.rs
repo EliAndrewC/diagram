@@ -1,7 +1,9 @@
-// The round's settling: a reply that names no check, a round whose units cannot be read, an edit found applied by hand, and each unit
-// the blocks alone moved, settled or still owed (feature 449 T145). Feature 449 T167 cut its two tests into parts, each on a record of
-// its own: every round with EDITs reads what is owed before and after its blocks, nine git processes a reading, and each of the two
-// took over FR-008's tenth of a second; a part starts from the files as the parts before it left them, written where it needs them.
+// The round's settling: a reply that names no check, a round whose units cannot be read, an edit found applied by hand, and each
+// unit the blocks alone moved, settled or still owed.
+//
+// Each is a test on a record of its own, because a round with EDITs runs many git processes and one test of them all takes longer
+// than the tenth of a second a test may. A part starts from the files as the parts before it left them, written where it needs
+// them.
 
 use std::path::Path;
 
@@ -201,10 +203,9 @@ fn a_round_settles_what_its_blocks_alone_moved() {
 #[test]
 fn a_round_settles_another_check_s_quote_but_not_a_word_its_prepass_now_raises() {
     let (root, store) = settling("apply-edits-grounds");
-    // the first owed quote-check unit answered, `0094#k`, at its fingerprint read from the record as the round reads it: the owed
-    // reading of every unit is nine git processes, and with it the test sat at FR-008's tenth of a second; the two readings give the
-    // same fingerprint for every owed quote-check and record-format unit of this record (feature 449 T167, observed 2026-11-17, method:
-    // both compared in the crate's test build)
+    // The first owed quote-check unit, `0094#k`, is answered at a fingerprint read from the record as the round reads it.
+    // Reading everything owed would give the same one, but takes nine git processes and would bring the test to its time
+    // limit.
     let rec = owed::read_at(&root, None, Some(&std::collections::HashSet::new())).unwrap();
     let k = "quote-check:0094#k";
     answers::write_answer(&store, k, &units::fingerprint(&rec, k), "0 findings", None).unwrap();
@@ -252,7 +253,7 @@ fn a_round_raising_no_new_word_settles_when_it_is_recorded() {
 fn a_round_whose_answer_stands_at_the_words_before_its_blocks_settles_with_it() {
     let (root, store) = settling("apply-edits-answered");
     with_grounds(&root);
-    // the one owed record-format unit answered at its fingerprint read as the round reads it (feature 449 T167, as above)
+    // the one owed record-format unit, answered at its fingerprint read the same way
     let rec = owed::read_at(&root, None, Some(&std::collections::HashSet::new())).unwrap();
     let unit = "record-format:0094";
     answers::write_answer(
