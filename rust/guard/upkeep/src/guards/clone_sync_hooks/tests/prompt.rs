@@ -1,6 +1,5 @@
-// GUARD_EDIT_OK: feature 494 T93 - RED FIRST: the prompt syncs nothing
-// THE PROMPT SYNCS NOTHING (494 T93; the GM 2026-12-19: "can't we just completely get rid of the sync that happens on user prompts
-// now"): the processes a prompt starts, counted - no sync script, no gate, one git call - whatever state the session's tree is in.
+// A prompt syncs nothing, so that no prompt waits on a sync: the processes a prompt starts, counted - no sync script, no gate, one git
+// call - whatever state the session's tree is in.
 
 use super::super::claims::GITS;
 use super::{git, script, World};
