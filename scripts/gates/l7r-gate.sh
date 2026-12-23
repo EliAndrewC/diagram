@@ -66,7 +66,7 @@ if [ "${1:-}" = embed ]; then
 fi
 # GUARD_EDIT_OK: feature 511 T04 - adding an operation, the record's heavy commands' places
 # THE RECORD'S HEAVY COMMANDS TAKE TURNS (511 T04, `rust/gate/crates/record/src/record/places.rs`), the places in the account's own home
-# (a page session's runner too: its queue's end runs `record record-owed` itself, by no launcher, and one of 983 MB held no place; and
+# (a page session's runner too, whose queue's end runs `record record-owed`: one of 983 MB once held no place; and
 # the arbiter's, whose bundle is one of the heavy commands, 511 T93)
 case ${1:-} in record|page-session|arbiter) export L7R_RECORD_PLACES_DIR=${L7R_RECORD_PLACES_DIR:-$real/.cache/l7r-record-places} ;; esac
 # THE BUILDING-MAP ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `mode-a <cmd>` runs `l7r-mode-a` (`rust/mode_a/`),

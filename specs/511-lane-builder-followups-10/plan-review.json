@@ -252,6 +252,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T15 (a finished page queue's own filing fails and its log says only ALL DONE)": {
+   "sha256": "80c04cd98dafcba7b17ee676a7ffa9cebe2a190ce505af85965239924a678b54",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "d2edd14c4586585948c4a8172314ae22814f7382324dc6136d93f53bd5d9d8b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2187,6 +2199,117 @@
      "summary": "T23's two plan sections are deleted",
      "class": "within",
      "why": "Judged as a removal of plan text only. It puts no narrower approach in place, and the GM's words it answered (RN-239, RN-247) still stand in request.md. The bundle does not say whether T23 landed, moved or was withdrawn: this verdict does not find T23 done and approves no withdrawal of it; if T23 is still open its approach is owed a plan and a review again."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T15 (a finished page queue's own filing fails and its log says only ALL DONE)",
+    "### T15 Approach (checklist part A)",
+    "(removed) ### T23 Approach (checklist part A)",
+    "(removed) ### T23 the scheduler's own order is the only way a builder starts"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T15-launcher",
+     "summary": "Both end steps (ruled, filed) run the pages tree's own launcher with L7R_GATE_TOOLS=1 and without L7R_GATE_FRESH, in place of the binary the queue started on; a non-gate binary runs as it is",
+     "class": "within",
+     "why": "The task line asks that the steps take the tools' build that stands when they run; this is that, for both steps."
+    },
+    {
+     "id": "T15-any-tree",
+     "summary": "No new code for the 'not the pages tree' refusals: they are put down to an older build's answer, the filing having taken pages and pages<n> since 376e0cd428; a two-digit pages tree is tested",
+     "class": "within",
+     "why": "The outcome asked for, any tree pages or pages<n> files, is kept and tested. The plan marks the cause as inferred."
+    },
+    {
+     "id": "T15-last-line",
+     "summary": "A filing refused or unable to start makes the last line 'ALL DONE - NOT FILED: <line, cut at 200 characters>'; paged.rs reads the opening",
+     "class": "within",
+     "why": "The task line asks that a refused filing be named in the log's last line, not ALL DONE alone. The 200 is labeled a GUESS."
+    },
+    {
+     "id": "T15-ruled-unnamed",
+     "summary": "A failing ruled step is not named in the last line",
+     "class": "within",
+     "why": "The task line asks for a filing refused to be named, and nothing of ruled; the plan says where a failed ruled shows."
+    },
+    {
+     "id": "T15-running-queues",
+     "summary": "A queue already running keeps the old runner's code to its end; make file-pages files its tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A process already running cannot take new code, so the rule is impossible there, and the tree still has a way to be filed."
+    },
+    {
+     "id": "T15-true-refusals",
+     "summary": "Filings that stop on a merge or on md-size are named in the last line and not mended here",
+     "class": "within",
+     "why": "The task line asks that a refusal be named, not that these refusals be lifted."
+    },
+    {
+     "id": "T23-removed",
+     "summary": "T23's section and its Approach are deleted from the plan",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "T23 was the plan for the GM's words of 2026-12-22 (RN-239): 'we just need to eliminate the bugged way to do things and make the correct way to do things the only possible way'. The request still carries them. The MANIFEST names the blocks as removed, and nothing in the bundle shows T23 ticked, archived to plan-done.md (the one generated line names T16 alone), withdrawn, or planned elsewhere. Judged on the bundle alone: this is an absence of any shown ground, not a finding that the work was dropped. It clears on the section restored, or on evidence that T23 is finished or where its plan now stands."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T15 (a finished page queue's own filing fails and its log says only ALL DONE)",
+    "### T15 Approach (checklist part A)",
+    "(removed) ### T23 Approach (checklist part A)",
+    "(removed) ### T23 the scheduler's own order is the only way a builder starts"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T15-launcher",
+     "summary": "Both end steps (ruled, filed) run the pages tree's own launcher with L7R_GATE_TOOLS=1 and without L7R_GATE_FRESH, in place of the binary the queue started on; a non-gate binary runs as it is",
+     "class": "within",
+     "why": "The task line asks that the steps take the tools' build that stands when they run; this is that, for both steps."
+    },
+    {
+     "id": "T15-any-tree",
+     "summary": "No new code for the 'not the pages tree' refusals: they are put down to an older build's answer, the filing having taken pages and pages<n> since 376e0cd428; a two-digit pages tree is tested",
+     "class": "within",
+     "why": "The outcome asked for, any tree pages or pages<n> files, is kept and tested. The plan marks the cause as inferred."
+    },
+    {
+     "id": "T15-last-line",
+     "summary": "A filing refused or unable to start makes the last line 'ALL DONE - NOT FILED: <line, cut at 200 characters>'; paged.rs reads the opening",
+     "class": "within",
+     "why": "The task line asks that a refused filing be named in the log's last line, not ALL DONE alone. The 200 is labeled a GUESS."
+    },
+    {
+     "id": "T15-ruled-unnamed",
+     "summary": "A failing ruled step is not named in the last line",
+     "class": "within",
+     "why": "The task line asks for a filing refused to be named, and nothing of ruled; the plan says where a failed ruled shows."
+    },
+    {
+     "id": "T15-running-queues",
+     "summary": "A queue already running keeps the old runner's code to its end; make file-pages files its tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A process already running cannot take new code, so the rule is impossible there, and the tree still has a way to be filed."
+    },
+    {
+     "id": "T15-true-refusals",
+     "summary": "Filings that stop on a merge or on md-size are named in the last line and not mended here",
+     "class": "within",
+     "why": "The task line asks that a refusal be named, not that these refusals be lifted."
+    },
+    {
+     "id": "T23-removed",
+     "summary": "T23's section and its Approach have left the open plan for archive/plan-done/012-T23-T23.md and 013-T23-T23.md",
+     "class": "within",
+     "why": "FR-044 moves a ticked task's CLEAR sections out of the plan. Checked: 7df0a1e489 ticks T23, plan-review.json at e7a5f77e47 holds both blocks CLEAR, that commit renames both plan parts into the archive with their text kept, both commits are ancestors of HEAD, and T15's own change touches neither. Whether T23 was ticked too early is not decided by this removal or by T15."
     }
    ]
   }
