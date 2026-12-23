@@ -10,8 +10,8 @@ use super::super::events::{or_s, ts, Event};
 use super::super::where_time::columns::{category, scratch_wait};
 use super::read::written;
 
-// The bytes first read from a log's end, then eight times as many until they reach back far enough. GUESS: a busy log grows by some
-// 2 MB an hour (2026-12-19: 45 MB over 22 h), a task takes one to three.
+// The bytes first read from a log's end, then eight times as many until they reach back far enough. GUESS: a busy log grows by some 2 MB
+// an hour, and a task takes one to three.
 // PROCESS: NONE (a record's reading, no process decision)
 const TAIL: u64 = 8 << 20;
 

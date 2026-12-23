@@ -1,5 +1,5 @@
-// 461 T245: a task ticked on the clone's main by another route than `make land` - the lane's tick of a hand-in main reached by
-// another route, the direct route's, a tick by hand - is a landing; a withdrawal and an archive move are not.
+// A task ticked by another route than `make land` - by the lane for a hand-in that reached main otherwise, by the direct route, by hand -
+// is a landing; a withdrawal and an archive move are not.
 
 use std::path::Path;
 
@@ -16,8 +16,8 @@ fn commit(root: &Path, when: &str, subject: &str, files: &[(&str, &str)]) {
     git(root, when, &["commit", "-q", "-m", subject]);
 }
 
-// The fixture's tasks: T3 ticked by the lane on main (no `make land` end line), T4 withdrawn, T5's line restated (an amendment,
-// still open), T6 ticked with its done line committed later (c5e9c576da's shape), and an earlier done line moved to an archive part.
+// The fixture's tasks: T3 ticked by the lane on main (no `make land` end line), T4 withdrawn, T5's line restated (an amendment, still
+// open), T6 ticked with its done line committed later, and an earlier done line moved to an archive part.
 fn ticked_on_main(root: &Path) {
     git(root, "2026-11-25T10:01:00Z", &["init", "-q", "-b", "main"]);
     commit(
@@ -85,9 +85,9 @@ fn a_task_ticked_on_main_by_another_route_is_landed() {
     }
 }
 
-// 477 T203 (`TASK_TICK_BRANCH`, 477 T198): a box ticks when its work reaches develop, and the lane batch that later lands it on main
-// ticks nothing, though its `make land` end line still names it. The fixture: on develop, 451 T1 ticked at 09:50 (before the
-// window), T9 at 10:01 and T8 at 10:02; on main (HEAD), T9 ticked again at 10:05; T1's lane batch ends on main at 10:06:45.
+// A box ticks when its work reaches develop, and the lane batch that later lands it on main ticks nothing, though its `make land` end
+// line still names it. The fixture: on develop, 451 T1 ticked at 09:50 (before the window), T9 at 10:01 and T8 at 10:02; on main (HEAD),
+// T9 ticked again at 10:05; T1's lane batch ends on main at 10:06:45.
 fn ticked_on_develop(root: &Path) {
     git(root, "2026-11-25T09:40:00Z", &["init", "-q", "-b", "main"]);
     let open = "- [ ] T1 one\n- [ ] T8 eight\n- [ ] T9 nine\n";
