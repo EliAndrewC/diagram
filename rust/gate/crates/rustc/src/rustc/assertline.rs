@@ -1,6 +1,6 @@
 // The assert lines that a format pass makes and no passing test runs.
 //
-// PROCESS: COVERAGE_FLOOR_FULL
+// PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named
 // rustfmt splits an `assert!` or `assert_eq!` too long for one line into one argument a line (there is no `rustfmt.toml`, so `max_width`
 // is 100 and `fn_call_width` 60). Its message then stands on a line of its own, which runs only when the assert fails, and the coverage
 // floor names it. A builder's checks measure no coverage, so without this the landing would be the first to refuse the line. So

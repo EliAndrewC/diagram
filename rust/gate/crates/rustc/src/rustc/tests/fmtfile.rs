@@ -370,6 +370,7 @@ fn a_changed_run_is_red_on_a_file_rustfmt_cannot_read_and_refuses_other_words() 
 // is never reached while the assert holds, so the batch gate's coverage would refuse it, and a check that asked only what the
 // format pass made would let it through. A message the tree's HEAD already had, and a file under a `tests/` directory (which the
 // coverage report leaves out), are not named.
+// Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
 #[test]
 fn a_changed_run_names_an_assert_message_written_on_a_line_of_its_own_though_already_formatted() {
     let (root, ..) = two_crates();

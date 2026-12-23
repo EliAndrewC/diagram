@@ -24,6 +24,7 @@
 #   promoting_state             an open snapshot's state, empty with none open: the names in `promotion_words` below
 #   promoting, promoting_run    its hand-ins, 0 where it carries filings alone; its run, 1 the first
 #   promoting_since, promoting_minutes   its start as H:MM; the whole minutes since
+#   landed_at, landed_minutes   when promotion last put anything on develop, as H:MM and the whole minutes since; beside an open snapshot alone
 #   promoting_causes            a stuck one's causes, a list, each a `cause`, `repair` and `state`
 #   promotion_queued            the hand-ins on staging alone after the snapshot, or all of them with none open
 #   promotion_stuck, promotion_stuck_repair, promotion_stuck_state   what holds promotion with none open, its repair (`r634`), if any, and
@@ -44,6 +45,8 @@
 
 # THE WORDS OF EACH STATE, the code's name for it on the left; one with no line here prints as its name.
 # Promotion runs the tests, so it reads testing (the GM, 2026-12-22); a run after the first `retest #2` (the GM, 2026-12-21).
+# `last landed H:MM` where the oldest change waits past the first try: a retest, a hunt for the bad commit, or something landed since
+# that change came in (the GM, 2026-12-23: "how do we also communicate how long it has been since anything landed on develop?").
 {% set promotion_words = {
   "checking": "testing",
   "finding bad commit": "finding bad commit",
@@ -96,6 +99,7 @@
   ({% if promoting_run > 1 and promoting_state != "stuck" %}retest #{{ promoting_run }}
   {% else %}{{ promotion_words[promoting_state] or promoting_state }}{% endif %}
   {% for c in promoting_causes %}{{ " - " if loop.first else "; " }}{{ cause(c.cause, c.repair, c.state) }}{% endfor %}
+  {% if landed_at and (promoting_run > 1 or promoting_state != "checking" or landed_minutes < promoting_minutes) %}, last landed {{ landed_at }}{% endif %}
   {% if promotion_rebuilding %}; rebuilding tools{{ since(promotion_rebuilding_since) }}{% endif %})
   {% if promotion_queued %}, {{ promotion_queued }} queued{% endif %}
 {% else %}
