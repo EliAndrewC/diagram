@@ -22,7 +22,7 @@ Every SILENT and NOT ATTESTED is PROVISIONAL: the three archive searches are owe
 - Q3 (0471) amount to a measure of wall, Japan: ATTESTED ONLY FOR one fireproof storehouse in Edo, an estimate of 1830: 2.8 to of lime a square tsubo outside, 1.35 inside; earth, lath, rope and labor at most 83 monme a ken of outside wall. This replaces S2's "an upper bound over one building" as the page's answer. The clay by itself is not given.
 - Q3 (0471) lime in Edo, 1830: ATTESTED as an estimate, 1.43 monme a to (stone) and 0.92 (shell), beside 1842's 0.91 for shell.
 - Q3 (0471) a bale's weight: SILENT still. Kawakatsu 2004 opened this time (https://www.jstage.jst.go.jp/article/shigaku/113/4/113_KJ00003653318/_pdf/-char/ja) and a word search of it for weights found none; its text layer is broken into columns, so a reading by eye might differ.
-- Q4 (0472) zelkova: ATTESTED ONLY FOR a bridge's timber bought by the city, 1824 (47 monme a shakujime sawn, 39 in logs, beside cypress at 40) and a quotation of planed 7-sun posts by the Kiba brokers, 1857 (81 against cypress 60.75).
+- Q4 (0472) zelkova: ATTESTED ONLY FOR a bridge's timber bought by the city, 1824 (47 monme a shakujime in beams and boards, 39 in logs, beside cypress at 40) and a quotation of planed 7-sun posts by the Kiba brokers, 1857 (81 against cypress 60.75).
 - Q4 (0472) Edo by species and size, 1830: ATTESTED as an estimate (cypress, chestnut, cedar, pine).
 - Q4 (0472) floating and shipping, Japan: also ATTESTED ONLY FOR the shogunate's timber, Hida to Edo and Osaka by the piece, 1801-1818 (541 mon ei to Edo; zelkova 1,131, logs 2,117); Akita to Kyoto about 1600, a historian's estimate, half the cost.
 - Q4 (0472) forest against city, China: S2's 1.3 to 4.9 is Suzhou against CHANGSHA only. The fir counties up the Yuan River have rates in the same book from 0.166 to 2.8 taels for the log that is 0.5 at Changsha and 1.766 at Suzhou, so the official rates show NO forest discount. A reply to the issue must not call 1.3 to 4.9 a forest-to-city ratio.
@@ -54,3 +54,21 @@ watanabe-2011-iso-kiln-firebrick (reserved as `watanabe-2006-...`; renamed by ha
 - Canon beside the history: nothing new, no contradiction.
 
 IMPLEMENTATION-CHECK LINES: as in `qb-handoff.md`, unchanged.
+
+### Checks and scans
+
+- Four source-readers read every new note but the arithmetic ones, on the page images: 27 notes, all READ, with four page wordings contradicted; their 23 edits and the rest of their findings are applied by hand and script. What changed in answer: the thickness of the storehouse wall is earth and plaster together; the outer rate of lime is this project's pairing of two lines (1.8 to a tsubo if the lime was not cut for the boarded north side); the squared timber of 1830 is for rafters and purlins too, not posts alone; large logs of 1729 stood 1.3 to 2.8 times the customs value; the Hida rates are for a standard piece, not a log as it stood; the Iwami averages are the author's.
+- Owed to the check session: quote-check on every changed or new note, record-format on the three pages, intro-check, translation-check on the new pairs, source-applicability on the ten new entries and on `hunan-wuliao-jiazhi-zeli` and `shoshiki-shirabe-28-ndl-2548871`, whose write-ups were widened (both read as far as cited), and source-reader where `make record-owed` still names a note the hand edits touched. `make page-check` for the terms.
+- `make quote-verbatim` cannot check a handwritten page or a page image. Images: NDL 2587162 (images 4, 120, 121, 123, 133-135, 140-142, 144, 145, 148-154, 160), 2588168 (3, 34, 37, 41, 45), 2587870 (94, 95, 97), 2548871 (114, 115); the archive copy by `make archive-find URL=https://dl.ndl.go.jp/pid/<id>/1/<image>`.
+- PDF pages: Hayashiguchi 13-14 (and 4 for the shipping books), Iwami 4-6, Watanabe 12, Tomiyama 5, KA1026 9, Hunan chapters 5-6 PDF pp. 127-128, 159-160, 169-170, 181-182 and chapters 7-8 PDF pp. 87-88, 97-98, 107-108, Zhang 72, 75, 107-108.
+- The archive holds only an error page (406) for the papers of Kagoshima, Nagasaki and the KA1026 repository, as for Iwahashi: a plain download works, so a check downloads them and renders the pages above. escholarship.org answers a plain download with a check page, and the web-fetch agent saves the PDF.
+- S2's four source-readers had returned and their edits stood, but their answers were never recorded, which froze the pages: recorded this session from the review ledger's counts.
+- For the tooling: when two checks of one page are launched in one message, the later launch resets the edits of a reply already returned, so `make apply-edits` refuses that reply as not this round's (`checks-open.json`, `apply_marks` in `rounds.rs`). This round's blocks were applied with FREEZE_OK and that reason.
+- `develop` was merged into this tree once (clean), as `make check-bundle` required.
+- Archive searches OWED, not run (the hold was ON): 512b-1, 512b-2, 512b-3.
+
+FOR THE MERGE: as in `qb-handoff.md`, unchanged: none of the three entries (NDL 2587637, 2548348, 980476) stands in this tree.
+
+WAITS ON: 0443, 0451 and 0441, as in `qb-handoff.md`. On 0471 the clay by the load is still the missing part.
+
+FOR A CORRECTION TASK: as in `qb-handoff.md` (0268), nothing new.
