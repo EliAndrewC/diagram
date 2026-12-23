@@ -21,16 +21,16 @@ You are a FRESH session for the record edits of one issue. Work in this tree (`@
 **All four archive searches are owed: KEY=510a-1 (income), 510a-2 (the year), 510a-3 (bad years, losses, debt), 510a-4 (women)**; `briefs/launch.md` has their commands and says whether they may run. Where it says so, run them FIRST, one at a time, and settle each SILENT and NOT ATTESTED by what they return. While one is owed, those verdicts of its question are PROVISIONAL and the handoff says so.
 
 **Cautions over the whole pass.**
-1. Read on the page image: the Hagi survey's NDL 2560847 koma 52 and 86 and 2560846 koma 139, Awa's rule (946016 koma 39), the Shima paper's p. 2. The rest is machine text: cited only once you have read it on its image.
+1. Read on the page image: the Hagi survey's NDL 2560847 koma 52 and 86 and 2560846 koma 139, Awa's rule (946016 koma 39), the Shima paper's p. 2. The rest of the FIRST pass is machine text, cited only once you have read it on its image; the second pass marks each IMAGE or OCR.
 2. Everything marked "sum" is the pass's arithmetic, and so are ALL its table columns headed days, rice, percent or a house.
-3. The Hagi survey counts in the domain's PAPER silver, 1.156 to one of true silver by its own rice line (the pass's sum): say "paper silver" at each figure, and set it beside Kyoto's wage only after that is said.
+3. The Hagi survey's SOUTH coast volumes (周防国風土記) count in the domain's PAPER silver, 1.156 to one of true silver by its own rice line (the pass's sum): say "paper silver" at each figure, and set it beside Kyoto's wage only after that is said.
 
 **What to test, source by source:**
 
 Q1
 - **The Hagi survey (防長風土注進案; NDL 周防国風土記), THE source of the question**: a village's return to its lord about 1842, catches a three-year average, in round sums a man or a boat; villages pleaded need. One key a volume: `suo-fudoki-ndl-2560847` (Sagojima koma 23-55, Ushima 73-91, Iwaishima 109-138), `-2560846` (Shidai koma 139), `-2560844` (the farming village, koma 132-212), `-2560843` (salt-beach labor, koma 127). **Queues B and C cite the same survey**: the same keys, and whoever reserves second follows shared.md, section 1.
 - The 200, 250 and 350 a man are GROSS, silver for fish landed, before boat and gear; the 1,400 a boat at Sagojima is after food and costs, and whether the 850 is so is not said. Never set one beside the other as like for like.
-- **Fishing against farming**: the pass's ratio, 0.73 to 0.93 a house, sets four island villages against ONE farming village of the same survey, with grain valued at the price of rice. It is this project's arithmetic: rebuild it from the koma, show what goes in, and say it is a village's silver and grain over its houses, no household's income. If the farming village's name or a sum cannot be read on the image, say so or leave the ratio out.
+- **Fishing against farming**: the pass's ratio, 0.73 to 0.93 a house, sets four island villages against ONE farming village of the same survey, with grain valued at the price of rice. It is this project's arithmetic: rebuild it from the koma, show what goes in, and say it is a village's silver and grain over its houses, no household's income. If the farming village's name or a sum cannot be read on the image, say so or leave the ratio out. Fish was only 60, 41, 15 and 11 percent of silver in at Sagojima, Ushima, Shidai and Iwaishima: the low end is a mixed village, not fishermen. Give each village with its percent, the silver gross of cotton, gear and tax money.
 - Awa's rule of 1726 (NDL 946016 koma 39): that the rate is what ONE hand drew is the pass's reading. Test it against the two-boat net's crew; if the page does not settle it, give the rule's words and no percent.
 - Kujukuri's half to the owner and half by heads: 0411 gives it from the same essay. Named by file.
 - Smith 1969, note 27: a fetch extract, not citable until the page is read.
@@ -43,8 +43,9 @@ Q2
 - Months are the old calendar's: say so.
 
 Q3
-- Awa's bad year (100 ryo or less) against middling and good (150 to 300 or more): the RULE's classes, not takings met. Kujukuri's real years are 0411's, by file.
+- Awa's bad year (100 ryo or less) against middling and good (150 to 300 or more): the RULE's classes, not takings met. Kujukuri's real years are 0411's, by file. 150 against 100 is only 1.5 to 1: give the classes, a ratio only as arithmetic with its two ends.
 - "A century of poor sardines", 1716-1804: the editors' summary of 1914, given as that.
+- Zhejiang, about 1597 (廣志繹 4), the one Chinese word on good and bad years: nothing for ten years, then one that pays back ten years' outlay; the unlucky go home on money borrowed at interest. A traveler-official's manner of speaking: no ratio, no rate.
 - Shigedera, Izu (NDL 1884975 koma 49; `uchiura-gyomin-shiryo-1884975`, held by feature 508): a creditor's statement in a suit. 250 ryo in 1849 is the net group's debt, not a man's.
 - The hands' 3 to 5 ryo ahead is an advance on their share: 0411 has it. Interest of "4 rin a day on each ryo": the unit is not settled; give the words, no yearly rate.
 - Tango's fifteen drowned: the year is the pass's reading; one storm, no rate. Harima's county is a search extract.
@@ -52,10 +53,10 @@ Q3
 - What was done for a widow or a lost boat: the second pass's, below; SILENT for Japan unless found.
 
 Q4
-- Weaving is not what the issue lists (diving, selling, drying, salting), but it is what women of these shores produced: give it as that, cloth less cotton and dye, and say the survey does not name the weaver line by line except in its words on who weaves. The "31 percent" is arithmetic on fish and cloth alone, not on a household's income.
+- Weaving is not what the issue lists (diving, selling, drying, salting), but it is what women of these shores produced: give it as that, cloth less cotton and dye, and say the survey does not name the weaver line by line except in its words on who weaves. The "31 percent" is arithmetic on fish and cloth alone, not on a household's income. It may also take boat costs off twice (the 30 away boats' 1,400 is already after costs): leave it out, or rebuild it and say so.
 - Shima: 30 monme a diver a year is a DUE, no earning; the "50 to 150 monme" a voyage is an inference across two rules of different years: leave it out, or give the two rules and no sum.
-- Kujukuri's 100 to 200 mon is fish carried home on a good day, by an essayist.
-- Oyster women of Guangdong (廣東新語 23): work, no sum. The Awa shore's women before 1914: after 1868.
+- Kujukuri's 100 to 200 mon is fish carried home on a good day, by an essayist. Men and women hauled alike: never a woman's wage.
+- Oyster women of Guangdong (廣東新語 23): work, no sum. The Awa shore's women before 1914: after 1868. Izu Oshima's women gathered laver from winter to spring (1753). Noto's 559 monme (1670) is a group's due. Awa's dealers staked divers with yearly bond money (946016 koma 54), no sums.
 
 **The second pass**, each source with what misleads in it:
 
@@ -63,25 +64,27 @@ Q1
 - **Hagi's north coast, about 1842** (長門國風土記: NDL 2577663 koma 102-128, 2577664 koma 24-121, 2577665 koma 17-19, 2577662 koma 68-103; keys `nagato-fudoki-ndl-<pid>`, shared with queue B): Kayoi and Senzaki took 1,684 and 1,411 monme a fishing house, Misumi's fishers 471, Ohibi's and Shirakata's farming fishers 294 and 211. All GROSS, all divided by the pass, with whale groups' and great nets' takings in the ports' figures: never a house's income. Whether paper or true silver is not stated: say so.
 - **Do not set these beside Smith's 562 monme** a farm family: that is an extract, a farm's income and another coast. Fishing against farming rests on the first pass's one ratio or on Smith once read.
 - Murotsu's 550 monme a boat a year (2560845 koma 114): the village's average of COSTS, line and small boats.
-- **China's shares, Swatow 1883** (customs catalog, archive.org b22289379, "Swatow" note): four kinds of boat, an officer's account of custom. The master's and the men's parts are the source's; "1.5 percent" and "20 percent" a hand are sums on the gross. At Tatapou the parts named do not all fall out of the same whole: rebuild them from the words. The shell boats' $429 a boat is too far from any wage, by the pass's own word: leave it out, or give the source's totals and the doubt.
+- **China's shares, Swatow 1883** (customs catalog, archive.org b22289379, "Swatow" note): five kinds of boat (Haimen, Tatapou, niao wang, nei wan, Namoa), an officer's account of custom. The master's and the men's parts are the source's; "1.5 percent" and "20 percent" a hand are sums on the gross. Tatapou's parts add to its 10,000 cash; Namoa's percents are of what is left AFTER the men's rations, never of the gross. The shell boats' $429 a boat is too far from any wage, by the pass's own word: leave it out, or give the source's totals and the doubt.
 
 Q2
 - **The share that also farmed, five places on Hagi's north coast, about 1842**: 108 of 599 fishing houses, 18 percent (sum), but ALL in two villages (Omijima 51, Shirakata 57) and none in the two ports and Misumi. Give the villages first; the 18 percent is no share of a coast or province. A house stands under its main trade, so a "fisher" may have had a patch; Senzaki's and Misumi's lines do not add to their totals: say so. Kayoi's koma 102 is machine text.
 - Shima, 1681 and 1686 (Tsukamoto's source book, Mie repository 2019BH0258.pdf, pp. 10-12): a year by seasons; weed taken 3 to 5 days, pearls 6 or 7, autumn with nothing settled to sell. Wagu, 1710 (p. 14): divers and hands away to Kii and Mikawa. These are days at one catch, never days at sea a year.
 - Swatow's shell boats, "about 170 days": one load taken as one trip is the pass's reading; shells, not fish. Yichang 1883: few lived by fishing alone, no percent. Xiamen's rule (廈門志 5): two fish runs in the north; small boats home by dusk.
+- Also: torch fishing, tenth to second month, in Awa DOMAIN, Shikoku, 1849 (NDL 949473 koma 378; not Awa province); Kayoi's day, first light to dusk with bait by night (koma 105, machine text); Guangdong's screens in the rice fields from the third month and oysters twice a year (廣東新語 22, 23). Yichang and the rice fields are fresh water: apart from the sea.
 
 Q3
 - Koshika, Shima, 1686 (p. 12): 45 boats to 25 since the cock year (1681, the pass's reading). **The paper gives no cause: never "lost at sea"**, and no rate.
-- Swatow 1883: no fund for a man, boat or gear: NOT ATTESTED there, of that place and year alone. Fujian's drowned husbands (閨媛典 64, 104): the state honored the dead widow; nothing on aid to a living one.
+- Swatow 1883: no fund for a man, boat or gear: NOT ATTESTED there, of that place and year alone. Fujian's drowned husbands (閨媛典 64, 104): ch. 104's officials honored a drowned man's betrothed, who had hanged herself; ch. 64 names no honor; nothing on aid to a living widow.
 - Debt: Howell 1995, pp. 78-80 (66 loan papers of one merchant, southern Hokkaido, 1789-1868; 26 of them old debts renewed; key `howell-1995-capitalism-from-within`, held in `pages3`). Owners and small men are mixed: never a fisherman's usual debt. Shima's yearly advances, 1681 and 1684, have no sums.
 - Iki's 53 drowned in 1859 is an extract, not citable. Korea's relief to the drowned is an extract and comparative: leave it out.
 
 Q4
 - Shima's abalone: 5 fun a middling shell, 1710, is what the LORD paid at call; 4 fun to 1 monme by size, 1726 (Sugiyama 2012, a seminar paper's table from village registers). A price a shell, no diver's pay: no source says how many she took. "Two or three shells made a laborer's day" is a sum against KYOTO's wage: say so.
-- 30 to 45 dives a day (1804, p. 6): an officer's note of three hired women, the total a sum. Ijika 1681 (p. 11): 80 divers, 48 of 55 boats theirs; that all 80 were women is to be read on the page before "61 percent" is written. In winter its women sold firewood.
+- 30 to 45 dives a day (1804, p. 6): an officer's note of three hired women, the total a sum. Ijika 1681 (p. 11): 80 divers, 48 of 55 boats theirs; that all 80 were women: test it on `tsukamoto-2019-dekasegi`, p. 2, which the first pass read as saying so, before "61 percent" is written. In winter its women sold firewood.
+- Also: the same Wagu register's pressed strips (4.5, 3 and 1.5 monme a hundred) and laver weed (2 monme a kan), the lord's price at call; Shidai's and Iwaishima's laver sales (1,600 and 3,060 monme), a village's, no gatherer named; Toshi's hired divers, 2 bu "as hire and drink money" (p. 31, machine text): if who and how many it paid is not settled on the image, give the words and no wage.
 - Meinohama's girl, 1729-32 (NDL 1212945 koma 76): a moral tale of one household; she led her blind father, who sold. Penghu's women (澎湖紀略 7): fields and shore, no sum. The page has no diver's, seller's or processor's day wage: say it.
 
-**Silent in the passes**, so to test and then state: days at sea a year as a count, either country; a net income for any fishing household or port; a fishing household's year in China; how much was eaten and how much sold, but in the villages the passes name; the share that also farmed in China, and in Japan outside Hagi; boats or men lost per hundred; what was done for a widow or a lost boat in Japan; debt outside Hokkaido and Izu, and any sum in China; a diver's earnings by day or season; wages for drying, salting or selling fish; women's share of a household's income; everything before 1600; the 1600s but for Shima.
+**Silent in the passes**, so to test and then state: days at sea a year as a count, either country; a net income for any fishing household or port; a fishing household's year in China; how much was eaten and how much sold (the survey counts only fish sold); the share that also farmed in China, and in Japan outside Hagi; boats or men lost per hundred; what was done for a widow or a lost boat in Japan; debt outside Hokkaido and Izu, and any sum in China; a diver's earnings by day or season; wages for drying, salting or selling fish; women's share of a household's income; everything before 1600; the 1600s but for Shima, Noto's divers (1646, 1670) and Awa's sardine decades.
 
 **Leads to try first**, one try each: Smith 1969 or his book of 1988 (Kaminoseki's fifteen villages, farm and other income: the check on Q1's ratio); the catalog of the Ningbo collection, Berlin 1880, sister of the 1883 one (Zhoushan's crews, seasons, money); Muscolino, *Fishing Wars* (2009), chapters 1 and 2 (loans).
 

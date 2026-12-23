@@ -25,7 +25,7 @@ reply follows its own queue (FR-002). No code, map or canon change.
 
 | Queue | Issue | Questions | New sources (GUESS) | Held already |
 |---|---|---|---|---|
-| A | #42 | 4 | the Hagi survey's volumes; Awa's rule of hands' pay; Sato's essay; the Izu papers; Shima's and Hegura's divers; Smith on by-employments; the customs' fisheries catalog of 1883; Shima's village papers | NDL 1038203, 1884975 and 1216587 in `pages11`; NDL 946016 in `pages8`; Howell in `pages3`; `guangdong-xinyu-22` here |
+| A | #42 | 4 | the Hagi survey's volumes; Awa's rule of hands' pay; Sato's essay; the Izu papers; Shima's and Hegura's divers; Smith on by-employments; the second pass's | NDL 1038203, 1884975 and 1216587 in `pages11`; NDL 946016 in `pages8`; `guangdong-xinyu-22` here |
 | B | #43 | 4, and one comparative | Bizen's gazetteer; the Hagi survey; the rules of 1741; the rulings of the domain days; Penghu's gazetteer; Cheng on Poyang; Miomote's speaker; Yonezawa's chronicle; Ibaraki's fishery history; Edo's inner bay; the lower Tone; Qin's statute, Amoy's gazetteer and others of China | NDL 946016 in `pages8`; NDL 1038203 in `pages11` |
 | C | #44 | 4, and one comparative | the handbook of country rule; Tosa's shore rules; Awa's papers; the Hagi survey; Iyo; Sakai; the Edo fish market's papers; Sendai; for China the statutes, the two general histories, Lingao, Taiwan and Penghu; the second pass's | `daqing-huidian-zeli-050` in `pages10`; NDL 2587569 in `pages11` |
 

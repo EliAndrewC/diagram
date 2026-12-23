@@ -12,7 +12,7 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 **Read against** (beside shared.md's section 2):
 - Each question gives its figures by period, by place and by kind, and names what holds nothing.
 - Takings, what was left after costs and dues, and what one household or one hand got are three figures, never blended; a year, a season and a day are said.
-- Fishing stands against farming only from one source, or from two of the same province and period, both named; no ratio is drawn across places or dates.
+- Fishing stands against farming only from one source, or from two of the same province and period, both named; no ratio is drawn across provinces or dates; villages of one survey may be compared, each named.
 - A share of a catch says of what: the gross, or what was left after costs and dues.
 - A fishing season says the fish, the shore and the source's own months (lunar months are called that).
 - Men or boats lost are a count at a place over a span the source gives; a rate per hundred is this project's arithmetic, with the count it rests on, and one wreck is never a yearly rate.
