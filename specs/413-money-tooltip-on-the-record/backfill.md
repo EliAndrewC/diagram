@@ -90,6 +90,6 @@ money-candidates` reads every part.
 - 0511-what-did-borrowing-money-cost-in-china | * | feature 507: the sums are loans and coins of interest on them, stated to give a rate in percent, not prices
 - 0511-what-did-borrowing-money-cost-in-china.notes | * | feature 507: the sums are loans and coins of interest on them, quoted from the source to give a rate in percent
 - 0516-what-did-a-doctor-and-a-midwife-cost-in-china.notes | * | feature 507: the sums are quoted from the source; each is marked where the page itself states it
-- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 0.6 tael | feature 507: a sum in a novel whose date the page read does not give
-- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 1 tael | feature 507: a sum in a novel whose date the page read does not give
-- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 1.2 taels | feature 507: a sum in a novel whose date the page read does not give
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 0.6 tael | feature 507: a sum in a novel dated only to the Qing dynasty
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 1 tael | feature 507: a sum in a novel dated only to the Qing dynasty
+- 0516-what-did-a-doctor-and-a-midwife-cost-in-china | 1.2 taels | feature 507: a sum in a novel dated only to the Qing dynasty

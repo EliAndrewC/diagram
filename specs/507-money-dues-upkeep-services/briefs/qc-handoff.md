@@ -295,3 +295,89 @@ Every SILENT is PROVISIONAL (KEY=507c-4 never run; the hold was ON at the start 
 ### IMPLEMENTATION-CHECK LINES:
 
 - 0511: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pawnbroker|moneylender|interest rate' l7r pool
+
+## Session S3d
+
+2026-12-23, write session 4 of queue C: China in the questions on doctors, baths and hair, and small trades. Doctors and midwives in China became a question of their own, 0516, split from 0495 for its size.
+
+- SECTION=0516/doctor-china
+- SECTION=0516/midwife-china
+- SECTION=0496/bath-hair-china
+- SECTION=0497/massage-china
+- 0495: its intro now points to 0516, and nothing else in it changed. The intros of 0496 and 0497 now say "Japan and China".
+
+### Verdicts, China
+
+Every SILENT is PROVISIONAL (KEY=507c-1 to 507c-3 never run; the hold was ON at the start and at the end).
+
+- 0516, a visit: ATTESTED, Shanghai 1883-91 (at the door 200 to 328 cash or 0.2 dollar; a call from 0.4 to several dollars, the chair apart at 400 to over 1,000 cash or 0.4 dollar). ATTESTED ONLY FOR what was asked (800-1,000 cash) and allowed (240, or 100 at the door) at Yangzhou, 1880 and an earlier year. Before 1880: ATTESTED ONLY FOR stories (0.2 to 2 taels).
+- 0516, a course of medicine: SILENT. A first dose at 0.5 tael and a visit's herbs and pill at 1.2 are a story's.
+- 0516, by class: ATTESTED ONLY FOR one doctor's scale, 1891 (middling half, poor nothing), and a great house's yearly presents, in a story.
+- 0516, a midwife: ATTESTED ONLY FOR rich houses in stories (5 taels; 2 taels with silk, 15 or 16 with the third day). A poor or middling house: SILENT.
+- 0496, a bath: ATTESTED, Shanghai (6 and 18 cash), Zhapu (6), Ningbo (12), 1840s. The dearest: "several tens of taels" at Yangzhou, one writer's round figure. A barber: ATTESTED ONLY FOR a hair wash at Zhapu (24). A plain shave, and a woman's hairdresser: SILENT.
+- 0497, a massage: ATTESTED ONLY FOR a story's gift, about 1600, for a barber's whole service (0.3 tael). A letter, a pot, an umbrella: SILENT.
+- 0497, sewing, mending and washing in China are feature 514's questions, in tree `pages` (0476, 0477, 0483 and the others): see FOR THE MERGE.
+
+### Grids: still owed
+
+- 0516: Ming and Qing before 1880 outside stories; the poor's midwife. 0496, China: anything before the 1790s, and after the 1840s. 0497, China: a letter, a pot, an umbrella. None of these is called empty in the questions: the last session does that.
+- No laborer's wage of Shanghai or Yangzhou in the 1880s stands in the record (an open item): 0516 sets the fees beside a Fuzhou carpenter's 0.2 to 0.3 dollar, 1865, and says so. For the baths of the 1840s the nearest is Canton's laborer of 1835.
+
+### Canon beside the history
+
+- No canon price for any of these. Nothing here contradicts the notes.
+
+### New registry keys (ten)
+
+`shenbao-1880-01-16`, `shenbao-1883-10-03`, `shenbao-1885-03-23`, `shenbao-1886-12-22`, `shenbao-1887-11-16`, `shenbao-1891-05-20`, `kuaixin-bian-3-6`, `yangzhou-huafang-lu-1`, `toko-kibun-ndl`, `kano-hyoryutan-ndl`. No standing entry was edited.
+
+### What differs from the brief and the passes
+
+- S59's number of 1887-11-16 is DONE, with the tenth key, so it is off the last session's list.
+- *Pinhua baojian* (S74) stands as `pinhua-baojian-51` in tree `pages`, cited by 0477 for the mending woman: 40 big cash paid and 20 more offered. The pass saw only the 20. It is not repeated here.
+- Fortune's bathhouse at Shanghai was in neither pass: `fortune-1843`, pp. 262-263, at no key.
+- The Yangzhou prefect's limits are of an earlier year than the prices asked "of late" in January 1880.
+- Xingshi's midwife was read at chapters 21 and 49: the second, a daughter-in-law, was first given a tael and silk by each family.
+- *Jin Ping Mei*'s midwife (chapter 30) was given 5 taels and promised satin. The passes' "3 and 1 more" was not found there.
+- The castaways: *Toko kibun*'s party sailed in 1841 and reached Zhapu in a 2nd month, 1843 or 1844. *Kano hyoryutan*'s was at Zhapu from the 7th month of 1843. The pages say "the 1840s".
+- *Kuaixin bian* bears "a work of the Qing" on its page and no year.
+
+### Checks run, and owed (S3d)
+
+- source-reader, on all ten new keys and on `xingshi-yinyuan-zhuan` in 0516. The faults found are mended in the pages and the entries.
+- Recording that last read also marked `xingshi-yinyuan-zhuan` in 0393 and `-2` in 0394 as answered again, though the reader was asked for 0516's notes alone: both had been answered before, and nothing in them changed.
+- OWED, source-reader: `hongloumeng-gutenberg` and the three `jin-ping-mei-cihua` notes (0516), and `jin-ping-mei-cihua` (0497). Their bundles carry units of 0417 and 0442, whose rounds are at their cap, so the guard refused the dispatch until a round arbiter rules (`make arbiter-bundle BATCH=1`). `fortune-1843` (0496): its bundle is refused until this tree takes develop. S3d read each passage itself, and matched every Chinese quotation to the saved text by a script.
+- OWED too: `doolittle-1865-social-life-1` (0516), the passage 0365 cites; `yangzhou-huafang-lu-1-2` (0496, 0497), the preface, which a reader confirmed before the note was made; the arithmetic notes `doctor-china-arithmetic`, `bath-china-arithmetic`, `massage-china-arithmetic`; and the notes whose words the mending changed (`make record-owed Q=<n>` names them).
+- NOT run, all owed: quote-check, record-format, intro-check (0495, 0496, 0497, 0516), source-applicability (ten new write-ups), translation-check, `make page-check`.
+- `docs/records/review-ledger/2026-12-77.md` is still modified and uncommitted in this tree, as it was at the start: a guard refuses the commit for two short rows, lines 30 and 31, which this queue did not write.
+
+### Page images, archive id by frame
+
+- NDL 2553380: 55 `8550c2f97beb`. NDL 1261656: 31 `fb2debeb88a0`. Frames 24 of 1261656, and 4 of 2553378, and 52 of 2553380 are archived at the address `https://dl.ndl.go.jp/api/iiif/<pid>/R<frame, 7 digits>/full/2400,/0/default.jpg` (`make archive-find URL=<it>` names the copy).
+
+### Leads
+
+- `The Chinese at Home` (archive.org, in.ernet.dli.2015.173324) and Gray's volume 2 were searched for a barber's, a bath's, a doctor's or a letter-writer's price by keyword: none. One web search each for a posted shave, a bath and a letter: none.
+- Not followed: Dukes, *Everyday Life in China* (archive.org, everydaylifeinch00duke); *Shen bao* of 21 August 1884, a magistrate's summer clinic at 5 fen a head (S59), a cheap end for 0516.
+
+### FOR T07:
+
+- none
+
+### FOR T08:
+
+- none
+
+### FOR THE MERGE:
+
+- `research/sources/010-works-cited/40130-xingshi-yinyuan-zhuan.html` (tree `pages` holds other words): add chapters 4 and 49, `https://zh.wikisource.org/wiki/醒世姻緣傳/004` and `/049`, and to its use "what a women's doctor and a midwife were given in a rich house, in a story".
+- `research/sources/010-works-cited/40110-jin-ping-mei-cihua.html` (tree `pages` holds other words): add parts 02 and 03, and to its use "a doctor's fee, a midwife's and a barber's gift, in a story".
+- `research/sources/010-works-cited/38600-hongloumeng-gutenberg.html` (tree `pages5` changed it): add chapter 51 to its READ comment and its account, and to its use "what a great house gave a doctor".
+- `research/sources/010-works-cited/0450-fortune-1843.html` (changed on develop and in four trees): add to its use "what a public bath cost at Shanghai in the 1840s".
+- `research/sources/010-works-cited/33880-doolittle-1865-social-life-1.html`: free in every tree and already used for the carpenter's wage; nothing is owed.
+- 0497's `massage-china` section: once feature 514's questions are merged, add after it "What sewing, mending and washing cost in China is in <the titles of 0477, 0483 and the washing question>, linked by file".
+- `specs/413-money-tooltip-on-the-record/backfill.md`: four more lines at the end, for 0516 and its notes; keep both sides.
+
+### IMPLEMENTATION-CHECK LINES:
+
+- 0516: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'physician|midwife|medicine' l7r pool
