@@ -274,10 +274,13 @@ banyuechi	banyuechi
 banyuetang	banyuechi
 baoqing siming	Siming
 bar iron	bar iron
+barber's share	barbers' shares
 barberries	barberry
 barberry	barberry
 barberry leaves	barberry
 barberry-leaves	barberry
+barbers' share	barbers' shares
+barbers' shares	barbers' shares
 barbican	barbican
 barbicans	barbican
 bare hill	bald hill
@@ -515,6 +518,8 @@ bunged	bung
 bungi	bungi
 bungo	Bungo
 bungo province	Bungo
+bunji	bunji coin
+bunji coin	bunji coin
 bunka	Bunka
 bunka era	Bunka
 bunkyu	Bunkyu
@@ -1020,6 +1025,7 @@ crop-margin	crop margin
 crown	crown
 crown fire	crown fire
 crown fires	crown fire
+crown of the head	shaved crown
 crown shyness	crown shyness
 crowns	crown
 crude death rate	crude death rate
@@ -1137,6 +1143,8 @@ debased household	debased household
 debased households	debased household
 debasement	debasement
 deccan	Deccan
+decoction	decoction
+decoctions	decoction
 deep paddies	shitsuden
 deep percolation	deep percolation
 deep percolation losses	deep percolation
@@ -1354,6 +1362,7 @@ dunning	dunning
 duns for debts	duns for debts
 duomin	beggar household
 dutch learning	Dutch learning
+dutch medicine	Dutch medicine
 dutch school	Dutch school
 dutch-school	Dutch school
 duty of water	water duty
@@ -1385,6 +1394,8 @@ eaves tile	eaves tile
 eaves tiles	eaves tile
 eaves wall	eaves wall
 eaves walls	eaves wall
+ebisu	Ebisu
+ebisu's	Ebisu
 echelon	echelon
 echigo	Echigo
 echigo province	Echigo
@@ -1792,6 +1803,7 @@ free stalls	free stall
 freeboard	freeboard
 freedom of london	freedom of London
 french concession	French concession
+french mixed court	Mixed Court
 frock coat	frock coat
 frock coats	frock coat
 frog-leg strut	frog-leg strut
@@ -1899,6 +1911,7 @@ gaijin	gaijin
 gaison	gaison
 gakuzuka	gakuzuka
 galleried mining	siege mining
+gambier	gambier
 game master	GM
 gan	kanme
 gang salt	gang salt
@@ -2687,6 +2700,7 @@ initiates	initiate
 inkyo	inkyo
 inland sea	Setouchi
 inner city	Inner City
+inner medicine	inner medicine
 inner moat	uchibori
 inner moats	uchibori
 inshu	Inshu
@@ -2714,6 +2728,8 @@ interlinear commentary	interlinear commentary
 interlinear note	interlinear commentary
 interment	inter
 interments	inter
+internal rate of return	internal rate of return
+internal rates of return	internal rate of return
 internal-affairs squad	internal-affairs squad
 internal-affairs squads	internal-affairs squad
 internode	internode
@@ -2745,10 +2761,12 @@ iron jar	iron jar
 iron office	Iron Office
 iron offices	Iron Office
 irori	irori
+irr	internal rate of return
 irri	IRRI
 irrigation ditch	irrigation ditch
 irrigation ditches	irrigation ditch
 irrigation duty	water duty
+irrs	internal rate of return
 isaza	isaza
 ise	Ise
 ise road	Ise
@@ -2825,6 +2843,7 @@ jikata hanreiroku	Jikata hanreiroku
 jimingyi	Jimingyi
 jin	jin
 jin dynasty	Jin dynasty
+jin ping mei	Jin Ping Mei
 jin'ya	jin'ya
 jin-dynasty	Jin dynasty
 jin-zhen	huang-hua
@@ -2967,6 +2986,8 @@ kakaemoto	hitoyado
 kakehi	kakehi
 kakenagashi	flow-through irrigation
 kaki	Diospyros kaki
+kaki-ire	kaki-ire
+kakiire	kaki-ire
 kakiyaku	kakiyaku
 kakoigura	kakoigura
 kalgan	Kalgan
@@ -3418,6 +3439,7 @@ legal tender	legal tender
 legation	legation
 legations	legation
 leping	Leping
+lesser cold	Lesser Cold
 letian	Letian
 letter hong	letter hong
 letter hongs	letter hong
@@ -3671,6 +3693,7 @@ market god	ichigami
 market integration	market integration
 market settlement price	settlement price
 market-god	ichigami
+marquis zuo	Marquis Zuo
 marshmallow	marshmallow
 martial temple	Martial temple
 martial temples	Martial temple
@@ -3730,6 +3753,7 @@ memorial hall	memorial hall
 memorial halls	memorial hall
 memorial service	memorial service
 memorial services	memorial service
+memorial silver	memorial silver
 memorialize	memorial
 memorialized	memorial
 memorials	memorial
@@ -3842,6 +3866,7 @@ mitsumata	mitsumata
 mitsumata field	mitsumata
 mitsumata fields	mitsumata
 miwata	seed cotton
+mixed court	Mixed Court
 miyaji shibai	miyaji shibai
 miyakodori	miyakodori
 miyaza	miyaza
@@ -4181,6 +4206,8 @@ nuisance trades	nuisance trade
 nukimon	nukimon
 numajiro	numajiro
 numazu	Numazu
+number fee	number fee
+number fees	number fee
 numeraire	numeraire
 nuptiality	nuptiality
 nure-en	nure-en
@@ -4272,6 +4299,7 @@ one degree more	one degree more
 one-and-a-half-mat	tatami
 one-bay	bay
 one-bu silver	ichibu-gin
+one-to	one-to
 onin war	Onin war
 onkura	kura
 onmyodo	onmyodo
@@ -4421,6 +4449,7 @@ pent roofs	pent roof
 penthouse	penthouse
 penthouses	penthouse
 people's commune	people's commune
+per mensem	per mensem
 perched	perched river
 perched river	perched river
 perched, silt-choked river	perched river
@@ -4555,8 +4584,10 @@ press logs	press log
 pressed lees	pressed lees
 prewar-base	base year
 price index	consumer price index
+prince of the blood	prince of the blood
 prince-abbot	prince-abbot
 prince-abbots	prince-abbot
+princes of the blood	prince of the blood
 principal axes	principal axis
 principal axis	principal axis
 principal image	principal image
@@ -4881,6 +4912,8 @@ ronin	ronin
 ronins	ronin
 root-cut	root-cut
 root-cutting	root-cut
+rosca	ROSCA
+roscas	ROSCA
 rose leaves	rose-leaves
 rose-leaves	rose-leaves
 roson	roson
@@ -4916,6 +4949,7 @@ rupees	rupee
 rural town	zaigomachi
 rural towns	zaigomachi
 ryo	ryo
+ryo of silver	ryo of silver
 ryobosei	ryobosei
 ryobu	ryobu
 ryudosui	ryudosui
@@ -5259,6 +5293,8 @@ shasi	Shashi
 shaso	shasō
 shasō	shasō
 shatian	shatian
+shaved crown	shaved crown
+shaving the crown	shaved crown
 sheath	sheath
 sheaths	sheath
 shecang	shecang
@@ -5438,6 +5474,8 @@ silla	Silla
 sillok	sillok
 sills	sill
 silver carp	silver carp
+silver dollar	silver dollar
+silver dollars	silver dollar
 silver note	silver note
 silver notes	silver note
 silver yuan	silver yuan
@@ -5645,6 +5683,8 @@ stoplog	stoplog gate
 stoplog gate	stoplog gate
 stoplog gates	stoplog gate
 stoplogs	stoplog gate
+storehouse lender	storehouse lender
+storehouse lenders	storehouse lender
 storehouse style	dozo-zukuri
 storehouse-built	storehouse-built
 storehouse-built machiya	storehouse-built
@@ -6030,6 +6070,7 @@ thinned out	thinning
 thinning	thinning
 third point	third point
 third watch	third watch
+third-day washing	third-day washing
 thirty guardian deities	thirty guardian deities
 thirty-koku boat	thirty-koku boat
 thirty-koku boats	thirty-koku boat
@@ -6519,6 +6560,7 @@ warrens	warren
 warring states	Warring States
 warring-states	Warring States
 washe	wazi
+washing on the third day	third-day washing
 washing weir	araizeki
 washing weirs	araizeki
 wasi	wazi
@@ -6717,6 +6759,7 @@ yanagita	Yanagita Kunio
 yanagita kunio	Yanagita Kunio
 yangtze delta	Lower Yangzi
 yangtze-delta	Lower Yangzi
+yangzhou	Yangzhou
 yangzi delta	Lower Yangzi
 yanushi	yamori
 yarai	yarai
@@ -6771,6 +6814,7 @@ yi dynasty	Joseon
 yi li	Ili
 yi network	shukuba
 yichang	Yichang
+yimao	yimao
 yin hour	hour of yin
 yiyou	sexagenary year
 yizhan	shukuba
