@@ -66,7 +66,8 @@ if [ "${1:-}" = embed ]; then
 fi
 # GUARD_EDIT_OK: feature 511 T04 - adding an operation, the record's heavy commands' places
 # THE RECORD'S HEAVY COMMANDS TAKE TURNS (511 T04, `rust/gate/crates/record/src/record/places.rs`), the places in the account's own home
-[ "${1:-}" != record ] || export L7R_RECORD_PLACES_DIR=${L7R_RECORD_PLACES_DIR:-$real/.cache/l7r-record-places}
+# (a page session's runner too: its queue's end runs `record record-owed` itself, by no launcher, and one of 983 MB held no place, 511 T93)
+[ "${1:-}" != record ] && [ "${1:-}" != page-session ] || export L7R_RECORD_PLACES_DIR=${L7R_RECORD_PLACES_DIR:-$real/.cache/l7r-record-places}
 # THE BUILDING-MAP ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `mode-a <cmd>` runs `l7r-mode-a` (`rust/mode_a/`),
 # built from its own sources and the gate crates it reads (the registry, and what the registry builds on); neither `l7r-gate` nor
 # `l7r-guard` depends on it, so their builds never compile the geometry and rendering crates the engine will pull.
