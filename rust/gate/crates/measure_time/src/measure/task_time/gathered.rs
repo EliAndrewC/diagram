@@ -1,6 +1,6 @@
-// The task time breakdown's reading and booking, moved out of `task_time.rs` for its size (461 T210): [`gather`] reads the window's
-// lines, the pool's logs, the transcripts and the runs once; [`booked`] books them to their tasks; [`waited`] and [`waited_in`] read a
-// task's wait on a landing from the same gathering. [`super::run`] and [`super::figures`] both start here.
+// The task time breakdown's reading and booking, where [`super::run`] and [`super::figures`] both start. [`gather`] reads the
+// window's lines, the pool's logs, the transcripts and the runs once; [`booked`] books them to their tasks; [`waited`] and
+// [`waited_in`] read a task's wait on a landing from the same gathering.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -10,8 +10,8 @@ use super::super::where_time::columns::{self, spent};
 use super::book::{self, Batch, Ledger, Page};
 use super::{all_logs, bases, cross, headless, held, iso_of, load, pages, tiers, Loaded};
 
-// What the report and [`waited`] both read (464 T14): the window's lines, the pool's logs and holds, the transcripts' subagents, the
-// runs, the handouts, the carries and the landings' batches.
+// What the report and [`waited`] both read: the window's lines, the pool's logs and holds, the transcripts' subagents, the
+// runs, the handouts, the carries, the landings' batches and the lane's runs.
 pub(super) struct Gathered {
     pub(super) got: Loaded,
     pub(super) pools: Vec<String>,
@@ -23,9 +23,10 @@ pub(super) struct Gathered {
     pub(super) carried: Vec<tiers::Carry>,
     pub(super) batches: Vec<Batch>,
     pub(super) lanes: Vec<book::lane::LaneRun>,
-    // The builder places where no handout line names a count: `L7R_BUILDERS`, else the clone's recorded count (461 T161).
+    // The builder places where no handout line names a count: `L7R_BUILDERS`, else the clone's recorded count, else the pool's
+    // own.
     pub(super) cap: usize,
-    // The soft cap's windows, `(from, to)`, any session's (471 T15's `book::capped::windows`): cut out of the cross-blocking (471 T20).
+    // The soft cap's windows, `(from, to)`, any session's (`book::capped::windows`): cut out of the cross-blocking.
     pub(super) caps: Vec<(f64, f64)>,
 }
 
@@ -39,7 +40,7 @@ pub(super) fn gather(
     // read `back_h` hours before the window, so a landed task's tables carry its time before it (a knob: `BACK=`)
     let lo = ts(since)?;
     let mut got = load(&logs, &iso_of(lo - back_h * 3600.0), until)?;
-    // a headless run-list builder's lines retagged with its brief's task, before anything is booked by them (477 T746)
+    // a headless run-list builder's lines are retagged with its brief's task before anything is booked by them
     let mut sids: Vec<String> = got.stream.iter().map(|e| s(e, "sid")).collect();
     sids.sort();
     sids.dedup();
@@ -47,12 +48,12 @@ pub(super) fn gather(
     let briefed = headless::briefed(&sids, projects, &features);
     headless::retag(&mut got.stream, &briefed);
     headless::retag(&mut got.aside, &briefed);
-    // a pool tree's phases by the task that held the tree, before the runs are tied to them (451 T391)
-    // the pool's logs read once, for the holds, the handouts and the done rows (462 T559)
+    // the pool's logs are read once, for the holds, the handouts and the done rows; a pool tree's phases then get the task that
+    // held the tree, before the runs are tied to them
     let pools = held::logs(&bases(root));
     let holds = held::holds_in(&pools);
     held::retask(&mut got.aside, &holds, "");
-    // the lane's runs' lines, before the runs are tied, so no session's run takes them too (461 T100)
+    // the lane's runs' lines are tagged before the runs are tied, so that no session's run takes them too
     let lanes = book::lane::of(&bases(root));
     book::lane::tag(&mut got.aside, &lanes);
     let window = (lo, got.window.1);
@@ -90,7 +91,7 @@ pub(super) fn gather(
     })
 }
 
-// A task's wait on a landing over `window` (451 T510, `cross`), from the pool's log and the event log.
+// A task's wait on a landing over `window` (`cross.rs`), from the pool's log and the event log.
 pub(super) fn waited_in(g: &Gathered, window: (f64, f64)) -> cross::Cross {
     let dones = cross::dones_in(&g.pools);
     let records = cross::Records {
@@ -112,8 +113,9 @@ pub(super) fn waited_in(g: &Gathered, window: (f64, f64)) -> cross::Cross {
     )
 }
 
-// The cross-blocking figure of each of `pieces` (464 T14, for `make tier-counts`): what `make task-time SINCE=<from> UNTIL=<to>`
-// prints for each piece, the logs and transcripts read once over the first piece's start to the last's end, `back_h` hours before it.
+// The cross-blocking figure of each of `pieces`, for `make tier-counts`: what `make task-time SINCE=<from> UNTIL=<to>` prints
+// for that piece, with the logs and transcripts read once, from `back_h` hours before the first piece's start to the last one's
+// end.
 //
 // # Errors
 //
@@ -134,8 +136,8 @@ pub fn waited(
     Ok(pieces.iter().map(|p| waited_in(&g, *p)).collect())
 }
 
-// What [`run`] and [`figures`] book from one [`Gathered`]: the window's ledger, the read-back's, the agents in flight and the page
-// sessions' phases.
+// What [`super::run`] and [`super::figures`] book from one [`Gathered`]: the window's ledger, that of the read-back and the
+// window together (`whole`), the agents in flight and the page sessions' phases.
 pub(super) struct Booked {
     pub(super) l: Ledger,
     pub(super) whole: Ledger,
@@ -143,7 +145,6 @@ pub(super) struct Booked {
     pub(super) pages: Vec<Page>,
 }
 
-// The booking of `g`: each line, run, agent and page phase booked to its task, inside the window and over the read-back.
 pub(super) fn booked(g: &Gathered) -> Result<Booked, Raised> {
     let (got, runs, subs, batches, window) = (&g.got, &g.runs, &g.subs, &g.batches, g.window);
     let agent_lines: Vec<Event> = got
@@ -175,13 +176,13 @@ pub(super) fn booked(g: &Gathered) -> Result<Booked, Raised> {
     };
     let mut whole = book::book(&world(&flight.agents, got.window))?;
     let mut l = book::book(&world(&inside, window))?;
-    // the correctness tier's checks, a category of their own on the landings' side, never blocking (464 T04)
+    // the correctness tier's checks, a category of their own on the landings' side, never blocking
     book::tier::check_tier(&mut whole, &got.aside, got.window);
     book::tier::check_tier(&mut l, &got.aside, window);
-    // the lane's batch runs, by the lane log's spans, on the landings' side, never blocking (461 T100)
+    // the lane's batch runs, by the lane log's spans, on the landings' side, never blocking
     book::lane::book(&mut whole, &got.aside, &g.lanes, batches, got.window);
     book::lane::book(&mut l, &got.aside, &g.lanes, batches, window);
-    // a handout held past the memory line, blocking of its task from the refusal to its next handout (472 T30)
+    // a handout held past the memory line blocks its task from the refusal to its next handout
     let held = book::memheld::holds_in(&g.pools);
     let mut features: Vec<String> = got.stream.iter().map(|e| or_s(e, "feature")).collect();
     features.sort();

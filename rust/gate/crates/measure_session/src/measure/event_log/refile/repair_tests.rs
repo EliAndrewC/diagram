@@ -1,7 +1,6 @@
-// The re-file's BY THE LANE'S REPAIR rule (feature 471 T23): a line of a repair's work moved to the feature its entry in
-// `l7r-lane/repairs.jsonl` names - the shapes of 2026-12-02: a repair builder's lines the writer filed by feature.json's fallback
-// under 464 and 474 with the bare task its brief named (`Repair r56: T605's sha256 reds`, 462's T605), and the hand-in's own
-// `Phase` lines booked to the repair's id (`r87`) in 461's log.
+// The re-file's BY THE LANE'S REPAIR rule: a line of a repair's work is moved to the feature its entry in `l7r-lane/repairs.jsonl` names.
+// Two shapes are tried: a repair builder's lines, filed by feature.json's fallback with the bare task its brief names (`Repair r56:
+// T605's sha256 reds`), and the hand-in's own `Phase` lines, booked to the repair's id.
 
 use std::path::Path;
 
@@ -97,7 +96,7 @@ fn a_repair_s_lines_move_to_its_entry_s_feature_once() {
     let in_461 = [
         // the hand-in's own lines, booked to the repair's id: its entry's feature, the id kept where the entry names no task
         line("r87", "", "r87", ""),
-        // kept: an entry naming no feature; one whose feature has no spec directory here
+        // kept: the taking of main's, whose owner this clone lacks; an entry whose feature has no spec directory here
         line("r104", "", "r104", ""),
         line("r9", "", "r9", ""),
     ]

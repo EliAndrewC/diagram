@@ -1,26 +1,23 @@
-// A LANE FIX-UP BUILDER'S MINUTES, BY MAKE TARGET (468 T264): `l7r-gate measure fixup-builders --common <git common dir>
-// [--projects <dir>] [--since ISO] [--until ISO]`, behind `make fixup-builders`.
+// A lane fix-up builder's minutes, by make target: `l7r-gate measure fixup-builders --common <git common dir> [--projects <dir>] [--root
+// <dir>] [--since ISO] [--until ISO]`, behind `make fixup-builders`. It shows what a batch with a fix-up waits on: which of its builder's
+// runs took the time, and which of them told it nothing new.
 //
-// WHY: 468 T252 (`docs/records/measurements/2026-12-06/468-t252-partial-rerun/builder-split.txt`) read r273's 81.6 minutes and r270's 18.0
-// by hand from each builder's transcript and `Phase` lines to find that the fix-up builder, not the partial re-run, bounds a batch
-// with a fix-up. One command reads every fix-up builder of a window by the same method:
-//
-// - A FIX-UP BUILDER is a `move` `dispatch` line of `l7r-lane/lane.jsonl` in the window whose repair a `fixup` line names: its pid,
-//   tree and dispatch time from that line; its BRIEFED time the last `brief` line of `builder-pool.log` for the repair at or before
-//   the dispatch; its FIXED time the batch's first `fixed` line with code 0 after it. A fix-up the session briefed by hand has no
-//   such line and is not read.
-// - ITS TRANSCRIPT and its runs (`transcript.rs`): the `*.jsonl` of the tree's project directory first stamped within 5 minutes after
-//   the dispatch; each Bash call that runs a make target, from its call to its result or, where it went to the background (at its
-//   timeout or by `run_in_background`), to its task notification, whose status says whether it was KILLED; a call a hook blocked ran
-//   nothing and is counted apart.
+// - A FIX-UP BUILDER is a `move` `dispatch` line of `l7r-lane/lane.jsonl` in the window whose repair a `fixup` line names: its pid, tree
+//   and dispatch time from that line; its BRIEFED time the last `brief` line of `builder-pool.log` for the repair at or before the
+//   dispatch; its FIXED time the batch's first `fixed` line with code 0 after it. A fix-up the session briefed by hand has no such line and
+//   is not read.
+// - ITS TRANSCRIPT and its runs (`transcript.rs`): the `*.jsonl` of the tree's project directory first stamped within 5 minutes after the
+//   dispatch; each Bash call that runs a make target, from its call to its result or, where it went to the background (at its timeout or by
+//   `run_in_background`), to its task notification, whose status says whether it was KILLED. A call a hook blocked ran nothing and is
+//   counted apart.
 // - ITS STEPS from the `Phase` lines of `l7r-events/*.jsonl` with its session id: `lint --fix` (whole and by crate), wait (slot-wait,
 //   tool-build), build, test, cover-build, cover-run.
 // - THE MODEL'S REST is dispatch to fixed less the union of the runs' spans.
-// - A run REPEATS an earlier one of its builder with the same targets and `CRATE=` set (`= <its number>`); those after a kill are
-//   counted apart.
-// - EACH CRATE A RUN LINT-FIXED marked FIRST, CHANGED or UNCHANGED since the builder's last clean `lint --fix` of it, from the
-//   transcript's edits (`edits.rs`, 468 T266): the UNCHANGED minutes are what 468 T262's skip of a crate whose strict lint stands
-//   green saves, those `(dep edited)` the part a crate it builds on may cost it. Its crate graph is read from `--root`'s manifests.
+// - A run REPEATS an earlier one of its builder with the same targets and `CRATE=` set (`= <its number>`); those whose earlier run was
+//   killed are counted apart.
+// - EACH CRATE A RUN LINT-FIXED is marked FIRST, CHANGED or UNCHANGED since the builder's last clean `lint --fix` of it, from the
+//   transcript's edits (`edits.rs`). The UNCHANGED minutes are about what skipping a crate whose strict lint stands green saves; those
+//   `(dep edited)` are the part an edit of a crate it builds on may still cost. The crate graph is read from `--root`'s manifests.
 
 pub mod edits;
 pub mod transcript;
@@ -169,8 +166,8 @@ fn short(dir: &str) -> &str {
 }
 
 // What the window's builders fixed with their transcript read add up to - their count, seconds by target, the rest, the whole, kills,
-// repeats and repeats after a kill, and the crate lints by their mark. An unfinished builder's runs are left out (468 T273): its
-// dispatch to fixed and its rest are unknown, so a share read off the window line would mix two groups of builders.
+// repeats and repeats after a kill, and the crate lints by their mark. An unfinished builder's runs are left out: its dispatch to fixed and
+// its rest are unknown, so a share read off the window line would mix two groups of builders.
 #[derive(Default)]
 struct Sums {
     read: usize,

@@ -1,5 +1,5 @@
-// The census over a fake `/proc` (461 T210): each compiler's origin, tree, profile and slot; the `l7r-*` processes kept; the looks
-// taken for the window and no longer; the command line; and the tables.
+// The census over a fake `/proc`: each compiler's origin, tree, profile and slot; the `l7r-*` processes kept; the looks taken for the
+// window and no longer; the command line; and the tables.
 
 use std::path::Path;
 

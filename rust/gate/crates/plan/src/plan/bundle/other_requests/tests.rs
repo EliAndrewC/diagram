@@ -1,4 +1,4 @@
-// A block or task line citing another feature's request brings that request into the bundle (477 T414, T418).
+// A block or task line citing another feature's request brings that request into the bundle.
 
 use std::path::Path;
 
@@ -84,7 +84,7 @@ fn a_cited_feature_with_no_directory_is_said_in_the_manifest() {
     assert!(manifest.contains("997"), "{manifest}");
 }
 
-// A cited feature moved to the new layout is found there, by number or by its new path, and named by where it stands (498 T04).
+// A cited feature in the new specs layout is found there, by number or by its new path, and named by where it stands.
 #[test]
 fn a_cited_feature_in_the_new_layout_is_brought_in() {
     let (root, dir) = features();

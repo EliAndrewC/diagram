@@ -1,5 +1,5 @@
-// The deferral's form through `make decide` and `make plan-delta`, and `DEFER_FORM_OK` on both (feature 451 T17, D15). Each test has
-// a feature of its own, since the guard log the escape is read back from is one directory for the whole test process.
+// The deferral's form through `make decide` and `make plan-delta`, and `DEFER_FORM_OK` on both. Each test has a feature of its own, since
+// the guard log the escape is read back from is one directory for the whole test process.
 
 use std::path::{Path, PathBuf};
 
@@ -161,8 +161,8 @@ fn the_escape_needs_a_reason_and_leaves_the_other_findings() {
     assert!(decided_under(&plain).is_empty());
 }
 
-// History (D15): plan-done.md is read by neither `make decide` (its section is plan.md's) nor `make plan-delta`'s lint (plan.md's
-// changed blocks), so an archived section's old deferral form never holds a landing.
+// plan-done.md is read by neither `make decide` (its section is plan.md's) nor `make plan-delta`'s lint (plan.md's changed blocks), so an
+// archived section's old deferral form never holds a landing.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.before_review.
 #[test]
 fn an_archived_section_is_never_judged() {
@@ -185,7 +185,7 @@ fn an_archived_section_is_never_judged() {
     );
 }
 
-// Only the plan gate's own escape records count: a blocked entry of the rule, or another guard's, names no task (feature 451 T17).
+// Only the plan gate's own escape records count: a blocked entry of the rule, or another guard's, names no task.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.escape_kept.
 #[test]
 fn only_an_escaped_record_of_the_plan_gate_counts() {

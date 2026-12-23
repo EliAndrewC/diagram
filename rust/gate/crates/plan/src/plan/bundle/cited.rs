@@ -1,5 +1,5 @@
-// What a plan review's blocks cite, and where each id's text is found (moved out of `bundle.rs` by 461 T68, which added the reader
-// of a task's own section): the ids named as this feature's, as another feature's or task's, and as another source's.
+// What a plan review's blocks cite, and where each id's text is found: the ids named as this feature's, as another feature's or task's, and
+// as another source's.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -14,10 +14,10 @@ use super::{
     expand_ranges, paragraphs, plans_of, read, requirements, DECISION, IDS, NAMED, QUALIFIED,
 };
 
-// The names whose possessive is the reviewed feature's own (read 2026-11-20 over every `specs/*/plan.md`, `plan-done.md` and
-// `spec.md`: "the spec's", "plan.md's", "the GM's", "the amendment's", "this feature's", "T31's" name the feature's own documents;
-// "house style's" and "the claims gate's" name another's; 250's "every page's FR-002 list" is its own). `feature` is own after any
-// word ("this feature's", "the reviewed feature's"): another feature is named by its number. A name misread as another's costs a NOT FOUND line, never a wrong text.
+// The names whose possessive is the reviewed feature's own: "the spec's", "plan.md's", "the GM's", "the amendment's", "this feature's" and
+// "every page's" name the feature's own documents, where "house style's" and "the claims gate's" name another's. `feature` is own after any
+// word ("this feature's", "the reviewed feature's"), since another feature is named by its number. A name misread as another's costs a NOT
+// FOUND line, never a wrong text.
 const OWN_NAMES: [&str; 19] = [
     "spec",
     "spec.md",
@@ -41,16 +41,16 @@ const OWN_NAMES: [&str; 19] = [
 ];
 
 // A decision a task section writes for itself, indented or not, its `T<n>-` label optional (`  - **D3. The sampler names itself.**`,
-// `- **T306-D2, ...**`): what a block defines, and what another task's section is read for (461 T68).
+// `- **T306-D2, ...**`): what a block defines, and what another task's section is read for.
 pub(super) static SECTION_DECISION: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?m)^[ \t]*(?:#{2,4} |- \*\*|\*\*|- (?=D\d+[a-z]? - ))(?:T\d+[a-z]?-)?(D\d+[a-z]?)(?: - |\*\*|\.|,| |$)",
     )
 });
-// A task's labeled decision, `T259-D1` or `451 T259-D1`: the feature group 1, the task group 2, the decision group 3 (474 T14).
+// A task's labeled decision, `T259-D1` or `451 T259-D1`: the feature group 1, the task group 2, the decision group 3.
 static LABEL: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?<![-\w])(?:(\d{3})\s+)?(T\d+[a-z]?)-(D\d+[a-z]?)\b"));
-// The task a qualified run names before it, `451 T274's D3` (461 T68).
+// The task a qualified run names before it, `451 T274's D3`.
 static RUN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\b(T\d+[a-z]?)'s\s"));
 
 // The line a cited id stands on when it is not found where it is named.
@@ -58,7 +58,7 @@ fn not_found(rid: &str, why: &str) -> String {
     format!("- **{rid}**: NOT FOUND - {why}; the bundle has only the blocks' own words of it.\n")
 }
 
-// `rid`'s text in a feature's directory: a decision from its plans, else its spec (feature 204 keeps its decisions in `spec.md`); a
+// `rid`'s text in a feature's directory: a decision from its plans, else its spec (an older feature may keep its decisions in `spec.md`); a
 // requirement from its spec, else its plans.
 fn lookup(dir: &Path, rid: &str) -> Option<String> {
     let (plans, spec) = (plans_of(dir), read(&dir.join("spec.md")));
@@ -79,10 +79,10 @@ fn lookup(dir: &Path, rid: &str) -> Option<String> {
     }
 }
 
-// `rid` as `task`'s section in a feature's directory writes it (plan.md, then plan-done.md and its archive), or the line saying where it
-// is not: never the feature's plan-level decision of that name (461 T68). An archived section is read from the parts the archive's
-// index names for `task` (464 T141): since the tick moves every ticked task's section, a cited task is mostly an archived one, and
-// 461's whole archive is megabytes.
+// `rid` as `task`'s section in a feature's directory writes it (plan.md, then plan-done.md and its archive), or the line saying where it is
+// not: never the feature's plan-level decision of that name. An archived section is read from the parts the archive's index names for
+// `task`: the tick moves every ticked task's section, so a cited task is mostly an archived one, and a feature's whole archive can be
+// megabytes.
 fn in_task(dir: &Path, task: &str, rid: &str) -> String {
     use l7r_records::features::archive;
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
@@ -127,7 +127,7 @@ fn in_task(dir: &Path, task: &str, rid: &str) -> String {
         )
 }
 
-// Feature `no`'s one directory in the tree `spec_dir` stands in, in either layout (498 T04: the one lookup), or why there is none.
+// Feature `no`'s one directory in the tree `spec_dir` stands in, in either specs layout, or why there is none.
 fn dir_of(spec_dir: &Path, no: &str) -> Result<PathBuf, String> {
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
     let at = l7r_records::features::lookup::At::Tree(&root);
@@ -137,12 +137,12 @@ fn dir_of(spec_dir: &Path, no: &str) -> Result<PathBuf, String> {
     }
 }
 
-// Each (feature, id) another feature's requirement or decision, from that feature's one directory, under a line naming it; one not
-// found there, or a feature with no one directory, is named as not found (451 T46: it was dropped without a word).
+// Each (feature, id) another feature's requirement or decision, from that feature's one directory, under a line naming it; one not found
+// there, or a feature with no one directory, is named as not found, never dropped without a word.
 fn foreign(spec_dir: &Path, others: &[(String, String)]) -> Vec<String> {
     let mut out = Vec::new();
     for (whose, rid) in others {
-        // `451 T274`: that task's section of feature 451 (461 T68)
+        // `451 T274`: that task's section of feature 451.
         let (no, task) = whose
             .split_once(' ')
             .map_or((whose.as_str(), None), |(n, t)| (n, Some(t)));
@@ -168,9 +168,9 @@ fn foreign(spec_dir: &Path, others: &[(String, String)]) -> Vec<String> {
     out
 }
 
-// What one block names: its ids named as another feature's `(feature, id)` (by its number before them or in a clause after them, 451
-// T48), as another source's `(its name, id)`, the ids it names as
-// this feature's in so many words, and its text with every other feature's and source's ids taken out (its ranges written out).
+// What one block names: its ids named as another feature's `(feature, id)` (by its number before them or in a clause after them), as
+// another source's `(its name, id)`, the ids it names as this feature's in so many words, and its text with every other feature's and
+// source's ids taken out (its ranges written out).
 pub(super) struct Named {
     others: Vec<(String, String)>,
     sources: Vec<(String, String)>,
@@ -185,14 +185,14 @@ pub(super) fn ids_in(text: &str) -> Vec<String> {
         .collect()
 }
 
-// A clause after a run of ids that names another source ("in 451's sections", "of feature 999"): the run's last part is its, not the
-// number's (451 T46 round 2: "449 T233's FR-023 and FR-024, and D5 and D11 in 451's sections" carried 449's D5); a clause naming a
-// feature by its number, group 1, makes that part that feature's (451 T48), one naming a source by another name leaves it bare.
+// A clause after a run of ids that names another source ("in 451's sections", "of feature 999"). The run's last part is then that source's,
+// not the number's before the run: in "449 T233's FR-023 and FR-024, and D5 and D11 in 451's sections", D5 is not 449's. A clause naming a
+// feature by its number, group 1, makes that part that feature's; one naming a source by another name leaves it bare.
 static ANOTHER: LazyLock<Regex> = LazyLock::new(|| {
     re(r"^\s+(?:in|of|from)\s+(?:(?:[Ff]eature\s+)?(\d{3})\b|(?:the\s+)?[A-Za-z][\w.-]*'s)")
 });
 
-// The feature a clause after a run of ids names by its number ("of feature 134", "in 451's sections"; 451 T48), if it names one.
+// The feature a clause after a run of ids names by its number ("of feature 134", "in 451's sections"), if it names one.
 fn clause_feature(after: &str) -> Option<&str> {
     ANOTHER
         .captures(after)
@@ -203,8 +203,8 @@ fn clause_feature(after: &str) -> Option<&str> {
 }
 
 impl Named {
-    // The ids in `text` read as feature `no`'s: this feature's kept in the text, to be carried; another's taken out of it. A decision
-    // a `task` names is that task's section's, whichever feature's, so it is taken out as another's under `<no> <task>` (461 T68).
+    // The ids in `text` read as feature `no`'s: this feature's kept in the text, to be carried; another's taken out of it. A decision a
+    // `task` names is that task's section's, whichever feature's, so it is taken out as another's under `<no> <task>`.
     fn claim(&mut self, no: &str, own_no: &str, task: Option<&str>, text: &str) -> String {
         let (tasked, ids): (Vec<String>, Vec<String>) = ids_in(text)
             .into_iter()
@@ -249,8 +249,8 @@ pub(super) fn named(body: &str, own_no: &str, owners: &[String]) -> Named {
         own: BTreeSet::new(),
         bare: String::new(),
     };
-    // another task's labeled decision is that task's section's, as `T259's D1` is; the block's own task's label is the block's, and
-    // `expand_ranges` drops every label (474 T14: 451 T269's `T259-D1` and `T259-D3` carried nothing, the label dropped whole)
+    // Another task's labeled decision is that task's section's, as `T259's D1` is; the block's own task's label is the block's. Read here,
+    // since `expand_ranges` drops every label, and the citation would be lost with it.
     let own = own_tasks(body);
     for c in LABEL.captures_iter(body).map_while(Result::ok) {
         let no = c.get(1).map_or(own_no, |m| m.as_str());
@@ -274,8 +274,8 @@ pub(super) fn named(body: &str, own_no: &str, owners: &[String]) -> Named {
         if let Some(run) = c.get(3) {
             return n.claim(clause.unwrap_or(own_no), own_no, None, run.as_str());
         }
-        // the number's part of the run is its; the part a clause naming a feature takes, that feature's (451 T48); a clause naming the
-        // run's own number cuts nothing, so a task the run names keeps all of it ("451 T274's D3, D13 and D5 from 451's plan-done.md", 461 T68)
+        // The number's part of the run is its; the part a clause naming a feature takes is that feature's. A clause naming the run's own
+        // number cuts nothing, so a task the run names keeps all of it ("451 T274's D3, D13 and D5 from 451's plan-done.md").
         let (run, left) = if clause == Some(&c[1]) {
             (&c[2], "")
         } else {
@@ -299,7 +299,7 @@ pub(super) fn named(body: &str, own_no: &str, owners: &[String]) -> Named {
             let before = c.get(1).map_or("", |g| g.as_str());
             let word = c[2].to_lowercase();
             if is_task(&word) {
-                // a task's decision is its section's in this feature's plans, its requirement the spec's (461 T68)
+                // A task's decision is its section's in this feature's plans, its requirement the spec's.
                 return n.claim(own_no, own_no, Some(&c[2]), &c[3]);
             }
             let is_own = OWN_NAMES.contains(&word.as_str()) || IDS.is_match(&c[2]).unwrap_or(false);
@@ -322,11 +322,10 @@ pub(super) fn named(body: &str, own_no: &str, owners: &[String]) -> Named {
     n
 }
 
-// The text of each requirement and decision the blocks cite, and the ids cited bare (another feature's are taken from that feature).
-// An id named with another feature's number or name, or in a clause naming another feature ("FR-010 of feature 134", 451 T48), is
-// never carried from this one; a bare mention of an id the blocks also name as
-// another's carries this feature's text under a line saying it may mean either (451 T46: T42's bare "D5's form" was feature 204's,
-// 417 T37's bare "FR-013 (speed first)" beside "(385 FR-013)" its own), so nothing is withheld and nothing arrives unmarked.
+// The text of each requirement and decision the blocks cite, and the ids cited bare (another feature's are taken from that feature). An id
+// named with another feature's number or name, or in a clause naming another feature ("FR-010 of feature 134"), is never carried from this
+// one. A bare mention of an id the blocks also name as another's carries this feature's text under a line saying it may mean either: such a
+// mention has been seen to mean the one and the other, so nothing is withheld and nothing arrives unmarked.
 pub(super) fn cited_text(
     spec_dir: &Path,
     feature: &str,
@@ -383,7 +382,7 @@ pub(super) fn cited_text(
         .iter()
         .filter(|i| !defined.contains(*i))
         .map(|i| {
-            // a bare id found nowhere is named so, never dropped without a word (461 T68)
+            // A bare id found nowhere is named so, never dropped without a word.
             let Some(text) = text_at(items, i)
                 .filter(|t| !t.is_empty())
                 .or_else(|| text_at(decisions, i))
@@ -398,7 +397,7 @@ pub(super) fn cited_text(
         })
         .collect();
     parts.extend(foreign(spec_dir, &others));
-    // a task's numbered decision and a spec file's entry, no FR, SC or D id (461 T69)
+    // A task's numbered decision and a spec file's entry, which have no FR, SC or D id.
     let bodies: Vec<&str> = under.iter().map(|(_, b)| b.as_str()).collect();
     parts.extend(forms::carried(spec_dir, &own_no, &bodies));
     parts.extend(sources.iter().map(|(name, rid)| {
@@ -415,8 +414,8 @@ mod forms;
 #[cfg(test)]
 mod tests;
 
-// Where task `task` of feature `no` stands now by the task map of the repository holding `spec_dir` (489 T27, plan D10 (b)): a plan
-// citing a moved task by its old reference reads the section where it was carried; `None` where it never moved.
+// Where task `task` of feature `no` stands now by the task map of the repository holding `spec_dir`: a plan citing a moved task by its old
+// reference reads the section where it was carried; `None` where it never moved.
 pub(super) fn moved_to(spec_dir: &Path, no: &str, task: &str) -> Option<(String, String)> {
     let root = spec_dir.parent()?.parent()?;
     l7r_records::features::moved::moved_to(root, no, task)

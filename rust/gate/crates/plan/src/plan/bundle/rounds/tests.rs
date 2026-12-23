@@ -1,4 +1,4 @@
-// The rounds before, in a plan review's bundle (467 T15).
+// The rounds before, in a plan review's bundle.
 
 use std::path::Path;
 
@@ -43,8 +43,8 @@ fn row(verdict: &str, decisions: &Value) -> Value {
     json!({"reviewed": "2026-11-22", "verdict": verdict, "decisions": decisions, "blocks": ["### T87 (make-only refused a guard file's name)", "### T87 Approach (checklist part A)"]})
 }
 
-// T87 on 2026-11-21: rounds CLEAR, BLOCKED, CLEAR, CLEAR after the arbiter's accept of its stub, its section never committed - each
-// round's bundle said "every block here is new". The fifth names the four before, the narrowing that blocked, and no stub round.
+// A section never committed whose rounds were CLEAR, BLOCKED, CLEAR, CLEAR after the arbiter's accept of its stub: the fifth round's bundle
+// names the four before, the narrowing that blocked, and no stub round.
 #[test]
 fn t87_s_fifth_round_names_the_four_before() {
     let (_root, dir) = feature();
@@ -101,7 +101,7 @@ fn an_uncommitted_section_s_judged_text_is_shown_next_round() {
     assert!(text.contains("- round 1, 2026-11-22, CLEAR"), "{text}");
 }
 
-// A row naming a task by its `tasks` list alone, past the stub, given by the round arbiter (lane-74's fix-up r118).
+// A row naming a task by its `tasks` list alone, past the stub, given by the round arbiter.
 #[test]
 fn a_row_naming_the_task_by_its_tasks_list_is_a_round() {
     let accept = json!({"verdict": "CLEAR", "declared": "round-arbiter", "tasks": ["T86", "T87"]});

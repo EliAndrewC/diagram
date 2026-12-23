@@ -1,17 +1,15 @@
-// THE FILING CHECKLIST IN PLACE OF THE PLAN REVIEW (489 T89; the GM 2026-12-18, `specs/489-lane-builder-followups-2/request.md`,
-// "the audit's answers"): a measurement task, and a task landing no code, answers four questions under its own
+// The filing checklist in place of the plan review: a measurement task, and a task landing no code, answers four questions under its own
 // `### T<n> Filing checklist` heading, and its section then owes no plan review, as a wording-only one owes none
-// ([`super::sections::wording_only`]). WHY: 489 T82 priced 73 such passes at 9.5 M tokens and 1.68 h for 4 BLOCKED, every one
-// answered in text alone, and both blocked measurements had left one of these questions unanswered
-// (`docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md`).
+// ([`super::sections::wording_only`]). A review of such a task costs as much as any other and seldom blocks, and what it blocks on is one
+// of these questions left unanswered.
 //
-// What each reader holds: every judgment of the plan (the builder's stop, the tick, the push) reads the form alone ([`answered`]),
-// so a checklist with an answer missing owes the review; `make decide` reads the tree too ([`refusal`]); the hand-in and the tick
-// refuse code the work changed ([`lands_code`], asked by the task gate's `wording.rs`). No verdict is recorded: the answers stand
-// in the plan, and are read as they stand.
+// What each reader holds: every judgment of the plan (the builder's stop, the tick, the push) reads the form alone ([`answered`]), so a
+// checklist with an answer missing owes the review; `make decide` reads the tree too ([`refusal`]); the hand-in and the tick refuse code
+// the work changed ([`lands_code`], asked for both by `rust/gate/crates/task_tick/src/wording.rs`). No verdict is recorded: the answers
+// stand in the plan, and are read as they stand.
 //
-// ASKED AT FILING: `make task-add` takes the first three answers of a measurement task and of a `docs` one ([`as_filed`]), the last the
-// builder's at its hand-in. A checklist as filed is part of the task's unfilled stub ([`super::template`]): nothing is decided yet.
+// `make task-add` takes the first three answers of a measurement task and of a `docs` one ([`as_filed`]), the last the builder's at its
+// hand-in. A checklist as filed is part of the task's unfilled stub ([`super::template`]): nothing is decided yet.
 //
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 
@@ -52,13 +50,14 @@ const GIVEN: [&str; 3] = ["FIGURES", "POPULATION", "BEFORE"];
 static HEADING: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^#{3,4}\s+T\d+[a-z]?(?:,\s*T\d+[a-z]?)*\s+Filing checklist\b.*$"));
 static NEXT_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s"));
-// Where an answer ends inside its checklist: the next item, or an HTML comment on a line of its own. WHY (500 T34): no heading stands
-// between a section and the archive markers a tick leaves on its tail (`<!-- plan-archive: T58 to T58 moved ... -->`), so 495 T55's last
-// answer read T58 as what was left (2026-12-21). The answer ends there, not the body: an item after a comment is an item still.
+// Where an answer ends inside its checklist: the next item, or an HTML comment on a line of its own. No heading stands between a section
+// and the archive markers a tick leaves on its tail (`<!-- plan-archive: T58 to T58 moved ... -->`), so without this the last answer would
+// read a marker's task as what was left. The answer ends there, not the body: an item after a comment is an item still.
 static ANSWER_END: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(?:\d+\.\s|<!--)"));
 static LEFT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bnothing (?:is )?left\b|\bT\d+[a-z]?\b"));
-// What lands no code: the specs, the run records, a glossary entry, the documents but the settings a tool reads, and any other prose
-// but `.claude/`'s and `scripts/`'s, which agents run on, and `rust/`'s (489 T82's count, which priced this, took both as code). A file of no kind here is code, so one not foreseen owes the review.
+// What lands no code: the specs, the run records, a glossary entry, the documents but the settings a tool reads, and any other prose but
+// that of `.claude/` and `scripts/`, which agents run on, and `rust/`'s, which the count behind this exemption took as code. A file of no
+// kind here is code, so one not foreseen owes the review.
 static NO_CODE: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"^(?:specs/|dev/|docs/(?!settings/)|l7r/diagram/interactive/assets/glossary/[^/]+\.json$|(?!\.claude/|docs/settings/|rust/|scripts/).*\.md$)",
@@ -102,9 +101,9 @@ pub fn answered(section: &str) -> bool {
     body(section).is_some_and(|b| unanswered(b).is_empty())
 }
 
-// Does a change to `path` land code, so that the filing checklist cannot stand in place of the plan review? The attempts log never
-// does: the fetch hook appends a row to it at each page read, and no builder writes it (497 T49: 497 T42, a measurement that read web
-// pages, was refused its checklist for 26 such rows).
+// Does a change to `path` land code, so that the filing checklist cannot stand in place of the plan review? The attempts log never does:
+// the fetch hook appends a row to it at each page read and no builder writes it, so a measurement that reads web pages would otherwise be
+// refused its checklist.
 #[must_use]
 pub fn lands_code(path: &str) -> bool {
     path != LOG && !NO_CODE.is_match(path).unwrap_or(false)
@@ -210,9 +209,9 @@ pub(super) fn builders(root: &Path) -> bool {
         .any(|t| t.tree == root)
 }
 
-// Why `make decide` refuses `section`, the plan of the tasks `shown` of `spec_dir` in the tree `root`, on its filing checklist, or
-// None: one beside code, one with an item unanswered, one naming no open task for what is left; or, in a builder's tree whose work is
-// done and lands no code, none written, where the review would be dispatched in its place.
+// Why `make decide` refuses `section`, the plan of the tasks `shown` of `spec_dir` in the tree `root`, on its filing checklist, or None:
+// one beside code, one with an item unanswered, one naming no open task for what is left; or none written, in a builder's tree that has
+// changed something outside `specs/` and no code, where the review would be dispatched in its place.
 pub(super) fn refusal(root: &Path, spec_dir: &Path, section: &str, shown: &str) -> Option<String> {
     if wording_only(section) {
         return None;

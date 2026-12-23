@@ -12,7 +12,7 @@ fn a_streamed_message_counts_once_and_transcripts_fold_together() {
     let usage = |id: &str, out: i64| {
         format!("{{\"type\":\"assistant\",\"message\":{{\"id\":\"{id}\",\"usage\":{{\"input_tokens\":3,\"cache_creation_input_tokens\":100,\"cache_read_input_tokens\":1000,\"output_tokens\":{out}}}}}}}")
     };
-    // the first message streamed as two records, its output growing; a user record and a record with no usage are no calls
+    // The first message is streamed as two records and its output grows. The user record and the one without usage are no calls.
     let lines = [
         usage("a", 5),
         usage("a", 9),
@@ -21,7 +21,7 @@ fn a_streamed_message_counts_once_and_transcripts_fold_together() {
         "not json".to_owned(),
     ];
     std::fs::write(&session, lines.join("\n")).unwrap();
-    // a second transcript: one new message and the session's own `a` again, counted once
+    // The second transcript has one new message and repeats the session's `a`, which counts once.
     std::fs::write(&agent, [usage("c", 1), usage("a", 9)].join("\n")).unwrap();
     let one = cli(&words(&[&session.display().to_string()]));
     assert_eq!(

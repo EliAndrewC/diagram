@@ -1,4 +1,4 @@
-// A task's parts, activity and clock, on agents built by hand (494 T87).
+// A task's parts, activity and clock, on agents built by hand.
 
 use super::super::read::Turn;
 use super::*;

@@ -1,5 +1,5 @@
-// How often a seed nobody has used fails, by settlement form and by cause (feature 417 T01; feature 449 T76, from `fresh_tally.py`). The fixed
-// cohort passes because it is the landing gate; the real failure rate is on seeds the generator was never tuned on.
+// How often a seed nobody has used fails, by settlement form and by cause. The fixed cohort passes because it is the landing gate; the
+// real failure rate is on seeds the generator was never tuned on.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;

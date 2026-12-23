@@ -1,11 +1,11 @@
-// THE HEADLESS BUILDERS (477 T746): the lane runner's run-list builders (477 T416) are `claude` sessions of their own, one a pool
-// tree, never a session's subagents, so no `SubagentStart` names them and no `make task-start` marks their task: their hooks log
-// their lines under whatever feature the tree fell back to, with no task, and the breakdown booked them to no landed task (2026-12-17:
-// `SINCE=24h` named builder minutes for 2 of 52 landed tasks, while ten sampled runner builders carried ~716 min). Each such
-// session is known by its transcript's (`<projects>/<project>/<sid>.jsonl`) first prompt, whose first line is a brief's marker
-// (`BUILDER-BRIEF <feature> <task> ...`, `l7r_lane::builder_brief`): its lines are retagged with that feature and task and
-// marked [`MARK`], and the booking books its turns as a builder's (`builders: ...`) and its span as the task's builder minutes,
-// its blocking walked as a session's own.
+// The headless builders: the lane runner's run-list builders. Each is a `claude` session of its own, one a pool tree, and no
+// session's subagent. So no `SubagentStart` names it and no `make task-start` marks its task, and its hooks log its lines with
+// no task, under whatever feature the tree fell back to. Read as they stand, those lines would book its work to no landed task.
+//
+// Such a session is known by the first prompt of its transcript (`<projects>/<project>/<sid>.jsonl`), whose first line is a
+// brief's marker (`BUILDER-BRIEF <feature> <task> ...`, `l7r_lane::builder_brief`). Its lines are retagged with that feature
+// and task and marked [`MARK`]. The booking then books its turns as a builder's (`builders: ...`) and its span as the task's
+// builder minutes, and walks its blocking as a session's own.
 
 use std::collections::HashMap;
 use std::hash::BuildHasher;
@@ -20,9 +20,8 @@ use super::book::Key;
 // The field a headless builder's retagged lines carry.
 pub const MARK: &str = "headless";
 
-// How many of a transcript's opening records are read for its first prompt: a session's opening records before it (its agent
-// setting, owner, route and queue lines) were 6 in 477 T746's own runner transcript (2026-12-17); 40 is a GUESS margin over
-// them.
+// How many of a transcript's opening records are read to find its first prompt. A runner's transcript had 6 records before it
+// (agent setting, owner, route and queue lines); 40 is a GUESS at a safe margin.
 // PROCESS: NONE
 const OPENING: usize = 40;
 
@@ -46,8 +45,8 @@ fn first_prompt(path: &Path) -> Option<String> {
     }
 }
 
-// Each of `sids` whose transcript under `projects` opens on a brief's marker, with the (feature, task) it names - its feature the
-// one of `features` whose number it is, else the number as written.
+// Each of `sids` whose transcript under `projects` opens on a brief's marker, with the (feature, task) it names. The feature is
+// the one of `features` with that number, else the number as written.
 #[must_use]
 pub fn briefed(sids: &[String], projects: &Path, features: &[String]) -> HashMap<String, Key> {
     let projects_in = names(projects);
@@ -69,7 +68,7 @@ pub fn briefed(sids: &[String], projects: &Path, features: &[String]) -> HashMap
     out
 }
 
-// `lines` of a briefed session retagged: its feature, its task where the line named none (or only the mark's), and [`MARK`].
+// `lines` of a briefed session retagged: its feature, its task where the line named none (or only the mark did), and [`MARK`].
 pub fn retag<S: BuildHasher>(lines: &mut [Event], briefed: &HashMap<String, Key, S>) {
     for e in lines.iter_mut() {
         let Some((feature, task)) = briefed.get(&s(e, "sid")) else {

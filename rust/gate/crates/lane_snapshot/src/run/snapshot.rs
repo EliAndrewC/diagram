@@ -336,7 +336,6 @@ fn no_tip(hand_ins: &[HandIn], asked: &mut Asked) -> bool {
 pub(super) fn step(
     l: &Lane,
     (hand_ins, all, on_main): (&[HandIn], &[HandIn], &std::collections::BTreeSet<String>),
-    lane: &[Value],
     asked: &mut Asked,
 ) -> Result<bool, String> {
     red::hand_ins_built_on(l.common)?;
@@ -344,6 +343,8 @@ pub(super) fn step(
     let Some(d) = branches::tip(&coordinator, DEVELOP)? else {
         return Ok(no_tip(hand_ins, asked));
     };
+    let read = log::read(l.common);
+    let lane: &[Value] = &read;
     let changes = of_snapshot(&coordinator, &d, hand_ins, all, on_main, lane);
     // no change for main: a develop ahead of it by its own commits alone still has to reach it
     if changes.is_empty() {
@@ -376,6 +377,8 @@ pub(super) fn step(
         entry[REVIEW_ONLY] = json!(review);
     }
     l.append("batch", &entry)?;
+    // no log is held through the batch (`super::form`)
+    drop(read);
     run(l, &id, &d, &changes)?;
     Ok(true)
 }

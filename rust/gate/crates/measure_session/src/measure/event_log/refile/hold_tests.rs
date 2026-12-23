@@ -1,7 +1,6 @@
-// The re-file's BY THE POOL'S HOLD rule (feature 471 T13): a pool tree's `Phase` line moved to the log of the feature its tree's
-// holder was held for, its task the holder's - the shapes of 2026-11-27: diagram-backlog-b1's lines the writer filed under no feature
-// before 451 T529 (`_unassigned.jsonl`, marked `fallback`), and diagram-backlog-t269's lines in 451's log under its stale `T285`
-// while the tree was held for 461 T08.
+// The re-file's BY THE POOL'S HOLD rule: a pool tree's `Phase` line is moved to the log of the feature its tree was held for, its task
+// the holder's. Two shapes are tried: lines filed under no feature (`_unassigned.jsonl`, marked `fallback`), and lines in one feature's
+// log under a stale task while the tree was held for another feature.
 
 use std::path::Path;
 

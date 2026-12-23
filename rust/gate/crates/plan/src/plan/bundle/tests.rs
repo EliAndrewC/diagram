@@ -136,11 +136,9 @@ fn a_requirement_written_as_a_heading_is_cited_whole() {
     assert_eq!(got.len(), 3);
 }
 
-// A requirement written with no list dash (`**FR-007** ...`, `**FR-004 - title.** ...`: 24 specs of features 129 to 271 write some
-// so, measured 2026-11-21) is carried with its text, to the next requirement or heading (451 T82: it was NOT FOUND, 449's
-// "FR-007 of feature 239" among them). A dashed item or a heading of the same id still wins: 170's `### FR-006` restated in bold
-// under it, and 177's dashed FR-006a beside a later bold "FR-006a, PROVEN" commentary. An indented sub-item with its own id (184's and
-// 295's FR-005a to FR-005d) is read too, found by this task's own bundle naming them NOT FOUND.
+// A requirement written with no list dash (`**FR-007** ...`, `**FR-004 - title.** ...`, as many older specs write some) is carried with its
+// text, to the next requirement or heading. A dashed item or a heading of the same id still wins over a bold line restating it. An indented
+// sub-item with its own id (`FR-005a`) is read too.
 #[test]
 fn a_requirement_with_no_list_dash_is_cited_with_its_text() {
     let spec = "## Requirements\n\n**FR-001** The bench MUST refuse a guard,\nnaming FR-002.\n\nIts own paragraph.\n\n**FR-002 - what a failed proof does.** The field.\n**FR-009a** lettered.\n\n**SC-003a** (`done`) the median.\n\n- **FR-010** dashed beside them.\n\n**FR-010, PROVEN rather than assured** commentary.\n\n- **FR-012** parent.\n  - **FR-012a** its sub-item.\n    continued.\n\nA paragraph of the section.\n\n### FR-006 - a guard file's reason\n\n**FR-006 - restated in bold.** under it.\n\n### FR-007 - next\n\nx\n\n## After\n\n**FR-011** last.\n";
@@ -156,7 +154,7 @@ fn a_requirement_with_no_list_dash_is_cited_with_its_text() {
     assert_eq!(got["FR-009a"], "**FR-009a** lettered.\n");
     assert_eq!(got["SC-003a"], "**SC-003a** (`done`) the median.\n");
     assert_eq!(got["FR-010"], "- **FR-010** dashed beside them.\n");
-    // an indented sub-item with its own id (184's FR-005a, 295's FR-005a) is carried as a list item, its parent keeping it too
+    // an indented sub-item with its own id is carried as a list item, its parent keeping it too
     assert_eq!(
         got["FR-012"],
         "- **FR-012** parent.\n  - **FR-012a** its sub-item.\n    continued.\n"
@@ -173,9 +171,7 @@ fn a_requirement_with_no_list_dash_is_cited_with_its_text() {
     assert_eq!(got.len(), 10);
 }
 
-// Another feature's dashless requirement arrives under its feature's line, never as NOT FOUND (451 T82: 449's plan-done.md line 967,
-// "FR-007 of feature 239", and 383's plan.md line 503, "256's FR-004", each got a NOT FOUND line on the plan crate unedited, measured
-// 2026-11-21).
+// Another feature's dashless requirement arrives under its feature's line, never as NOT FOUND.
 #[test]
 fn another_feature_s_dashless_requirement_is_carried_from_it() {
     let (root, dir) = feature();
@@ -212,7 +208,7 @@ fn a_list_of_this_feature_s_ids_is_not_read_as_another_feature_s() {
 
 #[test]
 fn a_task_s_own_decision_label_is_not_the_spec_s_decision() {
-    // 451 T257's review (2026-11-25): T256's section labeled its decisions T256-D1 to D5, and its bundle carried the spec's D1 to D5
+    // a section's own labels, `T256-D1`, name none of the spec's decisions
     let n = super::named(
         "- T256-D1 THE ROUTE: as D3 says, and FR-002; T12a-D2b beside it.\n",
         "999",
@@ -317,7 +313,7 @@ fn a_requirement_cited_as_another_feature_s_is_bundled_from_that_feature() {
             && cited.contains("FR-003 Unrelated")
             && !cited.contains("FR-002 The well.")
     );
-    // an id not where it is named is named as not found, never dropped without a word (451 T46)
+    // an id not where it is named is named as not found, never dropped without a word
     assert!(cited.contains(
         "<!-- feature 375 -->\n- **FR-099**: NOT FOUND - feature 375-enforced holds no FR-099"
     ));
@@ -385,7 +381,7 @@ fn the_bundle_is_lean_and_shows_each_earlier_verdict() {
     assert!(read(b, "spec-cited.md").contains("FR-002 The well."));
     assert!(read(b, "spec-index.md").contains("FR-003 Unrelated"));
     assert!(read(b, "blocks.md").contains("<!-- block \"the section of T05\" sha256 "));
-    // the rulings the blocks cite ride in their own file, which the MANIFEST names (feature 449 T169)
+    // the rulings the blocks cite ride in their own file, which the MANIFEST names
     assert!(read(b, "rulings.md").ends_with("(none - the blocks cite no `ask:` ruling)\n"));
     assert!(read(b, "MANIFEST.md")
         .contains("`rulings.md` the round arbiter's ruling, why, what and tooling fix"));
@@ -393,8 +389,8 @@ fn the_bundle_is_lean_and_shows_each_earlier_verdict() {
     assert!(read(none.parent().unwrap(), "earlier.md").contains("every block here is new"));
 }
 
-// 461 T70: a reviewer copies a block's key from its comment into `make plan-verdict BLOCKS=1`, so the comment carries the heading
-// as plan.md holds it - a double quote and a non-ASCII letter unescaped (T32,T33's first record was refused on a `\"`).
+// A reviewer copies a block's key from its comment into `make plan-verdict BLOCKS=1`, so the comment carries the heading as plan.md holds
+// it - a double quote and a non-ASCII letter unescaped, or the record would be refused.
 #[test]
 fn a_block_s_key_comment_is_the_heading_as_plan_md_holds_it() {
     let (_dir, dir) = feature();
@@ -463,7 +459,7 @@ fn a_task_prompt_shows_the_section_s_earlier_text() {
         read(&b, "earlier.md").contains("verdict BLOCKED")
             && read(&b, "MANIFEST.md").contains("TASK=T02")
     );
-    // THE TREE IT WAS BUILT FROM (451 T257): named, and the recording command run there
+    // the tree it was built from is named, and the recording command runs there
     let tree = std::fs::canonicalize(&root).unwrap().display().to_string();
     let manifest = read(&b, "MANIFEST.md");
     assert!(manifest.contains(&format!("Built from the tree `{tree}`")));
@@ -592,7 +588,7 @@ fn the_bundle_is_lean_and_each_block_set_has_its_own_directory() {
         .flatten()
         .map(|e| e.metadata().unwrap().len())
         .sum();
-    // the MANIFEST names its tree twice, the line and the recording command (451 T257)
+    // the MANIFEST names its tree twice, the line and the recording command
     let tree = std::fs::canonicalize(dir.parent().unwrap().parent().unwrap())
         .unwrap()
         .display()
@@ -624,11 +620,10 @@ fn the_bundle_is_lean_and_each_block_set_has_its_own_directory() {
     assert!(read(&first, "blocks.md").contains("two to a lane"));
 }
 
-// A decision past a megabyte of plan (feature 449, found 2026-11-18): the decisions are read from plan.md and plan-done.md together, and
-// once 449's two passed 1,000,000 bytes `fancy_regex` gave up `DECISION`'s search (a lookahead runs it in the backtracking VM, about
-// one step a character) with an error the `.flatten()` here repeated without advancing - `make decide F=449 T=T194` spun without end in
-// `task_prompt` (measured 2026-11-18 on a scratch copy, probes around `decide`'s three calls, 10 KB of prose added to plan-done.md). The
-// scan reads to the end, bounded here so that the test cannot spin.
+// A decision past a megabyte of plan: the decisions are read from plan.md and plan-done.md together, and under `fancy_regex`'s default step
+// limit `DECISION`'s search (a lookahead runs it in the backtracking VM, about one step a character) gives up with an error past 1,000,000
+// bytes. Its iterators repeat that error without advancing, so a scan that passed over it would spin without end; the wait here is bounded so
+// that such a scan fails the test.
 #[test]
 fn a_decision_past_a_megabyte_of_plan_is_read() {
     let text = format!(
@@ -646,9 +641,9 @@ fn a_decision_past_a_megabyte_of_plan_is_read() {
     );
 }
 
-// A decision is carried whole, its lists included, to the next decision or heading (feature 451 T37, found by T19's plan review
-// 2026-11-20): the fixture is 451's plan.md D14 to D17 verbatim as of 07cc8f2cd1, where `spec-cited.md` stopped D15 at its colon and
-// D16 at "Two things make the comparison real:", the first blank line, and a reviewer judged each without its bullets.
+// A decision is carried whole, its lists included, to the next decision or heading. The fixture is a real plan's D14 to D17, where a cut at
+// the first blank line stops D15 at its colon and D16 at "Two things make the comparison real:", and a reviewer would judge each without
+// its bullets.
 #[test]
 fn a_decision_is_carried_whole_with_its_lists() {
     let plan = include_str!("fixtures/451-d14-d17.md");
@@ -669,8 +664,8 @@ fn a_decision_is_carried_whole_with_its_lists() {
     assert!(!got["D14"].as_str().unwrap().contains("D15 - "));
 }
 
-// A list item - an FR or SC, a decision written as a bullet - runs on across a blank line only into its own indented lines, and
-// stops at a heading with no blank line before it (feature 451 T37: 383's FR-041 carried the `### Amendment 7` heading under it).
+// A list item - an FR or SC, a decision written as a bullet - runs on across a blank line only into its own indented lines, and stops at a
+// heading with no blank line before it.
 #[test]
 fn a_list_item_runs_on_into_its_indented_lines_only() {
     let spec = "- **FR-004**: What owes what:\n\n  | a | b |\n  |---|---|\n\n- **FR-005** next\n  its line\n\nA paragraph of the section, not the item's.\n\n- **FR-041** The sweep.\n  classed\n### Amendment 7\n\n- **FR-042** x";
@@ -689,10 +684,9 @@ fn a_list_item_runs_on_into_its_indented_lines_only() {
     );
 }
 
-// A decision named as another feature's is carried from that feature and never from the reviewed one (feature 451 T46, found by T42's
-// plan review 2026-11-20): the fixture is T42's section verbatim from 451's plan-done.md at 212266c482, which names "feature 204 D5",
-// "feature 204 spec D5, D6", a bare "D5's form" and "; D6 (unknown resolves toward main)", and "house style's D11" - and
-// `spec-cited.md` carried 451's own D5, D6 and D11 for all three. Feature 204 keeps its decisions in its spec (no plan.md).
+// A decision named as another feature's is carried from that feature and never from the reviewed one. The fixture is a real section, which
+// names "feature 204 D5", "feature 204 spec D5, D6", a bare "D5's form" and "; D6 (unknown resolves toward main)", and "house style's D11",
+// beside a reviewed feature with a D5, D6 and D11 of its own. Feature 204 keeps its decisions in its spec (no plan.md).
 #[test]
 fn another_feature_s_decisions_are_carried_from_it_never_from_this_one() {
     let root = repo();
@@ -752,7 +746,7 @@ fn another_feature_s_decisions_are_carried_from_it_never_from_this_one() {
     assert!(cited.contains("- **D1**: NOT FOUND - no feature 123 in this tree"));
     assert!(cited.contains("- **FR-010**: NOT FOUND - named as claims gate's"));
     assert!(cited.contains("OURS THREE") && cited.contains("- **FR-002**: Ours."));
-    // a task's decision is read from that task's section, never the plan's (461 T68)
+    // a task's decision is read from that task's section, never the plan's
     let t31 = "<!-- feature 451 T31 -->\n- **D11**: NOT FOUND - feature 451-x has no T31 section";
     assert!(cited.contains(t31) && !cited.contains("OURS ELEVEN"));
     assert!(cited.contains("- **FR-020**: NOT FOUND - named as gate's"));
@@ -781,7 +775,7 @@ fn another_feature_s_decisions_are_carried_from_it_never_from_this_one() {
     assert!(cited.contains("<!-- feature 451's FR-013, cited bare; the blocks also name style's FR-013, so a bare FR-013 may mean either -->\n- **FR-013**: Performance"));
 }
 
-// A block citing another feature's requirement does not answer this feature's amendment holding the same id (451 T46).
+// A block citing another feature's requirement does not answer this feature's amendment holding the same id.
 #[test]
 fn another_feature_s_id_answers_no_amendment_of_this_one() {
     let (_root, dir) = feature();
@@ -805,8 +799,8 @@ fn another_feature_s_id_answers_no_amendment_of_this_one() {
     assert!(read(m.parent().unwrap(), "request.md").contains("> one"));
 }
 
-// An index line is the requirement's first sentence whole, its wrapped lines joined (feature 451 T46: FR-009's line stopped at "unless
-// it states why the defect is not"); a sentence past `INDEX_CAP` is cut at a word and marked, never cut silently.
+// An index line is the requirement's first sentence whole, its wrapped lines joined; a sentence past `INDEX_CAP` is cut at a word and
+// marked, never cut silently.
 #[test]
 fn an_index_line_is_carried_whole() {
     let (_root, dir) = feature();
@@ -826,10 +820,10 @@ fn an_index_line_is_carried_whole() {
     assert!(index.starts_with("# Every other requirement, its first sentence on one line (past 420 characters cut at a word and marked [...])\n\n"));
     assert!(index.contains("\n- **FR-009**: `make decide` refuses a plan section whose found-and-left item defers a defect unless it states why the defect is not fixed in this task, its filed task id and its order (\"lands before ...\"); and refuses a section whose fix names a class of defect (every writer, every form, every file of a kind) without a line saying how every instance of the class was found, labeled as an observation with its method.\n"));
     assert!(index.contains("\n- **FR-010**: The three slowest hook suites are split.\n- **FR-013**: Performance work goes first:\n- **FR-014**: The `a. b` span is code. [...]\n"));
-    // a `.` before a lowercase word ends no sentence, whatever came before it (451 T46: no cut is left unmarked)
+    // a `.` before a lowercase word ends no sentence, whatever came before it
     assert!(index
         .contains("\n- **FR-018**: A plain word ends here. then the sentence runs on. [...]\n"));
-    // an abbreviation or an ellipsis before a lowercase word ends no sentence (451 T46's review)
+    // an abbreviation or an ellipsis before a lowercase word ends no sentence
     assert!(index.contains("\n- **FR-016**: Each kind (e.g. a well) is drawn, cf. the sty. [...]\n- **FR-017**: A list ... of things is kept, vs. none. [...]\n"));
     let marked = index
         .lines()
@@ -842,14 +836,14 @@ fn an_index_line_is_carried_whole() {
         let (line, whole) = (super::lead(text), super::paragraph(text));
         assert!(line == whole || line.ends_with(" [...]"), "{line}");
     }
-    // a line shorter than its lead paragraph always ends marked, whatever ended it (451 T46 round 2: 132 FR-023 at "e.g." before a
-    // backtick, 246 FR-002 inside an open parenthesis)
+    // a line shorter than its lead paragraph always ends marked, whatever ended it: "e.g." before a backtick, a `.` inside an open
+    // parenthesis
     assert!(index
         .contains("\n- **FR-030**: Kinds (e.g. [...]\n- **FR-031**: A thing (it runs. [...]\n"));
 }
 
-// A number then a task's possessive names that feature's id ("444 T20's FR-043", "433 T01's D3b"; 451 T46's plan review): it is
-// carried from that feature or named NOT FOUND, never dropped as this feature's.
+// A number then a task's possessive names that feature's id ("444 T20's FR-043", "433 T01's D3b"): it is carried from that feature or named
+// NOT FOUND, never dropped as this feature's.
 #[test]
 fn a_number_then_a_task_s_possessive_names_that_feature_s_id() {
     let (root, dir) = feature();
@@ -860,7 +854,7 @@ fn a_number_then_a_task_s_possessive_names_that_feature_s_id() {
     let body = "As 444 T20's FR-043 says; 449 T233's FR-005, and D1 and D3 in 999's sections; 204 D5, and FR-002 of feature 999; 123 D9 and FR-003 of feature 999; 123 D8 of the plan's; 433 T01's D3b too; 449 T233's FR-023 and FR-024; 999 T02's FR-001 is ours.\n";
     let m = build(&dir, &out, "T09", &under(&[("T09", body)]), &[], "h").unwrap();
     let cited = read(m.parent().unwrap(), "spec-cited.md");
-    // T46's own sentence: the run stops at ", and D1 and D3 in 999's sections"
+    // the run stops at ", and D1 and D3 in 999's sections"
     let own = "449 T233's FR-023 and FR-024, and D1 and D3 in 999's sections of T42 and T44.\n";
     let k = build(&dir, &out, "T10", &under(&[("T10", own)]), &[], "h").unwrap();
     let mine = read(k.parent().unwrap(), "spec-cited.md");
@@ -871,12 +865,11 @@ fn a_number_then_a_task_s_possessive_names_that_feature_s_id() {
             && !mine.contains("- **D1**: NOT FOUND")
     );
     assert!(cited.contains("<!-- feature 444 -->\n- **FR-043**: THEIRS."));
-    // a task's decision is that task's section's (461 T68)
+    // a task's decision is that task's section's
     assert!(cited.contains("<!-- feature 433 T01 -->\n- **D3b**: NOT FOUND"));
     assert!(cited.contains("<!-- feature 449 -->\n- **FR-024**: NOT FOUND"));
     assert!(cited.contains("FR-001 The sty."));
-    // a feature number's run stops at a clause naming another source (451 T46 round 2: "449 T233's FR-023 and FR-024, and D5 and D11 in
-    // 451's sections" carried 449's D5)
+    // a feature number's run stops at a clause naming another source, so 449 is not asked for the D1 the clause gives to 999
     assert!(
         !cited.contains("- **D1**: NOT FOUND")
             && !cited.contains("- **D3**: NOT FOUND")
@@ -894,9 +887,8 @@ fn a_number_then_a_task_s_possessive_names_that_feature_s_id() {
     );
 }
 
-// Ids inside a clause naming another feature by its number ("FR-010 of feature 134", "spec D1 of feature 207", "FR-025 of 132") are
-// that feature's: carried from it or named NOT FOUND, never this feature's same-named id (451 T48, measured 2026-11-21 over every
-// plan: 4 of the 5 real clauses carried the reviewed feature's own text unmarked, 319's FR-010 among them).
+// Ids inside a clause naming another feature by its number ("FR-010 of feature 134", "spec D1 of feature 207", "FR-025 of 132") are that
+// feature's: carried from it or named NOT FOUND, never this feature's same-named id.
 #[test]
 fn ids_in_a_clause_naming_another_feature_are_that_feature_s() {
     let (root, dir) = feature();
@@ -913,7 +905,7 @@ fn ids_in_a_clause_naming_another_feature_are_that_feature_s() {
         let m = build(&dir, &out, task, &under(&[(task, body)]), &[], "h").unwrap();
         read(m.parent().unwrap(), "spec-cited.md")
     };
-    // the shapes of 319, 415 and 133: a bare id, then the clause
+    // a bare id, then the clause, in the shapes real plans write
     let bare = cited_of("T11", "A second serialization (FR-001 of feature 134); the baseline (spec D1 of feature 134); FR-002 of 132.\n");
     assert!(bare.contains("<!-- feature 134 -->\n- **FR-001**: THEIRS."));
     assert!(bare.contains("<!-- feature 134 -->\n**D1 - their baseline.**"));
@@ -946,9 +938,9 @@ fn bundle_of(prompt: &str) -> std::path::PathBuf {
     Path::new(manifest).parent().unwrap().to_owned()
 }
 
-// TWO TREES, ONE BUNDLES DIRECTORY (451 T271): two worktrees of one feature owe the same changed blocks whenever their plans
-// agree, and the second `make plan-delta` rewrote the first's bundle - its tree line and recording command the other tree's - under
-// the first's reviewer. The changed-blocks bundle is the tree's, and so is a task's own bundle (451 T288).
+// Two trees, one bundles directory: two worktrees of one feature owe the same changed blocks whenever their plans agree, and a second `make
+// plan-delta` must not rewrite the first's bundle - its tree line and recording command the other tree's - under the first's reviewer. So
+// the changed-blocks bundle is the tree's, and so is a task's own bundle.
 #[test]
 fn two_trees_owing_the_same_blocks_get_a_bundle_each_and_one_tree_keeps_its_own() {
     let ((one, dir_one), (two, dir_two)) = (feature(), feature());
@@ -971,8 +963,7 @@ fn two_trees_owing_the_same_blocks_get_a_bundle_each_and_one_tree_keeps_its_own(
     let hex = name.strip_prefix("plan-999-x-blocks-plan-").unwrap();
     let shaped = hex.len() == 8 && hex.chars().all(|c| c.is_ascii_hexdigit());
     assert!(shaped, "{name}");
-    // ONE TASK DECIDED IN TWO TREES (451 T288): since 451 T369 a task is started in a pool tree and the clone both, and the second
-    // `make decide` rewrote the first's bundle under the first's reviewer - so a task's bundle is its tree's too, two bundles here
+    // one task decided in two trees, as it can be started in a pool tree and the clone both, gets two bundles too
     let task_one = bundle_of(&task_prompt(&dir_one, &out, "T02").unwrap());
     let task_two = bundle_of(&task_prompt(&dir_two, &out, "T02").unwrap());
     assert_ne!(task_one, task_two);

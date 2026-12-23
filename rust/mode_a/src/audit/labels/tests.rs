@@ -1,6 +1,6 @@
-// The program's labels on a declaration of LABELED items (feature 254 D7), which no declared tier carries since feature 262: an item
-// found by its pattern over a caption's words, by its kind, or by an element declared with its id; its band held on the footprint its
-// captions are tagged with (the checks' lockstep read the same declaration until feature 449 T212 deleted it with the Python).
+// The program's labels, tested on a declaration of labeled items, a form that no tier of `types.json` uses: an item is found by its pattern
+// over a caption's words, by its kind, or by an element declared with its id, and its band is held on the footprint its captions are tagged
+// with.
 //
 // Research:
 //     the program labels' tests - NONE: fixtures and assertions, deciding nothing about a building
@@ -47,7 +47,7 @@ fn a_labeled_item_is_found_by_its_caption_its_id_or_its_kind() {
     // the precinct found by its id, the gate optional, every captioned item by its words however spaced or cased
     assert_eq!(missing(None, None), [well, hearth]);
     assert_eq!(missing(Some("small"), None), [well, hearth]);
-    // a site item asked for only where the declared map shows its class
+    // a site item is asked for only where the declared map shows its class: the pond, which is drawn, and never the well
     let water = [("water".to_owned(), true)];
     assert_eq!(missing(None, Some(&[])), [hearth]);
     assert_eq!(missing(None, Some(&water)), [hearth]);
@@ -98,8 +98,8 @@ fn a_labeled_item_s_band_is_held_on_its_tagged_footprint() {
     assert!(check_bands(&plan, &types[1], None, &mut kinds).is_err());
 }
 
-// The magistrate's dais is required (449 T368: 0099's drawing page makes it the front of the office hall over every hearing court):
-// Ochiba's hand sheet passes with its dais and is refused with it taken out.
+// The magistrate's dais is required, since research question 0099's drawing page makes it the front of the office hall over every hearing
+// court. Ochiba's hand sheet passes with its dais and is refused with it taken out.
 #[test]
 fn a_magistracy_drawn_without_its_dais_is_refused() {
     let tree = tree();

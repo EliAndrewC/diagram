@@ -1,9 +1,6 @@
-// An event log read for a window: a line [`super::load_cut`] would drop is never built (462 T571), and since 462 T608 never scanned
-// by serde either where its time can be read raw ([`lean::raw`]).
-//
-// WHY. `make task-time` over 2026-11-27T02:00Z-05:00Z (`--back 6h`) read every log line from its read-back to the logs' end, two days
-// of lines for a window of nine hours, each line scanned by serde for its `t` (`lean::top_text`) and each after the window built whole
-// as a `Value` map, only for the caller to drop it.
+// Reads an event log for a window without building the lines outside it. A log holds days of lines and a window a few hours, so building
+// every line only for [`super::load_cut`] to drop most of them was much of the time `make task-time` took. A line's time is read from its
+// raw text where that is safe ([`lean::raw`]), else by a serde scan that builds no value.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -19,18 +16,14 @@ use super::super::lean::{
     raw::{Key, Raw},
 };
 
-// Each finder [`dropped`] searches a line with, built once (472 T10): a `str::contains` or `str::find` builds its searcher on every
-// call - 1.08 G of 29.8 G instructions under `dropped` over 2026-11-27T02:00Z-05:00Z `--back 6h` (callgrind, measured 2026-11-30).
-// A line's `"t":`.
+// What [`dropped`] searches each line for. The finders are built once, because `str::contains` and `str::find` build their searcher again
+// on every call, which cost several percent of the whole command.
 static T: LazyLock<Key> = LazyLock::new(|| Key::new("t"));
-// A set-aside kind's name, `"BgEnd"`.
 static BG_END: LazyLock<Finder<'static>> = LazyLock::new(|| Finder::new(b"\"BgEnd\""));
-// A set-aside kind's name, `"Phase"`.
 static PHASE: LazyLock<Finder<'static>> = LazyLock::new(|| Finder::new(b"\"Phase\""));
 
-// `read_jsonl` of an event log, a line whose top-level `t` is a text the loader drops left unparsed: empty, outside [since, until],
-// or past `stream_until` on a line that cannot be a set-aside kind's (neither `"BgEnd"` nor `"Phase"` written in it). A line whose
-// `t` is missing or no text is parsed whole, so its error is raised as before.
+// The lines of an event log, those [`dropped`] names left out unparsed. A line whose `t` is missing or no text is parsed all the same and
+// left to the loader, which passes over the first and raises an error for the second. A line that is no JSON is passed over.
 pub fn read(
     path: &Path,
     (since, until): (&str, &str),
@@ -44,9 +37,8 @@ pub fn read(
         .collect())
 }
 
-// A log's bytes as `read_jsonl` reads them - invalid UTF-8 replaced, each `\r\n` and `\r` a `\n` - copied only where that changes
-// them (462 T617): a log written by the hooks is UTF-8 with no `\r`, and `from_utf8_lossy` and `universal` each copied it whole
-// (1.1 G instructions each over 2026-11-27T02:00Z-05:00Z `--back 6h`, callgrind, measured 2026-11-29).
+// A log's text: invalid UTF-8 replaced, and each `\r\n` and `\r` made a `\n`. The text is copied only where one of these changes it: the
+// logs the hooks write need neither, and copying a whole log twice took a noticeable part of the time.
 fn text(bytes: Vec<u8>) -> String {
     let text = String::from_utf8(bytes)
         .unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned());
@@ -57,10 +49,11 @@ fn text(bytes: Vec<u8>) -> String {
     }
 }
 
-// Whether the loader drops `line` by its time: read raw where every `"t":` it writes is a plain text and the loader drops all of
-// them or none, else by its top-level `t` as serde reads it.
+// Whether the loader would drop `line` for its time: `t` is empty, outside [since, until], or past `stream_until` on a line that is of no
+// set-aside kind. The raw values of every `"t":` in the line settle it where they are plain texts and all agree; else serde reads the
+// top-level one.
 fn dropped(line: &str, (since, until): (&str, &str), stream_until: &str) -> bool {
-    // searched at most once a line, however many `"t":` it writes
+    // Searched at most once a line, however many `"t":` it holds.
     let aside = std::cell::OnceCell::new();
     let aside = || {
         *aside.get_or_init(|| {
@@ -73,7 +66,7 @@ fn dropped(line: &str, (since, until): (&str, &str), stream_until: &str) -> bool
             || (!until.is_empty() && t > until)
             || (!stream_until.is_empty() && t > stream_until && !aside())
     };
-    // each value read raw: dropped by all, by none, or neither said (a value not a plain text among them, or none written)
+    // Both are false in the end where the values disagree or one of them is no plain text.
     let (mut all, mut none, mut any) = (true, true, false);
     for v in lean::raw::values(line, &T) {
         any = true;

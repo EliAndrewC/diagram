@@ -1,4 +1,5 @@
-// The window's sweeps beside the walk: how many actors worked at once, and the review agents' and page sessions' minutes.
+// The window's figures taken beside the walk: how many actors worked at once, the minutes of the review agents, page sessions
+// and pre-warm builds, each task's builder minutes, and each builder's own path.
 
 use std::collections::{HashMap, HashSet};
 
@@ -51,12 +52,12 @@ pub(super) fn at_once(w: &World, ix: &Ix, order: &[String], paged: &HashSet<Stri
     out
 }
 
-// The minutes of every review agent's span, every page-session phase and every pool tree's pre-warm build, clipped to the window.
+// The minutes of every review agent's span, every page-session phase and every pool tree's pre-warm build, clipped to the
+// window.
 //
-// A PRE-WARM'S SECONDS ARE A CATEGORY OF THEIR OWN (471 T05): its `Phase` lines (step `prewarm`, 451 T316) are no call's compile
-// (`columns::category`), so until this they were counted (`ran`) and booked nowhere - readable only from the raw event log. Each
-// is booked here as a page session's phase is: minutes under its line's task, which `held::retask` set to the holder of the tree from
-// the pool's log, never blocking - nobody waits on a pre-warm.
+// A pre-warm's seconds are a category of their own: its `Phase` lines (step `prewarm`) are no call's compile
+// (`columns::category`), so no run books them. They go under their line's task, which `held::retask` set to the tree's holder,
+// and never block: nobody waits on a pre-warm.
 pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
     let (lo, hi) = w.window;
     for (i, a) in w.agents.iter().enumerate() {
@@ -88,7 +89,8 @@ pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
             },
         );
     }
-    // a slot wait's seconds no run held, its tree's task's at its time (494 T89): minutes, never blocking - no call was waiting on it
+    // the seconds of slot waits that no run held, under the task that held the tree then: minutes, never blocking, since no
+    // call waited
     let mut placed: HashMap<&Key, Vec<(f64, f64)>> = HashMap::new();
     for (key, (a, b)) in &w.runs.placed {
         placed.entry(key).or_default().push((a.max(lo), b.min(hi)));
@@ -116,8 +118,8 @@ pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
     }
 }
 
-// Each task's builders' seconds in the window and their count: every agent that is no review agent, under the task its lines name
-// (its own, before any batch takes its later time; 451 T298).
+// Each task's builders' seconds in the window and their count: every agent that is no review agent, under the task its lines
+// name (its own, before any batch takes its later time).
 pub(super) fn builder_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
     let (lo, hi) = w.window;
     for (i, a) in w.agents.iter().enumerate() {
@@ -132,7 +134,8 @@ pub(super) fn builder_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
             e.1 += 1;
         }
     }
-    // a headless run-list builder's minutes are its own segments' in the window, its waits on the GM and idle hours left out (477 T746)
+    // a headless run-list builder is a session, not an agent: its minutes are its own segments', without its waits on the GM
+    // and idle hours
     for (who, key) in &ix.headless {
         let secs: f64 = ix.segs[who]
             .iter()
@@ -147,17 +150,19 @@ pub(super) fn builder_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
     }
 }
 
-// (key, category, target) -> seconds, as the own path and its stopped stretches are read back.
+// (key, category, target) -> seconds.
 type Own = HashMap<(Key, String, String), f64>;
 
-// THE OWN PATH (451 T512, the GM 2026-11-27): each builder's own clock, descended as a main session's is (`Ix::book_seg`) into a
-// ledger of its own, its blocking seconds read back as (key, category, target) -> seconds; a review agent's span is no builder's.
-// Each segment is clipped to its builder's spans and booked to its builder's own task, as [`builder_minutes`] counts them, so the
-// path sums to its builder minutes; a line of a bundle's builder naming the bundle's other task is still its own task's path (the
-// overnight window's T428, 0.3 own-path minutes with no builder of its own). Unclipped, that window's 83 tasks read 1,947.3
-// own-path minutes against 1,728.3 builder minutes, T455 62.4 against 20.5. The pieces outside its spans - the builder STOPPED,
-// on its own work in flight or waiting to be resumed - are booked by the same descent into the second map, shown beside the path:
-// by the GM's blocking (request.md, 2026-11-25 (l)) a builder stopped on its own review is waiting on it (T512's plan review).
+// The own path: the own clock of each builder that is a subagent, descended as a main session's is (`Ix::book_seg`) into a
+// ledger of its own, and its blocking seconds read back. A review agent's span is no builder's, and a headless builder has no
+// own path.
+//
+// Each segment is clipped to its builder's spans and booked to the builder's own task, as [`builder_minutes`] counts them, so
+// that the path sums to those builders' minutes. For the same reason a line on which a bundle's builder names another task of
+// the bundle is still on the path of the builder's own.
+//
+// The pieces outside its spans, when the builder was stopped - on its own work in flight or waiting to be resumed - are booked
+// by the same descent into the second map, shown beside the path: a builder stopped on its own review is waiting on it.
 pub(super) fn own_path(w: &World, ix: &Ix, order: &[String]) -> (Own, Own) {
     let (lo, hi) = w.window;
     let (mut own, mut stopped) = (Ledger::default(), Ledger::default());
