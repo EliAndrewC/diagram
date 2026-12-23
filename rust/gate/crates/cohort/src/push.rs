@@ -71,10 +71,7 @@ fn delta(root: &Path) -> Option<(String, Vec<String>, Vec<String>)> {
         return None;
     }
     let mut dirty: Vec<String> = split(&git_line(root, &["diff", "--name-only", "HEAD"])).collect();
-    dirty.extend(split(&git_line(
-        root,
-        &["ls-files", "--others", "--exclude-standard"],
-    )));
+    dirty.extend(l7r_base::untracked::under(root, &[]));
     let mut paths: Vec<String> = split(&git_line(root, &["diff", "--name-only", &base, "HEAD"]))
         .chain(dirty.iter().cloned())
         .collect();

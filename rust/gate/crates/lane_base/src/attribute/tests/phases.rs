@@ -65,3 +65,25 @@ fn a_red_suite_is_named_once_by_its_kept_log_a_shard_its_own() {
     let text = format!("{line}{line}HOOK TESTS FAILED: h.sh\nother\n");
     assert_eq!(suites(&text), ["hooks g.sh.5 (log /c/a.log)", "hooks h.sh"]);
 }
+
+// Catches a promotion's red joined test build (502 T51) naming every change under its family, where the red crate's own line after it
+// names the culprit alone.
+#[test]
+fn a_red_joined_build_is_no_unit_and_the_red_crate_s_own_line_places_its_change() {
+    let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
+    let red = |crates: &[&str]| super::phase("build", 101, a, b, "/lane", crates);
+    let events = [
+        red(&["rust/gate/crates/land", "rust/gate/crates/lane"]),
+        red(&["rust/gate/crates/lane"]),
+    ];
+    let read = super::reds(&events, super::SPAN, &super::at("/lane"), "");
+    let units: Vec<&str> = read.iter().map(|r| r.unit.as_str()).collect();
+    assert_eq!(units, ["rust/gate/crates/lane build"]);
+    let innocent = super::change(&["rust/gate/crates/land/src/x.rs"], &["T01"]);
+    let culprit = super::change(&["rust/gate/crates/lane/src/y.rs"], &["T02"]);
+    let placed = vec![(1, vec!["rust/gate/crates/lane build".to_owned()])];
+    assert_eq!(
+        super::attribute(&read, &[innocent, culprit]),
+        super::Verdict::Placed(placed)
+    );
+}

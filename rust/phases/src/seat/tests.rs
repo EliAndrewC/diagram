@@ -1,4 +1,4 @@
-// The seat's unit tests (feature 444 T27).
+// The seat's unit tests.
 //
 // Research:
 //     the seat's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -54,7 +54,7 @@ fn the_seat_faces_the_wind_on_the_field_s_high_side_and_ranks_its_ladder() {
     assert!(head.center.1 < 2500.0 && !head.offwind);
     // the west margin, its back turned to the wind off the flank, is the ladder
     assert!(s.frames.len() >= 2);
-    #[cfg(feature = "counters")] // a count, kept by the counting build alone (FR-012)
+    #[cfg(feature = "counters")] // a count, kept by the counting build alone
     assert!(s.counts["candidate@margins"] >= 2);
 }
 
@@ -92,9 +92,8 @@ fn a_margin_that_breaks_a_rule_is_refused_and_a_site_with_none_named() {
     assert!(seat(&i).is_ok());
 }
 
-// A BAND WITH AN END ON THE WET TOE IS REFUSED THERE, ITS CENTER AND MARGIN OFF IT (449 T432): with the toe cut at the fields'
-// lower corners a margin at a corner can seat with its band swung under the fields' foot, and the toe was asked only of the
-// band's center and its margin's midpoint - the band's own samples are asked it too, as the field is.
+// A band with an end on the wet toe is refused there, its center and margin off it: a margin at a corner of the fields can seat
+// with its band swung under their foot, so the band's own samples are asked of the toe, as they are of the field.
 #[test]
 fn a_band_with_an_end_on_the_toe_is_refused_on_the_toe() {
     let mut i = inp();
@@ -116,8 +115,9 @@ fn a_band_with_an_end_on_the_toe_is_refused_on_the_toe() {
     assert!(s.frames[0].out.0 < -0.5, "{:?}", s.frames[0]);
 }
 
-// ...AND ITS RIM, WHERE THE TOE STOPS AT THE FIELDS' LOWER CORNERS (449 T432): a toe reaching in at the band's end between the
-// samples refused the band (a comb's); a polder's toe, spanning its ring, is asked at the samples alone (`SeatIn::toe_rim`).
+// A band whose rim is on the toe is refused where the toe stops at the fields' lower corners: a toe reaching in at the band's end
+// between the samples refuses the band (a comb's); a polder's toe, spanning its ring, is asked at the samples alone
+// (`SeatIn::toe_rim`).
 #[test]
 fn a_band_whose_end_corner_is_on_the_toe_is_refused_where_the_toe_is_cut() {
     let mut i = inp();
@@ -171,7 +171,7 @@ fn the_brook_breaks_a_tie_and_opens_its_fords() {
     let b = Brook::new(&back, (1.0, 0.0), &mut reads);
     // a course that climbs is scanned whole
     assert!((b.near((50.0, 5.0), (1.0, 0.0), 30.0, &mut t) - 5.0).abs() < 1e-9);
-    // walled on three sides and the water: the walk finds the gap
+    // a course of one station has no segment: the reach is handed back
     assert!(
         (Brook::new(&line[..1], (1.0, 0.0), &mut reads).near((0.0, 0.0), (1.0, 0.0), 30.0, &mut t)
             - 30.0)
@@ -196,7 +196,7 @@ fn the_way_out_runs_straight_or_walks_and_remembers() {
     assert!(way.has_exit((310.0, 310.0), &mut counts));
     // a seat in the same walled ground, its walk reaching cells the first walk tested and reached
     assert!(way.has_exit((250.0, 250.0), &mut counts));
-    #[cfg(feature = "counters")] // a count, kept by the counting build alone (FR-012)
+    #[cfg(feature = "counters")] // a count, kept by the counting build alone
     assert!(counts["test@exit_walk"] > 0);
     let shut = vec![(square(100.0, 100.0, 500.0, 500.0), 0.0)];
     let ring = vec![
@@ -289,9 +289,9 @@ fn the_indexes_answer_as_the_whole_ring_does() {
 
 #[test]
 fn an_oblique_winds_belt_room_follows_the_bands_windward_fringe() {
-    // the field below the margin to windward, the wind 30 degrees off square to it (449 T293): the belt is planted along the band's
-    // windward faces (its near face and its windward end), so its room is asked there, never of a rectangle off the band's
-    // windward-most corner, which would lie past the margin, here off the canvas's top edge where the fringe's belt stands on it
+    // the field below the margin to windward, the wind 30 degrees off square to it: the belt is planted along the band's windward
+    // faces (its near face and its windward end), so its room is asked there, never of a rectangle off the band's windward-most
+    // corner, which would lie past the margin, here off the canvas's top edge where the fringe's belt stands on it
     let wind = (0.5, -(0.75f64.sqrt()));
     let off = belt_off(
         (500.0, 300.0),
@@ -317,8 +317,8 @@ fn an_oblique_winds_belt_room_follows_the_bands_windward_fringe() {
     let low = g.iter().map(|p| p.1).fold(f64::MAX, f64::min);
     let want = 200.0 - 146.0 * 0.75f64.sqrt();
     assert!((low - want).abs() < 1e-6, "{low}");
-    // a polder's seat 12 ft off its margin, the wind straight off the field (449 T292): the belt's ground is kept on the dry side,
-    // so none stands between the houses and the margin, and no room is asked
+    // a polder's seat 12 ft off its margin, the wind straight off the field: the belt's ground is kept on the dry side, so none
+    // stands between the houses and the margin, and no room is asked
     let g = super::margins::belt_swept(
         (500.0, 300.0),
         (1.0, 0.0),
@@ -371,23 +371,22 @@ fn a_flank_turns_its_back_and_a_notch_or_a_cramped_belt_is_refused() {
     let mut i = inp();
     i.canvas = (3900.0, 6000.0);
     // the band 200 ft long either side, the field 380 ft off the west edge: the west margin's band stands 218 ft in, its belt swept
-    // up to 146 ft west of its west face, past the edge (449 T293: the belt's room asked of the band's windward faces, so the field
-    // stands nearer the edge than the rectangle off the band's corner needed)
+    // up to 146 ft west of its west face, past the edge
     i.band = (150.0, 200.0);
     i.outline = square(380.0, 2500.0, 1380.0, 3500.0);
     i.walls = vec![(i.outline.clone(), 0.0)];
     // the west margin's belt runs off the canvas: refused, the north one seats
     let s = seat(&i).unwrap();
     assert!(s.frames.iter().all(|f| f.out.1 < 0.0 && f.belt));
-    // a row or a scattered settlement keeps no village belt (0031; 449 T417): no belt's room is asked, so the west margin seats
+    // a row or a scattered settlement keeps no village belt: no belt's room is asked, so the west margin seats
     i.belt = false;
     let s = seat(&i).unwrap();
     assert!(s.frames.iter().any(|f| f.out.0 < 0.0) && s.frames.iter().all(|f| !f.belt));
 }
 
-// THE BAND HOLDS NO CORNER OF THE FIELD (449 T423): a tooth of the field 40 ft wide stands 150 ft into the band of each north
-// margin beside it, between the points the band is sampled at (the middle and 0.6 of its half-length either side) - before T423
-// both margins seated, a tenth of the houses' band on the paddy (14 of 446 seated rolls, measured 2026-11-24).
+// The band holds no corner of the field: a tooth of the field 40 ft wide stands 150 ft out from each north margin beside it, into
+// the band and between the points the band is sampled at (the middle and 0.6 of its half-length either side), which alone would
+// pass both margins.
 #[test]
 fn a_band_holding_a_corner_of_the_field_between_its_samples_is_refused() {
     let mut i = inp();
@@ -417,10 +416,8 @@ fn a_band_holding_a_corner_of_the_field_between_its_samples_is_refused() {
     assert_eq!((s.frames.is_empty(), held), (false, 0));
 }
 
-// THE BAND'S CORNERS OFF THE FIELD PAST ITS DIP (449 T435): the north margin, 500 ft, is shorter than the 600 ft band, and the
-// field's next edge rises north-east across the band's east end with no corner of the field inside the band - before T435 the
-// margin seated with that end's corner on the paddy past the tenth of the band's depth the seat allows (574 of 41,000 sweep
-// rolls, measured 2026-11-25).
+// The band's corners stay off the field past its dip: the north margin, 500 ft, is shorter than the 600 ft band, and the field's
+// next edge rises north-east across the band's east end with no corner of the field inside the band.
 #[test]
 fn a_band_whose_end_corner_a_rising_field_edge_crosses_is_refused() {
     let mut i = inp();
@@ -455,10 +452,9 @@ fn a_band_whose_end_corner_a_rising_field_edge_crosses_is_refused() {
     assert_eq!((s.frames.is_empty(), north, held), (false, false, 0));
 }
 
-// A TONGUE OF THE FIELD ACROSS THE BAND (449 T435): a tongue 20 ft wide runs north through both north margins' bands, its tip past
-// their far edge, its foot in the tenth of the band the seat lets the field dip into, between the band's samples - so no corner of
-// either holds the field and no corner of the field stands in either; before T435 both margins seated with the tongue across
-// their houses.
+// A tongue of the field across the band: 20 ft wide, it runs north through both north margins' bands, its tip past their far edge,
+// its foot in the tenth of the band the seat lets the field dip into, between the band's samples - so no corner of either holds the
+// field and no corner of the field stands in either, and only the field's edges across the band's sides show it.
 #[test]
 fn a_band_a_tongue_of_the_field_crosses_is_refused() {
     let mut i = inp();
@@ -507,14 +503,14 @@ fn only_a_fall_toward_the_wind_backs_the_hill() {
     // the north margin's seat on the toe, the west one's center in the reeds: no margin faces the wind
     i.toe = square(2000.0, 2100.0, 4000.0, 2400.0);
     i.reeds = vec![square(2000.0, 2600.0, 2400.0, 3400.0)];
-    // refused by name, never seated on the high south margin off the wind (0031: the rolled falls keep their back to it)
+    // refused by name, never seated on the high south margin off the wind: a fall square across the wind never backs the hill
     assert!(seat(&i).is_err());
     // the same field falling north-west, into the wind: the high south-east margin is taken, off the wind
     i.fall = (-s, -s);
     let h = seat(&i).unwrap();
     assert!(h.frames.iter().all(|f| f.offwind));
-    // the belt on the windward side, between the houses and the field (0072: the wind decides the side; 449 T277): a seat whose
-    // field lies to windward stands its band the belt's depth further off the margin, so its belt's ground is the near strip
+    // the belt on the windward side, between the houses and the field, since the wind decides the side: a seat whose field lies to
+    // windward stands its band the belt's depth further off the margin, so its belt's ground is the near strip
     for f in &h.frames {
         let off = (f.center.0 - f.anchor.0) * f.out.0 + (f.center.1 - f.anchor.1) * f.out.1;
         let windward = -(f.out.0 * i.wind.0 + f.out.1 * i.wind.1) >= i.back_min_dot;
@@ -525,7 +521,8 @@ fn only_a_fall_toward_the_wind_backs_the_hill() {
         .frames
         .iter()
         .any(|f| -(f.out.0 * i.wind.0 + f.out.1 * i.wind.1) >= i.back_min_dot));
-    // ...a clustered village's alone: a row or a scattered settlement keeps no belt, so no band is stood off for one (449 T417)
+    // the belt's room is a clustered village's alone: a row or a scattered settlement keeps no belt, so no band is stood off for
+    // one
     i.belt = false;
     for f in &seat(&i).unwrap().frames {
         let off = (f.center.0 - f.anchor.0) * f.out.0 + (f.center.1 - f.anchor.1) * f.out.1;
@@ -540,7 +537,7 @@ fn a_fall_into_the_wind_backs_the_hill_when_its_one_windward_margin_is_walled_in
     let mut i = inp();
     i.fall = (-s, -s);
     i.toe = square(2000.0, 2100.0, 4000.0, 2400.0);
-    // ...and a ring of water round the whole west margin's ground: every seat the ranking kept has no dry way out
+    // a ring of water stands round the whole west margin's ground: every seat the ranking kept has no dry way out
     let (x0, y0, x1, y1) = (2050.0, 2450.0, 2490.0, 3550.0);
     i.lines = vec![
         ((x0, y0), (x1, y0)),
@@ -548,8 +545,8 @@ fn a_fall_into_the_wind_backs_the_hill_when_its_one_windward_margin_is_walled_in
         ((x1, y1), (x0, y1)),
         ((x0, y1), (x0, y0)),
     ];
-    // before 449 T423 the hill-backed seat was asked only when the ranking kept no margin, so this site was refused "walled
-    // in" (seeds 115 and 260 of 12 households falling at 180 degrees); the high margin is taken, off the wind
+    // the hill-backed seat is asked here too, where the ranking kept a margin but its seat is walled in: the high margin is taken,
+    // off the wind
     let h = seat(&i).unwrap();
     assert!(!h.frames.is_empty() && h.frames.iter().all(|f| f.offwind));
     // a fall square across the wind still refuses by name, its walled-in margin counted
@@ -566,8 +563,7 @@ fn a_seat_walled_in_at_its_center_leaves_by_its_bands_end_once_no_margin_is_left
     let mut i = inp();
     i.fall = (s, -s);
     i.toe = square(2000.0, 2100.0, 4000.0, 2400.0);
-    // a ring of water round the west seat's center alone, its band's ends on open ground: before 449 T426 the site was refused
-    // "1 walled in" (seeds 941239097 and 508: the center in the pocket between the brook, the feeder and the field's corner)
+    // a ring of water round the west seat's center alone, its band's ends on open ground: the way out is asked from the ends
     let (cx, cy) = (2338.0, 3000.0);
     i.lines = vec![
         ((cx - 120.0, cy - 120.0), (cx + 120.0, cy - 120.0)),
@@ -583,7 +579,7 @@ fn a_seat_walled_in_at_its_center_leaves_by_its_bands_end_once_no_margin_is_left
 #[test]
 fn a_fall_square_across_the_wind_from_either_side_never_backs_the_hill() {
     // the driver's fall of 315 degrees against the north-west wind: square across it, its dot with the wind a rounding hair above
-    // nothing where 135 degrees' is a hair below - before 449 T426 the hair asked the hill-backed seat (3 of 20,000 cohort combs)
+    // nothing where 135 degrees' is a hair below - the hair must not ask for the hill-backed seat
     let mut i = inp();
     let rad = 315.0f64.to_radians();
     i.fall = (rad.cos(), rad.sin());

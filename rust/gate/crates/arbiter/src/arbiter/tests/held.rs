@@ -1,6 +1,6 @@
-// RED FIRST (494 T63): on 2026-12-19 `make arbiter-bundle TRIGGER="round:spec-fidelity|plan:489-...#T78@3"`, run in the session's tree,
-// held T78's unfilled stub and one CLEAR round, where the builder's tree that held the task had the written section and two BLOCKED
-// rounds; the round arbiter accepted on that. A plan round is bundled and ruled in the tree the pool's registry says holds its task.
+// A plan round is bundled and ruled in the tree that the pool's registry says holds its task. Read in the session's tree, whose plan
+// may hold only the task's unfilled stub and another task's rounds, the arbiter would rule on the stub and never see the section
+// that its builder wrote.
 
 use std::path::{Path, PathBuf};
 
@@ -22,8 +22,8 @@ fn review(verdicts: &[(&str, &str)]) -> String {
     json!({ "block_reviews": rows }).to_string()
 }
 
-// [`checkout`] with builder tree `b1` holding 489's T78: its section and two BLOCKED rounds there, the stub and another task's one CLEAR
-// round in the coordinator's tree, the round owed. `(held, main checkout, coordinator, b1)`.
+// [`checkout`] with builder tree `b1` holding a task, T78: its section and two BLOCKED rounds there, the stub and another task's one
+// CLEAR round in the coordinator's tree, the round owed. `(held, main checkout, coordinator, b1)`.
 fn t78(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf) {
     let (held, m, coord) = checkout(tag);
     git_in(&m, &["worktree", "add", "-q", "--detach", ".worktrees/b1"]);
@@ -174,8 +174,8 @@ fn a_plan_ask_naming_a_held_task_is_bundled_and_ruled_there() {
     assert!(rulings_of(&b1.join("specs/489-next")).contains_key(ask));
 }
 
-// A held task's short record is refused whatever reason is given (494 T63's plan review, round 1): its builder can still write the
-// section and ask its rounds, so a `MISSING_OK=` there would put a stub nobody wrote to the arbiter again.
+// A held task's short record is refused whatever reason is given: its builder can still write the section and ask its rounds, so a
+// `MISSING_OK=` there would put an unwritten stub to the arbiter.
 #[test]
 fn a_held_task_s_short_record_is_refused_whatever_the_reason() {
     let (_held, _m, coord, b1) = t78("t63-held-short");

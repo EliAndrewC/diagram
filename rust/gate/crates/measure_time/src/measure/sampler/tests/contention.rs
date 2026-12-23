@@ -1,5 +1,5 @@
-// The sampler's loop with the other containers read through a stand-in `host-diag` and the builder count stepped (461 T230,
-// T231), its status naming the stepped count, and the report's lines beneath the table.
+// The sampler's loop with the other containers read through a stand-in `host-diag` and the builder count stepped, its status naming
+// the stepped count, and the report's lines beneath the table.
 
 use serde_json::json;
 
@@ -7,9 +7,9 @@ use super::{put, report, verb, words, world};
 use crate::measure::sampler::{host_diag, utc, work, DIR, PID};
 use l7r_lane::builder_auto;
 
-// A stand-in `host-diag`: a script printing a reading of two scopes, this container's (its fixture `memory.current`, 8 GiB) and
-// one busy other, its CPU 3 cores a 10-second sample (its `usage_usec` up 30 s a run, counted in a file beside it; an io wait
-// alone is no busy container since 470 T144); the host's command is its first argument, which it ignores.
+// A stand-in `host-diag`: a script printing a reading of two scopes, this container's (its fixture `memory.current`, 8 GiB) and one
+// busy other, its CPU 3 cores a 10-second sample (its `usage_usec` up 30 s a run, counted in a file beside it; an io wait alone
+// would make no busy container). The host's command is its first argument, which it ignores.
 fn stand_in(dir: &std::path::Path) -> String {
     let path = dir.join("host-diag");
     put(
@@ -127,14 +127,14 @@ fn status_names_the_stepped_count_and_the_report_shows_the_others_beneath_its_ta
         "    cpu some avg60: host 2.0 / 2.0 %, own - %, host over own - %",
         "2 seen; 1 samples unknown, the last: host-diag: timed out after 5000 ms",
         "    bbbbbbbbbbbb | 2 | 9.5 / 16.5 | 0.50 / 0.50 | 1.00",
-        // 461 T256: process memory (anon + kernel) where read, never the file cache memory.current holds
+        // process memory (anon + kernel) where read, never the file cache memory.current holds
         "    cccccccccccc | 1 | - | - | 2.00",
         "  the containers' shared memory cap (461 T256; anon + kernel of their slice): 1 samples, used 9.00 / 9.00 GiB median / max of 10.00, least room 1.00 GiB",
         "the lane log's builders-auto lines): 1\n    2026-11-26T12:00:10Z 4 -> 3: busy",
     ] {
         assert!(out.contains(want), "{want}\n{out}");
     }
-    // samples from before 461 T230: no lines beneath
+    // samples with no reading of the host: no lines beneath
     put(
         &env.samples(),
         &json!({"utc": utc(1_795_694_400), "anon": 1, "held": []}).to_string(),

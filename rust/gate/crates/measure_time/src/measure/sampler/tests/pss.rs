@@ -1,4 +1,4 @@
-// Each held tree's memory (501 T12): the PSS of the processes whose working directory is in a held tree, summed by its holder.
+// Each held tree's memory: the PSS of the processes whose working directory is in a held tree, summed by its holder.
 
 use std::os::unix::fs::symlink;
 

@@ -33,7 +33,7 @@ use super::{git, launched, lock, pool, save, standing, Env, Pool};
 fn clean(tree: &Path) -> bool {
     let on =
         |branch: &str| git(tree, &["merge-base", "--is-ancestor", "HEAD", branch]).0 == Some(0);
-    let (code, changed) = git(tree, &["status", "--porcelain", "-uall"]);
+    let (code, changed) = git(tree, &["status", "--porcelain"]);
     code == Some(0) && changed.is_empty() && (on(STAGING) || on(DEVELOP))
 }
 

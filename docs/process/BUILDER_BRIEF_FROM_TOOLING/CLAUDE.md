@@ -1,6 +1,6 @@
 A builder is dispatched with the sized block `make builder-brief` prints; one without its sound marker is refused.
 
-The command, before it takes a pool tree:
+The command, which asks `sized_first` and `mechanism_split` before it takes a pool tree:
 
 - `sized_first`: refuses JOBS outside 1 to `JOBS_MAX` (3), and a measurement with no `MEASURES=` or more than `MEASURES_MAX` (6).
 - `mechanism_split`: refuses `KIND=fix` where the task's line names a new command or guard: a `build-half`, then a `closing-half`.

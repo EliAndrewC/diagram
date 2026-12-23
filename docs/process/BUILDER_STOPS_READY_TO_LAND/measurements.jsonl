@@ -1,0 +1,1 @@
+{"date": "2026-11-29", "command": "464 T83: the session's last 400 subagent transcripts read for foreground Bash calls the harness moved to the background (commit 61734172dd's Decisions, which name no command)", "value": 180, "result": "93 moves, every one at 180 s, 79 of them with a Bash timeout of 600000 ms; WAIT_S set at 170 s, 10 s under it"}

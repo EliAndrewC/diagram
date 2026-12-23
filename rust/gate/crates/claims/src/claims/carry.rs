@@ -64,10 +64,7 @@ pub fn delta_paths(root: &Path) -> Vec<String> {
         })
         .unwrap_or_else(|| "HEAD".to_owned());
     let mut paths = git_lines(root, &["diff", "--name-only", &base]);
-    paths.extend(git_lines(
-        root,
-        &["ls-files", "--others", "--exclude-standard"],
-    ));
+    paths.extend(l7r_base::untracked::under(root, &[]));
     paths
 }
 

@@ -63,11 +63,7 @@ fn added(root: &Path, base: &str, head: &Head<'_>) -> BTreeSet<String> {
         .map(str::to_owned)
         .collect();
     if let Head::Tree = head {
-        let others = git(
-            root,
-            &["ls-files", "--others", "--exclude-standard", "--", DIR],
-        );
-        paths.extend(others.lines().map(str::to_owned));
+        paths.extend(l7r_base::untracked::under(root, &[DIR]));
     }
     paths.iter().filter_map(|p| unit(p)).collect()
 }

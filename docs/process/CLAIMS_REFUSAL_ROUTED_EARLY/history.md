@@ -96,15 +96,18 @@
   `docs/process/TARGET_TIME_RATCHETED/` for the load, `docs/process/STALE_TERMS_SEARCHED/` for the rewritten line.
 - **Reopens**: either of those two decisions retired, or found not to state its rule.
 
-## 2026-12-22: the rules named, and two refusals the code still waits on
+## 2026-12-22: the rules named, and a refusal the code still waits on
 
 - **Weighed**: whether the card states what the code does, or what was decided, where the two differ (502 T76). The code sorts three
-  kinds of refusal as beyond waiting; the decision is about any. It also waits on an owed claim while any claims check runs, where
-  the decision waits for one that may answer it.
-- **Taken**: `stopped_before_gate` and `in_flight_waits` as decided, the code's fault filed as 502 T85.
-- **Rejected**: narrowing the rules to the code. No source chose the three-kind limit. 426 T01 did word the owed
-  claim's stop as "no claims check in flight"; the decision's "may still answer" is taken as the rule all the same, because a check
-  that does not judge the claim cannot answer it.
+  kinds of refusal as beyond waiting; the decision is about any. At the hand-in it also leaves to the landing a refusal of
+  any other kind than those three, printed beside an owed claim with a check in flight.
+- **Taken**: `stopped_before_gate` and `hand_in_asks_too` as decided, the code's faults filed as 502 T85.
+- **Taken**: `in_flight_waits` as 426's plan D1 decided it: the landing waits "only while a live marker exists", whichever claim that
+  check judges. The code does this.
+- **Rejected**: narrowing `stopped_before_gate` to the code. No source chose the three-kind limit, and 426's plan D1 stops at once on
+  "anything else only an edit or a ruling cures".
+- **Rejected**: the old text's "may still answer" read as a check that judges the claim itself. The old text's own stop is "an owed
+  claim with no check in flight".
 - **Reopens**: more than 5 of the last 50 landed tasks stopped before the gate on an owed claim (a GUESS), which would ask for the
   check to be dispatched earlier.
 - **Measurements**:
@@ -112,3 +115,10 @@
     claim with no check in flight, all 31 before the landing's gate; 5 of them hold gate steps the lane ran after that refusal. The
     26 with a run row took 1.5 min at the median, 18.1 at most, the lane's own steps included. None was stopped after the gate on a
     refusal no wait can cure. One wait ran out, on an uncommitted file and no claim (`lane-348-1.log`).
+
+## Where the code and the text disagreed at the close-out (502 T76, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `Land.wait_for_claims` in `claims_wait.rs` (502 T85): the wait ends early only when `claims_cure` returns text, and it returns "" for any refusal that is not `introduced:`, `unported:` or `owed (`. `claims_route` in `claims_wait.rs` (502 T85): `if cure.is_empty() { (true, ..) }` defers every refusal `claims_cure` does not know, even with no check in flight, as why.md itself admits.
+- **Taken**: the text stands, decided before the conversion ("the landing stops at once on a claims refusal no wait can cure"; "sends a claims refusal that no waiting can end ... to its stops, so the gate is not paid for a landing that cannot finish"), and the code is to follow, filed as 502 T85.
+- **Rejected**: the text brought to the code: it would accept what the faults do: the landing sits up to 20 min on a refusal only an edit cures, then says "did not finish"; the landing pays its whole gate and up to 20 min of waiting before it refuses on something it had read in its first pass.
+- **Reopens**: a wrongly written claim first met in the after-gate wait is cleared by a commit made during that same wait, and the landing goes on to push (502 T85); a landing whose first pass met a malformed claim or a `clean`-switch finding has it answered while its gate runs, and lands on that same run (502 T85).

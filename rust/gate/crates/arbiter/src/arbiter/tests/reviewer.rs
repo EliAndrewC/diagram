@@ -1,6 +1,5 @@
-// A capped round's `accept` says whether it upheld its reviewer or overturned it, in the field `reviewer` (479 T29): an accept
-// closes the unit either way, and of 8 modal accepts read in full on 2026-12-07, 7 upheld the reviewer and one (garden-pond's
-// modal-form) overturned it in its prose alone, so `make reviewer-calibration` could not count FR-028's overturns.
+// A capped round's `accept` says in the field `reviewer` whether it upheld its reviewer or overturned it. An accept closes the unit
+// either way, and an overturn told only in the ruling's prose is one that `make reviewer-calibration` cannot count.
 
 use serde_json::json;
 

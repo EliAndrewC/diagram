@@ -13,7 +13,6 @@ The landing stops at once on a claims refusal no wait can cure
 - `wait_ends_at_once`: a refusal no waiting can end that is met in that wait ends it then.
 - `stop_names_cure`: each such stop names the claims and the commands that cure them, and never reads as a wait run out.
 - `hand_in_asks_too`: `make builder-done` asks the same first pass. An owed claim with a check in flight is left to the landing;
-  an introduced or unported finding stops the hand-in, and so does any refusal with no owed line beside it; another kind printed
-  beside an owed claim in flight is left to the landing with it (the reason is not recorded).
+  any other claims refusal stops the hand-in.
 
 No rule here has an escape of its own. Instead: do what the stop names, then run the same command again.

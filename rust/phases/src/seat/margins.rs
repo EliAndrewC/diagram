@@ -1,5 +1,5 @@
-// The margins (feature 444 T27 D2): every margin of the field that can turn the settlement's back to the wind, refused where it
-// breaks a rule of the seat - the cheapest first - and the rest scored and ranked, the chosen seat and its ladder.
+// The margins: every margin of the field that can turn the settlement's back to the wind, refused where it breaks a rule of the
+// seat - the cheapest first - and the rest scored and ranked, the chosen seat and its ladder.
 //
 // Research:
 //     the margins - NONE: the seat's machinery; each rule's claim is at the unit that keeps it
@@ -41,13 +41,13 @@ pub const BACK_FOUL_MAX: f64 = 0.30;
 //     seat standoff from the field - GUESS research/questions/0029-farmhouses-minka.drawing.html: our maps draw farmhouses 10 to 13 ft from the paddy, a figure the page builds from guesses; 12 ft, the band's near edge hugging the field
 pub const STANDOFF: f64 = 12.0;
 
-// The back's depth behind the margin, in band depths.
+// The back's depth behind the margin, in band half-depths.
 //
 // Research:
 //     depth behind the margin - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass E, 2026-10-25); 2.6 band depths, the cluster and its belt
 pub const BACK_DEPTHS: f64 = 2.6;
 
-// The band's sample depths out from the margin, in band depths and feet: its near edge, past its middle, its far edge.
+// The band's sample depths out from the margin, in band half-depths and feet: in its near half, past its middle, near its far edge.
 //
 // Research:
 //     the band's sample points - GUESS: no page gives a sampling, a knob of ours (feature 444 T27); half a band depth, a depth and 34 ft, two depths
@@ -109,7 +109,7 @@ pub struct Weights {
     pub upslope: f64,
     // The band's share in the reeds.
     pub reeds: f64,
-    // The dry hem within two band depths.
+    // The dry hem within two band half-depths.
     pub hem: f64,
     // The back's share under crop.
     pub back: f64,
@@ -303,7 +303,7 @@ impl<'a> Brook<'a> {
     }
 }
 
-// The ground the margins are asked against, indexed once (the derivation's Indexes).
+// The ground the margins are asked against, indexed once.
 struct Ground<'a> {
     outline: Strips,
     toe: Option<Strips>,
@@ -460,9 +460,9 @@ pub fn ranked(
     let wind = belt_wind.or(inp.belt_wind).unwrap_or(inp.wind);
     for (mid, n, tier) in cands {
         let along = (-n.1, n.0);
-        // THE BELT'S ROOM ON A WINDWARD FIELD (449 T277): the band stood the belt's far edge further out, where the field below
-        // the margin lies to windward of the houses, so the belt has its ground between them
-        // ...a clustered village's alone: a row or a scattered settlement keeps no village belt (449 T417)
+        // The belt's room on a windward field, asked only when the seat is ranked with its back to the hill: where the field below
+        // the margin lies to windward of the houses, the band stands the belt's far edge further out, so the belt has its ground
+        // between them. A clustered village's alone: a row or a scattered settlement keeps no village belt.
         let lead = if inp.belt
             && belt_wind.is_some()
             && -(n.0 * wind.0 + n.1 * wind.1) >= inp.back_min_dot
@@ -491,8 +491,7 @@ pub fn ranked(
             continue;
         }
         refusal += 8;
-        // NO BELT'S ROOM ASKED OF A ROW OR A SCATTERED SETTLEMENT (449 T417): it draws no village belt, so none is refused or
-        // scored down for one off the canvas
+        // A row or a scattered settlement draws no village belt, so none is refused or scored down for one off the canvas.
         let off = if inp.belt {
             belt_off(center, along, n, inp.band, wind, inp.canvas, mid)
         } else {
@@ -513,12 +512,10 @@ pub fn ranked(
             .flat_map(|&(k, ft)| SAMPLE_ALONG.iter().map(move |&t| (k * dep + ft, t)))
             .map(|(d, t)| band_pt(d, t))
             .collect();
-        // ...AND NONE OF THE BAND'S SAMPLES ON IT (449 T432): asked of the center and the margin's midpoint alone, a band at the
-        // fields' lower corner swung under their foot - 1,643 of 6,000 declared falls into the wind a quarter or more on the toe
-        // once it stopped at the corners, and 9,627 of 41,000 sweep rolls a twentieth or more before, the worst 32.7 percent; with
-        // the samples and the rim, none past 0.1 percent (measured 2026-11-25, each seated band's rectangle cut by its toe)
-        // ...and, where the toe stops at the fields' lower corners, its four corners and its ends' middles, where the toe's end
-        // reached in between the samples (a polder's toe spans its ring: its rim not asked, `SeatIn::toe_rim`)
+        // None of the band's samples may lie on the toe either: with the center and the margin's midpoint alone asked, a band at
+        // the fields' lower corner swings under their foot, up to a third of it on the wet toe. Where the toe stops at the fields'
+        // lower corners its end can reach in between the samples, so the band's four corners and its ends' middles are asked too (a
+        // polder's toe spans its ring and its rim is not asked, `SeatIn::toe_rim`).
         if let Some(toe) = &ground.toe {
             let rim = [
                 (0.0, -1.0),
@@ -543,10 +540,9 @@ pub fn ranked(
             stopped[3] += 1;
             continue;
         }
-        // ...AND NO CORNER OF THE FIELD DEEP IN THE BAND (449 T423): the samples stand at the band's middle and 0.6 of its
-        // half-length either side, and a corner of the field between them went unseen - a band turned off a flank swung over the
-        // paddy's corner, a tenth of it on the rice (14 of 446 seated rolls, measured 2026-11-24 over seeds 1 to 150 at three
-        // sizes); a straight band along a bending flank still dips into it at its near edge, up to `FIELD_IN_BAND_MAX`
+        // No corner of the field may stand deep in the band: the samples stand at the band's middle and 0.6 of its half-length
+        // either side, so a corner of the field between them goes unseen, and a band turned off a flank swings over it. A straight
+        // band along a bending flank still dips into it at its near edge, up to `FIELD_IN_BAND_MAX`.
         refusal += 2 * inp.outline.len() as u64;
         if inp.outline.iter().any(|p| {
             let r = (p.0 - mid.0, p.1 - mid.1);
@@ -558,19 +554,16 @@ pub fn ranked(
             stopped[3] += 1;
             continue;
         }
-        // ...AND NO PART OF THE FIELD PAST THAT DIP IN IT (449 T435): a margin shorter than the band leaves the band's ends past
-        // its own corners, and the field's next edge, rising, crossed a band's end with no corner of the field inside it - 574 of
-        // 41,000 sweep rolls had the paddy in the band past the tenth, up to 44 ft into it (measured 2026-11-25, the whole-area
-        // `seat_on_field` check); with the band's corners asked, one still had a field corner a foot past the band's end, its
-        // edges reaching 16 ft in - so the band past the dip is asked whole: a corner of it on the field, or an edge of the field
-        // across a side of it
+        // Nor may any part of the field past that dip: where a margin is shorter than the band, the field's next edge can cross the
+        // band's end with no corner of the field inside it. So the band past the dip is asked whole: a corner of it on the field,
+        // or an edge of the field across a side of it.
         let held = [
             band_pt(STANDOFF + FIELD_IN_BAND_MAX * 2.0 * dep, -1.0),
             band_pt(STANDOFF + FIELD_IN_BAND_MAX * 2.0 * dep, 1.0),
             band_pt(STANDOFF + 2.0 * dep, 1.0),
             band_pt(STANDOFF + 2.0 * dep, -1.0),
         ];
-        // each edge of the field's outline asked by its box first, its four sides only of an edge whose box meets the band's
+        // Each edge of the field's outline is asked by its box first, and against the band's four sides only where the boxes meet.
         let m = inp.outline.len();
         let (lo, hi) = (
             held.iter()
@@ -646,7 +639,7 @@ pub fn ranked(
     tally(counts, "test@refusals", refusal);
     tally(counts, "test@score", scoring);
     tally(counts, "candidate@margins", kept.len() as u64);
-    // ONE RANKING, BEST FIRST: tier by tier, each by score, the brook's share the tie-break, then the order met (a stable sort)
+    // One ranking, best first: tier by tier, each by score, the brook's share the tie-break, then the order met (a stable sort)
     kept.sort_by(|a, b| {
         a.2.cmp(&b.2)
             .then(b.0.total_cmp(&a.0))

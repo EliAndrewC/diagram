@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:20:07+00:00",
+ "final_url": "https://web.archive.org/web/20240910225540id_/https://mie-u.repo.nii.ac.jp/record/1032/files/10C17738.pdf",
+ "first": "3e/3e66a9a40bc4/20261222T192004Z",
+ "gm_copies": [],
+ "keys": [
+  "tsukamoto-2004-hayagake"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "3e/3e66a9a40bc4/20261222T192004Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "6ccfe26de934117adbe85f2a718324d5f08f66b06556b15a5449007cd3cf5267",
+ "url": "https://mie-u.repo.nii.ac.jp/record/1032/files/10C17738.pdf"
+}

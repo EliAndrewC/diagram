@@ -443,3 +443,23 @@ fn the_report_and_the_filter_verdict() {
         "AttributeError"
     );
 }
+
+// 502 T40: a call's URLs are reported before any of its attempts is written, and all are written.
+#[test]
+fn a_call_s_urls_are_reported_first_and_recorded_together() {
+    let (_d, root, rec) = world("seen-many");
+    let urls = ["https://a.org/", "https://a.org/", "https://b.org/"].map(str::to_owned);
+    let ask = |record| seen(&root, &urls, "walls", "bash", record, &rec).unwrap();
+    let first = ask(true);
+    assert!(first.iter().all(|r| r["lines"] == json!([])), "{first:?}");
+    let rows = logged(&root);
+    assert_eq!(rows.len(), 3);
+    assert!(rows
+        .iter()
+        .all(|x| x["date"] == today() && x["route"] == "bash"));
+    let again = ask(false);
+    assert_eq!(
+        again[2]["lines"][0],
+        "attempts: https://b.org/ - 1 earlier attempt(s):"
+    );
+}

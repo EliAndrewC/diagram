@@ -73,7 +73,6 @@
     "docs/guidance/research/research-doctrine/part-1.md",
     "docs/guidance/research/research-doctrine/part-3.md",
     "docs/guidance/research/research-doctrine/part-4.md",
-    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -205,34 +204,6 @@
     {
       "file": "docs/guidance/research/research-doctrine/part-4.md",
       "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.archive_confirms_only"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.each_actor_first"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.held_fetch_told"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.held_page_read_first"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
     },
     {
       "file": "research/downloads.md",

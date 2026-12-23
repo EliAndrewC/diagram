@@ -473,6 +473,7 @@ mod asked;
 mod held_out;
 mod red;
 mod review;
+mod rows_again;
 mod seams;
 
 // 463 T052, the develop branch layout: `develop`'s tip read, frozen and landed with the coordinator's tree, a

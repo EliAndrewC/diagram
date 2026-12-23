@@ -22,6 +22,7 @@ Your FINAL MESSAGE is then these three lines and nothing else:
     FOR THE SESSION: <the one thing the session must do, decide or know now> | nothing owed
     REPORT: <the report file's absolute path>
 
+<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart -->
 FOR THE SESSION in the headline is the most urgent line of the file's field, the rest counted there (`+2 more in the report`); the
 session reads the file only where the headline flags a need. An escape a guard reads in the final message (`STOP_OK=`,
 `BACKGROUND_STOP_OK=`) goes after the three lines. A builder past the context cap writes its handoff instead, and its REPORT line

@@ -38,8 +38,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
+use super::re;
 use super::readers::{fn_end, joined, module_of, modules_in, Func, Source};
-use super::{git_z, re};
 
 mod scope;
 
@@ -132,9 +132,8 @@ pub(in super::super) fn changed_lines(
             lines.entry(f.clone()).or_default().extend(taken);
         }
     }
-    let mut untracked = vec!["ls-files", "-z", "--others", "--exclude-standard", "--"];
-    untracked.extend(dirs.iter().map(String::as_str));
-    for path in git_z(root, &untracked) {
+    let under: Vec<&str> = dirs.iter().map(String::as_str).collect();
+    for path in l7r_base::untracked::under(root, &under) {
         lines.entry(path).or_default().insert(usize::MAX);
     }
     lines
