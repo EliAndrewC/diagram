@@ -1,6 +1,6 @@
-// The usual gap off a feature's drawn edge (feature 449 T209): research/questions/0242's drawing page, "The gap is measured from the
-// edge of the feature as it is drawn" - a stroked building's drawn edge is its stroke's outer edge, and the nearness test and the seat
-// both measure from it, so the place directly above a stroked building is not refused by the building's own stroke.
+// The usual gap off a feature's drawn edge, as research/questions/0242's drawing page asks: a stroked building's drawn edge is its
+// stroke's outer edge, and the nearness test and the seat both measure from it, so the place directly above a stroked building is not
+// refused by the building's own stroke.
 //
 // Research: the drawn-edge tests - NONE: tests of the gap rule claimed where the placer decides it, deciding nothing themselves
 

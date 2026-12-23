@@ -1,8 +1,7 @@
-// THE SHEETS' TYPED COUNTS (feature 294 B15b, the audit's B11 row; moved from the retired pytest sweep by feature 449 T170, with the
-// Python it called): a count of tubs, privies or wells typed in a pool sheet's notes' current prose agrees with what the sheet draws -
-// dated history exempt, and a count of a part. Asked by the Rust pool sweep (`crate::pool_sweep`, feature 449 T211) with the sheets it
-// holds - a hand sheet as tracked, a generated one composed from its spec in process, so neither is read stale - and with the pool's
-// census blocks (moved there from the parse's lockstep, deleted by T212).
+// The census's checks over the pool's notes, run by the pool sweep (`crate::pool_sweep`). A count of tubs, privies or wells typed in the
+// current prose of a sheet's notes agrees with what the sheet draws, dated history and a count of a part exempt; and every census block
+// agrees with its manifest. The sweep hands over the sheets it holds - a hand sheet as tracked, a generated one composed from its spec
+// in process - so neither is read stale.
 //
 // Research:
 //     the sheets' typed counts check - NONE: a check over the pool's sheets and their notes, deciding nothing about a building
@@ -11,8 +10,7 @@ use std::path::{Path, PathBuf};
 
 use super::stale_sheet_counts;
 
-// Every pool sheet's notes type the counts it draws: each sheet by its path in the pool (its notes beside it) and the text the sweep
-// holds for it.
+// Each sheet comes as its path in the pool, where its notes stand beside it, and the text the sweep holds for it.
 pub(crate) fn every_pool_sheet_s_notes_type_the_counts_it_draws(sheets: &[(&Path, &str)]) {
     for &(svg, text) in sheets {
         let notes =
@@ -30,7 +28,6 @@ const FIX: &str = "the notes type counts the sheet does not draw - correct them,
 
 // Every notes file in the pool and the frozen exhibits that carries a census block.
 fn notes_with_blocks(root: &Path) -> Vec<PathBuf> {
-    // every map folder of both trees, from the one pool walk (feature 449 T220)
     let mut out: Vec<PathBuf> = l7r_gate_pool::walk(root)
         .maps
         .iter()
@@ -43,10 +40,8 @@ fn notes_with_blocks(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-// THE CENSUS BLOCKS ARE FRESH (feature 152's test, `tests/test_notes_census.py`, dropped by feature 444 T39 on a wrong label and
-// restored by feature 449 T171): every census block a notes file carries is the one `make notes-census` writes from the manifest
-// beside it, and the five scripted hamlets each carry one - the counts a review keeps catching stale are those. Asked by the pool
-// sweep.
+// Every census block a notes file carries is the one `make notes-census` writes from the manifest beside it, and the five scripted
+// hamlets each carry one. Without this a stale count waits for a review to catch it.
 pub(crate) fn every_census_block_is_its_manifest_s(root: &Path) {
     let with = notes_with_blocks(root);
     let names: Vec<String> = with

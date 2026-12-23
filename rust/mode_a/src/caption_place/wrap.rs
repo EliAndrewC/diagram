@@ -1,6 +1,5 @@
-// A caption broken across lines (feature 449 T202; research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html,
-// "A caption breaks across lines only when that is what clears the ground beneath it"): the ways of cutting its words into two or three
-// lines, and the one each count of lines takes.
+// A caption broken across lines: the ways of cutting its words into two or three lines, and the one each count of lines takes. When a
+// caption is broken at all is the search's to decide (`search.rs`).
 //
 // Research: the wrap's cut - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: cut only between words, where the longest line comes out shortest, ties to the most even lengths; never a short word alone on a line while there are more words than lines
 
@@ -31,8 +30,8 @@ fn cuts(n: usize, k: usize) -> Vec<Vec<usize>> {
     out
 }
 
-// The text cut into `k` lines as 0242 cuts it, with each line's width at `char_w` px a character, or `None` where it has fewer words
-// than lines, or every cut strands a short word. `wrap_cut` counts each cut considered.
+// The text cut into `k` lines, each line's width taken at `char_w` px a character, or `None` where it has fewer words than lines or
+// every cut leaves a short word alone on a line. `wrap_cut` counts each cut considered.
 #[must_use]
 pub fn cut(text: &str, k: usize, char_w: f64) -> Option<Vec<String>> {
     let words: Vec<&str> = text.split_whitespace().collect();
