@@ -127,3 +127,4 @@ WAITS ON:
 
 FOR A CORRECTION TASK:
 - `research/questions/0342-what-did-imported-sugar-spices-and-medicines-cost-at-nagasaki-against-kyoto-and-osaka.html` says that no price where the good was landed was found beside one in Osaka or Edo in the same year for rhubarb or licorice, among others. 0534 now holds it for both, for the ships of 1842: licorice 7.343 monme a kin at Nagasaki (2548878 koma 102), 9.35 to 10.2 at Osaka (2587574 koma 59); rhubarb 26.29 (2548878 koma 101) and 31 to 34.5 (2587574 koma 57). The weight of Nagasaki's kin and the day of its sale are not stated.
+Sessions S3b on, and the section PAUSED 2026-12-23, are in qb-handoff-2.md beside this file.
