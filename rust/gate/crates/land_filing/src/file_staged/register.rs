@@ -1,7 +1,6 @@
-// THE AUDIT REGISTER'S DELTA CHECK AT A FILING ONTO `staging` (494 T50): [`refusals`]. WHY: a hand-in is asked it (474 T40,
-// `hand_in/audit_register.rs`) and the session's filing was not, so the trial figures of 2026-12-18 reached `staging` with no entry
-// naming them, passed the promotion, and at 2026-12-19T01:25:32Z stopped lane-602 whole (11 hand-ins, 8.6 min) at `make land`'s
-// first pass, on a row naming no change of the batch.
+// The audit register's delta check at a filing onto `staging`: [`refusals`]. A hand-in is asked it too (`hand_in/audit_register.rs`).
+// Without it here, a measurement filed with no entry naming it would pass the promotion and stop a whole batch at `make land`'s first
+// pass, on a fault that none of the batch's hand-ins made.
 
 use std::path::Path;
 

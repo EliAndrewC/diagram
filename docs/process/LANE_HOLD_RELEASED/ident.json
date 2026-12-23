@@ -30,7 +30,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/session/src/guards/pool_idle_hooks.rs holds the Stop once a hold that is due, as rust/guard/shared/lane/src/deliberate.rs reads the two bounds"
+      "what": "rust/guard/builders/src/guards/pool_idle_hooks.rs holds the Stop once a hold that is due, as rust/guard/shared/lane/src/deliberate.rs reads the two bounds"
     },
     {
       "kind": "tool",
@@ -45,11 +45,11 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/session/src/guards/pool_idle_hooks/tests.rs",
+      "tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs",
       "why": "the coordinator's Stop, whose lane wait, stall, owed dispatch, pause and watchdog are COORDINATOR_KEPT_AWAKE's and POOL_TREES_KEPT_BUSY's; asserts no rule of this card"
     },
     {
-      "tests": "rust/guard/session/src/guards/pool_idle_hooks/tests/",
+      "tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests/",
       "why": "the coordinator's Stop, whose lane wait, stall, owed dispatch, pause and watchdog are COORDINATOR_KEPT_AWAKE's and POOL_TREES_KEPT_BUSY's; asserts no rule of this card"
     },
     {

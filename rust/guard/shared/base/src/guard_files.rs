@@ -19,7 +19,7 @@ fn hit(pattern: &Regex, text: &str) -> bool {
 
 static HOOK_SCRIPT: LazyLock<Regex> = LazyLock::new(|| re(r"/scripts/.*-hooks\.sh$"));
 static HELD_SUITE: LazyLock<Regex> = LazyLock::new(|| re(r"/tests/hooks/test-.*-hooks\.sh$"));
-// The guards' own sources (T229, ask:449-guard-sources-held): every file under the `src/` of a crate of `rust/guard/` - the leaf, its five families (494 T41, 501 T46), the shared pieces - (the `.rs` and the data files the guards read) but the test files, each crate's manifest, the dispatcher script and (451 T169) `scripts/hooks/l7r-hook`, the launcher every hook entry of the settings calls, which chooses the dispatcher the settings' commands chose before.
+// The guards' own sources (T229, ask:449-guard-sources-held): every file under the `src/` of a crate of `rust/guard/` - the leaf, its seven families (494 T41, 501 T46, 501 T94), the shared pieces - (the `.rs` and the data files the guards read) but the test files, each crate's manifest, the dispatcher script and (451 T169) `scripts/hooks/l7r-hook`, the launcher every hook entry of the settings calls, which chooses the dispatcher the settings' commands chose before.
 static GUARD_SOURCE: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(/rust/guard/(?:[a-z_]+/){0,2}src/.+|/rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|/scripts/hooks/(?:l7r-guard\.sh|l7r-hook))$",
@@ -46,15 +46,17 @@ pub fn named(file: &str) -> bool {
     (guarded && !hit(&HELD_SUITE, file)) || source(file)
 }
 
-// WHERE A GUARD'S MODULE STANDS (494 T41, 501 T46): the family crates `l7r_guard` was split into, the shared crates that hold guards the gate
+// WHERE A GUARD'S MODULE STANDS (494 T41, 501 T46, 501 T94): the family crates `l7r_guard` was split into, the shared crates that hold guards the gate
 // reads (`event_log` since 497 T93, `set_down` since 499 T90; `queue` held both until then), and the guard crate's own directory, where
 // every guard stood before: a change or a commit of then still names it. The one list the suite selection, the bench, the lane's attribution and the audit register read; each held a copy
 // until the split.
-pub const MODULE_DIRS: [&str; 10] = [
+pub const MODULE_DIRS: [&str; 12] = [
     "rust/guard/run_state/src/guards/",
     "rust/guard/command_rules/src/guards/",
     "rust/guard/upkeep/src/guards/",
     "rust/guard/session/src/guards/",
+    "rust/guard/builders/src/guards/",
+    "rust/guard/questions/src/guards/",
     "rust/guard/tree_rules/src/guards/",
     "rust/guard/shared/hooks/src/guards/",
     "rust/guard/shared/event_log/src/guards/",

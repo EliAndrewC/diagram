@@ -1,7 +1,7 @@
-// 451 T295: the walk reads a program by its name however the command spells it - a path (`/usr/bin/git`), a `\` that skips an
-// alias (`\git`), quotes (`"git"`), a wrapper spelled by its path (`/usr/bin/env git`) - where it read git by its bare name alone:
-// `/usr/bin/git worktree add <clones>/x` was no write, so every guard reading the walk passed it (measured 2026-11-26). A program
-// whose name only ends in the one asked for (`/tmp/mygit`) is another program.
+// The walk reads a program by its name however the command spells it: by a path (`/usr/bin/git`), with a `\` that skips an alias
+// (`\git`), in quotes (`"git"`), or behind a wrapper itself spelled by a path (`/usr/bin/env git`). Read by its bare name alone,
+// `/usr/bin/git worktree add <trees>/x` would be no write, and every guard that reads the walk would let it pass. A program whose
+// name only ends in the one asked for (`/tmp/mygit`) is another program.
 
 use super::{mirror, walk};
 use crate::tree::command_head;
@@ -30,7 +30,7 @@ const SPELLINGS: [&str; 16] = [
     "sudo \\",
     "timeout 60 /usr/bin/",
     "A=1 /usr/local/bin/",
-    // 451 T306: a program `xargs` runs, past its own options and their values
+    // a program `xargs` runs, past its own options and their values
     "xargs -0 ",
     "xargs -I {} ",
     "/usr/bin/xargs -r -n 50 ",

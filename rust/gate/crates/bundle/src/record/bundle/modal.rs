@@ -11,7 +11,7 @@ use fancy_regex::{Captures, Regex};
 use l7r_base::env::Rooted;
 use l7r_base::html_text::unescape;
 use l7r_base::py_text::{split, strip};
-use l7r_check_rounds::checks::{load, reply, state_path};
+use l7r_check_rounds::checks::{reply, state_path, store::load_all};
 use serde_json::Value;
 
 use super::earlier::{self, dispatches};
@@ -386,8 +386,9 @@ pub fn research_held(root: &Path, uid: &str, text: &str) -> Vec<String> {
 
 // [`research_held`], the transcripts `at`.
 fn research_held_in(root: &Path, uid: &str, text: &str, at: &Transcripts) -> Vec<String> {
-    let state =
-        load(&state_path(&root.to_string_lossy()).unwrap_or_else(|| PathBuf::from("/nonexistent")));
+    let state = load_all(
+        &state_path(&root.to_string_lossy()).unwrap_or_else(|| PathBuf::from("/nonexistent")),
+    );
     let subject = format!("modal:{uid}");
     let mut out: Vec<String> = Vec::new();
     for v in dispatches(&state) {

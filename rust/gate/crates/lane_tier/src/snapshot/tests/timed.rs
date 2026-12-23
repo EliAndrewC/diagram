@@ -1,6 +1,5 @@
-// 501 T04: each `run` line of the correctness tier names every check it ran with its exit and minutes (`checks`), and the snapshot's
-// own the minutes before its first check (`setup_minutes`), so a slow promotion's time is placed check by check - before, a run
-// line named only its red checks and the whole run's minutes.
+// Each `run` line of the correctness tier names every check it ran with its exit and minutes (`checks`), and the snapshot's own the
+// minutes before its first check (`setup_minutes`), so a slow promotion's time is placed check by check.
 
 use std::cell::Cell;
 
@@ -59,7 +58,7 @@ fn a_snapshot_s_run_line_names_each_check_with_its_exit_and_minutes() {
         ])
     );
     assert_eq!(run["setup_minutes"], 0.0);
-    // the whole run's minutes stand beside them, to the tenth as before
+    // the whole run's minutes stand beside them, to the tenth
     assert_eq!(run["minutes"], 1.6);
 }
 

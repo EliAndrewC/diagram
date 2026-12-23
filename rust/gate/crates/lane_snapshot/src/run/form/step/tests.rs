@@ -1,4 +1,4 @@
-// What a step with no batch open does, on descriptions (491 T08, plan D1, D4): no git, no `make`.
+// What a step with no batch open does, on descriptions: no git, no `make`.
 
 use super::*;
 

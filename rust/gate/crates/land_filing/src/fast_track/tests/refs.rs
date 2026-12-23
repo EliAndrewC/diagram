@@ -1,6 +1,5 @@
-// RED FIRST, 490 T72: 490 T71, a close-out's fix round, was filed onto `staging` alone (cc88d265b2, 2026-12-18) - its line names an
-// ident, so the filing's own door committed two idents' `refs.json` regenerated beside it (d98ed3bc60, 483 T32) and the fast track
-// read the whole as not spec-only; the close-out's next command, `make builder-brief`, was refused for a line `develop` lacked.
+// A filing whose line names an ident has the `refs.json` its own door regenerated committed beside it. Would catch the fast track
+// reading the whole as not spec-only: the line would stay on `staging`, and `make builder-brief` would refuse a task `develop` lacks.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -13,11 +12,11 @@ const REFS: &str = "docs/process/HELD_RULE/refs.json";
 fn a_filing_whose_door_regenerated_an_ident_s_refs_goes_onto_develop_at_once() {
     let (_d, root) = tiers("fast-track-refs-door");
     put(&root, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
-    // its why.md names the spec file the filing adds, so the filing moves its `names`; the line naming it moves nothing (495 T45)
+    // its why.md names the spec file the filing adds, so the filing moves its `names`; the line naming the ident moves nothing
     let said_in = "specs/451-x/said.md";
     let why = format!("His words: {said_in}.\n");
     put(&root, "docs/process/HELD_RULE/why.md", &why);
-    // its feature's spec reviewed, so the filing holds its directory back for nothing (468 T13)
+    // its feature's spec is reviewed, so the filing does not hold its directory back
     let spec = "# Feature 451\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
     put(&root, "specs/451-x/spec.md", spec);
     git(&root, &["add", "-A"]);

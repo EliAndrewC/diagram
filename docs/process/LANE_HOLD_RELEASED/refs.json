@@ -38,27 +38,27 @@
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.runner_held`"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.stale_bound`"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED`"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs",
       "citation": "// PROCESS: `LANE_HOLD_RELEASED`"
     },
     {
@@ -152,10 +152,10 @@
     "rust/gate/crates/lane_base/src/hold.rs",
     "rust/gate/crates/lane_batch/src/run/park.rs",
     "rust/gate/crates/lane_runner/src/runner.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks/tests.rs",
-    "rust/guard/session/src/guards/pool_idle_hooks/tests/deliberate.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/tests/deliberate.rs",
     "rust/guard/shared/lane/src/deliberate.rs",
     "rust/guard/shared/lane/src/deliberate/tests.rs",
     "rust/guard/shared/lane/src/lane_hold.rs",
@@ -263,15 +263,15 @@
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
-      "name": "rust/guard/session/src/guards/pool_idle_hooks.rs"
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks.rs"
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
-      "name": "rust/guard/session/src/guards/pool_idle_hooks/tests"
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/tests"
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
-      "name": "rust/guard/session/src/guards/pool_idle_hooks/tests.rs"
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs"
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
@@ -412,31 +412,31 @@
       "rule": "LANE_HOLD_RELEASED.runner_held"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "rule": "LANE_HOLD_RELEASED.reminded_once"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "rule": "LANE_HOLD_RELEASED.stale_bound"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "rule": "LANE_HOLD_RELEASED.standing_bound"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs",
       "rule": "LANE_HOLD_RELEASED.reminded_once"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/tests.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs",
       "rule": "LANE_HOLD_RELEASED.reminded_once"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/tests.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs",
       "rule": "LANE_HOLD_RELEASED.stale_bound"
     },
     {
-      "file": "rust/guard/session/src/guards/pool_idle_hooks/tests/deliberate.rs",
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/tests/deliberate.rs",
       "rule": "LANE_HOLD_RELEASED.reminded_once"
     },
     {

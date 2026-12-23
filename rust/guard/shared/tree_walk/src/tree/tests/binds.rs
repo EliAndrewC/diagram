@@ -1,9 +1,8 @@
-// 451 T79's second round (its plan review, BLOCKED 2026-11-21): the walk RESOLVES what the command's own text resolves - a loop's
-// literal values, a variable no one assigns (empty, as bash reads it), a variable assigned in a loop's or a function's body, a name
-// assigned twice (judged by every value; in straight-line code, by the value it holds at each read, 451 T91), `$(dirname X)` and
-// `$(basename X)` of a known X - and what stays truly unknown keeps
-// spec 204's D6: it lands where the shell was last known, so standing in the mirror it is the mirror's. Before, a write word of
-// which nothing was known was read as not the mirror's, which let the review's five probes write the mirror.
+// The walk resolves what the command's own text resolves: a loop's literal values, a variable no one assigns (empty, as bash
+// reads it), a variable assigned in a loop's or a function's body, a name assigned twice (judged by every value; in straight-line
+// code, by the value it holds at each read), and `$(dirname X)` and `$(basename X)` of a known X. What stays unknown lands where
+// the shell was last known, so standing in the mirror it is the mirror's. Read as not the mirror's, it would let a command write
+// the mirror unseen.
 
 use super::{mirror, walk};
 
@@ -25,9 +24,8 @@ fn at(path: &str, class: &'static str, how: &'static str) -> Place {
     (Some(path.to_owned()), class, how)
 }
 
-// The review's five probes, each a write of the mirror standing in it: a relative word led by a variable no one assigns, a loop
-// over literal values (twice), and a word whose value is a substitution the walk cannot run - the last spec 204 D6's own bypass
-// moved from a `cd` to a write word.
+// Writes of the mirror, standing in it: a relative word led by a variable no one assigns and loops over literal values, which
+// resolve from the text, and a word led by a substitution the walk cannot run, which lands where the shell was last known.
 #[test]
 fn the_reviews_five_probes_write_the_mirror() {
     let (_d, m, _c) = mirror("probes");
@@ -54,8 +52,8 @@ fn the_reviews_five_probes_write_the_mirror() {
     assert_eq!(writes("touch $(basename /tmp/q/x)", &m, &m), [here("x")]);
 }
 
-// The scratch writes the old catch-all was chosen to rescue (T79's 13, bx#22598 to bx#55610), resolved from the text instead:
-// each lands under `/s`, elsewhere, standing in the mirror.
+// Writes, standing in the mirror, whose place resolves from the text: scratch is read as elsewhere, so it is not refused as an
+// unknown place would be, and a bare name is read where the shell stands.
 #[test]
 fn a_scratch_write_resolves_from_the_text() {
     let (_d, m, _c) = mirror("rescues");
@@ -86,12 +84,13 @@ fn a_scratch_write_resolves_from_the_text() {
         ("echo x > ${X:-/s/d}/f", vec![s("/s/d/f")]),
         ("X=/s/e; echo x > ${X:-/s/d}/f", vec![s("/s/e/f")]),
         ("cp /tmp/a $X/b", vec![s("/b")]),
-        // a `NAME=` after a command's first word is its argument (bx#31033's `make plan-verdict F=413`), not the shell's
+        // a `NAME=` after a command's first word is its argument (as in `make plan-verdict F=413`), not the shell's
         (
             "F=/s/p.json; grep F=1 x; mkdir -p $(dirname $F)",
             vec![s("/s")],
         ),
-        // a literal suffix cut keeps its word's directory (bx#31289's `"${f%.xls}.txt"`), a glob's or a name's
+        // cutting a literal suffix (`"${f%.xls}.txt"`) keeps the directory of the value, whether the value came from a glob or an
+        // assignment
         (
             "for f in /s/x/*.xls; do echo x > \"${f%.xls}.txt\"; done",
             vec![(None, "elsewhere", "named")],
@@ -123,8 +122,8 @@ fn a_scratch_write_resolves_from_the_text() {
     }
 }
 
-// A write in a loop's or an `if`'s body, and a name the command assigns twice, which HEAD let through from `/tmp` (probed
-// 2026-11-21): the body's first word is its command, and a name is judged by every value it takes.
+// The first word of a loop's or an `if`'s body is a command, so a write there is read, and a name the command assigns twice is
+// judged by every value it takes.
 #[test]
 fn a_body_and_a_second_value_are_read() {
     let (_d, m, _c) = mirror("bodies");
@@ -142,14 +141,14 @@ fn a_body_and_a_second_value_are_read() {
     }
 }
 
-// What the text cannot resolve - a name read from input, a loop over a substitution, a function's parameter, a sourced file's
-// names, a parameter expansion the walk does not read, a glob, more values than the walk tries, a cd to a name it cannot place -
-// is read where the shell was last known (spec 204's D6): the mirror standing in it, elsewhere standing in `/tmp`.
+// What the text cannot resolve is read where the shell was last known, the mirror standing in it and elsewhere standing in
+// `/tmp`: a name read from input, a loop over a substitution, a function's parameter, a sourced file's names, a parameter
+// expansion the walk does not read, a glob, more values than the walk tries, a `cd` to a name it cannot place.
 #[test]
 fn what_stays_unknown_lands_where_the_shell_was_last_known() {
     let (_d, m, _c) = mirror("unknown");
-    // nine values a loop, two loops: 81 bindings, past the 64 the walk tries for a product of names (451 T91 left it so: walked at one
-    // value of `a` while `b`'s are tried, a pair that writes the mirror would be missed)
+    // nine values a loop, two loops: 81 bindings, past the 64 the walk tries for a product of names. It is not walked at one
+    // value of `a` while `b`'s are tried, since a pair that writes the mirror would be missed
     let nine: Vec<String> = (0..9).map(|i| format!("v{i}")).collect();
     let wide = format!(
         "for a in {0}; do for b in {0}; do echo x > $a$b; done; done",
@@ -221,10 +220,9 @@ fn the_environment_and_the_bindings_places() {
     );
 }
 
-// A target's segment starts at its command: a loop's, an `if`'s or a `while`'s keyword the walk reads past is not shown as its
-// head, so a guard that reads the segment's first word reads the command (451 T79's third round: `for F in a; do make append
-// FILE=$F LINE=b; done` in a gated tree read `do` as the command, and gate-write refused a make it leaves to its target rule, 38
-// of the ux replay's commands, measured 2026-11-21).
+// A target's segment starts at its command: the keyword of a loop, an `if` or a `while` that the walk reads past is not shown as
+// its head. A guard that reads the segment's first word so reads the command, and not `do` for the make in `for F in a; do make
+// append FILE=$F LINE=b; done`.
 #[test]
 fn a_targets_segment_starts_at_its_command() {
     let (_d, m, _c) = mirror("keywords");
@@ -241,9 +239,8 @@ fn a_targets_segment_starts_at_its_command() {
     assert_eq!(heads("touch done"), ["touch done"]);
 }
 
-// A name assigned from `$PWD` takes where the shell stands at the assignment, not at the command's start (451 T79's third round:
-// `cd <clone> && WT=$PWD; touch $WT/f` standing in the mirror was refused at HEAD, and bx#51888, which reassigns WT to a scratch
-// path before it writes, newly refused under the every-value binding, measured 2026-11-21).
+// A name assigned from `$PWD` takes where the shell stands at the assignment, not at the command's start, so `cd <tree> &&
+// WT=$PWD; touch $WT/f` standing in the mirror writes the tree.
 #[test]
 fn a_name_assigned_from_pwd_is_where_the_shell_stands_then() {
     let (_d, m, c) = mirror("pwd");
@@ -252,16 +249,16 @@ fn a_name_assigned_from_pwd_is_where_the_shell_stands_then() {
         writes(&wt, &m, &m),
         [at(&format!("{c}/f"), "clone", "named")]
     );
-    // reassigned in straight-line code, the read takes the value it holds there, as bash does (451 T91: T79 judged both)
+    // reassigned in straight-line code, the read takes the value it holds there, as bash does
     let twice = format!("cd {c} && WT=$PWD; echo; WT=/tmp/q/wt; touch $WT/x.py");
     assert_eq!(classes(&twice, &m, &m), ["elsewhere"]);
     let both = format!("cd {c}; WT=$PWD; touch $WT/a; WT=/tmp/q/wt; touch $WT/x.py");
     assert_eq!(classes(&both, &m, &m), ["clone", "elsewhere"]);
 }
 
-// A name reassigned from its own value (`S=$S/sub`, `S=${S}/a`, a prefix `S=$S cmd`) gives it no value of its own: it follows the
-// one before (451 T79's third round: the every-value binding that picked such an assignment read the name from itself, unknown, so
-// a scratch write standing in the mirror was the mirror's - window#302's `S=$S python3 $S/walk.py`, measured 2026-11-21).
+// A name reassigned from its own value (`S=$S/sub`, `S=${S}/a`, a prefix `S=$S cmd`) gets no new value of its own to be judged
+// by: it follows the one before. Read from itself it would be unknown, and a scratch write standing in the mirror would be the
+// mirror's.
 #[test]
 fn a_name_reassigned_from_itself_follows_its_value() {
     let (_d, m, _c) = mirror("itself");
@@ -278,9 +275,8 @@ fn a_name_reassigned_from_itself_follows_its_value() {
     }
 }
 
-// A loop's variable also assigned is judged at each of its loop's values and each literal value it is assigned (451 T79's third
-// round: ux#752 assigned `f` a page, wrote it with `sed -i`, then looped `f` over other pages, and its write of a gated tree went
-// unseen, measured 2026-11-21); an assignment the walk cannot read leaves it unknown.
+// A loop's variable that is also assigned is judged at each of its loop's values and at each literal value it is assigned, so a
+// write by either is seen. An assignment the walk cannot read leaves it unknown.
 #[test]
 fn a_loop_variable_also_assigned_takes_both() {
     let (_d, m, _c) = mirror("loopset");
@@ -306,9 +302,10 @@ fn a_loop_variable_also_assigned_takes_both() {
     );
 }
 
-// 451 T91: a name reassigned in straight-line code - no branch, loop, function, subshell or `&&` between its assignment and the
-// read - reads the value it holds there, so `D=<mirror>/x; D=/s/y; touch $D/f` standing in the mirror writes scratch, as bash does
-// (T79 judged it at each value and refused it).
+// A name reassigned in straight-line code reads the value it holds there: the last assignment surely runs in this shell (it is
+// not behind a `&&` or `||`, in a subshell, a pipe or the background), and no branch, loop or function stands between it and the
+// read. A `&&` after it or a closed subshell between the two changes nothing. So `D=<mirror>/x; D=/s/y; touch $D/f` standing in
+// the mirror writes scratch, as it does in bash.
 #[test]
 fn a_straight_reassignment_reads_its_last_value() {
     let (_d, m, _c) = mirror("straight");
@@ -337,7 +334,7 @@ fn a_straight_reassignment_reads_its_last_value() {
             "/s/y/f",
         ),
         ("D=/s/a; D=$D/b; D=/s/c; echo x > $D/f".to_owned(), "/s/c/f"),
-        // 467 T20: a substitution runs in a subshell, a comment runs nothing, and a brace group that assigns no D leaves it be
+        // a substitution runs in a subshell, a comment runs nothing, and a brace group that assigns no D leaves it be
         (format!("D={m}/x; D=/s/y; X=`date`; touch $D/f"), "/s/y/f"),
         (
             format!("D={m}/x; D=/s/y; X=\"$(date)\"; touch $D/f"),
@@ -370,7 +367,7 @@ fn a_straight_reassignment_reads_its_last_value() {
         let got = writes(&cmd, &m, &m);
         assert_eq!(got, [at(path, "elsewhere", "named")], "{cmd}");
     }
-    // an `a=` inside quotes is no assignment bash makes, and stays as written (bx#50157's `python3 -c "...; a=Image.open(...)"`)
+    // an `a=` inside quotes is no assignment bash makes, and stays as written (`python3 -c "...; a=Image.open(...)"`)
     let texts = super::super::bind::bound_texts("a=/s/x; a=/s/y; touch $a/f; echo \"; a=1\"");
     assert_eq!(
         texts,
@@ -386,10 +383,10 @@ fn a_straight_reassignment_reads_its_last_value() {
     assert_eq!(from_env, want);
 }
 
-// 451 T91: a mirror value at either end is still read: the first where it is read before the reassignment, the last where it is
-// the last, and each value wherever the reassignment may not hold for the read - a prefix, a subshell, a pipe, a background, a
-// condition, a substitution, a function, a loop's next pass, a branch, a quoted or escaped or commented `D=`, `readonly`, `local`,
-// a read that assigns, and a read whose default word turns on the value (`${D:-W}`, `${D-W}`).
+// A mirror value at either end is read: the first where it is read before the reassignment, the last where it is the last. Each
+// value is read wherever the reassignment may not hold for the read: a prefix, a subshell, a pipe, a background, a condition, a
+// substitution, a function, a loop's next pass, a branch, a quoted or escaped or commented `D=`, `readonly`, `local`, a read that
+// assigns, and a read whose default word turns on the value (`${D:-W}`, `${D-W}`).
 #[test]
 fn a_mirror_value_at_either_end_is_still_read() {
     let (_d, m, _c) = mirror("either-end");
@@ -421,7 +418,7 @@ fn a_mirror_value_at_either_end_is_still_read() {
         format!("D={m}/x; D=/s/y; echo x > ${{D:=/s/z}}/f"),
         format!("D={m}/x; D=; touch ${{D:-{m}/z}}/f"),
         format!("D={m}/x; D=; touch ${{D-/s/z}}/f"),
-        // 467 T20: what flat now reads past still leaves a mirror value read where it may hold
+        // a substitution, a brace group or a comment that the walk reads past still leaves a mirror value read where it may hold
         format!("D=/s/y; D={m}/x; X=`date`; touch $D/f"),
         format!("D=/s/y; D={m}/x; {{ echo; }}; touch $D/f"),
         format!("D=/s/y; D={m}/x\n# a note\ntouch $D/f"),
@@ -433,11 +430,10 @@ fn a_mirror_value_at_either_end_is_still_read() {
     }
 }
 
-// 451 T91: a loop past the 64 bindings, its variable the command's only many-valued name, is judged at each of its values, so 65
-// scratch values written standing in the mirror pass (T79 read the 65th as unknown, D6's mirror), and one mirror value among them,
-// first, middle or last, is refused standing in the mirror and in `/tmp`; repeated values are one binding; past `MAX_VALUES`, and
-// past 64 for a cross product of names, a name is unknown as before (D6), since a product walked at one value of the other names
-// would miss the pair that writes the mirror.
+// A loop of more than 64 values, its variable the command's only many-valued name, is judged at each of them. So 65 scratch
+// values written standing in the mirror pass, and one mirror value among them, first, middle or last, is refused standing in the
+// mirror and in `/tmp`. Repeated values are one binding. Past `MAX_VALUES`, and past 64 for a cross product of names, a name is
+// unknown, since a product walked at one value of the other names would miss the pair that writes the mirror.
 #[test]
 fn a_loop_past_the_cap_is_judged_value_by_value() {
     let (_d, m, _c) = mirror("past-cap");
@@ -470,9 +466,8 @@ fn a_loop_past_the_cap_is_judged_value_by_value() {
     assert!(from_tmp.contains(&"main"));
 }
 
-// 467 T19 (451 T144): a default the shell takes for an assigned name. `D=; echo x > ${D:-<mirror>/x}/f` from `/tmp` writes the
-// mirror's `x/f`, as bash does (`:-` and `:=` take the default for an empty value, `-` and `=` only for an unset one); the walk read
-// it as `/f`, elsewhere, since the binding dropped the default of a name the command assigns (measured 2026-11-22, T91's probe).
+// A default the shell takes for an assigned name is read: `D=; echo x > ${D:-<mirror>/x}/f` from `/tmp` writes the mirror's
+// `x/f`, as in bash. `:-` and `:=` take the default for an empty value, `-` and `=` only for an unset one.
 #[test]
 fn an_assigned_names_default_is_judged_by_its_value() {
     let (_d, m, _c) = mirror("assigned-default");
@@ -497,10 +492,9 @@ fn an_assigned_names_default_is_judged_by_its_value() {
     );
 }
 
-// 467 T41 (found by 467 T20): an array element's assignment is the name's own. `D=/s/y; D=/s/z; D[0]=<mirror>/x; touch $D/f` from
-// `/tmp` writes the mirror's `x/f` in bash (`$D` is `${D[0]}`), but the walk bound D to `/s/y` and `/s/z` alone, since `ASSIGN` reads
-// `NAME=` only; now each `D[...]=` is one of D's values, in a binding of its own. A `D[...]+=` appends, as `D+=` does: unknown, so
-// standing in the mirror it is the mirror's (spec 204's D6).
+// An array element's assignment is the name's own: `$D` is `${D[0]}`, so `D=/s/y; D=/s/z; D[0]=<mirror>/x; touch $D/f` from
+// `/tmp` writes the mirror's `x/f` in bash. Each `D[...]=` is one of D's values, in a binding of its own. A `D[...]+=` appends,
+// as `D+=` does, and leaves D unknown, so standing in the mirror it is the mirror's.
 #[test]
 fn an_array_elements_assignment_is_the_names() {
     let (_d, m, _c) = mirror("array-element");
@@ -535,8 +529,8 @@ fn an_array_elements_assignment_is_the_names() {
     );
 }
 
-// 477 T86: a loop, a read, an append or a `printf -v` inside a quoted string binds nothing, so the name keeps the value its
-// assignment gave it - 477 T84's builder's Makefile sed, its script holding `for f in .*$`, was read as writing an unknown `$f`.
+// A loop, a read, an append or a `printf -v` inside a quoted string binds nothing, so the name keeps the value its assignment
+// gave it: a sed script that holds `for f in .*$` leaves `$f` known.
 #[test]
 fn a_binding_word_inside_quotes_binds_nothing() {
     let (_d, m, _c) = mirror("quotedbind");
@@ -550,7 +544,7 @@ fn a_binding_word_inside_quotes_binds_nothing() {
     ] {
         assert_eq!(writes(cmd, &m, &m), [here.clone()], "{cmd}");
     }
-    // the same words bare still read the name as unknown (beside its assigned value, 451 T79); a read's quoted word is still its name
+    // the same words bare leave the name unknown, a loop's beside its assigned value; a read's quoted word is still its name
     for cmd in [
         "f=Makefile; for f in *; do :; done; sed -i x $f",
         "f=Makefile; read f; sed -i x $f",
@@ -563,8 +557,8 @@ fn a_binding_word_inside_quotes_binds_nothing() {
     }
 }
 
-// 495 T72: a word the walk reads only in part keeps its known start beside the place it cannot give, each start of a loop its own;
-// a word placed whole, one wholly unread and one known only by its `/` keep none.
+// A word the walk reads only in part keeps its known start beside the place it cannot give, each start of a loop its own. A word
+// placed whole, one wholly unread and one known only by its `/` keep none.
 #[test]
 fn a_write_the_walk_cannot_place_keeps_where_it_begins() {
     let begun = |cmd: &str| -> Vec<Option<String>> {

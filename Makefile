@@ -1033,7 +1033,7 @@ builder-done:   ## [project] a builder's end in one command, the HAND-IN (featur
 # you are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to remember to
 # keep our tasks in flight"): specs/<feature>/queue.txt, one entry a line, each state computed and never typed. The format, the
 # states and the overlap rule: rust/guard/shared/queue/src/builder_queue.rs; the commands: rust/gate/crates/task_brief/src/builder_queue.rs;
-# the Stop refusal over them: rust/guard/session/src/guards/pool_idle_hooks.rs. NOTE, CRATE, FILES and WAITS are free text or word
+# the Stop refusal over them: rust/guard/builders/src/guards/pool_idle_hooks.rs. NOTE, CRATE, FILES and WAITS are free text or word
 # lists: the binary reads NOTE from the environment, and the lists reach the recipe as "$$NAME".
 .PHONY: queue queue-add builder-next
 # PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`

@@ -1,9 +1,9 @@
-// Feature 261's four measures of the pool hamlets (feature 449 T139, from `specs/261-northwest-wind-by-default/measure/board_well.py`,
-// `brook_turn.py`, `fixtures_and_board.py` and `row_spread.py`, `ask:449-phase3-remainder` Q4).
+// The four `261` measures of the pool hamlets.
 //
-// Each reads `pool/hamlets/<m>/<m>.json` from the working directory, or the old skill directory's where the working directory has no
-// `pool/hamlets` (the Python's fallback, kept: its `--rev` form names that path too). A JSON number stays the int or float Python read,
-// because `round(x, 1)` of an int prints `5` and of a float `5.0`; the arithmetic is Python's, `math.hypot` and float `%` included.
+// Each reads `pool/hamlets/<m>/<m>.json` from the working directory, or from the folder the pool once stood in where the working
+// directory has no `pool/hamlets`; `--rev` reads that old folder too, since the revisions it is asked of have the pool there. A
+// JSON number stays an int or a float as Python read it, because `round(x, 1)` prints `5` of an int and `5.0` of a float. The
+// arithmetic is Python's, `math.hypot` and float `%` included.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -95,7 +95,7 @@ fn num(v: &Value) -> Result<Num, Raised> {
     }
 }
 
-// `v[key]`: a dict's value, the Python's `KeyError` or `TypeError` otherwise.
+// `v[key]`: a dict's value, Python's `KeyError` or `TypeError` otherwise.
 fn at<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Raised> {
     match v {
         Value::Object(m) => m.get(key).ok_or_else(|| format!("KeyError: {}", repr(key))),
@@ -103,7 +103,7 @@ fn at<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Raised> {
     }
 }
 
-// `v.get(key)`; anything but a dict the Python's `AttributeError`.
+// `v.get(key)`; Python's `AttributeError` for anything but a dict.
 fn get<'a>(v: &'a Value, key: &str) -> Result<Option<&'a Value>, Raised> {
     match v {
         Value::Object(m) => Ok(m.get(key)),
@@ -111,8 +111,8 @@ fn get<'a>(v: &'a Value, key: &str) -> Result<Option<&'a Value>, Raised> {
     }
 }
 
-// `for x in v`: a list's items; an empty dict or string none. A dict's keys or a string's characters are text every use of them here
-// refuses, so a non-empty one is the failure the Python reached a line later.
+// `for x in v`: a list's items; an empty dict or string none. A dict's keys or a string's characters are text that every use of
+// them here refuses, so a non-empty one is refused here, where the script this follows failed a line later.
 fn items(v: &Value) -> Result<&[Value], Raised> {
     match v {
         Value::Array(a) => Ok(a),
@@ -154,8 +154,7 @@ fn load(cwd: &Path, m: &str) -> Result<Value, Raised> {
 }
 
 // `math.hypot(x, y)` as `CPython` computes it (`vector_norm`: lossless scaling and squaring, compensated sums and a differential
-// correction), not the C library's `hypot`, which differed from it in the last place on 1,760 of 300,000 pairs of map coordinates
-// (observed 2026-11-13, method: `ctypes` libm `hypot` against `math.hypot` in Python 3.14.4, `scratchpad/t139/`).
+// correction). The C library's `hypot` differs from it in the last place on some pairs of map coordinates, 1,760 of 300,000 tried.
 fn hypot(x: f64, y: f64) -> f64 {
     let (x, y) = (x.abs(), y.abs());
     let max = x.max(y);
@@ -164,7 +163,7 @@ fn hypot(x: f64, y: f64) -> f64 {
     }
     let e = frexp_exponent(max);
     if e < -1023 {
-        // a largest coordinate so small that `ldexp(1.0, -max_e)` would overflow: the Python's rescale by `DBL_MIN`
+        // a largest coordinate so small that `ldexp(1.0, -max_e)` would overflow: `CPython`'s rescale by `DBL_MIN`
         return f64::MIN_POSITIVE * hypot(x / f64::MIN_POSITIVE, y / f64::MIN_POSITIVE);
     }
     let scale = pow2(-e);
@@ -286,8 +285,8 @@ fn cross(start: (Num, Num), end: (Num, Num), lane_a: (Num, Num), lane_b: (Num, N
             .negative()
 }
 
-// Whether a fixture's line to its house crosses any lane, the lanes read as the Python's generator read them: each lane's points only
-// while no earlier segment crossed.
+// Whether a fixture's line to its house crosses any lane. Each lane's points are read only while no earlier segment crossed, so a
+// malformed point after a crossing raises nothing, as in the Python this follows.
 fn across(map: &Value, of: &Value, r: &Value) -> Result<bool, Raised> {
     for lane in items(at(map, "lanes")?)? {
         let pts: &[Value] = match at(lane, "pts")? {
@@ -306,8 +305,8 @@ fn across(map: &Value, of: &Value, r: &Value) -> Result<bool, Raised> {
     Ok(false)
 }
 
-// `l7r-gate measure spec 261 fixtures-and-board`: per pool hamlet, homestead plots, fixtures and persimmons across a lane from their
-// house, unseated fixtures, the board's seat. The Python ran its five maps whatever it was given, so arguments are taken and ignored.
+// `l7r-gate measure spec 261 fixtures-and-board`: per pool hamlet, homestead plots, fixtures and persimmons across a lane from
+// their house, unseated fixtures, the board's seat. It always measures its five maps, so arguments are taken and ignored.
 pub(super) fn fixtures_and_board(cwd: &Path, out: &mut String) -> Ran {
     let empty = Value::Array(Vec::new());
     for m in MAPS {

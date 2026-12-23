@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::pyjson;
-use l7r_check_rounds::checks::{load, state_path};
+use l7r_check_rounds::checks::{state_path, store::load_all};
 use l7r_gate_research::tools::contract::CONTRACT;
 use serde_json::{json, Value};
 
@@ -309,7 +309,7 @@ pub fn images_section(out: &Path, images: &[String], key: Option<&str>) -> Resul
 fn since_last_round(root: &Path, rows: &[Unit]) -> Result<String, Fail> {
     let state = state_path(&root.to_string_lossy())
         .filter(|p| p.is_file())
-        .map_or_else(|| json!({}), |p| load(&p));
+        .map_or_else(|| json!({}), |p| load_all(&p));
     let mut parts: Vec<String> = Vec::new();
     for u in rows.iter().filter(|u| u.check() == "source-reader") {
         let (stem, note) = u.subject().split_once('#').unwrap_or((u.subject(), ""));

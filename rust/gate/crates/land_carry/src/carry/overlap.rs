@@ -45,7 +45,7 @@ const GENERATED: [&str; 3] = [
 
 // The registries every task adds an entry to, outside `CLAUDE.md` files and `docs/process/audits/`: m15's `REG`, its generated files apart.
 // The ident directories under `docs/process/`, where the guards' record went (481 T06 to T18), are read by their folder in [`class`].
-const REGISTRY: [&str; 13] = [
+const REGISTRY: [&str; 15] = [
     "Makefile",
     "docs/records/guard-messages.tsv",
     "rust/gate/src/lib.rs",
@@ -57,6 +57,8 @@ const REGISTRY: [&str; 13] = [
     "rust/guard/command_rules/src/guards.rs",
     "rust/guard/upkeep/src/guards.rs",
     "rust/guard/session/src/guards.rs",
+    "rust/guard/builders/src/guards.rs",
+    "rust/guard/questions/src/guards.rs",
     "rust/guard/tree_rules/src/guards.rs",
     "rust/guard/src/main.rs",
     "scripts/container/builder-brief.md",

@@ -1,6 +1,6 @@
-// A BATCH OF DEVELOP'S OWN COMMITS DECIDED (feature 491 T05; plan D1, the decider's half of [`super`]): whether its last red still
-// holds `develop`, which commits its review reads, what an attempt asks of its candidate and what its gate comes to - pure
-// functions over what the reader read.
+// The decisions of a batch of develop's own commits ([`super`]): whether its last red still holds `develop`, which commits its
+// review reads, what an attempt asks of its candidate, and what its gate comes to. They are functions of what the caller read, so
+// they are tested with no git and no `make`.
 
 use l7r_gate_reviews::reviews::tier_review::State;
 use serde_json::Value;
@@ -20,8 +20,8 @@ pub(super) fn last_red(lane: &[Value]) -> Option<(String, String)> {
     (red && !b.open()).then(|| (b.id.clone(), snapshot.to_owned()))
 }
 
-// What [`super::unfixed`] read of it: `origin/main` holding its snapshot, `develop` standing at it, its repair entry, that entry
-// open, and answered with the answer on `develop`.
+// What [`super::unfixed`] read of that batch: whether `origin/main` holds its snapshot, whether `develop` stands at it, its repair,
+// whether that is open, and whether its answer is on `develop`.
 #[expect(
     clippy::struct_excessive_bools,
     reason = "a reading of five facts the rule asks together, each its own yes or no"
@@ -36,7 +36,8 @@ pub(super) struct Last {
     pub reached: bool,
 }
 
-// Whether `pool`'s answers to repair `entry` have reached `develop` (`held` a commit): none written, a `moot` line, or one it holds.
+// Whether nothing still has to reach `develop` of `pool`'s answers to repair `entry`: there is none, one is a `moot` line, or
+// `held` says that `develop` holds one's commit.
 pub(super) fn reached(pool: &[Value], entry: Option<&str>, held: &dyn Fn(&str) -> bool) -> bool {
     let own = |x: &&Value| entry.is_some_and(|r| x["repair_of"] == r);
     let answers: Vec<&Value> = pool.iter().filter(own).collect();
@@ -45,7 +46,7 @@ pub(super) fn reached(pool: &[Value], entry: Option<&str>, held: &dyn Fn(&str) -
     answers.is_empty() || answers.iter().any(|x| moot(x) || on(x))
 }
 
-// THE HOLD AFTER A RED ([`super::unfixed`]'s doc): the batch's id and why it holds, or none.
+// The hold after a red ([`super::unfixed`]): the batch's id and why it holds, or none.
 pub(super) fn unfixed(b: &Last) -> Option<(String, String)> {
     let rest = match &b.entry {
         _ if b.landed => return None,
@@ -89,17 +90,18 @@ pub(super) fn named(lines: &[Value], pool: &[Value]) -> Option<String> {
 // What an attempt asks of its candidate.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Ask {
-    // main could not be merged into it: step 4's, `why` `main`
+    // main could not be merged into it, which ends the batch with a repair `why` `main`
     Main,
-    // its tier review owed: asked now, or asked before and waited for
+    // its tier review is owed: asked for now (`Owe`), or asked for before and waited for (`Wait`)
     Owe,
     Wait,
-    // its review red, these its units
+    // its review is red, in these units
     Red(Vec<String>),
     Gate,
 }
 
-// The candidate with main `merged` into it or not, its review's `state` (none where the tier asks none), `said` owed before.
+// What is asked of the candidate, `merged` whether main is in it, `state` its review's (none where the tier asks for none), `said`
+// whether the review was asked for before.
 pub(super) fn ask(merged: bool, state: Option<State>, said: bool) -> Ask {
     match state {
         _ if !merged => Ask::Main,
@@ -110,7 +112,8 @@ pub(super) fn ask(merged: bool, state: Option<State>, said: bool) -> Ask {
     }
 }
 
-// The units a gate that exited `code` is red in, read by its Phase lines over the span and its output; none where it is no red.
+// The units that a gate which exited `code` is red in, read from its Phase lines over `span` and from its output; none where it is
+// no red.
 pub(super) fn units(
     code: i32,
     events: &[Value],
@@ -138,7 +141,7 @@ pub(super) struct Ran {
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum After<'a> {
     Killed,
-    // the tree's gate lock or the disk floor refused it: no red
+    // the lock of the tree's gate or the floor of free disk space refused it, which is no red
     Refused(Stop<'a>),
     Red(Vec<String>),
     Green,

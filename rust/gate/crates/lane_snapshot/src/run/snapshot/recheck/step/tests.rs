@@ -1,4 +1,4 @@
-// The re-check's decisions on descriptions held in memory (491 T04, plan D1, D4): no git, no `make`.
+// The re-check's decisions on descriptions held in memory: no git, no `make`.
 
 use super::*;
 use crate::run::seam::drive;
@@ -28,7 +28,7 @@ fn ran(code: i32) -> Outcome {
     Outcome::Ran { code, crates }
 }
 
-// Each action the decider asks, answered from `script` in order, and the step's end.
+// Each call asked for, answered from `script` in order, and the step's end.
 fn walk(desc: &Desc, script: Vec<Outcome>) -> (Vec<Do>, bool) {
     let mut asked = Vec::new();
     let mut script = script.into_iter();
@@ -109,7 +109,7 @@ fn a_checkout_that_fails_puts_head_back_discarding_nothing_and_drops_nothing() {
 fn a_tip_whose_crates_the_run_cannot_answer_runs_nothing() {
     let none: &[&str] = &[];
     let two: &[&str] = &["lib/two"];
-    // a path with no crate there, no crate at all, or a cover run that skips the red's test units (465 T23)
+    // a path with no crate there, no crate at all, or a cover run that skips the red's test units
     for (step, on) in [
         ("lint", tip(None, true)),
         ("lint", tip(Some(none), true)),

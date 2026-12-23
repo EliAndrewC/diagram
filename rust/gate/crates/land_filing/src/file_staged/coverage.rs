@@ -1,15 +1,13 @@
-// THE PROCESS REVIEWER NOTES AND THEIR LEDGER, CHECKED WHERE THEY ARE FILED (feature 479 T03, plan D5): a filing whose commit changes
-// `docs/process/reviewer-notes.md`, one of its parts (`docs/process/reviewer-notes/`, 484 T34) or `docs/process/coverage.jsonl`
-// is asked `l7r-gate check process-coverage`'s judgment over the commit `staging` would move to, the ratchet read against
-// `staging`'s tip - what this filing changes - and stopped, `staging` unmoved, on any refusal. That commit is the one after the
-// hold-back ([`super::held`], 477 T415): a refusal that comes only of a held directory - a note's or a row's pointer reaching it -
-// holds the changed notes and ledger files back with it ([`pointing`]), filed together by a later filing. WHY: judged before the
-// hold-back, RN-190's pointer into 485's held request.md was filed onto a `staging` without it, check-2409 and check-2411 red on
-// `docs/process/reviewer-notes/part-15.md:60`, the batch ejected twice (repair r471).
+// The process reviewer notes and their ledger, checked where they are filed. A filing whose commit changes
+// `docs/process/reviewer-notes.md`, one of its parts (`docs/process/reviewer-notes/`) or `docs/process/coverage.jsonl` is asked
+// `l7r-gate check process-coverage`'s judgment over the commit `staging` would move to, and stopped, `staging` unmoved, on any refusal.
+// The ratchet is read against `staging`'s tip, so it judges what this filing changes. The check stands here because the coordinating
+// session's spec-only filings are laid onto `develop` with no gate of the lane's ([`super::super::fast_track`]): one at the push alone
+// would never see a note added without an id.
 //
-// WHY: the notes and the ledger are the coordinating session's kept files and reach main through its spec-only filings, which the fast
-// track lays onto `develop` with no gate of the lane's (468 T192, [`super::super::fast_track`]), so a check at the push alone would
-// never see a note added without an id.
+// The commit judged is the one after the hold-back ([`super::held`]). Judged before it, a note pointing into a held directory would
+// pass and then stand on a `staging` that lacks the directory, turning the next promotion red. A refusal that comes only of a held
+// directory holds the changed notes and ledger files back with it ([`pointing`]), and a later filing files them together.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -47,10 +45,9 @@ pub fn refusals(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String>
     Ok(refused)
 }
 
-// THE NOTES CARRIED AS THEY STAND (501 T26, RN-225): a part `to` changes, merged with itself by the carry's rule by item
-// (`land_carry`'s `carry/notes.rs`), must be itself - the refusal where it is not, none for any other path. WHY: the check stood
-// as a unit test walking the live notes, which went red on part-18.md at promotion (check-3483, check-3484) after 88 min, where
-// the filing that changed it could have refused it in seconds.
+// The refusal of a notes part `to` changes that the carry's merge by item (`land_carry`'s `carry/notes.rs`) would not carry as it
+// stands: merged with itself, it must be itself. None for any other path. Asked here, the filing that broke the part is refused within
+// seconds, not a promotion after its whole run.
 fn carried(path: &str, text: &str) -> Option<String> {
     if !is_notes_part(path) {
         return None;
@@ -60,8 +57,8 @@ fn carried(path: &str, text: &str) -> Option<String> {
     })
 }
 
-// The refusals of `to`, judged whatever `tip..to` changes: the commit with the notes held back (477 T415) holds the tip's own
-// notes and ledger, which a file the filing removes can leave pointing at nothing.
+// The refusals of `to`, judged whatever `tip..to` changes: a commit with the notes held back holds the tip's own notes and ledger, and a
+// file the filing removes can leave those pointing at nothing.
 pub fn judged(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
     let listed = super::must_raw(tree, &["ls-tree", "-r", "-z", "--name-only", to])?;
     let files: BTreeSet<&str> = listed.split('\0').filter(|p| !p.is_empty()).collect();
@@ -83,9 +80,9 @@ pub fn judged(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
     .problems)
 }
 
-// The notes' and ledger's files `tip..merged` changes, each held back (477 T415) beside `dirs`, the feature directories the filing
-// holds, where `refused` - this check's refusals of the commit with them held - came only of that hold: so a note or a row whose
-// pointer reaches a held directory waits with it, and the next filing files both.
+// The notes' and ledger's files `tip..merged` changes, each held back beside `dirs`, the feature directories the filing holds. It is
+// asked where `refused` - this check's refusals of the commit with those directories held - came only of that hold, so that a note or a
+// row whose pointer reaches a held directory waits with it, and the next filing files both.
 pub(super) fn pointing(
     tree: &Path,
     tip: &str,

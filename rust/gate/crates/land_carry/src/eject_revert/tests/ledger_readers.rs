@@ -35,7 +35,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "a commit's row short of a cell refused: the row's form",
     ),
     (
-        "rust/guard/session/src/guards/escalation_hooks.rs",
+        "rust/guard/questions/src/guards/escalation_hooks.rs",
         "an escalation-check pass recorded: the pass's own row",
     ),
     (

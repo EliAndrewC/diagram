@@ -1,5 +1,4 @@
-// Three past measurements read from git and the run log (feature 449 T139, `ask:449-phase3-remainder` Q4): feature 239's
-// `change_size.py`, feature 430's `full_reasons.py` and feature 432's `triage_price.py`.
+// Three past measurements read from git and the run log: `239 change-size`, `430 full-reasons` and `432 triage-price`.
 
 use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader, Read as _, Write as _};
@@ -18,7 +17,7 @@ use serde_json::{json, Map, Value};
 use super::super::events::{re, read_text, Raised};
 use super::{command, record, Ran};
 
-// feature 239's record, found wherever it stands (498 T04)
+// the feature whose figures file `change-size --record` writes
 const F239: &str = "239-measurable-guards-and-derived-figures";
 
 static INSERTIONS: LazyLock<Regex> = LazyLock::new(|| re(r"(\d+) insertion"));
@@ -47,8 +46,8 @@ fn diffstat(root: &Path, a: &str, b: &str, paths: &[&str]) -> (u64, u64) {
     (count(&INSERTIONS, &out), count(&DELETIONS, &out))
 }
 
-// `l7r-gate measure spec 239 change-size <from-ref> <to-ref> [--record]`: how large a change actually was, from git rather than
-// from memory (feature 239: "about 40 lines" understated feature 236's second amendment about sevenfold).
+// `l7r-gate measure spec 239 change-size <from-ref> <to-ref> [--record]`: how large a change was, from git rather than from memory,
+// since a remembered size can be several times too small.
 pub(super) fn change_size(args: &[String], root: &Path, out: &mut String) -> Ran {
     let (Some(a), Some(b)) = (args.first(), args.get(1)) else {
         return Err("IndexError: list index out of range".to_owned());
@@ -86,8 +85,9 @@ pub(super) fn change_size(args: &[String], root: &Path, out: &mut String) -> Ran
     Ok(0)
 }
 
-// `l7r-gate measure spec 430 full-reasons` (`m:full-plan-reasons`): each 2026-10-26 `make done` run planned full, by its reason's file,
-// read from the working directory's run records (`l7r_records::records`, its `run-log/`).
+// `l7r-gate measure spec 430 full-reasons` (the figure `full-plan-reasons`): the `make done` runs of one day, 2026-10-26, whose
+// record gives one of two reasons for a full plan (a non-module file under `tests/` changed, or an engine file that is not Python),
+// counted by reason and file, read from the working directory's run records (`l7r_records::records`, its `run-log/`).
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the Python's `glob(\"20261026*.json\")` is case-sensitive"
@@ -150,7 +150,7 @@ fn py_eq(a: &Value, b: &Value) -> bool {
     }
 }
 
-// `value in {"DRIFTED", "MISLABELED"}`: a list or a dict is unhashable, the Python's `TypeError`.
+// `value in {"DRIFTED", "MISLABELED"}`: a list or a dict is unhashable, Python's `TypeError`.
 fn finding(v: &Value) -> Result<bool, Raised> {
     match v {
         Value::Array(_) | Value::Object(_) => Err("TypeError: unhashable type".to_owned()),
@@ -159,7 +159,7 @@ fn finding(v: &Value) -> Result<bool, Raised> {
     }
 }
 
-// `x.get(key)`, `None` where absent; anything but a dict the Python's `AttributeError`.
+// `x.get(key)`, `None` where absent; Python's `AttributeError` for anything but a dict.
 fn get<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Raised> {
     static NULL: Value = Value::Null;
     match v {
@@ -168,11 +168,10 @@ fn get<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Raised> {
     }
 }
 
-// The claims index at each revision: the blob names through one `git cat-file --batch-check`, each blob through one `git cat-file
-// --batch` kept open, the last three parsed kept (a pair is looked up parent first, and the next commit's own blob is usually this
-// one's parent's). The Python's two `git show` processes a commit (1,116 over the window) and its parse of every blob twice cost 48.8 s
-// (observed 2026-11-13, method: `time python3 specs/432-gm-review-signal/measure/triage_price.py`). A missing file, or text that is no
-// JSON, is `{}`, as the Python's `at()` read it.
+// The claims index at each revision. Two `git show` processes a commit, with every blob parsed twice, took 49 s. So the blob names
+// come from one `git cat-file --batch-check`, the blobs from one `git cat-file --batch` kept open, and the last three parsed are
+// kept: a pair is looked up parent first, and the next commit's own blob is usually this one's parent's. A missing file, or text
+// that is no JSON, is `{}`.
 struct Index {
     cat: Option<(ChildStdin, BufReader<ChildStdout>, Child)>,
     kept: Vec<(String, Rc<Value>)>,
@@ -285,9 +284,10 @@ fn blobs(root: &Path, revs: &[String]) -> Vec<String> {
         .collect()
 }
 
-// `l7r-gate measure spec 432 triage-price` (`m:triage-price`, feature 432 T05, D7): what clearing a page-edit's triage-owed claims
-// mechanically would have let through, replayed over every commit that changed `docs/generated/claims-index.json` from 2026-10-04 to 2026-10-26
-// against its first parent.
+// `l7r-gate measure spec 432 triage-price` (the figure `triage-price`): what it would have cost to clear a claim without judging it
+// when only a page it cites had changed. Over every commit that changed `docs/generated/claims-index.json` from 2026-10-04 to
+// 2026-10-26, set against its first parent, it counts the claims re-judged after such a change: how many got a new finding and how
+// many kept their verdict, with those whose `rests` changed too counted apart.
 pub(super) fn triage_price(root: &Path, out: &mut String) -> Ran {
     let log = git_out(
         root,
@@ -300,7 +300,7 @@ pub(super) fn triage_price(root: &Path, out: &mut String) -> Ran {
             "docs/generated/claims-index.json",
         ],
     );
-    // `git log --format=%h %p` prints no empty line, so the Python's unpacking never raised; a root commit has no parent and is skipped
+    // `git log --format=%h %p` prints no empty line; a root commit has no parent and is skipped
     let commits: Vec<Vec<&str>> = log.lines().map(split).collect();
     let revs: Vec<String> = commits
         .iter()

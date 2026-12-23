@@ -25,7 +25,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/session/src/guards/pool_idle_hooks.rs cites it: the Stop is held only while fewer trees than the count are held"
+      "what": "rust/guard/builders/src/guards/pool_idle_hooks.rs cites it: the Stop is held only while fewer trees than the count are held"
     },
     {
       "kind": "tool",

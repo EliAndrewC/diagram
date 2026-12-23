@@ -1,4 +1,4 @@
-// 477 T423: the crate row index's roll by topic, on texts and on a crate directory.
+// The crate row index's roll by topic, on texts and on a crate directory.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

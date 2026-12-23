@@ -13,7 +13,7 @@ cadence-days: 30
 covers: rust/guard/run_state/src/guards/builder_pool_hooks.rs
 covers: CAP
 covers: rule of scripts/container/builder-brief.md: a builder's tree comes from make builder-tree alone, a hand git worktree add refused
-covers: rust/guard/session/src/guards/builder_confine_hooks.rs
+covers: rust/guard/builders/src/guards/builder_confine_hooks.rs
 ---
 
 451 T285 (`rust/gate/crates/task_tree/src/builder_tree.rs`, `rust/guard/shared/base/src/builder_pool.rs`,
@@ -30,7 +30,7 @@ registry on disk, up to the builder count plus `tree-spare`, 499 T96), a held tr
 
 474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of scripts/container/builder-brief.md` covers line.
 
-**The builder's confinement to its tree (470 T06, `rust/guard/session/src/guards/builder_confine_hooks.rs`).** A subagent whose brief holds the
+**The builder's confinement to its tree (470 T06, `rust/guard/builders/src/guards/builder_confine_hooks.rs`).** A subagent whose brief holds the
 `BUILDER-BRIEF` marker has its Edit, Write and Bash writes refused outside the tree the pool's registry holds for its task (its
 scratch, `/tmp/l7r-check`, `/dev` and its handoff and report directories excepted), the escape `BUILDER_CONFINE_OK`, recorded. Why: a
 builder's shell is reset to the session's clone between calls, so a relative write lands in the clone, uncommitted and nobody's -

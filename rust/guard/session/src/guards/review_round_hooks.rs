@@ -13,11 +13,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use crate::guards::agent_prefix_hooks::lines_kept;
 use l7r_base::difflib::unified;
 use l7r_base::escape::{enough, reason};
 use l7r_base::layout;
 use l7r_base::log::{self, civil};
+use l7r_base::py_text::lines_kept;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate};
