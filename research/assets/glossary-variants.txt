@@ -1410,6 +1410,9 @@ extension manual	extension advice
 extensive agriculture	extensive agriculture
 extensive farming	extensive agriculture
 extramural	extramural
+extrapolate	extrapolation
+extrapolated	extrapolation
+extrapolation	extrapolation
 ezo	Ezo
 fabric	building fabric
 fabric is later	building fabric
