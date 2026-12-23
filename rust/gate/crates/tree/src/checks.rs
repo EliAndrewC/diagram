@@ -84,10 +84,9 @@ pub fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
 // The commit [`delta_files`] reads the delta from.
 #[must_use]
 pub fn delta_base(root: &Path) -> String {
-    let merge = || git_z(root, &["merge-base", "HEAD", "origin/main"]).map(|v| v.concat());
-    l7r_gate_core::delta_base::named(root)
-        .or_else(merge)
-        .map_or_else(|| "HEAD".to_owned(), |b| b.trim().to_owned())
+    Some(l7r_gate_core::delta_base::of(root))
+        .filter(|b| !b.is_empty())
+        .unwrap_or_else(|| "HEAD".to_owned())
 }
 
 // The files the tree's delta names: changed against the base its landing is judged from (a hand-in's named base, else the merge
@@ -171,8 +170,7 @@ pub fn needs_run(check: &str, root: &Path) -> bool {
 // the one it names (`l7r_gate_core::delta_base`, 461 T37), so the work applied on it starts a row, not every staged batch.
 #[must_use]
 pub fn needs(check: &str, root: &Path) -> i32 {
-    let base = l7r_gate_core::delta_base::named(root)
-        .unwrap_or_else(|| git_text(root, &["merge-base", "HEAD", "origin/main"]));
+    let base = l7r_gate_core::delta_base::of(root);
     if base.trim().is_empty() {
         return 0; // no base to compare with: cannot tell, so it runs
     }
