@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:45:29+00:00",
- "final_url": "https://toyo.repo.nii.ac.jp/record/12409/files/toyogakukenkyu_57_127-150.pdf",
+ "captured": "2026-12-23T18:15:17+00:00",
+ "final_url": "https://web.archive.org/web/20241115162242id_/https://toyo.repo.nii.ac.jp/record/12409/files/toyogakukenkyu_57_127-150.pdf",
  "first": "b2/b2e511dc9765/20261223T174524Z",
  "gm_copies": [],
  "keys": [
   "shirakawabe-2020-kamikawarabayashi"
  ],
- "notes": [],
- "outcome": "partial",
- "path": "b2/b2e511dc9765/20261223T174524Z",
+ "notes": [
+  "0498-what-did-borrowing-money-cost.notes.html"
+ ],
+ "outcome": "archived-earlier-snapshot",
+ "path": "b2/b2e511dc9765/20261223T181515Z",
  "reason": "HTTP 406",
  "revision": "",
- "sha256": "f3f3a2b772fc88392c6efc02d9c01c222d22aea9c87dbcf32ee591d8beaa2ae9",
+ "sha256": "704af316f36a94eebd3ff360425f58ab6431543bd9a6907c484582b76b863ea0",
  "url": "https://toyo.repo.nii.ac.jp/record/12409/files/toyogakukenkyu_57_127-150.pdf"
 }

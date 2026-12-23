@@ -389,3 +389,102 @@ The round arbiter's report on 2026-12-23 names three edits left open, on other q
 ### IMPLEMENTATION-CHECK LINES:
 
 - 0516: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'physician|midwife|medicine' l7r pool
+
+## Session S3e
+
+2026-12-23, write session 5 of queue C: the last sources for Japan, and the empty cells of 0498, 0496 and 0495. 0496 passed the size cap, so China's baths and barbers became a question of their own, 0521 (the fourth question of this session). 0511, 0497 and 0516 go to the continuation, `briefs/s3f-write.md`.
+
+- SECTION=0498/interest-law
+- SECTION=0498/interest-land
+- SECTION=0498/interest-clubs
+- SECTION=0498/interest-temple-name
+- SECTION=0498/interest-not-found
+- SECTION=0496/bath-price
+- SECTION=0496/mans-hair
+- SECTION=0496/womans-hair
+- SECTION=0496/bath-hair-not-found
+- SECTION=0521/bath-hair-china
+- SECTION=0495/medicine-by-the-packet
+- SECTION=0495/doctor-by-class
+- SECTION=0495/doctor-not-found
+
+Every SILENT is PROVISIONAL (KEY=507c-1 for 0495, 507c-2 for 0496 and 0521, 507c-4 for 0498: never run; the hold was ON at the start and at the end). When the searches run, each absence note (`interest-not-found`, `hair-not-found`, `bath-china-not-found`, `doctor-not-found`) is to be read again.
+
+### Verdicts, by part and figure
+
+- 0498, a loan before 1600: ATTESTED ONLY FOR one diarist at Kyoto, 1587 (10 percent to the 6th month, 20 from the 7th; paid at 20) and a gold loan paid in rice.
+- 0498, a villager: ATTESTED, Umakoshi (13-14 percent a year in 1841, 10-13 from the middle 1850s) and Kaneda (over 15, then 12-13, then 10-11 by the early 1860s), Mikawa. A village as a body: ATTESTED, Umakoshi, 11-13 in 1843, 9-10 in 1858-67. Fertilizer on credit: ATTESTED ONLY FOR one house, 1735, 14.3 a year.
+- 0498, a mutual-loan club: ATTESTED ONLY FOR Mitarai's largest clubs, a historian's reckoning (6.9, 2.0 and 1.4 percent for the first to draw; 1773, 1805, 1840).
+- 0498, a merchant house to townspeople: ATTESTED, 9-12 (Nakai), 10-12 (Tamao). A temple to a temple: one note, 1855, 10.
+- 0496, a bath: what bathers PAID against the posted price, 1770s to 1808 (5-6 for 8; 8 for 10): ATTESTED. The first baths, 1591 and the early 1600s: ATTESTED ONLY FOR a book of 1641 as Morisada copies it. A medicated bath at Edo: 24 mon asked in 1818 and turned down, 16 taken in 1842.
+- 0496, a man's hair: 1835, Osaka 32 and Edo 28; a note of 1842 says 32 at Edo. The two disagree and both are given. A woman's: a third writer, who dates the trade some twenty years later.
+- 0521: the findings are S3d's, moved whole; new are its summary, its intro and what was not found.
+- 0495, a packet at Edo's jail: 0.25 monme, 0.3 from 1865, 0.375 from the 5th month of 1866 (a contract price). A story of 1688: 5 or 3 pieces of silver guessed, 100 given.
+
+### Grids: what the questions now call empty
+
+- 0498: a pawnbroker between 1459 and 1701; a villager before 1735; a club before 1773; the 1600s but for Takaoka's fund.
+- 0496: a man's hair between the one-mon shave and 1835; a woman's before about 1790; a bath before 1591.
+- 0521: a plain shave; a woman's hairdresser; anything before the 1790s or after the 1840s.
+- 0495: a doctor before 1600; the 1600s but for the gift of 1650 and the story of 1688; a domain physician's own fee; a samurai house outside Nihonmatsu; a midwife anywhere but Edo in 1846.
+
+### Canon beside the history
+
+- No contradiction. The money skill's 25 percent a year in the countryside stands above every village rate found (8 to 18 percent), and the sources do not speak of fees. It is reported, not settled.
+
+### Searches (2026-12-23)
+
+- The National Diet Library's full-text search (one word at a time; several together return nothing) and the web in Japanese: loans and pawn rates of the 1600s, a doctor's thanks in the 1500s and 1600s, a midwife's fee, a barber's price from the 1670s to the 1730s. The web in Chinese and English: a shave's and a bath's price under the Qing. No figure fit to use: a wiki's 280 mon for a dressing in the 1780s has no source, and a newspaper's "under five cents" for a shave no year.
+
+### New registry keys (nine)
+
+`kato-1998-kinyu-shijo`, `shirakawabe-2020-kamikawarabayashi`, `tonya-saiko-yuya-1808-ndl`, `kawato-2010-kanemi-kahei`, `shichu-torishimari-kakitome-146-ndl`, `machi-no-uwasa-1835-ndl`, `junritsumono-20-ndl`, `edo-rakusho-ruiju-19-ndl`, `nippon-eitaigura-6-ndl`. Standing entries edited, each the same as staging's in every other tree: `morisada-manko-25-ndl` (frame 12), `koda-1928-nihon-keizaishi-kenkyu` (frame 167).
+
+### What differs from the brief and the passes
+
+- The bathhouse report (S11, NDL 2548718) is of 1808, not of about 1851: it is signed in a year of the dragon and answers a guild request dated the 3rd month of Bunka 5.
+- The jail's papers (S3) are of 1865 and 1866. S67 (NDL 2588284 frame 173) has its sum half hidden in the binding and is not used.
+- The medicated bath's 24 mon (S13) is what the trade asked leave to charge; no page shows it paid.
+- Aizu's list (S25, NDL 2578187 frame 17) has hairdressing at 200 mon and a bath at 60 in a 4th month with no year, likely 1869: not used.
+
+### Checks run, and owed (S3e)
+
+- source-reader, on the page images, on all nine new keys (17 notes and the nine entries). No figure was wrong; what was mended: two translations in the story of 1688, "few bring 10" read as "many bring 8" in the report of 1808, the year of the medicated baths' request (1818), a jail named on no cited frame (frame 61 added), hedges dropped, and four entries' limits.
+- OWED, source-reader: `morisada-manko-25-ndl-9` and `koda-1928-nihon-keizaishi-kenkyu-4` (0496). By key their bundles carry units of 0405 and 0415, which the round arbiter has closed or capped, so the guard refuses the dispatch; by question the bundle is refused until this tree takes develop (`research/assets/glossary-variants.txt`). S3e read both passages itself on the image. The edited entries also mark those two sources' older notes in 0405, 0415, 0496 and 0498 as owed again, though their pages did not change.
+- OWED: the notes whose words the mending changed (`make record-owed Q=<n>` names them), and the arithmetic notes `interest-arithmetic`, `bath-arithmetic`, `doctor-arithmetic`.
+- NOT run, all owed: quote-check, record-format, intro-check (0495, 0496, 0498, 0521), source-applicability (nine new write-ups, two changed), translation-check, `make page-check`.
+- The cursive scans have no text layer: `make quote-verbatim` leaves them NOT-CHECKED, and each passage is judged on the image.
+- `docs/records/review-ledger/2026-12-77.md` is still modified and uncommitted in this tree, as at the start: a guard refuses the commit for two short rows, lines 30 and 31, which this queue did not write. `2026-12-78.md` beside it is untracked.
+
+### Page images, archive id by frame
+
+- NDL 2548718: 43 `b6b0b04962d6`, 44 `e855453f079c`, 53 `95b1bc642eee`. NDL 2572381: 196 `a21f07bae374`, 197 `1e65c646cb15`, 205 `c7ccaccd1c2c`, 212 `1799a9b9435d`, 213 `9bb453188266`. NDL 8942930: 4 `7a57e0b3fcaa`, 18 `b273129afbbd`. NDL 2588283: 40 `c87d5f201469`, 41 `4dab9dbad919`, 61 `8ed67268ae47`, 62 `5a7ce100b6f8`, 66 `5e4a0455b3b8`. NDL 2562534: 18 `fa916467584a`. NDL 2554356: 34 `bd223a89b4fd`, 36 `901b3f9a8587`. NDL 2592411: 12 `15ce37848dcc`. NDL 1061123: 167 `8cc9a37abfb3`.
+- PDFs: Kato `361ede960e58` (PDF pages 150, 151, 152, 156, 161, 162, 171, 178, 179, 189, 190, 227; its text layer is a machine reading), Kawato `eba009e7b4cb` (PDF page 14), Shirakawabe `b2e511dc9765` (PDF page 20; its second capture, 20261223T181515Z, holds the PDF, from the Internet Archive; the first is the site's 406 page).
+
+### Leads
+
+- 『兼見卿記』, the diary itself, for more loans of the 1570s to 1590s, and what was given to doctors then.
+- Kato's thesis: the village's own loan ledger shows it borrowed to lend on to its people; its rates were often left out (16 of 21 loans in 1843).
+- NDL 2562534 frame 19: the bath fee cut from 8 to 6 in 1842, children too: a second witness to the handbook.
+
+### FOR T07:
+
+- none
+
+### FOR T08:
+
+- none
+
+### FOR A CORRECTION TASK:
+
+- none new
+
+### FOR THE MERGE:
+
+- `specs/413-money-tooltip-on-the-record/backfill.md`: two more lines at the end, for 0521 and its notes; keep both sides.
+- Any other tree's link to 0496's section `bath-hair-china` is to go to 0521's section of the same name. None was found in this tree.
+- S3b's bullet on Yoshida Shoin for 0496 still stands.
+
+### IMPLEMENTATION-CHECK LINES:
+
+- 0521: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'barber|hairdresser|bathhouse' l7r pool
