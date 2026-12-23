@@ -25,9 +25,17 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
      `/law` skill)";
    - #44: Q1 "the ledger's `land tax on a family plot`"; Q2 "none"; Q3 "the ledger's wholesaler margin (0352)"; Q4 "none".
 
-   Where the setting holds a line on the thing that the issue does not name, that line is quoted as the canon's too; one is known, for #44
-   Q1: `setting/budgets.md` (l. 643) has "coastal counties with substantial fishing or salt-making operations" among those that "collect
-   additional "small assessments" (in the Tokugawa *komononari* sense)". Where the history contradicts the canon, the reply says so and the
+   Where the setting holds a line on the thing that the issue does not name, that line is quoted as the canon's too (this spec's
+   choice, as 508's). Those known, from `make canon TERMS="fishing|fishermen|coastal|salt monopoly|small assessments|komononari|tariff|smuggl"`
+   on 2026-12-22 (the list is not closed; the write session searches again for its own questions):
+   - #44 Q1, `setting/budgets.md` (l. 643): "coastal counties with substantial fishing or salt-making operations" are among those that
+     "collect additional "small assessments" (in the Tokugawa *komononari* sense) beyond what is shown here, sometimes amounting to several
+     hundred koku per year, occasionally more for an exceptional county";
+   - #44 Q2, `setting/budgets.md` (l. 886): the Imperial salt monopoly, "regional rather than universal";
+   - #44 Q3 and Q4, `setting/l7r.md` (l. 892): business license fees, laid on "the larger merchant houses in any given town", while "Small
+     artisans and casual traders are generally not licensed".
+
+   Where the history contradicts the canon, the reply says so and the
    contradiction goes to the GM through `escalation-check` (`research/money-requests.md`).
 5. What the record already holds is answered by reference, named by file and not repeated (FR-009). The overlaps:
    - #42: 0311 to 0317 (a farm family's work, year and income), 0250 and 0275 (day wages), 0353 to 0358 (coasters' hands and returns); and,
@@ -37,7 +45,7 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    - #43: 0001 (the five sizes of settlement), 0180 (fish and produce markets at the landing), 0018 and 0024 (fish ponds); and, not landed,
      0398 (what boats paid), 0405 and 0422 (licenses and guild shares), 0404 and 0430 (what going to law cost), 0425.
    - #44: 0352 (the wholesaler's margin), 0339 to 0345 (producer to market), 0180, 0311 to 0317 (the farmer's taxes), 0177 (river watch
-     posts); and, not landed, 0398 (boat taxes: 508's T03 left "a due on a catch, a fishing ground or fishing boats alone" to #44), 0405,
+     posts); and, not landed, 0398 (boat taxes: 508's spec, acceptance scenario 5, left "a due on a catch, a fishing ground or fishing boats alone" to #44), 0405,
      0415, 0421 and 0422 (license dues), 0411 to 0414 and 0420, 0425.
 
    The numbers not landed were read off the page trees on 2026-12-22 and are reserved there. The parts answered by reference to them, and
@@ -46,7 +54,8 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
 
    What two of this feature's issues share is written once: how a catch was divided is #42 Q1's; debt to a wholesaler, how deep it ran, is
    #42 Q3's, and the terms of advances and the commission #44 Q3's; the leave to fish and its price is #43 Q2's, and a yearly due on a net,
-   boat or ground #44 Q1's and Q2's (this spec's choice). Each names the other by file.
+   boat or ground #44 Q1's and Q2's; how much of a catch a household ate and sold is #42 Q1's, and what escaped the taxed market #44 Q4's; the
+   share of fishing households that also farmed is #42 Q2's, and the kinds of village #43 Q1's (this spec's choice). Each names the other by file.
 
    Which of these give a figure asked, and every hit of the searches below classified held or a false hit, is the plan's (this spec's
    choice, as 508's). The searches, run 2026-12-22, each
@@ -70,8 +79,8 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
 
 The issues state none of these but the lake and the sea; each other is this spec's choice.
 
-- "A lake or a river is a different case from the sea; keep them apart" (#43 Q3) is held to in all twelve questions: one never answers for
-  the other.
+- "A lake or a river is a different case from the sea; keep them apart" (#43 Q3) is held to in all twelve questions (this spec's
+  choice): one never answers for the other.
 - Takings are not income: what a boat or net brought in, what was left after costs and dues, and what one household or one hand got are
   separate figures. A share or a burden says of what it is a share: of the gross, or of what was left.
 - A comparison of fishing with farming is made from the same source, or from two of the same province and period, and says which; two
