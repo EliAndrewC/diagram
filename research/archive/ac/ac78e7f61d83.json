@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:37:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548336/R0000050/full/2400,/0/default.jpg",
+ "first": "ac/ac78e7f61d83/20261223T173730Z",
+ "gm_copies": [],
+ "keys": [
+  "honjo-bell-tower-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "ac/ac78e7f61d83/20261223T173730Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "e8070f63f7694a464dfa41db1807b7f39de362f8d4af74abf922008672696ef5",
+ "url": "https://dl.ndl.go.jp/api/iiif/2548336/R0000050/full/2400,/0/default.jpg"
+}
