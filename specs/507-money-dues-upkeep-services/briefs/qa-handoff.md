@@ -551,3 +551,4 @@ FOR THE MERGE: S1's link to 0386 for 0403's opening and S6's lines on 0431's anc
 FOR A CORRECTION TASK: none
 FOR T07: none
 FOR T08: none
+S7, AFTER THE READERS WERE RECORDED: owed now over the queue's eleven pages, quote-check 231 notes and translation-check 199; record-format and intro-check one each on all eleven; source-applicability on every entry of the queue, Iida's again. source-reader owes 40 notes (make record-owed lists them), of them S7's three: 0405#ono-1941-nihon-sangyo-ndl-4, 0432#fuken-nenroku-13-ndl-3 and 0432#okazaki-shishi-5-ndl-3. The passages listed under S7's checks as seen by no second reader count as read in the tool. Iida's bundle also re-recorded the two notes of 0403, whose words S5's reader saw and S7's did not open again.
