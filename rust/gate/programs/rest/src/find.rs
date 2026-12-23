@@ -1,13 +1,13 @@
-// `l7r-gate find ...` (498 T02, FR-006): THE LOOKUP FOR THE SHELL SCRIPTS AND THE MAKEFILE. They build no path to a feature or a task and
-// take none apart; they ask here, and `l7r_records::features::lookup` answers, as it does the guards and the gate's crates.
+// `l7r-gate find ...`: the lookup for the shell scripts and the Makefile. They build no path to a feature or a task and take none apart;
+// they ask here, and `l7r_records::features::lookup` answers, as it does the guards and the gate's crates.
 //
 // - `find [--root <dir>] [--rev <rev>] <reference> [<file>]` - the path, from the root, of what the reference names (`498`,
 //   `498 T06`, `S123`, an old path), or of `<file>` inside the feature it names. A task that is a line gives the file it stands in.
 // - `find --paths` - for each changed path on stdin that belongs to a feature or a standalone task, a line of three fields, a tab
 //   between: its name (`498-standalone-tasks`, `S123`), its own path, and the file inside it. Any other path prints nothing.
-// - `find --tasks [<feature>]` - every task that is a file of its own (498 T06): the feature's, or with none the standalone ones and
-//   every feature's. A line each, a tab between: its id, `open` or `closed`, its title. A malformed file is in its place, `MALFORMED` and
-//   its path and faults for the title, so none drops out unseen.
+// - `find --tasks [<feature>]` - every task that is a file of its own: the feature's, or with none the standalone ones and every
+//   feature's. A line each, a tab between: its id, `open` or `closed`, its title. A malformed file is in its place, `MALFORMED` and its
+//   path and faults for the title, so none drops out unseen.
 //
 // Exit 0 with the answer; 1 found nowhere; 3 found twice or more, so a caller can tell a missing feature from an unclear one; 2 a
 // usage error, a reference in no known form, or a revision git cannot read. The reason goes to stderr.

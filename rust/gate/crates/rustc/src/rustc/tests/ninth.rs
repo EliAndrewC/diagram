@@ -95,8 +95,8 @@ fn a_short_build_starts_on_the_ninth_with_all_eight_held_and_no_other_build_does
 fn no_build_grows_by_the_ninth() {
     let (dir, cg) = machine("ninth-grow", 7);
     let (long, mut r) = joined(&pool_in(&none, &dir, &cg, false));
-    assert_eq!((0..7).filter_map(|_| one_byte(&mut r)).count(), 7);
-    assert!(nothing(&mut r), "eight held, the ninth free");
+    assert_eq!((0..5).filter_map(|_| one_byte(&mut r)).count(), 5);
+    assert!(nothing(&mut r), "all it may borrow held, the ninth free");
     let short = pool_in(&none, &dir, &cg, false).lane();
     let mut env = BTreeMap::new();
     let build = pool::join(&short, first(&short).unwrap(), &mut env).unwrap();

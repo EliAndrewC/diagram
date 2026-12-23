@@ -1,6 +1,6 @@
-// The parts written (derivation T208, "Writes"): the bath, the wells with their rolled gear and roofs, the privies and their hatches, the
-// fire-water tubs, the notice board, the shrine's tree, the practice ground's gear and the roji - each with its kind, each declaring its
-// caption.
+// The parts written: the bath, the wells with their rolled gear and roofs, the privies and their hatches, the fire-water tubs, the notice
+// board, the shrine's tree, the practice ground's gear and the roji. Each carries its kind, and each but the roji and the weapon rack
+// declares its caption.
 //
 // Research: the parts written - NONE: each part drawn as docs/guidance/maps/buildings.md's vocabulary draws it, its claims where its seat is decided
 
@@ -66,7 +66,7 @@ fn well(s: &mut Svg, b: Bx, gear: &str, roof: bool) -> String {
     id
 }
 
-// Every part, in the order the parts were seated.
+// Every seated part drawn, its caption declared where it has one.
 //
 // Research:
 //     each part drawn - CONVENTION: each part drawn as docs/guidance/maps/buildings.md's vocabulary draws it - fills, strokes, a tub r 3.8 px, a roji stone an ellipse of radii 3 and 2 px (6 x 4 px), their captions' faces

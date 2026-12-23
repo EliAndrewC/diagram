@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T02:59:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547719/R0000099/full/2400,/0/default.jpg",
+ "first": "71/71bebfbb1063/20261223T025916Z",
+ "gm_copies": [],
+ "keys": [
+  "tennin-kennin-2-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "71/71bebfbb1063/20261223T025916Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "36185d73006bf2ed20462b1094c9afe9f8946d6779b7bba2c480f071e60d3434",
+ "url": "https://dl.ndl.go.jp/api/iiif/2547719/R0000099/full/2400,/0/default.jpg"
+}

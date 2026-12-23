@@ -1,7 +1,7 @@
-// THE ONE STREAM TEST KEPT END TO END (491 T07, plan D4). No description stands in for what it shows: a gate beside the review read
-// as it runs and its fix-up's ref kept while it does, the lint head start made in a side worktree, held, then taken by git at the
-// ref, an attempt its runner left adopted under the lane's tree's lock, and a late reply's two commits made one on the batch as
-// carried. Two batches of one world.
+// The one stream test on real git. No description stands in for what it shows: a gate beside the review read as it runs and its
+// fix-up's ref kept while it does, the lint head start made in a side worktree, held, then taken by git at the ref, an attempt its
+// runner left adopted under the lane's tree's lock, and a late reply's two commits made one on the batch as carried. Two batches of
+// one world.
 
 use super::super::super::fixup::{self, head, late};
 use super::*;
@@ -11,10 +11,9 @@ const NEXT: &str = "refs/l7r/batch/lane-2";
 
 // A process whose command line a gate lock reads as a live `make done` (`l7r_gate_tree::lock`'s `running_gate`): `/bin/sh` run as
 // `<dir>/make -c <holder> done <lock> <log>` - killed and waited for when dropped, so a red test leaves none. The stand-in names
-// ITSELF in `lock` once it runs as that make, and lives until the lane's log `log` holds a `gate-wait` line (the runner read it
-// live), or 60 s. WHY (469 T08, 462 T646): it was given `sleep 3` to live and the test wrote its pid in the lock, so under load
-// a runner that reached [`super::super::bring::gate_left`] past 3 s found it gone and waited for nothing - the test's one red of
-// 16 whole-crate runs at 4 copies beside 8 busy loops (observed 2026-12-01, method: 462 T641's after loop).
+// itself in `lock` once it runs as that make, and lives until the lane's log `log` holds a `gate-wait` line (the runner read it
+// live), or 60 s. A fixed few seconds would not do: under load the runner can reach [`super::super::bring::gate_left`] after they
+// are over, find the holder gone and wait for nothing.
 struct Gate(std::process::Child);
 
 impl Drop for Gate {
@@ -220,7 +219,7 @@ fn joined_owed_again_and_made_one(w: &World, l: &Lane) {
         &two[..10]
     );
     record(w, "lane-2", &finding);
-    // the log unread once `settle` has written to it (lane-77's finding f125): the resume stops, no attempt run
+    // the log unread once `settle` has written to it: the resume stops, no attempt run
     let b = open(w);
     let from = w.lane().len();
     let file = log::path(&w.common);

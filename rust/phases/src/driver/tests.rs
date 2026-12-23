@@ -1,4 +1,4 @@
-// The driver's rolls end to end: a comb and the polders through their stages, the record, the ink census (feature 444 T42, 449 T230).
+// The driver's rolls end to end: a comb and the polders through their stages, the record, the ink census.
 //
 // Research:
 //     the driver's tests - NONE: fixtures and assertions; each rule's claim is at the unit it tests
@@ -47,7 +47,7 @@ fn a_resting_field_drains_off_the_map() {
     // its fall runs into the wind: the seat backs the hill, recorded off the wind
     assert!(r.refusals.is_empty() && r.seated.as_ref().is_some_and(|s| s.frames[0].offwind));
     // its paddy lies to windward, so its belt's ground lies between the houses and the paddy, not uphill behind them (0072: the
-    // wind decides the side; 449 T277): the band stands the belt's depth off the margin, the kept ground no deeper than before
+    // wind decides the side): the band stands the belt's depth off the margin, and the kept ground ends at the band's back
     let f = &r.seated.as_ref().unwrap().frames[0];
     let off = (f.center.0 - f.anchor.0) * f.out.0 + (f.center.1 - f.anchor.1) * f.out.1;
     let owed = crate::seat::margins::STANDOFF + crate::seat::margins::BELT_BAND.1 + f.band.1;
@@ -76,7 +76,7 @@ fn a_dike_pond_polder_rolls_through_its_seat_and_its_waterside_reeds() {
         r.stages.contains(&"waterward") && r.polder.as_ref().is_some_and(|s| s.converted.is_some())
     );
     assert!(r.svg.contains(DIKE_EARTH_FOR_TEST));
-    // the fringe reads the dike's outer face and the two sluices' channels, a point each (449 T236: the two faces' copy gone)
+    // the fringe reads the dike's outer face and the two sluices' channels, a point each, and the stage copies neither first
     #[cfg(feature = "counters")]
     {
         let s = r.polder.as_ref().unwrap();
@@ -185,8 +185,8 @@ fn a_name_is_escaped_in_the_record() {
     assert_eq!(super::record::js("a\"b\\c\nd"), "\"a\\\"b\\\\c\\nd\"");
 }
 
-// THE INK CENSUS (449 T230): every mark a roll draws is named by a kind of the registry - none unnamed - and the record holds
-// the census as the deleted Python's manifest did, `ink_classes`, which the review owed lookup reads as the hamlet's legend.
+// Every mark a roll draws is named by a kind of the registry, none unnamed, and the record holds the census as `ink_classes`, which
+// the lookup of owed map reviews reads as the hamlet's legend.
 #[test]
 fn every_mark_drawn_is_a_registry_kind_in_the_census() {
     // the registry's kinds the driver's stages draw (`rust/gate/crates/registry/src/kinds.rs`), and `-` for the placeholder
@@ -256,12 +256,9 @@ fn every_mark_drawn_is_a_registry_kind_in_the_census() {
     assert!(never.is_empty(), "{never:?}");
 }
 
-// A BARE WINTER THE DRY GROUND CANNOT FEED IS ROLLED AGAIN AS BARLEY (449 T418): seed 31 of 16 households falling at 200
-// degrees rolled its winter crop bare, and its dry fields climbed to 43 plots, 6.45 of the 13.60 acres its grain needs, before
-// every column ended - 0011 draws a bare winter paddy only where the fan's dry ground can grow the whole need. Seed 636 since
-// 449 T432: with the wet toe off the fan's narrowing sides, seed 31's hem held 13.65 of its 13.60 acres and stands bare; 8
-// is a roll of the same size and fall whose field rolls a bare winter its hem cannot feed (636 until 449 T434, whose strips
-// stretched round a bend, cut into plots, now hold its need).
+// 0011 draws a bare winter paddy only where the fan's dry ground can grow the hamlet's whole grain need. Seed 8, at 16 households
+// falling at 200 degrees, rolls a bare winter whose hem cannot, so it is rolled again as barley. The 43 plots its hem must stay
+// under are what a hem of this size and fall climbed to, still short of the need, when its bare winter was let stand.
 #[test]
 fn a_bare_winter_the_dry_ground_cannot_feed_is_rolled_again_as_barley() {
     let short = r#"{"name": "S", "seed": 8, "households": 16, "down_deg": 200}"#;
@@ -295,8 +292,8 @@ fn a_bare_winter_the_dry_ground_cannot_feed_is_rolled_again_as_barley() {
     assert!(f.grain.unwrap().0 >= 15.0 * 0.85);
 }
 
-// A DIKE-POND'S WATER IS ITS POND CANALS (449 T420): the feeder, the ring's supply reaches and the creeks, each creek one stroke
-// at the block's 6 to 8 ft (0018's drawing page), are `pond canal` in the census; a rice polder's stay irrigation ditches.
+// A dike-pond's supply water is its pond canals: the feeder, the ring's supply reaches and the creeks, each creek one stroke at the
+// block's 6 to 8 ft, are `pond canal` in the census (0018's drawing page); a rice polder's are irrigation ditches.
 #[test]
 fn a_dike_ponds_channels_are_pond_canals_drawn_at_the_creeks_width() {
     let kuwabata = roll(&parse(r#"{"name": "Kuwabata", "seed": 21, "households": 16, "down_deg": 90, "field_archetype": "mulberry_dike_fishpond", "pond_layout": "mosaic", "dike_crop": "mulberry"}"#).unwrap()).unwrap();
@@ -317,12 +314,10 @@ fn a_dike_ponds_channels_are_pond_canals_drawn_at_the_creeks_width() {
 
 #[test]
 fn a_fall_square_across_the_wind_seats_on_its_dry_windward_flank() {
-    // 449 T426: `make seeds`' fresh comb seed 941239097 and seed 508 at 20 households falling at 135 degrees were refused by the seat
-    // ("1 walled in"), and 508 was still written as a map with no settlement, a bare winter and no dry fields; T426 seated them at
-    // the head's windward corner astride the intake, asked from the band's ends. 449 T432: the wet toe no longer climbs the
-    // windward flank and no longer walls that corner in, so neither asks a band's end: 941239097 seats on its dry windward flank,
-    // its back square to the wind (tier 0); 508's flank bands each end on the toe, and it takes the head's windward corner, its
-    // back turned 45.5 degrees toward the wind (tier 1)
+    // two hamlets whose fall runs square across the wind: were the wet toe to climb the windward flank, it would wall their seats in
+    // and the seat would refuse both. The first seats on its dry windward flank, its back square to the wind; the second's flank
+    // bands each end on the toe, so it takes the head's windward corner, its back turned until it stands just inside 45 degrees of
+    // the wind, which is why only 0.7 is asked of it
     let fresh = roll(&super::cohort_spec(941_239_097, None)).unwrap();
     let declared = roll(
         &parse(r#"{"name": "S508", "seed": 508, "households": 20, "down_deg": 135}"#).unwrap(),
@@ -353,8 +348,8 @@ fn a_fall_square_across_the_wind_seats_on_its_dry_windward_flank() {
 
 #[test]
 fn a_rice_polder_s_pocket_pond_is_never_off_its_low_row() {
-    // 449 T429: seed 183 at ten households lays every last-row plot a merged pair, and the pond fell to a top-row plot
-    // (0008: "Our maps sink each pond wholly inside one low plot")
+    // seed 183 at ten households lays every last-row plot a merged pair, so no low plot is left for the pond, and it must not fall
+    // to a top-row one (0008: "Our maps sink each pond wholly inside one low plot")
     for rest in ["", r#", "pins": {"paddy_rest": "unsettled"}"#] {
         let spec = format!(
             r#"{{"name": "P", "seed": 183, "households": 10, "down_deg": 90, "field_archetype": "polder_grid"{rest}}}"#
@@ -373,9 +368,9 @@ fn a_rice_polder_s_pocket_pond_is_never_off_its_low_row() {
     }
 }
 
-// A DIKE-POND BLOCK'S PONDS HOLD THEIR BANKS (449 T430): on the rolled mosaics whose drift left a parcel too small for its
-// bank or folded a bent pair's water over it, every pond keeps its bank's width all round (a foot and a half of slack for a
-// corner's rounding), none falls to the least pond for the bend alone, and no bush or hedge stands in a pond's water.
+// On mosaics whose drift can leave a parcel too small for its bank, or fold a bent pair's water over it, every pond keeps its bank's
+// width all round (a foot and a half of slack for a corner's rounding), none shrinks to a speck for the bend alone, and no bush or
+// hedge stands in a pond's water.
 #[test]
 fn a_dike_pond_block_s_ponds_hold_their_banks_and_no_bush_stands_in_one() {
     use crate::field::geom::{inside, seg_dist, signed_area};
@@ -417,7 +412,7 @@ fn a_dike_pond_block_s_ponds_hold_their_banks_and_no_bush_stands_in_one() {
 
 #[test]
 fn a_row_or_a_scattered_hamlet_keeps_no_clustered_village_s_belt() {
-    // 449 T417: 0031's drawing page has a row or a scattered settlement draw a grove at each farm and no village belt, so neither
+    // 0031's drawing page has a row or a scattered settlement draw a grove at each farm and no village belt, so neither
     // keeps a belt's ground - the settlement's ground ends at its band's back, the dry hem is not held a belt's depth off, and the
     // canvas keeps no belt's reach round the seat; a clustered village keeps all three (the same seed, its form pinned)
     let at = |form: &str| {

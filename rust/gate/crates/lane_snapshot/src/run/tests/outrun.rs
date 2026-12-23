@@ -1,6 +1,7 @@
-// THE RUNNER IS THE BUILD OF THE TREE IT SERVES (461 T153): the stand-in launcher and the runner's old build id the snapshot tests
-// that outrun their runner build on. What the compare reads is tested in `built/tests.rs`, what the step does with it in
-// `run/form/step/tests.rs` (491 T08), a resume's early return in `run/bring/tests.rs` (491 T15).
+// The runner must be the build of the tree it serves: the stand-in launcher and the runner's old build id that the snapshot tests
+// whose tree has outrun their runner build on. What the compare reads is tested in
+// `rust/gate/crates/lane_batch/src/built/tests.rs`, a resume's early return in
+// `rust/gate/crates/lane_batch/src/run/bring/tests.rs`, and what the step does with it in this crate's `run/form/step/tests.rs`.
 
 use super::*;
 

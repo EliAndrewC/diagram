@@ -1,23 +1,22 @@
-// EVERY CHANGE A REFUSAL NAMES, EJECTED IN ONE ATTEMPT (501 T15; the round arbiter's ruling `ask:lane-634-bar`): once a refused
-// attempt's named changes are ejected and the candidate formed again without them, the push's own rows (`push-checks --every`, the
-// first pass's own words for them, `land_run`'s `push_rows`) are asked over that candidate at once, by the candidate's own launcher,
-// then the first pass's other gates that refuse a change ([`GATES`]), and each change they name is ejected as the attempt's were - or
-// held out, where they name it for a wait - until they name none; then the next attempt runs. A first-pass hold is followed the same way.
+// Every change a refusal names, ejected in one attempt. Once a refused attempt's named changes are ejected and the candidate is
+// formed again without them, that candidate is asked at once, by its own launcher, for the rows the push checks (`push-checks
+// --every`, in `land_run`'s `push_rows` words), and then for the first pass's other gates that refuse a change ([`GATES`]). Each
+// change they name is ejected as the attempt's were, or held out where they name it for a wait, until they name none; then the next
+// attempt runs. A first-pass hold is followed the same way.
 //
-// WHY: an ejection brings to light a refusal the change ejected hid. Each change ONE refusal names was ejected together already
-// (lane-332 ejected nine, 2026-12-08); lane-634 (2026-12-21) met the next refusal one whole attempt later, three times: without 499
-// T79 and the 40 changes built on it, 497 T44's archived plan line named a question page no file holds; without T44, 497 T26's plan.md
-// named it. Past the gate's build, which the next attempt runs on, its attempts 2 to 4 ran 9.6, 7.5 and 9.6 minutes to say what these
-// rows say alone in 1.4 (2026-12-22, method: `time` of one run in a pool tree at a load of 150).
+// An ejection can bring to light a refusal that the ejected change hid, such as a plan line that names a page only that change
+// added. Left to the next attempt, each one costs up to ten minutes past the gate's build, where the push's rows alone take about a
+// minute and a half and the other gates about as long again.
 //
-// NOT ASKED: `review-gate.sh`, past 160 s at a load of 64 where the other three gates took 64 s at most (2026-12-22, method: each timed
-// once in a pool tree), and it refused two attempts in the log's whole life, neither after an ejection. The next attempt asks it.
+// `review-gate.sh` is not asked: on a loaded machine it ran past 160 seconds where each of the other gates took 64 at most, and it
+// had never refused an attempt after an ejection when these gates were chosen. The next attempt asks it.
 //
-// NEVER BY AN OLDER BUILD: the launcher builds the candidate's gate where it is stale. The refused candidate's could hold a rule the
-// ejected change added, and would name an innocent change for it.
+// The rows are never asked of an older build: the launcher builds the candidate's gate where it is stale. The refused candidate's
+// build could hold a rule that the ejected change added, and would blame an innocent change for it.
 //
-// ONLY A ROW NAMING A CHANGE ACTS HERE. Rows naming none, a row over the fix-up's own delta, a run that could not start or a build
-// that failed are left to the next attempt, which reads them as before (`read_refusal`: the fix-up, the stop, the stale snapshot).
+// Only a row naming a change acts here. Rows naming none, a row over the fix-up's own delta, a run that could not start and a build
+// that failed are left to the next attempt, which reads them (`read_refusal`: the fix-up, the stop, the stale snapshot). Where any
+// row is over the fix-up's own delta, every row is left to it.
 
 use std::path::Path;
 use std::process::Stdio;
@@ -90,7 +89,7 @@ pub(super) fn eject(l: &Lane, s: &Snap, todo: &[&HandIn], n: usize) -> Result<Ag
     if !fixup::own(l, s.id, s.tree, &reds, &changes).is_empty() {
         return Ok(Again::Clear);
     }
-    // a failing line's file is its last writer's alone (494 T74), as an attempt's is
+    // a failing line's file is its last writer's alone, as an attempt's is
     let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
     let changes = last_wrote::narrowed(s.tree, &reds, &changes, &shas);
     match attribute::refusal(&reds, &changes) {

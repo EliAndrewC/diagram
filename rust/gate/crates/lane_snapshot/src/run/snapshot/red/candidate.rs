@@ -1,8 +1,7 @@
-// THE CANDIDATE'S EARLIER REVERTS TAKEN AGAIN (464 T02, T10; 468 T110), split from `red.rs` at the 1,000-line bar (468 T176): the
-// batch's earlier reverts of the candidate taken again as it is formed again at a tip ([`reform`], its calls decided by
-// [`step::next`] since 491 T18, plan D1). A hold-out takes the batch's own reverts again by [`revert_alone`] (468 T176,
-// `out::hold_out`). Since 477 T644 no landing batch reverts its change (`eject_revert`'s `develop_holds`: it is held out and fixed on
-// top), so a `revert` line of the candidate's ref is an older batch's.
+// The batch's earlier reverts of the candidate, taken again as the candidate is formed again at a tip ([`reform`], its calls
+// decided by [`step::next`]). A hold-out takes the batch's own reverts again by [`revert_alone`] (`out::hold_out`). A change that
+// `develop` holds is held out and never reverted (`eject_revert`'s `develop_holds`), so no code writes such a `revert` line for a
+// landing batch now. The lines are still read, for a batch whose log already holds them.
 
 use std::path::Path;
 
@@ -36,13 +35,12 @@ pub(in crate::run) fn revert_alone(tree: &Path, id: &str, h: &str, why: &str) ->
     git(tree, &["commit", "-q", "--allow-empty", "-m", &msg]).0 == Some(0)
 }
 
-// THE CANDIDATE FORMED AGAIN (464 T10; a hold's cut until 468 T176, now a fix-up's own red, the fix-up dropped): batch `id`'s ref
-// formed again at `d` with what the batch already put on it - in the lane log's order, each `revert` line of the ref whose reverted
-// change `d` holds (its `commits` picked, else that change reverted alone, its record put back), so a change ejected earlier in the
-// batch stays out - and every change its hold-outs took off held out again (review f245, `out::hold_again`), so none lands past its
-// hold. Nothing to take again or hold out: the ref deleted, the candidate formed at `d` as before. A pick that stops is undone; a
-// revert that cannot be made at all is an error (the ejected code would return). The fix-up is not picked: its own red dropped it
-// (461 T156), and since 468 T176 no other caller forms the candidate again here.
+// The candidate formed again without its fix-up, whose own red dropped it: batch `id`'s ref at `d`, with what the batch already put
+// on it. Each `revert` line of the ref whose reverted change `d` holds is taken again, in the lane log's order (its `commits`
+// picked, else that change reverted alone, its record put back), so a change ejected earlier in the batch stays out. Every change
+// the batch's hold-outs took off is held out again (`out::hold_again`), so none lands past its hold. With nothing to take again or
+// hold out, the ref is deleted and the candidate is `d` itself. A pick that stops is undone. A revert that cannot be made at all is
+// an error, because the ejected code would return.
 //
 // # Errors
 //
@@ -94,7 +92,8 @@ fn act(l: &Lane, (id, tree, d): (&str, &Path, &str), a: Do) -> Result<Outcome, S
             ok(tree, &["checkout", "-q", "--detach", d])
         }
         Do::Head => Outcome::Head(head(tree)),
-        // a box HEAD already holds is not laid again where git's merge would append it (477 T186), as a hold-out's pick (477 T183)
+        // `pick_copy`, as for a hold-out's pick: git's own merge would append a second copy of a task's line that HEAD already
+        // holds
         Do::Copy(c) => Outcome::Done(matches!(pick_copy(tree, &c), Ok(Some(_)))),
         Do::Back(at) => {
             clean(tree);

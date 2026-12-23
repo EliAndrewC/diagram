@@ -1,14 +1,12 @@
-// THE POOL SWEEP (feature 449 T211; feature 254 FR-004/FR-005, feature 294 B15c and B24): every building map's sheet in the live pool through
-// every registered check its declared tier owes, written fresh against the Rust audit when the pytest sweep and its stale-sheet helper
-// were deleted - the helper keyed a generated sheet's freshness on the Python engine's files alone, so a Rust generator edit left the
-// sheet it read stale (a defect retired with it). A hand sheet is read as tracked; a declared generated exception is composed in process
-// from its `<map>.compound.json` spec and its captions placed, as `l7r-mode-a compound` writes it, so no sheet on disk is ever read in
-// its place. A failure names the sheet, the check and the compliant fix, in that order; each rides in the compared
-// value, so a failure prints it and a pass reaches every line.
+// The pool sweep: every building map's sheet in the live pool put through every registered check its declared tier owes. A hand sheet is
+// read as tracked. A generated sheet is composed here from its `<map>.compound.json` spec and its captions placed, as `l7r-mode-a
+// compound` writes it, and never read from disk, where it may be older than the generator. A failure names the sheet, the check and the
+// compliant fix, in that order, inside the value compared, so that a failing assertion prints it and a passing one leaves no line of the
+// test unreached.
 //
-// The sweep also asks the census's pool checks (`census/pool_check.rs`, moved here from the parse's lockstep, which T212 deleted),
-// the notes' typed counts against the sheets held here, and every census block against its manifest; and the crate's end-to-end test,
-// from the same lockstep: the pool's pages and the country shrine drawn whole.
+// Two more things stand here because they need the same sheets: the census's pool checks (`census/pool_check.rs`), which hold the notes'
+// typed counts to the sheets and every census block to its manifest; and the crate's end-to-end test, which draws the pool's pages and the
+// country shrine whole.
 //
 // Research:
 //     the building-map pool sweep - NONE: the pool's sheets put through the registered checks, deciding nothing about a building
@@ -36,8 +34,7 @@ struct Pooled {
     generated: bool,
 }
 
-// Every folder under each declared tier's pool folder, from the one pool walk (feature 449 T220), its sheet read or composed once for
-// every test here ([`crate::sweep::sheet`], the one-sheet sweep's, feature 449 T252).
+// Every map under each declared tier's pool folder, its sheet read or composed ([`crate::sweep::sheet`]) once for every test here.
 fn pool() -> &'static [Pooled] {
     static POOL: OnceLock<Vec<Pooled>> = OnceLock::new();
     POOL.get_or_init(|| {
@@ -76,7 +73,8 @@ fn every_pool_sheet_passes_its_tiers_checks() {
         .map(|s| (s.stem.as_str(), Ok(Vec::new())))
         .collect();
     assert_eq!(got, want);
-    // non-vacuity: each tier swept runs checks of its own beyond the shared layer, and both generated sheets were composed
+    // the sweep does test something: each tier swept runs checks of its own beyond the shared layer, and both generated sheets were
+    // composed
     let swept: BTreeSet<&str> = pool().iter().map(|s| s.tier.as_str()).collect();
     let own: Vec<bool> = swept
         .iter()
@@ -172,8 +170,7 @@ fn every_check_fires_on_its_red_fixture() {
     assert_eq!(got, want);
 }
 
-// Every `-red.svg` under `tests/fixtures/` is a red fixture of some check (T211 found three no row named; a fixture nothing runs proves
-// nothing).
+// Every `-red.svg` under `tests/fixtures/` is a red fixture of some check: a fixture that nothing runs proves nothing.
 #[test]
 fn every_red_fixture_is_some_check_s() {
     const FIX: &str = "name it as a check's red fixture (its registry row, or the registry's `MORE_FIXTURES`), or delete it";
@@ -190,7 +187,7 @@ fn every_red_fixture_is_some_check_s() {
 
 const UNTABLED: &str = "tagged kinds no size-table row carries (a kind on a caption alone) - tag the drawn element with the kind, or the caption with the kind it names";
 
-// Feature 294 B15c: every kind a pool sheet tags is sized by a size-table row, so `size-audit` enumerates every sized feature from it.
+// Every kind a pool sheet tags is sized by a size-table row, so that a size audit finds every sized feature in that table.
 #[test]
 fn every_tagged_kind_on_a_pool_sheet_has_a_size_row() {
     let got: Vec<(&str, Vec<String>, &str)> = pool()
@@ -207,8 +204,8 @@ fn every_tagged_kind_on_a_pool_sheet_has_a_size_row() {
     assert_eq!(got, want);
 }
 
-// Feature 294 B24: where a map records a subject of the sheet's tier at its place, the notes carry the `**On map**:` declaration (so
-// the map check holds the sheet to the map) or opt out of it in so many words.
+// Where a map records a subject of the sheet's tier at its place, the notes carry the `**On map**:` declaration (so the map check holds
+// the sheet to the map) or opt out of it in so many words.
 #[test]
 fn a_sheet_whose_place_a_map_records_declares_it() {
     let tree = tree();
@@ -230,7 +227,7 @@ fn a_sheet_whose_place_a_map_records_declares_it() {
     assert_eq!(held, vec![true; got.len()], "{got:?}");
 }
 
-// Non-vacuity of the rule above: the two sheets whose places a map records are found, the two no map records are not.
+// The rule above does find sheets: the two whose places a map records are found, and two that no map records are not.
 #[test]
 fn the_map_record_rule_finds_the_sheets_it_is_for() {
     let tree = tree();
@@ -250,7 +247,7 @@ fn the_map_record_rule_finds_the_sheets_it_is_for() {
     assert_eq!(none, [Vec::<String>::new(), Vec::new()]);
 }
 
-// A declared tier with a pool folder is swept; one with no folder yet is the exemplar's to fill. Both tiers declared today have sheets.
+// Every declared tier with sheets in the pool is swept; one that has none yet is no failure. Both tiers declared today have sheets.
 #[test]
 fn the_sweep_covers_every_declared_tier_that_has_a_folder() {
     let tree = tree();
@@ -267,8 +264,9 @@ fn the_sweep_covers_every_declared_tier_that_has_a_folder() {
     assert!(swept.contains("magistracies") && swept.contains("country-shrines"));
 }
 
-// The emitter, not only its ring tracer (`compound/gen_tests.rs`): the round-trip's three corridor pieces keep a fill each, tagged for
-// the checks, with no outline of their own; one dotted ring round them, one subpath; one caption.
+// What the emitter draws, and not only what its ring tracer returns (`compound/gen_tests.rs`): the round trip's three corridor pieces keep
+// a fill each, tagged for the checks, with no outline of their own; one dotted ring of one subpath goes round them all; and there is one
+// caption.
 #[test]
 fn the_round_trips_corridor_is_drawn_as_one_passage() {
     let svg = &pool()
@@ -297,8 +295,8 @@ fn the_round_trips_corridor_is_drawn_as_one_passage() {
     assert_eq!(svg.matches(">corridor</text>").count(), 1);
 }
 
-// The census's pool checks (moved from the parse's lockstep): the notes' typed counts against the sheets held here, and every census
-// block the pool's notes carry against its manifest.
+// The census's pool checks: the notes' typed counts against the sheets held here, and every census block the pool's notes carry against
+// its manifest.
 #[test]
 fn the_pool_notes_type_what_their_sheets_draw_and_their_census_blocks_are_fresh() {
     let sheets: Vec<(&Path, &str)> = pool()
@@ -309,13 +307,11 @@ fn the_pool_notes_type_what_their_sheets_draw_and_their_census_blocks_are_fresh(
     crate::census::pool_check::every_census_block_is_its_manifest_s(&tree());
 }
 
-// FR-008's one end-to-end test (ask:449-T167-realtree): the page writer's cases that read the live tree, and every pool sheet - a hand
-// sheet as tracked, a generated exception as composed here, never the svg a tree may or may not have drawn (451 T159: the test paged
-// four sheets in a fresh tree and six in one that had drawn the two, reading whatever stood on its disk) -
-// with its page written, picture and id map drawn and census clean (`page::held::outcomes`, T150); and the country shrine drawn whole by
-// the command its generator runs (T151), a copy beside this test's world so the pool is untouched, the picture skipped - its census
-// clean, its placed text the placer's, the tracked sheet among the reads the generation cache is told of. The parse's lockstep held it
-// until T212 deleted that test with its Python.
+// FR-008's one end-to-end test (ask:449-T167-realtree): the page writer's cases that read the live tree; every pool sheet with its page
+// written, its picture and id map drawn and its census clean (`page::held::outcomes`); and the country shrine drawn whole by the command
+// `make map` runs for it, its census clean, its placed text the placer's, and the sheet itself among the reads the generation cache is
+// told of. The sheets are the ones held here, never the svg files a tree may or may not have drawn, so that the test does the same work in
+// every tree. The shrine is a copy in a temporary folder, so the pool is untouched, and its picture is skipped.
 #[test]
 fn the_pages_and_the_country_shrine_are_drawn_end_to_end() {
     let tree = tree();

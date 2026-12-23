@@ -1,5 +1,5 @@
-// The notes census's port (feature 449 T170): the block, its refusals on a manifest of the wrong shape, the command, and the typed
-// counts - each expected value the deleted Python's on the same input (observed 2026-11-17, `notes_census.py` at HEAD run on each).
+// The notes census: the block, its refusals on a manifest of the wrong shape, the command, and the typed counts. Values are read and
+// refused by Python's rules, so the expected text is what Python gives on the same input.
 //
 // Research:
 //     the notes census's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -134,8 +134,8 @@ fn a_manifest_of_the_wrong_shape_is_refused_in_the_python_s_words() {
     }
 }
 
-// T171: an entrance board's line counts the households' ways out that pass it (feature 261 FR-015), not the farmhouses within 250 ft;
-// a board of any other seat keeps the 250-ft count.
+// An entrance board's line counts the households' ways out that pass it, not the farmhouses within 250 ft; a board of any other seat
+// keeps the 250-ft count.
 #[test]
 fn an_entrance_board_is_judged_by_the_ways_out_that_pass_it() {
     let lanes = json!([
@@ -350,7 +350,7 @@ fn a_typed_count_is_held_to_the_manifest_and_history_is_exempt() {
         stale_counts("99999999999999999999999 byres", &json!({})).unwrap(),
         ["'99999999999999999999999 byres' - the map ships 0 byres"]
     );
-    // the case-blind match takes the long s; `lower()` gives no word back, the Python's KeyError
+    // the case-blind match takes the long s, but lowercasing gives no listed word back, so the count is refused
     assert_eq!(
         refusal(stale_counts("\u{17f}ix wells", &json!({}))),
         "KeyError: '\u{17f}ix'"

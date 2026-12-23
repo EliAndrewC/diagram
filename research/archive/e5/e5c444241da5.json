@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T03:54:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3450592/R0000477/full/2400,/0/default.jpg",
+ "first": "e5/e5c444241da5/20261223T035425Z",
+ "gm_copies": [],
+ "keys": [
+  "jinson-ki-1478-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "e5/e5c444241da5/20261223T035425Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "61f11a96c377a832b14a6b11002b79dc22e883b4a6f391bb5b36b33f0e842996",
+ "url": "https://dl.ndl.go.jp/api/iiif/3450592/R0000477/full/2400,/0/default.jpg"
+}

@@ -1,15 +1,11 @@
-// `make tool-yield` - every tool of the project, how often it is used and how often it changes the outcome (feature 406 T04; feature
-// 449 T120, from `tool_yield.py`, under `ask:449-T83-scope`).
+// `make tool-yield`: every tool of the project, how often it is used and how often it makes a difference, so that whether a tool does
+// something for us is a measured question. A tool too new to have gathered measurements is marked so.
 //
-// WHY (the GM 2026-10-19): "Whether or not it's doing something for us should be a measurable question", for "basically ... every
-// tool" - "how often a tool is used ... Or how often it makes a difference" - and where a tool is "too new to have gathered
-// measurements, then that's fine".
-//
-// THE TOOLS are listed from the code (D163), never from what has fired, so a tool that never fired reads 0: the inventory
-// (`core`'s `measure::tool_inventory`, which `l7r-gate check tool-signals` reads too), the Makefile's targets, the `.claude/agents/`
-// types and the registry's steps. THE RECORDS (`tool_yield/records.rs`): the guard log, every clone's event logs and usage log, the
-// review ledger, the round arbiter's rulings and the bypass log. Wherever the Python raised (a broken settings file, Makefile or
-// registry, a bypass record that is no object) the command fails too, exit 1.
+// THE TOOLS are listed from the code, never from what has fired, so a tool that never fired reads 0: the inventory (`core`'s
+// `measure::tool_inventory`, which `l7r-gate check tool-signals` reads too), the Makefile's targets, the `.claude/agents/` types and the
+// registry's steps. THE RECORDS (`tool_yield/records.rs`) are the guard log, the main checkout's event logs and usage log, the review
+// ledger, the round arbiter's rulings and the bypass log. A broken settings file, Makefile or registry, or a bypass record that is no
+// object, fails the command with exit 1.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -27,7 +23,7 @@ use crate::Reply;
 
 pub mod records;
 
-// The spec's "too new": first seen under 7 days ago (FR-001).
+// A tool first seen fewer days ago than this is marked too new to judge.
 const TOO_NEW_DAYS: f64 = 7.0;
 // PROCESS: NONE (a unit, the seconds in a day, no process decision)
 const DAY: f64 = 86_400.0;
@@ -67,8 +63,8 @@ impl Tally {
         }
     }
 
-    // A use at `t`: the first use the earliest, though a time of 0 (one `utc` could not read) starts it again, as the Python's
-    // `min(self.first, t) if self.first else t` did.
+    // A use at `t`. The first use is the earliest, except that a time of 0 (one `utc` could not read) clears it and the next use sets it
+    // again.
     pub fn use_at(&mut self, t: f64) {
         self.uses.push(t);
         self.first = if self.first == 0.0 {
@@ -100,13 +96,13 @@ impl Tally {
     }
 }
 
-// The tool `(kind, name)`, made where it is new (`t.setdefault`).
+// The tool `(kind, name)`, made where it is new.
 pub fn entry<'a>(t: &'a mut Tools, kind: &str, name: &str) -> &'a mut Tally {
     t.entry((kind.to_owned(), name.to_owned()))
         .or_insert_with(|| Tally::new(kind, name))
 }
 
-// `{"hook": "guard"}.get(kind, kind)`.
+// The kind a tool is listed under: what the registry and the usage log call a `hook` is a guard here.
 fn guard_kind(kind: &str) -> &str {
     if kind == "hook" {
         "guard"
@@ -129,7 +125,7 @@ fn reviews(root: &Path) -> BTreeSet<String> {
         .collect()
 }
 
-// The registry's `kind` of an entry, "step" where it names none: an entry that is no object is the Python's `AttributeError`.
+// The registry's `kind` of an entry, "step" where it names none; an entry that is no object is an error.
 fn registry_kind(entry: &Value) -> Result<String, Raised> {
     let Value::Object(m) = entry else {
         return Err("AttributeError: a registry entry is no object".to_owned());
@@ -137,9 +133,8 @@ fn registry_kind(entry: &Value) -> Result<String, Raised> {
     Ok(m.get("kind").map_or_else(|| "step".to_owned(), py_str))
 }
 
-// The fixed patterns `tools_of` and the fix-yield readings match, compiled once a process rather than once a call (feature 449 T167:
-// a Unicode `\w` compiles in milliseconds, and a report compiled them for every fix - the fix-yield tests' in-process time against
-// FR-008's tenth of a second).
+// The fixed patterns `tools_of` and the fix-yield readings match. They are compiled once a process, because a Unicode `\w` takes
+// milliseconds to compile and a report asks for them for every fix.
 static HOOK_FILE: std::sync::LazyLock<fancy_regex::Regex> =
     std::sync::LazyLock::new(|| re(r"^scripts/hooks/([\w-]+)-hooks\.sh$"));
 static AGENT_FILE: std::sync::LazyLock<fancy_regex::Regex> =
@@ -149,13 +144,13 @@ static HUNK: std::sync::LazyLock<fancy_regex::Regex> =
 static LINE_RULE: std::sync::LazyLock<fancy_regex::Regex> =
     std::sync::LazyLock::new(|| re(r"^[+-]([a-z][\w-]*)\s*:(?!=)"));
 
-// The tools a change's files belong to (feature 406 D165: a fix is read by its tools): a hook and the guards whose hook names a
-// changed helper, a refusing check, a review's agent file, a registered step by its file, a target whose recipe names a changed
-// script, and each Makefile target a hunk of `make_diff` (`git show -U0 -- Makefile`) changed.
+// The tools a change's files belong to, by which a fix is read: a hook and the guards whose hook names a changed helper, a refusing
+// check, a review's agent file, a registered step by its file, a target whose recipe names a changed script, and each Makefile target
+// that a hunk of `make_diff` (`git show -U0 -- Makefile`) changed.
 //
 // # Errors
 //
-// The inventory cannot be read: the Python's raise.
+// The inventory cannot be read.
 pub fn tools_of(
     root: &Path,
     files: &[String],
@@ -165,9 +160,8 @@ pub fn tools_of(
 }
 
 // What `tools_of` reads of the tree to place a file: the hooks' text, the refusing checks, each target's recipe and the registered
-// steps. Read once and asked for every fix of a report (feature 449 T167: each reading compiles a pattern per Makefile target, and
-// read once a fix it was nine tenths of the fix-yield tests' time against FR-008's tenth of a second); the tree does not change while
-// a report is made.
+// steps. It is read once and asked for every fix of a report, because each reading compiles a pattern per Makefile target; the tree
+// does not change while a report is made.
 pub struct Inventory {
     hook_text: Vec<(String, String)>,
     check_rel: BTreeMap<String, String>,
@@ -186,7 +180,7 @@ impl Inventory {
     }
 
     // [`Inventory::read`], the refusing checks taken from `checks` where [`collect`] already listed them: each listing compiles a
-    // pattern per target the entry points reach (feature 449 T167).
+    // pattern per target the entry points reach.
     pub(crate) fn read_with(
         root: &Path,
         checks: Option<&BTreeSet<PathBuf>>,
@@ -216,7 +210,7 @@ impl Inventory {
             })
             .collect();
         let make_path = root.join("Makefile");
-        // the Python read "" for a missing Makefile and then raised in `targets`; reading it here raises the same
+        // a missing Makefile is an error here, as it is in `targets`
         let make = read_text(&make_path)?;
         let named: BTreeMap<String, String> = targets(root)?
             .into_iter()
@@ -312,7 +306,7 @@ impl Inventory {
 //
 // # Errors
 //
-// The inventory or a record cannot be read where the Python raised.
+// The inventory or a record cannot be read.
 pub fn collect(root: &Path, guard_log: &Path) -> Result<Tools, Raised> {
     collect_keeping(root, guard_log).map(|(t, _)| t)
 }
@@ -353,7 +347,7 @@ pub(crate) fn collect_keeping(
         let kind = registry_kind(&e)?;
         entry(&mut t, guard_kind(&kind), &name);
     }
-    // each record tallied as it is read, none kept (497 T18)
+    // each record is tallied as it is read, none kept
     records::tally_guards(&mut t, guard_log);
     let dirs = records::git_dirs(root);
     let usage: Vec<PathBuf> = dirs.iter().map(|d| d.join("tool-usage.jsonl")).collect();
@@ -381,7 +375,7 @@ pub(crate) fn collect_keeping(
     Ok((t, checks))
 }
 
-// `datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%d")`: the microseconds rounded half to even first, as `CPython` rounds them.
+// The UTC day of `t`, `YYYY-MM-DD`, its microseconds rounded half to even first, as Python's `datetime` rounds them.
 #[must_use]
 pub fn day_rounded(t: f64) -> String {
     let mut whole = t.trunc();
@@ -467,7 +461,7 @@ pub fn now() -> f64 {
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
-// `l7r-gate measure tool-yield [--kind KIND] [--root ROOT]`; `root` is the tree's top, the Python's own `ROOT`.
+// `l7r-gate measure tool-yield [--kind KIND] [--root ROOT]`; `root` is the tree read where `--root` names none.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, home: &Path) -> Reply {
     let specs = [Spec::value("--kind"), Spec::value("--root")];

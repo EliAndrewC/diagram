@@ -1,6 +1,5 @@
-// The plain geometry the caption placer measures with (feature 449 T202): boxes, the caption's block as a four-cornered outline turned
-// with it, and the tests the derivation's `exact_test` and `shape_distance` count - whether a block meets a drawn outline, and how far
-// apart they stand. Written for the placer alone, from its derivation (`specs/449-rust-codebase/derivations/T198-placer.md`).
+// The plain geometry the caption placer measures with: boxes, the caption's block as a four-cornered outline turned with it, and the tests
+// its work counts call `exact_test` and `shape_distance` - whether a block meets a drawn outline, and how far apart they stand.
 //
 // Research: the placer's geometry - NONE: points, boxes and outlines measured, deciding nothing about where a caption stands
 
@@ -20,7 +19,6 @@ pub type Bx = (f64, f64, f64, f64);
 // Research: touching is not covering - NONE: a numerical tolerance, 1e-6 px, far under anything drawn
 pub const EPS: f64 = 1e-6;
 
-// The box around some points.
 #[must_use]
 pub fn bbox(pts: &[Pt]) -> Bx {
     pts.iter().fold(
@@ -49,7 +47,6 @@ pub fn holds(outer: Bx, inner: Bx) -> bool {
         && outer.3 >= inner.3 - EPS
 }
 
-// `b` grown by `d` on every side.
 #[must_use]
 pub fn grow(b: Bx, d: f64) -> Bx {
     (b.0 - d, b.1 - d, b.2 + d, b.3 + d)
@@ -143,7 +140,7 @@ pub fn length_inside(a: Pt, b: Pt, poly: &[Pt]) -> f64 {
         .sum()
 }
 
-// Is the closed outline convex (every turn the same way)?
+// Whether every corner of the closed outline turns the same way, a straight one counting as either.
 #[must_use]
 pub fn convex(poly: &[Pt]) -> bool {
     let n = poly.len();
@@ -190,7 +187,6 @@ pub fn quad_meets(quad: &[Pt; 4], poly: &[Pt], poly_convex: bool) -> bool {
         || quad.iter().any(|&p| inside(p, poly))
 }
 
-// The mean of a block's corners: its center.
 #[must_use]
 pub fn centroid(quad: &[Pt; 4]) -> Pt {
     (
@@ -212,14 +208,14 @@ pub fn nearest_on(p: Pt, a: Pt, b: Pt) -> (Pt, f64) {
     ((a.0 + t * dx, a.1 + t * dy), t)
 }
 
-// How far `p` stands from segment `ab`.
 #[must_use]
 pub fn seg_dist(p: Pt, a: Pt, b: Pt) -> f64 {
     let (q, _) = nearest_on(p, a, b);
     (p.0 - q.0).hypot(p.1 - q.1)
 }
 
-// The nearest pair of points between segments `ab` and `cd` (`(on ab, on cd)`): none apart when they cross.
+// The nearest pair of points between segments `ab` and `cd` (`(on ab, on cd)`); where they cross, the point of `ab` nearest `c` given
+// twice, so that the distance is zero.
 #[must_use]
 pub fn seg_pair(a: Pt, b: Pt, c: Pt, d: Pt) -> (Pt, Pt) {
     if segments_cross(a, b, c, d) {
@@ -238,7 +234,6 @@ pub fn seg_pair(a: Pt, b: Pt, c: Pt, d: Pt) -> (Pt, Pt) {
         .unwrap_or((a, c))
 }
 
-// The distance between two points.
 #[must_use]
 pub fn dist(p: Pt, q: Pt) -> f64 {
     (p.0 - q.0).hypot(p.1 - q.1)

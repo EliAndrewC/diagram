@@ -1,5 +1,5 @@
-// The compound generator's open-ground tests (feature 449 T152; split from `gen_tests_parts.rs` at the 1,000-line bar by 449 T265): the
-// open ground's unnamed void and the cart route from a gate to the granary's and the stables' doors, in either court.
+// The compound generator's open-ground tests: the unnamed void, the cart route from a gate to the granary's and the stables' doors, and
+// the lane kept past a door's tub.
 //
 // Research: the generator's open-ground tests - NONE: fixtures and assertions, deciding nothing about a building
 
@@ -97,9 +97,8 @@ fn the_open_ground_holds_no_unnamed_void_and_a_cart_reaches_the_granary_and_stab
 }
 
 // A granary stands on the office's side of the divider (0123: Pingyao built its granary north of the official quarters behind the war,
-// justice and works offices, not in the residence's court; building-review 2026-11-22 E1): one seated in the household's court is
-// refused whatever gate its court has (449 T274, which undid T265's walk from the inner court's own gate); one in the office court,
-// between the divider and the office hall, is reached by cart from an outer gate round the hall's end.
+// justice and works offices, not in the residence's court). One seated in the household's court is refused whatever gate its court has;
+// one in the office court, between the divider and the office hall, is reached by cart from an outer gate round the hall's end.
 #[test]
 fn a_granary_stands_on_the_offices_side_of_the_divider() {
     let granary = |court: &str, wall: &str| {
@@ -140,16 +139,16 @@ fn a_granary_stands_on_the_offices_side_of_the_divider() {
     let office = err(laid_out(&[hall, granary("outer", "divider")]));
     assert!(household.contains("household's court"), "{household}");
     // the fix the refusal names is 0123's drawing page's seat, an office-court flanking column beside the hall, never behind the
-    // office hall, where the household's court lies (449 T366)
+    // office hall, where the household's court lies
     let flank = "one of the office court's flank columns beside the office hall";
     assert!(household.contains(flank), "{household}");
     assert!(!household.contains("behind the office hall"), "{household}");
     assert!(office.is_empty(), "{office}");
 }
 
-// A granary's or stable's door on an end along its row opens on a lane a cart passes beside the door's tub (449 T388: the county example's
-// stables, entered at the west gable, put their tub in the 6 ft fire gap and left a cart 2.7 ft): on each pool sheet the program draws,
-// the ground between the tub and the nearest building across the lane is at least `CART_FT`.
+// A granary's or stable's door on an end along its row opens on a lane a cart passes beside the door's tub: on each generated pool sheet
+// the ground between the tub and the nearest building across the lane is at least `CART_FT`. The 6 ft fire gap alone, with the tub
+// standing in it, would leave a cart 2.7 ft.
 #[test]
 fn a_cart_route_door_on_an_end_keeps_a_carts_width_past_its_tub() {
     use super::ground::{CART_FT, CART_KINDS};
@@ -218,7 +217,7 @@ fn a_cart_route_door_on_an_end_keeps_a_carts_width_past_its_tub() {
     assert_eq!(lanes, 2, "the county's and the round trip's stables");
 }
 
-// 0082 (449 T397): a stables with a door on each end along its row holds a cart's lane at both ends, so seated at either end of its
+// 0082: a stables with a door on each end along its row holds a cart's lane at both ends, so seated at either end of its
 // row the wall past that door stands a whole lane off, not at the first door's end alone.
 #[test]
 fn a_door_on_each_end_keeps_a_carts_lane_at_both() {

@@ -1,7 +1,7 @@
-// The sheet's ink as the placer asks it (feature 449 T202, the derivation's "Indexes"): one grid of uniform cells over the sheet's
-// extent, built once a sheet, each blocking or crossable drawn thing filed by its box in every cell the box overlaps, and each placed
-// caption filed the same way as it is seated. A query reads the cells its box overlaps, every entry in them once (a visit stamp), and
-// compares each entry's box with its own; only an entry whose box met a block is tested against its true outline.
+// The sheet's ink as the placer asks it: one grid of uniform cells over the sheet's extent, built once a sheet, each blocking or crossable
+// drawn thing filed by its box in every cell the box overlaps, and each placed caption filed the same way as it is seated. A query reads
+// the cells its box overlaps, giving every entry in them once (a visit stamp); the search compares each entry's box with its own, and
+// tests against the true outline only an entry whose box met a block.
 //
 // Research: the grid - NONE: an index over the drawn shapes, deciding nothing about where a caption stands; what is filed, and at what weight, is claimed at [`Index::build`]
 
@@ -20,7 +20,7 @@ pub const CELL_PX: f64 = 48.0;
 // Research: the thinnest stroke - CONVENTION: half a pixel a side, as a leader's end reads a stroke (feature 449 T192); a drawn size on the sheet, not in the world
 pub const MIN_HALF_PX: f64 = 0.5;
 
-// What covering an entry costs a caption, in buildings: a building or fixture 1, a way half a building, another caption two.
+// What covering an entry costs a caption, in buildings: a building or fixture 1, a way half a building, any of the rest two.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Weight {
     Block,
@@ -65,9 +65,10 @@ pub struct Entry {
     pub convex: bool,
     pub bx: Bx,
     pub weight: Weight,
-    // A filled body's stroke half-width: its outline is ink even where its floor is a caption's ground.
+    // A filled body's stroke half-width: it sets how wide a band along the body's edge a leader may not run in.
     pub edge: f64,
-    // Segments an exact test of it counts (`exact_test`): a rectangle, disc, band or block one, a path one a point pair.
+    // Segments an exact test of it counts (`exact_test`): a rectangle, disc, band or block one, a path one a point pair, and an area that
+    // draws no ink, or open ground, one a point pair whatever its shape.
     pub segs: u64,
     // A drawn shape's filled body, filed whole (not a stroke's band nor a caption's block).
     pub body: bool,
@@ -279,7 +280,7 @@ impl Index {
         self.stamp.push(0);
     }
 
-    // The sheet's ink filed once (the derivation's build): every drawn thing a caption may not cover, at its weight.
+    // The sheet's ink filed once: every drawn thing a caption may not cover, at its weight.
     //
     // Research:
     //     what blocks - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: a caption never lies on another caption, a building, a well or a small fixture while any other choice exists; every drawn kind but open ground blocks, walls and doors included (the derivation's assumption 1)
@@ -367,7 +368,7 @@ impl Index {
                     }
                 }
             } else {
-                // unfilled, so stroked (an unstroked unfilled outline draws nothing, and was passed over above)
+                // unfilled, so stroked: an unstroked unfilled outline draws nothing, and went to `file_unseen` above
                 let half = s.edge.max(MIN_HALF_PX);
                 let edges: Vec<(Pt, Pt)> = ring(&s.poly).collect();
                 for (a, b) in edges {
@@ -456,8 +457,8 @@ fn background(s: &Shape, view: Bx) -> bool {
     s.kind == "-" && s.tag == "rect" && holds(bbox(&s.poly), view)
 }
 
-// What a caption's seat is tested against, beside the grid: its own parts, its feature's box, whether it names open ground, and where
-// its first line stands in the paint order.
+// What a caption's seat is tested against, beside the grid: its own parts, its feature's box, whether it names open ground, and where it
+// stands in the paint order.
 #[derive(Clone, Copy)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -468,7 +469,7 @@ pub struct Own<'a> {
     pub fbox_sheet: Option<Bx>,
     // Does the caption name open ground?
     pub ground: bool,
-    // The paint order of its first line element: ink painted after it lies over it.
+    // The caption's paint order ([`super::captions::Caption::at`]): ink painted after it lies over it.
     pub at: usize,
     // Are the feature's own strokes (its partitions, its details) ink to it? The first pass on the feature asks so.
     pub clear_own_lines: bool,
@@ -482,12 +483,12 @@ pub struct Own<'a> {
     pub subtree: Option<(usize, usize)>,
     // A region's last pass: how far above and below another caption's letters it keeps, so the two do not read as one block.
     pub stack: f64,
-    // The feature's very last pass: its own outline's stroke is no obstacle (a name as wide as its feature).
+    // The try after every place at the usual gap: its own outline's stroke is no obstacle (a name as wide as its feature).
     pub on_outline: bool,
 }
 
 impl Own<'_> {
-    // How an entry stands to this caption: `Skip` (its own feature, or a shape it is no obstacle to) or `Ink`.
+    // How an entry stands to this caption: `Skip` (its own feature, or a shape that is no obstacle to it) or `Ink`.
     //
     // Research:
     //     the feature's own parts - CONVENTION: the derivation's clean test, reading 0242's "a feature large enough to hold its name is named on itself": its own parts - its partitions and details included - are no obstacle to its caption (the derivation's clean test), but its drawn outline is, and a part another caption names is that caption's, a name set on it reading as naming it
@@ -592,7 +593,6 @@ impl Entry {
     }
 }
 
-// Does a box meet an entry's box?
 #[must_use]
 pub fn near(b: Bx, e: &Entry) -> bool {
     boxes_meet(b, e.bx)

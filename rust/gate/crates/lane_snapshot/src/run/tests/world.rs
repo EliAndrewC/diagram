@@ -1,11 +1,11 @@
-// THE WORLD A BATCH RUN IS TESTED IN (476 T35, out of `tests.rs` for its size): the stand-in `make land`, `make carry` and
-// `make arbiter-ask` of the clone's Makefile, and [`world`], which makes the scratch world in the develop branch layout.
+// The world a batch run is tested in: the stand-in `make land`, `make carry` and `make arbiter-ask` of the clone's Makefile, and
+// [`world`], which makes the scratch world in the develop branch layout.
 
 use super::*;
 
 // The gate's red test of the crate `lib/two`, as `make done` writes it in the lane's tree (`@T@` and `@TREE@` the stand-in's): one
-// whole line, its newline its own (461 T199: without it a later attempt's line of the same batch was glued onto this one in the
-// event log and never read, so a test asserting a later run's red read it green unless the test added the newline itself).
+// whole line, its newline its own. Without it a later attempt's line of the same batch would be glued onto this one in the event
+// log and never read, and a test asserting a later run's red would read it green.
 pub(super) const PHASE: &str = concat!(
     r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#,
     "\n"
@@ -14,9 +14,8 @@ pub(super) const PHASE: &str = concat!(
 // A task's `phase-<task>` file in the common directory: its line written to the feature's event log as the checks write theirs,
 // stamped now and in the tree the landing runs in, and the landing red; a `kill` file: `make` itself killed, so no exit code; a
 // `refuse` file: the first pass's refusal, its text printed and the landing red (with `refuse-once`, at the first attempt alone); a
-// `refuse-<task>` file: that refusal wherever the set holds the task; a tracked
-// `specs/<feature>/archive/refuse.md` in the tree: its text the first pass's refusal, the landing red (465 T11: a spec defect the
-// tree itself holds, so a tree that drops the file passes).
+// `refuse-<task>` file: that refusal wherever the set holds the task; a tracked `specs/<feature>/archive/refuse.md` in the tree:
+// its text the first pass's refusal, the landing red (a spec defect the tree itself holds, so a tree that drops the file passes).
 pub(super) const RED_LINES: &str = concat!(
     "\t",
     r#"@for f in specs/*/archive/refuse.md; do if [ -f "$$f" ]; then cat "$$f"; exit 1; fi; done"#,
@@ -40,25 +39,25 @@ pub(super) const PUSH_LINES: &str = concat!(
     "\n"
 );
 
-// A `carry-refused-<sha>` file in the common directory: that commit's carry refuses the lane's tree before it picks anything, as the
-// real one does a tree holding unfinished work (461 T156).
+// A `carry-refused-<sha>` file in the common directory: that commit's carry refuses the lane's tree before it picks anything, as
+// the real one does a tree holding unfinished work.
 pub(super) const CARRY_LINES: &str = concat!(
     "\t",
     r#"@if [ -f "$$(git rev-parse --git-common-dir)/carry-refused-$(COMMIT)" ]; then echo "carry: refused - nothing carried; $$(pwd) holds unfinished work:" >&2; exit 2; fi"#,
     "\n"
 );
 
-// A `probe-lock` file in the common directory: the landing writes to `probed` whether the lane's tree's lock is held while it runs
-// (461 T113), then the holder's words.
+// A `probe-lock` file in the common directory: the landing writes to `probed` whether the lane's tree's lock is held while it runs,
+// then the holder's words.
 pub(super) const PROBE_LINES: &str = concat!(
     "\t",
     r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f "$$c/probe-lock" ]; then if flock -n "$$c/land-alone.lock" true; then echo free; else echo held; fi > "$$c/probed"; cat "$$c/land-alone.lock" >> "$$c/probed"; fi"#,
     "\n"
 );
 
-// `make land`'s first pass alone (`L7R_LAND_FIRST_PASS`, 464 T67, as the snapshot's gated attempt asks it): each run's tasks kept in
-// the common directory's `first-passes`, and the tree's `refuse.md` (494 T74), the `refuse` and `refuse-<task>` files' refusals said there as the landing's first pass
-// says them; else clean.
+// `make land`'s first pass alone (`L7R_LAND_FIRST_PASS`, as the snapshot's gated attempt asks it): each run's tasks kept in the
+// common directory's `first-passes`, and the tree's `refuse.md`, the `refuse` and `refuse-<task>` files' refusals said there as the
+// landing's first pass says them; else clean.
 pub(super) const FIRST_LINES: &str = concat!(
     "\t",
     r#"@c=$$(git rev-parse --git-common-dir); echo "$(T)" >> "$$c/first-passes"; for f in specs/*/archive/refuse.md; do if [ -f "$$f" ]; then cat "$$f"; exit 1; fi; done; if [ -f "$$c/refuse" ]; then cat "$$c/refuse"; if [ -f "$$c/refuse-once" ]; then rm "$$c/refuse" "$$c/refuse-once"; fi; exit 1; fi; for t in $(T); do if [ -f "$$c/refuse-$$t" ]; then cat "$$c/refuse-$$t"; exit 1; fi; done; echo "land: the first pass is clean""#,
@@ -66,23 +65,22 @@ pub(super) const FIRST_LINES: &str = concat!(
 );
 
 // The stand-in Makefile: `make carry` a cherry-pick, `make land` (its first pass above) says what it was given and pushes. It ticks
-// nothing, as the real landing ticks nothing (`land/ticks.rs`, TASK_TICK_BRANCH.landing_ticks_nothing): until 485 T150 it ticked
-// each `T=`, and the batch tests asserted a tick the real `make land` no longer writes.
+// nothing, as the real landing ticks nothing (`land/ticks.rs`, TASK_TICK_BRANCH.landing_ticks_nothing), so that no test asserts a
+// tick the real one never writes.
 pub(super) const MAKEFILE: &str = "carry:\n@CARRY@\tgit cherry-pick $(COMMIT)\nland:\nifdef L7R_LAND_FIRST_PASS\n@FIRST@else\n@PROBE@@RED@\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]; then echo red; exit 1; fi\n\t@echo \"land F=$(F) T=$(T) NOTE=$(NOTE) batch=$$L7R_LANE_BATCH spec=$$SPECIFY_FEATURE alone=$$L7R_LAND_ALONE backup=$$SYNC_BACKUP\"\n@PUSH@\tgit push -q origin HEAD:main\nendif\n";
 
-// The round arbiter's ask (461 T18), as the lane runs it in its tree: its words kept in the common directory's `asked` file, the
-// bundle named on stdout.
+// The round arbiter's ask, as the lane runs it in its tree: its words kept in the common directory's `asked` file, the bundle named
+// on stdout.
 pub(super) const ASK: &str = concat!(
     "arbiter-ask:\n\t",
     r#"@c=$$(git rev-parse --git-common-dir); printf '%s\n' "SUBJECT=$(SUBJECT) FILES=$(FILES) spec=$$SPECIFY_FEATURE dir=$$SPECIFY_FEATURE_DIRECTORY" '$(WHY)' >> "$$c/asked"; echo "bundle: /tmp/arbiter-$(SUBJECT)/MANIFEST.md""#,
     "\n"
 );
 
-// The world in the develop branch layout (`l7r_base::layout`, [`Shape::Layout`](l7r_base::layout::Shape::Layout); 476 T35, step
-// 11's unit R-T10): the main checkout `repo` and the coordinator's tree `repo/.worktrees/coordinator` named in the pool's
-// registry beside the lane's tree, so the runner reads its `specs/`, rulings and `origin/main` where the session keeps them. The
-// coordinator's tree is `l7r_gate_core::ci::layout_world::coordinator_tree`'s, then put on `main`, which the checkout left (476 T37, in place
-// of this module's own `tests/layout.rs`).
+// The world in the develop branch layout (`l7r_base::layout`, [`Shape::Layout`](l7r_base::layout::Shape::Layout)): the main
+// checkout `repo` and the coordinator's tree `repo/.worktrees/coordinator` named in the pool's registry beside the lane's tree, so
+// the runner reads its `specs/`, rulings and `origin/main` where the session keeps them. The coordinator's tree is
+// `l7r_gate_core::ci::layout_world::coordinator_tree`'s, then put on `main`, which the checkout left.
 pub(super) fn world(tag: &str) -> World {
     let dir = scratch(tag);
     let origin = dir.path().join("origin.git");
@@ -118,7 +116,7 @@ pub(super) fn world(tag: &str) -> World {
         "specs/461-x/tasks.md",
         "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n- [ ] T05 five\n- [ ] T06 six\n- [ ] T07 seven\n",
     );
-    // a second feature, for a batch of several (461 T101): its tasks' ids the first's
+    // a second feature, for a batch of several features, its task ids the same as the first's
     put(
         &clone,
         "specs/462-y/tasks.md",

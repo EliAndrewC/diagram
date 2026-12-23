@@ -1,21 +1,19 @@
-// THE REPAIR CHAINS (499 T35; the GM's words of lane-628, "a batch is split only at a chain's ends", and its task line's "a split
-// keeps a change with its own repairs and the commits that mend it"): each hand-in of the batch that answers a repair entry
-// (`repair_of`), read on the candidate's chain with
+// The repair chains: the places of a candidate's chain of commits that a split must keep together. A repair is a hand-in of the
+// batch that answers a repair entry (`repair_of`). Its chain is the repair itself and
 //
-// - each change the entry ejected, where the chain holds it or a hold-out's copy of it;
-// - each revert of one of those on the chain (a `revert` line's `to`);
-// - each later commit of the chain, a merge none, that rewrites a line the repair wrote: the lines its diff takes out, over the files
-//   the repair touched, blamed in its parent ([`menders_in`]) - the commits that mend it.
+// - each change the entry ejected, where the candidate holds it or a hold-out's copy of it;
+// - each revert of one of those (a `revert` line's `to`);
+// - each later commit, a merge none, that mends the repair ([`menders_in`]): one of the lines its diff takes out, in a file the
+//   repair touched, is blamed on the repair.
 //
-// Its first and last place, with the repair's own, are one of [`super::step::Desc::chains`], and the search cuts inside none
-// (`step::cuts`), a red over it read on the chain's changes, its repair first (`Replay::blamed`, 499 T43); a lone repair cuts nothing. WHY: lane-628 (2026-12-20) cut its first half at staging 0c350f4286, inside the chain from 495 T77 (4f0b059323),
-// through its revert cf4392820c and its repair r663 (fa63228f1e, which laid 495's T78 and T79 plan stubs back) to 770b8aab7c (495
-// T83), which took them out again: spec-lint refused a state no change handed in.
+// The first and last of these places, with the repair's own, are one of [`super::step::Desc::chains`], and the search cuts inside
+// none (`step::cuts`). A prefix that ended inside one would be a state that no change handed in, such as a repair without the
+// commit that mends it, and a check would refuse it for a fault of the cut. A red over a chain is read on the chain's changes, its
+// repair first (`Replay::blamed`). A repair with no other place makes no chain.
 //
-// SCOPED TO REPAIRS (deliberate deviation from a chain of every change): the same link over every change of lane-628's candidate (206
-// commits, measured 2026-12-20 by a script over `git blame` of each commit's taken-out lines in its first parent) left no cut but the
-// whole - filings' lines rewritten by their hand-ins, archive rolls rewriting plan stubs - so a chain is a repaired change's alone, as
-// the task line names it. One level: a commit that mends a mender is not followed (the easier route).
+// Deliberate deviation: only a repair has a chain, not every change. The same link taken over every change of a large candidate
+// left no cut but the whole, since a hand-in rewrites its filing's lines and an archive roll rewrites other tasks' plan sections. A
+// commit that mends a mender is not followed either; that was the easier route.
 
 use std::path::Path;
 
@@ -93,9 +91,9 @@ pub(in crate::run) fn menders_in(tree: &Path) -> impl Fn(&[Point], usize) -> Vec
     move |chain, p| mended_by(chain, p, &|args| git(tree, args).1)
 }
 
-// [`menders_in`]'s menders on what `read` answers for each git call's arguments (491 T18: the repository's reading the caller's) -
-// the files the commit touched (`diff-tree`), each later commit's taken-out lines over them (`diff -U0`, [`taken`]) and their blame
-// in its parent (`blame --porcelain`, [`blamed`]).
+// [`menders_in`]'s menders, with `read` answering each git call's arguments: the files the commit touched (`diff-tree`), each later
+// commit's taken-out lines in them (`diff -U0`, [`taken`]) and the blame of those lines in its parent (`blame --porcelain`,
+// [`blamed`]).
 fn mended_by(chain: &[Point], p: usize, read: &dyn Fn(&[&str]) -> String) -> Vec<usize> {
     let wrote = chain[p].sha.as_str();
     let listed = read(&["diff-tree", "--no-commit-id", "--name-only", "-r", wrote]);

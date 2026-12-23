@@ -1,6 +1,6 @@
-// A count typed into a notes file's CURRENT prose, held to what the map ships or the sheet draws (feature 449 T170, `notes_census.py`'s
-// second and third halves): feature 294 B14 (a hamlet's notes against its manifest, [`stale_counts`]) and B15b (a building map's notes
-// against the sheet's own tags, [`stale_sheet_counts`], which `pool_check.rs` holds every pool sheet to).
+// A count typed into a notes file's current prose, held to what the map ships or the sheet draws: a hamlet's notes against its manifest
+// ([`stale_counts`]), and a building map's notes against the sheet's own tags ([`stale_sheet_counts`], which `pool_check.rs` holds every
+// pool sheet to).
 //
 // History is exempt: a section whose heading dates it or names its feature, pass or round, and a paragraph or bullet carrying its own
 // date (a sheet's journal also by month), records counts that were true when written.
@@ -48,7 +48,7 @@ pub const WORDS: [&str; 21] = [
     "twenty",
 ];
 
-// The kinds a typed count names, in the Python's order (the alternation's).
+// The kinds a typed count names, in the order the pattern tries them.
 pub const COUNTED: [&str; 10] = [
     "farmhouses",
     "households",
@@ -62,8 +62,8 @@ pub const COUNTED: [&str; 10] = [
     "wood sheds",
 ];
 
-// The nouns a sheet's notes type a count of, and the object each counts on the sheet. Arches are NOT counted: the notes type them as
-// ranges and rules, never as a census, and a drawn arch is a group of strokes no tag marks as one (measured 2026-10-01 on the six sheets).
+// The nouns a sheet's notes type a count of, and the object each counts on the sheet. Arches are not counted: the notes type them as
+// ranges and rules, never as a census, and a drawn arch is a group of strokes no tag marks as one.
 pub const SHEET_NOUNS: [(&str, &str); 5] = [
     ("fire-water tubs", "tubs"),
     ("tubs", "tubs"),
@@ -72,10 +72,10 @@ pub const SHEET_NOUNS: [(&str, &str); 5] = [
     ("wells", "wells"),
 ];
 
-// A heading that dates its section, or names the feature or pass it records, is HISTORY.
+// A heading that dates its section, or names the feature, pass or round it records, marks the section as history.
 static HISTORY: LazyLock<Regex> =
     LazyLock::new(|| py(r"\b(?:\d{4}-\d{2}-\d{2}|[Ff]eature \d{3}|pass \d+|round \d+)\b"));
-// the Python's `^#{1,6} .*$` under `re.M`: `.` stops at a newline, so the line's end needs no `$`
+// a heading's whole line: `.` stops at a newline, so the pattern needs no `$`
 static HEADING: LazyLock<Regex> = LazyLock::new(|| py(r"(?m)^#{1,6} .*"));
 static DATED: LazyLock<Regex> = LazyLock::new(|| py(r"\b\d{4}-\d{2}-\d{2}\b"));
 static MONTH_DATED: LazyLock<Regex> = LazyLock::new(|| py(r"\b\d{4}-\d{2}\b"));
@@ -97,8 +97,8 @@ static SHEET_COUNT: LazyLock<Regex> = LazyLock::new(|| {
         nouns.join("|")
     ))
 });
-// A count after a determiner names a PART of the sheet's objects, not their census ("the house's two privies"); the word list is a
-// GUESS - the forms the six sheets' notes use for a part (measured 2026-10-01).
+// A count after a determiner names a part of the sheet's objects, not their census ("the house's two privies"). The word list is a
+// GUESS: the forms the pool sheets' notes use for a part.
 static PART_OF_THE_WHOLE: LazyLock<Regex> = LazyLock::new(|| {
     py(r"(?i)(?:\b(?:the|its|their|his|her|own|these|those|both|each|all)|'s)\s+$")
 });
@@ -119,7 +119,7 @@ fn dated(re: &Regex, block: &str) -> bool {
     re.is_match(block).unwrap_or(false)
 }
 
-// The notes' CURRENT description: every section whose heading is not history, less the census block, less every paragraph or bullet
+// The notes' current description: every section whose heading is not history, less the census block, less every paragraph or bullet
 // carrying its own date.
 #[must_use]
 pub fn current_prose(text: &str) -> String {
@@ -147,8 +147,9 @@ pub fn current_prose(text: &str) -> String {
     blocks.join("\n\n")
 }
 
-// A typed count's value: its digits (of any script, as Python's `int()`), or its word's - a word the case-blind match took that
-// `lower()` does not give back (`ſix`) is the Python's `KeyError`. The digits are kept as text, a count of any length compared exactly.
+// A typed count's value: its digits (of any script, as Python's `int()` reads them), or its word's. A word the case-blind match took but
+// lowercasing does not give back (`ſix`) is refused as a `KeyError`. The digits are kept as text, so a count of any length is compared
+// exactly.
 fn typed(word: &str) -> Result<String, Error> {
     let digits: Option<String> = word
         .chars()
@@ -166,7 +167,8 @@ fn typed(word: &str) -> Result<String, Error> {
         .ok_or_else(|| Error::new("KeyError", lower))
 }
 
-// How many of `kind` the manifest ships (`COUNTED`'s readings).
+// How many of `kind`, one of [`COUNTED`], the manifest ships. Households and homesteads are its houses, and privies and wood sheds are
+// read from the farm fixtures.
 fn shipped(kind: &str, m: &Value) -> Result<usize, Error> {
     let fixtures = |want: &str| -> Result<usize, Error> {
         let mut n = 0;
@@ -194,10 +196,10 @@ fn shipped(kind: &str, m: &Value) -> Result<usize, Error> {
     }
 }
 
-// Each count the notes' current prose types that the manifest does not ship - "15 farmhouses" on a map of 16 (feature 294 B14).
+// Each count the notes' current prose types that the manifest does not ship - "15 farmhouses" on a map of 16.
 //
 // # Errors
-// A manifest of the wrong shape, or a matched word with no value, as the Python raised them.
+// A manifest of the wrong shape, or a matched word with no value.
 pub fn stale_counts(text: &str, m: &Value) -> Result<Vec<String>, Error> {
     let mut out = Vec::new();
     for c in COUNT
@@ -214,7 +216,7 @@ pub fn stale_counts(text: &str, m: &Value) -> Result<Vec<String>, Error> {
     Ok(out)
 }
 
-// How many of each counted object the sheet DRAWS, read from its tags: a tub is a circle of the fire-water group; a privy a
+// How many of each counted object the sheet draws: a tub is a circle of the fire-water group, known by its fill; a privy a
 // latrine-tagged rect in the privy fill (its collection hatch is not a second privy); a well a well-tagged rect in the curb fill.
 //
 // # Errors
@@ -233,7 +235,7 @@ pub fn sheet_counts(svg: &str) -> Result<[(&'static str, usize); 3], Error> {
     Ok([("tubs", tubs), ("privies", privies), ("wells", wells)])
 }
 
-// A sheet's notes' CURRENT prose: [`current_prose`], less every block dated by month.
+// A sheet's notes' current prose: [`current_prose`], less every block dated by month.
 #[must_use]
 pub fn sheet_prose(notes: &str) -> String {
     let prose = current_prose(notes);
@@ -244,8 +246,8 @@ pub fn sheet_prose(notes: &str) -> String {
     blocks.join("\n\n")
 }
 
-// Each census count a sheet's notes type in their CURRENT prose that the sheet does not draw - "11 tubs" on a sheet of 10 (feature 294
-// B15b). Dated history is exempt, and so is a count of a part (`the house's two privies`).
+// Each census count a sheet's notes type in their current prose that the sheet does not draw - "11 tubs" on a sheet of 10. Dated history
+// is exempt, and so is a count of a part ("the house's two privies").
 //
 // # Errors
 // As [`sheet_counts`], and a matched word with no value.
@@ -255,7 +257,7 @@ pub fn stale_sheet_counts(notes: &str, svg: &str) -> Result<Vec<String>, Error> 
     let mut out = Vec::new();
     for c in SHEET_COUNT.captures_iter(&prose).map_while(Result::ok) {
         let start = c.get(0).map_or(0, |m| m.start());
-        // the 40 CHARACTERS before the count (the Python's slice of a `str`), searched as a string of their own
+        // the 40 characters (not bytes) before the count, searched as a string of their own
         let before = &prose[..start];
         let from = before.char_indices().rev().nth(39).map_or(0, |(i, _)| i);
         if PART_OF_THE_WHOLE.is_match(&before[from..]).unwrap_or(false) {

@@ -1,5 +1,4 @@
-// The raster's host, its refusals and its renders' edges (feature 449 T150); part A's page lockstep held every
-// document and picture to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`).
+// The raster's host, its refusals and its renders' edges; `page/held.rs` holds the documents and runs the pool's pictures.
 //
 // Research: the raster's tests - NONE: fixtures and assertions, deciding nothing about a building
 
@@ -60,7 +59,7 @@ fn the_id_map_refuses_what_its_palette_cannot_hold() {
             keys.len()
         )
     );
-    // a class group inside a class group is painted with its outer one; a group the keys do not name is the Python's KeyError
+    // a class group inside a class group is painted with its outer one; a group the keys do not name is a `KeyError`
     let nested =
         "<svg ><g class=\"f f-a\" data-k=\"a\"><g class=\"f f-b\" data-k=\"b\"></g></g></svg>";
     let (doc, palette) = id_map_doc(nested, &["a".into(), "b".into()]).unwrap();

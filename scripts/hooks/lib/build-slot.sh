@@ -50,6 +50,9 @@
 # other it may start on is held; never grown by. Left untaken at the policy's word `eight` or `places`, at a count set by hand or lowered
 # with the memory limit, and unless the sampler's fresh `mem-used` beside the slots is 2,171 MiB or more under the limit.
 
+# THE CRITICAL PATH'S TWO ARE NOT LENT (511 T14; `slot/pool.rs` says why): no ordinary build grows by `token-0` or `token-1`; at the
+# policy's word `one` by `token-1` alone, at `all` by both.
+
 # A BUILDER'S GATE BUILD GOES FIRST (499 T57, a trial; `slot/pool.rs` says why): a builder tree's `l7r-gate` tool build
 # (`_build_slot_gate`) marks its wait for a first token on `token-want-gate`, which a long build's first gives way to, and while it
 # is short of a further token it holds `token-want-gate-more`, which every other build's growth but a critical one's gives way to.
@@ -575,14 +578,19 @@ _build_slot_wanted() {
 # _BUILD_SLOT_TOKEN (`pool.rs`' `grown`): one it may start on while no call waits - or, <own> and <common> given, where idle ones are
 # lent, a common one, else the lane's, else the critical path's, each while no call that may take it waits for its first; none for an
 # ordinary build (<from> past 0) while a critical one is short of one, its `token-want-more` held (497 T91, `pool.rs`' `MORE`), nor,
-# but for <gate> (a builder's gate build), while a builder's gate build is short of one, its `token-want-gate-more` held (499 T57)
+# but for <gate> (a builder's gate build), while a builder's gate build is short of one, its `token-want-gate-more` held (499 T57); an
+# ordinary build's never the critical path's, but at the policy's word `one` or `all` (511 T14)
 _build_slot_grown() {
   if [ -z "${5:-}" ]; then ! _build_slot_wanted "$1" && _build_slot_token "$1" "$2" "$3"; return; fi
   [ "$2" -gt 0 ] && _build_slot_wanted "$1" token-want-more && return 1
   [ "$2" -gt 0 ] && [ -z "${6:-}" ] && _build_slot_wanted "$1" token-want-gate-more && return 1
   ! _build_slot_wanted "$1" && _build_slot_token "$1" "$5" "$3" && return 0
   ! _build_slot_wanted "$1" token-want-lane && _build_slot_token "$1" "$4" "$5" && return 0
-  ! _build_slot_wanted "$1" token-want-critical && _build_slot_token "$1" 0 "$4"
+  # PROCESS: GUESS - the tokens never lent to an ordinary build, `slot/policy.rs`'s `KEPT`
+  local kept=2; _build_slot_word "$1"
+  case $_BUILD_SLOT_WORD in one) kept=1 ;; all) kept=0 ;; esac
+  [ "$2" -eq 0 ] && kept=0
+  ! _build_slot_wanted "$1" token-want-critical && _build_slot_token "$1" "$kept" "$4"
 }
 
 # _build_slot_broker <dir> <fifo> <from> <count> <launcher pid> [<own> <common> [<gate>]]: THE SHELL'S BROKER (477 T707), `pool.rs`' `broke` - each tick every

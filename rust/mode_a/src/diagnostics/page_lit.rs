@@ -1,13 +1,10 @@
-// Light one class on a map's page and report which classes' pixels change - the reviewer's page measurement (`tools/page_lit.py`,
-// feature 231; ported by feature 449 T150, the engine port's step 2, and the Python deleted).
+// Lights one class on a map's page and reports, for each class, what share of its on-screen pixels changed. It is a tool of its own so
+// that a reviewer needs no scratch script for a pixel check. It gives a measurement and never a verdict.
 //
-// WHY THIS EXISTS (feature 231, the GM 2026-09-12: *"there's no reason to need to write a scratch script to do pixel checks every single
-// time ... think about what that reviewer pass is actually doing and what tools it needs, and then give it those tools"*): for a class
-// lit on the page, what share of every OTHER class's pixels changes? The page knows which class every map pixel belongs to - its class
-// id map, carried in its payload with its palette - and exposes `window.l7rMap.highlight`, so the measure is a screenshot before and
-// after lighting, each screen pixel attributed through the SVG's screen transform to the class the id map answers there. The browser
-// half is `l7r-browser lit` (`rust/browser/src/lit.rs`), run as a program through the tree's launcher, as the gate's archive runs it;
-// the attribution and the report are here, the numpy arithmetic's exactly. MEASUREMENT, NEVER VERDICT (feature 193).
+// The page knows which class every map pixel belongs to, by the class id map it carries in its payload with a palette, and it exposes
+// `window.l7rMap.highlight`. So the measure is a screenshot before and after lighting, each screen pixel carried through the SVG's screen
+// transform to the class the id map answers there. The browser half is `l7r-browser lit` (`rust/browser/src/lit.rs`), run as a program
+// through the tree's launcher; the attribution and the report are here.
 //
 // Research: the page measure - NONE: a measurement for a reviewer, no map decision
 
@@ -39,7 +36,7 @@ pub struct Shot {
     pub after: Vec<u8>,
 }
 
-// A JSON number as Python's `float()` takes it.
+// A JSON value as a number, refused in the words of Python's `float()`.
 fn number(v: &Value, what: &str) -> Result<f64, Error> {
     v.as_f64().ok_or_else(|| {
         Error::new(
@@ -52,7 +49,7 @@ fn number(v: &Value, what: &str) -> Result<f64, Error> {
     })
 }
 
-// The `n` numbers of a JSON list, unpacked as the Python unpacked them.
+// The numbers of a JSON list that must hold `n` of them.
 fn numbers(v: &Value, n: usize, what: &str) -> Result<Vec<f64>, Error> {
     let items = v.as_array().map(Vec::as_slice).unwrap_or_default();
     if items.len() != n {
@@ -67,10 +64,9 @@ fn numbers(v: &Value, n: usize, what: &str) -> Result<Vec<f64>, Error> {
 // A class and its (changed pixels, on-screen pixels).
 pub type Share = (String, (usize, usize));
 
-// `{class: (changed pixels, on-screen pixels)}` for a screenshot pair (`attribute`): each screen pixel's center carried to map
-// coordinates through the inverse of the screen transform, shifted by the viewBox's origin and scaled by the id map's pixels per user
-// unit (feature 200 crops the viewBox, so the id map IS the viewBox), and answered by the id map as the page answers the pointer. Each
-// operation in numpy's order, nothing fused.
+// The (changed pixels, on-screen pixels) of each class for a pair of screenshots. Each screen pixel's center is carried to map coordinates
+// through the inverse of the screen transform, shifted by the viewBox's origin and scaled by the id map's pixels per user unit, because
+// the id map covers the viewBox exactly. The id map then answers for it as it answers the pointer on the page.
 //
 // # Errors
 // Screenshots of different sizes, or a transform or viewBox that is not numbers.
@@ -116,7 +112,7 @@ pub fn attribute(
         let ux = ((sx - e) * d - (sy - f) * c) / det;
         let uy = ((sy - f) * a - (sx - e) * b) / det;
         let (mx, my) = (((ux - vx) * kx).floor(), ((uy - vy) * ky).floor());
-        // numpy casts a non-finite float to the most negative int64 - off the map; `as` would make NaN 0, on it
+        // a coordinate that is not finite is off the map; an `as` cast alone would make a NaN 0, which is on it
         if !(mx.is_finite()
             && my.is_finite()
             && mx >= 0.0
@@ -148,7 +144,7 @@ pub fn attribute(
     Ok(out)
 }
 
-// The shares, largest first; the lit class is what should sit at the top (`report`).
+// The shares, largest first; the lit class is what should sit at the top.
 //
 // # Errors
 // A zoom that is no number.
@@ -186,7 +182,8 @@ pub fn report(
     Ok(lines.join("\n"))
 }
 
-// `os.path.abspath`: joined to the working directory and normalized, `.` and `..` resolved by name, no link followed.
+// `path` made absolute as Python's `os.path.abspath` makes it: joined to the working directory and normalized, `.` and `..` resolved by
+// name, no link followed.
 #[must_use]
 pub fn abspath(path: &str) -> String {
     let joined = if path.starts_with('/') {
@@ -244,11 +241,11 @@ pub fn shoot(launcher: &Path, page: &str, key: &str, vector: bool) -> Result<Sho
     })
 }
 
-// The sides of the icons PIL wrote (`IcoImagePlugin._save`'s default `sizes`), each square.
+// The sides of the icon frames PIL writes by default (`IcoImagePlugin`), each square.
 const ICON_SIDES: [u32; 7] = [16, 24, 32, 48, 64, 128, 256];
 
 // The size PIL's `thumbnail` gives a `w` x `h` image fitted in a `side` square: the long side the square's, the short one whichever of its
-// floor and ceiling keeps the aspect closer (the floor on a tie, never below 1), in exact integers where PIL compared floats.
+// floor and ceiling keeps the aspect closer (the floor on a tie, never below 1), in exact integers where PIL compares floats.
 fn thumbnail(w: u32, h: u32, side: u32) -> (u32, u32) {
     let (w, h, s) = (u64::from(w), u64::from(h), u64::from(side));
     let fit = |n: u64| u32::try_from(n.max(1)).unwrap_or(side);
@@ -257,7 +254,7 @@ fn thumbnail(w: u32, h: u32, side: u32) -> (u32, u32) {
         let (lo, off) = (s * w / h, |n: u64| (w * s).abs_diff(n * h));
         (fit(if off(lo + 1) < off(lo) { lo + 1 } else { lo }), side)
     } else {
-        // PIL's key |w/h - s/n|, its denominators h*n cross-multiplied; a zero the closest, as PIL's key put it
+        // PIL's key |w/h - s/n|, its denominators h*n cross-multiplied; a floor of zero counts as the closest, as in PIL's key
         let (lo, off) = (s * h / w, |n: u64| (w * n).abs_diff(s * h));
         let ceil_closer = lo > 0 && off(lo + 1) * lo < off(lo) * (lo + 1);
         (side, fit(if ceil_closer { lo + 1 } else { lo }))
@@ -275,10 +272,8 @@ fn icon_frame(
     image::codecs::ico::IcoFrame::as_png(frame.as_raw(), fw, fh, image::ExtendedColorType::Rgb8)
 }
 
-// The lit shot saved where `--out` names (PIL's `after.save(out)`): the format chosen by the name's extension, as PIL chose it - a PNG
-// as the screenshot's own bytes (the same pixels PIL's re-encode held), any other format the `image` crate writes encoded from the
-// screenshot's pixels (feature 449 T150; a lossy or quantizing format's pixels are its encoder's, not PIL's - measured in the task's
-// report). A name with no format PIL or this port knows is refused in PIL's words.
+// The lit shot saved where `--out` names, in the format its extension chooses, as PIL chooses it: a PNG as the screenshot's own bytes,
+// any other format the `image` crate writes encoded from the screenshot's pixels. A name of no such format is refused in PIL's words.
 //
 // # Errors
 // The name's format unknown or not written here, or the file unwritable.
@@ -314,9 +309,8 @@ pub fn save(out: &str, png: &[u8]) -> Result<(), Error> {
         image::Rgb([shot.data[at], shot.data[at + 1], shot.data[at + 2]])
     });
     let mut buf = std::io::Cursor::new(Vec::new());
-    // AS PIL WROTE THESE TWO (feature 449 T150's differential): an RGB image as a binary pixmap (`P6`) whatever the name, where the
-    // crate's default wrote a PAM PIL cannot read; and a TGA uncompressed, PIL's default, where the crate's run-length packets crossed
-    // rows PIL's reader refused ("buffer overrun")
+    // Two of the crate's defaults write files PIL cannot read: a pixmap as a PAM, so an RGB image is written as a binary pixmap (`P6`)
+    // whatever its name; and a TGA in run-length packets that cross rows ("buffer overrun"), so one is written uncompressed.
     let (w, h) = (image.width(), image.height());
     let written = match format {
         image::ImageFormat::Pnm => image::ImageEncoder::write_image(
@@ -335,8 +329,8 @@ pub fn save(out: &str, png: &[u8]) -> Result<(), Error> {
             h,
             image::ExtendedColorType::Rgb8,
         ),
-        // AN ICON PAST 256 PX A SIDE SHRUNK AS PIL SHRANK IT (FIXED, feature 449 T183, T150's finding: the encoder refused it): a frame for
-        // each of PIL's sizes that fits the shot; a shot no size fits, of which PIL wrote an icon with no image, refused naming the format
+        // The encoder refuses an image past 256 px a side, so a larger shot is shrunk as PIL shrinks it: a frame for each of PIL's sizes
+        // that fits the shot. Where none fits, PIL writes an icon with no image in it, and here the shot is refused.
         image::ImageFormat::Ico if w > 256 || h > 256 => {
             let sides: Vec<u32> = ICON_SIDES.into_iter().filter(|s| *s <= w.min(h)).collect();
             if sides.is_empty() {
@@ -359,8 +353,8 @@ pub fn save(out: &str, png: &[u8]) -> Result<(), Error> {
     std::fs::write(out, buf.into_inner()).map_err(write_err)
 }
 
-// The measure (`measure` and `report`): the page's id map first (no browser where it carries none), the shots, the lit one saved to
-// `out` - as a PNG, the screenshot's own bytes - then the attribution.
+// The measure: the page's id map first, so that no browser is started for a page that carries none, then the shots, the lit one saved to
+// `out`, then the attribution.
 fn measure(
     launcher: &Path,
     page: &str,
@@ -377,7 +371,7 @@ fn measure(
         ));
     };
     let shot = shoot(launcher, &abspath(page), key, vector)?;
-    number(&shot.zoom, "the zoom")?; // read before the shots are used, as the Python's `float(...)` was
+    number(&shot.zoom, "the zoom")?; // a zoom that is no number is refused before anything is saved
     if let Some(out) = out {
         save(out, &shot.after)?;
     }
@@ -387,7 +381,7 @@ fn measure(
     Ok(report(key, &shot.mode, &shot.zoom, &classes)? + "\n")
 }
 
-// `make page-lit`: the command line read as the Python's argparse read it, and the measure, the browser started through `launcher`.
+// `make page-lit`: the command line read and the measure taken, the browser started through `launcher`.
 #[must_use]
 pub fn main(args: &[String], launcher: &Path) -> Reply {
     let opts = [("vector", Takes::Flag), ("out", Takes::Value)];
@@ -407,7 +401,7 @@ pub fn main(args: &[String], launcher: &Path) -> Reply {
         Err(e) => return super::usage(USAGE, "page-lit", &e),
     };
     let vector = options.iter().any(|(k, _)| *k == "vector");
-    // an empty `--out` saves nothing, as the Python's `if out:` read it
+    // an empty `--out` saves nothing
     let out = options
         .iter()
         .find(|(k, _)| *k == "out")

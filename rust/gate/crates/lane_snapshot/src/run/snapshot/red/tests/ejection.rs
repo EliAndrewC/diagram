@@ -1,5 +1,5 @@
-// A red's ejections on a bare directory, where every git call fails and the lines written are the case (491 T11, plan D1, D4): which
-// changes are ejected, and what each end of `eject` writes.
+// A red's ejections on a bare directory, where every git call fails and the lines written are the case: which changes are ejected,
+// and what each end of `eject` writes.
 
 use super::super::*;
 use crate::run::bare::strings;
@@ -15,7 +15,7 @@ fn snap(b: &Bare) -> Snap<'_> {
     }
 }
 
-// 477 T644, review f193: a change an earlier ejection held out with its own is not ejected again, and a fix-up one drops stays dropped.
+// A change an earlier ejection held out with its own is not ejected again, and a fix-up one drops stays dropped.
 #[test]
 fn a_change_held_out_with_an_earlier_one_is_not_ejected_again() {
     let all = hand_ins("abc");
@@ -75,8 +75,7 @@ fn came_to(b: &Bare, trips: &[tripwire::Trip], what: Ejected) -> Result<Out, Str
     ejected_as(&b.lane(), &snap(b), h, &ejection, trips, false, what)
 }
 
-// 468 T175, 477 T644 (lane-170's r224): a change fixed on top is held out of the candidate, the owed line naming its repair, and the
-// batch does not end.
+// A change fixed on top is held out of the candidate, the owed line naming its repair, and the batch does not end.
 #[test]
 fn a_change_fixed_on_top_is_held_out_and_the_batch_goes_on() {
     let b = bare("lane-eject-on-top");
@@ -99,8 +98,8 @@ fn a_change_fixed_on_top_is_held_out_and_the_batch_goes_on() {
     }
 }
 
-// 461 T180, 477 T244: a change pinned red before asks the round arbiter and files no repair; its stop is the change's, marked open, so the
-// batch never reads stopped by it.
+// A change pinned red before asks the round arbiter and files no repair; its stop is the change's, marked open, so the batch never
+// reads stopped by it.
 #[test]
 fn a_change_pinned_red_before_is_held_for_the_round_arbiter() {
     let b = bare("lane-eject-held");
@@ -146,7 +145,7 @@ fn a_change_pinned_red_before_is_held_for_the_round_arbiter() {
     assert!(b.entries().is_empty());
 }
 
-// 477 T644: a landing batch's change reverted on `staging`, or found already reverted there, is the runner's error, nothing held out.
+// A landing batch's change reverted on `staging`, or found already reverted there, is the runner's error, nothing held out.
 #[test]
 fn a_landing_batch_s_change_reverted_on_staging_is_the_runner_s_error() {
     let b = bare("lane-eject-reverted");
@@ -167,7 +166,7 @@ fn a_landing_batch_s_change_reverted_on_staging_is_the_runner_s_error() {
     assert!(b.lines().is_empty());
 }
 
-// 464 T02: a push that failed twice is ONE `integrate` entry over every change, with no `eject` line.
+// A push that failed twice is one `integrate` entry over every change, with no `eject` line.
 #[test]
 fn a_push_failed_twice_is_one_entry_over_the_batch_s_changes() {
     let b = bare("lane-push-twice");
