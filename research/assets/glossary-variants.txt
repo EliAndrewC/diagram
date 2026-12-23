@@ -175,10 +175,9 @@ autumn assize	assize
 auxiliary post duty	sukego
 awa	Awa
 awa province	Awa
-ayu	ayu
 awazu	Awazu
 awazu's	Awazu
-ayu	sweetfish
+ayu	ayu
 aze	bund
 aze-mame	azemame
 aze-zukuri	azezukuri
@@ -1585,13 +1584,13 @@ fillet	fillet
 fillets	fillet
 finance commissioner	finance commissioner
 finance commissioners	finance commissioner
-fine gold	fine metal
-fine metal	fine metal
-fine silver	fine metal
 finance magistrate	finance commissioner
 finance magistrate's	finance commissioner
 finance magistrates	finance commissioner
 finance magistrates'	finance commissioner
+fine gold	fine metal
+fine metal	fine metal
+fine silver	fine metal
 fineness	fineness
 finenesses	fineness
 fines	fines
@@ -2314,8 +2313,8 @@ hinoe-inu	sexagenary year
 hinoe-saru	hinoe-saru
 hinoki	hinoki
 hinomi-yagura	hinomi-yagura
-hio	hio
 hinoto-i	hinoto-i
+hio	hio
 hip roof	hip roof
 hip-and-gable	irimoya
 hip-and-gable roof	hip-and-gable roof
@@ -2684,9 +2683,9 @@ irimoya-roofed	irimoya
 iroha	iroha companies
 iroha companies	iroha companies
 iroha-gumi	iroha-gumi
-iron jar	iron jar
 iron cramp	iron cramp
 iron cramps	iron cramp
+iron jar	iron jar
 iron office	Iron Office
 iron offices	Iron Office
 irori	irori
