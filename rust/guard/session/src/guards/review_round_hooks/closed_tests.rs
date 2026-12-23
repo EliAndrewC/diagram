@@ -1,8 +1,7 @@
-// A pass the session CLOSED is ended (477 T581): a round whose reviewer said CHANGES REQUIRED, closed FAITHFUL by the session on the
-// round arbiter's direction and recorded so in the Review history of a dated spec part, makes the next dispatch round 1 of a new pass.
-// Measured: 483's 2026-12-15 amendment closed FAITHFUL at round 7 (ebfe663188, the arbiter's @7 ruling) and the next amendment the
-// same day was held as round 8 of pass 10, past the five-round cap, owing a third ruling for its first review. A FAITHFUL line no
-// ruling backs resets nothing (the plan review's item, 2026-12-15).
+// A pass the session CLOSED is ended: where a round's reviewer said CHANGES REQUIRED and the session closed it FAITHFUL on the
+// round arbiter's direction, recorded so in the Review history of a dated spec part, the next dispatch is round 1 of a new pass.
+// Otherwise the next amendment's first review would be held as past the round cap. A FAITHFUL line that no ruling backs resets
+// nothing.
 
 use std::path::Path;
 

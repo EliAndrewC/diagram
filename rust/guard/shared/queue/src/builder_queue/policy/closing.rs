@@ -1,8 +1,7 @@
-// A CLOSE-OUT UNDER WAY ELSEWHERE IS NOT OFFERED TWICE (500 T62): the rollout's script closes a conversion out in a paperwork tree
-// made for `close-out-<feature>-<task>` (`make paperwork-tree FOR=`), started by no builder's tree, so nothing in the pool's
-// registry shows it. While that tree stands, the conversion's own close-out task (`l7r_records::procedure::close_out`) is passed
-// over, said with the tree's name.
-// GUARD_EDIT_OK: feature 500 T62 - adding an operation, a conversion already being closed out passed over
+// A CLOSE-OUT UNDER WAY ELSEWHERE IS NOT OFFERED TWICE: the close-out script closes a process decision's conversion in a
+// paperwork tree made for `close-out-<feature>-<task>` (`make paperwork-tree FOR=`). No builder's tree starts it, so nothing in
+// the pool's registry shows it. While that tree stands, the conversion's own close-out task (`l7r_records::procedure::close_out`)
+// is passed over, said with the tree's name.
 
 use std::path::Path;
 

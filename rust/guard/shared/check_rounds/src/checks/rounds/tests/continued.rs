@@ -1,11 +1,10 @@
-// A `continue` ruled on a round past its cap lets that round run (477 T520), split out of `rounds/tests.rs` at the 1,000-line bar.
+// A `continue` ruled on a round past its cap lets that round run.
 
 use super::{clone_at, repeating_state, req, MANIFEST};
 use crate::checks::rounds::dispatch;
 
-// Rounds that ran past the cap unheld (a wave's hand-launched reads) leave the count above it, so the `continue` on round 6 lifts
-// the cap to round 6, not one past the base cap (477 T520: 487's page session, rounds at 5, was refused round 6 against a cap of 3
-// after the round arbiter ruled `continue` on `round:source-reader|q:0360@6`).
+// Rounds that ran past the cap unheld, such as a wave's reads launched by hand, leave the count above it, so the `continue` on round 6
+// lifts the cap to round 6, not to one past the base cap.
 #[test]
 fn a_continue_on_a_round_past_the_cap_lets_that_round_run() {
     let ruled = clone_at("continued");

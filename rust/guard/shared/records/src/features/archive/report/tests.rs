@@ -1,4 +1,4 @@
-// The report's cut (462 T555) over scratch feature directories. `GUARD_EDIT_OK`: 462 T555 the report split's own tests.
+// The report's cut over scratch feature directories.
 
 use std::fmt::Write as _;
 
@@ -6,8 +6,8 @@ use super::*;
 use crate::features::archive::BOUND;
 use l7r_base::tempdir::TempDir;
 
-// A report past [`BOUND`], far past [`MD_BOUND`]: a title, a small section, a large table of three-row runs per task, a small table and a large section with
-// no table.
+// A report far past [`MD_BOUND`]: a title, a small section, a large table of three-row runs per task, a small table and a large
+// section with no table.
 fn report() -> String {
     let mut t = String::from("# Feature report - 999-scratch\n\n## Where the time went\n\n- a line\n\n## Each task's phases (plan D32)\n\n| task | span |\n|---|---|\n");
     for n in 1..=900 {
@@ -78,7 +78,7 @@ fn a_large_report_is_cut_at_its_rows_and_its_index_names_every_part() {
     assert!(split("999-scratch", &index).is_none() && split("999-scratch", "# small\n").is_none());
 }
 
-// A report past the bar is split with no `archive/` beside it (477 T245: 484's went out whole for want of one).
+// A report past the bar is split with no `archive/` beside it.
 #[test]
 fn write_splits_past_the_bar_with_no_archive_and_clears_an_earlier_split() {
     let (_t, d) = scratch("write");
@@ -128,8 +128,8 @@ fn a_section_with_no_rows_under_its_header_is_one_part() {
     );
 }
 
-// 451's critical path holds eight tables and its decision-log skeleton a task of 120 KB of rows: a later table's part opens with
-// that table's header, and one task's long run is cut between rows.
+// A section may hold several tables, and one task may have more rows than a part can hold: a later table's part opens with that
+// table's header, and one task's long run is cut between rows.
 #[test]
 fn every_table_of_a_section_is_cut_and_a_long_run_too() {
     let mut s = String::from("## Many\n\n| a | b |\n|---|---|\n");
@@ -157,7 +157,7 @@ fn every_table_of_a_section_is_cut_and_a_long_run_too() {
     assert!(parts.iter().filter(|p| p.2.contains("| T9 | y")).count() > 1);
 }
 
-// 484's report (477 T245): 27,274 bytes, its critical path one table of about 21 KB among small sections. Every file the split
+// A report not far past the bar: its critical path is one table of about 21 KB among small sections. Every file the split
 // writes - the index and each part - stands within the md-size bar ([`MD_BOUND`]).
 fn report_484() -> String {
     let mut t = String::from(

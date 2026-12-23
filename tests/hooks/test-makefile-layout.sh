@@ -96,8 +96,8 @@ answer 0; run "$C" help
 ok "the tools' kept build, else the tree's own as it stands" \
    '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh TOOLS=1 STALE_OK=1 measure gatecost done" ]'
 
-echo "case 8: make builder-checks asks a stale l7r-gate's process-idents red again of a fresh build (497 T28: 123 false problems)"
-# the real launcher over a fake cargo, whose build knows the rule the binary before it predates; each answer is logged to $T/asked
+echo "case 8: make builder-checks asks process-idents of the l7r-gate there is and builds none (516 T21: a median 92 s each, 78 in two days)"
+# the real launcher over a fake cargo, whose build would be a fresh one; each answer is logged to $T/asked
 B="$T/b" D="$T/target/tool"; mkdir -p "$B/scripts/gates" "$B/scripts/hooks/lib" "$B/rust/gate" "$B/rust/guard" "$D"
 cp "$SRC/Makefile" "$B/"; cp "$SRC/scripts/gates/l7r-gate.sh" "$B/scripts/gates/"
 cp "$SRC/scripts/hooks/lib/"tool-{source,refresh}.sh "$SRC/scripts/hooks/lib/lld-path.sh" "$SRC/scripts/hooks/lib/build-slot.sh" "$SRC/scripts/hooks/lib/tool-store.sh" "$B/scripts/hooks/lib/"
@@ -117,44 +117,28 @@ checks() { # <the old binary's exit> <its age> <the fresh one's exit, or none: i
   rm -f "$T/asked" "$T/fresh-l7r-gate"; binary old "$1" > "$D/l7r-gate"
   [ "$3" = none ] || { binary fresh "$3" > "$T/fresh-l7r-gate"; chmod +x "$T/fresh-l7r-gate"; }
   chmod +x "$D/l7r-gate"; touch -d "$2" "$D/l7r-gate"
-  L7R_GATE_TARGET="$T/target" L7R_GATE_CARGO="$T/cargo" run "$B" builder-checks CRATE=rust/gate
+  L7R_TOOLS_DIR="$T/tools" L7R_GATE_TARGET="$T/target" L7R_GATE_CARGO="$T/cargo" run "$B" builder-checks CRATE=rust/gate
   ASKED=$(paste -sd' ' "$T/asked" 2>/dev/null)
 }
 says() { case $OUT in *"the $1 answer"*) true ;; *) false ;; esac; }
-checks 1 '-1 day' 0
-ok "a stale binary's red, the fresh one clean: green, the false red unprinted" '[ "$RC" = 0 ] && [ "$ASKED" = "old built fresh" ] && ! says old && says fresh'
-checks 1 '-1 day' 1
-ok "the fresh one red too: red, its own lines printed" '[ "$RC" != 0 ] && [ "$ASKED" = "old built fresh" ] && ! says old && says fresh'
-checks 1 '-1 day' none
-ok "the fresh one does not build: red, the old answer printed and said to be a stale binary's" \
-   '[ "$RC" != 0 ] && [ "$ASKED" = "old built" ] && says old && case $OUT in *"an l7r-gate older than its sources"*) true ;; *) false ;; esac'
-checks 1 '+1 hour' 0
-ok "a current binary's red stands, nothing asked again" '[ "$RC" != 0 ] && [ "$ASKED" = old ] && says old'
+uncounted() { case $OUT in *"process-idents (above) does not count here"*) true ;; *) false ;; esac; }
 checks 0 '-1 day' 1
 ok "a stale binary's green stands, nothing built" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && says old'
+checks 1 '-1 day' 0
+ok "its red stands too, nothing built" '[ "$RC" != 0 ] && [ "$ASKED" = old ] && says old && ! uncounted'
 checks 2 '-1 day' 1
-ok "a usage exit is skipped as before" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && case $OUT in *"process-idents --delta skipped"*) true ;; *) false ;; esac'
-# 495 T88: the tree's own change is to what l7r-gate is built from, so the old code's green is no answer (0 problems said, 11 there)
-echo b > "$B/rust/gate/lib.rs"; checks 0 '-1 day' 1
-ok "an edit of the gate's sources: the fresh one asked first, its red printed" '[ "$RC" != 0 ] && [ "$ASKED" = "built fresh" ] && ! says old && says fresh'
+ok "a usage exit is skipped" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && case $OUT in *"process-idents --delta skipped"*) true ;; *) false ;; esac'
+echo b > "$B/rust/gate/lib.rs"; checks 1 '-1 day' 0
+ok "an edit of a gate crate that is not the check's: the red counts, nothing built" '[ "$RC" != 0 ] && [ "$ASKED" = old ] && ! uncounted'
+# the build that ran may lack the tree's own edit of the check, so its red may be false: shown, and left to promotion
+mkdir -p "$B/rust/gate/crates/process_checks"; echo new > "$B/rust/gate/crates/process_checks/new.rs"; checks 1 '-1 day' 0
+ok "an untracked file of the check's crate: the red shown and not counted, nothing built" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && says old && uncounted'
+g -C "$B" add -A; g -C "$B" commit -qm "the check's crate"; echo b > "$B/rust/gate/crates/process_checks/new.rs"; checks 1 '-1 day' 0
+ok "an edit of it: the same" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && says old && uncounted'
 checks 0 '-1 day' 0
-ok "the fresh one clean: green" '[ "$RC" = 0 ] && [ "$ASKED" = "built fresh" ] && says fresh'
-checks 0 '-1 day' none
-ok "the fresh one does not build: red, saying so, the old green not taken" \
-   '[ "$RC" != 0 ] && [ "$ASKED" = built ] && ! says old && case $OUT in *"process-idents gave no answer"*) true ;; *) false ;; esac'
-checks 0 '+1 hour' 1
-ok "a binary newer than the edit: asked as it is, nothing built" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && says old'
-g -C "$B" checkout -q -- rust/gate/lib.rs; echo new > "$B/rust/guard/new.rs"; checks 0 '-1 day' 1
-ok "an untracked source of the guard crates counts" '[ "$RC" != 0 ] && [ "$ASKED" = "built fresh" ]'
-rust() { printf '#!/usr/bin/env bash\n%s\n' "$1" > "$D/l7r-rust"; touch -d '+1 hour' "$D/l7r-rust"; }
-rust '[ "$1" != comments ] || echo comments'; checks 0 '-1 day' 1
-ok "a comment-only change builds nothing" '[ "$RC" = 0 ] && [ "$ASKED" = old ]'
-rust '[ "$1" != fn-length ]'; checks 0 '-1 day' 1
-ok "a check above already red: the run ends there, nothing built for it" '[ "$RC" != 0 ] && [ "$ASKED" = old ]'
-rust ''; g -C "$B" branch develop; g -C "$B" add -A; g -C "$B" commit -qm "a gate edit staging holds and develop does not"; checks 0 '-1 day' 1
-ok "a gate edit of the base alone, staging ahead of develop, is not the tree's own" '[ "$RC" = 0 ] && [ "$ASKED" = old ]'
+ok "...and a green is a green" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && ! uncounted'
 
-echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a length red known after 20 min of builds)"
+echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a red known after 20 min of builds)"
 # a stub launcher logs each step to $T/steps, gives the delta's kind from $T/kind, and exits as $T/exits says, a `<code> <step>` a line
 Q="$T/q"; mkdir -p "$Q/scripts/gates"; cp "$SRC/Makefile" "$Q/"
 cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
@@ -174,15 +158,15 @@ steps() { # <the delta's kind> <the exits> [a knob]
   ASKED=$(paste -sd, "$T/steps" 2>/dev/null)
 }
 # the delta's base is read first (`rust base`, 490 T43), a read and no check
-QUICK="rust base,rust format,rust fn-length,check file-scale,check spec-lint,check process-idents,check comment-form"
+QUICK="rust base,rust format,check spec-lint,check process-idents,check comment-form"
 BUILT="rust test,rust check --dependents,rust test --dependents"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
 steps code ''
 ok "all green: every quick check, then every step that compiles" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
-steps code $'1 rust fn-length\n1 check process-idents'
+steps code $'1 check spec-lint\n1 check process-idents'
 ok "two quick reds: both printed, every quick check asked, nothing compiled" \
-   '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && case $OUT in *"the rust fn-length red"*"the check process-idents red"*) true ;; *) false ;; esac'
-for red in "rust format" "check file-scale" "check spec-lint" "check comment-form"; do
+   '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && case $OUT in *"the check spec-lint red"*"the check process-idents red"*) true ;; *) false ;; esac'
+for red in "rust format" "check spec-lint" "check comment-form"; do
   steps code "1 $red"
   ok "$red red alone: the same" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops'
 done
@@ -193,9 +177,9 @@ ok "a usage exit of an older binary is skipped, and the builds run" '[ "$RC" = 0
 steps code '1 rust test'
 ok "a test's red: the steps after it still run" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
 steps comments ''
-ok "a comment-only delta: the quick checks but the function length, nothing compiled" '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/rust fn-length,/}" ]'
-steps comments '1 check file-scale'
-ok "a comment-only delta's red: red, no build spoken of" '[ "$RC" != 0 ] && [ "$ASKED" = "${QUICK/rust fn-length,/}" ] && ! stops'
+ok "a comment-only delta: the quick checks, nothing compiled" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK" ]'
+steps comments '1 check spec-lint'
+ok "a comment-only delta's red: red, no build spoken of" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && ! stops'
 
 echo "case: a feature's number is asked of the one lookup (498 T05): found-list, found-close and use-feature in the new layout"
 N="$T/number"; mkdir -p "$N/scripts/gates"; cp "$SRC/Makefile" "$N/"

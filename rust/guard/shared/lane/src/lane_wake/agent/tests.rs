@@ -1,5 +1,5 @@
-// A runner-started lane agent (468 T78): its marker, its process read from a scratch `/proc`, its moved line read dispatched, and
-// the stranded line - an ended agent with no reply recorded - found for the runner to write again.
+// A runner-started lane agent: its marker, its process read from a scratch `/proc`, its moved line read dispatched, and the
+// stranded line - an ended agent with no reply recorded - found for the runner to write again.
 
 use std::path::Path;
 
@@ -56,8 +56,8 @@ fn the_marker_names_a_runner_started_session_only_when_set_and_not_blank() {
     l7r_base::env::unset(ENV);
 }
 
-// 500 T25, 502 T36: a child session (`claude -p --agent builder`, started by another session) may be a headless builder as the
-// runner's may, told by its own process; the main session's hook carries the same variable and is none.
+// A child session (`claude -p --agent builder`, started by another session) may be a headless builder as the runner's may, told by
+// its own process; the main session's hook carries the same variable and is none.
 #[test]
 fn a_runner_started_or_child_session_may_be_a_headless_builder_and_no_other() {
     let lane = |k: &str| (k == ENV).then(|| "468-1".to_owned());

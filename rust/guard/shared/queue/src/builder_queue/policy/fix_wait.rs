@@ -1,10 +1,9 @@
-// A TASK WAITING ON ITS FEATURE'S TOOLING FIX (477 T643): a piece of work whose tasks' hand-in a round-arbiter tooling fix open in
-// its feature would refuse at its tick - not made, or made and pending on another task - is passed over, said with the fix, as a
-// lane repair is (`repairs::set_aside`); the task whose line cites the fix's `ask:` trigger builds it and is offered, past the
-// builder count too (`handout::passes`). Read at `staging`, where the handout is applied: a fix a hand-in settled there refuses
-// no tick. WHY: on 2026-12-16 477's fix ask:lane-551-dead-attempt stood open while 477 builders held the trees, each hand-in
-// refused for it, and its own task 477 T625 got no tree at the stepped count of 2.
-// GUARD_EDIT_OK: feature 477 T643 - a new operation, the tasks waiting on their feature's open tooling fix passed over
+// A TASK WAITING ON ITS FEATURE'S TOOLING FIX: a round arbiter's ruling can ask for a fix of the tooling, and while it is open in
+// a feature it can refuse the ticks of that feature's hand-ins. A piece of work whose hand-in it would refuse - the fix not made,
+// or made and pending on another task - is passed over, said with the fix, as a lane repair is (`repairs::set_aside`): built now,
+// it could not be handed in. The task whose line cites the fix's `ask:` trigger builds it and is offered, past the builder count
+// too (`handout::passes`), since the others wait on it. Read at `staging`, where the handout is applied: a fix a hand-in settled
+// there refuses no tick.
 
 use super::passed::Passed;
 

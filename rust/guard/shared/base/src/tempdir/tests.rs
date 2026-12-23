@@ -20,8 +20,7 @@ fn a_new_directory_is_named_by_its_tag_and_this_process() {
     assert!(format!("{dir:?}").contains("tempdir-name"));
 }
 
-// The whole temp directory is listed once a process, whatever the number of `TempDir`s and tags (feature 451 T370: one listing a
-// call was 14 to 16 ms under a `/tmp` of 5,443 entries, 509 of them in a run of the guard crate's tests).
+// The sweep lists its directory once a process, whatever the number of `TempDir`s and tags.
 #[test]
 fn the_temp_directory_is_listed_once_a_process() {
     let made = [
@@ -34,9 +33,8 @@ fn the_temp_directory_is_listed_once_a_process() {
     assert_eq!(listings, 1);
 }
 
-// A process stopped by a signal leaves its directories (no `Drop` runs): the next process's sweep removes those of a gone pid,
-// whatever their tag (feature 451 T370), and keeps a live process's, a file, a name not of the form, a hook suite's directory and a
-// directory the checks left before T101.
+// A process stopped by a SIGKILL leaves its directories, since no `Drop` runs. The next process's sweep removes those of a gone pid,
+// whatever their tag, and keeps a live process's, a file, a hook suite's directory and any name not of the form `TempDir` writes.
 #[test]
 fn a_gone_process_s_directories_go_with_the_next_process_of_any_tag() {
     use super::sweep_dead;
@@ -58,7 +56,7 @@ fn a_gone_process_s_directories_go_with_the_next_process_of_any_tag() {
     make("l7r-gate-ci-stop-handler-p99999991-71"); // a tag with hyphens, gone: removed
     make("l7r-a-p5-p99999991-2"); // a tag that ends as a pid would, gone: removed
     make("l7r-a-p5-p77-2"); // the same tag, live: kept
-    make("l7r-t-99999991-0"); // the form before T101, the GM's pile: kept
+    make("l7r-t-99999991-0"); // no `p` before the pid, a form `TempDir` never writes: kept
     make("l7r-gate-check-p5-99999991-0"); // that form under a tag ending `-p5`: kept
     make("l7r-gate-check-99999991-0-name"); // that form with its name: kept
     make("l7r-hooks-suite-x-hooks.sh-p99999991.AbCdEf"); // a hook suite's directory, its runner's to remove: kept
@@ -118,8 +116,8 @@ fn an_int_or_a_term_removes_the_process_s_directories() {
         let dir = TempDir::new("tempdir-signaled");
         let kept = TempDir::new("tempdir-signaled-kept").keep();
         std::fs::write(note, format!("{}\n{}", dir.display(), kept.display())).unwrap();
-        // it waits for its signal only while its parent lives: a parent killed or panicked before it sent one would otherwise leave
-        // it looping for good (469 T03); its return drops `dir`
+        // it waits for its signal only while its parent lives: a parent killed or panicked before it sent one would otherwise leave it
+        // looping for good; its return drops `dir`
         let parent = std::env::var("L7R_TEMPDIR_PARENT")
             .ok()
             .and_then(|p| p.parse().ok());
@@ -153,8 +151,8 @@ fn an_int_or_a_term_removes_the_process_s_directories() {
                 .spawn()
                 .unwrap(),
         );
-        // polled every 2 ms, the ceiling still 10 s: at 25 ms the two children's four waits rounded up to 0.1 s against FR-008's tenth
-        // of a second (feature 449 T167)
+        // polled every 2 ms, since a longer step rounds each of the two children's waits up and takes the test past the tenth of a
+        // second at which `make test-times` lists a test as slow; the ceiling is 10 s
         let said = (0..5000)
             .find_map(|_| {
                 std::thread::sleep(Duration::from_millis(2));
@@ -171,14 +169,14 @@ fn an_int_or_a_term_removes_the_process_s_directories() {
             .status()
             .unwrap();
         assert!(sent.success());
-        // the ending's ceiling 30 s: under the lane's coverage run at load 20 the instrumented child outlived 10 s (lane-570, r607)
+        // the ceiling is 30 s: under a coverage run on a loaded machine the instrumented child outlived 10 s
         let ended = (0..15000).find_map(|_| {
             std::thread::sleep(Duration::from_millis(2));
             child.0.try_wait().unwrap()
         });
         assert_eq!(ended.and_then(|s| s.code()), Some(128 + number), "{name}");
         assert!(!Path::new(held).exists(), "{name}: held, removed");
-        // the process's own step ran first, with the signal's number (feature 449 T121)
+        // the process's own step ran first, with the signal's number
         assert_eq!(
             std::fs::read_to_string(&before).ok(),
             Some(number.to_string())
@@ -224,9 +222,8 @@ fn has_ended(pid: u32) -> bool {
         .is_none_or(|s| s.rsplit_once(") ").is_some_and(|(_, r)| r.starts_with('Z')))
 }
 
-// THE WAITING CHILD ENDS WITH ITS PARENT (feature 469 T03): a test process of this crate killed while the signal test's child
-// waited left that child looping for good - pid 3826180, alive 66 minutes on 2026-11-26, its parent reparented to 1 - since only
-// the parent ever stops it. Here its parent is a shell, killed once the child is waiting; the child must end on its own.
+// The waiting child ends with its parent. Only the parent ever stops the signal test's child, so one whose parent was killed while it
+// waited would loop for good. Here its parent is a shell, killed once the child is waiting; the child must end on its own.
 #[test]
 fn a_waiting_child_ends_with_its_parent() {
     let note_dir = TempDir::new("tempdir-orphan-note");
@@ -261,8 +258,8 @@ fn a_waiting_child_ends_with_its_parent() {
     std::fs::remove_dir_all(kept).unwrap();
     shell.0.kill().unwrap();
     shell.0.wait().unwrap();
-    // polled every 2 ms, the ceiling 30 s: the child's exit under a coverage build on a loaded machine (its profile written at exit)
-    // outlasted 5 s (lane-531, 2026-12-16), and a child that never ends still fails here
+    // polled every 2 ms, the ceiling 30 s: under a coverage build on a loaded machine the child's exit, which writes its profile,
+    // outlasted 5 s; a child that never ends still fails here
     let ended = (0..15_000).any(|_| {
         std::thread::sleep(Duration::from_millis(2));
         has_ended(pid)
@@ -343,8 +340,8 @@ fn a_directory_beside_the_binary_is_emptied_for_each_process() {
     let again = beside_binary("tempdir-beside");
     assert_eq!(dir, again);
     assert!(again.is_dir() && !again.join("old").exists());
-    // under the temp directory, which `make rust-test` makes the run's own and removes whole when the run ends
-    // the process's own (464 T48)
+    // under the temp directory, which `make rust-test` makes the run's own and removes whole when the run ends, and named for this
+    // process alone
     let own = format!(
         "l7r-test-scratch/l7r-tempdir-beside-p{}-0",
         std::process::id()
@@ -353,10 +350,9 @@ fn a_directory_beside_the_binary_is_emptied_for_each_process() {
     std::fs::remove_dir_all(&again).unwrap();
 }
 
-// THE HELPER'S OWN SUBDIRECTORY (feature 462 T371, lever B of 451 T365): a process's directories go under `<temp dir>/l7r-tmp`, and its
-// sweep lists that alone - so a dead process's leftover there goes and one at the temp directory's top level is never read. Measured
-// 2026-11-26: a listing of a `/tmp` of 5,443 entries was 14 to 16 ms, of a directory that never grew 0.06 ms
-// (`docs/records/measurements/2026-11-26/tmp-clutter/t365-results.md`). The sweep runs once a process (T370), so a child process shows it.
+// The helper's own subdirectory: a process's directories go under `<temp dir>/l7r-tmp`, and its sweep lists that alone, so a dead
+// process's leftover there goes and one at the temp directory's top level is never read. The sweep runs once a process, so a child
+// process shows it.
 #[test]
 fn its_directories_and_its_sweep_stay_in_one_subdirectory() {
     if let Some(note) = std::env::var_os("L7R_TEMPDIR_SUBDIR") {
@@ -389,12 +385,12 @@ fn its_directories_and_its_sweep_stay_in_one_subdirectory() {
     let made = PathBuf::from(std::fs::read_to_string(&note).unwrap());
     assert_eq!(made.parent(), Some(fixture.join("l7r-tmp").as_path()));
     assert!(made.is_dir());
-    // the top level is not listed: its leftover waits for the scratch sweep's /tmp rule (451 T374), not this one
+    // the top level is not listed: its leftover waits for the scratch sweep's own rule for `/tmp`, not this one
     assert!(fixture.join("l7r-t-p99999991-0").is_dir());
     assert!(!fixture.join("l7r-tmp/l7r-t-p99999991-0").exists());
 }
 
-// The two guards' own kills: a process still running when its guard goes is killed (468 T22: reached by no test before).
+// The two guards' own kills: a process still running when its guard goes is killed.
 #[test]
 fn a_guard_kills_its_process_still_running_when_it_goes() {
     let child = Command::new("sleep").arg("30").spawn().unwrap();

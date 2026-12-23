@@ -1,5 +1,5 @@
-// The stream against the whole-string read it replaced (451 T508): the same answer on every fixture at every chunk size, UTF-8
-// checked as `read_to_string` checked it, one chunk held, the read stopped early only on a no.
+// The stream held to a plain read of the whole file: the same answer on every fixture at every chunk size, UTF-8 checked as
+// `read_to_string` checks it, one chunk held at a time, the read stopped early only on a no.
 
 use std::cell::Cell;
 use std::io::{Cursor, Read};
@@ -9,7 +9,7 @@ use super::{after_first, found, held_after, holds, snaps, CHUNK};
 const HOLDS: &[u8] = b"\"plan_holds\":";
 const SNAPS: &[u8] = b"\"plan_snaps\"";
 
-// The prefilters as they were before T508, the oracle: the whole file read into a string, a failed read no.
+// The oracle: the whole file read into a string, a failed read no.
 fn old(state: &[u8]) -> (bool, bool) {
     let Ok(text) = std::str::from_utf8(state) else {
         return (false, false);

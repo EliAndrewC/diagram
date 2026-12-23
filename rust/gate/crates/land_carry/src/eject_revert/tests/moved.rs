@@ -1,7 +1,6 @@
-// A record file a change MOVED is the record at both its paths (477 T168): the correctness tier's revert 71f5bbbad5 of 484 T11,
-// which moved the review ledger out of the record's old path, reverted the add and kept the record's side as the tip had it (gone),
-// so staging held no review ledger (11,584 lines) at either path (ask:ledger-lost-on-eject). An eject that would still leave a
-// moved record file at neither path is refused.
+// A record file that a change moved is of the record at both its paths. A revert that took back the new path as code, while it kept the
+// old one as the tip has it (gone), would leave the file at neither, and the review ledger would be lost from the branch. An eject
+// that would still leave a moved record file at neither path is refused.
 
 use super::super::eject;
 use super::MONTH as LEDGER;
@@ -66,7 +65,7 @@ fn a_record_file_moved_into_the_record_is_not_put_back_at_its_old_path_too() {
 
 #[test]
 fn an_eject_that_would_leave_a_moved_record_file_at_neither_path_is_refused() {
-    // the red placed on the moved file's new path reverts it away, its old path kept as the tip has it - absent
+    // the red is placed on the moved file's new path, so that path is reverted away, while the old one is kept as the tip has it: absent
     let w = World::new(
         "eject-moved-neither",
         &[(ELSEWHERE, ROWS), (PLAN, "### T1\n")],

@@ -1,16 +1,15 @@
-// TWO RULES FOR A FILING'S MERGE THE PAGE SESSIONS MET (477 T147): C8's queue's end (run-2b44f498, 2026-12-07) stopped on its
-// filing's merge with `staging` and the coordinator merged it by hand - its checks brief at the session's side, the 477 tasks.md and
-// plan.md hunks at `staging`'s.
+// Two rules for what the page sessions' filings meet when they merge with `staging`.
 //
-// - THE CHECKS BRIEF (`specs/<feature>/briefs/<name>-checks.md`): a brief's builder hands in the stub (its one heading line) and the
-//   session appends one line per check below it in the pages tree, so both sides ADDED the file and git stops it add/add. Where one
-//   side's text opens with the other's whole, it is that one appended to: the longer is taken. Any other pair stops as before.
-// - A MERGE OF TWO MERGE BASES (a criss-cross: the pages tree and `staging` had each merged the same two commits): git's stage 1 is
-//   then a VIRTUAL base, the bases' own merge, which holds that merge's conflict as lines, so a hunk both sides only added to reads
-//   as one both changed (`a hunk both sides changed, not only added to`) - and where it did not, the tasks.md rule read the
-//   marker lines as its own and filed `=======` and `>>>>>>>` lines (this task's red). So the rule is asked of each REAL merge base,
-//   its text taken where every one resolves and all agree - one base alone could give back a line the other shows both sides
-//   removed; where they do not, a virtual base that holds the bases' conflict stops ([`VIRTUAL`]) and any other is asked as before.
+// - The checks brief (`specs/<feature>/briefs/<name>-checks.md`): a brief's builder hands in the stub (its one heading line) and the
+//   session appends one line for each check below it in the pages tree, so both sides added the file and git stops on it. Where one
+//   side's text opens with the other's whole, it is that one appended to, and the longer is taken; where neither does, the file
+//   stops. A brief the merge base already holds is merged by words as any other `.md` file.
+// - A merge of two merge bases (a criss-cross: the pages tree and `staging` had each merged the same two commits). Git's stage 1 is
+//   then a virtual base, the bases' own merge, which can hold that merge's conflict as lines. A hunk both sides only added to then
+//   reads as one both changed, or the tasks.md rule takes the marker lines for its own and files `=======` and `>>>>>>>` lines. So the
+//   rule is asked of each real merge base, and its text taken where every one resolves and all agree: one base alone could give back a
+//   line that the other shows both sides removed. Where they do not agree, a virtual base that holds the bases' conflict stops
+//   ([`VIRTUAL`]), and any other is asked as an ordinary base is.
 
 use std::path::Path;
 
@@ -21,7 +20,7 @@ pub(super) const APPENDED: &str = "the checks brief its session appended to";
 
 // Is `path` a page session's checks brief, `specs/<feature>/briefs/<name>-checks.md`?
 fn is_checks_brief(path: &str) -> bool {
-    // either layout (498 T03)
+    // in either layout of the spec directories
     l7r_gate_core::spec_dir::feature_of(path).is_some_and(|(_, file)| {
         file.strip_prefix("briefs/")
             .is_some_and(|n| !n.contains('/') && n.ends_with("-checks.md"))
@@ -65,8 +64,8 @@ pub(super) enum Bases {
     Differ,
 }
 
-// Why a criss-cross merge's file stops where its real bases do not agree and git's virtual base holds the bases' own conflict:
-// a rule read on those marker lines writes them into the file (the tasks.md of 477 T147's red, `=======` and `>>>>>>>` filed).
+// Why a criss-cross merge's file stops where its real bases do not agree and git's virtual base holds the bases' own conflict: a rule
+// that read those marker lines would write them into the file.
 pub(super) const VIRTUAL: &str =
     "a merge of two merge bases whose virtual base holds their own conflict, the real bases resolving it differently";
 
@@ -75,8 +74,8 @@ pub fn conflicted(base: &str) -> bool {
     base.lines().any(|l| l.starts_with("<<<<<<<"))
 }
 
-// The merge in progress at `root` asked again of each real merge base of its two heads, `sides` its base, ours and theirs and
-// `rule` the file's rule: see [`Bases`].
+// The file `path` of the merge in progress at `root`, its rule asked again of each real merge base of the merge's two heads: see
+// [`Bases`]. `sides` is the file's base, ours and theirs, and `rule` its rule.
 pub(super) fn by_real_bases(
     root: &Path,
     path: &str,

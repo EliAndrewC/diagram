@@ -1,9 +1,8 @@
-// THE PROCESS IDENTS AT A HAND-IN ONTO `staging` (489 T85). `make builder-checks` asks `check process-idents --delta` of the
-// builder's tree, and here it is held, after the hand-in wrote the touched idents' `refs.json` (`generated.rs`) and on the base the
-// work goes onto. WHY: at `staged` no first pass is asked (462 T592), so what the hand-in itself wrote was judged by nothing: 489
-// T60's (96aa999967, 2026-12-18) was clean by the builder's checks, its 13 unstated tests stood out only beside the `refs.json` it
-// regenerated, and the red reached `develop` and stopped every validation batch from lane-588. Only the problems the work's own
-// files name refuse; another task's red is the landing's.
+// The process idents at a hand-in onto `staging`. `make builder-checks` asks `check process-idents --delta` of the builder's tree;
+// here it is asked again on the base the work goes onto, after the hand-in wrote the touched idents' `refs.json` (`generated.rs`).
+// No first pass is asked at `staged`, so nothing else would judge what the hand-in itself wrote: work clean by the builder's checks
+// can be red beside the `refs.json` it regenerated, and that red would stop every batch of the lane. Only the problems the work's
+// own files name refuse; another task's red is the landing's.
 
 use super::super::Land;
 use super::{own_check, Asked};
@@ -23,8 +22,8 @@ mod tests {
     use super::super::tests::pool;
     use super::{refusal, Asked};
 
-    // RED FIRST (489 T85): a setting the work adds citing no process decision is refused at the hand-in with the check's own line;
-    // work adding none is not. The flow's own case is `lane`'s `flow/tests/hand_in.rs`.
+    // A setting the work adds citing no process decision is refused at the hand-in with the check's own line; work adding none is
+    // not. The flow's own case is `lane`'s `flow/tests/hand_in.rs`.
     #[test]
     fn an_uncited_setting_the_work_adds_is_refused_at_the_hand_in() {
         let (_dir, _root, tree) = pool("hand-in-process-idents");

@@ -98,6 +98,37 @@ pub(super) fn step_of(cmd: &str) -> Option<&'static str> {
     }
 }
 
+// The make target whose steps that compile nothing are timed (`asked`): every builder pays for them on every run.
+const TIMED: &str = "builder-checks";
+
+// A step with no world (`light.rs`), `go` run on `tree`: its line written under [`TIMED`] and nowhere else, since a script asks these
+// steps too and nobody waits on them there. A usage error (exit 2) ran no step and writes none.
+pub(super) fn asked(
+    tree: &Path,
+    step: &str,
+    go: impl FnOnce(&Path) -> crate::Reply,
+) -> crate::Reply {
+    let goal = l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id());
+    let root = l7r_base::env::Rooted::process(tree.to_path_buf());
+    asked_under(&root, goal.as_deref(), step, go)
+}
+
+pub(super) fn asked_under(
+    root: &l7r_base::env::Rooted,
+    goal: Option<&str>,
+    step: &str,
+    go: impl FnOnce(&Path) -> crate::Reply,
+) -> crate::Reply {
+    let began = SystemTime::now();
+    let said = go(root);
+    if goal == Some(TIMED) && said.code != 2 {
+        let span = (began, SystemTime::now());
+        let row = phase_row("rust", step, span, said.code, TIMED, root);
+        let _ = append_row_with(root, None, row, root.reader());
+    }
+    said
+}
+
 // One step's line, written at its end: its crates by their directories from the tree's root, `began` its start, `code` how it went;
 // `t` is its end, and the line names the run's make target and the clone it ran in, which the readers tie it to a Bash call by.
 // It feeds the task time breakdown (`make task-time`, 451 T243).

@@ -9,8 +9,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T14 [kind: docs/tooling] (waits: T13 lands) the last reading of the CLAUDE.md sweep, by a reader that wrote none of it: the corrected files and each answered finding ruled on
       research: rendering
-- [ ] T36 [kind: docs/tooling] (waits: T35 lands) the six findings of the guidance sorting's last reading applied to its lists by a builder other than its reader, then the session's check of them, as the round arbiter ruled; nothing moves before that
-      research: rendering
 - [ ] T43 [kind: docs/tooling] (waits: T27, T42 land) the rulings of parts 3 and 12 applied the same way
       research: rendering
 - [ ] T44 [kind: docs/tooling] (waits: T28, T36 land) the engine guidance no program names moved, made decisions or deleted, by the passed sorting
@@ -18,8 +16,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T45 [kind: docs/tooling] (waits: T28, T36 land) the map guidance no program names moved the same way
       research: rendering
 - [ ] T46 [kind: docs/tooling] (waits: T28, T36 land) the research guidance no program names moved the same way
-      research: rendering
-- [ ] T49 [kind: docs/tooling] (waits: T39, T48 land) the measurements of 17 December on moved or deleted the same way
       research: rendering
 - [ ] T51 [kind: local/tooling] a documentation tree may delete a script, or the data that served one, where nothing in the tree names it; a file the build compiles never - rust/gate/crates/land_hand_in/, rust/gate/crates/core/src/comment_form/
       research: rendering

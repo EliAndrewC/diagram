@@ -1898,37 +1898,31 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # is unacceptable"; docs/records/measurements/2026-11-28/small-task-floor/results.md, cut 5): 3 of the six smallest tasks paid a format-only red
 # and the re-run it forced, and 461 T110 and T153 first met the 1,000-line bar at make builder-done. So its first step rewrites the
 # changed Rust files of the crates named (format --changed, one line naming them; first, so the tests and lint are kept on the
-# formatted text) and it runs no format --check - that stays the landing tier's, make static's - and a later one asks the push's
-# file-scale bar of the delta's files, the one check the hand-in's first pass asks of the whole tree.
-# LINT IS NOT OFFERED, FILE-SCALE RUNS BY DEFAULT (462 T613; docs/records/measurements/2026-11-29/t582-lint-slot-waits/results.md): on
+# formatted text) and it runs no format --check - that stays the landing tier's, make static's.
+# LINT IS NOT OFFERED (462 T613; docs/records/measurements/2026-11-29/t582-lint-slot-waits/results.md): on
 # 2026-11-29 57 of 111 tasks in the pool trees turned lint back on with BUILDER_LINT=1, which this notice offered - 212 lint lines,
 # 67.2 min, 19 slot waits - so the notice stopped naming the knob. 464 T123 named it again (the correctness tier ejected a lint red);
 # 464 T153 took it back out, by the GM's ruling for 462 ("any amount of time that we spend fixing lint errors in the builders affects
-# our task throughput"): the tier reports a lint red, never ejects it, and only a lint-repair brief names BUILDER_LINT=1. The correctness tier's
-# reds that night were lint and file-scale (T605's, T210's), and file-scale is cheap, so it runs unasked: 0.2 s on a built gate,
-# run STALE_OK so a builder's edit of rust/gate or rust/guard does not rebuild l7r-gate for it (117 s measured, a task-crate edit);
-# BUILDER_FILE_SCALE=0 skips it.
+# our task throughput"): the tier reports a lint red, never ejects it, and only a lint-repair brief names BUILDER_LINT=1.
+# FUNCTION LENGTH AND THE 1,000-LINE BAR ARE LINT TOO (516 T21): the first is clippy's too_many_lines, which promotion's lint refuses, and
+# promotion's make static asks the second of the whole tree, so neither is asked here.
 # PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole
 # SPEC-LINT RUNS TOO (462 T629): a builder's unlabeled figure in a specs/*/research.md met only the lane's push-checks, each stalling a
 # batch (358 T05 left 3, T01 11; observed 2026-12-01, method: the lane's push-check output). It lints the WHOLE of each spec file the
 # tree touches, against the tree's own base (develop's merge base: another task's red in a file this tree leaves alone is not its),
-# not --delta, which subtracts a figure the base already held - 358 T03's tree ran it clean over 11. Seconds, run STALE_OK;
+# not --delta, which subtracts a figure the base already held - 358 T03's tree ran it clean over 11. Seconds;
 # BUILDER_SPEC_LINT=0 skips it. make builder-done asks the same at staged (rust/gate/crates/land_hand_in/src/hand_in/spec_lint.rs).
 # PROCESS CITATIONS TOO (477 T292): a new setting with no PROCESS: citation, a citation without its ident's summary or the stale
 # baseline row a removal leaves met only the lane's gate - on 2026-12-09 it ejected 477 T241, T249 and T273 and left T283's for T291.
 # check process-idents --delta judges the whole tree (about 4 s measured, 2026-12-09) and refuses only the problems naming a file of
-# the tree's delta against develop's merge base, or an ident whose directory holds one; the rest are counted, the landing's. Run
-# STALE_OK, a binary built before the flag answers with a usage exit (2): that is said and skipped, never a builder's red.
-# A STALE BINARY'S RED IS ASKED AGAIN OF A FRESH ONE (497 T28): on 2026-12-19 b3, its l7r-gate built before 494 T41 split the guard
-# crate, was given 123 problems by the old rule, none from its own change. A green stands and builds nothing; a red from a binary older
-# than its sources (the launcher's own test, print-fresh under STALE_OK, which builds none) gives way to a fresh binary's answer - a
-# kept build holding the check's own crates where one matches, else the tree's own, built here.
-# A TREE THAT EDITS THE GATE'S SOURCES ASKS THE FRESH ONE FIRST (495 T88): on 2026-12-20 495 T80's builder changed this very check and
-# read the old code's 0 problems, where a fresh build found 11. So where the tree's own work (its changes since HEAD, untracked files
-# too: a builder commits nothing, and against develop's merge base staging's landed edits would read as its own) touches GATE_SOURCES,
-# the first ask is the launcher's own, no STALE_OK: a kept build holding the check's crates where they are unedited, else the tree's,
-# built here. A comment-only delta changes no answer and builds nothing; nor does a run a check above already turned red, which
-# ends there: its process-idents lines may be the older binary's until it is run again.
+# the tree's delta against develop's merge base, or an ident whose directory holds one; the rest are counted, the landing's.
+# A build made before the flag answers with a usage exit (2): that is said and skipped, never a builder's red.
+# WHAT COMPILES NOTHING WAITS FOR NO BUILD (516 T21): each of these checks, and the base and the comment test before them, runs a build of
+# l7r-gate or l7r-rust there is (the launcher's L7R_GATE_AS_BUILT: the tree's own where it is current, else the newest kept one its HEAD
+# holds). They took a median 78 s in the runs they ended: the first of them stood behind the shared build of staging's tools, over three
+# minutes in one tree with nothing logged, or process-idents built the tree's own (78 builds in two days, a median 92 s). The cost: a
+# rule of the check that the tree itself edits is not in the build that judges, so there a red is shown and does not count, and
+# promotion asks a fresh build. A wait for a shared build is logged now, a Phase line of step `tool-wait`.
 # A COMMENT-ONLY CHANGE COMPILES NOTHING HERE (485 T58; the GM 2026-12-15: "if we're only updating comments then we should probably
 # not even have the builders recompile, since that can happen at the promotion phase"): `l7r-gate rust comments` reads the delta
 # against develop's merge base first (rust/gate/crates/rustc/src/rustc/comments.rs) - `comments` (every .rs file the same without its
@@ -1937,38 +1931,32 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # a saved measurement's .txt, .tsv, .csv, .json or .log, 490 T90, its .py or .sh, the claims triage's and a feature's plan review's
 # records, 497 T73, or rows only taken out of the process citation baseline, 490 T95) runs the format alone, no build, test or lint, a
 # doc line clippy refuses red at the promotion instead (the plan review of 2026-12-15: the GM's words part no comment from another);
-# `code`, or no answer, every step as before. The checks that compile nothing (file-scale, spec-lint, process-idents) run whatever it says.
+# `code`, or no answer, every step as before. The checks that compile nothing (spec-lint, process-idents, comment-form) run whatever it says.
 # A REPEAT OVER UNMOVED CODE SAYS ITS GREENS (489 T61): 28 of the 238 builder cycles from 2026-12-17T21:00Z to 12-18T15:16Z had no edit
 # since the one before, 13,179 s. Each dependent's filtered tests now keep their own green (rust/gate/crates/rustc/src/rustc/kept/part.rs),
 # so a second run compiles nothing. Where the coverage step below runs (BUILDER_COVER=1, 489 T69), and only there, `test --cover-next`
 # leaves it the whole run of a crate a filtered run (`make rust-test ONLY=`) was green on, on this very code: it runs every test of it.
 # WHAT COMPILES NOTHING RUNS FIRST, AND ITS RED ENDS THE RUN (497 T36, the GM 2026-12-19: "Shouldn't it be before, since that check is
 # presumably very fast to run, and thus should come first?"): 494 T63's builder read a function 6 lines past the bar and four missing
-# citations at the end of a run of over 20 min. So the format (first, as it rewrites what the rest read), the function length, the
-# audit register on its knob, file-scale, spec-lint, process-idents and the comment form all run, each red printed, and one red or more
-# ends it there: no test, no compile, no build slot (but l7r-gate's own build for process-idents, 497 T28 and 495 T88 above). The set is unchanged.
-# GATE_SOURCES: what scripts/gates/l7r-gate.sh walks to tell that l7r-gate is stale (its SOURCES, GUARD_SRC and the workspace's files).
-GATE_SOURCES = rust/gate rust/guard rust/Cargo.toml rust/Cargo.lock .cargo/config.toml
-# the crates that hold the delta checks: a change here alone has builder-checks ask process-idents of a fresh build (516 T01)
+# citations at the end of a run of over 20 min. So the format (first, as it rewrites what the rest read), the
+# audit register on its knob, spec-lint, process-idents and the comment form all run, each red printed, and one red or more ends it
+# there: no test, no compile, no build slot.
+# the crates that hold process-idents: where the tree edits one, builder-checks shows its red and does not count it
 CHECKS_HELD = rust/gate/crates/checks rust/gate/crates/process_checks
-builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - a comment-only delta (l7r-gate rust comments, 485 T58) running the format alone, else the changed Rust files of every crate CRATE= names formatted first (rustfmt, one line naming what it rewrote; never red on format alone, 462 T586), then each crate's tests that reach what the delta changed and its declared readers of the tree - the whole crate where the change cannot be followed (its manifest, build.rs, a data file, a line no rule names); the correctness tier runs each changed crate whole (489 T80) -, then every crate built on one of them compiled, `cargo check --all-targets`, kept by its key (477 T281: T265's E0308 in a rust/gate caller of rust/guard/shared reached staging), then their tests that reach, by name, a function or item the delta changed (477 T326: T311's plan change reddened two land tests on develop), all reported, red if any is - before any of those, right after the format, every check that compiles nothing, a red among them ending the run with nothing compiled (497 T36): on a code delta clippy's 100-line function bar (too_many_lines) over the functions the delta changed, read with no compile (rust fn-length, seconds; 477 T677), a function refused once, and each one split from it, held to 70 lines or a stated reason after (497 T37) - and the 1,000-line bar over the delta's files (file-scale --delta, seconds; BUILDER_FILE_SCALE=0 leaves it to the landing tier, 462 T613) and spec-lint over the whole of each spec file the tree touches (seconds; BUILDER_SPEC_LINT=0 skips it, 462 T629) and process-idents' problems naming the delta's files (a setting uncited, a citation without its summary, a stale baseline row; 477 T292) - lint (BUILDER_LINT=1, which only a lint-repair brief names, 464 T153) and the push's audit-register row over the tree's delta (BUILDER_AUDIT_REGISTER=1, 451 T527) only on their knob, each run at the landing tier otherwise (462 T592, the GM 2026-11-29); no coverage: a builder writes its tests aiming at 100% and never measures it, the landing tier does (489 T69, the GM 2026-12-18, reversing 477 T678; BUILDER_COVER=1, the opt-in, covers the crates CRATE= names once every check above is green); no hook suites: those run once at the landing's gate over the batch (451 T308)   CRATE="<dir> ..."
+builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - a comment-only delta (l7r-gate rust comments, 485 T58) running the format alone, else the changed Rust files of every crate CRATE= names formatted first (rustfmt, one line naming what it rewrote; never red on format alone, 462 T586), then each crate's tests that reach what the delta changed and its declared readers of the tree - the whole crate where the change cannot be followed (its manifest, build.rs, a data file, a line no rule names); the correctness tier runs each changed crate whole (489 T80) -, then every crate built on one of them compiled, `cargo check --all-targets`, kept by its key (477 T281: T265's E0308 in a rust/gate caller of rust/guard/shared reached staging), then their tests that reach, by name, a function or item the delta changed (477 T326: T311's plan change reddened two land tests on develop), all reported, red if any is - before any of those, right after the format, every check that compiles nothing, a red among them ending the run with nothing compiled (497 T36): spec-lint over the whole of each spec file the tree touches (seconds; BUILDER_SPEC_LINT=0 skips it, 462 T629) and process-idents' problems naming the delta's files (a setting uncited, a citation without its summary, a stale baseline row; 477 T292) and the comment form, each asked of an l7r-gate there is, none built or waited for (516 T21) - the function length and the 1,000-line bar are lint, promotion's - lint (BUILDER_LINT=1, which only a lint-repair brief names, 464 T153) and the push's audit-register row over the tree's delta (BUILDER_AUDIT_REGISTER=1, 451 T527) only on their knob, each run at the landing tier otherwise (462 T592, the GM 2026-11-29); no coverage: a builder writes its tests aiming at 100% and never measures it, the landing tier does (489 T69, the GM 2026-12-18, reversing 477 T678; BUILDER_COVER=1, the opt-in, covers the crates CRATE= names once every check above is green); no hook suites: those run once at the landing's gate over the batch (451 T308)   CRATE="<dir> ..."
 	@if [ -z "$(CRATE)" ]; then printf 'make builder-checks: CRATE="<crate dir> ..." is required - e.g. make builder-checks CRATE="rust/guard rust/guard/shared/base"\n' >&2; exit 2; fi
-	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; rc=0; \
-	b="$$("$$g" rust base)" || b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; k=$$("$$g" rust comments --base "$$b") || k=code; export L7R_GATE_KEPT_SAID=1; \
-	"$$g" rust format --changed $(foreach c,$(CRATE),--crate "$(c)") || rc=1; \
-	[ "$$k" = comments ] || "$$g" rust fn-length --base "$${b:-HEAD}" || rc=1; \
+	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; rc=0; b=; \
+	q() { L7R_DELTA_BASE="$$b" L7R_GATE_AS_BUILT=1 "$$g" "$$@"; }; \
+	b="$$(q rust base)" || b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; k=$$(q rust comments --base "$$b") || k=code; export L7R_GATE_KEPT_SAID=1; \
+	q rust format --changed $(foreach c,$(CRATE),--crate "$(c)") || rc=1; \
 	$(if $(filter 1,$(BUILDER_AUDIT_REGISTER)),"$$g" check audit-register --delta "$$top" || rc=1;,printf 'builder-checks: audit-register runs at the landing tier (the push table of make land, the develop-to-main promotion), not here (462 T592, the GM 2026-11-29; BUILDER_AUDIT_REGISTER=1 runs it here)\n';) \
-	$(if $(filter 0,$(BUILDER_FILE_SCALE)),,L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=1 "$$g" check file-scale --delta "$$top" || rc=1;) \
-	$(if $(filter 0,$(BUILDER_SPEC_LINT)),,L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=1 "$$g" check spec-lint --touched "$$top" || { rc=1; printf 'builder-checks: spec-lint (above) - the lane'"'"'s push-checks refuse these in a spec file this tree touches; label each figure as its line says and run this again (462 T629)\n'; };) \
-	old=1; \
-	if [ "$$k" != comments ] && [ $$rc -eq 0 ] && { ! git -C "$$top" diff --quiet HEAD -- $(CHECKS_HELD) || [ -n "$$(git -C "$$top" ls-files -o --exclude-standard -- $(CHECKS_HELD))" ]; }; then old=; fi; \
-	said=$$(L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=$$old "$$g" check process-idents --delta "$$top" 2>&1); c=$$?; \
-	if [ -z "$$old" ]; then case $$c:$$said in 2:* | *check-process-idents:*) ;; *) c=1; said="$$said$$(printf '\nbuilder-checks: process-idents gave no answer - this tree edits the sources of l7r-gate, so a fresh build is asked and an older one'"'"'s green is not taken; mend the build above (495 T88)')" ;; esac; \
-	elif [ $$c -eq 1 ] && ! L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 L7R_GATE_PRINT_FRESH=1 "$$g" >/dev/null 2>&1; then \
-	  fresh=$$(L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK= "$$g" check process-idents --delta "$$top" 2>&1); c=$$?; \
-	  case $$fresh in *check-process-idents:*) said=$$fresh ;; *) c=1; said="$$said$$(printf '\nbuilder-checks: process-idents (above) was read by an l7r-gate older than its sources, and a fresh one gave no answer, so a problem your change did not make may be false (497 T28):\n%s' "$$fresh")" ;; esac; fi; \
-	case $$c in 0) printf '%s\n' "$$said" ;; 2) printf '%s\n' "$$said" >&2; printf 'builder-checks: process-idents --delta skipped - this tree'"'"'s l7r-gate predates it (a usage exit, run STALE_OK); the landing runs the whole check (477 T292)\n' ;; *) printf '%s\n' "$$said" >&2; rc=1 ;; esac; \
-	L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=1 "$$g" check comment-form --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: comment-form --delta skipped - this tree'"'"'s l7r-gate predates it (477 T576)\n' || rc=1; }; \
+	$(if $(filter 0,$(BUILDER_SPEC_LINT)),,q check spec-lint --touched "$$top" || { rc=1; printf 'builder-checks: spec-lint (above) - the lane'"'"'s push-checks refuse these in a spec file this tree touches; label each figure as its line says and run this again (462 T629)\n'; };) \
+	q check process-idents --delta "$$top"; c=$$?; \
+	if [ $$c -eq 2 ]; then printf 'builder-checks: process-idents --delta skipped - the l7r-gate that ran predates it (a usage exit); the landing runs the whole check (477 T292)\n'; \
+	elif [ $$c -ne 0 ] && { ! git -C "$$top" diff --quiet HEAD -- $(CHECKS_HELD) || [ -n "$$(git -C "$$top" ls-files -o --exclude-standard -- $(CHECKS_HELD))" ]; }; then \
+	  printf 'builder-checks: process-idents (above) does not count here - this tree edits that check, and the build that ran may lack the edit; mend what your change made, and promotion asks it of a fresh build\n' >&2; \
+	elif [ $$c -ne 0 ]; then rc=1; fi; \
+	q check comment-form --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: comment-form --delta skipped - this tree'"'"'s l7r-gate predates it (477 T576)\n' || rc=1; }; \
 	if [ $$rc -ne 0 ]; then [ "$$k" = comments ] || printf 'builder-checks: stopped before compiling - no test has run; mend every red above, then run this again (497 T36)\n' >&2; exit 1; fi; \
 	case "$$k" in comments) ;; \
 	*) for step in $(if $(filter 1,$(BUILDER_COVER)),"test --cover-next","test --reaching") "check --dependents" "test --dependents" $(if $(filter 1,$(BUILDER_LINT)),lint,); do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1; done; \

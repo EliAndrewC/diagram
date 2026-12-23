@@ -1,5 +1,5 @@
-// A file of git's `union` merge both sides changed, carried (461 T149): the review ledger by its rows, a row the clone holds never
-// added again; any other, and the ledger where its rule does not apply, as git's union gave it.
+// The carry of a file that git merges by `union` and both sides changed. The review ledger is merged by its rows, and a row that the
+// clone holds is never added again. Any other file, and the ledger where its rule does not apply, is as git's union gives it.
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ const WORDS: &str = "docs/records/claims-section-words.jsonl";
 const ATTRIBUTES: &str =
     "docs/records/review-ledger/*.md merge=union\ndocs/records/claims-section-words.jsonl merge=union\n";
 
-// A clone holding `path` as `base` under the union driver, a builder's commit of it as `theirs` with a source file, then the
+// A clone that holds `path` as `base` under the union driver, a builder's commit of it as `theirs` with a source file, and then the
 // clone's own commit of it as `ours`.
 fn world(tag: &str, path: &str, sides: [&str; 3]) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
@@ -42,9 +42,8 @@ fn text(root: &Path, path: &str) -> String {
 
 #[test]
 fn the_real_pairs_carry_keeps_each_row_main_held_once() {
-    // RED FIRST (461 T149, 2026-11-28): before the pick's union driver was failed git merged the ledger itself, the carry clean
-    // and naming no rule - 42 lines, the 37 of the re-application 2b28bbcc72 and five rows a second time (three main's landing
-    // had written too, and the 9-block and 28-block plan reviews of the base that stood between the commit's additions)
+    // This test catches a pick that lets the union driver merge the ledger: clean, with no rule named, and with rows that the clone
+    // already held laid a second time
     let (_dir, root, builder) = world("carry-ledger-pair", LEDGER, [BASE, OURS, THEIRS]);
     let (code, out, err) = carried(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
@@ -60,7 +59,7 @@ fn the_real_pairs_carry_keeps_each_row_main_held_once() {
 
 #[test]
 fn a_hand_ins_apply_keeps_each_row_once_too() {
-    // the no-commit form, the hand-in's: the same pick, the same rule, the ledger left staged
+    // the no-commit form, which the hand-in uses, makes the same pick by the same rule and leaves the ledger staged
     let (_dir, root, builder) = world("apply-ledger-pair", LEDGER, [BASE, OURS, THEIRS]);
     let words = [
         "--no-commit".to_owned(),
@@ -81,7 +80,7 @@ fn a_hand_ins_apply_keeps_each_row_once_too() {
 
 #[test]
 fn a_ledger_the_rule_does_not_fit_is_gits_union_as_before() {
-    // the commit reworded a line that is no row: no row merge, and nothing stops - the text git's union driver wrote before
+    // the commit reworded a line that is no row, so there is no merge by rows; nothing stops, and the text is git's own union
     let sides = [
         "words\n| a |\n",
         "words\n| a |\n| w |\n",
@@ -99,8 +98,8 @@ fn a_ledger_the_rule_does_not_fit_is_gits_union_as_before() {
 
 #[test]
 fn another_union_file_is_carried_as_gits_union_gave_it() {
-    // the kept words of the procedure sections (451 T215): every clone rewrites the file sorted and pruned, which the carry's rule
-    // for a `.jsonl` (records appended) refuses - under the failing driver it is still merged, to git's own union
+    // Every clone rewrites this file sorted and pruned, which the carry's rule for a `.jsonl`, whose records are appended, refuses. With
+    // git's driver made to fail in the pick, the file must still be merged, to git's own union
     let sides = [
         "{\"k\":\"b\"}\n{\"k\":\"d\"}\n",
         "{\"k\":\"a\"}\n{\"k\":\"d\"}\n",
@@ -113,7 +112,7 @@ fn another_union_file_is_carried_as_gits_union_gave_it() {
         &out,
         "; resolved docs/records/claims-section-words.jsonl (git's union)",
     );
-    // what the pick gave before the driver was failed: a plain `git cherry-pick` of the same commit, in a tree beside
+    // git's own union, by a plain `git cherry-pick` of the same commit
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
     let sha = git(&builder, &["rev-parse", "HEAD"]);
     git(&root, &["cherry-pick", &sha]);

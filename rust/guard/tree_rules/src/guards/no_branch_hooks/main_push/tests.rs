@@ -1,5 +1,6 @@
-// 464 T61 in a scratch develop branch layout, standing in the coordinator's tree: at `staged` each route to main refused, naming `make file-staged`; at `origin`, outside a repository,
-// with no place to read and on the escape, passed; the lane's own branches and a backup branch never this rule's.
+// The rule in a scratch develop branch layout, standing in the coordinator's tree: at `staged` each route to main refused, naming
+// `make file-staged`; at `origin`, outside a repository, with no place to read and on the escape, passed; the lane's own branches and a
+// backup branch never this rule's.
 
 use std::path::{Path, PathBuf};
 
@@ -105,9 +106,8 @@ fn at_origin_on_the_escape_and_off_main_everything_passes() {
     assert!(Path::new(&root).is_dir());
 }
 
-// 463 T011 (FR-008): `/diagram/.git` the common directory, every tree a git worktree under `.worktrees/` (its `.git` a file), the
-// switch record the coordinator's - a push to main from any tree, or from the main checkout, reads the coordinator's
-// `hand-in-base`.
+// `/diagram/.git` the common directory, every tree a git worktree under `.worktrees/` (its `.git` a file), the switch record the
+// coordinator's - a push to main from any tree, or from the main checkout, reads the coordinator's `hand-in-base`.
 #[test]
 fn every_tree_reads_the_coordinators_record() {
     let (d, c) = coordinator("main-push-layout", "staged");
@@ -127,7 +127,7 @@ fn every_tree_reads_the_coordinators_record() {
         let said = refused(&answers, "make file-staged MSG=");
         assert!(said, "{cmd}: {answers:?}");
     }
-    // a place that is no directory reads nothing, as `git -C` refused it
+    // a place that is no directory reads nothing
     let gone = format!("git -C {b}/none push origin HEAD:main");
     assert!(run(&gone, "/").is_empty());
 }

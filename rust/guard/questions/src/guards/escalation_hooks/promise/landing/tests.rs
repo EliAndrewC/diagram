@@ -1,5 +1,5 @@
-// The landing-wait Stop rule (489 T54), on the words of 2026-12-18 and on fixture logs: a final message that puts the session's
-// next step off until a task in flight lands is held until something reads that landing.
+// The landing-wait Stop rule, on a session's own words and on fixture logs: a final message that puts the session's next step off until
+// a task in flight lands is held until something reads that landing.
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +10,7 @@ use super::{waited, waits};
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 
-// The two lines the session ended on before the stall (13:29:11Z, 13:35:44Z).
+// Two lines that put a step off until a landing, one by a pronoun for the task and one by its id.
 const FILED: &str = "The workflow fix is filed as 490 T54, and the runner is briefing it to a builder itself. Once it lands, I'll resume the close-out at the triage step; the earlier steps' results are cached.";
 const WAITING: &str = "I'm still waiting on 490 T54, the close-out workflow fix, before resuming trial 1's close-out.";
 
@@ -83,7 +83,7 @@ fn a_step_put_off_until_a_task_lands_is_held_until_its_landing_is_owed() {
 #[test]
 fn an_owe_whose_words_name_a_landing_is_refused_with_its_condition() {
     let d = world("owe");
-    // owed #313's own words (2026-12-18T13:35:42Z)
+    // words that name a landing, which nothing would read
     let r = run(&d, &["owe", "tick 490 T53", "490 T51 landed"]);
     assert_eq!(r.code, 2);
     let named = r.stderr.contains("WHEN=\"landed:490 T51\"");

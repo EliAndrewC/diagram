@@ -1,29 +1,20 @@
-// The review ledger, and every other file `.gitattributes` gives git's `union` merge, carried (461 T149).
+// The review ledger, and every other file `.gitattributes` gives git's `union` merge, carried.
 //
-// WHY: `docs/records/review-ledger/*.md merge=union` (the one file `docs/records/review-ledger.md` before 484 T04) never conflicts, so no rule of the carry ever saw it - and union, where both sides changed
-// one place, writes ours' lines and then theirs', a line both hold among them twice. Measured 2026-11-28 on the real pair: 461
-// T101's done commit 8ebe07a70c (five rows added to its parent 3a02076f82's ledger - its own two plan review rows, and three its
-// tree's push had written that main's landing wrote too) onto 2388e7c4ba: `git merge-file --union` of the three files gives 10,720
-// lines where its re-application 2b28bbcc72 holds 10,715 - the three rows main held, and two BASE rows that stood between the
-// commit's additions (the 9-block and 28-block plan reviews), all five a second time.
+// Such a file never conflicts, so no rule of the carry would see it; and where both sides changed one place, union writes ours' lines and
+// then theirs', a line both hold among them twice. In the ledger that repeats rows both sides hold, and base rows that stood between
+// the commit's additions. So the pick runs with union's driver failing ([`NO_UNION`]; git asks a driver named in its config before its
+// built-in one of that name, and the file then stops unmerged with its three stages), as it runs with the plan review record's, and a
+// union file both sides changed is merged here:
 //
-// So the pick runs with union's driver failing ([`NO_UNION`]; git asks a driver named in its config before its built-in of that
-// name, probed 2026-11-28 on git 2.53: the file stops unmerged with its three stages), as it runs with the plan review record's
-// (451 T495), and a union file both sides changed is merged here:
+// - the ledger by its rows ([`merged`]): the clone's text whole, less the rows the commit removed, then the rows the commit added that
+//   the clone did not gain since the base. A row is the pass it records, by the identity the ledger's own writer uses
+//   (`ledger_passes::line_key`: its check and its two cost cells); a line that is no whole row is only itself;
+// - the ledger where that rule does not apply (the commit changed a line that is no row, or the clone's text does not end in a row),
+//   and every other union file: git's own union of the three stages ([`union`]).
 //
-// - the LEDGER by its rows ([`merged`]): the clone's text whole, less the rows the commit removed, then the rows the commit added
-//   that the clone did not gain since the base - a row being the pass it records, the ledger's writer's own identity
-//   (`ledger_passes::line_key`: its check and its two cost cells; a line that is no whole row, itself);
-// - the ledger where that rule does not apply (the commit changed a line that is no row, or the clone's text does not end in a
-//   row), and every other union file: git's own union of the three stages ([`union`]), the text the pick gave before.
-//
-// Label: the easier route (the record is silent on a merge); who chose: 461 T149's builder, from the task's line "keep a row once".
-//
-// THE PULLS' DRIVER (461 T187): `scripts/sync-with-main.sh`'s two pulls of main (sync-in's, and take-tip's merge in its place; the
-// push's locked pull) still merged by git's union - 2026-11-28's 65ebf1d46b, a pull of dfdb115a6d, wrote three block-review rows
-// a second time - so they run with union's driver pointed here ([`driver`], `l7r-gate land --merge-union %O %A %B %P`): the ledger
-// by [`merged`], ours the clone and theirs main; every other union file, and the ledger where the rule does not apply, by
-// `git merge-file --union`, what git's own driver writes.
+// The pulls of main that `scripts/sync-with-main.sh` makes would repeat rows the same way, so they run with union's driver pointed here
+// ([`driver`], `l7r-gate land --merge-union %O %A %B %P`): the ledger by [`merged`], ours the clone and theirs main; every other union
+// file, and the ledger where the rule does not apply, by `git merge-file --union`, which is what git's own driver writes.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -34,7 +25,8 @@ use l7r_gate_core::Reply;
 
 use super::super::unfinished::git;
 
-// The pick's union driver, failing: a `merge=union` file both sides changed stops unmerged and is merged in process.
+// The setting that makes git's union driver fail in a pick: a `merge=union` file both sides changed stops unmerged and is merged in
+// process.
 pub const NO_UNION: &str = "merge.union.driver=false";
 // The rule's names, as the carry's last line gives them.
 pub(super) const BY_ROW: &str = "each row kept once";
@@ -59,7 +51,7 @@ pub(super) fn union(root: &Path, files: &[String]) -> Result<String, String> {
     Ok(git(root, &args)?.1)
 }
 
-// A row of a table, by its look: the measured table's rows, and its head and rule, which no side adds or removes.
+// Whether a line looks like a table's row: the measured table's rows, and its head, which no side adds or removes.
 fn row(line: &str) -> bool {
     line.starts_with("| ")
 }
@@ -87,19 +79,18 @@ fn gained<'t>(base: &HashMap<&str, usize>, side: &[&'t str]) -> Vec<&'t str> {
     out
 }
 
-// The ledger's three sides merged by row - or why the rule does not apply.
+// The ledger's three sides merged by row, or why the rule does not apply.
 //
-// BY COUNTS AGAINST THE BASE, as the carry's end reads a change held (`holds_change`, 461 T73): the commit's change is the rows it
+// It counts rows against the base, as the carry's end tells a change that is held (`holds_change`): the commit's change is the rows it
 // made more frequent than its parent had them (added) and less (removed), wherever they stand, so a row main appended after the
-// commit's context is no conflict. The result is the clone's text; of each row the commit removed, only as many of the clone's
-// first copies as the commit kept (a doubled row the commit cut to one stays cut, though the clone appended since); then the
-// commit's added rows at the table's end, in its order, each one the clone gained since the base left out - the same line first,
-// else the same pass ([`line_key`]) - one of the clone's for one of the commit's.
+// commit's context is no conflict. The result is the clone's text; of each row the commit removed, only as many of the clone's first
+// copies as the commit kept (a doubled row the commit cut to one stays cut, though the clone appended since); then the commit's added
+// rows at the table's end, in its order. One the clone gained since the base is left out - matched by the same line first, else by the
+// same pass ([`line_key`]) - one of the clone's for one of the commit's.
 //
-// WHY AGAINST WHAT THE CLONE GAINED, not all it holds: two passes can share a check and both cost cells (2026-11-28, the tree's
-// ledger: 16 rows whose key an earlier row of another subject holds, short units of one wave - `5 s | 14k in (10k cached) / 0.6k
-// out`), so a row the commit adds is another's only where the clone added that pass beside it; 58 more rows are a pass written
-// twice with another `acted on` cell (451 T105's), which this keeps once.
+// An added row is matched against what the clone gained, not all it holds, because two passes can share a check and both cost cells, as
+// the short units of one wave do. So a row the commit adds is another's only where the clone added that pass beside it. A pass the two
+// sides wrote with different `acted on` cells is kept once.
 pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
     let (b, o, t): (Vec<&str>, Vec<&str>, Vec<&str>) = (
         base.lines().collect(),
@@ -112,7 +103,7 @@ pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
             .map(|l| (*l).to_owned())
             .collect()
     };
-    // a part both sides started (500 T97): what they share of its opening is the base, so a row both hold is kept once there too
+    // a part both sides started: the opening they share is taken as the base, so a row both hold is kept once there too
     let opening = prose(&o);
     let b: Vec<&str> = if base.is_empty() && opening == prose(&t) {
         opening.iter().map(String::as_str).collect()
@@ -164,10 +155,10 @@ pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
     Ok(out)
 }
 
-// THE PART A MERGE LEFT PAST THE BAR ROLLED OVER BY THE MERGE ITSELF (500 T97): each month file of `paths` in `root` brought back within
-// the bar ([`l7r_records::ledger::folder::roll`]) and staged; each part written, with why. Asked by the carry's rules once every
-// conflict is resolved (a pick, a hand-in, a filing's replay, the taking of main), and by the filing's one writer
-// (`file_staged/settled.rs`) for a merge a pull made: a driver ([`driver`]) may write its own path alone, so it rolls nothing.
+// Each month file of the ledger among `paths` that a merge left past the size bar, rolled over ([`l7r_records::ledger::folder::roll`]) and
+// staged; each part written, with why. The carry's rules ask it once every conflict is resolved, and the filing's one writer
+// (`rust/gate/crates/land_filing/src/file_staged/settled.rs`) asks it for a merge a pull made: a driver ([`driver`]) may write its own path
+// alone, so it rolls nothing.
 pub fn rolled(root: &Path, paths: &[&str]) -> Result<Vec<String>, String> {
     use l7r_records::ledger::folder;
     let mut done = Vec::new();

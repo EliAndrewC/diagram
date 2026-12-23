@@ -1,4 +1,4 @@
-// The open tasks' roll-over (477 T330) over scratch feature directories. `GUARD_EDIT_OK`: 477 T330 the roll-over's own tests.
+// The open tasks' roll-over over scratch feature directories.
 
 use super::*;
 use crate::features::archive::MD_BOUND;
@@ -86,7 +86,7 @@ fn a_tasks_md_past_the_bar_moves_its_oldest_tasks_whole_keeps_the_gm_box_and_rea
     assert_eq!(full(&d), whole);
     assert!(is_part(&format!("specs/999-scratch/{}", second[0])));
     assert!(!is_part("specs/999-scratch/plan/01-t1.md"));
-    // 498 T06: a task's own file beside the parts is none, in either layout
+    // a task's own file beside the parts is none, in either layout
     for task in [
         "specs/498-x/tasks/F498.T06.md",
         "specs/open/features/498-x/tasks/F498.T06.md",
@@ -96,8 +96,8 @@ fn a_tasks_md_past_the_bar_moves_its_oldest_tasks_whole_keeps_the_gm_box_and_rea
     }
 }
 
-// 477 T330: a task line inside a code fence is no task block's start, and `make task-add`'s room split moves tasks where the box it
-// adds would carry tasks.md past the bar, though tasks.md stands within it now.
+// A task line inside a code fence is no task block's start, and a split asked to leave room for a box to come moves tasks where
+// that box would carry tasks.md past the bar, though tasks.md stands within it now.
 #[test]
 fn a_fenced_task_line_is_no_cut_and_a_box_to_come_makes_room() {
     let fence = "```\n- [ ] T77 quoted in a fence\n```\n";

@@ -1,5 +1,5 @@
-// 477 T626: a [detection] filing is held by no filing hold - the pause's, FILINGS=on's or the run list's end - joins a standing run
-// list after its prioritized head, and has its filing time recorded once.
+// A [detection] filing is held by no filing hold - the pause's, FILINGS=on's or the run list's end - joins a standing run list
+// after its prioritized head, and has its filing time recorded once.
 
 use std::collections::BTreeMap;
 
@@ -63,8 +63,7 @@ fn under_a_run_list_it_joins_after_the_prioritized_head_never_its_end() {
     // filed again (a second line for one name), it keeps its place
     let again = detected(&common, "477 T613", "later", None).unwrap();
     assert!(again.contains("at place 2"), "{again}");
-    // a later detection filing stands behind the earlier one; no kind: run-follow-depth's depth (its default 2, 490 T66: the
-    // decision's "A task with no kind ... takes run-follow-depth 2"; it took 0 and its follow-ups were held), no kind recorded
+    // a later detection filing stands behind the earlier one; no kind: run-follow-depth's depth (its default 2), no kind recorded
     detected(&common, "477 T617", "t", None).unwrap();
     let r = run::read(&common).unwrap();
     assert_eq!(r.tasks[2], "477 T617");

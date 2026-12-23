@@ -1,9 +1,8 @@
-// The attempts log (`scripts/record/attempts.py`, feature 312 FR-015 - FR-018; ported by feature 449 T145, phase 4's S2 under
-// `ask:449-phase4-slices`): what each source was tried for and what came of it, `research/source-attempts.jsonl`, one JSON line an
-// attempt, appended under the sources-consulted ledger's lock. In the guard's shared code because the blocked-fetch guard asks it once
-// a fetch, in process, where it ran `attempts.py seen` by path (T039 decision (c)); `l7r-gate record attempts` (`make attempts`) and the
-// gate's `source-outcome` and `source-pages` call the same functions, and the `uncited` crate's fetch and lists (feature 449 T147, S3b,
-// which deleted `attempts.py` with its last importers): this is the log's one implementation.
+// The attempts log: what each source was tried for and what came of it, `research/source-attempts.jsonl`, one JSON line an
+// attempt, appended under the sources-consulted ledger's lock. It stands in the guard's shared code because the blocked-fetch
+// guard asks it at every fetch, in its own process, and the guard cannot build on the gate's crates. The gate's commands (`make
+// attempts`, `make source-outcome`, `make source-pages` and the `uncited` crate's) call these same functions, so the log has
+// one implementation.
 
 use std::collections::HashSet;
 use std::io::Write as _;
@@ -37,11 +36,11 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// `$` in Python's `re` also matches before a final newline
+// `\n?`: a final newline is let by, as Python's `$` lets one by
 static STEM: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{4}\n?\z"));
 static OLD: LazyLock<Regex> = LazyLock::new(|| re(r"^([a-z0-9-]+(?:/[a-z0-9-]+)*)/(\d{3})\n?\z"));
 
-// `base`: the tree whose `research/` holds the log - the clone, or `L7R_ATTEMPTS_ROOT` (the tests' seam).
+// The tree whose `research/` holds the log: `root`, or `L7R_ATTEMPTS_ROOT`, which the tests set.
 #[must_use]
 pub fn base(root: &Path) -> PathBuf {
     let at = consulted::var("L7R_ATTEMPTS_ROOT");
@@ -52,22 +51,22 @@ pub fn base(root: &Path) -> PathBuf {
     }
 }
 
-// `today()`: the local date, as `date(1)` reads the zone (the crate reads none itself).
+// The local date, asked of `date(1)`, since this crate reads no time zone itself.
 #[must_use]
 pub fn today() -> String {
     l7r_base::tool::ask(Path::new("/"), "date", &["+%Y-%m-%d"], "").out
 }
 
-// `read`: the log's lines (or another file of the record's, `rel`).
+// The log's lines, or those of another file of the record's, `rel`.
 //
 // # Errors
-// A file that is not UTF-8.
+// A file that is not UTF-8, or that cannot be read.
 pub fn read(root: &Path, rel: &str) -> Result<Vec<Value>, Fault> {
     consulted::read_lines(&base(root).join(rel))
 }
 
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored
-// `write`: append under the ledger's kind of lock, each URL checked against the blocked list (read from `record_dir`) first.
+// Appends `lines` to the log under the ledger's lock, each URL checked against the blocked list (read from `record_dir`) first.
 //
 // # Errors
 // A blocked URL, a line with no URL, the lock or the write.
@@ -104,7 +103,8 @@ pub struct More<'a> {
     pub date: &'a str,
 }
 
-// `line`: one attempt, its keys in the Python's order.
+// One attempt's line, its keys in the log's order. A feature not given is the first three characters of `SPECIFY_FEATURE`, a
+// date not given today's.
 //
 // # Errors
 // An outcome not one of [`OUTCOMES`] (`ValueError`).
@@ -157,7 +157,8 @@ pub fn line(
     Ok(Value::Object(x))
 }
 
-// `add`: one attempt written, its feature the context's where none is given (the context is read either way, as `setdefault` did).
+// One attempt written, its feature the context's where none is given. The context is read either way, so one that cannot be
+// read is an error even where the feature is given.
 //
 // # Errors
 // The context, the line or the write.
@@ -175,7 +176,7 @@ pub fn add(
     Ok(made.remove(0))
 }
 
-// [`add`] for every one of `urls` in one write: the feature's context and the date are asked once, the ledger's lock taken once.
+// [`add`] for every one of `urls` in one write: the context and the date are asked once, and the ledger's lock is taken once.
 fn add_all(
     root: &Path,
     urls: &[String],
@@ -211,13 +212,13 @@ fn add_all(
 
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told
-// `seen`: what the fetch guard asks, once a fetch - each URL's report when it says more than its head and the URL with every entity
-// decoded, and with `record` its attempt written (a failure to write never blocks the read). The log is read once a call and the
-// attempts written once, after every report (502 T40: a command naming ten URLs read the 11 MB log and the 1,057 uncited pages ten
-// times, inside the hook that holds the call).
+// What the fetch guard asks, once a fetch: for each URL, its report (empty where it has nothing beyond its head line) and the
+// URL with every entity decoded. With `record`, an attempt is written for each URL too, and a failure to write never blocks the
+// read. The log and the uncited pages are read once a call, and the attempts are written together after every report: the guard
+// holds the command until this returns, and reading both again for each URL can take minutes on a busy disk.
 //
 // # Errors
-// A log that cannot be read.
+// The log, the not-kept list or an uncited page that cannot be read.
 pub fn seen(
     root: &Path,
     urls: &[String],
@@ -245,7 +246,8 @@ pub fn seen(
     Ok(out)
 }
 
-// `old_ids`: `moved-303.json`'s numbers, keyed as the ledger wrote them (`<page>/<NNN>`).
+// The numbers of `research/moved-303.json`, which says what became of each question that was renumbered, keyed as the ledger
+// writes an old one (`<page>/<NNN>`).
 //
 // # Errors
 // A file that is not JSON, or not a mapping.
@@ -279,7 +281,8 @@ pub fn old_ids(root: &Path) -> Result<Map<String, Value>, Fault> {
         .collect())
 }
 
-// `question_of`: (the question, what was sought) for one ledger `questions` entry.
+// One entry of a ledger row's `questions` as (the question, what was sought). A new number is the question; an old one is given
+// as its new number, or as `old:<number>` where none is known; any other text is what was sought, of an unknown question.
 #[must_use]
 pub fn question_of(q: &str, mapped: &Map<String, Value>) -> (Value, String) {
     if STEM.is_match(q).unwrap_or(false) {
@@ -297,7 +300,7 @@ pub fn question_of(q: &str, mapped: &Map<String, Value>) -> (Value, String) {
     (json!("unknown"), q.to_owned())
 }
 
-// `from_ledger`: a ledger outcome as (the attempt's outcome, its key, the rejection's reason).
+// A ledger outcome as (the attempt's outcome, the key it cited, the reason it was rejected).
 #[must_use]
 pub fn from_ledger(outcome: &str) -> (&'static str, String, String) {
     let (kind, why) = outcome.split_once(':').unwrap_or((outcome, ""));
@@ -324,7 +327,7 @@ pub fn from_ledger(outcome: &str) -> (&'static str, String, String) {
     )
 }
 
-// `last_sought`: what the latest attempt on this URL for this question sought.
+// What the latest attempt on this URL for this question sought.
 //
 // # Errors
 // A log line that is not a mapping, or a hit with no `sought`.
@@ -351,7 +354,8 @@ pub fn last_sought(root: &Path, url: &str, question: &str) -> Result<String, Fau
     }
 }
 
-// `outcome`: `make source-outcome`'s attempt line (FR-017), the outcome of the read with what it sought.
+// Writes the attempt line of `make source-outcome`: the outcome of a read and what it sought, which is what the last attempt
+// sought where `sought` is empty.
 //
 // # Errors
 // As [`add`] and [`last_sought`].
@@ -382,7 +386,7 @@ pub fn outcome(
     add(root, url, question, &sought, result, &more, record_dir)
 }
 
-// A field's text, `r.get(name, "")` read as Python slices or tests it.
+// A field's text, "" where the row has no such field.
 fn field_text(r: &Value, name: &str) -> Result<String, Fault> {
     Ok(get(r, name)?
         .map(|v| text(v, name).map(str::to_owned))
@@ -390,10 +394,10 @@ fn field_text(r: &Value, name: &str) -> Result<String, Fault> {
         .unwrap_or_default())
 }
 
-// `seed_lines`: an attempt line for each question of each ledger row.
+// An attempt line for each question of each ledger row.
 //
 // # Errors
-// A row Python could not read.
+// A row with a value of the wrong kind, or with no URL.
 pub fn seed_lines(rows: &[Value], mapped: &Map<String, Value>) -> Result<Vec<Value>, Fault> {
     let mut out = Vec::new();
     for r in rows {
@@ -451,7 +455,7 @@ pub fn seed_lines(rows: &[Value], mapped: &Map<String, Value>) -> Result<Vec<Val
     Ok(out)
 }
 
-// A line's (url, date, feature), compared as Python's tuples are.
+// A line's (url, date, feature) as one string, by which two lines are the same attempt.
 fn ident(x: &Value) -> Result<String, Fault> {
     let url = get(x, "url")?
         .cloned()
@@ -461,16 +465,17 @@ fn ident(x: &Value) -> Result<String, Fault> {
     Ok(dumps(&json!([url, date, feature]), None, false))
 }
 
-// `seed`: every ledger row with no attempt line yet gets one, matched by URL, day and feature; (stdout, stderr, lines written).
+// Writes the attempt lines, one for each question, of every ledger row that has none yet, matched by URL, day and feature,
+// passing over the rows of blocked URLs. Gives (stdout, stderr, lines written).
 //
 // # Errors
-// A log, a ledger or a list Python could not read, or the write.
+// A log, a ledger or a blocked list that cannot be read, or the write.
 pub fn seed(root: &Path, dir: &Path, record_dir: &Path) -> Result<(String, String, usize), Fault> {
     let mut have = HashSet::new();
     for x in read(root, LOG)? {
         have.insert(ident(&x)?);
     }
-    // the list is read at the first row that asks it, as the Python's cached loader was
+    // read at the first row that needs it, so that a ledger with no row asks for no list
     let mut rules = None;
     let mut rows = Vec::new();
     for r in consulted::read(dir)? {
@@ -519,10 +524,10 @@ pub fn seed(root: &Path, dir: &Path, record_dir: &Path) -> Result<(String, Strin
     ))
 }
 
-// `verdict`: the filter's word on a URL - not kept (its reasons), kept (its uncited entry), or nothing yet.
+// The filter's word on a URL: not kept (with its reasons), kept (its uncited entry named), or "" where it has not ruled.
 //
 // # Errors
-// A list line or an entry Python could not read.
+// A line of the list, or an entry, that cannot be read.
 pub fn verdict(root: &Path, url: &str) -> Result<String, Fault> {
     Filter::read(root)?.verdict(url)
 }
@@ -587,7 +592,7 @@ fn not_kept_said(rows: &[Value], n: &Value) -> Result<Option<String>, Fault> {
     Ok(None)
 }
 
-// `show`: one attempt as a line.
+// One attempt as a line of a report.
 #[must_use]
 pub fn show(x: &Value) -> String {
     let f = |k: &str| x.get(k).map(py_str).unwrap_or_default();
@@ -638,7 +643,7 @@ fn url_report(lines: &[Value], filter: &Filter, url: &str) -> Result<Vec<String>
     Ok(head)
 }
 
-// `report`: the attempts on a URL (with the filter's verdict), a registry key, or a question.
+// The attempts on a URL (with the filter's verdict), a registry key, or a question.
 //
 // # Errors
 // A log line that is not a mapping, or the verdict's reading.

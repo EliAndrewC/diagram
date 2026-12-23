@@ -1,21 +1,20 @@
-// A HELD TREE BROUGHT ONTO `staging`'S TIP AND NO FURTHER (494 T56): `make builder-done T= F= ONTO_STAGING=1`. The hand-in's own
-// apply and resume (`hand_in.rs`, steps 1 to 5) with the base `staging`'s tip, ended before step 6: the work left uncommitted on
-// that tip, the scratch refs gone, the tree still held, nothing committed or handed in, the crates to check named. WHY: the hand-in
-// compiles nothing and, where nothing conflicts, commits and moves `staging` at once, so a builder that had to compile its work on
-// the tip first - code naming a crate another hand-in split merges with no conflict and breaks `staging` - had no door but the
-// hand-in itself (494 T40, brought on in three runs, 2026-12-19).
+// A held tree brought onto `staging`'s tip and no further: `make builder-done T= F= ONTO_STAGING=1`. It is the hand-in's own apply
+// and resume (`hand_in.rs`, steps 1 to 5) with `staging`'s tip as the base, ended before anything is committed: the work is left
+// uncommitted on that tip, the scratch refs gone, the tree still held, and the crates to check named. A builder may need to compile
+// its work on the tip first, since code naming a crate that another hand-in split merges with no conflict and breaks `staging`; the
+// hand-in itself commits and moves `staging` at once where nothing conflicts.
 //
 // - No `MSG=` or `GUARD=` is asked: they are the commit's, and none is made.
 // - A conflict is left as a hand-in's is; the same command after its resolution ends it here, and a plain hand-in there resumes it.
 // - A clean tree is moved to the tip.
 // - Refused: a build half, kept off `staging` (`staged.rs`); a batch's fix-up, one commit on its batch (`fixup.rs`); an integrate
-//   repair, stood on `staging`'s tip by its handout with a merge or revert in progress, which the apply cannot carry (`integrate.rs`).
-// - THE REGISTRY RECORDS THE NEW BASE and the tree stands on its task branch there, as a handout at `staging`'s tip leaves it
-//   ([`recorded`]): the hand-in's `built_on` names the commits the tip brought, so it waits where one of them is ejected (470 T36;
-//   494 T57's finding on `take-tip.sh`, which moves a pool tree's HEAD alone).
-// - THE TREE'S FIRST WORK IS REMEMBERED (477 T49's rule, `late.rs`): the notes filed on `staging` meanwhile are now in the tree, and
-//   its builder never saw them, so the first scratch commit is kept in `<key>.brought` beside the hand's files, with the hold's time
-//   (another hold's file is no word on this one), for the hand-in that follows.
+//   repair, stood on `staging`'s tip by its handout with a merge or revert in progress, which the apply cannot carry
+//   (`integrate.rs`).
+// - The registry records the new base and the tree stands on its task branch there, as a handout at `staging`'s tip leaves it
+//   ([`recorded`]). The hand-in's `built_on` then names the commits the tip brought, so it waits where one of them is ejected.
+// - The tree's first work is remembered (`late.rs`): the notes filed on `staging` meanwhile are now in the tree and its builder
+//   never saw them, so the first scratch commit is kept in `<key>.brought` beside the hand's files for the hand-in that follows.
+//   The hold's time is kept with it, since another hold's file says nothing of this one.
 
 use std::path::Path;
 
@@ -105,14 +104,14 @@ pub fn left(hand: &Hand) -> Result<Reply, String> {
     Ok(told(format!("hand-in: the work stands uncommitted on staging's tip {base} in {tree}, {} file(s) - nothing handed in, the tree still held; {check}\n{on}", paths.len())))
 }
 
-// How long the registry's turn is waited for before the wait is said, in tenths of a second (the handout's own,
-// `builder_tree/env.rs`).
+// How long the registry's turn is waited for before the wait is said, in tenths of a second; it is the handout's own wait
+// (`builder_tree/env.rs`).
 // PROCESS: NONE
 const TURN_TENTHS: u32 = 100;
 
 // The tree's start recorded as `staging` at `hand.base`, and the tree put on its task branch there where the knob `hand-in-ref`
 // keeps one: the branch's line. Both or neither where the registry records a start, for a release drops the branch only where it
-// stands at that base (477 T13).
+// stands at that base.
 fn recorded(hand: &Hand) -> Result<String, String> {
     let (f, common) = (hand.f, hand.f.common());
     if builder_pool::started(common, &hand.tree).is_some() {

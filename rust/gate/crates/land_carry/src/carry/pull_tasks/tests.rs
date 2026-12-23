@@ -1,4 +1,4 @@
-// The pulls' tasks.md driver (461 T240), on its three sides alone.
+// The pulls' tasks.md driver, on its three sides alone.
 
 use std::os::unix::fs::PermissionsExt as _;
 
@@ -26,8 +26,8 @@ fn drive(files: &[String; 3]) -> l7r_gate_core::Reply {
 
 #[test]
 fn the_real_pull_merges_as_the_session_resolved_it_by_hand() {
-    // the coordinator's clone at 4fd1e60161 (T126-T128 filed after T125) pulling main's tick 5918d55993 (T125 archived), their merge
-    // base ae9dbef0c7: git's text merge stopped there; the driver gives the session's hand resolution 315824d64d
+    // a real pull: the clone filed three tasks just after T125, and main's tick archived T125. Git's text merge stops there; the driver
+    // gives what a person resolved it to
     let (_dir, files) = sides("t240-real", [BASE, OURS, THEIRS]);
     let got = drive(&files);
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
@@ -93,7 +93,7 @@ fn a_wrong_call_and_an_unreadable_side_are_refused() {
 
 #[test]
 fn a_withdrawn_box_and_the_other_side_s_open_copy_stand_once_withdrawn() {
-    // 468 T72 (T70's pair, on a pull): each side filed T67 after the base, ours open, theirs withdrawn with T68 filed after it
+    // each side filed T67 after the base, ours open, theirs withdrawn with T68 filed after it
     let base = "# T\n- [ ] T66 six\n";
     let open = "- [ ] T67 seven\n  research: rendering\n";
     let gone = "- [x] T67 seven Withdrawn 2026-12-02: a duplicate\n  research: rendering\n";

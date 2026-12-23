@@ -1,10 +1,10 @@
 // PROCESS: `WAKEUP_ONLY_FOR_LIVE_LOOP`
 //
-// `wakeup-hooks` (feature 263; ported from the shell of the same name, feature 449 T038): A TIMED WAKEUP CANNOT OUTLIVE ITS PURPOSE (the GM,
-// 2026-09-26: *"It needs to be literally impossible for them to do the wrong thing."*). A `ScheduleWakeup` outside a live `/loop` is refused; a turn
-// cannot end with one pending, every turn end, naming `CronDelete <id>`. The transcript tells a wakeup from a reminder the GM asked for and a live
-// loop from a stopped one. No escape. The call fails closed on an unreadable transcript, the turn end open, because without the transcript it
-// cannot tell a wakeup from a reminder.
+// `wakeup-hooks`: a timed wakeup cannot outlive its purpose. A `ScheduleWakeup` outside a live `/loop` is refused, and a turn
+// cannot end with one pending: every turn end is refused, naming `CronDelete <id>`. The transcript tells a wakeup from a reminder
+// the GM asked for, and a live loop from a stopped one. There is no escape, so that the wrong thing cannot be done at all. On an
+// unreadable transcript the call fails closed and the turn end open, because without the transcript a turn end cannot tell a
+// wakeup from a reminder.
 
 use std::collections::HashSet;
 use std::fs::File;
@@ -86,21 +86,20 @@ fn absorb(r: &Value, seen: &mut Seen) -> io::Result<()> {
 
 #[cfg(test)]
 thread_local! {
-    // The transcript reads a test's decisions made (477 T288).
+    // The transcript reads a test's decisions made.
     // PROCESS: NONE - a test-only counter, no process decision lies behind it.
     static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-    // The transcript bytes those reads took (477 T627).
+    // The transcript bytes those reads took.
     // PROCESS: NONE - a test-only counter, no process decision lies behind it.
     static BYTES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// GUARD_EDIT_OK: 477 T627 - the transcript read from where the last read of it ended, no decision changed
-// A TRANSCRIPT IS READ FROM WHERE THE LAST READ OF IT ENDED (477 T627): a transcript only grows, so what its ended lines said - the
-// wakeup prompts and whether a loop is live - is kept in the guard log's `wakeup-seen/` directory with the byte offset they end at,
-// keyed by the transcript's path, and the next read takes only the lines past it. A file of another inode, or shorter than the
-// offset, is read from its start; a last line its newline has not yet ended is read for this answer and kept for none; a keeping
-// that cannot be written costs only the next read's time. WHY: read whole, the Stop took 3.6 s median and 33.9 s at most over 167
-// coordinator Stops on 2026-12-16 (its 915 MB transcript, a cron pending at each).
+// A transcript is read from where the last read of it ended. It only grows, so what its ended lines said (the wakeup prompts, and
+// whether a loop is live) is kept in the guard log's `wakeup-seen/` directory with the byte offset they end at, keyed by the
+// transcript's path, and the next read takes only the lines past it. A file of another inode, or shorter than the offset, is read
+// from its start; a last line with no newline yet is read for this answer and not kept; where the record cannot be written, only
+// the next read takes longer. A long session's transcript runs to hundreds of megabytes, and read whole it would hold every Stop
+// with a cron pending for seconds.
 fn read(path: &str) -> io::Result<Seen> {
     #[cfg(test)]
     READS.with(|r| r.set(r.get() + 1));
@@ -259,9 +258,7 @@ fn stale_line(cron: &Value, seen: &Seen) -> Option<String> {
 }
 
 fn stop(event: &Event, session: &Session) -> Vec<Answer> {
-    // GUARD_EDIT_OK: 477 T288 - no transcript read with no cron pending, no decision changed
-    // ONLY A PENDING CRON CAN BE A STALE WAKEUP (477 T288): with none the transcript is not read - read whole, 0.7 to 2.6 s a Stop on the
-    // coordinator's 765 MB one (2026-12-09)
+    // only a pending cron can be a stale wakeup, so with none the transcript, which may be large, is not read
     let crons = event.input.get("session_crons").and_then(Value::as_array);
     if crons.is_none_or(Vec::is_empty) {
         return Vec::new();

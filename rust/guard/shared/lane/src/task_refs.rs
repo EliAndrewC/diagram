@@ -1,33 +1,31 @@
-// THE HAND-IN REFS, READ IN ONE PLACE (463 T148, step 9's unit B2a): a hand-in's commit is kept under a done ref,
-// `refs/l7r/done/<feature>-<task>` ([`DONE_REFS`]), and, once the knob `hand-in-ref` is `branch` (T158), on its handout's task
-// branch, `refs/heads/task/<feature>-<T1>[+<T2>...]` ([`TASK_BRANCHES`], D5). Every reader of the done refs moves onto [`read`]
-// (T149 to T156), so a task branch counts wherever a done ref does, and each keeps its key: a branch reads back ([`names`]) as the
-// done-ref names `<feature>-<task>` of its tasks.
+// The hand-in refs, read in one place. A hand-in's commit is kept under a done ref, `refs/l7r/done/<feature>-<task>`
+// ([`DONE_REFS`]), or, where the knob `hand-in-ref` is `branch`, on its handout's task branch,
+// `refs/heads/task/<feature>-<T1>[+<T2>...]` ([`TASK_BRANCHES`]). A reader of the hand-ins asks [`read`], so a task branch counts
+// wherever a done ref does, and it needs one key alone: a branch reads back ([`names`]) as the done-ref names `<feature>-<task>`
+// of its tasks.
 //
-// THE BRANCH'S FORM, the drafter's (the plan names the branch and no form for several tasks): one branch a handout, its segments
-// joined by `+` (valid in a ref name, in no task id); the first `<feature>-<task>`, each later one bare where its feature is the
-// first's and `<feature>-<task>` where not - a task of another feature (`464:T82`) as [`l7r_base::names::own`] reads it and its
-// done ref keeps it (`464-T82`). A bare segment takes the first segment's feature, so the name is read back whatever task leads.
-// GUARD_EDIT_OK: feature 463 T148 - the hand-in refs read in one place (step 9, unit B2a)
+// The branch's form: one branch a handout, its segments joined by `+`, which is valid in a ref name and stands in no task id. The
+// first is `<feature>-<task>`; each later one is bare where its feature is the first's and `<feature>-<task>` where not: a task
+// of another feature (`464:T82`) as [`l7r_base::names::own`] reads it and its done ref keeps it (`464-T82`). A bare segment takes
+// the first segment's feature, so the name is read back whatever task leads.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_base::names::DONE_REFS;
 
-// Where a handout's task branch is kept: `refs/heads/task/<feature>-<T1>[+<T2>...]` (D5).
+// Where a handout's task branch is kept: `refs/heads/task/<feature>-<T1>[+<T2>...]`.
 pub const TASK_BRANCHES: &str = "refs/heads/task/";
 
 // [`read`]'s `for-each-ref` format: a ref's full name, its commit and the worktree its branch is checked out in, empty where none.
 pub const CHECKED_OUT_FORMAT: &str = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
 
-// A TASK BRANCH A WORKTREE STANDS ON IS NO HAND-IN YET (463 T161): at `hand-in-ref` `branch` a handout checks its tree out on its
-// task branch at its base, before any hand-in (T158), and the hand-in detaches the tree before it keeps its commit there. Read as
-// a hand-in, the branch at its base was the builder's own hand-in's `done and not yet carried` refusal where the base is not on
-// `origin/main` (start-base `develop`), and where it is, read carried, any other hand-in or a carry deleted it under the held tree
-// (`git update-ref -d` asks no worktree). So every reader passes over a ref git's `%(worktreepath)` names a worktree for - any
-// worktree's HEAD, the main one's too: git's own reading of `<common>/worktrees/*/HEAD`, in the same `for-each-ref`. A done ref is
-// never checked out.
+// Whether a worktree stands on the branch, given git's `%(worktreepath)` for it; such a branch is no hand-in yet, and [`read`]
+// passes over it. Where `hand-in-ref` is `branch`, a handout checks its tree out on its task branch at its base, before any
+// hand-in, and the hand-in detaches the tree before it keeps its commit there. Read as a hand-in at its base, the branch would
+// make the builder's own hand-in refuse as done and not yet carried, or, where the base is on `origin/main`, would read as
+// carried and be deleted under the held tree, since `git update-ref -d` asks no worktree. Git names any worktree's HEAD, the main
+// one's too, in the same `for-each-ref`. A done ref is never checked out.
 #[must_use]
 pub fn checked_out(worktreepath: &str) -> bool {
     !worktreepath.trim().is_empty()
@@ -77,7 +75,7 @@ pub fn names(refname: &str) -> Vec<String> {
 //
 // # Errors
 //
-// A git that did not start, or that ran and failed (462 T650's rule, `builder_done::dones_of`: never read as none).
+// A git that did not start, or that ran and failed: a failure is never read as no hand-in.
 pub fn read(dir: &Path) -> Result<Vec<TaskRef>, String> {
     read_of(
         l7r_base::spawn::output(std::process::Command::new("git").arg("-C").arg(dir).args([
@@ -113,7 +111,7 @@ fn read_of(ran: std::io::Result<std::process::Output>, dir: &Path) -> Result<Vec
             (!checked_out(parts.next().unwrap_or(""))).then_some((refname, commit))
         })
         .flat_map(|(refname, commit)| {
-            // 489 T06 (plan D10 (b)): a name read where its task stands now, a moved task's old reference as its new
+            // a moved task's old reference is read as the task it moved to
             names(refname).into_iter().map(|name| TaskRef {
                 refname: refname.to_owned(),
                 commit: commit.to_owned(),

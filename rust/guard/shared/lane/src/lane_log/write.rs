@@ -33,7 +33,7 @@ use l7r_base::names::LANE_LOG;
 // GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the gave-up event of a runner's supervisor past its cap
 // GUARD_EDIT_OK: feature 499 T34 - adding an operation, the whole event of a snapshot batch red in no unit
-pub const EVENTS: [&str; 60] = [
+pub const EVENTS: [&str; 61] = [
     "start",
     "stop",
     "batch",
@@ -200,6 +200,10 @@ pub const EVENTS: [&str; 60] = [
     // (499 T04, the lane's `lane_tier/src/snapshot/red.rs`, `charge`): `id`, `snapshot`, `change`, `units`, `k` (the prefix's length),
     // `attempt` - the change is not ejected for those units, which are bisected for, or owed as develop's red where `develop` shows them
     "spared",
+    // GUARD_EDIT_OK: feature 516 T52 - a new operation, the change a failing test placed on several turns red at
+    // a failing test the correctness tier's record placed on several changes, its crate run again at one of them (516 T52, the lane's
+    // `lane_tier/src/snapshot/red/contested.rs`): `id`, `snapshot`, `change`, `k`, `crate`, `units`, `code`, `red`, `minutes`, `attempt`
+    "contested",
     // GUARD_EDIT_OK: feature 501 T03 - a new operation, a correctness tier snapshot's red run once more after a stray prefix
     // a correctness tier snapshot's red checks run once more after its bisection met a prefix red on another case of the snapshot's
     // hook suite (501 T03, the lane's `lane_tier/src/snapshot/red/stray.rs`): `id`, `snapshot`, `k`, `suite`, `first`, `prefix` (the

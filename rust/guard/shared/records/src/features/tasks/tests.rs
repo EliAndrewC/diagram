@@ -1,4 +1,4 @@
-// The tasks archive over scratch texts and directories (feature 449 T142).
+// The tasks archive over scratch texts and directories.
 
 use std::path::Path;
 
@@ -28,7 +28,7 @@ fn archived_reads_a_ticked_id_alone() {
     assert!(archived(done, "T1a"));
     assert!(!archived(done, "T1"));
     assert!(!archived("- [ ] T5 open\n", "T5"));
-    // the literal prefilter (470 T95): an upper-case tick, a line too short, a box not at column 0
+    // the literal prefilter: an upper-case tick, a line too short, a box not at column 0
     assert!(archived("- [X] T7\n", "T7"));
     assert!(!archived("- [x] \n- [x]\n", "T7"));
     assert!(!archived(" - [x] T7 indented\n", "T7"));
@@ -120,7 +120,7 @@ fn the_directory_forms_read_and_write_both_files() {
     assert_eq!(archive(&d).unwrap(), vec!["T3"]);
 }
 
-// 464 T131: the ids on two task lines, once each; an indented box and a box with no id read as none.
+// The ids on two task lines, once each; an indented box and a box with no id read as none.
 #[test]
 fn taken_names_each_id_on_two_task_lines_once() {
     let text = "- [ ] T126 a\n      research: rendering\n- [x] T2 b\n      - [ ] T126 indented\n- [ ] T126 a\n- [ ] GM review\n- [x] T2 again\n- [ ] T126 third\n- [ ] T12 not T126\n";
@@ -130,7 +130,7 @@ fn taken_names_each_id_on_two_task_lines_once() {
     assert!(taken("- [ ] T1 a\n- [ ] T2 b\n").is_empty());
 }
 
-// 474 T23: ids of two widths are one id - 463 held both T076 and T76 - named as the later line writes it; a suffix keeps its own.
+// Ids of two widths are one id, `T076` and `T76`, named as the later line writes it; a suffix keeps its own.
 #[test]
 fn ids_of_two_widths_are_one() {
     assert_eq!(
@@ -153,8 +153,8 @@ fn git_at(at: &Path, args: &[&str]) {
     assert!(out.status.success(), "git {args:?}");
 }
 
-// 472 T08: a rev's tasks read whole - its archive's parts in the index's order (a part's header line dropped), then the flat
-// tail, then nothing for a part the index names that the rev lacks - and "" for a missing rev, key or a key two directories match.
+// A rev's tasks read whole - its archive's parts in the index's order (a part's header line dropped), then the flat tail, then
+// nothing for a part the index names that the rev lacks - and "" for a missing rev, key or a key two directories match.
 #[test]
 fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     let tmp = TempDir::new("guard-features-all-text-at");
@@ -218,14 +218,14 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     assert_eq!(all_text_at(&root, "no-such-rev", "9"), "");
     assert_eq!(all_text_at(&root, "HEAD", "11"), "");
     assert_eq!(all_text_at(&root, "HEAD", "10"), "");
-    // 477 T22's reader of the archive alone at a rev (the queue's at `staged`): its parts in the index's order, then its tail;
-    // "" for a directory the rev lacks (477 T28: the parts' read was reached by no test)
+    // the reader of the archive alone at a rev, which the queue asks of `staging`: its parts in the index's order, then its tail;
+    // "" for a directory the rev lacks
     assert_eq!(
         done_text_at(&root, "HEAD", "9-scratch"),
         "- [x] T3 third\n- [x] T1 first\n- [x] T2 second\n- [x] T4 the tail\n"
     );
     assert_eq!(done_text_at(&root, "HEAD", "11-none"), "");
-    // 470 T97: the features read together answer as each read alone does, a second feature with parts of its own beside the first
+    // the features read together answer as each read alone does, a second feature with parts of its own beside the first
     put(&root, "specs/12-more/tasks.md", "- [ ] T9 more\n");
     put(
         &root,
@@ -281,8 +281,8 @@ fn parse_batch_keeps_blobs_skips_missing_and_stops_where_the_reply_is_cut_short(
     assert!(none.is_empty());
 }
 
-// 477 T22: the archived tasks at a rev - its archive's parts in the index's order (a part's header line dropped), then the flat
-// tail - read from the rev, never the working tree; "" where the rev holds none.
+// The archived tasks at a rev - its archive's parts in the index's order (a part's header line dropped), then the flat tail - read
+// from the rev, never the working tree; "" where the rev holds none.
 #[test]
 fn done_text_at_reads_the_revs_parts_then_its_tail() {
     let tmp = TempDir::new("guard-features-done-text-at");
@@ -329,14 +329,14 @@ fn done_text_at_reads_the_revs_parts_then_its_tail() {
     assert_eq!(done_text_at(&root, "HEAD", "10-none"), "");
 }
 
-// A tasks.md rolled over into one part (477 T330), its text literal: T1 ticked and T2 open in the part, T3 open in tasks.md.
+// A tasks.md rolled over into one part, its text literal: T1 ticked and T2 open in the part, T3 open in tasks.md.
 const ROLLED: &str = "# Tasks - feature 9\n\n## Tasks\n\n<!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->\n- `tasks/01-t1-to-t2.md`\n<!-- the open tasks' parts end here: a task below it was filed since the last split -->\n\n- [ ] T3 third\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9) [lands-open]\n";
 const PART: &str = "<!-- Part 1 of specs/9-scratch/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [x] T1 first\n      research: rendering\n- [ ] T2 second\n      research: rendering\n";
 const WHOLE: &str = "# Tasks - feature 9\n\n## Tasks\n\n- [x] T1 first\n      research: rendering\n- [ ] T2 second\n      research: rendering\n- [ ] T3 third\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9) [lands-open]\n";
 
-// RED FIRST (477 T330): the open tasks of a feature whose tasks.md rolled over are read whole, its part in its place - by the
-// working tree's reader and at a revision - and the tick's archive takes a ticked task out of the part, dropping it once emptied.
-// Old code: tasks.md alone, T1 and T2 unseen and T1 never archived.
+// The open tasks of a feature whose tasks.md rolled over are read whole, its part in its place - by the working tree's reader and
+// at a revision - and the tick's archive takes a ticked task out of the part, dropping it once emptied. A reader of tasks.md alone
+// would see neither T1 nor T2, and T1 would never be archived.
 #[test]
 fn a_rolled_over_tasks_md_is_read_with_its_part_and_archived_from_it() {
     let tmp = TempDir::new("guard-features-tasks-rolled");
@@ -382,7 +382,7 @@ fn a_rolled_over_tasks_md_is_read_with_its_part_and_archived_from_it() {
     assert!(ok, "{now}");
 }
 
-// 477 T450: the ticked ids of a text, in either case of the tick, a box not at column 0 none.
+// The ticked ids of a text, in either case of the tick, a box not at column 0 none.
 #[test]
 fn every_ticked_id_is_read_once() {
     let text = "# h\n- [x] T10 a\n- [X] T2 b\n- [ ] T3 c\n  - [x] T4 d\n- [x] T10 again\n- [x] GM review\n";
@@ -390,7 +390,7 @@ fn every_ticked_id_is_read_once() {
     assert_eq!(got, ["T10", "T2"]);
 }
 
-// 489 T53: the ids reserved for a feature, one file in the common directory for every tree of the clone; none outside git.
+// The ids reserved for a feature, one file in the common directory for every tree of the clone; none outside git.
 #[test]
 fn a_feature_s_reserved_ids_are_its_own_lines_of_the_common_file() {
     let tmp = TempDir::new("guard-speckit-reserved");
@@ -409,7 +409,7 @@ fn a_feature_s_reserved_ids_are_its_own_lines_of_the_common_file() {
     assert_eq!(reserved(&d), [4, 12]);
 }
 
-// 489 T26: the task map and a feature's directory as the rev holds them, never the working tree's.
+// The task map and a feature's directory as the rev holds them, never the working tree's.
 #[test]
 fn a_rev_s_task_map_and_spec_directories_are_the_rev_s() {
     let tmp = TempDir::new("guard-speckit-moves");

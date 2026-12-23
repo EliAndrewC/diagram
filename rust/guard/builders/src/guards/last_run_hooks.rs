@@ -1,6 +1,5 @@
-// `last-run-hooks` (489 T86; the GM 2026-12-18: "if we run the slow command a second time, then we probably do something in a hook,
-// like change the command to instead just print the output from the previous time, and then also pass information to the session using
-// that separate channel"): A BUILDER'S SLOW CHECK ASKED AGAIN ON THE SAME CODE IS ANSWERED FROM ITS LAST OUTPUT.
+// `last-run-hooks`: a builder's slow check asked again on the same code is answered from its last output, since running it whole
+// again to see another part of what it printed costs minutes.
 //
 // BEFORE a pool builder's Bash call that runs one of [`SLOW`], the call is given its own tree's `scripts/gates/last-run/` first on
 // PATH, whose `make` (`scripts/gates/last-run.sh`) keeps a finished run's whole output and, the same words on the same code, prints
@@ -8,25 +7,20 @@
 // answered so is said in the session's context, since the pipe may hide anything the output itself says. [`TOKEN`] with a reason
 // runs it again, and that run's output is the one kept. No other caller is touched: the lane's and a tier's runs always run.
 //
-// WHY (docs/records/measurements/2026-12-18/489-t86-no-edit-reruns/results.md): a builder piped a 7-minute red `make builder-checks`
-// through a `grep` that hid the red, and ran it twice more to see it. Most same-command reruns follow a run the 10-minute limit cut:
-// the stand-in's check outlives its call, and the same command again follows it to its end (489 T68).
+// The stand-in's check also outlives its call, which the harness stops at 10 minutes: the same command again follows the run already
+// under way to its end.
 //
-// A HAND-IN IS RUN SO TOO ([`HAND_IN`], 497 T14): 495 T29's was cut twice by its call's limit. It is followed, never answered from a
-// kept output. Its release takes the tree from the registry, so its tree is then the brief's: the next ask is told how it ended.
+// A HAND-IN IS RUN SO TOO ([`HAND_IN`]), since it can outlast its call's limit as a check does. It is followed, never answered from
+// a kept output. Its release takes the tree from the registry, so its tree is read from the builder's brief: the next ask can still
+// be told how it ended.
 //
-// SO ARE THE PLAN REVIEW'S TWO ASKS, `decide` AND `plan-delta` (497 T64): each builds the tree's own `l7r-gate` first, and in b6 on
-// 2026-12-20 (495 T59) four `timeout 170` calls of them, up to 172 s, were killed while it built, nothing carrying the build on. They
-// write nothing the key reads (their bundles go under `/tmp/l7r-check`), so the same words on the same plan are answered as a check's.
-// SO IS `process-refs` (500 T89), whose tree's tool is built first too: 6 of 57 calls of it alone took 165 s or more, 2026-12-19 to 22.
+// THE PLAN REVIEW'S TWO ASKS, `decide` AND `plan-delta`, AND `process-refs` ARE RUN AS CHECKS ARE, kept output and all: each builds the
+// tree's own tool first, which can take longer than the call that asked, and without the stand-in nothing would carry that build on.
+// `decide` and `plan-delta` write nothing that the stand-in compares, so the same words on the same plan are answered from the kept
+// output.
 //
-// A CHECK IN A SCRIPT FILE IS READ THERE ([`scripted`], 500 T89): 498 T06, 500 T58 and T59 moved a hand-in into a file of their own and
-// ran `bash <file>`, words that name no target, so make ran bare and each `timeout 170` killed it. The hand-in's recipe puts itself
-// under the stand-in besides, for a way of asking no command shows.
-// GUARD_EDIT_OK: 489 T86 - adding a guard, a slow check asked again answered from its last output
-// GUARD_EDIT_OK: 497 T14 - a hand-in outlives its call as a check does, no refusal changed
-// GUARD_EDIT_OK: 497 T64 - make decide and make plan-delta outlive their call as a check does, no refusal changed
-// GUARD_EDIT_OK: 500 T89 - a slow check run from a script file outlives its call as one typed does, no refusal changed
+// A CHECK IN A SCRIPT FILE IS READ THERE ([`scripted`]): `bash <file>` names no target, so make would run bare and die with its
+// call. The hand-in's recipe puts itself under the stand-in besides, for a way of asking no command shows.
 
 use std::path::Path;
 
@@ -73,7 +67,7 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);
     let cmd = field(input, "command");
-    // the command's words first: a call that names no script reads no file
+    // the command's own words first, so that a call that names a slow check itself reads no script file
     let mut targets = invoked(cmd);
     if !targets.iter().any(|t| SLOW.contains(&t.as_str())) {
         targets = scripted(cmd, Path::new(field(&event.input, "cwd")));
@@ -103,7 +97,7 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         }
         return said.into_iter().map(Answer::Notice).collect();
     }
-    // a tree from before the stand-in runs make itself
+    // a tree whose commit has no stand-in runs make itself
     if !tree.join(SHIM).join("make").is_file() {
         return Vec::new();
     }
@@ -128,7 +122,7 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 
 // The targets of the script files `cmd` runs (`bash <file>`, `source <file>`, `<file>.sh`), read from `cwd`: of each file as it stands,
 // and of the command's own lines, a heredoc's among them, since one call may write a script and run it. A file only named (`cat x.sh`)
-// is read too: the stand-in on its PATH changes nothing.
+// is read too, which is harmless: with the stand-in on its PATH, a command that runs no make does what it did.
 fn scripted(cmd: &str, cwd: &Path) -> Vec<String> {
     let mut last = "";
     let mut files = Vec::new();

@@ -5,6 +5,8 @@
 //    attempt file's own red lines are read against the chain's hand-ins: a change's paths are its commit's against its first
 //    parent, its tasks its hand-in's (the pool log's `done` line). A merge that took main, a change already ejected and a revert
 //    the tier made are given no paths, so no red is placed on them. Every placed change is ejected (`why` `red`, its units).
+//    A failing test whose units name several changes is one change's red: its crate is run again at each of them but the last, and
+//    only the one it turns red at is ejected for it (`red/contested.rs`).
 //
 // 2. Else bisected by prefix over the first-parent chain `develop`..S (`crate::bisect`, `red/bisect.rs`). Each prefix is run as
 //    the snapshot was, with its own `run` line (`prefix`, `k`) and attempt file (`check-<n>-p<k>.log`), and a green prefix moves
@@ -294,6 +296,13 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     // a suite's red that the record placed but that stands before its change too: bisected for, that change not ejected
     let mut spared: Vec<String> = Vec::new();
     if let Verdict::Placed(placed) = verdict {
+        // a failing test placed on several changes is charged to the one it turns red at (`red/contested.rs`); not asked where develop
+        // is red itself, the units then its own
+        let placed = if own.is_none() {
+            contested::settled(t, snap, &attribute::contested(&reds, &changes), placed)?
+        } else {
+            placed
+        };
         let placed = placed
             .into_iter()
             .map(|(i, units)| (i, units.into_iter().filter(|u| !mine(u)).collect()))
@@ -818,6 +827,7 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
 }
 
 mod bisect;
+mod contested;
 mod fixed;
 mod hand_ins;
 mod named;

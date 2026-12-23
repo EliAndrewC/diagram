@@ -1,20 +1,16 @@
-// THE DONE FILES' MERGE (465 T13): a feature's flat `tasks-done.md` and `plan-done.md` - the whole record before the feature has an
-// archive, the tail a tick wrote since the last fold after - each appended by every tick, so two ticks on two branches append at
-// the same end and conflict. Resolved here, beside the archive's merge rule ([`super`]) and asked by the same [`super::resolve`],
-// so every site that merges main reaches it (the pulls' `land --merge-archive`, take-tip's scratch merge, the handout's and the
-// filing's `carry::resolve_all`, the lane's `onto_main`): the INCOMING side's file (stage 3, main, which has published it) kept as it
-// stands, and the stopped side's additions after the base appended after it, in its order. A task both sides ticked keeps the
-// incoming side's entry alone, as the archive's rule keeps its part (465 T05), its plan section's lead-in mark dropped with it.
+// THE DONE FILES' MERGE: a feature's flat `tasks-done.md` and `plan-done.md` - the whole record before the feature has an
+// archive, the tail a tick wrote since the last fold after - are appended to by every tick, so two ticks on two branches append
+// at the same end and conflict. They are resolved here, beside the archive's merge rule ([`super`]) and asked by the same
+// [`super::resolve`], so that every site that merges main reaches it (the pulls' `land --merge-archive`, take-tip's scratch
+// merge, the handout's and the filing's `carry::resolve_all`, the lane's `onto_main`). The INCOMING side's file (stage 3, main,
+// which has published it) is kept as it stands, and the stopped side's additions after the base are appended after it, in its
+// order. A task both sides ticked keeps the incoming side's entry alone, as the archive's rule keeps its part; the stopped
+// side's entry is cut, with the lead-in mark before its plan section. Each side's sections are kept whole: united by hand, one
+// side's headings are easily left between the other's.
 //
-// LEFT TO THE MERGE'S OWN RESOLUTION: a stopped side that changed the file other than by adding at its end (an older entry edited:
-// the rule would drop that edit), and a side that removed the file (a fold, say) - the path is not reported resolved, so the caller
-// stops on it as before.
-//
-// WHY: on 2026-12-01 ~06:30Z the lane's ticks of 465 T04-T07 on main and the session's tick of 465 T09 on staging conflicted in
-// 465's two done files at a sync and stopped it; the session united them by hand (merge e24b28c711), and its plan-done.md came out
-// with T09's headings interleaved with T05's, which this rule cannot do - each side's sections are kept whole.
-//
-// `GUARD_EDIT_OK`: 465 T13 adds the done files' merge beside the archive's rule, loosening no guard
+// LEFT TO THE MERGE'S OWN RESOLUTION: a stopped side that changed the file other than by adding at its end (an older entry
+// edited: the rule would drop that edit), and a side that removed the file (a fold, say). The path is not reported resolved, so
+// the caller stops on it.
 
 use std::path::Path;
 

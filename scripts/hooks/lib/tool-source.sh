@@ -48,6 +48,15 @@
 # what the shared tools are built from, from the tree's root: `l7r-gate.sh`'s SOURCES and GUARD_SRC for `l7r-gate`, the widest of the three
 TOOLS_SOURCES=(rust/gate rust/guard rust/Cargo.toml rust/Cargo.lock .cargo/config.toml)
 
+# A CHANGE OF COMMENTS ALONE IS NO CHANGE OF A TOOL (516 T51; the GM, 2026-12-23): the compares below ask git whether two commits hold the
+# same sources, leaving out a change whose lines are all `//` comments or blank. The program such a change builds is the same, and on a day
+# of comment tidying each batch had every tree and the shared refresh build all the tools again, three at once for 17 to 20 minutes. What it
+# cannot tell: a line of a string literal that itself opens with `//` reads as a comment, so a change of that alone waits for the next one.
+# PROCESS: NONE
+# (the blank pattern asks for ONE character at least: git reads a line with its newline, and `^[[:space:]]*$` matches the nothing past it,
+# so it passed every change of every line)
+TOOLS_QUIET=(diff --quiet -I '^[[:space:]]*//' -I '^[[:space:]][[:space:]]*$')
+
 . "${BASH_SOURCE[0]%/*}/tool-refresh.sh"
 
 # tools_at <home>: TOOLS, the tools' directory
@@ -237,7 +246,7 @@ tools_tip_owed() {
 tools_unedited() {
   local tree=$1 sha=$2
   shift 2
-  git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]
+  git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]
 }
 
 # tools_develop_owed: true where develop's tip (TOOLS_WANT, `tools_check` first) has no kept build, has not failed to make one and was not cut
@@ -248,12 +257,22 @@ tools_develop_owed() {
   tools_first "$TOOLS/superseded"; [ "$TOOLS_LINE" != "$TOOLS_WANT" ]
 }
 
+# tools_wait_said <tree> <start>: a wait for a shared build, written as the waiting tree's own Phase line, step `tool-wait` (<start> in
+# microseconds): the build's line is the tools' own, so a call stood minutes here with nothing in the log to say why. A suite's names no
+# writer (`L7R_TOOL_PHASE_GATE`) and writes none.
+tools_wait_said() {
+  local gate=${L7R_TOOL_PHASE_GATE:-}
+  . "${BASH_SOURCE[0]%/*}/build-slot.sh" || return 0
+  [ -n "$gate" ] || { [ -n "${L7R_TOOLS_DIR:-}" ] || gate=$TOOLS/good/l7r-gate; }
+  BUILD_SLOT_T0= build_slot_phase "$gate" "$1" "$(_build_slot_s "$2")" 0 "${SHARED:-l7r-gate}" "" "" tool-wait
+}
+
 # tools_develop_wait <clone> <tree> <path>...: as `tools_staging_wait`, for a tree whose <path>s are develop's tip's (489 T67): a pool
 # tree is handed out there while the refresh `tools_check` started may still be compiling. The lock is asked a second at a time, since
 # the refresh holds it on through any newer develop: the tree leaves once its own commit's build is kept. Where the lock comes free with
 # the build still owed, the refresh runs here, at develop's tip as it then stands, so an older tip never replaces a newer good build.
 tools_develop_wait() {
-  local clone=$1 tree=$2 lib=${BASH_SOURCE[0]} at end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
+  local clone=$1 tree=$2 lib=${BASH_SOURCE[0]} us=${EPOCHREALTIME/[.,]/} at end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
   shift 2
   tools_develop_owed && tools_unedited "$tree" "$TOOLS_WANT" "$@" || return 1
   echo "l7r-gate: waiting for the shared build of develop's tools, ${TOOLS_WANT:0:10}, in place of this tree's own (489 T67)" >&2
@@ -262,6 +281,7 @@ tools_develop_wait() {
     [ $? -eq 75 ] || break
     [ "$SECONDS" -gt "$at" ] || sleep 1  # it gave way to the lane at once (502 T38)
   done
+  tools_wait_said "$tree" "$us"
   return 0
 }
 
@@ -272,7 +292,7 @@ tools_develop_wait() {
 # A PROMOTION WAITS BEHIND NO OLDER TIP'S BUILD (502 T67): the wait is written for the look to read (`tools_waited`), which builds a marked
 # run's tip next and on its mark (`tools_leave`); where an older tip is compiling already, a marked run is false too and builds its own.
 tools_staging_wait() {
-  local clone=$1 tree=$2 lib=${BASH_SOURCE[0]} tip mark wfd rc=0 end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
+  local clone=$1 tree=$2 lib=${BASH_SOURCE[0]} us=${EPOCHREALTIME/[.,]/} tip mark wfd rc=0 end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
   shift 2
   tools_staging_owed "$clone" && tools_unedited "$tree" "$TOOLS_REF" "$@" || return 1
   echo "l7r-gate: waiting for the shared build of staging's tools, ${TOOLS_REF:0:10}, in place of this tree's own (495 T36)" >&2
@@ -292,6 +312,7 @@ tools_staging_wait() {
     fi
   done
   exec {wfd}>&-
+  tools_wait_said "$tree" "$us"
   # a look this wait ran ended at its tip; one that came meanwhile is a detached look's
   tools_staging "$clone"
   return $rc
@@ -376,6 +397,13 @@ tools_same() {
     tools_may "$tree" "$name" "$TOOLS/good" "$(git -C "$tree" diff --name-only --no-renames HEAD -- "$@" 2>/dev/null)" "$@"
     for sha in "${TOOLS_MAY[@]}"; do
       git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null || continue
+      printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
+      TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
+    done
+    # none holds them exactly: the good build, then HEAD's own, where the tree differs from it in comments alone (516 T51)
+    tools_first "$TOOLS/good/commit"
+    for sha in "$TOOLS_LINE" "$(git -C "$tree" rev-parse HEAD 2>/dev/null)"; do
+      [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null || continue
       printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done
@@ -489,7 +517,7 @@ tools_beside() {
     tools_may "$tree" "$name" "$TOOLS/good.$head" "" "${own[@]}"
     for sha in "${TOOLS_MAY[@]}"; do
       [ "$sha" != "$head" ] && git -C "$tree" merge-base --is-ancestor "$sha" HEAD 2>/dev/null \
-        && git -C "$tree" diff --quiet "$sha" HEAD -- "${own[@]}" 2>/dev/null || continue
+        && git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" HEAD -- "${own[@]}" 2>/dev/null || continue
       TOOLS_OLDER=$head; tools_beside_take "$sha" "$head" "$head"; return 0
     done
   fi
@@ -666,7 +694,7 @@ tools_same_at() {
   [ "$TOOLS_LINE" = "$sha" ] && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] && return 0
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null
-  if git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null \
+  if git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null \
     && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]; then
     [ -e "$stamp.new" ] && printf '%s\n' "$sha" "$@" >> "$stamp.new" && mv -f "$stamp.new" "$stamp"
     return 0
@@ -716,6 +744,22 @@ tools_older_key() {
   esac
 }
 
+# tools_nearest <tree> <name>: TOOLS_SHA, the commit of the kept build of <name> nearest <tree>'s HEAD among those it holds, whenever
+# each was made; false where it holds none
+tools_nearest() {
+  local d all kept=()
+  for d in "$TOOLS"/good.*/; do d=${d%/}; d=${d##*/good.}; tools_kept "$d" && [ -x "$TOOLS/good.$d/$2" ] && kept+=(-e "$d"); done
+  [ "${#kept[@]}" -gt 0 ] || return 1
+  all=$(git -C "$1" rev-list HEAD 2>/dev/null); TOOLS_SHA=$(grep -m1 -xF "${kept[@]}" <<< "$all"); [ -n "$TOOLS_SHA" ]
+}
+
+# tools_newest <tree> <name> <clone>: TOOLS_BIN, `tools_nearest`'s build while the tools are on for <clone>, for a call that waits for
+# no build and makes none (the launcher's `L7R_GATE_AS_BUILT`): the tree's own uncommitted edits, and a commit not built yet, are not in it
+tools_newest() {
+  tools_first "$TOOLS/on"; [ "$TOOLS_LINE" = "$3" ] && tools_nearest "$1" "$2" || return 1
+  TOOLS_BIN=$TOOLS/good.$TOOLS_SHA/$2
+}
+
 # tools_older <tree> <name> <word>...: TOOLS_BIN, the newest kept build of <name> whose commit the COORDINATOR'S tree holds, for a
 # command that need not wait for its tree's own code (497 T30); false where the older tool could be wrong, and the tree builds as before.
 # WHY: no tool is edited there, yet each staging move it takes rebuilt `l7r-gate` in front of the next command - 392 builds, 29,796 s
@@ -728,7 +772,7 @@ tools_older_key() {
 # - a filing where the writer of the idents' `refs.json` differs from the older build's.
 # TOOLS_MAKING is empty where a shared build of the tree's tools is being made already (`tools_check` first), else 1: the caller starts one.
 tools_older() {
-  local tree=$1 name=$2 key d w sha all tips=() pats=() kept=() calls
+  local tree=$1 name=$2 key d w sha tips=() pats=() calls
   shift 2
   TOOLS_BIN= TOOLS_MAKING=1
   [ "$name" = l7r-gate ] || return 1
@@ -738,7 +782,7 @@ tools_older() {
   for w in staging develop; do
     tools_ref "$tree" "$w"; [ -n "$TOOLS_REF" ] || continue
     tips+=("^$TOOLS_REF")
-    git -C "$tree" diff --quiet "$TOOLS_REF" HEAD -- "${TOOLS_SOURCES[@]}" 2>/dev/null || continue
+    git -C "$tree" "${TOOLS_QUIET[@]}" "$TOOLS_REF" HEAD -- "${TOOLS_SOURCES[@]}" 2>/dev/null || continue
     TOOLS_MAKING=
     if [ "$w" = develop ]; then tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" != "$TOOLS_REF" ] || return 1
     elif [ -r "$TOOLS/staging/at" ]; then
@@ -747,10 +791,8 @@ tools_older() {
     fi
   done
   [ "${#tips[@]}" -gt 0 ] && sha=$(git -C "$tree" rev-list -1 HEAD "${tips[@]}" -- "${TOOLS_SOURCES[@]}" 2>/dev/null) && [ -z "$sha" ] || return 1
-  for d in "$TOOLS"/good.*/; do d=${d%/}; d=${d##*/good.}; tools_kept "$d" && [ -x "$TOOLS/good.$d/$name" ] && kept+=(-e "$d"); done
-  [ "${#kept[@]}" -gt 0 ] || return 1
-  # newest first by commit: the kept build nearest the tree, whenever it was made
-  all=$(git -C "$tree" rev-list HEAD 2>/dev/null); sha=$(grep -m1 -xF "${kept[@]}" <<< "$all"); [ -n "$sha" ] || return 1
+  tools_nearest "$tree" "$name" || return 1
+  sha=$TOOLS_SHA
   # the command words in its own crate and the dispatch; a flag anywhere in the gate, a verb's reader often being a crate beside it
   pats=("\"$1\""); case $key in "$1 "*) pats+=("\"$2\"") ;; esac; shift
   for w in "${pats[@]}"; do git -C "$tree" grep -qF -e "$w" "$sha" -- rust/gate/src "$TOOLS_CRATE" 2>/dev/null || return 1; done
@@ -758,7 +800,7 @@ tools_older() {
   calls="(\" |LAND_RUN\\) |^)$key([ :\"]|\$)"
   [ "$(git -C "$tree" show "$sha:Makefile" 2>/dev/null | grep -E -e "$calls" | grep -vF "## [")" = "$(grep -E -e "$calls" "$tree/Makefile" 2>/dev/null | grep -vF "## [")" ] || return 1
   if [ "$key" = --file-staged ]; then
-    git -C "$tree" diff --quiet "$sha" HEAD -- rust/gate/crates/process_checks/src/checks/process_idents.rs \
+    git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" HEAD -- rust/gate/crates/process_checks/src/checks/process_idents.rs \
       rust/gate/crates/process_checks/src/checks/process_idents rust/gate/crates/land_filing/src/process_refs.rs 2>/dev/null || return 1
   fi
   TOOLS_BIN=$TOOLS/good.$sha/$name

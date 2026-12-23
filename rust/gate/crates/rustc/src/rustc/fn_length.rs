@@ -1,7 +1,6 @@
-// Clippy's bar on a function's length, asked in a builder's tree with no compile: `l7r-gate rust fn-length --base <rev>`, a step of
-// `make builder-checks` where the change is more than comments. Every workspace denies clippy's `too_many_lines` (at its default bar of
-// 100 lines), but a builder's checks run no lint, and `make lint-fix` has no machine fix for it. So this asks it before the hand-in,
-// where the split is still the builder's own to make; later it would fall to a fix-up builder who does not know the code.
+// Clippy's bar on a function's length, asked with no compile. Every workspace denies clippy's `too_many_lines` (at its default bar of
+// 100 lines), and `make lint-fix` has no machine fix for it, so `make lint-fix` and `make crate-checks` ask this first (`--held`) and a
+// fix-up builder reads every such function before a compile. A builder's own checks do not ask it: it is lint, which promotion runs.
 //
 // What it counts is clippy's count (`clippy_lints/src/functions/too_many_lines.rs`), whose rule over the text is copied line for line:
 // the body between its braces, a line counted where any code stands outside a `//` or `/* */` comment, so that a blank or

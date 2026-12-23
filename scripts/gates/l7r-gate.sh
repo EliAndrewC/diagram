@@ -376,6 +376,23 @@ case ${L7R_GATE_FRESH:-} in
     { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -x "$L7R_GATE_FRESH" ] \
       && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; } && RUN=$L7R_GATE_FRESH ;;
 esac
+# L7R_GATE_AS_BUILT=1 runs a build there is, waiting for none and making none: the tree's own where it is current, else the newest kept
+# build its HEAD holds, else develop's good build, else the tree's own, stale. Only a tree with none of them builds, as any call does.
+# It is `make builder-checks`' ask for the checks that compile nothing. They stood minutes behind a shared build of the tools, or made
+# the tree's own, to answer in seconds; a rule of theirs the tree itself edits is judged at promotion.
+if [ -n "${L7R_GATE_AS_BUILT:-}" ] && [ "$RUN" = "$BIN" ] && { gate_like || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } \
+  && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; } && stale; then
+  . "$HERE/../hooks/lib/tool-source.sh"
+  tools_at "$real"; tools_clone_of "$TREE"; TOOLS_BIN=
+  if [ -n "$TOOLS_CLONE" ]; then tools_newest "$TREE" "$SHARED" "$TOOLS_CLONE" || tools_use "$TOOLS_CLONE" "$SHARED"; fi
+  if [ -n "$TOOLS_BIN" ]; then
+    [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
+    L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
+    export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$TOOLS_BIN"
+    exec "$TOOLS_BIN" "$@"
+  fi
+  L7R_GATE_STALE_OK=1  # PROCESS: NONE - the arm below that runs a stale build, taken
+fi
 if [ -n "${L7R_GATE_FRESH:-}" ] && [ "$L7R_GATE_FRESH" = "$RUN" ] && [ -x "$RUN" ]; then
   if [ -n "${L7R_TEST_DEP_LOG:-}" ]; then
     for p in "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"; do

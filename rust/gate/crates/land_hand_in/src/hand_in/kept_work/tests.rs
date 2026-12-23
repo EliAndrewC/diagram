@@ -1,4 +1,4 @@
-// A hand-in's work kept as a commit whatever stops it (501 T91).
+// A hand-in's work kept as a commit whatever stops it.
 
 use l7r_base::builder_pool::Base;
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -9,7 +9,7 @@ use super::WORK;
 
 const T01: &str = "refs/l7r/hand-in-work/9001-T01";
 
-// 491 T58 (2026-12-22): a builder's edits after a first refusal stood in the tree alone. Each run keeps the tree as it finds it, new
+// A builder's edits after a first refusal would otherwise stand in the tree alone. Each run keeps the tree as it finds it, new
 // files too, and the hand-in that ends drops it.
 #[test]
 fn a_refused_hand_in_s_work_is_a_commit_with_the_last_edits_and_a_landed_one_s_is_dropped() {

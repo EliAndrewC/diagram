@@ -1,4 +1,5 @@
-// The decider over a fixture repository, the Agent hooks stubbed (`tests/hooks/test-workflow-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a fixture repository, the Agent hooks stubbed; `tests/hooks/test-workflow-hooks.sh`, replayed through the
+// shim, runs the guard whole.
 
 use std::path::{Path, PathBuf};
 
@@ -75,13 +76,13 @@ fn a_scripts_agent_calls_are_held_to_the_rules() {
     assert_eq!(script("agent('x', {agentType: t})", &d, &ctx), "GUARDED ?");
 }
 
-// The rest of a script's agent calls held to the rules, split from the test above for its length (lane-170's lint).
+// The rest of a script's agent calls held to the rules, split off because a lint bounds a function's length.
 // Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 #[test]
 fn a_scripts_agent_calls_name_their_model_as_the_rules_say() {
     let (d, ctx) = world("script-model", "exit 0");
-    // 470 T116: the builder's own agent, its file pinning no model, is no check - a script sends it with no model, as an Agent
-    // dispatch does, and a model named on it is refused (repair r214 refused it as GUARDED whatever it named, leaving no road)
+    // The builder's own agent, its file pinning no model, is no check: a script sends it with no model, as an Agent dispatch
+    // does, and a model named on it is refused. Held as a defined check, it would have no way to be sent.
     std::fs::write(
         d.join(".claude/agents/builder.md"),
         "---\nname: builder\n---\n",
@@ -95,7 +96,7 @@ fn a_scripts_agent_calls_name_their_model_as_the_rules_say() {
     )
     .starts_with("SESSION builder opus agent('x'"));
     assert!(refusal("SESSION builder opus agent('x')").contains("omit model"));
-    // a refused check-wave unit's wrapper ends at its way out, no trailer (message-check, 477 T130)
+    // A refused check-wave unit's message ends at its way out, with no trailer.
     assert!(refusal("UNIT u2\nits own words").ends_with("run check-wave again."));
     // a builder file that pins a model is a defined agent as any other
     std::fs::write(
@@ -111,7 +112,7 @@ fn a_scripts_agent_calls_name_their_model_as_the_rules_say() {
         script("agent('x', {agentType: 'Plan', model: 'haiku'})", &d, &ctx),
         ""
     );
-    // 451 T216: an ad-hoc call names a reading tier, or no model and its SESSION_MODEL reason; any other model is refused.
+    // An ad-hoc call names a reading tier, or no model and its SESSION_MODEL reason; any other model is refused.
     assert!(
         script("agent('x', {agentType: 'Plan', model: 'opus'})", &d, &ctx)
             .starts_with("NAMED opus agent('x'")
@@ -183,8 +184,8 @@ fn a_named_or_file_script_is_read() {
     assert!(say(&json!({"scriptPath": wave}), &d, &ctx).starts_with("ARGS"));
 }
 
-// 485 T133: the saved close-out workflow, by name or by its file, dispatches the close-out's own defined types - each a judgment the
-// script branches on - and no other; the same calls inline, or in another saved script, stay the GUARDED rule's.
+// The saved close-out workflow, by name or by its file, dispatches the close-out's own defined types and no other; the same calls
+// inline, or in another saved script, still fall under the GUARDED rule.
 // Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 #[test]
 fn the_saved_close_out_runs_its_own_defined_types_alone() {
@@ -199,7 +200,7 @@ fn the_saved_close_out_runs_its_own_defined_types_alone() {
     let file = d.join(".claude/workflows/close-out.js");
     assert_eq!(say(&json!({"scriptPath": file}), &d, &ctx), "");
     assert_eq!(script(calls, &d, &ctx), "GUARDED process-format");
-    // 485 T156: a fix round's plan review, which its builder cannot dispatch inside the workflow, is the close-out's own call
+    // A fix round's plan review, which its builder cannot dispatch inside the workflow, is the close-out's own call.
     let review = format!("{calls}\nagent(dispatch, {{ agentType: 'spec-fidelity', label }})");
     std::fs::write(d.join(".claude/agents/spec-fidelity.md"), "x").unwrap();
     std::fs::write(d.join(".claude/workflows/close-out.js"), &review).unwrap();
@@ -227,9 +228,9 @@ fn the_saved_close_out_runs_its_own_defined_types_alone() {
     )
     .unwrap();
     assert_eq!(say(&json!({"name": "close-out"}), &d, &ctx), "GUARDED ?");
-    // 485 T145: its fallback for a type the session lacks - general-purpose, the runner on its reading tier, a judgment on the
-    // session's model by its SESSION_MODEL reason on a line of its own - is admitted; the judgment's stand-in without that reason
-    // is not; the reason is read behind an escaped line break too, where no word boundary stands, and ends at the next escape
+    // Its fallback for a type the session lacks is general-purpose: the runner on its reading tier, a judgment on the session's
+    // model by its SESSION_MODEL reason on a line of its own. Both are admitted; the judgment's stand-in without that reason is
+    // not. The reason is read behind an escaped line break too, where no word boundary stands, and ends at the next escape.
     let fallback = "agent(as, { agentType: 'general-purpose', model: 'sonnet', effort: 'medium', label })\n\
                     agent(`${as}\nSESSION_MODEL: judges the close-out step as its defined agent`, { agentType: 'general-purpose', label })";
     std::fs::write(
@@ -301,8 +302,9 @@ fn a_waves_args_are_checked_before_any_unit_runs() {
 fn each_unit_meets_the_agent_hooks_and_the_first_refusal_refuses_the_run() {
     let (d, ctx) = world(
         "units",
-        // CLAUDE_PROJECT_DIR the tree whose settings these are (451 T169: each entry is `"$CLAUDE_PROJECT_DIR"/scripts/hooks/run <event>`,
-        // so a replay under another tree's project dir ran nothing, exit 127, and the unit went through unguarded)
+        // CLAUDE_PROJECT_DIR is the tree whose settings these are. Each entry is
+        // `"$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>`, so a replay under another tree's project directory could run
+        // nothing, exit 127, and let the unit through unguarded.
         "grep -q REFUSE && { echo its own words >&2; exit 2; } ; [ \"$L7R_WAVE_UNIT\" = 1 ] && [ -f \"$CLAUDE_PROJECT_DIR/.claude/workflows/check-wave.js\" ] || { echo not this tree >&2; exit 2; }",
     );
     let good = wave(
@@ -341,12 +343,12 @@ fn the_call_scanner_balances_and_skips_strings() {
     assert_eq!(agent_type("{}"), None);
 }
 
-// 451 T217: the marker passes only on a type measured to inherit; any other ad-hoc call, an untyped one included, reads or is refused.
+// The marker passes only on a type measured to inherit; any other ad-hoc call, an untyped one included, reads or is refused.
 // Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 #[test]
 fn the_marker_passes_only_on_a_type_measured_to_inherit() {
     let (d, ctx) = world("inherits", "exit 0");
-    // 451 T217: the marker passes only on a type measured to inherit; any other ad-hoc type reads, on sonnet or haiku, or is refused.
+    // Any other ad-hoc type reads, on sonnet or haiku, or is refused.
     for (call, passes) in [
         (
             "agent('SESSION_MODEL: judges the plan', {agentType: 'general-purpose'})",
@@ -382,7 +384,7 @@ fn the_marker_passes_only_on_a_type_measured_to_inherit() {
     };
     let refused =
         |got: &[Answer], words: &str| matches!(got, [Answer::Refuse(t)] if t.contains(words));
-    // 451 T217: nobody probed the default workflow subagent, so an untyped stage reads, on a named tier, or is refused - marked or not.
+    // The default workflow subagent was never measured, so an untyped stage reads, on a named tier, or is refused, marked or not.
     for untyped in [
         "agent('SESSION_MODEL: builds the stage', {})",
         "agent('x', {model: 'opus'})",
@@ -512,7 +514,7 @@ fn a_call_s_prompt_is_read_from_its_literals() {
 // Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 #[test]
 fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
-    // 451 T360: an ad-hoc agent() call of a builder's type is put through builder_brief_hooks::verdict, its prompt read as written
+    // An ad-hoc agent() call of a builder's type is put through `builder_brief_hooks::dispatched`, its prompt read as written.
     let (d, ctx) = world("brief", "exit 0");
     let main = d.join("m");
     std::fs::create_dir_all(main.join(".clones/c/.git")).unwrap();
@@ -557,7 +559,7 @@ fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
     let typed = "{agentType: 'builder'}";
     assert!(run(&format!("agent(`{marker}\nWork in {t}.`, {typed})")).is_empty());
     assert!(run(&format!("agent('Brief:\\n{marker}', {typed})")).is_empty());
-    // 470 T116: a marker borne out is refused on any other type, as an Agent dispatch is (470 T107), in the script's words
+    // A marker borne out is refused on any other type, as an Agent dispatch is, in the script's words.
     let gp = run(&format!("agent(`{marker}`, {opts})"));
     assert!(refused(&gp, "sent as agentType \"general-purpose\""));
     assert!(refused(
@@ -598,8 +600,8 @@ fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
 
 #[test]
 fn the_new_layout_s_pool_trees_are_read_from_a_workflow() {
-    // 463 T025 (FR-008): in the develop branch layout a pool tree is `<checkout>/.worktrees/<role>`, its registry the checkout's own
-    // `.git`, and the coordinator's tree's `.git` a FILE; a script naming only such a tree passed unread before
+    // In the develop branch layout a pool tree is `<checkout>/.worktrees/<role>`, its registry in the checkout's own `.git`, and
+    // the coordinator's tree's `.git` is a FILE. A script that names only such a tree is read too.
     let (d, ctx) = world("layout", "exit 0");
     let main = d.join("m");
     let common = main.join(".git");
@@ -641,7 +643,7 @@ fn the_new_layout_s_pool_trees_are_read_from_a_workflow() {
     let held = matches!(&got[..], [Answer::Refuse(r)] if r.contains("make builder-brief T=T334 F=451 KIND="));
     assert!(held);
     let marker = format!("BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE={t}");
-    // sent as the builder agent (470 T116)
+    // Sent as the builder agent.
     std::fs::write(
         d.join(".claude/agents/builder.md"),
         "---\nname: builder\n---\n",
@@ -682,8 +684,8 @@ fn a_refused_builder_s_call_is_told_by_its_prompt_s_opening() {
     );
 }
 
-// 485 T166: the saved close-out.js itself, as the repository holds it, passes the guard by name and by its file - a change to the
-// script the guard refuses fails here, in its builder's checks, not at the session's launch
+// The saved close-out.js itself, as the repository holds it, passes the guard by name and by its file. So a change to the script
+// that the guard refuses fails here, in its builder's checks, and not at the session's launch.
 #[test]
 fn the_repositorys_close_out_passes_the_guard() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -701,8 +703,8 @@ fn the_repositorys_close_out_passes_the_guard() {
     }
 }
 
-// RED FIRST (485 T157): a comment is no call - T136's close-out was refused for its comment's words "an agent() of its defined
-// type" - while a call's own comment still carries its marker, and `//` inside a string is no comment
+// A comment is no call, though its words may say "an agent() of its type"; a call's own comment still carries its marker, and
+// `//` inside a string is no comment.
 #[test]
 fn a_comment_is_no_call() {
     let (d, ctx) = world("comments", "exit 0");
@@ -723,8 +725,8 @@ fn a_comment_is_no_call() {
     );
 }
 
-// RED FIRST (485 T157): a resume runs by scriptPath - the run's persisted copy - so the saved close-out's text from any file is the
-// close-out's, its own types admitted (T136's resume was refused `GUARDED`); a copy whose text differs is any other script
+// A resume runs by scriptPath, from the run's persisted copy, so the saved close-out's text from any file is the close-out's, its
+// own types admitted; a copy whose text differs is any other script.
 #[test]
 fn the_saved_close_out_s_text_from_another_file_is_the_close_out() {
     let (d, ctx) = world("persisted", "exit 0");

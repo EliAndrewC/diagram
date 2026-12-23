@@ -1,4 +1,4 @@
-// A pull's stale stubs (468 T74): a merge commit's plan.md read against its two parents.
+// A pull's stale stubs: a merge commit's plan.md read against its two parents.
 
 use std::path::{Path, PathBuf};
 
@@ -11,7 +11,7 @@ use l7r_gate_land_base::testkit::repo;
 
 const PLAN: &str = "specs/468-x/plan.md";
 const TASKS: &str = "specs/468-x/tasks.md";
-// a withdrawal ticked, then archived by a tick: tasks.md as it was, so the two sides' tasks merge as text
+// where a tick archives a withdrawal: tasks.md stays as it was, so the two sides' tasks merge as text
 const DONE: &str = "specs/468-x/tasks-done.md";
 const BASE_PLAN: &str = "# Plan\n\n### T66 the sixth\n\nFilled: done.\n\n";
 const BASE_TASKS: &str = "# T\n- [ ] T66 six\n";
@@ -58,15 +58,15 @@ fn plan(root: &Path) -> String {
 
 #[test]
 fn a_stub_beside_the_other_side_s_withdrawal_is_dropped_and_committed_either_way_round() {
-    // 468 T70's 470 T35 case on a pull: one side filed T67 open with its stub, the other filed it and withdrew it, plan.md untouched -
-    // so git takes the stub's side whole, and a merge driver would never have run
+    // one side filed T67 open with its stub, the other filed it and withdrew it, its plan.md untouched: git takes the stub's side whole,
+    // and a merge driver would never run
     let open_tasks = format!("{BASE_TASKS}{OPEN}");
     let open_plan = format!("{BASE_PLAN}{}", stub("T67"));
     let open = [(TASKS, open_tasks.as_str()), (PLAN, open_plan.as_str())];
     let gone = [(DONE, GONE)];
     for (clone, main) in [(&open[..], &gone[..]), (&gone[..], &open[..])] {
         let (_dir, root, before) = pulled("t74-pull", clone, main);
-        // the old pull: the merge keeps the stub
+        // the merge itself keeps the stub
         assert!(plan(&root).contains("### T67 "));
         let merge = head(&root);
         let got = cli(&root, &before);

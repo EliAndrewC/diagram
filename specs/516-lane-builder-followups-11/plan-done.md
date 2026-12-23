@@ -58,3 +58,74 @@
    against 0.6, 0.6 and 0.3 s with a gate file edited, and 2.8 and 4.2 s against 0.2 and 2.3 s with none.
 6. **Did any map move, and does it still keep the research?** No map code is touched.
 7. **What was decided, and where is it recorded?** Adopted: `docs/process/audits/build-slot/part-7.md`.
+<!-- plan-archive: archived 2026-12-23 -->
+### T21 (the checks of builder-checks that compile nothing stood minutes behind a build of the tools)
+
+- **Cause.** `make builder-checks` asked its first steps (`rust base`, `rust comments`, `rust format`) of the launcher with no word that
+  a stale build would do. In a tree whose tools no kept build matched, the launcher then waited for staging's shared build, or made the
+  tree's own. Seen 2026-12-23: in b5, clean at staging's tip 1501752907, `rust base` alone stood in that wait until it was stopped at its
+  10-minute limit, and nothing in the event log said so (method: the steps timed one by one through the launcher). The other half:
+  process-idents built the tree's own checks program, 78 builds inside builder-checks,
+  a median 92 s, 26,983 s in all, observed 2026-12-23, method: the event log's `tool-build` lines of 2026-12-22 and 23 whose `make` is
+  builder-checks and whose name is l7r-gate-checks. The checks
+  themselves, on a kept build: base 0.1 s, comments 1.0, format 0.6, fn-length 0.4, file-scale 3.0,
+  spec-lint 0.4, process-idents 9.7 to 17.3, comment-form 0.2, measured 2026-12-23 (one run each in b5, process-idents two, load 46 to 57 on 22 cores).
+- **Every site of the cause.** The seven quick steps of the recipe are the class, and all go through one shell function now (`q`). The
+  steps after them (`test`, `check`, `cover`) compile, and keep their wait: what they run judges the code. `make crate-checks` and the
+  hand-in are other recipes; the hand-in's own builds are T01's.
+- **Approach**:
+  1. `L7R_GATE_AS_BUILT=1` in `scripts/gates/l7r-gate.sh`: a call runs a build there is and waits for none - the tree's own where it is
+     current, else the newest kept build its HEAD holds (`tools_newest`, whose search is taken out of `tools_older` so the two share it),
+     else develop's good build, else the tree's own, stale. Only a tree with none of these builds.
+  2. The recipe asks every quick step so. The fresh build of process-idents (497 T28, 495 T88, 516 T01) goes. Where the tree edits
+     the check's own crates, the build that ran may lack the edit, so its red is shown and not counted; promotion asks a fresh build.
+  3. Function length and the 1,000-line bar leave the recipe: they are lint, which the GM ruled out of the builder. Promotion's lint
+     refuses the first (clippy's too_many_lines) and its `make static` the second. The verbs stay: `fn-length --held` is `make lint-fix`'s.
+  4. process-idents reads its files side by side (`claims/process/each.rs`, 8 threads at most, a GUESS): the citations, the settings
+     and each ident's own checks, one after another before.
+  5. Phase lines: `base` and `comments` write one under builder-checks (`phase::asked`; `format` had one), and a wait for a shared build
+     writes one of step `tool-wait` in the waiting tree's name (`tools_wait_said`). The `check` steps' own lines (`check:<name>`) are
+     in T08's tree, uncommitted in b1 on 2026-12-23, and are left to it: the same lines written here would conflict with that work.
+
+Decisions this makes that the task line did not dictate:
+- A rule the builder's own tree adds to process-idents is not asked of that tree before the hand-in. The tests of the check's crate run all the same.
+- A tree standing on a commit newer than any kept build is judged by the nearest older one.
+
+Rule unchanged: PLAN_LINTED_BEFORE_REVIEW, SPEC_LINTED_BEFORE_REVIEW - the same checks are asked with the same words, of another build.
+
+### T21 Approach (checklist part A)
+
+1. **The goal, in the world.** A builder reads a red of these checks within seconds, whatever the tools' builds are doing.
+2. **The constraints.** A check's red still ends the run before any compile (497 T36); a verdict on code comes from the code it judges
+   (451 T41), which is why an edited check's red does not count here; no lint at the builder's level (the GM).
+3. **Where each comes from.** G: the lint ruling and the task line. O: the figures above.
+4. **Do they describe the world here?** Yes: timed in b5 and read from the event log on 2026-12-23.
+5. **The order.** None: T01 (the hand-in) and T08 (the steps' list) are being built beside it and touch the recipe's neighborhood.
+6. **The exits.** Green: the quick steps end in seconds with a shared build under way (`tests/hooks/test-l7r-gate.15.sh`). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The figures of the performance checklist's item 5.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** Not a map: a builder waits minutes for an answer that takes seconds.
+
+**Found and left?** none
+
+**Performance work?** yes - the builders' loop; the checklist is below.
+
+**Decided by a measurement?** no - the GM's ruling and the task line decided it; the figures are in this section.
+
+### T21 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** Waiting for a shared build, or making the tree's own; then process-idents, whose passes over the tree's
+   files ran one after another: citations about 4 s, a `git grep` 3 s, each ident's checks 4 s, settings 3 s, measured 2026-12-23 (git's own trace of one run in b5).
+2. **Removes work, or only moves it?** The waits and the builds are removed. The threads move work onto more cores: the CPU time is the same.
+3. **What do you expect it to save, and why?** The wait whole, and most of process-idents' passes; the `git grep` stays.
+4. **How does the work grow with the settlement?** n/a: it grows with the tooling's files, linearly, as before.
+5. **What did the before and after show, and under what conditions?** process-idents, the kept build against this tree's own, their order mixed: a median
+   25.6 s before (9 runs, 10.5 to 44.8) and 7.9 s after (9 runs, 4.3 to 33.8, the longest the new program's very first), its CPU time about 5.5 s
+   before and 6 s after, measured 2026-12-23 (wall clock in b5, load 45 to 91 on 22 cores). All six quick steps together: 7.1 to
+   8.8 s after, measured 2026-12-23 (three runs, load 50 to 55), against a wait of 10 minutes and more for the first of them alone that morning.
+6. **Did any map move, and does it still keep the research?** No engine code is touched.
+7. **What was decided, and where is it recorded?** Here and in the recipe's comment.
+

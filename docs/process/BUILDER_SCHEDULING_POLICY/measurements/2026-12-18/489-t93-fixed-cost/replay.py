@@ -101,7 +101,7 @@ def overlapwait(r):
         t=n
     return w/60
 TOPS=('rust/','scripts/','tests/','dev/','docs/','specs/','l7r/','pool/','research/','.claude/','.specify/')
-MK=set(re.findall(r'^([a-z][a-z-]*):',open(R+'/../../../../../Makefile').read(),re.M))
+MK=set(re.findall(r'^([a-z][a-z-]*):',open(R+'/../../../../../../Makefile').read(),re.M))
 def touches(r):
     "policy/bundle.rs touches(), its mechanism test read as the kind tag and its GM quotations left out"
     if r['tag'] in('mechanism','structural'): return set()

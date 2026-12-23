@@ -1,12 +1,10 @@
-// The shell's shape (`scripts/hooks/lib/hm_shape.py`): a heredoc body and a quoted string are a command's payload, never a command,
-// so both are blanked before a guard matches a command's words. The patterns are the Python's, verbatim (research R8).
+// The shell's shape: a heredoc body and a quoted string are a command's payload, never a command, so both are blanked before a
+// guard matches a command's words.
 //
-// Each pattern is searched only in a text holding the literal every match of it holds (`l7r_base::regex::Lazy`, 451 T103): `<<` for
-// the three heredoc patterns, a backtick for a span, a `c` and a blank ending the text for an interpreter's `-c`; a quoted string is
-// read by `quoted_spans`, a scan in place of the Python's `QUOTED`. WHY: a hook event is a process of its own, and the strips built
-// their patterns on every Bash start whatever the command held - `HEREDOC`, `QUOTED` and the two heredoc patterns of
-// `executing_backticks` for nearly every one of T93's 9,646 commands, `INTERPRETER_C` for two in three (measured 2026-11-21, the T103
-// plan section's item 4).
+// Each pattern is searched only in a text holding the literal every match of it holds (`l7r_base::regex::Lazy`): `<<` for the three
+// heredoc patterns, a backtick for a span, a `c` and a blank ending the text for an interpreter's `-c`. A hook event is a process
+// of its own, so a pattern searched in every text would be built at every Bash call, whatever the command held. A quoted string is
+// read by a scan, [`quoted_spans`], and no pattern.
 
 use crate::regex::Lazy;
 
@@ -23,8 +21,7 @@ fn could_end_at_dash_c(text: &str) -> bool {
 }
 
 // A heredoc: its opener's words after the delimiter (`cat <<'EOF' > f`, `python3 - <<'PY' | tee o`) kept as group 2, since they are
-// the command's own; the Python's pattern took only a delimiter that ended its line, so such a body was read as commands (feature
-// 451 T15, T30 folded in: `cat <<'EOF' > f` holding `make static &` read as a detached make).
+// the command's own.
 static HEREDOC: Lazy = Lazy::new(could_heredoc, || {
     crate::regex::build(r#"(?sm)<<-?[ \t]*['"\\]?(\w+)['"]?([^\n]*)\n.*?^[ \t]*\1\b"#)
         .expect("the heredoc pattern")
@@ -42,8 +39,8 @@ static BACKTICK_SPAN: Lazy = Lazy::new(
     || crate::regex::build(r"(?<!\\)`[^`\n]*(?<!\\)`").expect("the backtick pattern"),
 );
 // An interpreter's `-c` (its flags joined to it too, `bash -lc`, `sh -ec`) ending the text before a quote: the string after it is
-// run. The Python's lookbehind kept the string after any `-c ` (`grep -c "make x &"`, `git -c 'a=b'`) and blanked one after
-// `-lc` (feature 451 T15, T30 folded in).
+// run. Most other programs' `-c` runs nothing (`grep -c "make x &"`, `git -c 'a=b'`), so the string after one is blanked as any
+// other. The string of `su -c` or `flock <file> -c` is run, and is blanked all the same.
 static INTERPRETER_C: Lazy = Lazy::new(could_end_at_dash_c, || {
     crate::regex::build(
         r"(?:^|[\s/;&|(])(?:(?:ba|da|z|k)?sh|python[0-9.]*|pypy[0-9.]*|node|perl|ruby)\s+(?:-[A-Za-z-]*\s+)*-[A-Za-z]*c[ \t]+$",
@@ -51,14 +48,15 @@ static INTERPRETER_C: Lazy = Lazy::new(could_end_at_dash_c, || {
     .expect("the interpreter pattern")
 });
 
-// `cmd` with each heredoc's body replaced by ` <<BODY `, the opener's words after its delimiter kept (`_strip_heredocs`).
+// `cmd` with each heredoc's body replaced by ` <<BODY `, the opener's words after its delimiter kept.
 #[must_use]
 pub fn strip_heredocs(cmd: &str) -> String {
     HEREDOC.replace_all(cmd, " <<BODY $2").into_owned()
 }
 
-// Whether `before` ends at an interpreter's `-c`, so the quote after it opens a string the interpreter runs; read over its last
-// 64 bytes, which hold any such `-c`, so a long command is not rescanned a quote at a time. `wait` asks it of a script's text (467 T24).
+// Whether `before` ends at an interpreter's `-c`, so the quote after it opens a string the interpreter runs; read over its last 64
+// bytes, room for an interpreter and a few flags, so a long command is not rescanned a quote at a time. `wait` asks it of a
+// script's text.
 pub(crate) fn run_by_interpreter(before: &str) -> bool {
     let from = (before.len().saturating_sub(64)..=before.len())
         .find(|&k| before.is_char_boundary(k))
@@ -66,9 +64,9 @@ pub(crate) fn run_by_interpreter(before: &str) -> bool {
     INTERPRETER_C.is_match(&before[from..])
 }
 
-// Every backtick span in `text` that bash would EXECUTE, in order (`hm_shape.executing_backticks`). A span inside single quotes, in a heredoc whose delimiter is quoted,
-// escaped, or after an unquoted `#` does not run; a span in an unquoted heredoc body does, and that body's quote characters are literal. `in_double` starts the walk inside
-// a double-quoted string.
+// Every backtick span in `text` that bash would execute, in order. A span inside single quotes, in a heredoc whose delimiter is
+// quoted, escaped, or after an unquoted `#` does not run; a span in an unquoted heredoc body does, and that body's quote characters
+// are literal. `in_double` starts the walk inside a double-quoted string.
 #[must_use]
 pub fn executing_backticks(text: &str, in_double: bool) -> Vec<String> {
     let mut spans = Vec::new();
@@ -86,8 +84,8 @@ pub fn executing_backticks(text: &str, in_double: bool) -> Vec<String> {
     spans
 }
 
-// `cmd` with each quoted string blanked to its two quote marks - but the one after an interpreter's `-c`, which it runs, kept with
-// the strings quoted inside it blanked in turn (`_strip_quotes`).
+// `cmd` with each quoted string blanked to its two quote marks, but the one after an interpreter's `-c`, which it runs, kept with
+// the strings quoted inside it blanked in turn.
 #[must_use]
 pub fn strip_quotes(cmd: &str) -> String {
     let (mut out, mut from) = (String::new(), 0);
@@ -104,14 +102,17 @@ pub fn strip_quotes(cmd: &str) -> String {
     out + &cmd[from..]
 }
 
-// Every quoted string of `text`, in order, as the Python's `QUOTED` (`(["'])(?:\\.|(?!\1).)*\1`) found them: each its opening and its
-// closing quote's byte. Read in one pass (451 T103): the pattern took a backslash with the character after it, or the backslash
-// alone, so its backtracking search tried 2^n readings of the n backslashes after a quote no later quote of its kind closes - a real
-// command held `no-poll-hooks` past 20 s, killed (measured 2026-11-21, the T103 plan section's Found and left). Its first reading,
-// the one the search returns, takes a backslash with the character after it only where a quote of its kind still stands after the
-// pair (else no reading from there reaches one), a backslash alone else, and closes at the first quote of its kind it meets; a quote
-// nothing after it closes opens nothing. A test holds the two equal on every text to 7 characters over `"`, `'`, `\`, `a`, a newline
-// and `é` (`tests/quotes.rs`). Public for `wait` and `house_style_hooks`, whose copies of the pattern hung the same way (451 T108).
+// Every quoted string of `text`, in order, as a search for the pattern `(?s)(["'])(?:\\.|(?!\1).)*\1` finds them: each its opening
+// and its closing quote's byte.
+//
+// It is a scan because that pattern takes a backslash with the character after it, or the backslash alone, so its backtracking
+// search tries 2^n readings of the n backslashes after a quote that no later quote of its kind closes. An ordinary command with
+// some sixty escapes held a guard past 20 s so.
+//
+// The reading that search returns is its first: a backslash takes the character after it only where a quote of its kind still
+// stands after the pair (else no reading from there reaches one), and is taken alone otherwise; the string closes at the first
+// quote of its kind it meets; a quote nothing after it closes opens nothing. A test holds the two equal on every short text
+// (`tests/quotes.rs`).
 #[must_use]
 pub fn quoted_spans(text: &str) -> Vec<(usize, usize)> {
     let b = text.as_bytes();
@@ -147,7 +148,7 @@ fn flat_close(b: &[u8], at: usize, last: usize) -> usize {
 }
 
 // Where a string whose backslash escapes the byte after it, read from `from`, closes at `quote`; None where nothing closes it.
-// Public for `tree::quoted`'s nesting scan (470 T06), whose fallback reading is the shell's.
+// Public for `tree::quoted`'s nesting scan, whose fallback reading is the shell's.
 #[must_use]
 pub fn escaped_close(b: &[u8], from: usize, quote: u8) -> Option<usize> {
     let mut p = from;
@@ -161,15 +162,15 @@ pub fn escaped_close(b: &[u8], from: usize, quote: u8) -> Option<usize> {
     }
 }
 
-// Every quoted string of a shell command, as the shell reads its quotes (470 T06): outside quotes a backslash escapes the
-// character after it, so `\'` and `\"` open nothing; a single-quoted string closes at the next single quote, a backslash in it a
-// character like any other; in a double-quoted string, and an ANSI-C `$'...'` one, a backslash escapes the character after it; a
-// quote nothing closes opens nothing, the reading going on from its next character. Each its opening and its closing quote's byte;
-// it equals the pattern `(?s)\\.|\$'(?:\\.|[^'\\])*'|'[^']*'|"(?:\\.|[^"\\])*"` read leftmost-first, each quoted match a span
-// (`tree/tests/quotes.rs`). `quoted_spans`' reading made `'it'\''s'` - the shell's one way to put a quote in a single-quoted word -
-// a pair of the escaped quote and the reopening one, the rest of the word walked as code: 470 T06's replay of 2026-12-01's builders
-// found a hand-in's message refused as a write. Each quote's closer is found by one forward search, so an unclosed quote costs one
-// pass of what follows it.
+// Every quoted string of a shell command, as the shell reads its quotes: outside quotes a backslash escapes the character after it,
+// so `\'` and `\"` open nothing; a single-quoted string closes at the next single quote, a backslash in it a character like any
+// other; in a double-quoted string, and an ANSI-C `$'...'` one, a backslash escapes the character after it; a quote nothing closes
+// opens nothing, the reading going on from its next character. Each its opening and its closing quote's byte. It equals the pattern
+// `(?s)\\.|\$'(?:\\.|[^'\\])*'|'[^']*'|"(?:\\.|[^"\\])*"` read leftmost-first, each quoted match a span (`tests/quotes.rs`).
+//
+// [`quoted_spans`] reads `'it'\''s'`, the shell's one way to put a quote in a single-quoted word, wrongly: it pairs the escaped
+// quote with the reopening one, and the rest of the word is walked as code. Each quote's closer is found by one forward search, so
+// an unclosed quote costs one pass of what follows it.
 #[must_use]
 pub fn shell_quoted_spans(text: &str) -> Vec<(usize, usize)> {
     let b = text.as_bytes();
@@ -208,15 +209,14 @@ pub fn shell_quoted_spans(text: &str) -> Vec<(usize, usize)> {
     spans
 }
 
-// Every triple-quoted string of `text` - a Python program's own words rather than its code - in order, as the pattern
-// `(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''` found them: each its opening's first byte and its closing's last. Read in one
-// pass (451 T113): the pattern took a backslash with the character after it, or the backslash alone, so its backtracking search
-// tried 2^n readings of the n backslashes after an opening nothing closes - `readme-hooks` gave no answer in 10 s on forty (measured
-// 2026-11-21, the T113 plan section). Its first reading, the one the search returns, is `quoted_spans`' rule for a closer of three:
-// a backslash takes the character after it only where a triple of its kind still starts after the pair, a backslash alone else,
-// and the string closes at the first triple of its kind it meets; an opening no later triple closes opens nothing, the search going
-// on from its next character. A test holds the two equal on every text of up to 6 pieces (`tests/triples.rs`). Public for
-// `readme_hooks` and `tree::program`, whose copies of the pattern hung the same way (451 T113, T112).
+// Every triple-quoted string of `text`, a Python program's own words rather than its code, in order, as the pattern
+// `(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''` finds them: each its opening's first byte and its closing's last. It is a
+// scan for [`quoted_spans`]' reason: after an opening nothing closes, forty backslashes held a guard past 10 s.
+//
+// The reading is [`quoted_spans`]' too, for a closer of three: a backslash takes the character after it only where a triple of its
+// kind still starts after the pair, and is taken alone otherwise; the string closes at the first triple of its kind it meets; an
+// opening no later triple closes opens nothing, the search going on from its next character. A test holds the two equal on every
+// text of up to 6 pieces (`tests/triples.rs`).
 #[must_use]
 pub fn triple_quoted_spans(text: &str) -> Vec<(usize, usize)> {
     let b = text.as_bytes();
@@ -257,8 +257,8 @@ fn cut(pattern: &Lazy, text: &str, group: usize) -> (String, Vec<String>) {
 }
 
 // The quote walk over text whose heredocs are gone. A `$'...'` ANSI-C string (outside double quotes) runs no backtick, as a
-// single-quoted one runs none, but a backslash escapes inside it, so its `\'` does not close it (474 T37: a builder's
-// `printf $'it\'s `x`'` was refused, 2026-12-02).
+// single-quoted one runs none, but a backslash escapes inside it, so its `\'` does not close it: in `printf $'it\'s `x`'` nothing
+// runs.
 fn walk_backticks(text: &str, in_double: bool, spans: &mut Vec<String>) {
     let chars: Vec<char> = text.chars().collect();
     let n = chars.len();
@@ -353,7 +353,6 @@ mod tests {
 
     use super::{executing_backticks, shlex, strip_heredocs, strip_quotes};
 
-    // Moved here with `shlex` from `discard_hooks` (451 T58).
     #[test]
     fn a_command_is_split_as_shlex_splits_it() {
         let words = |s: &str| shlex(s).unwrap();
@@ -388,7 +387,7 @@ mod tests {
         assert_eq!(executing_backticks("a `b` c", true), ["`b`"]);
         assert!(executing_backticks("an ` unclosed", false).is_empty());
         assert_eq!(executing_backticks("ls # `x`\necho `y`", false), ["`y`"]);
-        // a $'...' string runs none, its \' closing nothing; inside double quotes `$'` is no ANSI-C string (474 T37)
+        // a $'...' string runs none, its \' closing nothing; inside double quotes `$'` is no ANSI-C string
         assert!(executing_backticks("printf $'it\\'s `x`'", false).is_empty());
         assert_eq!(executing_backticks("printf $'a' `y`", false), ["`y`"]);
         assert_eq!(executing_backticks("echo \"$'`z`'\"", false), ["`z`"]);
@@ -411,8 +410,8 @@ mod tests {
         assert_eq!(strip_quotes(r#"echo "a \" b" 'c'"#), r#"echo "" ''"#);
     }
 
-    // Feature 451 T15 (T30 folded in): a heredoc whose opener line goes on past its delimiter is still a heredoc, the opener's
-    // words kept; a `-c` string is kept only where an interpreter runs it - `bash -lc` too, never `grep -c`.
+    // A heredoc whose opener line goes on past its delimiter is still a heredoc, the opener's words kept; a `-c` string is kept
+    // only where an interpreter runs it: `bash -lc` too, never `grep -c`.
     #[test]
     fn a_heredoc_with_words_after_it_and_a_dash_c_no_interpreter_runs() {
         assert_eq!(

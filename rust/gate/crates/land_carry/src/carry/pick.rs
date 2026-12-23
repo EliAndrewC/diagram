@@ -1,14 +1,14 @@
-// THE CARRY'S ONE PICK (477 T591, out of `carry.rs`'s `carry`): a commit cherry-picked onto the tree's HEAD and committed with its
-// own message and authorship - a clean pick dropped of the task lines the base holds first ([`super::taken::picked`], 464 T137), a
-// conflict resolved by the carry's rules ([`super::resolve_all`]) and continued, an empty one skipped - or why it stopped, the pick
-// left standing for its caller. `make carry` reports it ([`super::carry`]); `make file-staged` replays the clone's own commits
-// onto `staging`'s tip by it (`file_staged.rs`'s `replayed`), so the clone's filing is never a merge.
+// The carry's one pick: a commit cherry-picked onto the tree's HEAD and committed with its own message and authorship. A clean pick
+// first loses the task lines the base holds ([`super::taken::picked`]), a conflict is resolved by the carry's rules
+// ([`super::resolve_all`]) and continued, and an empty pick is skipped; or it says why it stopped, the pick left standing for its
+// caller. `make carry` reports it ([`super::carry`]); `make file-staged` replays the clone's own commits onto `staging`'s tip by it
+// (`replayed` in `rust/gate/crates/land_filing/src/file_staged/replay.rs`), so the clone's filing is never a merge.
 
 use std::path::Path;
 
 use super::{git, ledger, lines, resolve_all, skipped_empty, taken, Form, CONTINUE, NO_DRIVER};
 
-// A task filing the tip holds already, which the filing's replay skips whole (477 T619).
+// A task filing the tip holds already, which the filing's replay skips whole.
 pub use super::taken::filed::{held as filing_held, open_plan_at};
 
 // What one pick came to.
@@ -36,9 +36,9 @@ pub enum Stop {
     Continue(String),
 }
 
-// Whether a pick drops the task lines the base holds ([`super::taken`], 464 T137): the carry's does; the filing's replay does not,
-// so a task id on a second task line still stops the filing by name (`taken_ids`, 464 T131), never a clone's task lost to a
-// hand-in's of the same id.
+// Whether a pick drops the task lines the base holds ([`super::taken`]). The carry's does. The filing's replay does not, so that a task
+// id on a second task line still stops the filing by name (`taken_ids`), and a clone's task is never lost to a hand-in's of the same
+// id.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Lines {
     Dropped,
@@ -75,7 +75,8 @@ pub fn pick(root: &Path, sha: &str, lines_of: Lines) -> Result<Picked, String> {
         });
     }
     let conflicted = lines(&git(root, &["diff", "--name-only", "--diff-filter=U"])?.1);
-    // a pick whose every change HEAD holds already, skipped (the kept lines' pick meets it here, never in [`taken::picked`])
+    // every change of the pick is in HEAD already, so it is skipped (a pick that keeps its lines meets this here, and not in
+    // [`taken::picked`])
     if conflicted.is_empty() && skipped_empty(root)? {
         return Ok(Picked::Done {
             kept: Vec::new(),
@@ -83,7 +84,7 @@ pub fn pick(root: &Path, sha: &str, lines_of: Lines) -> Result<Picked, String> {
         });
     }
     if conflicted.is_empty() {
-        // nothing to resolve and nothing standing: the pick refused to start (an EMPTY pick was skipped above)
+        // nothing to resolve and nothing standing: the pick refused to start
         return Ok(Picked::Stopped {
             why: Stop::Refused(lines(&out).join(" | ")),
             conflicted,
@@ -98,7 +99,7 @@ pub fn pick(root: &Path, sha: &str, lines_of: Lines) -> Result<Picked, String> {
             })
         }
     };
-    // a task line the base holds is not filed again by the resolved pick either (464 T137)
+    // a task line the base holds is not filed again by the resolved pick either
     if lines_of == Lines::Dropped {
         kept.extend(taken::again(root, sha)?);
     }

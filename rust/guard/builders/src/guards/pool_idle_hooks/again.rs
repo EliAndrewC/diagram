@@ -1,18 +1,14 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up`
 //
-// ONE LANE-WAIT AT A TIME (468 T216): a Bash call that starts a `make lane-wait` of the session's clone while one already runs - in
-// `/proc`, or a background call of this session's transcript with no notice yet (`launched`) - is refused at `PreToolUse`, naming the
-// running one's pid (or background task) and that it already wakes the session. WHY: on 2026-12-05 the coordinator started one at
-// ~17:55Z (after 468 T199's hand-in) and another at ~18:05Z (after briefing T200) while the first still waited, and the GM saw two in
-// his task list; the Stop rule (`judge_lane`) already read the running wait and passed, so the second one only doubled the wake.
+// ONE LANE-WAIT AT A TIME: a Bash call that starts a `make lane-wait` of the session's clone while one already runs - in `/proc`, or
+// a background call of this session's transcript with no notice yet (`launched`) - is refused at `PreToolUse`, naming the running
+// one's pid (or background task) and that it already wakes the session. A second one would only double the wake.
 //
 // THE ESCAPE: `LANE_WAIT_OK="<why, two words or more>"` in the command (`l7r_base::escape`), recorded - the Stop rule's token, used
 // where a command's escape goes. A subagent's call is judged too: a second wait wakes twice whoever starts it.
 //
-// ONE WAKE-UP A SESSION (477 T548): a lane-wait is refused too while the clone's watchdog runs (its lock held) - the watchdog steps
-// the same wait (the lane crate's `wake::step`), so a lane-wait beside it wakes the session twice for one lane line.
-// GUARD_EDIT_OK: feature 468 T216 - adding an operation, a second make lane-wait of the clone refused while one runs
-// GUARD_EDIT_OK: feature 477 T548 - a lane-wait refused beside a running watchdog
+// ONE WAKE-UP A SESSION: a lane-wait is refused too while the clone's watchdog runs - the watchdog steps the same wait (the lane
+// crate's `wake::step`), so a lane-wait beside it wakes the session twice for one lane line.
 
 use std::path::Path;
 
@@ -25,14 +21,13 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_lane::lane_wake;
 
 // The verdict on one `PreToolUse` call of the session whose clone is `clone`: a refusal where it starts a second lane-wait, or a
-// second watchdog ([`watchdog_again`], 494 T44; GUARD_EDIT_OK: 494 T44 the doc names it).
+// second watchdog ([`watchdog_again`]).
 pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
     let command = event
         .input
         .get("tool_input")
         .map_or("", |t| field(t, "command"));
     let cwd = Path::new(field(&event.input, "cwd"));
-    // GUARD_EDIT_OK: feature 494 T44 - adding an operation: a hand start of make watchdog beside a running one refused
     if let Some(refused) = clone.and_then(|c| watchdog_again(event, session, command, cwd, c)) {
         return vec![refused];
     }
@@ -76,10 +71,9 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     }
 }
 
-// ONE WATCHDOG BY HAND (494 T44): a Bash call starting the clone's `make watchdog` (never `watchdog-stop` or `watchdog-report`)
-// while its lock is held is refused here, before it launches. WHY: the watchdog's own lock refused such a start only once it ran
-// (`lane_watch`'s `watchdog.rs`, exit 2), each returning as a failed background task and costing the session a turn, several times
-// 2026-12-18 23:20Z to 12-19 00:25Z. No escape: the lock refuses a second start all the same.
+// ONE WATCHDOG BY HAND: a Bash call starting the clone's `make watchdog` (never `watchdog-stop` or `watchdog-report`) while one
+// runs is refused here, before it launches. The watchdog's own lock would refuse it too, but only once it ran, and each such start
+// comes back as a failed background task that costs the session a turn. No escape: the lock refuses a second start all the same.
 fn watchdog_again(
     event: &Event,
     session: &Session,
@@ -92,7 +86,6 @@ fn watchdog_again(
         && lane_wake::watchdog::attended(&super::common_of(clone));
     held.then(|| {
         fire("pool-idle", "blocked", WATCHDOG, "watchdog-again", &event.input, session);
-        // GUARD_EDIT_OK: feature 494 T44 - adding an operation: the refusal of a second make watchdog
         Answer::Refuse(
             "pool-idle: the watchdog of this clone already runs (its lock held), and the turn's end starts it again by itself once it wakes. Start none.\n"
                 .to_owned(),
@@ -100,19 +93,17 @@ fn watchdog_again(
     })
 }
 
-// What `which` reads where the clone's watchdog runs, no lane-wait (477 T548).
+// What `which` reads where the clone's watchdog runs and no lane-wait does.
 const WATCHDOG: &str = "watchdog";
 
 // The refusal of a second start, `which` the running wait's pid or background task, or [`WATCHDOG`].
 fn refusal(which: &str) -> String {
     if which == WATCHDOG {
-        // GUARD_EDIT_OK: feature 477 T548 - adding an operation: the refusal of a lane-wait beside the watchdog
         return format!(
             "pool-idle: the watchdog of this clone runs and steps the lane's wait itself, so a make lane-wait beside it wakes this session twice. Start none. To start one anyway: {LANE_TOKEN}=\"<why, two words or more>\" before the command.\n"
         );
     }
     format!(
-        // GUARD_EDIT_OK: message-check a4ea6baf07c543f60 - BREVITY: the twice-woken clause restated the one before it
         "pool-idle: a make lane-wait of this clone already runs ({which}) and wakes this session when the lane owes it a line. Start none. To start one anyway: {LANE_TOKEN}=\"<why, two words or more>\" before the command.\n"
     )
 }

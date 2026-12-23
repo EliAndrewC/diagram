@@ -1,5 +1,5 @@
-// A check outlives the call that asked for it (489 T68): a call's whole process group killed, as the harness stops one, while its
-// check stands at a gate the test opens.
+// A check outlives the call that asked for it: a call's whole process group killed, as the harness stops one, while its check stands
+// at a gate the test opens.
 
 use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, Read};
@@ -122,7 +122,7 @@ fn a_cut_call_s_check_goes_on_and_the_same_command_follows_it_to_its_end() {
     assert!(told.contains("`make builder-checks` (exit 2, run 2"));
 }
 
-// 501 T41: the lane's flow tests, whose recipe waits as this one does, left ten processes behind on 2026-12-21.
+// A check that waits on a gate must not wait for ever once the test that would open it is gone.
 #[test]
 fn a_check_whose_test_is_gone_ends_and_leaves_no_process() {
     let w = gated("last-run-cut-gone");
@@ -188,14 +188,14 @@ fn a_check_another_call_follows_is_left_to_make_where_the_code_moved() {
     assert_eq!((lines(&w, "count"), lines(&w, "ends")), (2, 2));
 }
 
-// What the checks read as text alone: a plan section, a process note, a crate's own notes (494 T95).
+// What the checks read as text alone: a plan section, a process note, a crate's own notes.
 const TEXTS: [&str; 3] = [
     "specs/494-x/plan.md",
     "docs/process/x.md",
     "rust/a/CLAUDE.md",
 ];
 
-// 495 T16's builder, 2026-12-19: a figure written into its plan while the check ran, the call cut, the same command started over.
+// A builder writes a figure into its plan while the check runs, and its call is cut: the same command must not start the check over.
 #[test]
 fn a_cut_call_s_check_is_followed_where_only_text_moved() {
     let w = gated("last-run-cut-text");

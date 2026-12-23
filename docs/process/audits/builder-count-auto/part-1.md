@@ -39,10 +39,10 @@ suites at 497). Each sample now carries `pids` (`current`, `max`) and `pid_top`,
 tree out (`builder_tree/pids.rs`; a tree the task already holds comes back), naming the top names - the floor the stepped count
 cannot give while no sampler runs. No escape: the reading clears as runs end. Unread or unlimited (`max`) is no reading, never short.
 `grep -o '"pids":{[^}]*}' the samples file` reads each sample's. MEASURED 2026-12-20 (499 T09,
-`docs/records/measurements/2026-12-20/499-t09-pids-line/results.md`): over 44,408 samples from 12-15 to 12-20, the full load (6 to 8
-trees held) peaked at 1,261 (99th 773 to 822), every pass of 1,024 a `bash`/`git` burst gone within 20 to 40 s, the largest rise
-between two samples 548, and `pids.events` max 0 since 12-17 13:15Z; the 0.5 line stepped 6 -> 5 three times on 12-20 for bursts
-already over, a builder lost 10 minutes each. The record sets `DOWN_FRAC` at 0.7 (1,434: one largest burst under the limit, no
+`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-20/499-t09-pids-line/results.md`): over 44,408 samples from 12-15 to 12-20, the
+full load (6 to 8 trees held) peaked at 1,261 (99th 773 to 822), every pass of 1,024 a `bash`/`git` burst gone within 20 to 40 s, the
+largest rise between two samples 548, and `pids.events` max 0 since 12-17 13:15Z; the 0.5 line stepped 6 -> 5 three times on 12-20 for
+bursts already over, a builder lost 10 minutes each. The record sets `DOWN_FRAC` at 0.7 (1,434: one largest burst under the limit, no
 sample past it), set in the code by 499 T11; `REFUSE_FRAC` 0.75 stays.
 
 **The containers' memory in use (470 T25).** At 2026-12-02 about 01:40Z six builders and the correctness tier's runner (1.6 GB)

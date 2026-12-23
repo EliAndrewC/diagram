@@ -78,6 +78,7 @@ use crate::place::Place;
 
 pub use another::{another, another_of, tests_alone};
 pub use cases::{cases, suites, Case};
+pub use contested::{contested, Contested};
 
 // The Phase steps whose red is a unit of its crates.
 pub const STEPS: [&str; 6] = [
@@ -928,6 +929,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
 
 mod another;
 mod cases;
+mod contested;
 mod findings;
 pub mod phases;
 pub mod preflight;

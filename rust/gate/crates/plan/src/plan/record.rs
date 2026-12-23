@@ -1,6 +1,5 @@
-// Writing a plan review's verdict (feature 243; feature 449 T066, from `plan_gate.py`). A verdict is derived from its rulings, kept per
-// block, and declined unless the caller declares itself the reviewer: nothing distinguishes the shells, so the declaration is recorded
-// rather than proven.
+// Writing a plan review's verdict. A verdict is derived from its rulings, kept per block, and declined unless the caller declares
+// itself the reviewer. Nothing tells the reviewer's shell from any other, so the declaration is recorded rather than proven.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -77,10 +76,9 @@ pub(super) fn derive_verdict(decisions: &[Value]) -> Result<&'static str, Stop> 
     )
 }
 
-// Each decision in the house style (feature 385 T88), every string at any depth as a JSON record takes it (`americanize_json`), keys as
-// written. WHY the id too (feature 449 T242): an id is prose nothing matches on (`status.rs` names a BLOCKED one, the arbiter's bundle
-// prints it), and spec-fidelity's British form of 'behavior' in one, written as given, turned `make quick` red three times on
-// 2026-11-20; a class, ruling or digest has no word the correction reaches.
+// Each decision in the house style: every string at any depth corrected as a JSON record takes it (`americanize_json`), the keys as
+// written. The id is corrected too, since it is prose that nothing matches on, and a British spelling left in one would fail the
+// style check of the committed record; a class, a ruling or a digest holds no word the correction reaches.
 // PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 fn house_style(decisions: Option<&Value>) -> Option<Vec<Value>> {
     Some(
@@ -104,7 +102,8 @@ fn feature_name(spec_dir: &Path) -> String {
         .into_owned()
 }
 
-// A record from before amendment 11 converted (D63): each block under its verdict, task entries without their text, no copy of the plan.
+// A record in the older form, a copy of the whole plan in it, converted: each block under its verdict, the task entries without
+// their text, no copy of the plan.
 pub(super) fn slim_record(review: &Value) -> Value {
     let mut out: Map<String, Value> = review
         .as_object()
@@ -143,7 +142,7 @@ fn starting_record(spec_dir: &Path) -> Value {
     }
 }
 
-// A decision preflight's verdict on one task's section (feature 375 FR-003(a), plan D3/D19), kept under `tasks.<id>`.
+// A decision preflight's verdict on one task's section, kept under `tasks.<id>`.
 pub(super) fn record_task(
     spec_dir: &Path,
     task: &str,
@@ -161,7 +160,8 @@ pub(super) fn record_task(
     let Some(section) = sections.get(task).cloned() else {
         return refused(format!("plan.md has no section naming {task} - a task's decisions go under a heading that names it"));
     };
-    // ...AND A BUNDLE'S VERDICT IS EACH OF ITS TASKS' (451 T141): every task its heading lists whose section is this one, byte for byte
+    // a section several tasks share is one text judged once, so its verdict is that of every task its heading lists whose whole
+    // section is this text
     let title = section
         .lines()
         .next()
@@ -204,10 +204,10 @@ pub(super) fn record_task(
         for t in &shared {
             tasks[*t] = entry.clone();
         }
-        // ...AND A BLOCKED SECTION IS A ROUND OF ITS BLOCKS (451 T240): the review-round guard counts a task's plan rounds from
-        // `block_reviews`, and a BLOCKED section verdict wrote none, so 449 T432's two BLOCKED `make decide` rounds counted nothing
-        // and its third dispatch went unheld. The blocks' own verdicts stay unwritten (only a CLEAR is their review, below); the same
-        // verdict recorded again on the same bytes is the same round, not another.
+        // A BLOCKED section is a round of its blocks too: the review-round guard counts a task's plan rounds from `block_reviews`,
+        // so without this row a section blocked again and again would never reach the cap. The blocks' own verdicts stay unwritten
+        // (only a CLEAR is their review, below). The same entry recorded again (section, day and decisions) is the same round, not
+        // another.
         if verdict != "CLEAR" && !again {
             let mut keys: Vec<&String> = inside.keys().collect();
             keys.sort();
@@ -220,12 +220,12 @@ pub(super) fn record_task(
         }
     });
     let _ = std::fs::write(spec_dir.join(RECORD), pretty(&out));
-    // ...AND THE SECTION'S TEXT KEPT (467 T15): the next round's bundle shows it as judged, committed or not
+    // the section's text is kept, committed or not, so that the next round's bundle can show it as it was judged
     keep(
         &spec_dir.join("plan.md"),
         &[(sha.to_owned(), section.clone())],
     );
-    // ...AND A CLEAR SECTION IS ITS BLOCKS' REVIEW TOO (the GM 2026-10-24): the reviewer read every block of the section
+    // a CLEAR section is its blocks' review too: the reviewer read every block of it
     if verdict == "CLEAR" {
         let named = json!({"blocks": inside, "decisions": decisions});
         record_blocks(spec_dir, &named, declared, when)?;
@@ -302,7 +302,8 @@ pub(super) fn record(
     Ok(out)
 }
 
-// (task, block key) for each task's Decisions block re-reviewed after an earlier CLEAR on it, changed by more than a typo (D9).
+// (task, block key) for each task's Decisions block re-reviewed after an earlier CLEAR on it and changed by more than a typo, but
+// for a task whose Approach block, re-answered, is among those reviewed.
 fn redecided_tasks(
     plan: &Path,
     before: &Value,
@@ -367,7 +368,7 @@ fn check_named(
             continue;
         }
         let want = sha.as_str().unwrap_or("");
-        // ...AND THE TREE THAT HOLDS IT (451 T257): a block absent or changed here may be a worktree's, still the template in the clone
+        // a block absent or changed here may stand in another worktree, so the refusal names the tree that holds it
         let holds = |p: &str| {
             blocks(p)
                 .iter()
@@ -393,7 +394,8 @@ fn check_named(
     Ok(())
 }
 
-// A review of changed blocks (D61): the verdict its decisions derive is each named block's. The return holds what is owed afterwards.
+// A review of changed blocks: the verdict its decisions derive is each named block's. The return also holds what is owed
+// afterwards.
 pub(super) fn record_blocks(
     spec_dir: &Path,
     review: &Value,
@@ -433,8 +435,8 @@ pub(super) fn record_blocks(
         .unwrap_or_else(|| unreachable!("blocks is an object"));
     for (key, sha) in named {
         if let Some(gone) = key.strip_prefix(REMOVED) {
-            // ...never the verdict of a block of the same key the plan still holds (451 T487): a removal judged on a stub's older
-            // text is no review of the filled block that replaced it under that heading
+            // a CLEAR removal drops the block's verdict, but not where the plan still holds a block under the same key: the removal
+            // of a stub's text is no review of the filled block that took its heading
             if verdict == "CLEAR" && !now.iter().any(|(k, ..)| k == gone) {
                 per_block.shift_remove(gone);
             }
@@ -489,20 +491,20 @@ pub(super) fn record_blocks(
     Ok(got)
 }
 
-// What an accept recorded (feature 451 T92): the blocks recorded CLEAR, the tasks whose verdict it now is, and whether its question was
-// the whole plan.
+// What an accept recorded: the blocks recorded CLEAR, the tasks whose verdict it now is, and whether its question was the whole
+// plan.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Accepted {
     pub blocks: Vec<String>,
     pub tasks: Vec<String>,
     pub whole: bool,
-    // The named tasks whose section is still the `make task-add` template (451 T462): no verdict recorded for them.
+    // The named tasks whose section is still the `make task-add` template: no verdict is recorded for them.
     pub unwritten: Vec<String>,
 }
 
-// The tasks a plan round's question names (feature 451 T92), read from its trigger alone and never from its prose (T33's ask names T49
-// to T51, filed, not asked about): a round trigger's `#<task>`, the task whose rounds the review-round guard counts
-// (`review_round_hooks`), or the task ids of an ask's subject (`ask:451-T79-third-plan-round`; `ask:427-plan-T07-T11`, T07 to T11).
+// The tasks a plan round's question names, read from its trigger alone, never from its prose, which may mention tasks it does not
+// ask about: a round trigger's `#<task>`, the task whose rounds the review-round guard counts (`review_round_hooks`), or the task
+// ids of an ask's subject (`ask:451-T79-third-plan-round`; `ask:427-plan-T07-T11`, T07 to T11).
 fn named_tasks(trigger: &str) -> Vec<String> {
     let words = trigger
         .strip_prefix("round:spec-fidelity|plan:")
@@ -516,12 +518,10 @@ fn named_tasks(trigger: &str) -> Vec<String> {
     task_ids(words)
 }
 
-// The task ids `words` name, in either case and each once, written as tasks.md writes them: "t383" is T383 (feature 451 T179). WHY:
-// `ask:449-t383-plan-round3`'s accept read no task in "t383" and was read as the whole plan's, marking 39 other tasks' blocks CLEAR and
-// dropping 264 archived rows of 449's plan-review.json (observed 2026-11-23, the round arbiter's fix). The ask's filing reads it too.
-// A range, two plain ids joined by one hyphen (`T07-T11`), names every task from the first to the last, each padded as the first is
-// (474 T01: `ask:427-plan-T07-T11` was read as T07 and T11 alone, found by 451 T92's builder, 2026-11-21); one of more than
-// [`RANGE_MAX`] tasks, or running backward, is read as its two ends.
+// The task ids `words` name, in either case and each once, written as tasks.md writes them: "t383" is T383. An id missed here is
+// costly, because an accept whose trigger names no task is read as the whole plan's and clears every block that is owed. The ask's
+// filing reads ids here too. A range, two plain ids joined by one hyphen (`T07-T11`), names every task from the first to the last,
+// each padded as the first is; one that spans more than [`RANGE_MAX`], or runs backward, is read as its two ends.
 #[must_use]
 pub fn task_ids(words: &str) -> Vec<String> {
     let mut named: Vec<String> = Vec::new();
@@ -547,7 +547,7 @@ pub fn task_ids(words: &str) -> Vec<String> {
     named
 }
 
-// The most tasks a range names (474 T01): a wider one is likelier a typo than a question.
+// The widest range of tasks that is read as one: a wider one is likelier a typo than a question.
 const RANGE_MAX: u32 = 100;
 
 // The ids strictly between the plain ids `lo` and `hi`, padded as `lo` is, or none where `hi` is no plain id past `lo` within reach.
@@ -605,7 +605,7 @@ fn section_spans(plan: &str, task: &str) -> Vec<(usize, usize)> {
         .collect()
 }
 
-// Is `task` one of the feature's own tasks: a box line of its tasks.md or tasks-done.md (feature 451 T179)?
+// Is `task` one of the feature's own tasks: a box line of its open or finished tasks?
 #[must_use]
 pub fn feature_task(spec_dir: &Path, task: &str) -> bool {
     let all = l7r_records::features::tasks::all_text(spec_dir).unwrap_or_default();
@@ -621,10 +621,10 @@ pub fn feature_task(spec_dir: &Path, task: &str) -> bool {
 static TASK_BOX: std::sync::LazyLock<fancy_regex::Regex> =
     std::sync::LazyLock::new(|| re(r"^\s*- \[[ xX]\] (T\d+[a-z]?)\b"));
 
-// (the named tasks with a section in plan.md, whether the question is the whole plan's), or None where it names only archived sections
-// or no task of this feature. WHY the last (feature 451 T179): `round:spec-fidelity|plan:specs/449-rust-codebase#T377@3`, filed in 451's
-// log, named T377 - in neither 451's plan nor its plan-done - and was read as the whole plan's, recording 18 of 451's owed blocks CLEAR
-// (observed 2026-11-23); the whole-plan reading of a task with no section stays for the feature's own tasks (T92's plan-stage review).
+// (the named tasks with a section in plan.md, whether the question is the whole plan's), or None where it names only archived
+// sections or no task of this feature. The question is the whole plan's where it names no task, or only the feature's own tasks
+// that have no section yet, which the plan-stage review judged. A task of another feature has no section here either, and reading
+// it so would clear this plan's blocks on a question that was not about them.
 fn accept_scope(spec_dir: &Path, trigger: &str, text: &str) -> Option<(Vec<String>, bool)> {
     let done = l7r_records::features::archive::plan_done(spec_dir);
     let named = named_tasks(trigger);
@@ -673,24 +673,22 @@ fn write_task_verdicts(
     }
 }
 
-// (the named tasks whose section is unwritten, the rest). AN UNWRITTEN SECTION GETS NO VERDICT (451 T462): T448's process-fault
-// recorded its stub's blocks and task CLEAR as an accept would, a verdict on text nobody wrote. Its stub-era rounds count for nothing
-// (the review-round guard's `plan_rounds`), so no reset is owed, and it owes its first review once written. A written section's
-// process-fault still stands as its verdict: its CLEAR row is what restarts the round count, which without it would trip again.
+// (the named tasks whose section is unwritten, the rest). An unwritten section gets no verdict, since nobody wrote the text it
+// would judge. It owes its first review once written, and the rounds of its stub count for nothing (the review-round guard's
+// `plan_rounds`), so it needs no reset either. A written section's `process-fault` does stand as its verdict: the CLEAR row is what
+// restarts the round count, which without it would trip again.
 fn split_unwritten(tasks: Vec<String>, text: &str) -> (Vec<String>, Vec<String>) {
     let blank = unwritten(text);
     tasks.into_iter().partition(|t| blank.contains(t))
 }
 
-// Past the plan-round cap (feature 385 T16), the round arbiter's accept on the plan round stands as the plan's verdict, recorded CLEAR
-// at each block's digest now - but only for the blocks its question names (feature 451 T92): a question that names tasks (its trigger,
-// [`named_tasks`]) clears the owed or BLOCKED blocks inside those tasks' sections and records each task's verdict CLEAR, declared
-// `round-arbiter`, at its section's digest - the verdict the tick, the push, `plan decided` and the builder-stop guard read - the
-// reviewer's entry kept beside it as `accepted_over`. A question naming no task, or only tasks with no section anywhere (judged by the
-// plan-stage review, as `plan decided` reads them), is the whole plan's: every owed or BLOCKED block. One naming only archived sections
-// (`plan-done.md`) records nothing. WHY: measured 2026-11-21 (plan-review.json's history), `ask:451-T79-third-plan-round` recorded 28
-// blocks CLEAR for a question about T79's section alone - 24 untouched templates, T76's and T77's changed blocks - and left T79's task
-// verdict BLOCKED; T33's, T46's and T67's accepts likewise. Only a ruling the feature's `arbiter.jsonl` records counts.
+// Past the cap on plan rounds, the round arbiter's accept stands as the verdict, recorded CLEAR at each block's present digest, but
+// only for the blocks its question names. A question that names tasks (in its trigger, [`named_tasks`]) clears the owed or BLOCKED
+// blocks inside those tasks' sections, and records each task's verdict CLEAR at its section's digest, declared `round-arbiter`:
+// that is the verdict the tick, the push, `plan decided` and the builder-stop guard read. A question that is the whole plan's
+// ([`accept_scope`]) clears every owed or BLOCKED block but those of unwritten sections, and one naming only archived sections
+// records nothing. Without the limit, an accept about one task's section would clear other tasks' changed blocks, which nobody
+// reviewed. Only a ruling that the feature's `arbiter.jsonl` records counts.
 pub(super) fn arbiter_accept(
     spec_dir: &Path,
     trigger: &str,

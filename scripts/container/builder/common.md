@@ -83,8 +83,8 @@ kind that changes source stops at the FIRST TIER's checks.
   <reason>` directly above it where it is truly one step; a function no check refused keeps 100.
 <!-- PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only -->
 - TWO TIERS (`docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
-  builder-checks CRATE="<the crates it changed>"` (format applied, then every check that compiles nothing - function length, the 1,000-line bar, spec-lint,
-  process citations, comment form -, a red there ending the run, 497 T36; then tests, then every crate built on a changed one compiled, 477 T281)
+  builder-checks CRATE="<the crates it changed>"` (format applied, then every check that compiles nothing - spec-lint, process citations,
+  comment form -, asked of a tool there is, none built or waited for, a red there ending the run, 497 T36, 516 T21; then tests, then every crate built on a changed one compiled, 477 T281)
   and a changed guard's own suite (below). No lint: the batch's one fix-up mends a lint red (464 T153), and only a lint-repair
   brief's CHECKS line names `BUILDER_LINT=1`. While ITERATING, `make rust-test CRATE=<dir> ONLY="<module::path> ..."` runs only
   the changed modules' tests; it counts as no crate's green, and `make builder-checks` runs each crate's tests that reach your change at the end (489 T80).

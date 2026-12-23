@@ -585,8 +585,11 @@ exec $(command -v git) "\$@"
 EOF
 btree; echo own > "$L/rust/gate/crates/plan/lib.rs"; rm -f "$TMP/diffs"
 is "a tree no kept build matches: its own" "own plan decide" "$(PATH="$TMP/shim:$PATH" lgate plan decide)"
-is "a tree no kept build matches: no git diff of any" "several 0" \
-  "$([ "$(ls -d "$TOOLS"/good.*/ | wc -l)" -gt 2 ] && echo several) $(cat "$TMP/diffs" 2>/dev/null | wc -l | tr -d ' ')"
+# (but the one of the good build, or of HEAD's, for a tree that differs from it in comments alone, 516 T51: two builds, however many are kept)
+is "a tree no kept build matches: no git diff but the good build's and HEAD's" "several yes" \
+  "$([ "$(ls -d "$TOOLS"/good.*/ | wc -l)" -gt 2 ] && echo several) $([ "$(sort -u "$TMP/diffs" 2>/dev/null | wc -l)" -le 2 ] && echo yes || sort "$TMP/diffs" | uniq -c | tr '\n' ' ')"
+btree; printf '%s\n// a word\n' "$(cat "$L/rust/gate/crates/plan/lib.rs")" > "$L/rust/gate/crates/plan/lib.rs"
+is "a tree that edited comments alone: the kept build, none its own" "0" "$(lgate plan decide > /dev/null; owns)"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

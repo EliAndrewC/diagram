@@ -1,4 +1,4 @@
-// The names every piece shares: the lane's directory, and a handout's branch by its tasks' own features.
+// The shared names: the lane's directory, a handout's branch by its tasks' own features, and the gate's programs known by name.
 
 use std::path::Path;
 
@@ -19,8 +19,7 @@ fn a_branch_names_each_task_by_its_own_feature_and_no_task_by_the_feature_alone(
     assert_eq!(branch_of("461", &["T1", "464:T2"]), "task/461-T1+464-T2");
 }
 
-// GUARD_EDIT_OK: feature 501 T45 - the test of the gate's programs known by name
-// Catches an area's program read as no gate process, and the launcher or a test harness read as one.
+// Would catch: an area's program read as no gate process, and the launcher or a test harness read as one.
 #[test]
 fn the_gate_s_programs_are_known_by_name_and_nothing_else_is() {
     for gate in [

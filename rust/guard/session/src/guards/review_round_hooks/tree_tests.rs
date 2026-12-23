@@ -1,14 +1,14 @@
-// THE DISPATCHING TREE'S PLAN (477 T601): a builder's plan review counts its rounds from the plan and review file of the tree it
-// dispatches from, not the coordinator's tree its session's clone resolves to.
+// THE DISPATCHING TREE'S PLAN: a builder's plan review counts its rounds from the plan and review file of the tree it dispatches
+// from, not from the coordinator's tree, which its session's clone resolves to.
 
 use serde_json::{json, Value};
 
 use super::tests::{plain, world};
 use super::verdict;
 
-// 477 T601: main r560's `### T76 repair r560` stood in its builder's pool tree, uncommitted; the guard read the coordinator's plan,
-// found no repair heading and counted T76's two settled rounds, so the repair's first review was held as round 3 (2026-12-16 ~04:1xZ)
-// and cost a round-arbiter call. The dispatch's `cwd` names its tree; that tree's feature directory is the one counted.
+// A repair's section stands uncommitted in its builder's pool tree. The coordinator's plan holds no such heading, and counted
+// there the repair's first review would be held for its task's settled rounds. The dispatch's `cwd` names the builder's tree, and
+// that tree's feature directory is the one counted.
 #[test]
 fn a_builder_s_repair_section_is_read_from_its_own_tree() {
     let clone = world("treeclone");
@@ -36,16 +36,16 @@ fn a_builder_s_repair_section_is_read_from_its_own_tree() {
     };
     // from the builder's tree: its repair's first round, nothing held
     assert_eq!(at(&pool), "other-mode");
-    // from the coordinator's own tree, which holds no repair: T76's two rounds hold the third, as before
+    // From the coordinator's own tree, which holds no repair: T76's two rounds hold the third.
     assert_eq!(at(&clone), "plan-round-cap");
     // a tree without the feature's directory: the clone's is counted
     std::fs::remove_dir_all(pool.join("specs/301-x")).unwrap();
     assert_eq!(at(&pool), "plan-round-cap");
 }
 
-// 494 T64: main r637's builder ran as a subagent, so its dispatch's `cwd` was the coordinator's tree while `### T40 repair r637` stood
-// uncommitted in its pool tree; the coordinator's plan held no r637 heading, so T40's own round and r635's were counted and the
-// repair's first review held as round 3 (2026-12-19T06:45:59Z). The bundle's MANIFEST names the tree it was built from.
+// A builder that runs as a subagent dispatches with the coordinator's tree as its `cwd`, while the repair's section stands
+// uncommitted in its pool tree. The MANIFEST of the review's bundle names the tree it was built from, and that tree's plan is the
+// one counted.
 #[test]
 fn a_repair_section_is_read_from_the_tree_its_bundle_was_built_from() {
     let coordinator = world("bundlecoord");
@@ -85,14 +85,14 @@ fn a_repair_section_is_read_from_the_tree_its_bundle_was_built_from() {
     let rows = [r(task), r(first), r(second), r(second)];
     write(&pool, &rows, &repaired);
     assert_eq!(ruled(), "plan-round-cap");
-    // a bundle whose tree is gone: the dispatching tree's plan is counted, as before
+    // A bundle whose tree is gone: the dispatching tree's plan is counted.
     built(&pool.join("gone"));
     assert_eq!(ruled(), "plan-round-cap");
     write(&coordinator, &settled, &repaired);
     assert_eq!(ruled(), "other-mode");
 }
 
-// 498 T05: a spec named, and standing, in the new layout is its feature's, its rounds counted as before.
+// A spec named, and standing, in the new layout of `specs/` is its feature's, its rounds counted alike.
 #[test]
 fn a_spec_of_the_new_layout_is_its_feature_s() {
     let d = world("moved-layout");
