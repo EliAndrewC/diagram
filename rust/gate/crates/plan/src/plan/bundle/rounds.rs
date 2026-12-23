@@ -1,8 +1,7 @@
-// THE ROUNDS BEFORE (467 T15): a plan review's bundle names every round its tasks' blocks have had. WHY: T87's section went five MODE 4
-// rounds on 2026-11-21 and each round's `earlier.md` said "every block here is new" - the section a round judged was never committed,
-// so its text was found nowhere, and the record's rounds were not shown at all - though rounds 1 to 4 had judged it (found by T87's
-// third builder, `.git/l7r-handoffs/T87-b2.md`). The reviewer now reads each round's verdict and the narrowings it ruled on, oldest
-// first, from `plan-review.json`'s block reviews, whether or not any earlier text is kept.
+// The rounds before: a plan review's bundle names every round its tasks' blocks have had. A judged text is kept only in the git directory
+// of the clone that recorded it, or in the plan's history; where neither holds it, `earlier.md` alone would say "every block here is new"
+// of a section several rounds had judged. The reviewer reads each round's verdict and the narrowings it ruled on, oldest first, from
+// `plan-review.json`'s block reviews, whether or not any earlier text is kept.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -90,8 +89,8 @@ fn line(n: usize, r: &Value) -> String {
     )
 }
 
-// The review rows of the rounds `task`'s blocks have had in `review`, oldest first, back to its stub; the arbiter's bundle of a plan
-// round reads them too (494 T63). Never fewer than the review-round guard counts (`review_round_hooks::count`), whose rows are of these.
+// The review rows of the rounds `task`'s blocks have had in `review`, oldest first, back to its stub; the arbiter's bundle of a plan round
+// reads them too. Never fewer than the review-round guard counts (`review_round_hooks::count`), whose rows are of these.
 #[must_use]
 pub fn rounds_of<'a>(review: &'a Value, task: &str) -> Vec<&'a Value> {
     let rows: Vec<&Value> = review
