@@ -111,6 +111,12 @@ money-candidates` reads every part.
 - 0499-what-did-iron-nails-cost-in-china.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0507-what-did-iron-nails-cost-in-other-places-and-earlier-years | * | feature 515: sums of 1345, 1356 and 1665, dated outside every era, and this project's arithmetic; the headline prices are marked
 - 0507-what-did-iron-nails-cost-in-other-places-and-earlier-years.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0513-what-did-needles-scissors-and-small-iron-cost | * | feature 515: sums of 1665 and 1870, dated outside every era, paper silver, and sums restated from a marked figure; the headline prices are marked
+- 0513-what-did-needles-scissors-and-small-iron-cost.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0514-what-did-a-cooking-pot-or-kettle-cost | * | feature 515: Akita's, Ryukyu's and Ming paper money, which no era converts, sums of 1665, 1681 and 1870, a schoolbook sum, and sums restated from a marked figure; the headline prices are marked
+- 0514-what-did-a-cooking-pot-or-kettle-cost.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0515-what-did-a-tinker-charge-to-mend-a-pot | * | feature 515: Aomori's copper monme and Suo's paper silver, which no era converts, and sums restated from a marked figure; the headline prices are marked
+- 0515-what-did-a-tinker-charge-to-mend-a-pot.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0466-from-what-year-does-an-ordinary-price-index-carry-old-money-into-modern-money | * | feature 513: the Bank of Japan's own worked example in yen of 1965 and 2025, postwar money of no era the tooltip converts
 - 0466-from-what-year-does-an-ordinary-price-index-carry-old-money-into-modern-money.notes | * | feature 513: the same example quoted in translation
 - 0467-how-far-were-fresh-fish-and-other-goods-that-spoil-carried | 125 mon | an exchange rate, mon to the monme, not a price
