@@ -1,7 +1,5 @@
-// 477 T71, RED FIRST: on 2026-12-07 the session's notes under four 479 closing halves' blocks (T09, T15, T10, T13) asked their
-// builders to "prove 100% coverage", against the GM's ruling of 2026-11-26 that a builder runs none, and one builder spent its run on
-// it. A note after the block's REPORT line that asks for a coverage run is refused; the block itself, a note that names coverage
-// without asking it, and a batch gate's coverage repair pass. Before it every refusal below passed.
+// A builder runs no coverage, so a note outside the block that asks for a run is refused. The block itself, a note that names coverage
+// without asking for it, and a batch gate's coverage repair pass.
 
 use super::super::coverage::{asked, Asked};
 use super::super::{decide, dispatched, refusal, Said};
@@ -9,8 +7,8 @@ use super::{call, layout_world, marker, pool, said, T271};
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 
-// The block as `make builder-brief` prints it for `kind`, its own CHECKS line naming `make crate-checks`, `repair` its REPAIR line
-// (empty for none), then the session's `notes`.
+// The block as `make builder-brief` prints it for `kind`, with its own CHECKS line naming `make crate-checks`. `repair` is its REPAIR
+// line (empty for none), and `notes` is what the session wrote under it.
 fn block(kind: &str, repair: &str, notes: &str) -> String {
     format!(
         "{}\nBlocks: none\nTree (held for T334): {T271} - work ONLY there.\n{repair}STOP POINT ({kind}): red-first.\nCHECKS, first tier only: `make builder-checks CRATE=\"x\"`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`).\nHAND IN last, the checks clean.\nREPORT to <git common dir>/l7r-reports/451-T334.md as the format says.\n{notes}",
@@ -45,7 +43,7 @@ fn the_block_a_mention_and_a_coverage_repair_pass() {
     for notes in [
         // the block alone, whose CHECKS line names coverage and `make crate-checks`
         "",
-        // this task's own brief's notes: a mention, no ask
+        // a mention of coverage in a note about this guard, no ask
         "From the coordinator: the block's own CHECKS line names `make crate-checks` for a coverage repair. The guard must read only the text after the block's REPORT line (the session's own notes) and never refuse the block itself.",
         // a note that says no coverage, and one of other work
         "Run the first tier only; do not run make crate-checks.",
@@ -84,8 +82,7 @@ fn the_block_a_mention_and_a_coverage_repair_pass() {
     );
 }
 
-// 477 T75, RED FIRST: T71's rule read only the notes after the REPORT line, so an ask written above the marker still reached the
-// builder. Every line outside the block - above its marker or after its REPORT line - is read; before it each refusal here passed.
+// Every line outside the block is a note, so an ask above the marker is refused as one after the REPORT line is.
 // Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn a_note_above_the_marker_that_asks_a_coverage_run_is_refused() {
@@ -206,10 +203,9 @@ fn the_guard_refuses_the_note_and_records_its_escape() {
     assert!(run(&format!("{asked}\nCOVERAGE_ASK_OK: the GM asked this run")).is_empty());
 }
 
-// 477 T94, RED FIRST: two notes that ask no coverage run were refused on 2026-12-07 - 479 T33's re-brief naming a check
-// (`check-process-coverage`, whose `coverage` read as the word and whose sentence held `check`), and 477 T94's own first send,
-// whose note told what the guard refuses ("which refuses a note ... that asks the builder to run coverage"). Both pass now; the
-// genuine asks beside them, an ask before a refusal named in its sentence and the `cover-run` step, are still refused.
+// Notes that name coverage and ask for none pass: a check or an identifier with `coverage` inside its name, beside a verb such as
+// `check` or `keep`, and a note that tells what this guard refuses. The genuine asks beside them are refused, an ask before a refusal
+// named in its own sentence and the `cover-run` step among them.
 // Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn a_named_check_and_a_told_refusal_pass_and_a_genuine_ask_does_not() {
@@ -235,9 +231,7 @@ fn a_named_check_and_a_told_refusal_pass_and_a_genuine_ask_does_not() {
     }
 }
 
-// 477 T97, RED FIRST: T94's told-refusal cut took a third-person ask to a builder ("asks the builder to") as a told refusal on its
-// own, so a genuine ask written as a report passed. The third-person form now cuts a sentence only where it also names a refusal
-// (`refuses`, `refused`); T94's notes above still pass.
+// An ask written in the third person ("asks the builder to") is a genuine ask where its sentence names no refusal.
 // Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn a_third_person_ask_with_no_refusal_named_is_refused() {
@@ -254,10 +248,8 @@ fn a_third_person_ask_with_no_refusal_named_is_refused() {
     }
 }
 
-// 477 T107, RED FIRST: T94's cut read a sentence only up to its first refusal named, so an ask in a later clause of the same
-// sentence passed ("The batch gate refuses anything under 100%, so prove 100% coverage." kept "The batch gate " alone) - a
-// genuine ask the guard refused before T94. A clause opened after the refusal (`, so`, `, then`, `: therefore` ...) is judged
-// too; the told refusals of T94 and T97 above, whose ask is the refusal's own object, still pass.
+// An ask may stand in a later clause of a sentence that names a refusal, opened by `, so`, `, then`, `: therefore` or the like. That
+// clause is judged too; an ask that is the refusal's own object still passes.
 // Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn an_ask_in_a_clause_after_a_refusal_named_is_refused() {
@@ -283,10 +275,8 @@ fn an_ask_in_a_clause_after_a_refusal_named_is_refused() {
     }
 }
 
-// 477 T116, RED FIRST: T97 kept T94's third-person cut wherever a refusal is named, so a third-person ask told as the sentence's
-// own (`The GM asks the builder to run coverage, or the gate refuses it`) was cut at its ask and passed. The cut now stands only
-// where the ask is a relative clause telling of a note (`a note that asks the builder to`, `a note asking its builder to`). Both
-// orders of ask and refusal in one sentence are pinned here, held and passing, beside T94's, T97's and T107's cases above.
+// An ask and a refusal can stand in one sentence in either order. The ask is held where it is the sentence's own ("The session
+// asks the builder to run coverage, or the gate refuses it") and passes where it is told of a note ("a note that asks the builder to").
 // Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn both_orders_of_ask_and_refusal_in_one_sentence() {
@@ -321,10 +311,8 @@ fn both_orders_of_ask_and_refusal_in_one_sentence() {
     }
 }
 
-// 477 T131, RED FIRST (the tier review of lane-281, finding f356): T107 opened a later clause only at a comma, colon or spaced dash
-// followed by a connective word, so an ask after a colon or a spaced dash alone, or after a bare `and`, passed - asks the guard
-// refused before T94. A colon or spaced dash alone opens the clause now, and so does `and` where no told ask to a builder stands
-// before it; a told ask in the later clause is still cut, and a bare comma still opens nothing.
+// After a refusal a colon or a spaced dash alone opens a new clause, and so does a bare `and` where no told ask to a builder stands
+// before it; an ask there is refused. A told ask in the new clause still passes, and a bare comma opens nothing.
 // Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn an_ask_after_a_colon_a_spaced_dash_or_and_is_refused() {

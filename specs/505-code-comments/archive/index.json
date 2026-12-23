@@ -233,6 +233,9 @@
       ],
       "T98": [
         "tasks-done/002-T96-T98.md"
+      ],
+      "T52": [
+        "tasks-done/003-T52-T52.md"
       ]
     }
   },
@@ -242,7 +245,8 @@
     ],
     "tasks-done.md": [
       "tasks-done/001-T01-T94.md",
-      "tasks-done/002-T96-T98.md"
+      "tasks-done/002-T96-T98.md",
+      "tasks-done/003-T52-T52.md"
     ]
   },
   "bound": 20000
