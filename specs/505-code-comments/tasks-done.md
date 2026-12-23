@@ -117,3 +117,6 @@
 - [x] T44 [kind: docs/tooling] the comments of rust/gate/crates/wait_reply, part of rust/phases to the comment standard of spec 505, comments alone: row T44 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T45 [kind: docs/tooling] the comments of rust/gate/crates/registry, rust/gate/crates/semantic to the comment standard of spec 505, comments alone: row T45 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

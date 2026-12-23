@@ -1,5 +1,5 @@
-// A scratch tree the registry loads from (feature 449 T149): every kind's modal file, minimal and valid, and an empty sibling table, so
-// a crate whose tests load the registries (`owed`'s entry-drift report) needs no copy of the real modals.
+// A scratch tree the registry loads from: every kind's modal file, minimal and valid, and an empty sibling table, so that a crate whose
+// tests load the registries needs no copy of the real modals.
 
 use std::path::Path;
 
@@ -20,8 +20,8 @@ pub fn modals(root: &Path, entry: &str) {
     siblings(root);
 }
 
-// The hamlet vocabulary's files alone and the sibling table: what a reader of `classes` alone loads, a smaller fixture for FR-008's
-// tenth of a second.
+// The hamlet vocabulary's files alone and the sibling table: all that a reader of `classes` loads, and a smaller fixture keeps its tests
+// fast.
 pub fn hamlet(root: &Path, entry: &str) {
     kinds(root, &HAMLET_REGISTRY, entry);
     siblings(root);

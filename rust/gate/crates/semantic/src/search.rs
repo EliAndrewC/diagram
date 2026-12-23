@@ -1,12 +1,11 @@
-// The combined search of the record and the archive (feature 449 T138, `research_search.py`; feature 447 amendment 3) - the meaning
-// search and the text search in one call, their hits merged by SOURCE, each source printed once.
+// The combined search of the record and the archive: the meaning search and the text search in one call, their hits merged by source, each
+// source printed once.
 //
-// WHY (the GM, 2026-10-30, `specs/447-semantic-index/request.md`): on feature 444's field-size question each search found sources the
-// other missed, so a research pass runs both - "optimizing for finding things that are relevant rather than doing something which is
-// cheaper because it misses actual matches" - and finds what is held locally before it goes to the web. A source is an archive capture
-// (`<xx>/<id>`), a GM copy (`gm-copies/<file>`) or a record page (`record <NNNN>`); the two searches' rankings are fused by reciprocal
-// rank (each list adds 1/(60 + rank), the usual constant), so a source both find rises. Under a KEY the sources already printed are
-// remembered (`<archive home>/search-seen/<key>.json`) and a later call prints only new ones: nothing is read twice.
+// Both are run because each finds sources the other misses, and a source missed costs a research pass more than a second search does. A
+// pass runs it before it goes to the web, to find what is held already. A source is an archive capture (`<xx>/<id>`), one of the GM's
+// copies (`gm-copies/<file>`) or a record page (`record <NNNN>`). The two searches' rankings are fused by reciprocal rank (each list adds
+// 1/(60 + rank), the usual constant), so a source both find rises. Under a key the sources already printed are remembered
+// (`<sources home>/search-seen/<key>.json`) and a later call prints only new ones, so nothing is read twice.
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -19,10 +18,11 @@ use crate::index::{must_read, shard_paths, text_at};
 use crate::text::{first, slice, squeeze};
 use crate::{head, rank, Error, Result, INDEX_DIR, QUESTIONS};
 
-// Archive sources a call prints: a knob, so a broad term set no longer prints a hundred files' download histories (FR-A3-2).
+// Archive sources a call prints unless told otherwise, so that a broad term set does not print a hundred files, many of them only download
+// histories.
 pub const LIMIT: i64 = 15;
-// Record pages a call prints, apart: the record's pages, in English and in its own words, outrank every archive source on the meaning
-// search (measured on the field-size question 2026-10-30: the first eight were all record pages).
+// Record pages a call prints unless told otherwise, limited apart: the record's pages, in English and in its own words, outrank every
+// archive source on the meaning search and would fill the list.
 pub const RECORD_LIMIT: i64 = 5;
 // Sources each meaning search contributes to the fusion.
 pub const PER_QUESTION: usize = 30;
@@ -32,7 +32,8 @@ pub const SEEN_DIR: &str = "search-seen";
 // How long a key remembers what it printed: one question's session of searching, then forgotten.
 pub const SEEN_DAYS: u64 = 1;
 pub const SNIPPET: usize = 240;
-// Passages a source shows by meaning, and measures it shows: one passage was the wrong one in ten drops (t05-why.md).
+// Passages a source shows by meaning, and measures it shows. With one alone, a source was often passed over because the passage shown was
+// not the one that answered.
 pub const PASSAGES: usize = 2;
 
 // (source, path, start, end).
@@ -54,7 +55,7 @@ pub fn source_of(rel: &str) -> String {
         .join("/")
 }
 
-// Every shard's vectors, paths and spans, in one array each (`load_index`).
+// Every shard's vectors, paths and spans, in one array each.
 #[derive(Debug, Default)]
 pub struct Index {
     pub vecs: Vec<u16>,
@@ -119,7 +120,8 @@ pub fn meaning(
     Ok(out)
 }
 
-// Every indexed file holding `term` (any case), relative to the archive or to the repository: `grep -rlIiF`, as the Python ran it.
+// Every indexed file holding `term` (any case), relative to the archive or to the repository. It is a grep of the files as they are stored,
+// so a record page's markup is searched too.
 //
 // # Errors
 // grep cannot run.
@@ -171,13 +173,14 @@ pub fn files_with_by(
     Ok(got)
 }
 
-// Where `needle` first stands in `hay`, in characters (`str.find`), or -1.
+// Where `needle` first stands in `hay`, in characters, or -1.
 fn find_chars(hay: &str, needle: &str) -> i64 {
     hay.find(needle)
         .map_or(-1, |b| i64::try_from(hay[..b].chars().count()).unwrap_or(0))
 }
 
-// For each term set, the sources holding every term, the most mentions first, each with the place its first term first appears.
+// For each term set, the sources with a file holding every term, the most mentions first, each with the place its first term first appears,
+// or its opening where that term stands in the markup alone.
 //
 // # Errors
 // grep cannot run, or a file cannot be read.
@@ -323,7 +326,7 @@ pub fn search(
     key: &str,
     limits: (i64, i64),
 ) -> Result<Found> {
-    // the index is read only where a question asks it (the Python read it on every call; the outputs the same)
+    // the index is read only where a question asks it
     let ix = if questions.is_empty() {
         Index::default()
     } else {
@@ -394,8 +397,8 @@ fn snippet(archive_dir: &Path, root: &Path, rel: &str, s: i64, e: i64) -> Result
     Ok(first(&squeeze(&slice(&chars, s, e)), SNIPPET))
 }
 
-// Each source with its passages: up to PASSAGES nearest by meaning, its text-search hit, and up to PASSAGES measures nearest the terms
-// that those do not already show.
+// Each source with its passages: up to PASSAGES nearest by meaning, its text-search hit, and, of the PASSAGES best measures in the first
+// file shown, those not already shown.
 //
 // # Errors
 // A file cannot be read.
