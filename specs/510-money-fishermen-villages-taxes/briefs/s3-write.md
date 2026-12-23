@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 510, how fishermen were taxed (diagram#44). Session S3: write
 
-You are a FRESH session for the record edits of one issue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one issue. Work in this tree (`/diagram/.worktrees/pages9`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/510-money-fishermen-villages-taxes/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside it, section "diagram#44, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `c`; your handoff is `specs/510-money-fishermen-villages-taxes/briefs/qc-handoff.md`.
 
