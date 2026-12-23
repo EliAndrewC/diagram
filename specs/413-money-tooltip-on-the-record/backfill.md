@@ -38,6 +38,16 @@ money-candidates` reads every part.
 - `backfill/15-0441-to-0412.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
+- 0447-how-a-fishing-village-was-taxed | * | feature 510: sums of a village, county or guild and rates in the sources' own coin, wages restated from a marked place or another question, and this project's divisions, each with its place and date in the sentence; the headline sums are marked
+- 0447-how-a-fishing-village-was-taxed.notes | * | feature 510: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0448-how-fishermen-were-taxed-in-ming-and-qing-china | * | feature 510: sums of a village, county or guild and rates in the sources' own coin, wages restated from a marked place or another question, and this project's divisions, each with its place and date in the sentence; the headline sums are marked
+- 0448-how-fishermen-were-taxed-in-ming-and-qing-china.notes | * | feature 510: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0449-what-the-fish-wholesalers-took-and-paid | * | feature 510: sums of a village, county or guild and rates in the sources' own coin, wages restated from a marked place or another question, and this project's divisions, each with its place and date in the sentence; the headline sums are marked
+- 0449-what-the-fish-wholesalers-took-and-paid.notes | * | feature 510: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0450-how-much-fish-escaped-the-tax | * | feature 510: sums of a village, county or guild and rates in the sources' own coin, wages restated from a marked place or another question, and this project's divisions, each with its place and date in the sentence; the headline sums are marked
+- 0450-how-much-fish-escaped-the-tax.notes | * | feature 510: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0452-what-was-the-tithe-on-fish-in-europe | * | feature 510: a comparative question's sums in English pounds, shillings, pence and marks, each with its place and date in the sentence, and this project's counts of days
+- 0452-what-was-the-tithe-on-fish-in-europe.notes | * | feature 510: every amount is a source's own figure quoted, or this project's arithmetic in a session comment
 - 0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go | * | feature 508: the opening account's round sums, the other cells of a table whose first cells are marked, quantities bought for a ryo, a sum restated from another question, and this project's arithmetic, each with its place and date in the sentence; the headline sums are marked
 - 0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes | * | feature 508: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
 - 0414-what-did-fish-cost | * | feature 508: the opening account's round sums, marked again in the sections below, quantities bought for a ryo, a fish's price in mon worked out from a marked sum, and this project's arithmetic, each with its place and date in the sentence; the headline sums are marked

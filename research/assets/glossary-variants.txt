@@ -12,6 +12,8 @@
 6-mat	tatami
 8 mats	tatami
 8-mat	tatami
+80-mon coin	80-mon silver
+80-mon silver	80-mon silver
 abatis	abatis
 ablution well	ablution well
 ablution wells	ablution well
@@ -171,6 +173,9 @@ autumn assize	assize
 auxiliary post duty	sukego
 awa	Awa
 awa province	Awa
+awazu	Awazu
+awazu's	Awazu
+ayu	sweetfish
 aze	bund
 aze-mame	azemame
 aze-zukuri	azezukuri
@@ -208,6 +213,8 @@ backwaters	backwater
 baekje	Baekje
 baekje's	Baekje
 baekje-period	Baekje
+bag net	bag net
+bag nets	bag net
 baidie	bodie
 baidu baike	Baidu Baike
 bailey	bailey
@@ -299,6 +306,8 @@ baulks	baulk
 bay	bay
 bay salt	bay salt
 bays	bay
+beach seine	seine
+beach seines	seine
 beam end	beam-end nose
 beam ends	beam-end nose
 beam span	ridge span
@@ -753,6 +762,8 @@ chuma	chuma
 chumon-zukuri	chumon-zukuri
 chunyou	Chunyou
 chunyou era	Chunyou
+church terrier	church terrier
+church terriers	church terrier
 churo	churo
 chusan	Zhoushan
 chō	cho
@@ -1594,6 +1605,8 @@ fish landing	fry landing
 fish landings	fry landing
 fish money	fish money
 fish mouth	fish mouth
+fish weir	fish weir
+fish weirs	fish weir
 fish-money	fish-money
 fish-scale polder	yulin wei
 fish-scale polders	yulin wei
@@ -2265,6 +2278,7 @@ hinoe-inu	sexagenary year
 hinoe-saru	hinoe-saru
 hinoki	hinoki
 hinomi-yagura	hinomi-yagura
+hinoto-i	hinoto-i
 hip roof	hip roof
 hip-and-gable	irimoya
 hip-and-gable roof	hip-and-gable roof
@@ -2300,6 +2314,7 @@ hitoyado	hitoyado
 hitsu	hitsu
 hitto	hitto
 hiyokechi	hiyokechi
+hiyoshi	Hiyoshi
 hiyoza	hiyoza
 hizen	Hizen
 hizen province	Hizen
@@ -3771,6 +3786,7 @@ mou	mu
 mount koya	Kōyasan
 mountain ascetic	yamabushi
 mountain ascetics	yamabushi
+mouth silver	mouth silver
 mow	mu
 mozi	Mozi
 mu	mu
@@ -4548,6 +4564,7 @@ refectory	refectory
 refining forge	refining forge
 refining forges	refining forge
 reform and opening-up	reform and opening-up
+regent's house	regent's house
 regime equation	regime equation
 regime power laws	regime equation
 regime theory	regime equation
@@ -4783,6 +4800,8 @@ salt intendants	circuit intendant
 salt intendants'	circuit intendant
 salt prunella	salt prunella
 salt road	Salt Road
+salt yard	salt yard
+salt yards	salt yard
 salt-advance rice	salt-advance rice
 salt-beach	salt beach
 salt-petre	saltpeter
@@ -4898,6 +4917,7 @@ scuttles	scuttle
 se	se
 se-machi	se-machi
 sea ban	sea ban
+sea koku	sea koku
 seal fee	seal fee
 seal fees	seal fee
 seam	seam
@@ -4935,9 +4955,10 @@ segaki	segaki
 segi-ita	segi-ita
 seigaiha	seigaiha
 seijoue	seijoue
-seine	seine net
-seine net	seine net
-seine nets	seine net
+seine	seine
+seine net	seine
+seine nets	seine
+seines	seine
 seiryoki	Seiryoki
 seiryoki's	Seiryoki
 seisatsu	kosatsuba
@@ -5426,9 +5447,13 @@ stippled	stipple
 stippling	stipple
 stoke mouth	stoke mouth
 stoke mouths	stoke mouth
+stone fish weir	fish weir
+stone fish weirs	fish weir
 stone lantern	stone lantern
 stone lanterns	stone lantern
 stone pitching	stone pitching
+stone weir	fish weir
+stone weirs	fish weir
 stoplog	stoplog gate
 stoplog gate	stoplog gate
 stoplog gates	stoplog gate
@@ -5449,9 +5474,11 @@ street-village	gaison
 strength stone	chikaraishi
 strength stones	chikaraishi
 string of cash	string of cash
+string of paper money	string of paper money
 stringer	stringer
 stringers	stringer
 strings of cash	string of cash
+strings of paper money	string of paper money
 strip footing	strip footing
 strip footings	strip footing
 strip sail	strip sail
@@ -5469,6 +5496,8 @@ sub-commentaries	sub-commentary
 sub-commentary	sub-commentary
 sub-prefect	sub-prefect
 sub-prefects	sub-prefect
+sub-prefecture	sub-prefecture
+sub-prefectures	sub-prefecture
 sub-temple	sub-temple
 sub-temple's	sub-temple
 sub-temples	sub-temple
@@ -5571,6 +5600,7 @@ sweet-briar	sweetbriar
 sweet-briar leaves	sweetbriar
 sweet-meats	sweetmeat
 sweetbriar	sweetbriar
+sweetfish	sweetfish
 sweetmeat	sweetmeat
 sweetmeats	sweetmeat
 swept collar	swept collar
@@ -5609,6 +5639,7 @@ taiko survey	Taiko survey
 taimenjo	taimenjo
 taiping	Taiping
 taiping heavenly kingdom	Taiping
+taiping prefecture	Taiping prefecture
 taiping rebellion	Taiping
 taiping vat	taiping-gang
 taiping vats	taiping-gang
@@ -6195,6 +6226,9 @@ vermilion-seal land	shuinchi
 vermilion-seal lands	shuinchi
 vestimentary	vestimentary
 vff	VFF
+vicar	vicar
+vicar's	vicar
+vicars	vicar
 vicinage	vicinage
 village ascetic	yamabushi
 village ascetics	yamabushi

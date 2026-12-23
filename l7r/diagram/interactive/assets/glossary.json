@@ -4850,7 +4850,7 @@
   ]
  },
  "parish": {
-  "def": "The households registered with one Buddhist temple, which buries their dead, conducts their memorials and is supported by their offerings; every household belonged to one.",
+  "def": "The households registered with one Buddhist temple, which buries their dead, conducts their memorials and is supported by their offerings; every household belonged to one. In England, the district served by one church and its priest.",
   "variants": [
    "parish",
    "parishioners",
@@ -5155,7 +5155,7 @@
   ]
  },
  "prefectural city": {
-  "def": "The seat of a prefecture, the administrative tier above the county; its walled city ordinarily had more gates than a county seat's - eight against four.",
+  "def": "The seat of a prefecture, the administrative tier above the county; its walled city ordinarily had more gates than a county seat's - eight against four. That is the Chinese prefecture; in Japan since 1871 a prefecture is the unit of government that replaced the old domains.",
   "variants": [
    "prefectural city",
    "prefectural cities",
@@ -7452,7 +7452,8 @@
   "def": "A square frame of timber joined with mortise and tenon, not woven, set in a river and fixed in place by stones thrown in from above; Edo-period weirs and groynes were built of them.",
   "variants": [
    "waku"
-  ]
+  ],
+  "cased": true
  },
  "mortise and tenon": {
   "def": "A timber joint in which a tongue (the tenon) cut on the end of one piece fits into a hole (the mortise) cut in another, so the pieces lock together without being woven or tied.",
@@ -23421,6 +23422,128 @@
    "Lueyang"
   ]
  },
+ "sweetfish": {
+  "def": "A small, slender river fish of Japan, called ayu in Japanese, prized for its delicate taste and caught in summer and autumn, often at weirs.",
+  "variants": [
+   "sweetfish",
+   "ayu"
+  ]
+ },
+ "Taiping prefecture": {
+  "def": "A prefecture on the lower Yangzi, a little upstream of Nanjing. It has nothing to do with the Taiping Rebellion of the 1850s.",
+  "variants": [
+   "Taiping prefecture"
+  ]
+ },
+ "seine": {
+  "def": "A long net that hangs upright in the water, set around a body of fish and drawn in by its two ends, or drawn along to gather or drive them. A beach seine is hauled to the shore; in Taiwan a large one took forty or fifty hands.",
+  "variants": [
+   "seine",
+   "seines",
+   "seine net",
+   "seine nets",
+   "beach seine",
+   "beach seines"
+  ]
+ },
+ "bag net": {
+  "def": "A net shaped like a bag, held open in the water so that the current carries fish into it.",
+  "variants": [
+   "bag net",
+   "bag nets"
+  ]
+ },
+ "sub-prefecture": {
+  "def": "A district of Ming and Qing China (zhou) that ranked between a prefecture and a county, or beside the county.",
+  "variants": [
+   "sub-prefecture",
+   "sub-prefectures"
+  ]
+ },
+ "string of paper money": {
+  "def": "A sum in the Ming state's paper notes, counted in strings as copper cash was: a thousand cash on its face. What the paper would really buy fell far below that and changed from era to era.",
+  "variants": [
+   "string of paper money",
+   "strings of paper money"
+  ]
+ },
+ "80-mon silver": {
+  "def": "A way of stating dues in Choshu: a sum named in monme of silver but counted in copper coin, probably at a set 80 mon to the monme.",
+  "variants": [
+   "80-mon silver",
+   "80-mon coin"
+  ]
+ },
+ "regent's house": {
+  "def": "The noble house at Kyoto whose head held the office of regent to the emperor. Some of its lands and dues passed with the office from one holder to the next.",
+  "variants": [
+   "regent's house"
+  ]
+ },
+ "sea koku": {
+  "def": "Koku in which a fishing shore, rather than a field, was assessed for the yearly tax. At Esaki in Choshu 53.59 of them were paid as about 536 monme of silver, or 10 monme each.",
+  "variants": [
+   "sea koku"
+  ]
+ },
+ "hinoto-i": {
+  "def": "A day's name in the sixty-day cycle, which pairs one of ten \"stems\" with one of the twelve zodiac animals. Diaries wrote it beside the day of the month.",
+  "variants": [
+   "hinoto-i"
+  ]
+ },
+ "Hiyoshi": {
+  "def": "The great shrine at the foot of Mount Hiei, on the shore of Lake Biwa. Traders who served it as purveyors claimed freedom from taxes and tolls.",
+  "variants": [
+   "Hiyoshi"
+  ]
+ },
+ "Awazu": {
+  "def": "A shore at the southern end of Lake Biwa, near Kyoto, whose fish sellers had a guild and claimed to be free of dues as suppliers of the palace.",
+  "variants": [
+   "Awazu",
+   "Awazu's"
+  ]
+ },
+ "salt yard": {
+  "def": "In China, a government-run salt-making district on the coast, with its own officers. It also judged how much salt a fishing boat needed by the number of fish it brought in.",
+  "variants": [
+   "salt yard",
+   "salt yards"
+  ]
+ },
+ "vicar": {
+  "def": "The priest in charge of an English church and the district it served, supported partly by tithes, fees and gifts owed by custom.",
+  "variants": [
+   "vicar",
+   "vicars",
+   "vicar's"
+  ]
+ },
+ "church terrier": {
+  "def": "A written list of what an English church owned and was owed: its lands, goods, fees and customary payments.",
+  "variants": [
+   "church terrier",
+   "church terriers"
+  ]
+ },
+ "fish weir": {
+  "def": "A barrier that traps fish: a fence of stakes, brushwood or bamboo across a river, or a low stone wall in shallow sea that leaves the fish behind it when the tide falls. It is not a dam to hold back water.",
+  "variants": [
+   "fish weir",
+   "fish weirs",
+   "stone fish weir",
+   "stone fish weirs",
+   "stone weir",
+   "stone weirs"
+  ]
+ },
+ "mouth silver": {
+  "def": "A lord's share of the price of goods sold or passed through an office, taken in silver. In Awa domain it was a fifth of the price of fish, taken at the fish-share office.",
+  "variants": [
+   "mouth silver"
+  ]
+ },
  "xian": {
   "def": "A Chinese county, the administrative tier below the prefecture; it follows the county's name, as in Kunshan xian.",
   "variants": [
@@ -23487,14 +23610,6 @@
   "variants": [
    "joist",
    "joists"
-  ]
- },
- "seine net": {
-  "def": "A long net that hangs upright in the water and is drawn through it to gather fish or drive them along.",
-  "variants": [
-   "seine net",
-   "seine nets",
-   "seine"
   ]
  },
  "zeli": {
