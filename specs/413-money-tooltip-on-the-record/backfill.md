@@ -109,3 +109,4 @@ money-candidates` reads every part.
 - 0420-what-did-fish-cost-in-edo-and-kyoto.notes | * | feature 508: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
 - 0429-what-did-a-whaling-voyage-cost-and-return-in-europe-and-america | * | feature 508: comparative money in florins, pounds and US dollars, a yardstick the setting's coins are never converted from; the page offers no rate of exchange
 - 0429-what-did-a-whaling-voyage-cost-and-return-in-europe-and-america.notes | * | feature 508: every amount is a source's own figure quoted, or this project's arithmetic in a session comment
+- 0467-how-far-were-fresh-fish-and-other-goods-that-spoil-carried.notes | * | feature 512: every amount is the wedding bill's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline sum and the wage
