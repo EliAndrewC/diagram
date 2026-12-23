@@ -1,6 +1,6 @@
-// A measurement's waits on a scratch slot directory (feature 451 T426): a `slot-wait` line marked `scratch`, or one of the
-// record's known unmarked ones, is booked to no category - neither waiting on a build slot nor the compile whose span holds it -
-// its seconds its run's own, and the runs table's note counts it.
+// A measurement's waits on a scratch slot directory: a `slot-wait` line marked `scratch`, or one inside a hold listed in
+// `KNOWN_SCRATCH`, whose lines carry no mark, is booked to no category - neither waiting on a build slot nor the compile whose span
+// holds it - its seconds its run's own, and the runs table's note counts it.
 
 use std::collections::HashMap;
 
@@ -47,9 +47,9 @@ fn a_scratch_slot_wait_is_booked_to_no_category_and_counted() {
             "01:01:10",
             &json!({"scratch": true}),
         ),
-        // a real wait, unmarked: waiting on a build slot as before
+        // a real wait, unmarked: waiting on a build slot
         phase("slot-wait", "01:03:00", "01:03:20", &none),
-        // the record's known unmarked scratch holds: tree t270, 01:48:50 to 02:01:30Z (451 T420)
+        // the hold `KNOWN_SCRATCH` lists: tree t270, 01:48:50 to 02:01:30Z
         phase(
             "slot-wait",
             "01:50:10",

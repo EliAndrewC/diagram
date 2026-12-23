@@ -1,4 +1,4 @@
-// 499 T38: every verb the program names reaches its arm, a word it does not know refused by its crate; another area's verb has none.
+// Every verb the program names reaches its arm, a word it does not know refused by its crate; another area's verb has none.
 
 use super::{arm, cli, dispatch, VERBS};
 

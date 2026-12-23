@@ -1,17 +1,14 @@
-// THE WEEKS' OWNERS (497 T47): whose week a reading in the login's file is, kept at `l7r-events/usage/weeks.json` beside the log, a
-// week (when it resets, as a line writes it) to the account a line names. The hook files every session's reading under the account
-// the login names, so a session still on the account before a `/login` files that account's week under the login's: on 2026-12-20
-// Eli's file held Julie's 88% (her week resetting 2026-12-21T04:00Z) turn about with his own 70 to 81% (resetting 12-24T03:00Z)
-// every 10 s, and either account's file held the other's week (the log to then, its lines counted by reset and name: 12-21T04:00Z
-// 1,063 lines as Julie and 406 as Eli, 12-24T03:00Z 3,158 as Eli and 566 as Julie - observed 2026-12-20, method: `grep -o`, `uniq -c`).
-// No other account's file is asked: it may hold the login's week the same way.
+// THE WEEKS' OWNERS: whose week a reading in the login's file is, kept at `l7r-events/usage/weeks.json` beside the log, a week (when it
+// resets, as a line writes it) to the account a line names. The usage hook files every session's reading under the account the login
+// names, so a session still on the account before a `/login` files that account's week under the login's, turn about with the login's
+// own. No other account's file is asked: it may hold the login's week the same way.
 //
 // A WEEK NOT KEPT YET is given, in this order, to the account of the week that reset 7 days before it (an account's week resets at
 // one hour of one weekday); to the login's account where it has no week still running; to the one other account with none; else to
 // the login's. An account has one week running at a time, so a new week is the account's whose week has ended.
 //
-// THE FIRST READ, the file missing, seeds it from the log: each week to the account that logged it most, the first by id on a tie
-// (the log's lines before 497 T47 named the login's account, the majority its own: the counts above). A week ended 5 weeks since is
+// THE FIRST READ, the file missing, seeds it from the log: each week to the account that logged it most, the first by id on a tie. The
+// log's oldest lines name the login's account whatever the week, but most name the right one. A week ended 5 weeks since is
 // dropped. A file that cannot be written fails nothing: the next read decides again.
 
 use std::collections::BTreeMap;
