@@ -11,8 +11,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T13 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T13 of batch-files.tsv
       research: rendering
-- [ ] T17 [kind: docs/tooling] the comments of part of rust/gate/crates/task_brief to the comment standard of spec 505, comments alone: row T17 of batch-files.tsv
-      research: rendering
 - [ ] T21 [kind: docs/tooling] the comments of part of rust/gate/crates/trials to the comment standard of spec 505, comments alone: row T21 of batch-files.tsv
       research: rendering
 - [ ] T27 [kind: docs/tooling] the comments of part of rust/gate/crates/owed, part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T27 of batch-files.tsv
@@ -42,4 +40,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T44 [kind: local/tooling] before_conversion in rust/gate/crates/claims/src/claims/process/bundles.rs reads history.md alone from git, so the claims bundle of a converted decision whose history already stood in parts (history/<nn>.md) lacks the older entries; five idents hold a history/ today, none of them of the old layout
       research: rendering
 - [ ] T45 [kind: local/map] only when the GM resumes the parked stages: rust/parked/src/homesteads/row_seat.rs one_reach cuts a street only where a run of hard ground starts, so a seat beside the run and one past it are kept as one stretch and the street between them crosses the rest of the run, which its comment says it never does; and rust/parked/src/law/tree_tests.rs asserts 'admits or not admits' of a way hosted on an earlier one, which can never fail
+      research: rendering
+- [ ] T46 [bugfix] [kind: local/tooling] make builder-next says a wrong moment for a box's tick: the line 'handed in, owed its promotion ... its box ticked when it reaches develop' in rust/gate/crates/task_brief/src/builder_queue.rs, pinned by builder_queue/tests/owed_tick.rs, though a box ticks inside its hand-in and no promotion ticks anything (rust/guard/shared/queue/src/builder_queue/policy/on_main.rs)
       research: rendering

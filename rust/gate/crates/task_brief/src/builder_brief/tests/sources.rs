@@ -1,8 +1,6 @@
-// RED FIRST (477 T410; the GM's four cuts, 2026-12-12, 483 request.md): 483 T33's fix round 1 spent 6 of its 14.7 minutes
-// rereading every source the conversion had read, since the conversion left no note of which source held which reason or
-// figure. The conversion now writes them to `<git common dir>/l7r-handoffs/<feature>-<task>-sources.md`
-// (`docs/process/process-format.md`, "The conversion's source notes"), and a later brief of the same task names them in its
-// SHAPE line's place.
+// A conversion of a process decision writes which source held which reason or figure to `<git common
+// dir>/l7r-handoffs/<feature>-<task>-sources.md` (`docs/process/process-format.md`, "The conversion's source notes"). A later brief of
+// the same task names those notes in its SHAPE line's place, so that a fix round does not read every source again.
 
 use l7r_gate_core::ci::fixtures::put;
 

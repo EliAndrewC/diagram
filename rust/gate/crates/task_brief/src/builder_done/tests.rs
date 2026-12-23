@@ -1,7 +1,7 @@
-// `make builder-done` on values (feature 451 T394; 491 T35): each refusal with nothing done, a guard file with and without `GUARD=`,
-// a bundle, a done ref never written over while its commit waits on its carry but by a hold whose handout built on it (461 T09), the
-// refs a hand-in keeps and deletes, its `done` line and what it prints - on a pool with no git (`bare.rs`). What only real git
-// shows - the commit, the branch, the tree handed back - is `e2e.rs`'s.
+// `make builder-done` on values: each refusal with nothing done, a guard file with and without `GUARD=`, a bundle, a done ref never
+// written over while its commit waits on its carry but by a hold whose handout built on it, the refs a hand-in keeps and deletes, its
+// `done` line and what it prints, on a pool with no git (`bare.rs`). What only real git shows (the commit, the branch, the tree handed
+// back) is `e2e.rs`'s.
 
 use std::path::Path;
 
@@ -48,7 +48,7 @@ fn each_refusal_leaves_the_tree_held_and_nothing_committed() {
         "holds an unfinished cherry-pick (CHERRY_PICK_HEAD)",
     );
     std::fs::remove_file(&pick).unwrap();
-    // a git directory git cannot name (lane-72's fix-up r112)
+    // a git directory git cannot name
     w.says.borrow_mut().git_dir = Some("git did not start".to_owned());
     let lone = w.done("T01", "m");
     w.refused(&lone, "nothing done: git did not start; run this again");
@@ -134,9 +134,9 @@ fn a_guard_file_is_told_by_its_path() {
     }
 }
 
-// 467 T23: `guard_file` is the guard's own list, read from `l7r_base`, not a copy of it. The copy's test-file rule (`/tests/`
-// anywhere) freed a guard source the guard holds (its rule: `/tests/` then no space to the end), so make builder-done committed it
-// with no `GUARD_EDIT_OK:` line while an Edit of it was refused.
+// `guard_file` is the guard's own list, read from `l7r_base`, and no copy of it: a copy whose test-file rule was a little wider would
+// let make builder-done commit a guard source with no `GUARD_EDIT_OK:` line while the guard refuses an Edit of it. The first path
+// below is a guard source that such a rule would let through, for the space in its name.
 #[test]
 fn guard_file_is_the_guard_s_own_list() {
     for rel in [
@@ -156,8 +156,8 @@ fn guard_file_is_the_guard_s_own_list() {
     assert!(guard_file("rust/guard/src/tests/a b.rs"));
 }
 
-// The hand-in's steps in their order - the message written, everything staged, committed, kept at its ref, the tree released - and
-// what it prints: the commit, the release, the next dispatch BEFORE the landing that carries it.
+// The hand-in's steps in their order (the message written, everything staged, committed, kept at its ref, the tree released) and what
+// it prints: the commit, the release, the next dispatch before the landing that carries it.
 #[test]
 fn a_hand_in_commits_keeps_and_releases_in_order_and_names_the_two_commands_next() {
     let w = world("done-steps", "T01");
@@ -184,8 +184,8 @@ fn a_hand_in_commits_keeps_and_releases_in_order_and_names_the_two_commands_next
 
 #[test]
 fn a_task_built_here_beside_the_held_one_gets_its_done_ref_and_the_done_line_s_also() {
-    // 468 T161: a `Built here: T02` line (what `ALSO=T02` writes) keeps T02 under its own done ref, on the done line's `also` - at
-    // `hand-in-ref` `branch` too, where no handout named it a branch (463 T158)
+    // a `Built here: T02` line (what `ALSO=T02` writes) keeps T02 under its own done ref, on the done line's `also`; at `hand-in-ref`
+    // `branch` too, since no handout named T02 a branch
     let msg = "9001 T01: the fix\n\nBuilt here: T02 - its flag";
     for (branch, own) in [(false, T01), (true, "refs/heads/task/9001-T01")] {
         let w = world("done-also", "T01");
@@ -221,9 +221,9 @@ fn a_bundle_is_one_commit_under_a_ref_for_each_task() {
     assert_eq!(w.last("done")["detail"], "9001 T01,T02");
 }
 
-// 464 T129: a repair spanning features handed in as `T=T01,9002:T02 F=9001` (464 T111's brief) keeps each task's done ref under
-// its own feature - `9002-T02`, never `9001-9002:T02`, a name git refuses, so the second task had no ref at all - the done line's
-// detail as written, read by its own feature downstream.
+// A repair spanning features, handed in as `T=T01,9002:T02 F=9001`, keeps each task's done ref under its own feature: `9002-T02`, never
+// `9001-9002:T02`, a name git refuses, which would leave the second task no ref at all. The done line's detail stays as written, read
+// by its own feature downstream.
 #[test]
 fn a_task_of_another_feature_is_kept_under_its_own_feature_s_done_ref() {
     let w = world("done-spanning", "T01,9002:T02");
@@ -235,8 +235,8 @@ fn a_task_of_another_feature_is_kept_under_its_own_feature_s_done_ref() {
     assert_eq!(w.last("done")["detail"], "9001 T01,9002:T02");
 }
 
-// A done commit of T01 the clone's HEAD does not hold, while T01 holds the tree and logged no `builds-on` of it, refuses the hand-in;
-// one the handout built on (461 T09), or the clone holds, does not - its ref is written over by the new commit.
+// A done commit of T01 the clone's HEAD does not hold, while T01 holds the tree and logged no `builds-on` of it, refuses the hand-in.
+// One the handout built on, or the clone holds, does not: its ref is written over by the new commit.
 #[test]
 fn a_done_commit_not_yet_carried_is_never_written_over() {
     let w = world("done-twice", "T01");
@@ -268,10 +268,9 @@ fn a_carried_done_commit_s_ref_goes_and_the_new_commit_takes_it() {
     assert_eq!(w.acts()[2..4], [format!("delete {T01} {OLD}"), kept]);
 }
 
-// Another task's hand-in keeps the ref of a commit that waits and deletes a carried one's, once though a branch stands for two tasks
-// (463 T151) and only at the commit it read (494 T81: 495 T23's hand-in deleted `task/494-T49` by name alone, moved since by T49's
-// own hand-in, and the build half's fcf29caeea was on no ref). The delete's own asks - the ref unmoved, no tree standing on it or
-// holding its tasks (497 T25) - are `l7r_lane::task_refs::delete`'s tests'.
+// Another task's hand-in keeps the ref of a commit that waits and deletes a carried one's, once though a branch stands for two tasks,
+// and only at the commit it read, since the ref may have moved to a commit with no other. The delete's own asks (the ref unmoved, no
+// tree standing on it or holding its tasks) are the tests' of `l7r_lane::task_refs::delete`.
 #[test]
 fn another_tasks_done_keeps_the_ref_of_a_commit_that_waits_and_deletes_a_carried_ones() {
     let w = world("done-waits", "T03");
@@ -316,8 +315,8 @@ mod subset;
 mod unread;
 mod whole;
 
-// RED FIRST (468 T104): a task its builder found already built ends with a `withdrawn` line on the pool's log, no done ref, the
-// tree released and one line for the session (`Found::withdrawn`, which the land crate's `hand_in/already_built.rs` calls).
+// A task its builder found already built ends with a `withdrawn` line on the pool's log, no done ref, the tree released and one line
+// for the session.
 #[test]
 fn a_withdrawn_task_s_tree_is_logged_released_and_said_in_one_line() {
     let w = world("builder-done-withdrawn", "T01");
@@ -339,8 +338,8 @@ fn a_withdrawn_task_s_tree_is_logged_released_and_said_in_one_line() {
     );
 }
 
-// RED FIRST (468 T143): a lane repair its builder found already built, answered moot, ends with a `withdrawn` line naming the
-// repair (no commit, no done ref), the tree released and one line for the session (`Found::mooted`).
+// A lane repair its builder found already built, answered moot, ends with a `withdrawn` line naming the repair (no commit, no done
+// ref), the tree released and one line for the session.
 #[test]
 fn a_mooted_repair_s_tree_is_logged_released_and_said_in_one_line() {
     let w = world("builder-done-mooted", "T01");
@@ -358,7 +357,7 @@ fn a_mooted_repair_s_tree_is_logged_released_and_said_in_one_line() {
     );
 }
 
-// A superseded batch's fix-up (lane-74's fix-up r118) is kept under its tasks' done refs for a carry, which is named.
+// A superseded batch's fix-up is kept under its tasks' done refs for a carry, which is named.
 #[test]
 fn a_superseded_batch_s_fix_up_is_kept_under_its_tasks_done_refs_for_a_carry() {
     let w = world("done-carry", "T01");

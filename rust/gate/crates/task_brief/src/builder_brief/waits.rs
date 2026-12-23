@@ -1,6 +1,6 @@
-// THE BRIEF'S REFUSALS FOR A TASK'S LINE (moved out of `builder_brief.rs` by 477 T155 under the file-scale bar): a ticked task
-// ([`ticked`]), one with no line ([`unlined`]), where the builder reads a line its tree lacks ([`unpromoted`]) and the wait of one
-// whose tree would start at `develop` lacking it ([`unpromoted_wait`]).
+// The brief's refusals for a task's line: a ticked task ([`ticked`]), one whose own wait has not landed ([`unlanded`]), one with no
+// line ([`unlined`]) and one whose tree would start at a `develop` that lacks its line ([`unpromoted_wait`]); and where the builder
+// reads a line its tree lacks ([`unpromoted`]).
 
 use std::path::Path;
 
@@ -8,10 +8,8 @@ use l7r_records::features::tasks;
 
 use super::{feature_dir, task_line, DEVELOP, STAGING};
 
-// THE REFUSAL OF A TICKED TASK (470 T26): the tasks of `lines` (feature `key`) whose box is ticked, open or archived, named with the
-// lane repair's route and the filing of new work; none where every box is open. Why (as found; since 468 T172 such a tree is left held
-// and named): `builder_tree`'s `landed` counted a tree held only by ticked tasks free at the next handout - the session briefed integrate repair r122's fix as 468 T49, ticked, and the pool
-// handed its tree t269 to 473 T09 minutes later, which would have reset the builder's edits.
+// The refusal of a ticked task: the tasks of `lines` (feature `key`) whose box is ticked, open or archived, named with the lane
+// repair's route and the filing of new work; none where every box is open.
 pub(super) fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
     let done: Vec<&str> = lines
         .iter()
@@ -24,11 +22,10 @@ pub(super) fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
     (!done.is_empty()).then(|| format!("builder-brief: refused - {} is ticked: its work has landed, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
 }
 
-// THE REFUSAL OF A TASK WHOSE WAIT HAS NOT LANDED (499 T41): the first task of `lines` (its feature's, not another's) whose line's
-// `(waits: ...)` clause (`l7r_records::features::waits::landing`, the ranking's one reading) names a task whose box `all` (the
-// feature's tasks) holds open, the bundle's own tasks aside, said with what it waits on; none where every wait has landed. Asked
-// whatever `SCHED_OK` passes: a pass sets aside the pick, never a wait. WHY: on 2026-12-20 `make builder-next` offered 499 T37, its
-// line ending `(waits: T32 lands)`, while 499 T32's builder still ran, and nothing at the brief said so.
+// The refusal of a task whose wait has not landed: the first task of `lines` (its feature's, not another's) whose line's `(waits: ...)`
+// clause names a task whose box `all` (the feature's tasks) holds open, the bundle's own tasks aside, said with what it waits on; none
+// where every wait has landed. The clause is read by `l7r_records::features::waits::landing`, as the ranking reads it. It is asked
+// whatever `SCHED_OK` passes: that sets aside the scheduling policy's pick, never a wait.
 pub(super) fn unlanded(all: &str, lines: &[(&String, String)]) -> Option<String> {
     let open: Vec<&str> = all
         .lines()
@@ -51,8 +48,8 @@ pub(super) fn unlanded(all: &str, lines: &[(&String, String)]) -> Option<String>
     })
 }
 
-// Why `task` has no line to brief from: at `staged` a task the clone's own tasks.md holds is not yet filed onto `staging` (464
-// T144), else it is not filed at all.
+// Why `task` has no line to brief from: at `staged`, a task the clone's own tasks.md holds is not yet filed onto `staging`; else it is
+// not filed at all.
 pub(super) fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: bool) -> String {
     let here = feature_dir(clone, key)
         .and_then(|d| tasks::all_text(&d).ok())
@@ -65,7 +62,7 @@ pub(super) fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: b
 }
 
 // The block's line for the tasks of `lines` (the brief's feature `key`, directory `name`) whose line `staging` holds and `develop`
-// lacks yet (464 T144): where the builder, its tree at `develop`, reads it; none where `develop` holds them all.
+// lacks yet: where the builder, their tree at `develop`, reads it; none where `develop` holds them all.
 pub(super) fn unpromoted(
     clone: &Path,
     key: &str,
@@ -89,9 +86,9 @@ pub(super) fn unpromoted(
     )
 }
 
-// The refusal of a brief whose tree would start at `develop` lacking a task's line (468 T186): the first task of `lines` (feature
-// `key`; another feature's as `<feature>:<task>`) whose line `develop` lacks, with its wait as the ranking names it; none where
-// `develop` holds them all, or does not stand (the handout refuses that on its own).
+// The refusal of a brief whose tree would start at `develop` lacking a task's line: the first task of `lines` (feature `key`; another
+// feature's as `<feature>:<task>`) whose line `develop` lacks, with its wait as the ranking names it; none where `develop` holds them
+// all, or does not stand (the handout refuses that on its own).
 pub(super) fn unpromoted_wait(
     clone: &Path,
     key: &str,
