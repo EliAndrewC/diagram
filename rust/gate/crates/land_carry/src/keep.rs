@@ -1,24 +1,21 @@
-// THE CONFLICT-KEPT FORM OF THE STAGED SETTING'S INTEGRATE REPAIRS (feature 464 T03; 461 plan D18, D21 step 5; 461 T95's
-// conflict-kept form), `l7r-gate land --keep merge|revert <sha>`, run in a handed-out builder tree standing clean at `staging`'s tip
-// (the task crate's handout, `builder_tree`'s `keep=`, which cannot build on this crate: the door is the gate binary's, as the
-// no-commit carry's is):
+// The conflict-kept form of an integrate repair. `l7r-gate land --keep merge|revert <sha>` runs in a builder tree that stands clean
+// at `staging`'s tip and leaves the conflict there for the builder to resolve. The tree's handout (`keep=` in
+// `rust/gate/crates/task_tree/src/builder_tree/keep.rs`) reaches it through the gate binary, since that crate cannot build on this one.
 //
-// - `merge <main>` - a `why` `main` conflict (the taking of main could not finish its merge): `origin/main`'s tip as the entry names
-//   it merged in UNCOMMITTED (`git merge --no-commit --no-ff`, the union driver failing as the taking runs it), then THE TAKING'S
-//   RULES FIRST ([`take_main::resolve`]): every conflict they resolve is staged and, where all are, nothing is left; where any stops,
-//   the merge is left in progress with the paths unmerged for the builder - git's `MERGE_HEAD` stands, so the builder's resolved
-//   tree is the merge its hand-in commits (parents `staging`'s tip and that tip of main).
-// - `revert <change>` - a `why` `revert` entry (a revert that cannot be made): `git revert --no-commit` of the change, THE RECORD
-//   put back as the tip has it ([`eject_revert::one`], [`eject_revert::kept`]: the revert covers the code, not the record, as the
-//   ejection's own revert does), and the stopping paths left unmerged.
+// - `merge <main>`, for a taking of main that could not finish its merge: the named tip of `origin/main` is merged in uncommitted,
+//   the union driver failing as it does in the taking. The taking's own rules go first ([`take_main::resolve`]). Where they resolve
+//   every conflict, all is staged and nothing is left. Where any conflict stops them, the merge stays in progress with the unresolved
+//   paths unmerged, and what a rule had staged before the stop, such as an archive's index, is not undone. git's `MERGE_HEAD` then
+//   stands, so the hand-in commits the builder's resolved tree as that merge.
+// - `revert <change>`, for a revert that cannot be made: the change is reverted uncommitted, and the record is put back as the tip has
+//   it ([`eject_revert::one`], [`eject_revert::kept`]), since a revert covers the code and not the record. The paths it stops on
+//   are left unmerged.
+// - `resolve <sha>`, for a repair's ejected change whose uncommitted apply (`keep=pick`) stopped in conflict: each unmerged path that
+//   a rule of the carry resolves is resolved and staged, and the rest are left ([`carry::apply::resolve_kept`]). Its tree holds a
+//   conflict by design, so this form does not ask for a clean one.
 //
-// - `resolve <sha>` (468 T51) - a repair's ejected change whose no-commit apply (`keep=pick`) stopped in conflict in the tree: each
-//   unmerged path a carry's rule resolves resolved and staged, the rest left unmerged ([`carry::apply::resolve_kept`]); the tree is not
-//   clean by design, so it is asked of none.
-//
-// Exit 0 applied with nothing left, 3 applied with the paths left unmerged (named on stdout, one a line), 2 refused (the tree put
-// back at its tip). A DECISION of T03: the whole resolution or none, as the carry's no-commit form leaves a conflict (`carry::apply`):
-// the rules' partial work is not undone, but what stops is left as git left it.
+// Exit 0: applied, nothing left. Exit 3: applied, with the unmerged paths on stdout, one a line. Exit 2: refused, and the tree is put
+// back at its tip where the apply had begun.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -30,7 +27,7 @@ use super::carry::ledger::NO_UNION;
 use super::unfinished::{git, lines, refusals};
 use super::{carry, eject_revert, take_main};
 
-// What a keep came to: the paths left unmerged (none where all was applied), and what was resolved by a rule.
+// What a keep came to: the paths left unmerged, none where all was applied, and what a rule resolved.
 type Kept = (Vec<String>, Vec<String>);
 
 fn unmerged(tree: &Path) -> Result<Vec<String>, String> {
@@ -39,7 +36,7 @@ fn unmerged(tree: &Path) -> Result<Vec<String>, String> {
     ))
 }
 
-// `main` merged into `tree`'s HEAD uncommitted, the taking's rules first (the module's doc).
+// Merges `main` into `tree`'s HEAD uncommitted, the taking's rules first (see the top of this file).
 pub fn merge(tree: &Path, main: &str) -> Result<Kept, String> {
     let (rc, out) = git(
         tree,
@@ -62,7 +59,7 @@ pub fn merge(tree: &Path, main: &str) -> Result<Kept, String> {
     }
 }
 
-// `change` reverted in `tree` uncommitted, the record put back as HEAD has it (the module's doc).
+// Reverts `change` in `tree` uncommitted, with the record put back as HEAD has it (see the top of this file).
 fn revert(tree: &Path, change: &str) -> Result<Kept, String> {
     let tip = git(tree, &["rev-parse", "HEAD"])?.1.trim().to_owned();
     let left = match eject_revert::one(tree, &tip, change, &[])? {
@@ -73,7 +70,7 @@ fn revert(tree: &Path, change: &str) -> Result<Kept, String> {
     Ok((left, Vec::new()))
 }
 
-// `l7r-gate land --keep <form> <sha>` in `tree` (the module's doc).
+// `l7r-gate land --keep <form> <sha>` run in `tree` (see the top of this file).
 #[must_use]
 pub fn cli(tree: &Path, form: &str, sha: &str) -> Reply {
     let out = |stdout: String, stderr: String, code: i32| Reply {
@@ -122,7 +119,7 @@ pub fn cli(tree: &Path, form: &str, sha: &str) -> Reply {
     told(tree, sha, kept, what)
 }
 
-// What a keep came to, said: exit 0 nothing left, 3 the paths left unmerged on stdout, 2 refused with the tree put back.
+// The reply for what a keep came to. A keep that failed part way is refused, with the tree put back.
 fn told(tree: &Path, sha: &str, kept: Result<Kept, String>, what: &str) -> Reply {
     let out = |stdout: String, stderr: String, code: i32| Reply {
         stdout,

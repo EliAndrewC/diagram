@@ -1,22 +1,19 @@
-// THE TICK TAKEN BACK WITH ITS WORK (477 T354): a task's box ticks at its promotion onto develop (477 T198), so an eject after it
-// reverted the work and left the box ticked, and the round arbiter's fix the tick settled recorded done (2026-12-10: lane-382
-// ejected 477 T151's 034e01d555 as r443, T151 ticked by fe913f3c0f and `ask:t151-hold-three-occurrences` done). The revert keeps
-// the record as the tip has it (D21 step 3) but for this: each task of the change the tip holds ticked, whose tick is a commit
-// after the change or the change itself (486 T08: the hand-in carries its tick), is unticked in the same revert commit - its own
-// feature's, or another's the change names `<key>:<id>`, in that feature's spec directory -
+// The tick taken back with its work. The revert of an eject keeps the record as the tip has it, which would leave a task ticked, and
+// the arbiter fix that its tick settled recorded as done, over work that is no longer there. So each task of the change that the tip
+// holds ticked, where the tick is in the change itself (a hand-in carries its own) or in a later commit, is unticked in the same
+// revert commit. The task may be of the ejection's own feature, or of another that the change names as `<key>:<id>`.
 //
-// - its block put back where the tick took it from (tasks.md or its part, as the tick's parent held it, open), in task order among
-//   the boxes the tip holds there, and taken out of wherever the tip holds it ticked; an archive part left with no box is removed,
-//   the index and note written again (`l7r_records`'s `archive::take_out`);
-// - the rows the tick added to an `arbiter.jsonl` FOR THAT TASK taken out, so the fix reads open again until the repair's own
-//   hand-in carries it: the hand-in's own `done` or `pending` row naming its task (486 T16, plan D8; spec FR-004), or a `done`
-//   row a landing's settling wrote before 486 T16, its note ending `(<how> with <feature> <task>)`, so a tick of several tasks
-//   keeps the rows of the tasks left ticked.
+// - Its block goes back as the tick's parent held it, open, to the file the tick took it from, tasks.md or a part of it, in task order
+//   among the boxes the tip holds there. An edit made since in the archive is lost. It is taken out of the file that holds it ticked,
+//   among those the tick changed. An archive part left with no box is removed, and the archive's index and note are written again
+//   (`archive::take_out`).
+// - The rows that the tick added to an `arbiter.jsonl` for that task are taken out, so the fix reads as open until the repair's own
+//   hand-in carries it ([`settled_for`]). A tick of several tasks keeps the rows of the tasks that stay ticked.
+// - The plan section that the tick archived goes back to the open plan ([`plan`]), where the repair's own tick will look for its
+//   Approach block.
 //
-// Not text reverts of the tick: tasks.md moves between the tick and the eject (477 T343's kind tags did, and the reverse of
-// fe913f3c0f's tasks.md hunk did not apply at the eject's tip 27ff9e48f4). A task whose tick or blocks cannot be found is left
-// ticked, as before, and named `ticked` (477 T264). The plan section the tick archived goes back to the open plan with the box
-// ([`plan`], 477 T380), so the repair's re-tick finds its Approach block there.
+// None of this is a text revert of the tick, because tasks.md moves on between the tick and the eject and the reverse of the tick's
+// diff may no longer apply. A task whose tick or blocks cannot be found is left ticked, and the eject still names it as `ticked`.
 // PROCESS: TASK_TICK_BRANCH.eject_unticks
 
 mod plan;
@@ -30,7 +27,7 @@ use super::super::branches::short;
 use super::super::unfinished::{git, lines};
 use super::{must, task_now, ticked_at, touched, Ejection};
 
-// What the untick did: the tasks unticked, the arbiter fixes reopened, and the tick commits taken back (short).
+// What the untick did: the tasks it unticked, the arbiter fixes it reopened and the tick commits it took back, in short form.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(super) struct Untick {
     pub tasks: Vec<String>,
@@ -38,7 +35,7 @@ pub(super) struct Untick {
     pub ticks: Vec<String>,
 }
 
-// `path` as `rev` holds it, none where it lacks it.
+// `path` as `rev` holds it, or None where `rev` lacks it.
 fn show(tree: &Path, rev: &str, path: &str) -> Option<String> {
     git(tree, &["show", &format!("{rev}:{path}")])
         .ok()
@@ -46,15 +43,15 @@ fn show(tree: &Path, rev: &str, path: &str) -> Option<String> {
         .map(|(_, text)| text)
 }
 
-// `text` written to `path` of the tree, a failure named with its path.
+// Writes `text` to `path` of the tree. An error names the path.
 pub fn put(tree: &Path, path: &str, text: &str) -> Result<(), String> {
     std::fs::write(tree.join(path), text).map_err(|why| format!("{path}: {why}"))
 }
 
-// A tick commit, the paths it changed and the tasks of the change it unticked (spec directory, id).
+// A tick commit, the paths it changed, and the change's tasks that it had ticked, each as spec directory and id.
 type Tick = (String, Vec<String>, Vec<(String, String)>);
 
-// A task's place in task order: its number, then its letter.
+// A task's place in task order: its number, then the letter after it.
 fn order(id: &str) -> (u64, &str) {
     let end = id[1..]
         .find(|c: char| !c.is_ascii_digit())
@@ -62,8 +59,8 @@ fn order(id: &str) -> (u64, &str) {
     (id[1..end].parse().unwrap_or(u64::MAX), &id[end..])
 }
 
-// The byte span of `id`'s block in `text` - its box (open where `open`, else ticked) and the lines under it, up to the next
-// column-0 box, heading or blank line.
+// The byte span of `id`'s block in `text`: its box, open or ticked as `open` says, with the lines under it up to the next box or
+// heading at the line's start or the next blank line.
 fn block(text: &str, id: &str, open: bool) -> Option<(usize, usize)> {
     let (mut at, mut start) = (0, None);
     for line in text.split_inclusive('\n') {
@@ -92,8 +89,8 @@ fn block(text: &str, id: &str, open: bool) -> Option<(usize, usize)> {
     start.map(|s| (s, at))
 }
 
-// Where `id`'s block goes in `text`: before the first column-0 box whose id orders after it or that has none (the GM review box),
-// else at the end.
+// Where `id`'s block goes in `text`: before the first box whose id orders after it or that has no id (the GM review box), else at the
+// end.
 fn place(text: &str, id: &str) -> usize {
     let mut at = 0;
     for line in text.split_inclusive('\n') {
@@ -107,9 +104,9 @@ fn place(text: &str, id: &str) -> usize {
     text.len()
 }
 
-// The spec directory `key` names at `tip` (as `TextsAt` reads it): the one `specs/<key>-*` where `specs/<key>` is none, else `key`.
+// The spec directory that `key` names at `tip`: the one `specs/<key>-*` where there is no `specs/<key>`, else `key` itself.
 fn spec_dir(tree: &Path, tip: &str, key: &str) -> Result<String, String> {
-    // every feature `tip` holds, either layout (498 T03); its git error said as the listing's was
+    // asked first for its error, since the listing below gives none for a `tip` that git cannot read
     must(
         tree,
         &["rev-parse", "--verify", "-q", &format!("{tip}^{{tree}}")],
@@ -130,8 +127,8 @@ fn spec_dir(tree: &Path, tip: &str, key: &str) -> Result<String, String> {
     })
 }
 
-// The newest commit that ticked `id` in spec directory `dir` (its parent holding it open): one after the change, else the change
-// itself - a hand-in carries its own tick (486 T08, plan D4), which the revert's kept record would otherwise leave standing.
+// The newest commit that ticked `id` in the spec directory `dir`, its parent holding it open: one after the change, else the change
+// itself, since a hand-in carries its own tick.
 fn tick_of(
     tree: &Path,
     e: &Ejection,
@@ -156,8 +153,8 @@ fn tick_of(
     Ok(None)
 }
 
-// `id` of spec directory `dir` unticked in the tree by the paths its tick `k` changed (`paths`): false, nothing written, where a
-// block is not found.
+// Unticks `id` of the spec directory `dir` in the tree, finding its blocks in the `paths` that its tick `k` changed. False, with
+// nothing written, where a block is not found.
 fn one(tree: &Path, dir: &str, k: &str, paths: &[String], id: &str) -> Result<bool, String> {
     let dir = format!("{}/", spec_dir::rel(tree, dir));
     let open_file = |p: &str| {
@@ -205,8 +202,8 @@ fn one(tree: &Path, dir: &str, k: &str, paths: &[String], id: &str) -> Result<bo
     Ok(true)
 }
 
-// The name of `id`'s own file among `paths`, those a tick changed in the feature directory `dir`: one it moved to `tasks/closed/`
-// (498 T07).
+// The name of `id`'s own file among `paths`, which are what a tick changed in the feature directory `dir`: the one it moved to
+// `tasks/closed/`. None for a task that is a line of a list.
 fn own_file<'p>(paths: &'p [String], dir: &str, id: &str) -> Option<&'p str> {
     let closed = format!("{dir}tasks/closed/");
     paths.iter().find_map(|p| {
@@ -216,8 +213,8 @@ fn own_file<'p>(paths: &'p [String], dir: &str, id: &str) -> Option<&'p str> {
     })
 }
 
-// The task file `name` of `dir` put back among the open ones as the tick `k`'s parent held it: false, nothing written, where that
-// commit or the tree lacks it.
+// Puts the task file `name` of `dir` back among the open ones, as the parent of the tick `k` held it. False, with nothing written,
+// where that commit or the tree lacks it.
 fn file_reopened(tree: &Path, k: &str, dir: &str, name: &str) -> Result<bool, String> {
     let (open, closed) = (
         format!("{dir}tasks/{name}"),
@@ -232,10 +229,10 @@ fn file_reopened(tree: &Path, k: &str, dir: &str, name: &str) -> Result<bool, St
     must(tree, &["add", "-A", "--", &open, &closed]).map(|_| true)
 }
 
-// Whether `row` is a fix's row the tick wrote for one of `mine` (spec directory, id), so a tick of several tasks reopens only the
-// unticked tasks' fixes: a `done` row whose note ends `(<how> with <feature> <task>)` (a landing's or a hand tick's settling
-// before 486 T16), or - the hand-in's own row (486 T16, plan D8; spec FR-004), which names its task `<feature number> <task>`
-// (486 T11) - a `done` or `pending` row of that task.
+// Whether `row` is a row that a tick wrote for the fix of one of `mine` (spec directory and id), so that a tick of several tasks
+// reopens only the fixes of the tasks that are unticked. Two forms count. The hand-in's own row, `done` or `pending`, names its task as
+// `<feature number> <task>` or `<spec directory> <task>`. Older `done` rows, written by a landing or a hand tick, have a note that ends
+// `(<how> with <feature> <task>)`.
 fn settled_for(row: &str, mine: &[(String, String)]) -> bool {
     let Ok(v) = serde_json::from_str::<serde_json::Value>(row) else {
         return false;
@@ -256,8 +253,8 @@ fn settled_for(row: &str, mine: &[(String, String)]) -> bool {
         })
 }
 
-// The rows tick `k` added for the tasks `mine` to each `arbiter.jsonl` it changed, taken out of the tree's: the fixes they
-// settled.
+// Takes out of the tree's files the rows that the tick `k` added for the tasks `mine` to each `arbiter.jsonl` it changed. Returns the
+// fixes those rows had settled.
 fn reopen(
     tree: &Path,
     k: &str,
@@ -292,15 +289,14 @@ fn reopen(
     Ok(fixes)
 }
 
-// Each of `e`'s tasks `tip` holds ticked by a tick after the change - its own feature's, or another's named `<key>:<id>` -
-// unticked in the tree (checked out at `tip`, the revert staged), and the fixes those ticks settled for them reopened (the module's
-// doc); what it changed staged.
+// Unticks in the tree each of `e`'s tasks that `tip` holds ticked by a tick in the change or after it, reopens the fixes those ticks
+// settled for them (see the top of this file), and stages what it changed. The tree stands at `tip` with the revert staged.
 pub(super) fn untick(tree: &Path, tip: &str, e: &Ejection) -> Result<Untick, String> {
     let mut out = Untick::default();
     let mut ticks: Vec<Tick> = Vec::new();
     let mut texts = tasks::TextsAt::new(tree, tip);
     for task in ticked_at(tree, tip, e) {
-        // a task the map moved is unticked where it stands now (489 T27)
+        // a task that the task map moved is unticked where it stands now
         let (key, id) = task_now(&mut texts, &e.feature, &task);
         let (key, id) = (key.as_str(), id.as_str());
         let dir = spec_dir(tree, tip, key)?;
@@ -330,8 +326,8 @@ pub(super) fn untick(tree: &Path, tip: &str, e: &Ejection) -> Result<Untick, Str
 
 #[cfg(test)]
 mod rows {
-    // 486 T16: the hand-in's own row, done or pending, naming its task by its feature's number or its directory's name, is the
-    // task's; another task's, a ruling's or an unread line is not.
+    // The hand-in's own row, done or pending, is the task's where it names it by its feature's number or its directory's name.
+    // Another task's row, a declined one, a ruling and a line that cannot be read are not.
     // Asserts TASK_TICK_BRANCH.eject_unticks.
     #[test]
     fn a_hand_in_s_own_row_done_or_pending_is_its_task_s() {

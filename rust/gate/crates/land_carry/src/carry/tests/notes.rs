@@ -1,6 +1,5 @@
-// A process reviewer's notes part both sides changed (477 T443): merged by item, each `<!-- item: RN-<n> -->` block with the
-// caption line before it, as a set - the shape of `make file-staged`'s stop on `docs/process/reviewer-notes/part-15.md` on
-// 2026-12-12 (staging held RN-190 back, the clone appended RN-191 after it; the session's hand merge ebad2a52ac).
+// A part of the process reviewer's notes that both sides changed is merged by item, as a set: each `<!-- item: RN-<n> -->` block goes
+// with the caption line before it. The common case is one side that adds a note after another that the other side took out.
 
 use super::super::super::tests::has;
 use super::{carried, commit, git, trees};
@@ -9,7 +8,7 @@ const PART: &str = "docs/process/reviewer-notes/part-15.md";
 const HEAD: &str =
     "# The GM's goal - part 15 of 15\n\nPart 15 of the notes.\n\n## His message (continued)\n\n";
 
-// Item `n`: its caption line, its marker, the GM's words and its context.
+// Item `n`, with its caption line, its marker, the pointer to the GM's words and its context.
 fn item(n: u32) -> String {
     format!("Note {n}'s caption (the GM, 2026-12-12):\n\n<!-- item: RN-{n} -->\nThe GM's words: `request.md`, from \"{n}\".\n\nContext: item {n}'s context.\n")
 }
@@ -22,8 +21,8 @@ fn part(items: &[u32]) -> String {
 
 #[test]
 fn an_item_one_side_removed_beside_one_the_other_appended_is_merged_as_a_set() {
-    // RED FIRST (477 T443): before the rule this carry exits 2 - `both sides changed the same words: ``` - the words merge
-    // setting the clone's removed RN-190 against the builder's RN-191 appended after it
+    // This test catches the merge by words, which would set the clone's removal of RN-190 against the RN-191 that the builder appended
+    // after it
     let (dir, root, builder) = trees("carry-notes");
     commit(&root, "the base", &[(PART, &part(&[189, 190]))]);
     git(&builder, &["merge", "-q", "--ff-only", "main"]);
@@ -56,7 +55,7 @@ fn a_notes_part_is_named_by_its_path_alone() {
     assert!(others.iter().all(|p| !is_part(p)));
 }
 
-// Item `n` with its context edited, `how`.
+// Item `n` with its context edited, the edit named by `how`.
 fn edited(n: u32, how: &str) -> String {
     item(n).replace("context.", &format!("context, {how}."))
 }
@@ -75,8 +74,8 @@ fn items_merge_as_a_set_each_side_s_change_kept() {
     use super::super::notes::merged;
     let i = |ns: &[u32]| ns.iter().map(|n| item(*n)).collect::<Vec<_>>();
     let base = part(&[1, 2, 3]);
-    // the clone edits 2, removes 1 and 3 is the builder's to remove, adds 5 and 6; the builder retitles the part, adds 0 first and
-    // 4 after 2, removes 3 and adds 6 as the clone did
+    // The clone edits 2, removes 1 and adds 5 and 6. The builder changes the part's title, adds 0 first and 4 after 2, removes 3 and
+    // adds 6 as the clone did
     let ours = whole(
         "of the notes.",
         &[edited(2, "the clone's"), item(3), item(5), item(6)],
@@ -99,7 +98,8 @@ fn items_merge_as_a_set_each_side_s_change_kept() {
         .unwrap(),
         format!("{on_marker}\n<!-- item: RN-2 -->\ntwo\n")
     );
-    // a line ending `:` with words just before it is the item before's, as a heading is: the builder's removal of 2 stops on it
+    // a line that ends in `:` with words just before it belongs to the item before, as a heading does: the builder's removal of 2
+    // stops on it
     let glued = format!("{HEAD}<!-- item: RN-1 -->\none\nGlued (x):\n\n<!-- item: RN-2 -->\ntwo\n");
     let without = format!("{HEAD}<!-- item: RN-1 -->\none\n");
     assert_eq!(merged(&glued, &glued, &without).unwrap(), without);
@@ -169,15 +169,14 @@ fn a_choice_between_the_sides_stops_naming_it() {
     assert_eq!(heads, "both sides changed the text before the first item");
 }
 
-// RED FIRST (501 T26): before the fix each part not ending at one `\n` came back ending at one - part-18.md's trailing blank line
-// after RN-223's append (2026-12-21), promotion's check-3483 and check-3484 red on the live walk this test replaces (RN-225: a unit
-// test reads no live repo data; the filing asks `holds_itself` of the parts it changes)
+// A part merged with itself must come back byte for byte, however it ends. The filing asks this of the live parts it changes
+// (`holds_itself`), because a unit test reads no live data of the repository.
 #[test]
 fn a_part_merged_with_itself_keeps_its_own_ending_byte_for_byte() {
     use super::super::notes::{holds_itself, merged};
     let body = part(&[1, 2]);
     let body = body.trim_end();
-    // no ending, one line end, a blank line, two; a heading straight before a marker (part-1.md's RN-003); an opening alone
+    // no line end, one, a blank line, two blank lines; a heading straight before a marker; and an opening alone
     let heading = format!("{HEAD}## A run\n<!-- item: RN-3 -->\nWords.\n\n\n");
     for text in [
         body.to_owned(),
@@ -199,7 +198,7 @@ fn the_ending_is_the_side_s_that_changed_it_the_clone_s_where_both_did() {
     let body = part(&[1, 2]);
     let body = body.trim_end();
     let end = |e: &str| format!("{body}{e}");
-    // the builder's change of the ending alone, the clone's alone, both's: the clone's
+    // the ending is changed by the builder alone, by the clone alone, and by both, where the clone's stands
     assert_eq!(
         merged(&end("\n"), &end("\n"), &end("\n\n")).unwrap(),
         end("\n\n")
@@ -209,7 +208,7 @@ fn the_ending_is_the_side_s_that_changed_it_the_clone_s_where_both_did() {
         merged(&end("\n"), &end("\n\n\n"), &end("")).unwrap(),
         end("\n\n\n")
     );
-    // the last item removed by one side: the file still ends as it did, not at the blank line before the item gone
+    // one side removed the last item: the file still ends as it did, and not at the blank line that stood before that item
     let two = part(&[1, 2]);
     let one = part(&[1]);
     assert_eq!(merged(&two, &one, &two).unwrap(), one);

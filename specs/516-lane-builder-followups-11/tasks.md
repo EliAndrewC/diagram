@@ -56,3 +56,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T79 [kind: local/tooling] the test a_moot_whose_tasks_are_already_ticked_writes_nothing in rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs moots 9001 T07, which its tasks.md does not hold, so no ticked box is driven: tick a box in the fixture and moot that task (found by the reader of 505 T79)
       research: rendering
+- [ ] T81 [bugfix] [kind: local/tooling] an eject whose revert cannot be made forgets that its change is held: cannot (rust/gate/crates/land_carry/src/eject_revert.rs) never reads the hold that the tripwire set, so it files an integrate repair and an eject line with no arbiter trigger, where on_top beside it and recorded.rs hold the change for the round arbiter; the Cannot arm of rust/gate/crates/lane_tier/src/snapshot/red.rs asks no arbiter either. Found by reading, not run (505 T77)
+      research: rendering

@@ -1,6 +1,6 @@
-// A carried file whose change HEAD already holds (461 T73): the review ledger's rows, appended by the builder, already in the clone
-// among others - by another route, its union driver merging the pick to HEAD's own text, so the carry moves nothing there and HEAD's
-// blob is not the commit's. Met carrying 461 T21 (230b5c0c9d, 2026-11-27) and at the lane's batch 462-1 (1136054db4, 2026-11-28).
+// A carried file whose change HEAD already holds. The builder appended rows to the review ledger that reached the clone by another
+// route, among others. The union driver then merges the pick to HEAD's own text, so the carry moves nothing there, and HEAD's blob is
+// not the commit's.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
@@ -15,8 +15,8 @@ use l7r_gate_land_base::testkit::repo;
 
 const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
 
-// A clone whose ledger holds rows a and b under the union driver; a builder's commit adding x and y and `rust/held.rs`; then the
-// clone given x and y with w after them, as the lane's base held 462 T549's rows: the clone, the builder and the builder's sha.
+// A clone whose ledger holds rows a and b under the union driver; a builder's commit that adds x, y and `rust/held.rs`; and the clone
+// then given x and y with w after them. Returns the clone, the builder and the builder's sha.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
     let (dir, root) = repo(tag);
     commit(
@@ -68,7 +68,7 @@ fn a_file_whose_change_head_holds_is_held_and_one_head_lacks_still_is_not() {
     let head = git(&root, &["rev-parse", "HEAD"]);
     let lacks = Ok((2, vec!["rust/held.rs".to_owned()]));
     assert_eq!(missing(&root, &sha, &head, &[], Form::Commit), lacks);
-    // the no-commit form reads the working tree: the same file held there, the same one lacking
+    // the no-commit form reads the working tree, where the same file is held and the same one is lacking
     assert_eq!(missing(&root, &sha, &head, &[], Form::NoCommit), lacks);
     // HEAD's rows taken out again: the ledger no longer held
     commit(&root, "rows gone", &[(LEDGER, "| a |\n| b |\n| w |\n")]);
@@ -86,21 +86,21 @@ fn a_file_whose_change_head_holds_is_held_and_one_head_lacks_still_is_not() {
 #[test]
 fn a_change_is_held_by_its_lines_counted_never_by_a_reorder_or_a_common_line_alone() {
     let parent = "a\n}\nb\n";
-    // added rows held among others, and a removed line gone
+    // the added rows are held among others, and the removed line is gone
     assert!(holds_change(parent, "a\n}\nb\nx\n", "a\n}\nw\nb\nx\nv\n"));
     assert!(holds_change(parent, "a\n}\n", "a\n}\nw\n"));
-    // an added row missing, a removed line still there
+    // an added row is missing, or a removed line is still there
     assert!(!holds_change(parent, "a\n}\nb\nx\n", "a\n}\nb\nw\n"));
     assert!(!holds_change(parent, "a\n}\n", "a\n}\nb\nw\n"));
-    // a common line added: held only where HEAD has as many of it as the commit's file
+    // where a line that also stands elsewhere is added, HEAD must have as many of it as the commit's file
     assert!(!holds_change(parent, "a\n}\nb\n}\n", "a\n}\nb\nw\n"));
     assert!(holds_change(parent, "a\n}\nb\n}\n", "}\na\n}\nb\n"));
-    // a reorder changes no count: held by no count
+    // a reorder changes no count, so no count can show that it is held
     assert!(!holds_change(parent, "b\n}\na\n", parent));
 }
 
-// 467 T47's predecessor walk asks nothing of a root commit (`sha^` unknown): a file the root commit left otherwise than HEAD holds
-// it is not held.
+// A root commit has no `sha^`, so no predecessor of its state is looked for: a file that HEAD holds otherwise than the root commit
+// left it is not held.
 #[test]
 fn a_root_commit_s_file_head_rewrote_is_not_held_and_no_predecessor_is_asked() {
     let (_dir, root) = repo("carry-held-root");
@@ -112,10 +112,9 @@ fn a_root_commit_s_file_head_rewrote_is_not_held_and_no_predecessor_is_asked() {
     );
 }
 
-// A MODIFY/DELETE RESOLVED AS THE BASE'S DELETION (477 T65): the builder edits `rust/lib.rs`, the base deletes it, the no-commit
-// apply stops on it unmerged, and the builder resolves it by keeping the deletion (`git rm`) - met by 479 T18 (scratch 0bb1beb9ab,
-// 2026-12-07), its resume refused "does not hold the applied commit's" the file. The deletion the resolution kept is held; a file
-// the commit edits that the base still holds, dropped from the working tree, is not.
+// A modify/delete conflict resolved as the base's deletion: the builder edits `rust/lib.rs`, the base deletes it, the no-commit apply
+// stops on it unmerged, and the builder resolves it with `git rm`. The deletion that the resolution kept is held. A file that the
+// commit edits and the base still holds, dropped from the working tree, is not.
 #[test]
 fn a_file_the_base_deleted_and_the_resolution_kept_deleted_is_held() {
     let (_dir, root, builder) = super::trees("held-base-deleted");
@@ -141,7 +140,7 @@ fn a_file_the_base_deleted_and_the_resolution_kept_deleted_is_held() {
         missing(&root, &sha, &head, &[], Form::Commit).map(|m| m.1),
         Ok(vec!["rust/held.rs".to_owned()])
     );
-    // the commit's new file dropped as well: the base never held it, so its absence is no kept deletion
+    // the commit's new file is dropped as well: the base never held it, so its absence is no deletion that was kept
     git(&root, &["rm", "-q", "--cached", "--", "rust/held.rs"]);
     std::fs::remove_file(root.join("rust/held.rs")).unwrap();
     assert_eq!(
@@ -152,10 +151,9 @@ fn a_file_the_base_deleted_and_the_resolution_kept_deleted_is_held() {
     );
 }
 
-// A DELETION THE BASE NEVER MADE (477 T70, the tier review's f336 on 477 T65): the builder starts from a tree holding
-// `rust/staged.rs` that the landing tree has not received, and edits it; the apply stops on a modify/delete, and the hand
-// `git rm` drops the edit. The base never held the file - the merge base of `before` and the commit lacks it - so the absence is
-// no kept deletion: the file is not held.
+// A deletion that the base never made. The builder starts from a tree that holds `rust/staged.rs`, which the landing tree has not
+// received, and edits it. The apply stops on a modify/delete conflict, and a `git rm` by hand drops the edit. The merge base of
+// `before` and the commit lacks the file, so its absence is no deletion that was kept, and the file is not held.
 #[test]
 fn a_deletion_the_base_never_made_is_not_held() {
     let (_dir, root, builder) = super::trees("held-never-based");
@@ -183,12 +181,12 @@ fn a_deletion_the_base_never_made_is_not_held() {
     );
 }
 
-// The file the work moves in the cases below, at its base's path and at the work's.
+// The file that the work moves in the cases below, at the base's path and at the work's.
 const OLD: &str = "rust/shared/src/policy/bundle.rs";
 const NEW: &str = "rust/shared/queue/src/policy/bundle.rs";
 
-// 494 T40's shape: the module's text, its crate and its directory the base's or the work's; most of it the same in both, as the real
-// two were (95% and 93%), so git reads the move as one.
+// The module's text, with its crate and its directory the base's or the work's. Most of it is the same in both, so that git reads the
+// move as one.
 fn module(krate: &str, dir: &str) -> String {
     let rest: String = (0..20).fold(String::new(), |mut folded, n| {
         let _ = writeln!(folded, "// What stands, line {n}.");
@@ -197,8 +195,8 @@ fn module(krate: &str, dir: &str) -> String {
     format!("{rest}// The bundle is at most [`{krate}::brief::JOBS_MAX`] tasks.\nuse std::path::Path;\n\npub fn touches(line: &str) -> bool {{\n    {krate}::brief::mechanism(line)\n}}\n\npub fn file() -> &'static Path {{\n    Path::new(\"{dir}/src/policy.rs\")\n}}\n")
 }
 
-// The base holding [`OLD`], the builder's commit moving it to [`NEW`] as `text`, then - where `retired` - the base deleting it at
-// the old path; the work applied onto the base and its copy dropped from the tree. The tree and the commit.
+// The base holds [`OLD`], the builder's commit moves it to [`NEW`] as `text`, and where `retired` the base then deletes it at the old
+// path. The work is applied onto the base and its copy dropped from the tree. Returns the tree and the commit.
 fn moved_away(tag: &str, text: &str, retired: bool) -> (TempDir, PathBuf, String) {
     let (dir, root, builder) = super::trees(tag);
     let was = module("crate", "rust/shared");
@@ -218,16 +216,15 @@ fn moved_away(tag: &str, text: &str, retired: bool) -> (TempDir, PathBuf, String
     (dir, root, sha)
 }
 
-// What the no-commit form's end says where the work's copy at [`NEW`] is dropped and not held.
+// What the end of the no-commit form says where the work's copy at [`NEW`] was dropped and is not held.
 fn dropped() -> Result<usize, Vec<String>> {
     Err(vec![format!(
         "the working tree does not hold the applied commit's {NEW}"
     )])
 }
 
-// A FILE THE WORK MOVED AND THE BASE DELETED (494 T54): 494 T40 moved `policy/bundle.rs` into a new crate, re-pathed alone, while
-// 494 T43 deleted it at its old path; the deletion kept, T40's hand-in read as dropping its own file and cost an arbiter's ruling
-// (ask:494-t40-bundle-deleted). The deletion is found at the path the work moved the file from, so it is held.
+// The work moves a file, changing only the paths in it, while the base deletes it at its old path, and the resolution keeps the
+// deletion. The deletion is found at the path that the work moved the file from, so the file is held and not read as dropped.
 #[test]
 fn a_file_the_work_moved_and_the_base_deleted_is_held() {
     let text = module("l7r_lane", "rust/shared/queue");
@@ -235,7 +232,7 @@ fn a_file_the_work_moved_and_the_base_deleted_is_held() {
     assert_eq!(verified(&root, &sha, &[]), Ok(Ok(2)));
 }
 
-// ...and one the work changed beyond its paths is the work's own, lost: refused, named.
+// Where the work also changed the moved file beyond its paths, that change is lost with the deletion: refused, and named.
 #[test]
 fn a_moved_file_the_work_also_changed_is_not_held_by_the_base_s_deletion() {
     let text = module("l7r_lane", "rust/shared/queue").replace("(line)\n", "(line) || true\n");
@@ -243,7 +240,7 @@ fn a_moved_file_the_work_also_changed_is_not_held_by_the_base_s_deletion() {
     assert_eq!(verified(&root, &sha, &[]), Ok(dropped()));
 }
 
-// ...as is a moved file the base still holds at its old path: no deletion to keep.
+// Where the base still holds the moved file at its old path there is no deletion to keep, so the file is not held.
 #[test]
 fn a_moved_file_the_base_still_holds_dropped_from_the_tree_is_not_held() {
     let text = module("l7r_lane", "rust/shared/queue");
