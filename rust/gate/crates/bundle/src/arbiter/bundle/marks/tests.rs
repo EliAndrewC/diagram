@@ -81,10 +81,13 @@ fn replies_files_and_edits() {
     );
     put(&root, "h/a/c/subagents/agent-x1.jsonl", "");
     assert_eq!(
-        transcript_of(&root.join("h"), "x1"),
+        Transcripts::new(&root.join("h")).of(&json!({"aid": "x1"})),
         Some(root.join("h/a/b/subagents/agent-x1.jsonl"))
     );
-    assert_eq!(transcript_of(&root.join("h"), "x2"), None);
+    assert_eq!(
+        Transcripts::new(&root.join("h")).of(&json!({"aid": "x2"})),
+        None
+    );
     put(&root, "research/questions/0094-a.html", "now the words");
     put(&root, "research/questions/0094-a.notes.html", "n");
     assert_eq!(
@@ -132,7 +135,7 @@ fn a_reply_from_the_agents_own_transcript() {
         "{\"message\": {\"content\": [{\"type\": \"text\", \"text\": \"from the transcript\"}]}}\n",
     );
     assert_eq!(
-        reply_in(&json!({"aid": "x1"}), &root.join("h")),
+        reply_in(&json!({"aid": "x1"}), &Transcripts::new(&root.join("h"))),
         "from the transcript"
     );
 }
@@ -150,7 +153,10 @@ fn a_wave_round_reads_its_agent_s_reply_over_a_wrong_kept_copy() {
     );
     let kept = root.join("kept.md").to_string_lossy().into_owned();
     assert_eq!(
-        reply_in(&json!({"aid": "w1", "reply": kept}), &root.join("h")),
+        reply_in(
+            &json!({"aid": "w1", "reply": kept}),
+            &Transcripts::new(&root.join("h"))
+        ),
         "modal-depiction: x - COVERAGE 0"
     );
     // a transcript that gives no reply leaves the kept copy standing
@@ -160,7 +166,10 @@ fn a_wave_round_reads_its_agent_s_reply_over_a_wrong_kept_copy() {
         "{\"type\": \"user\", \"message\": {\"content\": [{\"type\": \"text\", \"text\": \"the brief\"}]}}\n",
     );
     assert_eq!(
-        reply_in(&json!({"aid": "e1", "reply": kept}), &root.join("h")),
+        reply_in(
+            &json!({"aid": "e1", "reply": kept}),
+            &Transcripts::new(&root.join("h"))
+        ),
         "[Truncated: PARTIAL view - MANIFEST.md"
     );
 }

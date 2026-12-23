@@ -495,6 +495,10 @@ struct Hand<'a> {
     named: Named<'a>,
     // Its turn among the hand-ins, from the base's reading to the won swap (501 T91, `turn.rs`).
     turn: Option<turn::Turn>,
+    // Whether its turn is still to be waited for, its own build made and its work committed first (502 T86).
+    late: bool,
+    // The program the tree's own build made, "" until one is (502 T86, `own_check.rs`' `named`).
+    tool: String,
 }
 
 impl Hand<'_> {
@@ -528,8 +532,23 @@ impl Hand<'_> {
     }
 
     // A hand-in that moves `staging` waits its turn (501 T91), before it reads the base; one that brings the work there alone, none.
+    // ONE THAT BUILDS ITS OWN TOOLS WAITS ONLY BEFORE ITS SWAP (502 T86; [`Hand::waited`]): its build, its checks and its commit are
+    // made while the others go on, and in its turn the commit is carried onto the tip that stands, as after a lost swap. WHY: 501 T15's
+    // held the head of the line for 22 minutes on 2026-12-23, building and waiting for a compile place, ten hand-ins behind it.
     fn wait(&mut self) {
         if staged::onto(self.f, self.knob) && !self.named.bring {
+            // the work uncommitted on HEAD, a fresh hand-in's or a resume's
+            let work = wording::against(&self.tree, "HEAD");
+            self.late = true;
+            if !own_check::writer_changed(&self.tree, &work, "HEAD") {
+                self.waited();
+            }
+        }
+    }
+
+    // The turn [`Hand::wait`] put off, taken; none where it stands taken.
+    fn waited(&mut self) {
+        if std::mem::take(&mut self.late) {
             let began = SystemTime::now();
             self.turn = turn::taken(self.f.common());
             self.f.part("turn", began);
@@ -685,6 +704,8 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
         carried: false,
         named,
         turn: None,
+        late: false,
+        tool: String::new(),
     };
     if rc == 0 {
         stepped(f, "ready", began, 0);

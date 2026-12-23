@@ -44,24 +44,12 @@ fn served(feature: &str, task: &str) -> Option<Own> {
     })
 }
 
-// The feature directory `word` names under `root`'s `specs/`: `specs/<word>` itself, else the one `specs/<word>-*`; the word as it
+// The feature directory `word` names under `root`, in either layout: the one named `<word>`, else the one named `<word>-*`; the word as it
 // is where none or several are found.
 pub(super) fn feature_dir(root: &Path, word: &str) -> String {
-    let specs = root.join("specs");
-    if specs.join(word).is_dir() {
-        return word.to_owned();
-    }
-    let prefix = format!("{word}-");
-    let hits: Vec<String> = std::fs::read_dir(&specs)
-        .into_iter()
-        .flatten()
-        .filter_map(Result::ok)
-        .filter(|e| e.path().is_dir())
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| n.starts_with(&prefix))
-        .collect();
-    match hits.as_slice() {
-        [one] => one.clone(),
+    // the directory named `word` whole is among the hits, so beside another it is the word itself that is given
+    match l7r_records::features::spec_dir::matching(root, word).as_slice() {
+        [one] => l7r_records::features::spec_dir::name(one),
         _ => word.to_owned(),
     }
 }
@@ -118,6 +106,10 @@ mod tests {
         }
         std::fs::write(d.path().join("specs/453-file"), "").unwrap();
         assert_eq!(feature_dir(d.path(), "451"), "451-x");
+        assert_eq!(feature_dir(d.path(), "451-x"), "451-x");
+        // the new layout (498 T05)
+        std::fs::create_dir_all(d.path().join("specs/open/features/498-y")).unwrap();
+        assert_eq!(feature_dir(d.path(), "498"), "498-y");
         assert_eq!(feature_dir(d.path(), "main"), "main");
         assert_eq!(feature_dir(d.path(), "452"), "452");
         assert_eq!(feature_dir(d.path(), "453"), "453");

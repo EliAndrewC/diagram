@@ -135,7 +135,10 @@ pub(super) fn due(
                     words(t, "due")
                 ));
             }
-            "landings" => {
+            // NOT FOR ONE CHANGE (511 T09): a run whose base is named - a filing, a hand-in, `make builder-checks` - judges that change,
+            // and what main's landings owe is no part of it. WHY: the two `git log -p` of main cost each such run 6.6 CPU-seconds
+            // (2026-12-23), for lines it never prints. `make process-owed` and `make quick` name none and read them.
+            "landings" if l7r_gate_core::delta_base::named(main.root).is_none() => {
                 let since = words(t, "since");
                 // a count of 0 or less is refused by `ident.rs`, and never due here
                 let Some(count) =

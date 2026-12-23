@@ -827,11 +827,8 @@ fn a_bash_call_is_placed_where_its_command_lands() {
 }
 
 // `n` record-check dispatches, each made inside the window.
-fn dispatched(n: usize) -> Value {
-    let rows: serde_json::Map<String, Value> = (0..n)
-        .map(|i| (format!("d{i}"), json!({"t": 10.0})))
-        .collect();
-    json!({ "dispatches": rows })
+fn dispatched(n: usize) -> Vec<f64> {
+    vec![10.0; n]
 }
 
 #[test]
@@ -849,6 +846,51 @@ fn a_count_below_the_cascade_minimum_runs_no_work_tree_diff() {
     let owed = std::fs::read_to_string(root.join(".git/arbiter-owed.json")).unwrap();
     assert!(owed.contains("cascade@1"));
     assert!(owed.contains("10 check dispatches over 0 changed lines"));
+}
+
+// 502 T40: a dispatch's cascade question is asked with the state's lock let go, and a tree's count is kept while it settles the
+// question, so a wave over a tree far from `origin/main` runs its work-tree diff once, not at every dispatch.
+#[test]
+fn a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock() {
+    let (root, _) = setup("cascade-kept");
+    let counted = crate::checks::rounds::counted;
+    let git = |args: &[&str]| crate::checks::git_stdout(&root, args);
+    git(&["config", "user.name", "t"]);
+    git(&["config", "user.email", "t@t"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "x"]);
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    std::fs::write(root.join("a.txt"), "1\n".repeat(40)).unwrap();
+    git(&["add", "a.txt"]);
+    let later = 4_000_000_000.0;
+    let rows: serde_json::Map<String, Value> = (0..12)
+        .map(|i| (format!("d{i}"), json!({"t": later})))
+        .collect();
+    save(
+        &root.join(".git/checks-open.json"),
+        &json!({ "dispatches": rows }),
+    )
+    .unwrap();
+    let before = counted();
+    let dispatch = |tid: &str, prompt: &str| {
+        let ask = agent(&root, "impl-drift", prompt, tid);
+        assert_eq!(handle("dispatch", &ask, Some(later)), "");
+        counted() - before
+    };
+    assert_eq!(dispatch("a", "x"), 1);
+    assert_eq!(dispatch("b", "x"), 1, "the kept 40 lines settle 14");
+    // 21 dispatches are past half of the 40: counted again, and no trip
+    super::cascade_check(&vec![later; 21], &root, later);
+    assert_eq!(counted() - before, 2);
+    // another call counting this tree now: this one asks nothing
+    let lock = root.join(".git/cascade-lines.lock");
+    let held = l7r_base::tool::flock_within(&lock, 10.0).unwrap().unwrap();
+    super::cascade_check(&vec![later; 50], &root, later);
+    assert_eq!(counted() - before, 2);
+    assert!(!root.join(".git/arbiter-owed.json").exists());
+    drop(held);
+    super::cascade_check(&vec![later; 50], &root, later);
+    let owed = std::fs::read_to_string(root.join(".git/arbiter-owed.json")).unwrap();
+    assert!(owed.contains("50 check dispatches over 40 changed lines"));
 }
 
 // RED FIRST (477 T321): the round arbiter's dispatch reads the rulings of its trigger's own feature, not the active one's (483's

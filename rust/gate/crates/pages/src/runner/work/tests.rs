@@ -575,6 +575,36 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
         std::fs::read_to_string(&log).unwrap(),
         "ruled rc=2: file-staged: STOPPED - one | file-staged: refused - two\nfiled rc=2: file-staged: STOPPED - one | file-staged: refused - two\nALL DONE\n"
     );
+    // 502 T64: run as the rest program, which has no `land`, the filing goes through the launcher of the tree its environment names,
+    // else of its own tree; `record` is still its own
+    let rest = w.stub.join("bin/l7r-gate-rest");
+    executable(&rest, "#!/bin/sh\necho \"rest: $1\"\n");
+    for (tree, named) in [
+        (w.stub.join("gate-tree"), true),
+        (PathBuf::from(&w.root), false),
+    ] {
+        let launcher = tree.join("scripts/gates/l7r-gate.sh");
+        executable(&launcher, "#!/bin/sh\necho \"launcher: $1 $2\"\n");
+        let mut environ = run.environ.clone();
+        environ.retain(|(k, _)| k != "L7R_GATE_TREE");
+        if named {
+            environ.push(("L7R_GATE_TREE".to_owned(), tree.display().to_string()));
+        }
+        let run = Run {
+            gate: rest.clone(),
+            environ,
+            home: run.home.clone(),
+            proc: run.proc.clone(),
+            times: quick(),
+            ctx: &c,
+        };
+        std::fs::remove_file(&log).unwrap();
+        work(&run, Vec::new(), &at).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&log).unwrap(),
+            "ruled rc=0: rest: record\nfiled rc=0: launcher: land --file-pages\nALL DONE\n"
+        );
+    }
     let run = Run {
         gate: PathBuf::from("/no/such/l7r-gate"),
         ..run

@@ -1,4 +1,4 @@
-// The quote readers' escapes and unclosed strings on texts written here (lane-74's fix-up r118: the walk's tests reached none).
+// The quote readers' escapes and unclosed strings on texts written here, for the cases the walk's tests do not reach.
 
 use super::{assigned_word, nested_spans, substitution_end};
 

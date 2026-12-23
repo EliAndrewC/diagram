@@ -708,6 +708,8 @@ fn counted_and_marks(
     let mut fresh = Vec::new();
     let mut seen = Map::new();
     let mut read = Map::new();
+    // asked once a dispatch, not once a subject: the state's lock is held here (502 T40)
+    let batch = json!(batch_of(ask.root.filter(|_| !subjects.is_empty())));
     for s in subjects {
         if open_round(state, s, ask.now).is_empty() {
             fresh.push(s.clone());
@@ -717,7 +719,7 @@ fn counted_and_marks(
         if repeat(state, &unit, notes, cur, v.sibling[s]) {
             counted.push(unit.clone());
         }
-        map_mut(state, "round_batch").insert(unit.clone(), json!(batch_of(ask.root)));
+        map_mut(state, "round_batch").insert(unit.clone(), batch.clone());
         if let Some(words) = v.current.get(s) {
             let keys: BTreeSet<String> = words.iter().map(|x| sentence_key(x)).collect();
             seen.insert(unit.clone(), json!(keys));
@@ -797,6 +799,39 @@ pub fn launched(
     }
 }
 
+// Records where agent `agent_id`'s transcript is on each of its dispatches (`transcript`), so a later reader opens it and lists no
+// session folder for it (502 T83).
+pub fn placed(state: &mut Value, agent_id: &str, transcript: &str) {
+    if agent_id.is_empty() || transcript.is_empty() {
+        return;
+    }
+    for d in map_mut(state, "dispatches").values_mut() {
+        if text(d, "aid") == agent_id {
+            d["transcript"] = json!(transcript);
+        }
+    }
+}
+
+// Adds the files `reply_text`'s EDIT blocks name to dispatch `d` (`edited`, empty where it has none), so `make apply-edits` reads the
+// rounds of its own files alone (502 T83). A dispatch whose reply was kept before the list was stays without one: its first reply's
+// files are unknown, and a reader takes a dispatch with no list as one to read.
+fn note_edited(d: &mut Value, reply_text: &str) {
+    if d.get("edited").is_none() && !falsy(d.get("reply")) {
+        return;
+    }
+    let mut files = d
+        .get("edited")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    for (path, _, _) in reply::blocks(reply_text) {
+        if !files.contains(&json!(path)) {
+            files.push(json!(path));
+        }
+    }
+    d["edited"] = Value::Array(files);
+}
+
 fn safe_tid(tid: &str) -> String {
     SAFE_NAME.replace_all(tid, "_").into_owned()
 }
@@ -818,6 +853,9 @@ pub fn returned(state: &mut Value, agent_id: &str, reply_text: &str, keep: Optio
     for tid in tids {
         let mut d = state["dispatches"][&tid].clone();
         let mine = text(&d, "aid") == agent_id;
+        if mine && !reply_text.trim().is_empty() {
+            note_edited(&mut d, reply_text);
+        }
         if mine && keep.is_some() && !reply_text.is_empty() && falsy(d.get("reply")) {
             if let Some(kept) = keep.and_then(|k| keep_reply(k, &tid, reply_text)) {
                 d["reply"] = json!(kept);
@@ -925,8 +963,8 @@ mod freeze;
 #[cfg(test)]
 pub(crate) use freeze::counted;
 pub use freeze::{
-    apply_refusal, changed_lines, close_dispatches, dispatches_since, edit_refusal, oscillation,
-    window_start, Closed,
+    apply_refusal, changed_lines, changed_lines_for, close_dispatches, dispatch_times,
+    dispatches_since, edit_refusal, oscillation, window, Closed,
 };
 
 #[cfg(test)]

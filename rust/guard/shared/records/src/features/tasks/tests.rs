@@ -221,10 +221,10 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     // 477 T22's reader of the archive alone at a rev (the queue's at `staged`): its parts in the index's order, then its tail;
     // "" for a directory the rev lacks (477 T28: the parts' read was reached by no test)
     assert_eq!(
-        done_text_at(&root, "HEAD", spec),
+        done_text_at(&root, "HEAD", "9-scratch"),
         "- [x] T3 third\n- [x] T1 first\n- [x] T2 second\n- [x] T4 the tail\n"
     );
-    assert_eq!(done_text_at(&root, "HEAD", "specs/11-none"), "");
+    assert_eq!(done_text_at(&root, "HEAD", "11-none"), "");
     // 470 T97: the features read together answer as each read alone does, a second feature with parts of its own beside the first
     put(&root, "specs/12-more/tasks.md", "- [ ] T9 more\n");
     put(
@@ -323,10 +323,10 @@ fn done_text_at_reads_the_revs_parts_then_its_tail() {
     }
     put(&root, &format!("{spec}/tasks-done.md"), "- [x] T9 later\n");
     assert_eq!(
-        done_text_at(&root, "HEAD", spec),
+        done_text_at(&root, "HEAD", "9-scratch"),
         "- [x] T1 first\n- [x] T4 the tail\n"
     );
-    assert_eq!(done_text_at(&root, "HEAD", "specs/10-none"), "");
+    assert_eq!(done_text_at(&root, "HEAD", "10-none"), "");
 }
 
 // A tasks.md rolled over into one part (477 T330), its text literal: T1 ticked and T2 open in the part, T3 open in tasks.md.

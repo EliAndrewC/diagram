@@ -1,12 +1,15 @@
-// What a command's own text binds its variables to (451 T79's second round; its plan review, BLOCKED 2026-11-21, found the walk
-// reading a write word of which it knew nothing as not the mirror's, which let `echo x > $n.txt` and `for i in 1 2; do echo x >
-// $i.txt; done` write the mirror standing in it). Before the walk reads a command, each variable it reads is bound as bash binds
-// it where the text says how: a loop's literal values, each in a binding of its own; a name the command assigns twice, at each
-// read the value straight-line code gives it there (451 T91: `D=<mirror>/x; D=/s/y; touch $D/f` writes scratch), else - a branch,
-// a loop, a condition or a subshell between - each value in a binding of its own; a name no one assigns, empty (its value in the environment where that sets it; `CLAUDE_PROJECT_DIR`
-// and `OLDPWD` are unset in the Bash tool's shell, read 2026-11-21). A name given its value where the walk cannot read it - by
-// `read`, a loop over a substitution, a function's parameter, a sourced file - stays unknown, so the walk's one rule reads it
-// where the shell was last known (spec 204's D6). A single quote and a `\$` keep a `$` literal, as bash does.
+// What a command's own text binds its variables to. Before the walk reads a command, each variable it reads is bound as bash binds it
+// where the text says how, since a write word of which nothing is known (`echo x > $n.txt`, `for i in 1 2; do echo x > $i.txt; done`)
+// may write the mirror when the shell stands in it:
+// - a loop's literal values, each in a binding of its own;
+// - a name the command assigns twice, at each read the value straight-line code gives it there (`D=<mirror>/x; D=/s/y; touch $D/f`
+//   writes scratch), else - a branch, a loop, a condition or a subshell between - each value in a binding of its own;
+// - a name no one assigns, its value in the environment, or empty where that sets none (`CLAUDE_PROJECT_DIR` and `OLDPWD` are unset in
+//   the Bash tool's shell).
+//
+// A name given its value where the walk cannot read it - by `read`, a loop over a substitution, a function's parameter, a sourced
+// file - stays unknown, so the walk's one rule reads it where the shell was last known. A single quote and a `\$` keep a `$` literal,
+// as bash does.
 
 use std::collections::{HashMap, HashSet};
 
@@ -20,23 +23,20 @@ use l7r_base::shape::shlex;
 // name while another's are tried: `cd $a; touch $b` writes the mirror at one pair alone.
 const MAX_BINDINGS: usize = 64;
 
-// The most bindings for a command's one many-valued name, each of its values in turn (451 T91: T79's 64 read a 65-value scratch
-// loop's variable as unknown, D6's mirror). A CONVENTION, the walk's cost bound: each binding is a walk of the whole command, and
-// the command grows with its values, so the cost is quadratic - a lone loop of 64 values 10.8 ms, 128 values 44.7 ms, 256 values
-// 171 ms, measured 2026-11-22 (T83's timer, release, load near 30, `/tmp/t91/out/time.capprobe.fix.tsv`); past it the name is
-// unknown, as before. No corpus loop is past 31 values (T79's ux, bx and tx corpora, measured 2026-11-22).
+// The most bindings for a command's one many-valued name, each of its values in turn; past it the name is unknown. A CONVENTION, the
+// walk's cost bound: each binding is a walk of the whole command, and the command grows with its values, so the cost is quadratic - a
+// lone loop of 64 values took 10.8 ms, 128 values 44.7 ms, 256 values 171 ms. No loop met in real commands is past 31 values.
 pub(super) const MAX_VALUES: usize = 128;
 
 // A value the walk cannot know: a name no command assigns, so every word holding it is unresolved.
 pub(super) const UNREAD: &str = "$__unread__";
 
-// The words that lead a loop's, an `if`'s or a `while`'s body without being its command (451 T79's second round: `for f in a; do
-// cp /tmp/a <mirror>/x; done` and `if true; then touch <mirror>/y; fi` passed from `/tmp` at HEAD, their writes unseen).
+// The words that lead a loop's, an `if`'s or a `while`'s body without being its command: not read past, they would hide the writes of
+// `for f in a; do cp /tmp/a <mirror>/x; done` and `if true; then touch <mirror>/y; fi`.
 pub(super) const KEYWORDS: [&str; 8] = ["do", "then", "else", "elif", "if", "while", "until", "!"];
 
-// A segment from its command on, its leading `KEYWORDS` dropped, so a guard reading a target's segment reads its command first
-// (451 T79's third round: `for F in a; do make append FILE=$F LINE=b; done` in a gated tree showed `do` as its head, and gate-write
-// refused a make it leaves to its target rule - 38 of the ux replay's commands, measured 2026-11-21).
+// A segment from its command on, its leading `KEYWORDS` dropped, so a guard reading a target's segment reads its command first: the
+// head of `for F in a; do make append FILE=$F LINE=b; done`'s body is `make`, not `do`.
 pub(super) fn from_command(seg: &str) -> &str {
     let mut rest = seg.trim_start();
     while let Some((word, after)) = rest.split_once(char::is_whitespace) {
@@ -70,14 +70,14 @@ const BASH_SETS: [&str; 18] = [
     "SECONDS",
 ];
 
-// Each pattern built only for a text that could match it (`Lazy`, 451 T97): its gate the literals one of which every match holds.
-// A `NAME+=` or `NAME[...]+=`, which appends to a value: unknown (467 T41: the element's was read as no assignment).
+// Each pattern is built only for a text that could match it (`Lazy`): its gate is the literals one of which every match holds.
+// A `NAME+=` or `NAME[...]+=`, which appends to a value, so the value is unknown.
 static APPEND: Lazy = Lazy::new(
     |t| t.contains("+="),
     || re(r"(?:^|[^\w$])([A-Za-z_]\w*)(?:\[[^\]\n]*\])?\+="),
 );
 // An array element's assignment, `NAME[...]=`, where `ASSIGN` finds an assignment: `$NAME` is `${NAME[0]}`, so it may give the name
-// its value (467 T41: `D=/s/y; D=/s/z; D[0]=<mirror>/x; touch $D/f` from `/tmp` writes the mirror's `x/f`, read as `/s/z/f`).
+// its value (`D=/s/y; D=/s/z; D[0]=<mirror>/x; touch $D/f` writes the mirror's `x/f`).
 static ELEMENT: Lazy = Lazy::new(
     |t| t.contains("]="),
     || {
@@ -87,8 +87,8 @@ static ELEMENT: Lazy = Lazy::new(
     },
 );
 
-// Each array element's assignment of `text`, its name and where the name stands, as `assignments` reads `ASSIGN`'s: a match the
-// look before its start refuses tried again a character on.
+// Each array element's assignment of `text`, its name and where the name stands, read as `assignments` reads `ASSIGN`'s: a match that
+// the look before its start refuses is tried again a character on.
 fn elements(text: &str) -> Vec<(String, usize)> {
     let mut found = Vec::new();
     let Some(r) = ELEMENT.on(text) else {
@@ -116,9 +116,8 @@ fn name_end(text: &str, at: usize, name: &str) -> usize {
         end
     }
 }
-// The next assignment of a chain after an assignment (`A=1 B=2`): `ASSIGN` reads only the first, so the rest are unknown. A
-// `NAME=` after a command's first word is its argument, never the shell's (`make plan-verdict F=413`, bx#31033's, measured
-// 2026-11-21: read as an assignment, it made the scratch `$F` before it unknown).
+// The next assignment of a chain after an assignment (`A=1 B=2`): `ASSIGN` reads only the first, so the rest are unknown. A `NAME=`
+// after a command's first word is its argument, never the shell's (`make plan-verdict F=413` leaves `$F` as it was).
 static CHAIN: Lazy = Lazy::new(
     |t| t.starts_with([' ', '\t']) && t.contains('='),
     || re(r#"^[ \t]+([A-Za-z_]\w*)=(?:"[^"\n]*"|'[^'\n]*'|[^\s;&|)]*)"#),
@@ -128,15 +127,14 @@ static READS: Lazy = Lazy::new(
     |t| t.contains("read") || t.contains("mapfile") || t.contains("getopts"),
     || re(r"(?:^|[^\w-])(?:read|mapfile|readarray|getopts)\s([^;&|\n)]*)"),
 );
-// A `printf -v` name. It was `\bprintf...`: the `\b` is read by `printf_v_names`, so the pattern runs in the regex crate's
-// automaton (451 T129).
+// A `printf -v` name. That `printf` opens its word is read by `printf_v_names`, so the pattern runs in the regex crate's automaton.
 pub(super) static PRINTF_V: Lazy = Lazy::new(
     |t| t.contains("printf"),
     || re(r"printf\s+-v\s+([A-Za-z_]\w*)"),
 );
 
-// Each `printf -v` name of `text` and where it stands, as `PRINTF_V` with its `\b` read it: a match a word character precedes
-// tried again a character on (its first is the `p` of `printf`, one byte).
+// Each `printf -v` name of `text` and where it stands: a match of `PRINTF_V` that a word character precedes is tried again a character
+// on (its first is the `p` of `printf`, one byte).
 pub(super) fn printf_v_names(text: &str) -> Vec<(String, usize)> {
     let mut found = Vec::new();
     let Some(r) = PRINTF_V.on(text) else {
@@ -159,15 +157,15 @@ static LOOP: Lazy = Lazy::new(
     |t| t.contains("for") || t.contains("select"),
     || re(r"\b(?:for|select)\s+([A-Za-z_]\w*)(?:\s+in\b([^;\n]*))?"),
 );
-// A file sourced or a string evaluated: any name may be set there. It was `(?:^|[;&|\n({]|\b(?:do|then|else))` and the rest: the
-// `\b` is read by `sourced`, so the pattern runs in the regex crate's automaton (451 T129).
+// A file sourced or a string evaluated: any name may be set there. That a `do`, `then` or `else` is a whole word is read by `sourced`,
+// so the pattern runs in the regex crate's automaton.
 pub(super) static SOURCED: Lazy = Lazy::new(
     |t| t.contains('.') || t.contains("source") || t.contains("eval"),
     || re(r"(?:^|[;&|\n({]|(?:do|then|else))\s*(?:source|\.|eval)\s"),
 );
 
-// Whether `text` sources a file or evaluates a string, as `SOURCED` with its `\b` read it: a match a word character before its
-// `do`, `then` or `else` refuses tried again a character on.
+// Whether `text` sources a file or evaluates a string: a match of `SOURCED` that a word character before its `do`, `then` or `else`
+// refuses is tried again a character on.
 pub(super) fn sourced(text: &str) -> bool {
     let Some(r) = SOURCED.on(text) else {
         return false;
@@ -187,20 +185,20 @@ pub(super) fn sourced(text: &str) -> bool {
 enum Bound {
     // Left for the walk: the command assigns it once (`env_from`), or the walk sets it (`HOME`, `PWD`, `OLDPWD`, a placeholder).
     Kept,
-    // Each of a loop's literal values, word-safe, with how bash splits it read bare (467 T18).
+    // Each of a loop's literal values, word-safe, with how bash splits it read bare.
     Values(Vec<(String, Split)>),
     // Assigned more than once: each assignment (its name's offset) a binding of its own, the reads renamed to it.
     Assigned(Vec<usize>),
     // Assigned more than once in straight-line code (`straight`): one binding, each assignment (its name's offset and end) renamed
-    // apart and each read to the one last before it; a read before any, the environment's value or empty (451 T91).
+    // apart and each read to the one last before it; a read before any, the environment's value or empty.
     Straight(Vec<(usize, usize)>, String, Split),
     Unknown,
     // No one assigns it: the environment's value, or empty.
     Unset(String, Split),
 }
 
-// One `$NAME` or `${NAME...}` the shell expands: its span, its name, braced, what follows the name inside the braces, and whether
-// it stands inside double quotes, where bash splits no value (467 T18).
+// One `$NAME` or `${NAME...}` the shell expands: its span, its name, what follows the name inside the braces where it has them, and
+// whether it stands inside double quotes, where bash splits no value.
 struct Read {
     start: usize,
     end: usize,
@@ -291,9 +289,8 @@ fn from_env(name: &str) -> (String, Split) {
 // An assignment's name, start and end.
 type Span = (String, usize, usize);
 
-// Each assignment's span in the text's order, and the array elements' assignments among them. An array element's assignment is one
-// of its name's (467 T41), its end its word's; a name it assigns is never straight, since `D[1]=` leaves `$D` as it was. (Split from
-// `bindings` by lane-111's fix-up r159, clippy's 100-line bar.)
+// Each assignment's span in the text's order, and the array elements' assignments among them. An array element's assignment is one of
+// its name's, its end its word's; a name it assigns is never straight, since `D[1]=` leaves `$D` as it was.
 fn spans(text: &str, assigned: &[fancy_regex::Captures<'_>]) -> (Vec<Span>, Vec<(String, usize)>) {
     let mut clean: Vec<Span> = assigned
         .iter()
@@ -314,11 +311,10 @@ fn spans(text: &str, assigned: &[fancy_regex::Captures<'_>]) -> (Vec<Span>, Vec<
 }
 
 // How each name `text` reads is bound.
-// GUARD_EDIT_OK: fix-up r162 - develop's too_many_lines expect dropped, unfulfilled once r159's `spans` split brought it under the bar
 fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
-    // 477 T86: a loop, a read, an append or a `printf -v` counts only where the shell reads it, bare - one inside a quoted string
-    // binds nothing (477 T84's `f=Makefile && sed -i 's|... for f in .*$|...|' $f`, its `$f` read as unknown, wrote the Makefile
-    // past make-only); a READS match is placed by the blank before its words, as a word may open with a quote (`read "F"`)
+    // a loop, a read, an append or a `printf -v` counts only where the shell reads it, bare: one inside a quoted string binds nothing,
+    // as in `f=Makefile && sed -i 's|for f in .*$|...|' $f`, whose `$f` is the Makefile. A READS match is placed by the blank before
+    // its words, as a word may open with a quote (`read "F"`)
     let st = stands(text);
     let bare = |at: usize| st.get(at) == Some(&Stands::Bare);
     let names = |p: &Lazy| -> Vec<(String, usize)> {
@@ -327,7 +323,7 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
             .filter_map(|c| c.get(1).map(|m| (m.as_str().to_owned(), m.start())))
             .collect()
     };
-    // the text's assignments scanned once, for their names and for the chains after them (451 T129)
+    // the text's assignments scanned once, for their names and for the chains after them
     let assigned: Vec<_> = assignments(text).collect();
     let (clean, element) = spans(text, &assigned);
     let mut unknown: HashSet<String> = names(&APPEND)
@@ -378,7 +374,7 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
             .map(|(_, at, end)| (*at, *end))
             .collect();
         // an assignment that reads its own name gives it no value of its own: it follows the one before, as the walk's assignments
-        // read in order (451 T79's third round: `S=/tmp/q; S=$S/sub; touch $S/f` read S from itself in the binding picking it)
+        // read in order (`S=/tmp/q; S=$S/sub; touch $S/f`)
         let at: Vec<usize> = all
             .iter()
             .map(|(k, _)| *k)
@@ -389,11 +385,11 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
         } else if unknown.contains(n) || BASH_SETS.contains(&n) {
             Bound::Unknown
         } else if let Some(v) = values.get(n) {
-            // a loop's variable also assigned takes each literal value it is assigned beside its loop's (451 T79's third round:
-            // ux#752's `f=research/...; sed -i ... $f` beside a `for f in ...` was read as unknown, its write of a gated tree unseen)
+            // a loop's variable also assigned takes each literal value it is assigned beside its loop's, so `f=a.md; sed -i ... $f` is
+            // still placed where a `for f in ...` stands beside it
             let assigned: Option<Vec<String>> =
                 all.iter().map(|k| literal_value(text, k.0, n)).collect();
-            // a value repeated is one binding: its text is the same (451 T91)
+            // a value repeated is one binding: its text is the same
             let mut seen = HashSet::new();
             assigned.map_or(Bound::Unknown, |a| {
                 Bound::Values(
@@ -424,8 +420,8 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
     out
 }
 
-// Each assignment in a segment whose value reads `$PWD` or `$OLDPWD`, read where the walk stands at it, not at the command's start
-// (451 T79's third round: `cd <clone> && WT=$PWD; touch $WT/f` standing in the mirror was refused at HEAD, measured 2026-11-21).
+// Each assignment in a segment whose value reads `$PWD` or `$OLDPWD`, read where the walk stands at it, not at the command's start:
+// `cd <clone> && WT=$PWD; touch $WT/f` standing in the mirror writes the clone.
 pub(super) fn read_where_it_stands(seg: &str, env: &mut Env, home: &str) {
     for c in assignments(seg) {
         let value = (2..=4).find_map(|i| c.get(i)).map_or("", |v| v.as_str());
@@ -480,7 +476,7 @@ fn distinct_values(text: &str, at: &[usize]) -> bool {
     at.iter().any(|k| value(*k) != value(at[0]))
 }
 
-// Where each byte of a command stands for the shell (451 T91): bare, or inside a quote, a comment or a `\` escape.
+// Where each byte of a command stands for the shell: bare, or inside a quote, a comment or a `\` escape.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Stands {
     Bare,
@@ -560,12 +556,12 @@ const COMPOUND: [&str; 14] = [
     "done", "coproc",
 ];
 
-// Whether `text[from..to]` is one straight stretch of the shell's commands for `name`: no compound command's word, `${...}`
-// holding more than a name, its operator and a word of text and command substitutions, arithmetic inside double quotes, a brace
-// group that assigns `name` or that the stretch starts inside, or `)` closing what opened before it. A command substitution -
-// `$(...)` or a backtick's - runs in a subshell, and a comment runs nothing: neither changes `name`, so each is read past (467
-// T20: ``D=<mirror>/x; D=/s/y; X=`date`; touch $D/f`` from the mirror was refused, where bash writes `/s/y/f`). A brace group
-// runs in this shell: one that assigns `name` (`D=`, `D+=`, `D[0]=`) may change it, piped or not, so the stretch is not straight.
+// Whether `text[from..to]` is one straight stretch of the shell's commands for `name`: no compound command's word, `${...}` holding
+// more than a name, its operator and a word of text and command substitutions, arithmetic inside double quotes, a brace group that
+// assigns `name` or that the stretch starts inside, or `)` closing what opened before it. A command substitution - `$(...)` or a
+// backtick's - runs in a subshell, and a comment runs nothing: neither changes `name`, so each is read past
+// (``D=<mirror>/x; D=/s/y; X=`date`; touch $D/f`` writes `/s/y/f`). A brace group runs in this shell: one that assigns `name` (`D=`,
+// `D+=`, `D[0]=`) may change it, piped or not, so the stretch is not straight.
 fn flat(text: &str, st: &[Stands], from: usize, to: usize, name: &str) -> bool {
     let b = text.as_bytes();
     let (mut depth, mut groups, mut i) = (0usize, Vec::new(), from);
@@ -577,7 +573,7 @@ fn flat(text: &str, st: &[Stands], from: usize, to: usize, name: &str) -> bool {
                 i = end;
                 continue;
             }
-            // a bare `$((...))` is walked as before, its parentheses counted
+            // a bare `$((...))` is walked, its parentheses counted
             let arithmetic = bare && b.get(i + 1) == Some(&b'(');
             if !arithmetic && (b[i] == b'`' || matches!(b.get(i + 1), Some(b'(' | b'{'))) {
                 return false;
@@ -690,7 +686,7 @@ fn held(text: &str, st: &[Stands], s: usize, e: usize) -> bool {
             && (before.ends_with([';', '\n', '(', '{'])
                 || ["do", "then", "else"].iter().any(|k| before.ends_with(*k))));
     let after = text[e..].trim_start_matches(blank);
-    // a comment after it runs nothing (467 T20: `D=/s/y # a note`)
+    // a comment after it runs nothing (`D=/s/y # a note`)
     let alone = after.is_empty()
         || st[text.len() - after.len()] == Stands::Comment
         || after.starts_with([';', '\n'])
@@ -704,12 +700,12 @@ fn last_before(at: &[(usize, usize)], start: usize) -> Option<usize> {
     at.iter().rposition(|(_, e)| *e <= start)
 }
 
-// Whether each read of `name` takes the value of its assignment last before it (451 T91; T79's second plan review found
-// `D=<mirror>/x; D=/s/y; touch $D/f` refused, judged at each value): no function and no `NEVER_STRAIGHT` word anywhere in the
-// command; each read's assignment `held` and the stretch from it to the read `flat` - from the command's start for a read before
-// any, so no loop brings a later value round; and no read that assigns (`${D:=W}`) or whose word turns on the value (`${D:-W}`, `${D+W}`). Anything else is judged at each value, as
-// before: a branch, a loop, a condition or a subshell between may leave any of them. Where straight, its assignments that stand
-// bare, the ones bash makes: a `a=...` inside a quoted program is no assignment, and is not renamed (bx#50157's `python3 -c`).
+// Whether each read of `name` takes the value of its assignment last before it. It does where no function and no `NEVER_STRAIGHT` word
+// stands anywhere in the command; where each read's assignment is `held` and the stretch from it to the read `flat` - from the
+// command's start for a read before any, so no loop brings a later value round; and where no read assigns (`${D:=W}`) or has a word
+// that turns on the value (`${D:-W}`, `${D+W}`). Anything else is judged at each value: a branch, a loop, a condition or a subshell
+// between may leave any of them. Where straight, the answer is its assignments that stand bare, the ones bash makes: a `a=...` inside a
+// quoted program is no assignment, and is not renamed.
 fn straight(
     text: &str,
     name: &str,
@@ -730,8 +726,8 @@ fn straight(
         return None;
     }
     let each = read.iter().filter(|r| r.name == name).all(|r| {
-        // a read that assigns (`${D:=W}`), or whose word turns on the value (`${D:-W}`, `${D+W}`): T91's review found
-        // `D=<mirror>/x; D=; touch ${D:-<mirror>/z}/f` read as `/f`, where bash writes the default
+        // a read that assigns (`${D:=W}`), or whose word turns on the value (`${D:-W}`, `${D+W}`): in
+        // `D=<mirror>/x; D=; touch ${D:-<mirror>/z}/f` bash writes the default
         let assigns = r.op.as_deref().is_some_and(|o| {
             let o = o.strip_prefix(':').unwrap_or(o);
             o.starts_with(['=', '-', '+'])
@@ -753,9 +749,9 @@ fn straight(
 
 // What a read becomes in one binding, `pick` the index of its name's value or assignment there; None where it stays as written.
 // `${NAME:?}` is NAME; `${NAME:-WORD}` WORD where no one assigns NAME; `${NAME%SUFFIX}`, a literal suffix holding no `/`, lies in
-// NAME's directory (bx#31289's `"${f%.xls}.txt"`, measured 2026-11-21); any other expansion is unknown. A read outside double
-// quotes carries the mark of how bash may split its value (467 T18, `marks`): its value's own, a glob's where it was cut at one,
-// and `SPLITS` where the walk cannot read it; an empty value carries none, as bash drops it.
+// NAME's directory (`"${f%.xls}.txt"`); any other expansion is unknown. A read outside double quotes carries the mark of how bash may
+// split its value (`marks`): its value's own, a glob's where it was cut at one, and `SPLITS` where the walk cannot read it; an empty
+// value carries none, as bash drops it.
 fn replaced(r: &Read, bound: &Bound, pick: usize, text: &str) -> Option<String> {
     let op = r.op.as_deref().unwrap_or("");
     let plain = op.is_empty() || op.starts_with('?') || op.starts_with(":?");
@@ -799,8 +795,8 @@ fn replaced(r: &Read, bound: &Bound, pick: usize, text: &str) -> Option<String> 
         (_, Some(v)) => v,
         _ if cut => format!("$(dirname ${{{name}}})/{UNREAD}"),
         (Bound::Kept, _) if op.is_empty() => return None,
-        // a default kept for the walk to judge by the value it holds (467 T19): dropping it read `D=; echo x > ${D:-<mirror>/x}/f`
-        // as `/f`, where bash writes the mirror's `x/f`; `substituted` takes it as bash does
+        // a default is kept for the walk to judge by the value it holds, as bash does (`substituted`): dropped,
+        // `D=; echo x > ${D:-<mirror>/x}/f` would be read as a write of `/f`
         _ if default.is_some() => format!("${{{name}{op}}}"),
         _ => format!("${{{name}}}"),
     };
@@ -837,7 +833,7 @@ pub(super) fn bound_texts(text: &str) -> Vec<String> {
             many.push((r.name.clone(), size));
         }
     }
-    // the command's one many-valued name is read at each of its values, up to MAX_VALUES (451 T91)
+    // the command's one many-valued name is read at each of its values, up to MAX_VALUES
     let cap = if many.len() == 1 {
         MAX_VALUES
     } else {
@@ -899,8 +895,7 @@ pub(super) fn bound_texts(text: &str) -> Vec<String> {
         .collect()
 }
 
-// Where `$(dirname X)` or `$(basename X [SUFFIX])` lands, X known whole (451 T79's second round: `mkdir -p $(dirname $F)` with F a
-// scratch path, bx#31033, #33626 and #55610, was read as nothing known); None for any other text or an X the walk cannot resolve.
+// Where `$(dirname X)` or `$(basename X [SUFFIX])` lands, X known whole; None for any other text or an X the walk cannot resolve.
 pub(super) fn dir_base(inner: &str, env: &Env, home: &str) -> Option<String> {
     let words: Vec<&str> = inner.split_whitespace().collect();
     let base_of = match *words.first()? {

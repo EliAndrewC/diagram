@@ -306,7 +306,7 @@ pub(crate) fn judge_at(
     if replaces_plan_review(&tree, &dir, &task) {
         return Said::Quiet;
     }
-    // PROCESS: BUILDER_STOPS_READY_TO_LAND.handed_in_passes
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
     // GUARD_EDIT_OK: 497 T03 - a new operation: a task handed in since its start passes, its section judged by the hand-in's tick
     if let Some(commit) = handed_in(&tree, &feature, &task, &since) {
         return Said::Passed("handed-in", format!("{feature} {task}: {commit}"));
@@ -347,18 +347,11 @@ fn brief_of(own: &Path) -> Option<(String, String)> {
     Some((feature, tasks.into_iter().next()?))
 }
 
-// The one `specs/<feature>-*` directory with a tasks.md.
+// The one directory of feature `feature` with a tasks.md, in either layout.
 fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
-    let mut found = std::fs::read_dir(tree.join("specs"))
-        .ok()?
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with(&format!("{feature}-")))
-                && p.join("tasks.md").is_file()
-        });
+    let mut found = l7r_records::features::spec_dir::matching(tree, feature)
+        .into_iter()
+        .filter(|p| p.join("tasks.md").is_file());
     let one = found.next()?;
     found.next().is_none().then_some(one)
 }
@@ -395,7 +388,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
         .then_some(since)
 }
 
-// PROCESS: BUILDER_STOPS_READY_TO_LAND.handed_in_passes
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
 // The commit of `task`'s hand-in of `feature` (`make builder-done`'s `done` line in the pool's log, `handed_in`) made at or after
 // `since`, its latest start; None where there is none. GUARD_EDIT_OK: 497 T03 (fixing a guard that fires on correct work): the
 // hand-in ran the tick's plan gate on the section the builder wrote and handed in, so its stop owes nothing more, while the clone

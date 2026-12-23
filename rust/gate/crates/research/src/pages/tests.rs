@@ -36,6 +36,7 @@ fn a_page_is_saved_a_sentence_to_a_line_in_parts() {
     assert_eq!(parts("abc", 4), ["abc"]);
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_never_stored.
 #[test]
 #[expect(
     clippy::too_many_lines,
@@ -203,6 +204,7 @@ impl Transport for Answers {
 }
 
 // Asserts ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts.
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
 #[test]
 fn the_cache_before_the_network_and_the_archive_behind_it() {
     let d = TempDir::new("research-cached-pages");

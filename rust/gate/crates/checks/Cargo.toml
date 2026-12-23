@@ -33,6 +33,9 @@ readers = [
 
 [dependencies]
 fancy-regex = { workspace = true }
+# a hand-in's `check claims-rekey` (502 T86), and in the tests the engine claims' item labels over the real tree (451 T187); built for
+# this crate already, through `process_checks`
+l7r_gate_claims = { path = "../claims" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_downloads = { path = "../downloads" }
 # the process checks, asked by name (their own crate since 499 T91)
@@ -47,8 +50,6 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-# the engine claims' item labels the documents checks read over the real tree (feature 451 T187)
-l7r_gate_claims = { path = "../claims" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone

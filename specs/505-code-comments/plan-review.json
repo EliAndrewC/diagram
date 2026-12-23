@@ -60,10 +60,10 @@
    "declared": "round-arbiter"
   },
   "## Summary": {
-   "sha256": "4c1359b4f132d1944c5dd33e3df0a144585ba9f662bbc40bc613323b96bedcf3",
+   "sha256": "f60141364646825a2289d76da58959c2e03f181e576fc32775e8eba3ff460b9a",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
-   "declared": "round-arbiter"
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   },
   "## Rules Check": {
    "sha256": "a5c3745fadf87a82813dbf6eec09dd068f663157fb7e5769231866ea27eb7301",
@@ -78,16 +78,16 @@
    "declared": "round-arbiter"
   },
   "### D1 What a batch waits for": {
-   "sha256": "8ca0a670739df2b7a63210afb39c9a28a4045c7b0ccf4f20e1e0192ad005ea0b",
+   "sha256": "c6629c2c4d34f74a226da40a0f9b99d2f10c2dc1c87659d115bcd3d4b3bf93be",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
-   "declared": "round-arbiter"
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   },
   "### D2 A batch: what its builder does": {
-   "sha256": "c747730d5bd945d9360646069b9018426fe208f4256b04869142e5ee6ed2cdb3",
+   "sha256": "828d747d54d7a28553ff55404eb8ef86a618ab9246e96c07b25ef86fa5e10b13",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
-   "declared": "round-arbiter"
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   },
   "### D3 The reader": {
    "sha256": "780a1657add1b745c47b29937d3a161ad5cf666b7a369645ea91254eb320bffe",
@@ -96,10 +96,10 @@
    "declared": "round-arbiter"
   },
   "### D4 Where the records go": {
-   "sha256": "00a21926438d6584da6cc371db93521ea8670292cbd3c743db608c19e0e507fe",
+   "sha256": "138fdadde25c4eb58d4c2c46536266562fee6ee95ceeb1d61803ba1f7a044701",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
-   "declared": "round-arbiter"
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   },
   "### D5 A crate too large for one batch": {
    "sha256": "4712c779ebda034159abb7245d3dfff405ac452bd24ba114e2071dfe5596c971",
@@ -120,10 +120,10 @@
    "declared": "round-arbiter"
   },
   "### D8 The batches and their filing": {
-   "sha256": "29c4fcaca24de8da25e1a1496bf5c0bc73a85028d9125c1f19cfa74e6e148766",
+   "sha256": "3f5959037f43e8828ccea594752ad7ac62c93e121411a23af8497138ae38dd72",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
-   "declared": "round-arbiter"
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   },
   "## The tasks": {
    "sha256": "f1bcc606d121f57a7ef747c85cce89f9ce87738aa788651edf6c51d30442265b",
@@ -138,9 +138,21 @@
    "declared": "round-arbiter"
   },
   "## Review history": {
-   "sha256": "389d92ede23ef0fcdea0423c04f118db39f8f371e1519a719c43bda2f63e1261",
+   "sha256": "100686e9eaaa2bffb8da7d258be46bc57402dd1cfa4c0bd7c81807ab754495da",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### D6 The size of a batch, from the first wave": {
+   "sha256": "9c2c55f9aa3bc19c9bc6f8bcd5b938baa054f874c802a2aa53a225f99b2ba0c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T13, T14, T15, T16, T17, T18, T19, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T30, T31, T32, T33, T34, T35, T36, T37, T38, T39, T40, T41, T42, T43, T44, T45, T46, T47, T48, T49, T50, T51, T52, T53, T54, T55, T56, T57, T58, T59, T60, T61, T62, T63, T64, T65, T66, T67, T68, T69, T70, T71, T72, T73, T74, T75, T76, T77, T78, T79, T80, T81, T82, T83, T84, T85, T86, T87, T88, T89, T90, T91, T92, T93, T94, T95, T96, T97, T98, T99 Approach (checklist part A)": {
+   "sha256": "9e841179800068c7944e194744556de5c9a7d9b16e69d95caefd99191f077aac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   }
  },
@@ -238,6 +250,82 @@
      "summary": "Records that round 6 was not held: the round arbiter accepted the first wave as it stood at 58edb2473f and asked for T12.",
      "class": "within",
      "why": "The one changed line is a record of a review round and of the arbiter's ruling; it drops no file, comment kind, reader or rule of the request or the spec. The ruling's own text is not in the bundle (the line names arbiter.jsonl but no ask: id), so this judges the line as a record and does not confirm what the arbiter ruled or what T12 holds."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Review history",
+    "## Summary",
+    "### D1 What a batch waits for",
+    "### D2 A batch: what its builder does",
+    "### D4 Where the records go",
+    "### D6 The size of a batch, from the first wave",
+    "### D8 The batches and their filing",
+    "### T13, T14, T15, T16, T17, T18, T19, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T30, T31, T32, T33, T34, T35, T36, T37, T38, T39, T40, T41, T42, T43, T44, T45, T46, T47, T48, T49, T50, T51, T52, T53, T54, T55, T56, T57, T58, T59, T60, T61, T62, T63, T64, T65, T66, T67, T68, T69, T70, T71, T72, T73, T74, T75, T76, T77, T78, T79, T80, T81, T82, T83, T84, T85, T86, T87, T88, T89, T90, T91, T92, T93, T94, T95, T96, T97, T98, T99 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-last-wait",
+     "summary": "509 T34 waits for every other batch of 505 and 509, by its box line and a queue line the coordinating session writes",
+     "class": "within",
+     "why": "It orders work so that the closing batch can answer FR-001 and SC-006; no file or comment is left out by it."
+    },
+    {
+     "id": "D2-tests-by-comment",
+     "summary": "A source file is read whole; in a test file every comment is read with the code it speaks of, and more where needed",
+     "class": "within",
+     "why": "The GM asked to go file by file and look at every module and function comment; FR-001 asks that every comment be read against the standard, tests included. Every comment is still read and judged against its code; only test code no comment speaks of goes unread, and nobody is asked to hunt for bugs (FR-009)."
+    },
+    {
+     "id": "D2-too-large",
+     "summary": "An overfull builder hands in what is done and lists the files left; 509's last batch takes them up",
+     "class": "within",
+     "why": "The files left stay owed by path and are read before FR-001 and SC-006 close (D8)."
+    },
+    {
+     "id": "D4-later-records",
+     "summary": "A later batch owes, of the first wave's sizing figures, only the files left, and says which tests it read by their comments",
+     "class": "within",
+     "why": "The figures dropped served only to size the batches. What FR-006 and FR-010 ask (counts before and after, each line left with its rule, reader's findings) is still owed by every batch."
+    },
+    {
+     "id": "D6-size",
+     "summary": "A batch is 220 kB with tests counted at 0.3, and at most 450 kB in all, from the first wave's nine",
+     "class": "within",
+     "why": "FR-007 says the rest are filed from what the nine cost. It sets how many batches there are, not what is covered."
+    },
+    {
+     "id": "D8-coverage-and-packing",
+     "summary": "121 batches over every file no record names as done; crates whole where they fit, last pieces of large crates sharing a batch",
+     "class": "within",
+     "why": "Covers all of phase 2's remaining files. FR-007 lets large crates split and small ones share; sharing last pieces gives no crate more batches."
+    },
+    {
+     "id": "D8-order",
+     "summary": "Crates not being edited in a builder's tree go first, then the rest; rust/guard, the gate, the others within each; parked last",
+     "class": "within",
+     "why": "Order only; FR-007's crate at a time and parked last are kept."
+    },
+    {
+     "id": "D8-successor",
+     "summary": "T13 to T99 here and 34 batches in 509, bound by this plan and the spec of 505",
+     "class": "within",
+     "why": "The task cap moves where the work is filed; the same standard and records bind it."
+    },
+    {
+     "id": "D8-closing",
+     "summary": "509 T34 reads its row and what no record names, files left, added or moved among them, files any excess as further batches of 509, and the last of those closes FR-001 and SC-006",
+     "class": "within",
+     "why": "This is what makes 'literally all of it' come true at the end; nothing is dropped."
+    },
+    {
+     "id": "T13-T99-approach",
+     "summary": "One Approach block for all this feature's later batches, with D2's order, D8's order and the record as the measure of done",
+     "class": "within",
+     "why": "The batches differ only in their files; it keeps FR-002, FR-003, FR-006, FR-009 and FR-010 for each."
     }
    ]
   }

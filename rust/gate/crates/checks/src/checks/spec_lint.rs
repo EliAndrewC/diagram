@@ -675,8 +675,7 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
 // the delta against the base it names (`l7r_gate_core::delta_base`, 461 T37).
 fn touched_spec_files(root: &Path) -> (PathBuf, Vec<String>) {
     let top = std::fs::canonicalize(root).unwrap_or_default();
-    let base = l7r_gate_core::delta_base::named(&top)
-        .unwrap_or_else(|| git_text(&top, &["merge-base", "HEAD", "origin/main"]));
+    let base = l7r_gate_core::delta_base::of(&top);
     let base = if base.trim().is_empty() {
         "HEAD"
     } else {
@@ -900,8 +899,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         .unwrap_or_default();
     // what the delta introduced, against the base it was read from (461 T37)
     let merged = if delta {
-        l7r_gate_core::delta_base::named(root)
-            .unwrap_or_else(|| git_text(root, &["merge-base", "HEAD", "origin/main"]))
+        l7r_gate_core::delta_base::of(root)
     } else {
         String::new()
     };

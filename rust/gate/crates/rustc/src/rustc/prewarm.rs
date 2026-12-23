@@ -33,7 +33,7 @@
 //   or not. WHY: 468 T229's pre-warm warmed 0 coverage builds in 2 of 2 fix-ups - each builder's first `rust-test` or `lint-fix`,
 //   2 to 3 min after its handout, ended it with its coverage builds queued behind 34-35 test builds - while the handout-to-first-
 //   coverage-build lead is a median 7.8 min (1.3-41.9, 32 fix-ups) and every cold first coverage run (23 of 29 on 2026-12-05,
-//   3,206 s) was shorter than its own (`docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`).
+//   3,206 s) was shorter than its own (`docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`).
 //   The handout names the repair entry too (`--repair <id>`, 468 T276): its gate goes on finding reds after the handout and the
 //   lane appends them to that entry, so the pre-warm reads it again before each build and asks a crate red since next (`late.rs`).
 // - IT YIELDS TO A BUILDER THAT ARRIVES (468 T240). A pool tree's release starts a pre-warm too, while the tree is idle

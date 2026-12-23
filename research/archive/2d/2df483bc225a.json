@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T22:29:28+00:00",
+ "final_url": "https://web.archive.org/web/20240811180157id_/https://akita.repo.nii.ac.jp/record/544/files/KJ00003583495.pdf",
+ "first": "2d/2df483bc225a/20261222T222256Z",
+ "gm_copies": [],
+ "keys": [
+  "wakino-kiso-felling"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "2d/2df483bc225a/20261222T222921Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "57e63c21811cabaa5697082641bc98e4efd195af92f0206d325cf1cb8ad6cbbb",
+ "url": "https://akita.repo.nii.ac.jp/record/544/files/KJ00003583495.pdf"
+}

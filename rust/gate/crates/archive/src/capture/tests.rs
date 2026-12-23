@@ -1,4 +1,4 @@
-// One capture in the order of plan D2 (feature 449 T146): each branch's outcome, files and record as `archive.py` made them.
+// One capture: the outcome, the files and the record of each way a page can answer.
 
 use serde_json::json;
 
@@ -61,7 +61,7 @@ fn a_dead_page_takes_a_snapshot_then_the_gms_copy_else_is_unreachable() {
     let r = w.research();
     let mut fake = Fake::default();
     snapshot(&mut fake, "http://h/snap", 200);
-    // the snapshot rendered whole, its text the served one where the render shows none
+    // a snapshot whose render shows no text keeps the text of the page as served
     fake.renders.insert(
         "https://web.archive.org/web/20200101000000/x".into(),
         ("M".into(), String::new()),
@@ -91,7 +91,7 @@ fn a_dead_page_takes_a_snapshot_then_the_gms_copy_else_is_unreachable() {
         .unwrap()
         .files
         .is_empty());
-    // a snapshot that will not fetch is none
+    // a snapshot that will not fetch counts as none
     snapshot(&mut fake, "http://h/snapdown", 404);
     assert_eq!(
         capture(&mut fake, "http://h/snapdown", false, "", &r)
@@ -102,7 +102,7 @@ fn a_dead_page_takes_a_snapshot_then_the_gms_copy_else_is_unreachable() {
     assert!(from_snapshot(&mut fake, "http://h/unasked", "why", &r)
         .unwrap()
         .is_none());
-    // a snapshot whose render shows text: that text kept, not the served page's
+    // a snapshot whose render shows text keeps that text
     snapshot(&mut fake, "http://h/snap", 200);
     fake.renders.insert(
         "https://web.archive.org/web/20200101000000/x".into(),

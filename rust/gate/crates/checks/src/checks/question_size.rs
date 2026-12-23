@@ -61,9 +61,7 @@ fn size(path: &Path) -> usize {
 }
 
 fn merge_base(root: &Path) -> String {
-    git_text(root, &["merge-base", "HEAD", "origin/main"])
-        .trim()
-        .to_owned()
+    l7r_gate_core::delta_base::of(root)
 }
 
 #[cfg(test)]

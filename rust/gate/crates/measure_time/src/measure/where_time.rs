@@ -1,17 +1,17 @@
-// `make where-time F=<feature> [SINCE=<ISO>] [UNTIL=<ISO>] [BY=tick]` - where a feature's time went, by task (feature 385 T77, plan D96; ported from
-// `scripts/measure/where_time.py` by feature 449 T119, `ask:449-T83-scope`, no door).
+// `make where-time F=<feature> [SINCE=<ISO>] [UNTIL=<ISO>] [BY=tick]`: where a feature's time went, by task.
 //
-// WHY. The GM's step-back of 2026-10-18 asked for each task's time by piece; the scratch script that answered it booked T05 224 minutes,
-// about 80 of them the overnight stall: hook events cut the 04:20-09:15 gap into pieces under an hour, each booked "thinking". So from a
-// session's `Stop` to its next `UserPromptSubmit` every gap is BETWEEN TURNS - waiting on background work, on the GM, or the GM away
-// (feature 385 T90, D111). A notification that wakes the session fires the prompt hooks, so a woken turn's work is booked to its task.
+// From a session's `Stop` to its next `UserPromptSubmit` every gap is between turns: waiting on background work, on the GM, or the
+// GM away. Other hook events fall inside such a stretch, and without this rule they would cut a night's stall into pieces under an
+// hour, each booked as thinking. A notification that wakes the session fires the prompt hooks too, so a woken turn's work is booked
+// to its task.
 //
-// THE TABLES. Each gap between a session's events goes to the task its tool call NAMES, else the last named, else the one the clone's
-// last `make task-start` made active (T89, D110), in `feature-report`'s categories grouped into buckets; the agents table (`columns::spent`,
-// feature 451 T10) books each agent's minutes and tokens to the task its lines name, beside the rework. `--by-tick` books each tick-to-tick window instead (T115, D132).
+// Each gap between a session's events goes to the task its tool call names, else the last named, else the one the clone's last
+// `make task-start` made active, in `feature-report`'s categories grouped into buckets. The agents table (`columns::spent`) books
+// each agent's minutes and tokens to the task its lines name, beside the rework. `--by-tick` books each tick-to-tick window
+// instead.
 //
-// ONE READER (feature 451 T11, D7): `make feature-report` shows these columns for its feature through [`columns_text`], the same text
-// but the row per agent, never a copy of the reading.
+// `make feature-report` shows these columns for its feature through [`columns_text`], the same text but the row per agent, so that
+// the two cannot disagree.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -35,20 +35,18 @@ use super::task_time::held;
 use crate::Reply;
 
 const WAIT_WORK: &str = "waiting on work";
-// An agent's span's lines, which a wait between turns is booked by (T09: read from every feature's log, `columns::flight`'s doc).
+// The lines of an agent's span, by which a wait between turns is booked; read from every feature's log.
 const AGENT_LINES: [&str; 2] = ["SubagentStart", "SubagentStop"];
 const WAIT_GM: &str = "the GM";
 const GM_AWAY: &str = "the GM away";
-// The guard's table's buckets (`event_log_hooks::BUCKETS`, feature 451 D2) are columns of their own since T08: a Bash call with a `make`
-// is booked by it through that table (`columns::line_bucket`), so a past log's frozen `cat` re-books; `quick test`, `test file` and `gate`
-// are a past log's cats of a line with no `make`. `compile` is the phases a call holds (D4), split out of its gap.
-// The column of the time the session spent in another feature's turn between this one's (T09's plan review, 2026-11-21).
+// The column of the time the session spent in another feature's turn between this one's. In [`BUCKET`], `quick test`, `test file`
+// and `gate` are what older logs give a line with no `make`; one with a `make` is booked by it (`columns::line_bucket`).
 const ANOTHER: &str = "another feature";
 const BUCKET: [(&str, &str); 32] = [
     ("tests", "tests"),
     ("compile", "compile"),
     (columns::SLOT_WAIT, columns::SLOT_WAIT),
-    // a phase's category (451 T153, `columns::PHASE_COLUMNS`), split out of a call's gap as compile is
+    // a phase's category (`columns::PHASE_COLUMNS`), split out of a call's gap as compile is
     ("hook suites", "hook suites"),
     ("map generation", "map generation"),
     ("docs", "docs"),
@@ -117,7 +115,7 @@ const COLUMNS: [&str; 24] = [
     ANOTHER,
 ];
 
-// The bucket a category goes to (`bucket`).
+// The bucket a category goes to.
 #[must_use]
 pub fn bucket(cat: &str) -> &str {
     if let Some((_, b)) = BUCKET.iter().find(|(c, _)| *c == cat) {
@@ -135,7 +133,7 @@ pub fn bucket(cat: &str) -> &str {
     "tools"
 }
 
-// The task the last start at or before `t` made active, `-` before any (`task_at`).
+// The task the last start at or before `t` made active, `-` before any.
 #[must_use]
 pub fn task_at(starts: &[(f64, String)], t: f64) -> String {
     starts
@@ -145,7 +143,7 @@ pub fn task_at(starts: &[(f64, String)], t: f64) -> String {
         .map_or_else(|| "-".to_owned(), |(_, k)| k.clone())
 }
 
-// The class of the between-turns window that opens at the `Stop` `evs[i]` (D111), by the prompt that ends it (`window_class`).
+// The class of the between-turns window that opens at the `Stop` `evs[i]`, by the prompt that ends it.
 fn window_class(evs: &[&Event], i: usize) -> Result<&'static str, Raised> {
     for e in evs[i + 1..].iter().filter(|e| !on(e, FOREIGN)) {
         if need(e, "ev")? == "UserPromptSubmit" {
@@ -163,8 +161,8 @@ fn window_class(evs: &[&Event], i: usize) -> Result<&'static str, Raised> {
     Ok(WAIT_WORK)
 }
 
-// The pattern of the one task a tool call's input names - `T=T60`, `TASK=T60`, "task T60", a `385 T60:` commit, a plan bundle's
-// `plan-...-T60`, a `## T60 - ` or `### T60 ` heading (feature 385 T89, plan D110; `named_task`'s).
+// The pattern of the one task a tool call's input names: `T=T60`, `TASK=T60`, "task T60", a `385 T60:` commit, a plan bundle's
+// `plan-...-T60`, a `## T60 - ` or `### T60 ` heading.
 #[must_use]
 pub fn named_pattern(feature_no: &str) -> Regex {
     let lead = if feature_no.is_empty() {
@@ -177,7 +175,7 @@ pub fn named_pattern(feature_no: &str) -> Regex {
     ))
 }
 
-// The one task `text` names, or "" when it names none or several (`named_task`).
+// The one task `text` names, or "" when it names none or several.
 #[must_use]
 pub fn named_task(text: &str, pattern: &Regex) -> String {
     let mut ids: Vec<String> = pattern
@@ -194,11 +192,11 @@ pub fn named_task(text: &str, pattern: &Regex) -> String {
     }
 }
 
-// tool-use id -> its input as `json.dumps` writes it, from each session's transcript (`<projects>/*/<sid>.jsonl`, `transcript_inputs`).
+// tool-use id -> its input as JSON text, from each session's transcript (`<projects>/*/<sid>.jsonl`).
 //
 // # Errors
 //
-// A transcript line holding a tool use that is no object, or whose content is not iterable: the Python's raise.
+// A transcript line holding a tool use that is no object, or whose content is a number or `true`.
 pub fn transcript_inputs(
     sids: &[String],
     projects: &Path,
@@ -259,15 +257,15 @@ pub fn transcript_inputs(
 pub struct Tables {
     // Seconds by task and bucket, tasks in the order first booked.
     pub time: Vec<(String, Tally<String>)>,
-    // Each agent under its task, with its minutes and tokens (T10, `columns::spent`).
+    // Each agent under its task, with its minutes and tokens (`columns::spent`).
     pub spent: Vec<columns::spent::Row>,
-    // The tasks of each refused landing (T10).
+    // The tasks of each refused landing.
     pub refused: Vec<Vec<String>>,
-    // The task of each plan re-round (T11, `columns::spent::rerounds`).
+    // The task of each plan re-round (`columns::spent::rerounds`).
     pub rerounds: Vec<String>,
     // Which rule booked each gap's seconds: `named`, `carried`, `the mark`.
     pub rules: Tally<String>,
-    // The seconds of the waits between turns on work by what held them (T09): `shell`, `agent`, `monitor`, or `none`.
+    // The seconds of the waits between turns on work by what held them: `shell`, `agent`, `monitor`, or `none`.
     pub waits: Tally<String>,
 }
 
@@ -283,7 +281,7 @@ fn row<'a>(rows: &'a [(String, Tally<String>)], task: &str) -> Option<&'a Tally<
     rows.iter().find(|(k, _)| k == task).map(|(_, t)| t)
 }
 
-// The events in time order, the Python's `sorted(events, key=lambda e: parse_t(e["t"]))`.
+// The events in time order.
 fn by_time(events: &[Event]) -> Result<Vec<&Event>, Raised> {
     let mut keyed = Vec::with_capacity(events.len());
     for e in events {
@@ -293,12 +291,12 @@ fn by_time(events: &[Event]) -> Result<Vec<&Event>, Raised> {
     Ok(keyed.into_iter().map(|(_, e)| e).collect())
 }
 
-// The tables (`tables`). With `inputs` (tool-use id -> its input), a gap goes to the task its tool call NAMES, else the last named,
-// else the mark (T89, D110).
+// The tables. With `inputs` (tool-use id -> its input), a gap goes to the task its tool call names, else the last named, else the
+// mark.
 //
 // # Errors
 //
-// An event with no kind or a time the Python could not read.
+// An event with no kind or a time that cannot be read.
 #[expect(clippy::implicit_hasher, reason = "the map `transcript_inputs` makes")]
 pub fn tables(
     events: &[Event],
@@ -336,24 +334,24 @@ pub fn tables(
     let inputs = inputs.filter(|i| !i.is_empty());
     for k in &order {
         let evs = &groups[k];
-        // `opener`: the `Stop` that opened the wait between turns, whose `inflight` runs the wait is booked to (T09)
-        // `away`: inside another feature's turn
+        // `opener`: the `Stop` that opened the wait between turns, whose `inflight` runs the wait is booked to
         let (mut between, mut window, mut last, mut opener, mut away) =
             (false, "", String::new(), None::<&Event>, false);
-        // the main session's call or state a subagent's line falls inside (`booking`'s doc)
+        // the main session's call or state a subagent's line falls inside (see [`Booking`])
         let mut held: (String, Option<&columns::Split>) = ("thinking".to_owned(), None);
         for i in 0..evs.len().saturating_sub(1) {
             let (a, b) = (evs[i], evs[i + 1]);
             let ev = need(a, "ev")?;
-            // a subagent's own call, or a subagent's start or stop: the session goes on with what it was doing (T08's model check)
-            // a line of another feature's turn (`with_turns`) moves no state of this one's: it only opens or closes that turn (T09)
+            // a subagent's own call, or a subagent's start or stop: the session goes on with what it was doing. A line of another
+            // feature's turn (`with_turns`) moves no state of this one's: it only opens or closes that turn
             let foreign = on(a, FOREIGN);
             let theirs = (on(a, "tool") && on(a, "by"))
                 || ev == "SubagentStart"
                 || ev == "SubagentStop"
                 || foreign;
             if foreign {
-                // away from its prompt to the session's next line of this feature's: the waits between that feature's turns are its own
+                // away from the other feature's prompt until the session's next line of this one: the waits between the other
+                // feature's turns belong to that feature
                 away = away || ev == "UserPromptSubmit";
             } else if ev == "Stop" && !between {
                 (window, opener) = (window_class(evs, i)?, Some(a));
@@ -363,7 +361,8 @@ pub fn tables(
             if !theirs {
                 away = false;
                 // the session's own line moves its state on even across a zero gap: a background agent's `PostToolUse` and its
-                // `SubagentStart` share a millisecond, and skipping first left the launch's category held for the thinking after it
+                // `SubagentStart` share a millisecond, and skipping that gap first would hold the launch's category for the
+                // thinking after it
                 held = if ev == "PreToolUse" {
                     (pre_cat(a, &booking.goal), booking.splits.get(&s(a, "id")))
                 } else {
@@ -413,7 +412,7 @@ pub fn tables(
     Ok(t)
 }
 
-// The rule a gap's task is found by and the task: the one its call names, else the last named, else the mark at `t0` (T89, D110).
+// The rule a gap's task is found by and the task: the one its call names, else the last named, else the mark at `t0`.
 fn carry(
     named: &str,
     last: &mut String,
@@ -431,7 +430,7 @@ fn carry(
     }
 }
 
-// A wait on work booked, each second to the run in flight that held it (T09, D3; `columns::flight`'s doc), and counted by what held it.
+// A wait on work booked, each second to the run in flight that held it, and counted by what held it.
 fn wait(t: &mut Tables, task: &str, booked: Vec<(String, &'static str, f64)>) {
     for (col, held, secs) in booked {
         add(&mut t.time, task, &col, secs);
@@ -440,22 +439,22 @@ fn wait(t: &mut Tables, task: &str, booked: Vec<(String, &'static str, f64)>) {
     }
 }
 
-// What a call's gap is booked by beyond its line (feature 451 T08): the compile and landing-gate spans of each call ([`columns::splits_by_id`]) and the
-// Makefile's default goal. A subagent's call (`by`) inside the main session's turn is booked as what the session was doing - the call it
-// was waiting on, or the model - so a builder's line no longer cuts the session's `make static` in two; between turns it keeps the wait.
+// What a call's gap is booked by beyond its line: the phases each call holds ([`columns::splits_by_id`]) and the Makefile's default
+// goal. A subagent's call (`by`) inside the main session's turn is booked as what the session was doing, the call it was waiting on
+// or the model, so that a builder's line does not cut the session's `make static` in two; between turns it keeps the wait.
 #[derive(Default)]
 pub struct Booking {
-    // tool-use id -> its run's compile and landing-gate spans.
+    // tool-use id -> its run's phases.
     pub splits: HashMap<String, columns::Split>,
     // The Makefile's default goal.
     pub goal: String,
-    // The window's background runs and agents, which a wait between turns is booked to (T09).
+    // The window's background runs and agents, which a wait between turns is booked to.
     pub flight: columns::Flight,
-    // agent id -> its tokens, from its transcript (T10).
+    // agent id -> its tokens, from its transcript.
     pub tokens: HashMap<String, columns::spent::Tok>,
-    // The tasks of each refused landing (T10).
+    // The tasks of each refused landing.
     pub refused: Vec<Vec<String>>,
-    // Each plan re-round's time and the task its line names (T11).
+    // Each plan re-round's time and the task its line names.
     pub rerounds: Vec<(f64, String)>,
 }
 
@@ -471,12 +470,12 @@ fn pre_cat(e: &Event, goal: &str) -> String {
     }
 }
 
-// `sum(values)` from Python's `0`, never Rust's `-0.0`.
+// The sum of the values, from `0.0` because an empty sum of floats is `-0.0`, which would print its sign.
 fn total(t: &Tally<String>) -> f64 {
     t.items().iter().fold(0.0, |a, (_, v)| a + v)
 }
 
-// The tables as Markdown (`render`): the critical path by task, then what was spent beside it (`columns::spent::render`).
+// The tables as Markdown: the critical path by task, then what was spent beside it (`columns::spent::render`).
 #[must_use]
 pub fn render(t: &Tables, order: &[String]) -> String {
     render_each(t, order, true)
@@ -531,12 +530,12 @@ fn render_each(t: &Tables, order: &[String], each: bool) -> String {
     lines.join("\n")
 }
 
-// (UTC seconds, task) of each task's tick: the first commit in `git log --reverse --format=@@%cI -p -- tasks.md` that turned its box
-// `[x]` (feature 385 T115, D132; `parse_ticks`).
+// (UTC seconds, task) of each task's tick: the first commit in the `git log --reverse --format=@@%cI -p` of its task files that
+// turned its box `[x]`.
 //
 // # Errors
 //
-// A commit time `fromisoformat` refuses.
+// A commit time that cannot be read.
 pub fn parse_ticks(log_p: &str) -> Result<Vec<(f64, String)>, Raised> {
     static TICK: std::sync::LazyLock<Regex> =
         std::sync::LazyLock::new(|| super::events::re(r"^\+- \[x\] (T\d+[a-z]?)\b"));
@@ -555,13 +554,13 @@ pub fn parse_ticks(log_p: &str) -> Result<Vec<(f64, String)>, Raised> {
     Ok(out)
 }
 
-// (start, end, label) of each tick's window - from the tick before it (or `since`) to it - the tasks ticked in one commit sharing a
-// window, "T96+T98" (D132; `tick_windows`).
+// (start, end, label) of each tick's window, from the tick before it (or `since`) to it; the tasks ticked in one commit share a
+// window, "T96+T98".
 #[must_use]
 pub fn tick_windows(ticks: &[(f64, String)], since: f64) -> Vec<(f64, f64, String)> {
     let mut by_t: Vec<(f64, Vec<&str>)> = Vec::new();
     for (t, k) in ticks.iter().filter(|(t, _)| *t >= since) {
-        // a dict keyed by the tick's time: one commit's ticks share it exactly
+        // one commit's ticks share its time exactly, so equal floats are one commit
         #[expect(clippy::float_cmp, reason = "the Python's dict keys, equal floats")]
         let same = |at: &f64| at == t;
         match by_t.iter_mut().find(|(at, _)| same(at)) {
@@ -581,7 +580,7 @@ pub fn tick_windows(ticks: &[(f64, String)], since: f64) -> Vec<(f64, f64, Strin
 }
 
 // The task starts of the feature (`<git common dir>/task-starts.jsonl`), in time order: those at or after `since`, and the last one
-// before it - the task at hand when the window opens (T207: cutting it booked the window's first stretch to `-`).
+// before it, the task at hand when the window opens, without which the window's first stretch would go to no task.
 fn starts(root: &Path, name: &str, since: &str) -> Result<Vec<(f64, String)>, Raised> {
     let common = git(
         root,
@@ -589,7 +588,7 @@ fn starts(root: &Path, name: &str, since: &str) -> Result<Vec<(f64, String)>, Ra
     )?;
     let common = strip(&common);
     let path = Path::new(if common.is_empty() { "." } else { common }).join("task-starts.jsonl");
-    // a start and its `make task-unstart` read as no start (451 T359)
+    // a start that `make task-unstart` took back is no start
     let text = l7r_records::features::marks::live_starts(&super::events::text_if_file(&path)?);
     let mut out: Vec<(f64, String)> = Vec::new();
     let mut last_before: Option<(f64, String)> = None;
@@ -623,7 +622,7 @@ fn starts(root: &Path, name: &str, since: &str) -> Result<Vec<(f64, String)>, Ra
     Ok(out)
 }
 
-// `where_time.py`'s command line.
+// The command line.
 #[must_use]
 pub fn cli(args: &[String], projects: &Path) -> Reply {
     let specs = [
@@ -663,8 +662,8 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-// The window's events (cut at UNTIL), its sessions, its runs and what the tables book a call's gap by (feature 451 T08). The logs are read
-// to their end, so a run still going at UNTIL is found and clipped there, not dropped.
+// The window's events (cut at UNTIL), its sessions, its runs and what the tables book a call's gap by. The logs are read to their
+// end, so that a run still going at UNTIL is found and clipped there, not dropped.
 type Booked = (Vec<Event>, Vec<String>, columns::Runs, Booking);
 
 fn booked(
@@ -676,7 +675,7 @@ fn booked(
 ) -> Result<Booked, Raised> {
     let logs = event_logs(root, name);
     let mut loaded = load_all(&logs, &[], since, "")?;
-    // a pool tree's phases by the task that held the tree, as `make task-time` reads them (451 T391)
+    // a pool tree's phases by the task that held the tree, as `make task-time` reads them
     held::retask(&mut loaded.aside, &held::of(root), name);
     let mut sids: Vec<String> = loaded
         .stream
@@ -686,7 +685,7 @@ fn booked(
         .collect();
     sids.sort();
     sids.dedup();
-    // the sessions' turn lines from every feature's log, since they are filed in whichever was active (T09, `turn_lines`' doc)
+    // the sessions' turn lines from every feature's log, since each is filed in whichever feature was active
     let turns = turn_lines(root, &sids, (since, until));
     let events: Vec<Event> = with_turns(&loaded.stream, turns)
         .into_iter()
@@ -703,7 +702,7 @@ fn booked(
     };
     let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap_or_default();
     let goal = columns::default_goal(&makefile);
-    // an agent's tokens inside the window; a `since` the reader cannot read (a date alone) cuts nothing below
+    // an agent's tokens inside the window; a `since` the reader cannot read cuts nothing below
     let lo = if since.is_empty() {
         f64::MIN
     } else {
@@ -724,10 +723,10 @@ fn booked(
         &loaded.stream,
         end,
     )?;
-    // the agents' minutes are their spans inside the window, each second once: the logs are read whole (T10, `spent::clip`)
+    // the agents' minutes are their spans inside the window, each second once: the logs are read whole
     columns::spent::clip(&mut flight.agents, (lo, end));
-    // the re-rounds read the feature's log from its first line, a round before SINCE a later one's earlier round (T11's plan review,
-    // 2026-11-21); with no SINCE the window's lines are the log's
+    // the re-rounds read the feature's log from its first line, because a round before SINCE makes one inside it a later round;
+    // with no SINCE the window's lines are the log's
     let whole = if since.is_empty() {
         None
     } else {
@@ -745,7 +744,7 @@ fn booked(
     Ok((events, sids, runs, booking))
 }
 
-// `main` after its arguments: the tables' text, or the missing directory's message (exit 2).
+// The command after its arguments: the tables' text, or the missing directory's message (exit 2).
 fn run(
     feature: &str,
     since: &str,
@@ -767,9 +766,8 @@ fn run(
         let starts = starts(&root, &name, since)?;
         let (events, _, _, booking) = booked(&root, &name, (since, until), &starts, projects)?;
         let feature_no = name.split('-').next().unwrap_or_default();
-        // ...EACH TASK'S TICK WINDOW (feature 385 T115, D132): what the GM's speed question was answered with by hand
-        // ...a tick the tick archived in the same write is in tasks-done.md's history (feature 449 T142)
-        // ...or in a new part of a split feature's archive, folded in the same write (451 T537); wherever it stood (498 T04)
+        // each task's tick window, from the history of tasks.md, of tasks-done.md where a tick archived its task in the same write,
+        // and of a split archive's parts, in either layout
         let mut args = vec![
             "log".to_owned(),
             "--reverse".to_owned(),
@@ -820,13 +818,13 @@ fn run(
     )?))
 }
 
-// The text `make where-time` prints for feature `name` (its spec directory's name) over `since` to `until`, by start: the critical path
-// by task, the agents and the rework beside it - each agent's row only where `each` - what booked the gaps, the waits by what held them,
-// and the runs table. `make feature-report` reads it here, `each` off (feature 451 T11, D7: one reader, no copy).
+// The text `make where-time` prints for feature `name` (its spec directory's name) over `since` to `until`, by start: the critical
+// path by task, the agents and the rework beside it (each agent's own row only where `each`), what booked the gaps, the waits by
+// what held them, and the runs table. `make feature-report` reads it here, `each` off.
 //
 // # Errors
 //
-// What the reading raised: a line's time it cannot read, git's failure.
+// A line's time that cannot be read, or git's failure.
 pub fn columns_text(
     root: &Path,
     name: &str,
@@ -839,8 +837,7 @@ pub fn columns_text(
     let feature_no = name.split('-').next().unwrap_or_default();
     let inputs = transcript_inputs(&sids, projects)?;
     let t = tables(&events, &starts, Some(&inputs), feature_no, &booking)?;
-    // the tasks in the order of their first start, a task never started first: the Python sorted a set, so among those its order was its
-    // string hash's; here it is the order first booked
+    // the tasks with no start come first, in the order first booked, and the rest follow by their first start
     let first = |k: &str| starts.iter().find(|(_, t)| t == k).map_or(0.0, |(s, _)| *s);
     let mut order: Vec<String> = t.time.iter().map(|(k, _)| k.clone()).collect();
     for k in t

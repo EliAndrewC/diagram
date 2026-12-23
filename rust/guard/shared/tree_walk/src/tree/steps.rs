@@ -1,17 +1,16 @@
-// A command as the steps a shell takes through it (490 T94): each simple command as it was written, its quotes kept, with where a
-// subshell opens and closes, so a reader that follows `cd` leaves a subshell's own behind, and with the text its stdin holds where
-// the command itself writes it, so a reader can follow a script a shell is fed.
+// A command as the steps a shell takes through it: each simple command as it was written, its quotes kept, with where a subshell
+// opens and closes, so a reader that follows `cd` leaves a subshell's own behind, and with the text its stdin holds where the
+// command itself writes it, so a reader can follow a script a shell is fed.
 
 use super::quoted::{held, nested_spans, shown};
 use super::split::{segments, Piece};
 use super::{carry_heredocs, joined, HEREDOC_WORD};
 
-// One step of a command, in the order bash reads them.
+// One step of a command; they come in the order bash reads them.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Step {
     // A subshell, or a `$(...)` inside a word, opens.
     Open,
-    // It closes.
     Close,
     // A simple command, and the heredoc on its stdin: its own, or the one of the command whose output is piped into it.
     Run { text: String, fed: Option<String> },
@@ -69,7 +68,6 @@ fn uncommented(text: &str) -> String {
     out + rest
 }
 
-// Where the first comment of `text` opens.
 fn comment(text: &str) -> Option<usize> {
     let opens = |at: usize| {
         text[..at]

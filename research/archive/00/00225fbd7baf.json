@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T22:50:05+00:00",
+ "final_url": "https://web.archive.org/web/20250731021357id_/https://rekihaku.repo.nii.ac.jp/record/1274/files/kenkyuhokoku_115_11.pdf",
+ "first": "00/00225fbd7baf/20261222T225001Z",
+ "gm_copies": [],
+ "keys": [
+  "iwata-2004-kujukuri-land"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "00/00225fbd7baf/20261222T225001Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "768e9d0f57675e3cbe71528b1071db8fea08b82553f75f87c001ad8495979f84",
+ "url": "https://rekihaku.repo.nii.ac.jp/record/1274/files/kenkyuhokoku_115_11.pdf"
+}

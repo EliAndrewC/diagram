@@ -211,3 +211,13 @@
 - **Taken**: a file a trial, kept by `other_writes` as the line in the entry is (why.md): the same record, the same writer.
 - **Reopens**: two close-outs' filings that meet in a file both wrote.
 - **Measurements**: none new; 500 T58's close-out findings, 2026-12-22.
+
+## The status line's format is the session's to edit (2026-12-22, 502 T02)
+
+- **Weighed**: the format, `docs/settings/status-line.jinja`, left to a builder's task, to `COORDINATOR_EDIT_OK`, or kept.
+- **Rejected**: a task a wording: the GM, 2026-12-22, wants to "experiment with the status line" with no new task. An escape
+  each time: it would record as a bypass what he asked for.
+- **Taken**: kept, `other_writes` and `filings_own_files` (why.md); `make status-line DRAFT=<file>` names a draft's errors, and a
+  broken file shows the last good format.
+- **Reopens**: a format filed that its test (`the_tracked_format_reads`) finds broken.
+- **Measurements**: none; the GM's words, `specs/502-lane-builder-followups-9/request.md`.

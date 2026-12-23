@@ -73,6 +73,14 @@ fn commit(at: &str, message: &str) {
     git(at, &["commit", "-q", "-m", message]);
 }
 
+// The feature directory `from` moved to `to` in the tree and the index, as `git mv` leaves it.
+fn moved(at: &str, from: &str, to: &str) {
+    let to = Path::new(at).join(to);
+    std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+    std::fs::rename(Path::new(at).join(from), to).unwrap();
+    git(at, &["add", "."]);
+}
+
 fn run_push(at: &str, transcript: &str) -> Vec<Answer> {
     run("scripts/sync-with-main.sh done", at, transcript)
 }
@@ -744,4 +752,50 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
             && !refused(&got, "finish the work and close")
     );
     assert!(!refused(&got, "Reopening a feature"));
+}
+
+// 498 T05: a feature moved to the new layout is no new one, is read there at a revision that holds it so, and one the push reopens is
+// named where it stands; a new feature filed there still owes its approval.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
+#[test]
+fn a_feature_of_the_new_layout_is_read_where_it_stands() {
+    let closed = "# 308\n\n**Status**: Done 2026-12-01\n";
+    let (_dir, at, tr) = based("new-layout", &[("308-done", closed)]);
+    for f in ["308-done", "377-held"] {
+        moved(
+            &at,
+            &format!("specs/{f}"),
+            &format!("specs/open/features/{f}"),
+        );
+    }
+    assert!(run("git commit -m x", &at, &tr).is_empty());
+    commit(&at, "moved");
+    let state = |rev: &str| super::at_rev(&at, rev, "308-done").unwrap().state;
+    assert_eq!((state("origin/main"), state("HEAD")), ("closed", "closed"));
+    assert!(super::at_rev(&at, "HEAD", "308").is_none());
+    assert!(run_push(&at, &tr).is_empty());
+    let new = "specs/open/features/391-held/spec.md";
+    assert!(is_new(&at, new, "held"));
+    spec(&at, "open/features/308-done", "# 308\n\n**Status**: Open\n");
+    commit(&at, "reopened");
+    let named = "specs/open/features/308-done/spec.md: closed before";
+    assert!(refused(&run_push(&at, &tr), named));
+    spec(&at, "open/features/391-held", "# no line\n");
+    git(&at, &["add", "."]);
+    assert!(refused(&run("git commit -m x", &at, &tr), new));
+}
+
+// 498 T05: an overflow line's predecessor is read where it stands, its **Successors** line there.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.overflow_line.
+#[test]
+fn a_moved_predecessor_names_its_successor() {
+    let (_dir, at, tr) = overflowed("moved-477", 99, "# 477\n\n**Successors**: 492\n");
+    git(&at, &["add", "."]);
+    moved(&at, "specs/477-long", "specs/closed/features/477-long");
+    commit(&at, "moved");
+    spec(&at, "open/features/492-long-3", OVERFLOW);
+    git(&at, &["add", "."]);
+    let got = run("git commit -m x", &at, &tr);
+    assert!(got.is_empty(), "{got:?}");
 }

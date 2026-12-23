@@ -68,6 +68,20 @@ fn ran(root: &Path, world: &World, fresh: bool) -> (Reply, Vec<String>, Vec<Stri
     asked(root, world, fresh, ("test", "test --no-run"))
 }
 
+// A plain `test` over `land`, `lane` and the guard, as the correctness tier's `rust-changed` runs its crates, `critical` or not.
+fn plain(root: &Path, world: &World, critical: usize) -> (Reply, Vec<String>, Vec<String>) {
+    let args = own(&[
+        "test",
+        "--crate",
+        "rust/gate/crates/land",
+        "--crate",
+        "rust/gate/crates/lane",
+        "--crate",
+        "rust/guard",
+    ]);
+    run_as(root, world, (false, critical), (&args, "test --no-run"))
+}
+
 // `ran` for either step of the dependents: `cmd`, its cargo calls those opening with `opens`.
 fn asked(
     root: &Path,
@@ -75,7 +89,19 @@ fn asked(
     fresh: bool,
     (cmd, opens): (&str, &str),
 ) -> (Reply, Vec<String>, Vec<String>) {
-    let slots = scratch("rustc-joined-slots");
+    let args = own(&[cmd, "--dependents", "--crate", "rust/gate/crates/plan"]);
+    run_as(root, world, (fresh, 0), (&args, opens))
+}
+
+// The command line `args` over a world `fresh` or not, `critical` slots its own.
+fn run_as(
+    root: &Path,
+    world: &World,
+    (fresh, critical): (bool, usize),
+    (args, opens): (&[String], &str),
+) -> (Reply, Vec<String>, Vec<String>) {
+    let slots = root.join(".git/slots");
+    std::fs::create_dir_all(&slots).unwrap();
     let here = || World {
         cargo: world.cargo.clone(),
         path_dir: world.path_dir.clone(),
@@ -83,12 +109,15 @@ fn asked(
         no_reuse: fresh,
         slots: quick(&slots, 2),
         small: lane(&slots, 2),
+        critical: crate::rustc::slot::Slots {
+            stem: "critical",
+            ..quick(&slots, critical)
+        },
         ..part_of(root)(Vec::new())
     };
     let before = calls(world).len();
     let taker = super::runlock::taker(std::process::id().into(), 60_000);
-    let args = own(&[cmd, "--dependents", "--crate", "rust/gate/crates/plan"]);
-    let done = crate::rustc::checks(&args, cmd, &here, &taker);
+    let done = crate::rustc::checks(args, &args[0], &here, &taker);
     let made = calls(world).split_off(before);
     let builds = made
         .iter()
@@ -194,6 +223,45 @@ fn a_fresh_run_joins_nothing() {
     plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
     let (_, builds, _) = ran(&root, &world, true);
     assert_eq!(builds, ["land", "lane", "guard"]);
+}
+
+// Catches a promotion's test run going back in line for a compile place at every crate (check-3587, 2026-12-22: 13 of 16 builds).
+#[test]
+fn a_promotion_s_test_builds_are_one_call_a_family_and_a_builder_s_are_not() {
+    let (root, world) = shape();
+    let (done, builds, exes) = plain(&root, &world, 1);
+    assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
+    assert_eq!(builds, ["pkg-land+pkg-lane", "land", "lane", "guard"]);
+    // every crate's tests whole, by its own run
+    assert_eq!(exes, ["guard-lib", "land-lib", "lane-lib"]);
+    // one take of the critical slot a build that compiles, none for a crate the joined build made
+    let holds = std::fs::read_to_string(root.join(".git/slots/holds.jsonl")).unwrap();
+    let taken = holds.matches(r#""slot":"critical""#).count();
+    assert_eq!(taken, 2, "{holds}");
+    // a builder's own run of the same crates keeps the short lane, crate by crate
+    let (root, world) = shape();
+    let (_, builds, _) = plain(&root, &world, 0);
+    assert_eq!(builds, ["land", "lane", "guard"]);
+}
+
+// Catches a red crate hidden, or a green one blamed, by the promotion's joined build.
+#[test]
+fn a_promotion_s_red_joined_build_leaves_the_red_crate_to_name_itself() {
+    let (root, world) = shape();
+    std::fs::write(world.target.join("red"), "lane").unwrap();
+    let (done, builds, exes) = plain(&root, &world, 1);
+    assert_eq!(done.code, 1);
+    assert_eq!(builds[..3], ["pkg-land+pkg-lane", "land", "lane"]);
+    assert!(exes.contains(&"land-lib".to_owned()), "{exes:?}");
+    let why = done.stderr;
+    assert!(
+        why.contains("test FAILED on rust/gate/crates/lane\n"),
+        "{why}"
+    );
+    assert!(
+        !why.contains("test FAILED on rust/gate/crates/land\n"),
+        "{why}"
+    );
 }
 
 // `check --dependents`, the step before the tests (497 T76): a day's steps waited 40,843 s for tokens, crate by crate.

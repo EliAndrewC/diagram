@@ -63,7 +63,8 @@ pub(crate) fn is_plan(path: &str) -> bool {
 // `archive/plan-done` (477 T141); None for any other, so a search of the whole tree (`grep -rn x .`) is no read.
 fn reached(dir: &str) -> Option<String> {
     let dir = dir.trim_end_matches('/');
-    let parts: Vec<&str> = dir.split('/').collect();
+    let today = l7r_records::features::spec_dir::as_today(dir);
+    let parts: Vec<&str> = today.split('/').collect();
     let last = parts.last().copied().unwrap_or_default();
     // `names` the last parts, a feature's directory before them and `specs` before that
     let under = |names: &[&str]| {
@@ -77,7 +78,7 @@ fn reached(dir: &str) -> Option<String> {
         // the archive's parts, or the open plan's (477 T329)
         Some(format!("{dir}/*"))
     } else if last == "specs" {
-        Some(format!("{dir}/*/**"))
+        Some(format!("{today}/*/**"))
     } else if glob_is(last, plan_parts::DIR)
         || (parts.len() > 1 && parts[parts.len() - 2] == "specs" && !last.contains('.'))
     {
@@ -244,21 +245,16 @@ pub(crate) fn served(path: &str, home: &Path, feature: &str, tasks: &[&str]) -> 
     if conflicted(&std::fs::read_to_string(file).unwrap_or_default()) {
         return false;
     }
-    let Some(dir) = std::fs::read_dir(home.join("specs"))
+    let Some(dir) = l7r_records::features::spec_dir::matching(home, feature)
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .find(|d| {
-            d.file_name()
-                .is_some_and(|n| n.to_string_lossy().starts_with(&format!("{feature}-")))
-        })
+        .next()
     else {
         return false;
     };
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     // a part `specs`, then one naming (or a glob matching, 477 T139) the feature's directory, then a file under it
-    let parts: Vec<&str> = path
+    let today = l7r_records::features::spec_dir::as_today(path);
+    let parts: Vec<&str> = today
         .split('/')
         .filter(|p| !matches!(*p, "" | "."))
         .collect();

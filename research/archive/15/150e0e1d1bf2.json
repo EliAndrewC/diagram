@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:29:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/950911/R0000447/full/2400,/0/default.jpg",
+ "first": "15/150e0e1d1bf2/20261222T202917Z",
+ "gm_copies": [],
+ "keys": [
+  "akita-kenshi-2-1917-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "15/150e0e1d1bf2/20261222T202917Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "db538d13a0d064d0e0975b15e8699fb355620fc600922187e67192d14c74aabc",
+ "url": "https://dl.ndl.go.jp/api/iiif/950911/R0000447/full/2400,/0/default.jpg"
+}

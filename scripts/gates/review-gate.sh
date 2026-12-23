@@ -78,7 +78,14 @@ fail=""
 # MODIFIED existing spec is judged exactly as before, so a spec cannot be smuggled past by editing it
 # after the claim.
 claim_only=""
-spec_dirs=$(printf '%s\n' "$changed" | sed -n 's|^\(specs/[^/]*\)/.*|\1|p' | sort -u)
+# GUARD_EDIT_OK: 498 T05 - the features the push changes a file of, asked of the one lookup in either layout (`l7r-gate find --paths`); a
+# gate that cannot say which refuses, since no spec would be asked for
+spec_dirs=""
+if grep -q '^specs/' <<< "$changed"; then
+  # PROCESS: SPEC_REVIEWED_BEFORE_BUILD
+  named=$("$RG_HERE/l7r-gate.sh" find --paths <<< "$changed") || { [ -n "$escaped" ] && bypassed; printf 'review-gate: l7r-gate find --paths failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
+  spec_dirs=$(awk -F'\t' '$3 != "" {print $2}' <<< "$named" | sort -u)
+fi
 if [ -n "$spec_dirs" ] && [ "$(printf '%s\n' "$spec_dirs" | wc -l)" -eq 1 ] \
    && ! grep -qv '^specs/' <<< "$changed" \
    && ! grep -qv '^A$' < <(git diff --name-status "$RANGE" -- "$spec_dirs" 2>/dev/null | awk '{print $1}') \
@@ -101,7 +108,7 @@ fi
 # session's own finding while implementing it.)
 engine_changed=""   # GUARD_EDIT_OK: 468 T13 - a trial owes its verdict once the delta changes l7r/ (feature 438)
 git diff --quiet "$RANGE" -- l7r/ 2>/dev/null || engine_changed="--engine-changed"
-touched_specs=$(printf '%s\n' "$changed" | sed -n 's|^\(specs/[^/]*\)/.*|\1/spec.md|p' | sort -u)
+touched_specs=$(sed -n 's|.$|&/spec.md|p' <<< "$spec_dirs")
 for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); do
   [ -f "$spec" ] || continue
   # A FILED SPEC IMPLEMENTS NOTHING (feature 330): deferred work is filed as a feature whose spec.md says

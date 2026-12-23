@@ -1,25 +1,20 @@
-// `make feature-report F=NNN` - where a feature's time and dispatches went, as a table (feature 375, FR-009; ported from
-// `scripts/measure/feature_report.py` by feature 449 T119, `ask:449-T83-scope`, no door).
+// `make feature-report F=NNN`: where a feature's time and dispatches went, as a table. Every feature gets one when it closes,
+// however small, so that its post-mortem starts from a command that takes a second and not from reading a transcript by hand.
 //
-// WHY (the GM, 2026-10-10): *"if at the end of every feature we literally had a table of how was spent running tests and how much time
-// was spent thinking and how much time was spent implementing and how much time was spent waiting for subagent reviews and how much time
-// was spent actually making the spec kit feature"* - and the post-mortem should take *"a second with a make command"*, not a hand reading
-// of a transcript. Every feature gets one, however small (FR-009), and no route closes a feature without it.
+// What it reads:
 //
-// THE SOURCES (plan D8). The event log every clone's hooks write (`<git common dir>/l7r-events/<feature>.jsonl`, read from this tree's
-// common directory, found by the layout resolver - in the develop branch layout, feature 463, the checkout's `.git` every tree shares
-// (476 T79: the session clones under `/diagram/.clones/`, read beside it until then, stand no more) - through the guard's one reader); a session transcript converted to the same events where the hooks did
-// not run (`--transcript`); the run records' `run-log/` for the gates; the feature's own commits for its diff, its plan reviews and its spec rounds; the
-// review passes, costed as `make ledger-owed` costs them (`reviews::ledger_passes::passes`, in process since T119, where the Python ran
-// `l7r-gate reviews ledger-passes`).
+// - The event log that every clone's hooks write (`<git common dir>/l7r-events/<feature>.jsonl`), through the guard's one reader;
+//   and, where the hooks did not run, a session transcript converted to the same events (`--transcript`).
+// - The run records' `run-log/` for the gates, and the feature's own commits for its diff, its plan reviews and its spec rounds.
+// - The review passes, costed as `make ledger-owed` costs them (`reviews::ledger_passes::passes`).
 //
-// THE TIME (plan D8, D9). Per session, its events in order: a `PreToolUse` to its `PostToolUse` is that tool's category; from a `PostToolUse`
-// to the next `PreToolUse` or Stop is THINKING, or WRITING THE SPEC when the call it leads to edits the feature's spec; from a Stop to what
-// wakes the session is WAITING. A gap past an hour is the session left idle, counted apart.
+// How it divides the time, a session at a time with its events in order: from a `PreToolUse` to its `PostToolUse` is that tool's
+// category; from a `PostToolUse` to the next `PreToolUse` or Stop is thinking, or writing the spec where the call it leads to edits
+// a file of the feature's spec directory; from a Stop to what wakes the session is waiting. A gap of more than an hour is the
+// session left idle, and is counted apart.
 //
-// THE CRITICAL PATH AND WHAT WAS SPENT BESIDE IT (feature 451 T11, D7; FR-005) are `make where-time`'s columns for the feature, read
-// through `where_time::columns_text` - one reader, no copy: the wall clock by task and column, the agents' summed minutes and tokens
-// beside it, the rework (refused landings, plan re-rounds) and the runs table; each agent's own row stays `make where-time`'s.
+// The critical path and what was spent beside it are `make where-time`'s columns for the feature, taken from
+// `where_time::columns_text` so that the two reports cannot disagree. Each agent's own row is shown by `make where-time` alone.
 //
 // ```text
 // l7r-gate measure feature-report <NNN> [--transcript FILE ...] [--since ISO] [--until ISO] [--write] [--root DIR]
@@ -71,11 +66,11 @@ pub struct Ask<'a> {
     pub env: &'a Env,
 }
 
-// A `SystemExit` the report raised, or a raise it did not catch.
+// Why the report could not be made.
 pub enum Stop {
-    // `raise SystemExit(msg)`: the message, exit 1.
+    // Said to the user as it stands, exit 1.
     Exit(String),
-    // An uncaught raise: a traceback, exit 1.
+    // A source that could not be read: printed after a `Traceback` line, exit 1.
     Raised(Raised),
 }
 
@@ -95,11 +90,11 @@ fn joined(t: &Tally<String>) -> String {
         .join(", ")
 }
 
-// The report's text and the spec directory it was built from (`report`).
+// The report's text and the spec directory it was built from.
 //
 // # Errors
 //
-// No spec directory (`Stop::Exit`), or what the Python raised reading its sources (`Stop::Raised`).
+// No spec directory (`Stop::Exit`), or a source that could not be read (`Stop::Raised`).
 #[expect(
     clippy::too_many_lines,
     reason = "the Python's one `report`, its sections in its order, kept together to read beside it"
@@ -122,8 +117,8 @@ pub fn report(ask: &Ask) -> Result<(String, PathBuf), Stop> {
         ask.since,
         ask.until,
     )?;
-    // WHOSE CALL (feature 385 amendment 4, plan D30): a subagent's tool calls reach the session's hooks under its id, so each is marked
-    // from the subagent transcripts before any table reads the session's time
+    // a subagent's tool calls reach the session's hooks under the session's id, so each is marked from the subagent transcripts
+    // before any table reads the session's time
     let projects = Path::new(&ask.env.home).join(".claude").join("projects");
     let (calls, found) = subagent_calls(
         &events.iter().map(|e| or_s(e, "sid")).collect::<Vec<_>>(),
@@ -217,8 +212,8 @@ pub fn report(ask: &Ask) -> Result<(String, PathBuf), Stop> {
         runs.len(),
         hm(runs.iter().map(|(a, b, _, _)| b - a).sum())
     ));
-    // the report's own window, its first event to its last where no SINCE or UNTIL is given: with none, where-time books the sessions'
-    // turns in every feature's log since they began, 6,900 min of critical path against the window's 1,417 (T11, measured 2026-11-21)
+    // with no SINCE or UNTIL the window is the report's own, from its first event to its last: given no window at all, where-time
+    // books the sessions' turns in every feature's log since they began, several times the feature's own critical path
     out.extend([
         String::new(),
         "## The critical path and what was spent beside it (`make where-time`'s columns, feature 451 T11)".to_owned(),
@@ -376,12 +371,12 @@ pub fn report(ask: &Ask) -> Result<(String, PathBuf), Stop> {
     Ok((out.join("\n"), d))
 }
 
-// `text[a:b]` by characters.
+// The characters of `text` from `a` up to `b`.
 fn slice(text: &str, a: usize, b: usize) -> String {
     text.chars().skip(a).take(b.saturating_sub(a)).collect()
 }
 
-// Each task split at its decision points, its phases and its decision-log skeleton (feature 385 T02, plan D10, D32, D33).
+// Each task split at its decision points, its phases, and the skeleton of its decision log.
 fn tasks(
     out: &mut Vec<String>,
     root: &Path,
@@ -442,7 +437,7 @@ fn tasks(
             out.extend(p.rows(task, *start, *end, &DECISION_AGENTS)?);
         }
     }
-    // read strictly, then whole: its rolled-over parts too (477 T329)
+    // read alone first, so that a plan that is not UTF-8 is an error, then whole with the parts it was split into
     super::events::text_if_file(&d.join("plan.md"))?;
     let plan_text = l7r_records::features::archive::plan_parts::full(d);
     out.extend(
@@ -463,7 +458,7 @@ fn tasks(
     Ok(())
 }
 
-// `feature_report.py`'s command line: the report on stdout, and with `--write` in `specs/NNN-*/report.md` too.
+// The command line: the report on stdout, and with `--write` in the feature's `report.md` too.
 #[must_use]
 pub fn cli(args: &[String], env: &Env) -> Reply {
     let specs = [
@@ -501,7 +496,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     if !p.on("--write") {
         return reply(text, String::new(), 0);
     }
-    // a report past the md-size bar is cut into parts, as `make archive-split` cuts it (462 T555), archive/ or not (477 T245)
+    // a report over the size limit for a Markdown file is cut into parts, as `make archive-split` cuts one
     match l7r_records::features::archive::report::write(&d, &text) {
         Ok(parts) => reply(
             format!("{text}\n{}", wrote(&under(&root, &d), &parts)),
@@ -512,9 +507,9 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     }
 }
 
-// What a write says (462 T630): every file it wrote - `rel` the feature directory from the root, `parts` its report/ parts
-// (feature-relative) - and where there are parts, that they are filed with report.md: 461's two parts sat untracked from
-// 2026-12-01 01:54Z to ~12:00Z, report.md's links broken on main, while only report.md was said.
+// What a write says: every file it wrote, `rel` being the feature's directory from the root and `parts` the report's parts from
+// that directory. It says to commit the parts too, because `report.md` links to them and its links break where it is committed
+// alone.
 fn wrote(rel: &str, parts: &[String]) -> String {
     let mut out = format!("feature-report: written to {rel}/report.md\n");
     for part in parts {
@@ -540,7 +535,7 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-// What the Python's uncaught raise gave: exit 1, what it had printed, and its message after a `Traceback` line.
+// An error on the way: what was printed until then, the message after a `Traceback` line, exit 1.
 fn raised(printed: String, why: &str) -> Reply {
     reply(
         printed,

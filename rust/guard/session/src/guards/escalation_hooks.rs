@@ -400,20 +400,18 @@ fn said_since_gm(path: &str) -> String {
 
 // Each spec's `gm-review.jsonl`, with its feature number, in order.
 fn review_files(clone: &Path) -> Vec<(u64, PathBuf)> {
-    let dirs = std::fs::read_dir(clone.join("specs"))
+    l7r_records::features::spec_dir::all(clone)
         .into_iter()
-        .flatten()
-        .filter_map(Result::ok);
-    let mut out: Vec<(u64, PathBuf)> = dirs
         .filter_map(|d| {
-            let name = d.file_name().to_string_lossy().into_owned();
-            let number = name.split('-').next()?.parse().ok()?;
-            let file = d.path().join("gm-review.jsonl");
+            let number = l7r_records::features::spec_dir::name(&d)
+                .split('-')
+                .next()?
+                .parse()
+                .ok()?;
+            let file = d.join("gm-review.jsonl");
             file.is_file().then_some((number, file))
         })
-        .collect();
-    out.sort();
-    out
+        .collect()
 }
 
 // Every open question `escalation-check` kept, as (`NNN#row`, its row).

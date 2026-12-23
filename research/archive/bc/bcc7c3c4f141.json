@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T22:07:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1884791/R0000121/full/2400,/0/default.jpg",
+ "first": "bc/bcc7c3c4f141/20261222T220658Z",
+ "gm_copies": [],
+ "keys": [
+  "shina-keizai-zensho-1-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "bc/bcc7c3c4f141/20261222T220658Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "6f07da3bd4ab8ba3e94d51dfaefb43732514d04acc27918e0d0d146170117802",
+ "url": "https://dl.ndl.go.jp/api/iiif/1884791/R0000121/full/2400,/0/default.jpg"
+}
