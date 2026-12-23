@@ -14,9 +14,6 @@ Part 2 of [coverage-sources.md](../coverage-sources.md), which lists every part;
 | `docs/process/audits/land-tier-checks.md:8` | RN-105 |
 | `docs/process/audits/review-tier.md:24` | RN-106 |
 | `docs/records/measurements/2026-11-27/t536-record-readers/results.md:3` | RN-107 |
-| `docs/records/measurements/2026-11-28/long-task-minutes/data.json:1` | (e) a measurement's data: agents' transcripts copying records kept elsewhere |
-| `docs/records/measurements/2026-11-28/long-task-minutes/index.json:1` | (e) a measurement's data: agents' transcripts copying records kept elsewhere |
-| `docs/records/measurements/2026-11-28/long-task-minutes/reviews.json:1` | (e) a measurement's data: agents' transcripts copying records kept elsewhere |
 | `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md:27` | RN-108 |
 | `docs/gm-rulings.md:176` | RN-109 |
 | `docs/generated/make-targets.html:307` | (d) tier-findings' help text: the reviewer's figures |

@@ -11,6 +11,7 @@ use serde_json::Value;
 use crate::record::repo::{fail, Fail};
 
 // A mark older than this is stale: the landing's own claims wait, past which it would have stopped waiting anyway.
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits
 pub const MAX_AGE_S: f64 = 1200.0;
 
 // `Path(p).resolve()`: absolute, every symlink of the part that exists resolved, the rest appended.

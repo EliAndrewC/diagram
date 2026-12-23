@@ -2,13 +2,14 @@
 
 Load this file when: you judge this sorting (T33, T36), correct it (T35), or move `docs/guidance/research/` by it (T46, T66, T74).
 
-**Result, 2026-12-22, at develop 0c5200a29f: 12 files, 1,256 lines, 284 passages - 215 decisions, 33 reference, 36 dead.** The
-decision passages say the same rules up to four times over; they come to 31 decisions, below. Nothing has moved.
+**Result, 2026-12-22, at develop 0c5200a29f: 12 files, 1,256 lines, 286 passages - 217 decisions, 33 reference, 36 dead.** The
+decision passages say the same rules up to four times over; they come to 32 decisions, below. Nothing has moved. Corrected by
+T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md).
 
 - **A program names every document of the folder**, so nearly all of it is T66's and only the index is left to T46: "What names each file".
-- **Ten passages are at odds with a later ruling, or stale beside one**: A1 to A10, below.
+- **Twelve passages are at odds with a later ruling, or stale**: A1 to A12, below.
 - **Five passages of the GM's words stand in no request, rulings file or `docs/gm-rulings`**: "His words", below.
-- **Ten of the decisions exist but are still to be converted**, and what joins one waits for its conversion. Twenty are new, one is converted.
+- **Ten of the decisions exist but are still to be converted**, and what joins one waits for its conversion. Twenty-one are new, one is converted.
 
 **How to read a line.** `lines` are the source file's, first to last with no gap; a line two passages share is in both. A decision's line names
 the decision and, after the dot, a proposed name for the rule. `why.md`, `history.md` or `enforcement` after a name: that part of the decision
@@ -20,12 +21,12 @@ takes the passage. "Dead" is text about something gone or finished, or about the
 |---|---|---|---|---|---|---|
 | `CLAUDE.md` | 11 | [part-1.md](guidance-research/part-1.md) | 3 | 0 | 0 | 3 |
 | `research-doctrine.md` | 179 | [part-1.md](guidance-research/part-1.md) | 29 | 24 | 2 | 3 |
-| `research-doctrine/part-1.md` | 171 | [part-1.md](guidance-research/part-1.md) | 31 | 24 | 4 | 3 |
+| `research-doctrine/part-1.md` | 171 | [part-1.md](guidance-research/part-1.md) | 32 | 25 | 4 | 3 |
 | `research-doctrine/part-2.md` | 45 | [part-2.md](guidance-research/part-2.md) | 31 | 28 | 2 | 1 |
 | `research-doctrine/part-3.md` | 42 | [part-2.md](guidance-research/part-2.md) | 36 | 32 | 3 | 1 |
-| `research-doctrine/part-4.md` | 107 | [part-2.md](guidance-research/part-2.md) | 30 | 25 | 2 | 3 |
+| `research-doctrine/part-4.md` | 107 | [part-2.md](guidance-research/part-2.md) | 30 | 26 | 1 | 3 |
 | `research-record-rules.md` | 16 | [part-3.md](guidance-research/part-3.md) | 3 | 0 | 0 | 3 |
-| `research-record-rules/part-1.md` | 193 | [part-3.md](guidance-research/part-3.md) | 38 | 22 | 10 | 6 |
+| `research-record-rules/part-1.md` | 193 | [part-3.md](guidance-research/part-3.md) | 39 | 22 | 11 | 6 |
 | `research-record-rules/part-2.md` | 140 | [part-3.md](guidance-research/part-3.md) | 23 | 18 | 1 | 4 |
 | `research-record-rules/part-3.md` | 174 | [part-4.md](guidance-research/part-4.md) | 30 | 20 | 2 | 8 |
 | `research-record-rules/part-4.md` | 142 | [part-4.md](guidance-research/part-4.md) | 23 | 22 | 0 | 1 |
@@ -42,9 +43,9 @@ today; where a question has still to be written, the row says so.
 |---|---|---|---|
 | `RESEARCH_BEFORE_GUESS` | guess, or ask the GM, and search later | a guess stands where the record has an answer | `docs/process/approach-checklist.md` item 3; `make research-backlog`, which lists what was drawn unsearched; `impl-drift`, which refuses an UNRESEARCHED a page answers |
 | `GROUNDING_AT_BOTH_ENDS` | trust the checks, which prove only that a map agrees with itself | a map of something that never was: rice and rape in flower side by side | the plan template's question, "The historical grounding bookends" |
-| `ATTESTED_FORMS_ROLLED` | pick the likelier form | maps alike where history allowed them to differ | `impl-drift` (IN-STEP asks that attested forms be rolled); `settlement-review` |
+| `ATTESTED_FORMS_ROLLED` (one with T30's) | pick the likelier form, or pick by hand | maps alike where history allowed them to differ | `impl-drift` (IN-STEP asks that attested forms be rolled); `settlement-review`; for the seed and the name alone, `roll` in `rust/phases/src/pyrand.rs` and `rust/mode_a/src/compound/roll.rs`; on a sheet, what T30's row names |
 | `CHINA_FIRST_THEN_JAPAN` | Japan first, the better documented | land and settlements of the wrong country | the `research-pass` agent's rules; the plan template |
-| `PREMODERN_FORMS_ONLY` | draw a well-documented modern form | a map with a thing of a later age, as the duck pen was | the `research-pass` verdict, which counts only premodern practice. No reviewer asks it of a map: `impl-drift` needs the question |
+| `PREMODERN_FORMS_ONLY` (takes the same rule out of T31's H) | draw a well-documented modern form | a map with a thing of a later age, as the duck pen was | the `research-pass` verdict, which counts only premodern practice. No reviewer asks it of a map: `impl-drift` needs the question |
 | `RENDERING_DECISION_LABELED` | draw, and explain when asked | a reader is told a guess is a finding; a limitation chosen on purpose is "fixed" | the claims' grammar and coverage (`rust/gate/crates/claims/src/claims/grammar.rs`), `impl-drift`; "Decisions Recorded" in the spec template |
 | `CITATION_QUOTES_PUBLIC_PAGE` | cite by name, as most books do | a claim its source does not support | the site's build (`rust/gate/crates/research/src/record/rules.rs`, `citations.rs`), `make quote-verbatim`, `quote-check`, `source-reader` |
 | `SOURCE_JUDGED_BEFORE_USE` | use any source that has the number | a number from another age or country drives a map | `source_tags.rs` and `site.rs` in the build; `source-applicability`; `source-filter` |
@@ -56,10 +57,11 @@ today; where a question has still to be written, the row says so.
 | `RECORD_ONE_HOME_PER_TOPIC` | rule files beside the record | two texts of one rule drift apart | `record-style`, for where a rule of the map stands. `not_written_twice` needs a question there |
 | `QUESTION_SIZE_CAPPED` | no limit, or trimming to fit | a check reads too much, or a claim is lost to a trim | `rust/gate/crates/checks/src/checks/question_size.rs`; `size-exception` |
 | `RECORD_CHECK_READS_BUNDLE` | let a check open the repository | each file read brings 28,400 tokens of `CLAUDE.md` | `check_bundle_hooks.rs` |
-| `CHEAPER_CHECK_PROVED` | ask that it find the same things, which no check repeats | a weaker check taken for a good one | `record-format` must rule on every candidate; `agent_models.rs` pins each agent's model. The three runs need a question where a pin is changed |
+| `CHEAPER_CHECK_PROVED` | ask that it find the same things, which no check repeats | a weaker check taken for a good one | `record-format` must rule on every candidate |
+| `CHEAPER_MODEL_PROVED_BY_RUNS` | move a check to a cheaper model on one good run | a check that finds less, and nobody knows | `agent_models.rs` pins each agent's model; the three runs need a question where a pin is changed |
 | `RESEARCH_SESSION_LOAD_CAPPED` | one long session | cost grows with the square of the length | `rust/gate/crates/pages/src/brief_load.rs`; `make reserve`'s refusal of an eleventh key |
 | `MONEY_SOURCES_ONLY_COMPARED` | no European source at all, or free use of them | a Regency wage sets a price in Rokugan | `comparative_misuse` in `site.rs`; `source-applicability` |
-| `ROOM_BEFORE_PACKING` | pack what will not fit, or drop it | hours spent defending a number nobody researched | the round arbiter's question, "is this packing?"; `docs/process/approach-checklist.md`; `make tunables`. `placement/part-3.md`, which T29 sorts, states the same rule: one decision for both |
+| `ROOM_BEFORE_PACKING` | pack what will not fit, or drop it | hours spent defending a number nobody researched | the round arbiter's question, "is this packing?"; `docs/process/approach-checklist.md`; `make tunables`. One decision with T30's and with `placement/part-3.md` 42-43 in the engine list |
 
 `RESEARCH_BEFORE_GUESS`, `GROUNDING_AT_BOTH_ENDS`, `ATTESTED_FORMS_ROLLED`, `CHINA_FIRST_THEN_JAPAN`, `PREMODERN_FORMS_ONLY`,
 `RENDERING_DECISION_LABELED` and `ROOM_BEFORE_PACKING` are about maps and carry T28's mark. The why beside a rule and the accepted limitation
@@ -118,6 +120,8 @@ parts leave together or the inventory is read short. The check asks for 60 rows 
 | A8 | `research-record-rules/part-3.md` 27-30 and 127-129: a ruling of the GM's may stand visible, with its date and words | the GM, 2026-09-29 (feature 292): no visible ruling | corrected: the choice is told as the project's, the ruling in a comment |
 | A9 | `research-record-rules/part-3.md` 97-99 and row 28 of the inventory: a source found NOT-APPLICABLE waits for the GM's ruling | the GM, 2026-10-25: whether a finding applies is for our processes, not for him | the reader is asked to rule: his words were of findings, not sources, and `research/CLAUDE.md` says the same as the passage |
 | A10 | `research-record-rules/part-4.md` 36-42: the cap counts the notes | the GM, 2026-09-29: the prose alone, as the next passage says | kept as history only |
+| A11 | `research-record-rules/part-2.md` 124-126: a note's form "is only counted" | no ruling: the build refuses a bad form (`rust/gate/crates/research/src/record/rules.rs`; rows 8, 10 and 13 of the inventory) | corrected to say the build refuses it |
+| A12 | `research-record-rules/part-3.md` 15: of an unused glossary term, "nothing refuses one" | no ruling: `make glossary CHECK=1` refuses it (`rust/gate/crates/research/src/tools/glossary.rs`), and the push asks it (row 45) | corrected to say so |
 
 No passage is worded by a mode: `git grep` for "Mode A" and "Mode B" finds none in the folder.
 

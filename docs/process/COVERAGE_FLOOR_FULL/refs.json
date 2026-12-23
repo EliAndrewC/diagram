@@ -121,10 +121,13 @@
   "named_by": [
     "Makefile",
     "docs/guidance/engine/rust-code.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-3.md",
+    "docs/process/process-decisions/part-7.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -594,6 +597,18 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "tests/hooks/test-builder-brief-hooks.sh"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners.log",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/b-red-first.log",
+      "name": "rust/browser"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/results/2026-12-22T05-53-56Z/markers.txt",

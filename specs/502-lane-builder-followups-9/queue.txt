@@ -6,3 +6,5 @@
 T57 fix crates=- files=docs/process/AGENT_MODEL_BY_WORK_KIND procedure=process-decision-conversion
 T58 fix crates=- files=docs/process/AGENT_SHARED_PROMPT_IN_FILE procedure=process-decision-conversion
 T59 fix crates=- files=docs/process/AGENT_STALL_REPORTED procedure=process-decision-conversion
+T61 fix crates=- files=docs/process/ARCHIVE_READ_BEFORE_WEB procedure=process-decision-conversion
+T63 fix crates=- files=docs/process/BUILDER_BRIEF_FROM_TOOLING procedure=process-decision-conversion

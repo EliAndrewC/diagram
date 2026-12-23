@@ -21,9 +21,10 @@
 // 2. removes the stray `default_*.profraw` files an instrumented binary dropped;
 // 3. stages everything not ignored and commits it through `git commit -F <file>`: `MSG` the subject, a `GUARD_EDIT_OK:` line when
 //    `GUARD=` is given, the co-author trailer;
-// 4. writes the commit under `refs/l7r/done/<feature>-<task>`, one ref a task, so it outlives the tree's next handout (the handout
-//    detaches the tree at the clone's HEAD, and an unreferenced commit is git's to prune), and appends a `done` line to the pool's
-//    log (the tree, the holder, the commit, the time);
+// 4. keeps the commit under a ref, so it outlives the tree's next handout (an unreferenced commit is git's to prune): at the setting
+//    `hand-in-ref` `branch`, in force since 2026-12-05, the handout's task branch, and for an `ALSO=` task, which no handout named,
+//    `refs/l7r/done/<feature>-<task>`; at the other setting that done ref for every task ([`Found::keep_refs`]). It appends a
+//    `done` line to the pool's log (the tree, the holder, the commit, the time);
 // 5. releases the tree, as `make builder-tree-release` does ([`builder_tree::release`]) - but a tree briefed for a repair whose
 //    builder hands in a subset of its hold (468 T202: one commit a task, each `done` line naming its own tasks) stays held for the
 //    rest ([`Found::stays`]), the last of them releasing it;

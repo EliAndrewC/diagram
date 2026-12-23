@@ -31,7 +31,7 @@
 - **Weighed**: a bank outline about 2 px wider each side than life, standing since 2026-08-09 with no record that it was raised,
   against the true banks, which would vanish on the page.
 - **Taken**: the wider outline, allowed by the GM because it is for legibility; the bound he set is in `raised_first`. His words are
-  in `docs/gm-rulings.md`, "The aqueduct's banks drawn 2 px wider for legibility are fine".
+  in `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "The aqueduct's banks drawn 2 px wider for legibility are fine".
 - **Reopens**: the capital's map drawn at a scale where the true banks show.
 
 ## A guidance page, or a decision (2026-12-22, 503 T28)

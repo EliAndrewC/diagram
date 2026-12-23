@@ -45,6 +45,7 @@ rc() { cat "$T/rc"; }
 logged() { grep -rlq "$1" "$GUARD_LOG_ROOT" 2>/dev/null; }
 
 echo "1. a script's agent() calls"
+# Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 wf "$(script "export const meta = {name: 'x', description: 'y'}
 const r = await agent('summarize the file', {label: 'a'})")"
 [ "$(rc)" -eq 2 ] && grep -q 'no agentType' "$T/err" && grep -q '35k' "$T/err" && ok "an untyped agent() is refused, naming the ~35k first write" || no "an untyped agent() went" "(rc=$(rc)) $(head -3 "$T/err")"
@@ -121,6 +122,7 @@ WORKFLOW_SETTINGS="$T/no-matcher.json" wf '{"name":"check-wave","args":{"agentTy
 [ "$(rc)" -eq 2 ] && grep -q 'a guard with no matcher' "$T/err" && ok "a hook entry with no matcher holds a wave's units too" || no "the entry with no matcher was skipped" "(rc=$(rc)) $(head -3 "$T/err")"
 
 echo "9. a builder sent from a script is held to the builder brief's marker (451 T360)"
+# Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 PT="$LW_B1"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}, {"tree": "%s", "feature": "451", "tasks": ["T334"], "since": ""}]}\n' "$FIX" "$PT" > "$LW_MAIN/.git/builder-pool.json"
 OPTS="{agentType: 'general-purpose' /* SESSION_MODEL: builds the task */}"

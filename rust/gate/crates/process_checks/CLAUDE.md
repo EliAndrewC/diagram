@@ -18,9 +18,3 @@ line here.
 | `decision_quiz.rs`, `decision_quiz/` | `make decision-quiz`: [its own `CLAUDE.md`](src/checks/decision_quiz/CLAUDE.md) |
 
 A citation is read by the `claims` crate's `process/cite.rs`; `process_idents/cite.rs` only names it here.
-
-Older accounts, by module:
-
-| part | its rows |
-|---|---|
-| [`guide/01-process-idents-rows.md`](guide/01-process-idents-rows.md) | `process_idents.rs`, `process_idents/` |

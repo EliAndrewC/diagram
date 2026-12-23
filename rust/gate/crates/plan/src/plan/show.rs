@@ -1,11 +1,12 @@
 // `l7r-gate plan section <feature> <task[,task]> [--cited]` (451 T501, `make plan-section`): exactly a task's plan sections - every
 // heading of its own, a bundle heading naming it included - from plan.md, or from plan-done.md for an archived task, and with `--cited`
 // the sections those name by task id, one level. WHY: builders read their sections by grep and sed over the whole plan, 3.68 MB of plan
-// text in their tool results over 2026-11-26/27, 14.7% of them (451 T499, `docs/records/measurements/2026-11-27/plan-reads/results.md`), and
-// each result is paid again as cached input every later turn (the GM 2026-11-27: token cost is as important as task throughput).
-// A plan decision's id (`D21`) prints that decision's section the same way (461 T181: it was read as the task `TD21` and refused).
-// Any other words are a heading's opening text (`Step 2`, `The steps`), printing each heading so opening to the next heading of its
-// level or above (474 T22, 472 T32: a 463 step unit, which no task heading opens, printed "`TStep`: no section of its own", 2026-12-01).
+// text in their tool results over 2026-11-26/27, 14.7% of them (451 T499,
+// `docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/results.md`), and each result is paid again as cached input every
+// later turn (the GM 2026-11-27: token cost is as important as task throughput). A plan decision's id (`D21`) prints that decision's
+// section the same way (461 T181: it was read as the task `TD21` and refused). Any other words are a heading's opening text (`Step 2`, `The
+// steps`), printing each heading so opening to the next heading of its level or above (474 T22, 472 T32: a 463 step unit, which no task
+// heading opens, printed "`TStep`: no section of its own", 2026-12-01).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

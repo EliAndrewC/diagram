@@ -113,7 +113,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 - **A check whose inputs have not moved is not run again**: its last green result stands, kept in `/diagram/.git/rust-checks/`.
   `FRESH=1 REASON="<why>"` on `make rust-test` or `make static` runs it all.
 - **How a module works, and why, is the comment at the top of its own file.** A crate's `CLAUDE.md` gets one line for a new module, not the
-  account of it; a crate's `guide/` holds older accounts by module.
+  account of it.
 
 **Old words in comments** (before 2026-12-02): "the clone" is the coordinating session's tree, now `/diagram/.worktrees/coordinator`; "the
 clone's `.git`" is `/diagram/.git`, shared by every tree; "the mirror" is `/diagram`.

@@ -1,0 +1,3 @@
+make guard-log GUARD=archive-first FULL=1    # 650 refusals kept, 2026-11-22T08:17:31Z to 2026-12-22, by day in firings-by-day.tsv; 280 since 2026-12-22T13:12:43Z
+git log origin/develop --format='%ct %cI %s'    # the 50th distinct task back from the tip landed 2026-12-22T08:12:43-05:00 (491 T36)
+python3 -I refetch.py 2026-12-22T13:12:43    # refetch.txt

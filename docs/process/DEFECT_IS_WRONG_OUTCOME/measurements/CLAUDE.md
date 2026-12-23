@@ -1,0 +1,2 @@
+- The two fixes a note may name, counted in the research claims' index: a run's `commands.txt`.
+- The bound: the index keeps each claim's latest verdict alone, so a claim or code since mended is not in the count.

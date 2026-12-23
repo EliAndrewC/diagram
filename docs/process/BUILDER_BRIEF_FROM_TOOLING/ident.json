@@ -1,11 +1,19 @@
 {
+  "summary": "A builder is dispatched with the sized block `make builder-brief` prints; one without its sound marker is refused.",
   "label": "RULED",
   "values": [
+    {
+      "name": "JOBS_MAX",
+      "value": 3,
+      "date": "2026-12-22",
+      "measurement": 1,
+      "at": "rust/guard/shared/lane/src/builder_brief.rs:JOBS_MAX"
+    },
     {
       "name": "MEASURES_MAX",
       "value": 6,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 2,
       "at": "rust/guard/shared/lane/src/builder_brief.rs:MEASURES_MAX"
     }
   ],
@@ -18,14 +26,263 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/session/src/guards/builder_brief_hooks.rs cites it: a dispatch naming a pool tree without a sound marker is refused"
+      "what": "rust/gate/crates/task_brief/src/builder_brief.rs sizes a brief, takes the tree and prints the block"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/lane/src/builder_brief.rs cites it at its knob constant(s)"
+      "what": "rust/guard/session/src/guards/builder_brief_hooks.rs refuses a builder's dispatch or resumed brief without a sound marker"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/session/src/guards/workflow_hooks.rs holds a workflow's agent() call to the same verdict"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/lane/src/builder_brief.rs holds the marker, the two bounds and the mechanism test"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=builder-brief SINCE=<date>: the guard's refusals and escapes counted by day and outcome, against the tasks of the same window, each run under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/task_base/src/run_held.rs",
+      "why": "the briefing lock's own plumbing, its names, clock and failures"
+    },
+    {
+      "tests": "rust/gate/crates/task_base/src/run_held/held_tests.rs",
+      "why": "the briefing lock's own plumbing, its names, clock and failures"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/arbiter.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/built.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/cap.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/close_out.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/departs.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/featureless.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/offered.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/owed.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/sources.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/taskless.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/traced.rs",
+      "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
+      "why": "the coverage note, a rule of COVERAGE_FLOOR_FULL"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+      "why": "a workflow script's other rules (models, agent types, waves); the one brief case is asserted"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/builder_brief.rs",
+      "why": "a parser's corner of a task's line: which kind a line implies, or that it is a tick"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/benefit.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/bugfix_rank.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/closed.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/early.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/first.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/fix_wait.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/layout.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/single.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/tick_only.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/unqueued.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/elsewhere.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/gm.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/halves.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/kept.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/lane.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/lapse.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/lined.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/reads.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/scale.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/tests/unlanded.rs",
+      "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
+    },
+    {
+      "tests": "tests/hooks/test-builder-brief-hooks.sh",
+      "why": "the coverage note, a rule of COVERAGE_FLOOR_FULL"
+    },
+    {
+      "tests": "tests/hooks/test-workflow-hooks.sh",
+      "why": "a workflow script's other rules (models, agent types, waves); the one brief case is asserted"
+    }
+  ]
 }

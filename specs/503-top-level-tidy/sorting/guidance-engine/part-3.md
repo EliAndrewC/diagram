@@ -9,17 +9,18 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 1-8 | Title and when to load | dead | - |  |
 | 9-20 | A changed page is looked at in the GM's window, at 200% and at 100%; nothing cut short or clipped; the guide to sizes | decision, new | `PAGE_SEEN_AS_GM_READS_IT` |  |
 | 22-29 | `merge.rs`: which marks may join into one path | reference | `l7r/diagram/interactive/CLAUDE.md` |  |
-| 31-36 | A merged scatter is written as a path a 400 px cell, and why | reference | `l7r/diagram/interactive/CLAUDE.md` |  |
+| 31-36 | A merged scatter is written as a path a 400 px cell, and why | decision, new | `PAGE_PICTURE_AT_LOW_ZOOM` | the same end, a page that answers at once; claimed at `TILE`, `rust/mode_a/src/page/merge.rs` |
 | 38-44 | Below a screen scale the page is one picture, above it vector | decision, new | `PAGE_PICTURE_AT_LOW_ZOOM` |  |
 | 46-49 | The pointer over the picture is answered from a map of kinds | reference | `l7r/diagram/interactive/CLAUDE.md` |  |
 | 50-52 | Ink outside the map is dropped first | reference | `l7r/diagram/interactive/CLAUDE.md` |  |
 | 53-56 | The picture carries no text; a lit kind is a wash over it | decision, new | `PAGE_PICTURE_AT_LOW_ZOOM` |  |
 | 57-59 | Lit beads take no wash | decision, new | `PAGE_PICTURE_AT_LOW_ZOOM` |  |
 | 60-62 | The placard is never hidden behind the picture | decision, new | `PAGE_PICTURE_AT_LOW_ZOOM` |  |
-| 63-66 | The picture is made on the render's condition alone, so a test roll makes none | reference | `l7r/diagram/interactive/CLAUDE.md` |  |
+| 63-66 | The picture is made on the render's condition alone, so a test roll makes none | decision, new | `PAGE_PICTURE_AT_LOW_ZOOM` | `rust/mode_a/src/raster.rs` refuses a test's wide render |
 | 67-69 | The picture is a JPEG, and how it is encoded | reference | `l7r/diagram/interactive/CLAUDE.md` |  |
 | 71-72 | Where the figures and the priced alternatives are | reference | `l7r/diagram/interactive/CLAUDE.md` |  |
-| 74-93 | The blue plot: engines tint by two rules, and the pop-up must be true under both | reference | `l7r/diagram/interactive/CLAUDE.md`, "The blue plot" | the files it names are gone; `rust/phases/src/field/states.rs` tints 45% of the lowest row, `rust/phases/src/field/polder.rs` every low plot |
+| 74-88 | The blue plot: engines tint by two rules, and what each map then shows | reference | `l7r/diagram/interactive/CLAUDE.md`, "The blue plot" | the files it names are gone; `rust/phases/src/field/states.rs` tints 45% of the lowest row, `rust/phases/src/field/polder.rs` every low plot |
+| 89-93 | The pop-up must be true under both rules: never flatly "only a sample", nor "the wet ground" | decision, new | `MODAL_ONE_FOR_EVERY_MAP` (T30's) | `modal-depiction` judges it |
 
 ## `docs/guidance/engine/pool.md`
 
@@ -35,7 +36,7 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 56-59 | An engine change needs no flag to keep output identical | decision, new | `OUTPUT_JUDGED_BY_USE_NOT_BYTES` |  |
 | 60-61 | 100% coverage of the Python wings above the hamlet | dead | - | the package is gone |
 | 62-64 | A frozen map's file may be read by a test, never run or judged | decision, new | `LEGACY_MAPS_FROZEN` |  |
-| 65-68 | A test that runs a live map leaves the committed files as it found them | decision, new | `RENDERS_DERIVED_NOT_TRACKED` |  |
+| 65-68 | A test that runs a live map leaves the committed files as it found them | decision, new | `COMMITTED_MAP_FILES_STEADY` |  |
 | 70-79 | New rules land on the scripted path first; the pool stays uneven until converted, and the size of that is recorded | decision, new | `LEGACY_MAPS_FROZEN` |  |
 | 81-93 | Scripted generation, and the Python package `hamletgen/` | dead | - | `docs/guidance/maps/migration-plan.md` holds the plan; the package is gone |
 | 95-98 | A registry the placer reads is written by every builder of the thing | decision, new | `KIND_DECLARES_ITS_OVERLAPS` |  |
@@ -49,7 +50,7 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 |---|---|---|---|---|
 | 1-8 | Title, when to load, where costs are read | dead | - | `scripts/measure/gatecost.py` is gone |
 | 9-19 | A test earns its time; ask for the cheaper form that still proves the property | decision, new | `TEST_COST_EARNED` |  |
-| 20-23 | A test of the tooling runs the real thing, only when that tooling changed | decision, new | `TEST_COST_EARNED` |  |
+| 20-23 | A test of the tooling runs the real thing, only when that tooling changed | decision, new | `TOOLING_TESTED_ON_REAL_THING` | "only when it changed" is `HOOK_SUITES_RUN_BY_CHANGE`'s already |
 | 24-26 | The balance may swing back on evidence | decision, new | `TEST_COST_EARNED` |  |
 | 28-37 | This machine's cores differ in speed: a slower reading may be a slower core | reference | `docs/process/measurement/part-3.md` |  |
 | 38-40 | What it does not say of CodeBuild | dead | - | the remote runs were deleted |

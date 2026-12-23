@@ -31,7 +31,7 @@ New places:
 | 16-17, the rest | `s.meta`, `bscale`, `s.px`, `s.lw` and the 4 px floor | dead | the Python drawing calls, deleted 2026-11-07; the one use of `bscale` left is in parked stages. The floor itself is line 20's. `MODE` |
 | 18-19 | everything is drawn at its true size; "it would be small" is a reason to ask the GM | decision A | the decision |
 | 20 | first exception: thin lines have a least width | decision A | the decision, without `s.lw()` |
-| 21-22 | second exception: a marker for what is too small to see, the well and the notice board | decision A | the decision. The figures for the two are on the drawing pages of 0196 and 0190 |
+| 21-22 | second exception: a marker for what is too small to see, the well and the notice board | decision A | the decision. The well's figure is on 0196's drawing page. 0190's says the board becomes a larger marker and gives no figure: 11 px on the long axis, the proportions kept, goes there as the passage moves |
 | 23-24 | the exceptions are the strokes of a brush, never a license on size | decision A | the decision's `why.md`. `RULING`: its last two sentences speak of proportion |
 | 25-27 | ask how big a new thing is beside its neighbors in the world | decision A | the reviewers' question that T28 writes. Its `s.bscale` clause is dead |
 | 28 | "Not literally 1px = 1 shaku" settles ties | dead | `RULING`. Its last sentence, that a thing which looks too large is an error to fix, goes to decision A |
@@ -54,7 +54,7 @@ New places:
 | 76-82 | the triangle's three sides | decision B | the decision, as what its question asks |
 | 83-89 | compounds, unusual readings, kana; a kept entry that fails is a bug | decision B | the same |
 | 90-92 | name Imperial roads, leave the rest unnamed | decision B | the decision. G names it as a duty of the town and city generators |
-| 93 | notes explain the unusual, not the universal | decision B | the decision |
+| 93 | notes explain the unusual, not the universal | decision `SHEET_LABELS_SAY_UNSEEN` (T30's) | the decision, one rule with its note box for what is unique; it covers a settlement map's notes too |
 | 94-95 | a term means what it says: "tax grain", never "tithe" | decision B | the decision |
 | 96-99 | the renderer is `resvg` | reference | ENGINE, the pointer to `docs/process/container.md` |
 | 100 | a settlement map renders itself; use `make map`, never `resvg` by hand | reference | POOL. `MODE`. `STALE`: `s.finish()` is deleted Python |

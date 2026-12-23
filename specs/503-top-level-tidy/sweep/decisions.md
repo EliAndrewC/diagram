@@ -1,7 +1,7 @@
 # The sweep of the process decisions' cards (T03)
 
 Read 2026-12-22 at develop's tip bf1d88801c. The tree holds 32 cards (`docs/process/<IDENT>/CLAUDE.md`) and 28 `measurements/CLAUDE.md`.
-T03 finished the 13 below; the 19 under "Not finished" are T81's.
+T03 finished the 13 below; T81 finished the other 19.
 
 ## What was opened for all 32
 
@@ -39,16 +39,51 @@ Each rule was read at the code that cites it, in the files named; what was read 
 
 Nothing else was cut: each other sentence states a rule, its escape, what to do instead or who owns the neighboring rule.
 
-## Not finished: 19 cards, T81
+## Finished by T81: 19 cards
 
-Of `COORDINATOR_KEPT_AWAKE`, `PLAN_REVIEWED_BEFORE_TICK` and `SPEC_LINTED_BEFORE_REVIEW` the citing code's opening lines were read and nothing
-false was seen, which is not enough to call them true. The other 16 had the scan alone: `BUILDER_CONTEXT_CAP`, `BUILDER_PRE_REVIEW`,
-`BUILDER_SCHEDULING_POLICY`, `BUILDER_TREES_FROM_POOL`, `CONFLICT_MARKERS_NEVER_STAGED`, `COORDINATOR_ONLY_ORCHESTRATES`,
-`COVERAGE_FLOOR_FULL`, `DISK_SWEPT_BY_AGE`, `GATE_PREFLIGHT_FIRST`, `HOUSE_STYLE_CORRECTED`, `LANDING_TAKES_FINISHED_WORK`,
-`PLAN_LINTED_BEFORE_REVIEW`, `POOL_TREES_KEPT_BUSY`, `REVIEW_OWED_ON_OCCASION`, `RUST_FORMATTED_ON_COMMIT`, `TASK_TICK_BRANCH`.
+Each was read at the code named, 2026-12-22; what was read less deeply is said.
+
+- `BUILDER_CONTEXT_CAP` - `context_cap_hooks.rs` with `band.rs`, `split.rs`, `named.rs`, `own.rs`, `shared/lane/src/context.rs`. True.
+  No index.
+- `BUILDER_PRE_REVIEW` - `measure/pre_review.rs`, `pre_review/kinds.rs`, `task_add/kind.rs`, `change_kind.rs`, `tiers.rs`. True; the
+  weights of `speed` and `docs` were not seen.
+- `BUILDER_SCHEDULING_POLICY` - the code as the first builder read it, `departure.rs`'s header. CORRECTED, one rule
+  (`departure_refused`).
+- `BUILDER_TREES_FROM_POOL` - `shed.rs`, `builder_pool.rs` (`cap`) and the guard. CORRECTED: the cap, not the count.
+- `CONFLICT_MARKERS_NEVER_STAGED` - `conflict_marker_hooks.rs`, `checks/conflict.rs`, `cohort/src/push.rs`, `hand_in/committed.rs`.
+  True; its index checked for the files it names alone.
+- `COORDINATOR_KEPT_AWAKE` - `lane_wake/heartbeat.rs`, `pool_idle_hooks.rs`, `respawn.rs`. CORRECTED, three rules.
+- `COORDINATOR_ONLY_ORCHESTRATES` - `coordinator_hooks.rs` and its submodules, `file_staged.rs`'s header. CORRECTED, three rules.
+- `COVERAGE_FLOOR_FULL` - the cited sites, `docs_mechanism.rs`, `rustc_base/src/lib.rs`. CORRECTED, two rules.
+- `DISK_SWEPT_BY_AGE` - `scratch_sweep_hooks.rs`, `disk.rs`, `disk/low.rs`, `sweep.rs`, `sweep/*`. True.
+- `GATE_PREFLIGHT_FIRST` - `preflight.rs`, `derived_quick.rs`, the Makefile's `done`, `preflight`, `_quick`, `gate_write_hooks.rs`
+  (`unseen`). True.
+- `HOUSE_STYLE_CORRECTED` - `house_style_hooks.rs`, `house_style_delta.rs`, `spec_commit_hooks/style.rs`. True; the gate tools that
+  call its helpers (`tool_writes_corrected`) were not opened.
+- `LANDING_TAKES_FINISHED_WORK` - `features.rs`' header and the notes of `holding`, `held.rs`, `held/closing.rs`, `ready.rs`,
+  `groups.rs`, `refusal.rs` (`waits`), `sync-with-main.sh` 375-425. True.
+- `PLAN_LINTED_BEFORE_REVIEW` - `plan.rs` (`decide`, `plan_delta`), `lint.rs` from line 440, `lint/*`, `defer.rs`, `inside.rs`. True;
+  the bodies of `gm_words_held` and `figures_labeled` were not read.
+- `POOL_TREES_KEPT_BUSY` - `pool_hold.rs`, `pool_hold/run.rs`, `policy/run.rs`, `idle.rs`, `held.rs`, `clone_refused.rs`, `handout.rs`,
+  `pool_idle_hooks.rs`, `dispatch/run.rs`, `watchdog.rs`, `builder_queue.rs`. CORRECTED, two rules; most read in their headers and
+  notes, `idle.rs` in its bodies.
+- `PLAN_REVIEWED_BEFORE_TICK` - `plan.rs`, `status.rs` (`tick_held`), `status/scope.rs`, `task/pushed.rs`, `procedure.rs`,
+  `refusal.rs`, `briefed.rs`, `review_again.rs`, `plan-gate.sh`. CORRECTED, three rules; `sections.rs` and `history/index.rs` were not
+  read.
+- `REVIEW_OWED_ON_OCCASION` - `owed.rs`, `declared.rs`, `discharged.rs`, `placed.rs`, `review-gate.sh`, `dropped.rs`. CORRECTED, one
+  rule; `redrawn.rs`, `marks.rs` and `prereq.rs` (which elements count as new or redrawn) were not read.
+- `RUST_FORMATTED_ON_COMMIT` - the pre-commit hook whole, `hooks_path.rs`, `setup-dev-env.sh`, `static-run.sh`. True.
+- `SPEC_LINTED_BEFORE_REVIEW` - `spec_lint.rs`, `spec_figures.rs`, `figures.rs` (`compare`), the hand-in's `spec_lint.rs`. True;
+  `unkeyed_not_reviewable`, the reviewer's own rule, was not opened.
+- `TASK_TICK_BRANCH` - each cited site: `file_staged/tick.rs`, `own_tick.rs`, `section_built.rs`, `ticked.rs`, `promoted.rs`,
+  `untick.rs`' header, `facts.rs`, `refusal.rs` (`on_main`). True.
+
+The indexes of the cards called true were read, none compared with its scripts.
 
 ## Filed
 
-- T81: the 19 cards above; the second reading, T10, waits on it.
+- T81: the 19 cards above, done; the second reading is T10.
 - T82: `cascade_tripped` says past 10 dispatches; the code trips at 10.
+- Not filed, 503 at its cap of 100 tasks, named to the session by T81: two stale help lines of the Makefile, `watchdog` (says `origin/main`
+  stalled; the stall is lane work short of `develop`) and `builder-tree-drop` (says the builder count; it is the pool's cap).
 - T85: the landing's refusal names the lane's tree by its old path, `<clone>-land`.

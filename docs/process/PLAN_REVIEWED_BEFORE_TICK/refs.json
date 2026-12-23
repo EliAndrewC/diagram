@@ -38,6 +38,10 @@
       "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
+      "file": "docs/process/feature-work/part-4.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`"
     },
@@ -320,6 +324,7 @@
     "docs/process/audits/review-tier.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
+    "docs/process/feature-work/part-4.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -405,6 +410,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-11-25.md"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1247,6 +1256,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "docs/process/feature-work/part-4.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.start_not_held"
     },
     {
       "file": "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",

@@ -1,13 +1,13 @@
 # The sorting of the research guidance, part 2 of 4 (T32)
 
-The result, the decisions with their three answers, and the passages marked A1 to A10: [../guidance-research.md](../guidance-research.md).
+The result, the decisions with their three answers, and the passages marked A1 to A12: [../guidance-research.md](../guidance-research.md).
 
 ## `docs/guidance/research/research-doctrine/part-2.md`, lines 1 to 45
 
 | lines | what it says | kind | new place, or why dead | mark |
 |---|---|---|---|---|
 | 1-4 | title and place among the parts | dead | goes with the split |  |
-| 5-15 | the inventory of citation rules: what it is, that a check holds every tool it names to exist, that a new rule is added with its tool | reference | `research/citation-rules.md`, with its check |  |
+| 5-15 | the inventory of citation rules: what it is, that a check holds every tool it names to exist, that a new rule is added with its tool | reference | `research/citation-rules.md`, with its check; nothing holds that a new rule gets a row, so that sentence goes to `research/CLAUDE.md`, where a rule is written |  |
 | 16-17 | the table's columns | reference | the same place; the column "stated in" is dead: its line numbers no longer match, and three files it points into go |  |
 | 18-18 | 1: a footnote at the assertion, no typed number | decision | `CITATION_QUOTES_PUBLIC_PAGE.quoted_at_assertion`; the number to `RECORD_BUILT_FROM_FRAGMENTS.numbers_at_build` |  |
 | 19-19 | 2: the passage verbatim, nothing from memory | decision | `CITATION_QUOTES_PUBLIC_PAGE.verbatim` |  |
@@ -112,4 +112,4 @@ The result, the decisions with their three answers, and the passages marked A1 t
 | 97-100 | the heading of the lines added since | dead | describes the move |  |
 | 101-102 | whether a finding applies is for the record and the reviewers, never the GM | decision | `GM_ESCALATIONS_FILTERED.applies_not_asked` |  |
 | 103-104 | a defect is a wrong outcome, not a difference: a harmless mismatch is fixed by restating the claim | decision | `RESEARCH_CLAIMS_CHECKED.claim_restated`; the rule itself is `docs/process/feature-work/part-2.md`'s |  |
-| 105-107 | the claims switch stands at `report`, and what `clean` would change | reference | `docs/process/switches.md`, the `claims` row |  |
+| 105-107 | the claims switch at `report`: what refuses a landing meanwhile, the one exception, what `clean` would change | decision | `RESEARCH_CLAIMS_CHECKED`, a rule of it. The exception, a feature-444 phase task refused while a finding is open in a file it changes, is live (`open_claims_refusal`, `rust/gate/crates/land_run/src/cheap.rs`) and is kept; `docs/process/switches.md` points there |  |

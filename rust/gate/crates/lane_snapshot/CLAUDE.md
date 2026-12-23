@@ -4,12 +4,7 @@ Validation's own half: a batch formed or resumed, and a batch cut from `develop`
 crate's `run` in by a glob, so `crate::run::<x>` may be a module of either.
 
 What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
-line, and its account goes there. A row on `run/snapshot/` goes in the part below.
-
-| part | its rows |
-|---|---|
-| this file | every other row |
-| [`guide/01-run-snapshot-rows.md`](guide/01-run-snapshot-rows.md) | the changes made to the snapshot batch's modules (`run/snapshot.rs`, `run/snapshot/`), a task a row |
+line, and its account goes there. A module of `run/snapshot/` is named in the list below the table instead.
 
 | crate | look here when | builds on |
 |---|---|---|

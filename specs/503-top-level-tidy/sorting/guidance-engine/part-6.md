@@ -16,7 +16,9 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 1-13 | Title; the pace of moving coordinates by hand | dead | - |  |
 | 15-40 | Two repairs of the field's seams, tried and withdrawn | dead | - | **ruling**: both are repairs of a placed map, which the GM ended on 2026-10-24 |
 | 42-68 | Two shapes of a wrong finding: the instrument cannot tell, or the cause is misnamed; name the commit measured | reference | `docs/process/when-a-fix-fails.md` |  |
-| 70-114 | Seven tries at the caption's seat | dead | - | Python code |
+| 70-83 | Seven tries at the caption's seat | dead | - | Python code |
+| 84-86 | A measurement taken on an uncommitted edit is worth nothing: commit, then measure | reference | `docs/process/when-a-fix-fails.md` |  |
+| 87-114 | What landed, and the third wrong claim | dead | - | Python code |
 | 116-119 | After an edit, see the string in the file, the commit, and the file in its diffstat | reference | `docs/process/when-a-fix-fails.md` |  |
 | 121-125 | Log the real list of candidates before pulling another lever | reference | `docs/process/when-a-fix-fails.md` |  |
 | 127-145 | The caption's cause and its result | dead | - | Python code |
@@ -38,7 +40,7 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 75-87 | The router's real clearance is wider than the one it was given; sample along a way | reference | `rust/parked/CLAUDE.md` |  |
 | 89-92 | When a placer refuses, probe the geometry it was given | reference | `docs/process/when-a-fix-fails.md` |  |
 | 94-114 | Two levers on the Python tests | dead | - |  |
-| 117-142 | A new top folder: search for lists of folder names first | reference | `docs/process/when-a-fix-fails.md` |  |
+| 117-142 | A new top folder: search for lists of folder names first | reference | the root `CLAUDE.md`, "Folders", one line | whoever adds a folder reads there; the two lists it tells of were Python |
 | 144-158 | A check's own message was wrong about what it saw; count what it reads | decision, new | `CHECK_PROVEN_TO_FIRE` |  |
 | 160-164 | Lead-in to the twelve lessons | dead | - |  |
 | 165-168 | A clearance from a house's center counts its own parts | decision, new | `GAPS_MEASURED_FROM_FOOTPRINTS` |  |

@@ -234,6 +234,7 @@ pub(crate) fn verdict(input: &Value, pool: &[Tree]) -> Said {
     let null = Value::Null;
     let ti = input.get("tool_input").unwrap_or(&null);
     let prompt = field(ti, "prompt");
+    // PROCESS: BUILDER_BRIEF_FROM_TOOLING.builders_only
     if !matches!(field(input, "tool_name"), "Agent" | "Task")
         || !BUILDERS.contains(&field(ti, "subagent_type"))
         || prompt.trim_start().starts_with("Run the claims round")
@@ -251,6 +252,7 @@ pub(crate) fn verdict(input: &Value, pool: &[Tree]) -> Said {
         Some(_) => return Said::NoReason,
         None => {}
     }
+    // PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required
     let Some(m) = marker else {
         if named.is_empty() {
             return Said::Unbriefed;
@@ -277,6 +279,7 @@ pub(crate) fn dispatched(input: &Value, pool: &[Tree]) -> Said {
     let prompt = input.get("tool_input").map_or("", |t| field(t, "prompt"));
     match builder_brief::parse(prompt) {
         // verdict passed a marker only for a builder's type, its kind, jobs and tree borne out
+        // PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent
         Some(m) if BUILDERS.contains(&kind) => Said::Type(m, kind.to_owned()),
         _ => said,
     }
@@ -300,6 +303,7 @@ pub(crate) fn resumed(input: &Value, pool: &[Tree], reuse: Reuse) -> Said {
         None => {}
     }
     match reuse {
+        // PROCESS: BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob
         Reuse::Fresh => Said::Fresh(m),
         Reuse::Warm => judge(m, message, pool),
     }
@@ -314,6 +318,7 @@ fn runner_works(tree: &Path, proc: &Path) -> Option<Launch> {
 
 // A marker held to its kind, its jobs, the pool's tree and, for a measurement, `text`'s edit lines.
 fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
+    // PROCESS: BUILDER_BRIEF_FROM_TOOLING.marker_borne_out
     if !KINDS.contains(&m.kind.as_str()) {
         return Said::Kind(m);
     }
@@ -323,9 +328,11 @@ fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     if let Some(holder) = not_held(&m, pool) {
         return Said::Tree(m, holder);
     }
+    // PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
     if let Some(l) = runner_works(&m.tree, Path::new("/proc")) {
         return Said::Runner(m, l);
     }
+    // PROCESS: BUILDER_BRIEF_FROM_TOOLING.no_build_on
     if let Some(line) = build_on(text) {
         return Said::BuildOn(m, line.trim().chars().take(120).collect());
     }
@@ -334,6 +341,7 @@ fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
         coverage::Asked::Escaped(why) => return Said::CoverageOk(why),
         coverage::Asked::Line(line) => return Said::CoverageAsk(m, line),
     }
+    // PROCESS: BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing
     let edit = EDITS.find(text).ok().flatten();
     match edit {
         Some(line) if m.kind == "measurement" => {

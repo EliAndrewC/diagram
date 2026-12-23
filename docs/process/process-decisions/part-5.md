@@ -24,7 +24,7 @@ if a fix-up builder's head start is lost twice in ten supersessions.
 
 ## What counts as a regression in the regression rate (471 T18, decided by the coordinating session, 2026-12-02)
 
-The GM asked for the ratio of new defects filed to tasks landed as a process metric, warning that like all metrics it can mislead and be gamed (`docs/gm-rulings.md`, "What counts as a regression in the regression rate (2026-12-02)"). Measured by hand for 2026-12-01 19:00Z to 12-02 05:00Z:
+The GM asked for the ratio of new defects filed to tasks landed as a process metric, warning that like all metrics it can mislead and be gamed (`specs/503-top-level-tidy/rulings-2026-12-02.md`, RN-067). Measured by hand for 2026-12-01 19:00Z to 12-02 05:00Z:
 8 regressions among 94 filed, against 175 closed (about 1 in 22). 471 T15's builder found no reliable text rule telling a regression
 apart in a task title. DECIDED: a `REGRESSES=<commit or task>` tag at `make task-add`, and beside it a cross-check against
 under-tagging - the `[bugfix]` lines filed in the window that name a commit sha landed in the same window, counted apart and listed
@@ -35,9 +35,9 @@ of the filed.
 
 ### For the process reviewer: kinds of new task, counted apart - four examples, the reviewer's own categories (the GM, 2026-12-05)
 
-The GM, 2026-12-05 (dictated), for the process reviewer's notes, `docs/gm-rulings.md`, "Kinds of new task, counted apart (2026-12-05)".
+The GM, 2026-12-05 (dictated), for the process reviewer's notes, `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, RN-075.
 
-The GM, the same afternoon, `docs/gm-rulings.md`, "Kinds of new task, counted apart (2026-12-05)". So
+The GM, the same afternoon, `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, RN-075. So
 the four below are his EXAMPLES, not a fixed list: the reviewer sets its categories itself when it first builds its metrics,
 and reassesses them periodically.
 

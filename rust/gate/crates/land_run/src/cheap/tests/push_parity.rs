@@ -140,6 +140,7 @@ fn a_landing_ruled_ready_still_asks_every_other_feature_as_the_push_does() {
 // lands) was met by the push's ledger row after the gate. Asked again after that write, it refuses before the push, naming the cure.
 #[test]
 fn a_pass_the_landing_s_last_write_does_not_take_refuses_before_the_push() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     let fx = fx("parity-ledger");
     *fx.answers.ledger_seq.borrow_mut() = vec![String::new(), "| ? | owed |\n".to_owned()];
     let d = fx.root.join("specs/449-x");
@@ -158,6 +159,7 @@ fn a_pass_the_landing_s_last_write_does_not_take_refuses_before_the_push() {
 // transcript: `see reply`), and a pass traced to nothing it lands is left owed - the one row its refusal then names.
 #[test]
 fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     use super::super::super::inproc::{Inproc as _, Real};
     let fx = fx("parity-ledger-real");
     let root = fx.root.clone();

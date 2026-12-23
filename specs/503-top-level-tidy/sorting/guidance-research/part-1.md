@@ -1,6 +1,6 @@
 # The sorting of the research guidance, part 1 of 4 (T32)
 
-The result, the decisions with their three answers, and the passages marked A1 to A10: [../guidance-research.md](../guidance-research.md).
+The result, the decisions with their three answers, and the passages marked A1 to A12: [../guidance-research.md](../guidance-research.md).
 
 ## `docs/guidance/research/CLAUDE.md`, lines 1 to 11
 
@@ -65,10 +65,11 @@ The result, the decisions with their three answers, and the passages marked A1 t
 | 92-95 | our documents, then the record, then a knob or the easier route; no rung skipped | decision | `RESEARCH_BEFORE_GUESS.ladder` |  |
 | 96-97 | rung 1: search, and write the finding down whether or not code changes | decision | `RESEARCH_BEFORE_GUESS.ladder` |  |
 | 98-99 | rung 2: a decisive finding is implemented, and said to be decisive | decision | `RESEARCH_BEFORE_GUESS.ladder` |  |
-| 100-102 | rung 3: two forms make a knob whose value depends on the seed and its name alone | decision | `ATTESTED_FORMS_ROLLED.forms_rolled`, `.seed_and_name` |  |
+| 100-102 | rung 3: two forms make a knob whose value depends on the seed and its name alone | decision | `ATTESTED_FORMS_ROLLED.forms_rolled`, `.seed_and_name` (held by `roll` in `rust/phases/src/pyrand.rs`) |  |
 | 103-108 | rung 4: a silent record gives a knob or the easier route; what stays the GM's | decision | `RESEARCH_BEFORE_GUESS.silent_takes_easier`; what is the GM's to `GM_ESCALATIONS_FILTERED` |  |
 | 109-114 | the worked example: lane access required, its form a knob | reference | `why.md` of `ATTESTED_FORMS_ROLLED` |  |
-| 115-119 | where knob and drawing disagree the placer is wrong; a check measures the drawing, never the knob | decision | `ATTESTED_FORMS_ROLLED.drawing_measured` |  |
+| 115-116 | where knob and drawing disagree the placer is wrong | decision | `MAP_RULE_KEPT_BY_ITS_PLACER` (the engine list's) |  |
+| 116-119 | a check measures the drawing, never the knob | decision | `CHECK_PROVEN_TO_FIRE.drawing_measured` (the engine list's) |  |
 | 120-128 | why the record is one file an entry: a page was 23% to 98% of a check's context | decision | `RECORD_BUILT_FROM_FRAGMENTS`, `why.md` |  |
 | 129-133 | where a question, its notes and a source stand | reference | already in `research/CLAUDE.md`, "Where things are"; nothing to move |  |
 | 134-139 | footnote numbers are given at the build and typed nowhere | decision | `RECORD_BUILT_FROM_FRAGMENTS.numbers_at_build` |  |

@@ -1,0 +1,39 @@
+# Tasks - feature 510, money research: a fisherman's living (diagram#42), fishing villages and their rights (diagram#43), how fishermen were taxed (diagram#44)
+
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
+The question tasks are `research: physical` with their five boxes; the rest are `research: rendering`. The three queues stand on their own, an archive search still owed holding none of them: each starts in whichever page tree is free (`briefs/launch.md`).
+
+## Occasions
+
+- none: no map, sheet, glyph or placement changes
+
+## Tasks
+
+- [ ] T01 [kind: docs/map] S1+C1, queue A: a fisherman's living: income against a farmer's, the fishing year, bad years and the sea, women and the shore, diagram#42 Q1-Q4 (D1, D2, D5-D7; FR-001 to FR-011) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
+      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds
+- [ ] T02 [kind: docs/map] The reply on diagram#42, after queue A lands: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, what waited on a question of another tree named by file or answered here first (D2, D6, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
+      research: rendering
+      verify: the reply is on diagram#42
+- [ ] T03 [kind: docs/map] S2+C2, queue B: fishing villages: how big and how many, the right to fish, overfishing, quarrels over the grounds, with the comparative question on Europe where it can be written, diagram#43 Q1-Q4 (D1, D3, D5-D7; FR-001 to FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
+      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
+- [ ] T04 [kind: docs/map] The reply on diagram#43, after queue B lands: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, what waited on a question of another tree named by file or answered here first, where the European cases stand (D3, D6, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
+      research: rendering
+      verify: the reply is on diagram#43
+- [ ] T05 [kind: docs/map] S3+C3, queue C: how fishermen were taxed in Japan and in China, the wholesaler's cut, evasion and payment in kind, with the comparative question on European fish tithes where it can be written, diagram#44 Q1-Q4 (D1, D4, D5-D7; FR-001 to FR-011) - briefs/s3-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
+      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
+- [ ] T06 [kind: docs/map] The reply on diagram#44, after queue C lands: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, what waited on a question of another tree named by file or answered here first, where the European tithes stand (D4, D6, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
+      research: rendering
+      verify: the reply is on diagram#44
+- [ ] T07 [kind: docs/map] The close, once all three queues have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=510 reports nothing missing (D1, D7; FR-005)
+      research: rendering
+      verify: `make impl-check F=510` reports nothing missing
+- [ ] GM review (make gm-reviewed F=510) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)

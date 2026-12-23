@@ -262,6 +262,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     });
     let path = ledger.to_string_lossy().into_owned();
     // PROCESS: GUARD_MESSAGE_TERSE.list_capped
+    // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told
     // a commit's notice: the count, the first row and the command for the rest (451 T170). Asked of the binary there is, never a
     // build (477 T284, `ask_gate_built`): a tree whose gate was stale rebuilt it inside the commit's hook, 45.0 and 49.9 s
     // (2026-12-09), for a notice a stale binary words as well; with no binary the notice is left out
@@ -275,6 +276,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     if !owed.is_empty() {
         out.push(Answer::Notice(owed));
     }
+    // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete
     if stages_ledger(cmd, &root, row.is_some(), c) {
         // an unreadable ledger refuses naming no row, as the Python lint's traceback did
         let found = short_rows(&judged, row.as_deref());

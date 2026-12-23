@@ -1,19 +1,153 @@
-# BUILDER_BRIEF_FROM_TOOLING: history
+## 2026-11-26: the block made by a command, held by a guard (451 T334)
 
-Append-only: one dated entry a change.
+- **Weighed**: the sizing rules left in `scripts/container/builder-brief.md` for the session to remember; a command that sizes the brief and prints
+  the block, with a guard on its marker; a guard that reads the sizing out of the brief's prose. The GM's words are in 451's
+  `request.md`, "a builder is dispatched through the tooling (451 T334)".
+- **Taken**: the command and the guard: `sized_first`, `mechanism_split`, `bundle_whole`, `block_short`, `block_required`,
+  `builders_only`, `marker_borne_out` and `measurement_edits_nothing`. Label `RULED`; the two bounds are GUESS knobs.
+- **Rejected**: reading jobs from prose, which would refuse correct briefs; the guard reading the task's line for a mechanism, a second
+  copy on every Agent call of a check the command has made; `MEASURES=` left optional, which never fires on a caller who did not
+  count; refusing a bundle, which the coordinating session ruled against on 2026-11-26, because T299 and T282 were built as one
+  bundle that day and an escape on every bundle would spend the audit's falsifier (T334-D7 in 451's
+  `archive/plan-done/058-T167-T334.md`); a block that quotes the rules, which the prefix guard would refuse.
+- **Reopens**: a builder at the context cap on a brief the command sized; `BUILDER_BRIEF_OK` taken on more than 1 in 50 of the last 500
+  tasks (a GUESS: the first line, two escapes a day, over about 105 tasks a day). The guard log names no task, so each escape counts as
+  a task of its own and the share is an upper bound.
+- **Measurements**:
+  - 2026-11-26, a replay of the day's 110 dispatches: 56 refused, all builders with no marker, and no other dispatch refused
+    (`docs/records/measurements/2026-11-26/builder-brief-replay/`).
+  - `2026-12-22T23-06-08Z`: 62 `BUILDER_BRIEF_OK` escapes and 43 refusals since 2026-11-27. From 2026-12-15 on, 43 escapes over 840 tasks, at
+    most 1 in 20, past the line above, most of them conversion close-out rounds and resumes in a held tree; from 2026-12-18 on, 7 over 626, at most
+    1 in 89, within it.
 
-## 2026-12-07
+## 2026-11-27: a brief written by hand into the coordinator's tree (451 T353)
 
-Made by feature 481 T09 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/04-guard-table.md` at 36af3c77ed, its relative links rewritten for this directory: the row opening "a builder is dispatched with the block the tooling made (fea" (line 5). Cited by `rust/guard/src/guards/builder_brief_hooks.rs`.
+- **Weighed**: refuse a dispatch whose prose orders an edit of the coordinator's tree; know a hand brief by its `STOP POINT` line.
+- **Taken**: the `STOP POINT` line, in `builders_only`, which `block_required` then holds to the marker.
+- **Rejected**: reading "orders an edit" from prose, which would refuse readers.
+- **Reopens**: a builder found working with no marker, no pool tree named and no stop line, which `COORDINATOR_ONLY_ORCHESTRATES` did not
+  stop at its first edit.
+- **Measurements**:
+  - 2026-11-27, 977 dispatches of a week: 23 builders caught by the line, 334 missed, 331 of those from before the line existed
+    (`docs/records/measurements/2026-11-27/builder-brief-clone/`).
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-11-27: a builder sent from a workflow (451 T360)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 28 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-28: cited.
+- **Weighed**: the guard reading Agent calls alone; a workflow's `agent()` calls put through the same verdict.
+- **Taken**: the same verdict, in `block_required`.
+- **Rejected**: Agent calls alone, since a workflow could send a builder with no marker and no sizing, though none had been in the day replayed.
+- **Reopens**: a builder sent by a road that is neither tool.
 
-| guard | what it does | escape |
-|---|---|---|
-| `builder_brief_hooks.rs` | a builder's dispatch (an ad-hoc agent whose prompt names a pool tree) without the `BUILDER-BRIEF` line `make builder-brief` prints, with a marker the pool does not bear out, or a measurement that orders a source edit | a prompt line `BUILDER_BRIEF_OK: <reason>` |
+## 2026-11-27: a make flag is no new target (451 T431)
 
-## 2026-12-07: the knob table's row(s) moved here (481 T15)
+- **Weighed**: `mechanism_split` reading a bare `make -` in a task's line as an unknown target, passed only by `SIZING_OK`; asking a letter
+  of the target.
+- **Taken**: a flag is no target, in `mechanism_split`.
+- **Rejected**: leaving such lines to `SIZING_OK`, an escape spent on a misreading.
+- **Reopens**: a task's line refused as a mechanism for words that name none.
 
-Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `MEASURES_MAX` (line 27). Cited now by `rust/guard/shared/src/builder_brief.rs` `MEASURES_MAX`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `MEASURES_MAX` 6 (at `rust/guard/shared/src/builder_brief.rs:MEASURES_MAX`). No knob's value moved.
+## 2026-11-28: a fifth kind, the fix-up (461 T155)
+
+- **Weighed**: a red batch's one builder briefed by hand; the command gaining its kind.
+- **Taken**: `fixup` is a kind `marker_borne_out` knows, briefed for the lane's entry alone, `REPAIR=r<n>`.
+- **Rejected**: the four kinds alone, none of which takes its tree at the batch as carried; the task records no other reason.
+- **Reopens**: the lane no longer owing a red batch one builder.
+
+## 2026-11-29: one sizing for the brief and the ranking (461 T200)
+
+- **Weighed**: the ranking naming a task whose brief the sizing refuses; one test both ask.
+- **Taken**: one test, in `sized_first`.
+- **Rejected**: two, under which 461 T162 stood first for two hours while its brief was refused and 22 briefs passed it on an escape.
+- **Reopens**: a pick the brief refuses for its size.
+
+## 2026-12-01: two more sizing refusals weighed on a week of briefs (470 T10)
+
+- **Weighed**: refusing a measurement of more than one job; joining the numbered form `(n)` to `measurement_edits_nothing`; neither.
+- **Taken**: neither; `sized_first` and `measurement_edits_nothing` stay as they were.
+- **Rejected**: the job rule, whose one case in 906 briefs was a sound bundle of two measurements, a measurement with a build having come as
+  `KIND=fix`; the numbered form, which would have refused 4 of 31 measurement briefs, none ordering an edit.
+- **Reopens**: a measurement brief whose builder edited source on an order the rule did not read.
+- **Measurements**:
+  - 2026-12-01, 906 briefs of a week (`docs/records/measurements/2026-12-01/470-t10-brief-sizing-week/`).
+
+## 2026-12-02: a brief sent to a builder that has reported (470 T15)
+
+- **Weighed**: the knob `builder-reuse` (462 T588) held by the session's document alone; the guard reading `SendMessage` too.
+- **Taken**: the guard reads it: `reuse_by_knob`.
+- **Rejected**: the document alone, since nothing refused a marked message while the knob was `fresh`.
+- **Reopens**: the knob's record moving its default to `warm`.
+
+## 2026-12-04: the builder's own agent (470 T107, 470 T116)
+
+- **Weighed**: a note of the command asking for the agent type 470 T103 defined; the guard refusing another type; the same for a workflow's
+  `agent()` call, which let a general-purpose builder through while it refused the right type.
+- **Taken**: the guard refuses it on both roads: `builder_agent`.
+- **Rejected**: the note alone, under which a general-purpose builder still loaded both `CLAUDE.md` files.
+- **Reopens**: the `builder` agent no longer launching without the root `CLAUDE.md`.
+
+## 2026-12-05: a brief that asks to build on another task's commit (468 T242)
+
+- **Weighed**: the hand-in taking a moved tree's work from the commit it stands on; the brief refused the line that moves it.
+- **Taken**: both; the refusal is `no_build_on`.
+- **Rejected**: leaving the brief's line to the session, whose order to build on another task's commits had made 468 T241's
+  hand-in conflict in three files.
+- **Reopens**: a builder that must work on another task's unlanded commit, which `BLOCKS=` cannot order.
+
+## 2026-12-07: a target handed in is no new mechanism (477 T155)
+
+- **Weighed**: `mechanism_split` sizing a target that `staging` holds and `develop` lacks as new; saying the task waits for its promotion.
+- **Taken**: such a target counts as known, in `mechanism_split`, so the task is not split; where its tree starts at `develop`, the
+  command says it waits for that hand-in's promotion.
+- **Rejected**: two builders for a mechanism already built.
+- **Reopens**: a task's line refused as a mechanism for a target some branch of the lane holds.
+
+## 2026-12-12: only an order to build on a commit (477 T386)
+
+- **Weighed**: `no_build_on` refusing any line that names another task; refusing only one that asks the builder to check out, merge,
+  cherry-pick or build on a named commit or task branch.
+- **Taken**: the order alone, in `no_build_on`.
+- **Rejected**: the wider reading, which had refused notes that only named a case, a report or a waiting decision.
+- **Reopens**: a builder's HEAD moved on a brief line the rule passed.
+
+## 2026-12-13: a tree the session's own builder works (477 T489)
+
+- **Weighed**: the status tool alone telling the session what is live; the command refusing a hand brief into a tree whose holder is alive.
+- **Taken**: the refusal, in `one_builder_a_tree`, its escape `HOLDER_OK`.
+- **Rejected**: the status tool alone, which had said nothing was live while the first builder worked, so a second was briefed beside it.
+- **Reopens**: `HOLDER_OK` taken for a builder that was at work.
+
+## 2026-12-16: the command's own integrate line (477 T598)
+
+- **Weighed**: `no_build_on` refusing the line `make builder-brief` itself writes for an integrate repair; passing that line.
+- **Taken**: the line passes, in `no_build_on`.
+- **Rejected**: refusing it, since the line is the command's own and asks the builder to build on nothing.
+- **Reopens**: another line of the command's own refused by the guard.
+
+## 2026-12-16: a tree the runner's builder works (477 T611)
+
+- **Weighed**: refusing by the lane's dispatch line alone (477 T484), which is written only once the builder has started; a lock over the
+  runner's briefing, with the launch record read at the brief and at the dispatch.
+- **Taken**: the lock and both readings: `one_builder_a_tree`. The two at the command have no escape.
+- **Rejected**: the dispatch line alone, under which 485 T126 got a second builder while the runner's was still starting; an escape at the
+  command, since briefing beside a live builder is the defect itself.
+- **Reopens**: two builders found in one tree.
+
+## 2026-12-18: small tasks offered together (489 T93)
+
+- **Weighed**: the run list offering small tasks as a bundle, or raising `JOBS_MAX`; neither.
+- **Taken**: neither: `bundle_whole` stays the session's to ask and `JOBS_MAX` stays 3, in `sized_first`.
+- **Rejected**: offering them, which would have saved 1.6 to 6.4 hours of 285, with more tokens spent carrying the first task's context than
+  the saving is sure to return.
+- **Reopens**: a small task's fixed steps passing 17 minutes, or half the small tasks among the last 500 landed having an open
+  partner, the minutes, the share and the window all GUESSes.
+- **Measurements**:
+  - 2026-12-18, 406 one-task builders of a week (`docs/records/measurements/2026-12-18/489-t93-fixed-cost/`).
+
+## 2026-12-22: a stopped builder's task briefed again (501 T68)
+
+- **Weighed**: asking `mechanism_split` again when a task whose builder stopped at its context cap is briefed again in the tree it holds;
+  asking it at the first brief alone.
+- **Taken**: the first brief alone, in `mechanism_split`.
+- **Rejected**: asking again, since the task was sized when it was first briefed (commit a237db333e, in its comment on the test in
+  `rust/gate/crates/task_brief/src/builder_brief.rs`; T68's plan section says only that the brief is not sized again).
+- **Reopens**: a task briefed again that stops at the cap a second time.

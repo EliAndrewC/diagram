@@ -13,7 +13,7 @@ cadence-days: 30
 ---
 
 Decided by the GM, 2026-11-25 (pre-approved on its measurement; `docs/process/process-decisions.md`, "Building begins before a new feature's
-plan review returns"), `docs/gm-rulings.md`, "Building begins before a new feature's plan review returns (2026-11-25)". The rule is a line in the root `CLAUDE.md` ("Development workflow") and its full text
+plan review returns"), `specs/503-top-level-tidy/rulings-2026-11-25.md`, "Building begins before a new feature's plan review returns (2026-11-25)". The rule is a line in the root `CLAUDE.md` ("Development workflow") and its full text
 in `docs/process/feature-work.md`; no guard enforces or refuses it. The review gate at the push, the plan gate at the tick, the
 decide-first hold on a task's checks and the hold on a plan block under review are unchanged.
 

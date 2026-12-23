@@ -90,6 +90,7 @@ one place the delta against main is the thing about to land. **Suspended, not re
 *"let's suspend but not remove the hourly step-back"*): while `docs/settings/step-back.json` reads `off` the hour comes due for nothing
 and its units come due at the landing; `make step-back-on REASON=` resumes it. The tripwire rulings are unaffected.
 
+<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses -->
 **The ledger measures it.** Every pass is a row of the ledger's measured table - the check, each finding's class, whether the
 author had missed it, and the run's cost from `make review-cost AGENT=<id>`; `make review-census` totals them per check, so a
 check that never finds anything is a number. The row is OWED (feature 371): every return of a check is logged with its cost

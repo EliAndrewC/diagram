@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "summary": "A defect is a wrong outcome, never a difference, and no output is held to exact bytes",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM pointing out again work spent on a thing that was not wrong, or a difference let stand that a reader found wrong"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "item 12 of docs/process/approach-checklist.md, asked before any fix"
+    },
+    {
+      "kind": "reviewer",
+      "what": "Each mismatch names its fix and its effect",
+      "agent": "impl-drift"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the fixes named in docs/generated/claims-index.json, a claim to restate against code to change, counted by the search in a run's commands.txt"
+    }
+  ]
+}

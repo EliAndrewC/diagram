@@ -1,4 +1,5 @@
-// PROCESS: `AGENT_SHARED_PROMPT_IN_FILE`, `AGENT_WAVE_THROUGH_WORKFLOW`
+// PROCESS: `AGENT_SHARED_PROMPT_IN_FILE`
+// PROCESS: `AGENT_WAVE_THROUGH_WORKFLOW`
 //
 // `agent-prefix-hooks` (feature 383 amendment 6, FR-034; ported from the shell of the same name and `lib/hm_agent_prefix.py`, feature 449 T042): A LARGE
 // BLOCK AN AGENT PROMPT REPEATS FROM AN EARLIER DISPATCH OF ITS TYPE IS REFUSED, WHEREVER IT SITS. Only a subagent's system prompt - its agent file - is
@@ -31,10 +32,13 @@ pub const GUARD: Guard = Guard {
 };
 
 // CONVENTION: the block that matters, ~500 tokens, where a cached prefix starts to count against the ~2.5k a dispatch writes regardless (research R13). A number to move.
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused
 const SHARED: usize = 2000;
 // CONVENTION: how much of a prompt is compared and kept.
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.prompts_compared
 const CAP: usize = 65536;
 // CONVENTION: the session's last dispatches that passed, kept.
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.prompts_compared
 const KEEP: usize = 30;
 // CONVENTION: this many launches of one type inside `WAVE_S` seconds is the most that goes by hand (feature 383 amendment 7, plan D46). Design numbers to move.
 const WAVE_N: usize = 3;
@@ -45,6 +49,7 @@ fn re(pattern: &str) -> Regex {
 }
 
 static WAVE_ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"WAVE_OK\s*[=:]\s*["']?\S+\s+\S+"#));
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason
 static ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"AGENT_PREFIX_OK\s*[=:]\s*["']?\S+\s+\S+"#));
 
 fn matches(pattern: &Regex, text: &str) -> bool {
@@ -124,6 +129,8 @@ fn shared_runs(new: &str, old: &str, least: usize) -> Vec<(usize, usize)> {
 }
 
 // The first block of `SHARED`+ characters `new` repeats from `old`, wherever it sits; none when the two prompts are identical as a whole.
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.identical_prompt_passes
 fn finding(new: &str, old: &str) -> Option<(usize, usize)> {
     let new: String = new.chars().take(CAP).collect();
     let old: String = old.chars().take(CAP).collect();
@@ -161,6 +168,7 @@ fn waved(rows: &[Value], kind: &str, now: f64) -> bool {
     rows.iter().filter(near).count() >= WAVE_N
 }
 
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.prompts_compared
 fn remember(git_dir: &Path, session: &str, key: &str, prompt: &str, now: f64) {
     let path = store(git_dir, session);
     if let Some(dir) = path.parent() {
@@ -203,11 +211,13 @@ pub(crate) fn verdict(event: &Event, git_dir: &Path, now: f64, wave_unit: bool) 
         return Said::Wave(kind.to_owned());
     }
     let escaped = matches(&ESCAPE, prompt);
+    // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.prompts_compared
     let same_key = rows.iter().rev().filter(|r| field(r, "key") == key);
     for old in same_key {
         let Some((size, start)) = finding(prompt, field(old, "prompt")) else {
             continue;
         };
+        // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason
         if escaped {
             remember(git_dir, session, &key, prompt, now);
             return Said::Escaped;
@@ -245,6 +255,8 @@ fn wave_text(kind: &str) -> String {
     )
 }
 
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused
 fn repeat_text(line: &str) -> String {
     format!(
         // Research R16 and the guard's trailer left this refusal at 477 T130 (message-check: history the reader does not act on).

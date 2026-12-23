@@ -1,6 +1,6 @@
 # The sorting of the research guidance, part 3 of 4 (T32)
 
-The result, the decisions with their three answers, and the passages marked A1 to A10: [../guidance-research.md](../guidance-research.md).
+The result, the decisions with their three answers, and the passages marked A1 to A12: [../guidance-research.md](../guidance-research.md).
 
 ## `docs/guidance/research/research-record-rules.md`, lines 1 to 16
 
@@ -18,14 +18,15 @@ The result, the decisions with their three answers, and the passages marked A1 t
 | 5-10 | a cheaper check is not proved by finding the same things: one check did not repeat itself | decision | `CHEAPER_CHECK_PROVED`, `why.md` |  |
 | 11-15 | it is proved when every candidate the prepass raised was ruled on | decision | `CHEAPER_CHECK_PROVED.every_candidate_ruled` |  |
 | 16-18 | what the prepass list cannot see | decision | `CHEAPER_CHECK_PROVED`, `why.md` |  |
-| 18-24 | a cheaper model is proved on known findings, three runs a leg | decision | `CHEAPER_CHECK_PROVED.three_runs_a_leg` |  |
+| 18-24 | a cheaper model is proved on known findings, three runs a leg | decision | `CHEAPER_MODEL_PROVED_BY_RUNS`, beside the tier rule of `docs/process/feature-work/part-2.md` |  |
 | 25-34 | the glossary is one file a word; the assembled files and the index; how to ask whether a word is defined | reference | `research/editing-the-record.md`, "Editing", with the two commands |  |
 | 35-36 | never list the folder whole | reference | the same place; the count is 2,987 files now, not 2,202 |  |
 | 37-41 | a word is a variant, the index maps it to its term, and the prefix decides which term wins | reference | the same place, which has the prefix rule already |  |
 | 42-45 | the record is one file an entry; where the GM asked for it | decision | `RECORD_BUILT_FROM_FRAGMENTS.file_an_entry` |  |
 | 46-53 | the table of where things stand | reference | already in `research/CLAUDE.md`, "Where things are"; nothing to move |  |
 | 54-59 | three commands for finding an entry | dead | two search `research/contents.json#water`, which is no path; `research/CLAUDE.md` has the working way |  |
-| 60-62 | the sources folder is not listed bare; an edit aimed at a built page is re-aimed or refused | decision | `RECORD_BUILT_FROM_FRAGMENTS.built_not_edited`; the count is stale |  |
+| 60-61 | the sources folder is not listed bare | reference | `research/CLAUDE.md` line 34, which says it already: kept once; the count is stale |  |
+| 61-62 | an edit aimed at a built page is re-aimed or refused | decision | `RECORD_BUILT_FROM_FRAGMENTS.built_not_edited` |  |
 | 63-65 | edit the fragment, run `make record`; the gate and the push build it too | reference | already in `research/editing-the-record.md`, "Editing" |  |
 | 66-68 | a new question takes a free prefix between its neighbors, counted by ten | dead | since feature 303 `make reserve` gives the next number and the number is no order |  |
 | 69-74 | how a footnote is added, its key unique in its page | reference | already in `research/editing-the-record.md`, "Editing" |  |
@@ -45,7 +46,7 @@ The result, the decisions with their three answers, and the passages marked A1 t
 | 148-156 | the sources stand one click beyond the questions, on purpose | decision | `RECORD_WRITTEN_FOR_PLAYER.sources_last` |  |
 | 157-162 | a heading is the question a reader might ask, the answer allowed in it | decision | `RECORD_WRITTEN_FOR_PLAYER.heading_is_question` |  |
 | 162-164 | dates, features and tasks never stand in a heading | decision | `RECORD_WRITTEN_FOR_PLAYER.notes_hidden` |  |
-| 164-167 | 28 headings converted on 2026-09-07, and the code that did it | dead | a finished conversion; `interactive/sources.py` is gone |  |
+| 164-167 | 28 headings converted on 2026-09-07, and the code that did it | dead | a finished conversion. Its `question_text` lives on in `rust/gate/crates/research/src/sources.rs`, whose own comment says what it does |  |
 | 168-170 | an anchor is stable, and a renamed heading owes its inbound links | decision | `RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable`; `interactive/classes.py` is gone, the links are in the modal files |  |
 | 171-173 | a class's explanation names the entries it was written from | decision | `MODAL_ENTRY_DRIFT_CHECKED.entry_named`; the class file is dead, the modal files hold it |  |
 | 174-177 | the questions the GM said would be added later | dead | a note on feature 180, which is closed; its request holds the words |  |
@@ -77,6 +78,6 @@ The result, the decisions with their three answers, and the passages marked A1 t
 | 95-102 | a page the container cannot fetch may still be public: the GM's copy is read, the public page linked | decision | `CITATION_QUOTES_PUBLIC_PAGE.public_is_the_gms_test`; the steps to `research/downloads.md`, which has them |  |
 | 102-105 | what a read paper does not say is written where the claim stands | decision | `CITATION_QUOTES_PUBLIC_PAGE.silence_written` |  |
 | 106-123 | the download list: Markdown, appended at the end, both links, what rests on it, what blocked it | decision | `DOWNLOAD_COPY_MARKED_BY_GM.list_appended`, `.both_links` |  |
-| 124-131 | two checks hold it: the build and `quote-check`, each with its verdicts | decision | `CITATION_QUOTES_PUBLIC_PAGE`, `enforcement` |  |
+| 124-131 | two checks hold it: the build and `quote-check`, each with its verdicts | decision | `CITATION_QUOTES_PUBLIC_PAGE`, `enforcement` | A11 |
 | 131-134 | the page shows a note on hover | reference | `l7r/diagram/interactive/CLAUDE.md`, the page's mechanics |  |
 | 135-140 | a spreadsheet's cell is a readable page; Morisada and Gamble may link the page itself | decision | `CITATION_QUOTES_PUBLIC_PAGE.exact_page_linked` | A6 |

@@ -5,6 +5,7 @@ Load this file when: you do T78, which puts these into the modules they are abou
 1. **`rust/gate/crates/lane/src/lib.rs`**, its head comment: "What they stand on is the six crates below it (494 T35, split by the module graph)",
    which lists `lane_base`, `lane_dispatch`, `lane_watch`, `lane_tier`, `lane_batch` and `lane_runner`. They are seven since 499 T99: `lane_snapshot`
    stands between `lane_batch` and `lane_runner` (its `Cargo.toml`, and `lane_runner`'s).
+   **T78: placed, in the head.**
 
 No account had to be moved: each one cut is told in the comments of the module it was about, mostly at more length (`lane.md`, "How the accounts were
 checked"). Three told only of code since deleted and are cut with it: the lane's own ticks (`runner/run/other_route.rs`, `runner/run/owed_tick.rs`),

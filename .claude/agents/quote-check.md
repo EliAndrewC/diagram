@@ -8,7 +8,8 @@ tools: WebFetch, WebSearch, Read
 ---
 
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
-<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB -->
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_page_read_first -->
+<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live -->
 
 ## What you check
 
