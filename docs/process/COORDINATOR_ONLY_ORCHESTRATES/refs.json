@@ -127,6 +127,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
     },
     {

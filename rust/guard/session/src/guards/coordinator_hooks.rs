@@ -335,7 +335,7 @@ fn now(seam: Option<String>) -> f64 {
 // for the develop branch layout's `<checkout>/.worktrees/coordinator`, whose `.git` is a gitdir file. A tree with no `.git` of
 // its own is never resolved upward, since the walk could reach another repository's: it gets its `<clone>/.git`, which holds
 // nothing.
-fn common_of(clone: &Path) -> PathBuf {
+pub(crate) fn common_of(clone: &Path) -> PathBuf {
     Some(clone)
         .filter(|c| c.join(".git").exists())
         .and_then(l7r_base::layout::common_dir)
@@ -368,6 +368,19 @@ fn briefed_session(input: &Value) -> bool {
     let own = field(input, "transcript_path");
     !own.is_empty()
         && l7r_lane::builder_brief::parse(&l7r_lane::context::brief(Path::new(own))).is_some()
+}
+
+// Whether the call `input` is the coordinating session's in `clone` (the module's doc, who the coordinator is), as
+// `foreground_hooks` asks it: no subagent's, no session the lane's runner started, no briefed builder session's, in a clone whose pool
+// holds a tree not the coordinator's own.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
+pub(crate) fn coordinating(input: &Value, clone: &Path) -> bool {
+    field(input, "agent_id").is_empty()
+        && !l7r_lane::lane_wake::agent::headless_here()
+        && l7r_base::builder_pool::read_all(&common_of(clone))
+            .iter()
+            .any(|t| !t.coordinator())
+        && !briefed_session(input)
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
