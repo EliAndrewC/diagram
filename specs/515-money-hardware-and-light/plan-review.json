@@ -1,0 +1,68 @@
+{
+ "feature": "515-money-hardware-and-light",
+ "blocks": {
+  "preamble": {
+   "sha256": "e5f6e39a2d424e7d9865311f1381c29ca05d5a8fc1853dc9ccd1e19bf018e1cf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "6a4fd71d7c35b750a4eb62015326392d07cc6dff0ad5228ea8e74a69698cf825",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Constitution Check",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary-queues",
+     "summary": "Two page-session queues, one an issue; each issue's reply follows its own queue; no code, map or canon change",
+     "class": "within",
+     "why": "The GM's request says the grouping and the order are the session's choices; FR-002, FR-004 and FR-007 state the same."
+    },
+    {
+     "id": "Summary-passes",
+     "summary": "The four search passes are copied whole into passes/",
+     "class": "within",
+     "why": "Keeps the search's record; takes nothing out of either issue."
+    },
+    {
+     "id": "Constitution-XII",
+     "summary": "Question tasks are research: physical with their five boxes; the record check stays green; no generator change",
+     "class": "within",
+     "why": "Applies the record's own checks (FR-003) to the questions asked for."
+    }
+   ]
+  }
+ ]
+}
