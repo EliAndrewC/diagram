@@ -1,17 +1,10 @@
-// The Rust registry of the map's kinds (feature 449 T149, `ask:449-phase4-slices` Q5): the non-prose half of
-// `l7r/diagram/interactive/classes/*.py` and `compound_kinds/*.py` - each family module, its classes in definition order, each class's
-// name and `key` (the tag the engine writes on the ink and the CSS token) - with the `#` comments the Python carried above a class kept
-// as comments here, for the next developer. A kind's modal text is not here: it is the Markdown file `assets/modals/<hamlet|sheet>/<slug
-// of its key>.md` (feature 319 moved it out of the class docstrings), which [`crate::about`] reads.
+// The registry of the map's kinds: each family, its kinds in order, and each kind's name and `key`, which is the tag the engine writes on
+// the ink and gives the CSS token. A kind's modal text is not here but in the Markdown file
+// `assets/modals/<hamlet|sheet>/<slug of its key>.md`, which [`crate::about`] reads. A comment above a kind tells whoever changes it a rule
+// that the kind is drawn or named by.
 //
-// WHY A TABLE AND NOT THE PYTHON PARSED: `modals.rs` read the classes out of the `.py` sources with a Python lexer (feature 449 T87), a
-// reading that ends when S11 deletes them; the table is what the Rust readers ask from S6 on. The Python classes were deleted
-// by feature 449 T158 once nothing imported them, and with them the test that held this table equal to them: the table is the one
-// registry.
-//
-// TWO ORDERS, BOTH THE PYTHON'S: a registry lists its families in the order its `__init__.py` imports them (`_ORDER`, the spec's FR-007
-// sequence for the hamlet vocabulary), [`HAMLET`] and [`SHEET`] below; the modal checks enumerate them as `modals.rs` globbed the
-// modules, by file name ([`by_file`]).
+// The kinds are read in two orders. A registry lists its families in an order of its own, which [`crate::about`] keeps ([`HAMLET`],
+// [`SHEET`]); the modal checks go through the families by name ([`by_file`]).
 
 // One kind: its class name and its key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,7 +13,7 @@ pub struct Kind {
     pub key: &'static str,
 }
 
-// One family module and its kinds in definition order.
+// One family and its kinds, in order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Family {
     pub module: &'static str,
@@ -34,19 +27,20 @@ pub struct Registry {
     pub families: &'static [Family],
 }
 
-// The hamlet vocabulary (`classes/`), whose modals are `assets/modals/hamlet/`.
+// The hamlet vocabulary, whose modals are in `assets/modals/hamlet/`.
 pub const HAMLET_REGISTRY: Registry = Registry {
     dir: "hamlet",
     families: &HAMLET,
 };
 
-// The building-map kinds (`compound_kinds/`), a registry of their own because a compound's well is written about a compound (feature 262).
+// The building-map kinds, a registry of their own because a modal is written about its setting: a compound's well is described as a
+// compound's.
 pub const SHEET_REGISTRY: Registry = Registry {
     dir: "sheet",
     families: &SHEET,
 };
 
-// Both registries, the hamlet's first (`modals.rs`'s `MODAL_DIRS` order).
+// Both registries, the hamlet's first.
 pub const REGISTRIES: [Registry; 2] = [HAMLET_REGISTRY, SHEET_REGISTRY];
 
 impl Registry {
@@ -60,7 +54,7 @@ impl Registry {
     }
 }
 
-// Every kind of `registry` as `modals.rs` met them: the family modules by file name (`sorted(glob("*.py"))`), each in definition order.
+// Every kind of `registry` as the modal checks go through them: the families by name, each one's kinds in definition order.
 #[must_use]
 pub fn by_file(registry: &Registry) -> Vec<(&'static str, Kind)> {
     let mut families: Vec<&Family> = registry.families.iter().collect();
@@ -71,12 +65,12 @@ pub fn by_file(registry: &Registry) -> Vec<(&'static str, Kind)> {
         .collect()
 }
 
-// The hamlet registry's families, in the order its registry lists them.
+// The hamlet registry's families, in its own order.
 pub const HAMLET: [Family; 5] = [
     Family {
         module: "homestead",
         kinds: &[
-            // The GM's ruling: a farmhouse's work yard and garden beds always line up with their house.
+            // A farmhouse's work yard and garden beds always line up with their house.
             Kind {
                 class: "Farmhouse",
                 key: "farmhouse",
@@ -121,13 +115,13 @@ pub const HAMLET: [Family; 5] = [
                 class: "HenCoop",
                 key: "hen coop",
             },
-            // The GM's ruling: the old-families pattern for household shrines (rare, notable when it appears; three to
-            // eight households in a hundred), over the every-house pattern of other regions.
+            // Household shrines follow the old-families pattern (rare, notable when one appears; three to eight households in a hundred),
+            // not the pattern of other regions, where every house has one.
             Kind {
                 class: "HouseholdShrine",
                 key: "household shrine",
             },
-            // Feature 374 wave 136: a farmstead's own grave at its plot's corner, on the hamlets whose roll keeps household graves.
+            // A farmstead's own grave at its plot's corner, on the hamlets whose roll keeps household graves.
             Kind {
                 class: "HouseholdGrave",
                 key: "household grave",
@@ -153,7 +147,7 @@ pub const HAMLET: [Family; 5] = [
                 class: "SharedBambooGrove",
                 key: "shared bamboo grove",
             },
-            // The GM's rulings: the maps show the regional northwesterly winter wind unless a place declares its own.
+            // The maps show the regional northwesterly winter wind unless a place declares its own.
             Kind {
                 class: "Windbreak",
                 key: "windbreak",
@@ -166,7 +160,7 @@ pub const HAMLET: [Family; 5] = [
                 class: "Alder",
                 key: "alder",
             },
-            // The GM's correction: the copse's fruit trees and bamboo fill the gaps throughout the cluster.
+            // The copse's fruit trees and bamboo fill the gaps throughout the cluster.
             Kind {
                 class: "Copse",
                 key: "copse",
@@ -175,7 +169,7 @@ pub const HAMLET: [Family; 5] = [
                 class: "WoodlandCommons",
                 key: "woodland commons",
             },
-            // The GM's ruling: an irrigation channel's bank keeps scrub off by the same 6 ft as a bund.
+            // An irrigation channel's bank keeps scrub off by the same 6 ft as a bund.
             Kind {
                 class: "ScrubAndRoughGrazing",
                 key: "scrub and rough grazing",
@@ -192,7 +186,7 @@ pub const HAMLET: [Family; 5] = [
                 class: "Marsh",
                 key: "marsh",
             },
-            // Feature 385 T08: a tail pond's planted bank (0061, the Song manual's mulberry and cudrania) - its own kind, not a planting on
+            // A tail pond's planted bank (research question 0061, the Song manual's mulberry and cudrania): its own kind, not a planting on
             // the pond, since the bank is not drawn as a feature.
             Kind {
                 class: "PondBankTree",
@@ -248,8 +242,8 @@ pub const HAMLET: [Family; 5] = [
     Family {
         module: "water_and_ways",
         kinds: &[
-            // The GM's rulings: stream width by rank in the water hierarchy, junctions not conserving width (2026-08-16);
-            // the earlier width ladder, a stream feeding a moat drawn as wide as the moat (2026-07-21).
+            // A stream's width goes by its rank in the water hierarchy, junctions do not conserve width, and a stream feeding a moat is
+            // drawn as wide as the moat.
             Kind {
                 class: "Stream",
                 key: "stream",
@@ -270,8 +264,8 @@ pub const HAMLET: [Family; 5] = [
                 class: "Weir",
                 key: "weir",
             },
-            // Feature 374 wave 150 (0065): a footing of steps at the water's edge where a stream or ditch passes the houses - shared on the
-            // bank or one at each house's channel, the `washing_form` knob.
+            // A footing of steps at the water's edge where a stream or ditch passes the houses (research question 0065): shared on the bank
+            // or one at each house's channel, by the `washing_form` knob.
             Kind {
                 class: "WashingPlace",
                 key: "washing place",
@@ -288,21 +282,18 @@ pub const HAMLET: [Family; 5] = [
                 class: "FieldRock",
                 key: "field rock",
             },
-            // Feature 349 (settlement-review, Kashikawa 2026-09-28): the class covers both forms of the field grave knob - the island
-            // (Chinese) and the corner (Japanese) - so it is not named for one of them.
+            // The class covers both forms of the field grave knob, the island (Chinese) and the corner (Japanese), so it is not named for
+            // one of them.
             Kind {
                 class: "FieldGrave",
                 key: "field grave",
             },
-            // WHY THE CLASS IS A *VILLAGE* LANE AND NOT A HAMLET LANE - the GM, 2026-08-29: "I have been
-            // referring to hamlet lanes as village lanes specifically for this reason because they are presumed
-            // to lead into the main village when not otherwise stated." The rule is in the `why` where a reader
-            // needs it; the naming rationale is project process and stays here (settlement-review, 2026-08-29).
+            // A hamlet's lane is called a village lane because it is presumed to lead into the main village when nothing else is stated.
             Kind {
                 class: "VillageLane",
                 key: "village lane",
             },
-            // The GM's ruling: a farm-ditch crossing is laid over water 2 ft wide or more.
+            // A farm-ditch crossing is laid over water 2 ft wide or more.
             Kind {
                 class: "Footbridge",
                 key: "footbridge",
@@ -320,12 +311,12 @@ pub const HAMLET: [Family; 5] = [
     Family {
         module: "dikepond",
         kinds: &[
-            // ---- the dike-pond hamlet (feature 150, Kuwabata - the first scripted mulberry_dike_fishpond) ----
+            // ---- the dike-pond hamlet ----
             Kind {
                 class: "FishPond",
                 key: "fish pond",
             },
-            // The GM's ruling: the mulberry crowns keep the premodern (late-Qing) spacing, about one bush per 24 sq ft.
+            // The mulberry crowns keep the premodern (late-Qing) spacing, about one bush per 24 sq ft.
             Kind {
                 class: "MulberryDike",
                 key: "mulberry dike",
@@ -366,7 +357,7 @@ pub const HAMLET: [Family; 5] = [
     },
 ];
 
-// The sheet registry's families, in the order its registry lists them.
+// The sheet registry's families, in its own order.
 pub const SHEET: [Family; 5] = [
     Family {
         module: "grounds",
@@ -407,7 +398,7 @@ pub const SHEET: [Family; 5] = [
                 class: "ShrineGrove",
                 key: "shrine grove",
             },
-            // The GM's ruling: the compound wall is drawn 3 ft thick, the heavier of the two real forms.
+            // The compound wall is drawn 3 ft thick, the heavier of the two real forms.
             Kind {
                 class: "CompoundWall",
                 key: "compound wall",
@@ -432,7 +423,7 @@ pub const SHEET: [Family; 5] = [
                 class: "CartYard",
                 key: "cart yard",
             },
-            // ---- the parts of the grounds (feature 264: a thing drawn inside a feature is its own kind) --------------------
+            // ---- the parts of the grounds (a thing drawn inside a feature is its own kind) ----
             Kind {
                 class: "GardenPond",
                 key: "garden pond",
@@ -510,7 +501,7 @@ pub const SHEET: [Family; 5] = [
                 class: "WeighingFloor",
                 key: "weighing floor",
             },
-            // ---- the parts of the office (feature 264: a thing drawn inside a feature is its own kind) ----------------------
+            // ---- the parts of the office (a thing drawn inside a feature is its own kind) ----
             Kind {
                 class: "Armory",
                 key: "armory",
@@ -608,7 +599,7 @@ pub const SHEET: [Family; 5] = [
                 class: "WritingPavilion",
                 key: "writing pavilion",
             },
-            // ---- the parts of the household's buildings (feature 264: a thing drawn inside a feature is its own kind) -------
+            // ---- the parts of the household's buildings (a thing drawn inside a feature is its own kind) ----
             Kind {
                 class: "Hearth",
                 key: "hearth",
@@ -649,7 +640,8 @@ pub const SHEET: [Family; 5] = [
                 class: "ShrineAltar",
                 key: "shrine altar",
             },
-            // The GM's ruling of 2026-09-27: a village shrine's innermost arch stands 12 ft from its hall where there is room.
+            // A village shrine's innermost arch stands 12 ft from its hall; a compound shrine's arch stands about 5 ft from it, and up to
+            // 12 ft where there is room.
             Kind {
                 class: "Torii",
                 key: "torii",
@@ -659,8 +651,8 @@ pub const SHEET: [Family; 5] = [
     Family {
         module: "particulars",
         kinds: &[
-            // The GM's rulings: a flanking pair of stones, one each side of the road, where canon sets one; and Ochiba's pair
-            // drawn larger than canon's two-fist stones (about 3.3 by 4.7 ft), because Ochiba makes and paints them.
+            // A pair of stones flanks the road, one on each side, where canon sets a single one. Ochiba's pair is drawn larger than canon's
+            // two-fist stones (about 3.3 by 4.7 ft), because Ochiba makes and paints them.
             Kind {
                 class: "ThresholdStones",
                 key: "threshold stones",
@@ -681,7 +673,7 @@ pub const SHEET: [Family; 5] = [
                 class: "FoxBorder",
                 key: "fox border",
             },
-            // The GM's ruling: the door which receives the Kitsune is the border, so the parley room is built across it.
+            // The door that receives the Kitsune is the border itself, so the parley room is built across it.
             Kind {
                 class: "ParleyRoom",
                 key: "parley room",
@@ -698,7 +690,7 @@ pub const SHEET: [Family; 5] = [
                 class: "WoodKamiAltar",
                 key: "wood-kami altar",
             },
-            // ---- the parts of the particulars (feature 264: a thing drawn inside a feature is its own kind) ----------------
+            // ---- the parts of the particulars (a thing drawn inside a feature is its own kind) ----
             Kind {
                 class: "Revetment",
                 key: "revetment",
@@ -740,7 +732,7 @@ pub const SHEET: [Family; 5] = [
     Family {
         module: "shrine",
         kinds: &[
-            // The GM's ruling: one roof over the hall and the dwelling is the setting's form for its country shrines.
+            // One roof over the hall and the dwelling is the setting's form for its country shrines.
             Kind {
                 class: "HallAndDwelling",
                 key: "hall and dwelling",
@@ -757,7 +749,8 @@ pub const SHEET: [Family; 5] = [
                 class: "WritingRoom",
                 key: "writing room",
             },
-            // The GM's rulings: the number of arches along the approach and their pitch.
+            // The number of arches along the approach (one, three or seven) is the setting's own, not history's; their 12 ft spacing is a
+            // guess (research question 0220).
             Kind {
                 class: "ShrineApproach",
                 key: "approach",

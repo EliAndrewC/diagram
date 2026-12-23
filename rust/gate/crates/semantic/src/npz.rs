@@ -1,8 +1,9 @@
-// A shard of the index as `semantic_index.py`'s `save_shard` wrote it and `load_shard` read it (feature 449 T138): `np.savez` of four
-// arrays - `fps` (`<U20`), `vecs` (`<f2`, rows of 1,024), `paths` (`<U` its longest), `spans` (`<i8`, rows of two) - a zip whose members
-// are stored, not compressed, each an `.npy` file. Read here from any zip `np.savez` writes (its local headers carry the zip64 extra
-// `force_zip64` puts there); written as numpy writes the `.npy` members, byte for byte, in a plain stored zip whose times are the
-// write's (Python's are too, so no two writes of a shard were ever the same bytes: the index is compared by its arrays, never its files).
+// A shard of the index, a file in numpy's `.npz` format: a zip of four arrays, its members stored and not compressed, each an `.npy` file -
+// `fps` (`<U20`), `vecs` (`<f2`, rows of 1,024), `paths` (`<U` its longest), `spans` (`<i8`, rows of two).
+//
+// It reads any such zip that numpy's `np.savez` writes, whose local headers carry a zip64 extra field. It writes each `.npy` member byte
+// for byte as numpy does, in a plain stored zip. The zip carries the time of the write, so compare two shards by their arrays, never by
+// their files.
 
 use std::path::Path;
 
@@ -122,7 +123,7 @@ fn strings(descr: &str, shape: &[usize], data: &[u8], path: &Path) -> Result<Vec
     Ok(out)
 }
 
-// The shard at `path`, or none where there is no file (`load_shard`).
+// The shard at `path`, or none where there is no file.
 //
 // # Errors
 // The file cannot be read or is not a shard `np.savez` wrote.
@@ -196,7 +197,7 @@ fn npy_file(descr: &str, shape: &[usize], data: &[u8]) -> Vec<u8> {
     out
 }
 
-// `np.array(rows, dtype=str)`, its width its longest (at least one), or `dtype="U<fixed>"`.
+// The strings as a `<U` array and its type: as wide as the longest, at least one, or `fixed` wide.
 fn unicode(rows: &[String], fixed: Option<usize>) -> (String, Vec<u8>) {
     let longest = rows
         .iter()
@@ -218,7 +219,7 @@ fn unicode(rows: &[String], fixed: Option<usize>) -> (String, Vec<u8>) {
     (format!("<U{width}"), data)
 }
 
-// `zlib.crc32`.
+// The CRC-32 of a zip member.
 fn crc32(data: &[u8]) -> u32 {
     let mut crc = !0u32;
     for &b in data {
@@ -299,7 +300,7 @@ pub fn dos_time(secs: u64) -> (u16, u16) {
     )
 }
 
-// `save_shard`: the four arrays written to `path`, its folder made.
+// The four arrays written to `path`, its folder made.
 //
 // # Errors
 // The folder or the file cannot be written.
@@ -347,8 +348,7 @@ pub fn half_to_f32(h: u16) -> f32 {
     f32::from_bits(bits)
 }
 
-// The float `x` in half precision, rounded to nearest even (numpy's `npy_floatbits_to_halfbits`, the `astype(np.float16)` of
-// `save_shard`).
+// The float `x` in half precision, rounded to nearest even (numpy's `npy_floatbits_to_halfbits`).
 #[must_use]
 pub fn f32_to_half(x: f32) -> u16 {
     let f = x.to_bits();

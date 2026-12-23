@@ -1,17 +1,15 @@
-// A BUILDER'S OWN TASK (494 T59): the feature and task a builder serves, read from its own brief's marker line
-// (`BUILDER-BRIEF <feature> T<n> ...`, `l7r_lane::builder_brief::parse`), else from the lane runner's marker on its process
-// (`L7R_LANE_AGENT`, `run-<feature>-T<n>`, the form `l7r_lane_dispatch::dispatch::run::marker` writes). A repair's (`main r<n>`,
-// `run-<feature>-r<n>`) names no task to be landed, and nothing else stands in: no other tree's started task, no line of the event
-// log. WHY: on 2026-12-19 two 491 T06 runner builders were told to write `l7r-handoffs/T08-<id>.md`, and a resume of the builder of
-// repair r635 was refused as "its task T08 has landed or is ticked" - the task read where no brief was asked was the coordinator
-// tree's last start, 496 T08, or a task its own commands' log lines carried.
+// A builder's own task: the feature and task it serves, read from its brief's marker line (`BUILDER-BRIEF <feature>
+// T<n> ...`), else from the marker the lane's runner puts on its process (`L7R_LANE_AGENT`, `run-<feature>-T<n>`). A
+// repair's marker (`main r<n>`, `run-<feature>-r<n>`) names no task to be landed. Nothing else stands in: a tree's last
+// started task and the event log's lines may be another builder's, and read as this one's they name the wrong handoff
+// and refuse a resume for a task it never served.
 
 use std::path::Path;
 
 use l7r_lane::builder_brief::parse;
 
-// The feature (as the marker names it, `494` or a directory's whole name) and the task (`T59`, or a list as `T12,T13`) a builder
-// serves.
+// The feature (as the marker names it: its number, or a directory's whole name) and the task (`T59`, or a list as
+// `T12,T13`) a builder serves.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Own {
     pub feature: String,
@@ -44,10 +42,10 @@ fn served(feature: &str, task: &str) -> Option<Own> {
     })
 }
 
-// The feature directory `word` names under `root`, in either layout: the one named `<word>`, else the one named `<word>-*`; the word as it
-// is where none or several are found.
+// The name of the one feature directory under `root` that is named `<word>` or `<word>-*`; `word` as it is where none
+// or several are found.
 pub(super) fn feature_dir(root: &Path, word: &str) -> String {
-    // the directory named `word` whole is among the hits, so beside another it is the word itself that is given
+    // A directory named `word` whole is among the hits, so where it stands beside another the answer is still its name.
     match l7r_records::features::spec_dir::matching(root, word).as_slice() {
         [one] => l7r_records::features::spec_dir::name(one),
         _ => word.to_owned(),
@@ -67,8 +65,8 @@ mod tests {
         }
     }
 
-    // 494 T59: the brief's marker first, the runner's marker after it; a repair names none, and the runner's marker never stands
-    // in for a brief's repair
+    // The brief's marker comes first, the runner's after it; a repair's brief names no task, and the runner's marker
+    // never stands in for it.
     #[test]
     fn a_builders_task_is_its_briefs_then_its_runners() {
         // Asserts BUILDER_CONTEXT_CAP.resume_refused.
@@ -107,7 +105,7 @@ mod tests {
         std::fs::write(d.path().join("specs/453-file"), "").unwrap();
         assert_eq!(feature_dir(d.path(), "451"), "451-x");
         assert_eq!(feature_dir(d.path(), "451-x"), "451-x");
-        // the new layout (498 T05)
+        // A feature may also stand under `specs/open/features/`.
         std::fs::create_dir_all(d.path().join("specs/open/features/498-y")).unwrap();
         assert_eq!(feature_dir(d.path(), "498"), "498-y");
         assert_eq!(feature_dir(d.path(), "main"), "main");

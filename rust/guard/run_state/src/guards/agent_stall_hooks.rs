@@ -1,11 +1,12 @@
-// `agent-stall-hooks` (feature 143; ported from the shell of the same name, feature 449 T015): A BACKGROUND SUBAGENT THAT HAS SILENTLY
-// STALLED IS REPORTED, NEVER ASSUMED RUNNING. A `source-reader` hit a bad TLS certificate and the harness sent no completion
-// notification; the session assumed it was still running for ten hours, until the GM asked (2026-08-28). A stall's shape: a subagent
-// transcript whose LAST record is a `user` record (a `tool_result` waiting for the next turn) and whose mtime has not moved for
-// `AGENT_STALE_S`; a finished agent ends on an `assistant` record. The harness gives no other liveness signal.
+// `agent-stall-hooks`: a background subagent that has stopped without a word is reported at the next prompt, never assumed to be
+// running. The harness tells a session when an agent completes and says nothing when one hangs, so without this a session can wait
+// on a hung reader for hours.
 //
-// Plan T015's decisions: (a) every mode ported, `prompt` the guard and the rest [`cli`]; (b) `scripts/hooks/agent-stall-hooks.sh`
-// stays as a forwarder, because a session runs the `ack` these messages print by hand; (c) `AGENT_WATCH_TICKS` ends a watch in a test.
+// A stall's shape: the agent's transcript ends on a `user` record (a `tool_result` waiting for the next turn) and the file has not
+// changed for `AGENT_STALE_S`. A finished agent ends on an `assistant` record. The harness gives no other sign of life.
+//
+// The guard answers at a prompt; [`cli`] holds the modes run by hand. `scripts/hooks/agent-stall-hooks.sh` forwards to them,
+// because the messages here print a command that a session runs.
 
 use std::collections::HashSet;
 use std::fs::File;
@@ -20,7 +21,6 @@ use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "agent-stall-hooks",
     events: &["UserPromptSubmit"],
@@ -28,7 +28,8 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// How long a transcript must stand still, how old one may be and still count, and the watch's pace.
+// How long a transcript must stand still, how old one may be and still count, how long the watch sleeps between looks, and how many
+// looks it takes (`AGENT_WATCH_TICKS`, for a test; unset, the watch never ends).
 // PROCESS: AGENT_STALL_REPORTED.stall_shape
 pub(crate) struct Limits {
     pub stale: u64,
@@ -50,16 +51,16 @@ impl Limits {
         }
     }
 
-    // The limits from the environment, through `l7r_base::env` (a test's own, feature 451 T32).
+    // The limits from the environment, read through `l7r_base::env`, where a test sets its own.
     fn read() -> Self {
         Self::from_env(&l7r_base::env::opt)
     }
 }
 
-// The first read back from a transcript's end: two of the median last line (2.1 KB, 477 T303's count).
+// The first read back from a transcript's end: about two of the median last line, which is 2.1 KB.
 // PROCESS: GUESS - a knob: a short last record in one read, a long one in a few doubling reads.
 const FIRST_STEP: u64 = 4_096;
-// The largest read back from a transcript's end, the fixed step before 477 T303.
+// The largest read back from a transcript's end.
 // PROCESS: GUESS - a knob: a long last record in few reads, little memory a read.
 const MAX_STEP: u64 = 65_536;
 
@@ -68,10 +69,8 @@ pub(crate) fn last_record(path: &Path) -> Option<Value> {
     serde_json::from_slice(&last_line(path)?.0).ok()
 }
 
-// A file's last non-empty line and the bytes read from its end to find it: a first step of [`FIRST_STEP`], each later one twice
-// the last, up to [`MAX_STEP`] (477 T303: the 470 transcripts a prompt read on the coordinator, 2026-12-09, ended on lines of 2.1
-// KB at the median and 26.6 KB at most, and a fixed 64 KiB step read 30 MB a prompt).
-// GUARD_EDIT_OK: 477 T303 - the same last record read in fewer bytes, no decision changed
+// A file's last non-empty line and the bytes read from its end to find it: a first step of [`FIRST_STEP`], each later one twice the
+// last, up to [`MAX_STEP`]. The steps start small because a prompt may read hundreds of transcripts, and most end on a short line.
 // PROCESS: AGENT_STALL_REPORTED.moved_alone_read
 fn last_line(path: &Path) -> Option<(Vec<u8>, u64)> {
     let mut f = File::open(path).ok()?;
@@ -107,15 +106,16 @@ fn last_type(path: &Path) -> Option<String> {
         .map(str::to_owned)
 }
 
-// One transcript no older than `recent`: its id, its age, and the `type` of its last record, read only when `age >= stale` and
-// the file has moved since it was last read ([`kept`]).
+// Each transcript no older than `recent`: its id, its age, and the `type` of its last record. The type is `-` where the transcript
+// is younger than `stale`, and so not read, or where none can be read. A stale transcript is read only when it has moved since it
+// was last read ([`kept`]).
 // PROCESS: AGENT_STALL_REPORTED.stall_shape
 fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Vec::new();
     };
-    // only the transcripts, each stat'd through its directory entry - an fstatat on the listing's own descriptor, not the path walked
-    // again (477 T303: 6,203 transcripts of 12,407 entries in the coordinator's session, 2026-12-09)
+    // only the transcripts, each stat'd through its directory entry so that its path is not walked again: a long session has
+    // thousands
     let mut files: Vec<(String, std::fs::DirEntry)> = entries
         .filter_map(Result::ok)
         .filter_map(|e| {
@@ -157,9 +157,8 @@ fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
     out
 }
 
-// Each stale transcript's last `type` as it was read, by id: `[modified (ns since the epoch), size, type]`. WHY (501 T20): every
-// prompt read the last record of every stale transcript of two days again (263 on the coordinator, 2026-12-21), though a stale
-// transcript does not move; slow rows of 1.0-5.3 s at a load of 30-119 on 22 cores.
+// Each stale transcript's last `type` as it was read, by id: `[modified (ns since the epoch), size, type]`. A stale transcript does
+// not move, so this spares each prompt reading the last record of every one again, hundreds in a long session.
 type Known = serde_json::Map<String, Value>;
 
 // Where [`Known`] is kept: the session's directory, beside `stall-ack`.
@@ -217,8 +216,8 @@ fn report(dir: &Path, l: &Limits, mut seen: Option<&mut HashSet<String>>) -> Vec
         if kind != "user" || seen.as_deref_mut().is_some_and(|s| !s.insert(id.clone())) {
             continue;
         }
-        // the exact command, the directory this scans already in it: acking with the tasks directory the task-notification names
-        // created a marker nothing reads, and the stall came back at every prompt (feature 166, measured 2026-08-30)
+        // the exact command, with the directory scanned already in it: a mark made under another directory, such as the tasks
+        // directory a task notification names, is one nothing reads, and the stall comes back at every prompt
         out.push(format!(
             "STALLED {id}: transcript unchanged for {age}s, last record a tool_result with no reply - stop it (TaskStop) and relaunch its \
 batch, or read the rest yourself in a NEW background agent; never in a foreground WebFetch batch; then run exactly: \

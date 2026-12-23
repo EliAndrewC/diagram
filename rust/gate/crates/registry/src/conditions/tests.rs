@@ -1,4 +1,4 @@
-// A modal item's knob conditions, as `conditions.py` reads, shows and checks them (feature 449 T149; expected values the Python's).
+// A modal item's knob conditions: read, shown and checked.
 
 use serde_json::{json, Map, Value};
 
@@ -85,7 +85,7 @@ fn a_map_shows_what_its_knobs_meet() {
         ])),
         &m
     ));
-    // a knob the map records no value for reads as "", as `str(meta.get(knob, ""))` read it
+    // a knob the map records no value for reads as ""
     assert!(holds(
         Some(&cond(&[("missing", &[""])])),
         &meta(&json!({"other": 1}))

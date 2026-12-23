@@ -1,5 +1,5 @@
-// A baseline on the real git and programs (moved here by 491 T58), where nothing stands in for them: the bench takes the guard out of
-// `git archive` with `tar` and runs it, a Rust guard first built in the tree taken out.
+// A baseline on the real git and programs, where nothing stands in for them: the bench takes the guard out of `git archive` with `tar`
+// and runs it, a Rust guard first built in the tree taken out.
 
 use std::path::Path;
 use std::process::Command;
@@ -11,7 +11,7 @@ use l7r_base::log::quiet;
 
 fn exe(path: &Path, body: &str) -> String {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    // written by `install`, never this process: a fake it wrote itself can be "Text file busy" when run (451 T160)
+    // written by `install`, never this process: a fake it wrote itself can be "Text file busy" when run
     l7r_base::testkit::write_executable(path, &format!("#!/bin/bash\n{body}\n"));
     path.to_string_lossy().into_owned()
 }
@@ -79,8 +79,8 @@ fn refusing(dir: &Path) {
     );
 }
 
-// A baseline built from a ref's Rust guard, and the refs and words that give none: split from `a_baseline_is_the_guard_as_it_stood_at_the_ref`
-// onto a one-commit repository holding what its `rust` ref held, to keep each under FR-008's tenth of a second (feature 449 T167).
+// A baseline built from a ref's Rust guard, and the refs and words that give none: apart from
+// `a_baseline_is_the_guard_as_it_stood_at_the_ref`, on a one-commit repository, to keep each within the tenth of a second a test may take.
 #[test]
 fn a_rust_baseline_is_built_at_the_ref_and_a_ref_with_no_guard_says_why() {
     quiet();
@@ -94,7 +94,7 @@ fn a_rust_baseline_is_built_at_the_ref_and_a_ref_with_no_guard_says_why() {
         "// the guard\n",
     )
     .unwrap();
-    // a guard the gate reads: in the one shared crate of an older ref, and in a piece it was split into (494 T40)
+    // a guard the gate reads: in the one shared crate of an older ref, and in a piece it was split into
     for (at, module) in [("", "y"), ("hooks/", "v"), ("queue/", "w")] {
         let guards = dir.join(format!("rust/guard/shared/{at}src/guards"));
         std::fs::create_dir_all(&guards).unwrap();
@@ -114,7 +114,7 @@ fn a_rust_baseline_is_built_at_the_ref_and_a_ref_with_no_guard_says_why() {
     let ask = |words: &[&str], cargo: &str| {
         answer(&dir, &strings(words), &all, &dir.join("projects"), cargo)
     };
-    // the build's cargo takes the machine's build slot and tokens by the live tree's library, its line written (497 T54)
+    // the build's cargo takes the machine's build slot by the live tree's library, and the build's log line is written
     let lib = dir.join("scripts/hooks/lib");
     std::fs::create_dir_all(&lib).unwrap();
     std::fs::write(

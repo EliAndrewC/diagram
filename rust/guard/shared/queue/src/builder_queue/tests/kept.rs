@@ -1,4 +1,4 @@
-// The pool-idle Stop's ranking kept across Stops while nothing it reads changes (477 T335): kept, served again, and made again on a
+// The idle rule's ranking kept from one asking to the next while nothing it reads changes: kept, served again, and made again on a
 // change to each of its inputs.
 
 use super::*;
@@ -15,7 +15,7 @@ pub(super) fn age(root: &Path) {
     }
 }
 
-// 477 T335: a ranking read at one Stop is kept, and the next Stop over the same inputs gives the same verdict.
+// A ranking read once is kept, and the next asking over the same inputs gives the same verdict.
 #[test]
 fn a_ranking_is_kept_across_stops_while_nothing_it_reads_changes() {
     let (_dir, clone) = world(
@@ -40,7 +40,7 @@ fn now() -> u64 {
         .as_secs()
 }
 
-// 477 T335: the kept ranking is served while its print reads the same, and a change to an input ranks afresh: the count of rankings
+// The kept ranking is served while its print reads the same, and a change to an input ranks afresh: the count of rankings
 // made moves only then.
 #[test]
 fn a_kept_ranking_is_served_until_an_input_changes() {
@@ -70,7 +70,7 @@ fn a_kept_ranking_is_served_until_an_input_changes() {
     assert_eq!(policy::kept::made(), made + 3);
 }
 
-// 477 T335: a ranking is not kept where a printed file was written within the racy bound, or where its reading read an event
+// A ranking is not kept where a printed file was written within the racy bound, or where its reading read an event
 // log for a landing's day.
 #[test]
 fn a_ranking_over_a_file_just_written_or_an_event_log_is_not_kept() {
@@ -104,7 +104,7 @@ fn a_ranking_over_a_file_just_written_or_an_event_log_is_not_kept() {
     assert!(file.is_file(), "the flag lasts one ranking");
 }
 
-// 477 T335: the print's world - a queued task, a plan part, a crate, a setting, a reviewer note, the Makefile and every common
+// The print's world - a queued task, a plan part, a crate, a setting, a reviewer note, the Makefile and every common
 // file, committed once; the temp dir, the clone and its common directory.
 fn print_world() -> (TempDir, PathBuf, PathBuf) {
     let (dir, clone) = world(
@@ -134,7 +134,7 @@ fn print_world() -> (TempDir, PathBuf, PathBuf) {
     (dir, clone, common)
 }
 
-// 477 T335: the print of every input the ranking reads moves with a change to any of them - a spec file, an entry made in a
+// The print of every input the ranking reads moves with a change to any of them - a spec file, an entry made in a
 // feature or in its plan parts, a new feature, a crate's directory or `Cargo.toml`, a settings file, a reviewer note, the
 // Makefile, each of the common directory's files, a ref moved or made, a runner's lock, a pass lapsing, the clone asked.
 #[test]
@@ -170,7 +170,7 @@ fn a_change_to_any_input_moves_the_print() {
     moved("a feature made", &|| {
         put(&clone.join("specs/452-y/queue.txt"), "T1 fix files=c\n");
     });
-    // a feature of the new layout stands two levels deeper (498 T05): its files and its plan parts are printed as today's are
+    // a feature under `specs/open/features/`, two levels deeper: its files and its plan parts are printed the same
     let new = clone.join("specs/open/features/453-z");
     moved("a feature made in the new layout", &|| {
         put(&new.join("plan/01-t1.md"), "part\n");
@@ -207,7 +207,7 @@ fn a_change_to_any_input_moves_the_print() {
     // a runner's lock held, then let go
     age(&clone);
     let print = policy::kept::Print::take(&clone, &common, t);
-    // 486 T23: a supervisor's lock too - a restarting runner is read as one living
+    // a supervisor's lock too: a runner it is restarting is read as one living
     for lock in [
         l7r_lane::lane_wake::RUNNER_LOCK,
         l7r_lane::lane_wake::CHECK_LOCK,
@@ -217,8 +217,8 @@ fn a_change_to_any_input_moves_the_print() {
             .unwrap()
             .unwrap();
         assert!(!print.still(&clone, &common, t), "{lock} held");
-        // let go by `flock -u`, not the close: a child another test's thread forks holds a copy of the descriptor until its exec,
-        // and the lock read as held by the next print failed the run under coverage's load (lane-513, 2026-12-15)
+        // let go by `flock -u`, not the close: a child another test's thread forks holds a copy of the descriptor until its exec, and the
+        // next print would read the lock as held
         assert!(l7r_base::tool::flock(&held, "-u"));
         drop(held);
     }
@@ -247,8 +247,7 @@ fn a_change_to_any_input_moves_the_print() {
     assert!(policy::kept::Print::take(&clone, &common, now()).racy(now()));
 }
 
-// GUARD_EDIT_OK: feature 499 T73 - a ranking holding a task off till a time is kept only till then
-// 499 T73: a ranking that read a hold lapsing by the clock (a task held off as too early, `policy::early`) is kept till that time
+// A ranking that read a hold lapsing by the clock (a task held off as too early, `policy::early`) is kept till that time
 // and ranked afresh past it, though no file it reads has changed.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]

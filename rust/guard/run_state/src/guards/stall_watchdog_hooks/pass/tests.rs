@@ -1,5 +1,5 @@
 // One pass on fixtures: real git repositories, the registry's pid this process, tmux a recording `sh` script.
-// (`tests/hooks/test-stall-watchdog-hooks.sh`, replayed through the shim, is the verdict.)
+// `tests/hooks/test-stall-watchdog-hooks.sh` runs the guard as a hook.
 
 use std::path::{Path, PathBuf};
 
@@ -35,7 +35,7 @@ struct World {
     p: Paths,
 }
 
-// A mirror on main, a clone of it, an empty registry and projects, a fake tmux and a fake `finished-run-hooks.sh`.
+// A mirror on main, a clone of it, an empty registry and projects, and a fake tmux.
 fn world(tag: &str) -> World {
     let root = l7r_base::tempdir::TempDir::new(&format!("guard-pass-{tag}"));
     let (mirror, clone) = (root.join("mirror"), root.join("clone"));
@@ -56,7 +56,7 @@ fn world(tag: &str) -> World {
     std::fs::write(root.join("tmux"), format!("case \"$1\" in display) touch {base}/tty-$4; echo {base}/tty-$4 ;; capture-pane) cat {base}/screen 2>/dev/null ;; send-keys) echo \"$*\" >> {base}/sent ;; esac\n")).unwrap();
     let r = root.to_path_buf();
     let mut p = Paths::from_env(&|_| None);
-    // the real `/proc` read by most passes here: no process of this machine named as left behind (477 T753)
+    // most passes here read the real `/proc`: no process of this machine is to be named as left behind
     p.leak_age = 1e15;
     p.sessions = r.join("sessions");
     p.projects = r.join("projects");
@@ -260,7 +260,7 @@ fn a_retry_wait_exempts_only_a_live_current_queue() {
     w.p.proc = proc;
     let t = now();
     assert!(!in_retry_wait(&w.p, &c, "s", t));
-    // the Python runner's old form, and a process that only names the log, exempt nothing (feature 449 T137)
+    // an argv of another program, and a process that only names the log, exempt nothing
     for loose in [
         format!(
             "python3\0page_session_runner.py\0--work\0{}\0",
@@ -564,7 +564,7 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
     let common = w.clone.join(".git");
     let c = w.clone.to_string_lossy().into_owned();
     assert!(!lane_works(&w.p, &c, Some(me)));
-    // the session's `make lane-wait` (T20's): the wait 4344, its shell 4345, the session's own process above them
+    // the session's `make lane-wait`: the wait 4344, its shell 4345, the session's own process above them
     let waits = w.p.proc.join("4344");
     let shell = w.p.proc.join("4345");
     std::fs::create_dir_all(&waits).unwrap();
@@ -604,7 +604,7 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
         assert!(!lane_works(&w.p, &c, Some(me)), "{parent}");
     }
     std::fs::write(shell.join("stat"), format!("4345 (bash) S {me} 1 1\n")).unwrap();
-    // a wait elsewhere, or with other words, exempts nothing; nor the runner alone (before T20, or between batches)
+    // a wait elsewhere, or with other words, exempts nothing; nor the runner alone
     for (wait, cwd) in [
         ("/x/l7r-gate\0lane\0wait\0", Path::new("/elsewhere")),
         ("/x/l7r-gate\0lane\0wait\0more\0", w.clone.as_path()),
@@ -620,9 +620,8 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
     assert!(judge(&w.p, &e, t).is_some());
 }
 
-// RED FIRST (461 T47, 468 T137): the coordinator's backgrounded `make lane-wait` runs as long as the lane owes it nothing, by design
-// (D9, 468 T129), so the long-run warning passes it over whether or not the lane's runner lives - and only it: a long `make static`
-// beside it is still told.
+// The coordinator's backgrounded `make lane-wait` runs as long as the lane owes it nothing, by design, so the long-run warning passes
+// it over whether or not the lane's runner lives - and only it: a long `make static` beside it is still told.
 #[test]
 fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
     let mut w = world("long-lane");
@@ -650,16 +649,15 @@ fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
     let said = run_pass(&w.p, now());
     assert!(said.len() == 1 && said[0].contains("make static (pid 8)"));
     std::fs::remove_dir_all(w.p.proc.join("8")).unwrap();
-    // 468 T137: the runner gone (an idle lane between batches) the wait is still passed over - since 468 T129 it returns only on
-    // an owed action, a dead runner over an open batch among them, so its length says nothing (pid 2653527 told at 44m and 1h09m)
+    // the runner gone (an idle lane between batches), the wait is still passed over: it returns only on an owed action, a dead runner
+    // over an open batch among them, so its length says nothing
     std::fs::remove_dir_all(&runner).unwrap();
     std::fs::remove_dir_all(&waits).unwrap();
     assert!(run_pass(&w.p, now()).is_empty());
 }
 
-// GUARD_EDIT_OK: feature 477 T398 - the coordinator's backgrounded make watchdog passed over by the long-run warning, its case
-// RED FIRST (477 T398): the coordinator's backgrounded `make watchdog` runs until it finds the session idle over work, by design,
-// so the long-run warning passes it over as it does `make lane-wait` - a long `make static` beside it still told.
+// The coordinator's backgrounded `make watchdog` runs until the lane owes the session an action or it finds the session idle over work,
+// by design, so the long-run warning passes it over as it does `make lane-wait` - a long `make static` beside it still told.
 #[test]
 fn a_long_make_watchdog_is_not_told() {
     let mut w = world("long-watchdog");
@@ -686,7 +684,7 @@ fn a_make_lane_wait_is_its_one_target_past_flags_and_assignments() {
         &["make", "lane-wait", ""][..],
         &["/usr/bin/make", "-s", "LANE_WAIT_POLL_S=2", "lane-wait"],
         &["make", "-C", "/c", "lane-wait"],
-        // 470 T29: the flags and their values in any order, a long valued flag's too
+        // the flags and their values in any order, a long valued flag's too
         &["make", "-C", "/c", "-s", "lane-wait", ""],
         &["make", "-s", "-C", "/c", "lane-wait"],
         &["make", "--directory", "/c", "-s", "lane-wait"],
@@ -704,7 +702,6 @@ fn a_make_lane_wait_is_its_one_target_past_flags_and_assignments() {
     }
 }
 
-// GUARD_EDIT_OK: feature 477 T397 - the conditional waiter's make passed over as make lane-wait is
 #[test]
 fn a_make_wait_for_or_owe_is_the_conditional_waiter() {
     let argv = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
@@ -732,9 +729,9 @@ fn a_make_wait_for_or_owe_is_the_conditional_waiter() {
     }
 }
 
-// RED FIRST (463 T024, FR-008): in the develop branch layout the coordinator's tree is a worktree of the main checkout, its `.git` a
-// file, and the lane's runner works on the one common directory, `<main checkout>/.git` (the layout resolver's word, never
-// `<tree>/.git`) - so the session waiting on it there is exempt as it is in today's clone.
+// In the develop branch layout the coordinator's tree is a worktree of the main checkout, its `.git` a file, and the lane's runner works
+// on the one common directory, `<main checkout>/.git` (the layout resolver's word, never `<tree>/.git`) - so the session waiting on it
+// there is exempt as it is in a plain clone.
 #[test]
 fn in_the_develop_branch_layout_the_lane_runner_of_the_main_checkout_s_common_directory_exempts_its_waiting_session(
 ) {
@@ -763,9 +760,8 @@ fn in_the_develop_branch_layout_the_lane_runner_of_the_main_checkout_s_common_di
     assert!(!lane_works(&w.p, &t, Some(me)));
 }
 
-// 477 T509: a headless session (`claude -p`, the registry's `entrypoint` `sdk-cli`) names in its `tmux` the pane it was started
-// from, never a pane of its own - session 59455a97, a runner-started builder in b1, carried `%0`, the GM's own pane, and every pass
-// from 22:32Z 2026-12-13 retitled it `STALLED 4h38m - b1-db`. It is logged, never marked on that pane, and never nudged there.
+// A headless session (`claude -p`, the registry's `entrypoint` `sdk-cli`) names in its `tmux` the pane it was started from, never a pane
+// of its own. It is logged, never marked on that pane, which someone else works in, and never nudged there.
 #[test]
 fn a_headless_session_is_never_marked_on_the_pane_it_inherited() {
     let w = world("inherited");

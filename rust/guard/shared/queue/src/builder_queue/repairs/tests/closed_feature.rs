@@ -1,9 +1,8 @@
-// RED FIRST (489 T26, plan D10(a)/FR-008; T05's plan review aside, 2026-12-17): `make task-move` renames a closing feature's OPEN
-// repair entries alone, so an answered, superseded or landed one stays under the closed feature's key. Rule 4 read its tasks'
-// ticks from that feature's directory on `origin/main`; once SC-003 removes the directory, a landed entry read as not landed and
-// opened again, offered first to every free builder with a brief (`F=461`) naming a feature that is gone. Rule 4 reads each task
-// through the task map on `origin/main` (`features::moved`): a moved task by its successor's tick, and a task of a closed feature
-// (one the map moves tasks out of) whose directory is gone and which the map does not move as landed - the move carries every
+// `make task-move` renames a closing feature's OPEN repair entries alone, so an answered, superseded or landed one stays under the
+// closed feature's key. Rule 4 reads its tasks' ticks on `origin/main`, and once the closed feature's directory is removed a landed
+// entry would read as not landed there and open again, its brief naming a feature that is gone. So rule 4 reads each task
+// through the task map on `origin/main` (`features::moved`): a moved task by its successor's tick, and as landed a task of a closed
+// feature (one the map moves tasks out of) whose directory is gone and which the map does not move - the move carries every
 // open task, so one it left was not open.
 
 use super::{git, ids, put, world};
@@ -63,7 +62,7 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
         ],
     );
     assert_eq!(ids(&open(&common)), ["r3"]);
-    // the closed directory still on `origin/main` (between the move and its removal): its own ticks read, as before
+    // the closed directory still on `origin/main` (between the move and its removal): its own ticks read
     main_holds(
         &common,
         &[

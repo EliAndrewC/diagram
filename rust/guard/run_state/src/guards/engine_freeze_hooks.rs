@@ -1,24 +1,20 @@
 // PROCESS: `REVIEWED_TREE_FROZEN`
 //
-// `engine-freeze-hooks` (feature 429; ported from the shell of the same name and `lib/hm_engine_freeze.py`, feature 449 T018): NO
-// ENGINE EDIT IN THE TREE A MAP REVIEW THIS SESSION LAUNCHED READS, WHILE IT IS STILL RUNNING. A review's verdict is recorded against the
-// engine it reviewed; engine code edited under running reviews made each record NOT-REVIEWABLE, a whole extra round each time (features
-// 261 and 317). No escape: the compliant routes are to wait, or to stop the review (`TaskStop`) and ack it. A roll in the clone freezes
-// the clone too (feature 444, 2026-11-05: a crate edit rebuilt the extension under the rolls still to come).
+// `engine-freeze-hooks`: no engine edit in the tree that a map review of this session reads, while that review is still running. A
+// review's verdict is recorded against the engine it reviewed, so an edit under it makes the record NOT-REVIEWABLE and costs a
+// whole extra round. There is no escape: wait, or stop the review (`TaskStop`) and acknowledge it. A roll in a clone freezes that
+// clone too, because an engine edit rebuilds the extension under the rolls still to come.
 //
-// THE TREE A REVIEW READS (451 T175). Since 451 T164 a review reads its own review tree, `<clone>-review`, a worktree at a commit, named
-// by its dispatch prompt's `Review tree: <tree>, a worktree at <commit>` line, which an edit in the clone cannot change; so a review holds
-// only an edit inside that tree, and a review whose prompt names no tree (a snapshot taken in the clone), or a tree that is no worktree
-// now, holds every tree the session owns, as before. Observed 2026-11-23: 451 T170's builder was refused every `rust/` edit in the clone
-// by 449's building-reviews, which read the review tree. A roll runs in the clone itself and keeps freezing it.
+// A review reads a review tree of its own, a worktree at a commit, named by a line of its dispatch prompt: `Review tree: <tree>, a
+// worktree at <commit>`. An edit elsewhere cannot change it, so the review holds only an edit inside that tree. A review whose
+// prompt names no tree (a snapshot taken in the clone), or whose tree is no worktree now, holds every tree.
 //
-// FINISHED, read from the agent's own files: its `meta.json` says `"finished": true`, its transcript's last record ended its turn
-// (`stop_reason: end_turn`), or the session acked it. Anything else is live, stalled or not, however old (a slow review looks exactly
-// like a dead one, and `TaskStop` then ack is the route).
+// A review is finished when its `meta.json` has `"finished": true`, when its transcript's last record ended its turn (`stop_reason:
+// end_turn`), or when the session acknowledged it. Any other review is live, however old: a slow one looks exactly like a dead one.
+// An agent with no readable `meta.json` is not known for a review and is passed over.
 //
-// Plan T018's decisions: (a) the reviews, the rolls and the words in-process; (b) `l7r-gate plan engine-edit` answers "is this an
-// engine edit" (and more than a docstring, until feature 449 T247 deleted `codeid.py`: a docstring or comment edit waits now), asked
-// only once something is live; (c) `REVIEW_AGENTS` read directly.
+// `l7r-gate plan engine-edit` says whether the edit is an engine edit, which an edit of a comment alone is too. It is asked only
+// once something is live.
 
 use std::collections::HashSet;
 use std::io::Write as _;
@@ -36,7 +32,6 @@ use l7r_base::state::field;
 use l7r_base::tool::ask_gate;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "engine-freeze-hooks",
     events: &["PreToolUse"],
@@ -67,7 +62,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
                 root: PathBuf::from("/proc"),
                 mine: std::process::id(),
             },
-            // `l7r_base::env`: a test's own environment (feature 451 T32)
+            // `l7r_base::env`, where a test sets its own
             stale: l7r_base::env::opt("AGENT_STALE_S")
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(300),
@@ -99,10 +94,9 @@ pub(crate) struct Review {
     pub tree: Option<PathBuf>,
 }
 
-// The tree a review reads (451 T164): its dispatch prompt's `Review tree: <tree>, a worktree at <commit>` line, the first record of
-// its transcript; `None` where the prompt names none (a snapshot taken in the clone, a prompt not the tooling's) or the tree named is
-// not a worktree - no `.git` of its own, or one naming no git directory (463 T017, through `l7r_base::layout`) - so that review holds
-// every tree, as before T175. The tree is `<clone>-review` today and `<checkout>/.worktrees/review` in the develop branch layout.
+// The tree a review reads, from the `Review tree: <tree>, a worktree at <commit>` line of its dispatch prompt, the first record of
+// its transcript. None where the prompt names none, or where the tree named is no worktree: it has no `.git`, or one that names no
+// git directory. A review with None holds every tree.
 fn review_tree(transcript: &Path) -> Option<PathBuf> {
     let file = std::fs::File::open(transcript).ok()?;
     let first = std::io::BufRead::lines(std::io::BufReader::new(file))
@@ -117,15 +111,14 @@ fn review_tree(transcript: &Path) -> Option<PathBuf> {
             .split_once(", a worktree at ")?
             .0,
     );
-    // a worktree in either layout (463 T017): its own `.git`, a directory or a file the resolver reads a git common directory from
+    // a worktree in either layout: its own `.git`, a directory, or a file the resolver reads a git common directory from
     let worktree = tree.join(".git").exists() && l7r_base::layout::common_dir(&tree).is_some();
     (tree.is_absolute() && worktree).then_some(tree)
 }
 
-// The file beside a session's `subagents` naming, one a line, the agents whose `meta.json` gives a type no map review has - a type a
-// meta never changes - so each such meta is read once (477 T303: the coordinator's 6,203 metas, 105 of them reviews', were read and
-// parsed at every Edit, 2026-12-09). A review's meta is read every time: a finished review may be resumed.
-// GUARD_EDIT_OK: 477 T303 - a settled agent's meta read once and kept, no decision changed
+// The file beside a session's `subagents` that names, one a line, the agents whose `meta.json` gives a type no map review has. A
+// meta's type never changes, so each such meta is read once; a long session has thousands, which would otherwise be read at every
+// edit. A review's meta is read every time, since a finished review may be resumed.
 const SETTLED: &str = "engine-freeze-settled";
 
 // Every unfinished map-review agent of this session.
@@ -210,7 +203,6 @@ pub(crate) fn live_reviews(subagents: &Path, stale: u64) -> Vec<Review> {
     live
 }
 
-// The refusal's words.
 fn refusal(live: &[String], subagents: &str) -> String {
     let all = live.join("\n");
     let mut lines = vec![if all.contains("rolling") {
@@ -267,8 +259,8 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         .extension()
         .is_some_and(|x| x == "jsonl")
     {
-        // a review holds the edit only inside the tree it reads, or anywhere when it names none (451 T175); held before the engine-edit
-        // question, so a clone edit under reviews that read their own tree asks nothing
+        // a review holds the edit only inside the tree it reads, or anywhere when it names none; settled before the engine-edit
+        // question, so an edit no review holds asks nothing
         let here = realpath(Path::new(path));
         live.extend(
             live_reviews(Path::new(&subagents), c.stale)
@@ -288,7 +280,8 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         json!({"root": root.to_string_lossy(), "path": path, "tool": tool, "tool_input": input})
             .to_string();
     let answerer = c.tree.join("scripts/gates/l7r-gate.sh");
-    // through the shared asker, so it rides an earlier fresh call's proof in this hook process (451 T504)
+    // the shared asker spares the launcher its freshness walk where an earlier call in this hook process already proved the binary
+    // fresh
     if !ask_gate(
         Path::new("/"),
         &answerer,

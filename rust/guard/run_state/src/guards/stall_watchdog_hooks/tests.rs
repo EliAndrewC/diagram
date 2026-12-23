@@ -1,4 +1,4 @@
-// The guard and its loop (`tests/hooks/test-stall-watchdog-hooks.sh`, replayed through the shim, is the verdict).
+// The guard and its loop. `tests/hooks/test-stall-watchdog-hooks.sh` runs the guard as a hook.
 
 use std::path::{Path, PathBuf};
 
@@ -9,7 +9,7 @@ use l7r_base::session::Session;
 use l7r_base::tool::flock;
 use l7r_hooks::protocol::Event;
 
-// A state directory and a fake library that records each pass and writes to stderr.
+// A state directory and a fake wrapper that records each pass and writes to stderr.
 fn world(tag: &str) -> (l7r_base::tempdir::TempDir, Config) {
     l7r_base::log::quiet();
     let root = l7r_base::tempdir::TempDir::new(&format!("guard-stall-dog-{tag}"));
@@ -116,8 +116,8 @@ fn the_loop_passes_each_period_and_holds_the_host_to_one() {
         std::process::id().to_string()
     );
     let held = std::fs::File::create(c.state.join("lock")).unwrap();
-    // a child forked on another test's thread can hold the just-closed lock until its exec, so this waits for it - on the lock, under
-    // a ceiling, where 500 tries were a clock of about 0.6 s (462 T575, `scratch_sweep_hooks/disk/low/tests.rs`)
+    // a child forked on another test's thread can hold the just-closed lock until its exec, so this waits on the lock itself, under a
+    // ceiling a loaded machine does not reach
     assert!(flock(&held, "-w60"));
     assert_eq!(run(&c), 0);
     assert_eq!(lines(&root.join("passes")), 2);
@@ -151,13 +151,11 @@ fn the_loop_ends_with_its_state_directory_and_fails_without_one() {
 fn the_command_line_answers_each_mode() {
     let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let (root, c) = world("cli");
-    // the test thread's own environment (feature 451 T32): the process's, set here, stayed set for every later test
+    // the test thread's own environment: set in the process's, these would stay set for every later test
     l7r_base::env::set("STALL_SESSIONS_DIR", root.join("no-sessions"));
     l7r_base::env::set("STALL_STATE_DIR", root.join("once-state"));
-    // the pass's process table its own empty one (501 T33): on the host's `/proc` the leak scan (477 T753) named any test's
-    // process left over six hours under the scratch directory, and the pass's output was not empty (four runs red, 2026-12-21)
-    // 501 T20: the pass's other inputs the fixture's too - left to their defaults it judged the machine's own projects, mirror and
-    // processes, and a live finding there (2026-12-21) made `once` print
+    // the pass's every input the fixture's own: left to their defaults it judges the machine's projects, mirror and processes, and a
+    // live finding there, or another test's old process under the scratch directory, makes `once` print
     for (k, d) in [
         ("STALL_PROJECTS_DIR", "no-projects"),
         ("STALL_CLONES_MAP", "no-clones"),

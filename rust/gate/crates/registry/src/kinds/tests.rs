@@ -1,5 +1,4 @@
-// The registry on the real tree (feature 449 T149): its counts and order, and every kind's modal file. The test that held it equal to
-// the Python classes it mirrored went with those classes (feature 449 T158: a lockstep test retires with its Python).
+// The registry on the real tree: its counts and order, and every kind's modal file.
 
 use std::path::{Path, PathBuf};
 
@@ -40,7 +39,7 @@ fn every_kind_has_its_file_and_no_file_is_an_orphan() {
         have.sort();
         assert_eq!(have, want, "{}", registry.dir);
     }
-    // and every file is one the registry loads (the Python's import)
+    // and every file is one the registry loads
     assert_eq!(classes(&real()).unwrap().len(), 61);
     assert_eq!(compound_classes(&real()).unwrap().len(), 101);
     assert_eq!(SHEET_REGISTRY.dir, "sheet");

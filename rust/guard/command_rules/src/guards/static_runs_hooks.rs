@@ -1,32 +1,23 @@
-// `static-runs-hooks` (feature 451 T14, FR-007, plan D11; research R6): A TASK'S THIRD `make static` SINCE ITS LAST LANDING IS REFUSED.
-// WHY: `make static` - every crate's lint, format, coverage and dead-code checks and the repository's static checks - was the edit
-// loop: 30.8 of a window's tool-minutes (research R1), where the approved route is "a crate-scoped check while iterating, with make
-// static once at the end". The refusal names the crate-scoped checks for the crates the task's delta changes.
+// `static-runs-hooks`: a task's third `make static` since its last landing is refused. `make static` runs every crate's lint, format,
+// coverage and dead-code checks and the repository's static checks, so it is far too slow to iterate with; the refusal names the
+// crate-scoped checks for the crates the task's change touches.
 //
-// THE COUNT (D11), read through the event log's one reader (`event_log_hooks::read`) from the log the call's own line goes to, under
-// the task that line carries ([`filed_at`], the writer's own chain - so the main session and its builders share one count by task,
-// a `fallback` line too: the call being judged is filed by the same chain):
-// - a RUN is a `PreToolUse` line whose `make` is `static`, or whose `makes` holds it (a `make rust-test CRATE=x && make static`), and
-//   whose call ran: a `PostToolUse` or `PostToolUseFailure` line carries its `id`. A call another guard refused (`make static &`
-//   refused by `no_poll_hooks`) leaves a `PreToolUse` line and no other, and ran nothing: 1 of 33 such lines in 451's log and 8 of
-//   340 in 449's (observed 2026-11-20, method: the logs' `make: static` `PreToolUse` lines with no line of their `id` after). The call
-//   being judged is never one: in the whole chain `event_log_hooks` has written its `PreToolUse` line before this guard reads, and its
-//   `id` is set aside;
-// - a `make closing-checks` whose call names its own `T=` (its line's `own_t`) is a run where its script reached `make static`: the
-//   [`REACHED`] `Phase` line it writes as it launches the three checks, filed under that `T=`'s task (451 T286). Its call is
-//   backgrounded, so its end line comes back at the launch (405 of 492 such calls in 451's log have one, all `PostToolUse` with a `bg`
-//   id, none a failure, measured 2026-11-27) whether the run then died at the disk floor or not: a fresh tree's two dead starts of
-//   2026-11-26 were counted, and its third start needed `STATIC_OK`. A call with no `T=`, and every line from before `own_t`, is
-//   counted by its call as above, under its own task: its script writes no launch line, whose task would be the tree's guess; since
-//   451 T451 such a call is refused before it runs ([`bare_answer`]), so only the lines from before it are counted so;
-// - SINCE the task's last landing that succeeded - a landing's `end` line (feature 451 T06) whose `landed` is true and whose `tasks`
-//   names it, whatever its exit code (3 with its ticks standing is a landing; a refused landing is not) - else since its FIRST
-//   `task-starts.jsonl` entry for the feature (a later `make task-start` resets nothing: 48 of the clone's 498 started tasks have more
-//   than one entry, R6; nor does a `make task-unstart` between two starts - the count reads the raw log, where every other reader
-//   takes a start and its undo as no start, 451 T359 D9b), else every line of it;
-// - the knob [`STATIC_RUNS_A_TASK`] such runs pass; the next is refused. `STATIC_OK="<reason>"` escapes, recorded.
+// How the runs are counted. They are read from the event log the call's own line goes to, under the task that line carries
+// ([`filed_at`], the same reading the log's writer uses), so the main session and its builders share one count for a task.
+// - A run is a `PreToolUse` line whose `make` is `static`, or whose `makes` holds it (`make rust-test CRATE=x && make static`), and
+//   whose call ran: a `PostToolUse` or `PostToolUseFailure` line carries its `id`. A call that another guard refused leaves a
+//   `PreToolUse` line and no other, and ran nothing. The call being judged is never counted: `event_log_hooks` has written its
+//   `PreToolUse` line before this guard reads the log, so its `id` is set aside.
+// - A `make closing-checks` whose call names its own `T=` (its line's `own_t`) is a run only where its script reached `make static`,
+//   which the script says with a [`REACHED`] `Phase` line filed under that task. Its call cannot say so: it is backgrounded, so its
+//   end line comes back at the launch, whether or not the run then dies at the disk floor. A call with no `T=` writes no such line and
+//   is counted by its call; it is refused before it runs unless its escape is given ([`bare_answer`]).
+// - The count starts at the task's last landing that succeeded: a landing's `end` line whose `landed` is true and whose `tasks` names
+//   the task, whatever its exit code. With no landing it starts at the task's first `task-starts.jsonl` entry for the feature, and
+//   with no entry it takes the whole log. Neither a later `make task-start` nor a `make task-unstart` resets it.
+// - [`STATIC_RUNS_A_TASK`] such runs pass and the next is refused. `STATIC_OK="<reason>"` escapes, recorded.
 //
-// A call whose line carries no task is passed, the pass recorded as `no-task` (plan D10's precedent): there is nothing to count by.
+// A call whose line carries no task is passed, and the pass recorded as `no-task`: there is nothing to count by.
 
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
@@ -56,18 +47,18 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The runs of `make static` a task makes between landings before the next is refused: GUESS, 2 (plan D11) - one to see the static
-// checks' findings, one to confirm them fixed before the landing. Retuned from SC-005's count of runs per task (T22).
+// The runs of `make static` a task may make between landings before the next is refused: a guess of two, one to see the static checks'
+// findings and one to confirm them fixed before the landing.
 // PROCESS: `STATIC_RUNS_PER_TASK`
 pub const STATIC_RUNS_A_TASK: usize = 2;
 
 const TOKEN: &str = "STATIC_OK";
 
-// The bare-closing refusal's escape (451 T451): its own token, as the foreground rule's is.
+// The escape of [`bare_answer`]'s refusal: a token of its own, so that escaping the run count does not escape this too.
 const BARE_TOKEN: &str = "CLOSING_BARE_OK";
 
-// The `src` and `step` of the `Phase` line `scripts/gates/closing-checks.sh` writes as it launches `make static` (451 T286): a
-// `make closing-checks` is a run of `make static` only where that line follows its start.
+// The `src` and `step` of the `Phase` line `scripts/gates/closing-checks.sh` writes as it launches `make static`: a `make
+// closing-checks T=` is counted by this line, never by its call.
 pub(crate) const REACHED: (&str, &str) = ("closing-checks", "static-started");
 
 // What the guard says of a `make static` call it does not simply pass.
@@ -112,14 +103,11 @@ fn answer(
     out
 }
 
-// A BARE CLOSING RUN IS REFUSED (451 T451): a `make closing-checks` with no `T=` of its own ([`own_task`], the reading that marks a
-// line's `own_t`) writes no launch line, so the count reads its call, whose end line comes back at its launch: a start that died
-// before `make static` (at the disk floor) cost the task a run. Refused before it runs, it leaves no end line and is no run; the
-// refusal names the caller's own closing run. WHY A REFUSAL, NOT A TIE of a bare run's launch line to its call: in the week's
-// transcripts 54 Bash calls ran it bare, every one on 2026-11-21 before the `T=` form (451 T86) took hold, and 0 of the 625 since,
-// none of which the pattern would refuse (measured 2026-11-27, `t448-bare-closing.py` over every `-diagram*` session's Bash
-// commands from 2026-11-20). [`BARE_TOKEN`] with a reason escapes, recorded (451 FR-012, the plan review of 2026-11-27): for a call
-// whose task the pattern misreads, or a caller filed under no task; such a call is counted by its call as before.
+// A `make closing-checks` with no `T=` of its own ([`own_task`], the reading that marks a line's `own_t`) is refused. It writes no
+// launch line, so the count has to read its call, and a start that died at the disk floor, before `make static`, would cost the task a
+// run. Refused before it runs, it leaves no end line and is no run; the refusal names the caller's own closing run. It is refused, not
+// tied to a launch line of its own, because callers give `T=`, so the refusal costs next to nothing. [`BARE_TOKEN`] with a reason
+// escapes, recorded, for a call whose task the pattern misreads or a caller filed under no task; such a call is counted by its call.
 fn bare_answer(
     input: &Value,
     here: &Path,
@@ -168,7 +156,7 @@ Escape: {BARE_TOKEN}=\"<reason, two words or more>\" in the command.\n"
     )
 }
 
-// The closing step's order (T55, `order.rs`): a decide told it, a foreground closing check refused, each firing recorded.
+// The closing step's order (`order.rs`): a `make decide` told it, a foreground closing check refused, each firing recorded.
 fn order_answer(
     input: &Value,
     here: &Path,
@@ -185,13 +173,13 @@ fn order_answer(
         at().map(|(root, ..)| root.to_string_lossy().into_owned())
             .unwrap_or_default()
     };
-    // the feature and task the call's own line is filed under: the closing run its notice and refusal name (451 T86)
+    // the feature and task the call's own line is filed under: the notice and the refusal name the closing run for them
     let caller = || {
         at().map(|(_, feature, _, task)| (feature, task))
             .unwrap_or_default()
     };
-    // does a plan section and `make decide` run beside a check in the caller's tree: its review tier at `builder` (464 T68), the tree
-    // the command's `cd` reaches, else the call's cwd
+    // whether the caller has a plan section and a `make decide` to do beside a check, which it has only where its tree's review tier
+    // is `builder`; the tree is the one the command's `cd` reaches, else the call's cwd
     let beside = || {
         let start = input
             .get("cwd")
@@ -203,7 +191,7 @@ fn order_answer(
         let tree = run_tree(cmd, start, &home).unwrap_or_else(|| start.to_path_buf());
         l7r_lane::tiers::review_tier_at(&tree).at_builder()
     };
-    // a builder, dispatched or the lane runner's headless one (468 T268): a headless session's transcript read only when asked
+    // a builder, dispatched or the lane runner's headless one; a headless session's transcript is read only when this is asked
     let builder = || {
         let lane = l7r_lane::lane_wake::agent::headless_by(env);
         l7r_lane::context::builder_transcript(input, lane).is_some()
@@ -274,13 +262,11 @@ fn refusals(said: Option<Said>, log: &dyn Fn(&str, &str, &str)) -> Vec<Answer> {
     }
 }
 
-// The tree a call's `make static` runs in (451 T295): the work tree of the directory its first such `make` stands in, as the walk
-// reads the command's `cd`s; None where it stands in no work tree, or the walk finds no such `make`. WHY: a call is filed, and its
-// runs counted, in the session's clone (451 T74), while a builder's `cd <worktree> && make closing-checks` runs in its worktree,
-// so the refusal read the clone's delta and said "changes no Rust crate" of a worktree whose crates were edited (seen 2026-11-26;
-// the edits being uncommitted was not the cause - `delta_crates` reads the working tree and the untracked files). `make -C <dir>`,
-// the way a target is run in another tree, names its directory itself: the walk places the make there (451 T409; this guard
-// read the `-C` itself before, and would now join it twice).
+// The tree a call's `make static` runs in: the work tree of the directory its first such `make` stands in, as the walk reads the
+// command's `cd`s; None where it stands in no work tree, or the walk finds no such `make`. It is asked because a call is filed, and
+// its runs counted, in the session's clone, while a builder's `cd <worktree> && make closing-checks` runs in its worktree: the clone's
+// delta would show none of the crates the builder edited. The walk also places a `make -C <dir>` in its directory, so the `-C` is not
+// read here as well: it would be joined twice.
 fn run_tree(cmd: &str, start: &Path, home: &str) -> Option<PathBuf> {
     let walk = walk(cmd, Some(&start.to_string_lossy()), "", home);
     let dir = walk
@@ -300,7 +286,7 @@ fn judge(
     crates: &dyn Fn(&Path) -> Vec<String>,
 ) -> Option<Said> {
     let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
-    // NO `static` (nor `closing-checks`, which runs it - T55), NO READ: every other Bash call ends here
+    // most Bash calls end here, before any log is read: neither `static` nor `closing-checks`, which runs it, is named
     if !(cmd.contains("static") || cmd.contains("closing-checks"))
         || !invoked(cmd).iter().any(|t| is_run(t))
     {
@@ -311,10 +297,9 @@ fn judge(
         return Some(Said::NoTask);
     };
     let lines = read_jsonl(&log).unwrap_or_default();
-    // THE COUNT READS THE RAW LOG, every start as written (451 T359, D9b): an unstart resets no count - the runs since the task's last
-    // landing are counted from its FIRST start whatever unstarts lie between, where the filtered view every other reader takes
-    // (`marks::live_starts`) would date the count from the start made after the undo, an escape with no reason recorded. An
-    // `unstart` row names its feature and task under `unstart`, so `runs` reads it as no start of any task.
+    // The raw log is read, every start as written: `marks::live_starts`, the view with undone starts taken out, would date the count
+    // from the start made after an undo, which would make `make task-unstart` an escape with no reason recorded. An `unstart` row
+    // names its feature and task under `unstart`, so `runs` reads it as no start of any task.
     let starts =
         std::fs::read_to_string(common_git_dir(&root).join(l7r_records::features::marks::STARTS))
             .unwrap_or_default();
@@ -350,8 +335,8 @@ fn judge(
     })
 }
 
-// A target that is a run of `make static`: itself, or `make closing-checks`, which runs it beside `make hooks-test` and `make quick`
-// (feature 451 T55) - one run of it, as its one call is one line of the log.
+// A target that is a run of `make static`: itself, or `make closing-checks`, which runs it beside `make hooks-test` and `make quick`.
+// That is one run, counted once: by its launch line where it names its own `T=`, else by its call.
 fn is_run(target: &str) -> bool {
     target == "static" || target == "closing-checks"
 }
@@ -403,9 +388,8 @@ fn runs(lines: &[Value], starts: &str, feature: &str, task: &str, own: &str) -> 
             .as_ref()
             .is_none_or(|(s, from)| t > *s || (*from && t == *s))
     };
-    // a `make closing-checks` naming its own `T=` (`own_t`) is counted by the line its script writes under that task as it launches
-    // `make static` (451 T286), never by its call: the call is backgrounded and its end line comes back at once, so a start that died
-    // before static (at the disk floor) ran. One with no `T=` writes no such line and is counted by its call, under its own task.
+    // a `make closing-checks` naming its own `T=` (`own_t`) is counted by the line its script writes as it launches `make static`,
+    // never by its call, whose end line comes back at once even where the run dies before static
     let reached = |l: &Value| {
         text(l, "ev") == "Phase"
             && (text(l, "src"), text(l, "step")) == REACHED
@@ -434,13 +418,13 @@ fn runs(lines: &[Value], starts: &str, feature: &str, task: &str, own: &str) -> 
         .count()
 }
 
-// The crates the clone's delta changes: the files `git diff --name-only` of `origin/main`'s merge base names, and the untracked ones,
-// each under `rust/` mapped to the nearest directory above it whose `Cargo.toml` is a package's.
+// The crates the delta of the tree `root` changes: the files `git diff --name-only` of `origin/main`'s merge base names, and the
+// untracked ones, each under `rust/` mapped to the nearest directory above it whose `Cargo.toml` is a package's.
 fn delta_crates(root: &Path) -> Vec<String> {
     let base = git_stdout(root, &["merge-base", "HEAD", "origin/main"]);
     let mut paths = String::new();
     if !base.is_empty() {
-        // on a private index: a work-tree diff takes the tree's index lock where an entry is stale (451 T446)
+        // on a private index: a work-tree diff takes the tree's index lock where an entry is stale
         let at = root.to_string_lossy();
         paths = ask_git_private(Path::new("/"), &at, &["diff", "--name-only", &base]).out;
     }
@@ -464,11 +448,10 @@ pub fn crates_of<'a>(root: &Path, paths: impl Iterator<Item = &'a str>) -> Vec<S
     out.into_iter().collect()
 }
 
-// The refusal: the count, the crate-scoped checks for the crates as ONE command, its list said once (`make crate-checks`, 451 T170:
-// four lines a crate reached builders at up to 7,909 characters over 25 crates, 4,054 on average, measured 2026-11-23; held at its
-// worst case, every crate of the workspace, by `suite_tools/messages/worst.rs`), `make static` once before the landing, the escape.
-// Where it finds no crate it says what it measured (451 T295) - the tree itself is on the guard log's line, never in the message,
-// whose key a path would change at every run.
+// The refusal: the count, the crate-scoped checks as one command, `make static` once before the landing, the escape. The crates are
+// named once in one command because a few lines for each crate made a message of thousands of characters; its longest case, every
+// crate of the workspace, is held by `rust/guard/src/suite_tools/messages/worst.rs`. Where it finds no crate it says what it measured.
+// The tree is named on the guard log's line and never in the message, whose key a path would change at every run.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 #[must_use]
 pub fn refusal(feature: &str, task: &str, runs: usize, crates: &[String]) -> String {

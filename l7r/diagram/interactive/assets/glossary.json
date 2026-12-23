@@ -505,7 +505,8 @@
    "Yuan dynasty",
    "Yuan rebuild",
    "Yuan"
-  ]
+  ],
+  "cased": true
  },
  "Zhengyi": {
   "def": "The 'Orthodox Unity' school of Daoism, whose priests marry, live in households and pass ordination down the family.",
@@ -3487,7 +3488,7 @@
   ]
  },
  "shi": {
-  "def": "A Chinese measure of grain, roughly a hundred liters - the unit tribute rice was counted in.",
+  "def": "A Chinese measure of grain, roughly a hundred liters - the unit tribute rice was counted in. In Japanese reckonings of silver, a tenth of a mo, as in 2 mo 8 shi.",
   "variants": [
    "shi"
   ],
@@ -7269,7 +7270,8 @@
   "def": "A commercial district that grew up outside a Chinese city's walls, beginning in the Song dynasty. It descends from the rural periodic market of the Tang.",
   "variants": [
    "caoshi"
-  ]
+  ],
+  "cased": true
  },
  "ward-and-market system": {
   "def": "The Tang city's order in which residents lived in walled wards whose gates the street drum opened at sunrise and closed at sunset, and trade was held in designated markets.",
@@ -7518,7 +7520,7 @@
   ]
  },
  "stroke": {
-  "def": "The drawn line that stands for a watercourse or bund on the map; its width is the width the feature is drawn at.",
+  "def": "Two senses. On a map, the drawn line that stands for a watercourse or bund; its width is the width the feature is drawn at. In a court's sentence, one blow of the rod.",
   "variants": [
    "stroke",
    "strokes"
@@ -13053,7 +13055,11 @@
   "variants": [
    "finance commissioner",
    "finance commissioners",
-   "kanjo bugyo"
+   "kanjo bugyo",
+   "finance magistrate",
+   "finance magistrates",
+   "finance magistrate's",
+   "finance magistrates'"
   ]
  },
  "kengyō": {
@@ -14754,7 +14760,9 @@
    "Iyo-no-kami",
    "Kawachi-no-kami",
    "Izumi-no-kami",
-   "Iki-no-kami"
+   "Iki-no-kami",
+   "Higo-no-kami",
+   "Higo no Kami"
   ]
  },
  "diluvial upland": {
@@ -16549,7 +16557,7 @@
   ]
  },
  "steward": {
-  "def": "A senior servant who managed for the owner: a house steward ran a great house and its servants, a land steward the estate, its rents and its tenants.",
+  "def": "A senior servant who managed for the owner: a house steward ran a great house and its servants, a land steward the estate, its rents and its tenants. In an Edo ward, the manager of a landlord's lot, who collected its rents (yamori).",
   "variants": [
    "steward",
    "stewards",
@@ -18429,7 +18437,9 @@
  "kujiyado": {
   "def": "A litigants' inn: an Edo-period inn that lodged country people who came for a lawsuit, taught them the procedure and wrote the documents they filed with the offices.",
   "variants": [
-   "kujiyado"
+   "kujiyado",
+   "suit inn",
+   "suit inns"
   ]
  },
  "kujishi": {
@@ -18437,7 +18447,12 @@
   "variants": [
    "kujishi",
    "deirishi",
-   "kujikai"
+   "kujikai",
+   "suit-broker",
+   "suit-brokers",
+   "suit-broker's",
+   "suit broker",
+   "suit brokers"
   ]
  },
  "saryo bikyaku": {
@@ -20930,7 +20945,7 @@
   ]
  },
  "mo": {
-  "def": "The smallest step in Japanese reckonings of silver, a tenth of a rin: a thousandth of a monme, as in 21 monme 1 bu 5 rin 2 mo.",
+  "def": "A very small step in Japanese reckonings of silver, a tenth of a rin: a thousandth of a monme, as in 21 monme 1 bu 5 rin 2 mo.",
   "variants": [
    "mo"
   ]
@@ -22419,6 +22434,353 @@
    "Ihon dobo goen"
   ]
  },
+ "rank of audience": {
+  "def": "The standing that let a retainer appear in person before the lord or the shogun he served. Households were divided into those at or above it and those below.",
+  "variants": [
+   "rank of audience"
+  ]
+ },
+ "sect entry": {
+  "def": "The line in a Japanese travel pass that named the bearer's Buddhist sect or family temple. It vouched that the traveler was not a Christian, a faith the shogunate had banned.",
+  "variants": [
+   "sect entry",
+   "sect entries"
+  ]
+ },
+ "Kumano": {
+  "def": "A mountainous district at the south of the Kii peninsula, below Kyoto and Nara, whose three great shrines drew pilgrims from all over Japan. The roads leading to them bear its name.",
+  "variants": [
+   "Kumano",
+   "Kumano road"
+  ]
+ },
+ "Fukagawa": {
+  "def": "A district of Edo on the east bank of the Sumida river, south of Honjo, joined to the rest of the city by the Eitai bridge.",
+  "variants": [
+   "Fukagawa"
+  ]
+ },
+ "Ten Guilds": {
+  "def": "A federation of Edo's wholesale merchants, first formed of ten guilds in the 1690s, that dealt in goods shipped from Osaka.",
+  "variants": [
+   "Ten Guilds"
+  ]
+ },
+ "Shimosa": {
+  "def": "An old province of Japan north of Kazusa and east of Edo, in what is now northern Chiba prefecture and the southwest of Ibaraki.",
+  "variants": [
+   "Shimosa",
+   "Shimosa province"
+  ]
+ },
+ "cookshop": {
+  "def": "A shop that cooks food and sells it ready to eat.",
+  "variants": [
+   "cookshop",
+   "cookshops"
+  ]
+ },
+ "Oan": {
+  "def": "A Japanese era name, for the years 1368 to 1375.",
+  "variants": [
+   "Oan"
+  ]
+ },
+ "Meitoku": {
+  "def": "A Japanese era name, for the years 1390 to 1394.",
+  "variants": [
+   "Meitoku"
+  ]
+ },
+ "Bun'an": {
+  "def": "A Japanese era name, for the years 1444 to 1449.",
+  "variants": [
+   "Bun'an"
+  ]
+ },
+ "Meio": {
+  "def": "A Japanese era name, for the years 1492 to 1501.",
+  "variants": [
+   "Meio"
+  ]
+ },
+ "village-business inn": {
+  "def": "An inn that lodged villagers who had come to town with business at the government's offices.",
+  "variants": [
+   "village-business inn",
+   "village-business inns"
+  ]
+ },
+ "piece of silver": {
+  "def": "In Edo-period Japan, a fixed sum used for rewards, fines and fees, reckoned at about 43 monme of silver.",
+  "variants": [
+   "piece of silver",
+   "pieces of silver"
+  ]
+ },
+ "Kyoto ken": {
+  "def": "The longer ken of the Kyoto standard, about 6.5 feet (1.97 m), against about 6 feet for the Edo ken.",
+  "variants": [
+   "Kyoto ken"
+  ]
+ },
+ "city elder": {
+  "def": "One of the leading townsmen of Edo who ran the affairs of its commoners for the shogunate, over the headmen of the wards.",
+  "variants": [
+   "city elder",
+   "city elders"
+  ]
+ },
+ "sawyer": {
+  "def": "A craftsman who sawed logs into planks and beams by hand.",
+  "variants": [
+   "sawyer",
+   "sawyers",
+   "sawyer's",
+   "sawyers'"
+  ]
+ },
+ "year of the hare": {
+  "def": "One year in the repeating cycle of twelve, each named for an animal, by which East Asian calendars counted. It comes round every twelfth year, so a paper dated only by it could belong to any of several.",
+  "variants": [
+   "year of the hare",
+   "year of the rat",
+   "year of the tiger",
+   "year of the snake",
+   "year of the sheep",
+   "year of the monkey",
+   "year of the cock",
+   "year of the boar"
+  ]
+ },
+ "kobushin": {
+  "def": "The body in which the shogun's lesser retainers without an office were enrolled, under supervisors of its own. Its members paid a levy in place of service.",
+  "variants": [
+   "kobushin"
+  ]
+ },
+ "rice-pounder": {
+  "def": "A townsman whose trade was to pound brown rice in a mortar until it was white, and to sell it.",
+  "variants": [
+   "rice-pounder",
+   "rice-pounders",
+   "rice-pounder's"
+  ]
+ },
+ "tabi": {
+  "def": "Japanese split-toed socks, sewn of cloth, with the big toe apart from the others so that they can be worn with thonged sandals.",
+  "variants": [
+   "tabi"
+  ]
+ },
+ "Kyobashi": {
+  "def": "A bridge in the middle of Edo, on the main street a short way south of Nihonbashi, and the merchants' district around it.",
+  "variants": [
+   "Kyobashi"
+  ]
+ },
+ "Three Feudatories": {
+  "def": "Three princes who held domains in the south of China under the early Qing and rose against the dynasty in the 1670s. To pay the army that put them down, the government doubled the yearly tax on pawnshops in 1674.",
+  "variants": [
+   "Three Feudatories",
+   "Revolt of the Three Feudatories"
+  ]
+ },
+ "jiayin": {
+  "def": "The name of the fifty-first year in the Chinese cycle of sixty, by which years were dated. The year 1674 was a jiayin year.",
+  "variants": [
+   "jiayin"
+  ]
+ },
+ "light rod": {
+  "def": "The lightest punishment in Ming and Qing law, a beating in five grades, from 10 to 50 strokes.",
+  "variants": [
+   "light rod"
+  ]
+ },
+ "heavy rod": {
+  "def": "The punishment above the light rod in Ming and Qing law, a beating in five grades, from 60 to 100 strokes.",
+  "variants": [
+   "heavy rod"
+  ]
+ },
+ "penal servitude": {
+  "def": "In Ming and Qing law, a sentence of forced labor for a set number of years, heavier than a beating and lighter than exile; also called penal labor.",
+  "variants": [
+   "penal servitude"
+  ]
+ },
+ "three exiles": {
+  "def": "The three grades of exile in Chinese law, which differed in how far from home the offender was sent.",
+  "variants": [
+   "three exiles"
+  ]
+ },
+ "commutable death sentence": {
+  "def": "In Ming law, a death sentence of the kind that could be bought off with a payment or served out in labor instead.",
+  "variants": [
+   "commutable death sentence",
+   "commutable death sentences"
+  ]
+ },
+ "cash in notes": {
+  "def": "An amount of Ming paper money, reckoned in copper coins (cash); by the 1500s courts turned such sums into a very small weight of silver.",
+  "variants": [
+   "cash in notes"
+  ]
+ },
+ "provincial graduate": {
+  "def": "In Ming and Qing China, a scholar who had passed the examination held in the provinces, the step above a licentiate.",
+  "variants": [
+   "provincial graduate",
+   "provincial graduates"
+  ]
+ },
+ "Imperial Academy": {
+  "def": "In Ming and Qing China, the state's highest school, in the capital, whose students could go on to hold office.",
+  "variants": [
+   "Imperial Academy"
+  ]
+ },
+ "Mukden": {
+  "def": "A city in Manchuria, now Shenyang, which the Qing kept as a second capital; Fengtian (奉天) is the Chinese name of its prefecture.",
+  "variants": [
+   "Mukden",
+   "Fengtian",
+   "奉天"
+  ]
+ },
+ "poll tax": {
+  "def": "A tax charged by the head; in Qing China, a yearly sum in silver on each adult man, which had taken the place of labor owed to the state.",
+  "variants": [
+   "poll tax",
+   "poll silver"
+  ]
+ },
+ "Collected Statutes": {
+  "def": "The official compilation of a Chinese dynasty's laws and administrative rules, revised and issued again over time.",
+  "variants": [
+   "Collected Statutes"
+  ]
+ },
+ "Gongchang": {
+  "def": "A prefecture in Gansu, in northwestern China.",
+  "variants": [
+   "Gongchang"
+  ]
+ },
+ "third point": {
+  "def": "A time of night in China, where the night was divided into five watches and each watch into points; the third point of the first watch fell in the late evening, and that of the fifth before dawn.",
+  "variants": [
+   "third point"
+  ]
+ },
+ "Fuzhou in Manchuria": {
+  "def": "A town of southern Manchuria (復州), a different place from the port of Fuzhou (福州) in Fujian.",
+  "variants": [
+   "Fuzhou in Manchuria"
+  ]
+ },
+ "silver yuan": {
+  "def": "The silver dollar of late Qing China and Taiwan, a coin in which court fees and wages were often reckoned.",
+  "variants": [
+   "silver yuan"
+  ]
+ },
+ "xiangbao": {
+  "def": "An unpaid local man of Qing China, put forward by his community and confirmed by the magistrate, who carried messages and business between the county office and the villages.",
+  "variants": [
+   "xiangbao"
+  ]
+ },
+ "capital cash": {
+  "def": "A way of counting copper cash in parts of Qing China, in which two counted as one standard cash: 880 capital cash in Shandong were 440 standard cash.",
+  "variants": [
+   "capital cash"
+  ]
+ },
+ "closing bond": {
+  "def": "The written undertaking handed in to a Chinese magistrate's office to settle and close a lawsuit.",
+  "variants": [
+   "closing bond",
+   "closing bonds"
+  ]
+ },
+ "year-hand": {
+  "def": "A farm laborer hired by the year.",
+  "variants": [
+   "year-hand",
+   "year-hands"
+  ]
+ },
+ "month-hand": {
+  "def": "A farm laborer hired by the month.",
+  "variants": [
+   "month-hand",
+   "month-hands"
+  ]
+ },
+ "circuit office": {
+  "def": "The office of an official set over a circuit, a group of prefectures within a Qing province; it stood between the provincial offices and the prefectures.",
+  "variants": [
+   "circuit office",
+   "circuit offices"
+  ]
+ },
+ "subprefecture": {
+  "def": "An administrative unit of Qing China below the province, listed beside the departments and counties.",
+  "variants": [
+   "subprefecture",
+   "subprefectures"
+  ]
+ },
+ "house unit": {
+  "def": "The share by which a Japanese town divided its dues among its house lots. A lot counted as half a unit, one or several, and the measure differed by town and ward: in Sunpu a unit was a front of 4 to 6 ken (24 to 36 feet).",
+  "variants": [
+   "house unit",
+   "house units"
+  ]
+ },
+ "service silver": {
+  "def": "Silver that the wards of Edo paid the city in place of the laborers they had once sent to serve at its offices.",
+  "variants": [
+   "service silver",
+   "public-service silver"
+  ]
+ },
+ "Koji era": {
+  "def": "A Japanese era of the warring-states period, 1555 to 1558; Koji 1 is 1555.",
+  "variants": [
+   "Koji era",
+   "Koji 1"
+  ]
+ },
+ "Eiroku": {
+  "def": "A Japanese era of the warring-states period, 1558 to 1570; Eiroku 11 is 1568.",
+  "variants": [
+   "Eiroku",
+   "Eiroku era"
+  ]
+ },
+ "assisting village": {
+  "def": "A village near a relay station on a highroad that had to send men and horses when the station's own were not enough.",
+  "variants": [
+   "assisting village",
+   "assisting villages"
+  ]
+ },
+ "Nikko": {
+  "def": "A place in the mountains north of Edo where the first Tokugawa shogun is enshrined. The shogunate held great rites there, and charged villages for the porters and horses that carried the travelers.",
+  "variants": [
+   "Nikko"
+  ]
+ },
+ "field money": {
+  "def": "A charge (段銭, tansen) that medieval Japanese governments laid on farmland by its area, for a particular expense.",
+  "variants": [
+   "field money"
+  ]
+ },
  "hatte": {
   "def": "A large offshore fishing net of Edo-period Japan, worked from three boats. A handbook of the 1790s gives the great one 44 or 45 men, the middle one 34 or 35 and the small one 24 or 25 or more.",
   "variants": [
@@ -22641,6 +23003,26 @@
    "Yichang"
   ]
  },
+ "Bakurocho": {
+  "def": "A quarter of Edo where suit inns stood, the lodgings for country folk who had come to the capital over a lawsuit.",
+  "variants": [
+   "Bakurocho"
+  ]
+ },
+ "litigation master": {
+  "def": "In imperial China, a person who took payment from those going to law for helping them with their case.",
+  "variants": [
+   "litigation master",
+   "litigation masters"
+  ]
+ },
+ "year of the wood hare": {
+  "def": "One year in the repeating cycle of sixty by which East Asian calendars counted, named for one of five elements, such as wood or metal, and one of twelve animals. The same name comes round only every sixtieth year.",
+  "variants": [
+   "year of the wood hare",
+   "year of the metal sheep"
+  ]
+ },
  "paper silver": {
   "def": "Paper money a domain issued and reckoned in monme, as silver was. It could be worth less than true silver: about 1841, on the south coast of the Choshu domain, 60 monme of true silver made about 69 of paper.",
   "variants": [
@@ -22840,6 +23222,191 @@
   "variants": [
    "indenture",
    "indentures"
+  ]
+ },
+ "strip sail": {
+  "def": "A sail reckoned by the number of strips of cloth joined side by side to make it. The count served as a measure of a boat's size: two strips for a small boat, twenty or more for a large sailing craft.",
+  "variants": [
+   "strip sail",
+   "strip sails",
+   "two-strip sail",
+   "two-strip sails",
+   "21-strip sail",
+   "21-strip sails"
+  ]
+ },
+ "shore seine": {
+  "def": "A long net set in the water off a beach and hauled in to land by a crew on the shore. It needs a stretch of open beach to work from.",
+  "variants": [
+   "shore seine",
+   "shore seines"
+  ]
+ },
+ "silverfish": {
+  "def": "Here a small, pale food fish, not the insect. At Baodi, near Beijing, it swam up the river from the sea when the frosts began, and the catch was sent to the court.",
+  "variants": [
+   "silverfish"
+  ]
+ },
+ "Frost's Descent": {
+  "def": "One of the 24 seasonal points of the Chinese calendar, in late October, named for the first frosts.",
+  "variants": [
+   "Frost's Descent"
+  ]
+ },
+ "Penghu": {
+  "def": "A group of islands in the strait between Fujian and Taiwan, also called the Pescadores. Under the Qing its small fishing boats were licensed every year.",
+  "variants": [
+   "Penghu"
+  ]
+ },
+ "Liaodong": {
+  "def": "The peninsula of northeast China that runs down into the sea toward Shandong. Russia held its tip from 1897 to 1905, and Japan after it.",
+  "variants": [
+   "Liaodong",
+   "Liaotung"
+  ]
+ },
+ "dace": {
+  "def": "A small freshwater fish of the carp family. The line fishermen of Katata on Lake Biwa owed 70 of them a year to the village of Onoe.",
+  "variants": [
+   "dace"
+  ]
+ },
+ "net share": {
+  "def": "A registered right to work one net on a fishing ground. In Sanuki the shares were surveyed in the Genroku years, were called old shares from then on, and each owed a sum of silver.",
+  "variants": [
+   "net share",
+   "net shares",
+   "old shares"
+  ]
+ },
+ "river-mooring office": {
+  "def": "A Ming office that kept the fishermen of a stretch of river or lake on its register and assessed the levy they owed for fishing it.",
+  "variants": [
+   "river-mooring office",
+   "river-mooring offices"
+  ]
+ },
+ "Shinano River": {
+  "def": "A great river of Japan, which rises in the mountains of the old province of Shinano and runs north through Echigo to the Sea of Japan. Salmon went up it to spawn.",
+  "variants": [
+   "Shinano River"
+  ]
+ },
+ "28 knots": {
+  "def": "A measure of a net's mesh, not of speed: the knots counted along a fixed length of the netting. The more knots in that length, the finer the mesh.",
+  "variants": [
+   "28 knots"
+  ]
+ },
+ "cormorant fishing": {
+  "def": "Fishing with trained cormorants, diving water birds that catch the fish and are made to give them up to their keeper.",
+  "variants": [
+   "cormorant fishing",
+   "fishing with cormorants",
+   "cormorant fishermen",
+   "cormorant boats"
+  ]
+ },
+ "long-line": {
+  "def": "A long fishing line set in the water with many hooks along it, as against a line with a single hook.",
+  "variants": [
+   "long-line",
+   "long-lines"
+  ]
+ },
+ "gill net": {
+  "def": "A net hung in the water like a curtain, whose meshes catch and hold the fish that swim into it.",
+  "variants": [
+   "gill net",
+   "gill nets"
+  ]
+ },
+ "rolling hook": {
+  "def": "A fishing gear of hooks laid across the water, banned on Lake Poyang because it hurt cattle, passing boats, and other fishermen and their nets. The accounts read do not say how it was made.",
+  "variants": [
+   "rolling hook",
+   "rolling hooks"
+  ]
+ },
+ "Tajima": {
+  "def": "An old province of Japan on the coast of the Sea of Japan, today the north of Hyogo.",
+  "variants": [
+   "Tajima"
+  ]
+ },
+ "lower Tone": {
+  "def": "The last stretch, toward the sea, of the Tone, the great river of the Kanto plain in eastern Japan.",
+  "variants": [
+   "lower Tone",
+   "Tone River"
+  ]
+ },
+ "Hitachi": {
+  "def": "An old province of Japan on the Pacific coast northeast of Edo, now most of Ibaraki prefecture, with large lakes and marshes in its south.",
+  "variants": [
+   "Hitachi",
+   "Hitachi province"
+  ]
+ },
+ "cash notes": {
+  "def": "Paper money that stood for copper coins. In the west of Japan a sum in such notes could be counted in monme, each standing for a set number of coins, so a kanme of notes was neither a weight of silver nor simply 1,000 coins.",
+  "variants": [
+   "cash notes",
+   "cash note"
+  ]
+ },
+ "lift net": {
+  "def": "A net lowered into the water and raised again with the fish above it.",
+  "variants": [
+   "lift net",
+   "lift nets"
+  ]
+ },
+ "shore service": {
+  "def": "The labor, such as boats and boatmen, that a fishing village owed to its lord or the shogunate, and in return for which it held its right to fish.",
+  "variants": [
+   "shore service"
+  ]
+ },
+ "clan book": {
+  "def": "A Chinese clan's own register of its descent, kept from generation to generation, which lists its members and their marriages.",
+  "variants": [
+   "clan book",
+   "clan books"
+  ]
+ },
+ "third watch": {
+  "def": "The middle one of the five periods the night was divided into, about 11 at night to 1 in the morning.",
+  "variants": [
+   "third watch"
+  ]
+ },
+ "birdlime": {
+  "def": "A sticky paste made from tree bark, used to catch birds; floated on open water, it caught waterfowl.",
+  "variants": [
+   "birdlime"
+  ]
+ },
+ "tonne": {
+  "def": "A metric ton: 1,000 kg, or about 2,200 lb.",
+  "variants": [
+   "tonne",
+   "tonnes"
+  ]
+ },
+ "TAC": {
+  "def": "Total allowable catch: the most of one kind of fish that modern rules allow to be taken from a given sea in a set period, usually a year.",
+  "variants": [
+   "TAC",
+   "total allowable catch"
+  ]
+ },
+ "biomass": {
+  "def": "The total weight of all the living things of one kind in a place, such as all the herring in a sea.",
+  "variants": [
+   "biomass"
   ]
  },
  "Guangyuan": {
@@ -23535,210 +24102,6 @@
    "salt prunella"
   ]
  },
- "fustian": {
-  "def": "A stout, hard-wearing cloth of cotton, or of cotton and linen, used for working clothes. An English footman of the 1820s might wear a fustian jacket for his household work, and keep his livery for being seen in.",
-  "variants": [
-   "fustian"
-  ]
- },
- "gum arabic": {
-  "def": "The dried sap of acacia trees, sold in hard lumps that dissolve in water. Cooks used it to thicken and set sweets, such as the marshmallow paste of an English household manual of 1825.",
-  "variants": [
-   "gum arabic"
-  ]
- },
- "tie beam": {
-  "def": "A horizontal timber fixed across a building's posts to tie them together. On a temple hall it can be coated along with the veranda and the board walls.",
-  "variants": [
-   "tie beam",
-   "tie beams"
-  ]
- },
- "strip sail": {
-  "def": "A sail reckoned by the number of strips of cloth joined side by side to make it. The count served as a measure of a boat's size: two strips for a small boat, twenty or more for a large sailing craft.",
-  "variants": [
-   "strip sail",
-   "strip sails",
-   "two-strip sail",
-   "two-strip sails",
-   "21-strip sail",
-   "21-strip sails"
-  ]
- },
- "shore seine": {
-  "def": "A long net set in the water off a beach and hauled in to land by a crew on the shore. It needs a stretch of open beach to work from.",
-  "variants": [
-   "shore seine",
-   "shore seines"
-  ]
- },
- "silverfish": {
-  "def": "Here a small, pale food fish, not the insect. At Baodi, near Beijing, it swam up the river from the sea when the frosts began, and the catch was sent to the court.",
-  "variants": [
-   "silverfish"
-  ]
- },
- "Frost's Descent": {
-  "def": "One of the 24 seasonal points of the Chinese calendar, in late October, named for the first frosts.",
-  "variants": [
-   "Frost's Descent"
-  ]
- },
- "Penghu": {
-  "def": "A group of islands in the strait between Fujian and Taiwan, also called the Pescadores. Under the Qing its small fishing boats were licensed every year.",
-  "variants": [
-   "Penghu"
-  ]
- },
- "Liaodong": {
-  "def": "The peninsula of northeast China that runs down into the sea toward Shandong. Russia held its tip from 1897 to 1905, and Japan after it.",
-  "variants": [
-   "Liaodong",
-   "Liaotung"
-  ]
- },
- "dace": {
-  "def": "A small freshwater fish of the carp family. The line fishermen of Katata on Lake Biwa owed 70 of them a year to the village of Onoe.",
-  "variants": [
-   "dace"
-  ]
- },
- "net share": {
-  "def": "A registered right to work one net on a fishing ground. In Sanuki the shares were surveyed in the Genroku years, were called old shares from then on, and each owed a sum of silver.",
-  "variants": [
-   "net share",
-   "net shares",
-   "old shares"
-  ]
- },
- "river-mooring office": {
-  "def": "A Ming office that kept the fishermen of a stretch of river or lake on its register and assessed the levy they owed for fishing it.",
-  "variants": [
-   "river-mooring office",
-   "river-mooring offices"
-  ]
- },
- "Shinano River": {
-  "def": "A great river of Japan, which rises in the mountains of the old province of Shinano and runs north through Echigo to the Sea of Japan. Salmon went up it to spawn.",
-  "variants": [
-   "Shinano River"
-  ]
- },
- "28 knots": {
-  "def": "A measure of a net's mesh, not of speed: the knots counted along a fixed length of the netting. The more knots in that length, the finer the mesh.",
-  "variants": [
-   "28 knots"
-  ]
- },
- "cormorant fishing": {
-  "def": "Fishing with trained cormorants, diving water birds that catch the fish and are made to give them up to their keeper.",
-  "variants": [
-   "cormorant fishing",
-   "fishing with cormorants",
-   "cormorant fishermen",
-   "cormorant boats"
-  ]
- },
- "long-line": {
-  "def": "A long fishing line set in the water with many hooks along it, as against a line with a single hook.",
-  "variants": [
-   "long-line",
-   "long-lines"
-  ]
- },
- "gill net": {
-  "def": "A net hung in the water like a curtain, whose meshes catch and hold the fish that swim into it.",
-  "variants": [
-   "gill net",
-   "gill nets"
-  ]
- },
- "rolling hook": {
-  "def": "A fishing gear of hooks laid across the water, banned on Lake Poyang because it hurt cattle, passing boats, and other fishermen and their nets. The accounts read do not say how it was made.",
-  "variants": [
-   "rolling hook",
-   "rolling hooks"
-  ]
- },
- "Tajima": {
-  "def": "An old province of Japan on the coast of the Sea of Japan, today the north of Hyogo.",
-  "variants": [
-   "Tajima"
-  ]
- },
- "lower Tone": {
-  "def": "The last stretch, toward the sea, of the Tone, the great river of the Kanto plain in eastern Japan.",
-  "variants": [
-   "lower Tone",
-   "Tone River"
-  ]
- },
- "Hitachi": {
-  "def": "An old province of Japan on the Pacific coast northeast of Edo, now most of Ibaraki prefecture, with large lakes and marshes in its south.",
-  "variants": [
-   "Hitachi",
-   "Hitachi province"
-  ]
- },
- "cash notes": {
-  "def": "Paper money that stood for copper coins. In the west of Japan a sum in such notes could be counted in monme, each standing for a set number of coins, so a kanme of notes was neither a weight of silver nor simply 1,000 coins.",
-  "variants": [
-   "cash notes",
-   "cash note"
-  ]
- },
- "lift net": {
-  "def": "A net lowered into the water and raised again with the fish above it.",
-  "variants": [
-   "lift net",
-   "lift nets"
-  ]
- },
- "shore service": {
-  "def": "The labor, such as boats and boatmen, that a fishing village owed to its lord or the shogunate, and in return for which it held its right to fish.",
-  "variants": [
-   "shore service"
-  ]
- },
- "clan book": {
-  "def": "A Chinese clan's own register of its descent, kept from generation to generation, which lists its members and their marriages.",
-  "variants": [
-   "clan book",
-   "clan books"
-  ]
- },
- "third watch": {
-  "def": "The middle one of the five periods the night was divided into, about 11 at night to 1 in the morning.",
-  "variants": [
-   "third watch"
-  ]
- },
- "birdlime": {
-  "def": "A sticky paste made from tree bark, used to catch birds; floated on open water, it caught waterfowl.",
-  "variants": [
-   "birdlime"
-  ]
- },
- "tonne": {
-  "def": "A metric ton: 1,000 kg, or about 2,200 lb.",
-  "variants": [
-   "tonne",
-   "tonnes"
-  ]
- },
- "TAC": {
-  "def": "Total allowable catch: the most of one kind of fish that modern rules allow to be taken from a given sea in a set period, usually a year.",
-  "variants": [
-   "TAC",
-   "total allowable catch"
-  ]
- },
- "biomass": {
-  "def": "The total weight of all the living things of one kind in a place, such as all the herring in a sea.",
-  "variants": [
-   "biomass"
-  ]
- },
  "Kenmu": {
   "def": "A Japanese era name that began in 1334, in the years when the emperor Go-Daigo ruled in person. \"Kenmu 2\" is its second year, 1335. The southern of the two rival courts dropped the name in 1336, while the northern one kept it until 1338.",
   "variants": [
@@ -23798,6 +24161,25 @@
    "Bohuslen",
    "Bohuslän",
    "Bohuslan"
+  ]
+ },
+ "fustian": {
+  "def": "A stout, hard-wearing cloth of cotton, or of cotton and linen, used for working clothes. An English footman of the 1820s might wear a fustian jacket for his household work, and keep his livery for being seen in.",
+  "variants": [
+   "fustian"
+  ]
+ },
+ "gum arabic": {
+  "def": "The dried sap of acacia trees, sold in hard lumps that dissolve in water. Cooks used it to thicken and set sweets, such as the marshmallow paste of an English household manual of 1825.",
+  "variants": [
+   "gum arabic"
+  ]
+ },
+ "tie beam": {
+  "def": "A horizontal timber fixed across a building's posts to tie them together. On a temple hall it can be coated along with the veranda and the board walls.",
+  "variants": [
+   "tie beam",
+   "tie beams"
   ]
  }
 }

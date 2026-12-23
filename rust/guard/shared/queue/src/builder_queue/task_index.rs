@@ -1,20 +1,17 @@
-// THE TASK INDEX (477 T356, the GM's ask 477#1, 2026-12-10: "an index that we consult and have that index allow us to check only
-// the still open features and new features since the last time that the index was updated"): `<common>/l7r-cache/task-index.json`
-// keeps, per feature directory `staging` holds, its GENERATION - the directory's git tree id at `staging` - and the facts its
-// `spec.md` gives the walks: open and FAITHFUL ([`super::unqueued::ready`]) and closed by its Status
-// ([`l7r_records::features::closed_text`]). A reading asks `staging`'s `specs/` tree once (`git ls-tree`, one line a feature) and reads
-// the spec of only the features whose generation moved or is new; every other feature, the 360-odd closed ones among them, is
-// answered from the index without a read.
+// THE TASK INDEX: `<common>/l7r-cache/task-index.json` keeps, for each feature directory `staging` holds, its GENERATION - the
+// directory's git tree id at `staging` - and the facts its `spec.md` gives the walks: open and FAITHFUL ([`super::unqueued::ready`]) and
+// closed by its Status ([`l7r_records::features::closed_text`]). Most features are closed for good, and without the index every walk
+// would read all their specs. A reading asks `staging` for the feature directories once (`git ls-tree`, one line a feature) and reads the
+// spec of only the features whose generation moved or is new.
 //
 // WHO KEEPS IT: every writer of a feature's files - `make task-add`, the tick, `make builder-done`'s hand-in, `make file-staged` -
 // commits onto `staging`, and that commit is what moves the generation: a writer cannot forget to bump it, and a hand edit landed
-// there moves it too. The reader writes the index back (a scratch file and a rename), so a torn, missing or foreign file reads as
-// empty and is written whole again. The pool's take and release and a hold change no feature's files: they are the ranking's
-// shared inputs, which the kept ranking's print (`policy::kept`) keys.
+// there moves it too. The reader writes the index back through a scratch file and a rename, and a torn, missing or foreign file reads as
+// empty and is written whole again. Taking or releasing a pool tree, or holding a task (`make pool-hold`), changes no feature's files:
+// those are inputs of the ranking, which the kept ranking's own key covers (`policy::kept`).
 //
-// Where `hand-in-base` is not `staged`, or `staging` cannot be read, every spec is read from where `facts::spec_texts` reads it,
-// as before, and nothing is kept.
-// GUARD_EDIT_OK: feature 477 T356 - a new operation: the GM's queryable task index (477#1)
+// Where `hand-in-base` is not `staged`, or `staging` cannot be read, every spec is read from where `facts::spec_texts` reads it, and
+// nothing is kept.
 
 use std::cell::Cell;
 use std::collections::BTreeMap;
@@ -136,13 +133,14 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
 }
 
 // `staging`'s commit and its feature directories' tree ids by name, read by one `rev-parse` and one `ls-tree`: `None` where
-// either fails. GUARD_EDIT_OK: feature 477 T640 - read by the closes' cache (`policy::closed`) too
+// either fails.
 pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, String>)> {
     let at = format!("{}^{{commit}}", super::facts::STAGING);
     let commit = super::facts::git_ok(clone, &["rev-parse", "--verify", "-q", &at])?
         .trim()
         .to_owned();
-    // the new layout's folders listed beside the spec root (498 T05): git names what stands in them, not the folders
+    // the folders of features under `specs/open/` and `specs/closed/` are listed beside the spec root: git names what stands in them, not
+    // the folders themselves
     let homes = l7r_records::features::spec_dir::folders();
     let mut args = vec!["ls-tree", commit.as_str()];
     args.extend(homes.iter().map(String::as_str));
@@ -160,9 +158,8 @@ pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, Stri
     Some((commit, gens))
 }
 
-// `index` kept at `file` through a scratch file and a rename, so a reader never meets a torn file; a write that fails keeps
-// nothing, and the next reading reads its moved features again.
-// GUARD_EDIT_OK: feature 477 T640 - the closes' cache (`policy::closed`) written the same way
+// `index` kept at `file` through a scratch file and a rename, so a reader never meets a torn file. A write that fails is ignored: it
+// costs only that the next reading reads its moved features again.
 pub(crate) fn write(file: &Path, index: &impl serde::Serialize) {
     let scratch = file.with_extension(format!("{}.tmp", std::process::id()));
     let _ = serde_json::to_string(index)

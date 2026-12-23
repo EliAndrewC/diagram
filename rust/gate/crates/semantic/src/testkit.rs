@@ -1,5 +1,5 @@
-// The tests' embedder and world (feature 449 T138): a stand-in [`Embed`] whose vector is a text's characters folded into 1,024 places,
-// so like texts are near and the same text is the same vector, and a record and archive laid out as the real ones are.
+// The tests' embedder and world: a stand-in [`Embed`] whose vector is a text's characters folded into 1,024 places, so like texts are near
+// and the same text is the same vector, and a record and archive laid out as the real ones are.
 
 use std::cell::RefCell;
 use std::path::Path;
@@ -18,7 +18,7 @@ pub fn vector(text: &str) -> Vec<f32> {
     v.iter().map(|x| x / norm).collect()
 }
 
-// The stand-in: each call's texts recorded; `fail` refuses, `short` answers one vector too few, `narrow` gives 3-long vectors.
+// The stand-in: each call's texts recorded; `fail` refuses, `narrow` gives 3-long vectors.
 #[derive(Default)]
 pub struct Fake {
     pub calls: RefCell<Vec<Vec<String>>>,

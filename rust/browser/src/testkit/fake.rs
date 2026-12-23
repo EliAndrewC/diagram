@@ -1,12 +1,13 @@
-// The tests' Chromium in Rust (feature 449 T273, where a Python program stood since T146): this test binary started again with
-// [`MARKER`] set and run as [`ENTRY`] alone, reading the protocol on fd 3 and answering on fd 4 as Chromium does, each command from
-// the table below, so every path of the crate runs without a browser, a network or a Python interpreter. Its stdout and stderr are
-// the launch's `/dev/null`, so the test harness's own lines go nowhere. What a page does is read from its URL: `neterr` fails the
-// navigation, `samedoc` has no loader, `noload` never loads, `busy` never goes idle, `nobody` has no body, `noglyph` has no glyph to
-// measure, `throw` throws in the page, `big` measures large at once, `small` never grows; and (feature 449 T150, the lit page)
-// `notready` never readies its raster, `readythrow` throws asking, `zoomy` reaches vector mode at the second press of the zoom key,
-// `stuck` never does, `novb` has no viewBox; and (451 T70) `lateready` readies its raster 50 ms after it is asked, past the 40 ms the
-// test build once gave a real Chromium that missed it under load.
+// The tests' Chromium: this test binary started again with [`MARKER`] set and run as [`ENTRY`] alone, reading the protocol on fd 3 and
+// answering on fd 4 as Chromium does, each command from the table below. Its stdout and stderr are the launch's `/dev/null`, so the test
+// harness's own lines go nowhere.
+//
+// What a page does is read from its URL:
+// - `neterr` fails the navigation, `samedoc` has no loader, `noload` never loads, `busy` never goes idle;
+// - `nobody` has no body, `throw` throws in the page;
+// - `noglyph` has no glyph to measure, `big` measures large at once, `small` never grows;
+// - `notready` never readies its raster, `readythrow` throws when asked for it, `lateready` readies it 50 ms after it is asked;
+// - `zoomy` reaches vector mode at the second press of the zoom key, `stuck` never does, `novb` has no viewBox.
 
 use std::io::{Read, Write};
 

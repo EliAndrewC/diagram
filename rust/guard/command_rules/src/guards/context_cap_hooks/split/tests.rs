@@ -1,5 +1,5 @@
-// The builder split (451 T237) against a temporary clone and a builder's own transcript, its first row the brief; the suite
-// (`tests/hooks/test-context-cap-hooks.sh`, cases 8 and 9) drives the binary.
+// The builder split against a temporary clone and a builder's own transcript, its first row the brief; the suite
+// (`tests/hooks/test-context-cap-hooks.sh`) drives the binary.
 
 use std::path::{Path, PathBuf};
 
@@ -68,8 +68,8 @@ fn verdict(input: &Value) -> Option<Said> {
     verdict_of(input, Path::new("/"), &none, CONTEXT_CAP_TOKENS, &no_clone)
 }
 
-// WHAT A CALL DISPATCHES, named before anything is read: an Agent (or Task) call of a claims agent, a Workflow naming one as an
-// `agentType` in its args or its script; nothing else.
+// A dispatch is named before anything is read: an Agent (or Task) call of a claims agent, or a Workflow naming one as
+// an `agentType` in its args or its script; nothing else.
 #[test]
 fn a_claims_dispatch_is_named_from_the_call_alone() {
     // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
@@ -107,7 +107,8 @@ fn a_claims_dispatch_is_named_from_the_call_alone() {
     assert_eq!(dispatch(&call("Workflow", other)), None);
 }
 
-// A CODE BUILDER is one whose brief holds a line opening STOP POINT and is no claims round's; any read that fails is none.
+// A code builder's brief holds a line opening STOP POINT and is no claims round's; a brief that will not read is no
+// code builder's.
 #[test]
 fn a_code_builder_is_told_by_its_brief() {
     // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
@@ -141,7 +142,7 @@ fn a_code_builder_is_told_by_its_brief() {
     assert!(!code_builder(&f.dir.join("absent.jsonl")));
 }
 
-// THE VERDICT: refused, naming the agent; `SPLIT_OK` with a reason escapes; a bare one is refused as the escape refuses.
+// Refused, naming the agent; `SPLIT_OK` with a reason escapes; a bare one is refused.
 #[test]
 fn the_verdict_and_its_escape() {
     // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
@@ -172,8 +173,8 @@ fn the_verdict_and_its_escape() {
     }
 }
 
-// THE GUARD: a code builder's claims dispatch refused under the cap; its other dispatches, an unmarked builder's, a defined
-// agent's and the main session's pass; past the cap, the cap's own refusal comes first and names the split.
+// A code builder's claims dispatch is refused under the cap; an unmarked builder's, a defined agent's and the main
+// session's pass; past the cap, the cap's own refusal comes first and names the split.
 #[test]
 fn the_guard_holds_a_code_builder_alone() {
     // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
@@ -224,7 +225,7 @@ fn the_guard_holds_a_code_builder_alone() {
     // an unmarked builder passes
     f.brief(&user(&json!("Build feature 449 task T427")), 120_000);
     assert_eq!(verdict(&claims), None);
-    // in the wrap-up band (451 T417): a claims dispatch is no stop point's step, refused naming it
+    // In the wrap-up band a claims dispatch is no stop point's step, refused naming it.
     f.brief(&user(&json!(CODE)), 310_000);
     assert!(matches!(
         verdict(&claims),
@@ -249,11 +250,9 @@ fn the_guard_holds_a_code_builder_alone() {
     assert!(!cap_refusal(310_000, h, false).contains("claims round"));
 }
 
-// 477 T341: A CODE BUILDER FORKS OR SPAWNS NO SUB-AGENT. The runner-dispatched fix-up r434 (lane-371, pid 3419604) split its crates
-// to two forks, sat about 74 minutes in its Stop's wait and ended with nothing handed in. Its Agent call of any type that is no
-// defined check of its tree - `fork`, `general-purpose` (or none named), `builder`, a built-in such as `Explore`, a name no path
-// takes - is refused; a defined check (the plan review, a message-check) passes, as do an unmarked builder and the main session;
-// `SPLIT_OK` with a reason escapes. Red before: every such call passed.
+// A code builder's Agent call of any type that is no defined check of its tree - `fork`, `general-purpose` (or none
+// named), `builder`, a built-in such as `Explore`, a name no path takes - is refused; a defined check passes, as do an
+// unmarked builder and the main session; `SPLIT_OK` with a reason escapes.
 #[test]
 fn a_code_builder_forks_or_spawns_no_sub_agent() {
     // Asserts BUILDER_CONTEXT_CAP.no_sub_agent.
@@ -280,7 +279,7 @@ fn a_code_builder_forks_or_spawns_no_sub_agent() {
     assert!(ask(f.input("Agent", &escaped)).is_empty());
     let bare = ask(f.input("Agent", &agent("fork", "SPLIT_OK build")));
     assert!(matches!(&bare[..], [Answer::Refuse(t)] if t.contains("SPLIT_OK with no reason")));
-    // another tool is no spawn, nor an Agent call carrying no input (GUARD_EDIT_OK: 477 T329 fix-up r441 a test of the empty call)
+    // Another tool is no spawn, nor is an Agent call carrying no input.
     assert!(ask(f.input("Bash", &json!({"command": "make quick"}))).is_empty());
     let bare_call = json!({"tool_name": "Agent"});
     assert_eq!(super::spawn(&bare_call, Path::new("/")), None);

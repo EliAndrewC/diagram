@@ -1,19 +1,17 @@
-// The world's checkout (feature 449 T169): a clone of a repository at a side's revision, limited to the paths the cases read.
+// The world's checkout: a clone of a repository at a side's revision, limited to the paths the cases read.
 //
-// WHY: T168's first `make diff-run` took 307 s while the tool under test ran 0.0-0.2 s a case, because each case's world checked out
-// the whole repository - a fresh world for every case and side (`run.rs`); a sparse checkout limited to the paths the case reads cut a
-// world from 1.3-1.9 s to 0.2 s and the run to 50 s (observed 2026-11-17, T168's harness, `specs/449-rust-codebase/plan-done.md`).
-// That checkout was the harness's own setup script; here a cases file declares it (`world.checkout`) and the runner makes it, so every
-// port's differential gets the sparse world without writing it. The declaration is part of the world's definition, so both keys move
-// when it does (`keys.rs`).
+// A sparse world is made fresh for every case and side ([`crate::run`]), so what it costs is paid hundreds of times over. A checkout of
+// this whole repository takes more than a second, far longer than most of the tools compared; one limited to the paths the case reads
+// takes about a fifth of a second. A cases file declares it (`world.checkout`) and the runner makes it, so no comparison writes its own.
+// The declaration is part of the world's definition, so both keys move when it does ([`crate::keys`]).
 //
-// SPARSE FOR ITERATING, WHOLE FOR THE RECORD (T169's plan review): a list too narrow for what a case reads fails both sides alike,
-// which the comparison reads as agreement, so only the runs that iterate build sparse worlds; a `--verify` or `--all` run builds whole
-// ones, the list ignored ([`Worlds`]), and the keys keep the two apart (`keys.rs`).
+// Sparse worlds are for iterating and whole ones for the record: a list too narrow for what a case reads makes both sides fail alike,
+// which the comparison reads as agreement. So a `--verify` or `--all` run builds whole worlds, the list ignored ([`Worlds`]), and the
+// keys keep the two apart.
 //
-// A cone-mode sparse checkout: each named directory whole, and the files directly in the root and in each named directory's
-// ancestors (git's `sparse-checkout set --cone`). `rev` `WORKTREE` is `HEAD` with the repository's uncommitted changes and untracked,
-// unignored files inside the cone laid over it, as T168's setup laid them.
+// A sparse checkout here is git's cone (`sparse-checkout set --cone`): each named directory whole, and the files directly in the root and
+// in each named directory's ancestors. `rev` `WORKTREE` is `HEAD` with the repository's uncommitted changes and untracked, unignored
+// files inside the cone laid over it.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -32,7 +30,7 @@ pub(crate) struct Git<'a> {
 }
 
 impl Git<'_> {
-    // `git <args>`'s stdout; a git that exits non-zero is the checkout's failure, its stderr's tail with it.
+    // `git <args>`'s stdout; a git that exits non-zero is the checkout's failure, its stderr with it.
     pub(crate) fn run(&self, args: &[&str]) -> Result<String, String> {
         let mut words = vec!["git".to_owned()];
         words.extend(args.iter().map(|a| (*a).to_owned()));

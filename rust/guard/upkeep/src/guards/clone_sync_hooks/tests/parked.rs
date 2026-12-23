@@ -1,15 +1,13 @@
-// GUARD_EDIT_OK: feature 463 T121 - adding a test: RED FIRST, the parked clone's refusal
-// THE PARKED CLONE (feature 463 T121, the plan's unit M3b): an edit in a clone the cutover marked parked-pending is refused,
-// naming the coordinator's tree. Its own file beside `layout.rs`, so `tests.rs` stays under the file-scale bar.
+// The parked clone: an edit in a clone the cutover to the develop branch layout marked parked-pending is refused, naming the
+// coordinator's tree.
 
 use serde_json::json;
 
 use super::{refused, World};
 use l7r_hooks::protocol::Answer;
 
-// RED FIRST (463 T121, the plan's unit M3b; step 8: "an edit there refused, naming the coordinator's tree"): once the cutover marks
-// the old clone parked-pending (`PARKED_PENDING` in its git common directory, 463 T118), every edit in it is refused - clean or
-// dirty, by any session - naming the marker's coordinator tree and the same file there; a marker naming none still refuses.
+// Once the cutover marks the old clone parked-pending (`PARKED_PENDING` in its git common directory), every edit in it is refused, clean
+// or dirty, by any session, naming the marker's coordinator tree; a marker naming none still refuses.
 #[test]
 fn an_edit_in_a_clone_the_cutover_parked_is_refused_naming_the_coordinators_tree() {
     let w = World::clones("parked");
@@ -42,9 +40,8 @@ fn an_edit_in_a_clone_the_cutover_parked_is_refused_naming_the_coordinators_tree
     assert!(!refused(&got, " at "), "{got:?}");
 }
 
-// The cutover's restore runs FROM the parked clone (463 T119: a resumed restore can only run there, the coordinator's message of
-// 2026-12-02), so the refusal is an edit's alone: `make layout-restore STEP=cutover` in the parked clone, clean or dirty, by a
-// session that claims it, is refused nothing - while an Edit or Write there still is.
+// The cutover's restore may run from the parked clone, so the refusal is an edit's alone: `make layout-restore STEP=cutover`
+// in the parked clone, clean or dirty, by a session that claims it, is refused nothing - while an Edit or Write there still is.
 #[test]
 fn the_cutovers_restore_still_runs_in_the_parked_clone() {
     let w = World::clones("parked-restore");
