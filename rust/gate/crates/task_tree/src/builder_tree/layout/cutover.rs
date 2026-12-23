@@ -1,36 +1,33 @@
-// `l7r-gate builder-tree layout move cutover` (`make layout-move STEP=cutover`) and `make layout-check STEP=cutover`'s list (feature
-// 463 T118, step 6's unit M2a; step 8's unit V2 counts the move its job (1); plan D6, D7, D8): THE CUTOVER from the session clone
-// to the develop branch layout, run from the clone.
+// `l7r-gate builder-tree layout move cutover` (`make layout-move STEP=cutover`) and `make layout-check STEP=cutover`'s list: the cutover
+// from the session clone to the develop branch layout, run from the clone.
 //
-// [`grounds`] are D7's preconditions, in its order, and two of the step's own: the cutover not run already (the checkout's
-// registry holds no coordinator's entry) and the command run from the session clone (a common directory that is not the main
-// checkout's); and, last, every entry of the clone's git directory written since migration.md's inventory in a class of it
-// ([`unclassed`], 463 T130). [`actions`] are what the move would do. THE MOVE refuses, nothing written, while any ground does not stand (the
-// form of `make tiers-staged`'s refusals, as step 7's); else, under the pool's lock of both common directories, in this order:
+// [`grounds`] are its preconditions: the cutover has not run (the checkout's registry holds no coordinator's entry); the command runs
+// from the session clone; the lane is held with no batch open and the correctness tier idle; the clone's trees are free and its own is
+// clean; the new trees stand, the coordinator's clean; no ref it carries points elsewhere in the checkout; and every entry of the
+// clone's git directory written since the migration's inventory is one the move knows to carry or to leave ([`unclassed`]). [`actions`]
+// are what the move would do. The move refuses, nothing written, while any ground does not stand; else it goes in this order, steps 1 to
+// 6 under the pool's lock of both common directories:
 //
-// 1. THE REFS CARRIED (FR-007's place 4): every ref under `refs/l7r` and the branches `staging` and `develop` of the clone fetched
-//    into the main checkout at their own names, with the clone's HEAD, by one `git fetch` WITHOUT `+` (a non-fast-forward is
-//    refused, never forced), then each read back equal. `main` is not carried: the checkout's is `origin`'s.
-// 2. THE COMMON DIRECTORY'S STATE moved by step 1's rules ([`ENTRIES`], migration.md's "The inventory"), the lane's log first:
-//    each file copied and checked by rows and SHA-256 - a merged one by the clone's rows it appended, read back where they were
-//    written (a hook's later row is not the check's), and rows a re-run finds there already left as they stand - its old copy's
-//    name checked free first, then the clone's copy renamed `<name>.moved-463` and its files made read-only (D6); a namesake
-//    the checkout holds of a moved-in entry renamed `<name>.pre-463` and kept. A tree's own records go into the coordinator's own
-//    git directory (463 T91). A cache, a lock and a dead entry are not named, so they stay with the clone - but the cache's
-//    settled ledger costs ([`SETTLED`]) are a record, not a cache: merged into the checkout's ([`settle_in`], the round arbiter,
-//    ask:463-t144-land-ledger). The tooling-state branch, the credential and the
-//    claims sheet are the carry list's (463 T99), not this unit's.
-// 3. THE COORDINATOR'S TREE checked out, detached, at the clone's HEAD.
-// 4. THE PAGES CLONE'S HEAD (`<clone>-pages`, D8) fetched without `+` under [`PAGES_REF`], the record's name for it; the page
-//    sessions' role is the `pages` tree's from here, which step 7 made and the registry names - where there is no pages clone,
-//    said.
-// 5. THE REGISTRY of the main checkout naming the new trees with `coordinator`, `lane` and `check` reserved (`.worktrees/
-//    coordinator`, `land`, `check`): written after the state and the coordinator's tree, since this entry switches the resolver
-//    (463 T122).
-// 6. THE OLD CLONE MARKED parked-pending: [`l7r_base::layout::PARKED_PENDING`] in its common directory, which 463 T121 reads.
-// 7. ONE `layout` line on the lane's log - the moved one, the checkout's.
+// 1. The refs: every ref under `refs/l7r` and the branches `staging` and `develop` of the clone fetched into the main checkout at their
+//    own names, with the clone's HEAD, by one `git fetch` without `+` (a non-fast-forward is refused, never forced), then each read back
+//    equal. `main` is not carried: the checkout's is `origin`'s.
+// 2. The common directory's state ([`ENTRIES`]), the lane's log first. Each file is copied and checked by rows and SHA-256. A merged one
+//    is checked by the clone's rows it appended, read back where they were written, since a hook may append a row of its own after them;
+//    rows a re-run finds there already are left as they stand. The name the old copy will take is checked free first, then the clone's
+//    copy is renamed `<name>.moved-463` and its files made read-only; a namesake the checkout holds of a moved-in entry is renamed
+//    `<name>.pre-463` and kept. A tree's own records go into the coordinator's own git directory. A cache, a lock and an entry nothing
+//    reads any more are not named, so they stay with the clone - but the cache's settled ledger costs ([`SETTLED`]) are a record,
+//    merged into the checkout's ([`settle_in`]).
+// 3. The coordinator's tree checked out, detached, at the clone's HEAD.
+// 4. The pages clone's HEAD (`<clone>-pages`) fetched without `+` under [`PAGES_REF`], where there is such a clone; the page sessions
+//    work in the new layout's `pages` tree from here.
+// 5. The registry of the main checkout naming the new trees, `.worktrees/coordinator`, `land` and `check` reserved: written after the
+//    state and the coordinator's tree, since this entry switches the resolver to the new layout.
+// 6. The old clone marked parked-pending: [`l7r_base::layout::PARKED_PENDING`] in its common directory, which the guard reads to refuse
+//    an edit there.
+// 7. The locks let go, one `layout` line on the lane's log - the moved one, the checkout's.
 //
-// A step that fails stops the move there: what was done is said, the `layout` line names it, and the reply names T119's restore
+// A step that fails stops the move there: what was done is said, the `layout` line names it, and the reply names the restore
 // (`make layout-restore STEP=cutover`, `restore.rs`).
 
 use std::fmt::Write as _;
@@ -49,19 +46,19 @@ use super::trees::{common_of, entry_of};
 use super::{canonical, git_in, short, Ground, World, ROLES};
 use crate::reply;
 
-// The ref the pages clone's HEAD is kept under in the main checkout (D8: "fetched without `+` under a ref the record names").
+// The ref the pages clone's HEAD is kept under in the main checkout.
 pub(crate) const PAGES_REF: &str = "refs/parked/pages-clone";
-// The suffix a moved entry's old copy takes (D6).
+// The suffix a moved entry's old copy takes.
 pub(crate) const MOVED: &str = ".moved-463";
-// The suffix a namesake of the checkout's takes when the clone's entry is moved in (migration.md's state rule).
+// The suffix a namesake of the checkout's takes when the clone's entry is moved in.
 pub(crate) const PRE: &str = ".pre-463";
-// The correctness tier's runner's lock in the lane's directory (the lane crate's `runner::check::LOCK`, which this crate cannot
-// name: the lane crate builds on it): held while the tier's runner lives, so a snapshot may be in flight.
+// The correctness tier's runner's lock in the lane's directory (the lane crate's `runner::check::LOCK`, which this crate cannot name:
+// the lane crate builds on it): held while the tier's runner lives, so a snapshot may be in flight.
 const TIER_LOCK: &str = "check.lock";
-// The branches carried beside `refs/l7r` (FR-007's place 4).
+// The branches carried beside `refs/l7r`.
 const BRANCHES: &[&str] = &["refs/heads/staging", "refs/heads/develop"];
 
-// How an entry of the clone's git directory is carried (migration.md, "The inventory").
+// How an entry of the clone's git directory is carried.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Rule {
     // Copied to its home ([`Cut::home`]), a namesake there renamed `<name>.pre-463`.
@@ -70,19 +67,16 @@ pub(crate) enum Rule {
     Merge,
 }
 
-// THE ENTRIES MOVED, in order - the lane's log first (place 1) - by the inventory's buckets: append-only both copies written, and
-// the clone's live and `/diagram`'s dead, merged; append-only the clone's only, state with a namesake, and state the clone's only,
-// moved in; the per-tree records ([`TREE_RECORDS`], appended in [`entries`]) too. WHERE each goes is never this list's word but
-// [`Layout::home_of`]'s for the layout it moves into ([`Cut::home`], 463 T97): a tree's own record the coordinator's own git
-// directory (463 T91), every other entry the checkout's common one. Beside the
-// inventory's: `layout-pause` (463 T117's marker, made after the inventory was taken), moved in so handouts from the new registry
-// stay paused and `make layout-unpause` in the coordinator's tree ends the pause and says its minutes (step 8's V2 job (2)).
+// The entries moved, in order, the lane's log first. An append-only entry that both sides hold is merged; every other is moved in. The
+// per-tree records ([`TREE_RECORDS`]) are appended in [`entries`]. Where each goes is never this list's word but [`Layout::home_of`]'s
+// for the layout it moves into ([`Cut::home`]). `layout-pause`, the marker of the handouts' pause, is moved in so handouts from the new
+// registry stay paused, and `make layout-unpause` in the coordinator's tree ends the pause and says its minutes.
 const ENTRIES: &[(&str, Rule)] = &[
     ("l7r-lane", Rule::MoveIn),
-    // append-only, both copies written - merged
+    // append-only, written on both sides - merged
     ("l7r-events", Rule::Merge),
     ("tool-usage.jsonl", Rule::Merge),
-    // append-only, the clone's live and /diagram's dead - merged, the clone's rows appended
+    // append-only, the clone's live and the checkout's no longer written - merged, the clone's rows appended
     ("check-passes.jsonl", Rule::Merge),
     ("check-replies", Rule::Merge),
     ("l7r-said", Rule::Merge),
@@ -108,7 +102,7 @@ const ENTRIES: &[(&str, Rule)] = &[
     ("set-downs.jsonl", Rule::MoveIn),
     ("tool-build.log", Rule::MoveIn),
     ("verify-gate.log", Rule::MoveIn),
-    // state, written by the clone, with a namesake - moved in, /diagram's renamed `<name>.pre-463`
+    // state, written by the clone, with a namesake - moved in, the checkout's renamed `<name>.pre-463`
     ("arbiter-owed.json", Rule::MoveIn),
     ("checkpoint-admitted", Rule::MoveIn),
     ("checks-open.json", Rule::MoveIn),
@@ -164,8 +158,8 @@ const ENTRIES: &[(&str, Rule)] = &[
     ("review-verdicts", Rule::MoveIn),
     ("rust-tests", Rule::MoveIn),
     ("layout-pause", Rule::MoveIn),
-    // classed since the inventory (463 T130): the spec-cycle agent's replies (`.claude/agents/spec-cycle.md`, a cycle in flight
-    // reads them back) and `static-run.sh`'s kept failure logs, each the clone's only - moved in
+    // the spec-cycle agent's replies (`.claude/agents/spec-cycle.md`; a cycle in flight reads them back) and `static-run.sh`'s kept
+    // failure logs, each the clone's only - moved in
     ("l7r-spec-cycle", Rule::MoveIn),
     ("l7r-static-failed", Rule::MoveIn),
 ];
@@ -177,8 +171,8 @@ pub fn entries() -> Vec<(&'static str, Rule)> {
     all
 }
 
-// The cutover's world: the clone (its tree and common directory), the main checkout's common directory, and the layout the state
-// moves into - that directory with the coordinator's tree, before the registry names it ([`Layout::moving_in`], 463 T97).
+// The cutover's world: the clone (its tree), the main checkout's common directory, and the layout the state moves into - that directory
+// with the coordinator's tree, before the registry names it ([`Layout::moving_in`]).
 struct Cut {
     clone: PathBuf,
     dest: PathBuf,
@@ -195,12 +189,11 @@ impl Cut {
         }
     }
 
-    // The coordinator's tree.
     fn coordinator(&self) -> PathBuf {
         self.layout.coordinator()
     }
 
-    // Where the entry `name` goes: [`Layout::home_of`]'s answer for the layout it moves into (463 T97), never a rule beside it.
+    // Where the entry `name` goes: [`Layout::home_of`]'s answer for the layout it moves into, never a rule beside it.
     fn home(&self, name: &str) -> PathBuf {
         self.layout.home_of(name)
     }
@@ -228,7 +221,7 @@ fn at_checkout(w: &World, name: &str) -> Option<String> {
         .map(|s| s.trim().to_owned())
 }
 
-// The pages clone (D8): `<clone>-pages`, today's place of the page sessions' role; None where no repository stands there.
+// The pages clone, `<clone>-pages`, where the page sessions work in the old layout; None where no repository stands there.
 fn pages_clone(w: &World) -> Option<PathBuf> {
     let at = Layout::from_common(&w.common).role_tree("pages");
     at.join(".git").exists().then_some(at)
@@ -240,7 +233,7 @@ fn tier_running(common: &Path) -> bool {
     std::fs::File::open(path).is_ok_and(|f| !l7r_base::tool::flock(&f, "-n"))
 }
 
-// EVERY PRECONDITION of the cutover, in order (the module's doc).
+// Every precondition of the cutover, in order (the module's doc).
 pub(crate) fn grounds(w: &World) -> Vec<Ground> {
     let cut = Cut::of(w);
     let mut out = Vec::new();
@@ -279,7 +272,7 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
     out
 }
 
-// The lane's grounds: held, no batch open, the correctness tier idle - its log read where it stands.
+// The lane's grounds: held, no batch open, the correctness tier idle.
 fn lane_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
     let mut out = Vec::new();
     // the lane's log is read where it stands: the clone's, or - a move stopped after carrying it - the checkout's
@@ -319,7 +312,7 @@ fn lane_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
     out
 }
 
-// The trees' grounds: the clone's registry free, the clone's own tree clean, step 7's trees standing and the coordinator's clean.
+// The trees' grounds: the clone's registry free, the clone's own tree clean, the new trees standing and the coordinator's clean.
 fn tree_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
     let mut out = Vec::new();
     let held: Vec<String> = builder_pool::read_all(&w.common)
@@ -437,7 +430,7 @@ fn clash_ground(w: &World) -> Ground {
     }
 }
 
-// EVERY ACTION the cutover would take, in order (the module's doc).
+// Every action the cutover would take, in order (the module's doc).
 pub(crate) fn actions(w: &World) -> Vec<String> {
     let cut = Cut::of(w);
     let refs = carried(w);
@@ -560,7 +553,7 @@ fn under(dir: &Path) -> std::io::Result<Vec<PathBuf>> {
     Ok(out)
 }
 
-// `base` joined with `rel`, `base` itself for an empty `rel`.
+// `base` joined with `rel`; `base` itself for an empty `rel`, since a join would end it in a slash.
 fn at(base: &Path, rel: &Path) -> PathBuf {
     if rel.as_os_str().is_empty() {
         base.to_path_buf()
@@ -569,8 +562,8 @@ fn at(base: &Path, rel: &Path) -> PathBuf {
     }
 }
 
-// An I/O error said after `what` (a path, or the step that failed) - one place for every I/O error of the move, so the errors no
-// test can cause are said by a line a test reaches (the marker's, `a_marker_it_cannot_write_fails_the_move_naming_it`).
+// An I/O error said after `what` (a path, or the step that failed). Every I/O error of the move is said here, so the ones no test can
+// cause are said by a line a test reaches.
 fn io(what: &dyn std::fmt::Display) -> impl Fn(std::io::Error) -> String + '_ {
     move |e| format!("{what}: {e}")
 }
@@ -596,9 +589,9 @@ fn at_line(hay: &[u8], needle: &[u8]) -> bool {
         .any(|(i, w)| w == needle && (i == 0 || hay[i - 1] == b'\n'))
 }
 
-// The clone's rows `body` appended to the checkout's file `d` and read back where they were written - a row a hook run from the
-// checkout appends after them is not this check's - true; or, where `d` holds them already from a line's start (a re-run of a move
-// stopped after its append), left as they stand so each row is counted once (FR-007), false.
+// The clone's rows `body` appended to the checkout's file `d` and read back where they were written: true. A row a hook appends after
+// them is not this check's. Where `d` holds them already from a line's start (a re-run of a move stopped after its append) they are left
+// as they stand, so each row is counted once: false.
 fn merge(d: &Path, body: &[u8]) -> Result<bool, String> {
     let before = std::fs::read(d).map_err(io(&d.display()))?;
     if !body.is_empty() && at_line(&before, body) {
@@ -713,11 +706,10 @@ fn object(path: &Path) -> Result<Map<String, Value>, String> {
     }
 }
 
-// THE SETTLED LEDGER COSTS MERGED (the round arbiter, ask:463-t144-land-ledger): `l7r-cache` stays with the clone as a cache, but its
-// `ledger-settled.json` keeps the costs of passes whose transcripts are since pruned - left behind, 460 answered passes read as owed
-// and refused every landing. Each key of the clone's `src` the checkout's `dst` lacks is added, none overwritten, the whole written
-// to a temporary name and renamed over `dst` (live sessions write it); the clone's copy is left. A line, or none where there is
-// nothing to add.
+// The settled ledger costs merged. `l7r-cache` stays with the clone as a cache, but its `ledger-settled.json` keeps the costs of passes
+// whose transcripts are since pruned, which nothing can measure again: left behind, those passes read as owed and every landing is
+// refused. Each key of the clone's `src` the checkout's `dst` lacks is added, none overwritten, the whole written to a temporary name and
+// renamed over `dst`, since live sessions write it; the clone's copy is left. A line, or none where there is nothing to add.
 fn settle_in(src: &Path, dst: &Path) -> Result<Option<String>, String> {
     if !src.is_file() {
         return Ok(None);
@@ -747,8 +739,7 @@ fn settle_in(src: &Path, dst: &Path) -> Result<Option<String>, String> {
     )))
 }
 
-// `git -C <dir> <args>` run to exit 0, else its error: git's stderr, or why it did not start (said through `crate::unstarted`,
-// one line a test reaches).
+// `git -C <dir> <args>` run to exit 0, else its error: git's stderr, or why it did not start.
 fn git_ok(dir: &Path, args: &[&str]) -> Result<(), String> {
     let asked = format!("git {}", args.join(" "));
     let o = crate::unstarted(
@@ -847,7 +838,6 @@ fn steps(w: &World, cut: &Cut, env: &Env, done: &mut Vec<String>) -> Result<(), 
     Ok(())
 }
 
-// `layout move cutover` (the module's doc).
 pub fn r#move(p: &Pool, env: &Env) -> Reply {
     let w = World::of(p, env);
     let not: Vec<_> = grounds(&w)

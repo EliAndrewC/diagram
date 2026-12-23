@@ -1,5 +1,5 @@
-// A tree's held paths (462 T647, moved here from `builder_tree.rs` to keep that file under the 1,000-line bar): what bringing a
-// tree to a target would lose, where a git that did not start holds the tree rather than reading as nothing held.
+// A tree's held paths: what bringing a tree to a target would lose. A git that did not start holds the tree rather than reading as
+// nothing held.
 
 use std::path::Path;
 
@@ -22,8 +22,8 @@ pub fn held(tree: &Path, target: &str) -> Vec<String> {
     })
 }
 
-// Whether a path's blob `here` is not its blob `there`: a read that did not start tells no sameness, so the path is held (462 T647:
-// both unstarted read as "" and "", the same, and the path as nothing to lose).
+// Whether a path's blob `here` is not its blob `there`. A read that did not start tells no sameness, so the path is held: two unstarted
+// reads would else compare as the same empty text, and the path as nothing to lose.
 pub(super) fn differs(
     here: &std::io::Result<std::process::Output>,
     there: &std::io::Result<std::process::Output>,
@@ -35,8 +35,8 @@ pub(super) fn differs(
 }
 
 // [`held`]'s answer from its `git status` and its test of one path, `differs`. A status that did not start (its tries spent,
-// `l7r_base::spawn`) is one line saying so in place of the paths, so no caller reads it as nothing held: before 462 T647 it read
-// as an empty status, and a handout checked the tree out over the parked work (`bring`), `pushed` released it and `park` moved it.
+// `l7r_base::spawn`) is one line saying so in place of the paths. Read as an empty status, it would let a handout check the tree out
+// over a parked task's work, and a release move it.
 pub(super) fn held_of(
     status: std::io::Result<std::process::Output>,
     differs: &dyn Fn(&str) -> bool,
