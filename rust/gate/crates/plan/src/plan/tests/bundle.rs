@@ -1,5 +1,5 @@
-// A bundle's one plan section (451 T141): `make decide T=a,b,c` reads it and prints one MODE 4 dispatch judging every task in it, its
-// one verdict is recorded under each task, and the tick, `plan decided` and the builder-stop guard read it as each task's.
+// A bundle's one plan section: `make decide T=a,b,c` reads it and prints one MODE 4 dispatch judging every task in it, its one verdict is
+// recorded under each task, and the tick, `plan decided` and the builder-stop guard read it as each task's.
 
 use serde_json::{json, Value};
 

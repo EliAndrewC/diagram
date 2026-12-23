@@ -1,8 +1,7 @@
-// The first token's state, normalized as `fastembed` normalized it (feature 449 T138): its custom model's `PoolingType.CLS` takes
-// `embeddings[:, 0]`, and `normalization=True` divides each row by `np.maximum(np.linalg.norm(row), 1e-12)`, all in float32. numpy
-// sums the squares by its pairwise summation (`pairwise_sum` in `loops_utils.h.src`: eight running sums under 128 terms, halves above),
-// so the norm here is that sum term for term, and the vectors are the Python's bit for bit (observed 2026-11-16, method: the probes of
-// `onnxruntime.pin` through both).
+// The first token's state, normalized as `fastembed` normalizes it: its `PoolingType.CLS` takes `embeddings[:, 0]`, and
+// `normalization=True` divides each row by `np.maximum(np.linalg.norm(row), 1e-12)`, all in float32. numpy sums the squares by its pairwise
+// summation (`pairwise_sum` in `loops_utils.h.src`: eight running sums up to 128 terms, halves above), so the norm here is that sum term
+// for term, and the vectors are bit for bit those of the library that made the stored index.
 
 // numpy's float32 pairwise sum of `a`.
 #[must_use]

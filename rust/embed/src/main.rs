@@ -1,4 +1,4 @@
-// `l7r-embed`: the embedder's command (feature 449 T138), which `scripts/gates/l7r-gate.sh embed ...` runs.
+// `l7r-embed`: the embedder's command, which `scripts/gates/l7r-gate.sh embed ...` runs.
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
