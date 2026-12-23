@@ -204,6 +204,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T63 (a session's record may name a research page not yet landed: check-3671, 2026-12-23)": {
+   "sha256": "fe98c427a3e0287424f1ddb7d59a51710f922e83b42093c3d66f3056cf3ead78",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "6ce6410fe9b86e67715150d11b6325b89e8c0ec6171d8f31bb7cbb9711f65e84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1940,6 +1952,52 @@
      "why": "The task line's own order: no new conversion starts until this is in."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T63 (a session's record may name a research page not yet landed: check-3671, 2026-12-23)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-exempt-records",
+     "summary": "research-pointers leaves out specs/<feature>/briefs/** and specs/<feature>/arbiter.jsonl",
+     "class": "within",
+     "why": "FR-001 has each task worked as its own line says, and T63's line names exactly these two kinds. Nothing in request.md asks for links in these records to be checked. The check refused a true line, so this mends a check that refuses good work."
+    },
+    {
+     "id": "D2-both-layouts",
+     "summary": "The two kinds are found through the feature lookup, in the flat layout and in specs/open|closed/features/ alike",
+     "class": "within",
+     "why": "The same two kinds of record wherever a feature's directory stands; no further kind of file is left out."
+    },
+    {
+     "id": "D3-no-filing-refused",
+     "summary": "The first cure, refusing a filing onto staging that links a page not held there, is dropped",
+     "class": "within",
+     "why": "The task line itself records the changed cure (audit of 2026-12-23). The refusal was the session's idea; no words in request.md ask for it."
+    },
+    {
+     "id": "D4-other-documents-stay-asked",
+     "summary": "A feature's spec, plan, tasks and research notes stay checked; fragment-move still rewrites pointers in the left-out records",
+     "class": "within",
+     "why": "Keeps the exemption to the task line's two kinds. The plan says no red from the other documents is on record, so no known defect is left."
+    },
+    {
+     "id": "D5-price",
+     "summary": "A dead or retired link inside the two kinds of record is no longer reported",
+     "class": "within",
+     "why": "The direct result of the task line's cure, stated openly; request.md and the spec ask for no such report. The 2026-10-01 words behind the check are not in the bundle and were not weighed."
+    },
+    {
+     "id": "D6-tests",
+     "summary": "One test holds both kinds in both layouts and seven near misses refused; no red-first run",
+     "class": "within",
+     "why": "How the task is shown to work; it keeps the check catching what it is meant to catch, and nothing asked is narrowed."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2649,6 +2707,50 @@
      "summary": "Lands before any further conversion trial",
      "class": "within",
      "why": "The task line's own order: no new conversion starts until this is in."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T63": {
+   "section_sha256": "44c16e5a53b696bfcb1cb4545b33e727f3252e158cadd7685f1c5c881f3a0980",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-exempt-records",
+     "summary": "research-pointers leaves out specs/<feature>/briefs/** and specs/<feature>/arbiter.jsonl",
+     "class": "within",
+     "why": "FR-001 has each task worked as its own line says, and T63's line names exactly these two kinds. Nothing in request.md asks for links in these records to be checked. The check refused a true line, so this mends a check that refuses good work."
+    },
+    {
+     "id": "D2-both-layouts",
+     "summary": "The two kinds are found through the feature lookup, in the flat layout and in specs/open|closed/features/ alike",
+     "class": "within",
+     "why": "The same two kinds of record wherever a feature's directory stands; no further kind of file is left out."
+    },
+    {
+     "id": "D3-no-filing-refused",
+     "summary": "The first cure, refusing a filing onto staging that links a page not held there, is dropped",
+     "class": "within",
+     "why": "The task line itself records the changed cure (audit of 2026-12-23). The refusal was the session's idea; no words in request.md ask for it."
+    },
+    {
+     "id": "D4-other-documents-stay-asked",
+     "summary": "A feature's spec, plan, tasks and research notes stay checked; fragment-move still rewrites pointers in the left-out records",
+     "class": "within",
+     "why": "Keeps the exemption to the task line's two kinds. The plan says no red from the other documents is on record, so no known defect is left."
+    },
+    {
+     "id": "D5-price",
+     "summary": "A dead or retired link inside the two kinds of record is no longer reported",
+     "class": "within",
+     "why": "The direct result of the task line's cure, stated openly; request.md and the spec ask for no such report. The 2026-10-01 words behind the check are not in the bundle and were not weighed."
+    },
+    {
+     "id": "D6-tests",
+     "summary": "One test holds both kinds in both layouts and seven near misses refused; no red-first run",
+     "class": "within",
+     "why": "How the task is shown to work; it keeps the check catching what it is meant to catch, and nothing asked is narrowed."
     }
    ],
    "verdict": "CLEAR"

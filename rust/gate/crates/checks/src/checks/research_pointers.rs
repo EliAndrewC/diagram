@@ -10,6 +10,7 @@ use std::path::Path;
 
 use fancy_regex::{Captures, Regex};
 use l7r_base::layout::WORKTREES;
+use l7r_records::features::lookup::Unit;
 use serde_json::Value;
 
 use super::{git_text, py_lines, Outcome};
@@ -464,8 +465,14 @@ fn exempt(path: &str) -> bool {
         || path.contains("/archive/plan-review/")
         || path == "research/moved-303.json"
         // the migration record that lists the retired forms, wherever its feature's directory stands
-        || l7r_records::features::lookup::read(path).is_some_and(|r| {
-            r.unit == l7r_records::features::lookup::Unit::Feature("303-research-organization") && r.file == "migration.md"
+        // and, in every feature, the records its sessions write as they work: they truly name a page still in its checks, not yet landed
+        || l7r_records::features::lookup::read(path).is_some_and(|r| match r.unit {
+            Unit::Feature(name) => {
+                r.file == "arbiter.jsonl"
+                    || r.file.starts_with("briefs/")
+                    || (name == "303-research-organization" && r.file == "migration.md")
+            }
+            _ => false,
         })
         || name == "request.md"
         // a split request's parts, the GM's words as request.md is
