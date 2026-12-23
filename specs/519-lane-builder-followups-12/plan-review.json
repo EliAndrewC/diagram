@@ -36,6 +36,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T27 (519 T23's measurement: the knobs' list makes 63 crates stale at each knob added or reworded)": {
+   "sha256": "2f56f1c8bc79e951a76ce21b4ac0fe664bcdcb9a08abf3549484b50ae6d490e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "7d66927e5cfd32b365748ee7c6a1a1e8297ecd268b516dbb612aba7d72aace96",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -198,6 +210,58 @@
      "summary": "Production callers are left alone: a waiting call looks again each second",
      "class": "within",
      "why": "No wrong outcome in use is described, and T07's line asks for nothing here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T27 (519 T23's measurement: the knobs' list makes 63 crates stale at each knob added or reworded)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-approach",
+     "summary": "The list KNOBS moves to docs/settings/knobs.json, a new file beside switches.json, read as the tools run from the coordinator's tree",
+     "class": "within",
+     "why": "The task line asks for the list read from a settings file as the tools run; name, takes, default and sets all move, and the reason of a default is kept as why."
+    },
+    {
+     "id": "D1",
+     "summary": "A compiled-in fallback list (name, takes, default) of the 31 knobs the crate's own code names",
+     "class": "within",
+     "why": "The file stays the list that is read; the fallback serves only a tree without the file or a name it lacks. A knob added or reworded touches no compiled row, which is the outcome the line names."
+    },
+    {
+     "id": "D2",
+     "summary": "A test holds the built-in rows equal to the file; a changed default or a new value of an already named knob still compiles the crate",
+     "class": "within",
+     "why": "The line's outcome is that a knob ADDED or REWORDED makes no crate stale. A changed default or value is neither, and the plan states openly that it still compiles. An edit of the file reruns the test and is not said to compile the crate."
+    },
+    {
+     "id": "D3",
+     "summary": "A new knob's name is text at its reader, not a constant in tiers.rs; a name the coordinator's list lacks falls to the reader's default",
+     "class": "within",
+     "why": "Needed for a knob added to make no shared crate stale; the fall to the reader's default is stated to be today's behavior."
+    },
+    {
+     "id": "D4",
+     "summary": "A file that is not a JSON object is refused with its fix named; one unreadable row is refused for that knob alone",
+     "class": "within",
+     "why": "Failure handling of the new file, which the line leaves open; nothing asked for is dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "make switches keeps the knobs the list names, and every entry where the list does not read",
+     "class": "within",
+     "why": "Keeps today's behavior and loses no setting."
+    },
+    {
+     "id": "other-sites",
+     "summary": "The readers in ci/switches.rs, account.rs and lane_tier/tiers.rs move too; names, readers and set stay Rust",
+     "class": "within",
+     "why": "The line asks only for the list to move, and all its readers are moved."
     }
    ]
   }

@@ -149,26 +149,26 @@ fn key_of(vars: &[(String, String)], account: &str) -> Result<Key, Vec<String>> 
 }
 
 // The words a knob takes; none where it takes no words.
-fn words_of(takes: &l7r_lane::tiers::Takes) -> &'static [&'static str] {
+fn words_of(takes: l7r_lane::tiers::Takes) -> Vec<String> {
     match takes {
         l7r_lane::tiers::Takes::Words(w) => w,
-        _ => &[],
+        _ => Vec::new(),
     }
 }
 
-// The accounts tried for `named`, in order: it, then the knob's other key accounts in their order.
+// The accounts tried for `named` in the clone of `common`, in order: it, then the knob's other key accounts in their order.
 #[must_use]
-pub fn order(named: &str) -> Vec<String> {
-    let words = l7r_lane::tiers::knob(l7r_lane::tiers::BUILDER_ACCOUNT)
-        .map(|k| words_of(&k.takes).to_vec())
+pub fn order(common: &Path, named: &str) -> Vec<String> {
+    let clone = l7r_lane::tiers::clone_of(common);
+    let words = l7r_lane::tiers::knob(&clone, l7r_lane::tiers::BUILDER_ACCOUNT)
+        .map(|k| words_of(k.takes))
         .unwrap_or_default();
-    std::iter::once(named)
+    std::iter::once(named.to_owned())
         .chain(
             words
                 .into_iter()
-                .filter(|w| *w != named && *w != l7r_lane::tiers::INHERIT),
+                .filter(|w| w != named && w != l7r_lane::tiers::INHERIT),
         )
-        .map(str::to_owned)
         .collect()
 }
 
@@ -197,7 +197,7 @@ pub fn choose(common: &Path, spent: &dyn Fn(&str) -> f64) -> Result<Chosen, Stri
         .and_then(|(_, v)| v.parse::<f64>().ok())
         .unwrap_or(MARGIN);
     let mut passed = Vec::new();
-    for account in order(&named) {
+    for account in order(common, &named) {
         let key = match key_of(&vars, &account) {
             Ok(key) => key,
             Err(missing) if account == named => {

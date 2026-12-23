@@ -181,7 +181,7 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
             .output()
             .unwrap()
     };
-    let default = knob(CHECK_TIER_CHECKS).unwrap().default;
+    let default = knob(root, CHECK_TIER_CHECKS).unwrap().default;
     let targets: Vec<&str> = default.split(' ').collect();
     assert!(targets.contains(&"lint-changed"), "{default}");
     for t in &targets {

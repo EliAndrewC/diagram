@@ -1,0 +1,216 @@
+{
+  "hand-in-base": {
+    "takes": [
+      "clone",
+      "origin",
+      "staged"
+    ],
+    "default": "origin",
+    "sets": "where make builder-done applies a builder's work: the clone's HEAD, origin/main after a fetch, or staging's tip"
+  },
+  "start-base": {
+    "takes": [
+      "origin",
+      "develop"
+    ],
+    "default": "origin",
+    "sets": "where make builder-tree starts a builder's tree: the clone's HEAD (held equal to origin/main), or develop's tip"
+  },
+  "check-tier-checks": {
+    "takes": "targets",
+    "default": "rust-changed lint-changed hooks-changed",
+    "sets": "the make targets the correctness tier runs over staging before develop moves, in order",
+    "why": "lint-changed is clippy over the delta's own crates; its red is reported and ejects no change (`REPORTED` in `rust/gate/crates/lane_tier/src/snapshot.rs`)"
+  },
+  "check-tier-wait-s": {
+    "takes": "seconds",
+    "default": "0",
+    "sets": "the seconds the correctness tier waits, once staging has moved, before it takes its snapshot"
+  },
+  "land-tier-checks": {
+    "takes": [
+      "full",
+      "fixup-partial"
+    ],
+    "default": "full",
+    "sets": "the landing tier's checks: the gate and the push checks whole on every attempt (full), or whole on the first and, on the attempt after a batch's fix-up over the same main, only what the fix-up's commit reaches - its crates and those built on them, the guard suites its paths select - every other check standing on the red attempt's green (fixup-partial)",
+    "why": "the default is the stricter of the two: the whole gate on every attempt"
+  },
+  "land-tier-wait-s": {
+    "takes": "seconds",
+    "default": "0",
+    "sets": "the seconds the lane waits, idle with a hand-in waiting, before it forms a batch (LANE_WAIT_S)"
+  },
+  "review-tier": {
+    "takes": [
+      "builder",
+      "staged-to-develop",
+      "develop-to-main"
+    ],
+    "default": "develop-to-main",
+    "sets": "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at the correctness tier's snapshot (staged-to-develop, 483 T55) or the landing tier's run (develop-to-main)"
+  },
+  "builders": {
+    "takes": "count",
+    "default": "4",
+    "sets": "the builders at once: the count make builder-next and the pool-idle guard keep filled and, with tree-spare added, the trees the pool holds (its cap) and the cache sweep keeps warm (make builders-set N=)",
+    "why": "The count is recorded because a running session cannot raise an environment variable for its own hooks. The default is `builder_queue::BUILDERS` and `builder_pool::CAP`, which tests hold equal to it."
+  },
+  "tree-spare": {
+    "takes": "whole",
+    "default": "3",
+    "sets": "the trees the pool holds past the builder count, for the repairs and fix-ups that run while every builder is at work: the pool's cap is builders plus this, and a free clean tree past it is dropped with its build cache at a release or the disk floor",
+    "why": "Three is two repairs and one fix-up running while every builder is at work. At a cap of the builder count alone their trees would stand over it, each dropped with its build cache at its first release and built cold again. The disk floor still frees trees."
+  },
+  "builders-light": {
+    "takes": "whole",
+    "default": "2",
+    "sets": "the light builders at once, those of documents and measurements alone, each in a light tree that compiles nothing: counted beside the builders, never in their count; 0 gives no task a light tree",
+    "why": "511 T23: an environment variable before it, which a runner and a session each read differently. Its default is `builder_pool::LIGHT`, 2 - a test pins the two equal. A GUESS."
+  },
+  "builder-reuse": {
+    "takes": [
+      "fresh",
+      "warm"
+    ],
+    "default": "fresh",
+    "sets": "whether a builder ends at its report and the next task gets a fresh one (fresh), or the session sends the next task's brief to a builder that has reported, its cached context kept (warm); each brief's pool-log line records it and make task-time counts builder minutes, tokens and cache reads under each",
+    "why": "`fresh` is the rule of `scripts/container/builder-brief.md`, a builder ends at its report. A warm builder's cached context may make it the cheaper one, which `make task-time`'s builder-reuse table counts for each value (`docs/process/audits/builder-reuse.md`)."
+  },
+  "lane-dispatch": {
+    "takes": [
+      "session",
+      "runner"
+    ],
+    "default": "session",
+    "sets": "who dispatches a batch's owed tier review, fix-up check or fix-up builder: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless claude -p --agent tier-cycle, or a headless builder in the pool tree make builder-brief takes, and wakes the session only where that agent ends without its reply recorded or its fix-up handed in (runner)",
+    "why": "The default starts no headless agent: one started by the runner was a kind of dispatch no live run had measured when it was set."
+  },
+  "slot-wait-report-only": {
+    "takes": [
+      "off",
+      "on"
+    ],
+    "default": "off",
+    "sets": "whether the sampler's build-slot wait reading steps the builder count (off), or is only reported - on each sample's row and in make sampler-report - stepping nothing down and holding nothing up, while memory, the process slots, the host's io and a busy container still step it (on)",
+    "why": "`on` is for a trial of the builder count judged by task throughput alone, in which slot waits are reported and decide nothing."
+  },
+  "host-io-report-only": {
+    "takes": [
+      "off",
+      "on"
+    ],
+    "default": "off",
+    "sets": "whether the sampler's host io full avg300 reading steps the builder count (off), or is only reported - on each sample's row and in the step-up's words - stepping nothing down and holding nothing up, while memory, the process slots and a busy container still step it (on)",
+    "why": "`on` exists because the host's io line was measured to predict no slower builder, and a step-down not to lower it: the io is this container's own lane gate and tier."
+  },
+  "step-up-builders": {
+    "takes": "whole",
+    "default": "0",
+    "sets": "the most builders one step up of the sampler adds once what stepped the count down has cleared: 0 goes at once to the recorded count less the steps whose cause still stands, any other number adds at most that many a step, with the gap between steps; a step down is always one",
+    "why": "0, since a climb of one builder a gap left places empty for most of an hour after the cause had gone. A GUESS."
+  },
+  "hand-in-ref": {
+    "takes": [
+      "done-ref",
+      "branch"
+    ],
+    "default": "done-ref",
+    "sets": "where a hand-in's commit is kept: under refs/l7r/done/<feature>-<task>, one ref a task (done-ref), or on the task branch task/<feature>-<tasks> its handout made and checked its tree out on, the tree detached at its release (branch)"
+  },
+  "run-follow-depth": {
+    "takes": "whole",
+    "default": "2",
+    "sets": "how many levels of a listed task's follow-ups join a make pool-run FOLLOW=1 list where the task has no kind tag (a tagged one takes its kind's): a follow-up joins while its parent's depth is above 0 and takes that depth less 1 (a task's own :<n> in the list over it)"
+  },
+  "run-follow-cap": {
+    "takes": "whole",
+    "default": "10",
+    "sets": "how many follow-ups of the listed tasks with no kind tag may join a make pool-run FOLLOW=1 list before the next one is held (a tagged task's count against its kind's cap)"
+  },
+  "run-dispatch": {
+    "takes": [
+      "session",
+      "runner"
+    ],
+    "default": "session",
+    "sets": "who briefs and starts the run list's next task (make pool-run) as a pool tree frees: the coordinating session (session), or the lane's runner, which runs make builder-next's pick's make builder-brief with its tree, memory and count checks and starts a headless builder in that tree, waking the session only where the builder's report owes it something (a FOR THE SESSION item, no hand-in, no report), its brief is refused, and once when the whole run list is ticked on develop and once on origin/main (runner)",
+    "why": "The default is the one that starts no headless agent."
+  },
+  "restart-s": {
+    "takes": "seconds",
+    "default": "300",
+    "sets": "the seconds within which a dead lane or correctness-tier runner (its lock free, work waiting, its last line no stop by design) is started again by its supervisor; the supervisor's wait after a death is the lesser of LANE_DEAD_GRACE_S and this"
+  },
+  "restart-max": {
+    "takes": "whole",
+    "default": "3",
+    "sets": "how many restarts of one runner within restart-window-s its supervisor makes before it writes one gave-up line, which wakes the session once, and restarts it no more"
+  },
+  "restart-window-s": {
+    "takes": "seconds",
+    "default": "3600",
+    "sets": "the seconds over which restart-max counts a runner's restarts (its restart lines on the lane's log)"
+  },
+  "map-work": {
+    "takes": [
+      "on",
+      "off"
+    ],
+    "default": "on",
+    "sets": "whether the process checks build, test and run the map code (on), or leave out rust/mode_a and rust/phases - the Rust checks' crates, builder-checks' built-on compile, a tree's pre-warm, the lane's tiers - and skip make quick's mode-a building-programs --check, the work-budget review and render-sync's maps, each skip naming map-work (off)"
+  },
+  "validation": {
+    "takes": [
+      "on",
+      "off"
+    ],
+    "default": "on",
+    "sets": "whether the landing tier validates (on), or forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair - an open batch parked as it stands, resumed once it is on again - while the lane's runner still starts the run list's builders and the correctness tier still promotes staging to develop (off)"
+  },
+  "session-restart": {
+    "takes": [
+      "off",
+      "on"
+    ],
+    "default": "off",
+    "sets": "whether the lane's runner restarts the coordinating session (claude respawn) onto an installed Claude Code update, one try an update, once its turn is over, no agent or workflow or make run of its own runs and the GM has written nothing for 10 minutes; a terminal attached to it closes, claude attach <id> opens it again (on), or never (off)",
+    "why": "Off by default, so that a session is restarted only where someone chose it."
+  },
+  "builder-read-bar": {
+    "takes": "whole",
+    "default": "8000",
+    "sets": "the bytes of files one call of a pool builder may read, all its reads together (what its cat, nl, sed, head and tail print, or a Read, whole or by its offset and limit): over them the call is refused before it runs, naming each file's bytes and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) counts nothing; 0 refuses none",
+    "why": "8,000 bytes rests on an estimate for single whole reads: it would keep two in three of the sessions that reach the context cap under it, with half the cut read back, and a higher bar fewer. Held to a call's reads together it saves less (`docs/process/audits/builder-read-bar.md`)."
+  },
+  "builder-account": {
+    "takes": [
+      "inherit",
+      "julie",
+      "eli"
+    ],
+    "default": "inherit",
+    "sets": "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from the git directory's l7r-secrets/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)"
+  },
+  "embed-places": {
+    "takes": "count",
+    "default": "1",
+    "sets": "the archive searches (make research-search, semantic-find, semantic-index) that hold the search model in memory at once on this machine, about 1.3 GB each; one past the count waits, naming who holds the place",
+    "why": "A loaded model holds 1.13 GB for a question and 1.34 GB for a batch of 8 passages, on 4 threads."
+  },
+  "record-places": {
+    "takes": "count",
+    "default": "3",
+    "sets": "the record's heavy commands (make record, check-bundle, record-owed, apply-edits, modal-bundle, arbiter-bundle and the others measured past about 150 MB) that run at once on this machine; one past the count waits before it reads anything, naming who holds the places (a landing 15 minutes at most)"
+  },
+  "research-trees": {
+    "takes": "count",
+    "default": "3",
+    "sets": "the research queues (make page-session) that run at once, each in a pages tree of its own (pages, pages2, pages3), made as it is first taken; one past the count is refused"
+  },
+  "coordinator-foreground-s": {
+    "takes": "seconds",
+    "default": "5",
+    "sets": "the seconds a foreground Bash call of the coordinating session (never a builder's) may hold its turn before Claude Code moves it, still running, to the background and wakes the session at its end; 0 caps none (the known-slow make targets still start in the background)"
+  }
+}

@@ -62,7 +62,7 @@ fn a_key_account_is_given_its_key_and_workspace_never_shown() {
     // at a dispatch with no transcripts named, nothing is spent: the same key
     assert_eq!(super::at_dispatch(&common, &|_: &str| None).unwrap(), c);
     // a knob that takes no words names no other account
-    assert!(super::words_of(&l7r_lane::tiers::Takes::Seconds).is_empty());
+    assert!(super::words_of(l7r_lane::tiers::Takes::Seconds).is_empty());
     assert_eq!(c.vars(), ["ANTHROPIC_API_KEY", "ANTHROPIC_CUSTOM_HEADERS"]);
     let shown = format!("{c:?}");
     assert!(!shown.contains("sk-"), "{shown}");
@@ -148,8 +148,9 @@ fn the_file_s_lines_are_read_quotes_and_comments_dropped() {
         [("A", "x"), ("B", "y"), ("C", "z"), ("D", "'half")]
             .map(|(k, v)| (k.to_owned(), v.to_owned()))
     );
-    assert_eq!(order("eli"), ["eli", "julie"]);
-    assert_eq!(order("julie"), ["julie", "eli"]);
+    let nowhere = std::path::Path::new("/nowhere/.git");
+    assert_eq!(order(nowhere, "eli"), ["eli", "julie"]);
+    assert_eq!(order(nowhere, "julie"), ["julie", "eli"]);
     let c = keyed(
         "eli".to_owned(),
         Key {

@@ -678,7 +678,9 @@ mod unlanded;
 // below the queue's.
 #[test]
 fn the_settled_count_is_the_knob_s_default_and_the_pool_s_cap() {
-    let knob = l7r_lane::tiers::knob(l7r_lane::tiers::BUILDER_COUNT).unwrap();
+    // a directory with no list of its own reads the built-in one
+    let at = std::path::Path::new("/nowhere");
+    let knob = l7r_lane::tiers::knob(at, l7r_lane::tiers::BUILDER_COUNT).unwrap();
     assert_eq!(knob.default.parse::<usize>(), Ok(BUILDERS));
     assert_eq!(l7r_base::builder_pool::CAP, BUILDERS);
 }
