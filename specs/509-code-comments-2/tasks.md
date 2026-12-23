@@ -67,5 +67,5 @@
       research: rendering
 - [ ] T33 [kind: docs/tooling] the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T33 of batch-files.tsv
       research: rendering
-- [ ] T34 [kind: docs/tooling] (waits: T01-T33 land) the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)
+- [ ] T34 [kind: docs/tooling] (waits: T01-T33 land) taken once 505's batches have landed too (FR-002): the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)
       research: rendering

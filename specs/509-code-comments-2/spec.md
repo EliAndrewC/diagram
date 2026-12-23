@@ -51,7 +51,9 @@ Someone who opens any Rust file of ours, one of these batches' files included, r
 - **FR-001**: Each task here is a batch under 505's spec - its standard, S1 to S16, its marker table and its requirements - and 505's plan, D1 to
   D8; this spec adds none and loosens none. Its files are its row of this feature's `batch-files.tsv`, and its record is this feature's
   `batches/T<nn>.md`.
-- **FR-002**: The last batch is held until every other batch of 505 and 509 has landed. It reads its own files and every one no record of
+- **FR-002**: The last batch, T34, is held until every other batch of 505 and 509 has landed: by its box line for 509's own, and for 505's by a
+  queue entry of 509 that names each one still open, as `505:T<n>`. The coordinating session writes that entry before any batch of 509 is
+  handed out, since `make queue-add` runs in its tree alone. T34 reads its own files and every one no record of
   the two names as done, and so closes FR-001 and SC-006 of 505.
 - **FR-003**: No task is moved from 505 to 509. Each closes when its own tasks are ticked or withdrawn.
 

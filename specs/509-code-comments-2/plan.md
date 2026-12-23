@@ -25,8 +25,8 @@ One block for the batches of this feature: they differ only in their files, a ro
 3. **Where each comes from.** G: the GM's words of 2026-12-22 that 505's spec quotes, his go-ahead of that afternoon among them. O: each
    point that spec marks CHOICE, the size of a batch (505's D6), and how a test file is read (505's D2, step 4).
 4. **Do they describe the world here?** The first wave says so: its readers' findings were mended or answered and no rule had to change.
-5. **The order.** 505's D2 within a batch, its D8 between them. T34 alone waits, for every other batch of 505 and 509; the scheduler does
-   not hand out two of one crate at once.
+5. **The order.** 505's D2 within a batch, its D8 between them. T34 alone waits: for T01 to T33 by its box line, for each open batch of 505 by a queue entry
+   (FR-002). The scheduler does not hand out two of one crate at once.
 6. **The exits.** (e) conform as the rules stand. A batch too large for its builder: 505's D2, step 7. Red: what failed recorded and the task
    set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None: each comment is read once and kept, rewritten or removed.

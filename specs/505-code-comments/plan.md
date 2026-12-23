@@ -23,7 +23,9 @@ Nothing. T02 is ticked before the batches are filed, and no batch needs another'
 scheduler holds a task back while a builder's tree is held for another on the same crate
 (`rust/guard/shared/queue/src/builder_queue/policy/held.rs`). The first wave's nine are of different crates, none of them changed in a
 builder's tree when they were chosen, so all nine can run at once. A crate's own batches, filed later, go out one after another. None needs
-a queue line. One batch waits, 509's last: it reads what every other left (D8).
+a queue line but one. 509's last batch, T34, waits for every other: its box line names 509's T01 to T33, and since a box line cannot name
+another feature's task, a queue line in 509 names each open batch of 505, as `505:T<n>`. The coordinating session writes that line, with
+`make queue-add` in its own tree, the one place it runs, before any batch of 509 is handed out.
 
 ### D2 A batch: what its builder does
 
@@ -124,7 +126,7 @@ A possible bug (FR-009) is filed with `make task-add` in the open follow-ups fea
   gate's for the lane and the landing, then the others. `rust/parked/` is last (FR-007).
 - This feature holds 99 tasks at most, so T13 to T99 are its share and the other 34 are T01 to T34 of 509, its successor (observed
   2026-12-23, method: the rows of each list). This plan and the spec of 505 bind those too; their records stand in 509's own `batches/`.
-- 509 T34 is the last. It waits for every other batch, reads its own row and then what no record names, a file added, moved or left meanwhile among
+- 509 T34 is the last. It waits for every other batch of both features (D1), reads its own row and then what no record names, a file added, moved or left meanwhile among
   them, and closes FR-001 and SC-006. What is left beyond D6's size it files as further batches of 509, the last of those then closing the two.
 
 ## The tasks
