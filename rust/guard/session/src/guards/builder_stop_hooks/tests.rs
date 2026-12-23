@@ -870,3 +870,17 @@ fn a_headless_builder_s_own_stop_is_recorded_as_its_end() {
     assert_eq!(line["tree"], json!(w.builder));
     assert_eq!(line["started"], "2026-12-22T01:00:30Z");
 }
+
+// 498 T05: a feature is found by its number in either layout where its tasks.md stands; two of one number are no one feature.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
+#[test]
+fn the_brief_s_feature_is_found_in_either_layout() {
+    let d = TempDir::new("guard-builder-stop-moved");
+    let open = d.join("specs/open/features/451-x");
+    put(&open.join("tasks.md"), "- [ ] T84 the stop\n");
+    std::fs::create_dir_all(d.join("specs/451-empty")).unwrap();
+    assert_eq!(super::spec_dir(d.path(), "451"), Some(open));
+    assert_eq!(super::spec_dir(d.path(), "45"), None);
+    put(&d.join("specs/451-empty/tasks.md"), "- [ ] T1 a\n");
+    assert_eq!(super::spec_dir(d.path(), "451"), None);
+}

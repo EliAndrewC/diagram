@@ -131,7 +131,12 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
         .components()
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
         .collect();
-    let rule = match parts.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+    let rel = parts.join("/");
+    // matched by its place in its feature, in either layout (498 T05), and named as it stands
+    let rule = match l7r_records::features::spec_dir::as_today(&rel)
+        .split('/')
+        .collect::<Vec<_>>()[..]
+    {
         ["specs", _, "spec.md" | "plan.md"] => Rule::Spec,
         // a rolled-over part of the plan, held as plan.md is (477 T329)
         // GUARD_EDIT_OK: 477 T329 fix-up r441 - clippy's extension lint, the same lower-case `.md` asked by the path's extension
@@ -141,7 +146,7 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
         ["rust" | "scripts", _, ..] => Rule::Code,
         _ => return None,
     };
-    Some((rule, parts.join("/")))
+    Some((rule, rel))
 }
 
 // Whether the clone's file `parts` is one the coordinator keeps by hand (461 T255): a feature's `tasks.md` and `request.md`, the
@@ -256,7 +261,8 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
         .ok()?
         .to_string_lossy()
         .into_owned();
-    let parts: Vec<&str> = inside.split('/').filter(|p| !p.is_empty()).collect();
+    let today = l7r_records::features::spec_dir::as_today(&inside);
+    let parts: Vec<&str> = today.split('/').filter(|p| !p.is_empty()).collect();
     let rule = match parts[..] {
         [] | ["rust" | "scripts"] => Rule::Code,
         // a feature's plan/ directory holds the plan's rolled-over parts, held as plan.md is (477 T561)
@@ -268,7 +274,7 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
         if parts.is_empty() {
             ".".to_owned()
         } else {
-            parts.join("/")
+            inside
         },
     ))
 }

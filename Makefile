@@ -769,9 +769,9 @@ set-down:       ## [project] set a feature's work down, so a turn may end with t
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" set-down "$(F)"
 
 found-list:     ## [project] a feature's open findings (found.jsonl), numbered - what is not yet filed as a task or settled (405 T29)   F=405
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record found list --feature "$$(ls -d specs/$(F)-* | head -1)"
+	@d=$$("$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" find "$(F)") && "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record found list --feature "$$d"
 found-close:    ## [project] close found.jsonl rows: FILED as a task, or SETTLED with a reason (405 T29)   F=405 ROWS=3,7 TASK=T61 | WHY="..."
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record found close --feature "$$(ls -d specs/$(F)-* | head -1)" --rows "$(ROWS)" $(if $(TASK),--task "$(TASK)",) $(if $(WHY),--why "$$WHY",)
+	@d=$$("$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" find "$(F)") && "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record found close --feature "$$d" --rows "$(ROWS)" $(if $(TASK),--task "$(TASK)",) $(if $(WHY),--why "$$WHY",)
 
 task-add: export TASK_TITLE = $(TITLE)
 task-add: export TASK_BENEFIT = $(BENEFIT)
@@ -867,7 +867,7 @@ arbiter-fix-done:  ## [project] the round arbiter's tooling fix is MADE: what wa
 
 use-feature:  ## [project] make F this tree's active feature for the hooks (.tooling/feature.json) - instead of writing the file by hand (the round arbiter on hour:396@1)   F=<feature number>
 	@if [ -z "$(F)" ]; then printf 'make use-feature: F=<feature number> is required - e.g. make use-feature F=396\n' >&2; exit 2; fi
-	@cd "$$(git rev-parse --show-toplevel)" && d=$$(ls -d specs/$(F)-* 2>/dev/null | head -1) && [ -n "$$d" ] || { printf 'make use-feature: no specs/$(F)-* directory\n' >&2; exit 2; }; mkdir -p .tooling && printf '{\n  "feature_directory": "%s"\n}\n' "$$d" > .tooling/feature.json && printf 'use-feature: .tooling/feature.json names %s; export SPECIFY_FEATURE=%s\n' "$$d" "$${d#specs/}"
+	@cd "$$(git rev-parse --show-toplevel)" && d=$$(scripts/gates/l7r-gate.sh find "$(F)") || exit 2; mkdir -p .tooling && printf '{\n  "feature_directory": "%s"\n}\n' "$$d" > .tooling/feature.json && printf 'use-feature: .tooling/feature.json names %s; export SPECIFY_FEATURE=%s\n' "$$d" "$${d##*/}"
 
 step-back:  ## [project] the feature's hourly checkpoint: open it and build the round arbiter's step-back bundle (feature 383)   [TRIGGER=hour:<f>@<n> TRANSCRIPT=<jsonl> SINCE=<ISO> UNTIL=<ISO>: replay an hour]
 	@cd "$$(git rev-parse --show-toplevel)" && if [ -n "$(TRIGGER)" ]; then scripts/gates/l7r-gate.sh measure step-back "$(TRIGGER)" --root "$$(pwd)" $(if $(TRANSCRIPT),--transcript "$(TRANSCRIPT)",) $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",) $(if $(OUT),--out "$(OUT)",); else t=$$(scripts/gates/l7r-gate.sh reviews checkpoint open) && scripts/gates/l7r-gate.sh measure step-back "$$t" --root "$$(pwd)"; fi

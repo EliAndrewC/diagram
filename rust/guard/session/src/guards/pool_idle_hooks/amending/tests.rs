@@ -147,6 +147,8 @@ fn the_feature_is_read_from_the_prompt_s_first_form() {
     );
     assert_eq!(feature_of("FEATURE=12 feature 13").as_deref(), Some("12"));
     assert_eq!(feature_of("features 483"), None);
+    let moved = "amend specs/open/features/483-process-ident-format/spec.md"; // 498 T05
+    assert_eq!(feature_of(moved).as_deref(), Some("483"));
 }
 
 // The prompt is the first record's message, a string or a text block; an unreadable or malformed one has none.

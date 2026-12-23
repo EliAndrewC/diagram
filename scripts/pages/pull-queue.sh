@@ -22,7 +22,12 @@ Q=$("$LAYOUT" layout role-tree "queue-$N")
 # the check briefs a queue's write session generates are left untracked by the sessions that run them (queue 2 of
 # feature 265, the first pull-back); they are the queue's record, so a finished queue's are committed here
 # (-uall: without it a new untracked directory is listed as `?? specs/`, never as the brief inside it)
-if [ -n "$(git -C "$Q" status --porcelain)" ] && [ -z "$(git -C "$Q" status --porcelain -uall | grep -v '^?? specs/[^/]*/briefs/')" ]; then
+# which files are a feature's briefs is the one lookup's answer, in either layout (498 T05)
+new=$(git -C "$Q" status --porcelain -uall)
+if [ -n "$new" ] && ! grep -qv '^?? ' <<< "$new"; then
+  briefs=$(sed 's/^?? //' <<< "$new" | "$LAYOUT" find --paths | awk -F'\t' '$3 ~ /^briefs\//' | wc -l) || exit 2
+else briefs=0; fi
+if [ "$briefs" -gt 0 ] && [ "$briefs" -eq "$(wc -l <<< "$new")" ]; then
   git -C "$Q" add specs && git -C "$Q" commit -q -m "queue $N: the check briefs its sessions ran"
 fi
 [ -z "$(git -C "$Q" status --porcelain)" ] || { echo "pull-queue: $Q has uncommitted work - its queue is still running" >&2; exit 2; }

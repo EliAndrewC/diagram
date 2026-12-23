@@ -14,21 +14,23 @@ docs/records/deferred-reviews.jsonl merge=union
 # a procedure section's kept words (451 T215): one line a block, its digest and words, so a line is its block's alone; every clone
 # that records a section check rewrites the file sorted and pruned, so union keeps both sides' lines and the next write re-sorts
 docs/records/claims-section-words.jsonl merge=union
+# A FEATURE'S FILES BELOW ARE NAMED WITHOUT THEIR DIRECTORY (498 T05): a name alone matches at any depth, so a feature's file keeps its
+# rule in either layout, specs/<feature>/ or specs/open/features/<feature>/, and no file outside specs/ has one of these names
 # the notes a check listed and did not file (451 T229): every clone's recording command appends, so union keeps both sides' lines
-specs/*/noted.jsonl merge=union
+noted.jsonl merge=union
 # a plan review record (451 T256): every carry-over of a worktree's task conflicted here and was merged by hand as JSON; the driver,
 # `l7r-gate plan merge-record`, merges it three-way keeping both sides' entries, defined in the clone's git config by
 # scripts/sync-with-main.sh (a driver's command is local config); undefined, git's text merge runs as before
-specs/*/plan-review.json merge=plan-review
+plan-review.json merge=plan-review
 # a feature's tasks list (461 T240): the pulls of main (scripts/sync-with-main.sh) define the `tasks` driver, the carry's tasks.md rules
 # (`l7r-gate land --merge-tasks`), so a tick's archived boxes and newly filed ones at the same end merge; every other merge: text
-specs/*/tasks.md merge=tasks
+tasks.md merge=tasks
 # a feature's tasks rolled over into parts (477 T330): a part holds tasks.md's own boxes, so it merges by the same rules; a task's
 # own file beside them (F498.T06.md, 498 T06) is no list of boxes, so only a name opening with a digit is a part
-specs/*/tasks/[0-9]*.md merge=tasks
+specs/**/tasks/[0-9]*.md merge=tasks
 # the round arbiter's rulings and the claims carries (477 T565): every clone appends a row, so union keeps both sides' rows - an
 # arbiter.jsonl stopped three criss-cross merges of filings on 2026-12-15 (the sync-in, file-staged and the runner's handout for
 # 485 T53). Not gm-review.jsonl or found.jsonl: their writers rewrite a row in place (reviewed, closed), where union would keep
 # the row's old and new states both
-specs/*/arbiter.jsonl merge=union
-specs/*/claims-carried.jsonl merge=union
+arbiter.jsonl merge=union
+claims-carried.jsonl merge=union

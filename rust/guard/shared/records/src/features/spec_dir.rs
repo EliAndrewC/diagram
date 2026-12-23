@@ -1,13 +1,16 @@
-// A feature's directory and a path under the spec root, asked of the one lookup (498 T03; spec FR-006): the gate's callers name a
+// GUARD_EDIT_OK: feature 498 T05 - moved here whole from the gate's core crate, so the guard's callers ask it too (FR-006)
+// A feature's directory and a path under the spec root, asked of the one lookup (498 T03; spec FR-006): the callers name a
 // feature by its directory's name or number and read a changed path by its words, never building `specs/<name>` themselves, so both
 // layouts - today's and `open/`/`closed/` - are read alike. A feature that stands nowhere is given where today's layout puts it, so a
 // caller that tests `is_dir()` or writes there does as it did.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::lookup::{self, At, Unit, Which};
+use super::lookup::{self, At, Unit, Which};
+use super::tasks;
 
-pub use l7r_records::features::lookup::{pathspecs, read, read_in, PathRead};
+pub use super::lookup::{pathspecs, read, read_in, PathRead, PATTERN};
 
 // The tree feature directory `d` stands in and its spec root, either layout; nothing is read.
 #[must_use]
@@ -104,7 +107,7 @@ pub fn matching(root: &Path, prefix: &str) -> Vec<PathBuf> {
 // Every feature directory under `root`, either layout, in number order.
 #[must_use]
 pub fn all(root: &Path) -> Vec<PathBuf> {
-    l7r_records::features::feature_dirs(&root_of(root))
+    super::feature_dirs(&root_of(root))
 }
 
 // Every feature's path from the root as revision `rev` of `tree` holds it; none where it cannot be read.
@@ -147,7 +150,60 @@ pub fn feature_in(path: &str) -> Option<(&str, &str)> {
 // Git's pathspecs for every file of the features numbered `number` (`specs/498-*`), in both layouts: a plain `*` crosses a `/`.
 #[must_use]
 pub fn pathspecs_of(number: &str) -> [String; 3] {
-    ["", "open/features/", "closed/features/"].map(|dir| format!("specs/{dir}{number}-*"))
+    HOMES.map(|home| format!("specs/{home}{number}-*"))
+}
+
+// Where a feature's directory may stand, from the spec root: today's layout, then the new one's two folders.
+const HOMES: [&str; 3] = ["", "open/features/", "closed/features/"];
+
+// The folders features stand in, from the root, each ending in `/`: for a listing of a revision, or a walk of a tree.
+#[must_use]
+pub fn folders() -> [String; 3] {
+    HOMES.map(|home| format!("specs/{home}"))
+}
+
+// The paths `file` of the feature named `name` may have, today's layout's first: for a reader of a revision, or of a range of
+// commits, that may hold either.
+#[must_use]
+pub fn places(name: &str, file: &str) -> [String; 3] {
+    HOMES.map(|home| format!("specs/{home}{name}/{file}"))
+}
+
+// The files `rels` (`<a feature's name>/<file>`) as `rev` holds them, each under its own words, wherever the revision keeps its
+// feature: ONE `git cat-file --batch` ([`tasks::blobs`]), every place asked in it, so no listing is made first.
+#[must_use]
+pub fn blobs(dir: &Path, rev: &str, rels: &[impl AsRef<str>]) -> HashMap<String, Option<String>> {
+    let asked: Vec<[String; 3]> = rels
+        .iter()
+        .map(|r| HOMES.map(|home| format!("{home}{}", r.as_ref())))
+        .collect();
+    let held = tasks::blobs(dir, rev, "specs", &asked.concat());
+    rels.iter()
+        .zip(&asked)
+        .map(|(r, places)| {
+            let text = places.iter().find_map(|p| held.get(p).cloned().flatten());
+            (r.as_ref().to_owned(), text)
+        })
+        .collect()
+}
+
+// `path` - from the root or from anywhere above it, its parts names or globs - as today's layout words it, for a rule that matches a
+// path's parts: `specs/open/features/<name>/..` as `specs/<name>/..`, and a folder of features itself (`specs/closed`,
+// `specs/open/features`) as `specs`; any other path as it is.
+#[must_use]
+pub fn as_today(path: &str) -> String {
+    let parts: Vec<&str> = path.split('/').collect();
+    let moved = parts
+        .windows(2)
+        .position(|w| w[0] == "specs" && matches!(w[1], "open" | "closed"));
+    let Some(at) = moved else {
+        return path.to_owned();
+    };
+    match parts[at + 2..] {
+        [] | ["" | "features"] => parts[..=at].join("/"),
+        ["features", ..] => [&parts[..=at], &parts[at + 3..]].concat().join("/"),
+        _ => path.to_owned(),
+    }
 }
 
 // Whether `path` from the root stands under the spec root.
