@@ -5,8 +5,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 The documentation tasks come first; the compiled ones, from T51, are of low priority, behind real fixes (`plan.md`, "Low priority"). Each task's plan section names the requirements it serves.
 
 ## Tasks
-- [ ] T14 [kind: docs/tooling] (waits: T13 lands) the check that ends the CLAUDE.md sweep, as the round arbiter ruled: a reader that wrote none of it reads the correction's diff (readings/sweep-2.md, "The correction") and the three l7r files no reading named whole; what it finds is fixed here and confirmed by it
-      research: rendering
 - [ ] T51 [kind: local/tooling] a documentation tree may delete a script, or the data that served one, where nothing in the tree names it; a file the build compiles never - rust/gate/crates/land_hand_in/, rust/gate/crates/core/src/comment_form/
       research: rendering
 - [ ] T52 [kind: local/tooling] (waits: T02, T19, T41 land) the root's small leftovers: the example secrets file with the error that names it, the root's permits file, dead rules of .gitignore and .gitattributes - rust/gate/crates/ci/src/ci/config.rs
