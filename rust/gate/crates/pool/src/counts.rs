@@ -1,20 +1,21 @@
-// The walk's counted work, by tree and kind (`specs/449-rust-codebase/derivations/T219-pipeline.md`, "The budget by counted kind").
+// The counted work of the walk, the index and the cache, by tree and kind, for the `pipeline` stage of the work budget
+// (`docs/settings/work-budget.json`).
 //
-// COMPILED OUT BY DEFAULT (as `rust/phases`' and `rust/mode_a`'s counters, 444 FR-012; the GM 2026-11-07: "We should probably run with
-// counters compiled out by default"): [`Counts::add`] counts only in a build with the crate's `counters` feature, and every other
-// build's [`Counts`] holds nothing. Each count is charged to the tree whose walk did it; the once-a-run terms (the types declaration
-// read and parsed) to `pool`, the tree whose maps need them, as the derivation charges them.
+// The counting is compiled out by default: [`Counts::add`] counts only in a build with the crate's `counters` feature, so every other
+// build does no work for it and its [`Counts`] holds nothing. The walk's and the index's counts are charged to the tree they were done
+// for; the cache's, and the types declaration read once a run, to `pool`, the tree whose maps need them.
 //
-// `engine_run` is not the derivation's: an engine run is its own stage's work, counted there; it is counted here so a run that drew a map
-// says so beside its counts (the all-hit run the budget holds draws none).
+// `engine_run` is no part of the budget, since an engine's work is counted by its own stage. It is counted here so that a run that drew a
+// map says so beside its counts: the run the budget prices draws none.
 //
 // Research: plumbing - NONE: it counts, and decides nothing about a map
 
 #[cfg(feature = "counters")]
 use std::collections::BTreeMap;
 
-// The derivation's counted kinds, in its order: the walk's and the index's (T220), then the generation key's, the read table's and the
-// cache's (T221), then the kinds only a change does (`## The work a change adds`), each 0 on the all-hit run the budget counts.
+// The counted kinds. Some are caused only by a change (a hashing, an entry removed, a row rewritten), and are 0 on the run the budget
+// prices, where every map is served from the cache. `tracked_lookup`, a path asked of git's index, is counted nowhere: it stands at 0 to
+// show that the walk asks none.
 #[cfg(feature = "counters")]
 pub const KINDS: [&str; 26] = [
     "dir_list",
@@ -45,7 +46,6 @@ pub const KINDS: [&str; 26] = [
     "engine_run",
 ];
 
-// The counts of one walk: by (tree, kind) in a counting build, nothing in any other.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Counts {
     #[cfg(feature = "counters")]
