@@ -177,6 +177,15 @@
     "ruled": "ask:BUILDER_BRIEF_FROM_TOOLING-format-close",
     "waived": []
    }
+  },
+  "T76": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T04:13:27Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T76-format-close2.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-paperwork-close-out-502-T76/reply.md"
+   }
   }
  },
  "blocks": {
