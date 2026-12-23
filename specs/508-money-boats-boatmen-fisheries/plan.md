@@ -217,38 +217,35 @@ N/A: no generator change.
 
 **Decided by a measurement?** no
 
-### T10 (<why: the finding or measurement that files it>)
+### T10 (day counts that set a price in one silver over a wage in another)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: 0396 to 0399 divided prices by a wage paid in silver of another purity, and 0395 and 0397 set a sum taken as standard Chinese cash over a wage in local cash worth half as much. Each such price and wage is turned into grams of pure silver by 0287's table (or into standard cash by 0288) before the division, in commit dfe24f02f4: the visible sentence says so, and the page's one arithmetic note shows the working. The era marks of two prices are moved to an era of their own silver (0396's canal fare of 1689, 0397's lighter of 1674). Each new figure was worked again from its note's inputs on 2026-12-23, before the checks.
 
 ### T10 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** n/a: no map changes; a reader of 0395 to 0399 meets day counts reckoned in one silver, or in one cash.
+2. **The constraints.** FR-007 (history only), FR-009 (one home for a figure: the coins stay on 0287, the wages on 0250 and 0275, the local cash on 0288).
+3. **Where each comes from.** R: 0287 for the silver in each coin and 83 mon a monme in 1722-1735; 0250 and 0275 for the wages; 0288 for the local cash at half the standard one. O: the divisions, in each page's arithmetic note.
+4. **Do they describe the world here?** Yes, as rough guides: the wage is the nearest found, not always one of the same years, and the pages say which it is.
+5. **The order.** Before T02 and T04, whose replies quote these figures.
+6. **The exits.** Green: the ten checks `make record-owed` names (quote-check and record-format on each page, one round, by the arbiter's ruling ask:508-t10-accepts-before-correction) answered and the pages landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
+9. **Done, measured.** `make record-owed` names no unit of 0395 to 0399 unanswered; `make record CHECK=1` passes; the figures in the two reply drafts match the pages.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A reader was told that a lighter of 1674 cost some 210 days of a laborer's pay where the coins give about 415, and that a ryo of 1719 or 1731 was about 50 where they give about 100; the other counts were out in the same way, by up to about twofold.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 
 ### T10 Filing checklist (in place of the plan review)
 
-1. **Every figure the line names.** the day counts on four pages: 0396 (52 mon of 1724, and its 0.86 of the 1740s), 0397 (the lighter of 1674, and its price's silver mark), 0398 (the Yakage due of 1698), 0399 (a ryo of 60 monme in 1719 or 1731), each corrected on its own page
+1. **Every figure the line names.** the day counts on four pages: 0396 (52 mon of 1724, and its 0.86 of the 1740s), 0397 (the lighter of 1674, and its price's silver mark), 0398 (the Yakage due of 1698), 0399 (a ryo of 60 monme in 1719 or 1731), each corrected on its own page; the correction added 0395 (3,000 cash of 1785) and the levy on 0397, both Chinese cash
 2. **The population and the share sampled.** the four pages queue B's merge named, all four, chosen because each divides a price in one silver by Kyoto's 1.19 monme of 1713; read by the merge session from the money table's grams, by no reader yet
 3. **What it must run before.** T02 and T04, the replies on diagram#40 and #41, wait for it
-4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
+4. **What is left and where filed.** Nothing left.
 
