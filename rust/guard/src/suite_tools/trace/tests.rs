@@ -1,10 +1,10 @@
-// What a suite read, kept and judged by content, over fixture repositories (the recorder itself is `tests/tooling/test_file_log.py`'s).
+// What a suite read, kept and judged by content, over fixture repositories and logs written here in the recorder's form.
 
 use std::path::{Path, PathBuf};
 
 use super::{answer, cli, fresh, reads, relpath, shim, stamp, trace_file};
 
-// The repository is held in memory (491 T58): no process is started, and the trace's questions are answered from it.
+// Git is answered from memory: no git process is started.
 fn git(root: &Path, args: &[&str]) {
     let done = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
     assert!(done.ok(), "{args:?}");
@@ -20,7 +20,7 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
 }
 
 fn script(at: &Path, body: &str) -> String {
-    // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run (451 T160)
+    // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run
     l7r_base::testkit::write_executable(at, &format!("#!/bin/bash\n{body}\n"));
     at.to_string_lossy().into_owned()
 }
@@ -33,8 +33,8 @@ fn at(guard: &str, key: &str) -> (String, String) {
     (guard.to_owned(), key.to_owned())
 }
 
-// Feature 451 T304: two trees of different content, run in turn, each keep their trace - the suite is fresh in each at its own key,
-// whichever ran last; the oldest trace past the bound goes, and the one trace a suite before T304 goes at the next stamp.
+// Two trees of different content, run in turn, each keep their trace: the suite is fresh in each at its own key, whichever ran last.
+// The oldest trace past the bound goes, and a file of the older layout, one trace a suite, goes at the next stamp.
 #[test]
 fn trees_of_different_content_keep_each_others_traces() {
     let (base, root, gitdir) = world("two-trees");

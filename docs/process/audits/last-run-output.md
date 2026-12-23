@@ -68,3 +68,8 @@ whose words the guard did not read. The hand-in's recipe now puts itself under `
 script a call runs, and `process-refs` is wrapped too: six of 57 calls of it alone, 2026-12-19 to 22, took 165 s or more, nearly all of
 it the tree's tool building. Its falsifier: a hand-in killed with its call, or a wrapped check run from a script file that starts again
 after a cut call with its code unmoved.
+
+502 T47 (2026-12-23) measured whether a check cut while it waits for a compile place loses its wait: almost never. Over two days 658 of 773
+such cuts were followed by a call that joined the same run, and at most 26 can have lost one, so nothing was changed
+(`docs/records/measurements/2026-12-23/502-t47-cut-waits/results.md`). It reopens where that `cuts.py` finds more than one waiting cut in
+twenty going to another run with the code unmoved (GUESS).

@@ -1,4 +1,4 @@
-// `l7r-guard`: the guards' one process (feature 449 phase 1) - `lib::cli` decides; this prints its reply and exits with its code.
+// `l7r-guard`: the guards' one process. `lib::cli` decides; this prints its reply and exits with its code.
 
 use std::io::Read;
 
@@ -33,13 +33,13 @@ fn main() {
     let reply = l7r_guard::cli(&args, &stdin, &l7r_guard::guards());
     print!("{}", reply.stdout);
     eprint!("{}", reply.stderr);
-    // `exit` runs no destructor: the self-check's directory goes first (feature 449 T101)
+    // `exit` runs no destructor, so the self-check's directory goes first
     drop(sandbox);
     std::process::exit(reply.code);
 }
 
-// THE SELF-CHECK TOUCHES NOTHING (T012, 2026-11-08): it runs every guard on a fixed input, and the event log wrote six real lines
-// into the log of the tree the rebuild stood in - so it runs from a fresh empty directory, every guard's log and state there.
+// The self-check leaves nothing behind: it runs every guard on a fixed input, and the event log would write that input into the log of
+// the tree it runs in. So it runs from a fresh empty directory, where every guard's log and state go.
 fn sandbox() -> TempDir {
     let dir = TempDir::new("guard-self-check");
     let _ = std::env::set_current_dir(&dir);
@@ -47,6 +47,6 @@ fn sandbox() -> TempDir {
         std::env::set_var(k, dir.path());
     }
     std::env::set_var("HOME", dir.path());
-    std::env::set_var("L7R_SELF_CHECK", "1"); // no guard starts a daemon from here (T016 decision (c))
+    std::env::set_var("L7R_SELF_CHECK", "1"); // no guard starts a daemon from here
     dir
 }
