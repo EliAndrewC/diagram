@@ -38,6 +38,8 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of 0301; `make record CHECK=1` passes; or no page bears the flag and the task's handoff says why
+- [ ] T10 [kind: docs/map] The correction of the day counts on 0396 to 0399, found at queue B's merge and not yet checked by a reader: each divides a price in one silver by Kyoto's 1.19 monme of 1713, a wage in the poor current silver (about 1.50 g pure to the monme, 0287 and the money table's osaka-1712). By that table's grams: 0397, a lighter of 1674 in silver of 3.0 g, about 415 days and not 210, its price marked osaka-1695, a silver not yet struck, where 0400 to 0402 mark it osaka-1620; 0398, the Yakage due of 1698 at 2.40 g, about 5 and not 3; 0399, a ryo of 60 monme in 1719 or 1731 at 3.0 g, about 100 and not 50; 0396, the 52 mon of 1724, about 1.3 days and not two-thirds, its 0.86 of the 1740s (1.725 g) likewise. Source: briefs/qb-handoff-2.md
+      research: rendering
 - [ ] GM review (make gm-reviewed F=508) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
