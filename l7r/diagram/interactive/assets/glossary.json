@@ -22824,5 +22824,12 @@
   "variants": [
    "Saemon-no-jo"
   ]
+ },
+ "tie beam": {
+  "def": "A horizontal timber fixed across a building's posts to tie them together. On a temple hall it can be coated along with the veranda and the board walls.",
+  "variants": [
+   "tie beam",
+   "tie beams"
+  ]
  }
 }

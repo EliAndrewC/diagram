@@ -5496,6 +5496,8 @@ ticket salt	ticket salt
 ticket-salt	ticket salt
 tide gate	tide gate
 tide gates	tide gate
+tie beam	tie beam
+tie beams	tie beam
 tie-rail	tie-rail
 tie-rails	tie-rail
 tientsin	Tientsin
